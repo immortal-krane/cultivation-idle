@@ -41,10 +41,10 @@ index a53dbd1..ed7abe0 100644
              else if (left > 0f) { float a = Mathf.SmoothStep(0f, 1f, left); tip += back.pitch * a; fore += back.fore * a; up += back.up * a; high *= Mathf.Lerp(1f, back.high, a); }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
 new file mode 100644
-index 0000000..26bbd69
+index 0000000..41d0fc5
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,137 @@
 +// How a ground's animals pass the time while nobody hunts them: they go down to drink, some lie down for the night, a hunter
 +// creeps up on a grazer, rushes it and gives up, and the others start when one of them is struck.
 +//
@@ -60,9 +60,9 @@ index 0000000..26bbd69
 +    {
 +        public enum Doing { Nothing, ToWater, Drinks, Creeps, Rushes, Bolts, Looks, Sleeps }
 +
-+        const float CreepPace = 0.8f, RushFrom = 5.5f, Short = 2.4f, StartsAt = 28f, Low = 0.4f;
-+        const int Rays = 16;
-+        readonly List<Vector3> banks = new List<Vector3>(), deeps = new List<Vector3>(); int looked; float nextCreep, nextDrink;
++        const float CreepPace = 0.8f, RushFrom = 5.5f, Short = 2.4f, StartsAt = 28f, Low = 0.4f, Settles = 10f;
++        const int Rays = 16, Walk = 30; // to water: no further than the slowest gets before it would give up
++        readonly List<Vector3> banks = new List<Vector3>(), deeps = new List<Vector3>(); int looked, nextBank; float nextCreep, nextDrink;
 +
 +        /// <summary>For the check: what the next of them to have time does, where it can.</summary>
 +        internal static Doing wish;
@@ -105,14 +105,12 @@ index 0000000..26bbd69
 +            if (lies && Night && (wish == Doing.Sleeps || r < (grazes ? 0.6f : 0.2f))) { Take(q, Doing.Sleeps, 50f + 80f * Random.value); return true; }
 +            if (lies && banks.Count > 0 && (wish == Doing.Drinks || Time.time > nextDrink && r < (Thirsty ? 0.5f : 0.15f)))
 +            {
-+                int first = Random.Range(0, banks.Count);
-+                for (int k = 0; k < banks.Count; k++)
++                // One bank at a time: finding a way there takes many looks at the ground. The next is for whoever wants to drink next.
++                int at = nextBank++ % banks.Count; nextDrink = Time.time + 3f;
++                if (!all.Exists(o => o != q && o.bank == at && (o.doing == Doing.ToWater || o.doing == Doing.Drinks)) && Flat(q.At, banks[at]) < Walk) // a place each
 +                {
-+                    int at = (first + k) % banks.Count; if (all.Exists(o => o != q && o.bank == at && (o.doing == Doing.ToWater || o.doing == Doing.Drinks))) continue; // a place each
-+                    var by = new List<Vector3>(); if (!Way(q.beast, q.At, banks[at], 0.9f, 0, 45, by)) continue;
-+                    Take(q, Doing.ToWater, 0f); q.road = by; q.along = 0; q.bank = at; nextDrink = Time.time + 12f; return true;
++                    var by = new List<Vector3>(); if (Way(q.beast, q.At, banks[at], 0.9f, 0, Walk, by)) { Take(q, Doing.ToWater, 0f); q.road = by; q.along = 0; q.bank = at; nextDrink = Time.time + 12f; return true; }
 +                }
-+                nextDrink = Time.time + 12f; // no way there from here
 +            }
 +            if (q.beast.way == Beast.Way.Prowls && q.beast.hover <= 0f && (wish == Doing.Creeps || Time.time > nextCreep && r > 0.55f))
 +            {
@@ -170,13 +168,14 @@ index 0000000..26bbd69
 +
 +        static void Bolt(Quarry q, Vector3 from, float time) { Rouse(q); q.from = from; Take(q, Doing.Bolts, time); }
 +
-+        /// <summary>One of them has been struck. The shy ones run a little way, the others lift their heads and look; what sees you comes for you as ever.</summary>
++        /// <summary>One of them has been struck. The shy ones run a little way, the others lift their heads and look; what sees you comes for you as ever. Each starts once and then not again for a while, however many blows fall.</summary>
 +        void Startle(Quarry struck)
 +        {
 +            if (Dull) return;
 +            foreach (var o in all)
 +            {
-+                if (o == struck || !o.Alive || o.mode != Quarry.Mode.Roam || o.breed.king || o.doing == Doing.Bolts || Flat(o.At, struck.At) > StartsAt) continue;
++                if (o == struck || !o.Alive || o.mode != Quarry.Mode.Roam || o.breed.king || o.doing == Doing.Bolts || Time.time < o.calmTill || Flat(o.At, struck.At) > StartsAt) continue;
++                o.calmTill = Time.time + Settles;
 +                if (o.breed.shy && !o.provoked) Bolt(o, last ?? struck.At, 1.8f + 1.2f * Random.value);
 +                else if (o.doing != Doing.Looks) { Rouse(o); o.from = struck.At; Take(o, Doing.Looks, 1.5f + 1.5f * Random.value); }
 +            }
@@ -192,7 +191,7 @@ index 0000000..ecf8879
 +fileFormatVersion: 2
 +guid: 8a588134b4984fbafb9663ecab10e71c
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
-index aca2190..3356697 100644
+index aca2190..ab66a27 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 @@ -1,7 +1,7 @@
@@ -208,7 +207,7 @@ index aca2190..3356697 100644
          public float Baffled { get { return lost; } }
          public bool LetsBe { get { return wary; } }
          internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
-+        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; // what it is at while nobody hunts it (Herd.Life.cs)
++        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill; // what it is at while nobody hunts it (Herd.Life.cs)
 +        /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
 +        public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
          public Vector3 At { get { return beast.transform.position; } }
@@ -236,7 +235,7 @@ index aca2190..3356697 100644
          public void Wounded(Quarry q, float stunned)
          {
 -            q.beast.Flinch();
-+            q.beast.Flinch(); Startle(q);
++            q.beast.Flinch(); if (q.part < q.felt) { q.felt = q.part; Startle(q); } // Hunts says so of a miss too: nobody starts at that
              // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
              if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
              q.wary = false; q.provoked = true; Fresh(q);
@@ -249,9 +248,12 @@ index aca2190..3356697 100644
                  int live = 0; foreach (var q in all) if (!q.breed.king && q.mode != Quarry.Mode.Dead) live++;
                  for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
                  if (lair != null && Time.time >= kingAt && !all.Exists(q => q.breed.king))
-@@ -365,17 +368,19 @@ namespace AscendantDao.Game
+@@ -363,19 +366,21 @@ namespace AscendantDao.Game
+         {
+             float pace = q.breed.king ? KingPace : 1f, toYou = you.HasValue ? q.Edge(you.Value) + Bodies : 9999f; var yours = you ?? Vector3.zero;
              if (you.HasValue && Mathf.Abs(yours.y - q.At.y) > 6f + q.beast.tall) toYou = 9999f;
-             bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt;
+-            bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt;
++            bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt; if (q.part > q.felt) q.felt = q.part;
              if (q.wary && you.HasValue) Reconsider(q, yours, toYou, dt);
 +            if (q.mode != Quarry.Mode.Roam && q.doing != Doing.Nothing) Rouse(q);
              switch (q.mode)
@@ -272,10 +274,10 @@ index aca2190..3356697 100644
                  case Quarry.Mode.Flee:
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
 new file mode 100644
-index 0000000..fbe01e6
+index 0000000..e58fe2f
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdLifeTour.cs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,138 @@
 +// How a ground's animals live while nobody hunts them, in the packaged game (Herd.Life.cs):
 +//
 +//   AscendantDao.exe -savecheck herdlife -testcultivator -account <dir> -out <dir> [-land willowmere] [-shots]
@@ -380,8 +382,8 @@ index 0000000..fbe01e6
 +                if (!may) said.Add("LOOK none of the four at " + wet.name + " is a kind that drinks");
 +                else
 +                {
-+                    Herd.wish = Herd.Doing.Drinks; Watch(); yield return Until(() => Began(Herd.Doing.Drinks) > 0, 150f); var one = h.Herd.all.Find(q => q.doing == Herd.Doing.Drinks); if (one != null) { var d = one.At - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
-+                    yield return new WaitForSeconds(1.5f); yield return Shot("3-drinks"); Say(one != null, "(new) at " + wet.name + " " + (one != null ? "a " + one.breed.id + " drinks, " + Flat(one.At, wet.at).ToString("0") + " m from the middle" : "none went to drink in 150 s")); Told("the drinking"); Herd.wish = Herd.Doing.Nothing;
++                    Herd.wish = Herd.Doing.Drinks; Watch(); yield return Until(() => Began(Herd.Doing.Drinks) > 0, 240f); var one = h.Herd.all.Find(q => q.doing == Herd.Doing.Drinks); if (one != null) { var d = one.At - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
++                    yield return new WaitForSeconds(1.5f); yield return Shot("3-drinks"); Say(one != null, "(new) at " + wet.name + " " + (one != null ? "a " + one.breed.id + " drinks, " + Flat(one.At, wet.at).ToString("0") + " m from the middle" : "none went to drink in 240 s")); Told("the drinking"); Herd.wish = Herd.Doing.Nothing;
 +                }
 +            }
 +
@@ -402,8 +404,12 @@ index 0000000..fbe01e6
 +            yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(ground);
 +            if (h.Herd != null && h.Herd.all.Count(q => q.Alive && !q.breed.king) > 1)
 +            {
-+                var struck = h.Herd.all.First(q => q.Alive && !q.breed.king); var others = h.Herd.all.Where(q => q != struck && q.Alive && !q.breed.king && Flat(q.At, struck.At) < 27f).ToList(); h.Herd.Wounded(struck, 0f); int ran = others.Count(q => q.doing == Herd.Doing.Bolts), looked = others.Count(q => q.doing == Herd.Doing.Looks); yield return new WaitForSeconds(0.7f); yield return Shot("5-start");
-+                if (others.Count == 0) said.Add("LOOK the others were too far off to start"); else Say(ran + looked == others.Count, "(new) one struck: of " + others.Count + " near it " + ran + " ran and " + looked + " looked"); yield return new WaitForSeconds(8f);
++                var struck = h.Herd.all.First(q => q.Alive && !q.breed.king); var others = h.Herd.all.Where(q => q != struck && q.Alive && !q.breed.king && Flat(q.At, struck.At) < 27f).ToList(); int shy = others.Count(q => q.breed.shy); Watch();
++                var before = others.Select(q => q.doing).ToList(); h.Herd.Wounded(struck, 0f); Say(others.Select(q => q.doing).SequenceEqual(before), "a blow that misses starts nobody"); struck.part = 0.95f; h.Herd.Wounded(struck, 0f); int ran = others.Count(q => q.doing == Herd.Doing.Bolts), looked = others.Count(q => q.doing == Herd.Doing.Looks); yield return new WaitForSeconds(0.7f); yield return Shot("5-start");
++                if (others.Count == 0) said.Add("LOOK the others were too far off to start"); else Say(ran + looked == others.Count, "(new) one struck: of " + others.Count + " near it " + ran + " ran and " + looked + " looked");
++                // A fight goes on: thirteen more wounds in some eight seconds. Nobody runs a second time for those.
++                for (int i = 0; i < 13 && h.Herd != null && struck.Alive; i++) { struck.part = 0.92f - 0.03f * i; h.Herd.Wounded(struck, 0f); yield return new WaitForSeconds(0.6f); }
++                watching = false; int bolted = Began(Herd.Doing.Bolts), chased = Began(Herd.Doing.Rushes); Say(bolted <= shy + chased, "fourteen wounds in some eight seconds: the " + shy + " shy ones near it ran " + bolted + " times in all" + (chased > 0 ? ", " + chased + " of them perhaps from a hunter" : "")); yield return new WaitForSeconds(4f);
 +                Say(h.Herd == null || others.TrueForAll(q => q.doing != Herd.Doing.Bolts), "and it passes");
 +            }
 +            End(file);

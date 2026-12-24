@@ -113,11 +113,11 @@ Cut on the same files; it goes on with or without release 5. Fights 6, if it com
 
 - **Drink:** a ground looks once, in 16 directions, for a bank inside its 20 m. Where there is one, animals walk down and put their heads to it, most in the morning and evening. The world builder keeps a ground's middle 12 m from water, so **many grounds will have none**; the check lists them.
 - **Creep up:** a prowler goes low towards a grazer no bigger than itself, rushes from 5.5 m for 1.2 s and gives up. The grazer is the faster of the two and the rush stops 2.4 m short. No wound exists in this code.
-- **Start:** when one is struck or falls, the shy ones within 28 m run for 2 or 3 s and the others look round. **This is the one thing a hunter will notice in a hunt:** the shy ones already ran from 7 m, now they also run when their neighbour is hit.
+- **Start:** when one is struck or falls, the shy ones within 28 m run for 2 or 3 s and the others look round. Each starts once and not again for 10 s, however many blows fall, and nobody starts at a miss. **This is the one thing a hunter will notice in a hunt:** the shy ones already ran from 7 m, now they also run when their neighbour is hit.
 - **Sleep:** from 21 to 5 some lie down, grazers mostly. They have no leg bones, so the body sinks between the legs.
 - **A fight still begins in one place,** at the top of `Mode.Roam`, before any of this is looked at. A sleeper wakes from the same distance and takes the same 0.8 s. No new mode; always four animals; kings, people and terrors take no part. Nothing in `Hunts.cs` is touched.
 - One line in `SoundBeasts.cs` keeps sleepers and creepers quiet.
-- **Cost a frame, reckoned and not measured:** as a walking animal today. One look for water (at most 14 rays) five times a second for the first 3 s at a ground; finding the way to it, once, at most 45 steps.
+- **Cost a frame, reckoned and not measured:** as a walking animal today. One look for water (at most 14 rays) five times a second for the first 3 s at a ground; finding the way to one bank, at most 30 steps in a frame and not again for 3 s.
 - **Check:** `-savecheck herdlife -shots` (8 to 15 minutes, a guess), and `-land willowmere` for water; then with `-dullherd`, where the lines marked (new) must say FAIL. Then the four `hunts` runs.
 - **To look at:** whether a sleeper looks asleep or sunk, and whether the crouch reads as creeping.
 
