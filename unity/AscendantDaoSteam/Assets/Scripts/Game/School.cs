@@ -288,8 +288,8 @@ namespace AscendantDao.Game
         static bool Level(Vector3 want, float up, float off, out Vector3 at)
         {
             at = want; var h = Here; if (h == null || h.rig == null) return false;
-            float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + 25f, ground = float.NaN, best = float.NaN;
-            int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 50f, Solid, QueryTriggerInteraction.Ignore);
+            float top = (h.rig.streamer != null ? h.rig.streamer.CoarseHeight(want.x, want.z) : h.walker.transform.position.y) + Mathf.Max(25f, up + 8f), ground = float.NaN, best = float.NaN;
+            int n = Physics.RaycastNonAlloc(new Vector3(want.x, top, want.z), Vector3.down, hits, 25f + Mathf.Max(25f, up + 8f), Solid, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) ground = hits[i].point.y;
             if (float.IsNaN(ground)) return false;
             for (int i = 0; i < n; i++) if (hits[i].normal.y > 0.7f && Mathf.Abs(hits[i].point.y - ground - up) < off && (float.IsNaN(best) || Mathf.Abs(hits[i].point.y - ground - up) < Mathf.Abs(best - ground - up))) best = hits[i].point.y;

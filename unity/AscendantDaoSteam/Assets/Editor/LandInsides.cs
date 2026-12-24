@@ -14,7 +14,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        sealed class WayDown { public string place, title, when = ""; public Vector3 at; public float yaw, z, step; public bool hatch, stone; }
+        sealed class WayDown { public string place, title, when = ""; public Vector3 at; public float yaw, z, step; public bool hatch, stone, second; }
         static readonly List<WayDown> downs = new List<WayDown>(); static readonly Dictionary<string, string> spotOf = new Dictionary<string, string>(); static LandPlan spotsOf;
 
         /// <summary>A mouth that nobody has built has one of the kit's own in its stead.</summary>
@@ -71,8 +71,16 @@ namespace AscendantDao.EditorTools
                 else if (mouth != null) { bool tomb = mouth.v.name == "tombMouth"; w.hatch = false; w.at = mouth.at; w.yaw = mouth.yaw; w.z = (tomb ? -0.2f : -2.2f) * mouth.sz; w.step = (tomb ? 3.4f : 2.2f) * mouth.sz; }
                 else if (stump != null) { w.hatch = false; w.when = stump["id"].AsString(); w.at = OnGround(U(EN(stump["at"]))); w.yaw = Num(stump, "facing", 0f) + 180f; w.z = 1.9f; w.step = 3.7f; }
                 else if (!BySide(stand, w) && !Firm(c, w)) { report.Add("  " + id + ": NO WAY DOWN to its cavern: no firm ground within " + FirmFar.ToString("0") + " m"); continue; }
-                downs.Add(w); report.Add("  the way down to " + id + ": " + (w.when.Length > 0 ? "at " + w.when : w.hatch ? (w.stone ? "a stone stair" : "cellar doors") : "in at " + mouth.v.name) + ", " + (-w.at.x).ToString("0") + " E, " + (-w.at.z).ToString("0") + " N, " + Vector2.Distance(new Vector2(w.at.x, w.at.z), c).ToString("0") + " m from its middle");
+                downs.Add(w); Second(run, w); report.Add("  the way down to " + id + ": " + (w.when.Length > 0 ? "at " + w.when : w.hatch ? (w.stone ? "a stone stair" : "cellar doors") : "in at " + mouth.v.name) + ", " + (-w.at.x).ToString("0") + " E, " + (-w.at.z).ToString("0") + " N, " + Vector2.Distance(new Vector2(w.at.x, w.at.z), c).ToString("0") + " m from its middle");
             }
+        }
+
+        /// <summary>The layout's better way in (`downBest`), as well as the first: a window in a roof out on a lake. It has the height of the roof there, which says of itself where one ties up; else the layout's.</summary>
+        static void Second(JsonValue run, WayDown first)
+        {
+            var j = run["downBest"]; if (j == null || j["at"] == null) return; var c = U(EN(j["at"])); float skip, best = 6f; var at = OnFloor(c, Num(j, "up", 0f));
+            foreach (var p in kitPicks) { var q = p.v != null ? PointOf(p.v, "moor") : null; float d = Vector2.Distance(p.f.c, c); if (q != null && d < best) { best = d; at.y = PointAt(p, q, out skip, true).y; } }
+            downs.Add(new WayDown { place = first.place, title = first.title, at = at, yaw = Num(j, "facing", 0f) + 180f, z = 0f, step = 1.7f, hatch = true, stone = true, second = true }); report.Add("  and another way into " + first.place + " at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N, " + at.y.ToString("0.0") + " m up");
         }
 
         /// <summary>Beside a house: at a side wall or behind it, never before its door. The well, where that is all there is.</summary>
@@ -117,8 +125,8 @@ namespace AscendantDao.EditorTools
             foreach (var w in downs)
             {
                 if (!inside(w.at)) continue; var go = new GameObject("Way down " + w.place); go.transform.SetPositionAndRotation(w.at, Quaternion.Euler(0, w.yaw, 0)); var u = go.AddComponent<Underground>(); var foot = go.transform.TransformPoint(new Vector3(0, 0, w.step));
-                u.room = "Rooms/cavern_" + Short(w.place); u.place = w.place; u.title = w.title; u.when = w.when; u.hatch = w.hatch; u.stone = w.stone; u.seed = Mathf.Abs(Mathf.RoundToInt(w.at.x * 13f + w.at.z * 7f));
-                u.entry = new Bounds(new Vector3(0, 1.5f, w.z), new Vector3(w.hatch ? 2f : 3.2f, 3f, 1.3f)); u.outside = new Vector3(0, Hat(foot.x, foot.z) - w.at.y + 0.1f, w.step); u.below = new Vector3(0, lo - w.at.y - 30f, w.z); Below(u);
+                u.room = "Rooms/cavern_" + Short(w.place); u.place = w.place; u.title = w.title; u.when = w.when; u.second = w.second; u.hatch = w.hatch; u.stone = w.stone; u.seed = Mathf.Abs(Mathf.RoundToInt(w.at.x * 13f + w.at.z * 7f));
+                u.entry = new Bounds(new Vector3(0, 1.5f, w.z), new Vector3(w.hatch ? 2f : 3.2f, 3f, 1.3f)); u.outside = new Vector3(0, w.second ? 0.1f : Hat(foot.x, foot.z) - w.at.y + 0.1f, w.step); u.below = new Vector3(0, lo - w.at.y - 30f, w.z); Below(u);
             }
         }
 
@@ -128,11 +136,14 @@ namespace AscendantDao.EditorTools
             FindParts(); var run = SpotRuns().FirstOrDefault(r => r["spot"].AsString() == u.place); var room = AssetDatabase.LoadAssetAtPath<GameObject>(RoomDir + u.room.Substring(6) + ".prefab"); if (run == null || run["changed"] == null || room == null) return; var plan = room.GetComponent<RoomPlan>();
             foreach (var j in run["changed"].Items)
             {
-                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; int k = plan.Named(id); if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
+                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = AnyPiece(j); int k = plan.Named(id); if (k < 0 && j["by"] != null) k = plan.Named(j["by"].AsString()); if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
                 var q = plan.places[k]; var root = new GameObject("Changed " + u.place + " " + id); root.transform.SetParent(u.transform, false); root.transform.localPosition = u.below + q.at; root.transform.localRotation = Quaternion.LookRotation(q.facing);
                 Come(root, v, root.transform.eulerAngles.y, u.place, id);
             }
         }
+
+        /// <summary>The kit's piece for a thing that comes and goes: any, not only the small ones.</summary>
+        static KitStreet.Variant AnyPiece(JsonValue j) { string model = j["model"] != null ? j["model"].AsString() : null; return model == null || kitVars == null ? null : kitVars.Find(v => v.name == model); }
 
         /// <summary>A piece of the kit that is there or not by what the player did.</summary>
         static GameObject Come(GameObject root, KitStreet.Variant v, float yaw, string place, string id)

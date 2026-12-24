@@ -234,7 +234,7 @@ namespace AscendantDao.EditorTools
             int eased = 0, raised = 0, stepped = 0, gates = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null || k.v != null && k.v.kit == "land") continue; // a great hall stands on a terrace and steps of its own
+                if (OpenOf(k) == null || k.v != null && k.v.kit == "land" || k.f.aloft) continue; // a great hall stands on a terrace and steps of its own
                 float street = InCity(k.f.c) ? 0.5f : 0.75f; // outside the wall a trodden path to a door (HousePaths) is levelled with the rest
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk);
                 var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x); float x = DoorX(k), was = k.at.y; bool did = false;
@@ -273,14 +273,14 @@ namespace AscendantDao.EditorTools
             int gated = 0;
             foreach (var k in kitPicks)
             {
-                if (k.v == null || k.v.kit != "gate") continue;
+                if (k.v == null || k.v.kit != "gate" || k.f.aloft) continue;
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw);
                 if (StepsDown(k.f.c + n * hd, n, k.yaw, k.at.y, (k.v.wealth == 2 ? 1.55f : 0.95f) * k.sz, 2.2f, 0.13f)) gated++;
             }
             // And a great building's door at the street (a city gate's guardroom), where the street lies lower than one can step.
             foreach (var k in kitPicks)
             {
-                var great = OpenOf(k); if (!Deep(great)) continue; var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x) * (k.mirror ? -1f : 1f);
+                var great = OpenOf(k); if (!Deep(great) || k.f.aloft) continue; var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x) * (k.mirror ? -1f : 1f);
                 foreach (var s in great.sockets.insides)
                 {
                     if (!HasDoors(s)) continue;

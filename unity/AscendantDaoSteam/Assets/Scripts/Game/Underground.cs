@@ -35,6 +35,8 @@ namespace AscendantDao.Game
         public bool stone;
         /// <summary>There is no way in until this, which comes by what the player did (Changed.cs), is there.</summary>
         public string when = "";
+        /// <summary>Another way into what has one already: nobody is sent to it.</summary>
+        public bool second;
 
         const float Reach = 45f, Fade = 0.35f, Sight = 90f;
         ResourceRequest coming;

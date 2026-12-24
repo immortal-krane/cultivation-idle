@@ -128,6 +128,7 @@ namespace AscendantDao.EditorTools
             var kit = JsonUtility.FromJson<KitJson>(File.ReadAllText(json));
             foreach (var v in kit.variants)
             {
+                if (v.sockets != null && v.sockets.points != null) foreach (var q in v.sockets.points) if (q.at != null && q.at.Length > 2) { q.x = q.at[0]; q.y = q.at[1]; q.z = q.at[2]; }
                 var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Models + v.name + ".glb");
                 if (asset == null) { report.Add("missing model " + v.name); continue; }
                 list.Add(new Variant { name = v.name, kit = v.kit, w = v.w, d = v.d, wealth = v.wealth, storeys = v.storeys, asset = asset,
@@ -146,7 +147,7 @@ namespace AscendantDao.EditorTools
 
         [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; /* named places on it, for people, seats, lamps, ropes and moving parts (LandParts.cs) */ public KitPoint[] points; /* what can be used on it or in the room */ public KitThing[] things; }
         /// <summary>`face`: as a KitWay's. A seat's point is where one sits, a rope's where it is made fast, a wheel's its axle.</summary>
-        [System.Serializable] internal sealed class KitPoint { public string name; public float x, y, z, face; }
+        [System.Serializable] internal sealed class KitPoint { public string name; public float x, y, z, face; /* the later sets write it so, and `stand`: where the feet go */ public float[] at, stand; }
         /// <summary>`at`: the thing itself; `stand`: where the feet go; `face`: the way one looks then, as a spot's.</summary>
         [System.Serializable] internal sealed class KitThing { public string id, verb; public float[] at, stand; public float face; }
         static Dictionary<string, JsonValue> nested; static System.DateTime nestedOf;

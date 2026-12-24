@@ -43,7 +43,7 @@ namespace AscendantDao.EditorTools
                 {
                     var twice = e["places"] == null ? null : e["places"].Items.Find(j => seen.Contains(j["id"].AsString())); if (twice != null) { said.Items.Add(JsonValue.Of(key + ": left out, the land has a place called " + twice["id"].AsString())); continue; }
                     if (e["places"] != null) foreach (var j in e["places"].Items) seen.Add(j["id"].AsString());
-                    Waiting(key, p, e); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
+                    Waiting(key, p, e); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings", "trunks" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
                     if (e["roads"] != null) foreach (var r in e["roads"].Items) { var kinds = plan["roads"]["kinds"]; if (kinds[r["kind"].AsString()] == null) said.Items.Add(JsonValue.Of(key + ": no road of kind " + r["kind"].AsString() + " here")); else plan["roads"]["list"].Items.Add(r); }
                 }
                 joined.Items.Add(p);
@@ -187,11 +187,11 @@ namespace AscendantDao.EditorTools
                     if (way != null && way.Items.Count > 1)
                     {
                         // Along it and back: the round has to close.
-                        var pts = new List<Vector3>(); foreach (var q in way.Items) pts.Add(OnGround(U(EN(q)), up)); for (int i = pts.Count - 2; i >= 0; i--) pts.Add(pts[i]);
+                        var pts = new List<Vector3>(); foreach (var q in way.Items) pts.Add(OnFloor(U(EN(q)), up)); for (int i = pts.Count - 2; i >= 0; i--) pts.Add(pts[i]);
                         AddPerson(look, Crowd.Act.Stroll, rnd, 0f, from, until, false, Often(pts)); continue;
                     }
                     if (j["at"] == null) continue; var act = does == "sits" ? Crowd.Act.Sit : does == "kneels" ? Crowd.Act.Crouch : does == "works" ? Crowd.Act.Lift : does == "drills" ? Crowd.Act.Drill : Crowd.Act.Wait;
-                    AddPerson(look, act, rnd, Num(j, "facing", 0f) + 180f, from, until, false, OnGround(U(EN(j["at"])), up));
+                    AddPerson(look, act, rnd, Num(j, "facing", 0f) + 180f, from, until, false, OnFloor(U(EN(j["at"])), up));
                     if (act == Crowd.Act.Drill) { if (drill < 0) drill = folk.Count - 1; var one = folk[folk.Count - 1]; one.with = drill; folk[folk.Count - 1] = one; } // all by the first one's count
                 }
             }
@@ -208,10 +208,10 @@ namespace AscendantDao.EditorTools
                 foreach (var j in run["changed"].Items)
                 {
                     if (j["inside"] != null) continue; /* Below */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
-                    var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; bool made = v == null && j["model"] == null && (kind == "smoke" || kind == "light" || kind == "door"); if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
+                    var v = AnyPiece(j); bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
                     var root = new GameObject("Changed " + id); root.transform.position = new Vector3(c.x, y, c.y);
-                    if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; continue; }
+                    if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; by.up = Num(j, "up", 0f); continue; }
                     var go = Come(root, v, Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); // it comes and goes
                     if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings
                 }

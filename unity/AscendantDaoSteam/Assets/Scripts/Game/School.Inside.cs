@@ -54,7 +54,7 @@ namespace AscendantDao.Game
         {
             if (m.inside.Length == 0) return;
             if (Under == m.inside) { if (m.within) return; float yaw; string act; Vector3 at; if (!Spot(m.id, out at, out yaw, out act)) return; m.at = at; if (float.IsNaN(m.yaw)) m.yaw = yaw; m.within = true; return; }
-            m.within = false; foreach (var u in Underground.All) if (u.place == m.inside) { m.at = u.Mouth; return; }
+            m.within = false; foreach (var u in Underground.All) if (u.place == m.inside && !u.second) { m.at = u.Mouth; return; }
         }
 
         internal static void Put(Mark m) { Within(m); }

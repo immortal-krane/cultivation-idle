@@ -59,7 +59,7 @@ The layouts of 24 December, 07:47, have marks with `ring`, `wrong`, `zone`, `wai
 - `rides: [{ id, kind: "lift" | "sled" | "cable", name, line: [[e, n], ...], up: [0, 14], seconds: 8, back: true }]`; `name` is the line
   at the foot of the screen. An end with `up` needs a floor there
 - a thing: `facing`, for a seat. Without it one faces the middle of the place
-- `changed`: a `model` (a prop of the kit), `facing`, `up`, `on: "water"`. 61 of the 130 in the layouts have one; the rest are not put down
+- `changed`: a `model` (any piece of the kit), `facing`, `up`, `on: "water"`, or a `kind` ("Last piece" says which are shown)
 - the plan of a land: `landings: [{ id, name, at, facing }]` for one's own boat, besides its `ferries`
 
 ## Asked of the engine
@@ -221,12 +221,40 @@ Also by writing alone. Core, Game and Editor compile outside Unity. **Nothing he
 | `School.Inside.cs` | People, things and marks that are `inside`, by the names of the cavern's spots. Tells the engine once when a place is walked into |
 | `Editor/LandInsides.cs` | The way down to `cavern_<place>`: the mouth that stands there, else cellar doors by the house, else a stair on the nearest firm ground. Also the days' people and things (`run.events` of the layout) |
 | `MapScreen.Places.cs` | Known, heard, guessed (a patch 250 m round, its middle up to 150 m off), the six signs, the card |
-| `Changed.cs` | `kind` smoke, light and door need no model. The other kinds stay in the report, `NOT PUT DOWN` |
+| `Changed.cs` | `kind` smoke, light and door need no model (more in "Last piece"). The rest stay in the report, `NOT PUT DOWN` |
 | `Pit.cs`, `KitStreet.cs` | The ground is dug out under `openGrave`; clear glass for `whiskerGlass` and `glassBedPanes` |
 
-- The layouts of 08:52 have `inside`, `events` and `kind`, in the shape this reads. The kit has none of the new caverns yet
-- `caveMouth`, `tunnelMouth` and `barrowMound` have no model: the kit's den, mine mouth and hermit's cave stand in for them (`Instead`)
+- The layouts of 08:52 have `inside`, `events` and `kind`, in the shape this reads. The new caverns are in the kit only after the next set build
+- `caveMouth`, `tunnelMouth` and `barrowMound`, where a layout names one and the kit has no model of it: the kit's den, mine mouth and hermit's cave stand in for them (`Instead`)
 - `towerStumpOpen` gets a dark floor just over the ground instead of a hole, and is a way down only once it is shown
 - A name the cavern has no spot for goes where a crowd may stand, and is told once in the log
 - The people of a day are only as good as the engine's word: whoever it does not name that day is not there
 - A counter, a stove or a bed is taken for what its mark says. Which shelf is the backroom is a guess (the table `Means`)
+
+## Last piece (24 December)
+
+By writing alone, like the rest. Core, Game and Editor compile outside Unity. **Nothing here has been built, seen or played.**
+
+- **In the trees** (`Editor/LandTrees.cs`): a place's `y` is its floor. 2.5 m or more over the ground it is `aloft`, and the ground, steps and
+  foundations under it are let be. Each of the `trunks` gets a giant jungle tree 22 to 32 m high. Nameless people with an `up` stand on the
+  nearest floor; named people, things and marks find it by a ray as before, now from high enough for the watch at 25.5 m. The ways up are the
+  two lifts of the layouts and the stair inside `upperTreeMarket`. Look at: trunk against deck opening, and branches of the wood in the houses
+- **`changed`**: any piece of the kit, on the ground and below it. Kinds shown now: `smoke`, `smokeOff`, `light`, `door`, `water` (a pool,
+  with a fall into it where it has an `up`), `ground` (raked). Below ground `by` names the spot. Not shown, 12 things: `gone` (boothFourEmpty,
+  maskGone, emptyStore, outerEmpty, jarTaken: the thing taken away has no piece of its own to hide), `people` (dogsAtEase, dogsOnWatch,
+  dogsByYou, politeDisciples), `roof` (roofMended), `moved` (gongMoved: no gong is laid out), `small` (handOnWall, a picture)
+- The barrow that floats does not shift (`moves`: mooredLastLight, mooredEelward, mooredOpen). Its door, its people and its marks would
+  have to go with it, or they stay behind on the water
+- **Points** written as `at` and `stand` are read. A person, a thing or a mark goes to `stand`, a rope or a moving part to `at`
+- **`downBest`**: a second way into Roofs Below, a stone frame on the lamp roof. Its height is the roof's own (`moor`), not the layout's guess
+  at the lake's depth. One comes out where one went in. Marks still send people to the stair on the shore
+- **Props** as posts and as places: not refused for standing close, on the ground where there is no water, at their true height
+
+### What the ground still wants
+
+- diggersCamp: `mounds` can dig, when `level` is under the ground. For example `{ "at": [7505.1, -2699.8], "radius": 2.5, "level": 25,
+  "ease": 1.5 }`, last in the layout's `mounds` (the floor there is about 30). It needs its ride in the same change, or one falls in and
+  cannot climb out. The layout has neither, so there is no pit yet
+- greenEye: `mounds` could dig the basin, but no line of a region's plan holds still water (`canals` makes stone quays). Missing:
+  `"ponds": [{ "at": [e, n], "radius": 45, "level": m, "depth": m }]`, read just after `Mounds()`. The other way is a lake in `mortal.json`,
+  which means making the whole rough world again

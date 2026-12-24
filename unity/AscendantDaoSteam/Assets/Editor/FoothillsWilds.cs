@@ -250,6 +250,7 @@ namespace AscendantDao.EditorTools
             int ring = RingTrees(rnd);
             Views(road, water, built);
             BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
+            Trunks(rnd); // LandTrees.cs: only of the new places
             ShowFaces();
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");

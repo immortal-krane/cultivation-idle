@@ -117,10 +117,10 @@ namespace AscendantDao.EditorTools
             foreach (var j in list.Items)
             {
                 string model = j["model"].AsString(); var v = kitVars.Find(o => o.name == model); if (v == null) { report.Add("    no model on posts: " + model); continue; }
-                var c = U(EN(j["at"])); float to = Num(j, "facing", 180) * Mathf.Deg2Rad, level = waterAt[Cell(c.x, c.y)]; if (float.IsNaN(level)) level = SeaLevel;
+                var c = U(EN(j["at"])); float to = Num(j, "facing", 180) * Mathf.Deg2Rad, level = waterAt[Cell(c.x, c.y)]; bool prop = j["prop"] != null && j["prop"].Bool; if (float.IsNaN(level)) level = prop ? Hat(c.x, c.y) : SeaLevel;
                 var front = new Vector2(-Mathf.Sin(to), -Mathf.Cos(to)); // a bearing, turned into Unity's way round
-                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 4f, roof = 2f, cat = "shrine", face = 1, fixedY = true, model = Drawn + model, y = level + Num(j, "over", 0) };
-                var hit = feet.Find(q => Overlap(f, q, 1f)); if (hit != null) { report.Add("    no room on the water for " + model + " at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N"); continue; }
+                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 4f, roof = 2f, cat = "shrine", face = 1, fixedY = true, model = Drawn + model, y = level + Num(j, "over", 0) + Num(j, "up", 0) };
+                var hit = feet.Find(q => Overlap(f, q, 1f)); if (hit != null && !prop && j["up"] == null) { report.Add("    no room on the water for " + model + " at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N"); continue; }
                 feet.Add(f); onPosts.Add(f); if (j["id"] != null) Put(j["id"].AsString(), j["name"].AsString(), f, front);
             }
         }

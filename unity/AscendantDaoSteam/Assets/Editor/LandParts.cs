@@ -30,10 +30,10 @@ namespace AscendantDao.EditorTools
         static float Level2(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
         static void Unmade(string model) { int n; unmade.TryGetValue(model, out n); unmade[model] = n + 1; }
 
-        /// <summary>A point of a piece as it stands in the world, and the way it faces.</summary>
-        static Vector3 PointAt(KitPick p, KitStreet.KitPoint q, out float yaw)
+        /// <summary>A point of a piece as it stands in the world, and the way it faces. `feet`: where one stands to be at it, where the piece says.</summary>
+        static Vector3 PointAt(KitPick p, KitStreet.KitPoint q, out float yaw, bool feet = false)
         {
-            float f = q.face * Mathf.Deg2Rad; var way = Quaternion.Euler(0, p.yaw, 0) * new Vector3((p.mirror ? 1f : -1f) * Mathf.Sin(f), 0, Mathf.Cos(f)); yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg; return OfPick(p, q.x, q.y, q.z);
+            float f = q.face * Mathf.Deg2Rad; var way = Quaternion.Euler(0, p.yaw, 0) * new Vector3((p.mirror ? 1f : -1f) * Mathf.Sin(f), 0, Mathf.Cos(f)); yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg; return feet && q.stand != null && q.stand.Length > 2 ? OfPick(p, q.stand[0], q.stand[1], q.stand[2]) : OfPick(p, q.x, q.y, q.z);
         }
         static Vector3 OfPick(KitPick p, float x, float y, float z) { return Matrix4x4.TRS(p.at, Quaternion.Euler(0, p.yaw, 0), new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz)).MultiplyPoint3x4(ToUnity(x, y, z)); }
         static KitStreet.KitPoint PointOf(KitStreet.Variant v, string name) { return v.sockets == null || v.sockets.points == null ? null : System.Array.Find(v.sockets.points, q => q.name == name); }
@@ -55,37 +55,37 @@ namespace AscendantDao.EditorTools
             if (j.IsObject) foreach (string k in j.Keys.ToList()) { if (IsPoint(j[k]) || j[k].IsArray && j[k].Items.Exists(IsPoint)) j.Remove(k); else Strip(j[k]); }
             else if (j.IsArray) { j.Items.RemoveAll(q => q.IsObject && (IsPoint(q["at"]) || q["line"] != null && q["line"].IsArray && q["line"].Items.Exists(IsPoint))); foreach (var q in j.Items) Strip(q); }
         }
-        static void Points(JsonValue j, string id, Vector3 middle)
+        static void Points(JsonValue j, string id, Vector3 middle, bool feet = true)
         {
-            if (j.IsArray) { foreach (var q in j.Items) Points(q, id, middle); return; }
+            if (j.IsArray) { foreach (var q in j.Items) Points(q, id, middle, feet); return; }
             if (!j.IsObject) return;
             foreach (string k in j.Keys.ToList())
             {
                 var v = j[k]; Vector3 at; float yaw;
                 if (IsPoint(v))
                 {
-                    if (!Find(v, id, middle, out at, out yaw)) { j.Remove(k); continue; }
+                    if (!Find(v, id, middle, feet && k == "at", out at, out yaw)) { j.Remove(k); continue; }
                     j[k] = Pair(at); if (k != "at") j[k].Items.Add(JsonValue.Of(System.Math.Round(at.y - Hat(at.x, at.z), 2))); /* the end of a rope, or where a part goes: with its height */ if (k == "at") { if (j["up"] == null) j["up"] = JsonValue.Of(System.Math.Round(Mathf.Max(0f, at.y - Hat(at.x, at.z)), 2)); if (j["facing"] == null) j["facing"] = JsonValue.Of(System.Math.Round(Mathf.Repeat(yaw + 180f, 360f), 1)); }
                 }
                 else if (v.IsArray && v.Items.Exists(IsPoint))
                 {
                     // A way or a line, some of it by points. A ride has a height for each; a way has one for all, which stays the plan's.
                     var ups = new List<float>(); for (int i = 0; i < v.Items.Count; i++) ups.Add(j["up"] != null && j["up"].IsArray && i < j["up"].Items.Count ? (float)j["up"].Items[i].Number : 0f);
-                    for (int i = 0; i < v.Items.Count; i++) if (IsPoint(v.Items[i])) { if (!Find(v.Items[i], id, middle, out at, out yaw)) { v.Items.RemoveAt(i); ups.RemoveAt(i--); continue; } v.Items[i] = Pair(at); ups[i] = Mathf.Max(0f, at.y - Hat(at.x, at.z)); }
+                    for (int i = 0; i < v.Items.Count; i++) if (IsPoint(v.Items[i])) { if (!Find(v.Items[i], id, middle, feet, out at, out yaw)) { v.Items.RemoveAt(i); ups.RemoveAt(i--); continue; } v.Items[i] = Pair(at); ups[i] = Mathf.Max(0f, at.y - Hat(at.x, at.z)); }
                     if (k == "line") { var list = JsonValue.NewArray(); foreach (float u in ups) list.Items.Add(JsonValue.Of(System.Math.Round(u, 2))); j["up"] = list; }
                 }
-                else Points(v, id, middle);
+                else Points(v, id, middle, feet && k != "moves" && k != "ropes" && k != "rides" && k != "changed"); // a part of a machine is at the point itself, a person before it
             }
         }
         static JsonValue Pair(Vector3 at) { var a = JsonValue.NewArray(); a.Items.Add(JsonValue.Of(System.Math.Round(-at.x, 2))); a.Items.Add(JsonValue.Of(System.Math.Round(-at.z, 2))); return a; }
 
-        static bool Find(JsonValue j, string id, Vector3 middle, out Vector3 at, out float yaw)
+        static bool Find(JsonValue j, string id, Vector3 middle, bool feet, out Vector3 at, out float yaw)
         {
             string on = j["on"].AsString() ?? "", point = j["point"].AsString() ?? ""; int nth = (int)Num(j, "nth", 0f); at = Vector3.zero; yaw = 0f;
             var place = places.Find(p => p.id == on); var from = kitPicks.Where(p => p.v != null && (place != null ? p.f == place.foot : p.v.name == on)); if (middle != Vector3.zero) from = from.OrderBy(p => Level2(p.at, middle));
             var pick = from.Skip(nth).FirstOrDefault(); var q = pick != null ? PointOf(pick.v, point) : null;
             if (q == null) { report.Add("    " + id + ": " + (pick == null ? "no " + on + " stands" : on + " has no point " + point) + ": left out"); return false; }
-            at = PointAt(pick, q, out yaw); return true;
+            at = PointAt(pick, q, out yaw, feet); return true;
         }
 
         // ------------------------------------------------------------ what moves by itself

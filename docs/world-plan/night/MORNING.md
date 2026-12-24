@@ -44,6 +44,7 @@ Answer in the page (yes, or what to change) or just tell me. The tone of these f
 
 - 15 places have a way in that a slope or water cuts off, 54 stand on steep ground, 131 can only be reached by boat, by flight or with a new path ([LAYOUT.md](LAYOUT.md)).
 - The rooms of the new sect halls are drawn, but no list of them exists until the whole kit is built again.
+- Unity cannot show 12 of the things that change after a task yet, the floating barrow does not drift, and the Green Eye (Venom Jungle) and the diggers’ camp want a pond and a pit that the ground builder cannot make by itself.
 - The Sand Readers' Tower has no deck and no room inside yet, so its stars are looked at from the ground.
 - Two reviewers warned that the narrator keeps one wry tone over many towns. The speakers differ; the narrator does not much.
 - New people and creatures use the figures we have. A few would like their own; that costs Meshy credits, so I made none.
