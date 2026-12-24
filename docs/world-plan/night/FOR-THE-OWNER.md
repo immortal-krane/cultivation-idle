@@ -21,3 +21,8 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - Host Hui, Teacher Fei and some other names are new.
 - Two activities cross the border from Cloudpiercer's undercliff into Kunlun.
 - Left out: a choice at the Night Winch that touches karma, a forging bench at Unsworn House, storms (these lands have only snow and clear skies).
+
+## Venom Jungle and Blackwind Marsh
+- Two activities cost a little karma, and say so first: wading the Rustwater, and the steps of the Blood Pool.
+- The raft of the poison eaters teaches the antidote's recipe.
+- Left out: the empty house at Stubborn Hollow (one gets a place at the table), the eel market moving about, the boat without oars carrying the player away, silk at the house's price.

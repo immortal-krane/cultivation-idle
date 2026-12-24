@@ -413,7 +413,7 @@ Owner: [ ] yes  [ ] changes:
 She keeps the assay table, and the bucket.
 
 - *First:* Whose nephew are you? Never mind. I do not want to have to remember it.
-- *If you chose “Put it back where it came from” in “It was not lost”:* That ring of yours is back in the ground, then. I have had the hole marked “dug already”. It is not a lie. It is only out of date.
+- *If you chose “Put it back where it came from” in “It was not lost”:* That ring of yours is back in the ground, then. I have had the hole marked ‘dug already’. It is not a lie. It is only out of date.
 - *If you chose “Sell it to the buyer from the city” in “It was not lost”:* He came back, the city man. He had looked inside it after all. He wanted to know which hole. I said that we do not give refunds, and he said that it was not that.
 - *If you chose “Keep it” in “It was not lost”:* You are turning it again. No, I did not say anything.
 - **Ask about the Order of the Level Grave.** They take what we dig up and put it back, and we take it out again. Between the two of us that hillside has never been in better condition.
@@ -875,7 +875,7 @@ At dusk the wind comes over this slope from the Red Dust side, and there are nam
 He was only passing. That was four years ago. *16:00 to 20:00.*
 
 - *First:* I do the ones that begin with a cough. She cannot hear those.
-- *After 2 days of speaking with Yi Bing:* There is a man on the list with my name. The whole of it. The first time, I said “here”. I felt such a fool. He has not been called since.
+- *After 2 days of speaking with Yi Bing:* There is a man on the list with my name. The whole of it. The first time, I said ‘here’. I felt such a fool. He has not been called since.
 - *If you chose “Call out: “Here!”” in “The one who never answers”:* It goes quicker now. We are home in time for supper, and we do not know what to say to each other.
 
 **The one who never answers** (17:00 to 20:00, after “What the wind has on its list”, only once)
@@ -989,7 +989,7 @@ Tian Youliang ploughs, and every four paces the plough stops. “Last year we we
 She does the sums.
 
 - *First:* We have seed for one more year. I have not told the children, and they have not told me that they know.
-- *After “Clean water”:* I have sent word to Willowmere, where we had the seed from. I put “ten”, and then I thought that they would not believe it, and put “nine”.
+- *After “Clean water”:* I have sent word to Willowmere, where we had the seed from. I put ‘ten’, and then I thought that they would not believe it, and put ‘nine’.
 - *If you chose “Leave it where it is” in “It is not a bean”:* There is a fence round a flower. In my day it was the crop that had the fence.
 - *If you chose “Plant it where the soldier was” in “It is not a bean”:* It has taken very well there. We say good evening to it now, on the way in. It seemed rude not to.
 

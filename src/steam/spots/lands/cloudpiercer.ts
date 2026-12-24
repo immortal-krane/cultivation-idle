@@ -58,7 +58,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'lian', name: 'Old Lian', who: 'His boat goes over to Saltgrass.', look: 'fisherman', serves: ['ferry'],
         lines: [
           { says: 'Saltgrass, if the tide is with us. If it is not, Saltgrass, and you will get to know me.' },
-          { says: 'The Covenant people will ask what you would miss. Have an answer ready. I said “lunch” once, without thinking, and I had just had it.', when: [{ met: 'lian', days: 2 }] },
+          { says: 'The Covenant people will ask what you would miss. Have an answer ready. I said ‘lunch’ once, without thinking, and I had just had it.', when: [{ met: 'lian', days: 2 }] },
         ],
       },
       {
@@ -113,7 +113,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'jue', name: 'Brother Jue', who: 'He keeps the gate, the board and the guest house.', look: 'monk', offers: [id('stillrainMonastery', 'rain')], serves: ['bed'],
         lines: [
           { says: 'A guest’s cell has a bed, a blanket and a window. Do not lean out of the window. It is not a rule. It is only the window.' },
-          { says: 'Yesterday I had written “thread”, and at noon it turned. I had to go out and cross through it in front of everybody.', when: [{ did: id('stillrainMonastery', 'rain') }] },
+          { says: 'Yesterday I had written ‘thread’, and at noon it turned. I had to go out and cross through it in front of everybody.', when: [{ did: id('stillrainMonastery', 'rain') }] },
           { says: 'I left a line free for you on the board. Your sevens are nicer than mine.', when: [{ standing: 2 }] },
         ],
       },
@@ -270,7 +270,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'luo', name: 'Luo Shan', who: 'He has one arm in a sling.', look: 'townsman',
         lines: [
           { says: 'You bounce more than you would expect. The apes seemed quite surprised.' },
-          { says: 'She sent me a letter, the lady I let pass. From the top. It says “Thank you”. There was room for more.', when: [{ met: 'luo', days: 3 }] },
+          { says: 'She sent me a letter, the lady I let pass. From the top. It says ‘Thank you’. There was room for more.', when: [{ met: 'luo', days: 3 }] },
         ],
       },
       {
@@ -403,7 +403,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         asks: [
           { id: 'ladder', ask: 'Why does the ladder stop halfway?', says: 'I sawed off the lower half. A man had come up it to ask me whether he should marry. I told him to go down and ask her.' },
           { id: 'star', ask: 'What do the stars say about me?', says: 'That you are standing on an old woman’s roof in the middle of the night. They are very accurate. People come for the rest of it, and that is only their own voices with a good echo.', when: [{ met: 'yin', days: 2 }] },
-          { id: 'nine', ask: 'Does the Nine Star Pavilion want these?', says: 'They write every spring. They call me “honoured colleague” and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.', when: [{ did: id('starNeedle', 'ring') }] },
+          { id: 'nine', ask: 'Does the Nine Star Pavilion want these?', says: 'They write every spring. They call me ‘honoured colleague’ and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.', when: [{ did: id('starNeedle', 'ring') }] },
         ],
       },
     ],
@@ -564,7 +564,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'shitou', name: 'Shitou', who: 'He sits in the back row.', look: 'childBoy',
         lines: [
           { says: 'Did you know that the grey diver hides in the chest? It is geography.' },
-          { says: 'I am the teacher now on the days with an “s” in them. We are doing the queen’s relations.', when: [{ chose: id('undercliff', 'lesson'), as: 'back' }] },
+          { says: 'I am the teacher now on the days with an ‘s’ in them. We are doing the queen’s relations.', when: [{ chose: id('undercliff', 'lesson'), as: 'back' }] },
           { says: 'It is a river. I knew that it was a river. I liked it better when it was in the chest.', when: [{ chose: id('undercliff', 'lesson'), as: 'chalk' }] },
           { says: 'It is so quiet in there that you can hear yourself not knowing the answer.', when: [{ chose: id('undercliff', 'lesson'), as: 'inside' }] },
         ],

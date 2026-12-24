@@ -334,7 +334,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
         id: 'fei', name: 'Fei Zhen', who: 'She pours tea, and keeps the board of lights.', look: 'teaMaster', serves: ['teahouse'], offers: [`${L}:dryFoot.lights`],
         lines: [
           { says: 'Tea first. Then I shall tell you which of those lights would like to meet you.' },
-          { says: 'That “thank you” on the board has not dried. I have moved it nearer the stove.', when: [did('dryFoot.lights')] },
+          { says: 'That ‘thank you’ on the board has not dried. I have moved it nearer the stove.', when: [did('dryFoot.lights')] },
           { says: 'There were four false ones last night. I think that they come to see what we have drawn.', when: [did('dryFoot.lights'), days('fei', 3)] },
         ],
       },

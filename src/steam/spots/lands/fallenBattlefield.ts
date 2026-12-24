@@ -175,7 +175,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         id: 'ren', name: 'Old Ren', who: 'She keeps the assay table, and the bucket.', look: 'oldWoman', offers: [`${L}:pickersRow.mud`, `${L}:pickersRow.ring`],
         lines: [
           { says: 'Whose nephew are you? Never mind. I do not want to have to remember it.' },
-          { says: 'That ring of yours is back in the ground, then. I have had the hole marked “dug already”. It is not a lie. It is only out of date.', when: [chose('pickersRow.ring', 'back')] },
+          { says: 'That ring of yours is back in the ground, then. I have had the hole marked ‘dug already’. It is not a lie. It is only out of date.', when: [chose('pickersRow.ring', 'back')] },
           { says: 'He came back, the city man. He had looked inside it after all. He wanted to know which hole. I said that we do not give refunds, and he said that it was not that.', when: [chose('pickersRow.ring', 'sell')] },
           { says: 'You are turning it again. No, I did not say anything.', when: [chose('pickersRow.ring', 'keep')] },
         ],
@@ -338,7 +338,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         id: 'yi', name: 'Yi Bing', who: 'He was only passing. That was four years ago.', look: 'youthMale', hours: [16, 20], offers: [`${L}:rollCall.answer`],
         lines: [
           { says: 'I do the ones that begin with a cough. She cannot hear those.' },
-          { says: 'There is a man on the list with my name. The whole of it. The first time, I said “here”. I felt such a fool. He has not been called since.', when: [days('yi', 2)] },
+          { says: 'There is a man on the list with my name. The whole of it. The first time, I said ‘here’. I felt such a fool. He has not been called since.', when: [days('yi', 2)] },
           { says: 'It goes quicker now. We are home in time for supper, and we do not know what to say to each other.', when: [chose('rollCall.answer', 'here')] },
         ],
       },
@@ -391,7 +391,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         id: 'chun', name: 'Chun Niang', who: 'She does the sums.', look: 'townswoman', offers: [`${L}:secondPlanting.water`, `${L}:secondPlanting.flower`],
         lines: [
           { says: 'We have seed for one more year. I have not told the children, and they have not told me that they know.' },
-          { says: 'I have sent word to Willowmere, where we had the seed from. I put “ten”, and then I thought that they would not believe it, and put “nine”.', when: [did('secondPlanting.water')] },
+          { says: 'I have sent word to Willowmere, where we had the seed from. I put ‘ten’, and then I thought that they would not believe it, and put ‘nine’.', when: [did('secondPlanting.water')] },
           { says: 'There is a fence round a flower. In my day it was the crop that had the fence.', when: [chose('secondPlanting.flower', 'leave')] },
           { says: 'It has taken very well there. We say good evening to it now, on the way in. It seemed rude not to.', when: [chose('secondPlanting.flower', 'soldier')] },
         ],

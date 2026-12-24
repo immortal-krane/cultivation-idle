@@ -98,7 +98,7 @@ Before a ship of the Broken Oar sails, each hand says aloud what they would miss
 His boat goes over to Saltgrass.
 
 - *First:* Saltgrass, if the tide is with us. If it is not, Saltgrass, and you will get to know me.
-- *After 2 days of speaking with Old Lian:* The Covenant people will ask what you would miss. Have an answer ready. I said “lunch” once, without thinking, and I had just had it.
+- *After 2 days of speaking with Old Lian:* The Covenant people will ask what you would miss. Have an answer ready. I said ‘lunch’ once, without thinking, and I had just had it.
 
 *Opens:* the boats.
 
@@ -202,7 +202,7 @@ The upper cell has no lock. People have climbed up to it before now without aski
 He keeps the gate, the board and the guest house.
 
 - *First:* A guest’s cell has a bed, a blanket and a window. Do not lean out of the window. It is not a rule. It is only the window.
-- *After “Write up today’s rain”:* Yesterday I had written “thread”, and at noon it turned. I had to go out and cross through it in front of everybody.
+- *After “Write up today’s rain”:* Yesterday I had written ‘thread’, and at noon it turned. I had to go out and cross through it in front of everybody.
 - *When you are welcome here:* I left a line free for you on the board. Your sevens are nicer than mine.
 
 *Opens:* a bed for the night.
@@ -553,7 +553,7 @@ He came down four days ago.
 He has one arm in a sling.
 
 - *First:* You bounce more than you would expect. The apes seemed quite surprised.
-- *After 3 days of speaking with Luo Shan:* She sent me a letter, the lady I let pass. From the top. It says “Thank you”. There was room for more.
+- *After 3 days of speaking with Luo Shan:* She sent me a letter, the lady I let pass. From the top. It says ‘Thank you’. There was room for more.
 
 ### Brother Pu
 
@@ -1020,7 +1020,7 @@ She draws the stars, and sleeps by day. *18:00 to 06:00.*
 - *After “One star short”:* He leans to the left now, that man of yours. I have had the third star four nights running. I have sent him a pear.
 - **Why does the ladder stop halfway?** I sawed off the lower half. A man had come up it to ask me whether he should marry. I told him to go down and ask her.
 - **What do the stars say about me?** *(after 2 days of speaking with Watcher Yin)* That you are standing on an old woman’s roof in the middle of the night. They are very accurate. People come for the rest of it, and that is only their own voices with a good echo.
-- **Does the Nine Star Pavilion want these?** *(after “Hold the ring”)* They write every spring. They call me “honoured colleague” and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.
+- **Does the Nine Star Pavilion want these?** *(after “Hold the ring”)* They write every spring. They call me ‘honoured colleague’ and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.
 
 **Hold the ring** (from Core Formation, 20:00 to 04:00, when it is clear, once a day)
 
@@ -1465,7 +1465,7 @@ He minds the notice board.
 He sits in the back row.
 
 - *First:* Did you know that the grey diver hides in the chest? It is geography.
-- *If you chose “Let the back row teach it” in “The lesson at the back”:* I am the teacher now on the days with an “s” in them. We are doing the queen’s relations.
+- *If you chose “Let the back row teach it” in “The lesson at the back”:* I am the teacher now on the days with an ‘s’ in them. We are doing the queen’s relations.
 - *If you chose “Write it on the wall instead” in “The lesson at the back”:* It is a river. I knew that it was a river. I liked it better when it was in the chest.
 - *If you chose “Hold it in the sorting hall” in “The lesson at the back”:* It is so quiet in there that you can hear yourself not knowing the answer.
 

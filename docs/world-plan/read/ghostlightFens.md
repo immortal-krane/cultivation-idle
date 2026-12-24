@@ -733,7 +733,7 @@ A punter too. He disagrees.
 She pours tea, and keeps the board of lights.
 
 - *First:* Tea first. Then I shall tell you which of those lights would like to meet you.
-- *After “Which light is false”:* That “thank you” on the board has not dried. I have moved it nearer the stove.
+- *After “Which light is false”:* That ‘thank you’ on the board has not dried. I have moved it nearer the stove.
 - *After “Which light is false”, after 3 days of speaking with Fei Zhen:* There were four false ones last night. I think that they come to see what we have drawn.
 
 *Opens:* the teahouse.
