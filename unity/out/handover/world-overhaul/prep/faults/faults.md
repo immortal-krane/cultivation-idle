@@ -998,7 +998,7 @@ The very first mine after a start takes longer, as the code itself is made ready
 
 **Cleared by cleanup-1-4, 24 December** (by reading and its own sums on the three models), with `cavern-time.patch`. Its own run of the trial: shared mine 25 to 28 ms against 13 to 15. One thing to look for: a slanted sliver of bed or line where the rock steps, at a few spots in the shared mine. After the review only the patch's line ends changed, so that it touches its own lines and not the whole file; the code it leaves is the same.
 
-**The first draft's look, seen in the pack of 08:54:** good, the ore lies in the rock. Left to better: a few flat lumps lie bare, with no bed, and one lump in Gorgehead has its line over the ore. The sketches show the bare lumps in the third draft too.
+**The first draft's look, seen in the pack of 08:54:** good, the ore lies in the rock. Left to better: a few flat lumps lie bare, with no bed, and a few small lumps have their line over the ore. The sketches show the bare lumps in the third draft too.
 
 **To measure:** the time of `MineOre.Dress` in the editor, as for the first draft; and in the pack "set up in" from `cavern-time.patch`.
 **Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
