@@ -10,7 +10,7 @@ import { stepOf } from '../engine/systems/known';
 import { giveBlocker } from '../engine/systems/knownGive';
 import { button, came, type Button, type Came, type Near, type Page } from './page';
 import { TASK_BY_ID } from './tasks/list';
-import { begin, hand, inHand, isDone, partNow, press, putDown, report, whyNot, type Hand, type Told } from './tasks/run';
+import { begin, hand, inHand, isDone, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
 import type { Part, Task } from './tasks/types';
 
 /** The task and the hour. An hour the client does not give is none: nothing that asks for one can be begun. */
@@ -19,9 +19,8 @@ export function taskOf(id: string): { t: Task | undefined; hour: number } {
   const hour = h ? Number(h) : NaN;
   return { t: TASK_BY_ID.get(name), hour: hour >= 0 && hour <= 24 ? hour % 24 : NaN };
 }
-/** What a task that must be done first is called. An errand (doorLore.ts) is no task and has only its errand. */
-const titleOf = (id: string): string => TASK_BY_ID.get(id)?.title ?? 'do what they asked you for';
-const why = (s: GameState, t: Task, hour: number): string => whyNot(s, t, hour, titleOf);
+const find = (id: string): Task | undefined => TASK_BY_ID.get(id);
+const why = (s: GameState, t: Task, hour: number): string => whyNot(s, t, hour, find);
 
 export function taskNear(g: Game, id: string): Near {
   const { t, hour } = taskOf(id);
@@ -40,6 +39,9 @@ function partButtons(s: GameState, t: Task, p: Part): Button[] {
   return p.gives.map((gift, i) => { const no = giveBlocker(s, t.id, step, gift) ?? ''; return button(`give:${step}:${i}`, `Give ${gift.map((x) => `${x.qty} ${ITEMS[x.itemId].name}`).join(' and ')}`, no, !no); });
 }
 
+/** What gives today's answer away, for a guess that has such a thing. */
+const tellOf = (s: GameState, t: Task, p: Part): string[] => (p.is === 'guess' ? [p.among.find((x) => x.id === rightToday(s, t, p))?.tell ?? ''].filter(Boolean) : []);
+
 function progress(s: GameState, t: Task, p: Part, h: Hand): string[] {
   if (p.is === 'marks') return [`${h.did} of ${h.of} done.`, ...(h.seconds >= 0 ? [`${h.seconds} seconds left.`] : [])];
   if (p.is === 'solve') return [`${s.known.doing!.marks.length} of ${p.right.length} right so far.`];
@@ -53,7 +55,7 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
   const h = hand(s, t);
   if (h) {
     const p = t.parts[partNow(s, t)];
-    return { ...base, text: p.says ? [p.says] : t.asks, notes: progress(s, t, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
+    return { ...base, text: [...(p.says ? [p.says] : t.asks), ...tellOf(s, t, p)], notes: progress(s, t, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
   }
   const no = why(s, t, hour);
   const other = s.known.doing && TASK_BY_ID.get(s.known.doing.id);
@@ -84,7 +86,7 @@ export function taskPress(g: Game, id: string, pressed: string): Came {
   const [verb, a = '', b = ''] = pressed.split(':');
   if (verb === 'did') return came({ toast: report(g, t, a, hour).words });
   if (verb === 'begin') {
-    const no = inHand(g.state, t) ? '' : begin(g, t, hour, titleOf);
+    const no = inHand(g.state, t) ? '' : begin(g, t, hour, find);
     // What is done out in the world is best begun with the page gone; what is done on the page stays.
     const world = !no && t.parts[partNow(g.state, t)].is === 'marks';
     return came(no ? { toast: no, page: taskPage(g, t, hour) } : world ? { toast: t.parts[partNow(g.state, t)].says ?? t.asks[0] } : { page: taskPage(g, t, hour) });

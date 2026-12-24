@@ -154,6 +154,8 @@ describe('marks out in the world', () => {
     expect(near('trial.gated').under).toContain('wants');
     const s = state(); s.player.realm = 5; reopen(s);
     expect(near('trial.gated').under).toBe('First: A side.');
+    s.known.steps['trial.side'] = 1; reopen(s); // begun is not done
+    expect(near('trial.gated').under).toBe('First: A side.');
     s.known.steps['trial.side'] = 2; reopen(s);
     expect(near('trial.gated').under).toBe('');
   });

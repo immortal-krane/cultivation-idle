@@ -16,6 +16,8 @@ export interface Mark {
   hours?: Hours;
   /** Seconds that must have gone by since the mark before it, or since the part began: a cup drunk, a vat trodden. */
   after?: number;
+  /** What is told as it is reached, in place of the count. */
+  says?: string;
 }
 
 interface Shared {
@@ -41,8 +43,11 @@ export interface Marks extends Shared {
 export interface Choose extends Shared { is: 'choose'; options: { id: string; label: string; says?: string }[] }
 /** The right turns in the right order. A wrong one starts it over. */
 export interface Solve extends Shared { is: 'solve'; turns: { id: string; label: string }[]; right: string[]; wrong: string }
-/** Which of these is it today? Another one each day, and so many tries in a day. */
-export interface Guess extends Shared { is: 'guess'; among: { id: string; label: string }[]; tries: number; wrong: string }
+/**
+ * Which of these is it today? Another one each day, and so many tries in a day. `tell` is what gives it away: the right one's is
+ * shown, so that it can be thought about and learned. All of them have one, or none.
+ */
+export interface Guess extends Shared { is: 'guess'; among: { id: string; label: string; tell?: string }[]; tries: number; wrong: string }
 export interface Give extends Shared { is: 'give'; gives: Gift[][] }
 export type Part = Marks | Choose | Solve | Guess | Give;
 
