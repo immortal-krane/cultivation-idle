@@ -1,0 +1,133 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+index 8801e4e..20caab4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
+@@ -2,7 +2,8 @@
+ // in its walls: here every seam, and what lies in the carts, becomes an ore its land really gives (src/data/explore.ts), in the
+ // colours that ore has everywhere else (HandColours.cs). So that it is told from the rock by more than its colour, a seam lies in
+ // a bed of pale or dark stone, whichever stands out better from both (dark where the ore shines of itself), with a few faces that catch the light;
+-// what grows as crystals stands out in points. Nothing is built for it: it is done as the cavern comes in.
++// what grows as crystals stands out in points. The bed lies on the face of the rock and follows it, the lumps are let into it, and a dark line
++// runs where they come out, as the ink itself draws none for so small a step. Nothing is built for it: it is done as the cavern comes in.
+ using System.Collections.Generic;
+ using UnityEngine;
+ 
+@@ -32,9 +33,12 @@ namespace AscendantDao.Game
+         const float Near = 2.5f; // how far from where one stands to work a seam its lumps lie
+ 
+         /// <summary>A cavern's mesh without its lumps of ore, and the lumps, in the cavern's own frame.</summary>
+-        sealed class Split { public Mesh rest; public readonly List<Vector3[]> lumps = new List<Vector3[]>(); }
++        sealed class Split { public Mesh rest; public readonly List<Vector3[]> lumps = new List<Vector3[]>(); public Vector3[] rock; }
+         static readonly Dictionary<string, Split> splits = new Dictionary<string, Split>();
+ 
++        const string Line = "#0b0d0e"; // the ink's own colour
++        const int Sides = 14, Steps = 10; // how finely a lump's edge is felt out
++
+         /// <summary>The ore of a place in a cavern, by what the kit called its seam; null for what is no ore (Kunlun's quarry stone).</summary>
+         static string Of(string[] own, RoomPlan.Place p)
+         {
+@@ -70,7 +74,7 @@ namespace AscendantDao.Game
+             {
+                 string act = kv.Key; var lumps = kv.Value; var c = HandColours.Of[act]; bool shines = c[3].Length > 0; string bed = shines ? Dark : Bed(c[2], wall, lamp);
+                 var go = new GameObject("Ore " + act); go.transform.SetParent(plan.transform, false);
+-                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + act, h => Seam(h, lumps, c[0] == "crystal", HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)));
++                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("ore " + cavern + " " + land + " " + act, h => Seam(h, lumps, s.rock, wall.linear, c[0] == "crystal", HandMesh.Ink(c[2], shines ? 0.5f : 0f), HandMesh.Ink(bed)));
+                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = HandMesh.Paint; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                 if (shines) { block.Clear(); block.SetColor(HandMesh.Glow, HandMesh.Ink(c[3]) * Shine); r.SetPropertyBlock(block); }
+                 said.Add(act.Substring(5).Replace('_', ' '));
+@@ -99,7 +103,10 @@ namespace AscendantDao.Game
+                 }
+                 foreach (int from in starts) { var lump = new Vector3[Tris * 3]; for (int i = 0; i < lump.Length; i++) lump[i] = to.MultiplyPoint3x4(at[tri[from + i]]); s.lumps.Add(lump); }
+                 s.rest = Object.Instantiate(mesh); s.rest.name = mesh.name + " without its ore"; s.rest.SetTriangles(rest, part, false); s.rest.UploadMeshData(true);
+-                splits[key] = s; return s;
++                var rock = new List<Vector3>(); // the walls the seams lie in
++                for (int q = 0; q < mesh.subMeshCount && q < own.Length; q++)
++                    if (own[q] != null && own[q].HasProperty("_Floor") && own[q].GetFloat("_Floor") <= 0.5f) foreach (int v in mesh.GetTriangles(q)) rock.Add(to.MultiplyPoint3x4(at[v]));
++                s.rock = rock.ToArray(); splits[key] = s; return s;
+             }
+             return null;
+         }
+@@ -126,22 +133,78 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ what is put there instead
+ 
+-        static void Seam(HandMesh h, List<KeyValuePair<Vector3[], Vector3>> lumps, bool sharp, Color ore, Color bed)
++        static void Seam(HandMesh h, List<KeyValuePair<Vector3[], Vector3>> lumps, Vector3[] rock, Color wall, bool sharp, Color ore, Color bed)
+         {
+-            var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a;
++            var rnd = new System.Random(5); var light = Color.Lerp(ore, Color.white, 0.35f); light.a = ore.a; int nth = 0; var under = Color.Lerp(bed, wall, 0.2f); under.a = bed.a;
+             foreach (var one in lumps)
+             {
+                 var lump = one.Key; var c = Middle(lump); var into = one.Value; bool set = into != Vector3.zero; float deep = 0f;
+                 foreach (var p in lump) deep = Mathf.Max(deep, set ? Mathf.Abs(Vector3.Dot(p - c, into)) : p.y - c.y);
+-                // The bed: the same lump wider and not so thick, so that it shows all round and the ore stands out of it.
+-                if (set) for (int i = 0; i < lump.Length; i += 3) h.Tri(Flat(lump[i], c, into), Flat(lump[i + 1], c, into), Flat(lump[i + 2], c, into), bed * (0.88f + 0.24f * (float)rnd.NextDouble()));
++                if (set) { nth++; var held = Let(h, rnd, rock, lump, c, into, deep, nth, under); if (held != null) { lump = held; c = Middle(lump); } else set = false; }
++                // Where no rock was found behind it, the bed is the same lump wider and not so thick.
++                if (!set && into != Vector3.zero) for (int i = 0; i < lump.Length; i += 3) h.Tri(Flat(lump[i], c, into), Flat(lump[i + 1], c, into), Flat(lump[i + 2], c, into), bed * (0.88f + 0.24f * (float)rnd.NextDouble()));
+                 for (int i = 0; i < lump.Length; i += 3)
+                 {
+                     var shade = rnd.Next(7) == 0 ? light : ore * (0.88f + 0.24f * (float)rnd.NextDouble()); shade.a = ore.a;
+                     h.Tri(lump[i], lump[i + 1], lump[i + 2], shade);
+                 }
+-                if (sharp) for (int k = 0; k < 3; k++) Point(h, rnd, c, set ? -into : Vector3.up, deep, ore, light);
++                if (sharp) for (int k = 0; k < 3; k++) Point(h, rnd, c, into != Vector3.zero ? -into : Vector3.up, deep, ore, light);
++            }
++        }
++
++        /// <summary>A lump let into the rock so far that only its face stands out, with its bed and its line laid on the rock round it; null where there is no rock.</summary>
++        static Vector3[] Let(HandMesh h, System.Random rnd, Vector3[] rock, Vector3[] lump, Vector3 c, Vector3 into, float deep, int nth, Color bed)
++        {
++            var near = new List<Vector3>(); for (int i = 0; i < rock.Length; i += 3) if ((rock[i] - c).sqrMagnitude < 2.6f || (rock[i + 1] - c).sqrMagnitude < 2.6f || (rock[i + 2] - c).sqrMagnitude < 2.6f) { near.Add(rock[i]); near.Add(rock[i + 1]); near.Add(rock[i + 2]); }
++            var face = near.ToArray(); float mid; if (!Hit(c, into, face, out mid)) return null;
++            Vector3 u = Vector3.Cross(Vector3.up, into).normalized, v = Vector3.Cross(into, u); float wide = 0f; foreach (var p in lump) wide = Mathf.Max(wide, Vector3.ProjectOnPlane(p - c, into).magnitude);
++            float stands = mid + deep, sink = Mathf.Max(0f, stands - (0.08f + 0.35f * wide)); var now = new Vector3[lump.Length]; for (int i = 0; i < now.Length; i++) now[i] = lump[i] + into * sink;
++            if (stands < 0.03f) return now;
++            // How far out, each way, it still stands before the rock.
++            var reach = new float[Sides]; float most = 0f;
++            for (int i = 0; i < Sides; i++) for (int k = 1; k <= Steps; k++)
++                {
++                    float r = wide * k / Steps, f, o; var p = c + Way(u, v, i) * r; if (!Hit(p, into, now, out o)) continue;
++                    if (!Hit(p, into, face, out f)) f = mid; if (o < f - 0.018f) { reach[i] = r; most = r; }
++                }
++            if (most == 0f) return now;
++            Patch(h, rnd, face, c, into, u, v, mid, reach, 1.2f, 0.05f, 0.16f, 0.008f + nth * 0.0004f, bed); // a hair apart, so that two that meet do not flicker
++            Patch(h, rnd, face, c, into, u, v, mid, reach, 1f, 0.02f, 0f, 0.018f + nth * 0.0004f, HandMesh.Ink(Line));
++            return now;
++        }
++
++        static Vector3 Way(Vector3 u, Vector3 v, int i) { float s = i * Mathf.PI * 2f / Sides; return u * Mathf.Cos(s) + v * Mathf.Sin(s); }
++
++        /// <summary>A flat patch that follows the rock, its edge turned into it.</summary>
++        static void Patch(HandMesh h, System.Random rnd, Vector3[] face, Vector3 c, Vector3 into, Vector3 u, Vector3 v, float mid, float[] reach, float grow, float more, float rough, float lift, Color col)
++        {
++            var far = new float[Sides]; for (int i = 0; i < Sides; i++) far[i] = (reach[i] * grow + more) * (1f + rough * ((float)rnd.NextDouble() * 2f - 1f));
++            var ring = new Vector3[3, Sides];
++            for (int k = 0; k < 3; k++) for (int i = 0; i < Sides; i++)
++                {
++                    var p = c + Way(u, v, i) * (far[i] * (k == 0 ? 0.55f : k == 1 ? 1f : 1.1f)); float f; if (!Hit(p, into, face, out f)) f = mid;
++                    ring[k, i] = p + into * (Mathf.Clamp(f, mid - 0.3f, mid + 0.3f) - lift + (k == 2 ? 0.03f : 0f));
++                }
++            var top = c + into * (mid - lift);
++            for (int i = 0; i < Sides; i++)
++            {
++                int n = (i + 1) % Sides; var shade = col * (0.94f + 0.12f * (float)rnd.NextDouble()); shade.a = col.a;
++                h.Tri(top, ring[0, i], ring[0, n], shade); for (int k = 0; k < 2; k++) h.Quad(ring[k, i], ring[k + 1, i], ring[k + 1, n], ring[k, n], shade);
++            }
++        }
++
++        /// <summary>How far from `at`, along `into`, the first face lies that is met by somebody coming from a metre and a half before it.</summary>
++        static bool Hit(Vector3 at, Vector3 into, Vector3[] tri, out float far)
++        {
++            var from = at - into * 1.5f; float best = 3f; bool met = false;
++            for (int i = 0; i < tri.Length; i += 3)
++            {
++                Vector3 a = tri[i + 1] - tri[i], b = tri[i + 2] - tri[i], p = Vector3.Cross(into, b); float d = Vector3.Dot(a, p); if (Mathf.Abs(d) < 1e-9f) continue;
++                var s = from - tri[i]; float x = Vector3.Dot(s, p) / d; if (x < 0f || x > 1f) continue;
++                var q = Vector3.Cross(s, a); float y = Vector3.Dot(into, q) / d; if (y < 0f || x + y > 1f) continue;
++                float t = Vector3.Dot(b, q) / d; if (t > 0f && t < best) { best = t; met = true; }
+             }
++            far = best - 1.5f; return met;
+         }
+ 
+         static Vector3 Flat(Vector3 p, Vector3 c, Vector3 into) { var q = p - c; float a = Vector3.Dot(q, into); return c + into * (a * 0.6f) + (q - into * a) * 1.65f; }

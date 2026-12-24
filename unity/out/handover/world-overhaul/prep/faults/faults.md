@@ -49,6 +49,8 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
 | `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
+| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | after `mine-ore` (it is in), pack only |
+| `blade-line.patch` | The ink beside a thin drawn sword is in dashes | after `thin-blade` (it is in), pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
 | `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
@@ -955,3 +957,27 @@ Four faults named by a sub-agent, each looked for in B1's pictures and in the co
 If Mirage, Ember or Red Dust is dropped from B3a, and `materials` in `sets/redland.json` differs from before: put back the old `redland` files and leave the red gates for later. Cloudrest's gates can still go in.
 
 **Proof:** the same views as `b1/gates`: `gate-south-out` (arch down to the foot, the gilt board, no white beside the towers), `gate-south-side` and `gate-north-in`. And one of Cloudrest's gates from the road, to see that a land not built again has them with the right colours. By hand: along the top of a gate's wall, past the four new corners.
+
+## The thin sword's line without dashes: `blade-line.patch` (drafted 2026-12-24)
+**Seen** in B2's pack: `gaits-female-way-back-0` and `gaits-male-way-back-0`. The blade is one light line, the ink beside it is broken.
+
+**Cause.** The picture has four samples a point, and the ink is given the farthest of the four (Unity's `CopyDepthPass.hlsl`). A line a point and a half thick covers a whole point only here and there, and only there does the ink see it. The paper trial of `thin-blade` took the nearest of the four, so it promised a whole line. With the farthest it shows the same dashes as the game.
+
+**Change.** The blade brings its own line: drawn once more in the ink's colour, a point wider all round, right behind the steel. One file, `BladeLook.cs`; one more small draw while the sword is out. It uses `SeenFlat.shader`, which is already in the pack. The flying sword gets the line too.
+
+**Needs a pack only.** Tried on paper (`blade-line.png`: columns 1 and 3 as now, 2 and 4 with the patch): a whole line at 6 turns and slopes and 2 distances. Compiled in a private copy with Unity's compiler: 0 errors. **Not seen in the game.**
+**Proof after the pack:** the two pictures above; also `gaits-*-flight-3` (the line must not lie over the boots), and one with `-lighter`.
+
+## Ore let into the rock: `ore-in-the-rock.patch` (drafted 2026-12-24)
+**Seen** in B2's pack: `under-cloudpiercer-mine-1-ore` and `-2-ore`, `under-frostpeak-mine-1-ore`, `under-mirageSands-mine-2-ore`. The colours are right, but the seams look stuck on.
+
+**Cause.** The lumps are half sunk already (measured on the shared mine: most stand out 0 to 30 cm). What sticks out is the bed, a wider copy of each lump that stands before the wall like a slab. And the ink draws no line for so small a step.
+
+**Change.** The bed becomes a patch that lies on the rock and follows it, its edge turned in. A lump stands out by at most 8 cm and a third of its width. A thin dark line runs where it comes out of the rock. Colours, crystals, carts and heaps stay as they are. One file, `MineOre.cs`.
+
+**Needs a pack only**, no kit build. Drawn from the real mine model (`ore-in-the-rock.png`: columns 1 and 3 as now, 2 and 4 with the patch; `ore-in-the-rock-draw.py`). It is a sketch without the game's shaders. Compiled in a private copy: 0 errors. **Not seen in the game.** Gorgehead and the trenches have mines of their own shape and were not drawn. Kilnrow's clay is not touched: its lumps have no line, and that would need its own mend.
+
+**To measure:** the rock is felt out once, the first time a mine is entered: about 4 million small sums in the shared mine, while the screen is faded. Compare the longest frames of `-savecheck under` with B2's.
+**Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
+
+**Both:** each goes on today's files alone, and both together. They touch no file in common.
