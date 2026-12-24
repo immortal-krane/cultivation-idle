@@ -47,7 +47,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const more = morePlaces(), plan = json('places-words.json').words;
   const words = { ...Object.fromEntries(more.filter((p) => p.name).map((p) => [p.id, { name: p.name }])), ...plan };
   const nameOf = (all) => Object.fromEntries(Object.entries(all).map(([k, x]) => [k, x.name]));
-  const names = { items: nameOf(ITEMS), realms: REALMS.map((r) => r.name), daos: nameOf(DAOS), arts: nameOf(TECHNIQUES), sects: Object.fromEntries(SECTS.map((x) => [x.id, x.name])), ranks: SECT_RANKS.map((r) => r.name) };
+  const names = { items: nameOf(ITEMS), realms: REALMS.map((r) => r.name), daos: nameOf(DAOS), arts: nameOf(TECHNIQUES), sects: Object.fromEntries(SECTS.map((x) => [x.id, x.name])), ranks: SECT_RANKS.map((r) => r.name), lands: Object.fromEntries(REGIONS.map((r) => [r.id, r.name])) };
   const layer = await list.loadMore(), second = layer.flatMap((m) => m.more);
   const broken = [...drafts, ...layer].flatMap((d) => d.broken);
   /** Any definition of the second layer by its list and id, of a place or of a house; `lent` is a thing somebody lends. */

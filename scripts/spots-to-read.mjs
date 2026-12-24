@@ -154,18 +154,32 @@ export function landPage({ title, spots, tasks, places, words, names }) {
 
 const ACTS = {
   market: 'the town’s market', restaurant: 'the town’s kitchen', teahouse: 'the town’s teahouse', auction: 'the town’s auction', board: 'the request board', union: 'the trade union', merchant: 'the travelling merchant',
-  feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled',
+  feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled', heal: 'wounds seen to, for what the town’s doctor asks',
 };
+const OWN = { bag: 'your own ring', home: 'your own home', beast: 'your own beasts' };
 /** The page of what the things in ordinary buildings answer, one kind of building after another. */
 export function roomsPage(kinds, names = null, defsOf = () => ({})) {
-  const when = (l) => [l.known ? `once this town has known you for ${l.known} days` : '', l.hours ? hours(l.hours) : '', l.seasons ? `in ${l.seasons.join(' and ')}` : ''].filter(Boolean).join(', ');
+  const land = (x) => names?.lands?.[x] ?? x;
+  // A house of a kind may be called by several words; those the code knows are split into words for the page.
+  const only = (l) => [l.uses ? `only in ${l.uses.map((x) => x.replace(/([A-Z])/g, ' $1').toLowerCase()).join(', ')}` : '', l.lands ? `only in ${l.lands.map(land).join(', ')}` : ''];
+  const wants = (w) => (w ? ` *Needs ${[w.member !== undefined ? `a place in the sect that holds the land${w.member ? `, ${names?.ranks[w.member] ?? w.member} or higher` : ''}` : '', w.realm ? `the realm ${names?.realms?.[w.realm] ?? w.realm}` : '', w.known ? `that this town has known you for ${w.known} days` : ''].filter(Boolean).join(' and ')}. Until then:* ${w.not}` : '');
+  const goods = (g) => g.map(([id, n]) => `${n} ${names?.items[id] ?? id}`).join(' and ');
+  const when = (l) => [...only(l), l.known ? `once this town has known you for ${l.known} days` : '', l.hours ? hours(l.hours) : '', l.seasons ? `in ${l.seasons.join(' and ')}` : ''].filter(Boolean).join(', ');
   const act = (a) => {
+    const [first, ...rest] = bare(a), o = only(a).filter(Boolean).join(', ');
+    return [`${first}${o ? ` *(${o})*` : ''}${wants(a.wants)}`, ...rest];
+  };
+  const bare = (a) => {
     const named = (x) => (a.label ? `**${a.label}:** ${x}` : capital(x));
     if (a.is === 'use') return [`- ${a.label ? `**${a.label}:** ` : ''}${names ? moreWork(a.work, names.find, names) : a.work.is}`];
     if (a.is === 'sit') return [`- ${named(`you sit down and cultivate. ${a.says}`)}`];
     if (a.is === 'bench') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()}`)}`];
     if (a.is === 'books') return [`- ${named(a.book ? 'opens one of the game’s own books' : 'opens a shelf of the game’s own books')}`];
     if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
+    if (a.is === 'own') return [`- ${named(OWN[a.page])}`];
+    if (a.is === 'slip') return [`- ${named('one slip a day, one of these:')}`, ...a.slips.map((x) => `   - ${x}`)];
+    if (a.is === 'offer') return [`- ${named(`leave ${goods(a.goods)}, once a day. ${a.says}`)}`, `   - *Afterwards:* ${a.end}${a.gives && names ? ` *Gives:* ${names.gain(a.gives).join('; ')}.` : ''}`];
+    if (!ACTS[a.is]) throw new Error(`the page has no words for “${a.is}”`);
     return [`- ${named(ACTS[a.is])}`];
   };
   const out = [
@@ -177,7 +191,8 @@ export function roomsPage(kinds, names = null, defsOf = () => ({})) {
   for (const k of kinds) {
     out.push(`## ${k.name}`, '');
     for (const x of k.things) {
-      out.push(`### ${x.name}`, '', `*${dot(x.use)}*`, '');
+      const o = only(x).filter(Boolean).join(', ');
+      out.push(`### ${x.name}`, '', `*${dot(x.use)}${o ? ` ${capital(o)}.` : ''}*`, '');
       if (x.leave) out.push(`- *Until the town has known you for ${x.leave.days} days:* ${x.leave.not}`);
       for (const l of x.says) { const c = when(l); out.push(`- ${c ? `*${capital(c)}:* ` : ''}${l.says}`); }
       out.push('');
