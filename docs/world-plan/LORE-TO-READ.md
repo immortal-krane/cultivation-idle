@@ -1,6 +1,6 @@
 # Lore for you to read
 
-Draft of 2026-12-24. **The owner said yes to every entry on 2026-12-24.** The old sect stays nameless, and the lines in the plan that hinted at who killed it are struck. What is in the game so far is listed in progress.md.
+Draft of 2026-12-24. **The owner said yes to every entry on 2026-12-24**, all but the two under "Still to read" at the end, which were written later. The old sect stays nameless, and the lines in the plan that hinted at who killed it are struck. What is in the game so far is listed in progress.md.
 
 ## How to read it in ten minutes
 
@@ -927,3 +927,32 @@ Owner: [x] yes [ ] change:
 2. **The old sect’s name.** I left it blank, on the stone and everywhere else. Keep it blank, or do you have one?
 3. **The old woman of the ruins.** I left open who she is, and nobody in the sect knows either. Do you want to decide it yourself, or should it never be told?
 4. **What the errands pay.** The plan says a line in your book, regard and access, and no faster growth. Is that enough for you, or should they also give a few spirit stones?
+
+---
+
+# Still to read
+
+Written after your yes of 2026-12-24. Two errands you approved needed these lines. They are not in the game.
+
+## lamp.errand.nightflowers.answers
+
+He Anran asks what the night flowers smell like. You choose one:
+
+> “Like rain that has not reached the ground yet.”
+> “Like a lamp, just after it is put out.”
+> “Like cold water. I have thought about it, and it is cold water.”
+> “I can’t tell them from the ones picked by day.”
+
+Whichever you choose, she writes it down with the date and your name. “Ten answers. That one I believe.”
+
+Owner: [ ] yes [ ] change:
+
+## lamp.errand.roots.later
+
+What Luan Shuigen says when you pass him again, in this order, one on each later day. After the third he says no more about it.
+
+> “Your bed has done nothing yet. The others did nothing too, in their first week, and they did it worse.”
+> “Two shoots in your bed. I took my wife to see them. She counted three.”
+> “It is in flower. The young ones bow to it. I had a go myself, when nobody was about.”
+
+Owner: [ ] yes [ ] change:
