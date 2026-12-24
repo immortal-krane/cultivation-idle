@@ -20,7 +20,7 @@ A second helper, who had not written it, went over the code and the words. Every
 
 ## What only you can do
 
-**1. Read.** All of it together is about 460,000 words, far more than anybody should read at once. It can go in piece by piece, a place at a time. **Begin with [six scenes on one page](SIX-SCENES.md), about eight minutes**, which the owner asked for on 24 December: they settle whether the voice is right. After that, this hour:
+**1. Read.** All of it together is about 460,000 words, far more than anybody should read at once. It can go in piece by piece, a place at a time. The owner read [six scenes on one page](SIX-SCENES.md) on 24 December and said that **the voice is right**: the words stay as they are. **The first place to approve is [the Tipsy Heron](../TIPSY-HERON-TO-READ.md)**, about a quarter of an hour. After that:
 
 1. [Willowmere](../read/willowmere.md): the Tipsy Heron, then Low Water ("Raise one roof", "He counted them on the bank")
 2. [Azure Foothills](../read/azureFoothills.md): the goose drover, from "One goose short" to "At the last gate"
@@ -46,7 +46,7 @@ Answer in the page (yes, or what to change) or just tell me. The tone of these f
 - The rooms of the new sect halls are drawn, but no list of them exists until the whole kit is built again.
 - Unity cannot show 12 of the things that change after a task yet, the floating barrow does not drift, and the Green Eye (Venom Jungle) and the diggers’ camp want a pond and a pit that the ground builder cannot make by itself.
 - The Sand Readers' Tower has no deck and no room inside yet, so its stars are looked at from the ground.
-- Two reviewers warned that the narrator keeps one wry tone over many towns. The speakers differ; the narrator does not much.
+- Two reviewers warned that the narrator keeps one wry tone over many towns. The speakers differ; the narrator does not much. (Settled on 24 December: the owner likes the voice as it is.)
 - New people and creatures use the figures we have. A few would like their own; that costs Meshy credits, so I made none.
 - Your pictures (signs, paintings on walls, portraits) are blank panels.
 - Left out because the plan says to ask first: the Lamp Well.

@@ -6,7 +6,7 @@ What I would like to know is whether this sounds like your game. Look at the nar
 
 Tell me in chat, or write here:
 
-- The voice: [ ] yes  [ ] changes:
+- The voice: [x] yes, in chat on 24 December 2026  [ ] changes:
 - Scenes you did not like (numbers):
 
 Saying yes here puts nothing into the game. It tells me the voice is right for the rest, and each place still waits for its own yes.
