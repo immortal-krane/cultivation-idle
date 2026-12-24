@@ -32,7 +32,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | --- | --- | --- | --- | --- | --- |
 | Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
-| Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, `a7b1b0cb`); three lines of its check to mend | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
+| Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
 | Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written, its tests passed by its own notes; **not reviewed by me** | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck` | C1 |
 | Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
 | Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |

@@ -130,3 +130,5 @@ By reading, line against line with the draft before, and the catching up worked 
 3. **The post stands 30 m off, also past the 24.** If a house or a rise hides the animal there, moving it is right, yet the check says "GONE while in the picture", for it asks only about the picture's frame. Before the post goes up, look whether the line from the eye to both ends is free, and say LOOK if not.
 
 **Not proven by the check:** a real beast coming after a real call. Try it once by hand: call, walk into a hunting ground, and see the call end.
+
+**The check's three lines are mended (`6045795f`)** and compared: nothing else changed. Patches 5, 6 and 7 are cleared as of that commit, to go on in that order.
