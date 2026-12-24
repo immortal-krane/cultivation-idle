@@ -42,10 +42,10 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'towers', name: 'Six stumps of brick', use: 'Look into one', offers: [`${YONGSHA}.tower`], text: [
-        { says: ['They are waist high, and plugged with stones. A caravan has cut its name into one, and a joke. It is six hundred years old, and still quite funny.'] },
+        { says: ['They are waist high, and plugged with stones. A caravan has cut its name into one, and a joke. It is six hundred years old, and still funny.'] },
         { says: ['On one of the six the stone has been put aside. A little cool air comes up out of it, and a smell of onions.'], when: [{ did: `${YONGSHA}.tower` }] },
       ] },
-      { id: 'library', name: 'A shelf of the library', use: 'Take down a scroll', hidden: { until: [{ did: `${YONGSHA}.first` }] }, seat: 'A whole city’s sand hangs over you, and has not fallen for six hundred years. One can learn a good deal from the way it holds its breath.', text: [{ says: ['“On the Management of Heat.” “On the Management of Noise.” “On Neighbours.” The last is in four volumes.', 'In the back of the first somebody has scratched with a pin: “It is lovely and cool. I miss the swifts.”'] }] },
+      { id: 'library', name: 'A shelf of the library', use: 'Take down a scroll', hidden: { until: [{ did: `${YONGSHA}.first` }] }, seat: 'A whole city’s sand hangs over you. Now and then a few grains of it come down on the page, and you blow them off.', text: [{ says: ['“On the Management of Heat.” “On the Management of Noise.” “On Neighbours.” The last is in four volumes.', 'In the back of the first somebody has scratched with a pin: “It is lovely and cool. I miss the swifts.”'] }] },
       { id: 'cupboard', name: 'A cupboard in the guard room', use: 'Look at the shelf', hidden: { until: [{ did: `${YONGSHA}.first` }] }, text: [
         { says: ['Five black bowls stand in a row, and there is a ring in the dust where a sixth stood. In front of them is a slip: “One lent. To a gentleman who said that he was thirsty.”'] },
         { says: ['Six black bowls. The slip has been turned over. On the back is written “Returned”, in Chu Lan’s hand, with the date, or her best guess.'], when: [{ used: `${KILN}.talk` }] },
@@ -64,7 +64,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
       asks: [{ id: 'caravan', ask: 'Did a caravan ever come here?', says: 'Twelve camels. Lovely people. They sang. I told them, ‘It is only until sunset,’ and they said that they would just take the packs off.', when: [{ did: `${OASIS}.real` }] }],
     }],
     things: [
-      { id: 'post', name: 'A post with a tin cup', use: 'Read what is scratched on it', offers: [`${OASIS}.turn`], seat: 'You look at it, and you look away. It is a good place to learn how much of what you see you have brought with you.', text: [
+      { id: 'post', name: 'A post with a tin cup', use: 'Read what is scratched on it', offers: [`${OASIS}.turn`], seat: 'You look at the palms, and you look away, and you look again. They are a thumb’s breadth further to the left.', text: [
         { says: ['“Go on, then. But turn round at the flag.” Under it are a good many initials, and a drawing of a frog.', 'The cup is full.'] },
         { says: ['“Go on, then. But turn round at the flag.” And under it, scratched with the same nail: “He knew.”', 'An old skin is hanging next to the cup.'], when: [{ chose: `${OASIS}.follow`, as: 'skin' }] },
       ] },
@@ -105,7 +105,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'kiln', name: 'The kiln', use: 'Put your ear to the clay', offers: [`${KILN}.lesson`], text: [
-        { says: ['It is as warm as a cow. Somebody inside it is keeping quite still, so as not to disturb you while you listen.'] },
+        { says: ['It is as warm as a cow. Somebody inside it is keeping very still, so as not to disturb you while you listen.'] },
         { says: ['“Is it raining?” somebody asks at once.'], when: [{ chose: `${KILN}.lesson`, as: 'rain' }] },
         { says: ['Somebody inside it says your milk name, softly, to see how it sounds on this side of the wall.'], when: [{ chose: `${KILN}.lesson`, as: 'name' }] },
         { says: ['“And did they ever find the bell?” somebody asks. It takes you a moment. The bell was in the part about the goat.'], when: [{ chose: `${KILN}.lesson`, as: 'goat' }] },
@@ -139,7 +139,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
           { says: 'You may come in under. You may sit. We shall see about the tea.' },
           { says: 'Do you know what is the hardest thing to say in a desert? ‘No, we shall stop here.’ I have lost only two who would not hear it.', when: [{ met: 'whether', days: 2 }] },
           { says: 'You will have some tea. There, you see? I had settled that on the first day. I wished to find out whether you would ask.', when: [{ did: `${AWNING}.load` }] },
-          { says: 'I have been at this for forty years, and I ask a stranger, and what I felt was: how restful. I must remember not to do it again.', when: [{ did: `${AWNING}.whether` }] },
+          { says: 'I have been at this since I was a girl, and I ask a stranger, and what I felt was: how restful. I must remember not to do it again.', when: [{ did: `${AWNING}.whether` }] },
         ],
       },
       {
@@ -216,7 +216,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
       ],
       asks: [
         { id: 'truth', ask: 'When does the Sundial tell the truth?', says: 'Between the middle of the night and the time it takes to eat an egg. You can set your life by it then. You will find that it is somebody else’s life. But it is right.', when: [{ did: `${READER}.dial` }] },
-        { id: 'hermit', ask: 'Who was the hermit?', says: 'A man with a very bad cough and a very good hand at chess. He walked from one house to the next, losing. People were so pleased with him everywhere. I found out quite late what he had been doing.', when: [{ used: `${CELLAR}.chess` }] },
+        { id: 'hermit', ask: 'Who was the hermit?', says: 'A man with a very bad cough and a very good hand at chess. He walked from one house to the next, losing. People were so pleased with him everywhere. I found out too late what he had been doing.', when: [{ used: `${CELLAR}.chess` }] },
       ],
     }],
     things: [
@@ -303,7 +303,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
         { says: ['She opens one eye, and sees who it is. She goes on sleeping, rather more deeply than before.'], when: [{ did: `${FOXES}.word` }] },
         { says: ['She is asleep, with her paws crossed. On the horn of the saddle hangs a paper lantern as big as a plum. It has come a long way, and nobody here will say who brought it.', 'The small one behind her has been told not to look at it, and is looking at it.'], when: [{ used: `${L}:courtOfSmallFoxes.word` }] },
       ] },
-      { id: 'court', name: 'The court', use: 'Take your place', hidden: { until: [{ did: `${FOXES}.gift` }] }, offers: [`${FOXES}.hat`], seat: 'Nothing that you see here is so, and they all know it, and you know it, and are among friends. It is very restful.', text: [{ says: ['Forty foxes sit in rows by rank. Rank goes by hats. There is a general’s, two bonnets, a lampshade, and something that was a tea cosy.', 'They hunt nobody. They would like it to be said on the Glass Dunes, where people come with bows, that they had noticed.'] }] },
+      { id: 'court', name: 'The court', use: 'Take your place', hidden: { until: [{ did: `${FOXES}.gift` }] }, offers: [`${FOXES}.hat`], seat: 'Nothing that you see here is so, and everybody knows it. Somebody small has gone to sleep on your foot.', text: [{ says: ['Forty foxes sit in rows by rank. Rank goes by hats. There is a general’s, two bonnets, a lampshade, and something that was a tea cosy.', 'They hunt nobody. They would like it to be said on the Glass Dunes, where people come with bows, that they had noticed.'] }] },
     ],
   },
   {
@@ -329,7 +329,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'pipe', name: 'The pipe', use: 'Put your ear to it', text: [{ says: ['Knock, knock. Pause. Knock.', 'Pause.', 'Knock-knock-knock-knock-knock. You would say that that was laughing.'] }] },
-      { id: 'shrine', name: 'The shrine to the first digger', use: 'Sit down by the water', hidden: { until: [{ did: `${UNDER}.knock` }] }, seat: 'It goes by in the dark, cold and in no doubt at all. It came from the snow, and somebody will drink it tomorrow, and it does not know either of them.', text: [{ says: ['There is no statue. There is a short spade in a niche, and a hat. The spade is worn down to a spoon.'] }] },
+      { id: 'shrine', name: 'The shrine to the first digger', use: 'Sit down by the water', hidden: { until: [{ did: `${UNDER}.knock` }] }, seat: 'It goes by in the dark, very cold. Now and then there is a straw in it, or half a leaf, from up where it is day.', text: [{ says: ['There is no statue. There is a short spade in a niche, and a hat. The spade is worn down to a spoon.'] }] },
       { id: 'ladder', name: 'A ladder', use: 'Look at the ladder', hidden: { until: [{ did: `${UNDER}.which` }] }, text: [{ says: ['It is leaning beside the shaft, the old wood dark and one new rung in it. It was not there last week. Nobody has said a word about it. Nobody has knocked a word about it, either.'] }] },
     ],
     changed: [{ id: 'ladder', when: [{ did: `${UNDER}.which` }] }],

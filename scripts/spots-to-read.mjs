@@ -21,7 +21,7 @@ export const answered = (page) => /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|Whole land
 const clock = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const hours = (h) => `${clock(h[0])} to ${clock(h[1])}`;
 const capital = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-const small = (x) => x.replace(/^(The|An|A) /, (t) => t.toLowerCase());
+const small = (x) => x.replace(/^(The |An? (?=[a-z]))/, (t) => t.toLowerCase());
 const dot = (x) => (/[.!?”]$/.test(x) ? x : `${x}.`);
 const STANDING = ['a stranger', 'a known face', 'welcome', 'trusted', 'one of them'];
 const RANKS = ['nobody', 'Helper', 'Apprentice', 'Hand', 'Trusted Hand'];

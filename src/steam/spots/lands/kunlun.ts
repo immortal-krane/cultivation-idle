@@ -147,7 +147,7 @@ export const KUNLUN_SPOTS: Spot[] = [
         id: 'errand', name: 'The Book of the Errand', use: 'Read it', text: [{ says: [
           '“We were Pei, Shi, Luo, the two An and me. We sold thirty-nine of the jars, one at a time, on the road up and down this coast. It bought the first roof.”',
           '“We went up once to look. We did not find anybody. We shut such doors as there were. Pei turned the board over on to its face himself, and he said it was so that the rain should not get at the letters.”',
-          '“After that we did not go again. One can see it from the garden. We planted beans there, and they have done well, and they are quite tall.”',
+          '“After that we did not go again. One can see it from the garden. We planted beans there, and they have done well. They are tall by now.”',
         ] }],
       },
       { id: 'list', name: 'A planting list', use: 'Read the list', text: [{ says: ['It is for a garden under the south cliffs, where the sect grew its medicine. Six beds. “One, for fevers. Two, for bones. Three, for coughs. Four, for people who have come home. Five and six, whatever the cook wants.”', 'Four has been underlined. None of them has ever gone to look. It is a long way down, and somebody might have built on it.'] }] },
@@ -178,7 +178,7 @@ export const KUNLUN_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'goat', name: 'The goat', use: 'Look at the goat', text: [{ says: ['She is standing on the catalogue. She chews from left to right, like somebody reading, and now and then goes back.'] }, { says: ['She looks at the book you have with you, and then at you, and then at the book. She leaves it alone. You feel that a good deal has been said.'], when: [{ did: id('ropeBasketLibrary', 'second') }] }] },
+      { id: 'goat', name: 'The goat', use: 'Look at the goat', text: [{ says: ['She is standing on the catalogue. She chews from left to right, like somebody reading, and now and then goes back.'] }, { says: ['She looks at the book you have with you, and then at you, and then at the book. She leaves it alone, and eats the string.'], when: [{ did: id('ropeBasketLibrary', 'second') }] }] },
       { id: 'bees', name: 'On Keeping Bees Where There Are None', use: 'Read a page', text: [{ says: ['“First sit still in the place where the bees would be. Do this for a summer.”', '“You will not have any bees at the end of it. But you will know when they get up, and where the wind would trouble them, and what they would be cross about. If any should come after that, they will find somebody who expected them.”'] }] },
       { id: 'roads', name: 'A Short Way Round Kunlun', use: 'Read a page', text: [{ says: ['“From Seafoot go up. When you can no longer hear yourself, you have arrived.”', '“Ramstone: quarries, dust, good people, no hats. Hornfold: rams. Underfall: ask for the back room, it is dry. If anybody tells you of a ledge south of there where the birds sit, go and see it, and take off your shoes.”', 'On the last page: “I left out one house, north of the Halls. They asked me so politely.”'] }] },
       { id: 'seat', name: 'The window seat', use: 'Sit down by the window', text: [{ says: ['It has a view of nothing, on three sides. The basket hangs outside, and turns a little, with a cabbage in it.'] }], seat: 'Pages turn, and it is not always somebody who is turning them.' },
@@ -310,7 +310,7 @@ export const KUNLUN_SPOTS: Spot[] = [
     people: [],
     things: [
       { id: 'table', name: 'The tea table', use: 'Look at the table', offers: [id('sealedAbode', 'tea'), id('sealedAbode', 'second')], text: [{ says: ['One cup, hot. The steam goes straight up. There is a wind on this cliff that would take the ears off a ram, and it goes round.'] }, { says: ['Two cups. When you are away yours is kept upside down, against the dust. You can see that, because you have come a little early.'], when: [{ did: id('sealedAbode', 'second') }] }] },
-      { id: 'court', name: 'The court', use: 'Look about you', offers: [id('sealedAbode', 'tidied')], text: [{ says: ['Raked gravel, a lamp, a broom on a nail. Along the wall is a shelf for hats.', 'It is all so carefully put away that you begin to feel like something that has been left out.'] }, { says: ['Raked gravel, a lamp, a broom on a nail. On the shelf along the wall lies one hat.', 'You take it for his. Then you turn it round. It is the one that the wind had off you on the way up here, a good while ago, and it has been brushed.'], when: [{ used: `${LAND}:sealedAbode.second` }] }] },
+      { id: 'court', name: 'The court', use: 'Look about you', offers: [id('sealedAbode', 'tidied')], text: [{ says: ['Raked gravel, a lamp, a broom on a nail. Along the wall is a shelf for hats.', 'You wipe your boots, and then you look for somewhere to stand.'] }, { says: ['Raked gravel, a lamp, a broom on a nail. On the shelf along the wall lies one hat.', 'You take it for his. Then you turn it round. It is the one that the wind had off you on the way up here, a good while ago, and it has been brushed.'], when: [{ used: `${LAND}:sealedAbode.second` }] }] },
       { id: 'door', name: 'The door in the cliff', use: 'Look at the door', serves: ['realm'], opens: 'immortalCave', text: [{ says: ['A door without a handle. The stone round it is worn at one place, as high as a hip, as if somebody leaned there now and then to look at the weather. When it opens it does so for its own reasons, and you may go in.'] }] },
       { id: 'mat', name: 'The second mat', use: 'Sit down on your mat', hidden: { until: [{ did: id('sealedAbode', 'second') }] }, text: [{ says: ['It pricks a little less than last time. The view goes as far as the West Door, where a bit of grass is lying flat. You have the feeling that somebody would rather you did not bring that up.'] }], seat: 'You look at the view. It is a very good one for two.' },
     ],
@@ -401,7 +401,7 @@ export const KUNLUN_SPOTS: Spot[] = [
         lines: [
           { says: 'Do not step there. Or there. That was my breakfast, but never mind, step on it now that you have begun.' },
           { says: 'On the other days there is a heron. We have never met. He leaves a feather on the bench, and I leave him the small fish. I think of him as a colleague.', when: [{ met: 'xin', days: 2 }] },
-          { says: 'It was in the right place when I came. I had time to sit down, and I got quite cold.', when: [{ did: id('brineSpring', 'bench') }] },
+          { says: 'It was in the right place when I came. I had time to sit down, and I got cold.', when: [{ did: id('brineSpring', 'bench') }] },
         ],
         asks: [
           { id: 'blood', ask: 'Why is the grass red?', says: 'It is dragon blood grass, and in Dewfield they will tell you about the dragon. It is the iron in the salt water. I do not correct them. They pay more for the dragon.' },
@@ -410,7 +410,7 @@ export const KUNLUN_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'bench', name: 'The herbalist’s bench', use: 'Look at the bench', offers: [id('brineSpring', 'bench')], text: [{ says: ['Four legs, and each has a rim of salt at a different height. You could read off it where the spring was in any week of the year, if you had nothing else to do. Somebody has: there are dates.'] }] },
-      { id: 'spring', name: 'The two waters', use: 'Kneel down by the water', offers: [id('brineSpring', 'hands')], text: [{ says: ['One comes up clear and the other comes up a little clearer. The red grass leans over them both. On the plank a cutter from Stoneshelf has left his boots, side by side, and they have been full for some time.'] }], seat: 'With one ear you hear a stream, and with the other the sea, and both of them are about as wide as a plate.' },
+      { id: 'spring', name: 'The two waters', use: 'Kneel down by the water', offers: [id('brineSpring', 'hands')], text: [{ says: ['One comes up clear and the other comes up a little clearer. The red grass leans over them both. On the plank a cutter from Stoneshelf has left his boots, side by side, and they are full.'] }], seat: 'With one ear you hear a stream, and with the other the sea, and both of them are about as wide as a plate.' },
     ],
   },
 ];

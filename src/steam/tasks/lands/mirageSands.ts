@@ -64,12 +64,12 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     asks: ['Below the first street there is a second, with the mint on it, and guards. “They are only clay,” says Chu Anming, “but they were told to stop anybody who comes with a light. It was on account of thieves.” Nobody ever thought to tell them about lamp keepers. So go in the dark, along the wall with your left hand, and do not strike a flame until you are behind them.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('bottom', 'You blow out the lamp. It is darker than any night. You find the wall. It has a rail, at the right height, as smooth as a spoon.'),
-      { id: 'guard1', after: 8, says: 'Something is breathing dust, close to your right ear. It is a good deal taller than you.' },
+      { id: 'guard1', after: 8, says: 'Something is breathing dust, close to your right ear. It is much taller than you.' },
       { id: 'guard2', after: 8 },
       at('mint', 'The rail ends. You strike the flame. Six broad clay backs stand in front of you, and they are looking the other way.'),
       { id: 'lamps' },
-    ], spoilt: { lit: 'There is a scrape, all round you, like a great many chairs. A hand as big as a table takes the taper out of yours and pinches it. You are carried up the stair, quite gently, and put down. Begin again.' } }],
-    end: 'When the street is lit they turn round. You have the taper in your hand, and stand quite still. One after another they salute.',
+    ], spoilt: { lit: 'There is a scrape, all round you, like a great many chairs. A hand as big as a table takes the taper out of yours and pinches it. You are carried up the stair like a full bowl, and put down. Begin again.' } }],
+    end: 'When the street is lit they turn round. You have the taper in your hand, and stand still. One after another they salute.',
   },
 
   // ---- The Second Oasis
@@ -126,6 +126,14 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'ninth', label: 'The ninth chain', tell: 'Moths sit on the ninth. On none of the others. They like a thing that is warm.' },
     ] }],
     end: 'You wake him. He puts on his boots and goes and sits against that post with his back, until it is light. He has done so on more nights than he has slept.',
+    later: {
+      asks: ['“Once round,” says the elder Hao, and gives you the little hammer. “Strike, and listen. And if he pays you a compliment, you are deaf.”'],
+      ends: [
+        '“Good night,” says the kiln, as you hang up the hammer. The younger Hao looks hard at you, until he is sure that you have not answered.',
+        'Mrs Xi comes out in her nightshirt and chalks a cross on that post. There is half of an old cross under it.',
+        'The elder Hao goes and sits against that post, and is asleep again before you have hung up the hammer.',
+      ],
+    },
   },
   {
     id: `${KILN}.chain`, title: 'One link', land: L, sub: 'Mrs Xi, who has the forge', gives: { skill: 'forging' }, when: { realm: 2, hours: [6, 18], done: [`${KILN}.watch`] },
@@ -157,12 +165,20 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     asks: ['The camel is called Mother-in-Law. She will carry anything if it is done in the right order, and nothing at all if it is not. “Salt, both sides at once,” says Grandmother Whether. “Then the tent. Then you scratch her behind the left ear. Then the eggs. If you scratch her last she thinks that it was for the eggs, and lies down.”'],
     parts: [{ is: 'solve', says: 'She is chewing, and looking at a point above your head.', right: ['salt', 'tent', 'ear', 'eggs'], wrong: 'Mother-in-Law lies down. She does it in three stages, like a house. Everything has to come off again.', turns: [{ id: 'eggs', label: 'The eggs' }, { id: 'tent', label: 'The tent' }, { id: 'ear', label: 'Behind the left ear' }, { id: 'salt', label: 'The salt, both sides' }] }],
     end: 'She stands up: the back first, then the front, then, after a while, the expression. A child brings you a cup of milk. You are told not to ask whose.',
+    later: {
+      asks: ['Mother-in-Law has seen you, and has begun to chew the other way. “Salt, both sides,” says Grandmother Whether. “Tent. Left ear. Eggs. I mention it in case you had thought of something new.”'],
+      ends: [
+        'She stands up in three stages, and puts one foot on a word that Xiaoshu has just finished writing. It was ‘camel’.',
+        'She stands up. One of the eggs has a crack in it. Everybody agrees that it was like that.',
+        'She stands up, and walks off with your sleeve. You get most of it back.',
+      ],
+    },
   },
   {
     id: `${AWNING}.water`, title: 'Ask a camel', land: L, sub: 'Grandmother Where', when: { realm: 2, hours: [5, 11] },
     asks: ['“People dig where it is green,” says Grandmother Where, “and get a drink for one. You let out six camels, and sit down, and see who stops chewing.” She can do it with her eyes shut. She does it with her eyes shut because she is nearly blind. That is a secret, and the entire clan keeps it.'],
     parts: [
-      { is: 'guess', says: 'Six camels are standing about in the valley. Under which of them should one dig?', tries: 1, wrong: 'They dig down to the length of a spade. It is dry, and quite warm. The camel seems surprised that anybody should have paid attention. They will try again another morning.', among: [
+      { is: 'guess', says: 'Six camels are standing about in the valley. Under which of them should one dig?', tries: 1, wrong: 'They dig down to the length of a spade. It is dry, and warm. The camel seems surprised that anybody should have paid attention. They will try again another morning.', among: [
         { id: 'old', label: 'Mother-in-Law', tell: 'Five are looking at each other. Mother-in-Law has her lip out and is looking at her own feet, as if they had said something.' },
         { id: 'white', label: 'The white one', tell: 'The white one has knelt down. It is far too early to kneel. It lays its neck flat along the ground.' },
         { id: 'calf', label: 'The calf', tell: 'The calf has left its mother. It is pawing, not as they do in play, but on the same spot, again and again.' },
@@ -187,7 +203,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
   },
   {
     id: `${AWNING}.whether`, title: 'Whether', land: L, sub: 'All three grandmothers', when: { realm: 2, done: [`${AWNING}.stage`, `${AWNING}.water`] },
-    asks: ['One of them decides where, one of them when, and one of them whether. It has worked for forty years. Now a trading house in the city has offered them a good price to go by the same road, on the same day, every month. “Where” would not be needed any more, nor “when”. They have asked the only grown person here who is not related to anybody.'],
+    asks: ['One of them decides where, one of them when, and one of them whether. It has worked since they were girls. Now a trading house in the city has offered them a good price to go by the same road, on the same day, every month. “Where” would not be needed any more, nor “when”. They have asked the only grown person here who is not related to anybody.'],
     parts: [{ is: 'choose', says: 'Three old women are looking at you, or two of them are, and one is listening.', options: [
       { id: 'no', label: 'Turn it down', says: '“Good,” says Grandmother When. “I should have had to learn to knit.” Whether says nothing. Later you hear her counting something over, in salt. They will be short this year. She has the whole clan singing by nightfall.' },
       { id: 'yes', label: 'Take it, and let the two of them rest', says: 'They take it. For the first month it goes like a clock. In the second the well at the third stage is dry, and forty camels and one city clerk stand round it. Someone goes and wakes Grandmother Where. She has had her shoes on for two weeks.' },
@@ -208,6 +224,14 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'ninth', label: 'The ninth window', tell: 'In the ninth, somebody is standing in the garden and looking in at you. They have your coat on, and look much better rested.' },
     ] }],
     end: '“Yes,” says Brother Wuying. He does not take it down. He writes a small “no” on a slip of paper and puts it on the sill, and you both look through it a little longer.',
+    later: {
+      asks: ['“I have changed them round,” says Brother Wuying. “I was up half the night over it. Remember: not what is odd. What is too good.”'],
+      ends: [
+        '“Yes,” says Brother Wuying. “I was fond of that one.” He lays his small “no” on the sill.',
+        'The Abbot comes by, reads the slip that says “no”, and goes on looking through the window all the same.',
+        'He opens it, and there is the garden. The gardener looks up, and asks whether you would all mind not staring.',
+      ],
+    },
   },
   {
     id: `${GLASS}.fire`, title: 'A night with the furnace', land: L, sub: 'Abbot Kongping', gives: { insight: 'light' }, when: { realm: 2, hours: [18, 22] },
@@ -235,7 +259,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     asks: ['“At noon it is wrong,” says Ma Suyin of the Dead King’s Sundial. “Everybody knows that. It has been wrong by the same amount for a thousand years. No one makes the same mistake for a thousand years without meaning something by it. I want to know what it says at midnight.” There is no moon tonight. She does not appear to see that as an objection.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'dial', hours: [21, 24] },
-      { id: 'midnight', hours: [23, 2], says: 'There is a shadow. It lies on the stones, quite sharp. You hold up your hand, and there is none of that. You turn round, to see what might be shining. There is nothing there.' },
+      { id: 'midnight', hours: [23, 2], says: 'There is a shadow. It lies on the stones, as sharp as a cut. You hold up your hand, and there is none of that. You turn round, to see what might be shining. There is nothing there.' },
       { id: 'mark', after: 15, says: 'It moves. It crosses one line and stops on the next. You make a chalk mark at the tip.' },
       { id: 'tower' },
     ], spoilt: { lamp: 'You lit your lamp to see it better. That was the end of the shadow. It will not come back while you smell of oil. Begin again from the dial.' } }],
@@ -246,11 +270,11 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     asks: ['She has not slept at night for twenty years. It is not that she cannot. “I looked down to sharpen a pen, once,” says Ma Suyin. “And when I looked up there was one fewer. I should like to be looking, the next time.” You offer to look. She says that that is nonsense. She has already taken her shoes off.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'deck' },
-      { id: 'first', after: 25, says: 'You find that one cannot watch all of them. You watch one, and the others go on behind your back. You try to be fair.' },
+      { id: 'first', after: 25, says: 'One cannot watch all of them. You watch one, and the others go on behind your back. You try to be fair.' },
       { id: 'second', after: 25, says: 'After a while you leave off looking at them, and only look. They all come forward a little.' },
       { id: 'dawn', hours: [4, 7] },
     ], spoilt: { looked: 'You went to see whether she was asleep. She was. When you come back it takes you a very long quarter of an hour to be certain that there are as many as before. Begin again.' } }],
-    end: 'She comes up in the sun, with creases on her cheek. “Well?” “All there,” you say. She sits down on the top step. You had thought that she would laugh, but it takes her the other way.',
+    end: 'She comes up in the sun, with creases on her cheek. “Well?” “All there,” you say. She sits down on the top step. She laughs, and then it turns into the other thing, and you look at the view.',
   },
   {
     id: `${READER}.chart`, title: 'Which one is out', land: L, sub: 'Ma Suyin', gives: { skill: 'divination' }, again: true, when: { realm: 2, hours: [19, 5], done: [`${READER}.dial`] },
@@ -263,18 +287,26 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'dog', label: 'The Heavenly Dog’s tail', tell: 'You step back and squint. It is all as it was. Only the Dog, it seems to you, is pleased about something.' },
     ] }],
     end: 'She draws a tiny arrow next to it, with the date. There are thousands of arrows on that wall. From the door you see for the first time that they are all beginning to bend the same way.',
+    later: {
+      asks: ['“Tonight’s, and twenty years ago’s,” says Ma Suyin, with a pencil between her teeth. “One of them has moved. I know which I think. I shall not say, or you will see it too.”'],
+      ends: [
+        'She draws the arrow, writes the date, steps back to look at the whole wall, and treads in her tea.',
+        '“I had the one next to it,” says Ma Suyin. She goes up to the deck to have a word with it.',
+        'She draws the arrow. It bends the way that all the others bend. She bites the pencil, and says nothing about it.',
+      ],
+    },
   },
 
   // ---- The Dune That Runs
   {
     id: `${DUNE}.bell`, title: 'Reach the bell', land: L, sub: 'Old Kuai, who sells water', gives: { body: true }, again: true, when: { realm: 2, hours: [5, 20] },
-    asks: ['It is sixty metres to the top, and the dune runs down as fast as you run up. If you stop, you go home. “Small steps,” says Old Kuai. “Quicker than you think, and no deeper than your ankle. The people who go up like lions I sell two cups to.”'],
+    asks: ['It is a long way to the top, and the dune runs down as fast as you run up. If you stop, you go home. “Small steps,” says Old Kuai. “Quicker than you think, and no deeper than your ankle. The people who go up like lions I sell two cups to.”'],
     parts: [{ is: 'marks', inOrder: true, within: 75, marks: marks('foot', 'knee', 'shoulder', 'bell'), spoilt: { stopped: 'You stood still in order to breathe. The dune took you down on its back, turning you round slowly, so that you should see the view. “Water?” says Old Kuai.' } }],
     end: 'You hit it with both hands, because you can no longer aim. Far below somebody has stood up from a bench and put a cup on the end of it, full.',
   },
   {
     id: `${DUNE}.dust`, title: 'Against the wind', land: L, sub: 'Old Kuai, who sells water', keep: 'your name, burnt into the bell post', use: { is: 'show', to: 'fallenBattlefield:letterCart.xin', says: 'You tell Old Xin whose name is the fourth on that post, above yours. He stops the cart. “Kuai?” he says. “With the letters in his teeth? We had one of his come through here in the year of the flood. It had been bitten right through, and it was on time.”' }, when: { realm: 2, sky: ['dust'], done: [`${DUNE}.bell`] },
-    asks: ['When it blows, the dune is half as quick again, and you cannot see your knees. In forty years as a courier Old Kuai crossed it nineteen times in a wind, with letters in his teeth. “There is a trick,” he says. “I shall tell you, since you will not believe me. Shut your eyes. The eyes are what want to stop.”'],
+    asks: ['When it blows, the dune is half as quick again, and you cannot see your knees. In forty years as a courier Old Kuai crossed it seventeen times in a wind, with letters in his teeth. “There is a trick,” he says. “I shall tell you, since you will not believe me. Shut your eyes. The eyes are what want to stop.”'],
     parts: [{ is: 'marks', inOrder: true, within: 55, marks: marks('foot', 'knee', 'shoulder', 'bell'), spoilt: { stopped: 'You opened your eyes, and saw where you were. It is never a good idea. The dune sets you down by the bench and goes on by without you.' } }],
     end: 'You run into the bell with your head. It rings all over the country. There are nine names on the post, and Old Kuai’s is the fourth. He comes up with a hot nail for yours. He has to come up on his hands and knees, and does it as if it were the usual way.',
   },
@@ -290,7 +322,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { is: 'choose', says: 'A carter pulls up, red in the face. “How much?” he shouts. Old Kuai opens his mouth. What do you do?', options: [
         { id: 'tell', label: 'Tell the carter where the well is', says: 'The carter looks up at the dune. He looks at the old man’s feet. He pays, takes off his hat and drinks it very slowly, to the last drop, like wine. He leaves a sack of oranges on the bench without a word.' },
         { id: 'pay', label: 'Hold out your own cup to the carter', says: 'The man is so taken aback that he pays for the next one’s. By noon it has gone on down the road for a dozen people. “They are all being polite,” says Old Kuai. “I do not know where to look.”' },
-        { id: 'sit', label: 'Sit down next to Old Kuai, and say nothing', says: 'The man shouts, drinks, and goes. “They shout, and I nod,” says Old Kuai. “I spent forty years running. No one ever stopped long enough to shout at me before.” He is quite happy, you see. He has been all along.' },
+        { id: 'sit', label: 'Sit down next to Old Kuai, and say nothing', says: 'The man shouts, drinks, and goes. “They shout, and I nod,” says Old Kuai. “I spent forty years running. No one ever stopped long enough to shout at me before.” He looks down the road, to see whether there is another one coming.' },
       ] },
     ],
   },
@@ -308,8 +340,8 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     end: 'At the long table you tell it to the others. A merchant from Saltferry puts down his spoon. “Her tooth is better?” he says. He had the room on the left. He has had no letter for a month.',
   },
   {
-    id: `${CELLAR}.chess`, title: 'Chess with the owner', land: L, sub: 'Madam Dong', keep: 'the Hermit’s Token', use: { is: 'show', to: `${READER}.ma`, says: '“Oh, that,” says Ma Suyin. “He played me for my supper with it, thirty years ago. He lost it on purpose. Has she still not noticed that he always lost it on purpose? You had better not tell her.”' }, when: { realm: 2, hours: [18, 24], done: [`${CELLAR}.noon`] },
-    asks: ['Nobody has beaten Madam Dong since a hermit did it, nine years ago, for a token that he left behind. She plays fast, and talks. “I give away my horse,” she tells you, setting up. “I always do. They always take it. You watch their hand go out!” She laughs so much that she has to put down the teapot.', 'The old porter by the stove says something into his cup. It sounds like, “Wagon. She never looks at the wagon.”'],
+    id: `${CELLAR}.chess`, title: 'Chess with the owner', land: L, sub: 'Madam Dong', keep: 'the Hermit’s Token', use: { is: 'show', to: `${READER}.ma`, says: '“Oh, that,” says Ma Suyin. “I won it off him as well, thirty years ago, and gave it back. He lost on purpose. Has she still not noticed that he always lost on purpose? You had better not tell her.”' }, when: { realm: 2, hours: [18, 24], done: [`${CELLAR}.noon`] },
+    asks: ['Nobody has ever beaten Madam Dong. Nine years ago she won a token off a hermit, and it has hung over the stove since, in case somebody should win it back. She plays fast, and talks. “I give away my horse,” she tells you, setting up. “I always do. They always take it. You watch their hand go out!” She laughs so much that she has to put down the teapot.', 'The old porter by the stove says something into his cup. It sounds like, “Wagon. She never looks at the wagon.”'],
     parts: [{ is: 'solve', says: 'The horse stands there, free of charge. After that she comes with her cannon. Then it is quiet for one move, and a door is open.', right: ['leave', 'guard', 'wagon'], wrong: '“Check,” says Madam Dong, pouring, without looking at the board. “Another?”', turns: [{ id: 'take', label: 'Take the horse' }, { id: 'leave', label: 'Leave the horse where it is' }, { id: 'guard', label: 'Step a guard in front of the cannon' }, { id: 'wagon', label: 'The wagon, all the way down' }, { id: 'cannon', label: 'Take the cannon' }] }],
     end: 'She stops in the middle of a word. The whole common room has got up. “The wagon,” she says at last. She unhooks something from over the stove and pushes it across the table. “Again tomorrow,” says Madam Dong. It is not a question.',
   },
@@ -317,11 +349,19 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     id: `${CELLAR}.news`, title: 'East table, west table', land: L, sub: 'Old Ji, the porter', again: true, pay: { itemId: 'lotus_seed_cake' }, when: { realm: 2, hours: [12, 22], done: [`${CELLAR}.noon`] },
     asks: ['The people from the Wastes sit at one table and the people from the sands at another. Each of them wants to know what the other knows, and would rather die than ask. So it goes across with the soup. “Roads you may carry,” says Old Ji. “Wells, weather, somebody’s baby. But if a man tells you a price, he wants it said, and then there is a fight. Prices you spill.”'],
     parts: [{ is: 'marks', holding: 'soup', marks: [
-      at('road', '“Not that I care,” says a man from Slagfoot to his spoon, “but the road by the vents is open.” You mention it to the wall, near the other table. The wall is very glad to hear it.'),
-      at('rope', '“If anybody were to wonder,” says a woman from Saltferry, looking at the ceiling, “the ferry has a new rope.”'),
-      at('baby', '“It is a girl,” somebody says into his collar. You carry that one over with both hands, and a second helping comes back for him.'),
+      at('road', '“Not that anybody asked,” says a man from Slagfoot, and he tells his spoon how the road by the vents is today. You mention it to the wall, near the other table. The wall is very glad to hear it.'),
+      at('rope', '“If anybody were to wonder,” says a woman from Saltferry, and she tells the ceiling whether the ferry is running.'),
+      at('baby', 'Somebody says something into his collar, about a baby. You carry that one over with both hands, and a second helping comes back for him.'),
     ], spoilt: { price: '“Salt is at nine,” you say. Fourteen people stand up. It takes Madam Dong, a ladle, and the whole of the soup to get them to sit down again. Old Ji gives you a cloth. Begin again.' } }],
-    end: 'When the lamps are put out you see the man from Slagfoot get up to go. He hesitates by the other table. “New rope,” he says to his hat, gruffly. “Good.”',
+    end: 'When the lamps are put out you see the man from Slagfoot get up to go. He hesitates by the other table. “A girl,” he says to his hat, gruffly. “Good.”',
+    later: {
+      asks: ['Both tables are full, and both of them are looking at their soup. “Roads, wells, weather, babies,” says Old Ji, and gives you the tray. “Prices you spill.”'],
+      ends: [
+        'Nobody crosses over. But somebody pushes the pickles to the very end of the one table, where an arm from the other could reach them.',
+        '“Has he said anything about the wells?” a woman asks you, behind her hand. He has not. He looks up, and says it, to the lamp.',
+        'Old Ji counts the bowls. Nothing broken, and no western cup on the east table. “It does not get better than that,” he says.',
+      ],
+    },
   },
 
   // ---- The Court of Small Foxes
@@ -362,12 +402,12 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
   {
     id: `${UNDER}.knock`, title: 'Lunch for the one below', land: L, sub: 'Old Kan, at the top of the shaft', when: { realm: 2, hours: [10, 14] },
     asks: ['One keeper works above and one below. They have not seen each other by daylight for thirty years. They talk by knocking on the pipe. “Two means the bucket is coming,” says Old Kan. “He gives one back, that means that he is under it. Then you wait. Then you give one: let go. If you do not wait, that is his foot. I know. I did not.” He has a bad shoulder today. The bucket has dumplings in it.'],
-    parts: [{ is: 'solve', says: 'The pipe is cold, and hums.', right: ['knock', 'knock', 'listen', 'knock', 'lower'], wrong: 'There is a silence down there. Then come nine knocks, quite quick. Old Kan blushes. “That is not in the list,” he says. “Begin again.”', turns: [{ id: 'knock', label: 'Knock once' }, { id: 'listen', label: 'Put your ear to it, and wait' }, { id: 'lower', label: 'Lower the bucket' }, { id: 'shout', label: 'Shout down the shaft' }] }],
+    parts: [{ is: 'solve', says: 'The pipe is cold, and hums.', right: ['knock', 'knock', 'listen', 'knock', 'lower'], wrong: 'There is a silence down there. Then come nine knocks, very quick. Old Kan blushes. “That is not in the list,” he says. “Begin again.”', turns: [{ id: 'knock', label: 'Knock once' }, { id: 'listen', label: 'Put your ear to it, and wait' }, { id: 'lower', label: 'Lower the bucket' }, { id: 'shout', label: 'Shout down the shaft' }] }],
     end: 'It goes slack. For a time there is nothing. Then knock, knock-knock, knock. “He says there is one too few,” says Old Kan, chewing. “Do you know, I believe we can let you go down.”',
   },
   {
     id: `${UNDER}.fall`, title: 'Clear a fall', land: L, sub: 'Old Ba, at the bottom', gives: { insight: 'water' }, when: { realm: 2, done: [`${UNDER}.knock`] },
-    asks: ['It is two kilometres of tunnel as high as your chin, with black water going by at your ankles as if it had an appointment. A piece of the roof is down. “Take it from the bottom,” says Old Ba. He talks in a whisper: he has got out of the way of it. “Little stones first. Every time you have moved one, you stop, and let the water say what it thinks.”'],
+    asks: ['It is half an hour of tunnel, as high as your chin, with black water going by at your ankles as if it had an appointment. A piece of the roof is down. “Take it from the bottom,” says Old Ba. He talks in a whisper: he has got out of the way of it. “Little stones first. Every time you have moved one, you stop, and let the water say what it thinks.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'stone1' },
       { id: 'stone2', after: 10, says: 'It has begun to talk behind there. One voice.' },
@@ -375,7 +415,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'stone4', after: 10, says: 'It goes quiet. Old Ba takes hold of your belt from behind, and lifts one finger.' },
       { id: 'big', after: 12 },
     ], spoilt: { rushed: 'You had the big one out before the small ones had finished. It all comes down at once, and you are sitting some way down the tunnel in the dark, with a dumpling. Old Ba relights the lamp. Again.' } }],
-    end: 'The last stone turns over by itself. It goes past your knees, black, cold and in excellent spirits, and somewhere far off over your head nine buckets are about to come up fuller than people expected.',
+    end: 'The last stone turns over by itself. The water goes past your knees, black and cold, and somewhere far off over your head nine buckets are about to come up fuller than people expected.',
   },
   {
     id: `${UNDER}.which`, title: 'Which well', land: L, sub: 'Both keepers', keep: { nine: 'a channel keeper’s hammer', third: 'a channel keeper’s hammer', city: 'a channel keeper’s hammer' }, use: { is: 'show', to: `${YONGSHA}.anming`, says: 'Chu Anming takes the hammer and knocks on the wall with it, once, softly, as a man might who does not expect much. They all listen. The boy has stopped peeling. A very long way off, somebody knocks back.' }, when: { realm: 2, done: [`${UNDER}.fall`] },
@@ -383,7 +423,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     parts: [{ is: 'choose', says: 'Old Ba holds the lamp. Up above, Old Kan has his ear to the pipe.', options: [
       { id: 'nine', label: 'To all nine, a finger each', says: 'It is hardly to be seen. Nobody will ever know that it was done. An old woman in Ninewells remarks that the tea is nice today. Old Kan hears it through the pipe, and knocks it down to Old Ba, word for word.' },
       { id: 'third', label: 'To the third, which nobody owns to', says: 'It is the one where the guards drink, and the robbers, on different days. Now there is enough for both, so they meet there. There is a great deal of coughing. One of them says that it is warm for the time of the year.' },
-      { id: 'city', label: 'Through the tenth, wherever it goes', says: 'It takes all three of you, and a hammer. It screams like a goose. Then you hear the water going away into the dark, on and on. It does not sound like something that is being wasted. It sounds like something that has been told it may come home.' },
+      { id: 'city', label: 'Through the tenth, wherever it goes', says: 'It takes all three of you, and a hammer. It screams like a goose. Then you hear the water going away into the dark, on and on. Old Ba listens with his mouth open. “That is a long pipe,” he whispers.' },
     ] }],
   },
 
@@ -399,6 +439,14 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'lid', label: 'The lid', tell: 'You hold them against your cheek. They are as hot as the table. The lid is cold. It has been a long way down, and has not got used to it yet.' },
     ] }],
     end: '“There, I thought as much!” says Boss Lai. He wraps it up in his own scarf. It will not be sold. You have noticed by now that under his bed there is an entire box of things which he has not sold by mistake.',
+    later: {
+      asks: ['“It was another good week,” says Boss Lai. The table is full, they have got mixed up again, and the buyer comes tonight.'],
+      ends: [
+        '“Not for sale!” says Boss Lai at once, and puts it in his scarf. He has bought a second scarf.',
+        'Tiny comes and looks at it, with his hands behind his back. “How did they get it so thin?” he says.',
+        'It goes into the box under the bed. Boss Lai has to sit on the lid to get it shut.',
+      ],
+    },
   },
   {
     id: `${CAMP}.night`, title: 'Everybody robs everybody', land: L, sub: 'Boss Lai, at the sorting table', keep: 'a list of who stole what from whom', use: { is: 'show', to: 'fallenBattlefield:pickersRow.ren', says: 'Old Ren goes round the list with one finger, from the first man to the thirteenth, and there she is at the first again. “So nobody is short of anything,” she says. “I never heard of such an honest camp.” She asks whether she may copy it out, for the young ones.' }, when: { realm: 2, hours: [21, 3], done: [`${CAMP}.real`] },
@@ -417,7 +465,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'The cart. The key is on a string round the dog’s neck.', inOrder: true, marks: [at('dog', 'It is a very bad watchdog. It holds up its chin for you.'), at('cart', 'There are the notes, four hundred pages, in tiny writing. Somebody has put a dry cloth round them, and written “DO NOT SELL” on it, and underlined it twice.')] },
       { is: 'choose', says: 'Yan Shouyi stands at the edge of the lamplight, with his cup. There is one road, and it is a clear night. What becomes of the notes?', options: [
-        { id: 'go', label: 'He goes, and takes them with him', says: 'He walks off backwards, bowing. He leaves you the tablet: he knows it by heart. In the morning Boss Lai looks into the empty cart. He tells the men that it was wolves. He tells them so all day long, quite cheerfully, and nobody has seen him so light on his feet.' },
+        { id: 'go', label: 'He goes, and takes them with him', says: 'He walks off backwards, bowing. He leaves you the tablet: he knows it by heart. In the morning Boss Lai looks into the empty cart. He tells the men that it was wolves. He tells them so all day long, and nobody has seen him so light on his feet.' },
         { id: 'stay', label: 'He asks Boss Lai for them', says: 'It takes the whole night. You sit on the shaft of the cart, in case. “You mean to say that people LIVED there?” you hear Boss Lai ask, several times. By the morning there is a new sign at the edge of the camp. “Expedition”, it says. They have made it look three hundred years old.' },
         { id: 'burn', label: 'He burns them, and keeps it in his head', says: 'It takes a long time to burn four hundred pages. He does it one by one, reading them. At the last he stops, and gives you the tablet instead. “You go,” he says. “You do not write things down.”' },
       ] },

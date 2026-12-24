@@ -56,7 +56,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     asks: ['Nothing on the north plain is straight. The roads go round things, and even the grass leans. Then you see a flat stone, and ten paces further on another, and ten paces on from that.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('row1', 'It is a grave, squared at the corners. The next is exactly like it, and so is the next.'),
-      at('row2', 'You have been walking for some time. None of them has been hurried.'),
+      at('row2', 'You have counted two hundred, and the row goes on. None of them has been hurried.'),
       at('bowl', 'On one stone stands a covered bowl, with a spoon laid across it. On the lid is the mark of the Order.'),
       at('spade', 'Here the row stops. A spade is standing in the ground. The handle is warm.'),
     ], spoilt: { strayed: 'You cut a corner. At once there are only mounds, every way, and none of them in line with any other. Begin again at the first stone.' } }],
@@ -69,7 +69,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
       { is: 'marks', says: 'Dig when he digs. Stop when he stops.', inOrder: true, holding: 'spade', marks: [{ id: 'begin' }, { id: 'noon', after: 40, says: 'He has stopped. He shuts one eye, looks along the edge, takes off a piece of earth the size of a coin, and goes on.' }, { id: 'evening', after: 40 }] },
       { is: 'marks', nextDay: true, says: 'He has begun without you, but only just.', inOrder: true, holding: 'spade', marks: [{ id: 'begin' }, { id: 'noon', after: 60, says: 'Towards noon he speaks. The word is “roots”. You go round them.' }, { id: 'evening', after: 40 }] },
       { is: 'choose', nextDay: true, says: 'It is finished. Now one of you has to get in, to see whether it is long enough.', options: [
-        { id: 'me', label: 'Get in', says: 'There is a great deal of sky. You had meant to be somewhere by now, and you cannot think where. He sits on the edge and lets you have as long as you like.' },
+        { id: 'me', label: 'Get in', says: 'It is cold at the back, and there is a great deal of sky. He sits on the edge and lets you have as long as you like.' },
         { id: 'him', label: 'Let him', says: 'He lies down and folds his hands and shuts his eyes, and he looks so comfortable that you do not know where to look. “Too short,” he says after a time. It is not too short. He gets up.' },
         { id: 'spade', label: 'Measure it with the spade', says: 'You do. It is right to the width of a finger. “Yes,” he says. “That is how I do it as well.” He had only wondered about you.' },
       ] },
@@ -96,11 +96,19 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
   },
   {
     id: `${L}:quarrelsEndFord.rope`, title: 'Mind the ferry', land: L, pay: { stones: 7 }, again: true, when: { hours: [7, 18] },
-    asks: ['Shui Ada has been asked to lunch on both banks, and to say no to either would be this year’s second quarrel. “Pull hand over hand,” he says, “and lean upstream. If they talk to you about the old toll, you are deaf. I have been deaf for nine years.”'],
+    asks: ['Shui Ada has been asked to lunch on both banks, and to say no to either would be this year’s second quarrel. “Pull hand over hand,” he says, “and lean upstream. If they talk to you about the old toll, you are deaf. I have been deaf since I was married.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'ferryRope', marks: [
-      { id: 'east' }, at('middle', 'In the middle a man stands up to point out where the old toll post was. A dozen people tell him to sit down, from both sides of the argument.'), at('west', 'They pay in walnuts. A woman gets off with a door on her back, and leaves it a little open, to talk.'), { id: 'back' },
-    ], spoilt: { lost: 'You let the rope run. You are a good way down the river, and people on both banks are pointing and are in complete agreement. Begin again from the east landing.' } }],
+      { id: 'east' }, at('middle', 'In the middle a man stands up to point out where the old toll post was. A dozen people tell him to sit down, from both sides of the argument.'), at('west', 'They pay in walnuts, and count them into your hand aloud, so that the other bank can hear.'), { id: 'back' },
+    ], spoilt: { lost: 'You let the rope run. You are a long way down the river, and people on both banks are pointing and are in complete agreement. Begin again from the east landing.' } }],
     end: 'He comes back very slowly, with a hand on his stomach. He has had to finish everything, twice.',
+    later: {
+      asks: ['“Lunch,” says Shui Ada. “Both of them again. I have let out my belt.” He puts the rope into your hands. “Lean upstream, and you are deaf.”'],
+      ends: [
+        'Today a woman took a door across on her back, and left it a little open, to talk. Shui Ada wants to know whether she paid for one or for two.',
+        'He comes back with a covered dish from each bank. If anybody asks, he says, he finished them both.',
+        'One boy has been across four times, there and back, for the ride. “My nephew,” says Shui Ada. “They are all my nephews.”',
+      ],
+    },
   },
   {
     id: `${L}:quarrelsEndFord.hoe`, title: 'What else it can do', land: L, keep: 'a hoe that used to be a spear', use: { is: 'show', to: `${L}:secondPlanting.tian`, says: 'Tian Youliang tries it along the string. It goes off to the left, round something that is not there. He tries again, and it does it again. Then he gets up and moves the string. “That is quicker,” he says. “And the beans will not mind. They go round things as well.”' },
@@ -118,11 +126,19 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     asks: ['Every morning the Pangs form up for a battle that was lost a thousand years ago. There is a gap on the left. “Stand there,” says Pang Jinhua. “Move when I call. If you look down at your feet, the enemy will look at them too.”'],
     parts: [{ is: 'marks', inOrder: true, within: 45, holding: 'spear', marks: marks('stand', 'forward', 'kneel', 'turn', 'close', 'back') }],
     end: 'They salute the field. A hare gets up out of it, sees thirty-four spears, and has clearly seen them every day of its life. Then there is porridge, by ranks, from the left.',
+    later: {
+      asks: ['The Pangs are forming up, and there is a gap on the left. “You know where,” says Pang Jinhua. “Eyes up.”'],
+      ends: [
+        'They salute the field. Pang Jiulao has done the whole drill sitting down, with his porridge spoon, and was ahead of everybody.',
+        '“Somebody was late on the turn,” says Pang Jinhua. The whole line looks at the ground. It was not you. You look at the ground too.',
+        'They salute the field. The hare has brought another hare, to show it.',
+      ],
+    },
   },
   {
     id: `${L}:pangDrillYard.stakes`, title: 'Three against forty', land: L, gives: { art: 'cat_formation_threeStakesGuardingArray' }, when: { done: [`${L}:pangDrillYard.dawn`] },
     asks: ['Pang Jiulao is ninety-one, and drills sitting down. He has three bamboo stakes across his knees, and a rope. “In a line you are only as clever as the man beside you,” he says. “This is for when there is no man beside you.”'],
-    parts: [{ is: 'solve', says: '“One stake where they would like to come. One where you would like them to go. The rope between those two, and slack, so that they despise it. The third stake goes in behind your own back, last of all, and you do not mention it to anybody.”', right: ['come', 'go', 'rope', 'behind'], wrong: '“Dead,” says Pang Jiulao cheerfully. “Up you get. My sister was killed forty times on that one.”', turns: [
+    parts: [{ is: 'solve', says: '“One stake where they would like to come. One where you would like them to go. The rope between those two, and slack, so that they despise it. The third stake goes in behind your own back, last of all, and you do not mention it to anybody.”', right: ['come', 'go', 'rope', 'behind'], wrong: '“Dead,” says Pang Jiulao cheerfully. “Up you get. My sister was killed on that one for a whole summer.”', turns: [
       { id: 'rope', label: 'Hang the rope, slack' }, { id: 'behind', label: 'A stake behind your back' }, { id: 'go', label: 'A stake where they should go' }, { id: 'come', label: 'A stake where they would come' },
     ] }],
     end: 'Six children charge you with brooms. All six finish up in the cabbages, and not one of them can say at what point it was decided.',
@@ -164,7 +180,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     parts: [{ is: 'guess', says: 'Which of the five has not been digging?', tries: 2, wrong: '“A street? Here?” they say, and pat you on the shoulder. You will be brushing that off for days.', among: [
       { id: 'tent', label: 'The one mending a tent', tell: 'The canvas here is the colour of the ground. Along one seam the thread is new, and white, and white all the way.' },
       { id: 'bun', label: 'The one eating a bun', tell: 'The cook has handed round the buns. A few minutes later every bun that is left has a black thumb in it, but for one.' },
-      { id: 'dog', label: 'The one with the dog', tell: 'You had thought that all the dogs here were brown. One of them has been stroked, just now, and it is still yellow.' },
+      { id: 'dog', label: 'The one with the dog', tell: 'All the dogs here are brown with mud. One of them has just been stroked, and where the hand went it is still yellow.' },
       { id: 'hat', label: 'The one asleep under a hat', tell: 'Somebody has pulled a straw hat down by the brim, and there is no mark on the brim.' },
       { id: 'cards', label: 'The one dealing cards', tell: 'They are playing with a greasy old pack. After one of them has dealt, you can still read the cards.' },
     ] }],
@@ -187,7 +203,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     asks: ['In today’s mud there is a glove, and in the glove a ring. The glove had been sewn shut. “Ah,” says Old Ren, and puts down her lens. “That one was not dropped. Somebody buried that on purpose. I am going to look at the weather for a while. Do what you like.”'],
     parts: [{ is: 'choose', says: 'Inside the band there are three words: “Back by harvest.”', options: [
       { id: 'back', label: 'Put it back where it came from', says: 'Somebody shows you the hole. You are in it to the shoulder when a lantern is held over you. It is a bearer of the Order. They have hunted this street for years, and they hold the lantern steady, and do not ask.' },
-      { id: 'sell', label: 'Sell it to the buyer from the city', says: 'He weighs it and pays you, and it is a fair price. He has not looked inside the band. You find that you have decided not to tell him.' },
+      { id: 'sell', label: 'Sell it to the buyer from the city', says: 'He weighs it and pays you, and it is a fair price. He has not looked inside the band. You do not tell him.' },
       { id: 'keep', label: 'Keep it', says: 'It fits none of your fingers. Within a week you are turning it round and round while you think about something else.' },
     ] }],
   },
@@ -196,11 +212,11 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
   {
     id: `${L}:sappersTown.lids`, title: 'Two well covers', land: L,
     asks: ['Two well covers lie side by side near the Fens road. One of them covers a well. The other is a door.'],
-    parts: [{ is: 'guess', says: 'Which one do you climb into?', tries: 1, wrong: 'It is a well. It is quite a deep one. You have leisure to notice this in both directions.', among: [
+    parts: [{ is: 'guess', says: 'Which one do you climb into?', tries: 1, wrong: 'It is a well. It is a deep one, and you see all of it twice, once going down and once coming up. Look again tomorrow, before you climb.', among: [
       { id: 'left', label: 'The left one', tell: 'The rim of the right one has been cut by ropes, a hundred grooves, as fine as a comb. On the left one there is not a scratch.' },
       { id: 'right', label: 'The right one', tell: 'You drop a pebble down each. The left one says: plop. The right one says nothing for a moment, and then it says: floor.' },
     ] }],
-    end: 'There are nineteen rungs, each wrapped in rag, so that nobody would hear a boot. At the bottom is a row of pegs for coats.',
+    end: 'There are twenty-six rungs, each wrapped in rag, so that nobody would hear a boot. At the bottom is a row of pegs for coats.',
   },
   {
     id: `${L}:sappersTown.drum`, title: 'Arrows and boats', land: L, when: { done: [`${L}:sappersTown.lids`] },
@@ -211,7 +227,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
       at('listen', 'Arrows and boats are only a wall apart here. On both sides of it, at the same height, somebody has written: LISTEN.'),
       at('gap', 'There is a hole as high as a man, broken from both sides at once. The edges have been tidied up afterwards.'),
     ], spoilt: { fell: 'You went on without asking the drum. It is nothing that a brush will not take off. Begin again at the fork.' } }],
-    end: 'Past it is a mess hall with one long table. If you look underneath, it is two tables, and they were never quite the same height.',
+    end: 'Past it is a mess hall with one long table. If you look underneath, it is two tables, and one of them stands on three folded maps.',
   },
   {
     id: `${L}:sappersTown.pegs`, title: 'Whose turn it is', land: L, when: { done: [`${L}:sappersTown.drum`] },
@@ -236,12 +252,12 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: '“I could not let him see how few fires we had,” says the shade. “So the tea was cold. I said that we could hold out all winter. We had food for four days. Then he said that they had boats, and I thought: they are going home. I was too glad to speak.”',
   },
   {
-    id: `${L}:parleyTable.message`, title: 'By hand, urgent', land: L, keep: { river: 'a river general’s seal, worn smooth', hill: 'a cup that stays warm', table: 'an envoy’s letter, unopened' }, use: { river: { is: 'show', to: `${L}:shrineOfBothArmies.tu`, says: 'Mr Tu holds the seal in his palm. There is nothing left on it to read. “My ancestor rowed for whoever had this,” he says, “and was sick the whole way. I had always thought that it would be a hard sort of thing.” He closes his hand over it. “Somebody has held on to it a good deal,” he says.' }, hill: { is: 'show', to: 'emberWastes:warmSnowHermitage.shaoyan', says: 'Sister Shaoyan takes the cup in both hands, and says nothing. After a while she holds it to one cheek, and then to the other. Behind her the lid of the pot has begun to rattle. “The soup is ready,” she says, and does not move.' }, table: { is: 'opens', at: 'venomJungle:envoysTomb.shelf', says: 'You lay it back in the one place with no dust on it, which it fits. It has been delivered. It was only never opened. In the next room somebody made of stone has stopped writing, to listen to you do it.' } }, when: { hours: [18, 23], done: [`${L}:parleyTable.river`, `${L}:parleyTable.hill`, `${L}:letterCart.late`] },
+    id: `${L}:parleyTable.message`, title: 'By hand, urgent', land: L, keep: { river: 'a river general’s seal, worn smooth', hill: 'a cup that stays warm', table: 'an envoy’s letter, unopened' }, use: { river: { is: 'show', to: `${L}:shrineOfBothArmies.tu`, says: 'Mr Tu holds the seal in his palm. There is nothing left on it to read. “My ancestor rowed for whoever had this,” he says, “and was sick the whole way. I had always thought that it would be a hard sort of thing.” He closes his hand over it. “Somebody has held on to it very hard,” he says.' }, hill: { is: 'show', to: 'emberWastes:warmSnowHermitage.shaoyan', says: 'Sister Shaoyan takes the cup in both hands, and says nothing. After a while she holds it to one cheek, and then to the other. Behind her the lid of the pot has begun to rattle. “The soup is ready,” she says, and does not move.' }, table: { is: 'opens', at: 'venomJungle:envoysTomb.shelf', says: 'You lay it back in the one place with no dust on it, which it fits. It has been delivered. It was only never opened. In the next room somebody made of stone has stopped writing, to listen to you do it.' } }, when: { hours: [18, 23], done: [`${L}:parleyTable.river`, `${L}:parleyTable.hill`, `${L}:letterCart.late`] },
     asks: ['An envoy was sent to stop it all. He came a day late, and is buried in the jungle to the south, and his letter has been waiting there ever since for somebody to carry it the rest of the way. You take it out. They have stopped talking. They have never stopped before.'],
     parts: [{ is: 'choose', says: 'It is for both of them, and you have only the one.', options: [
       { id: 'river', label: 'Give it to the river general', says: 'He reads it. He reads it again, and then he holds it out over the table, and the other bends forward, and they read the end of it together with their heads almost touching.' },
       { id: 'hill', label: 'Give it to the hill general', says: 'He reads it, and folds it small. Then he reaches over for the other’s cup, and holds it between his hands until it steams, and sets it down again where it was.' },
-      { id: 'table', label: 'Lay it on the table between them', says: 'Neither takes it. They look at the seal, and then at each other, and you can see that they know very well what it says. He pushes it an inch away from him. The other pushes it an inch back.' },
+      { id: 'table', label: 'Lay it on the table between them', says: 'Neither takes it. They look at the seal, and then at each other, and you can see that they know very well what it says. One of them pushes it an inch away from him. The other pushes it an inch back.' },
     ] }],
     end: 'It gets dark. They do not begin again from the beginning.',
   },
@@ -257,13 +273,29 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     id: `${L}:strawArmy.hundred`, title: 'A hundred before the gong', land: L, again: true, gives: { body: true }, keep: 'a painted straw captain', use: { is: 'shelf', line: 'A straw captain, as high as your hand, with two dabs of tar and a line for a face. Whichever way you turn him in the evening, by morning he is watching the door.' }, when: { done: [`${L}:strawArmy.ten`] },
     asks: ['Ten ranks, one behind the other. Gao Liang sits on the barn step with a gong between his knees and a pipe going, and when the pipe is out he will hit the gong. The Pangs once did it in half a pipe. They will tell you so themselves.'],
     parts: [{ is: 'marks', inOrder: true, within: 120, holding: 'woodenSword', marks: marks('rank1', 'rank2', 'rank3', 'rank4', 'rank5', 'rank6', 'rank7', 'rank8', 'rank9', 'rank10') }],
-    end: 'You are full of straw. It is in places where nobody hit you. Gao Liang looks into his pipe and says that there was a good deal left in it.',
+    end: 'You are full of straw. It is in places where nobody hit you. Gao Liang looks into his pipe and says that there were three puffs left in it.',
+    later: {
+      asks: ['Ten ranks are standing again. Gao Liang fills his pipe, and looks at the gong, and looks at you.'],
+      ends: [
+        '“It had only just begun to draw,” says Gao Liang. He knocks the pipe out on the gong, and jumps.',
+        'A crow comes down on the only one still standing, which is you. Gao Liang asks you not to move. It is good for trade, he says.',
+        'You pull a straw out of your collar, and then another. By supper there is enough for a small one.',
+      ],
+    },
   },
   {
     id: `${L}:strawArmy.stuff`, title: 'Put them up again', land: L, pay: { itemId: 'spirit_rice' }, again: true, when: { hours: [7, 18], done: [`${L}:strawArmy.ten`] },
     asks: ['Whoever knocks them down puts them up. That is the only rent. Straw in the legs first, then the belly, then the hemp round it. The head goes on last. “Otherwise they watch,” says Gao Liang.'],
-    parts: [{ is: 'marks', holding: 'strawBundle', marks: [{ id: 'fallen1' }, { id: 'fallen2' }, at('fallen3', 'There is a mouse in this one, with six pink children. You stuff him round her, and tie him loosely.'), { id: 'fallen4' }, { id: 'fallen5' }] }],
+    parts: [{ is: 'marks', holding: 'strawBundle', marks: [{ id: 'fallen1' }, { id: 'fallen2' }, at('fallen3', 'Something has made a bed in this one. You stuff him round it, and tie him loosely.'), { id: 'fallen4' }, { id: 'fallen5' }] }],
     end: 'Gao Liang goes along behind you and turns each of them a hand’s width to the left. “I found them that way,” he says. “I do not know what is over there. I turn them back.”',
+    later: {
+      asks: ['You knocked them down, so up they go again. Legs, belly, hemp, and the head last.'],
+      ends: [
+        'There was a mouse in one of them today, with six pink children. Gao Liang has moved him to the end of the row, out of the fighting.',
+        'Gao Liang goes along behind you and turns them, a hand’s width to the left, every one. Today he does not say anything about it.',
+        'One of them has got two left arms. Gao Liang walks round him. “He can stand opposite the Pangs,” he says.',
+      ],
+    },
   },
 
   // ---- The Washing Stone
@@ -275,7 +307,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
       { id: 'robe', label: 'Your robe', says: 'She holds it up against the light and shows you: there, and there, and under the arm. Somebody has mended it. You never did that. You stand there trying to think who would have.' },
       { id: 'hands', label: 'Your hands', says: 'She takes them, turns them over, and scrubs the backs first, as one does with children. Then she looks at them for a moment, and lets you have them back.' },
     ] }],
-    end: 'She hangs up whatever there is to hang up. The row of hooks is quite full now. There was one too many when you came down the path. You had noticed that, and thought nothing of it.',
+    end: 'She hangs up whatever there is to hang up. The row of hooks is full now. When you came down the path there had been one to spare.',
   },
   {
     id: `${L}:washingStone.arrive`, title: 'When she comes', land: L, when: { hours: [20, 24], done: [`${L}:washingStone.wash`] },
@@ -328,7 +360,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     parts: [{ is: 'choose', says: 'The grass goes flat. Here it comes. “Xu Ping.”', options: [
       { id: 'here', label: 'Call out: “Here!”', says: 'The wind stops altogether. Then it goes on to the next name, and the next, quicker now, like somebody who has been held up by one line for a very long time.' },
       { id: 'home', label: 'Call out: “Gone home!”', says: 'There is a pause, as if something were being looked up, and crossed through. “Xu Ping,” says the wind once more, not asking. It has not been heard since.' },
-      { id: 'stand', label: 'Say nothing, and stand up', says: 'You stand up straight, where somebody would be standing. The pause is as long as ever. But when you look round, Jia Ting is on his feet as well, and Yi Bing, and Ding Mo, with his notebook shut.' },
+      { id: 'stand', label: 'Say nothing, and stand up', says: 'You stand up straight, where somebody would be standing. The pause is as long as ever. But when you look round, Jia Ting is on her feet as well, and Yi Bing, and Ding Mo, with his notebook shut.' },
     ] }],
   },
 
@@ -354,11 +386,18 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
   },
   {
     id: `${L}:letterCart.road`, title: 'As far as the eighth stone', land: L, pay: { stones: 5 }, again: true, when: { hours: [7, 16] },
-    asks: ['He walks the same eight milestones every day. “You push on the hills,” he says. There are no hills. He has noticed that people like to be told that they will be useful.'],
+    asks: ['It is the same eight milestones each time that he goes out. “You push on the hills,” he says. There are no hills. He has noticed that people like to be told that they will be useful.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'cart', marks: [
-      { id: 'stone1' }, at('stone3', 'He lifts his hat to a cairn. “He had seventeen,” he says, “all from the one girl. He had them in order.”'), at('stone5', 'There is a helmet in the ditch. He looks inside, and puts it back the right way up, so that it will not fill.'), { id: 'stone8' },
+      { id: 'stone1' }, at('stone3', 'He lifts his hat to a cairn. “He had seventeen,” he says, “all from the one girl. He had them in order.”'), at('stone5', 'There is a helmet in the ditch. He has looked inside it before. He looks inside it.'), { id: 'stone8' },
     ] }],
-    end: 'At the last stone he turns the cart round. “Well, that is me finished,” says Old Xin. “For good, this time.” He has said it at this stone every day for nine years, and he always seems to mean it.',
+    end: 'At the last stone he turns the cart round. “Well, that is me finished,” says Old Xin. “For good, this time.” He has said it at this stone for nine years, and he always seems to mean it.',
+    later: {
+      ends: [
+        'Somebody has left a letter on top of the last stone, with a pebble on it. “There, you see?” says Old Xin. “They will not let me stop.”',
+        'At the last stone he looks at the clock, and takes off the four minutes. “In good time,” says Old Xin. There is nobody there.',
+        'At the last stone he turns the cart round, and gives it a pat, as one does a mule. “That is me finished,” says Old Xin.',
+      ],
+    },
   },
 
   // ---- Second Planting
@@ -406,11 +445,11 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'At the kennel wall the grey one sits down in front of you, with her back very straight, and does not go. It takes you a moment to see what she is waiting for. You salute.',
   },
   {
-    id: `${L}:dogsOfTheLeftWing.order`, title: 'Nobody ever told them', land: L, keep: 'a grey hair on your sleeve that will not brush off', use: { is: 'opens', at: `${L}:pangDrillYard.names`, says: 'At the very end of the roll stands “Hounds, twenty”, with the small dash after it. You hold your sleeve up against that. Pang Jinhua has come to stand behind you. She looks at the hair for some time. Then she goes and fetches the brush, and writes something after the dash.' }, when: { done: [`${L}:dogsOfTheLeftWing.patrol`] },
+    id: `${L}:dogsOfTheLeftWing.order`, title: 'Nobody ever told them', land: L, keep: 'a grey hair on your sleeve that will not brush off', use: { is: 'opens', at: `${L}:pangDrillYard.names`, says: 'At the very end of the roll stands “Hounds, twenty”, with the small dash after it. You hold your sleeve up against that. Pang Jinhua has come to stand behind you. She looks at the hair, and then at the gate. Then she goes and fetches the brush, and writes something after the dash.' }, when: { done: [`${L}:dogsOfTheLeftWing.patrol`] },
     asks: ['Somebody put their great-grandmothers here and said: until I come back. You have the whistle now, and you have walked the line. If anybody can tell them otherwise, it is you.'],
     parts: [{ is: 'choose', says: 'Twenty pairs of ears have come forward.', options: [
       { id: 'down', label: 'Blow them “stand down”', says: 'They look at each other. The grey one goes first: she folds up all at once, like a tent. A young one lies on his back in the river to see whether that is allowed. Next morning they are out on patrol again. But they are late, and one of them has brought a stick.' },
-      { id: 'on', label: 'Blow them “carry on”', says: 'Twenty backs go straight. You had not known that anybody could be made so happy by so little. They are off down the gorge, two and two, before the note is over.' },
+      { id: 'on', label: 'Blow them “carry on”', says: 'Twenty backs go straight. They are off down the gorge, two and two, before the note is over.' },
       { id: 'sit', label: 'Put the whistle away, and sit down', says: 'It takes them some time to work out what sort of order this is. Then a chin is laid on your knee. It is heavy, and it smells of fish, and it stays until dark.' },
     ] }],
   },

@@ -29,7 +29,7 @@ export const KUNLUN_TASKS: Task[] = [
   {
     id: id('douIronWoolClan', 'spin'), title: 'A thread that does not snap', land: LAND, gives: { insight: 'metal' }, keep: 'a padded lining of iron wool', use: { is: 'show', to: 'frostpeak:fourthWall.sergeant', says: 'The drill sergeant knocks on your chest with a knuckle that is not quite there, and listens to it. “Dou wool,” he says. “They wrote that it was on its way.” He walks round you, once. “Four hundred years,” he says. “It is good work. I take back what I said about them.”' }, when: { realm: 1, done: [id('douIronWoolClan', 'shear')] },
     asks: [
-      'Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turns forward, so that it knows it is a thread,” she says. “One turn back, so that it does not mind. Hang the weight on it. Draw last of all.”',
+      'Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turns forward, or it is only fluff,” she says. “One turn back, or it kinks. Hang the weight on it. Draw last of all.”',
       '“Everybody draws first,” she says.',
     ],
     parts: [
@@ -53,7 +53,7 @@ export const KUNLUN_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'So nobody knows, and nobody ever did. What do you do?', options: [
         { id: 'threads', label: 'Give each of them a thread', says: 'They cannot be tied with one hand. After a time Yin holds out her wrist, looking at the ram. Jin ties it, looking at the ram. “Tell her that she has cold fingers,” says Yin. “Tell her that she always did.”' },
-        { id: 'sorry', label: 'Say the other one is sorry', says: 'Each of them asks for the exact words. They turn out to be the same words. For a quarter of an hour the two of them discuss what sort of person you are, across the table, quite fluently. Nobody has remembered to go through the ram.' },
+        { id: 'sorry', label: 'Say the other one is sorry', says: 'Each of them asks for the exact words. They turn out to be the same words. For a quarter of an hour the two of them discuss what sort of person you are, across the table, without one pause. Nobody has remembered to go through the ram.' },
         { id: 'door', label: 'Lead the ram out, and shut the door', says: 'You stand in the yard with the ram. There is no sound from inside for as long as it takes to boil an egg. Then somebody says, very stiffly, “Well,” and somebody else says, “Well.” The ram lies down.' },
       ] },
     ],
@@ -83,7 +83,7 @@ export const KUNLUN_TASKS: Task[] = [
       { id: 'an', label: 'An Zhi', tell: 'Somebody is counting under their breath. They have got to four, and you believe that something happens on six.' },
       { id: 'shi', label: 'Shi Wu', tell: 'There is a smell of hot iron, and it is getting nearer.' },
       { id: 'tong', label: 'Tong Yu', tell: 'You hear nothing, and then the very beginning of a laugh.' },
-      { id: 'qiao', label: 'Qiao Man', tell: 'You hear nothing. You go on hearing nothing. It has come a good deal closer.' },
+      { id: 'qiao', label: 'Qiao Man', tell: 'You hear nothing. You go on hearing nothing. It has come closer.' },
     ] }],
     end: 'You say the name, and put up your arm, and the stick is there. Then you take off the cloth and the round begins in earnest. It goes to whoever is still laughing at the end.',
   },
@@ -113,9 +113,9 @@ export const KUNLUN_TASKS: Task[] = [
       { is: 'marks', says: 'He goes along the third row of boards. Watch his feet from the door.', inOrder: true, marks: [
         at('go', 'He goes out as a swallow does, low, and as if he had thought of something.'),
         at('turn', 'There is no turn. He is going the other way, and you missed it. He coughs, goes back, and does that part again, more slowly, for nobody.', 12),
-        at('home', 'The blade comes home under his own arm. He seems surprised each time that there is room.', 12),
+        at('home', 'The blade comes home under his own arm. He looks surprised that there is room.', 12),
       ], spoilt: { left: 'You went out for a moment. In the hall somebody deaf said, rather loudly, that he would start again from the beginning.' } },
-      { is: 'marks', nextDay: true, says: 'He has left the door open, and gone to see to the garden. Now you.', inOrder: true, within: 30, marks: marks('go', 'turn', 'home'), spoilt: { strayed: 'That was the fourth row. The boards there are quite smooth. Try the ones with a hollow in them.' } },
+      { is: 'marks', nextDay: true, says: 'He has left the door open, and gone to see to the garden. Now you.', inOrder: true, within: 30, marks: marks('go', 'turn', 'home'), spoilt: { strayed: 'That was the fourth row. The boards there are smooth. Try the ones with a hollow in them.' } },
     ],
     end: 'The boards give a little at three places. Somebody went this way, long before there was anybody to practise with, at night probably, and in socks. In the garden Shang tells the beans that this was not at all bad.',
   },
@@ -146,7 +146,7 @@ export const KUNLUN_TASKS: Task[] = [
       { is: 'marks', nextDay: true, says: 'Read on from the string.', inOrder: true, marks: [{ id: 'seat' }, at('blank', 'There are four pages with nothing on them. On the fifth it says: “It said nothing today either. I have left out the other days.”', 30)], spoilt: { left: 'You shut it to stretch your legs. It is a hard book to find your place in. You had better take the empty pages again.' } },
       { is: 'marks', nextDay: true, says: 'Read the last page. It wants to be read outside, with your back against the rock.', marks: [at('rock', '“It is warm on the side where I sit. I thought at first that this was the sun.”', 30)] },
     ],
-    end: 'That is the last line. You stay where you are for a while. Then you find that you have moved over a little.',
+    end: 'That is the last line. You stay where you are for a while, and then you move over a little.',
   },
   {
     id: id('ropeBasketLibrary', 'marks'), title: 'A nick on the spine', land: LAND, when: { done: [id('ropeBasketLibrary', 'second')] },
@@ -196,12 +196,20 @@ export const KUNLUN_TASKS: Task[] = [
     id: id('wellDiggersHouse', 'windlass'), title: 'A turn on the windlass', land: LAND, pay: { stones: 8 }, again: true, when: { hours: [6, 18] },
     asks: ['Ma is at the bottom of the ninth well, cleaning it out. He says that one should not leave a hole in a state. What he digs comes up in a basket, and somebody has to turn the handle. The mule used to. The mule has formed an opinion about this well.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'basket', marks: [
-      at('first', 'Yellow clay, and quite dry. From far below a voice asks whether it is wet.'),
+      at('first', 'Yellow clay, and dry. From far below a voice asks whether it is wet.'),
       at('second', 'Gravel. “What about that one?” says the well.'),
       at('third', 'This one weighs nothing, and there is a lunch bowl in it. It has been washed with sand. That is Ma’s idea of a hint.'),
       at('heap', 'You tip it all out on the ninth heap. You can see from here that he has got better at heaps.'),
     ], spoilt: { ran: 'The handle got away from you. It went round and round by itself, and then a voice said, with great patience, “That was my hat.”' } }],
     end: 'He comes up last, with one foot in the basket and his eyes shut against the light. “Nine is not so many,” he says. “My father was at fourteen before he moved house.”',
+    later: {
+      asks: ['Ma is down the ninth again. It only wants a little tidying, he says, and he has said so before. The mule has seen you coming, and is looking the other way.'],
+      ends: [
+        '“Is it dry?” Hou Xiulan calls from the house. “Beautifully,” calls Ma.',
+        'He comes up last, blinking, with a stone in his hand that he thinks rather handsome. There is a row of them on the kitchen sill.',
+        'He climbs out, beats his hat on his knee, and looks down to where he has been. “You could eat off that,” he says.',
+      ],
+    },
   },
   {
     id: id('wellDiggersHouse', 'ninth'), title: 'The bottom of the ninth', land: LAND, gives: { insight: 'earth' }, when: { done: [id('wellDiggersHouse', 'windlass')] },
@@ -241,7 +249,7 @@ export const KUNLUN_TASKS: Task[] = [
       at('pei', '“Pei 11.” “Pei 14.” “Pei 17, and it bowed first.” They go along at the height of one shoulder, and it is a shoulder that is growing.'),
       at('last', '“Pei 19, Sentinel 20. Off to fetch vinegar. I shall have you when I get back.”'),
     ] }],
-    end: 'After that there is a good deal of wall, and nothing on it. The two sentinels stand at the edge of the court. One of them has turned its head towards the road from the sea.',
+    end: 'After that there is only wall, a long way of it, and nothing on it. The two sentinels stand at the edge of the court. One of them has turned its head towards the road from the sea.',
   },
   {
     id: id('backPracticeCourt', 'low'), title: 'At the lowest grade', land: LAND, again: true, gives: { body: true }, when: { realm: 1, done: [id('backPracticeCourt', 'wall')] },
@@ -250,13 +258,13 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'It bows. There is moss in the joint of its neck, and it creaks, and holds the bow until you have got your breath. You go and scratch your score on the wall. Nobody would know if you put one more. You do not.',
   },
   {
-    id: id('backPracticeCourt', 'high'), title: 'Nineteen all', land: LAND, when: { realm: 3, done: [id('backPracticeCourt', 'low')] },
+    id: id('backPracticeCourt', 'high'), title: 'Pei 19, Sentinel 20', land: LAND, when: { realm: 3, done: [id('backPracticeCourt', 'low')] },
     asks: ['You hold up both hands, with all the fingers. The two sentinels look at each other. The one with the moss walks to the wall, puts a stone finger under the last score that Pei wrote, and stays there. It has been keeping its place in the game.'],
     parts: [
-      { is: 'marks', says: 'It is one stroke to the end, and the stroke is Pei’s. Take it for him.', inOrder: true, within: 40, marks: marks('bow', 'rush', 'under', 'turn', 'reach', 'strike'), spoilt: { fell: 'That would have made it twenty-one to nineteen. It shakes its head, goes back to where it was standing, and forgets it.' } },
+      { is: 'marks', says: 'There is one stroke still to be made, and it is Pei’s. Make it for him.', inOrder: true, within: 40, marks: marks('bow', 'rush', 'under', 'turn', 'reach', 'strike'), spoilt: { fell: 'That would have made it twenty-one to nineteen. It shakes its head, goes back to where it was standing, and forgets it.' } },
       { is: 'choose', says: 'It stands with your blade against its chest, and waits. What do you scratch on the wall?', options: [
         { id: 'pei', label: 'Pei 20', says: 'It is the tidiest thing on the wall. The sentinel reads it, from the first stroke to the last, and then goes and stands facing the court, like the other one.' },
-        { id: 'both', label: 'Pei 19, and a friend 1', says: 'It looks for some time at the word in the middle. Then it takes the nail out of your fingers and scratches a line under the whole of it, as deep as a hinge.' },
+        { id: 'both', label: 'Pei 19, and a friend 1', says: 'It looks longest at the word in the middle. Then it takes the nail out of your fingers and scratches a line under the whole of it, as deep as a hinge.' },
         { id: 'nothing', label: 'Nothing. He was coming back for it', says: 'You hand it the nail. It puts it back on its ledge. When you leave it has turned its head to the sea road again, and it does not look sorry.' },
       ] },
     ],
@@ -265,9 +273,17 @@ export const KUNLUN_TASKS: Task[] = [
   // ---- The Wood That Lies Down
   {
     id: id('woodThatLiesDown', 'trunks'), title: 'End to end', land: LAND, again: true, gives: { body: true }, when: { hours: [7, 19] },
-    asks: ['The pines lie flat, all one way, for two hundred metres, and they are green at the far end. The children of Hornfold run it from the roots to the tips. “You must not touch the ground,” says Dundun. “The ground is soup.” “It was lava,” says Xiuxiu. “It is soup on days when there is soup.”'],
+    asks: ['The pines lie flat, all one way, for two hundred paces, and they are green at the far end. The children of Hornfold run it from the roots to the tips. “You must not touch the ground,” says Dundun. “The ground is soup.” “It was lava,” says Xiuxiu. “It is soup on days when there is soup.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, marks: marks('roots', 'fork', 'twins', 'gap', 'bent', 'tips'), spoilt: { fell: 'Soup. All five of them stop and make the noise of somebody drowning in it. It is done very well, and takes a while.' } }],
     end: 'The trunks get thinner and begin to give, and by the end the wood is throwing you forward and you need only agree. “You have to fall in front of yourself,” says Quezi, who is seven. “And then be there.”',
+    later: {
+      asks: ['“It is still soup,” says Dundun, “but today it has things in it. You must not touch it.”'],
+      ends: [
+        'Quezi was there first. She says that she has been there since yesterday.',
+        'Mantou comes in last, and tells each of you what you looked like from behind.',
+        'Somebody’s shoe has come off, and lies on the ground beside the trunk. It is agreed that it has drowned.',
+      ],
+    },
   },
   {
     id: id('woodThatLiesDown', 'upright'), title: 'The one that stands up', land: LAND, when: { hours: [7, 19], done: [id('woodThatLiesDown', 'trunks')] },
@@ -344,13 +360,21 @@ export const KUNLUN_TASKS: Task[] = [
       ] },
       { is: 'marks', says: 'There is no cloud today. Find a pair that fits, and stand in it.', inOrder: true, marks: [{ id: 'stand' }, at('hum', 'It is still in there. It comes up through your soles, very low down, like a voice from the next house.', 40)], spoilt: { left: 'You stepped out of them. The hum goes on for a moment without you, and then it waits.' } },
     ],
-    end: 'None of them stood well. You had supposed that there would be a way of doing it. You step out and look back, and there you were: one foot turned in, as you always have it.',
+    end: 'None of them stood well. You step out and look back, and there you were: one foot turned in, as you always have it.',
   },
   {
     id: id('struckTable', 'clouds'), title: 'Gone before the clouds', land: LAND, pay: { itemId: 'calm_qi_pill' }, again: true, when: { realm: 3, sky: ['snow'] },
     asks: ['Zuo Niang sells pills for the nerves at the edge of the glass on every fine day, and on no other. When the clouds come over she packs, and she does it fast. Today she is late. “Take the other end,” she says.'],
     parts: [{ is: 'marks', inOrder: true, within: 80, holding: 'crate', marks: marks('stall', 'box', 'rock', 'path'), spoilt: { down: 'You have put it down on the glass, and it is humming. She picks up her end again, and looks at you until you have picked up yours.' } }],
     end: 'Down on the path she stops, and counts her pills. There is one too few. There always is. She leaves it on the rock before she goes, under a cup, for whoever comes up in a hurry without any. “I must have dropped it,” she says.',
+    later: {
+      asks: ['The clouds are over the table. Zuo Niang has a bottle in every pocket, and half the stall is down. “The other end,” she says.'],
+      ends: [
+        'Down on the path she counts. One too few. She looks at you, to see whether you are going to say anything.',
+        'Behind you the wind gets hold of the cup on the rock, and rattles it. “I put a stone on it,” says Zuo Niang.',
+        '“Hand,” says Zuo Niang, at the bottom. You hold it out, flat. She looks at it, and puts away the bottle that she had ready.',
+      ],
+    },
   },
 
   // ---- The Sealed Abode
@@ -380,7 +404,14 @@ export const KUNLUN_TASKS: Task[] = [
       { id: 'mat', label: 'The mat', tell: 'The reeds of the mat are standing up again one at a time.' },
       { id: 'cloth', label: 'The tea cloth', tell: 'A drop is hanging from the corner of the tea cloth. It falls. There is no second one, and no wet place under it.' },
     ] }],
-    end: 'You say so, aloud. For a moment nothing whatever happens, in the way that somebody does nothing when they have been found behind a curtain.',
+    end: 'You say so, aloud. Behind the door in the cliff somebody puts something down, very carefully, and then does not move.',
+    later: {
+      ends: [
+        'You say so, aloud. When you turn to go, your hat has been put straight. You were wearing it.',
+        'You say so, aloud. There is one more line in the gravel than there was, and it stops just behind you.',
+        'You say so, aloud. Somewhere behind the rock somebody sneezes, and is very quiet after that.',
+      ],
+    },
   },
   {
     id: id('sealedAbode', 'second'), title: 'A second cup', land: LAND, keep: 'your own cup, kept on his table', use: { is: 'opens', at: `${LAND}:sealedAbode.court`, says: 'This time you rinse your cup yourself, and look for the place where it goes. There is a nail for it, by the lamp, and the nail is new. On the shelf for hats a space has been marked off in charcoal, very lightly: so wide, and so high.' }, when: { realm: 3, done: [id('sealedAbode', 'tidied')] },
@@ -388,7 +419,7 @@ export const KUNLUN_TASKS: Task[] = [
     parts: [
       { is: 'give', says: 'What do you leave on the table?', gives: [[{ itemId: 'spirit_jade', qty: 1 }], [{ itemId: 'purple_bamboo', qty: 1 }], [{ itemId: 'copper_ingot', qty: 1 }], [{ itemId: 'peach_wood', qty: 2 }]] },
       { is: 'marks', nextDay: true, says: 'Go up and see.', marks: [at('table', 'It is where you put it. A line has been drawn round it in charcoal, very lightly: so wide, and so high. There is a question mark beside the handle.')] },
-      { is: 'marks', nextDay: true, says: 'Go up again.', inOrder: true, marks: [at('table', 'Two cups, and both of them hot. Yours has a handle.'), at('sit', 'There is a second mat, quite new. It pricks. You sit on it and look at the view, and so, it may be, do two of you.', 40)], spoilt: { left: 'You turned round to look. Of course you did. The steam goes on rising from both the cups. Sit down again, and look at the view.' } },
+      { is: 'marks', nextDay: true, says: 'Go up again.', inOrder: true, marks: [at('table', 'Two cups, and both of them hot. Yours has a handle.'), at('sit', 'There is a second mat, a new one. It pricks. You sit on it and look at the view, and so, it may be, do two of you.', 40)], spoilt: { left: 'You turned round to look. Of course you did. The steam goes on rising from both the cups. Sit down again, and look at the view.' } },
     ],
     end: 'Nobody says anything. When you have finished, both of the cups are empty.',
   },
@@ -433,6 +464,14 @@ export const KUNLUN_TASKS: Task[] = [
       { id: 'herder', label: 'A herder looking for somebody', tell: 'It goes up a rise, and is held high, and stays there. Then it goes on to the next.' },
     ] }],
     end: '“I should have said so,” says Hao. He whistles for it, softly, two notes. It is not a warning, and it is not for the winch. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.',
+    later: {
+      asks: ['“There is a light on the road,” says Hao. “Or else there is something in my eye. Which is it?”'],
+      ends: [
+        'Hao whistles his two notes. Out in the dark somebody stops, and then goes on, a little faster.',
+        'Hao whistles his two notes. “Was I facing the right way?” he says. You turn him round by the shoulders.',
+        'Two notes. From behind the winch Little Fang whistles them back, out of tune. “He thinks that it is a song,” says Hao.',
+      ],
+    },
   },
 
   // ---- The Bone Shelf
@@ -440,13 +479,13 @@ export const KUNLUN_TASKS: Task[] = [
     id: id('boneShelf', 'carry'), title: 'Carry her with us', land: LAND, gives: { insight: 'death' }, when: { realm: 2, hours: [6, 12] },
     asks: ['An old woman of Hornfold has died, in her bed, with everybody there. She kept rams for seventy years. She asked for the birds, as her people do. Keeper Leng has come for her with a bier. It wants four, and there are three.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'bier', marks: [
-      at('gate', '“We walk at the pace she walked at,” says Leng. It is quite brisk. At the gate the rams are standing in a row, and nobody has put them there.'),
+      at('gate', '“We walk at the pace she walked at,” says Leng. It is brisk. At the gate the rams are standing in a row, and nobody has put them there.'),
       at('rise', 'Her son changes shoulders with you. “She will be cross,” he says. “She never could stand to be carried.”'),
       at('shelf', 'The rock is warm. Leng takes back the cloth and says her name, once, in the voice in which one says that somebody has come to see you. Then everybody goes and stands by the wall with their backs turned.'),
       at('edge', 'You sit down at the edge, and nobody talks. There is a sound of wings, and later on there is a different sound of wings.', 60),
       { id: 'up' },
     ], spoilt: { down: 'They all stop. One does not set her down on the way, says Leng quietly. She is not luggage. You go back as far as the gate, and take her up from there.' } }],
-    end: 'When you look up they are over the ram ground already, six of them, going round. “There,” says her son, after some time. “That is higher than she ever got.” He has brought buns. She had said that he was to.',
+    end: 'When you look up they are over the ram ground already, six of them, going round. “There,” says her son. “That is higher than she ever got.” He has brought buns. She had said that he was to.',
   },
   {
     id: id('boneShelf', 'first'), title: 'Who goes down first', land: LAND, again: true, when: { realm: 2, hours: [7, 17], done: [id('boneShelf', 'carry')] },
@@ -459,6 +498,14 @@ export const KUNLUN_TASKS: Task[] = [
       { id: 'widow', label: 'The Widow', tell: 'The others have all looked round at the Widow. She lost her mate this spring. They have left a space.' },
     ] }],
     end: '“How did you see it?” says Leng. You tell him. He nods. “I used to think that it was hunger,” he says. “It is more like who gets up first from a table.”',
+    later: {
+      asks: ['Nobody has gone down yet. Leng has written a name in his small book, and has put his thumb over it. He looks at you.'],
+      ends: [
+        'Leng takes his thumb off the page. He had written the same one.',
+        'Leng takes his thumb off the page. He had somebody else. He crosses it out, and puts you down in the margin, as the reason.',
+        'The others go down after. Leng holds his sleeve out of the wind, and writes down who was second.',
+      ],
+    },
   },
   {
     id: id('boneShelf', 'whistle'), title: 'What was never eaten', land: LAND, when: { realm: 2, done: [id('boneShelf', 'carry')] },
@@ -512,9 +559,16 @@ export const KUNLUN_TASKS: Task[] = [
         { id: 'reeds', label: 'At the reeds', tell: 'At the reeds one half of the clump is grey with salt, and the other half has a frog in it.' },
         { id: 'hoof', label: 'In the ram’s hoofprints', tell: 'Four hoofprints: two of them have dried white and two are full of clear water. He had stopped here to drink, and stood across it.' },
       ] },
-      { is: 'marks', says: 'Now the bench. It is heavier on the herbalist’s side.', holding: 'crate', inOrder: true, marks: marks('lift', 'plank', 'set'), spoilt: { down: 'It is sinking. It does that. Pull it out by the leg, and go back.' } },
+      { is: 'marks', says: 'Now the bench. One end is heavier: that is the end with the knives.', holding: 'crate', inOrder: true, marks: marks('lift', 'plank', 'set'), spoilt: { down: 'It is sinking. It does that. Pull it out by the leg, and go back.' } },
     ],
-    end: 'She wipes it down and lays out her knives, from the left, in the order in which she will want them. By the time that she has done that there is a new spring as wide as a cup under one leg. “Tomorrow,” she tells it.',
+    end: 'You wipe it down. The knives are in a roll underneath, from the left, in the order in which the herbalist will want them. By the time you have tied it up again there is a new spring, as wide as a cup, under one leg.',
+    later: {
+      ends: [
+        'One leg is in the salt already. Going by the rims on it, that leg has the worst of it every time.',
+        'When you come round to the other side of the bench there is a grey feather on it, still wet.',
+        'It stands level for as long as it takes you to let go. You put a flat stone under one leg. There are three flat stones there already.',
+      ],
+    },
   },
   {
     id: id('brineSpring', 'hands'), title: 'A hand in each', land: LAND, gives: { insight: 'water' }, when: { realm: 1, done: [id('brineSpring', 'bench')] },

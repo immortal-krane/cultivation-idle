@@ -43,17 +43,17 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
       {
         id: 'chu', name: 'Chu Dali', who: 'He makes the spades.', look: 'townsman', hours: [6, 18],
         lines: [
-          { says: 'All one length, to the hair. It is the only rule that I have any say in.' },
+          { says: 'All one length. And who pays for the ash wood? Out of the candle money, every spring, and every spring they ask me what I did with last year’s. Mind that one, it is wet.' },
           { says: 'You were digging in the north. I can see it from the handle. He wears them down at the left hand, and so do you now.', when: [did('gravediggerGeneralsRows.dig')] },
         ],
-        asks: [{ id: 'length', ask: 'Ask why they are all one length', says: 'You dig until the handle is level with the ground, and then you stop. A general gets one handle. The boy who held his horse gets one handle. That is the whole of the teaching, and I turn it out at nine a day.' }, { id: 'spade', ask: 'Ask about the spade on the end hook', says: 'That is yours, for the next time that you have something to put back. It is as long as all the others. I have only cut a ring round the handle, up where your hand goes. It does not say anything. It is a ring.', when: [{ used: `${L}:pickersRow.ring` }, { chose: `${L}:pickersRow.ring`, as: 'back' }] }],
+        asks: [{ id: 'length', ask: 'Ask why they are all one length', says: 'You dig until the handle is level with the ground, and then you stop. A general gets one handle. The boy who held his horse gets one handle. I did not make that up. I only make the handles.' }, { id: 'spade', ask: 'Ask about the spade on the end hook', says: 'That is yours, for the next time that you have something to put back. It is as long as all the others. I have only cut a ring round the handle, up where your hand goes. It does not say anything. It is a ring.', when: [{ used: `${L}:pickersRow.ring` }, { chose: `${L}:pickersRow.ring`, as: 'back' }] }],
       },
     ],
     things: [
       { id: 'field', name: 'The field of plain stones', use: 'Look along the stones', text: [{ says: ['They are all flat and all the same size, and nothing is written on any of them.', 'If you kneel and lay your cheek on one, you can see across the whole field, and not one of them stands a finger higher than the rest.'] }, { says: ['One of these is yours, in a way. You carried him.', 'You look for it, as you always do, and as always you cannot find it. It has stopped feeling like a failure.'], when: [did('orderOfTheLevelGrave.bearer')] }, { says: ['They are all flat and all the same size, and nothing is written on any of them. Under one there is only a sheet of paper, with a face on it that nobody has now.', 'You look for it, and cannot find it. That was what it was for.'], when: [{ used: 'emberWastes:ashenWanderersFire.hunter' }, { chose: 'emberWastes:ashenWanderersFire.hunter', as: 'gone' }] }] },
       { id: 'gate', name: 'The gate without a door', use: 'Look at the hinges', text: [{ says: ['There are hinges, good ones, and they have been greased. There has never been a door.', 'A bearer going past sees you looking. “That is so that they can see we thought about it,” she says.'] }] },
       { id: 'bell', name: 'The bell of the Order', use: 'Read the rim', text: [{ says: ['ONE STROKE WHEN SOMEBODY COMES IN.', 'A slip of paper is stuck to the frame with rice: “Kitchen asks whether it might be two strokes for dinner.” Someone has turned it over and answered on the back: “No. Somebody would come running with a bier.”'] }] },
-      { id: 'cell', name: 'An empty cell', use: 'Sit down', text: [{ says: ['A mat, a window, and a hook for a sash. The six elders have cells no different from this one, except that in theirs the hook is higher up.'] }], seat: 'Somebody outside is digging, slowly, and stopping, and digging. It is the most restful sound for miles.' },
+      { id: 'cell', name: 'An empty cell', use: 'Sit down', text: [{ says: ['A mat, a window, and a hook for a sash. The six elders have cells no different from this one, except that in theirs the hook is higher up.'] }], seat: 'Somebody outside is digging, slowly, and stopping, and digging. The cell smells of floor soap.' },
     ],
   },
   {
@@ -77,7 +77,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
       { id: 'first', name: 'A flat stone', use: 'Look ahead', text: [{ says: ['Ten paces on there is another.'] }], offers: [`${L}:gravediggerGeneralsRows.line`] },
       { id: 'shed', name: 'The tool shed', use: 'Look inside', hidden: { until: [did('gravediggerGeneralsRows.line')] }, text: [{ says: ['Spades stand along the wall in the order in which they wore out. The first is hardly more than a handle. There are a hundred and twelve.', 'Beside the door hangs a general’s helmet. He keeps his seed onions in it.'] }] },
       { id: 'bowl', name: 'The covered bowl', use: 'Lift the lid', hidden: { until: [did('gravediggerGeneralsRows.line')] }, text: [{ says: ['It is empty, and washed, and there is an onion in it. That is how the Order knows that he liked it.'] }] },
-      { id: 'edge', name: 'The edge of the newest one', use: 'Sit down', hidden: { until: [did('gravediggerGeneralsRows.line')] }, text: [{ says: ['It is a comfortable height. He has thought about that as well.'] }], seat: 'With your feet in it and the whole plain in front of you, very few things seem to be urgent.' },
+      { id: 'edge', name: 'The edge of the newest one', use: 'Sit down', hidden: { until: [did('gravediggerGeneralsRows.line')] }, text: [{ says: ['It is a comfortable height. He has thought about that as well.'] }], seat: 'You sit with your feet in it and the whole plain in front of you. The earth is cool, and smells of onions.' },
     ],
   },
   {
@@ -106,7 +106,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         lines: [
           { says: 'East bank is the one that says it is on the right. So is the west bank.' },
           { says: 'They both told me how well you pulled. I had to listen to it on both sides.', when: [did('quarrelsEndFord.rope')] },
-          { says: 'I had an egg this morning. Nobody has ever given me an egg. I looked at it for quite some time.', when: [chose('quarrelsEndFord.quarrel', 'ferry')] },
+          { says: 'I had an egg this morning. Nobody has ever given me an egg. I looked at it until it was cold.', when: [chose('quarrelsEndFord.quarrel', 'ferry')] },
         ],
       },
       {
@@ -196,8 +196,8 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         id: 'yan', name: 'Mr Yan', who: 'He buys for a house in Red Dust City. He has very clean boots.', look: 'merchant', comes: { oneIn: 2 }, hours: [9, 18],
         lines: [
           { says: 'I am here for my health. That is what I tell my wife, and since the air is terrible it does me credit.' },
-          { says: '“Back by harvest.” I did look. I have moved the harvest dinner forward this year. They asked me why at the office, and I said that it was the price of coal.', when: [chose('pickersRow.ring', 'sell')] },
           { says: 'You again! We were never here, either of us. How are you?', when: [days('yan', 2)] },
+          { says: '“Back by harvest.” I did look. I have moved the harvest dinner forward this year. They asked me why at the office, and I said that it was the price of coal.', when: [chose('pickersRow.ring', 'sell')] },
         ],
         asks: [{ id: 'ringNow', ask: 'Ask where the ring is now', says: 'On my desk, on top of the price of coal. I was home by harvest. My wife asked me whether I had lost my post. I said no, it was rather the other way about.', when: [{ used: `${L}:pickersRow.ring` }, { chose: `${L}:pickersRow.ring`, as: 'sell' }] }],
       },
@@ -214,7 +214,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
     things: [
       { id: 'lids', name: 'Two well covers', use: 'Look at them both', text: [{ says: ['They are the same size, the same stone and the same distance from the road. Whoever did this was pleased with it.'] }], offers: [`${L}:sappersTown.lids`] },
       { id: 'drumStand', name: 'The listening drum', use: 'Pick up the drum', hidden: { until: [did('sappersTown.lids')] }, text: [{ says: ['A skin stretched over a jar. There is an ear on the skin, in grease, where a great many people have leaned on it.'] }], offers: [`${L}:sappersTown.drum`] },
-      { id: 'duty', name: 'The duty board', use: 'Read the board', hidden: { until: [did('sappersTown.drum')] }, text: [{ says: ['Nobody has been changed about since the day they left. One boat is still on LISTENING. You find that you are walking on the sides of your feet.'] }, { says: ['Boat, arrow, boat, and one plain peg. You gave the plain peg a small turn, to straighten it, and stood back, and gave it another.'], when: [did('sappersTown.pegs')] }], offers: [`${L}:sappersTown.pegs`] },
+      { id: 'duty', name: 'The duty board', use: 'Read the board', hidden: { until: [did('sappersTown.drum')] }, text: [{ says: ['Nobody has been changed about since the day they left. One boat is still on LISTENING. You have begun to walk on the sides of your feet.'] }, { says: ['Boat, arrow, boat, and one plain peg. You gave the plain peg a small turn, to straighten it, and stood back, and gave it another.'], when: [did('sappersTown.pegs')] }], offers: [`${L}:sappersTown.pegs`] },
       { id: 'tally', name: 'The wall of tally marks', use: 'Count them', hidden: { until: [did('sappersTown.drum')] }, text: [{ says: ['Five to a bundle, forty bundles to a row. You suppose that it is the days, or the dead.', 'Over the first bundle is written: “Wu, draughts.” Over the second: “Boatman Ho, draughts.” Ho was ahead by three games.'] }] },
       { id: 'letters', name: 'Letters in two boxes', use: 'Read the top ones', hidden: { until: [did('sappersTown.drum')] }, text: [{ says: ['One box has an arrow on it: “They are nearer every night. I can hear them breathe. I hope that they cannot hear me, I have a cold.”', 'The other has a boat: “We are very close now. One of them has a cold. Ho has suggested that we leave some ginger.”'] }] },
       { id: 'chapel', name: 'The chapel under the road', use: 'Sit down', hidden: { until: [did('sappersTown.drum')] }, text: [{ says: ['There are two altars here too, cut out of the one rock. Sappers do not waste a wall.', 'Someone passes on the road overhead. The dust comes down in a thin straight line, exactly as long as a cart.'] }], seat: 'Down here the war was a noise from upstairs. It has stopped, and nobody came to tell them.' },
@@ -228,7 +228,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         lines: [
           { says: 'I shall be civil. I shall let him speak first, and I shall watch his hands.' },
           { says: 'His hands shook, did you see? I thought that it was rage. You have sat over there. What was it?', when: [did('parleyTable.river'), did('parleyTable.hill')] },
-          { says: 'It is quite a good hill. I have said so to him. I ought to have opened with it.', when: [did('parleyTable.message')] },
+          { says: 'It is a good hill. I have said so to him. I ought to have opened with it.', when: [did('parleyTable.message')] },
         ],
       },
       {
@@ -283,7 +283,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         asks: [
           { id: 'whose', ask: 'Ask whose shirts these are', says: '“This one is Thursday’s,” she says, and wrings it out, and will not be drawn any further.' },
           { id: 'come', ask: 'Ask how she got here', says: 'By the time that people ask me that, I have usually been here for hours.', when: [did('washingStone.arrive')] },
-          { id: 'sash', ask: 'Ask about the sash', says: 'Bring it again when you have carried another. I do not mind how often it is. It is a very small place, and I have a good deal of water.', when: [{ used: `${L}:orderOfTheLevelGrave.bearer` }] },
+          { id: 'sash', ask: 'Ask about the sash', says: 'Bring it again when you have carried another. I do not mind how often it is. It is a very small place, and there is plenty of water.', when: [{ used: `${L}:orderOfTheLevelGrave.bearer` }] },
         ],
       },
     ],
@@ -301,7 +301,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         lines: [
           { says: 'There is one pot and there are two altars. Whichever you bow to first, I did not see it.' },
           { says: 'You held the ladle very straight. Five of us have been arguing about who should ask you whether you are staying.', when: [did('shrineOfBothArmies.bowls')] },
-          { says: 'She has sent a letter from the hill. It is addressed to “the kitchen, and to Mr Tu, if he should happen to be there”. He has happened to be here for nine days.', when: [did('shrineOfBothArmies.ropes'), days('zhongan', 3)] },
+          { says: 'She has sent a letter from the hill. It is addressed to “the kitchen, and to Mr Tu, if he should happen to be there”. He has happened to be here since the new moon.', when: [did('shrineOfBothArmies.ropes'), days('zhongan', 3)] },
         ],
         asks: [{ id: 'five', ask: 'Ask why there are five monks', says: 'Two for each altar, and one to be on nobody’s side. We take it in turns. It is by far the hardest month.' }],
       },
@@ -324,7 +324,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
     things: [
       { id: 'altars', name: 'Two altars, back to back', use: 'Walk round them', text: [{ says: ['The hill altar looks north and the river altar looks south, and they share a back wall. There is a crack in the wall, at the height of a mouth.', 'It has been stopped up with incense ash from one side. From the other side somebody has poked it out again.'] }, { says: ['The hill altar looks north and the river altar looks south. At the corner two small paper masks hang from one nail, and turn, so that by evening each of them has seen both.', 'There is no ash in the crack in the wall any more. It would seem that it was poked out from both sides on the same day.'], when: [{ used: 'emberWastes:ashenWanderersFire.hunter' }, { chose: 'emberWastes:ashenWanderersFire.hunter', as: 'sit' }] }] },
       { id: 'pot', name: 'The one pot', use: 'Read the lid', text: [{ says: ['Round the rim of the lid run some words in enamel: IT HAS GOT EVERYTHING IN IT. IT HAD TO.'] }] },
-      { id: 'porch', name: 'The porch between two paths', use: 'Sit down', text: [{ says: ['The path from the hill comes in on the left, and the path from the river on the right. Where they meet there is a stone with a dip in it, and in the dip are two umbrellas, one from each side. They have been put in crosswise, so that neither is on top.'] }], seat: 'From here either road looks as if it had always been coming to this one place.' },
+      { id: 'porch', name: 'The porch between two paths', use: 'Sit down', text: [{ says: ['The path from the hill comes in on the left, and the path from the river on the right. Where they meet there is a stone with a dip in it, and in the dip are two umbrellas, one from each side. They have been put in crosswise, so that neither is on top.'] }], seat: 'A snail is on its way from the one path to the other. It has got as far as the umbrellas.' },
     ],
   },
   {
@@ -349,7 +349,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
       {
         id: 'dingmo', name: 'Ding Mo', who: 'He writes down the pauses.', look: 'oldMan', hours: [16, 20],
         lines: [
-          { says: 'They do the names. I do how long he waits after each of them. Look: here, he was fond of this one.' },
+          { says: 'Sorry. They do the names. I only do the gaps. How long he waits. That one there, look. Sorry. He was fond of that one.' },
           { says: 'You did not say a word, and I have put you down all the same. Here. You are the long one.', when: [chose('rollCall.answer', 'stand')] },
         ],
       },
@@ -411,9 +411,9 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'scarecrow', name: 'A scarecrow in armour', use: 'Look under the visor', text: [{ says: ['There is a turnip, with a great deal of character. The breastplate has a hole in it, over the heart, and a wren has built in there.'] }, { says: ['The visor is up. It was the wind, very likely. The turnip has been turned a little, so that it faces the beans.'], when: [did('secondPlanting.water')] }] },
+      { id: 'scarecrow', name: 'A scarecrow in armour', use: 'Look under the visor', text: [{ says: ['There is a turnip, with a nose. The breastplate has a hole in it, over the heart, and a wren has built in there.'] }, { says: ['The visor is up. It was the wind, very likely. The turnip has been turned a little, so that it faces the beans.'], when: [did('secondPlanting.water')] }] },
       { id: 'well', name: 'A well with a red rim', use: 'Taste the water', text: [{ says: ['It tastes like a spoon that somebody else has had in his mouth, for a thousand years.'] }] },
-      { id: 'fence', name: 'The fence of spears', use: 'Look at the fence', text: [{ says: ['Spears make a good fence. Every one of them has been put in with the point downward.', 'The oldest girl has tied a rag to each, so that nobody should walk into it in the dark. The rags are all from the one red cloak.'] }] },
+      { id: 'fence', name: 'The fence of spears', use: 'Look at the fence', text: [{ says: ['Spears make a good fence. Every one of them has been put in with the point downward.', 'The girl has tied a rag to each, so that nobody should walk into it in the dark. The rags are all from the one red cloak.'] }] },
     ],
     changed: [
       { id: 'bedsPloughed', when: [did('secondPlanting.plough')] },
@@ -453,8 +453,8 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
         id: 'baihe', name: 'Deng Baihe', who: 'He trims the wicks. He disagrees.', look: 'townsman', offers: [`${L}:houseOfTheNinthWick.offers`],
         lines: [
           { says: 'Whatever my aunt has told you, it was the other way about.' },
-          { says: 'The whole quay stood there with its mouth open. My cousin says that it was the wind. There was no wind. We are not speaking.', when: [chose('houseOfTheNinthWick.light', 'quay')] },
           { says: 'Now it has been lit, some of us wish to begin on a second lamp. Some of us wish to polish the first. You may imagine the mornings.', when: [did('houseOfTheNinthWick.light')] },
+          { says: 'The whole quay stood there with its mouth open. My cousin says that it was the wind. There was no wind. We are not speaking.', when: [chose('houseOfTheNinthWick.light', 'quay')] },
         ],
         asks: [{ id: 'agree', ask: 'Ask what all fourteen agree on', says: 'He opens his mouth, and shuts it, and goes away to ask. From the next room you hear voices, and then the voices going up.' }],
       },
@@ -469,7 +469,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'lamp', name: 'The one lamp', use: 'Look at the lamp', text: [{ says: ['It is as tall as a door, and every hand’s breadth of it has been taken off at some time and done better.', 'By the foot are the marks of four generations. The last says: “Finished.” Under that: “Nearly.” Under that: “Leave it ALONE, Baihe.”'] }, { says: ['There is soot on the ninth wick, about as much as you could put on a fingertip. Somebody has built a little rail round it.'], when: [did('houseOfTheNinthWick.light')] }] },
-      { id: 'contract', name: 'The shrine to the lost contract', use: 'Read the contract', text: [{ says: ['It lies under glass, with a bowl of oranges. It is quite an ordinary contract. The last clause has been underlined, in four different inks: “each lamp to have eight (8) wicks.”', 'In the margin a small, steady hand has put: “At least.”'] }] },
+      { id: 'contract', name: 'The shrine to the lost contract', use: 'Read the contract', text: [{ says: ['It lies under glass, with a bowl of oranges. It is an ordinary contract. The last clause has been underlined, in four different inks: “each lamp to have eight (8) wicks.”', 'In the margin a small, steady hand has put: “At least.”'] }] },
       { id: 'cellar', name: 'The wax cellar', use: 'Sit down', text: [{ says: ['The wax stands in rounds, like cheeses, and each round has a date. It smells of every summer since the quarrel.'] }], seat: 'It is dark, it is quiet, and upstairs, very faintly, somebody says “No, on the left.”' },
     ],
     changed: [

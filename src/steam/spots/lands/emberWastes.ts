@@ -20,7 +20,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         ],
         asks: [
           { id: 'first', ask: 'What was your first furnace like?', says: 'Small. Cracked. I keep things in it. Tea. What sort of things? I have just told you, tea.' },
-          { id: 'rose', ask: 'Whose rose garden was it?', says: 'Ruolan’s. That is thirty-one years ago. She has forgiven me. She mentions it every spring, so that I may know that it is still forgiven.', when: [{ met: 'gao', days: 2 }] },
+          { id: 'rose', ask: 'Whose rose garden was it?', says: 'Ruolan’s. That is twenty-six years ago. She has forgiven me. She mentions it every spring, so that I may know that it is still forgiven.', when: [{ met: 'gao', days: 2 }] },
         ],
       },
       {
@@ -28,7 +28,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'One moment. She was telling me something. No, she was not. She was leaning.' },
           { says: 'They asked after you. The third bed did, at any rate. The fourth is offended with everybody.', when: [{ did: `${PILLS}.glass` }] },
-          { says: 'You have ash in your hair, and there are nine hundred people in this valley, and it is the ones with ash in their hair whom I can tell apart.', when: [{ met: 'pei', days: 3 }] },
+          { says: 'You have ash in your hair. Good. I am bad at faces. I know the ones with ash in their hair.', when: [{ met: 'pei', days: 3 }] },
         ],
         asks: [{ id: 'bruise', ask: 'You send roots back to Azure, I hear.', says: 'Only the bruised ones. I put a note with them, to say that it was not their fault.' }],
       },
@@ -36,7 +36,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         id: 'ku', name: 'Granny Ku', who: 'Head taster. She has three teeth, and no doubts.', look: 'oldWoman', offers: [`${PILLS}.whose`],
         lines: [
           { says: 'Open. Tongue. You had garlic yesterday, and you were cross about something at breakfast. Sit down.' },
-          { says: 'Forty-four years. I have been poisoned nineteen times, and only twice on purpose.', when: [{ met: 'ku', days: 2 }] },
+          { says: 'Forty-four years. I have been poisoned twenty-three times, and only twice on purpose.', when: [{ met: 'ku', days: 2 }] },
           { says: 'You could do this work. It is steady. You do lose the taste for soup.', when: [{ did: `${PILLS}.whose` }] },
         ],
       },
@@ -50,7 +50,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       {
         id: 'huo', name: 'Tian Huo', who: 'An apprentice. Only one of his sleeves is burnt, so he is new.', look: 'discipleMale', hours: [7, 22],
         lines: [
-          { says: 'The line for the furnaces goes round the hall and down the steps. If you are standing here you are twelfth. If you go and eat something you are thirty-first.' },
+          { says: 'The line for the furnaces goes round the hall and down the steps. If you are standing here you are twelfth. I was twelfth. Then I went and ate something, and now I am thirtieth, and it was not even a good bun.' },
           { says: 'I got a furnace at three this morning. I had been dreaming that I was in the queue, and I was.', hours: [7, 12] },
           { says: 'They let me pull the door that you were carried on. I have not washed my hands.', when: [{ did: `${PILLS}.contest` }] },
         ],
@@ -60,7 +60,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'Burns to the left. Blue tongues to the right. If you can see sounds, sit in the middle, and I will come when I have a moment.' },
           { says: 'A good night. Four eyebrows.', hours: [5, 9] },
-          { says: 'I failed the same pill forty times, and my mother asked why I did not try another. But by then I knew it so well.', when: [{ met: 'rong', days: 2 }] },
+          { says: 'I failed the same pill for a whole winter, and my mother asked why I did not try another. But by then I knew it so well. Have you put out your tongue? Put out your tongue.', when: [{ met: 'rong', days: 2 }] },
         ],
       },
     ],
@@ -69,7 +69,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         { says: [
           '“Attempt 1: too hot at the start. It cracked. Attempt 2: never let it cool. It sulked. Attempt 3: cooled it at the very end. Chalk. Attempt 4: see Attempt 1.”',
           '“Do not stir it with that spoon.” Under it, in another hand: “Which spoon?” Under it, in a third: “You will know.”',
-          'The last page in the book is quite clean but for one line. “It works. I do not know what I did.”',
+          'The last page in the book is clean but for one line. “It works. I do not know what I did.”',
         ] },
         { says: ['There is a new entry at the back, neatly done, with a drawing of somebody being carried on a door. “Eleventh place,” it says. “Beautifully round.”', '“Attempt 1: too hot at the start. It cracked.” They have underlined that one for you.'], when: [{ did: `${PILLS}.contest` }] },
       ] },
@@ -94,7 +94,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'I am nearly ready. I should like to go over it once more. It would be a pity to be hasty.' },
           { says: 'It is grey, and lopsided, and I have wrapped it in my best handkerchief. I am going in the morning. I have forgotten how to pack for something.', when: [{ chose: `${VENTS}.booth4`, as: 'light' }] },
-          { says: 'Thirty-one times! It was a bang, thirty-one times! I had no idea that I should be so bad at it! I have been missing this for a year!', when: [{ chose: `${VENTS}.booth4`, as: 'learn' }] },
+          { says: 'Seventeen times! Bang, seventeen times! I had no idea that I should be so bad at it! I have been missing this for a year!', when: [{ chose: `${VENTS}.booth4`, as: 'learn' }] },
           { says: 'I only came back for my hat. We sat in his garden. He told me every bird. I said that I had not made it yet, and he asked me whether I had come all that way to talk about pills.', when: [{ chose: `${VENTS}.booth4`, as: 'go' }] },
         ],
       },
@@ -114,8 +114,8 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'vein', name: 'The mouth of the ember vein', use: 'Look down it', serves: ['vein'], opens: 'emberVent', text: [{ says: ['Whoever holds this holds the heat under all six booths. There are four seals on the lintel, one over another. The lowest has quite melted. They have never bothered to scrape any of them off.'] }] },
-      { id: 'stone', name: 'The flat stone between two vents', use: 'Sit down on it', seat: 'Hot from the left, hot from the right. After a time you leave off being in between, and are only warm. There is a good deal of fire to be learned here.', offers: [`${VENTS}.heat`], text: [{ says: ['It is polished to a shine, in the shape of a great many people.'] }] },
+      { id: 'vein', name: 'The mouth of the ember vein', use: 'Look down it', serves: ['vein'], opens: 'emberVent', text: [{ says: ['Whoever holds this holds the heat under all six booths. There are four seals on the lintel, one over another. The lowest has melted flat. They have never bothered to scrape any of them off.'] }] },
+      { id: 'stone', name: 'The flat stone between two vents', use: 'Sit down on it', seat: 'Hot from the left, hot from the right. Somewhere under the stone something knocks, slowly, like the lid of a pan.', offers: [`${VENTS}.heat`], text: [{ says: ['It is polished to a shine, in the shape of a great many people.'] }] },
       { id: 'rules', name: 'The rent collector’s board', use: 'Read the rules', text: [{ says: ['“Rent is due on the first. If you are not here on the first because you are on the roof, it is due when you come down.”', '“Eyebrows are your own affair.”', '“Take the pot WITH you.”'] }] },
     ],
     changed: [{ id: 'boothFourSmoke', when: [{ chose: `${VENTS}.booth4`, as: 'learn' }] }, { id: 'boothFourEmpty', when: [{ chose: `${VENTS}.booth4`, as: 'go' }] }],
@@ -203,10 +203,10 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
     }],
     things: [
       { id: 'wall', name: 'The long wall', use: 'Walk along it', text: [
-        { says: ['Forty metres of shore, in grey: every boat and rope, and each gull with a mind of its own. It has begun at the left and is not done yet at the right.', 'In the middle somebody small is walking along a very long wall, and looking at it.'] },
+        { says: ['Forty paces of shore, in grey: every boat and rope, and each gull with a mind of its own. It has begun at the left and is not done yet at the right.', 'In the middle somebody small is walking along a very long wall, and looking at it.'] },
         { says: ['It is white, but for a yard at the left-hand end, where there is a sea with nothing on it so far.', 'Among all the stones there is one that is newer than the others. You know where that one is.'], when: [{ did: `${PAINTER}.wall` }] },
       ] },
-      { id: 'shelf', name: 'A shelf of bowls', use: 'Look into the bowls', text: [{ says: ['Sixty bowls of grey. Every one has a label. “The day it rained at sea.” “Neighbours burning a bed.” “The day after that.” “Do not know, but look at it.”'] }] },
+      { id: 'shelf', name: 'A shelf of bowls', use: 'Look into the bowls', text: [{ says: ['Bowls and bowls of grey. Every one has a label. “The day it rained at sea.” “Neighbours burning a bed.” “The day after that.” “Do not know, but look at it.”'] }] },
     ],
     changed: [{ id: 'whiteWall', when: [{ did: `${PAINTER}.wall` }] }],
   },
@@ -227,7 +227,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       ],
     }],
     things: [
-      { id: 'posts', name: 'The first of nine posts', use: 'Read the post', text: [{ says: ['“Listen,” it says.', 'You listen. It is only the wind. You are quite sure that it is only the wind, and you find that you are standing on the other side of the path.'] }] },
+      { id: 'posts', name: 'The first of nine posts', use: 'Read the post', text: [{ says: ['“Listen,” it says.', 'You listen. It is only the wind. You are standing on the other side of the path now, and do not remember crossing it.'] }] },
       { id: 'book', name: 'The listening book', use: 'Turn the pages', offers: [`${THROAT}.book`], seat: 'It is the deepest place in the land where anybody ever put a chair. The heat goes through you, and out, and in.', hidden: { until: [{ did: `${THROAT}.four` }], hint: 'A path goes down behind the chain. You would have to be let by.' }, text: [
         { says: ['Page upon page of strokes, in bundles of five, two hundred years of them, by seven hands. The first of them wrote small and even. There was a whole finger’s breadth between two strokes.', 'By the last page they touch.'] },
         { says: ['Your own line is the last. You count along it. Somebody has drawn a neat box round it, and written the date, and “kept by a friend”.'], when: [{ did: `${THROAT}.book` }] },
@@ -250,7 +250,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         id: 'shaoyan', name: 'Sister Shaoyan', who: 'She has the kitchen, and cold fingers.', look: 'oldWoman', offers: [`${SNOW}.stove`], serves: ['bed'],
         lines: [
           { says: 'There is a cell free, with a door that shuts, if you lift it. Soup is when it is hot. So far this has mostly been in summer.' },
-          { says: 'He does the stove every morning now. I lie there and listen to him not being afraid. It takes him quite some time.', when: [{ did: `${SNOW}.stove` }] },
+          { says: 'He does the stove every morning now. I lie there and listen to him not being afraid. It takes him until the water boils.', when: [{ did: `${SNOW}.stove` }] },
         ],
         asks: [{ id: 'hands', ask: 'Ask about her hands', says: 'Warm! Feel. I held that cup of yours once, for as long as it takes to boil an egg, and they have not gone back since. I have begun to make bread. It would never rise for me. It took one touch, and shivered.', when: [{ used: 'fallenBattlefield:parleyTable.message' }, { chose: 'fallenBattlefield:parleyTable.message', as: 'hill' }] }],
       },
@@ -286,7 +286,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'bell', name: 'The bell with ash in it', use: 'Knock on it', text: [{ says: ['“Tock,” says the bell.', 'It is the sound of a door being shut by somebody considerate.'] }] },
-      { id: 'floor', name: 'The warm floor of the hall', use: 'Sit down with the others', seat: 'Snow on one window, ash on the other, and a warm floor. Nobody comes to tell you how you are doing.', text: [{ says: ['There are nine cushions in the hall. Five are worn in the middle. One is quite new, and stands a bit nearer to the door.'] }] },
+      { id: 'floor', name: 'The warm floor of the hall', use: 'Sit down with the others', seat: 'Snow on one window, ash on the other, and a warm floor. Behind the wall Sister Shaoyan is looking for a lid.', text: [{ says: ['There are nine cushions in the hall. Five are worn in the middle. One is new, and stands a bit nearer to the door.'] }] },
     ],
     changed: [{ id: 'kitchenSmoke', when: [{ did: `${SNOW}.stove` }] }],
   },
@@ -308,7 +308,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       ],
     }],
     things: [
-      { id: 'hide', name: 'A hide of woven ember wood', use: 'Look out through the slit', seat: 'You must not move, and there is always a wind. After a while you can tell where it has come from.', text: [{ says: ['Forty nests, and on every one of them somebody long and grey is explaining something to the neighbours.', 'It smells of fish, and of eggs, and of a girl’s lunch.'] }] },
+      { id: 'hide', name: 'A hide of woven ember wood', use: 'Look out through the slit', seat: 'You must not move. An ant goes over the back of your hand, all the way, and the wind brings you somebody’s fish.', text: [{ says: ['Forty nests, and on every one of them somebody long and grey is explaining something to the neighbours.', 'It smells of fish, and of eggs, and of a girl’s lunch.'] }] },
       { id: 'book', name: 'The count book', use: 'Read a page', text: [
         { says: ['“Nest 4: he brought a stick. She did not want it. Nest 4: he brought another stick. Nest 4: same stick.”', '“Nest 22: quiet. Nest 23: not quiet, about nest 22.”'] },
         { says: ['“Nest 9: moved, one arm. Mother angry, then not.” There are two names at the bottom of that page, and yours has a small crane drawn next to it, looking sideways.'], when: [{ did: `${CRANES}.egg` }] },
@@ -334,7 +334,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
           { says: 'The third step is the worst. You have found out by then that it is not going to be like the second.' },
           { says: 'There is a seventh flag. I am going to see what is out there. A bird went over yesterday and did not turn round, so there must be something.', when: [{ chose: `${MILE}.stop`, as: 'sit' }] },
           { says: 'He told me that he has never sat on it. I went and dusted it. It seemed only polite.', when: [{ chose: `${MILE}.stop`, as: 'back' }] },
-          { says: 'I tell it good morning now. ‘Good morning, fear,’ I say. It walks along with me quite nicely, and it has got no shoes on either.', when: [{ chose: `${MILE}.stop`, as: 'tell' }] },
+          { says: 'I tell it good morning now. ‘Good morning, fear,’ I say. It walks along with me, and it has got no shoes on either.', when: [{ chose: `${MILE}.stop`, as: 'tell' }] },
         ],
       },
       {
@@ -349,7 +349,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         id: 'xing', name: 'Mo Xing', who: 'A pupil. She came to look after her brother, and overtook him.', look: 'youthFemale',
         lines: [
           { says: 'I only came to carry his things. He wanted to be a hero. I wanted to know what the fuss was about. I am at the fourth.' },
-          { says: 'He is at the second. We do not mention it. I walk behind him as far as that, and then I have to do up my trousers, or something.', when: [{ met: 'xing', days: 2 }] },
+          { says: 'He is at the second. I bring the ointment, I bring the water, I say that the stones are hotter today. They are not hotter. Do not tell him.', when: [{ met: 'xing', days: 2 }] },
         ],
       },
     ],
@@ -436,7 +436,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         id: 'turnip', name: 'The gentleman with the good towel', who: 'He says that he deals in turnips.', look: 'oldMan', hours: [15, 23], offers: [`${BATHS}.talk`],
         lines: [
           { says: 'A fine year for turnips. They are... round.' },
-          { says: 'I have been reading about them. Did you know that there are nineteen kinds? I might really take it up.', when: [{ met: 'turnip', days: 2 }] },
+          { says: 'I have been reading about them. Did you know that there are more than thirty kinds? I might really take it up.', when: [{ met: 'turnip', days: 2 }] },
           { says: 'I leave my supper because I do not care for it. I should like that to be known. Among turnip people.', when: [{ chose: `${BATHS}.talk`, as: 'supper' }] },
           { says: 'I have bought a better beard. This one does not float. It sinks. I do not know which is worse.', when: [{ chose: `${BATHS}.talk`, as: 'beard' }] },
         ],
@@ -451,7 +451,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       {
         id: 'tian', name: 'Lao Tian', who: 'A miner. He is here for his hands.', look: 'farmer',
         lines: [
-          { says: 'I come for the cold one. All of them think that you come for the hot. When you have been in the mountain for forty years, it is cold that you dream about.' },
+          { says: 'I come for the cold one. All of them think that you come for the hot. I went into the mountain at twelve. It is cold that you dream about, down there.' },
           { says: 'You sit on the wall in the middle, one leg in each. Nobody tells you to do it. One day you are just sitting there.', when: [{ met: 'tian', days: 2 }] },
           { says: 'When it is bad down there, I say it to myself. ‘The Hall of the Ever Cool Spring.’ Then the man next to me says it. It has gone down three galleries by now, and not one of them knows what it is. It works all the same.', when: [{ used: `${L}:salamandersEmberTomb.name` }] },
         ],
@@ -465,7 +465,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'wall', name: 'The wall between the pools', use: 'Sit down, one leg in each', seat: 'Hot on the left hand, cold on the right, and you in the middle, belonging to neither. The two of them have been at this for a long time.', text: [
+      { id: 'wall', name: 'The wall between the pools', use: 'Sit down, one leg in each', seat: 'Hot on the left hand, cold on the right. A drop of the private rain goes down the back of your neck.', text: [
         { says: ['The wall is a hand wide. On one side steam goes up, and on the other a skin of cold lies on the water. Where they meet, over the wall, there is a very small private rain.'] },
       ] },
       { id: 'nails', name: 'The row of nails', use: 'Look at the towels', text: [
@@ -521,11 +521,11 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'bushes', name: 'The oldest bushes', use: 'Sit down between them', seat: 'Not a leaf moves. You would think that nothing was going on, but it is all going on, inside the wood, at its own pace.', text: [{ says: ['They come up to your chin and are older than the village. Somebody dusts them.'] }] },
+      { id: 'bushes', name: 'The oldest bushes', use: 'Sit down between them', seat: 'Not a leaf moves. After a while you hear Bi Yun put down a cup, at the other end of the village, on felt.', text: [{ says: ['They come up to your chin and are older than the village. Somebody dusts them.'] }] },
       { id: 'loft', name: 'The withering loft', use: 'Breathe in', text: [{ says: ['Leaves lie on trays up to the roof, going limp. It smells of grass, and further in of apples, and at the very back, where last week’s is, of somebody’s good coat.'] }] },
       { id: 'sign', name: 'A sign at the edge of the village', use: 'Read the sign', text: [
         { says: ['“Welcome,” it says, in letters so small that you have to go right up to it. By then you have stopped talking.'] },
-        { says: ['“Welcome.” Underneath, smaller still, somebody has added: “It was only the once, and there were eleven of them.”'], when: [{ did: `${LEE}.pans` }] },
+        { says: ['“Welcome.” Underneath, smaller still, somebody has added: “Pans by the back lane, please.”'], when: [{ did: `${LEE}.pans` }] },
       ] },
     ],
   },
@@ -537,7 +537,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'We are a harbour. We have got a light, and people come in. It is not our fault what they come in on.' },
           { says: 'Lamp went out. It does that. It is the damp. Fourteen men, and every one of them says it is the damp.', when: [{ did: `${LIGHT}.lamp` }] },
-          { says: 'I had two sharp lads here. Now I have twelve who can lift things. I cannot even tell you how many bales we had. That was the boy.', when: [{ did: `${LIGHT}.two` }] },
+          { says: 'I had two sharp lads here. Now I have only the sort who can lift things. I cannot even tell you how many bales we had. That was the boy.', when: [{ did: `${LIGHT}.two` }] },
         ],
         asks: [{ id: 'bell', ask: 'Do you hear the harbour bell from here?', says: 'At dusk, when the wind is right. Once for every boat. We used to count it and look at each other. Then we stopped looking at each other.' }],
       },

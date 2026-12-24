@@ -33,7 +33,7 @@ The elder of two always says sorry first. That is the custom, and neither of the
    - The horn is there, and a tag with the year. There are two threads on it. Both are red. On the back of the tag somebody has written: “Out of white.”
 2. So nobody knows, and nobody ever did. What do you do?
    - **Give each of them a thread.** They cannot be tied with one hand. After a time Yin holds out her wrist, looking at the ram. Jin ties it, looking at the ram. “Tell her that she has cold fingers,” says Yin. “Tell her that she always did.”
-   - **Say the other one is sorry.** Each of them asks for the exact words. They turn out to be the same words. For a quarter of an hour the two of them discuss what sort of person you are, across the table, quite fluently. Nobody has remembered to go through the ram.
+   - **Say the other one is sorry.** Each of them asks for the exact words. They turn out to be the same words. For a quarter of an hour the two of them discuss what sort of person you are, across the table, without one pause. Nobody has remembered to go through the ram.
    - **Lead the ram out, and shut the door.** You stand in the yard with the ram. There is no sound from inside for as long as it takes to boil an egg. Then somebody says, very stiffly, “Well,” and somebody else says, “Well.” The ram lies down.
 
 ### Dou Yin
@@ -81,7 +81,7 @@ She spins.
 
 **A thread that does not snap** (from Qi Refining, after “Whose turn it is”, only once)
 
-Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turns forward, so that it knows it is a thread,” she says. “One turn back, so that it does not mind. Hang the weight on it. Draw last of all.”
+Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turns forward, or it is only fluff,” she says. “One turn back, or it kinks. Hang the weight on it. Draw last of all.”
 
 “Everybody draws first,” she says.
 
@@ -194,10 +194,10 @@ They have never sworn to anything either. The oath was to be spoken in front of 
 1. He goes along the third row of boards. Watch his feet from the door.
    - He goes out as a swallow does, low, and as if he had thought of something.
    - There is no turn. He is going the other way, and you missed it. He coughs, goes back, and does that part again, more slowly, for nobody.
-   - The blade comes home under his own arm. He seems surprised each time that there is room.
+   - The blade comes home under his own arm. He looks surprised that there is room.
    - *If it goes wrong:* You went out for a moment. In the hall somebody deaf said, rather loudly, that he would start again from the beginning.
 2. (another day) He has left the door open, and gone to see to the garden. Now you. (within 30 seconds)
-   - *If it goes wrong:* That was the fourth row. The boards there are quite smooth. Try the ones with a hollow in them.
+   - *If it goes wrong:* That was the fourth row. The boards there are smooth. Try the ones with a hollow in them.
 
 *At the end:* The boards give a little at three places. Somebody went this way, long before there was anybody to practise with, at night probably, and in socks. In the garden Shang tells the beans that this was not at all bad.
 
@@ -223,7 +223,7 @@ The eldest of the five. One of his boots squeaks.
 She counts.
 
 - *First:* You took thirty-one steps from the gate. Most people take twenty-eight. Did you stop to look at the hall?
-- *After 2 days of speaking with an Zhi:* I counted what the six brought back. It comes to forty jars and nine songs, and one word that none of us will explain to the others.
+- *After 2 days of speaking with An Zhi:* I counted what the six brought back. It comes to forty jars and nine songs, and one word that none of us will explain to the others.
 - *After “With a cloth over your eyes”:* On six. You were right. It was always on six. I am going to do it on five, and please do not tell Tong Yu.
 
 **With a cloth over your eyes** (from Foundation Establishment, 07:00 to 19:00, once a day)
@@ -235,7 +235,7 @@ Who is it? (2 tries, another answer each day)
    - **An Zhi:** Somebody is counting under their breath. They have got to four, and you believe that something happens on six.
    - **Shi Wu:** There is a smell of hot iron, and it is getting nearer.
    - **Tong Yu:** You hear nothing, and then the very beginning of a laugh.
-   - **Qiao Man:** You hear nothing. You go on hearing nothing. It has come a good deal closer.
+   - **Qiao Man:** You hear nothing. You go on hearing nothing. It has come closer.
    - *If it goes wrong:* The stick lands, not very hard. Nobody tells you whose it was. Five people are breathing as if they had nothing to do with it.
 
 *At the end:* You say the name, and put up your arm, and the stick is there. Then you take off the cloth and the round begins in earnest. It goes to whoever is still laughing at the end.
@@ -266,7 +266,7 @@ She does not say much.
 
 *Read it.*
 
-- “We were Pei, Shi, Luo, the two An and me. We sold thirty-nine of the jars, one at a time, on the road up and down this coast. It bought the first roof.” / “We went up once to look. We did not find anybody. We shut such doors as there were. Pei turned the board over on to its face himself, and he said it was so that the rain should not get at the letters.” / “After that we did not go again. One can see it from the garden. We planted beans there, and they have done well, and they are quite tall.”
+- “We were Pei, Shi, Luo, the two An and me. We sold thirty-nine of the jars, one at a time, on the road up and down this coast. It bought the first roof.” / “We went up once to look. We did not find anybody. We shut such doors as there were. Pei turned the board over on to its face himself, and he said it was so that the rain should not get at the letters.” / “After that we did not go again. One can see it from the garden. We planted beans there, and they have done well. They are tall by now.”
 
 ### A planting list
 
@@ -341,7 +341,7 @@ It has eleven pages. Kang says that it takes three days, and that he once knew a
 3. (another day) Read the last page. It wants to be read outside, with your back against the rock.
    - “It is warm on the side where I sit. I thought at first that this was the sun.”
 
-*At the end:* That is the last line. You stay where you are for a while. Then you find that you have moved over a little.
+*At the end:* That is the last line. You stay where you are for a while, and then you move over a little.
 
 *Gives:* a little insight into the Dao of Stone.
 
@@ -368,7 +368,7 @@ The Fallen Sect marked its books, and the list of the marks is lost. Some of its
 *Look at the goat.*
 
 - She is standing on the catalogue. She chews from left to right, like somebody reading, and now and then goes back.
-- *After “By Somebody Less Sure”:* She looks at the book you have with you, and then at you, and then at the book. She leaves it alone. You feel that a good deal has been said.
+- *After “By Somebody Less Sure”:* She looks at the book you have with you, and then at you, and then at the book. She leaves it alone, and eats the string.
 
 ### On Keeping Bees Where There Are None
 
@@ -464,13 +464,17 @@ He knows that there is water. He has nine dry holes.
 
 Ma is at the bottom of the ninth well, cleaning it out. He says that one should not leave a hole in a state. What he digs comes up in a basket, and somebody has to turn the handle. The mule used to. The mule has formed an opinion about this well.
 
-   - Yellow clay, and quite dry. From far below a voice asks whether it is wet.
+   - Yellow clay, and dry. From far below a voice asks whether it is wet.
    - Gravel. “What about that one?” says the well.
    - This one weighs nothing, and there is a lunch bowl in it. It has been washed with sand. That is Ma’s idea of a hint.
    - You tip it all out on the ninth heap. You can see from here that he has got better at heaps.
    - *If it goes wrong:* The handle got away from you. It went round and round by itself, and then a voice said, with great patience, “That was my hat.”
 
 *At the end:* He comes up last, with one foot in the basket and his eyes shut against the light. “Nine is not so many,” he says. “My father was at fourteen before he moved house.”
+
+*From the second time on, first:* Ma is down the ninth again. It only wants a little tidying, he says, and he has said so before. The mule has seen you coming, and is looking the other way.
+
+*And at the end, by the day:* “Is it dry?” Hou Xiulan calls from the house. “Beautifully,” calls Ma. / He comes up last, blinking, with a stone in his hand that he thinks rather handsome. There is a row of them on the kitchen sill. / He climbs out, beats his hat on his knee, and looks down to where he has been. “You could eat off that,” he says.
 
 *Gives:* 8 spirit stones.
 
@@ -555,9 +559,9 @@ A stepped court, 80 m. Qi Refining and up.
 *Look at the wall.*
 
 - Scratches, by the thousand, from the height of a knee to as high as somebody could reach on somebody’s shoulders. There is a nail on a ledge, on a string, so that nobody should take it.
-- *If you chose “Pei 20” in “Nineteen all”:* “Pei 20.” The sentinels do not look at the sea road any more. Now and then one of them looks at this.
-- *If you chose “Pei 19, and a friend 1” in “Nineteen all”:* “Pei 19, and a friend 1”, and a line under it that you could lose a finger in.
-- *If you chose “Nothing. He was coming back for it” in “Nineteen all”:* “Pei 19, Sentinel 20.” The space after it has been wiped clean. It is being kept.
+- *If you chose “Pei 20” in “Pei 19, Sentinel 20”:* “Pei 20.” The sentinels do not look at the sea road any more. Now and then one of them looks at this.
+- *If you chose “Pei 19, and a friend 1” in “Pei 19, Sentinel 20”:* “Pei 19, and a friend 1”, and a line under it that you could lose a finger in.
+- *If you chose “Nothing. He was coming back for it” in “Pei 19, Sentinel 20”:* “Pei 19, Sentinel 20.” The space after it has been wiped clean. It is being kept.
 
 **What the novices scratched** (from Qi Refining, only once)
 
@@ -569,7 +573,7 @@ The novices of the Fallen Sect were sent here to be bad at things where nobody c
    - “Pei 11.” “Pei 14.” “Pei 17, and it bowed first.” They go along at the height of one shoulder, and it is a shoulder that is growing.
    - “Pei 19, Sentinel 20. Off to fetch vinegar. I shall have you when I get back.”
 
-*At the end:* After that there is a good deal of wall, and nothing on it. The two sentinels stand at the edge of the court. One of them has turned its head towards the road from the sea.
+*At the end:* After that there is only wall, a long way of it, and nothing on it. The two sentinels stand at the edge of the court. One of them has turned its head towards the road from the sea.
 
 ### The two sentinels
 
@@ -590,15 +594,15 @@ Bow, and hold up as many fingers as you would like to be hurt. It begins at one.
 
 *Gives:* a body lesson.
 
-**Nineteen all** (from Core Formation, after “At the lowest grade”, only once)
+**Pei 19, Sentinel 20** (from Core Formation, after “At the lowest grade”, only once)
 
 You hold up both hands, with all the fingers. The two sentinels look at each other. The one with the moss walks to the wall, puts a stone finger under the last score that Pei wrote, and stays there. It has been keeping its place in the game.
 
-1. It is one stroke to the end, and the stroke is Pei’s. Take it for him. (within 40 seconds)
+1. There is one stroke still to be made, and it is Pei’s. Make it for him. (within 40 seconds)
    - *If it goes wrong:* That would have made it twenty-one to nineteen. It shakes its head, goes back to where it was standing, and forgets it.
 2. It stands with your blade against its chest, and waits. What do you scratch on the wall?
    - **Pei 20.** It is the tidiest thing on the wall. The sentinel reads it, from the first stroke to the last, and then goes and stands facing the court, like the other one.
-   - **Pei 19, and a friend 1.** It looks for some time at the word in the middle. Then it takes the nail out of your fingers and scratches a line under the whole of it, as deep as a hinge.
+   - **Pei 19, and a friend 1.** It looks longest at the word in the middle. Then it takes the nail out of your fingers and scratches a line under the whole of it, as deep as a hinge.
    - **Nothing. He was coming back for it.** You hand it the nail. It puts it back on its ledge. When you leave it has turned its head to the sea road again, and it does not look sorry.
 
 ### Behind the third rack
@@ -625,12 +629,16 @@ He decides what the ground is.
 
 **End to end** (07:00 to 19:00, once a day)
 
-The pines lie flat, all one way, for two hundred metres, and they are green at the far end. The children of Hornfold run it from the roots to the tips. “You must not touch the ground,” says Dundun. “The ground is soup.” “It was lava,” says Xiuxiu. “It is soup on days when there is soup.”
+The pines lie flat, all one way, for two hundred paces, and they are green at the far end. The children of Hornfold run it from the roots to the tips. “You must not touch the ground,” says Dundun. “The ground is soup.” “It was lava,” says Xiuxiu. “It is soup on days when there is soup.”
 
 (within 60 seconds)
    - *If it goes wrong:* Soup. All five of them stop and make the noise of somebody drowning in it. It is done very well, and takes a while.
 
 *At the end:* The trunks get thinner and begin to give, and by the end the wood is throwing you forward and you need only agree. “You have to fall in front of yourself,” says Quezi, who is seven. “And then be there.”
+
+*From the second time on, first:* “It is still soup,” says Dundun, “but today it has things in it. You must not touch it.”
+
+*And at the end, by the day:* Quezi was there first. She says that she has been there since yesterday. / Mantou comes in last, and tells each of you what you looked like from behind. / Somebody’s shoe has come off, and lies on the ground beside the trunk. It is agreed that it has drowned.
 
 *Gives:* a body lesson.
 
@@ -789,6 +797,10 @@ Zuo Niang sells pills for the nerves at the edge of the glass on every fine day,
 
 *At the end:* Down on the path she stops, and counts her pills. There is one too few. There always is. She leaves it on the rock before she goes, under a cup, for whoever comes up in a hurry without any. “I must have dropped it,” she says.
 
+*From the second time on, first:* The clouds are over the table. Zuo Niang has a bottle in every pocket, and half the stall is down. “The other end,” she says.
+
+*And at the end, by the day:* Down on the path she counts. One too few. She looks at you, to see whether you are going to say anything. / Behind you the wind gets hold of the cup on the rock, and rattles it. “I put a stone on it,” says Zuo Niang. / “Hand,” says Zuo Niang, at the bottom. You hold it out, flat. She looks at it, and puts away the bottle that she had ready.
+
 *Gives:* 1 Calm Qi Pill.
 
 ### The glass
@@ -813,7 +825,7 @@ Here generations came out to meet their tribulation. The ground has been struck 
    - It is still in there. It comes up through your soles, very low down, like a voice from the next house.
    - *If it goes wrong:* You stepped out of them. The hum goes on for a moment without you, and then it waits.
 
-*At the end:* None of them stood well. You had supposed that there would be a way of doing it. You step out and look back, and there you were: one foot turned in, as you always have it.
+*At the end:* None of them stood well. You step out and look back, and there you were: one foot turned in, as you always have it.
 
 *Gives:* a little insight into the Dao of Lightning.
 
@@ -865,7 +877,7 @@ There is one table, one mat and one cup. It is all very well thought out, and it
    - It is where you put it. A line has been drawn round it in charcoal, very lightly: so wide, and so high. There is a question mark beside the handle.
 3. (another day) Go up again.
    - Two cups, and both of them hot. Yours has a handle.
-   - There is a second mat, quite new. It pricks. You sit on it and look at the view, and so, it may be, do two of you.
+   - There is a second mat, a new one. It pricks. You sit on it and look at the view, and so, it may be, do two of you.
    - *If it goes wrong:* You turned round to look. Of course you did. The steam goes on rising from both the cups. Sit down again, and look at the view.
 
 *At the end:* Nobody says anything. When you have finished, both of the cups are empty.
@@ -878,7 +890,7 @@ There is one table, one mat and one cup. It is all very well thought out, and it
 
 *Look about you.*
 
-- Raked gravel, a lamp, a broom on a nail. Along the wall is a shelf for hats. / It is all so carefully put away that you begin to feel like something that has been left out.
+- Raked gravel, a lamp, a broom on a nail. Along the wall is a shelf for hats. / You wipe your boots, and then you look for somewhere to stand.
 - *Once you have brought out what you kept from “A second cup”:* Raked gravel, a lamp, a broom on a nail. On the shelf along the wall lies one hat. / You take it for his. Then you turn it round. It is the one that the wind had off you on the way up here, a good while ago, and it has been brushed.
 
 **What was tidied last** (from Core Formation, after “One cup”, once a day)
@@ -893,7 +905,9 @@ What did he see to last? (2 tries, another answer each day)
    - **The tea cloth:** A drop is hanging from the corner of the tea cloth. It falls. There is no second one, and no wet place under it.
    - *If it goes wrong:* You go and look closely at it. It has been done for hours. Behind you there is a very small click, as of something being put straight.
 
-*At the end:* You say so, aloud. For a moment nothing whatever happens, in the way that somebody does nothing when they have been found behind a curtain.
+*At the end:* You say so, aloud. Behind the door in the cliff somebody puts something down, very carefully, and then does not move.
+
+*And at the end, by the day:* You say so, aloud. When you turn to go, your hat has been put straight. You were wearing it. / You say so, aloud. There is one more line in the gravel than there was, and it stops just behind you. / You say so, aloud. Somewhere behind the rock somebody sneezes, and is very quiet after that.
 
 ### The door in the cliff
 
@@ -974,6 +988,10 @@ What is coming? (2 tries, another answer each day)
 
 *At the end:* “I should have said so,” says Hao. He whistles for it, softly, two notes. It is not a warning, and it is not for the winch. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.
 
+*From the second time on, first:* “There is a light on the road,” says Hao. “Or else there is something in my eye. Which is it?”
+
+*And at the end, by the day:* Hao whistles his two notes. Out in the dark somebody stops, and then goes on, a little faster. / Hao whistles his two notes. “Was I facing the right way?” he says. You turn him round by the shoulders. / Two notes. From behind the winch Little Fang whistles them back, out of tune. “He thinks that it is a song,” says Hao.
+
 *Gives:* 12 spirit stones.
 
 ### Little Fang
@@ -1038,13 +1056,13 @@ He keeps the shelf, for the birds and for the dead.
 
 An old woman of Hornfold has died, in her bed, with everybody there. She kept rams for seventy years. She asked for the birds, as her people do. Keeper Leng has come for her with a bier. It wants four, and there are three.
 
-   - “We walk at the pace she walked at,” says Leng. It is quite brisk. At the gate the rams are standing in a row, and nobody has put them there.
+   - “We walk at the pace she walked at,” says Leng. It is brisk. At the gate the rams are standing in a row, and nobody has put them there.
    - Her son changes shoulders with you. “She will be cross,” he says. “She never could stand to be carried.”
    - The rock is warm. Leng takes back the cloth and says her name, once, in the voice in which one says that somebody has come to see you. Then everybody goes and stands by the wall with their backs turned.
    - You sit down at the edge, and nobody talks. There is a sound of wings, and later on there is a different sound of wings.
    - *If it goes wrong:* They all stop. One does not set her down on the way, says Leng quietly. She is not luggage. You go back as far as the gate, and take her up from there.
 
-*At the end:* When you look up they are over the ram ground already, six of them, going round. “There,” says her son, after some time. “That is higher than she ever got.” He has brought buns. She had said that he was to.
+*At the end:* When you look up they are over the ram ground already, six of them, going round. “There,” says her son. “That is higher than she ever got.” He has brought buns. She had said that he was to.
 
 *Gives:* a little insight into the Dao of Death.
 
@@ -1061,6 +1079,10 @@ Which of them will go down first? (2 tries, another answer each day)
    - *If it goes wrong:* The bird you named looks at you, and pulls its head in. Leng makes a mark in a small book. He has a page for guests.
 
 *At the end:* “How did you see it?” says Leng. You tell him. He nods. “I used to think that it was hunger,” he says. “It is more like who gets up first from a table.”
+
+*From the second time on, first:* Nobody has gone down yet. Leng has written a name in his small book, and has put his thumb over it. He looks at you.
+
+*And at the end, by the day:* Leng takes his thumb off the page. He had written the same one. / Leng takes his thumb off the page. He had somebody else. He crosses it out, and puts you down in the margin, as the reason. / The others go down after. Leng holds his sleeve out of the wind, and writes down who was second.
 
 **What was never eaten** (from Foundation Establishment, after “Carry her with us”, only once)
 
@@ -1144,7 +1166,7 @@ She walks over from Dewfield on one day of two. *Comes one day in 2.*
 
 - *First:* Do not step there. Or there. That was my breakfast, but never mind, step on it now that you have begun.
 - *After 2 days of speaking with Herbalist Xin:* On the other days there is a heron. We have never met. He leaves a feather on the bench, and I leave him the small fish. I think of him as a colleague.
-- *After “Where it is today”:* It was in the right place when I came. I had time to sit down, and I got quite cold.
+- *After “Where it is today”:* It was in the right place when I came. I had time to sit down, and I got cold.
 - **Why is the grass red?** It is dragon blood grass, and in Dewfield they will tell you about the dragon. It is the iron in the salt water. I do not correct them. They pay more for the dragon.
 
 ### The herbalist’s bench
@@ -1163,10 +1185,12 @@ Fresh water and salt come up side by side in the red meadow, and what is worth p
    - **At the reeds:** At the reeds one half of the clump is grey with salt, and the other half has a frog in it.
    - **In the ram’s hoofprints:** Four hoofprints: two of them have dried white and two are full of clear water. He had stopped here to drink, and stood across it.
    - *If it goes wrong:* You set down the bench, and it is up to its knees in one of them. A heron moves over to make room.
-2. Now the bench. It is heavier on the herbalist’s side.
+2. Now the bench. One end is heavier: that is the end with the knives.
    - *If it goes wrong:* It is sinking. It does that. Pull it out by the leg, and go back.
 
-*At the end:* She wipes it down and lays out her knives, from the left, in the order in which she will want them. By the time that she has done that there is a new spring as wide as a cup under one leg. “Tomorrow,” she tells it.
+*At the end:* You wipe it down. The knives are in a roll underneath, from the left, in the order in which the herbalist will want them. By the time you have tied it up again there is a new spring, as wide as a cup, under one leg.
+
+*And at the end, by the day:* One leg is in the salt already. Going by the rims on it, that leg has the worst of it every time. / When you come round to the other side of the bench there is a grey feather on it, still wet. / It stands level for as long as it takes you to let go. You put a flat stone under one leg. There are three flat stones there already.
 
 *Gives:* 1 Morning Dew Lotus.
 
@@ -1174,7 +1198,7 @@ Fresh water and salt come up side by side in the red meadow, and what is worth p
 
 *Kneel down by the water.*
 
-- One comes up clear and the other comes up a little clearer. The red grass leans over them both. On the plank a cutter from Stoneshelf has left his boots, side by side, and they have been full for some time.
+- One comes up clear and the other comes up a little clearer. The red grass leans over them both. On the plank a cutter from Stoneshelf has left his boots, side by side, and they are full.
 - *Sitting here:* With one ear you hear a stream, and with the other the sea, and both of them are about as wide as a plate.
 
 **A hand in each** (from Qi Refining, after “Where it is today”, only once)

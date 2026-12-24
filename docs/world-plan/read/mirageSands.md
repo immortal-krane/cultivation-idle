@@ -37,11 +37,11 @@ Lamp keeper. The last, or the last but one.
 Below the first street there is a second, with the mint on it, and guards. “They are only clay,” says Chu Anming, “but they were told to stop anybody who comes with a light. It was on account of thieves.” Nobody ever thought to tell them about lamp keepers. So go in the dark, along the wall with your left hand, and do not strike a flame until you are behind them.
 
    - You blow out the lamp. It is darker than any night. You find the wall. It has a rail, at the right height, as smooth as a spoon.
-   - Something is breathing dust, close to your right ear. It is a good deal taller than you.
+   - Something is breathing dust, close to your right ear. It is much taller than you.
    - The rail ends. You strike the flame. Six broad clay backs stand in front of you, and they are looking the other way.
-   - *If it goes wrong:* There is a scrape, all round you, like a great many chairs. A hand as big as a table takes the taper out of yours and pinches it. You are carried up the stair, quite gently, and put down. Begin again.
+   - *If it goes wrong:* There is a scrape, all round you, like a great many chairs. A hand as big as a table takes the taper out of yours and pinches it. You are carried up the stair like a full bowl, and put down. Begin again.
 
-*At the end:* When the street is lit they turn round. You have the taper in your hand, and stand quite still. One after another they salute.
+*At the end:* When the street is lit they turn round. You have the taper in your hand, and stand still. One after another they salute.
 
 *Kept:* a round coin with a well on it.
 
@@ -83,7 +83,7 @@ He is nine. He has a list of questions.
 
 *Look into one.*
 
-- They are waist high, and plugged with stones. A caravan has cut its name into one, and a joke. It is six hundred years old, and still quite funny.
+- They are waist high, and plugged with stones. A caravan has cut its name into one, and a joke. It is six hundred years old, and still funny.
 - *After “The one that breathes”:* On one of the six the stone has been put aside. A little cool air comes up out of it, and a smell of onions.
 
 **The one that breathes** (from Foundation Establishment, 09:00 to 18:00, only once)
@@ -107,7 +107,7 @@ Six stumps of brick stand in the sand, as high as your waist. They were chimneys
 *Take down a scroll.* *Hidden: seen after “The First Street”.*
 
 - “On the Management of Heat.” “On the Management of Noise.” “On Neighbours.” The last is in four volumes. / In the back of the first somebody has scratched with a pin: “It is lovely and cool. I miss the swifts.”
-- *Sitting here:* A whole city’s sand hangs over you, and has not fallen for six hundred years. One can learn a good deal from the way it holds its breath.
+- *Sitting here:* A whole city’s sand hangs over you. Now and then a few grains of it come down on the page, and you blow them off.
 
 ### A cupboard in the guard room
 
@@ -153,7 +153,7 @@ You had your back to it. You had got as far as a hundred. There is a hand on you
 
 - “Go on, then. But turn round at the flag.” Under it are a good many initials, and a drawing of a frog. / The cup is full.
 - *If you chose “Take his skin back to the post” in “The one who did not turn round”:* “Go on, then. But turn round at the flag.” And under it, scratched with the same nail: “He knew.” / An old skin is hanging next to the cup.
-- *Sitting here:* You look at it, and you look away. It is a good place to learn how much of what you see you have brought with you.
+- *Sitting here:* You look at the palms, and you look away, and you look again. They are a thumb’s breadth further to the left.
 
 **Look away, and count to a hundred** (from Foundation Establishment, 10:00 to 15:00, when it is clear, once a day)
 
@@ -217,6 +217,10 @@ You go round with the little hammer. Which chain must they see to in the morning
 
 *At the end:* You wake him. He puts on his boots and goes and sits against that post with his back, until it is light. He has done so on more nights than he has slept.
 
+*From the second time on, first:* “Once round,” says the elder Hao, and gives you the little hammer. “Strike, and listen. And if he pays you a compliment, you are deaf.”
+
+*And at the end, by the day:* “Good night,” says the kiln, as you hang up the hammer. The younger Hao looks hard at you, until he is sure that you have not answered. / Mrs Xi comes out in her nightshirt and chalks a cross on that post. There is half of an old cross under it. / The elder Hao goes and sits against that post, and is asleep again before you have hung up the hammer.
+
 *Gives:* 12 spirit stones.
 
 ### Mrs Xi
@@ -267,7 +271,7 @@ So: bid him good evening, or he is hurt. Answer his question with another. Tell 
 
 *Put your ear to the clay.*
 
-- It is as warm as a cow. Somebody inside it is keeping quite still, so as not to disturb you while you listen.
+- It is as warm as a cow. Somebody inside it is keeping very still, so as not to disturb you while you listen.
 - *If you chose “Promise to tell him when it rains” in “What he offers”:* “Is it raining?” somebody asks at once.
 - *If you chose “Promise him a name nobody uses” in “What he offers”:* Somebody inside it says your milk name, softly, to see how it sounds on this side of the wall.
 - *If you chose “Promise to tell him about the goat” in “What he offers”:* “And did they ever find the bell?” somebody asks. It takes you a moment. The bell was in the part about the goat.
@@ -316,7 +320,7 @@ She finds the way. She is looking just past you.
    - **The one-eyed one:** There are gnats. It is a very small cloud of them, and it hangs about the one-eyed one’s knees and nobody else’s.
    - **The tall one:** They all have a white crust on their nostrils, this time of the morning. The tall one’s is melting.
    - **The one at the back:** The one at the back has not moved since sunrise. The others have drifted a good way. They keep looking round at it.
-   - *If it goes wrong:* They dig down to the length of a spade. It is dry, and quite warm. The camel seems surprised that anybody should have paid attention. They will try again another morning.
+   - *If it goes wrong:* They dig down to the length of a spade. It is dry, and warm. The camel seems surprised that anybody should have paid attention. They will try again another morning.
 2. “There,” says Grandmother Where, before you have opened your mouth. She was listening to you turn your head.
    - At the length of an arm the sand is dark. At the length of two there is a gleam in the bottom of the hole, and it creeps up, and has a camel’s nose in it.
 
@@ -350,7 +354,7 @@ She decides whether. The other two think that they do.
 - *First:* You may come in under. You may sit. We shall see about the tea.
 - *After 2 days of speaking with Grandmother Whether:* Do you know what is the hardest thing to say in a desert? ‘No, we shall stop here.’ I have lost only two who would not hear it.
 - *After “Loading Mother-in-Law”:* You will have some tea. There, you see? I had settled that on the first day. I wished to find out whether you would ask.
-- *After “Whether”:* I have been at this for forty years, and I ask a stranger, and what I felt was: how restful. I must remember not to do it again.
+- *After “Whether”:* I have been at this since I was a girl, and I ask a stranger, and what I felt was: how restful. I must remember not to do it again.
 
 **Loading Mother-in-Law** (from Foundation Establishment, 15:00 to 20:00, once a day)
 
@@ -362,11 +366,15 @@ She is chewing, and looking at a point above your head.
 
 *At the end:* She stands up: the back first, then the front, then, after a while, the expression. A child brings you a cup of milk. You are told not to ask whose.
 
+*From the second time on, first:* Mother-in-Law has seen you, and has begun to chew the other way. “Salt, both sides,” says Grandmother Whether. “Tent. Left ear. Eggs. I mention it in case you had thought of something new.”
+
+*And at the end, by the day:* She stands up in three stages, and puts one foot on a word that Xiaoshu has just finished writing. It was ‘camel’. / She stands up. One of the eggs has a crack in it. Everybody agrees that it was like that. / She stands up, and walks off with your sleeve. You get most of it back.
+
 *Gives:* 1 Spirit Copper Ingot.
 
 **Whether** (from Foundation Establishment, after “One stage”, after “Ask a camel”, only once)
 
-One of them decides where, one of them when, and one of them whether. It has worked for forty years. Now a trading house in the city has offered them a good price to go by the same road, on the same day, every month. “Where” would not be needed any more, nor “when”. They have asked the only grown person here who is not related to anybody.
+One of them decides where, one of them when, and one of them whether. It has worked since they were girls. Now a trading house in the city has offered them a good price to go by the same road, on the same day, every month. “Where” would not be needed any more, nor “when”. They have asked the only grown person here who is not related to anybody.
 
 Three old women are looking at you, or two of them are, and one is listening.
    - **Turn it down.** “Good,” says Grandmother When. “I should have had to learn to knit.” Whether says nothing. Later you hear her counting something over, in salt. They will be short this year. She has the whole clan singing by nightfall.
@@ -450,6 +458,10 @@ Go outside if you like, and come in again. Which window is lying? (2 tries, anot
 
 *At the end:* “Yes,” says Brother Wuying. He does not take it down. He writes a small “no” on a slip of paper and puts it on the sill, and you both look through it a little longer.
 
+*From the second time on, first:* “I have changed them round,” says Brother Wuying. “I was up half the night over it. Remember: not what is odd. What is too good.”
+
+*And at the end, by the day:* “Yes,” says Brother Wuying. “I was fond of that one.” He lays his small “no” on the sill. / The Abbot comes by, reads the slip that says “no”, and goes on looking through the window all the same. / He opens it, and there is the garden. The gardener looks up, and asks whether you would all mind not staring.
+
 *Gives:* 1 Jade Ginseng.
 
 ### Brother Chengzi
@@ -511,13 +523,13 @@ She has not slept at night for twenty years. *18:00 to 07:00.*
 - *After “The shadow at midnight”:* I have hung a cloth over that bit of the sky. No, do not lift it. I know which one it is. I had a name for it.
 - *After “So that somebody is up”:* I slept again! On a night when it was cloudy. I lay there and thought: well, nobody can see. It was like being ill as a child.
 - **When does the Sundial tell the truth?** *(after “The shadow at midnight”)* Between the middle of the night and the time it takes to eat an egg. You can set your life by it then. You will find that it is somebody else’s life. But it is right.
-- **Who was the hermit?** *(once you have brought out what you kept from “Chess with the owner”)* A man with a very bad cough and a very good hand at chess. He walked from one house to the next, losing. People were so pleased with him everywhere. I found out quite late what he had been doing.
+- **Who was the hermit?** *(once you have brought out what you kept from “Chess with the owner”)* A man with a very bad cough and a very good hand at chess. He walked from one house to the next, losing. People were so pleased with him everywhere. I found out too late what he had been doing.
 
 **The shadow at midnight** (from Foundation Establishment, 19:00 to 23:00, only once)
 
 “At noon it is wrong,” says Ma Suyin of the Dead King’s Sundial. “Everybody knows that. It has been wrong by the same amount for a thousand years. No one makes the same mistake for a thousand years without meaning something by it. I want to know what it says at midnight.” There is no moon tonight. She does not appear to see that as an objection.
 
-   - There is a shadow. It lies on the stones, quite sharp. You hold up your hand, and there is none of that. You turn round, to see what might be shining. There is nothing there.
+   - There is a shadow. It lies on the stones, as sharp as a cut. You hold up your hand, and there is none of that. You turn round, to see what might be shining. There is nothing there.
    - It moves. It crosses one line and stops on the next. You make a chalk mark at the tip.
    - *If it goes wrong:* You lit your lamp to see it better. That was the end of the shadow. It will not come back while you smell of oil. Begin again from the dial.
 
@@ -527,11 +539,11 @@ She has not slept at night for twenty years. *18:00 to 07:00.*
 
 She has not slept at night for twenty years. It is not that she cannot. “I looked down to sharpen a pen, once,” says Ma Suyin. “And when I looked up there was one fewer. I should like to be looking, the next time.” You offer to look. She says that that is nonsense. She has already taken her shoes off.
 
-   - You find that one cannot watch all of them. You watch one, and the others go on behind your back. You try to be fair.
+   - One cannot watch all of them. You watch one, and the others go on behind your back. You try to be fair.
    - After a while you leave off looking at them, and only look. They all come forward a little.
    - *If it goes wrong:* You went to see whether she was asleep. She was. When you come back it takes you a very long quarter of an hour to be certain that there are as many as before. Begin again.
 
-*At the end:* She comes up in the sun, with creases on her cheek. “Well?” “All there,” you say. She sits down on the top step. You had thought that she would laugh, but it takes her the other way.
+*At the end:* She comes up in the sun, with creases on her cheek. “Well?” “All there,” you say. She sits down on the top step. She laughs, and then it turns into the other thing, and you look at the view.
 
 *Gives:* a little insight into the Dao of the Stars.
 
@@ -548,6 +560,10 @@ Hold your thumb up between the two walls. (2 tries, another answer each day)
    - *If it goes wrong:* “That is a fly,” says Ma Suyin. “I grant you, it was very well placed.”
 
 *At the end:* She draws a tiny arrow next to it, with the date. There are thousands of arrows on that wall. From the door you see for the first time that they are all beginning to bend the same way.
+
+*From the second time on, first:* “Tonight’s, and twenty years ago’s,” says Ma Suyin, with a pencil between her teeth. “One of them has moved. I know which I think. I shall not say, or you will see it too.”
+
+*And at the end, by the day:* She draws the arrow, writes the date, steps back to look at the whole wall, and treads in her tea. / “I had the one next to it,” says Ma Suyin. She goes up to the deck to have a word with it. / She draws the arrow. It bends the way that all the others bend. She bites the pencil, and says nothing about it.
 
 *Gives:* a lesson in divination.
 
@@ -591,7 +607,7 @@ He was a courier. He sells water, dear.
 
 **Reach the bell** (from Foundation Establishment, 05:00 to 20:00, once a day)
 
-It is sixty metres to the top, and the dune runs down as fast as you run up. If you stop, you go home. “Small steps,” says Old Kuai. “Quicker than you think, and no deeper than your ankle. The people who go up like lions I sell two cups to.”
+It is a long way to the top, and the dune runs down as fast as you run up. If you stop, you go home. “Small steps,” says Old Kuai. “Quicker than you think, and no deeper than your ankle. The people who go up like lions I sell two cups to.”
 
 (within 75 seconds)
    - *If it goes wrong:* You stood still in order to breathe. The dune took you down on its back, turning you round slowly, so that you should see the view. “Water?” says Old Kuai.
@@ -602,7 +618,7 @@ It is sixty metres to the top, and the dune runs down as fast as you run up. If 
 
 **Against the wind** (from Foundation Establishment, when it is dust, after “Reach the bell”, only once)
 
-When it blows, the dune is half as quick again, and you cannot see your knees. In forty years as a courier Old Kuai crossed it nineteen times in a wind, with letters in his teeth. “There is a trick,” he says. “I shall tell you, since you will not believe me. Shut your eyes. The eyes are what want to stop.”
+When it blows, the dune is half as quick again, and you cannot see your knees. In forty years as a courier Old Kuai crossed it seventeen times in a wind, with letters in his teeth. “There is a trick,” he says. “I shall tell you, since you will not believe me. Shut your eyes. The eyes are what want to stop.”
 
 (within 55 seconds)
    - *If it goes wrong:* You opened your eyes, and saw where you were. It is never a good idea. The dune sets you down by the bench and goes on by without you.
@@ -624,7 +640,7 @@ A cup costs three times what it does in Saltferry, and everybody shouts at him. 
 2. A carter pulls up, red in the face. “How much?” he shouts. Old Kuai opens his mouth. What do you do?
    - **Tell the carter where the well is.** The carter looks up at the dune. He looks at the old man’s feet. He pays, takes off his hat and drinks it very slowly, to the last drop, like wine. He leaves a sack of oranges on the bench without a word.
    - **Hold out your own cup to the carter.** The man is so taken aback that he pays for the next one’s. By noon it has gone on down the road for a dozen people. “They are all being polite,” says Old Kuai. “I do not know where to look.”
-   - **Sit down next to Old Kuai, and say nothing.** The man shouts, drinks, and goes. “They shout, and I nod,” says Old Kuai. “I spent forty years running. No one ever stopped long enough to shout at me before.” He is quite happy, you see. He has been all along.
+   - **Sit down next to Old Kuai, and say nothing.** The man shouts, drinks, and goes. “They shout, and I nod,” says Old Kuai. “I spent forty years running. No one ever stopped long enough to shout at me before.” He looks down the road, to see whether there is another one coming.
 
 ### The dune
 
@@ -674,7 +690,7 @@ Nobody in this country goes out at noon who has the choice. Down twenty steps th
 
 **Chess with the owner** (from Foundation Establishment, 18:00 to 00:00, after “Sleep through noon”, only once)
 
-Nobody has beaten Madam Dong since a hermit did it, nine years ago, for a token that he left behind. She plays fast, and talks. “I give away my horse,” she tells you, setting up. “I always do. They always take it. You watch their hand go out!” She laughs so much that she has to put down the teapot.
+Nobody has ever beaten Madam Dong. Nine years ago she won a token off a hermit, and it has hung over the stove since, in case somebody should win it back. She plays fast, and talks. “I give away my horse,” she tells you, setting up. “I always do. They always take it. You watch their hand go out!” She laughs so much that she has to put down the teapot.
 
 The old porter by the stove says something into his cup. It sounds like, “Wagon. She never looks at the wagon.”
 
@@ -686,7 +702,7 @@ The horse stands there, free of charge. After that she comes with her cannon. Th
 
 *Kept:* the Hermit’s Token.
 
-*It is good for something:* shown to mirageSands:sandReadersTower.ma: “Oh, that,” says Ma Suyin. “He played me for my supper with it, thirty years ago. He lost it on purpose. Has she still not noticed that he always lost it on purpose? You had better not tell her.”
+*It is good for something:* shown to mirageSands:sandReadersTower.ma: “Oh, that,” says Ma Suyin. “I won it off him as well, thirty years ago, and gave it back. He lost on purpose. Has she still not noticed that he always lost on purpose? You had better not tell her.”
 
 ### Old Ji
 
@@ -700,12 +716,16 @@ The porter. He carries the soup, and what goes with it.
 
 The people from the Wastes sit at one table and the people from the sands at another. Each of them wants to know what the other knows, and would rather die than ask. So it goes across with the soup. “Roads you may carry,” says Old Ji. “Wells, weather, somebody’s baby. But if a man tells you a price, he wants it said, and then there is a fight. Prices you spill.”
 
-   - “Not that I care,” says a man from Slagfoot to his spoon, “but the road by the vents is open.” You mention it to the wall, near the other table. The wall is very glad to hear it.
-   - “If anybody were to wonder,” says a woman from Saltferry, looking at the ceiling, “the ferry has a new rope.”
-   - “It is a girl,” somebody says into his collar. You carry that one over with both hands, and a second helping comes back for him.
+   - “Not that anybody asked,” says a man from Slagfoot, and he tells his spoon how the road by the vents is today. You mention it to the wall, near the other table. The wall is very glad to hear it.
+   - “If anybody were to wonder,” says a woman from Saltferry, and she tells the ceiling whether the ferry is running.
+   - Somebody says something into his collar, about a baby. You carry that one over with both hands, and a second helping comes back for him.
    - *If it goes wrong:* “Salt is at nine,” you say. Fourteen people stand up. It takes Madam Dong, a ladle, and the whole of the soup to get them to sit down again. Old Ji gives you a cloth. Begin again.
 
-*At the end:* When the lamps are put out you see the man from Slagfoot get up to go. He hesitates by the other table. “New rope,” he says to his hat, gruffly. “Good.”
+*At the end:* When the lamps are put out you see the man from Slagfoot get up to go. He hesitates by the other table. “A girl,” he says to his hat, gruffly. “Good.”
+
+*From the second time on, first:* Both tables are full, and both of them are looking at their soup. “Roads, wells, weather, babies,” says Old Ji, and gives you the tray. “Prices you spill.”
+
+*And at the end, by the day:* Nobody crosses over. But somebody pushes the pickles to the very end of the one table, where an arm from the other could reach them. / “Has he said anything about the wells?” a woman asks you, behind her hand. He has not. He looks up, and says it, to the lamp. / Old Ji counts the bowls. Nothing broken, and no western cup on the east table. “It does not get better than that,” he says.
 
 *Gives:* 1 Lotus Seed Cake.
 
@@ -785,7 +805,7 @@ She does not speak, not as one speaks. She looks at you, and it is as if you had
 *Take your place.* *Hidden: seen after “Unarmed, and with a present”.*
 
 - Forty foxes sit in rows by rank. Rank goes by hats. There is a general’s, two bonnets, a lampshade, and something that was a tea cosy. / They hunt nobody. They would like it to be said on the Glass Dunes, where people come with bows, that they had noticed.
-- *Sitting here:* Nothing that you see here is so, and they all know it, and you know it, and are among friends. It is very restful.
+- *Sitting here:* Nothing that you see here is so, and everybody knows it. Somebody small has gone to sleep on your foot.
 
 **Which one is a fox in a hat** (from Foundation Establishment, 18:00 to 06:00, after “Unarmed, and with a present”, once a day)
 
@@ -822,7 +842,7 @@ One keeper works above and one below. They have not seen each other by daylight 
 
 The pipe is cold, and hums.
    - *The answer:* knock once, knock once, put your ear to it, and wait, knock once, lower the bucket.
-   - *If it goes wrong:* There is a silence down there. Then come nine knocks, quite quick. Old Kan blushes. “That is not in the list,” he says. “Begin again.”
+   - *If it goes wrong:* There is a silence down there. Then come nine knocks, very quick. Old Kan blushes. “That is not in the list,” he says. “Begin again.”
 
 *At the end:* It goes slack. For a time there is nothing. Then knock, knock-knock, knock. “He says there is one too few,” says Old Kan, chewing. “Do you know, I believe we can let you go down.”
 
@@ -836,14 +856,14 @@ The keeper down below. He whispers.
 
 **Clear a fall** (from Foundation Establishment, after “Lunch for the one below”, only once)
 
-It is two kilometres of tunnel as high as your chin, with black water going by at your ankles as if it had an appointment. A piece of the roof is down. “Take it from the bottom,” says Old Ba. He talks in a whisper: he has got out of the way of it. “Little stones first. Every time you have moved one, you stop, and let the water say what it thinks.”
+It is half an hour of tunnel, as high as your chin, with black water going by at your ankles as if it had an appointment. A piece of the roof is down. “Take it from the bottom,” says Old Ba. He talks in a whisper: he has got out of the way of it. “Little stones first. Every time you have moved one, you stop, and let the water say what it thinks.”
 
    - It has begun to talk behind there. One voice.
    - Two voices. They do not agree.
    - It goes quiet. Old Ba takes hold of your belt from behind, and lifts one finger.
    - *If it goes wrong:* You had the big one out before the small ones had finished. It all comes down at once, and you are sitting some way down the tunnel in the dark, with a dumpling. Old Ba relights the lamp. Again.
 
-*At the end:* The last stone turns over by itself. It goes past your knees, black, cold and in excellent spirits, and somewhere far off over your head nine buckets are about to come up fuller than people expected.
+*At the end:* The last stone turns over by itself. The water goes past your knees, black and cold, and somewhere far off over your head nine buckets are about to come up fuller than people expected.
 
 *Gives:* a little insight into the Dao of Water.
 
@@ -854,7 +874,7 @@ In the gauge room there are nine sluices, one to each of the wells of Ninewells,
 Old Ba holds the lamp. Up above, Old Kan has his ear to the pipe.
    - **To all nine, a finger each.** It is hardly to be seen. Nobody will ever know that it was done. An old woman in Ninewells remarks that the tea is nice today. Old Kan hears it through the pipe, and knocks it down to Old Ba, word for word.
    - **To the third, which nobody owns to.** It is the one where the guards drink, and the robbers, on different days. Now there is enough for both, so they meet there. There is a great deal of coughing. One of them says that it is warm for the time of the year.
-   - **Through the tenth, wherever it goes.** It takes all three of you, and a hammer. It screams like a goose. Then you hear the water going away into the dark, on and on. It does not sound like something that is being wasted. It sounds like something that has been told it may come home.
+   - **Through the tenth, wherever it goes.** It takes all three of you, and a hammer. It screams like a goose. Then you hear the water going away into the dark, on and on. Old Ba listens with his mouth open. “That is a long pipe,” he whispers.
 
 *Kept:* a channel keeper’s hammer.
 
@@ -871,7 +891,7 @@ Old Ba holds the lamp. Up above, Old Kan has his ear to the pipe.
 *Sit down by the water.* *Hidden: seen after “Lunch for the one below”.*
 
 - There is no statue. There is a short spade in a niche, and a hat. The spade is worn down to a spoon.
-- *Sitting here:* It goes by in the dark, cold and in no doubt at all. It came from the snow, and somebody will drink it tomorrow, and it does not know either of them.
+- *Sitting here:* It goes by in the dark, very cold. Now and then there is a straw in it, or half a leaf, from up where it is day.
 
 ### A ladder
 
@@ -907,6 +927,10 @@ Which one is old? (2 tries, another answer each day)
    - *If it goes wrong:* “That is mine,” says a very large man, and goes pink. “Do you really think so?”
 
 *At the end:* “There, I thought as much!” says Boss Lai. He wraps it up in his own scarf. It will not be sold. You have noticed by now that under his bed there is an entire box of things which he has not sold by mistake.
+
+*From the second time on, first:* “It was another good week,” says Boss Lai. The table is full, they have got mixed up again, and the buyer comes tonight.
+
+*And at the end, by the day:* “Not for sale!” says Boss Lai at once, and puts it in his scarf. He has bought a second scarf. / Tiny comes and looks at it, with his hands behind his back. “How did they get it so thin?” he says. / It goes into the box under the bed. Boss Lai has to sit on the lid to get it shut.
 
 *Gives:* 15 spirit stones.
 
@@ -944,7 +968,7 @@ He thought that it was an expedition. He came with six pencils and his own cup. 
    - It is a very bad watchdog. It holds up its chin for you.
    - There are the notes, four hundred pages, in tiny writing. Somebody has put a dry cloth round them, and written “DO NOT SELL” on it, and underlined it twice.
 2. Yan Shouyi stands at the edge of the lamplight, with his cup. There is one road, and it is a clear night. What becomes of the notes?
-   - **He goes, and takes them with him.** He walks off backwards, bowing. He leaves you the tablet: he knows it by heart. In the morning Boss Lai looks into the empty cart. He tells the men that it was wolves. He tells them so all day long, quite cheerfully, and nobody has seen him so light on his feet.
+   - **He goes, and takes them with him.** He walks off backwards, bowing. He leaves you the tablet: he knows it by heart. In the morning Boss Lai looks into the empty cart. He tells the men that it was wolves. He tells them so all day long, and nobody has seen him so light on his feet.
    - **He asks Boss Lai for them.** It takes the whole night. You sit on the shaft of the cart, in case. “You mean to say that people LIVED there?” you hear Boss Lai ask, several times. By the morning there is a new sign at the edge of the camp. “Expedition”, it says. They have made it look three hundred years old.
    - **He burns them, and keeps it in his head.** It takes a long time to burn four hundred pages. He does it one by one, reading them. At the last he stops, and gives you the tablet instead. “You go,” he says. “You do not write things down.”
 

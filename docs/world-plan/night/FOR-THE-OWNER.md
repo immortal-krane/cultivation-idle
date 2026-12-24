@@ -91,3 +91,9 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 ## What the reader asks of the sects (read/sects.md)
 - **Where to begin reading:** the Kennels, "On the list"; the Quiet Ward, "Black to the third line"; the Orchid Terraces, "Three buckets and a sieve"; the Lamp Road, "What she looked like", then "Without a word"; the Seclusion Terrace, "Four that knock back".
 - Blood Moon Palace is mostly funny and kind here (a clerk who refuses beautifully, a sister who faints). Is that dark enough for the sect it is?
+
+## What the third reader asks (Ember Wastes, Fallen Battlefield, Kunlun, Mirage Sands)
+- **Where to begin reading:** the Parley Table and the House of the Ninth Wick (Battlefield); Salamander's Ember Tomb (Ember Wastes); the Well Digger's House (Kunlun); Yongsha, the City Under (Mirage Sands).
+- So many quiet, moving endings in one land, the Battlefield above all: too much in a row?
+- "What he offers" at the kiln costs karma for a lesson, whatever is answered. Is that the bargain you want?
+- Unsworn House says "some of us think he knew" about the fall of Kunlun's sect. Does it sit well with the main story?
