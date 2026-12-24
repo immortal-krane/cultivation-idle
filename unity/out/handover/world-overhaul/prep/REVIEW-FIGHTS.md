@@ -106,3 +106,9 @@ After 3.5 s: a dive 19 m/s from 12, a climb 7.8, a fast climb 19.5 from 30. Neve
   - **Question 3 is answered in part.** The owner decided on 23 December that flight is to be earned (`Decisions.md`). What is left is at which realm, and from when.
   - **Question 2 says "before question 1",** the plan says "not before question 1 is settled". My run list has the plan's order too. Choose one; the owner should not read both.
   - "It will not come in the middle of a fight" is true only after 3.
+
+### The mount again (`813bbac6`), 2026-12-24
+Compared with the draft I had read: only `BeastMotion.cs` and the check changed. Patches 5 and 6 still go on before it. By reading only.
+- **7 is mended, rightly.** `settled` comes to rest at exactly 0 or 1, so the legs are worked out while it sinks or rises and then no more. A point of a leg that also belongs to the head or wings is placed from the model as made, plus its paw, so it cannot creep.
+- **The check's second look at the paws,** five seconds on, is right. Under `-plainmoves` the line still fails, as it should.
+- **1 to 5 are still open.** `Mount.cs` is the same, line for line; this draft and my review crossed. **Verdict: still not cleared.**
