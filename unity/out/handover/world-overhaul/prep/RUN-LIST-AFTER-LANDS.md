@@ -6,7 +6,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 - **Almost every reviewed draft is in the code already.** Of the 146 drafts on this PC, two still go in with the lands (B3b), two wait (home), one must not go in as it is. The rest are in, or a newer draft took their place. How this was checked: at the end.
 - **So the next pack waits for drafts, not for machine time.** Fights releases 2 to 7, life in the world 4 to 8 and all the land mends below are not written yet.
 - **Three packs are enough:** C1 how one moves, C2 beasts and land mends, C3 the home. About 11 to 13 hours of machine time in all, *est.*, without the drafting.
-- **Something can fill C1 at once:** "Doors first" (branch `steam-doors`) is written and approved, and waits only for a pack.
+- **Something can fill C1 at once:** "Doors first" (branch `steam-doors`) is written and approved. It wants one small mend first (C1, "The doors"), the owner's yes to the merge, and a pack.
 
 | Pack | What the player gets | Lands built | Ready today | Machine time, *est.* |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
 | Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
-| Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written, its tests passed by its own notes; **not reviewed by me** | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck` | C1 |
+| Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **one mend before the merge** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
 | Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
 | Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |
 | Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C2, only on a yes |
@@ -55,7 +55,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 | **With that land's next build only** | Red Dust's longest bridge; Frostpeak's stretched paint at 3903 E, 2953 N; steps in Willowmere, Kunlun, Frostpeak, Wilds and Venom; ore carts outside the mines; people without a way home; Cloudpiercer's terrace foot; the one-metre steps on flat shores | |
 | **Look first** | Goldsteps offers its boat in a field; the pagoda's door is 5.1 m out of reach on a mount; fine lines in ice falls and lava | the game, then perhaps code |
 
-**Before Willowmere is built again,** ask the world expansion: its design (`TWO-LANDS-PLAN.md`, branch `steam-lore`, still with the owner) wants a new hall there first. One build can serve both.
+**Before Willowmere is built again,** ask the world expansion: its design (`TWO-LANDS-PLAN.md`, branch `steam-lore`, still with the owner) wants a new hall there first. One build can serve both. By `Home.md` its words are approved; building it in Unity is not (coordinator, 24 December).
 
 **What the pictures of B3 find goes into this table**, in the same three groups.
 
@@ -65,7 +65,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 **Order:** fights 3, then 4, then 5; life 5; the doors last. Commit each by itself, so each can be taken out.
 
 - 3, 4 and 5 share `Walker`, `Rig` and `FollowCamera`: each is cut on top of the one before. All must be cut on the live files, which B1 and B2 changed.
-- The doors share only `SaveCheck.cs` with these, one line. They share `Folk.cs` and `MapScreen.cs` with nothing in this pack.
+- The doors share only `SaveCheck.cs` with these, one line each, and they fit together (tried on a copy).
 - **The session that wrote the doors does the merge**, and only once nobody has open work in those files. Do not merge `world-save` or `steam-lore`: save 171 must be live on the website first.
 
 | Step | *Est.* |
@@ -73,7 +73,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 | The drafts, one at a time, 0 errors after each | 30 min |
 | **Try the movement without a pack** (`SESSION-HANDOVER.md`, "Trying changed game code without a pack"), in a copy of the last good one. Every check walks, so a fault here would spoil them all | 30 min |
 | `-savecheck moves -shots`, then with `-plainmoves`: every (new) line must say FAIL there | 15 min |
-| Merge the doors, `node unity/tools/sync-shared.mjs --fresh`, their own tests | 30 min |
+| On the owner's yes, merge the doors, `node unity/tools/sync-shared.mjs --fresh`, their own tests | 30 min |
 | Copy the last good pack, pack, `joined.cjs` says "torn: none" | 30 to 55 min |
 | The checks below | 1 h 45 |
 | Look, mend, record | 45 min |
@@ -85,9 +85,40 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 4. The walks through towns and over borders, and the edge of the world on foot, mounted and in full flight. `soft-edge` lives in `Walker` too.
 5. Landing on a pier, a roof, a slope, by a wall. A dive no faster than 30 m a second.
 6. Folk, crafts, stories. The mount's own line stays at 0; "a slow hand on the mouse" passes. **Nobody touches the mouse.**
-7. `doors-check.py -shots`. Then open that save on the website's code (`npm run crossplay`).
+7. The doors: the list in "The doors" below.
 8. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
 9. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
+
+## The doors (branch `steam-doors`, tip `7a4d11d2`)
+Read and tried on paper, 24 December. The merge is the owner's to allow. **`steam-lore` and `world-save` stay out.**
+
+**What clashes**
+- **Lines of code: nothing.** Git merges it into main (`714fe28c`) without a conflict, no uncommitted file here is touched by it, and it lies cleanly over the three movement drafts.
+- **What it does: one thing, to mend first.** 23 beats of the side stories begin when somebody of a town has said a word. Stallkeepers, guards, tea masters, hosts, scholars, merchants, monks and auctioneers now open a page instead, so with them no story begins. In `Stories.cs`, `Look`, a page counts as an answer only from a named person (`cast|`); it must count from `towns|` too. One line, on the doors branch.
+- **Two older checks.** `folk` walks up to whoever stands nearest the gate and wants a spoken word: at a guard or a stall it would say FAIL with nothing wrong. It should take a page as well. `stories` tries four people, and is right again once the line above is in.
+- **Later drafts.** `home-2-unity` must be cut again after it (C3). Fights 2 and life 4 and 5 touch none of its files.
+
+**Which pack: C1, as its last commit.** No land is built for it and the save keeps its shape (170 on both sides). If it is not allowed or not mended in time, C1 goes without it and it takes the next pack.
+
+**How to merge, once allowed** (the session that wrote it, nobody else working in those files, nothing staged)
+1. The mend and the `folk` check on the branch, and their page tests: `npm test -- src/steam/door src/steam/mapWords --maxWorkers=4`.
+2. `git merge --no-ff steam-doors` on main. It also brings plans, checked data for new places and Blender code for the soul sect; nothing of these reaches the pack.
+3. `node unity/tools/sync-shared.mjs --fresh`, which packs the new `engine.js`. Without it the doors do not open and the map has no filters. Then compile and pack.
+
+**The website:** 13 files of `src/ui` change. By reading, words and small sums only moved into files that both read. They go live with the next `/ship-game`. **The branch has not been type-checked** (its own note of 24 December); that happens only there.
+
+**Checks**
+1. `python unity/out/handover/doors/doors-check.py --exe <the new pack> -shots`, about 4 minutes. It makes its own save. It covers a stall, a shop indoors, the teahouse, the request board, joining a sect and eleven own pages.
+2. That save opened by the website's code: `npm run crossplay`.
+3. `folk`, `stories`, `map`, `rooms`: these walk through what it changed.
+4. By hand, as no check covers it: the doctor, the auction, unions, merchants, festivals, the watch; the map's five filters, by keys 1 to 5 and on a controller; a story begun by talking to a guard.
+
+**What the owner has said** (`docs/world-plan/progress.md` there, and `Decisions.md`)
+- **Yes:** Phase 1, connect what already stands, no new buildings; write all that needs no Unity and check it in Unity afterwards; the six new books and the lore; sieges once a guard has been asked.
+- **Wider than Phase 1's own list:** dungeons, the world boss, Gu, clans, a sect of one's own and more have pages too. Written under the second yes, but the owner has not been asked by name whether they open now. Say so when asking for the merge.
+- **Still waiting, and none holds this up:** when building may start in Unity, new figures and their cost, exclusive progress in paid lands, a travel journal, the Soul Valley's realm. The words of the 258 new places are unread: they must not ship, and are not in this pack.
+
+**Known gaps, not faults:** notice boards have no prompt; eleven lands have nobody to serve tea or food; no guard in Blackwind or the Fens; Soul Valley and the Battlefield do not trade.
 
 # C2. Beasts, and the last land mends
 **Order:** fights 6 (on a yes), then life 4, both in `Herd` and `Beast`; then fights 2; then the land mends. By the agreement in `fights-and-movement.md` the fights go first.
@@ -142,4 +173,3 @@ In plain words, the most useful answers first. Nothing here holds up the lands.
 - Each patch was tried both ways with `git apply --check` on today's files. Most come off cleanly, so they are in. For those that do neither, the added lines were looked up in the live files: nearly all are there, and a later draft changed the rest.
 - `stories-queue`, `poor-windows` and `cart-in-way` were replaced by `lines-in-turn`, `poor-windows-wood` and `long-carts`. `ember-plan` went in through Ember's own plan, with other places.
 - **In the code is not the same as seen in the game.** B3a's drafts are in the files, and their lands are not built yet. B2's checks were still running when this was written.
-- `unity/tools/turf.mjs` (the grass trial's tool) is on this PC but not in git. Whoever holds the round should commit it, or drop it if the trial ends.
