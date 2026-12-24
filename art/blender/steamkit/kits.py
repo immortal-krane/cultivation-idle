@@ -204,6 +204,11 @@ def stairwell(spec):
     return (min(x, x - side * STAIR_W), max(x, x - side * STAIR_W), from_, from_ + STAIR_RUN)
 
 
+def apart(spec, well, door_x):
+    """A room is laid out with its stair on the side away from the door (rooms.py): on the door's own side the table stands in the way up."""
+    assert not well or door_x * spec['stair'] <= 0, f"{spec['name']}: its stair is on the door's side; turn the sign of its 'stair'"
+
+
 def under_steps(x0, x1, y0, ph):
     """An open shop's steps below its own ground line: three, 17 cm each."""
     top = ph * 0.5 if ph > 0.2 else ph
@@ -412,6 +417,7 @@ def residence(spec, lod=0):
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     door_bay = nx // 2 if nx % 2 else rnd.choice((nx // 2 - 1, nx // 2))
     door_x = x0 + bx * (door_bay + 0.5)
+    apart(spec, well, door_x)
     double = wealth == 2 or (wealth == 1 and bx > 3.2 and rnd.random() < 0.5)
     door_w, door_h = (1.8, 2.5) if double else (1.1, 2.3)
     _plinth(m, look, w, d, ph, door_x, door_w)
@@ -597,6 +603,7 @@ def shop(spec, lod=0):
     # Counter across the front, with the way in at one side (a full-width door is the shop itself).
     gap = 1.2
     side = rnd.choice((-1, 1))
+    apart(spec, well, side)
     cx0, cx1 = (x0 + 0.2, x1 - gap) if side > 0 else (x0 + gap, x1 - 0.2)
     m.box((cx0, y0 + 0.25, ph), (cx1, y0 + 0.75, ph + 0.9), look.wood['X'], skip=('bottom',))
     m.box((cx0 - 0.04, y0 + 0.2, ph + 0.9), (cx1 + 0.04, y0 + 0.8, ph + 0.96), look.frame['X'])

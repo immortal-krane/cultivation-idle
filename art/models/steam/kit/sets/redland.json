@@ -158,12 +158,12 @@
    1024,
    256
   ],
-  "timber9c3027Y": [
+  "flatb99c74": [
    0,
    1280,
    256
   ],
-  "flatb99c74": [
+  "timber9c3027Y": [
    256,
    1280,
    256
@@ -223,7 +223,7 @@
    1536,
    256
   ],
-  "kitSign": [
+  "kitGilt": [
    1280,
    1536,
    256
@@ -238,37 +238,37 @@
    1536,
    256
   ],
-  "kitThatchEdge8f8265": [
+  "kitSign": [
    0,
    1792,
    256
   ],
-  "kitDoorRich": [
+  "kitThatchEdge8f8265": [
    256,
    1792,
    256
   ],
-  "lanternPaperb8402e": [
+  "kitDoorRich": [
    512,
    1792,
    256
   ],
-  "kitClothEdge651f19": [
+  "lanternPaperb8402e": [
    768,
    1792,
    256
   ],
-  "lanternPaperc2442f": [
+  "kitClothEdge651f19": [
    1024,
    1792,
    128
   ],
-  "timbera8342aX": [
+  "lanternPaperc2442f": [
    1152,
    1792,
    128
   ],
-  "kitGilt": [
+  "timbera8342aX": [
    1280,
    1792,
    128
@@ -483,8 +483,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 18024,
-    "LOD1": 9294,
+    "LOD0": 18604,
+    "LOD1": 9730,
     "LOD2": 5358
    },
    "sockets": {
@@ -505,13 +505,13 @@
     "mm_darkTimber": 24,
     "mm_plaster": 20,
     "mm_redLacquer": 3901,
-    "mm_redLacquer_80271f": 1128,
+    "mm_redLacquer_80271f": 1140,
     "mm_roofTiles_8a4a30": 2394,
-    "mm_stoneFoundation_93432f": 384,
+    "mm_stoneFoundation_93432f": 404,
     "mm_stoneFoundation_a08a6c": 110,
-    "mm_stoneFoundation_b99c74": 229
+    "mm_stoneFoundation_b99c74": 277
    },
-   "bytes": 1983332
+   "bytes": 2048884
   },
   {
    "name": "crossTower",
@@ -2240,8 +2240,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 18296,
-    "LOD1": 9558,
+    "LOD0": 18876,
+    "LOD1": 9994,
     "LOD2": 5358
    },
    "sockets": {
@@ -2593,13 +2593,13 @@
     "mm_darkTimber": 24,
     "mm_plaster": 26,
     "mm_redLacquer": 3946,
-    "mm_redLacquer_80271f": 1128,
+    "mm_redLacquer_80271f": 1140,
     "mm_roofTiles_8a4a30": 2430,
-    "mm_stoneFoundation_93432f": 400,
+    "mm_stoneFoundation_93432f": 420,
     "mm_stoneFoundation_a08a6c": 120,
-    "mm_stoneFoundation_b99c74": 249
+    "mm_stoneFoundation_b99c74": 297
    },
-   "bytes": 2146288
+   "bytes": 2211840
   }
  ],
  "mmMaterials": [
@@ -2639,9 +2639,9 @@
   "mm_stoneFoundation_b99c74"
  ],
  "seconds": {
-  "build": 19.2,
-  "atlasBake": 3.0,
-  "export": 3.8
+  "build": 13.6,
+  "atlasBake": 2.4,
+  "export": 2.7
  },
  "sheet": "steamKit_redland",
  "size": 2048

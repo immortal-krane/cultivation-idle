@@ -96,12 +96,16 @@ namespace AscendantDao.EditorTools
                 for (int t = 0; t < 60 && at > 8 && (NearBridge(r.pts[at], 12f) || Vector2.Angle(r.pts[at] - r.pts[at - 5], r.pts[at + 5] - r.pts[at]) > 25f || Doubles(r, at) || Gap(r.pts[at].x, r.pts[at].y) || feet.Exists(f => Vector2.Distance(f.c, r.pts[at]) < Mathf.Max(f.w, f.d) * 0.5f + 10f)); t++) at--; // clear of a bridge's end, of a bend, of the road's next leg up a slope and of any house
                 var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString() }; gateways.Add(g);
                 // Its feet stand on level ground at the road's height, and nothing else is put there.
-                var side = new Vector2(-d.y, d.x);
-                for (float a = -9.5f; a <= 9.5f; a += 0.5f)
-                    for (float b = -3f; b <= 3f; b += 0.5f)
+                // A gate with a guard room in its tower needs it level under the whole tower and before the door at its back.
+                var side = new Vector2(-d.y, d.x); if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+                bool room = Deep(kitVars.Find(o => o.name == g.model + "Open")); float wide = room ? 8.6f : 7.5f, along = room ? 7.4f : 3f;
+                for (float a = -wide - 2f; a <= wide + 2f; a += 0.5f)
+                    for (float b = -along; b <= along; b += 0.5f)
                     {
                         var q = p + side * a + d * b; int k = Cell(q.x, q.y); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.5f) continue;
-                        field[k] = Mathf.Lerp(g.at.y, field[k], Mathf.SmoothStep(0, 1, Mathf.Max(Mathf.Abs(a) - 7.5f, Mathf.Abs(b) * 0.8f - 1f) / 2f)); used[k] = 1;
+                        float off = Mathf.SmoothStep(0, 1, Mathf.Max(Mathf.Abs(a) - wide, room ? Mathf.Abs(b) - 4.6f : Mathf.Abs(b) * 0.8f - 1f) / (room ? 2.8f : 2f));
+                        if (room && Mathf.Abs(b) > 1.25f) off = Mathf.Max(off, 1f - Mathf.SmoothStep(0, 1, (Mathf.Abs(a) - 2.4f) / 1.4f)); // beside the road it runs into the road's own slope
+                        field[k] = Mathf.Lerp(g.at.y, field[k], off); used[k] = 1;
                     }
                 report.Add("  a gate over " + r.name + " at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N");
             }

@@ -33,7 +33,7 @@ h.shaft(-EYE, EYE, -EYE - 0.4, EYE - 0.4, TOP1, BELFRY)  # up to the bell
 
 def ward(h, r):
     z, door = Z, [(0, -4.4), (0, -2.0)]
-    desk(r, r.at(1.5, 0.35, z, 0), way=[*door, (0.1, 0.0), (0.1, 1.2), (1.5, 1.1)])
+    desk(r, r.at(1.5, 0.35, z, 0), way=[*door, (0.1, 0.0), (0.1, 1.2), (0.9, 1.2)])  # beside the stool, not on it
     r.spots[-1]['look'] = 'clerk'
     rug(r, r.at(1.4, -1.0, z + 0.016), 2.0, 1.3, cloth='kitCloth3f5873')
     r.spot('stand', r.at(1.4, -1.0, z, 180), 0, 0, 0, way=[*door], look='petitioner')
