@@ -1,7 +1,6 @@
 // Willow Staff Hall played through the engine's real way in (speak, answer), from a stranger at the gate to an Instructor with
-// pupils of their own; and none of it in the game before the owner has read it.
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// pupils of their own; and every word of it as the owner said yes to it.
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TECHNIQUES } from '../data/combat';
 import { DAY_REAL_SEC, DAYS_PER_YEAR, WALK_DAY_SEC } from '../data/time';
@@ -14,12 +13,10 @@ import { SCHOOL_BY_ID, SCHOOLS } from './schools/list';
 import { has, STANDING, wayOn, WAYS } from './schools/run';
 import type { SchoolPerson, Want } from './schools/types';
 import { HALL_TASKS, WILLOW_STAFF_HALL as H } from './schools/willowStaffHall';
-import { DRAFTS } from './tasks/drafts';
 import { TASK_BY_ID, TASKS } from './tasks/list';
 import { faults, isDone, rightToday, type Hand } from './tasks/run';
 import type { Task } from './tasks/types';
 
-const OWN = [...HALL_TASKS, ...DRAFTS.filter((t) => t.id.startsWith('willowmere:willowStaffHall.'))];
 const T = (x: string): Task => TASK_BY_ID.get(`willowmere:willowStaffHall.${x}`)!;
 const state = () => JSON.parse(steam.stateJson()) as GameState;
 const seen: Page[] = [];
@@ -121,10 +118,8 @@ beforeEach(() => {
   now = Date.UTC(2026, 9, 6, 12);
   vi.setSystemTime(now);
   seen.length = 0; words.length = 0;
-  for (const t of [...DRAFTS, ...HALL_TASKS]) TASK_BY_ID.set(t.id, t);
-  SCHOOL_BY_ID.set(H.id, H);
 });
-afterEach(() => { for (const t of [...DRAFTS, ...HALL_TASKS]) TASK_BY_ID.delete(t.id); SCHOOL_BY_ID.delete(H.id); vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); });
 
 /** What a page may not be. */
 function fair(pages: Page[]) {
@@ -355,29 +350,31 @@ describe('Willow Staff Hall', () => {
   });
 
   it('is written without a fault, and every word somebody says is asked for by something', () => {
-    for (const t of OWN) expect(faults(t, OWN), t.id).toEqual([]);
+    for (const t of HALL_TASKS) expect(faults(t, HALL_TASKS), t.id).toEqual([]);
     const ids = new Set(H.people.map((p) => p.id));
     const wants: Want[] = [...H.ranks.flatMap((r) => r.wants), ...H.people.flatMap((p) => p.standing.flat()), ...H.story.parts.flatMap((p) => p.wants)];
-    for (const w of wants) { const who = 'met' in w ? w.met : 'faced' in w ? w.faced : 'beat' in w ? w.beat : 'taught' in w ? w.taught : H.head; expect(ids.has(who), JSON.stringify(w)).toBe(true); if ('did' in w) expect(OWN.some((t) => t.id === w.did), w.did).toBe(true); }
+    for (const w of wants) { const who = 'met' in w ? w.met : 'faced' in w ? w.faced : 'beat' in w ? w.beat : 'taught' in w ? w.taught : H.head; expect(ids.has(who), JSON.stringify(w)).toBe(true); if ('did' in w) expect(HALL_TASKS.some((t) => t.id === w.did), w.did).toBe(true); }
     for (const p of H.pupils) for (const y of p.grows) expect(H.practices.find((x) => x.id === y.needs)?.does[p.id]).toBeTruthy();
     expect([H.shelf.length, H.day.won.length, H.board.length, H.pupils.length, H.posts.length]).toEqual([12, H.day.others.length + 1, H.ranks.length, 3, 5]);
   });
 
-  it('stands in the page the owner reads, word for word', () => {
+  it('stands word for word in the page the owner said yes to', () => {
     const page = readFileSync('docs/world-plan/WILLOW-STAFF-HALL-TO-READ.md', 'utf8').toLowerCase();
+    expect(page).toContain('the whole hall: [x] yes');
     const said = (x: unknown): string[] => (typeof x === 'string' ? (x.includes(' ') ? [x] : []) : x && typeof x === 'object' ? Object.values(x).flatMap(said) : []);
     // Who sees to what on a task is in its heading only in the game; everything else is there to read.
     const { board, ...rest } = H;
     expect(board).toHaveLength(6);
-    const all = said([rest, OWN.map(({ sub: _sub, keep: _keep, ...t }) => t)]);
+    const all = said([rest, HALL_TASKS.map(({ sub: _sub, keep: _keep, ...t }) => t)]);
     expect(all.length).toBeGreaterThan(300);
     expect(all.filter((x) => !page.includes(x.toLowerCase()))).toEqual([]);
   });
 
-  it('is not in the game: nothing but this test and the page to read knows of it', () => {
-    expect(SCHOOLS).toEqual([]);
-    expect(TASKS.filter((t) => HALL_TASKS.some((d) => d.id === t.id))).toEqual([]);
-    const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => join('src', f));
-    expect(files.filter((f) => /from '[^']*\/willowStaffHall'/.test(readFileSync(f, 'utf8'))).map((f) => f.replace(/\\/g, '/'))).toEqual(['src/steam/doorSchool.test.ts']);
+  it('is in the game, and everything done there is offered by somebody or something of the hall', () => {
+    expect(SCHOOLS).toEqual([H]);
+    expect(SCHOOL_BY_ID.get('willowStaffHall')).toBe(H);
+    const offered = new Set([...H.people.flatMap((p) => p.offers ?? []), ...H.posts, ...H.arts.map((a) => a.task), ...H.ranks.flatMap((r) => ('task' in r.exam ? [r.exam.task] : [])), H.join]);
+    expect(HALL_TASKS.map((t) => t.id).filter((x) => !offered.has(x))).toEqual([]);
+    for (const x of offered) expect(TASKS.filter((t) => t.id === x), x).toHaveLength(1);
   });
 });

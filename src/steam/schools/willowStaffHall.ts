@@ -1,8 +1,7 @@
 // Willow Staff Hall, in Willowmere: every word of it, and what is done there (docs/world-plan/TWO-LANDS-PLAN.md, 19).
 //
-// A draft: nothing of the game reads this file until the owner has read docs/world-plan/WILLOW-STAFF-HALL-TO-READ.md and said
-// yes. Then the hall goes into schools/list.ts and its tasks into tasks/list.ts. "Ask to join for a season" and the morning drill
-// are among the lands' own drafts (tasks/drafts.ts).
+// The owner said yes to all of docs/world-plan/WILLOW-STAFF-HALL-TO-READ.md on 2026-12-24. doorSchool.test.ts holds the words here
+// to that page: a new or changed one needs a new yes. The hall is in schools/list.ts and its tasks are in tasks/list.ts.
 import type { Mark, Task } from '../tasks/types';
 import type { School } from './types';
 
@@ -18,6 +17,23 @@ const MONK = 'cat_gun_travelingMonksStaff';
 const BAMBOO = 'cat_gun_bambooInTheWind';
 
 export const HALL_TASKS: Task[] = [
+  // ---- Joining, and the morning drill
+  {
+    id: id('week'), title: 'Ask to join for a season', land: LAND, keep: 'a plain willow staff', gives: { item: 'willow_staff' },
+    asks: ['No sect, no vows. “You may keep whatever sect you have,” says the master. “We only want the mornings.” First there are the chores.'],
+    parts: [
+      { is: 'marks', says: 'Sweep the drill yard, all four corners.', holding: 'broom', marks: marks('corner1', 'corner2', 'corner3', 'corner4') },
+      { is: 'marks', nextDay: true, says: 'Fill the bath house jars. The stream is down the hill.', inOrder: true, holding: 'yoke', marks: marks('stream', 'jars'), spoilt: { spilt: 'It is all down your legs. Go back to the stream.' } },
+      { is: 'marks', nextDay: true, says: 'Walk the night watch round Paddyford and Millrace.', inOrder: true, holding: 'lantern', marks: [{ id: 'paddyford', hours: [20, 4] }, { id: 'millrace', hours: [20, 4] }, { id: 'hall' }] },
+    ],
+    end: '“You may hit the posts now,” says the master. “I have told them you are coming.”',
+  },
+  {
+    id: id('drill'), title: 'Morning drill', land: LAND, pay: { itemId: 'spirit_rice' }, again: true, when: { hours: [5, 9], done: [id('week')] },
+    asks: ['Eight posts, each struck once, from the lowest to the highest, while the pupils count aloud. They count fast. They are hungry.'],
+    parts: [{ is: 'marks', inOrder: true, within: 45, holding: 'staff', marks: marks('post1', 'post2', 'post3', 'post4', 'post5', 'post6', 'post7', 'post8') }],
+    end: 'Twenty-five farmers bow to you and run for the kitchen.',
+  },
   // ---- The examinations
   {
     id: id('patience'), title: 'Sweep until it is clean', land: LAND, sub: 'The first examination',

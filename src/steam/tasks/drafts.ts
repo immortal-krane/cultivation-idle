@@ -1,5 +1,5 @@
-// DRAFTS: what is done at the new places of the Azure Cloud Foothills and Willowmere. The owner has read none of these words, so
-// nothing of the game may import this file (drafts.test.ts). A task moves to list.ts when its place has the owner's yes in
+// DRAFTS: what is done at the new places of the Azure Cloud Foothills and Willowmere. The owner has said yes to none of these yet, so
+// nothing of the game may import this file (drafts.test.ts). Willow Staff Hall's have their yes and moved to schools/willowStaffHall.ts. A task moves to list.ts when its place has the owner's yes in
 // docs/world-plan/TWO-LANDS-TO-READ.md, which `node scripts/tasks-to-read.mjs` writes from here.
 //
 // A task's id is its place's (shared/world/places.json) and a word of its own after a point.
@@ -348,22 +348,6 @@ export const DRAFTS: Task[] = [
       ] },
     ],
     end: 'There is a place for you now at three tables. They have each told the others that theirs is the best cook.',
-  },
-  {
-    id: `${W}:willowStaffHall.week`, title: 'Ask to join for a season', land: W, keep: 'a plain willow staff', gives: { item: 'willow_staff' },
-    asks: ['No sect, no vows. “You may keep whatever sect you have,” says the master. “We only want the mornings.” First there are the chores.'],
-    parts: [
-      { is: 'marks', says: 'Sweep the drill yard, all four corners.', holding: 'broom', marks: marks('corner1', 'corner2', 'corner3', 'corner4') },
-      { is: 'marks', nextDay: true, says: 'Fill the bath house jars. The stream is down the hill.', inOrder: true, holding: 'yoke', marks: marks('stream', 'jars'), spoilt: { spilt: 'It is all down your legs. Go back to the stream.' } },
-      { is: 'marks', nextDay: true, says: 'Walk the night watch round Paddyford and Millrace.', inOrder: true, holding: 'lantern', marks: [{ id: 'paddyford', hours: [20, 4] }, { id: 'millrace', hours: [20, 4] }, { id: 'hall' }] },
-    ],
-    end: '“You may hit the posts now,” says the master. “I have told them you are coming.”',
-  },
-  {
-    id: `${W}:willowStaffHall.drill`, title: 'Morning drill', land: W, pay: { itemId: 'spirit_rice' }, again: true, when: { hours: [5, 9], done: [`${W}:willowStaffHall.week`] },
-    asks: ['Eight posts, each struck once, from the lowest to the highest, while the pupils count aloud. They count fast. They are hungry.'],
-    parts: [{ is: 'marks', inOrder: true, within: 45, holding: 'staff', marks: marks('post1', 'post2', 'post3', 'post4', 'post5', 'post6', 'post7', 'post8') }],
-    end: 'Twenty-five farmers bow to you and run for the kitchen.',
   },
   {
     id: `${W}:rainCupSpring.cup`, title: 'One cup a day', land: W, again: true,

@@ -46,17 +46,17 @@ function part(p, i, n) {
 }
 const out = [
   '# Two lands to read: Azure Cloud Foothills and Willowmere', '',
-  `Draft of 2026-12-24. ${places.filter((p) => LANDS[p.land]).length} places and ${DRAFTS.length} things to do at them. None of it is in the game, and nothing here goes in until you say yes.`, '',
+  `Draft of 2026-12-24. ${places.filter((p) => LANDS[p.land]).length - 1} places and ${DRAFTS.length} things to do at them. None of it is in the game, and nothing here goes in until you say yes.`, '',
   '**How to read it:** under each place write an x in `yes`, or what to change after `change:`. A place left blank stays out. If you like a whole land, tick only the line under its name.', '',
   'What stands in quotation marks is said by somebody. *If it goes wrong* is told when the player drops the load, falls or walks off; they begin that part again and lose nothing else.', '',
   '## What they give', '',
   'As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.', '',
   '**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.', '',
-  '**Willow Staff Hall is written in full** since you chose it as the first place to finish: its ranks, bouts, books, people and staff forms are in `WILLOW-STAFF-HALL-TO-READ.md`. Answer for it there.', '',
+  '**Willow Staff Hall has your yes** and is not asked about here any more: see `WILLOW-STAFF-HALL-TO-READ.md`.', '',
 ];
 for (const [land, name] of Object.entries(LANDS)) {
   out.push(`## ${name}`, '', 'Whole land: [ ] yes  [ ] change:', '');
-  for (const p of places.filter((x) => x.land === land)) {
+  for (const p of places.filter((x) => x.land === land && x.id !== 'willowmere:willowStaffHall')) {
     const w = words[p.id];
     const tasks = DRAFTS.filter((t) => t.id.startsWith(`${p.id}.`));
     out.push(`### ${w.name}`, '', `*${capital(w.size)}. ${w.realm}.* ${w.people}.`.replace(/\.\./g, '.'), '', `**The place promises:** ${w.reward ?? w.get}.`.replace(/\.\.$/, '.'), '');
@@ -67,7 +67,6 @@ for (const [land, name] of Object.entries(LANDS)) {
       if (parts.length) out.push(...parts, '');
       if (t.end) out.push(`*At the end:* ${t.end}`, '');
       if (t.pay) out.push(`*Gives:* ${'stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${ITEM[t.pay.itemId]}`}${t.again ? ', once a day' : ', once'}.`, '');
-      if (t.gives?.item) out.push('*Also gives:* the staff itself, once.', '');
       if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : Object.values(t.keep).join('; or ')}.`, '');
     }
     out.push('Owner: [ ] yes  [ ] change:', '');

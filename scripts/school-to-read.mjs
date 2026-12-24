@@ -1,15 +1,14 @@
 // Writes docs/world-plan/WILLOW-STAFF-HALL-TO-READ.md: everything Willow Staff Hall says and asks, for the owner to tick before it
-// goes into the game. From src/steam/schools/willowStaffHall.ts and src/steam/tasks/drafts.ts. It never writes over an answer.
+// goes into the game. From src/steam/schools/willowStaffHall.ts. It never writes over an answer.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { HALL_TASKS, WILLOW_STAFF_HALL as H } from '../src/steam/schools/willowStaffHall.ts';
-import { DRAFTS } from '../src/steam/tasks/drafts.ts';
 
 const OUT = 'docs/world-plan/WILLOW-STAFF-HALL-TO-READ.md';
 if (existsSync(OUT) && /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|The whole hall):.*change:[^\S\n]*\S/m.test(readFileSync(OUT, 'utf8').replace(/\r/g, ''))) {
   console.error(`${OUT} has answers in it. Nothing was written.`);
   process.exit(1);
 }
-const ALL = [...DRAFTS.filter((t) => t.id.startsWith('willowmere:willowStaffHall.')), ...HALL_TASKS];
+const ALL = HALL_TASKS;
 const task = (id) => ALL.find((t) => t.id === id);
 const nameOf = (id) => H.people.find((p) => p.id === id).name;
 const REALM = ['Body Tempering', 'Qi Refining', 'Foundation Establishment', 'Core Formation'];

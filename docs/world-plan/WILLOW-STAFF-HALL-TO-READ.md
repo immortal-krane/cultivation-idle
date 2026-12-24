@@ -1,10 +1,10 @@
-# Willow Staff Hall, to read
+# Willow Staff Hall, as you approved it
 
-Draft of 2026-12-24. The rules behind all of it are written and tested in code. None of it is in the game, nothing of the hall stands in the world yet, and nothing here goes in until you say yes.
+You said yes to all of it on 2026-12-24, and it is in the Steam game’s code since then (branch `steam-lore`). Nothing of the hall stands in the world yet, and no packed game has it.
 
 **How to read it:** under each part write an x in `yes`, or what to change after `change:`. If you like all of it, tick only the first line. What stands in quotation marks is said by somebody.
 
-The whole hall: [ ] yes  [ ] change:
+The whole hall: [x] yes  [ ] change:
 
 ## What it gives
 

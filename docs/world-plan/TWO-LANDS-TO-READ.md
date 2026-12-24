@@ -1,6 +1,6 @@
 # Two lands to read: Azure Cloud Foothills and Willowmere
 
-Draft of 2026-12-24. 23 places and 51 things to do at them. None of it is in the game, and nothing here goes in until you say yes.
+Draft of 2026-12-24. 22 places and 49 things to do at them. None of it is in the game, and nothing here goes in until you say yes.
 
 **How to read it:** under each place write an x in `yes`, or what to change after `change:`. A place left blank stays out. If you like a whole land, tick only the line under its name.
 
@@ -12,7 +12,7 @@ As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, on
 
 **Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.
 
-**Willow Staff Hall is written in full** since you chose it as the first place to finish: its ranks, bouts, books, people and staff forms are in `WILLOW-STAFF-HALL-TO-READ.md`. Answer for it there.
+**Willow Staff Hall has your yes** and is not asked about here any more: see `WILLOW-STAFF-HALL-TO-READ.md`.
 
 ## Azure Cloud Foothills
 
@@ -615,39 +615,6 @@ The widow comes on every ninth day. Each door here has lines cut in it, one abov
    - **Put it back in its frame.** It stands alone in the water, in its own wall, and it opens and shuts. The widow goes through it once each way.
 
 *At the end:* There is a place for you now at three tables. They have each told the others that theirs is the best cook.
-
-Owner: [ ] yes  [ ] change:
-
-### Willow Staff Hall
-
-*9 buildings round a drill yard. Body Tempering.* Master (a disciple the Azure Cloud sect let go), 2 helpers, 25 farm pupils.
-
-**The place promises:** Body refining experience, a plain staff form, standing in five villages.
-
-**Ask to join for a season** (Only once)
-
-No sect, no vows. “You may keep whatever sect you have,” says the master. “We only want the mornings.” First there are the chores.
-
-1. Sweep the drill yard, all four corners.
-2. (another day) Fill the bath house jars. The stream is down the hill.
-   - *If it goes wrong:* It is all down your legs. Go back to the stream.
-3. (another day) Walk the night watch round Paddyford and Millrace.
-
-*At the end:* “You may hit the posts now,” says the master. “I have told them you are coming.”
-
-*Also gives:* the staff itself, once.
-
-*Kept:* a plain willow staff.
-
-**Morning drill** (05:00 to 09:00, after “Ask to join for a season”, once a day)
-
-Eight posts, each struck once, from the lowest to the highest, while the pupils count aloud. They count fast. They are hungry.
-
-(45 seconds)
-
-*At the end:* Twenty-five farmers bow to you and run for the kitchen.
-
-*Gives:* 1 Spirit Rice, once a day.
 
 Owner: [ ] yes  [ ] change:
 

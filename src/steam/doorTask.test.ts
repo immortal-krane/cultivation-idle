@@ -13,7 +13,7 @@ import { ORDERS } from './lore/orders';
 import { LAMP_PEOPLE } from './lore/lamp';
 import * as steam from './engine';
 import type { Came, Near } from './page';
-import { TASK_BY_ID, TASKS } from './tasks/list';
+import { LORE_TASKS, TASK_BY_ID, TASKS } from './tasks/list';
 import { faults, rightToday, type Hand } from './tasks/run';
 import type { Guess, Task } from './tasks/types';
 
@@ -77,7 +77,7 @@ describe('marks out in the world', () => {
     expect(did(id, 'load', 'farms')).toEqual(['1 of 2', 'It is done.']);
     const is = state();
     expect([is.known.steps[id], is.known.doing]).toEqual([1, null]);
-    expect([is.spiritStones, is.bank, is.skills, is.player.realm, is.karma]).toEqual([was.spiritStones, was.bank, was.skills, was.player.realm, was.karma]);
+    expect([is.spiritStones, is.bank, is.skills, is.player.realm, is.player.karma]).toEqual([was.spiritStones, was.bank, was.skills, was.player.realm, was.player.karma]);
     // Again only on another day, and written down once.
     expect(answer(id, 'begin').toast).toContain('tomorrow');
     nextDay();
@@ -242,7 +242,7 @@ describe('the tasks as they are written', () => {
 
   it('every land and item is real, and every one is offered by somebody of its own land', () => {
     const offers = [...ORDERS, ...LAMP_PEOPLE].flatMap((p) => (p.offers ?? []).map((id) => ({ id, land: p.land })));
-    expect(offers.map((o) => o.id).sort()).toEqual(TASKS.map((t) => t.id).sort());
+    expect(offers.map((o) => o.id).sort()).toEqual(LORE_TASKS.map((t) => t.id).sort()); // Willow Staff Hall's: doorSchool.test.ts
     for (const o of offers) expect(TASK_BY_ID.get(o.id)!.land, o.id).toBe(o.land);
     for (const t of TASKS) for (const p of t.parts) if (p.is === 'give') for (const x of p.gives.flat()) expect(ITEMS[x.itemId], x.itemId).toBeDefined();
     expect(Object.values(MONSTERS).some((m) => m.name.includes('Serpent'))).toBe(true);
@@ -252,7 +252,7 @@ describe('the tasks as they are written', () => {
     const plainly = (x: string) => x.replace(/ \(`\w+`\)/g, '').replace(/[*]/g, '').replace(/\s+/g, ' ').toLowerCase();
     const raw = readFileSync('docs/world-plan/LORE-TO-READ.md', 'utf8').replace(/\r\n/g, '\n');
     const all = new Map([...raw.matchAll(/^## ((?:lamp|order)\.[\w.]+)\n([\s\S]*?)^Owner: (.*)$/gm)].map((m) => [m[1], m[2]]));
-    for (const t of TASKS) {
+    for (const t of LORE_TASKS) {
       const at = t.id === 'lamp.bell.evening' ? 'lamp.errand.clapper' : t.id.startsWith('order.') ? t.id.split('.').slice(0, 2).join('.') : t.id;
       for (const x of [...t.asks, ...(t.end ? [t.end] : [])]) expect(plainly(all.get(at) ?? ''), t.id).toContain(plainly(x).replace(/\.$/, ''));
     }

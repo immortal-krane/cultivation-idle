@@ -203,14 +203,14 @@ const WINDOW = 48;
 /** What is for the builder and no player reads. The reasons also quote what the game already says. */
 const NOTES = ['name', 'care', 'why', 'realm', 'access', 'links', 'resources', 'size'];
 
-/** The game's own text, file by file. Built ground and imported models hold none. */
+/** The game's own text, file by file. Built ground and imported models hold none, and a test is in no build. */
 export function shipped(root = ROOT) {
   const files = [];
   function walk(dir) {
     if (!existsSync(dir)) return;
     for (const f of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, f.name);
-      if (f.isDirectory()) { if (!['Built', 'art', 'models', 'node_modules'].includes(f.name)) walk(path); } else if (TEXT.test(f.name)) files.push({ path: path.slice(root.length + 1).replaceAll('\\', '/'), text: readFileSync(path, 'utf8') });
+      if (f.isDirectory()) { if (!['Built', 'art', 'models', 'node_modules'].includes(f.name)) walk(path); } else if (TEXT.test(f.name) && !/\.test\.tsx?$/.test(f.name)) files.push({ path: path.slice(root.length + 1).replaceAll('\\', '/'), text: readFileSync(path, 'utf8') });
     }
   }
   for (const dir of SHIPS) walk(join(root, dir));

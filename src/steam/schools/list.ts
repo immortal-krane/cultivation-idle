@@ -1,6 +1,6 @@
-// The schools of the Steam world. None yet: Willow Staff Hall is written (willowStaffHall.ts) and comes here when the owner has
-// read its words.
+// The schools of the Steam world. One comes here when the owner has said yes to its words.
 import type { School } from './types';
+import { WILLOW_STAFF_HALL } from './willowStaffHall';
 
-export const SCHOOLS: School[] = [];
+export const SCHOOLS: School[] = [WILLOW_STAFF_HALL];
 export const SCHOOL_BY_ID = new Map(SCHOOLS.map((s) => [s.id, s]));

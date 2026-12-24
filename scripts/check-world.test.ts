@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a plain script, run by hand as `node scripts/check-world.mjs`
-import { faults, leaks, list, loadKnown, readWorld, stateOf } from './check-world.mjs';
+import { faults, leaks, list, loadKnown, readWorld, shipped, stateOf } from './check-world.mjs';
 // @ts-expect-error a plain script, which writes shared/world/land-tiles.json
 import { landAt } from './world-tiles.mjs';
 
@@ -58,6 +58,11 @@ describe('unread words', () => {
     expect(file(`near('${WICK}')`).join()).toContain(`uses ${WICK}`);
     expect(file("import words from '../shared/world/places-words.json'").join()).toContain('reads places-words.json');
     expect(file('const a = 1;')).toEqual([]);
+  });
+  it('are looked for in every page and list of the game, and not in its tests, which no build holds', () => {
+    const paths = shipped().map((x: { path: string }) => x.path);
+    for (const x of ['src/steam/schools/willowStaffHall.ts', 'src/steam/doorSchool.ts', 'src/steam/tasks/list.ts', 'src/steam/tasks/drafts.ts']) expect(paths).toContain(x);
+    expect(paths.filter((x: string) => x.includes('.test.'))).toEqual([]);
   });
   it('may ship once the owner has read them', () => {
     const words = { ...world.words, [WICK]: { ...world.words[WICK], read: true } };

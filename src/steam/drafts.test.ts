@@ -175,7 +175,7 @@ describe('the drafts for two lands', () => {
   it('a whole day of all the work in a land is worth less than a dozen kills there', () => {
     const worth = (t: Task) => (t.pay ? ('stones' in t.pay ? t.pay.stones : ITEMS[t.pay.itemId].sellPrice) : 0);
     for (const land of ['azureFoothills', 'willowmere']) {
-      const work = DRAFTS.filter((t) => t.land === land && t.again);
+      const work = [...DRAFTS, ...TASKS].filter((t) => t.land === land && t.again);
       expect(work.reduce((n, t) => n + worth(t), 0), land).toBeLessThan(12 * landKillWorth(land) + 1);
       for (const t of work) expect(worth(t), t.id).toBeLessThanOrEqual(3 * landKillWorth(land));
     }
@@ -219,7 +219,7 @@ describe('the drafts for two lands', () => {
       for (const id of t.when?.done ?? []) expect(DRAFTS.some((x) => x.id === id), id).toBe(true);
     }
     const wants = PLACES.filter((p) => p.do.some((d) => d.service === 'new')).map((p) => p.id);
-    expect(wants.filter((id) => !DRAFTS.some((t) => placeOf(t)?.id === id))).toEqual([]);
+    expect(wants.filter((id) => ![...DRAFTS, ...TASKS].some((t) => placeOf(t)?.id === id))).toEqual([]);
     expect(new Set(DRAFTS.map((t) => t.title)).size).toBe(DRAFTS.length);
   });
 
@@ -239,6 +239,6 @@ describe('the drafts for two lands', () => {
     expect(TASKS.filter((t) => DRAFTS.some((d) => d.id === t.id))).toEqual([]);
     const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => join('src', f));
     const knows = files.filter((f) => /from '[^']*\/drafts'/.test(readFileSync(f, 'utf8')));
-    expect(knows.map((f) => f.replace(/\\/g, '/'))).toEqual(['src/steam/doorSchool.test.ts', 'src/steam/drafts.test.ts']);
+    expect(knows.map((f) => f.replace(/\\/g, '/'))).toEqual(['src/steam/drafts.test.ts']);
   });
 });
