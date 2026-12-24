@@ -25,6 +25,8 @@ namespace AscendantDao.Game
         public Kind kind;
         /// <summary>"guard", "hall" or "office" where the building is not a home, and a sect hall's purpose ("refectory", "dorm"...): who is in it.</summary>
         public string use = "";
+        /// <summary>What the town keeps it as ("craft", "farm", "shop"...), for what its things are (RoomThings.cs).</summary>
+        public string trade = "";
         /// <summary>The hours it is open.</summary>
         public float from = 6.5f, until = 20.5f;
         /// <summary>In the building's own frame: the middle of the opening at the floor, and the inside of the walls.</summary>

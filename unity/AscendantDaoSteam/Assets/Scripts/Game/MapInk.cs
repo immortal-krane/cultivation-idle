@@ -68,6 +68,16 @@ namespace AscendantDao.Game
             float north = In(Mathf.Max(Mathf.Abs(x) * 0.90f + y * 0.36f - 0.30f, 0.46f - y)); var c = Color.Lerp(Paper.Pale, Paper.Gold, north); c.a = Mathf.Max(line, north); return c;
         }); return dial; } }
 
+        static Sprite haze, flag;
+        /// <summary>Somewhere hereabouts: a patch of ink that thins toward its edge, and a hint of a rim.</summary>
+        public static Sprite Haze { get { if (haze == null) haze = Make((x, y) => { float r = Mathf.Sqrt(x * x + y * y), rim = Mathf.Clamp01(1f - Mathf.Abs(r - 0.93f) / 0.05f); var c = Paper.Faded; c.a = Mathf.Max(0.20f * Mathf.Clamp01((1f - r) * 5f), 0.32f * rim); return c; }); return haze; } }
+        /// <summary>The player's own sign, one shape for all of them: a small flag.</summary>
+        public static Sprite Flag { get { if (flag == null) flag = Make((x, y) =>
+        {
+            float pole = Mathf.Max(Mathf.Abs(x + 0.42f) - 0.075f, Mathf.Abs(y) - 0.82f), cloth = Mathf.Max(Mathf.Max(-0.42f - x, x - 0.62f), Mathf.Abs(y - 0.40f) - 0.38f * Mathf.Clamp01((0.72f - x) / 0.9f)), d = Mathf.Min(pole, cloth);
+            var c = Color.Lerp(Paper.Sheet, Paper.Cinnabar, In(d)); c.a = Mathf.Max(In(d), In(d - 0.12f) * 0.8f); return c;
+        }); return flag; } }
+
         /// <summary>On the dial: which way the marked place lies.</summary>
         public static Sprite Pin { get { if (pin == null) pin = Make((x, y) => { float r = Mathf.Sqrt(x * x + y * y); var c = Color.Lerp(Paper.Pale, Paper.Cinnabar, In(r - 0.60f)); c.a = In(r - 0.86f); return c; }); return pin; } }
     }

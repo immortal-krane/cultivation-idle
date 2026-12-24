@@ -70,10 +70,17 @@ namespace AscendantDao.Game
             else if (at != null) Stay();
             if (at != null && rig.controls.World.enabled && rig.controls.Draw.WasPressedThisFrame()) Other();
             if (at == null && Time.unscaledTime >= look) { look = Time.unscaledTime + 0.15f; near = Find(walker.transform.position); }
+            if (lent != null && at == null && (Flat(lent.stand, walker.transform.position) > 2.6f || Mathf.Abs(lent.stand.y - walker.transform.position.y) > Level)) lent = null; if (lent != null && at == null) near = lent;
             var by = at ?? near;
             if (by != null) Engine.By(by.id, by.kind, by.look); else Engine.By(null, null, null);
             Tell(by);
+            if (lent == null || lentUntil < 0f || keeper.Hud.MenuOpen) return;
+            var t = Told(lent); if (t != null && !Engine.Waiting) { lentUntil = -1f; if (B(t, "open") && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); else if (S(t, "needs").Length > 0) keeper.Hud.Toast("Not yet. " + S(t, "needs")); } else if (Time.unscaledTime > lentUntil) lentUntil = -1f;
         }
+
+        Sites.Site lent; float lentUntil = -1f;
+        /// <summary>A stove, an anvil or a desk of an ordinary room (Folk.cs): the page of its craft opens, and while they stand there it is a bench like any other.</summary>
+        internal static void Bench(Sites.Site s) { var h = Here; if (h == null || h.at != null || !h.Able || !Known(s)) return; h.lent = s; h.lentUntil = Time.unscaledTime + 3f; }
 
         // ------------------------------------------------------------ finding it
 

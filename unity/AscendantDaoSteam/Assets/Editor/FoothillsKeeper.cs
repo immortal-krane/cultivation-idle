@@ -56,7 +56,7 @@ namespace AscendantDao.EditorTools
             var count = new Dictionary<string, int>();
             foreach (var p in places)
             {
-                string id = p.id; int n; count.TryGetValue(id, out n); count[id] = n + 1;
+                string id = p.id; if (SpotAt(p.foot) != null && Short(SpotAt(p.foot)) != id) continue; /* a house of a new place is no place of its own: nobody finds "the res rich a" (LandInsides.cs) */ int n; count.TryGetValue(id, out n); count[id] = n + 1;
                 if (id == "hermit" || id == "bandits") id += (n + 1);
                 var s = p.c + p.front.normalized * (p.r + 2.5f);
                 add(id, p.name, p.c, Hat(p.c.x, p.c.y), p.r + 5f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = p.foot != null && p.foot.model != null && Leads(p.foot.model.Replace(Drawn, ""));

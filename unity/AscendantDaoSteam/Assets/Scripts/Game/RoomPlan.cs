@@ -22,9 +22,17 @@ namespace AscendantDao.Game
         }
 
         /// <summary>A place somebody may be, in the building's own frame: "sit", "meditate", "sleep" (at: the pillow), "stand" or "keep". `look`: whose it is, where it is kept for one kind of person ("elder", "disciple", "sword").</summary>
-        [Serializable] public struct Place { public string act, look; public Vector3 at, facing; /* from the door to it */ public Vector3[] way; }
+        [Serializable] public struct Place { public string act, look; /* under the ground (undergrounds.py): the name the plans of the new places use for it, and "mark", "person", "thing" or "crowd" */ public string id, kind; public Vector3 at, facing; /* from the door to it */ public Vector3[] way; }
 
         public Place[] places = new Place[0];
+        /// <summary>The place of that name, or -1.</summary>
+        public int Named(string name) { for (int i = 0; i < places.Length; i++) if (places[i].id == name && !string.IsNullOrEmpty(name)) return i; return -1; }
+        /// <summary>Always the same one, where a crowd may stand, for a name that has none; or -1.</summary>
+        public int Any(string name)
+        {
+            int n = 0; foreach (var p in places) if (p.kind == "crowd") n++; if (n == 0) return -1; int k = 0; foreach (char c in name) k = (k * 31 + c) & 0xffff; k %= n;
+            for (int i = 0; i < places.Length; i++) if (places[i].kind == "crowd" && k-- == 0) return i; return -1;
+        }
         public Light[] lamps = new Light[0];
         /// <summary>Daylight at a cavern's mouth or down a shaft: it goes with the hour.</summary>
         public Light[] skylights = new Light[0];

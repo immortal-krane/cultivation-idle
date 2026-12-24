@@ -89,10 +89,10 @@ namespace AscendantDao.Game
             public string kind, id, look; public Vector3 at; public float yaw, from, until;
             public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
             // Of a school (School.cs): how high over the ground their floor is, for one whose place the plan has exactly; the clip they rest in; and whether they stay as they are when you come up.
-            internal float level = float.NaN; internal string rest; internal bool still; internal object turn;
+            internal float level = float.NaN; internal string rest; internal bool still; internal object turn; /* just there, on a floor that is known */ internal bool exact;
         }
 
-        sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
+        sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; public Vector3 at; public float yaw; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
 
         public SaveKeeper keeper;
         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
@@ -128,6 +128,8 @@ namespace AscendantDao.Game
 
         /// <summary>In the world and on the ground, on foot or in the saddle.</summary>
         bool Abroad { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && Underground.Now == null; } }
+        /// <summary>The same, and under the ground too: there only what is there can be spoken to or used.</summary>
+        bool About_ { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying; } }
 
         void Update()
         {
@@ -141,7 +143,7 @@ namespace AscendantDao.Game
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 4f; string of = land; Engine.FolkIn(of, v => { if (v != null && of == land) Learn(v); }); }
             foreach (var p in people) Draw(p, you);
             Wander(you);
-            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.2f; if (Abroad) Reach(you); near = Abroad && !keeper.Hud.MenuOpen && walker.riding == null ? Find(you) : null; }
+            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.2f; if (Abroad) Reach(you); near = About_ && !keeper.Hud.MenuOpen && walker.riding == null ? Find(you) : null; }
             Tell();
         }
 
@@ -182,7 +184,7 @@ namespace AscendantDao.Game
                 if (p.coming == null) p.coming = Resources.LoadAsync<GameObject>("Cast/" + p.look);
                 if (far > Shows || !p.coming.isDone || p.coming.asset == null || Time.unscaledTime < p.tryAgain) return;
                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
-                if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !(p.kind == "spot" ? School.About(p.at, p.level, out at) : School.Level(p.at, p.level, out at))) return; // the ground there is not in yet
+                if (p.exact) at = p.at; else if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !(p.kind == "spot" ? School.About(p.at, p.level, out at) : School.Level(p.at, p.level, out at))) return; // the ground there is not in yet
                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
                 p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
                 if (p.figure != null) p.figure.BeginLoop(Rest(p), Mathf.Repeat(p.at.x * 0.37f, 1f));
@@ -197,8 +199,8 @@ namespace AscendantDao.Game
             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
         }
 
-        float arrived; string arrivedIn = "";
-        void LateUpdate() { if (arrivedIn != land || rig != null && rig.Holding) { arrivedIn = land; arrived = Time.unscaledTime; } }
+        float arrived; string arrivedIn = "", arrivedAt = ""; // the inside of a new place: its people are there as one comes in
+        void LateUpdate() { if (arrivedAt != School.Under) { arrivedAt = School.Under; arrived = Time.unscaledTime; } if (arrivedIn != land || rig != null && rig.Holding) { arrivedIn = land; arrived = Time.unscaledTime; } }
 
         static string Rest(Person p) { var f = p.figure; return p.rest != null && f.Has(p.rest) ? p.rest : f.Has("Wait") ? "Wait" : "Stand"; }
 
@@ -270,6 +272,7 @@ namespace AscendantDao.Game
             if (who != null) { var t = new Thing { kind = who.kind, id = who.kind == "traveller" ? land : who.id, who = who }; if (!Quiet(t)) return t; }
             string of, sort; Transform theirs; if (Errand.PageHere(you, out of)) { var t = new Thing { kind = "task", id = of }; if (!Quiet(t)) return t; }
             if (School.Beside(you, out sort, out of, out who, out theirs)) { var t = new Thing { kind = sort, id = of, who = who, body = theirs }; if (!Quiet(t)) return t; }
+            if (Underground.Now != null) return Room(you); // the land's own places are far overhead
             var sites = Sites.Here;
             if (sites != null)
             {
@@ -290,9 +293,12 @@ namespace AscendantDao.Game
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.people[i].act == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
             Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
-            if (look == null) return null;
+            if (look == null) return Room(you);
             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body }; return Quiet(keep) ? null : keep;
         }
+
+        /// <summary>A piece of an ordinary room's furniture, when nobody is by.</summary>
+        Thing Room(Vector3 you) { string id; Vector3 at; float yaw; if (!RoomThings.Beside(keeper, you, out id, out at, out yaw)) return null; var t = new Thing { kind = "room", id = id, at = at, yaw = yaw }; return Quiet(t) ? null : t; }
 
         static void Nearer(Person p, Vector3 you, ref Person who, ref float best)
         {
@@ -308,7 +314,7 @@ namespace AscendantDao.Game
         {
             if (Stories.Speaking) return;
             var acts = Acts.Here; var hunts = Hunts.Here;
-            if (near == null || Errand.Says || acts != null && acts.Says || hunts != null && (hunts.Says || hunts.Threatened) || walker.Drawn && Hunts.Here != null && Hunts.Here.Herd != null || Ferry.Near != null || keeper.Hud.MenuOpen || !Abroad) { Hush(); return; }
+            if (near == null || Errand.Says || acts != null && acts.Says || hunts != null && (hunts.Says || hunts.Threatened) || walker.Drawn && Hunts.Here != null && Hunts.Here.Herd != null || Ferry.Near != null || keeper.Hud.MenuOpen || !About_) { Hush(); return; }
             string key = near.Key;
             if (Time.unscaledTime >= ask || toldOf != key && askedOf != key)
             {
@@ -323,7 +329,7 @@ namespace AscendantDao.Game
 
         void Ask(string kind, string id, string key)
         {
-            Engine.Beside(kind, id, v => { if (v == null) return; if (S(v, "line").Length == 0) { quiet[key] = Time.unscaledTime + 3f; if (toldOf == key) told = null; return; } told = v; toldOf = key; });
+            Engine.Beside(kind, id, v => { if (v == null) return; if (S(v, "line").Length == 0) { quiet[key] = Time.unscaledTime + (kind == "room" ? 30f : 3f); /* a kind of house that is not in the game yet stays so */ if (toldOf == key) told = null; return; } told = v; toldOf = key; });
         }
 
         static string namedFrom, namedAs;
@@ -386,6 +392,7 @@ namespace AscendantDao.Game
             if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
             if (more) Open(p, t, toast); else ask = 0f;
+            string bench = S(v, "bench"); if (bench.Length > 0 && !more) Acts.Bench(new Sites.Site { id = "room_" + bench + "_" + Mathf.RoundToInt(t.at.x) + "_" + Mathf.RoundToInt(t.at.z), kind = "bench", look = bench, name = "", at = t.at, stand = t.at, yaw = t.yaw, room = 1f, way = new Vector3[0] });
         }
 
         /// <summary>Long enough to be read twice over.</summary>
@@ -415,6 +422,8 @@ namespace AscendantDao.Game
                 busy = false; if (v != null) Show(v, t); Errand.Soon(); if (v == null || page != null) return;
                 // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
                 if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes"));
+                // On a stool or a mat of an ordinary room the engine has them cultivating already, and says so.
+                else if (t.kind == "room" && button.StartsWith("do:", StringComparison.Ordinal) && S(v, "toast").Length > 0 && S(v, "bench").Length == 0 && RoomThings.Seat(t.id)) Acts.Sit(new Sites.Site { id = "seat_room_" + Mathf.RoundToInt(t.at.x) + "_" + Mathf.RoundToInt(t.at.z), kind = "seat", look = "", name = "", at = t.at, stand = t.at, yaw = t.yaw, room = 1f, way = new Vector3[0] });
             });
         }
     }

@@ -43,7 +43,7 @@ namespace AscendantDao.Game
         /// <summary>Something was just pressed that may have changed what is in hand: ask at once.</summary>
         public static void Soon() { if (Here != null) Here.poll = 0f; School.Soon(); Own.Soon(); }
 
-        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && walker.riding == null && Underground.Now == null; } }
+        bool Afoot { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && walker.riding == null && (Underground.Now == null || School.Below(spot)); } }
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
         // ------------------------------------------------------------ asking and telling
@@ -96,7 +96,7 @@ namespace AscendantDao.Game
         /// <summary>The next part of it is on a page, and they stand where the last was done: that page's id.</summary>
         internal static bool PageHere(Vector3 you, out string page)
         {
-            var h = Here; page = null; if (h == null || h.id.Length == 0 || h.of > 0 || h.last == null || Flat(h.last.at, you) > 6f) return false;
+            var h = Here; page = null; if (h == null || h.id.Length == 0 || h.of > 0 || h.last == null || Flat(h.last.at, you) > 6f || School.Away(h.last)) return false;
             page = h.id + "@" + School.Hour; return true;
         }
 
@@ -111,9 +111,9 @@ namespace AscendantDao.Game
             foreach (var o in open)
             {
                 var m = School.MarkOf(id, o); if (m == null) continue; marks.Add(m); float d = Flat(m.at, you); if (d < best) { best = d; goal = m; }
-                Vector3 on; if (d < 60f && (m.floor ? School.About(m.at, m.up, out on) : School.Level(m.at, 0f, out on))) m.at = on;
+                Vector3 on; if (d < 60f && m.inside.Length == 0 && Underground.Now == null && (m.floor ? School.About(m.at, m.up, out on) : School.Level(m.at, 0f, out on))) m.at = on;
             }
-            if (goal != null && best <= goal.reach && Mathf.Abs(goal.at.y - you.y) < (goal.floor && goal.up > 1f ? 1.7f : 3f)) near = goal; else { refused.Clear(); tried = ""; notYet = false; }
+            if (goal != null && best <= goal.reach && !School.Away(goal) && Mathf.Abs(goal.at.y - you.y) < (goal.floor && goal.up > 1f ? 1.7f : 3f)) near = goal; else { refused.Clear(); tried = ""; notYet = false; }
             if (spot != null) Baits(you, near != null ? best : float.MaxValue);
         }
 
@@ -213,7 +213,7 @@ namespace AscendantDao.Game
             if (!on || Time.unscaledTime < write) return; write = Time.unscaledTime + 0.2f;
             var all = "<b>" + title + "</b>"; if (of > 0 && Time.unscaledTime < taken + 14f && asks.Length > 0 && asks.Length < 160) all += "\n" + asks;
             if (of > 1) all += "\n" + did + " of " + of; if (ends >= 0f) all += "\n" + Mathf.Max(0, Mathf.CeilToInt(ends - Time.unscaledTime)) + " seconds";
-            if (goal != null) { float d = Flat(goal.at, walker.transform.position); if (d > Mathf.Max(14f, goal.reach)) all += "\n" + Way(goal.at - walker.transform.position, d); }
+            if (goal != null) { float d = Flat(goal.at, walker.transform.position); bool off = School.Away(goal); if (off && goal.inside.Length == 0) all += "\nUp and outside"; else if (off || d > Mathf.Max(14f, goal.reach)) all += "\n" + (off ? "The way in: " : "") + Way(goal.at - walker.transform.position, d); }
             if (spot != null) all += Telltale(); if (all != shown) words.text = shown = all;
         }
 

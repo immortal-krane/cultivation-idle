@@ -27,6 +27,14 @@ namespace AscendantDao.Game
         /// <summary>The cavern's place, in the mouth's own frame: straight below.</summary>
         public Vector3 below;
         public int seed;
+        /// <summary>The new place this is the inside of ("willowmere:tipsyHeron"), or "": a mine or a cave like any other.</summary>
+        public string place = "";
+        /// <summary>There is no hole to be seen at this way in: two sloping doors are made over it, as over a cellar.</summary>
+        public bool hatch;
+        /// <summary>Those of a place without a house are a stair between stones, with no doors to it.</summary>
+        public bool stone;
+        /// <summary>There is no way in until this, which comes by what the player did (Changed.cs), is there.</summary>
+        public string when = "";
 
         const float Reach = 45f, Fade = 0.35f, Sight = 90f;
         ResourceRequest coming;
@@ -46,7 +54,27 @@ namespace AscendantDao.Game
         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }
         public float MouthFacing { get { return transform.eulerAngles.y; } }
 
-        void OnEnable() { All.Add(this); }
+        void OnEnable() { All.Add(this); if (hatch) Hatch(); }
+
+        void Hatch()
+        {
+            hatch = false; var go = new GameObject("Cellar doors"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, 0f, entry.center.z - 0.55f);
+            go.AddComponent<MeshFilter>().sharedMesh = stone ? HandMesh.Get("cellar stair", Stones) : HandMesh.Get("cellar doors", Leaves); go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
+        }
+
+        /// <summary>A low frame of planks against a wall, one leaf lying open and the dark of a stair between them. It opens along +Z.</summary>
+        static void Leaves(HandMesh h) { Frame_(h, HandMesh.Ink("#5a4532")); Doors(h); }
+        static void Stones(HandMesh h) { Frame_(h, HandMesh.Ink("#77756d")); }
+        static void Frame_(HandMesh h, Color wood)
+        {
+            Color dark = HandMesh.Ink("#0e0c0b");
+            h.Box(new Vector3(-0.95f, 0.33f, 0f), new Vector3(0.12f, 0.66f, 1.7f), wood, Quaternion.identity).Box(new Vector3(0.95f, 0.33f, 0f), new Vector3(0.12f, 0.66f, 1.7f), wood, Quaternion.identity).Box(new Vector3(0f, 0.42f, -0.84f), new Vector3(2f, 0.84f, 0.1f), wood);
+            h.Quad(new Vector3(-0.9f, 0.62f, -0.8f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(0.9f, 0.62f, -0.8f), dark).Quad(new Vector3(0.9f, 0.62f, -0.8f), new Vector3(0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.06f, 0.82f), new Vector3(-0.9f, 0.62f, -0.8f), dark);
+        }
+        static void Doors(HandMesh h)
+        {
+            Color wood = HandMesh.Ink("#5a4532"), iron = HandMesh.Ink("#34322f"); foreach (int s in new[] { -1, 1 }) { var turn = Quaternion.Euler(0f, 0f, s * 38f); h.Box(new Vector3(s * 1.42f, 0.62f, 0f), new Vector3(0.95f, 0.06f, 1.7f), wood, turn).Box(new Vector3(s * 1.42f, 0.665f, 0.45f), new Vector3(0.9f, 0.02f, 0.08f), iron, turn).Box(new Vector3(s * 1.42f, 0.665f, -0.45f), new Vector3(0.9f, 0.02f, 0.08f), iron, turn); }
+        }
 
         void OnDisable()
         {
@@ -74,7 +102,7 @@ namespace AscendantDao.Game
             float far = Vector3.Distance(you, transform.position);
             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
+            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned() && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
         }
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }

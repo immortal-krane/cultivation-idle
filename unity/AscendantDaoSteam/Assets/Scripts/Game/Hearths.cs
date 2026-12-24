@@ -73,6 +73,13 @@ namespace AscendantDao.Game
             found.Clear(); roots.Clear();
         }
 
+        /// <summary>Smoke somewhere because of what was done there (Changed.cs), or no longer. False while nothing draws smoke.</summary>
+        internal static bool Smoke(Transform at, bool on)
+        {
+            var h = Here; if (h == null || h.mesh == null) return false; h.works.RemoveAll(w => w.of == null || w.of == at);
+            if (on) h.works.Add(new Work { of = at, m = new Mouth { at = at.position, sort = Sort.Stove, own = Own(at.position, 0), high = 11f } }); return true;
+        }
+
         static float Own(Vector3 p, int k) { return Mathf.Repeat(p.x * 0.137f + p.z * 0.071f + k * 0.37f, 1f); }
         static bool Is(string title, string what) { return title.StartsWith(what, StringComparison.Ordinal); }
 

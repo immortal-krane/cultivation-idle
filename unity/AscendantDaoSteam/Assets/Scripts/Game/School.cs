@@ -23,11 +23,11 @@ namespace AscendantDao.Game
         public SaveKeeper keeper;
 
         /// <summary>One part of somebody's day: out of doors at a place or along a way, or in a room. `sees`: how far a watcher sees, metres, and `wide` how wide, degrees.</summary>
-        internal sealed class Turn { public float from, until, up, yaw, length, sees, wide; public string does = "", room = ""; public Vector3 at; public Vector3[] walk; public bool lamp; }
+        internal sealed class Turn { public float from, until, up, yaw, length, sees, wide; public string does = "", room = "", inside = ""; public Vector3 at; public Vector3[] walk; public bool lamp; }
         /// <summary>`absent`: not here today, as far as the engine has said (only at the new places: a school's people are always there).</summary>
-        internal sealed class One { public string id, look; public readonly List<Turn> day = new List<Turn>(); public Turn now; public Folk.Person body; public float slip, next; public bool absent; public GameObject lit; }
+        internal sealed class One { public string id, look; public readonly List<Turn> day = new List<Turn>(); public Turn now; public Folk.Person body; public float slip, next; public bool absent; public GameObject lit; /* nobody in particular, in an inside: where they stand there */ public string spot = ""; }
         /// <summary>`shut`: nothing is to be seen of it yet. `yaw`: the way one faces who sits down there.</summary>
-        internal sealed class Thing { public string id, room, spot; public Vector3 at; public float reach, up, yaw; public bool shut, found; }
+        internal sealed class Thing { public string id, room, spot, inside = ""; public Vector3 at; public float reach, up, yaw; public bool shut, found; }
         /// <summary>A room of a place, by the house it is in.</summary>
         internal sealed class Room { public string id; public Vector3 at; public Place of; internal Doorway door; internal float tried; }
 
@@ -36,7 +36,7 @@ namespace AscendantDao.Game
         /// the ground the top of it is. At the new places also: `ring`, a hoop to go through; `wrong`, the word for having taken this one, which is none of the
         /// right ones; `zone`, wrong as soon as it is come to; `wait`, the hour one can sleep or sit until here, or -1, and `waits` until when it can be done then.
         /// </summary>
-        public sealed class Mark { public string id; public Vector3 at; public float reach, leave, up, wait = -1f, waits = -1f, yaw = float.NaN; public string wrong = ""; public bool ring, zone; internal bool finds, floor; internal float tried; }
+        public sealed class Mark { public string id; public Vector3 at; public float reach, leave, up, wait = -1f, waits = -1f, yaw = float.NaN; public string wrong = ""; public bool ring, zone; internal bool finds, floor, within; internal float tried; /* the new place whose inside it is in (School.Inside.cs), or "" */ internal string inside = ""; }
 
         /// <summary>One place with people of its own.</summary>
         public sealed class Place
@@ -44,7 +44,7 @@ namespace AscendantDao.Game
             /// <summary>"school" or "spot"; its name to the engine; how the ids of its tasks begin.</summary>
             public string kind = "", name = "", task = ""; public bool Spot { get { return kind == "spot"; } }
             /// <summary>Its middle, and how near is near enough for its people to be about.</summary>
-            public Vector3 middle; public float nears = Nears, wide;
+            public Vector3 middle, at; public float nears = Nears, wide, reach;
             /// <summary>Where one finds oneself after being seen or going astray there, by the word for it ("" for any); empty: where one stands.</summary>
             internal readonly Dictionary<string, Vector3> outs = new Dictionary<string, Vector3>();
             internal string run; internal bool awake; internal JsonValue told; internal readonly HashSet<string> there = new HashSet<string>(), gone = new HashSet<string>();
@@ -93,7 +93,7 @@ namespace AscendantDao.Game
         {
             List<Place> all; if (kept.TryGetValue(l.id, out all)) return all; all = new List<Place>();
             if (l.school.Length > 0) { var p = new Place { run = l.school, kind = "school" }; all.Add(p); Open(p); }
-            foreach (var s in l.spots) all.Add(new Place { run = s.run, kind = "spot", name = s.id, task = s.id + ".", middle = s.at, nears = s.nears, wide = s.wide });
+            foreach (var s in l.spots) all.Add(new Place { run = s.run, kind = "spot", name = s.id, task = s.id + ".", middle = s.at, nears = s.nears, wide = s.wide, at = s.reach > 0f ? s.stands : s.at, reach = s.reach });
             return kept[l.id] = all;
         }
 
@@ -115,18 +115,19 @@ namespace AscendantDao.Game
             if (v.Has("people")) foreach (var j in v["people"].Items)
             {
                 var one = new One { id = Hunts.S(j, "id"), look = Hunts.S(j, "look"), absent = p.Spot };
-                if (j.Has("day")) foreach (var d in j["day"].Items) one.day.Add(TurnOf(d)); else if (j.Has("at") || j.Has("room") || j.Has("walk")) one.day.Add(TurnOf(j)); // all day long the same
+                if (j.Has("day")) foreach (var d in j["day"].Items) one.day.Add(TurnOf(d)); else if (j.Has("at") || j.Has("room") || j.Has("walk") || j.Has("inside")) one.day.Add(TurnOf(j)); // all day long the same
+                foreach (var t in one.day) t.inside = Whole(p, t.inside); if (one.id.Length == 0) { one.absent = false; one.spot = Hunts.S(j, "spot"); }
                 p.people.Add(one);
             }
             if (v.Has("things")) foreach (string k in v["things"].Keys)
             {
                 var j = v["things"][k];
-                p.things.Add(new Thing { id = k, at = j.Has("at") ? EN(j["at"]) : Vector3.zero, room = Hunts.S(j, "room"), spot = Hunts.S(j, "spot"), reach = F(j, "reach", 2.2f), up = Hunts.F(j, "up"), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN, shut = p.Spot });
+                p.things.Add(new Thing { id = k, at = j.Has("at") ? EN(j["at"]) : Vector3.zero, room = Hunts.S(j, "room"), spot = Hunts.S(j, "spot"), inside = Whole(p, Hunts.S(j, "inside")), reach = F(j, "reach", 2.2f), up = Hunts.F(j, "up"), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN, shut = p.Spot });
             }
             if (v.Has("marks")) foreach (string k in v["marks"].Keys)
             {
                 var j = v["marks"][k];
-                p.marks[k] = new Mark { id = k, at = EN(j["at"]), reach = F(j, "reach", p.Spot ? 2f : 0f), leave = Hunts.F(j, "leave"), up = Hunts.F(j, "up"), finds = j.Has("find"), floor = p.Spot, ring = Hunts.B(j, "ring"), zone = Hunts.B(j, "zone"), wrong = Hunts.S(j, "wrong"), wait = F(j, "wait", -1f), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN };
+                p.marks[k] = new Mark { id = k, inside = Whole(p, Hunts.S(j, "inside")), at = j.Has("at") ? EN(j["at"]) : p.middle, reach = F(j, "reach", p.Spot ? 2f : 0f), leave = Hunts.F(j, "leave"), up = Hunts.F(j, "up"), finds = j.Has("find"), floor = p.Spot, ring = Hunts.B(j, "ring"), zone = Hunts.B(j, "zone"), wrong = Hunts.S(j, "wrong"), wait = F(j, "wait", -1f), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN };
             }
             if (v.Has("rides")) foreach (var j in v["rides"].Items) p.rides.Add(Ride.Of(j, p));
             if (v.Has("out")) { var o = v["out"]; if (o.IsArray) p.outs[""] = EN(o); else foreach (string k in o.Keys) p.outs[k] = EN(o[k]); }
@@ -135,7 +136,7 @@ namespace AscendantDao.Game
 
         static Turn TurnOf(JsonValue d)
         {
-            var t = new Turn { from = d.Has("hours") ? (float)d["hours"].Items[0].Number : 0f, until = d.Has("hours") ? (float)d["hours"].Items[1].Number : 0f, up = Hunts.F(d, "up"), yaw = Hunts.F(d, "facing") + 180f, does = Hunts.S(d, "does"), room = Hunts.S(d, "room"), sees = F(d, "sees", 15f), wide = F(d, "wide", 100f), lamp = Hunts.B(d, "lantern") };
+            var t = new Turn { from = d.Has("hours") ? (float)d["hours"].Items[0].Number : 0f, until = d.Has("hours") ? (float)d["hours"].Items[1].Number : 0f, up = Hunts.F(d, "up"), yaw = Hunts.F(d, "facing") + 180f, does = Hunts.S(d, "does"), room = Hunts.S(d, "room"), inside = Hunts.S(d, "inside"), sees = F(d, "sees", 15f), wide = F(d, "wide", 100f), lamp = Hunts.B(d, "lantern") };
             if (d.Has("at")) t.at = EN(d["at"]);
             if (d.Has("walk"))
             {
@@ -179,17 +180,18 @@ namespace AscendantDao.Game
             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
             for (int i = 0; i < places.Count; i++)
             {
-                var place = places[i]; bool near = Flat(you, place.middle) <= place.nears; if (!near && !place.awake) continue;
+                var place = places[i]; bool near = Close(place, you); if (!near && !place.awake) continue;
                 if (near) Open(place);
                 bool any = false; foreach (var p in place.people) { Live(place, p, you, h, !near); any |= p.body != null; }
                 place.awake = near || any;
             }
-            Eyes(you);
+            Eyes(you); Arrivals(you);
         }
 
         void Live(Place place, One p, Vector3 you, float h, bool far)
         {
             p.now = null; foreach (var d in p.day) if (DayClock.Within(h, d.from, d.until)) { p.now = d; break; }
+            if (p.now != null && p.now.inside.Length > 0 || p.body != null && p.body.exact) { Within(place, p); return; }
             if (p.body == null)
             {
                 if (far || p.absent || p.now == null || p.now.room.Length > 0 || Indoors(place, p) != null) return;
@@ -233,7 +235,7 @@ namespace AscendantDao.Game
         static void Tell(Place p)
         {
             var j = p.told; if (j == null) return; p.told = null;
-            foreach (var one in p.people) { one.absent = true; foreach (var q in j["people"].Items) if (Hunts.S(q, "id") == one.id) { one.absent = false; if (one.look.Length == 0) one.look = Hunts.S(q, "look"); } }
+            foreach (var one in p.people) { if (one.id.Length == 0) continue; one.absent = true; foreach (var q in j["people"].Items) if (Hunts.S(q, "id") == one.id) { one.absent = false; if (one.look.Length == 0) one.look = Hunts.S(q, "look"); } }
             foreach (var t in p.things) t.shut = !Names(j, "things", t.id) && !Names(j, "hints", t.id);
             p.there.Clear(); p.gone.Clear(); if (j.Has("there")) foreach (var q in j["there"].Items) p.there.Add(q.AsString()); if (j.Has("gone")) foreach (var q in j["gone"].Items) p.gone.Add(q.AsString());
         }
@@ -352,10 +354,10 @@ namespace AscendantDao.Game
             Place of = null; string near = null; float best = Talks;
             foreach (var place in h.places)
             {
-                if (!place.awake || Flat(you, place.middle) > place.nears) continue;
+                if (!place.awake || !h.Close(place, you)) continue;
                 foreach (var p in place.people)
                 {
-                    if (p.absent || p.now == null || p.now.does == "sleeps") continue;
+                    if (p.absent || p.now == null || p.now.does == "sleeps" || p.id.Length == 0) continue;
                     var at = p.now.room.Length > 0 ? Indoors(place, p) : p.body != null && !p.body.leaving && p.body.go != null ? p.body.go.transform : null; if (at == null) continue;
                     float d = Flat(at.position, you); if (d >= best || Mathf.Abs(at.position.y - you.y) > 1.6f) continue;
                     best = d; near = p.id; of = place; who = p.now.room.Length > 0 ? null : p.body; body = at;
@@ -366,7 +368,7 @@ namespace AscendantDao.Game
                 best = 1f;
                 foreach (var place in h.places)
                 {
-                    if (!place.awake || Flat(you, place.middle) > place.nears) continue;
+                    if (!place.awake || !h.Close(place, you)) continue;
                     foreach (var t in place.things)
                     {
                         if (t.shut || !place.Spot && t.id == "posts" && Errand.AtPosts) continue; // the key is for the posts themselves now
@@ -381,13 +383,14 @@ namespace AscendantDao.Game
         /// <summary>The new place they stand in, or null: the nearest whose people and things reach as far as this.</summary>
         internal static Place PlaceAt(Vector3 you)
         {
-            Place best = null; float most = float.MaxValue; if (Here != null) foreach (var p in Here.places) { float d = Flat(p.middle, you); if (p.Spot && d <= p.wide + 8f && d < most) { most = d; best = p; } }
+            Place best = null; float most = float.MaxValue; if (Here != null && Under.Length > 0) foreach (var p in Here.places) if (Below(p)) return p; if (Here != null) foreach (var p in Here.places) { float d = Flat(p.middle, you); if (p.Spot && d <= p.wide + 8f && d < most) { most = d; best = p; } }
             return best;
         }
 
         static bool Stands(Place place, Thing t, float high, out Vector3 at)
         {
-            at = t.at;
+            at = t.at; if (t.inside.Length > 0 ? Under != t.inside : Underground.Now != null) return false;
+            if (t.inside.Length > 0) { float yaw; string act; if (!Spot(t.spot.Length > 0 ? t.spot : t.id, out at, out yaw, out act)) return false; if (float.IsNaN(t.yaw)) t.yaw = yaw; return true; }
             if (t.room.Length == 0) { if (!place.Spot || !t.found && !(t.found = Found(t))) at.y = high; else at = t.at; return true; }
             foreach (var r in place.rooms)
             {
@@ -428,7 +431,7 @@ namespace AscendantDao.Game
         /// <summary>The place of a mark of a task, or null when it is not here.</summary>
         internal static Mark MarkOf(string task, string mark)
         {
-            Mark m; var p = PlaceOf(task); if (p == null || !p.marks.TryGetValue(mark, out m)) return null;
+            Mark m; var p = PlaceOf(task); if (p == null || !p.marks.TryGetValue(mark, out m)) return null; Within(m);
             if (m.finds && Flat(m.at, Here.walker.transform.position) < 60f) Bank(m);
             return m;
         }

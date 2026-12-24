@@ -13,14 +13,21 @@ switched on, so no build changes until somebody does that.
 
 Take one place in one land first. Not Azure Foothills: its places are built by hand and use a path of their own (`SpotsAfterPlaces`).
 
-## Look at these first
+## What to try first in Unity, in this order
 
-1. Willow Staff Hall: drill, sweeping, water, night watch, posts, everybody's day. School.cs and Errand.cs were changed under it.
-2. A land with nothing switched on: the same people in the same places as before.
-3. One new place: do people stand on the floor, does everything named have a line, do its nameless people walk about?
-4. The held things: how each sits in the hands is a guess (Held.cs, `Before`, and Errand.cs, `LateUpdate`).
-5. The flute at the lips (Flute.cs, `LateUpdate`), and the watcher's lantern (WatchLamp.cs).
-6. In each of these open a menu, start a fight, travel by the map, and load a save. Afterwards the cultivator must be able to walk.
+One sitting. Stop at the first thing that is wrong. Before it: the kit has to have the insides
+(`steamkit/build.py --set undergrounds`), and every land its new layout (`scripts/spots-layout.py`).
+
+1. Open the project and see that it compiles. Build one land with nothing switched on: same people, same places, same map as before.
+2. Willow Staff Hall: drill, sweeping, water, night watch, posts. School.cs, Folk.cs and Errand.cs were changed under it.
+3. Switch on `tipsyHeron` in Willowmere, build, read `unity/out/willowmere-report.txt` ("the way down to", `NO MODEL YET`, `INSIDE`).
+4. Up there: do people stand on the floor, has everything named a line, do the nameless walk about?
+5. Down the cellar doors and up again. Below: somebody to speak to, a thing to use, a mark of a task. Save there, and load.
+6. An ordinary house in that land: counter, stove, bed, shelf. A stove opens the page of its craft. A stool: they sit, and can stand up.
+7. The map: a place known, heard of and guessed at; put a sign on one and rub it out.
+8. A task with something in the hands, and the flute: how they sit is a guess (Held.cs, Errand.cs and Flute.cs, `LateUpdate`).
+9. A lift and a rope ferry: do the wheels sit on their axles, do the cars meet their landings?
+10. In 5, 6, 8 and 9 open a menu, start a fight, travel by the map. Afterwards the cultivator must be able to walk.
 
 ## What each file does
 
@@ -71,9 +78,9 @@ All three are given now, and the C# reads them as they are sent: `spoils` and `o
 
 - S8's second step, a small boat to row oneself.
 - 46 uses of a word for going wrong can still never happen. They are listed with the reason under "Second piece".
-- Nobody can dive, and there is no swimming in the game: the Walker refuses any step deeper than 1.15 m. See "Under water" below.
+- Nobody can dive or swim: the Walker refuses any step deeper than 1.15 m. The sunken places are gone into from the bank ("Under water").
 - A mark with `who` stays where the plan has it. It does not follow the person.
-- Four layouts are marked impossible by the layout tool (tombOfTheNinthSerpent, womanWhoFishesWithoutALine, streetBehindTheGate, pearlStair). The join leaves them out and says so.
+- A layout with `"status": "impossible"` in `shared/world/spots/` is left out by the join, and the report says so. Which ones changes with every run of the layout tool (at 09:00: novicesStilts, stakeField, gravediggerGeneralsRows, quarrelsEndFord, twinRopes, lung).
 
 ## Review (24 December, by reading alone)
 
@@ -108,6 +115,32 @@ For somebody to choose:
 
 Only playing can tell: how things sit in the hands, whether 4 seconds, half a second and 9 m are fair, whether people stand on their
 floors, whether the prompts read well, and what it costs in a land with thirty places on.
+
+### Second reading: the second and third piece
+- Every room called `hall` got the unions' desk; now only the cultivators' halls of a town do (`RoomThings.Use`).
+
+Also by reading alone. Core, Game and Editor compile; nothing was run. A plan with nothing in `"spots"` builds as before: every new
+step of the builder stops at `HasSpots`. Two things did differ in such a land while playing, and are mended (the first two rows).
+
+| What the player would have met | Where |
+| --- | --- |
+| Down in any mine, a task's page could open because its last mark lay overhead | Errand.cs |
+| For six seconds after coming out of any mine, people could appear before one's eyes. Now only at the inside of a new place | Folk.cs |
+| Every house of a new place was a place on the map and to be found: "The res rich a", "The shade lotus3", "The place stair_cloud_0" (about 200 of them). Now only the place itself is | FoothillsKeeper.cs |
+| Things that come and go under the ground could be missing if their mouth stood in the first tile built | LandInsides.cs |
+| The herb hall had nothing in it to use | RoomThings.cs |
+
+For others to put right (not C#):
+
+- Six caverns are drawn and their layouts have nobody and nothing `inside`, so one goes down into an empty one: sluiceUnderTheDyke, tipsyHeron, roofsBelow, greenEar, envoysTomb, tombWithItsDoorOutside.
+- Names the caverns have no spot for: `tank` (thing) in `cavern_dryAqueduct`, which has no crowd spot either, so it cannot be used; `reef`, `guard` and `swell` (marks) in `cavern_unlitSteps`, which land on a crowd spot.
+- Six days have no `events` in their layout, so nobody comes for them: raceDay, ricePackets, waterLamps, goatCount, bridgeNight, newRope. `pullDay` lacks `pullOchre`.
+- Ten `changed` things have neither `at` nor `inside` and are not put down: bell and saucepan (ropewater), jarTaken (greenEar), leftShoes, newRope, villageGate, emptyBranch, raisedHouse, politeDisciples, bootsOnStep (Willowmere).
+
+For somebody to choose: a room whose use is `hall` (bell temples, gate houses, a drum tower too) has a union's desk at its first seat.
+
+Only a run can tell: whether the cellar doors stand clear of walls and slopes, the rim of the open grave, the glass in the packed game,
+whether one is set down well at the way out of each cavern, and what the lamps of a cavern (up to 22) cost.
 
 ## Second piece (24 December, morning)
 
@@ -161,17 +194,13 @@ its own. What finds no room is named in the report. A town of `town-spots.json` 
 
 ### Under water
 
-There is no swimming in the game, so no dive was written. Marks one can wade to, in [east, north], from the last dry run of the ground:
-
-- The Joining Waters (`firstBell`): [-372, -1044] 0.64 m deep, [-356, -1028] 0.85 m, [-384, -1056] 0.92 m. They are about 160 m from the
-  place, and its `within` is 75: that has to grow, or the place has to move
-- The Whisker (`groove`): [-4060, -30] 0.61 m, [-4044, -30] 0.69 m, [-4084, -42] 0.9 m. All within 45 m, so it can be done now
-- Roofs Below (`door`, `stair`): the nearest shallows are 570 m off, and the place lies under 6 m of water
-- The Street behind the Gate (`swim`): the nearest are 413 m off, and it lies under 40 m
+Nobody dives. The four sunken places are insides like the others: one goes in from the surface and is in their cavern. Where a place has
+no house of its own, its way down is a stair between stones on the nearest firm ground (`Firm` in LandInsides.cs). For Roofs Below that was
+about 570 m off and for the Street behind the Gate 413 m, by the last dry run. A layout can say better: `"down": { "at": [e, n], "facing": 90 }`.
+Until their caverns are in the kit, the marks of the Joining Waters and the Whisker can only be waded to, as the ground lies.
 
 ### For somebody to choose
 
-- Roofs Below and the Street behind the Gate: a real dive (a piece of work of its own), or another way to tell them
 - Which birds sit on the perches: thunder eagles on the gate and the dragon's nest, cranes and vultures elsewhere, was a guess
 
 ### Unproven
@@ -180,4 +209,24 @@ There is no swimming in the game, so no dive was written. Marks one can wade to,
 - Whether the cars meet their landings, and whether the ropes run through the wheels
 - Whether 24 m and "within the district" find the right piece and good ground
 - How the birds look at rest: their bodies were made to fly or walk
-- The kinds `room`, events, rumours and map marks are not touched here: they are for a third piece
+
+## Third piece (24 December)
+
+Also by writing alone. Core, Game and Editor compile outside Unity. **Nothing here has been built, seen or played.**
+
+| File | What |
+| --- | --- |
+| `RoomThings.cs` | Kind `room`: which piece of an ordinary room is before you, by the marks the rooms have. Only in a land with something in `"spots"`, and only for the kinds of house the engine answers for |
+| `Acts.cs`, `Folk.cs` | `bench` in the answer opens the page of that craft; a stool or a mat seats them |
+| `School.Inside.cs` | People, things and marks that are `inside`, by the names of the cavern's spots. Tells the engine once when a place is walked into |
+| `Editor/LandInsides.cs` | The way down to `cavern_<place>`: the mouth that stands there, else cellar doors by the house, else a stair on the nearest firm ground. Also the days' people and things (`run.events` of the layout) |
+| `MapScreen.Places.cs` | Known, heard, guessed (a patch 250 m round, its middle up to 150 m off), the six signs, the card |
+| `Changed.cs` | `kind` smoke, light and door need no model. The other kinds stay in the report, `NOT PUT DOWN` |
+| `Pit.cs`, `KitStreet.cs` | The ground is dug out under `openGrave`; clear glass for `whiskerGlass` and `glassBedPanes` |
+
+- The layouts of 08:52 have `inside`, `events` and `kind`, in the shape this reads. The kit has none of the new caverns yet
+- `caveMouth`, `tunnelMouth` and `barrowMound` have no model: the kit's den, mine mouth and hermit's cave stand in for them (`Instead`)
+- `towerStumpOpen` gets a dark floor just over the ground instead of a hole, and is a way down only once it is shown
+- A name the cavern has no spot for goes where a crowd may stand, and is told once in the log
+- The people of a day are only as good as the engine's word: whoever it does not name that day is not there
+- A counter, a stove or a bed is taken for what its mark says. Which shelf is the backroom is a guess (the table `Means`)

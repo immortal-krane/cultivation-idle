@@ -15,6 +15,8 @@ namespace AscendantDao.Game
         /// <summary>In the order the pictures count them.</summary>
         public MapLand[] names;
         public MapMark[] marks;
+        /// <summary>Where each new place that is switched on lies, by its short name, for those that have no mark of their own among these (MapScreen.Places.cs).</summary>
+        public MapMark[] spots = new MapMark[0];
         /// <summary>Whose land each sample is, for the pointer: the `lands` picture is not kept readable.</summary>
         public byte[] whose; public int whoseW, whoseH;
 

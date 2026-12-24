@@ -22,7 +22,7 @@ using UnityEngine.UI;
 namespace AscendantDao.Game
 {
     [DefaultExecutionOrder(-40)] // after Rig, before the menus look at the same keys
-    public sealed class MapScreen : MonoBehaviour
+    public sealed partial class MapScreen : MonoBehaviour
     {
         const float Nearest = 1.1f, Open0 = 4.2f, Fade = 0.5f;
 
@@ -136,7 +136,7 @@ namespace AscendantDao.Game
         void Shut()
         {
             Blind(false); keys.Disable(); kept = want; root = null; card = null; chosen = null; land = -1; views.Clear(); names = unders = null; order = null; first = other = third = null; cardSays = null; dragging = gliding = false;
-            told = null; marksTold.Clear(); landsTold.Clear(); filterButtons = null; Array.Clear(filters, 0, filters.Length); drawn = reached = null;
+            told = null; marksTold.Clear(); landsTold.Clear(); filterButtons = null; Array.Clear(filters, 0, filters.Length); drawn = reached = null; Forget();
             if (paint != null) { Destroy(paint); paint = null; }
             if (sheet == null && coming != null && coming.isDone) sheet = coming.asset as MapSheet;
             if (sheet != null) { Resources.UnloadAsset(sheet.lines); Resources.UnloadAsset(sheet.ground); Resources.UnloadAsset(sheet.lands); Resources.UnloadAsset(sheet); sheet = null; }
@@ -224,7 +224,7 @@ namespace AscendantDao.Game
             told = now; tellings++; marksTold.Clear(); landsTold.Clear(); if (now["marks"] == null || now["lands"] == null) return;
             foreach (var v in now["marks"].Items) marksTold[Of(S(v, "land"), S(v, "id"))] = v;
             foreach (var v in now["lands"].Items) landsTold[S(v, "id")] = v;
-            if (filterButtons == null) Buttons();
+            Lay(now["places"]); if (filterButtons == null) Buttons();
             Sift();
         }
 
@@ -264,8 +264,8 @@ namespace AscendantDao.Game
         /// <summary>Which marks may be drawn, chosen and stepped through. What they know (Know) is not touched: a filter only takes away.</summary>
         void Sift()
         {
-            bool on = Filtering; drawn = on ? Array.FindAll(sheet.marks, Matches) : sheet.marks; order = on ? Array.FindAll(reached, Matches) : reached;
-            foreach (var m in sheet.marks) m.shown = m.named = false; // Lay says again of those it is given
+            bool on = Filtering; drawn = on ? Array.FindAll(Marks, Matches) : Marks; order = on ? Array.FindAll(reached, Matches) : reached;
+            foreach (var m in Marks) m.shown = m.named = false; // Lay says again of those it is given
             foreach (var l in sheet.names)
             {
                 var under = l.built ? Lock(l.id) : null; var says = on && l.built ? Told(l)?["under"] : null;
@@ -363,7 +363,7 @@ namespace AscendantDao.Game
 
         void Pick(float x, float y)
         {
-            var m = plan.At(drawn, x, y, 26f); if (m != null) { Choose(m, -1); return; }
+            var m = plan.At(drawn, x, y, 26f) ?? InPatch(x, y); if (m != null) { Choose(m, -1); return; }
             int l = sheet.LandAt(plan.East(x), plan.North(y)); Choose(null, l == land && chosen == null ? -1 : l); // the same land again puts its card away
         }
 
@@ -373,14 +373,14 @@ namespace AscendantDao.Game
             if (chosen != null) chosen.chosen = false; chosen = m; if (m != null) { m.chosen = true; l = Array.FindIndex(sheet.names, q => q.id == m.region); }
             land = l; paint.SetFloat("_Chosen", m == null ? l : -1f); dirty = true; cardSays = null; cardAt = Time.unscaledTime; nextAsk = Time.unscaledTime + 3f;
             if (l >= 0 && keeper.Living) keeper.Engine.AskLand(sheet.names[l].id);
-            Card();
+            AskPlace(m); Card();
         }
 
         /// <summary>The slow things: where they stand, a land's page come from the engine, the device in hand.</summary>
         void Look()
         {
             if (pads != Controls.UsingGamepad) { Foot(); if (filterButtons != null) Buttons(); cardSays = null; }
-            Learn();
+            Learn(); Point();
             if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); if (e != youE || n != youN || t != youTurn) dirty = true; }
             if (land < 0) return;
             if (keeper.Living && Time.unscaledTime > nextAsk) { nextAsk = Time.unscaledTime + 3f; keeper.Engine.AskLand(sheet.names[land].id); } // stones come and go while one looks
@@ -395,16 +395,16 @@ namespace AscendantDao.Game
             paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots);
             float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, drawn, x, y);
             arrow.anchoredPosition = new Vector2(x, y); arrow.localEulerAngles = new Vector3(0, 0, -youTurn);
-            foreach (var m in sheet.marks)
+            foreach (var m in Marks)
             {
                 View v; bool known = views.TryGetValue(m, out v);
-                if (!m.shown) { if (known && v.sign.enabled) v.sign.enabled = v.name.enabled = false; continue; }
+                if (!m.shown) { if (known && v.sign.enabled) { v.sign.enabled = v.name.enabled = false; Undress(m); } continue; }
                 if (!known)
                 {
                     bool found = m.state == MarkState.Found; v = new View { sign = Piece(m.id, layer, MapInk.Of(m.kind, found), m.kind == MarkKind.Town ? 25 : 22), name = hud.Written(layer, 21, found ? Paper.Ink : Paper.Faded, FontStyle.Normal, TextAnchor.MiddleCenter) };
                     v.name.text = m.title; m.wide = v.name.preferredWidth; v.name.rectTransform.sizeDelta = new Vector2(m.wide, MapPlan.NameTall); views[m] = v; dirty = true; // its true width is known now: laid out once more
                 }
-                v.sign.enabled = true; v.sign.rectTransform.anchoredPosition = new Vector2(m.x, m.y); v.name.enabled = m.named;
+                v.sign.enabled = true; v.sign.rectTransform.anchoredPosition = new Vector2(m.x, m.y); v.name.enabled = m.named; Dress(m, v);
                 if (m.named) { var r = v.name.rectTransform; r.pivot = new Vector2(m.align < 0 ? 0f : m.align > 0 ? 1f : 0.5f, 0.5f); r.anchoredPosition = new Vector2(m.nameX, m.nameY); }
             }
             for (int i = 0; i < names.Length; i++)
@@ -442,11 +442,12 @@ namespace AscendantDao.Game
             var l = sheet.names[land]; var page = keeper.Living ? keeper.Engine.LandPage : null; if (page != null && S(page, "id") != l.id) page = null;
             var a = page?["array"]; var r = page?["road"]; bool aloft = rig.walker.Flying;
             var place = chosen != null ? Told(chosen) : null; var whole = Told(l); string warn = l.built ? S(whole, "warn") : "";
-            var says = tellings + "|" + l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
+            var says = tellings + "|" + placeTurns + "|" + l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
             if (says == cardSays) return;
             cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
             card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
-            if (chosen != null) hud.Aside(card, Kinds[(int)chosen.kind] + ", " + l.name + (chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+            if (chosen != null) hud.Aside(card, Kinds[(int)chosen.kind] + ", " + l.name + (PlaceTold(chosen) != null ? ". " + S(placePage, "sub") : chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+            if (chosen != null) PlaceLines();
             if (chosen != null && whole != null && l.built)
             {
                 if (S(place, "line") != "") hud.Line(card, S(place, "line"));
@@ -463,8 +464,8 @@ namespace AscendantDao.Game
             if (warn != "") hud.Line(card, warn, Paper.Cinnabar);
             // What they have begun: on the land's own card, and at a place of it that has to do with it.
             if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.Aside(card, b.AsString());
-            Ways(l, page, a, r, aloft);
-            if (chosen != null && l.built && Settings.Compass)
+            if (!Extra(chosen) && !Signing) Ways(l, page, a, r, aloft); if (chosen != null) PlaceButtons();
+            if (chosen != null && l.built && Settings.Compass && !Extra(chosen) && (PlaceTold(chosen) == null || chosen.state == MarkState.Found))
             {
                 var m = chosen; bool on = Pinned; third = () => { compass.Mark(on ? null : m); cardSays = null; if (Filtering) Sift(); };
                 Button(mark, on ? "Take it off the compass" : "Show it on the compass", third);
@@ -525,8 +526,8 @@ namespace AscendantDao.Game
         /// <summary>The card offers a way there.</summary>
         public bool Offers { get { return first != null; } }
         public bool Loaded { get { return sheet != null || coming != null; } }
-        public int Shown { get { int n = 0; if (sheet != null) foreach (var m in sheet.marks) if (m.shown) n++; return n; } }
-        public MapMark Find(string region, string id) { return sheet == null ? null : Array.Find(sheet.marks, m => m.region == region && m.id == id); }
+        public int Shown { get { int n = 0; if (sheet != null) foreach (var m in Marks) if (m.shown) n++; return n; } }
+        public MapMark Find(string region, string id) { return sheet == null ? null : Array.Find(Marks, m => m.region == region && m.id == id); }
         public string Words { get { var s = ""; if (card != null) foreach (var t in card.GetComponentsInChildren<Text>()) s += (s == "" ? "" : " / ") + t.text; return s; } }
 
         // ------------------------------------------------------------ going

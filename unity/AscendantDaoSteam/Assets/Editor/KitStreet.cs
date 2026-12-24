@@ -167,7 +167,7 @@ namespace AscendantDao.EditorTools
         /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>
         [System.Serializable] internal sealed class KitWay { public float x, y, z, w, h, face, step; public string leaf; }
         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
-        [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
+        [System.Serializable] internal sealed class KitSpot { public string act, look, id, kind; public float x, y, z, face; public float[] way; }
         [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; /* not a lamp: the sky's own light */ public bool day; }
         [System.Serializable] internal sealed class KitDoor { public float x, y, z, w, h; }
 
@@ -254,6 +254,15 @@ namespace AscendantDao.EditorTools
             return n;
         }
 
+        /// <summary>Clear glass, a little green, for the few pieces that are nothing but panes.</summary>
+        static Material Glass()
+        {
+            var path = Built + "steamGlass.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "steamGlass", enableInstancing = true, renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent }; m.SetColor("_BaseColor", new Color(0.80f, 0.90f, 0.87f, 0.16f)); m.SetFloat("_Smoothness", 0.92f); m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetOverrideTag("RenderType", "Transparent"); m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            Directory.CreateDirectory(Built); AssetDatabase.CreateAsset(m, path); return m;
+        }
+
         /// <summary>The material for a kit part's own material name (the Material Maker ones), or null for the atlas.</summary>
         internal static System.Func<string, Material> Resolve;
 
@@ -261,7 +270,7 @@ namespace AscendantDao.EditorTools
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(v.asset, root);
             PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            go.name = v.name;
+            go.name = v.name; bool clear = v.name == "whiskerGlass" || v.name == "glassBedPanes"; if (clear) mat = Glass(); // panes to look through
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             if (mirror) go.transform.localScale = new Vector3(-1, 1, 1);
             go.isStatic = true;
@@ -286,8 +295,8 @@ namespace AscendantDao.EditorTools
                 if (r == null) continue;
                 // Each part its own material: the shared atlas, or (near models) a Material Maker material by its name.
                 var own = r.sharedMaterials; var mats = new Material[own.Length];
-                for (int i = 0; i < own.Length; i++) mats[i] = (own[i] != null && Resolve != null ? Resolve(own[i].name) : null) ?? mat;
-                r.sharedMaterials = mats;
+                for (int i = 0; i < own.Length; i++) mats[i] = (own[i] != null && Resolve != null && !clear ? Resolve(own[i].name) : null) ?? mat;
+                r.sharedMaterials = mats; if (clear) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 c.gameObject.isStatic = true;
                 // Past 65,535 points the pack joins a mesh with short point numbers and draws its last parts between the wrong points (the
                 // Mother Tree's timbers, 2026-12-23; long numbers in the model did not help). Such a one stands by itself.

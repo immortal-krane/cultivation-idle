@@ -103,12 +103,12 @@ namespace AscendantDao.EditorTools
 
         static void FindParts()
         {
-            if (partsFor == land) return; partsFor = land; parts.Clear(); partLamps.Clear(); partRods.Clear(); perches.Clear(); ropeEnds.Clear(); ropeSags.Clear(); if (!HasSpots || kitVars == null) return;
-            foreach (var run in SpotRuns()) Pointed(run);
+            if (partsFor == land) return; partsFor = land; parts.Clear(); partLamps.Clear(); partRods.Clear(); perches.Clear(); ropeEnds.Clear(); ropeSags.Clear(); downs.Clear(); if (!HasSpots || kitVars == null) return;
+            foreach (var run in SpotRuns()) { Days(run); CrowdInside(run); Pointed(run); } FindDowns(); // LandInsides.cs
             var rides = RideLines(); var cars = new HashSet<string>();
             foreach (var p in kitPicks)
             {
-                if (p.v == null || p.v.sockets == null) continue; string m = p.v.name;
+                if (p.v != null && p.v.name == "glassBedFrame") Add("glassBedPanes", p.at, p.yaw, m => { m.much = 0f; }); if (p.v == null || p.v.sockets == null) continue; string m = p.v.name;
                 foreach (var t in KitStreet.Rows(m, "rods")) partRods.Add(OfPick(p, t[0], t[1], t[2]));
                 foreach (var t in KitStreet.Rows(m, "perches")) perches.Add(new Tip { at = OfPick(p, t[0], t[1], t[2]), yaw = p.yaw, size = t.Length > 3 ? t[3] : 1.5f, bird = m.StartsWith("beastMountainGate") || m.StartsWith("beastDragonNest") ? "thunderEagle" : Hash01(p.f.c, 83) < 0.4f ? "highlandVulture" : "cloudCrane" });
                 if (p.v.sockets.points == null) continue; if (m.EndsWith("Open")) m = m.Substring(0, m.Length - 4);
@@ -131,6 +131,7 @@ namespace AscendantDao.EditorTools
             if (rope && point.StartsWith("wheel")) Add("ropeWheel", at, yaw, m => { m.how = Moving.How.Turns; m.axis = Vector3.right; m.ride = key; m.much = key.Length > 0 ? 80f : 0f; m.against = point == "wheel1"; }); // 80 degrees a metre: a wheel of 0.72 m to its groove
             else if (rope && point == "drum") Add("ropeDrum", at, yaw, m => { m.how = Moving.How.Turns; m.axis = Vector3.right; m.ride = key; m.much = key.Length > 0 ? 130f : 0f; });
             else if (holder == "sightingRingStand" && point == "ring") Add("sightingRing", at, yaw, m => { m.how = Moving.How.Turns; m.axis = Vector3.right; m.much = 1.5f; });
+            else if (holder == "whiskerCase" && point == "glass") Add("whiskerGlass", at, yaw, m => { m.much = 0f; }); // it stays where it is
             else if (holder == "ladderBell" && point == "bell") Add("ladderBellSwing", at, yaw, Bell);
             else if (holder == "poisonRaft" && point == "sweep") Add("raftSweep", at, yaw, m => { m.how = Moving.How.Swings; m.axis = Vector3.up; m.much = 5f; m.seconds = 8f; });
             else if (holder == "floatingBarrow" && point == "rudder") Add("barrowRudder", at, yaw, m => { m.how = Moving.How.Swings; m.axis = Vector3.up; m.much = 4f; m.seconds = 13f; });
@@ -203,7 +204,7 @@ namespace AscendantDao.EditorTools
 
         static void PartTile(int a, int b)
         {
-            if (!HasSpots) return; FindParts(); System.Func<Vector3, bool> inside = p => InTile(new Vector2(p.x, p.z), a, b); var corner = new Vector3((a + 0.5f) * Size, 0f, (b + 0.5f) * Size);
+            if (!HasSpots) return; FindParts(); System.Func<Vector3, bool> inside = p => InTile(new Vector2(p.x, p.z), a, b); DownTile(inside); PitTile(inside); var corner = new Vector3((a + 0.5f) * Size, 0f, (b + 0.5f) * Size);
             foreach (var t in parts)
             {
                 if (!inside(t.at)) continue; var v = kitVars.Find(k => k.name == t.model); if (v == null) { Unmade(t.model); continue; }

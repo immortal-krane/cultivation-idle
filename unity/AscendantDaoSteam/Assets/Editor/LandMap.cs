@@ -62,9 +62,17 @@ namespace AscendantDao.EditorTools
             sheet.lands = Picture("Lands", d.lands, d.W, d.H, TextureFormat.R8, FilterMode.Point);
             sheet.shader = Shader.Find("AscendantDao/Map"); if (sheet.shader == null) { report.Add("NO MAP: its shader is missing"); Debug.LogError("[Map] no shader AscendantDao/Map"); return; }
             float half = MapDraft.Fine * 0.5f; sheet.world = new Vector4(d.east0 - half, d.north0 - half, d.FW * MapDraft.Fine, d.FH * MapDraft.Fine);
-            sheet.names = names; sheet.marks = marks.ToArray(); sheet.whose = d.lands; sheet.whoseW = d.W; sheet.whoseH = d.H;
+            sheet.names = names; sheet.marks = marks.ToArray(); sheet.spots = NewPlaces(plans, lands); sheet.whose = d.lands; sheet.whoseW = d.W; sheet.whoseH = d.H;
             AssetDatabase.CreateAsset(sheet, MapDir + MapSheet.Path + ".asset");
             report.Add("The map: " + marks.Count + " marks, " + marks.Count(m => m.secret) + " of them kept quiet until found; drawn in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s");
+        }
+
+        /// <summary>Where every new place lies that is switched on in a built land, for what the player has only heard of them (MapScreen.Places.cs).</summary>
+        static MapMark[] NewPlaces(Dictionary<string, JsonValue> plans, List<LandFile> lands)
+        {
+            var list = new List<MapMark>();
+            foreach (var l in lands) { JsonValue plan; if (plans.TryGetValue(l.id, out plan) && plan != null && plan[Joined] != null) foreach (var p in plan[Joined].Items) if (p["run"] != null) { var at = EN(p["at"]); list.Add(new MapMark { id = Short(p["run"]["spot"].AsString()), region = l.id, title = p["name"] != null ? p["name"].AsString() : "", kind = MarkKind.Place, east = at.x, north = at.y }); } }
+            return list.ToArray();
         }
 
         static Texture2D Picture(string name, byte[] raw, int w, int h, TextureFormat form, FilterMode filter)

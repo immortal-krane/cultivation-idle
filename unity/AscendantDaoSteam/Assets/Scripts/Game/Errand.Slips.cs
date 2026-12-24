@@ -83,8 +83,8 @@ namespace AscendantDao.Game
         /// <summary>Each picture, while one is at it and nothing is worked on by the hands.</summary>
         void Slipping(Vector3 you)
         {
-            if (job != null || open.Count == 0 || Telling || rig.Holding || Ferry.Sailing || Underground.Now != null || !walker.enabled && walker.riding == null) return;
-            float dt = Time.deltaTime; bool begun = Begun;
+            if (job != null || open.Count == 0 || Telling || rig.Holding || Ferry.Sailing || Underground.Now != null && !School.Below(spot) || !walker.enabled && walker.riding == null) return;
+            float dt = Time.deltaTime; bool begun = Begun, under = Underground.Now != null; // under the ground no water of the land is over them, and no way is straight
             if (begun && spoke) { spoke = false; if (Slipped(Way_.Speaks)) return; }
             if (!begun) { runs = stops = waded = aside = 0f; return; }
             bool hurries = walker.Speed >= 3.4f || walker.Flying; bool carries = holding.Length > 0 || spoils != null;
@@ -93,14 +93,14 @@ namespace AscendantDao.Game
             if (Word(Way_.Breathes) != null)
             {
                 bool hold = Under(goal) || Under(last); if (!hold) { if (hurries && runs > 0.5f && Slipped(Way_.Breathes)) { runs = 0f; return; } }
-                else if (Waters.Over(you, out bool _) - you.y > 0.35f) { soaked = true; dry = 0f; } else if (soaked && Under(goal) && (dry += dt) > 1.5f) { soaked = false; dry = 0f; if (Slipped(Way_.Breathes)) return; }
+                else if (!under && Waters.Over(you, out bool _) - you.y > 0.35f) { soaked = true; dry = 0f; } else if (soaked && Under(goal) && (dry += dt) > 1.5f) { soaked = false; dry = 0f; if (Slipped(Way_.Breathes)) return; }
             }
             // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something, or reading what was said at the last.
             stops = near == null && goal != null && !Early(goal) && !(last != null && Flat(last.at, you) <= last.reach + 1f) && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
             if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return;
-            bool hot; waded = Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = last != null && goal != null && last.up > 1f && goal.up > 1f && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - 0.7f && near == null;
+            bool hot; waded = !under && Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = last != null && goal != null && last.up > 1f && goal.up > 1f && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - 0.7f && near == null;
             if ((waded > 0.4f || below && walker.Speed < 6f) && Slipped(Way_.Falls)) { waded = 0f; return; }
-            if (last == null) return;
+            if (last == null || School.Away(last) || School.Away(goal) || under && !(goal != null && Flat(goal.at, last.at) < 8f)) { aside = 0f; return; }
             // Where they are to stay: as far as the plan says, or a few steps when what comes next is at the same place.
             // Where the next is farther off than that, going there is the task: then it is the way there they are to stay by.
             float from = goal != null ? Beside(last.at, goal.at, you) : Flat(last.at, you); bool here = goal != null && Flat(goal.at, last.at) < 8f; float most = last.leave > 0f ? last.leave : here ? Mathf.Max(6f, last.reach + 3f, goal.reach + 3f) : 0f;
@@ -112,7 +112,7 @@ namespace AscendantDao.Game
         /// <summary>This part of it is under way: a mark of it is done, or they are waiting at the first. The last mark of the part before does not count.</summary>
         bool Begun { get { return did > 0 || last != null && open.Contains(last.id); } }
         /// <summary>A mark that lies in water one stands in.</summary>
-        static bool Under(School.Mark m) { return m != null && m.at.y != 0f && Waters.Over(m.at, out bool _) - m.at.y > 0.3f; }
+        static bool Under(School.Mark m) { return m != null && m.at.y != 0f && m.inside.Length == 0 && Waters.Over(m.at, out bool _) - m.at.y > 0.3f; }
         /// <summary>It is not yet the hour for this mark.</summary>
         static bool Early(School.Mark m) { return m.wait >= 0f && DayClock.Now != null && !DayClock.Within(DayClock.Now.hour, m.wait, m.waits >= 0f ? m.waits : Mathf.Repeat(m.wait + 3f, 24f)); }
 
@@ -179,7 +179,7 @@ namespace AscendantDao.Game
             bait = null; if (spoils == null || spoils.Length == 0) return;
             foreach (var m in spot.marks.Values)
             {
-                if (!Counts(m)) continue; float d = Flat(m.at, you); if (d < 60f) { Vector3 on; if (School.About(m.at, m.up, out on)) m.at = on; }
+                if (!Counts(m)) continue; School.Put(m); if (School.Away(m)) continue; float d = Flat(m.at, you); if (d < 60f && m.inside.Length == 0) { Vector3 on; if (School.About(m.at, m.up, out on)) m.at = on; }
                 if (d > m.reach || Mathf.Abs(m.at.y - you.y) > 3f) continue; if (m.zone) { if (Begun && Afoot) Tell(m.wrong, true); } else if (d < than) { than = d; bait = m; }
             }
         }

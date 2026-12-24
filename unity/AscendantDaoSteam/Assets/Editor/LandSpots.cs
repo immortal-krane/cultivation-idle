@@ -91,7 +91,7 @@ namespace AscendantDao.EditorTools
             if (e["waiting"] == null) return; int n = 0; string name = p["name"] != null ? p["name"].AsString() : key;
             foreach (var j in e["waiting"].Items)
             {
-                string model = j["model"].AsString(); if (!ready.ContainsKey(model)) { Unmade(model); continue; }
+                string model = InsteadOf(j["model"].AsString()); if (!ready.ContainsKey(model)) { Unmade(model); continue; } if (model != j["model"].AsString()) { j["model"] = JsonValue.Of(model); var own = JsonValue.NewArray(); own.Items.Add(JsonValue.Of(ready[model].x)); own.Items.Add(JsonValue.Of(ready[model].y)); own.Items.Add(JsonValue.Of(ready[model].z)); j["size"] = own; }
                 var o = JsonValue.NewObject(); bool wet = j["on"] != null && j["on"].AsString() == "water"; string into = wet ? "afloat" : "places"; o["model"] = j["model"]; o["facing"] = JsonValue.Of(Num(j, "facing", 180f)); o[wet ? "at" : "near"] = j["near"];
                 if (!wet) { o["id"] = JsonValue.Of(key + "Late" + ++n); o["name"] = JsonValue.Of(name); o["size"] = j["size"]; o["exact"] = JsonValue.Of(true); }
                 if (e[into] == null) e[into] = JsonValue.NewArray(); e[into].Items.Add(o);
@@ -144,8 +144,10 @@ namespace AscendantDao.EditorTools
             var list = new List<Land.Spot>();
             foreach (var run in SpotRuns())
             {
-                float wide; var kept = run.DeepCopy(); kept.Remove("crowd"); kept.Remove("moves"); kept.Remove("ropes"); var at = School.Middle(kept, out wide); if (at == Vector3.zero) { report.Add("  " + run["spot"].AsString() + ": NOBODY AND NOTHING in it"); continue; }
-                list.Add(new Land.Spot { id = run["spot"].AsString(), at = at, wide = wide, nears = Mathf.Max(200f, wide + 130f), run = kept.Stringify() });
+                float wide; var kept = run.DeepCopy(); kept.Remove("crowd"); kept.Remove("moves"); kept.Remove("ropes"); var at = School.Middle(kept, out wide); string id = run["spot"].AsString(); var p = land.plan[Joined].Items.Find(o => o["run"] == run); float reach = Mathf.Max(Num(p, "reach", 40f), Num(p, "needsReach", 0f)); var stands = OnGround(U(EN(p["at"])));
+                var down = downs.Find(d => d.place == id); if (down != null && Level2(down.at, stands) > reach) { stands = down.at; at = Vector3.zero; } // all of it is under water: one comes to it by its way down
+                if (at == Vector3.zero) { if (!HasCavern(id)) { report.Add("  " + id + ": NOBODY AND NOTHING in it"); continue; } at = stands; wide = reach; }
+                list.Add(new Land.Spot { id = id, at = at, wide = wide, stands = stands, reach = reach, nears = Mathf.Max(200f, wide + 130f), run = kept.Stringify() });
             }
             me.spots = list.ToArray(); me.landings = Landings(); if (land.plan[Notes] != null) foreach (var n in land.plan[Notes].Items) report.Add("  new places: " + n.AsString());
             if (unmade.Count > 0) report.Add("  new places: NO MODEL YET, left out: " + string.Join(", ", unmade.Select(u => u.Value > 1 ? u.Key + " x" + u.Value : u.Key).ToArray()));
@@ -166,7 +168,7 @@ namespace AscendantDao.EditorTools
                 if (name == null) { Place best = null; foreach (var p in places) if (best == null || (p.c - new Vector2(at.x, at.z)).sqrMagnitude < (best.c - new Vector2(at.x, at.z)).sqrMagnitude) best = p; name = best != null ? "the landing by " + best.name : land.title; }
                 list.Add(new Land.Landing { id = id, name = name, at = at, facing = Num(j, "facing", 0) + 180f });
             }
-            if (land.plan["landings"] != null) foreach (var j in land.plan["landings"].Items) { var c = U(EN(j["at"])); list.Add(new Land.Landing { id = j["id"].AsString(), name = j["name"].AsString(), at = OnGround(c, 0.05f), facing = Num(j, "facing", 0) + 180f }); }
+            if (land.plan["landings"] != null) foreach (var j in land.plan["landings"].Items) { if (list.Exists(l => l.id == j["id"].AsString())) { report.Add("  a landing told twice, kept once: " + j["id"].AsString()); continue; } var c = U(EN(j["at"])); list.Add(new Land.Landing { id = j["id"].AsString(), name = j["name"].AsString(), at = OnGround(c, 0.05f), facing = Num(j, "facing", 0) + 180f }); }
             foreach (var same in list.GroupBy(l => l.name).Where(g => g.Count() > 1).ToList()) report.Add("  two landings of one name: " + same.Key);
             return list.ToArray();
         }
@@ -205,13 +207,13 @@ namespace AscendantDao.EditorTools
                 if (run["changed"] == null) continue;
                 foreach (var j in run["changed"].Items)
                 {
-                    if (j["at"] == null) continue; var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue; string id = run["spot"].AsString() + " " + j["id"].AsString();
-                    var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; if (v == null) { unplaced.Add(id); continue; }
+                    if (j["inside"] != null) continue; /* Below */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
+                    var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; bool made = v == null && j["model"] == null && (kind == "smoke" || kind == "light" || kind == "door"); if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
                     var root = new GameObject("Changed " + id); root.transform.position = new Vector3(c.x, y, c.y);
-                    var go = KitStreet.Place(root.transform, v, kitMat, root.transform.position, Num(j, "facing", 0f) + 180f, false); foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false; // it comes and goes
+                    if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; continue; }
+                    var go = Come(root, v, Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); // it comes and goes
                     if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings
-                    var it = root.AddComponent<Changed>(); it.place = run["spot"].AsString(); it.id = j["id"].AsString();
                 }
             }
         }

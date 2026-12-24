@@ -183,10 +183,11 @@ namespace AscendantDao.EditorTools
             KeyValuePair<string, Vector2> to; if (!Leads(p.v.name, out to)) return;
             // A second mining village may have a cavern of its own (caves.py): Kilnrow's. Every other mouth opens on what it always did.
             string own = null; foreach (var mm in moreMines) if (mm.Key == p.f) own = "cavern_" + mm.Value.id; if (own != null && caverns.Contains(own)) to = new KeyValuePair<string, Vector2>(own, to.Value);
+            string spot = SpotAt(p.f); if (HasCavern(spot)) to = new KeyValuePair<string, Vector2>("cavern_" + Short(spot), to.Value); else spot = null; // LandInsides.cs
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
             u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
-            u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x);
+            u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x); if (spot != null) { u.place = spot; Below(u); }
             report.Add("  " + to.Key + " lies behind " + u.title + ", " + (-u.below.y).ToString("0") + " m down");
         }
 

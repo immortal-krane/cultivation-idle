@@ -179,6 +179,7 @@ namespace AscendantDao.EditorTools
             AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
             EvenWays(); // once more: the ground before each door has been levelled since, and a path may pass it (LandWays.cs)
             MeetGround(); // the neighbours' edges (LandPlaces.cs)
+            Pits(); // LandInsides.cs
 
             lo = float.MaxValue; hi = float.MinValue;
             foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
