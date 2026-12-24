@@ -4,21 +4,45 @@
 //
 // Worth little on purpose. Nobody is to live from pots and honey: steamCrafts.test.ts holds every piece to what goes into it.
 // None of them comes in grades. Every name and line here is a draft until the owner has read it.
-import type { ItemDef } from './types';
+import type { ItemDef, ModifierKey } from './types';
 
 const good = (id: string, name: string, icon: string, sellPrice: number, description: string, more: Partial<ItemDef> = {}): ItemDef => ({ id, name, category: 'material', icon, sellPrice, steam: true, description, ...more });
 
 const chair = (id: string, name: string, icon: string, sellPrice: number, description: string): ItemDef => good(id, name, icon, sellPrice, description, { category: 'furniture' });
 
+/** What is lit, burned, read or taken by the drop, one at a time whatever it is: another puts the first one out. As little as a low wine does. */
+export const COMFORT_ID = 'smallComfort', COMFORT_SEC = 600, COMFORT_LONG = 1200;
+const comfort = (key: ModifierKey, value: number, durationSec = COMFORT_SEC) => ({ id: COMFORT_ID, name: 'A Small Comfort', modifiers: [{ key, value }], durationSec });
+const small = (id: string, name: string, icon: string, sellPrice: number, description: string, key: ModifierKey, value: number, sec?: number): ItemDef => good(id, name, icon, sellPrice, description, { talisman: { buff: comfort(key, value, sec) } });
+const dish = (id: string, name: string, icon: string, sellPrice: number, description: string, heal: number, buff?: [key: ModifierKey, value: number], sec = 0): ItemDef =>
+  good(id, name, icon, sellPrice, description, { category: 'food', food: { heal, ...(buff && { buff: { name, modifiers: [{ key: buff[0], value: buff[1] }], durationSec: sec } }) } });
+/** What a tool is for, at the end of its line. */
+const more = (what: string): string => `While you have it, a day’s gathering brings one more ${what}.`;
+
 // ── Raw things: a handful a day of the walk, wherever they are had ──
-export interface RawDef { itemId: string; qty: number; realm?: number; sense?: number }
+export interface RawDef {
+  itemId: string;
+  qty: number;
+  realm?: number;
+  sense?: number;
+  /** Made at one craft for the good of another: whoever has it brings back one more. It is not used up, and a second is no help. */
+  tool?: string;
+}
 /** What a day's digging or cutting brings. Of each, once a day, whichever place it is had at. */
 export const RAWS: Record<string, RawDef> = {
-  blueClay: { itemId: 'blue_clay', qty: 6 },
-  thinCane: { itemId: 'thin_cane', qty: 6 },
-  lakeReed: { itemId: 'lake_reed', qty: 6 },
-  mountainPlum: { itemId: 'mountain_plum', qty: 3 },
-  pineResin: { itemId: 'pine_resin', qty: 3 },
+  blueClay: { itemId: 'blue_clay', qty: 6, tool: 'diggers_lamp' },
+  thinCane: { itemId: 'thin_cane', qty: 6, tool: 'bone_knife' },
+  lakeReed: { itemId: 'lake_reed', qty: 6, tool: 'stone_sickle' },
+  mountainPlum: { itemId: 'mountain_plum', qty: 3, tool: 'picking_apron' },
+  pineResin: { itemId: 'pine_resin', qty: 3, tool: 'resin_cup' },
+  // Each of these in one land only. Paper is made of the lake reed.
+  mothSilk: { itemId: 'soul_moth_silk', qty: 3, tool: 'moth_bell' },
+  cloudThread: { itemId: 'cloud_thread', qty: 3, tool: 'thread_comb' },
+  glassSand: { itemId: 'glass_sand', qty: 3, tool: 'silk_sieve' },
+  shelfStone: { itemId: 'shelf_stone', qty: 3, tool: 'cutters_lens' },
+  teaLeaf: { itemId: 'tea_leaf', qty: 3, tool: 'paper_umbrella' },
+  whaleBone: { itemId: 'whale_bone', qty: 3, tool: 'tide_lamp' },
+  bellTin: { itemId: 'bell_tin', qty: 3, tool: 'panning_dish' },
   // The bottom of the pits, from Core Formation, for whoever can feel it hum.
   spiritClay: { itemId: 'spirit_clay', qty: 1, realm: 3, sense: 135 },
 };
@@ -81,6 +105,70 @@ export const STEAM_GOODS: ItemDef[] = [
   good('boat_sail', 'Small Sail', '⛵', 12, 'Patched before it was ever used, for luck.'),
   good('boat_tank', 'Fish Tank for a Boat', '🪣', 8, 'It keeps a catch alive, and wet, and offended.'),
   good('boat_lantern', 'Bow Lantern', '🏮', 3, 'It hangs over the water, so that there are two.'),
+  // ── The eight crafts of the second layer (docs/world-plan/improve/CRAFTS.md) ──
+  good('soul_moth_silk', 'Soul Moth Silk', '🤍', 1, 'Shed, not taken. It weighs less than the word for it.'),
+  good('cloud_thread', 'Cloud Thread', '☁️', 1, 'Caught at dawn, before it remembers that it is only weather.'),
+  good('glass_sand', 'Glass Sand', '⏳', 1, 'White, and sifted. The grains that were too proud to melt have been taken out.'),
+  good('shelf_stone', 'Shelf Stone', '🪨', 1, 'Green when it is wet and grey when it is dry. It is the same stone. Ask it again.'),
+  good('tea_leaf', 'Fresh Tea Leaf', '🍃', 1, 'Two leaves and a bud. It has to be seen to today.'),
+  good('whale_bone', 'Whale Bone', '🦴', 1, 'What was over. It hums a little when the wind is in the west.'),
+  good('bell_tin', 'Bell Tin', '⚪', 1, 'Soft, and dull to look at. Leave it out, and the bell only goes clonk.'),
+  // Paper
+  good('tea_paper', 'Tea Paper', '📄', 1, 'Thin, and it tastes of nothing, which took somebody years.'),
+  good('waxed_paper', 'Waxed Paper', '📄', 2, 'Rain thinks about it and goes round.'),
+  small('paper_charm', 'Paper Charm', '🧧', 4, 'A plain word against bad thoughts, in your own hand. It is burned.', 'heartDemonResist', 1),
+  good('paper_umbrella', 'Paper Umbrella', '☂️', 10, `Held over the basket and not over yourself. ${more('tea leaf')}`),
+  good('small_almanac', 'Small Almanac', '📖', 9, 'Good days for digging, and for leaving it. It lasts for one reading.', { category: 'pill', pill: { book: true, toxicity: 0, buff: comfort('skillXpPct', 1) } }),
+  small('night_charm', 'Charm for the Whole Night', '🧧', 12, 'Folded nine times, and tied. It burns until you have stopped listening for things.', 'heartDemonResist', 1, COMFORT_LONG),
+  // Lamps
+  good('lamp_wick', 'Lamp Wick', '🧵', 1, 'Drawn by hand and not twisted. If you talk while you draw it, it smokes.'),
+  small('tallow_dip', 'Tallow Dip', '🕯️', 4, 'It smells of supper. It is a light all the same, and it warms the hands.', 'hpRegenFlat', 1),
+  small('water_lamp', 'Lamp for the Water', '🪷', 3, 'You set it down on the water, and say a name or do not. It knows the way.', 'heartDemonResist', 1),
+  small('paper_lantern', 'Paper Lantern', '🏮', 5, 'It makes a small room out of a large night. One can think in it.', 'insightPct', 1),
+  good('diggers_lamp', 'Digger’s Lamp', '🔦', 8, `It hangs on the belt and lights your feet and the good clay. ${more('goose-blue clay')}`),
+  good('tide_lamp', 'Tide Lamp', '🏮', 9, `It does not go out in the spray. The best of what the sea leaves is there before it is light. ${more('whale bone')}`),
+  small('scented_lamp', 'Scented Lamp', '🪔', 5, 'Lotus and warm wax. The qi lies down like a dog in front of it.', 'turbulenceDecayPct', 2),
+  small('reading_lamp', 'Reading Lamp', '🪔', 8, 'One clear side, for the page. The other three are for your eyes.', 'skillXpPct', 1),
+  small('long_night_lamp', 'Lamp for the Long Night', '🏮', 23, 'Jade dust in the wax. It has never been known to go out before the one who lit it.', 'insightPct', 1, COMFORT_LONG),
+  // Weaving
+  good('cloud_skein', 'Skein of Cloud Silk', '🧶', 3, 'Reeled without hurrying. Where somebody hurried there is a hole, and it rains through.'),
+  good('silk_cord', 'Silk Cord', '🪢', 2, 'Eight threads, over and under. It will hold a bell, or a door, or a promise.'),
+  good('silk_sieve', 'Silk Sieve', '🥅', 4, `It lets through what is sand, and keeps what only says so. ${more('glass sand')}`),
+  good('picking_apron', 'Picking Apron', '🧺', 7, `One pocket, as wide as you are. ${more('mountain plum')}`),
+  small('wish_ribbon', 'Ribbon to Burn', '🎀', 6, 'One line of writing, and then the fire. What it says is nobody’s business.', 'maxHpPct', 1),
+  // Glass
+  good('glass_beads', 'Glass Beads', '🔵', 1, 'A handful. No two are round in the same way.'),
+  good('glass_vial', 'Glass Vial', '🧪', 2, 'You can see what is in it. The herbalists are not sure that they like that.'),
+  good('resin_cup', 'Resin Cup', '🥛', 4, `Hung under the cut, and nothing sticks to it. ${more('pine resin')}`),
+  good('lamp_chimney', 'Lamp Chimney', '🫙', 4, 'It gives a flame somewhere to stand.'),
+  good('clear_pane', 'Clear Pane', '🪟', 6, 'If it is clean you walk into it. That is how it is tested.'),
+  good('cutters_lens', 'Cutter’s Lens', '🔍', 6, `It shows the crack before the chisel finds it. ${more('shelf stone')}`),
+  good('eye_drops', 'Drops for the Eyes', '💧', 3, 'For smoke, sand and staring. It clears the head as well, by way of the nose.', { category: 'pill', pill: { toxicity: 0, heal: 45 } }),
+  good('lotus_tincture', 'Lotus Tincture', '🧪', 8, 'Three drops, and whatever was shouting in there sits down.', { category: 'pill', pill: { toxicity: 0, buff: comfort('heartDemonResist', 1) } }),
+  // Stone
+  good('panning_dish', 'Panning Dish', '🥏', 4, `Round and round, and the heavy ones stay. It is as good as sleeping. ${more('bell tin')}`),
+  good('stone_sickle', 'Stone Sickle', '🌙', 5, `Older than iron, and it does not rust in the water. ${more('lake reed')}`),
+  good('seal_stone', 'Seal', '🟥', 2, 'Your own mark, cut backwards. The first time it was not backwards.'),
+  // Tea
+  dish('plain_tea', 'Plain Tea', '🍵', 3, 'Hot, green, and enough.', 20, ['hpRegenFlat', 1], 300),
+  dish('rice_tea', 'Rice Tea', '🍵', 4, 'Half a drink and half a supper.', 40),
+  good('tea_cake', 'Pressed Tea Cake', '🟤', 6, 'Tea that has been sat on. It keeps, it travels, and it gets on with everybody.'),
+  dish('lotus_tea', 'Lotus Tea', '🍵', 7, 'The leaves spent one night in a flower. You would be calm as well.', 20, ['turbulenceDecayPct', 2], 450),
+  dish('honey_tea', 'Honey Tea', '🍵', 4, 'For the throat, one says, and has a second cup.', 30, ['hpRegenFlat', 1], 450),
+  dish('whisked_tea', 'Whisked Tea', '🍵', 3, 'It is beaten until it stands up for itself.', 20, ['maxHpPct', 1], 600),
+  dish('night_tea', 'Night Tea', '🍵', 5, 'It does not help you sleep. It helps you not mind.', 20, ['heartDemonResist', 1], 600),
+  dish('first_leaf_tea', 'First Leaf', '🫖', 8, 'Picked on the first warm morning. The whole winter is in it, and the end of the winter.', 20, ['insightPct', 1], 600),
+  // Bone
+  good('bone_knife', 'Bone Knife', '🔪', 4, `It takes the cane at the joint and never splits it. ${more('thin cane')}`),
+  dish('whale_broth', 'Whale Broth', '🍲', 3, 'Two days on the stove. The spoon stands up in it.', 60),
+  good('thread_comb', 'Thread Comb', '🪮', 5, `Forty teeth, and you know each of them. ${more('cloud thread')}`),
+  small('oracle_bone', 'Bone to Ask', '🦴', 7, 'Write the question on it and lay it in the fire. The crack is the answer. Mostly it says: go on, then.', 'luckFlat', 1),
+  small('grey_amber', 'Grey Amber Incense', '🪨', 5, 'Nobody tells you where in the whale it comes from. It smells wonderful.', 'turbulenceDecayPct', 2),
+  // Bells
+  good('bell_bronze', 'Bell Bronze', '🟫', 8, 'Knock on it. If it answers, it can become a bell.'),
+  good('little_bell', 'Little Bell', '🔔', 3, 'It is for goats, sleds, and people who creep up on one.'),
+  good('bell_clapper', 'Clapper', '🔩', 6, 'The part that does the work. The bell gets all the praise.'),
+  good('moth_bell', 'Moth Bell', '🔔', 6, `Rung so softly that only moths look round. They leave more behind when they are not startled. ${more('soul moth silk')}`),
   // What people of the two lands give, or make you
   good('blessing_cord', 'Blessing Cord', '🧵', 1, 'Red, three knots. Tied on before a journey, it comes off in the water by itself.'),
   good('goose_feather', 'Goose Feather', '🪶', 1, 'It turns by itself when somebody is near who is not quite there.'),

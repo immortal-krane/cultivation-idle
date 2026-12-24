@@ -17,7 +17,7 @@ import { activeBlessing, blessWhy, cordWhy } from '../engine/systems/blessing';
 import { itemCount } from '../engine/systems/inventory';
 import type { BoatChange } from '../engine/systems/kept';
 import { leaveWhy, leftAt, leftViews, type LeftView } from '../engine/systems/leftThere';
-import { craftRank, hasMade, knowsRecipe, pieceWhy, piecesMade, rawWhy } from '../engine/systems/steamCraft';
+import { craftRank, hasMade, knowsRecipe, pieceWhy, piecesMade, rawTool, rawWhy } from '../engine/systems/steamCraft';
 import { bedWhy, chestWhy, cupWhy, fitWhy, inChest, type BedAt } from '../engine/systems/steamHome';
 import { about, fmtInt } from '../ui/format';
 import { itemGroup } from '../ui/itemGroups';
@@ -26,6 +26,7 @@ import { button, came, chronicled, type Button, type Came, type Page } from './p
 import { all, at, SPOT_BY_ID } from './spots/run';
 import type { Spot, SpotPerson, SpotThing, Work } from './spots/types';
 import { isMore, moreButton, morePress, type Ctx } from './works/registry';
+import { collectionHolds, collectionPage, collectionPress } from './works/library';
 
 /** Rows of a list on one page: the ways on and back stand under them, and eight fit in all. */
 const ROWS = 5;
@@ -48,7 +49,8 @@ export function part<T>(all: T[], n: number, id: (page: number) => string): { sh
 // ---- One button each, of whoever or whatever has it
 
 const LEAVE: Record<LeftKind, string> = { hive: 'See to the hive', kiln: 'See to the kiln', jar: 'See to the jar', pot: 'See to the crab pot' };
-const RAW: Record<string, string> = { blueClay: 'Dig clay', thinCane: 'Cut thin cane', lakeReed: 'Cut reeds', mountainPlum: 'Pick plums', pineResin: 'Gather resin', spiritClay: 'Dig where it hums' };
+const RAW: Record<string, string> = { blueClay: 'Dig clay', thinCane: 'Cut thin cane', lakeReed: 'Cut reeds', mountainPlum: 'Pick plums', pineResin: 'Gather resin', spiritClay: 'Dig where it hums',
+  mothSilk: 'Gather shed silk', cloudThread: 'Catch cloud thread', glassSand: 'Sift sand', shelfStone: 'Break loose stone', teaLeaf: 'Pick tea', whaleBone: 'Gather bone', bellTin: 'Pan for tin' };
 /** Whether a raw thing is one that is known here, for whoever checks the places. */
 export const rawKnown = (raw: string): boolean => Object.hasOwn(RAWS, raw) && Object.hasOwn(RAW, raw);
 const spotOf = (spot: Spot, w: Extract<Work, { is: 'leave' }>): string => at(spot, w.as);
@@ -64,7 +66,7 @@ export function workButton(g: Game, spot: Spot, w: Work, i: number, c: Ctx): But
   const row = (label: string, under = '', why: string | null = null): Button => button(`work:${i}`, w.label ?? label, why ?? under, !why);
   if (w.is === 'craft') { const r = craftRank(s, w.craft); return row(r ? `Work at ${lower(CRAFTS[w.craft].name)}` : `Learn ${lower(CRAFTS[w.craft].name)}`, r ? `You are ${CRAFT_RANKS[r]}` : ''); }
   if (w.is === 'leave') { const v = leftAt(s, spotOf(spot, w)); return row(LEAVE[w.kind], v ? waits(v) : 'Nothing of yours is here'); }
-  if (w.is === 'raw') return row(RAW[w.raw] ?? 'Gather', '', rawWhy(s, w.raw));
+  if (w.is === 'raw') { const tool = rawTool(s, w.raw); return row(RAW[w.raw] ?? 'Gather', tool ? `One more with your ${itemName(tool)}` : '', rawWhy(s, w.raw)); }
   if (w.is === 'water') return row('Fill your cup', '', cupWhy(s, 'fill'));
   if (w.is === 'blessing') return row('Ask for a blessing', BLESSINGS.fishing.line, blessWhy(s, spot.id));
   if (w.is === 'house') return row('Go into your house');
@@ -124,7 +126,7 @@ function craftPage(s: GameState, w: CraftWork, n: number): Page {
   const r = craftRank(s, w.craft);
   const { shown, more } = part(onBench(s, w), n, (p) => `more:${p}`);
   return {
-    title: CRAFTS[w.craft].name, sub: r ? CRAFT_RANKS[r] : '', text: w.says ? [w.says] : [], notes: [rankNote(s, w.craft), ...(r ? elsewhere(s, w.craft) : [])],
+    title: CRAFTS[w.craft].name, sub: r ? CRAFT_RANKS[r] : '', text: [w.says ?? CRAFTS[w.craft].says ?? ''].filter(Boolean), notes: [rankNote(s, w.craft), ...(r ? elsewhere(s, w.craft) : [])],
     buttons: r ? [...shown.map((p) => button(`piece:${p.id}`, p.name, pieceWhy(s, p.id) ?? (hasMade(s, p.id) ? '' : 'New to you'))), ...more] : w.teaches ? [button('learn', 'Ask to be shown')] : [],
   };
 }
@@ -151,7 +153,8 @@ export function choices(s: GameState, w: { kind: LeftKind; what?: string[] }): {
   const all: Record<LeftKind, () => { what: string; name: string }[]> = {
     hive: () => (Object.keys(HONEYS) as HoneyId[]).map((h) => ({ what: h, name: `Set it by ${HONEYS[h].by}` })),
     jar: () => (Object.keys(WINES) as WineId[]).map((x) => ({ what: x, name: WINES[x].name })),
-    kiln: () => PIECES.filter((p) => p.from === 'kiln' && p.rank <= Math.max(1, craftRank(s, 'clay'))).map((p) => ({ what: p.id, name: p.name })),
+    // A kiln of which nothing else is said is a potter's. A glass house or a foundry names what goes into its own.
+    kiln: () => PIECES.filter((p) => p.from === 'kiln' && p.craft && (w.what || p.craft === 'clay') && p.rank <= Math.max(1, craftRank(s, p.craft))).map((p) => ({ what: p.id, name: p.name })),
     pot: () => [{ what: 'lake', name: 'Let it down' }],
   };
   return all[w.kind]().filter((x) => !w.what || w.what.includes(x.what));
@@ -328,7 +331,7 @@ export function boatPress(g: Game, inner: string | null): Came {
 const known = (s: GameState): CraftId[] => (Object.keys(CRAFTS) as CraftId[]).filter((c) => craftRank(s, c) > 0);
 const remedies = (s: GameState): Piece[] => PIECES.filter((p) => p.taught && makesIt(p) && knowsRecipe(s, p.id));
 /** Whether there is anything on that page yet. */
-export const handsHold = (s: GameState): boolean => known(s).length + remedies(s).length + s.kept.left.length + held(s, CUP.full) + held(s, 'blessing_cord') > 0;
+export const handsHold = (s: GameState): boolean => known(s).length + remedies(s).length + s.kept.left.length + held(s, CUP.full) + held(s, 'blessing_cord') > 0 || collectionHolds(s);
 /** Where something of theirs was left, by the name of whatever it stands in. */
 function whereOf(v: LeftView): string {
   const cut = v.at.lastIndexOf('.');
@@ -343,9 +346,10 @@ export function handsHome(g: Game): Page {
     title: 'What your hands know', sub: '', text: handsHold(s) ? [] : ['Nobody has shown you a craft yet, and nothing of yours is ripening anywhere.'],
     notes: blessed ? [`${BLESSINGS[blessed].name}. ${BLESSINGS[blessed].line}`] : [],
     buttons: [
-      ...(known(s).length ? [button('crafts', 'Your crafts', and(known(s).map((c) => CRAFTS[c].name)))] : []),
+      ...(known(s).length ? [button('crafts', 'Your crafts', known(s).length > 3 ? `${known(s).length} of them` : and(known(s).map((c) => CRAFTS[c].name)))] : []),
       ...(left.length ? [button('left:0', 'What waits for you', `${left.filter((v) => v.ready).length} of ${left.length} ready`)] : []),
       ...remedies(s).map((p) => button(`piece:${p.id}`, p.name, pieceWhy(s, p.id) ?? '')),
+      ...(collectionHolds(s) ? [button('books', 'Your own books', 'Copied and borrowed')] : []),
       ...(held(s, CUP.full) ? [button('drink', 'Drink from your cup', drink ?? 'It gives a little of your health back', !drink)] : []),
       ...(held(s, 'blessing_cord') ? [button('cord', 'Tie on the blessing cord', cord ?? BLESSINGS.cord.line, !cord)] : []),
     ],
@@ -353,9 +357,16 @@ export function handsHome(g: Game): Page {
 }
 export function handsPress(g: Game, id: string): Came {
   const s = g.state;
+  if (id === 'books' || id.startsWith('books>')) {
+    const c = id === 'books' ? came({ page: collectionPage(g) }) : collectionPress(g, id.slice(6));
+    return { ...c, page: c.page && { ...c.page, buttons: [...c.page.buttons.map((b) => ({ ...b, id: `books>${b.id}` })), lead] } };
+  }
   const [verb, x = ''] = id.split(':');
   const home = (toast = ''): Came => came({ toast, page: handsHome(g) });
-  if (verb === 'crafts') return came({ page: { title: 'Your crafts', sub: '', text: known(s).slice(0, 4).map((c) => `${CRAFTS[c].name}: ${CRAFT_RANKS[craftRank(s, c)]}.`), notes: ['They are worked at the benches of those who teach them.'], buttons: [...known(s).map((c) => button(`craft:${c}`, CRAFTS[c].name, CRAFT_RANKS[craftRank(s, c)])), lead] } });
+  if (verb === 'crafts') {
+    const { shown, more } = part(known(s), Number(x), (p) => `crafts:${p}`);
+    return came({ page: { title: 'Your crafts', sub: '', text: shown.slice(0, 4).map((c) => `${CRAFTS[c].name}: ${CRAFT_RANKS[craftRank(s, c)]}.`), notes: ['They are worked at the benches of those who teach them.'], buttons: [...shown.map((c) => button(`craft:${c}`, CRAFTS[c].name, CRAFT_RANKS[craftRank(s, c)])), ...more, lead] } });
+  }
   if (verb === 'craft' && known(s).includes(x as CraftId)) {
     const c = x as CraftId;
     const done = piecesMade(s, c).map((p) => lower(PIECE_BY_ID[p].name));

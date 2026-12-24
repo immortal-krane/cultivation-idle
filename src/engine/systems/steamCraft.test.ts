@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STARTER_MANUALS } from '../../data/manuals';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { settlementOf } from '../../data/settlements';
-import { BED_PRICE, KARMA_GAIN_EVER, LEFT, ORDER_WORTH_MOST, PIECES } from '../../data/steamCrafts';
+import { BED_PRICE, CRAFTS, HONEYS, KARMA_GAIN_EVER, LEFT, ORDER_WORTH_MOST, PIECES, POT_GIVES, type CraftId, type Piece } from '../../data/steamCrafts';
+import { consignmentValue } from '../../data/auction';
+import { ITEMS } from '../../data/items';
+import { marketStock, SETTLEMENTS } from '../../data/settlements';
+import { COMFORT_ID, RAWS } from '../../data/steamGoods';
 import { DAY_REAL_SEC, WALK_DAY_SEC } from '../../data/time';
 import { FLOOD_LANDS } from '../../data/weather';
 import { setClock } from '../clock';
@@ -11,7 +15,7 @@ import { deserialize, serialize } from '../save';
 import { createInitialState, SAVE_VERSION, type GameState } from '../state';
 import { activeBlessing } from './blessing';
 import { catchFish } from './fishing';
-import { itemCount, MEAL_BUFF_ID } from './inventory';
+import { anyGradeIds, itemCount, MEAL_BUFF_ID } from './inventory';
 import { newKept } from './kept';
 import { fairGain, type Gain } from './knownGain';
 import { leaveWhy, leftAt } from './leftThere';
@@ -111,6 +115,144 @@ describe('the crafts of the Steam world', () => {
     g.usePill('plain_antidote');
     expect(s().buffs.some((b) => b.id === 'poisoned')).toBe(false);
     expect(s().player.hp).toBe(10);
+  });
+});
+
+const NEW: CraftId[] = ['paper', 'lamps', 'weaving', 'glass', 'stone', 'tea', 'bone', 'bells'];
+const NEW_PIECES = PIECES.filter((p) => p.craft && NEW.includes(p.craft));
+describe('the eight crafts of the second layer', () => {
+  /** Make it as it is made, from exactly what it takes. What a second try at once brings is told too. */
+  function work(p: Piece): void {
+    s().bank = {};
+    have(Object.fromEntries(p.uses!));
+    const [id, n] = p.makes!;
+    if (p.from) {
+      expect(g.makePiece(p.id), p.id).toEqual([]);
+      expect(g.leaveThere('kiln', 'fire', p.id), p.id).toBe(true);
+      expect(g.takeLeft('fire'), p.id).toEqual([]);
+      wait(LEFT.kiln.hours);
+      expect(g.takeLeft('fire').length, p.id).toBeGreaterThan(0);
+      expect(g.takeLeft('fire'), p.id).toEqual([]);
+    } else {
+      expect(g.makePiece(p.id).length, p.id).toBeGreaterThan(0);
+      expect(g.makePiece(p.id), p.id).toEqual([]);
+    }
+    // What went in is gone, and what came out came out once.
+    expect(Object.entries(s().bank).filter(([, qty]) => qty > 0), p.id).toEqual([[id, n]]);
+  }
+
+  it('go from Helper to Trusted Hand by what is made alone, a rank for every three pieces, and say so', () => {
+    s().player.realm = 3;
+    for (const craft of NEW) {
+      const all = NEW_PIECES.filter((p) => p.craft === craft);
+      expect(CRAFTS[craft].says, craft).toBeTruthy();
+      expect(all.every((p) => p.makes && p.uses), craft).toBe(true);
+      expect(g.makePiece(all[0].id), craft).toEqual([]);
+      expect(g.gainAt(`teacher.${craft}`, { craft }).join(), craft).toContain('showing you how');
+      for (const rank of [1, 2, 3, 4] as const) {
+        const now = all.filter((p) => p.rank === rank);
+        expect(now.length, `${craft} ${rank}`).toBeGreaterThanOrEqual(rank === 4 ? 1 : 3);
+        for (const p of now.slice(0, 3)) { expect(craftRank(s(), craft), p.id).toBe(rank); work(p); }
+        if (rank < 4) expect(craftRank(s(), craft), `${craft} ${rank}`).toBe(rank + 1);
+        // The same thing over again is no rank.
+        const was = craftRank(s(), craft);
+        for (let i = 0; i < 4; i++) work(now[0]);
+        expect(craftRank(s(), craft), craft).toBe(was);
+      }
+      for (const p of all) if (!piecesMade(s(), craft).includes(p.id)) work(p);
+      expect(craftRank(s(), craft), craft).toBe(4);
+    }
+  });
+
+  it('fire three of a kind together in the kiln, and never two firings at once', () => {
+    g.beginCraft('glass'); g.beginCraft('bells');
+    have({ glass_sand: 6, bell_tin: 6, copper_ore: 9 });
+    expect(g.leaveThere('kiln', 'a', 'glass.beads', { n: 3 })).toBe(true);
+    expect(g.leaveThere('kiln', 'b', 'bells.bronze')).toBe(false);
+    wait(LEFT.kiln.hours);
+    g.takeLeft('a');
+    expect([itemCount(s(), 'glass_beads'), itemCount(s(), 'glass_sand')]).toEqual([3, 3]);
+    expect(leaveWhy(s(), 'kiln', 'b', 'bells.furnace')).toContain('Hand');
+  });
+
+  it('make nothing that is of no use', () => {
+    const used = new Set(PIECES.flatMap((p) => (p.uses ?? []).map(([id]) => id)));
+    const tools = new Set(Object.values(RAWS).map((r) => r.tool));
+    const known = new Set(['crab_pot', 'boat_sail', 'boat_tank', 'boat_lantern']);
+    for (const p of NEW_PIECES) {
+      const x = ITEMS[p.makes![0]];
+      expect(!x.steam || !!x.food || !!x.pill || !!x.talisman?.buff || used.has(x.id) || tools.has(x.id) || known.has(x.id), p.id).toBe(true);
+    }
+    // And whatever grows in one land is wanted by some craft.
+    for (const r of Object.values(RAWS)) expect(used.has(r.itemId) || r.itemId === 'mountain_plum', r.itemId).toBe(true);
+  });
+
+  it('bring one more of a raw thing with the tool for it, one tool or five, and still once a day', () => {
+    s().player.realm = 3;
+    for (const [raw, r] of Object.entries(RAWS)) {
+      if (!r.tool) continue;
+      const before = itemCount(s(), r.itemId);
+      expect(g.gatherRaw(raw), raw).toBe(true);
+      expect(itemCount(s(), r.itemId) - before, raw).toBe(r.qty);
+      s().time.worldSec += WALK_DAY_SEC;
+      have({ [r.tool]: 5 });
+      expect([g.gatherRaw(raw), g.gatherRaw(raw)], raw).toEqual([true, false]);
+      expect(itemCount(s(), r.itemId) - before, raw).toBe(2 * r.qty + 1);
+      expect(itemCount(s(), r.tool), raw).toBe(5);
+    }
+  });
+
+  it('light one comfort at a time', () => {
+    have({ paper_lantern: 1, scented_lamp: 1, small_almanac: 1, lotus_tincture: 1 });
+    for (const [id, key] of [['paper_lantern', 'insightPct'], ['scented_lamp', 'turbulenceDecayPct'], ['small_almanac', 'skillXpPct'], ['lotus_tincture', 'heartDemonResist']]) {
+      g.usePill(id);
+      const lit = s().buffs.filter((b) => b.id === COMFORT_ID);
+      expect([lit.length, lit[0]?.modifiers.map((m) => m.key), itemCount(s(), id)], id).toEqual([1, [key], 0]);
+    }
+  });
+});
+
+describe('what can be earned with a craft', () => {
+  // Things of which there is only so much in a day count as raw. What a player could sell instead counts at its poorest grade.
+  const scarce = new Set([...Object.values(RAWS).map((r) => r.itemId), ...Object.values(HONEYS).map((h) => h.itemId), 'beeswax', POT_GIVES[0]]);
+  const least = (id: string): number => Math.min(...anyGradeIds(id).filter((x) => ITEMS[x]).map((x) => ITEMS[x].sellPrice));
+  /** What each thing costs at the least, by every way there is to make it, when a raw thing is worth so much. */
+  function costs(raw: number): (id: string) => number {
+    const at = new Map<string, number>();
+    const cost = (id: string): number => (scarce.has(id) ? Math.max(raw, ITEMS[id].sellPrice) : (at.get(id) ?? (ITEMS[id].steam ? Infinity : least(id))));
+    for (let round = 0; round < 8; round++) for (const p of PIECES) if (p.makes && p.uses) at.set(p.makes[0], Math.min(cost(p.makes[0]), p.uses.reduce((n, [id, qty]) => n + cost(id) * qty, 0) / p.makes[1]));
+    return cost;
+  }
+  const paysOver = (ps: Piece[], raw: number): string[] => { const cost = costs(raw); return ps.filter((p) => p.makes && p.uses && ITEMS[p.makes[0]].sellPrice * p.makes[1] > p.uses.reduce((n, [id, qty]) => n + cost(id) * qty, 0) + 1e-9).map((p) => p.id); };
+
+  it('is no more for a raw thing in the new crafts than in the old, and nothing at all without one', () => {
+    const old = PIECES.filter((p) => !NEW_PIECES.includes(p));
+    let most = 1;
+    while (paysOver(old, most).length) most += 0.25;
+    expect(most).toBeLessThanOrEqual(4);
+    expect(paysOver(NEW_PIECES, most)).toEqual([]);
+    // They are in fact well under it.
+    expect(paysOver(NEW_PIECES, 2.5)).toEqual([]);
+  });
+
+  it('is nothing for whoever buys what it takes, even at the auction house', () => {
+    const price = new Map<string, number>();
+    for (const town of SETTLEMENTS) for (const x of marketStock(town)) price.set(x.itemId, Math.min(x.price, price.get(x.itemId) ?? Infinity));
+    const cost = (p: Piece): number => p.uses!.reduce((n, [id, qty]) => n + (price.get(id) ?? Infinity) * qty, 0);
+    for (let round = 0; round < 8; round++) for (const p of PIECES) if (p.makes && p.uses) price.set(p.makes[0], Math.min(price.get(p.makes[0]) ?? Infinity, cost(p) / p.makes[1]));
+    for (const p of NEW_PIECES) expect(consignmentValue(ITEMS[p.makes![0]].sellPrice, p.makes![1] * 100), p.id).toBeLessThanOrEqual(cost(p) * 100);
+  });
+
+  it('never comes round to what it began with, by these crafts and the game’s own together', () => {
+    const to = new Map<string, Set<string>>();
+    const add = (uses: string[], makes: string[]): void => { for (const a of uses) { const x = to.get(a) ?? new Set(); makes.forEach((b) => x.add(b)); to.set(a, x); } };
+    for (const p of PIECES) if (p.makes && p.uses) add(p.uses.map(([id]) => id), [p.makes[0]]);
+    for (const a of Object.values(SKILL_ACTIONS)) add(a.inputs.map((x) => x.itemId), a.outputs.map((x) => x.itemId));
+    for (const p of NEW_PIECES) {
+      const seen = new Set<string>(), next = [p.makes![0]];
+      while (next.length) { const id = next.pop()!; if (!seen.has(id)) { seen.add(id); next.push(...(to.get(id) ?? [])); } }
+      expect(p.uses!.map(([id]) => id).filter((id) => seen.has(id)), p.id).toEqual([]);
+    }
   });
 });
 

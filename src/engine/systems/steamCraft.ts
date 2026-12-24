@@ -14,7 +14,7 @@ import type { GameContext, GameState } from '../state';
 import { xpForLevel } from '../xp';
 import { RANKED } from './blessing';
 import { localDay } from './festivals';
-import { addItem, payAnyGrade } from './inventory';
+import { addItem, itemCount, payAnyGrade } from './inventory';
 import { hadBy, metToday, noteMet, noteStamp, stepOf, takeStep } from './known';
 import { cannotPart, type Given } from './knownGive';
 import { senses } from './sense';
@@ -127,9 +127,15 @@ export function rawWhy(s: GameState, raw: string): string | null {
   if (s.player.realm < realm || !senses(s, sense)) return 'You find nothing that is not ordinary mud.';
   return metToday(s, rawMark(raw)) ? 'You have had enough of it for one day.' : null;
 }
+/** The tool of theirs that brings one more of it, or null. */
+export function rawTool(s: GameState, raw: string): string | null {
+  const tool = Object.hasOwn(RAWS, raw) ? RAWS[raw].tool : undefined;
+  return tool && itemCount(s, tool) >= 1 ? tool : null;
+}
 export function gatherRaw(g: GameContext, raw: string): boolean {
   if (rawWhy(g.state, raw) || !noteMet(g.state, rawMark(raw))) return false;
-  const { itemId, qty } = RAWS[raw];
+  const { itemId } = RAWS[raw];
+  const qty = RAWS[raw].qty + (rawTool(g.state, raw) ? 1 : 0);
   addItem(g.state, itemId, qty);
   g.log(`You bring back ${qty} ${ITEMS[itemId].name}.`, 'loot');
   g.invalidate();

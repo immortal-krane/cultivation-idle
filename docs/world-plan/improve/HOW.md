@@ -89,3 +89,4 @@ Voice, page limits and machine rules: `../HOW-TO-WRITE-A-PLACE.md`, all of it. S
 - A bed (`grow`) yields goods, so Willowmere has none. A house takes one delivery a week.
 - A bath of heat 2 is borne by anybody, one degree more for each body realm or two qi realms. A room somebody may not have yet is not shown at all. What a house's definition gives is given once ever, in whichever town.
 - `skill` of an eye gives the day's one lesson in that profession.
+- There are eight crafts more: paper, lamps, weaving, glass, stone, tea, bone, bells. `CRAFTS.md` says which place teaches which, with its raw thing and its kiln. Whoever writes that place gives it the teacher, the bench and the raw thing as written there. Do not teach one of them anywhere else.

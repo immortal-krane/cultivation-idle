@@ -1,19 +1,29 @@
 // The crafts of the Steam world (docs/world-plan/TWO-LANDS-PLAN.md, S4 to S7 and section 9): what one can be shown by a potter, a
-// bee keeper, a brewer, a weaver, a boat builder and a breeder; what is left somewhere to ripen; and the blessings. The staff is
+// bee keeper, a brewer, a basket maker, a boat builder and a breeder, and by eight more in the lands beyond (docs/world-plan/improve/
+// CRAFTS.md); what is left somewhere to ripen; and the blessings. The staff is
 // no craft here: Willow Staff Hall has its own six ranks (src/steam/schools).
 //
 // A rank is three DIFFERENT pieces, never thirty of the same, and no new bar: each craft counts for a profession the game has.
 // What is done with this is engine/systems/steamCraft.ts, leftThere.ts and blessing.ts.
 import type { SkillId } from './types';
 
-export type CraftId = 'clay' | 'bees' | 'brewing' | 'bamboo' | 'boats' | 'beasts';
-export const CRAFTS: Record<CraftId, { name: string; skill: SkillId }> = {
+export type CraftId = 'clay' | 'bees' | 'brewing' | 'bamboo' | 'boats' | 'beasts' | 'paper' | 'lamps' | 'weaving' | 'glass' | 'stone' | 'tea' | 'bone' | 'bells';
+/** `says`: the teacher's word at the bench, where the place has none of its own (spots/types.ts, Work). */
+export const CRAFTS: Record<CraftId, { name: string; skill: SkillId; says?: string }> = {
   clay: { name: 'Clay', skill: 'forging' },
   bees: { name: 'Bees', skill: 'cuisine' },
   brewing: { name: 'Brewing', skill: 'cuisine' },
   bamboo: { name: 'Bamboo', skill: 'woodcutting' },
   boats: { name: 'Boats and nets', skill: 'fishing' },
   beasts: { name: 'Beasts in the hand', skill: 'beastTaming' },
+  paper: { name: 'Paper', skill: 'talismans', says: 'Cut it, beat it, float it, and then keep your hands off it. The last is the one that people cannot learn.' },
+  lamps: { name: 'Lamps', skill: 'puppetry', says: 'Wick first. Then wax. Then you stop talking, because it smokes.' },
+  weaving: { name: 'Weaving', skill: 'formations', says: 'If you hurry, it knows. Sit down, breathe out, and let the thread come to you. It has nowhere else to be.' },
+  glass: { name: 'Glass', skill: 'alchemy', says: 'It is sand that has been talked round. Do not look at the fire. Look at what the fire is looking at.' },
+  stone: { name: 'Stone and jade', skill: 'mining', says: 'Wet it first. Dry, they all say that they are jade. Then find the line, and do not argue with it.' },
+  tea: { name: 'Tea', skill: 'herbGathering', says: 'Pick it, let it lie, roll it, fire it. All in one day, and quietly. The leaf has had a long morning too.' },
+  bone: { name: 'Bone carving', skill: 'enchanting', says: 'It was somebody, so mind your manners. Go with the grain, and nothing will break that was not going to.' },
+  bells: { name: 'Bells', skill: 'forging', says: 'Any fool can do the bronze. You and I are here for the hole in the middle. Pass me the tongs.' },
 };
 /** 0 is somebody nobody has shown anything. */
 export const CRAFT_RANKS = ['Nobody yet', 'Helper', 'Apprentice', 'Hand', 'Trusted Hand'] as const;
@@ -49,6 +59,14 @@ const brewing = of('brewing');
 const bamboo = of('bamboo');
 const boats = of('boats');
 const beasts = of('beasts');
+const paper = of('paper');
+const lamps = of('lamps');
+const weaving = of('weaving');
+const glass = of('glass');
+const stone = of('stone');
+const tea = of('tea');
+const bone = of('bone');
+const bells = of('bells');
 
 export const PIECES: Piece[] = [
   // Every pot goes through the kiln: it is thrown when it is put in, and made when it is taken out.
@@ -114,6 +132,99 @@ export const PIECES: Piece[] = [
   beasts('ride', 'A shy one ridden', 2),
   beasts('calm', 'A frightened one calmed', 3),
   beasts('pair', 'A pair well chosen', 3),
+
+  // The eight of the second layer (docs/world-plan/improve/CRAFTS.md). None of them has a deed: whoever gives a craft a bench has
+  // given all of it, but for what is fired, which wants a kiln. The last of each is for a Trusted Hand.
+  paper('sheet', 'Talisman paper', 1, { uses: [['lake_reed', 2]], makes: ['talisman_paper', 2] }),
+  paper('painting', 'Sheets for painting', 1, { uses: [['lake_reed', 1]], makes: ['xuan_sheet', 2] }),
+  paper('wrap', 'Tea paper', 1, { uses: [['lake_reed', 1]], makes: ['tea_paper', 1] }),
+  paper('waxed', 'Waxed paper', 1, { uses: [['lake_reed', 2], ['beeswax', 1]], makes: ['waxed_paper', 2] }),
+  paper('pressed', 'Pressed paper', 2, { uses: [['lake_reed', 2], ['spirit_wood', 1], ['spirit_grass', 1]], makes: ['pressed_paper', 1] }),
+  paper('charm', 'A paper charm', 2, { uses: [['talisman_paper', 1], ['spirit_ink', 1]], makes: ['paper_charm', 1] }),
+  paper('umbrella', 'A paper umbrella', 2, { uses: [['waxed_paper', 2], ['purple_bamboo', 1]], makes: ['paper_umbrella', 1] }),
+  paper('silk', 'Cloud silk sheets', 3, { uses: [['lake_reed', 3], ['spirit_thread', 1]], makes: ['cloud_silk_sheet', 2] }),
+  paper('fan', 'A war fan', 3, { uses: [['waxed_paper', 2], ['purple_bamboo', 2], ['iron_ore', 1]], makes: ['paper_war_fan', 1] }),
+  paper('almanac', 'A small almanac', 3, { uses: [['talisman_paper', 3], ['spirit_ink', 1], ['seal_stone', 1]], makes: ['small_almanac', 1] }),
+  paper('nightCharm', 'A charm for the whole night', 4, { uses: [['waxed_paper', 2], ['spirit_ink', 2], ['silk_cord', 1]], makes: ['night_charm', 1] }),
+
+  lamps('wick', 'A wick', 1, { uses: [['soul_moth_silk', 1]], makes: ['lamp_wick', 1] }),
+  lamps('dip', 'A tallow dip', 1, { uses: [['lamp_wick', 1], ['beast_meat', 1]], makes: ['tallow_dip', 1] }),
+  lamps('water', 'A lamp for the water', 1, { uses: [['lamp_wick', 1], ['talisman_paper', 1]], makes: ['water_lamp', 1] }),
+  lamps('paper', 'A paper lantern', 2, { uses: [['lamp_wick', 1], ['waxed_paper', 1], ['wooden_parts', 1]], makes: ['paper_lantern', 1] }),
+  lamps('digger', 'A digger’s lamp', 2, { uses: [['lamp_wick', 1], ['copper_ore', 3], ['beeswax', 1]], makes: ['diggers_lamp', 1] }),
+  lamps('bow', 'A bow lantern', 2, { uses: [['lamp_wick', 1], ['waxed_paper', 1]], makes: ['boat_lantern', 1] }),
+  lamps('tide', 'A tide lamp', 3, { uses: [['lamp_wick', 1], ['lamp_chimney', 1], ['copper_ore', 2]], makes: ['tide_lamp', 1] }),
+  lamps('scented', 'A scented lamp', 3, { uses: [['lamp_wick', 1], ['dew_lotus', 1], ['beeswax', 1]], makes: ['scented_lamp', 1] }),
+  lamps('reading', 'A reading lamp', 3, { uses: [['lamp_wick', 2], ['clear_pane', 1]], makes: ['reading_lamp', 1] }),
+  lamps('long', 'A lamp for the long night', 4, { uses: [['lamp_wick', 2], ['lamp_chimney', 1], ['spirit_jade', 1]], makes: ['long_night_lamp', 1] }),
+
+  weaving('skein', 'A skein of cloud silk', 1, { uses: [['cloud_thread', 2]], makes: ['cloud_skein', 1] }),
+  weaving('thread', 'Spirit thread', 1, { uses: [['cloud_thread', 3]], makes: ['spirit_thread', 1] }),
+  weaving('cord', 'A silk cord', 1, { uses: [['cloud_thread', 1]], makes: ['silk_cord', 1] }),
+  weaving('sieve', 'A silk sieve', 2, { uses: [['cloud_skein', 1], ['wooden_parts', 1]], makes: ['silk_sieve', 1] }),
+  weaving('apron', 'A picking apron', 2, { uses: [['cloud_skein', 2]], makes: ['picking_apron', 1] }),
+  weaving('cushion', 'A cushion', 2, { uses: [['cloud_skein', 2], ['spirit_rice', 7]], makes: ['furn_cushion', 1] }),
+  weaving('ribbon', 'A ribbon to burn', 3, { uses: [['cloud_skein', 1], ['spirit_ink', 1]], makes: ['wish_ribbon', 1] }),
+  weaving('sail', 'A silk sail', 3, { uses: [['cloud_skein', 3], ['silk_cord', 2]], makes: ['boat_sail', 1] }),
+  weaving('flags', 'Array flags', 3, { uses: [['cloud_skein', 2], ['spirit_wood', 1]], makes: ['array_flag', 2] }),
+  // The jade is ground to dust and woven in: that is what turns the qi aside.
+  weaving('robe', 'A cloud silk robe', 4, { uses: [['cloud_skein', 8], ['spirit_jade', 12]], makes: ['cloud_silk_robe', 1] }),
+
+  // What is melted goes through the kiln, up to three of one kind together, as pots do.
+  glass('beads', 'Glass beads', 1, { from: 'kiln', uses: [['glass_sand', 1]], makes: ['glass_beads', 1] }),
+  glass('vial', 'A glass vial', 1, { from: 'kiln', uses: [['glass_sand', 1]], makes: ['glass_vial', 1] }),
+  glass('cup', 'A resin cup', 1, { from: 'kiln', uses: [['glass_sand', 2]], makes: ['resin_cup', 1] }),
+  glass('chimney', 'A lamp chimney', 2, { from: 'kiln', uses: [['glass_sand', 2]], makes: ['lamp_chimney', 1] }),
+  glass('pane', 'A clear pane', 2, { from: 'kiln', uses: [['glass_sand', 3]], makes: ['clear_pane', 1] }),
+  glass('lens', 'A cutter’s lens', 2, { uses: [['clear_pane', 1]], makes: ['cutters_lens', 1] }),
+  glass('drops', 'Drops for the eyes', 3, { uses: [['glass_vial', 1], ['dew_lotus', 1], ['spirit_grass', 1]], makes: ['eye_drops', 2] }),
+  glass('tincture', 'Lotus tincture', 3, { uses: [['glass_vial', 1], ['dew_lotus', 2]], makes: ['lotus_tincture', 1] }),
+  glass('tank', 'A fish tank for a boat', 3, { uses: [['clear_pane', 2], ['boat_pitch', 2]], makes: ['boat_tank', 1] }),
+  glass('compass', 'A compass under glass', 4, { uses: [['clear_pane', 2], ['copper_ingot', 4]], makes: ['bronze_compass', 1] }),
+
+  stone('dish', 'A panning dish', 1, { uses: [['shelf_stone', 2]], makes: ['panning_dish', 1] }),
+  stone('sickle', 'A stone sickle', 1, { uses: [['shelf_stone', 2], ['spirit_wood', 1]], makes: ['stone_sickle', 1] }),
+  stone('seal', 'A seal', 1, { uses: [['shelf_stone', 1]], makes: ['seal_stone', 1] }),
+  stone('crabPot', 'A crab pot that sinks', 2, { uses: [['shelf_stone', 1], ['thin_cane', 2]], makes: ['crab_pot', 1] }),
+  stone('refining', 'A refining stone', 2, { uses: [['shelf_stone', 3], ['iron_ore', 2]], makes: ['refining_stone', 1] }),
+  stone('lantern', 'A stone lantern', 2, { uses: [['shelf_stone', 4], ['lamp_wick', 1], ['spirit_jade', 1]], makes: ['furn_lantern', 1] }),
+  stone('parts', 'Jade cut for puppets', 3, { uses: [['shelf_stone', 4], ['spirit_jade', 1]], makes: ['jade_parts', 2] }),
+  stone('flag', 'A flag with a jade core', 3, { uses: [['shelf_stone', 5], ['spirit_jade', 1], ['array_flag', 1]], makes: ['jade_array_flag', 1] }),
+  stone('pendant', 'A jade pendant', 3, { uses: [['shelf_stone', 5], ['spirit_jade', 3], ['silk_cord', 1]], makes: ['jade_pendant', 1] }),
+  stone('bed', 'A stone bed', 4, { uses: [['shelf_stone', 8], ['spirit_jade', 9], ['cloud_skein', 2]], makes: ['furn_bed', 1] }),
+
+  tea('plain', 'Plain tea', 1, { uses: [['tea_leaf', 2]], makes: ['plain_tea', 1] }),
+  tea('rice', 'Rice tea', 1, { uses: [['tea_leaf', 1], ['spirit_rice', 1]], makes: ['rice_tea', 1] }),
+  tea('feed', 'Beast feed from old leaves', 1, { uses: [['tea_leaf', 1], ['spirit_rice', 1]], makes: ['beast_feed', 1] }),
+  tea('cake', 'A pressed tea cake', 2, { uses: [['tea_leaf', 3], ['tea_paper', 1]], makes: ['tea_cake', 1] }),
+  tea('lotus', 'Lotus tea', 2, { uses: [['tea_leaf', 2], ['dew_lotus', 1]], makes: ['lotus_tea', 1] }),
+  tea('honey', 'Honey tea', 2, { uses: [['tea_leaf', 1], ['pale_honey', 1]], makes: ['honey_tea', 1] }),
+  tea('whisked', 'Whisked tea', 3, { uses: [['tea_cake', 1]], makes: ['whisked_tea', 2] }),
+  tea('night', 'Night tea', 3, { uses: [['tea_cake', 1], ['dew_lotus', 1]], makes: ['night_tea', 2] }),
+  tea('first', 'First leaf', 3, { uses: [['tea_leaf', 4]], makes: ['first_leaf_tea', 1] }),
+  tea('enlightenment', 'Dao enlightenment tea', 4, { uses: [['tea_leaf', 6], ['jade_ginseng', 2], ['frost_orchid', 3]], makes: ['dao_enlightenment_tea', 1] }),
+
+  bone('knife', 'A bone knife', 1, { uses: [['whale_bone', 2]], makes: ['bone_knife', 1] }),
+  bone('broth', 'Whale broth', 1, { uses: [['whale_bone', 2]], makes: ['whale_broth', 1] }),
+  bone('feed', 'Beast feed with bone meal', 1, { uses: [['whale_bone', 1], ['spirit_rice', 1]], makes: ['beast_feed', 1] }),
+  bone('comb', 'A thread comb', 2, { uses: [['whale_bone', 3]], makes: ['thread_comb', 1] }),
+  bone('arrows', 'Arrows with bone heads', 2, { uses: [['whale_bone', 2], ['ironwood', 1]], makes: ['ironwood_arrow', 3] }),
+  bone('oracle', 'A bone to ask', 2, { uses: [['whale_bone', 2], ['spirit_ink', 1]], makes: ['oracle_bone', 1] }),
+  bone('amber', 'Grey amber incense', 3, { uses: [['whale_bone', 1], ['dew_lotus', 1]], makes: ['grey_amber', 1] }),
+  bone('knuckles', 'Knuckles on a bone grip', 3, { uses: [['whale_bone', 3], ['iron_ore', 3]], makes: ['iron_knuckles', 1] }),
+  bone('brush', 'A brush with a bone handle', 3, { uses: [['whale_bone', 5], ['wolf_pelt', 10]], makes: ['wolf_hair_brush', 1] }),
+  bone('bow', 'A horn bow', 4, { uses: [['whale_bone', 5], ['boar_tusk', 8], ['ironwood', 4]], makes: ['horn_recurve_bow', 1] }),
+
+  bells('bronze', 'Bell bronze', 1, { from: 'kiln', uses: [['bell_tin', 1], ['copper_ore', 3]], makes: ['bell_bronze', 1] }),
+  bells('small', 'Little bells', 1, { from: 'kiln', uses: [['bell_tin', 2], ['copper_ore', 1]], makes: ['little_bell', 2] }),
+  bells('clapper', 'A clapper', 1, { uses: [['bell_tin', 1], ['iron_ore', 1]], makes: ['bell_clapper', 1] }),
+  bells('moth', 'A moth bell', 2, { uses: [['little_bell', 1], ['silk_cord', 1], ['glass_beads', 1]], makes: ['moth_bell', 1] }),
+  bells('copper', 'Copper poured clean', 2, { from: 'kiln', uses: [['bell_tin', 2], ['copper_ore', 4]], makes: ['copper_ingot', 1] }),
+  bells('parts', 'Small iron parts', 2, { uses: [['bell_tin', 2], ['iron_ore', 1]], makes: ['iron_parts', 2] }),
+  bells('furnace', 'A pill furnace', 3, { from: 'kiln', uses: [['bell_bronze', 6], ['iron_ore', 3]], makes: ['bronze_furnace', 1] }),
+  bells('wok', 'A wok cast in one pour', 3, { from: 'kiln', uses: [['bell_tin', 3], ['iron_ore', 9]], makes: ['iron_wok', 1] }),
+  bells('hammer', 'A hammer that rings true', 3, { uses: [['bell_clapper', 1], ['bell_tin', 1], ['iron_ore', 6], ['spirit_wood', 1]], makes: ['iron_hammer', 1] }),
+  bells('incense', 'An incense burner', 4, { from: 'kiln', uses: [['bell_bronze', 6], ['copper_ingot', 21]], makes: ['furn_incense', 1] }),
 
   { id: 'remedy.antidote', name: 'A plain antidote', craft: null, skill: 'alchemy', rank: 0, taught: true, uses: [['spirit_grass', 2], ['rice_vinegar', 1], ['medicine_jar', 1]], makes: ['plain_antidote', 1] },
 ];

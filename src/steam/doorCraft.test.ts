@@ -1,6 +1,6 @@
 // What is worked, left and kept at a new place, by an invented one, through the engine's way in as the Steam client uses it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BED_PRICE, HONEYS, LEFT } from '../data/steamCrafts';
+import { BED_PRICE, CRAFTS, HONEYS, LEFT, PIECES, type CraftId } from '../data/steamCrafts';
 import type { GameState } from '../engine/state';
 import { handsHold } from './doorCraft';
 import * as steam from './engine';
@@ -72,6 +72,70 @@ describe('a craft', () => {
     hold({ thin_cane: 9 }, (s) => { s.known.steps['craft.bamboo'] = 1; });
     expect(answer('work:0>make:bamboo.blind').toast).toBe('');
     expect(state().bank.furn_caneBlind).toBeUndefined();
+  });
+});
+
+describe('the crafts of the lands beyond', () => {
+  const learned = (s: GameState, ...crafts: CraftId[]) => { for (const c of crafts) s.known.steps[`craft.${c}`] = 1; };
+
+  it('are taught with the craft’s own word, where the place has none', () => {
+    lay({ is: 'craft', craft: 'tea', teaches: true }, { is: 'craft', craft: 'stone', teaches: true, says: 'Wet it.' });
+    let c = press(speak(), 'Learn tea');
+    expect(c.page!.text).toEqual([CRAFTS.tea.says]);
+    c = press(c, 'Ask to be shown');
+    expect(c.page!.sub).toBe('Helper');
+    hold({ tea_leaf: 2 });
+    c = press(press(press(speak(), 'Work at tea'), 'Plain tea'), 'Make it');
+    expect([state().bank.plain_tea, state().bank.tea_leaf ?? 0]).toEqual([1, 0]);
+    expect(c.page!.buttons[0].can).toBe(false);
+    expect(press(speak(), 'Learn stone and jade').page!.text).toEqual(['Wet it.']);
+  });
+
+  it('fire glass only in a kiln that is for it, and a potter’s kiln stays a potter’s', () => {
+    lay({ is: 'leave', kind: 'kiln', as: 'pots' }, { is: 'leave', kind: 'kiln', as: 'glass', what: PIECES.filter((p) => p.craft === 'glass' && p.from).map((p) => p.id), label: 'See to the glass kiln' });
+    hold({ glass_sand: 9 }, (s) => learned(s, 'clay', 'glass'));
+    const pots: string[] = [];
+    let c = press(speak(), 'See to the kiln');
+    pots.push(...c.page!.buttons.map((b) => b.id));
+    c = press(c, 'More');
+    pots.push(...c.page!.buttons.map((b) => b.id));
+    expect(pots.some((x) => x.includes('clay.'))).toBe(true);
+    expect(pots.some((x) => x.includes('glass.') || x.includes('bells.'))).toBe(false);
+    // An old page, or a made-up press, puts no glass among the pots.
+    answer('work:0>put:glass.beads:1');
+    expect(state().kept.left).toEqual([]);
+    c = press(press(speak(), 'See to the glass kiln'), 'Glass beads');
+    press(c, 'Fire three of them');
+    expect(state().kept.left[0]).toMatchObject({ kind: 'kiln', what: 'glass.beads', n: 3 });
+    pass(LEFT.kiln.hours);
+    c = press(press(speak(), 'See to the glass kiln'), 'Take it out');
+    expect(state().bank.glass_beads).toBe(3);
+  });
+
+  it('say which tool brings one more', () => {
+    lay({ is: 'raw', raw: 'teaLeaf' });
+    expect(find(speak(), 'Pick tea').under).toBe('');
+    hold({ paper_umbrella: 1 });
+    expect(find(speak(), 'Pick tea').under).toBe('One more with your Paper Umbrella');
+    press(speak(), 'Pick tea');
+    expect(state().bank.tea_leaf).toBe(4);
+  });
+
+  it('all fit on the page of their hands, in parts, whoever has learned every one', () => {
+    const all = Object.keys(CRAFTS) as CraftId[];
+    hold({}, (s) => learned(s, ...all));
+    expect(speak('self', 'hands').page!.buttons.find((b) => b.id === 'crafts')!.under).toBe(`${all.length} of them`);
+    const seen = new Set<string>();
+    let id = 'crafts';
+    for (let i = 0; i < 3; i++) {
+      const { page } = answer(id, 'self', 'hands');
+      expect(page!.buttons.length).toBeLessThanOrEqual(8);
+      expect(page!.text.length).toBeLessThanOrEqual(4);
+      for (const b of page!.buttons) if (b.id.startsWith('craft:')) seen.add(b.id.slice(6));
+      id = page!.buttons.find((b) => b.id.startsWith('crafts:'))!.id;
+    }
+    expect([...seen]).toEqual(all);
+    expect(answer('craft:bells', 'self', 'hands').page!.sub).toBe('Helper');
   });
 });
 
