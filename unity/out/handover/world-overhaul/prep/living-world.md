@@ -96,7 +96,7 @@ Not applied, not compiled, not seen. It stands alone and applies with or without
 - **Check:** `bash unity/out/handover/game.sh birds -savecheck birds -shots`, 6 to 12 minutes (an estimate): the shader runs, they stand on open ground, come back after a fast flight, are off before you reach them, come back, and stay away by night and in rain; frame time with and without. With `-only <land>` it does the same in another land; in Ember it only looks that there are none.
 - **Pictures** (the check takes them): two of them pecking from 8 m, two of the burst, and the same view with and without them. If those two are alike, nothing is drawn. Take Azure, Frostpeak, the Coast and the Jungle, for the kinds. Look for: birds that read as birds, feet on the ground, no bird flying through a wall. They throw no shadow, which may make them seem to float.
 
-## Release 5: people wait out a storm in the shelters (drafted 2026-12-24, `living-world/5-shelter-from-the-storm.patch`, for C1)
+## Release 5: people wait out a storm in the shelters (drafted 2026-12-24, `living-world/5-shelter-from-the-storm.patch`, for C1; cleared by cleanup-1-4 as of `d3ea3ecb`)
 Cut on the live files with fights 5, 6 and 7 on them. Nothing here has been seen in the game.
 
 **What the plan had wrong:** it took for granted that people pass the shelters. By the built lands' own reports only the Foothills have travellers (17), and none of their road goes by a shelter. So the patch brings the people too: **one to three at each of the 161 shelters**, walking up to 112 m of road each way by day (about 5:30 to 21:00). They have no home, reward or story, and are drawn from the crowd's own pool under its cap. They come after everybody else in the land's list, so nobody's number changes.
@@ -108,7 +108,7 @@ Cut on the live files with fights 5, 6 and 7 on them. Nothing here has been seen
 - **Check:** `-savecheck shelter -shots` (6 to 10 minutes, a guess), also with `-land redDust`; then with `-stayout`, where every line marked (new) must say FAIL. Then `life`, `weather`, `folk`, `stories`.
 - **To look at:** feet on the step, the sitter's height on the bench, heads and the lantern, people turning round at the end of their stretch.
 
-## Release 4: how animals live (drafted 2026-12-24, `living-world/4-animals.patch`, for C2)
+## Release 4: how animals live (drafted 2026-12-24, `living-world/4-animals.patch`, for C2; cleared by cleanup-1-4 as of `c6410442`)
 Cut on the same files; it goes on with or without release 5. Fights 6, if it comes, goes in first and this is cut again. Nothing here has been seen in the game.
 
 - **Drink:** a ground looks once, in 16 directions, for a bank inside its 20 m. Where there is one, animals walk down and put their heads to it, most in the morning and evening. The world builder keeps a ground's middle 12 m from water, so **many grounds will have none**; the check lists them.
@@ -118,7 +118,7 @@ Cut on the same files; it goes on with or without release 5. Fights 6, if it com
 - **A fight still begins in one place,** at the top of `Mode.Roam`, before any of this is looked at. A sleeper wakes from the same distance and takes the same 0.8 s. No new mode; always four animals; kings, people and terrors take no part. Nothing in `Hunts.cs` is touched.
 - One line in `SoundBeasts.cs` keeps sleepers and creepers quiet.
 - **Cost a frame, reckoned and not measured:** as a walking animal today. One look for water (at most 14 rays) five times a second for the first 3 s at a ground; finding the way to one bank, at most 30 steps in a frame and not again for 3 s.
-- **Check:** `-savecheck herdlife -shots` (8 to 15 minutes, a guess), and `-land willowmere` for water; then with `-dullherd`, where the lines marked (new) must say FAIL. Then the four `hunts` runs.
+- **Check:** `-savecheck herdlife -shots` (8 to 15 minutes, a guess), and `-land willowmere` for water; then with `-dullherd`, where the lines marked (new) must say FAIL. Then the four `hunts` runs. If "the shy ones near it ran N times" fails by one, run it again first: one from further off may have wandered near during the eight seconds.
 - **To look at:** whether a sleeper looks asleep or sunk, and whether the crouch reads as creeping.
 
 ## Questions for the owner
