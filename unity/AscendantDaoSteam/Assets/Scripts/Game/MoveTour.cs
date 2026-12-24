@@ -37,7 +37,7 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called();
             End(file);
         }
 
@@ -135,6 +135,83 @@ namespace AscendantDao.Game
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; Look("over a town, " + (crowd != null ? crowd.LiveCount : 0) + " people about here: slowing low over a full street is to be tried by hand");
             Press(); w.Teleport(from + Vector3.up * 0.05f, yaw); yield return new WaitForSeconds(0.5f);
+        }
+
+        // ------------------------------------------------------------ the mount
+
+        /// <summary>The use key, with others held down before it and after it.</summary>
+        IEnumerator Use(params Key[] held) { var all = new List<Key>(held) { Key.E }; Press(all.ToArray()); yield return new WaitForSeconds(0.1f); Press(held); yield return null; }
+
+        bool shown; Vector3 post; float past;
+        /// <summary>Asked of the picture itself and not of Mount: whether any of the animal is within it, walls or no walls.</summary>
+        static bool InPicture(Mount m) { var planes = GeometryUtility.CalculateFrustumPlanes(Camera.main); foreach (var r in m.GetComponentsInChildren<MeshRenderer>()) if (GeometryUtility.TestPlanesAABB(planes, r.bounds)) return true; return false; }
+
+        /// <summary>Calls it and follows it until it is there: the furthest it went in one frame while in the picture, and how long it took.</summary>
+        IEnumerator Comes(Mount m, float seconds, Action<bool, float, float> done, params Key[] held)
+        {
+            past = 99f; yield return Use(held); bool called = m.Coming; var last = m.transform.position; float began = Time.time, leap = 0f; int fetched = m.Fetched; bool was = InPicture(m); shown = false; var late = new WaitForEndOfFrame();
+            while (Time.time - began < seconds && (m.Coming || Time.time - began < 0.3f)) { yield return late; bool now = InPicture(m); if (m.Fetched != fetched) shown |= was || now; was = now; float went = Flat(m.transform.position - last); last = m.transform.position; past = Mathf.Min(past, Flat(last - post)); if (m.Fetched == fetched) leap = Mathf.Max(leap, went); fetched = m.Fetched; }
+            done(called && Vector3.Distance(m.transform.position, w.transform.position) < 4f, leap, Time.time - began);
+        }
+
+        IEnumerator Called()
+        {
+            var m = k.rig.mount; if (m == null) { Look("there is no mount here"); yield break; }
+            var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; bool there = false; float leap = 0f, took = 0f; string told = ""; var before = k.rig.tell; k.rig.tell = s => { told = s; before?.Invoke(s); };
+            // In plain sight, 18 m ahead on the level way: it walks.
+            yield return Stand(); m.transform.SetPositionAndRotation(from + way * 18f, Quaternion.Euler(0, yaw + 180f, 0)); yield return new WaitForSeconds(0.3f); int fetched = m.Fetched;
+            yield return Comes(m, 12f, (a, b, c) => { there = a; leap = b; took = c; }); Say(there && m.Fetched == fetched && leap < 0.6f, "(new) called in plain sight it walks up: there " + there + " after " + N(took, "0.0") + " s, at most " + N(leap) + " m in a frame, set down behind " + (m.Fetched - fetched) + " times; they are told: " + told); yield return Shot("called");
+            yield return new WaitForSeconds(2f); yield return Use(); yield return new WaitForSeconds(0.8f); Say(w.riding == m, "(new) and can be mounted: " + k.rig.note); yield return Shot("rides"); if (w.riding != null) { w.riding.Leave(); yield return new WaitForSeconds(1f); }
+            // Called on the move it catches up: walking, then running.
+            foreach (bool runs in new[] { false, true })
+            {
+                yield return Stand(); m.transform.SetPositionAndRotation(from + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0)); w.Teleport(from + way * (runs ? 5f : 11f) + Vector3.up * 0.05f, yaw); fetched = m.Fetched; yield return new WaitForSeconds(0.3f); var held = runs ? new[] { Key.W, Key.LeftShift } : new[] { Key.W }; Press(held); yield return new WaitForSeconds(0.2f); var start = w.transform.position;
+                yield return Comes(m, 9f, (a, b, c) => { there = a; took = c; }, held); float on = Flat(w.transform.position - start); Press();
+                Say(there && m.Fetched == fetched && on > 3f, "(new) called while they " + (runs ? "run" : "walk") + " on, it catches up: there " + there + " after " + N(took, "0.0") + " s and " + N(on, "0.0") + " m, set down " + (m.Fetched - fetched) + " times");
+            }
+            // Behind a post it is still in the picture, and must not vanish.
+            yield return Stand(); Vector3 spot; bool free = Floor(from + way * 30f, out spot);
+            // Both ends in plain view first: where a house or a rise hides it, to move it is right.
+            foreach (float end in new[] { -1.2f, 1.2f }) foreach (float up in new[] { 0.5f, 1.5f }) { RaycastHit hit; free &= !Physics.Linecast(eye.transform.position, spot + Quaternion.Euler(0, yaw + 90f, 0) * Vector3.forward * end + Vector3.up * up, out hit, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.collider.transform.IsChildOf(m.transform); }
+            if (!free) Look("no open view of clear ground 30 m ahead: the post before the animal was not tried");
+            else
+            {
+                m.transform.SetPositionAndRotation(spot, Quaternion.Euler(0, yaw + 90f, 0)); var lens = eye.transform.position; var line = spot + Vector3.up * 0.9f - lens; var trunk = Slab(lens + line * (1f - 4f / line.magnitude), new Vector3(0.7f, 9f, 0.7f), Quaternion.LookRotation(new Vector3(line.x, 0, line.z))); yield return null; bool inIt = InPicture(m);
+                yield return Comes(m, 5f, (a, b, c) => there = a); Say(inIt && !shown && (m.Coming || there), "(new) behind a post 30 m off it does not vanish: " + (shown ? "GONE while in the picture" : "it walks") + (inIt ? "" : ", but it was not in the picture")); Destroy(trunk);
+            }
+            // Round somebody in its way, and round a door.
+            foreach (bool door in new[] { false, true })
+            {
+                yield return Stand(); yield return Until(() => !m.Coming, 26f); m.transform.SetPositionAndRotation(from + way * 16f + Vector3.up * 0.05f, Quaternion.Euler(0, yaw + 180f, 0)); post = from + way * 9f; var one = new GameObject("Check somebody"); one.transform.position = post + Vector3.up * 0.9f;
+                if (door) { var zone = one.AddComponent<SphereCollider>(); zone.radius = 1.2f; zone.isTrigger = true; one.AddComponent<NoRide>().why = "a door"; } else { one.layer = 2; var body2 = one.AddComponent<CapsuleCollider>(); body2.radius = 0.3f; body2.height = 1.75f; }
+                Physics.SyncTransforms(); yield return Comes(m, 15f, (a, b, c) => { there = a; took = c; }); Say(there && past > (door ? 1.2f : 0.6f), "(new) it goes round " + (door ? "a door" : "somebody in its way") + ": there " + there + " after " + N(took, "0.0") + " s, never nearer than " + N(past) + " m"); Destroy(one);
+            }
+            post = Vector3.one * 9999f;
+            // Called, and then a beast is on them; called, and then they go under a roof.
+            yield return Stand(); m.transform.position = from + way * 20f + Vector3.up * 0.05f; var asks = m.pressed; Say(asks != null && asks() == (Hunts.Here != null && Hunts.Here.Threatened), "it asks the hunt whether a beast is on them");
+            told = ""; yield return Use(); bool came = m.Coming; m.pressed = () => true; yield return null; yield return null; Say(came && !m.Coming && told.Contains("fight"), "(new) a fight ends the call: " + told); m.pressed = asks;
+            yield return Stand(); m.transform.position = from + way * 20f + Vector3.up * 0.05f; told = ""; yield return Use(); came = m.Coming; var over = Slab(w.transform.position + Vector3.up * 3.2f, new Vector3(6f, 0.3f, 6f), Quaternion.Euler(0, yaw, 0)); yield return Until(() => eye.indoors, 2f); var stood = m.transform.position; yield return Until(() => !m.Coming, 5f);
+            Say(came && !m.Coming && told.Contains("no room") && Flat(m.transform.position - stood) < 0.3f, "(new) and so does a roof they stay under: " + told + " It came " + N(Flat(m.transform.position - stood)) + " m nearer under it"); Destroy(over); yield return new WaitForSeconds(0.6f);
+            // A long way off behind them: out of sight it is fetched, never in the picture.
+            yield return Stand(); m.transform.position = from - way * 90f + Vector3.up * 0.1f; fetched = m.Fetched; yield return Comes(m, 25f, (a, b, c) => { there = a; leap = b; took = c; });
+            Say(there && m.Fetched > fetched && !shown, "(new) from 90 m behind it is there after " + N(took, "0.0") + " s, set down " + (m.Fetched - fetched) + " times, " + (shown ? "IN SIGHT" : "never in sight"));
+            // Where one does not ride, and under a roof, they are told why.
+            yield return Stand(); m.transform.position = from + way * 12f; var no = new GameObject("Check door"); no.transform.position = w.transform.position + Vector3.up; var ball = no.AddComponent<SphereCollider>(); ball.radius = 1f; ball.isTrigger = true; no.AddComponent<NoRide>().why = "a door"; Physics.SyncTransforms(); told = ""; yield return Use();
+            Say(told.Contains("a door") && !m.Coming, "(new) by a door the screen says why: " + told); Destroy(no);
+            var roof = Slab(w.transform.position + Vector3.up * 3.2f, new Vector3(6f, 0.3f, 6f), Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(0.8f); told = ""; yield return Use(); Say(told.Length > 0 && !m.Coming, "(new) and under a roof: " + told); Destroy(roof); yield return new WaitForSeconds(0.6f);
+            // Shut in all round, it gives up and says so.
+            var walls = new List<GameObject>(); for (int i = 0; i < 8; i++) { var turned = Quaternion.Euler(0, yaw + i * 45f, 0); walls.Add(Slab(w.transform.position + turned * Vector3.forward * 5f + Vector3.up, new Vector3(4.6f, 8f, 0.4f), turned)); }
+            m.transform.position = from + way * 14f; told = ""; yield return Comes(m, 30f, (a, b, c) => { there = a; took = c; }); Say(!there && !m.Coming && told.Contains("no way"), "(new) shut in all round, it gives up after " + N(took, "0") + " s and says so: " + told); foreach (var g in walls) Destroy(g);
+            // Left alone it lets itself down, and its paws stay on the ground.
+            var body = m.GetComponentInChildren<BeastMotion>(); m.transform.SetPositionAndRotation(from + way * 5f + Quaternion.Euler(0, yaw, 0) * Vector3.right * 2f, Quaternion.Euler(0, yaw + 90f, 0)); yield return new WaitForSeconds(1f);
+            if (body == null || !body.HasStride) Look("this mount's legs do not bend: its rest was not tried");
+            else
+            {
+                var skin = body.GetComponentInChildren<MeshFilter>(); Func<float> low = () => { float least = 999f; foreach (var p in skin.mesh.vertices) least = Mathf.Min(least, skin.transform.TransformPoint(p).y); return least - m.transform.position.y; };
+                yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits"); yield return new WaitForSeconds(5f); yield return new WaitForEndOfFrame(); float later = low();
+                Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f && Mathf.Abs(later - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were, and " + N(later - up) + " five seconds on");
+            }
+            k.rig.tell = before; yield return Stand();
         }
 
         // ------------------------------------------------------------ along a bank

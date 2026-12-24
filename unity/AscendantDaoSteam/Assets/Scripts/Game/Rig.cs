@@ -17,6 +17,9 @@ namespace AscendantDao.Game
         public Controls controls;
         /// <summary>The last thing the rig did that a player would notice ("dismounted: a door").</summary>
         public string note = "";
+        /// <summary>Tells the player something on the screen (SaveKeeper).</summary>
+        [System.NonSerialized] public System.Action<string> tell;
+        void Tell(string words) { if (tell != null && !Walker.Plain) tell(words); }
         public bool Holding { get; private set; }
         bool flew;
         readonly Collider[] near = new Collider[16];
@@ -197,7 +200,7 @@ namespace AscendantDao.Game
                 if (follow != null) { follow.controls = controls; follow.sensitivity = Settings.LookSensitivity; follow.invertY = Settings.InvertY; follow.calm = Settings.CalmCamera; }
                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
-            if (mount != null) { mount.master = walker; Breeze.Walks(mount.transform, 1.5f); }
+            if (mount != null) { mount.master = walker; mount.tell = Tell; mount.pressed = () => Hunts.Here != null && Hunts.Here.Threatened; Breeze.Walks(mount.transform, 1.5f); }
             body = walker.GetComponent<CharacterController>();
             KeepSpawn();
             if (streamer != null)
@@ -271,7 +274,7 @@ namespace AscendantDao.Game
             if (follow != null)
             {
                 // Under a roof: the camera comes in close and keeps inside the walls.
-                follow.indoors = Underground.Now != null || Doorway.Hall != null || Roofed();
+                follow.indoors = Underground.Now != null || Doorway.Hall != null || Roofed(); if (mount != null) mount.roofed = follow.indoors;
             }
         }
 
@@ -299,8 +302,16 @@ namespace AscendantDao.Game
             if (walker.riding != null) { walker.riding.Leave(); note = "dismounted"; return true; }
             string why;
             // Refused where the rider would be set down again at once: here, or just ahead.
-            if (NoRideNear(walker.transform.position, 1.5f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; return false; }
-            if (Vector3.Distance(mount.transform.position, walker.transform.position) > 4f) { note = "the mount is too far away"; return false; }
+            if (NoRideNear(walker.transform.position, 1.5f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; Tell("You cannot ride so close to " + why + "."); return false; }
+            if (Vector3.Distance(mount.transform.position, walker.transform.position) > 4f)
+            {
+                note = "the mount is too far away"; if (Walker.Plain) return false;
+                if (follow != null && follow.indoors) { Tell("There is no room for your mount in here."); return false; }
+                // Not in the middle of a fight, as with the flying sword: it would be a way out of one that was not there before.
+                if (Hunts.Pinned()) return false;
+                if (!mount.Coming) { mount.Call(); note = "called the mount"; Tell("You call your mount."); }
+                return false;
+            }
             mount.Ride(walker);
             note = "mounted";
             return true;
