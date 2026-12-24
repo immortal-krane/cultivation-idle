@@ -86,6 +86,11 @@ export interface Task {
   when?: When;
   /** It can be done again on another day. It is written down once. */
   again?: true;
+  /**
+   * What is told from the second time on, so that what happens once is not told every day. `asks` in place of the first asking,
+   * and one of `ends` by the day in place of `end`: "" where the pay says enough.
+   */
+  later?: { asks?: string[]; ends?: string[] };
   /** For the work, when all of it is done: once a day at most, and once ever for what cannot be done again. The engine holds how much. */
   pay?: WorkPay;
   /**

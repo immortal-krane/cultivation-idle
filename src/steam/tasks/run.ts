@@ -39,6 +39,12 @@ export function partNow(s: GameState, t: Task): number {
 }
 /** A delivery as the engine takes it (engine/systems/orders.ts). */
 export const orderOf = (t: Task): Order => ({ id: t.id, land: t.land, ...(t.order?.wants && { wants: t.order.wants }) });
+/** What is told before it is begun, and at its end: another word for whoever has done it before. */
+export const asksOf = (s: GameState, t: Task): string[] => (isDone(s, t) && t.later?.asks) || t.asks;
+export function endOf(s: GameState, t: Task, first: boolean): string | undefined {
+  const ends = first ? undefined : t.later?.ends;
+  return ends?.length ? ends[walkDay(s) % ends.length] || undefined : t.end;
+}
 const triesOf = (t: Task): string => `${t.id}.tries`;
 
 /** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
@@ -118,7 +124,7 @@ function finish(g: Game, t: Task, stepTaken = false): Told {
     const gain = gainOf(s, t);
     const gained = gain ? g.gainAt(t.id, gain) : [];
     const kept = first ? keepOf(s, t) : '';
-    return { words: [t.end ?? (paid || carried || kept || gained.length ? '' : DONE), paid, carried ? `You are paid ${payWords({ stones: carried })}.` : '', ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
+    return { words: [endOf(s, t, first) ?? (paid || carried || kept || gained.length ? '' : DONE), paid, carried ? `You are paid ${payWords({ stones: carried })}.` : '', ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
   }
   const next = t.parts[part + 1];
   g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
@@ -215,7 +221,7 @@ export function hand(s: GameState, t: Task): Hand | null {
   const d = s.known.doing;
   if (!d || !inHand(s, t)) return null;
   const p = t.parts[partNow(s, t)];
-  const base = { id: t.id, title: t.title, says: p.says ?? t.asks[0] ?? '' };
+  const base = { id: t.id, title: t.title, says: p.says ?? asksOf(s, t)[0] ?? '' };
   if (p.is !== 'marks') return { ...base, left: [], did: 0, of: 0, holding: '', seconds: -1, spoils: [], opens: {} };
   const late = lateBy(p, d.marks, d.since);
   const did = late ? [] : d.marks;
@@ -232,6 +238,8 @@ export function faults(t: Task, all: Task[]): string[] {
   say(!/^[A-Za-z][\w:.-]{0,49}$/.test(t.id), 'a name the save does not take');
   say(!t.parts.length || t.parts.length > 60, 'no parts, or too many');
   say(!t.asks.length, 'nothing is asked');
+  say(t.later && !t.again, 'has words for a second time, and is done only once');
+  say(t.later && !(t.later.asks?.length || t.later.ends?.length), 'has nothing to say the second time');
   say(t.when?.hours?.some((h) => h < 0 || h > 24), 'hours that are none');
   say(t.when?.every && !(t.when.every.days > 1 && t.when.every.on >= 0 && t.when.every.on < t.when.every.days), 'a day that never comes');
   say(t.when?.done?.some((id) => id === t.id), 'waits for itself');

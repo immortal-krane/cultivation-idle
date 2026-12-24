@@ -86,6 +86,8 @@ export function landPage({ title, spots, tasks, places, words, names }) {
     }).filter(Boolean);
     if (lines.length) out.push(...lines, '');
     if (t.end) out.push(`*At the end:* ${t.end}`, '');
+    if (t.later?.asks) out.push(`*From the second time on, first:* ${t.later.asks.join(' ')}`, '');
+    if (t.later?.ends) out.push(`*And at the end, by the day:* ${t.later.ends.map((x) => x || '(only the pay)').join(' / ')}`, '');
     const gains = (g) => [
       g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
       g.item ? `${item(g.item)}, to keep` : '', g.karma ? `karma, ${g.karma > 0 ? '+' : '−'}${Math.abs(g.karma)}` : '', g.skill ? `a lesson in ${g.skill}` : '', g.recipe ? 'a recipe' : '', g.craft ? `a teacher in the craft of ${g.craft}` : '',

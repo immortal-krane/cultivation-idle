@@ -50,6 +50,7 @@ const TRIAL: Task[] = [
   { id: 'trial.side', title: 'A side', land: 'willowmere', asks: ['Whose is the water?'], parts: [{ is: 'choose', options: [{ id: 'his', label: 'His', says: 'He nods.' }, { id: 'hers', label: 'Hers', says: 'She nods.' }] }, { is: 'marks', nextDay: true, says: 'See how it went.', marks: [{ id: 'field' }] }], end: 'It rains on both.' },
   { id: 'trial.run', title: 'The stakes', land: 'willowmere', again: true, asks: ['Cross them.'], parts: [{ is: 'marks', marks: [{ id: 'one' }, { id: 'two' }, { id: 'three' }], inOrder: true, within: 30 }] },
   { id: 'trial.gated', title: 'Later', land: 'willowmere', asks: ['Not yet.'], when: { realm: 5, done: ['trial.side'] }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
+  { id: 'trial.daily', title: 'The mule', land: 'willowmere', again: true, asks: ['A mule is lost.'], end: 'Two men come out of the snow.', later: { asks: ['The mule again.'], ends: ['It was behind the inn.', 'It was in the inn.'] }, parts: [{ is: 'marks', marks: [{ id: 'mule' }] }] },
   { id: 'trial.third', title: 'The third evening', land: 'willowmere', asks: ['Every third day.'], when: { every: { days: 3, on: 1 } }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
 ];
 
@@ -234,6 +235,18 @@ describe('what is done on the page', () => {
     expect(days.size).toBeGreaterThan(1);
     answer(t.id, 'begin');
     expect(answer(t.id, `guess:${right()}`).page!.text).toEqual(['It is done.']);
+  });
+
+  it('what is done again is asked and ended in other words, by the day', () => {
+    const id = 'trial.daily';
+    open('willowmere');
+    const day = () => { const asked = speak(id).page!.text; answer(id, 'begin'); return [asked, did(id, 'mule')]; };
+    expect(day()).toEqual([['A mule is lost.'], ['Two men come out of the snow.']]);
+    const seen: unknown[] = [];
+    for (let i = 0; i < 2; i++) { nextDay(); seen.push(day()); }
+    expect(seen).toHaveLength(2);
+    expect(seen.map((x) => (x as string[][])[0])).toEqual([['The mule again.'], ['The mule again.']]);
+    expect(seen.map((x) => (x as string[][])[1][0]).sort()).toEqual(['It was behind the inn.', 'It was in the inn.']);
   });
 
   it('a side is taken once and for good, and seen again the day after', () => {

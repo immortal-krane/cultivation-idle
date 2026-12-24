@@ -31,6 +31,8 @@ export interface World {
   /** Tasks and errands that ship already, by id: an errand has no parts here. */
   tasks: Map<string, Task>;
   errands: Set<string>;
+  /** The days there are, by id (living/types.ts). */
+  events?: Set<string>;
 }
 /** `idle`: keepsakes that do nothing yet but be looked at (tasks/types.ts, `use`). */
 export interface Told { faults: string[]; notes: string[]; missing: string[]; idle: string[] }
@@ -194,6 +196,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if ('owns' in a) { if (!['house', 'boat'].includes(a.owns)) bad(at, `nobody can own a "${a.owns as string}" here`); }
         else if ('used' in a) { const t = task(at, a.used); if (t && !usesOf(t).some(([, u]) => u.is !== 'set')) bad(at, `the keepsake of "${a.used}" cannot be used`); }
         else if ('set' in a) { const n = setsOf.get(a.set) ?? 0; if (!n) bad(at, `no keepsake is of the set "${a.set}"`); else if (!(Number.isInteger(a.of) && a.of > 0 && a.of <= n)) bad(at, `the set "${a.set}" has ${n}, not ${a.of}`); }
+        else if ('event' in a) { if (!world.events?.has(a.event)) bad(at, `there is no day called "${a.event}": what is there for one is written in living/drafts/events.ts`); }
         else if ('standing' in a) {
           if (!spot.standing) bad(at, 'asks how well the place knows them, and the place has no standing');
           else if (step >= 0) bad(at, 'a step of standing cannot ask for standing: every step has those before it already');
@@ -385,6 +388,10 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
       if (!badHours(t.when?.hours)) sky(`${t.id} when`, t.when?.sky, t.when?.hours); else bad(`${t.id} when`, 'hours that are none');
       if (t.title.length > LABEL) bad(`${t.id} title`, `is ${t.title.length} letters long, and ${LABEL} fit on a button`);
       if (t.asks.length > PARAGRAPHS) bad(`${t.id} asks`, `has ${t.asks.length} paragraphs, and ${PARAGRAPHS} fit`);
+      if ((t.later?.asks?.length ?? 0) > PARAGRAPHS || (t.later?.asks ?? []).join('').length > TASK_PAGE) bad(`${t.id} later.asks`, 'is longer than its page');
+      // The pay and what is given are told in the same breath, so an ending with them has less room.
+      const room = t.pay || t.gives || t.givesBy || t.order ? TOAST - 70 : TOAST;
+      (t.later?.ends ?? []).forEach((x, i) => { if (x.length > room) bad(`${t.id} later.ends[${i}]`, `is ${x.length} letters long, and ${room} fit across the screen`); });
       // What is told at its end depends on all it gives, so the play of it says when that is too long (tasks/playing.ts).
       if ([t.gives, ...Object.values(t.givesBy ?? {})].some((x) => x?.insight || x?.body || x?.art)) gain++;
       for (const [as, u] of usesOf(t)) {

@@ -13,7 +13,7 @@ import { button, came, type Button, type Came, type Near, type Page } from './pa
 import { orderPay } from '../engine/systems/orders';
 import { stones } from './doorAuction';
 import { TASK_BY_ID } from './tasks/list';
-import { begin, hand, inHand, isDone, orderOf, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
+import { asksOf, begin, hand, inHand, isDone, orderOf, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
 import type { Part, Task } from './tasks/types';
 
 /** The task and the hour. An hour the client does not give is none: nothing that asks for one can be begun. */
@@ -65,14 +65,14 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
   const h = hand(s, t);
   if (h) {
     const p = t.parts[partNow(s, t)];
-    return { ...base, text: [...(p.says ? [p.says] : t.asks), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
+    return { ...base, text: [...(p.says ? [p.says] : asksOf(s, t)), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
   }
   const no = why(s, t, hour);
   const other = s.known.doing && TASK_BY_ID.get(s.known.doing.id);
   const done = isDone(s, t);
   const part = partNow(s, t);
   return {
-    ...base, text: done && !t.again && t.end ? [t.end] : part && t.parts[part].says ? [...t.asks, t.parts[part].says!] : t.asks,
+    ...base, text: done && !t.again && t.end ? [t.end] : part && t.parts[part].says ? [...t.asks, t.parts[part].says!] : asksOf(s, t),
     notes: [...orderNotes(t), ...(no ? [no] : done ? ['You have done this before.'] : []), ...(!no && other ? [`You have something in hand: ${other.title}. Taking this up puts it down.`] : [])],
     buttons: no ? [] : [button('begin', part ? 'Go on with it' : 'Take it up')],
   };
@@ -99,7 +99,7 @@ export function taskPress(g: Game, id: string, pressed: string): Came {
     const no = inHand(g.state, t) ? '' : begin(g, t, hour, find);
     // What is done out in the world is best begun with the page gone; what is done on the page stays.
     const world = !no && t.parts[partNow(g.state, t)].is === 'marks';
-    return came(no ? { toast: no, page: taskPage(g, t, hour) } : world ? { toast: t.parts[partNow(g.state, t)].says ?? t.asks[0] } : { page: taskPage(g, t, hour) });
+    return came(no ? { toast: no, page: taskPage(g, t, hour) } : world ? { toast: t.parts[partNow(g.state, t)].says ?? asksOf(g.state, t)[0] } : { page: taskPage(g, t, hour) });
   }
   if (verb === 'down') { putDown(g, t); return came({ page: taskPage(g, t, hour) }); }
   return answered(g, t, hour, press(g, t, verb, a, b));

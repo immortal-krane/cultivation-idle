@@ -67,3 +67,17 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - New lore to judge: Azure Cloud's abandoned spur was an orphans' house. Hundred Pills Valley keeps 212 bottles for the people its pills killed. The Returning Lamp's shrine holds fourteen coats.
 - Nobody can ask "are you of this sect" of the Returning Lamp until it can be joined.
 - Left out: a lantern on Blood Moon's water with a name from the Weeping Stele (it would hint), the Lamp Well (sects.md says ask first), Nine Star's thirteenth stone, storms.
+
+## What a first reader asks (Frostpeak, Cloudpiercer, Blackwind Marsh)
+- **Where to begin reading:** Frostpeak's Lastchimney; the marsh's Cold Row; Cloudpiercer's Lowcloud Landing; the marsh's Dry Boot, then Where the Wind Is Black; Cloudpiercer's Old Cloudsaddle.
+- **Nobody ever says "don't".** All the new people speak without contractions, as in the drafts you approved. Is that wanted everywhere?
+- Two answers are given outright: the Blood Pool is only iron, and who built the Long Stair. Both places are marked "care" in the plan.
+- The Man With the Paper Umbrella: seven days of questions where no answer changes anything. Lovely, or too long?
+- The First Six (Nine Gaps) can be done every day and gives nothing.
+- Nine, nineteen and forty turn up everywhere; many are tied to puzzles and names.
+
+## Towns and ordinary houses (read/towns.md, read/rooms.md)
+77 settlements with 128 people and 121 things to do; counters, benches, beds and stoves of 17 kinds of building answer, and lending a hand pays a little once a day in each land.
+- Old Kang adds a second person to the night on the dyke.
+- Willowmere has no paid work in its houses: its places already pay as much as they may.
+- Not possible yet: a free bed in somebody's home, bouts in an arena, ordering furniture.
