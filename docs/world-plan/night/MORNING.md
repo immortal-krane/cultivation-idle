@@ -20,7 +20,7 @@ A second helper, who had not written it, went over the code and the words. Every
 
 ## What only you can do
 
-**1. Read.** All of it together is about 460,000 words, far more than anybody should read at once. It can go in piece by piece, a place at a time. My recommendation is to begin with this hour:
+**1. Read.** All of it together is about 460,000 words, far more than anybody should read at once. It can go in piece by piece, a place at a time. **Begin with [six scenes on one page](SIX-SCENES.md), about eight minutes**, which the owner asked for on 24 December: they settle whether the voice is right. After that, this hour:
 
 1. [Willowmere](../read/willowmere.md): the Tipsy Heron, then Low Water ("Raise one roof", "He counted them on the bank")
 2. [Azure Foothills](../read/azureFoothills.md): the goose drover, from "One goose short" to "At the last gate"
