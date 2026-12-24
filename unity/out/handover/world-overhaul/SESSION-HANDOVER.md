@@ -1,12 +1,15 @@
 # Session handover
 
+## Parts B3b and B3c (2026-12-24, session lands-13-16, Claude Opus 5.6): the last lands and their insides, packed and checked. All 16 lands are done
+Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again for its far mountain. Pack of 08:54, kept as `unity/Builds/World-b3b`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. **Not deployed.**
+**The pack is not quite the code:** it still holds two drafts taken out again after it (`b1cd430f` the ore set into the rock, `3ca0fd80` the ink beside the sword's edge). So run caves (`-savecheck under -shots`) once on the next pack.
+**Next**: pack C1 by `prep/RUN-LIST-AFTER-LANDS.md`, when the coordinator says so.
+
 ## Part B3a (2026-12-24, session lands-13-16, Claude Opus 5.6): five more lands and their insides, packed and checked
 Venom, Mirage, Thousand Isles, Ember, Red Dust again. Pack of 04:33, kept as `unity/Builds/World-b3a`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed.
 
-## Part B2 (2026-12-24, session lands-13-16, Claude Opus 5.6): five early lands and their insides, packed and checked. B3a is built, not packed
+## Part B2 (2026-12-24, session lands-13-16, Claude Opus 5.6): five early lands and their insides, packed and checked
 Azure Foothills, Willowmere, Blackwind Marsh, Frostpeak and Kunlun with their insides, and land on to the horizon past the north and west edges. Pack of 21:56 on the 23rd (4,399 MB, 0 errors, whole), kept as `unity/Builds/World-b2`. Nothing found stops one playing, so it was not packed again. Checks: `TEST-RESULTS.md`; what is open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed. Frame times are not measured yet: with B3a's (`b3a/frames.sh`).
-
-**B3a (Venom, Mirage, Thousand Isles, Ember, Red Dust again) is built and joined in the editor, its insides checked there, uncommitted until it is packed.** Next: commit it by name, pack, `joined.cjs`, then `unity/out/overhaul/b3a/rooms.sh`, `run.sh` and `frames.sh`. Then B3b and B3c together with one pack (`prep/RUN-LIST-NEXT-ROUND.md`), with Frostpeak built again for the ridge past its north edge (`KNOWN-ISSUES.md`).
 
 ## Part B1 (2026-12-23, session lands-13-16, Claude Opus 5.6): Red Dust, its insides and the clouds, packed and checked
 Pack of 14:27, pushed, **not deployed**. **Do not apply again**: `insides-parts`, `mill-in-canal`, `pier-lantern`, `caverns-kit`, `stand-in-front`, `swept-towns`, `caravan-rest-level`, `stairs-gates`, `stairs`, `1-sky-clouds`, `steam-hints`, `checks-hold-camera`, `smoke-seen`, `mine-ore`, `feet-on-sword`, `thin-blade`, `window-through-leaves`. **In the code but after the pack** (they come with B2's): lighter fair-day clouds, the mended picture check, `-lighter` and `-calm` for any `-savecheck`. **Red Dust is built once more in B3a**, together with Ember, for the tall houses. **Next**: B2.

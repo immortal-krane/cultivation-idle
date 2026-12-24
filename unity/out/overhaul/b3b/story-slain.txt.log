@@ -1,0 +1,91 @@
+day 6: wanderHerbalist, wanderPilgrim, wanderLostChild
+The General Who Would Not Lie Down: 13 blows, fell true, slain in the save true; 873,796 spirit stones, 1 Fourth-Tier Beast Core, 1 Martial Scroll: Mountain-Carrying Titan Art, 1 Martial Scroll: Eight Directions Sweeping Staff
+== fallenBattlefield 1 wrong of 21
+PASS started with -stories
+PASS seatInSkull/reader: spoke with qiaoWanqing:  at 10.0
+PASS seatInSkull/rain: sat at the seat in the skull (the seat in the skull) at 10.0, sky wet
+PASS seatInSkull/dry: sat at the seat in the skull (the seat in the skull) at 10.0, sky dry
+PASS twoBanners/blade: spoke with fengXiao:  at 10.0
+PASS twoBanners/found: came to hpBrokenBanner at 10.0
+PASS twoBanners/dusk: sat at the seat where the sand begins (the seat where the sand begins) at 17.7
+PASS twoBanners/again: spoke with fengXiao:  at 10.0
+PASS unrustedSword/wei: spoke with weiZhaoyan:  at 10.0
+PASS unrustedSword/grave: came to swordGrave at 10.0
+PASS unrustedSword/sword: came to fieldSword at 10.0
+PASS unrustedSword/again: spoke with weiZhaoyan:  at 10.0
+FAIL generalStands/night: stood at terror_fallenBattlefield at 20.2
+PASS generalStands/laid: spoke with weiZhaoyan:  at 10.0
+PASS standardBearer/banner: came to lastBanner at 10.0
+PASS standardBearer/wood: sat at the seat in the scarlet wood (the seat in the scarlet wood) at 10.0
+PASS standardBearer/end: came to fieldCairn at 10.0
+PASS no line waits any more
+PASS every line that began was told to its end
+PASS 15 lines told, none twice
+PASS each could be read to its end
+exceptions in the log: 0
+[Stories] beat seatInSkull/reader at 10.00
+[Stories] read seatInSkull/reader 0.7 of 1.2 s
+[Stories] beat seatInSkull/rain at 10.00
+[Stories] read seatInSkull/rain 1.2 of 1.2 s
+[Stories] beat seatInSkull/dry at 10.00
+[Stories] read seatInSkull/dry 1.2 of 1.2 s
+[Stories] beat standardBearer/banner at 10.00
+[Stories] read standardBearer/banner 1.2 of 1.2 s
+[Stories] beat twoBanners/blade at 10.00
+[Stories] read twoBanners/blade 1.2 of 1.2 s
+[Stories] beat twoBanners/found at 10.00
+[Stories] read twoBanners/found 1.2 of 1.2 s
+[Stories] beat twoBanners/dusk at 17.70
+[Stories] read twoBanners/dusk 1.2 of 1.2 s
+[Stories] beat twoBanners/again at 10.00
+[Stories] read twoBanners/again 1.2 of 1.2 s
+[Stories] beat generalStands/laid at 10.00
+[Stories] read generalStands/laid 1.2 of 1.2 s
+[Stories] beat unrustedSword/wei at 10.00
+[Stories] read unrustedSword/wei 1.2 of 1.2 s
+[Stories] beat unrustedSword/grave at 10.00
+[Stories] read unrustedSword/grave 1.2 of 1.2 s
+[Stories] beat unrustedSword/sword at 10.00
+[Stories] read unrustedSword/sword 1.2 of 1.2 s
+[Stories] beat unrustedSword/again at 10.00
+[Stories] read unrustedSword/again 1.0 of 1.2 s
+[Stories] beat standardBearer/wood at 10.00
+[Stories] read standardBearer/wood 1.2 of 1.2 s
+[Stories] beat standardBearer/end at 10.00
+[Stories] read standardBearer/end 1.2 of 1.2 s
+The Stair-Breaker: 14 blows, fell true, slain in the save true; 854,875 spirit stones, 1 Fourth-Tier Beast Core, 1 Dao Seed of Metal, 2 Thunder Crystal
+== cloudpiercer 1 wrong of 15
+PASS started with -stories
+PASS cupAtStair/stele: stood at stairFoot, asked to read and pressed at 10.0
+PASS cupAtStair/end: came to peakUrn at 10.0
+PASS cupAtStair/seat: sat at the seat under the Long Stair (the seat under the Long Stair) at 10.0
+PASS downTheWell/edge: sat at the seat at the edge of the cloud (the seat at the edge of the cloud) at 4.7
+PASS downTheWell/look: stood at hpSkyWell, asked to look and pressed at 10.0
+PASS noStair/told: spoke with somebody of the town (words after 1.1 s): “The gates close at dusk. If you are outside, you stay outside.” at 10.0
+PASS noStair/sea: sat at the seat that sees the sea (the seat that sees the sea) at 10.0
+PASS noStair/end: came to peakBones at 10.0
+FAIL stairBreaker/landing: stood at terror_cloudpiercer at 10.0
+PASS stairBreaker/after: stood at stairFoot at 10.0
+PASS no line waits any more
+PASS every line that began was told to its end
+PASS 9 lines told, none twice
+PASS each could be read to its end
+exceptions in the log: 0
+[Stories] beat stairBreaker/after at 10.00
+[Stories] beat cupAtStair/stele at 10.00
+[Stories] read cupAtStair/stele 1.2 of 1.2 s
+[Stories] read stairBreaker/after 0.2 of 1.2 s
+[Stories] beat cupAtStair/end at 10.00
+[Stories] read cupAtStair/end 1.2 of 1.2 s
+[Stories] beat cupAtStair/seat at 10.00
+[Stories] read cupAtStair/seat 1.2 of 1.2 s
+[Stories] beat downTheWell/edge at 4.70
+[Stories] read downTheWell/edge 1.2 of 1.2 s
+[Stories] beat downTheWell/look at 10.00
+[Stories] read downTheWell/look 1.2 of 1.2 s
+[Stories] beat noStair/told at 10.00
+[Stories] read noStair/told 1.2 of 1.2 s
+[Stories] beat noStair/sea at 10.00
+[Stories] read noStair/sea 1.2 of 1.2 s
+[Stories] beat noStair/end at 10.00
+[Stories] read noStair/end 1.2 of 1.2 s

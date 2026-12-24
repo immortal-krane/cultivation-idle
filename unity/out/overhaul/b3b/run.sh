@@ -11,6 +11,7 @@ keep() { mkdir -p $X/$1; cp out/$2/*.png $X/$1/ 2>/dev/null; }
 old() { n=$1; shift; mkdir -p $X/$n; "$PWD/Builds/World-b2/AscendantDao.exe" -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -testcultivator -account "$P/$X/$n/acc" -out "$P/$X/$n" -logFile "$P/$X/$n/log.txt" -savecheck "$@"; cat $X/$n/savecheck-*.txt; }
 # the last pack: B3b and B3c
 tour under under -shots
+tour gaits gaits -shots
 run folk python $H/folk/folk-check.py -shots; keep folk-pics folkcheck
 run hunts python $H/hunts/hunts-check.py -shots; keep hunts-pics huntscheck
 tour last views -views "$P/$X/last.txt"

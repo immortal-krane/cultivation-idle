@@ -2,6 +2,17 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-24, parts B3b and B3c, the last lands, run b3b, pack of 08:54 (Claude Opus 5.6)
+Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again, with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3b/`, notes in its `to-record.md`.
+**This pack still holds two drafts that are out of the code again:** the ore set into the rock and the ink beside the sword's edge. Its caves and sword pictures are not those of the code in main.
+- **The new insides, walked in the game:** 21 walks, all pass but one line. At a cottage in the Wilds (10522 E, 4794 S) the test could not mount: its horse stood by a neighbour's door, where the game lets nobody ride. By design.
+- **Mines and caves** 15 of 15, the Buried Court too. **Gaits** 16 of 16. **People** 135 of 135. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Fights** 27 pass, one FAIL: "15% of the serpent in view". The serpent stands straight behind the player, whose body hides it, in a wood with no door near. The same picture had 22% in B3a, before the doors' code. The spot, not the code.
+- **Kept places** in the game: 477 in the seven lands, 0 wrong. **Walks** in the editor: 1,034 lone ways and 738 roads, 0 cut short.
+- **Stories:** Soul Valley 19, Fens 18, Coast 27, Wilds 20, Frostpeak 19, none wrong. The Battlefield 20 and Cloudpiercer 14 pass, one FAIL each (`generalStands/laid`, `stairBreaker/after`): these lines wait for the land's terror to be slain, and this check cannot fight. Played again with the terror slain first by the engine's own blows (`story-check.py b3b-slain slain ...`), both lines come; the lines that belong to a living terror then stay away, as they should, which that run calls a FAIL. 0 exceptions in every run.
+- **Seen by me, on sheets:** the rooms of all great buildings and about half the houses, 37 views, all 284 land pictures, 48 of stories, every sixth of the 203 craft pictures. **Seen by a sub-agent:** 74 land pictures at full size, 21 findings, none that stops play.
+- **Not checked:** frame times (to follow). Sounds. Nothing played by hand.
+
 ## 2026-12-24, part B3a, five more lands, run b3a, pack of 04:33 (Claude Opus 5.6)
 Venom Jungle, Mirage Sands, Thousand Isles, Ember Wastes and Red Dust built again with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3a/`, notes in its `findings.md`.
 - **The new insides, walked in the game:** the Mother Tree's hall and three flights, the Sun Pagoda, the Pearl Palace, the pirate hulk, the lake and peak pagodas, the Furnace Palace, all six Cinder Gates, the inns, the houses of Mirage, the Isles and Red Dust: all pass. The three ward bell towers pass now. The Mother Tree's four small rooms were not walked (the test refused them by a rule of its own); the editor walked all six places there. The divers' house was not reached: that run began in the water.
