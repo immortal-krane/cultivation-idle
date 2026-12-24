@@ -25,7 +25,7 @@ export interface Told { words: string; ended?: true; fresh?: true }
 const DONE = 'It is done.';
 const told = (words: string): Told => ({ words });
 
-const clock = (h: number): string => `${String(Math.floor(h) % 24).padStart(2, '0')}:00`;
+const clock = (h: number): string => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 export const inHours = (hour: number, [from, until]: Hours): boolean => (from <= until ? hour >= from && hour < until : hour >= from || hour < until);
 const only = (h: Hours): string => `This can only be done between ${clock(h[0])} and ${clock(h[1])}.`;
 

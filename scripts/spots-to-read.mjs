@@ -18,7 +18,7 @@ const OUT = 'docs/world-plan/read';
 /** An answer is a tick anywhere, or anything written after "changes:". */
 export const answered = (page) => /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|Whole land|All of them):.*changes:[^\S\n]*\S/m.test(page.replace(/\r/g, ''));
 
-const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+const clock = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const hours = (h) => `${clock(h[0])} to ${clock(h[1])}`;
 const capital = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const small = (x) => x.replace(/^(The|An|A) /, (t) => t.toLowerCase());

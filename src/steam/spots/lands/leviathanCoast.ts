@@ -16,11 +16,11 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         { says: ['It stops, one step short of you, and waits, as one does for a cow. After a while it goes round.', 'Its hat is real, and has been mended with grass. Its hands are worn thin at the finger ends.'] },
         { says: ['It stops one step short of you. It tips its hat. You are almost sure that that was the wind.'], when: [{ did: `${GARDEN}.round` }] },
         { says: ['The path is raked. A stone of the wall has been put back, the wrong way round. The gardener is looking at the next one.'], when: [{ chose: `${GARDEN}.key`, as: 'full' }] },
-        { says: ['It goes to the sixth bed and home, day after day, and ticks no faster and no slower. It is in no hurry to have been wound.'], when: [{ chose: `${GARDEN}.key`, as: 'four' }] },
+        { says: ['It goes to the sixth bed and home, day after day, and ticks no faster and no slower.'], when: [{ chose: `${GARDEN}.key`, as: 'four' }] },
         { says: ['It is sitting on the tank with the can on its knees. The bees have taken the hat. When you water the second bed its head turns a very little, to see that you wait the proper time.'], when: [{ chose: `${GARDEN}.key`, as: 'rest' }] },
         { says: ['The gardener is at the broken wall, with a stone in its arms. When it sees you it puts the stone down and turns its back, so that you can get at the key.', 'It is wearing the hat again. It was on the edge of the tank one morning when you came, and by noon it was not.'], when: [{ used: `${L}:shelteredGarden.key` }, { chose: `${L}:shelteredGarden.key`, as: 'full' }] },
       ] },
-      { id: 'tank', name: 'The stone tank', use: 'Sit down on the edge', seat: 'Everything that is alive in here drinks out of this one tank. You can feel it going out along the roots, and coming back.', text: [{ says: ['There is a list cut in the stone, for somebody who might forget. “Second: for the cough. Fourth: for the eyes. Sixth: for her.”', 'It does not say who she was.'] }] },
+      { id: 'tank', name: 'The stone tank', use: 'Sit down on the edge', seat: 'You can hear it running off under the grass, a thin thread of water to each bed. A bee is drinking at the overflow.', text: [{ says: ['There is a list cut in the stone, for somebody who might forget. “Second: for the cough. Fourth: for the eyes. Sixth: for her.”', 'It does not say who she was.'] }] },
       { id: 'sixth', name: 'The sixth bed', use: 'Look into it', offers: [`${GARDEN}.weed`], text: [
         { says: ['Bindweed, as thick as a quilt. The earth round the edge of it is dark and wet, though.'], },
         { says: ['One pale stalk stands in the middle of the bare earth. It has a third leaf now.', 'In Kunlun there is a house where nobody was ever asked to swear to anything, and on its kitchen wall hangs an old planting list. The sixth line, they say, is only a drawing. It has three leaves.'], when: [{ did: `${GARDEN}.weed` }] },
@@ -55,7 +55,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         id: 'sao', name: 'Sao Mei', who: 'She walks backwards all day, making rope.', look: 'townswoman',
         lines: [
           { says: 'Behind me! Is there anybody behind me? There never is. But once there was a goat.' },
-          { says: 'Four miles a day, all of it backwards. I know this place extremely well from the other side.', when: [{ met: 'sao', days: 2 }] },
+          { says: 'All day, and all of it backwards! I know this place extremely well from the other side. I know the backs of everybody. You have a thread hanging down, there. No, there. Do not stop, I cannot stop.', when: [{ met: 'sao', days: 2 }] },
           { says: 'He walks the rope with me now, Ruan, on Mondays. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.', when: [{ used: `${L}:manWhoOwesABoat.name` }, { chose: `${L}:manWhoOwesABoat.name`, as: 'knot' }] },
         ],
       },
@@ -98,7 +98,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         { says: 'I have put it in the log, who it was. ‘Met the other party. Civil. No claim.’', when: [{ used: `${PINES}.harpoon` }] },
       ],
       asks: [
-        { id: 'leave', ask: 'Why do you not go down?', says: 'A captain leaves last. The cook’s cat is on board somewhere. I have not seen it for nineteen years. But I have not seen it leave.' },
+        { id: 'leave', ask: 'Why do you not go down?', says: 'A captain leaves last. The cook’s cat is on board somewhere. I have not seen it since the second winter. But I have not seen it leave.' },
         { id: 'king', ask: 'Did you see what made the wave?', says: 'It turned over. Out in the Reach. The way you do in bed when the blanket has slipped off. I do not think that it knew we were there. I have tried to be angry about it, and it is like being angry with a hill.', when: [{ met: 'lu', days: 2 }] },
         { id: 'board', ask: 'What is that board under your bunk?', says: 'It is only her name. I have planed it and painted it. If ever I should have to get off, I mean. Zhou has sent word that he would keep a place for it over a door, and that there is no hurry. I look at it of an evening. Then I put it back.', when: [{ used: `${L}:driftrow.frame` }] },
       ],
@@ -124,7 +124,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
       ],
     }],
     things: [
-      { id: 'rock', name: 'The rock', use: 'Sit down on it', seat: 'Whatever you are trying to understand, it is quieter here. She does not mind which it is.', text: [
+      { id: 'rock', name: 'The rock', use: 'Sit down on it', seat: 'The rock is wet, and now so are you. She looks at the water, so you look at the water. A crab goes by.', text: [
         { says: ['The tide has never covered it. All round it, at the height of the highest wave, there is a white line. Inside the line lie two dry places, one of them worn deep.'] },
         { says: ['There are two dry places on the rock. The second of them has begun to wear.'], when: [{ did: `${WOMAN}.tea` }] },
       ] },
@@ -149,7 +149,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
           { says: 'Give me your hand. No, the other way up. Hm. You have been carrying something heavy, and holding it wrong.' },
           { says: 'They are all in a hurry for the inside of a stone. I used to spend a day on the outside. It is where the stone has been.', when: [{ met: 'aunt', days: 2 }] },
           { says: 'Six weights. One of them is a liar. I have forgotten which! Is it not lovely? Every day!', when: [{ did: `${WEIGH}.false` }] },
-          { says: 'I wound the hall clock last night, and stopped four turns short. This morning it was right. They are all very much surprised. It has been overwound for fifty years, poor thing.', when: [{ used: `${L}:shelteredGarden.key` }, { chose: `${L}:shelteredGarden.key`, as: 'four' }] },
+          { says: 'I wound the hall clock last night, and stopped four turns short. This morning it was right. They are all very much surprised. It has been overwound for as long as I have known it, poor thing.', when: [{ used: `${L}:shelteredGarden.key` }, { chose: `${L}:shelteredGarden.key`, as: 'four' }] },
         ],
       },
       {
@@ -169,7 +169,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'scale', name: 'The great scale', use: 'Step on to it', text: [
-        { says: ['The beam goes down, and thinks, and stops. Someone calls out a number across the hall. It is quite a loud voice, and it is a true number.'] },
+        { says: ['The beam goes down, and swings, and stops. Someone calls out a number across the hall. It is a loud voice, and it is a true number.'] },
         { says: ['“The same!” calls Madam Tan, without looking up. “Less the worry!”'], when: [{ did: `${WEIGH}.anchor` }] },
       ] },
       { id: 'halves', name: 'A shelf of stones, cut in half', use: 'Look along the shelf', text: [{ says: ['These are the ones that were nothing: grey outside, grey inside. Each has a label with a name, a date, and what was said.', '“Oh well.” “I knew it.” “He sat down on the floor.” “She laughed, and bought everybody noodles.”'] }] },
@@ -199,7 +199,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
       {
         id: 'su', name: 'Bao Su', who: 'She had an oar. She keeps the harpoon shed locked.', look: 'townswoman',
         lines: [
-          { says: 'They are all in there, oiled. I do it every spring. You look after a thing properly, or it is just a thing you are ashamed of.' },
+          { says: 'They are all in there, oiled. I do it every spring. No, you may not see. What would you want with a harpoon?' },
           { says: 'Thirty years I believed that my brothers had seen a monster. I did not like to spoil it for them.', when: [{ did: `${PINES}.eye` }] },
         ],
       },
@@ -213,7 +213,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'hearth', name: 'The hearth', use: 'Look over it', text: [
-        { says: ['A harpoon hangs over the hearth, black, longer than two men. There is a clean patch on the wall under it, where people keep not looking.'] },
+        { says: ['A harpoon hangs over the hearth, black, longer than two men. Nobody in the room looks at it. They have all got very good at going round.'] },
         { says: ['There are two pegs over the hearth, and nothing on them. Somebody has hung up a string of onions, to begin with.'], when: [{ did: `${PINES}.harpoon` }] },
       ] },
       { id: 'roof', name: 'A roof of turf', use: 'Look up at the roof', text: [{ says: ['From the sea you would take it for a hill. There is a sheep on it. From the sea you would take it for a sheep.'] }] },
@@ -245,7 +245,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         { says: ['There are two lines along the rock, where the tide turns on two days in three. Below them is a third one, cut by hand, with a small fish next to it.'] },
         { says: ['Two lines, and a third, with a small fish. It is not a fish. You can see now what it is.'], when: [{ did: `${CAVE}.flowers` }] },
       ] },
-      { id: 'cradle', name: 'A cradle of whalebone', use: 'Sit beside it a while', hidden: { until: [{ did: `${CAVE}.flowers` }], hint: 'The cliff has a hollow sound here, low down, under the water.' }, seat: 'The water is outside, holding its breath. It was a short life, and somebody has thought about it every third day since.', text: [
+      { id: 'cradle', name: 'A cradle of whalebone', use: 'Sit beside it a while', hidden: { until: [{ did: `${CAVE}.flowers` }], hint: 'The cliff has a hollow sound here, low down, under the water.' }, seat: 'A drop falls, somewhere at the back, and then for a long time no other. The flowers smell of pine.', text: [
         { says: ['You could count the ribs. The lashings on the cradle are a harpooner’s: the knot that holds a line to the iron. It does not slip.'] },
         { says: ['The flowers are the ones that you brought. They have kept well. It is cold in here, and it may be that somebody very large has been breathing on them.'], when: [{ did: `${CAVE}.bring` }] },
       ] },
@@ -260,7 +260,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         { says: ['Eight lamps burn as they did. The ninth, at the far end, is a little brighter, as one leaves a lamp for somebody who is out.'], when: [{ did: `${STREET}.table` }] },
       ] },
       { id: 'lamp9', name: 'The last lamp', use: 'Wait under it', seat: 'Nothing falls here, and nothing drifts. It is still that evening. You sit in it as in a room.', text: [{ says: ['There is a shadow on the wall under the lamp. It is yours, but it has its hand up already.'] }] },
-      { id: 'house3', name: 'The third house', use: 'Look at the door', offers: [`${STREET}.table`], hidden: { until: [{ did: `${STREET}.swim` }], hint: 'All the doors are shut. One of them does not look as if it minds you.' }, text: [{ says: ['Beside the door is a mark at the height of your hip, and one a bit higher, and one higher still. There is a name at each of them, and an age. The highest is seven.'] }] },
+      { id: 'house3', name: 'The third house', use: 'Look at the door', offers: [`${STREET}.table`], hidden: { until: [{ did: `${STREET}.swim` }], hint: 'All the doors are shut. Under one of them there is a line of light.' }, text: [{ says: ['Beside the door is a mark at the height of your hip, and one a bit higher, and one higher still. There is a name at each of them, and an age. The highest is seven.'] }] },
       { id: 'cupboard', name: 'A cupboard in the seventh kitchen', use: 'Try the door', hidden: { until: [{ did: `${STREET}.swim` }] }, text: [
         { says: ['It is locked. There is a dab of old wax beside the keyhole, where somebody had tried the seal first, to see whether it would hold.'] },
         { says: ['On the shelf lies a parcel in red paper. “For Aunt,” it says. “Not to be opened before the day.”', 'By the calendar on the wall the day was the one before the last. They must have had such a lot to do. You leave the string as it is, and the door a hand’s breadth open.'], when: [{ used: `${STREET}.swim` }] },
@@ -304,7 +304,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'posts', name: 'Twelve iron posts', use: 'Read the marks on the first', seat: 'The sea comes, and goes, and takes nothing with it that was yours. You stand as far out as you have ever got.', text: [
+      { id: 'posts', name: 'Twelve iron posts', use: 'Read the marks on the first', seat: 'The iron is rough with rust. The sea goes out from under your heels, and a child on the bench holds up five fingers.', text: [
         { says: ['The first post has so many marks that it is thinner in the middle. After that there are fewer at each. You cannot see from here whether there is anything on the twelfth.'] },
         { says: ['There is one name on the twelfth, and it is clean, and it has both its halves.'], when: [{ chose: `${WATER}.twelfth`, as: 'finish' }] },
       ] },
@@ -325,7 +325,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
       asks: [{ id: 'burn', ask: 'Does it never burn the trees?', says: 'Not the blue. The blue just sits on them, like a bird. It is what the blue is waiting for that burns them.' }, { id: 'colleague', ask: 'Ask whom he was talking to', says: 'I say it in the evening now, before I go down. ‘Nothing to see. Looked anyway.’ I say it that way, across the water. My wife asks me who is out there. I tell her, a colleague.', when: [{ used: 'thousandIsles:lampNobodyLit.keeper' }] }],
     }],
     things: [
-      { id: 'tree', name: 'The third tree, not the tallest', use: 'Sit down under it', seat: 'The bark hums against your back. Between the light and the thunder there is a very short time, and everything is in it.', text: [
+      { id: 'tree', name: 'The third tree, not the tallest', use: 'Sit down under it', seat: 'The bark hums against your back, and your fingers smell of pitch.', text: [
         { says: ['It has a seat worn in between the roots, the shape of one particular old man. He has scratched a line on the trunk for every time. There are thirty-one.'] },
         { says: ['The tallest tree is black down one side now, and has already put out green at the bottom. The third has thirty-two lines on it. The last is at the height of your own shoulder.'], when: [{ did: `${BLUE}.sit` }] },
       ] },

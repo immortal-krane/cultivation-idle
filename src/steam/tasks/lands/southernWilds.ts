@@ -18,7 +18,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
   },
   {
     id: `${L}:tentsOfLongGrass.wrestle`, title: 'Belts', land: L, again: true, gives: { body: true }, when: { hours: [8, 20], done: [`${L}:tentsOfLongGrass.guest`] },
-    asks: ['You take hold of Muren’s belt, and Muren takes hold of yours. After that nothing whatever happens for some time. “They are talking,” somebody explains to a child.'],
+    asks: ['You take hold of Muren’s belt, and Muren takes hold of yours. After that nothing happens at all. “They are talking,” somebody explains to a child.'],
     parts: [{ is: 'guess', says: 'He is going to try something. What?', tries: 2, wrong: 'Sky. Grass. Muren’s face, upside down and full of concern.', among: [
       { id: 'push', label: 'He will push', tell: 'His back heel has found itself a tuft of grass, and is settling in.' },
       { id: 'pull', label: 'He will pull', tell: 'He has let his weight sink over his heels, like somebody about to sit down.' },
@@ -26,6 +26,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       { id: 'hip', label: 'He will turn and throw', tell: 'He is not looking at you at all. He is looking past your left ear, at where you will be.' },
     ] }],
     end: 'You are the one who is still standing. The winner has to dance like an eagle, and it turns out that nobody has told you. Muren does it behind you, lying down, with his arms, so that you can copy.',
+    later: { asks: ['Muren is standing in the grass with his arms out, knitting put by. “Belt,” he says happily, and takes hold of yours.'], ends: [
+      'You are the one who is still standing, so you dance the eagle. The small boy from the tent door shows you what to do with your elbows.',
+      'Muren lies on his back and laughs. Then he wants to know how you did it, and makes you do it to him again, slowly.',
+      'You dance like an eagle. Two old women talk it over, and settle on a hen, but a good one.',
+    ] },
   },
   {
     id: `${L}:tentsOfLongGrass.song`, title: 'The verse that is yours', land: L, when: { hours: [18, 24], done: [`${L}:tentsOfLongGrass.guest`] },
@@ -41,7 +46,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     asks: ['By the time you have found your boots, twenty-nine tents are down and on horses. There is one thing left on the ground, a clay pot full of embers. “That is the fire,” says Granny Eji. “My grandmother’s grandmother lit it. It goes with whoever walks steadiest, and this year I say that it is you. Do not look so pleased. You look like a person about to run.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'firePot', marks: [
       { id: 'camp' }, at('wind', 'The wind gets up. Without being asked, a horse walks round to that side of you, and stays there.'), at('stream', 'You feed it a twist of dry grass. It thinks about it, and glows.'), { id: 'newCamp' },
-    ], spoilt: { ran: 'You ran. There are sparks in the grass, and nineteen people stamping, and a goat going the other way at great speed. The fire goes back to the old hearth, and so do you.' } }],
+    ], spoilt: { ran: 'You ran. There are sparks in the grass, and half the camp stamping, and a goat going the other way at great speed. The fire goes back to the old hearth, and so do you.' } }],
     end: 'It goes in under the first pot of milk, and nobody makes a speech. But Granny Eji moves up on her side of it, and there is a space, and it is the size of you.',
   },
 
@@ -51,14 +56,14 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     asks: ['A hundred and forty stones stand in seven rings, one stone for each year of the herd. A big stone was a good year. You have walked all seven, twice, and between two of the stones there is a space.'],
     parts: [
       { is: 'marks', says: 'Look at what stands on either side of it.', marks: [at('before', 'The stone before the space is the biggest of them all. Four men could not have moved it.'), at('after', 'The stone after it is no larger than a loaf. It has been set very straight.'), at('space', 'There is nothing in the space. The grass has been kept short.')] },
-      { is: 'marks', says: 'Somebody at the tents will know.', marks: [at('eji', '“That was the white winter,” says Granny Eji. “In the spring we had one mare. You cannot count one. We stood there with the stone, and none of us could think how big it ought to be.”')] },
+      { is: 'marks', says: 'Somebody at the tents will know.', marks: [at('eji', '“That was the white winter,” says Granny Eji. “In the spring they had one mare. You cannot count one. My grandmother stood there with the stone, and nobody could tell her how big it ought to be.”')] },
     ],
-    end: '“So we left a gap,” she says, “wide enough for her to walk through. She did. She brought the next hundred years in behind her.”',
+    end: '“So they left a gap,” she says, “wide enough for her to walk through. She did. She brought the next hundred years in behind her.”',
   },
   {
     id: `${L}:herdersCount.stone`, title: 'How big was yours', land: L, when: { done: [`${L}:herdersCount.missing`, `${L}:tentsOfLongGrass.guest`] },
     asks: ['The tents have voted, by coughing. You may set a stone for your own year, on the outside of the seventh ring. “Only it has to be the right size,” says the chief. “It is not for us. We shall believe whatever you put.”'],
-    parts: [{ is: 'choose', says: 'You walk up and down the stream bed for a good while.', options: [
+    parts: [{ is: 'choose', says: 'You walk up and down the stream bed, looking.', options: [
       { id: 'big', label: 'One that you can barely lift', says: 'It takes you all afternoon. You put it down four times on the way, and each time you think of something else that happened in the spring. By the time that it stands you agree with it.' },
       { id: 'small', label: 'One that fits in a palm', says: 'You set it, and stand back, and have to look for it. A foal comes and blows on it. “Small years are the ones you learn the most in,” says the chief, “and I would not wish one on anybody.”' },
       { id: 'cracked', label: 'One with a crack right across', says: 'It holds. You had not been sure that it would. After a week there is grass in the crack, and by the look of it, it is the best grass in the ring.' },
@@ -83,6 +88,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       { id: 'mei', label: 'Captain Mei', tell: 'A small bright spot was going round and round on the ceiling. It is standing still.' },
     ] }],
     end: 'You win seven buttons and the respect of a parrot. Fat Quan behind the bar will change buttons into money, at a rate that he calls friendly.',
+    later: { ends: [
+      'You win four buttons, and one of them is Captain Mei’s. She does up her coat with a fork.',
+      '“BLESS YOU, MY CHILD,” says the parrot, as you sweep up the buttons. Captain Lou looks at the floor.',
+      'You win a button that you lost here yourself. Fat Quan gives you the friendly rate on it.',
+    ] },
   },
   {
     id: `${L}:brokenOathCove.oath`, title: 'What they swore', land: L, keep: { quarrel: 'one captain’s second-best hat', truth: 'three captains’ thumbprints on a napkin', leave: 'a trouser button, brass' }, use: {
@@ -122,7 +132,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     asks: ['The sea comes in at five holes and hits the back of the rock like a fist on a door. You stand with your hand against the wall and count. Six of them you can feel in your teeth. The seventh only comes in, looks round, and goes out again.'],
     parts: [{ is: 'marks', says: 'Go on the seventh.', inOrder: true, marks: [
       { id: 'hole1', after: 7 }, { id: 'hole2', after: 7, says: 'You had begun to think that you were good at this. The sixth takes you round the knees.' }, { id: 'hole3', after: 7 }, { id: 'hole4', after: 7, says: 'You notice that you have stopped counting. Your heart has been doing it for you.' }, { id: 'hole5', after: 7 },
-    ], spoilt: { sank: 'You went on the sixth. The sea picks you up, has a look at you, and puts you back outside with some weed on your head.' } }],
+    ], spoilt: { sank: 'You went on the sixth. The sea picks you up, turns you over, and puts you back outside with some weed on your head.' } }],
     end: 'You are out on the dry ledge, and every bone that you have is humming one note. It is quite a low one. It goes on until the evening.',
   },
   {
@@ -150,11 +160,15 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
   },
   {
     id: `${L}:shellbackStrand.hatch`, title: 'Before the gulls', land: L, again: true, when: { hours: [4, 7], done: [`${L}:shellbackStrand.watch`] },
-    asks: ['The sand is boiling, and it is turtles. Each is the size of a walnut and has been alive for one minute. The gulls are still asleep on the cliff, with their heads turned round backwards. The first of them will wake in about that time as well.'],
+    asks: ['The sand is boiling, and it is turtles. Each is the size of a walnut and has been alive for one minute. The gulls are still asleep on the cliff, with their heads turned round backwards. The first of them will wake in about a minute.'],
     parts: [{ is: 'marks', within: 60, marks: [
       { id: 'nest1' }, at('nest2', 'This one is going inland, at full speed, with great courage. You turn it round.'), { id: 'nest3' }, { id: 'nest4' }, at('nest5', 'It has stopped to rest in the shade of your shoe.'), { id: 'water' },
     ] }],
     end: 'The last wave takes the last walnut. High up on the cliff the first gull unfolds its head and looks down. There is an empty beach, and you, whistling.',
+    later: { asks: ['Another patch of sand has begun to boil. The gulls are asleep, with their heads on backwards. You have about a minute.'], ends: [
+      'The last one stops where the water begins, as if it had been told about this and did not believe it. Then it is gone.',
+      'One gull is awake already. It looks at you, and you look at it. When it looks back at the beach there is nothing there.',
+    ] },
   },
 
   // ---- The Hall of Shared Breath
@@ -195,10 +209,15 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     asks: ['“Three to see to,” says Bo Lin. “Speak to them before you touch them. It does not matter what you say. I usually tell them what I had for supper.”'],
     parts: [{ is: 'marks', holding: 'salve', marks: [
       at('stag', 'A young stag with a cord burn round his leg, a red one. You say that you had rice. He puts the leg in your hand.'),
-      at('tiger', 'A tiger with a thorn. You tell him about the soup as well. He would like you to know that he could have done this himself.'),
+      at('tiger', 'A tiger with something in his paw. You tell him about the soup as well. He would like you to know that he could have done this himself.'),
       at('tusker', 'A tusker with a cold. There is no salve for that. You stand there and are sneezed on.'),
     ] }],
     end: '“I ought to have said,” says Bo Lin, holding out a bucket and a towel. “For that one we wear the hat.” It is hanging behind her on the wall. It has a very wide brim.',
+    later: { asks: ['“The same three,” says Bo Lin. “And do take the hat.”'], ends: [
+      'You have worn the hat, and it was the towel that you needed. The tusker looks much better for it.',
+      'The stag has put his leg in your lap before you had said a word. “Now he thinks that you have supper on purpose for him,” says Bo Lin.',
+      'The pangolin has come along in the bucket and has watched all of it with one eye. Bo Lin has given him a very small towel.',
+    ] },
   },
 
   // ---- The Root Sage's Tree
@@ -208,7 +227,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'edge', after: 8, says: 'There is noise on every side. Then you notice that on your left there is slightly less of it.' }, { id: 'nearer', after: 8, says: 'A finch flies straight at a great grey trunk, thinks better of it, and goes round.' }, at('tree', 'It is quiet, as a room is when somebody in it is reading.'),
     ] }],
-    end: 'There is a fold in the bark, and a honeycomb on a leaf at the foot of it. The fold is a door. It was not made. It was only never quite closed.',
+    end: 'There is a fold in the bark, and a honeycomb on a leaf at the foot of it. The fold is a door. Nobody made it.',
   },
   {
     id: `${L}:rootSagesTree.lesson`, title: 'One lesson', land: L, when: { done: [`${L}:rootSagesTree.birds`] },
@@ -244,7 +263,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       { is: 'choose', says: 'Where does it go?', options: [
         { id: 'stump', label: 'Beside the thirteenth trunk', says: 'You dig in the shade of the big one, with its saw. There is a knock overhead, wood on wood, though there is no wind.' },
         { id: 'door', label: 'In the doorway of the saw house', says: 'If it takes, nobody will ever get a log in here again. You press the earth down with some satisfaction.' },
-        { id: 'light', label: 'Out where there is most light', says: 'It is a thing they never once thought of here, what a tree might like. You walk about for some time with a bowl in your hands, looking at the sky.' },
+        { id: 'light', label: 'Out where there is most light', says: 'It is a thing they never once thought of here, what a tree might like. You walk about with a bowl in your hands, looking at the sky.' },
       ] },
       { is: 'marks', nextDay: true, says: 'Go back and see.', marks: [at('seedling', 'It has a third leaf. Round it, in the soft earth, are the prints of a very large deer, which has stood here for a long time and eaten nothing.')] },
     ],
@@ -253,7 +272,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
   // ---- Upperleaf
   {
     id: `${L}:upperleaf.lift`, title: 'What goes down', land: L, pay: { itemId: 'lotus_seed_cake' }, when: { hours: [7, 19] },
-    asks: ['Upperleaf is seventy metres up, and there is a lift. It has two baskets on one rope. When something goes down, something of the same weight comes up. “I have a midwife at the bottom, in a hurry,” says Cheng Zhong, and looks at you with professional interest. “Would you say that you were more of a midwife, or more of a midwife and a bag?”'],
+    asks: ['Upperleaf is so high up that birds go by underneath it, and there is a lift. It has two baskets on one rope. When something goes down, something of the same weight comes up. “I have a midwife at the bottom, in a hurry,” says Cheng Zhong, and looks at you with professional interest. “Would you say that you were more of a midwife, or more of a midwife and a bag?”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('scale', 'He calls it out. He has a carrying voice. Along the bridges people turn round and nod, and somebody writes it down.'),
       at('basket', 'The basket drops, and stops. Half way, another basket goes by the other way with a woman in it, very upright. “Much obliged,” she says.'),
@@ -268,7 +287,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       { is: 'marks', says: 'Three offcuts, each a little less bad than the one before.', inOrder: true, holding: 'carvingKnife', marks: marks('offcut1', 'offcut2', 'offcut3') },
       { is: 'choose', nextDay: true, says: 'She has looked at the third one and has not said anything, which from her is a diploma. On the bridge to the ninth tree there is a plain post, and what goes on it is for you to say.', options: [
         { id: 'beast', label: 'A pangolin, asleep', says: 'It is meant to be a pangolin. People put a hand on it as they go by. By the spring its back has a shine, and a child has told you that it is a very good pinecone.' },
-        { id: 'grip', label: 'A grip that fits a hand', says: 'It looks like nothing at all. Luo Diao shuts her eyes, takes hold of it, and leans out over seventy metres of air. “Yes,” she says. “That is the one that I would want.”' },
+        { id: 'grip', label: 'A grip that fits a hand', says: 'It looks like nothing at all. Luo Diao shuts her eyes, takes hold of it, and leans out over nothing at all. “Yes,” she says. “That is the one that I would want.”' },
         { id: 'knot', label: 'Leave the knot, and carve round it', says: 'The knot was the hard part. You go all round it like a river round a stone. “I should have planed that off,” says Luo Diao, and goes home, and next day there is a post in the market with a knot in it.' },
       ] },
     ],
@@ -300,7 +319,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     parts: [{ is: 'choose', says: 'The cord is as long as your arm, and still damp from the dye.', options: [
       { id: 'self', label: 'For yourself', says: '“Good,” she says. “The ones who say that they do not need it are the ones that I have to go and take down.” She ties it low, where you will be able to reach it if you come back on your knees.' },
       { id: 'other', label: 'For somebody still in there', says: 'She does not ask who. She takes you round to the far side of the tree, the side toward the wood, where the cords hang close together. “These we do up in a bow,” she says. “So that it is easy for them, if their hands are cold.”' },
-      { id: 'untie', label: 'Untie one that has hung too long', says: 'You choose one that is nearly white. It comes undone at a touch. Mrs Jie looks at it for some time. “I know that knot,” she says. “He has the melon stall at Reedmere. He has been back for thirty years. Wait until I see him.”' },
+      { id: 'untie', label: 'Untie one that has hung too long', says: 'You choose one that is nearly white. It comes undone at a touch. Mrs Jie holds it up to the light. “I know that knot,” she says. “He has the melon stall at Reedmere. He has been back for thirty years. Wait until I see him.”' },
     ] }],
   },
   {
@@ -310,6 +329,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       at('fern', 'A bent fern, bending back. She came by just before you. So did something else.'), at('bark', 'There is hair in the bark, grey, at the height of your chin. You look up at how high your chin is.'), at('mud', 'She is squatting beside a puddle. It is still filling up, from the edges, in the shape of a foot.'), at('ridge', 'She points with one finger, and lies down.'),
     ], spoilt: { strayed: 'You followed a very interesting trail. It was yours. Go back to the fern.' } }],
     end: 'Below you the whole herd goes by, calves on the inside, and one very old cow at the back whom all the rest are waiting for without letting her see it. “Thirty-four,” says Nan Ju. After supper, since it has been a good day, she adds: “And one on the way.”',
+    later: { asks: ['Nan Ju looks at your boots, and nods, and goes. There is a fern moving.'], ends: [
+      'The herd goes by below you. Nan Ju counts on her fingers, runs out of them, and borrows yours.',
+      'No herd today. A tiger crosses the stream, stops in the middle to drink, and goes on. Nan Ju does not breathe until it has gone. Then she says, “Well.”',
+      'The old cow comes last again. This time she stands and looks straight up at the two of you. Nan Ju lifts one hand, about as high as her belt.',
+    ] },
   },
   {
     id: `${L}:cordsEnd.trophy`, title: 'You were there', land: L,
@@ -328,7 +352,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
   // ---- The Gallery of Hands
   {
     id: `${L}:galleryOfHands.light`, title: 'From the side', land: L, gives: { insight: 'painting' },
-    asks: ['By the trail is a boulder with a hand on it, in red. It is pointing, if a hand can be said to point, at a bank of ferns. Behind the ferns the air is cold. You hold up a light and see some brown stains and a good deal of rock. Then your arm gets tired, and you let the lantern down.'],
+    asks: ['By the trail is a boulder with a hand on it, in red. It is pointing, if a hand can be said to point, at a bank of ferns. Behind the ferns the air is cold. You hold up a light and see some brown stains and a lot of rock. Then your arm gets tired, and you let the lantern down.'],
     parts: [{ is: 'marks', says: 'Hold it low, and from the side.', inOrder: true, holding: 'lantern', marks: [
       at('room1', 'The rock has a belly, and the belly is a tusker’s. You move the light. She lowers her head. You move it on, and she charges, and you see which foot she leads with.'),
       at('room2', 'A tiger is lying along a crack. There is one place where he can be seen and one where he cannot, and they are a hand’s width apart. Whoever painted this had been the hand’s width away.'),
@@ -342,7 +366,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     parts: [{ is: 'choose', says: 'There is some of the red left, in a hollow of the rock.', options: [
       { id: 'hand', label: 'Put your own hand beside it', says: 'It is cold, and then it is there. Yours has a scar that shows. You wonder who will hold a lamp to it, and from which side.' },
       { id: 'grass', label: 'Paint in some grass, where it stands', says: 'You are no painter. It is seven strokes, and two of them are too long. But it had been standing on nothing for four thousand years, and now it is standing somewhere.' },
-      { id: 'dark', label: 'Put out the light, and sit a while', says: 'You had thought that it would be black. There is a very little light in the white clay, or in your eyes. You could not swear that it stays in the same place.' },
+      { id: 'dark', label: 'Put out the light, and sit a while', says: 'It is not all black. There is a very little light in the white clay, or in your eyes. You could not swear that it stays in the same place.' },
     ] }],
   },
 
@@ -376,6 +400,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
       { id: 'web', label: 'A spider’s web', tell: 'It is all corners. In one of them hangs a drop of water, which has not fallen yet.' },
     ] }],
     end: 'It goes into the good tin, wrapped in a bean leaf. The tin rattles as the smallest one carries it off. He has to be stopped from telling the road about it.',
+    later: { asks: ['There is a place kept at the end of the row, and somebody has drawn round your feet there with a stick. “We have not looked at any without you,” says the second eldest. “Only at some.”'], ends: [
+      'It goes into the good tin. The smallest one asks to have it out again, to say good night to it.',
+      '“I said so,” says the eldest, who had said something else.',
+      'Grandmother Po holds it to the sun herself, for a long time, and gives it back without a word. Then she counts the children.',
+    ] },
   },
   {
     id: `${L}:honeyglassBank.seed`, title: 'It might still grow', land: L, keep: { plant: 'two halves of an amber drop', whole: 'an amber drop with a seed in it', youngest: 'a gnat, half, in amber' }, use: {
@@ -417,19 +446,19 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     id: `${L}:barrowOfTheWoodsBride.threads`, title: 'Four threads', land: L,
     asks: ['She married the oldest tree in the wood. She was a weaver, from down by the river. By his clock they had an afternoon together, and by hers it was nine hundred years. In the first room of the mound stands her loom, and it is moving, very gently, like somebody rocking a cradle with one foot. There is one row to go. It wants four threads, and four pegs beside it are empty.'],
     parts: [
-      { is: 'marks', says: 'Each peg has a scrap of its own colour left on it: gold, white, red, green.', holding: 'threads', marks: [
+      { is: 'marks', says: 'Each peg has a scrap of its own colour left on it. The gold is bark fibre, as in the old trunk at the Silent Sawyard. The white is from a horse, and there are horses at the tents. The red can only be Mrs Jie’s, at Cord’s End. The green is moss, and wet: the Swallowing Green.', holding: 'threads', marks: [
         at('gold', 'The silent sawyard. In the bark of the thirteenth trunk is a fibre like gold wire. It lets go when you ask.'),
         at('white', 'The tents. A white mare has been rubbing her neck on the hitching rail, and has left you more than enough.'),
         at('red', 'Cord’s End. Mrs Jie cuts it without asking what it is for, and then asks what it is for, and then cuts it again, longer.'),
         at('green', 'The Swallowing Green. You draw out one strand of moss, and it goes on coming.'),
       ] },
-      { is: 'marks', says: 'Hang them on the pegs.', marks: [at('pegs', 'The loom has stopped rocking. You can tell when a room is holding its breath.')] },
+      { is: 'marks', says: 'Hang them on the pegs.', marks: [at('pegs', 'The loom has stopped rocking. The bench in front of it stands a little further out than it did.')] },
     ],
   },
   {
     id: `${L}:barrowOfTheWoodsBride.weave`, title: 'The missing row', land: L, keep: 'the pattern of a robe, green over gold', use: { is: 'map', place: 'cloudpiercer:quSilkCourt', name: 'The Qu Silk Court' }, when: { done: [`${L}:barrowOfTheWoodsBride.threads`] },
     asks: ['She wove it all in, row on row. The gold is him, and he comes first, because he was there first. Then the white: that is winter. Red is herself, coming up through the snow in her red shoes. Green is everything afterwards. And every row that she made ends as it began.'],
-    parts: [{ is: 'solve', says: 'You sit down on her bench. Your feet find the pedals by themselves.', right: ['gold', 'white', 'red', 'green', 'gold'], wrong: 'The shuttle comes back, politely, and the thread with it, wound up again.', turns: [{ id: 'white', label: 'White' }, { id: 'green', label: 'Green' }, { id: 'gold', label: 'Gold' }, { id: 'red', label: 'Red' }] }],
+    parts: [{ is: 'solve', says: 'You sit down on her bench. Your feet find the pedals by themselves.', right: ['gold', 'white', 'red', 'green', 'gold'], wrong: 'The shuttle comes back, and the thread with it, wound up again. Begin with him.', turns: [{ id: 'white', label: 'White' }, { id: 'green', label: 'Green' }, { id: 'gold', label: 'Gold' }, { id: 'red', label: 'Red' }] }],
     end: 'The loom beats once, and does not beat again. In the quiet you hear a creak at the back of the room, where a root as thick as you are is drawing in its knees.',
   },
   {
@@ -448,18 +477,23 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, holding: 'rope', marks: [
       { id: 'brace' }, { id: 'lower', after: 15, says: 'She goes over backwards, with a basket on her arm, as another person might go down to the shop.' }, { id: 'hold', after: 30, says: 'The rope sings a little. Something small and furious has found your ear. You do not wave.' }, { id: 'haul', after: 10 },
     ], spoilt: { lost: 'The rope ran, and stopped: the elder boy had put his foot on it. He has done that before. “Again,” says a voice from below, in no very good temper.' } }],
-    end: 'First comes the basket, and then she does. She has nineteen stings and she counts them like change. “Nobody has held it that still since their father,” she says, and gives you the end piece.',
+    end: 'First comes the basket, and then she does. She has fourteen stings and she counts them like change. “Nobody has held it that still since their father,” she says, and gives you the end piece.',
   },
   {
     id: `${L}:honeyHunters.smoke`, title: 'Down with the smoke', land: L, pay: { itemId: 'fate_thread' }, again: true, when: { hours: [6, 12], done: [`${L}:honeyHunters.rope`] },
     asks: ['Today it is you who goes over. They tie you in with a knot that has no name, and hang a pot of wet leaves on your belt, smoking. “Smoke them, and wait, and say thank you, and cut,” says Yan Shan. “Not more than half. They have a winter as well.”'],
     parts: [{ is: 'marks', inOrder: true, within: 90, holding: 'smokePot', marks: [{ id: 'over' }, { id: 'smoke' }, at('thank', 'You say thank you. It feels foolish, and then the whole black curtain of them shifts to one side, all together, and there is the gold.'), { id: 'cut' }, { id: 'up' }] }],
     end: 'You are up, and you find that you cannot let go of the rope. The younger boy undoes your fingers for you, one after another, and tells you the name of each finger, which he has only just learned.',
+    later: { asks: ['“You,” says Yan Shan, and holds out the knot. It is another comb, a little further along. “Smoke, wait, say thank you, cut. And half!”'], ends: [
+      'You are up. The elder boy takes his foot off the rope and looks at the view.',
+      'Four stings. Yan Shan takes them out with her thumbnail and tells you what each was for.',
+      'The basket comes up, and you after it. The younger boy has prayed for both, he says, and the basket was easier.',
+    ] },
   },
   {
     id: `${L}:honeyHunters.comb`, title: 'His share', land: L, when: { done: [`${L}:honeyHunters.rope`, `${L}:rootSagesTree.birds`] },
     asks: ['“One comb out of nine we leave under the quiet tree,” says Yan Shan. “My mother did, and hers did. We have never seen anybody. But it is always gone, and the leaf has been folded up.” She has it ready, in a dock leaf. “You know where it is. We only ever know where it is not.”'],
-    parts: [{ is: 'marks', inOrder: true, holding: 'comb', marks: [at('tree', 'You set it down at the foot of the door. The bark there is as warm as a cat.'), { id: 'wait', after: 30, says: 'An arm comes out. It takes quite some time. It has moss on it as far as the elbow, and one finger is held out in front, and has honey on it already.' }] }],
+    parts: [{ is: 'marks', inOrder: true, holding: 'comb', marks: [at('tree', 'You set it down at the foot of the door. The bark there is as warm as a cat.'), { id: 'wait', after: 30, says: 'An arm comes out, slowly. It has moss on it as far as the elbow, and one finger is held out in front, and has honey on it already.' }] }],
     end: '“Tell,” says the Root Sage. You wait. You have become good at that. “Her,” he says. And when the sun has gone round to the other side of the trunk: “More.”',
   },
 
@@ -469,6 +503,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     asks: ['Hao San is nineteen. She has beaten both her sisters, two uncles and a naval captain. She turns the bucket over, sits down on it, and pushes a knife across the table to you, handle first. “Twist,” she says, “do not stab. Everyone stabs. We have a bandage drawer.”'],
     parts: [{ is: 'marks', inOrder: true, within: 25, holding: 'oysterKnife', marks: marks('oyster1', 'oyster2', 'oyster3', 'oyster4', 'oyster5', 'oyster6', 'oyster7', 'oyster8') }],
     end: 'You lay down the knife, and so does she, and the eldest sister leans over and counts the shells aloud. “Eight,” she says, “and eight.” It is quiet in the shed. A gull stops. Hao San takes the ribbon out of her hair, ties her sleeves back with it, and turns over a second bucket.',
+    later: { asks: ['There are two buckets out. Hao San has tied her sleeves back already. “Best of today,” she says, and pushes the knife across.'], ends: [
+      '“Nine,” says the eldest sister, “and nine.” Hao San counts them again herself. She counts yours twice.',
+      'She has you by half an oyster. There is a long argument about whether there can be half an oyster. Hao Er eats it.',
+      'You put down the knife first. “Hm!” says Hao San. It is the nicest thing that she has said to anyone since the captain.',
+    ] },
   },
   {
     id: `${L}:oysterRacks.pearl`, title: 'Something to be getting on with', land: L, keep: { sand: 'a white pearl, round as a full stop', shell: 'a pearl with a grey side and a pink side', word: 'a crooked pearl that you will not explain' }, use: {

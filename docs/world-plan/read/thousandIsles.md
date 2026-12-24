@@ -36,7 +36,7 @@ She is in charge. She says that there is nothing to be in charge of.
 There is a baker in the store, behind the sacks. He has been there for a week, and the crew has never eaten so well. He signed for his brother’s debt, and the brother died of being pleased about it. Now it is his. “Du Zhanhun is sitting on the beach,” says Skipper Hei. “He is not hiding. He never does. He has brought a cushion. He says that he only collects from the living, and he can wait.”
 
 1. Hear both of them.
-   - “I would pay it,” says the baker. “I have worked it out. I should have to bake every night until I am two hundred and six.” He is putting something in a cloth while he talks. It is a bun. “Would you take him that? He looks cold.”
+   - “I would pay it,” says the baker. “I have worked it out. I should have to bake every night until I am a hundred and ninety.” He is putting something in a cloth while he talks. It is a bun. “Would you take him that? He looks cold.”
    - Du Zhanhun eats the bun, all of it, down to the last crumb on his glove. “I take no pleasure in this one,” he says. “It is written down, and so I am here. If it were written down otherwise, I should be somewhere else.”
 2. The tide is right for another hour.
    - **Hoot twice, and let the boat go.** It goes. Du Zhanhun looks at the water, exactly there. “I did not see that,” he says. “I am looking at it, and I do not see it.” He folds up the cushion. In the spring a crumb of something very good arrives from the Isles, in a letter with no name.
@@ -56,10 +56,14 @@ He has the bow oar, and speaks only on land.
 
 They are one short for the stern oar. “You put it in like a spoon into a sleeping man’s soup,” whispers Hai Er, “and you pull, and you take it out before he notices. And you do not talk to them. They will want to tell you all about it. Let them do it over there, where they can be loud.”
 
-   - The guard boat goes by, so near that you can smell its supper. A small child in the bows puts her own hand over her own mouth.
-   - *If it goes wrong:* Splash. Everyone in the boat looks at you, nine people and a hen. You lie flat for as long as it takes, and drift home on the tide. Again.
+   - The guard boat goes by, so near that you can smell its supper. In your own boat nobody breathes.
+   - *If it goes wrong:* Splash. Everyone in the boat looks at you. You lie flat for as long as it takes, and drift home on the tide. Again.
 
 *At the end:* At Keelrest they step out on to the slip one by one. They stand about a bit. Then the child asks in a perfectly ordinary voice whether there is anything to eat, and they all start to laugh, and cannot stop.
+
+*From the second time on, first:* “Stern oar,” says Hai Er, and that is the last word that you will get out of him until morning. There are people in the boat already, sitting very straight, with bundles.
+
+*And at the end, by the day:* At Keelrest a man gets out and stands on the slip with his hat in his hands. He asks whom he has to ask. Nobody, they tell him. He asks again. / Two sisters get out, who have not looked at each other the whole way over. On the slip one of them says, “You brought the CLOCK?” / An old woman counts her children on to the slip, and then counts them again, and then she counts you. / They go up the slip in the dark. After a while there is a light in one of the sheds, and somebody is asking what size their feet are.
 
 *Gives:* 12 spirit stones.
 
@@ -102,10 +106,14 @@ He builds them, and does not like boats to leave.
 
 You go along the seams with a mallet and listen. A tight one says “tock”. A loose one says “tuck”. You drive some hemp in there until it comes round to the other opinion. “She will be twenty years out there with people in her,” says Shipwright Gong. “They will never think about you once. That is how you know you did it right.”
 
-   - Under the keel somebody has written “hello” in chalk. It will be under water by the new moon. You write “hello” back.
+   - Under the keel there are words in chalk, where nobody will read them but fish. You add one of your own.
    - *If it goes wrong:* “Tuck,” says a voice behind you. It is Nail, who is six. She points. You go back to the bow.
 
 *At the end:* Gong walks along her with his palm on the planks, as one does with a horse. He stops once. Then he goes on. It was only that he likes that plank.
+
+*From the second time on, first:* There is a new row of chalk marks along the hull. “She talks a bit today, on the left,” says Shipwright Gong, and gives you the mallet.
+
+*And at the end, by the day:* Gong walks along her with his palm on the planks. “Tock,” he says at the end, quietly, to her and not to you. / There is rice, and you eat it sitting under her, in the shade, with nine other people and their mallets. Nobody talks. Everybody is still listening. / Nail goes along after you with her ear to the planks. She holds up one finger, thinks, and puts it down again.
 
 *Gives:* 1 Wayfarer’s Rice.
 
@@ -123,7 +131,7 @@ You go along the seams with a mallet and listen. A tight one says “tock”. A 
 3. “Last one. She is old. She leaks. What do you do with her?”
    - **Mend her.** “Then I shall put her together so that one can take her apart,” says Gong. “It is slower, and it is dearer, and I am only telling you because I am not going to charge you for it.” He holds out his hand. It is full of splinters.
    - **Turn her over, and live under her.** Gong looks up. “My father did that,” he says. “I was born in one.” He goes to the back of the shed, to a stack that he has never let anybody touch, and draws out a plank.
-   - **Give her to somebody who can.** “Good,” says Gong. “Then I need not think about only you.” You have the feeling that at that moment she got a good deal prettier.
+   - **Give her to somebody who can.** “Good,” says Gong. “Then I need not think about only you.” He gets up and fetches the good varnish.
 
 *Gives:* a boat of your own.
 
@@ -195,14 +203,14 @@ She is six, and hears “tuck” through a wall.
 *Sit down by the water.*
 
 - Tar, sawdust, and the smell of dinner. Somebody is singing in one shed and somebody else in the next, and the mallets are keeping time for both.
-- *Sitting here:* The water comes up to where the ships go in, and has a look. It has carried all of them. It is quite ready for the next.
+- *Sitting here:* A mallet stops. Somebody says “tuck”, in a small clear voice, and it starts again.
 
 ### The shrine of unlaunched boats
 
 *Look at the shelf.*
 
 - Forty little boats, no longer than your finger. There is a saucer of sea water in front of them. It is changed every day.
-- *If you chose “Put it in the water” in “The unlaunched”:* There are thirty-nine little boats. The others have been moved up, so that it does not look like a gap. It looks like a gap that has been waved to.
+- *If you chose “Put it in the water” in “The unlaunched”:* There are thirty-nine little boats. The others have been moved up, so that it does not look like a gap.
 
 ### A mooring
 
@@ -311,7 +319,7 @@ You wind the felt round your oars. On the inside there is something written, ver
 
 - Ninety oars on the wall, and on each blade a name. A cook. A judge. “The girl with the cat.” “The cat.”
 - *After “An oar for Granny Pan”:* Eighty-nine, and one more in new paint. They have spelt you right. They must have asked somebody.
-- *Sitting here:* Ninety people got away, and never found out from whom to have it back. Nothing here is owed. You can feel it like a window open somewhere.
+- *Sitting here:* It smells of felt and old varnish. Somebody comes in with a lamp, sees you, and goes out again, and you hear neither the one nor the other.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -324,7 +332,7 @@ Owner: [ ] yes  [ ] changes:
 *Look for the lock.*
 
 - It is a round stone door, low down, where the tide only just lets go of it. In the middle there is a hole shaped like a key, but big enough for an arm. / Over it a ship with nine sails is cut into the rock. There is a school somewhere in the Isles that has the same one over its gate.
-- *Once you have brought out what you kept from “From pupil to pilot”:* The door stands open. The sea goes up to the sill, looks in, and thinks better of it.
+- *Once you have brought out what you kept from “From pupil to pilot”:* The door stands open. The sea comes up as far as the sill, and there it stops.
 
 ### The lock room
 
@@ -334,7 +342,7 @@ Owner: [ ] yes  [ ] changes:
 
 **The lock room** (from Core Formation, only once)
 
-The sea door shuts behind you without unkindness. You are in a stone room with three sluices and three doors, one over another. The navigator did not believe in locks that keep people out. He believed in people who can wait for the water.
+The sea door shuts behind you. You are in a stone room with three sluices and three doors, one over another. The navigator did not believe in locks that keep people out. He believed in people who can wait for the water.
 
 On the wall: “High water lifts the boat. Half water frees the chain. No water shows the way. A sailor boards, casts off, and only then looks where he is going.”
 
@@ -360,7 +368,7 @@ Which one do you pull? (2 tries, another answer each day)
    - **Halyard:** The dust lies on six of them like fur. On the halyard it lies like fur too, apart from one place, at the height of a hand.
    - **Jib sheet:** You breathe on them. Six swing. The jib sheet does not. There is something on the other end of it that weighs a good deal.
    - **Bell rope:** Six have a proper end, whipped with thread. The bell rope has been cut, with an axe, at one blow. You would not do that to a bell.
-   - *If it goes wrong:* DONG. It goes on for some time. When it is over the room seems to be waiting politely for you to have another go.
+   - *If it goes wrong:* DONG. You can feel it in your teeth. All the ropes swing, and slowly hang still again.
 
 *At the end:* It comes down easily, hand over hand, as if somebody were hauling at the other side. A wall goes up. Behind it is water, quite still, and a boat with a man in it.
 
@@ -423,7 +431,7 @@ The ferryman’s. She has put out two cups.
 She washes and you dry, or the other way about. There are a great many cups for somebody who has only two. They are from everybody. “That one was a prince,” she says. “He did not stay either.”
 
    - “That one went off to find out what the sea is made of. That one wanted to live for ever. He may be doing so. He never writes.”
-   - “That is my grandson’s. He rows people over. He never says a word about me to anybody. He is ashamed. It is not of me. It is because he has not been here since the plums.”
+   - “That is my grandson’s. He rows people over. He never says a word about me to anybody. He is ashamed, because he has not been here since the plums.”
 
 *At the end:* You put the last one on the shelf. She takes it down again and gives it to you. “You had better have that one,” she says. “It has got your name on it.” It has not. But there is a chip on the rim now, just where your thumb goes, and you could swear that it is an old one.
 
@@ -437,7 +445,7 @@ She washes and you dry, or the other way about. There are a great many cups for 
 
 - There is a saucer on it. The saucer is empty and has been licked.
 - *After 5 days of speaking with Grandmother:* There are two saucers on it.
-- *Sitting here:* Nobody knows that you are here. It is not on the map. You could go, or you could stay. There is nothing on the other side of either.
+- *Sitting here:* The step is warm. In the house behind you a kettle lid has begun to rattle, and nobody gets up.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -490,7 +498,7 @@ It is a good tower. The lens has not a scratch on it. There is a bed with the bl
 
 - You are in it eleven times, upside down. There is a clean cloth folded over the rail. He polished it every day.
 - *After “A keeper”:* It burns, and goes round, and lies for a moment on each of the isles in turn, like a hand on a row of heads.
-- *Sitting here:* It turns behind you, warm on your back, then not, then warm. It takes no notice of whether anybody is looking. One could learn that from it.
+- *Sitting here:* The rail is cold and the glass is clean. Far below a wave breaks on the reef, and you see it before you hear it.
 
 **Whether it should burn** (from Core Formation, 16:00 to 22:00, after “The keeper’s diary”, only once)
 
@@ -499,7 +507,7 @@ You bring the oil out yourself this time, from Pearlhaven, enough for a year. Th
 1. Up to the lamp room. It is a hundred and eight steps.
    - *If it goes wrong:* It runs down a hundred and eight steps and out at the door, very handsomely. Start again from the boat, and mind how you walk.
 2. It is getting dark. There is the match, still in its dish.
-   - **Light it.** The beam goes out over the water, and round, and strikes on the reef. It is not half a mile off. All along the shore of Pearlhaven doors are opening. They come out and stand there with their hands over their mouths. In the morning somebody has rowed out a basket of eggs.
+   - **Light it.** The beam goes out over the water, and round, and strikes on the reef. It is so near that you can see the weed on it. All along the shore of Pearlhaven doors are opening. They come out and stand there with their hands over their mouths. In the morning somebody has rowed out a basket of eggs.
    - **Light it with his can first.** It burns for one night: that is what it was for. You sit up with it. Toward midnight it clouds over. You read the eleven names aloud, and after each of them the light goes by. When his can is empty you fill the lamp from yours, and it never so much as flickers.
    - **Leave it dark until there is somebody here.** A lamp with nobody in it is a promise that no one has made. You fill it, and trim it, and turn the blanket down again. You take the matches with you, so that whoever comes will have to be given them.
 
@@ -542,6 +550,10 @@ Twenty boats tied together with old rope, a plank here and there, and a swell. T
    - *If it goes wrong:* You are in the sea between a boat of silk and a boat of goats. A goat looks over the side. They fish you out with the hook they keep for it, which is worn. Begin again.
 
 *At the end:* The cook has your bowl ready. He had it ready when you left the goats. “I bet my wife a spoon on you,” he says, and gets out a second one.
+
+*From the second time on, first:* They have tied up in another order tonight, so nothing is where it was. “Dry feet, or no soup,” says Sister Qiong. “The goats are in the middle this time.”
+
+*And at the end, by the day:* Fat Zhao has your bowl ready. “She had her spoon on you tonight,” he says, and points at his wife with the ladle. “So I have lost again.” / You sit down with dry feet. Behind you there is a splash, and everybody lifts a bowl to whoever it was. / The soup is hot. A goat has followed you across, all the way, and has dry feet as well. It gets a bowl.
 
 *Gives:* 1 Spirit Inkstick.
 
@@ -652,7 +664,7 @@ There are nine pillars of rock with the sea in between, each a bit further from 
 
 1. Go out to it again.
 2. It is small and green, and the rope has been held by a great many people.
-   - **Ring it.** It is not a loud bell. It goes on for much longer than you would think, over the water, from isle to isle, and people look up from what they are doing. By the time that it is quite over you have stopped being sorry that it would be.
+   - **Ring it.** It is not a loud bell. It goes on for much longer than you would think, over the water, from isle to isle, and people look up from what they are doing. When it is quite over you see that the coach is sitting down. Nobody has ever seen him do that.
    - **Leave it for another day.** You put your hand on it, so that it knows you, and go back. “Well?” shouts Coach Tan Lu. “Later,” you call. He nods for so long that he nearly falls off. There are forty-one people going about in the world with a ring of that bell in their pocket. He knows all of them.
 
 ### The shelter
@@ -675,8 +687,8 @@ He is in the middle of the speech. His toes, you now see, are holding on to the 
 
 *Look at it from here.*
 
-- It is a small green bell, a long way off, and the wind is trying to ring it. It has been trying for a long time.
-- *If you chose “Ring it” in “Once”:* It is a small green bell a long way off. When the wind gets at it you can hear it in your teeth. It is still thinking of that note.
+- It is a small green bell, a long way off. The wind moves the rope about and never quite manages to ring it.
+- *If you chose “Ring it” in “Once”:* It is a small green bell a long way off. When the wind gets at it you can hear it in your teeth.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -688,7 +700,7 @@ An islet and four stacks. Core Formation.
 
 He counts them. He is never quite sure. *05:00 to 21:00.*
 
-- *First:* Four hundred and six, four hundred and seven, four hundred and good morning. One. Two.
+- *First:* Four hundred and eleven, four hundred and twelve, four hundred and good morning. One. Two.
 - *After 2 days of speaking with Uncle Shu:* Hang your sword on the nail. They do not mind it. I mind it. I once saw a man wave one, to make a point, and it rained eggs.
 - *After “The number for the Board”:* The one with the bent tail has got chicks. I have not put them down. I told her, ‘I did not see that.’ She looked straight at me. She brought me a fish.
 - **How long have you been counting?** *(after “The number for the Board”)* Thirty-three years. I came for one summer, for the Board. The first number that I got was a true one. I had it in an envelope. Then I read what they would do with it.
@@ -697,10 +709,14 @@ He counts them. He is never quite sure. *05:00 to 21:00.*
 
 “If one goes up they all go up,” whispers Uncle Shu, “and when they all go up the eggs get cold, and I lose my place.” You go on your hands and knees, with your collar turned up, and you do not think about fish. They always know. He wants the fallen feathers from the far ledge. There is a fan maker in the school who pays for them.
 
-   - One of them has seen you. It puts its head on one side. You put yours on one side. It seems to feel that that is reasonable.
+   - One of them has seen you. It puts its head on one side. You put yours on one side. That seems to settle it.
    - *If it goes wrong:* You stood up. There is a sound like the end of the world, and then no sky. Uncle Shu sits down where he is and waits. “Four thousand and six,” he says sadly. “I had got to four thousand and six.”
 
 *At the end:* There is a feather in your hair that you did not pick up. Uncle Shu says to leave it. They do that sometimes. He does not know what it means, and he has got nine of them.
+
+*From the second time on, first:* “On the ground,” whispers Uncle Shu, and gets down there himself to show you. There are more feathers on the far ledge. He has lost his place already, and it was not you.
+
+*And at the end, by the day:* All of them are still sitting. Uncle Shu ties up the feathers by size, and moves his lips the whole time. “Three thousand and twelve,” he says. “Do not speak to me.” / One of the birds has walked back behind you the whole way. Uncle Shu gives it a severe look and puts it down as one. / There is an egg in your collar. The two of you take it back, on your stomachs, and its mother does not even look round.
 
 *Gives:* 13 spirit stones.
 
@@ -726,7 +742,7 @@ Each year he sends the Harbour Board a number. Each year it is nine thousand, ni
 *Lie down in the grass.*
 
 - All the ledges are full, and they are all talking, and in all of it there is not one that has lost her own egg. You lie there and try to work out how.
-- *Sitting here:* The wind has ten thousand of them on its back and does not feel a thing. After a while it has you too.
+- *Sitting here:* One of them lands beside your ear, says something short, and begins to put your hair in order.
 
 ### A nail by the door of the hut
 
@@ -751,9 +767,9 @@ Tidal cave 70 m deep. Core Formation.
 
 There is a hole in the rock at low water, and the sea goes in at it and comes out again. In, out. It is slower than you, and does not vary at all. When it goes out you go in. When it comes back you had better be standing on something.
 
-   - It comes in after you, up to your knees, and stops, and leaves again. It leaves so politely that you nearly thank it.
-   - It is quite dark here. You cannot see it. You find that you do not need to: you breathe out, and there it goes.
-   - *If it goes wrong:* You went when you were ready, and it was not. You are breathed out: that is the only word for it. You lie on the rocks outside like something that has been said. Begin again.
+   - It comes in after you, up to your knees, and stops, and leaves again. The gravel rattles after it.
+   - It is quite dark here. You cannot see the water. You breathe out, and there it goes.
+   - *If it goes wrong:* You went when you were ready, and it was not. You are breathed out, and lie on the rocks outside with weed in your mouth. Go in when it goes out. Begin again.
 
 *At the end:* The last chamber is dry. The air in it is moved to and fro, a very little, by nothing that you can see. You stand in the middle, going to and fro.
 
@@ -765,7 +781,7 @@ There is a hole in the rock at low water, and the sea goes in at it and comes ou
 
 - *Before that:* There is a dry sound at the end of it, a long way in, as if there were a room there.
 - It is dry. There is a hollow in the floor where a good many people have sat, one after another, with a very long time in between.
-- *Sitting here:* The sea comes up to the door, and goes, and comes. You need not do anything about it. It has been doing this without you, and now it is doing it with you.
+- *Sitting here:* The hollow in the floor fits you. The sea comes up to the door, and goes, and the flame of your lamp leans after it.
 
 **Writing on the last wall** (from Core Formation, after “As it breathes out”, only once)
 
@@ -776,7 +792,7 @@ There are four lines on the wall. They are cut at different heights, and by diff
    - “It is not the sea. I have been on the Island That Breathes, and it is the same breath. They are a day’s sail apart. Whoever it is must be very long.”
    - The fourth line is at the top. It is a single stroke, going up a bit, and down a bit. You look at it for a while, and then you see that your own chest is doing it.
 
-*At the end:* You go out when it does. In the sun everything goes on as before, but there is a good deal more room between things.
+*At the end:* You go out when it does. In the sun a gull shouts. You hear the whole of it, and then the quiet at the end of it.
 
 *Kept:* a breath, four lines long.
 
@@ -909,10 +925,14 @@ Ten pupils in one boat, and one of them has to steer. Old Master Bo sits in the 
 
    - All of them wish to go to the left of it, apart from one, who is right. She says so very quietly. You put her at the helm.
    - Two are being sick, in step.
-   - You count. Eleven. You count again. It is a seal. It has sat down between the two smallest and is looking straight ahead.
+   - You count. Eleven. One of them is a seal from these rocks, who likes to sit between the two smallest and look straight ahead.
    - *If it goes wrong:* Nine. You go back. He is sitting on the second rock, and is quite cheerful. He says that he had wanted to see how long it would take. Begin again from the jetty.
 
 *At the end:* “All there?” asks the hat. “All there,” you say. The pupils go up the hill talking louder than they came down it. The quiet one stays for a while and looks at her hand.
+
+*From the second time on, first:* Another ten, in the same boat. “I am still not here,” says the hat. “The three rocks. Bring back as many as you took.”
+
+*And at the end, by the day:* “All there?” asks the hat. You say that there is one too many. “He has paid,” says the hat. He means the seal. / The two who were sick go up the hill arm in arm. They have decided to go in for charts. / “All there,” you say. The hat does not answer. The class creeps off the boat on tiptoe, and somebody tucks in his feet.
 
 *Gives:* 16 spirit stones.
 
@@ -941,7 +961,7 @@ Six masters and seventy pupils are afraid of Cook Bing. She has a ladle. She sta
 2. The ladle is quite near.
    - **“A house. It is raining, and I am in it”** Cook Bing says nothing. She turns round, goes into the kitchen and shuts the door. After a time you hear a nose being blown. She comes out again and looks round the hall. “FINALLY,” says Cook Bing. You get a second helping, and so does everyone, whether they want it or not.
    - **“I do not know”** “No,” says Cook Bing. “But you stopped to think.” She moves along to the next. “And you?” The boy puts his whole face into his bowl. “My aunt’s kitchen,” he says, amazed. The ladle has sunk quite low.
-   - **“What is it?”** It would seem that in nineteen years nobody had turned the question round. She lowers the ladle. She sits down. It takes the rest of the evening. There was a boat in it, and a brother, and one particular onion. The masters have moved their chairs nearer, very softly.
+   - **“What is it?”** It would seem that nobody has ever turned the question round. She lowers the ladle. She sits down. It takes the rest of the evening. There was a boat in it, and a brother, and one particular onion. The masters have moved their chairs nearer, very softly.
 
 ### Xun
 
@@ -962,7 +982,7 @@ A pupil. She says very little, and is right.
 *Climb up to the masthead.*
 
 - She has never been in the water. She has been sunk on paper six thousand times. The figurehead has a scarf on. It is somebody’s birthday.
-- *Sitting here:* From up here you can see every way that there is out of the Isles, all at once, and the wind is in none of them more than in another.
+- *Sitting here:* The mast creaks as if she were under way. Down in the yard somebody very small is being untied from another one.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -991,7 +1011,7 @@ An old ferry stands in the rain at dusk with all its lanterns lit. The deck is f
 
 **Bring them in** (from Core Formation, 17:00 to 23:00, when it is rain, after “Tell them the year”, only once)
 
-They cannot see the way: that was the whole trouble. You row in front with a lantern on your stern, and the old ferry comes after you, creaking. It is not far to Pearlhaven. It was never very far. If there is a light out there on the reef tonight you will find it a good deal easier.
+They cannot see the way: that was the whole trouble. You row in front with a lantern on your stern, and the old ferry comes after you, creaking. It is not far to Pearlhaven. It was never very far. If there is a light out there on the reef tonight you will find it easier.
 
    - You go by the reef. Up on the deck it is dead quiet. The boy waves to it, as one does to a dog that has bitten one.
    - They have begun to sing. It is the wrong tune for the words, and always was. You can hear a second lot of voices, and that is from the shore.

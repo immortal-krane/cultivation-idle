@@ -17,13 +17,13 @@ A walled dell, 120 m. Foundation Establishment and up.
 - It stops, one step short of you, and waits, as one does for a cow. After a while it goes round. / Its hat is real, and has been mended with grass. Its hands are worn thin at the finger ends.
 - *After “The gardener’s round”:* It stops one step short of you. It tips its hat. You are almost sure that that was the wind.
 - *If you chose “Wind it as far as it goes” in “The key in its back”:* The path is raked. A stone of the wall has been put back, the wrong way round. The gardener is looking at the next one.
-- *If you chose “Wind it as far as it was used to” in “The key in its back”:* It goes to the sixth bed and home, day after day, and ticks no faster and no slower. It is in no hurry to have been wound.
+- *If you chose “Wind it as far as it was used to” in “The key in its back”:* It goes to the sixth bed and home, day after day, and ticks no faster and no slower.
 - *If you chose “Take out the key, and water them yourself” in “The key in its back”:* It is sitting on the tank with the can on its knees. The bees have taken the hat. When you water the second bed its head turns a very little, to see that you wait the proper time.
 - *Once you have brought out what you kept from “The key in its back”, if you chose “Wind it as far as it goes” in “The key in its back”:* The gardener is at the broken wall, with a stone in its arms. When it sees you it puts the stone down and turns its back, so that you can get at the key. / It is wearing the hat again. It was on the edge of the tank one morning when you came, and by noon it was not.
 
 **The gardener’s round** (from Foundation Establishment, only once)
 
-A wooden gardener with a can goes round six beds, creaking, as it has every day for longer than the wall has been down. Only one of the beds is green. The others are a tangle. It does not seem to have been told.
+A wooden gardener with a can goes round six beds, creaking, as it has every day for longer than the wall has been down. Only one of the beds is green. The others are a tangle.
 
 1. Walk behind it, and see what it does.
    - It walks straight by the first bed. It does not even turn its head.
@@ -62,7 +62,7 @@ The gardener has stopped beside the tank, one foot in the air. It turns its back
 *Sit down on the edge.*
 
 - There is a list cut in the stone, for somebody who might forget. “Second: for the cough. Fourth: for the eyes. Sixth: for her.” / It does not say who she was.
-- *Sitting here:* Everything that is alive in here drinks out of this one tank. You can feel it going out along the roots, and coming back.
+- *Sitting here:* You can hear it running off under the grass, a thin thread of water to each bed. A bee is drinking at the overflow.
 
 ### The sixth bed
 
@@ -107,9 +107,13 @@ The village was not built so much as washed up. “First light, bottom of the be
    - Half a crate, marked “This side up”. It is.
    - Three ribs of something, bolted together. You whistle, and somebody whistles back a long way off, and you both feel rather pleased.
    - A boot. You look about for the other for longer than you meant to.
-   - A cabin door with a brass seven on it. Driftrow will want to know what number it can have.
+   - A cabin door, with its brass number still on. Somebody in Driftrow will have to be that number now.
 
 *At the end:* Zhou walks round the heap and knocks on it. “That is a kitchen,” he says. “And nearly half of a stair.”
+
+*From the second time on, first:* “It blew again,” says Zhou, who is already outside in his trousers. “North end, and look under the weed. I am short of a good straight one.”
+
+*And at the end, by the day:* Zhou walks round it, and knocks. “Shelf,” he says. “Shelf. Shelf. Somebody’s leg.” He means a table’s. / “That has been a house already,” says Zhou, and shows you the nail holes. “Twice.” He is very pleased with it. / He measures the longest piece with his arms, and then stands there with them spread, and asks you to go and open the door for him.
 
 *Gives:* 1 Ironwood.
 
@@ -119,8 +123,8 @@ A frame is built lying down, and then the whole village stands it up at once, on
 
    - “HUP!” Forty people lean back, and a good many bits of ship groan.
    - “HUP!” The man beside you is on his back in the sand. He has lived here all his life.
-   - “HUP!” It comes up all of a piece, and hangs there, thinking, and drops on to its stones with a thud that you feel in your teeth.
-   - *If it goes wrong:* You pulled on the second. The whole frame turns its head to look at you and lies down again. “Now we know,” says Zhou. Everybody spits on their hands.
+   - “HUP!” It comes up all of a piece, and hangs there, and drops on to its stones with a thud that you feel in your teeth.
+   - *If it goes wrong:* You pulled on the second. The whole frame twists, and leans, and lies down again. “Now we know,” says Zhou. Everybody spits on their hands.
 
 *At the end:* They nail a ship’s name over the door before there is a door. You are shown where to put your thumb.
 
@@ -162,7 +166,7 @@ Over each door in Driftrow is the name board of a ship. Haitang is nine, and has
 She walks backwards all day, making rope.
 
 - *First:* Behind me! Is there anybody behind me? There never is. But once there was a goat.
-- *After 2 days of speaking with Sao Mei:* Four miles a day, all of it backwards. I know this place extremely well from the other side.
+- *After 2 days of speaking with Sao Mei:* All day, and all of it backwards! I know this place extremely well from the other side. I know the backs of everybody. You have a thread hanging down, there. No, there. Do not stop, I cannot stop.
 - *Once you have brought out what you kept from “What it is called”, if you chose “Good Knot” in “What it is called”:* He walks the rope with me now, Ruan, on Mondays. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.
 
 ### Granny Seven
@@ -210,7 +214,7 @@ He has not left his ship. The ship is on a hill.
 - *After “The watches”:* The crew all stayed on for a year. Then they said, well, Captain. They come at the new year. They still ask if they may come aboard.
 - *After “At the wheel”:* I dreamed that we were at sea. You had the wheel. I went back to bed.
 - *Once you have brought out what you kept from “Back to the water”:* I have put it in the log, who it was. ‘Met the other party. Civil. No claim.’
-- **Why do you not go down?** A captain leaves last. The cook’s cat is on board somewhere. I have not seen it for nineteen years. But I have not seen it leave.
+- **Why do you not go down?** A captain leaves last. The cook’s cat is on board somewhere. I have not seen it since the second winter. But I have not seen it leave.
 - **Did you see what made the wave?** *(after 2 days of speaking with Captain Lu)* It turned over. Out in the Reach. The way you do in bed when the blanket has slipped off. I do not think that it knew we were there. I have tried to be angry about it, and it is like being angry with a hill.
 - **What is that board under your bunk?** *(once you have brought out what you kept from “A house by lunch”)* It is only her name. I have planed it and painted it. If ever I should have to get off, I mean. Zhou has sent word that he would keep a place for it over a door, and that there is no hurry. I look at it of an evening. Then I put it back.
 
@@ -218,11 +222,15 @@ He has not left his ship. The ship is on a hill.
 
 The ship has been on the hill for twenty-six years, and in that time has not missed a watch. The bell is rung at morning, noon and dusk, and each time the captain looks at the sky, looks at the beans, and says what the weather is doing. “I overslept once,” says Captain Lu. “We hit nothing. But it was luck.”
 
-   - “Fair,” says the captain. It is raining. “Fair for beans,” he says.
-   - “Position?” he asks you. You look about. You say, “On a hill, sir.” He writes it down.
-   - *If it goes wrong:* You rang it late. He says nothing. He goes and looks over the side to see whether anything has happened. Begin the day again tomorrow, or now, if you can find another morning in it.
+   - “Fair,” says the captain, whatever it is doing up there. “Fair for beans.”
+   - “Position?” he asks you. “On a hill, sir.” He writes it down.
+   - *If it goes wrong:* You rang it late. He says nothing. He goes and looks over the side to see whether anything has happened. Begin again at the morning bell.
 
 *At the end:* “All well,” says Captain Lu. He has said so to nobody for twenty-six years. He has to clear his throat.
+
+*From the second time on, first:* The rope of the bell has been left where you can reach it. “You have the watch,” says Captain Lu. He has cleaned his buttons.
+
+*And at the end, by the day:* “All well,” says Captain Lu. The beans have come up a finger’s breadth since the last time, and that goes in the log too. / “All well.” He looks over the side, as always. A goat looks up at him, as always. / “All well,” he says. He goes below, and you hear him tell the cat, in case there is a cat.
 
 *Gives:* 8 spirit stones.
 
@@ -323,7 +331,7 @@ The fishers of the coast leave a covered cup for her on the slip every morning. 
 
 - The tide has never covered it. All round it, at the height of the highest wave, there is a white line. Inside the line lie two dry places, one of them worn deep.
 - *After “The fishers’ tea”:* There are two dry places on the rock. The second of them has begun to wear.
-- *Sitting here:* Whatever you are trying to understand, it is quieter here. She does not mind which it is.
+- *Sitting here:* The rock is wet, and now so are you. She looks at the water, so you look at the water. A crab goes by.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -373,7 +381,7 @@ She cut stones for fifty years. Now she listens to weights.
 - *First:* Give me your hand. No, the other way up. Hm. You have been carrying something heavy, and holding it wrong.
 - *After 2 days of speaking with Fourth Aunt:* They are all in a hurry for the inside of a stone. I used to spend a day on the outside. It is where the stone has been.
 - *After “The one that lies”:* Six weights. One of them is a liar. I have forgotten which! Is it not lovely? Every day!
-- *Once you have brought out what you kept from “The key in its back”, if you chose “Wind it as far as it was used to” in “The key in its back”:* I wound the hall clock last night, and stopped four turns short. This morning it was right. They are all very much surprised. It has been overwound for fifty years, poor thing.
+- *Once you have brought out what you kept from “The key in its back”, if you chose “Wind it as far as it was used to” in “The key in its back”:* I wound the hall clock last night, and stopped four turns short. This morning it was right. They are all very much surprised. It has been overwound for as long as I have known it, poor thing.
 
 **The one that lies** (08:00 to 19:00, once a day)
 
@@ -410,7 +418,7 @@ He guards the strongroom, sitting down.
 
 *Step on to it.*
 
-- The beam goes down, and thinks, and stops. Someone calls out a number across the hall. It is quite a loud voice, and it is a true number.
+- The beam goes down, and swings, and stops. Someone calls out a number across the hall. It is a loud voice, and it is a true number.
 - *After “The widow’s anchor”:* “The same!” calls Madam Tan, without looking up. “Less the worry!”
 
 ### A shelf of stones, cut in half
@@ -476,7 +484,7 @@ It hangs over the hearth. The iron is black, and there is one bright line on it 
    - It is grey, and very quiet, and still so big.
 2. You have the oldest harpoon on the coast in your hand, and it is a good throwing hand now.
    - **Throw it, as far as you can.** It goes in without a splash. A long way out something breathes, twice, a deep one and a light one. Behind you the old man has come out from under the trees. He has not noticed. He is up to his knees.
-   - **Lay it down where the tide will take it.** The first wave turns it over. The second looks at it. The third has it. The Bao stand along the beach in a row, like people who have come to see somebody off.
+   - **Lay it down where the tide will take it.** The first wave turns it over. The second drags it a little way. The third has it. The Bao stand along the beach in a row, like people who have come to see somebody off.
    - **Stand it in the sand, point down.** It stands there like a post for tying up a boat. By the next morning there is a boat. They have built it in one night, the five of them. It is quite small, and has no place on it for a harpoon.
 
 *Kept:* a leviathan scale, worn smooth.
@@ -487,7 +495,7 @@ It hangs over the hearth. The iron is black, and there is one bright line on it 
 
 She had an oar. She keeps the harpoon shed locked.
 
-- *First:* They are all in there, oiled. I do it every spring. You look after a thing properly, or it is just a thing you are ashamed of.
+- *First:* They are all in there, oiled. I do it every spring. No, you may not see. What would you want with a harpoon?
 - *After “What they saw in its eye”:* Thirty years I believed that my brothers had seen a monster. I did not like to spoil it for them.
 
 ### Old Yu
@@ -501,7 +509,7 @@ He married in. He was never told why there is no window.
 
 *Look over it.*
 
-- A harpoon hangs over the hearth, black, longer than two men. There is a clean patch on the wall under it, where people keep not looking.
+- A harpoon hangs over the hearth, black, longer than two men. Nobody in the room looks at it. They have all got very good at going round.
 - *After “Back to the water”:* There are two pegs over the hearth, and nothing on them. Somebody has hung up a string of onions, to begin with.
 
 ### A roof of turf
@@ -530,7 +538,7 @@ They come here to change. One lies in the warm pool and struggles out of its old
 
    - *If it goes wrong:* A head as big as a cart is looking at you from quite near. It does not bite. It breathes out, and you are sitting on the bank, soaked, some way away. Try the first plank again.
 
-*At the end:* It weighs nothing. You hold it up to the sky, and can see the grey through it, and all the small windows where the scales were. When you look round, the guard is watching you. It must have been for some time.
+*At the end:* It weighs nothing. You hold it up to the sky, and can see the grey through it, and all the small windows where the scales were. When you look round, the guard is watching you, all three heads of it.
 
 *Kept:* a sea serpent’s skin, as thin as a page.
 
@@ -623,7 +631,7 @@ It was a year after they struck. The big one had healed. The little one was on t
    - You take out the old ones and lay the new ones in. There is a trick to it. He told you twice: nothing over the eyes.
    - *If it goes wrong:* Some have gone into the surf. That is not so bad, he says: it is the same address. He cuts you fresh ones.
 
-*At the end:* Out past the Reach there is a breath, slow, going up white into the rain. Then another, nearer. You find that you have taken off your hat.
+*At the end:* Out past the Reach there is a breath, slow, going up white into the rain. Then another, nearer. You have taken off your hat.
 
 ### A cradle of whalebone
 
@@ -632,7 +640,7 @@ It was a year after they struck. The big one had healed. The little one was on t
 - *Before that:* The cliff has a hollow sound here, low down, under the water.
 - You could count the ribs. The lashings on the cradle are a harpooner’s: the knot that holds a line to the iron. It does not slip.
 - *After “In his place”:* The flowers are the ones that you brought. They have kept well. It is cold in here, and it may be that somebody very large has been breathing on them.
-- *Sitting here:* The water is outside, holding its breath. It was a short life, and somebody has thought about it every third day since.
+- *Sitting here:* A drop falls, somewhere at the back, and then for a long time no other. The flowers smell of pine.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -656,7 +664,7 @@ Behind the drowned gate there is a street. The lamps are lit. Nine houses stand 
    - The seventh door opens. There is a kitchen, with something still hanging over the hearth, and a calendar on the wall, one leaf for every day.
    - You turn back the leaves. Market. Market. Aunt’s birthday. The last one has no writing on it. Somebody has torn it half way off, and then stopped, as if there had been a knock.
    - Under the last lamp you wait. You ought to need air by now. A leaf from somewhere is hanging in the water, and it is not falling.
-   - *If it goes wrong:* You had to go up. When you have your breath again the lamps are still lit, and all the doors are shut. It is very patient, for a street.
+   - *If it goes wrong:* You had to go up. When you have your breath again the lamps are still lit, and all the doors are shut. Go down and begin at the first lamp.
 
 *At the end:* On the way back the seventh door opens again. Someone has put a key on the step, with wax over it.
 
@@ -664,7 +672,7 @@ Behind the drowned gate there is a street. The lamps are lit. Nine houses stand 
 
 *Kept:* a sealed key.
 
-*It is good for something:* used at leviathanCoast:streetBehindTheGate.cupboard: The wax comes off in one piece. The key turns as if it had been oiled that morning, and the cupboard opens a hand’s breadth, and stops. It would like you to do the rest.
+*It is good for something:* used at leviathanCoast:streetBehindTheGate.cupboard: The wax comes off in one piece. The key turns as if it had been oiled that morning, and the cupboard opens a hand’s breadth, and stops.
 
 ### The last lamp
 
@@ -677,7 +685,7 @@ Behind the drowned gate there is a street. The lamps are lit. Nine houses stand 
 
 *Look at the door.* *Hidden: seen after “Down the street by its lamps”.*
 
-- *Before that:* All the doors are shut. One of them does not look as if it minds you.
+- *Before that:* All the doors are shut. Under one of them there is a line of light.
 - Beside the door is a mark at the height of your hip, and one a bit higher, and one higher still. There is a name at each of them, and an age. The highest is seven.
 
 **The place that is laid** (from Core Formation, after “Down the street by its lamps”, only once)
@@ -790,7 +798,7 @@ The youngest. He swims with a file in his teeth.
 
 - The first post has so many marks that it is thinner in the middle. After that there are fewer at each. You cannot see from here whether there is anything on the twelfth.
 - *If you chose “Say nothing, and finish the name” in “The twelfth post”:* There is one name on the twelfth, and it is clean, and it has both its halves.
-- *Sitting here:* The sea comes, and goes, and takes nothing with it that was yours. You stand as far out as you have ever got.
+- *Sitting here:* The iron is rough with rust. The sea goes out from under your heels, and a child on the bench holds up five fingers.
 
 ### The bench
 
@@ -820,9 +828,13 @@ Gullwatch’s lookout. He used to have knees.
 There is a small blue flame on the tip of every pine. They do not burn. They hiss a little. “That is the quarter of an hour,” says Old Shan. “When it goes out, there it is. The lamp in Gullwatch should be lit before that. I used to run it. I used to have knees.”
 
 (within 150 seconds)
-   - *If it goes wrong:* You took the corner with a good deal of spirit, and the slope with even more. You are not hurt. You are at the bottom of the wrong valley. Begin again from the pines.
+   - *If it goes wrong:* You took the corner fast, and the slope faster. You are not hurt. You are at the bottom of the wrong valley. Begin again from the pines.
 
 *At the end:* You get the shutter open and the wick lit, and out in the dark five little lights turn round, all together, as if somebody had called them by their names.
+
+*From the second time on, first:* The blue is on the pines again. Old Shan has his hand on your back already. “I have counted the boats,” he says. “They are all still out. Go!”
+
+*And at the end, by the day:* The shutter, the wick. Two little lights turn round, and then a third, that had not known which way it was facing. / Somebody has trimmed the wick since the last time, and left a dry cloth on the nail for you. All the boats have turned before the thunder is over. / The lamp catches. Down on the slip people begin to shout names into the rain, and one after another the names shout back. / The last boat takes a long time to turn. When it does there is a dog in the bow of it, barking at the lamp.
 
 *Gives:* 14 spirit stones.
 
@@ -844,7 +856,7 @@ There is a small blue flame on the tip of every pine. They do not burn. They his
 
 - It has a seat worn in between the roots, the shape of one particular old man. He has scratched a line on the trunk for every time. There are thirty-one.
 - *After “Until the first thunder”:* The tallest tree is black down one side now, and has already put out green at the bottom. The third has thirty-two lines on it. The last is at the height of your own shoulder.
-- *Sitting here:* The bark hums against your back. Between the light and the thunder there is a very short time, and everything is in it.
+- *Sitting here:* The bark hums against your back, and your fingers smell of pitch.
 
 Owner: [ ] yes  [ ] changes:
 

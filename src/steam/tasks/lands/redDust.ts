@@ -36,7 +36,7 @@ export const RED_DUST_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'Healer Geng has the lid in her hand. Who gets the broth?', options: [
         { id: 'porter', label: 'The porter', says: 'He sleeps for a day and a half and wakes up in a great deal of pain, very clear in his head. Healer Geng is delighted with him.' },
-        { id: 'girl', label: 'The girl', says: 'She looks into the bowl for some time. “Is this the brown one?” she says. It had been the brown one that gave her the ride on its back at the fair. She has rice.' },
+        { id: 'girl', label: 'The girl', says: 'She looks into the bowl. “Is this the brown one?” she says. The brown one sat on her knee the whole way home from the fair. She has rice.' },
         { id: 'grandfather', label: 'The old man', says: 'He argues until it is cold, and then he drinks all of it, and turns his face to the wall so that nobody need see him enjoy it.' },
       ] },
     ],
@@ -110,6 +110,11 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'paper', label: 'The paper', tell: 'It is lovely paper. It smells of paper. A real one smells of the pocket of a boy who has been told not to lose it.' },
     ] }],
     end: 'He puts it on the rack with the others to dry. There are more of them than there are people here, you notice. Bo Ke has noticed that you have.',
+    later: { asks: ['“I have done another,” says Bo Ke. “One thing wrong in it, as always. It took me until midnight to get everything else right.”'], ends: [
+      'He pegs it up with the others, and holds out his hand to you with the thumb up. It is green to the wrist.',
+      '“Too easy,” says Bo Ke. “I shall have to be wrong in smaller writing.”',
+      'Xiao Jin has been looking over your shoulder. He had said that it was the paper. He always says that it is the paper.',
+    ] },
   },
   {
     id: `${REED}.home`, title: 'Four who might go back', land: L, sub: 'Shu Ran, at the porridge', keep: { walk: 'a leaf of the evening roll, with four names on it', word: 'a letter of thanks from Elder Fang, two lines long', quiet: 'a grey sash, washed' }, use: {
@@ -163,6 +168,11 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['A sack is weighed on the east bank, goes over on the rope, and is weighed on the west. It has never yet been the same sack. The toll is on the difference.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'sack', marks: [at('east', '“Six hundred and four,” says the east bank, and chalks it on the sack.'), { id: 'raft' }, at('west', '“Five hundred and ninety-one,” says the west bank, rubs it out, and chalks that.')], spoilt: { wet: 'Now it weighs six hundred and forty on both sides, and they are both angry with you. Fetch a dry one.' } }],
     end: 'The two weighers look at each other over the water. They have each other’s children to thank for their stones: somebody has been filing bits off both sets since the spring.',
+    later: { asks: ['There is another sack on the east bank, and another toll to be fallen out about.'], ends: [
+      'The two weighers write down two numbers. The carrier pays the one in the middle, and is shouted at from both sides.',
+      'Today there is one pound between them. They both ask for it to be weighed again.',
+      'On the west bank a child is sitting on the big stone, whistling, with a file in her belt.',
+    ] },
   },
   {
     id: `${ROPES}.wedding`, title: 'Why nobody marries across', land: L, sub: 'Brother Heng, at the river temple', when: { hours: [7, 20] },
@@ -187,11 +197,16 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['Once a year the two banks pull against each other across the river. As they do not agree when a year begins, it comes round rather often. The caller on your side has lost her voice, and will do it with her fan.', 'Down is “hold”. Up is “pull”. Shut is “breathe”. She goes: down, shut, up. Down, down, shut, up.'],
     parts: [{ is: 'solve', says: 'Down, shut, up. Then down, down, shut, up.', right: ['hold', 'breathe', 'pull', 'hold', 'hold', 'breathe', 'pull'], wrong: 'You pull while sixty people breathe. The rope takes you a surprising way into the river. They let you begin again, since it was funny.', turns: [{ id: 'pull', label: 'Pull' }, { id: 'hold', label: 'Hold' }, { id: 'breathe', label: 'Breathe' }] }],
     end: 'The other bank is standing in the water up to its belts, all sixty of it, cheering. It turns out that they cheer whoever wins. It is the losing that they argue about.',
+    later: { asks: ['The rope is out again. They have agreed that it is a new year. The caller’s voice is no better, and she has her fan.'], ends: [
+      'The other bank lets go all at once, for a joke, and your whole side sits down. They count it as a win for both.',
+      'A new line is cut in the post, and then somebody goes over and cuts one for the other side, so that nobody need lie awake.',
+      '“Again!” shout the ones in the water. The caller shuts her fan, which means that they are to breathe.',
+    ] },
   },
   {
     id: `${ROPES}.bank`, title: 'The right bank and the wrong one', land: L, keep: { east: 'a blue thread, from the east bank', west: 'a brown thread, from the west bank', rock: 'a wet boot, from the middle' }, use: {
       east: { is: 'show', to: `${L}:twinRopes.ye`, says: '“Blue,” says Old Ye. She looks at your wrist, and goes to the back, and comes out with a stool. She sets it down in front of you with a bang. It has four legs. The whole room turns round to look at it. “For guests from over there,” she says. “I would not have it said that you fell off.”' },
-      west: { is: 'show', to: `${L}:twinRopes.jin`, says: '“Brown,” says Madam Jin. “And walks in at my front door!” You are given the best table, so that everybody can see you, and she puts the dish down in front of you with her own hands. “Carp,” says Madam Jin, between her teeth. It has cost her a good deal. The whole room has stopped chewing.' },
+      west: { is: 'show', to: `${L}:twinRopes.jin`, says: '“Brown,” says Madam Jin. “And walks in at my front door!” You are given the best table, so that everybody can see you, and she puts the dish down in front of you with her own hands. “Carp,” says Madam Jin, between her teeth. The whole room has stopped chewing.' },
       rock: { is: 'opens', at: `${L}:twinRopes.rock`, says: 'You had taken it back to the boy, and he did not want it. His foot has grown. You wedge it upright in the crack at the top of the rock, with a pebble inside, so that the wind will not have it. You could not say what it is for. But when you look back from the bank there is something out there that is at home.' },
     }, when: { done: [`${ROPES}.wedding`, `${ROPES}.freight`] },
     asks: ['You have been here long enough to be asked. Everybody in Twin Ropes wears a thread on the wrist, blue or brown. “It means nothing at all,” says the ferryman, and waits to see which you will take.'],
@@ -230,6 +245,11 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'mapleford' },
     ], spoilt: { ahead: 'You got ahead of the last wagon. It is somewhere behind you, in one piece, looking at something. Go back to the yard: Captain Sheng counts from there.' } }],
     end: '“Five,” says the man at the Mapleford end. He sounds let down. Usually he gets to write something.',
+    later: { asks: ['Five wagons again, and nobody at the back. Captain Sheng does not ask. She points at the place, and gives you a pear for the road.'], ends: [
+      '“Five,” says the man at the Mapleford end. He has ruled a column for the lost ones, and it is empty all the way down.',
+      'The driver of the last wagon has a flower in his hat for you. It is a different one each time, he says. He would like you to look.',
+      '“Five. And you,” says the man at the Mapleford end, and he writes that down, so as to have written something.',
+    ] },
   },
   {
     id: `${ABACUS}.sleeve`, title: 'The rod from the abacus', land: L, sub: 'Captain Sheng, of the escorts', gives: { art: 'cat_dao_hiddenSleeveKnife' }, when: { done: [`${ABACUS}.escort`], hours: [6, 20] },
@@ -242,7 +262,7 @@ export const RED_DUST_TASKS: Task[] = [
   },
   {
     id: `${ABACUS}.lunch`, title: 'Lunch is not a bribe', land: L, sub: 'Wan Ping, head arbiter', when: { hours: [11, 14], done: [`${ABACUS}.mule`] },
-    asks: ['Nobody has eaten with the head arbiter for nine years. If he took so much as a dumpling, somebody would weigh it. He has a table by the north window. There are two chairs at it, because tables are sold like that.'],
+    asks: ['Nobody has eaten with Wan Ping since they made him head arbiter. If he took so much as a dumpling, somebody would weigh it. He has a table by the north window. There are two chairs at it, because tables are sold like that.'],
     parts: [
       { is: 'choose', says: 'You have your own lunch with you. So has he. How do you go about it?', options: [
         { id: 'ask', label: 'Ask whether the other chair is free', says: 'He looks at the chair as if somebody might have been sitting in it all this time.' },
@@ -260,18 +280,28 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['Four hundred jars, and each is given a quarter turn a day, to the left, so that no side of it gets all the sun. “To the left,” says Xiaomai again. “My cousin did a whole row to the right once. We sell it for cleaning windows.”'],
     parts: [{ is: 'marks', inOrder: true, marks: marks('row1', 'row2', 'row3', 'row4', 'row5', 'row6'), spoilt: { right: 'That one went to the right. She makes you turn it three times to the left, and say sorry to it. Begin the round again.' } }],
     end: 'By the last row you have stopped thinking about it. You catch your own cup, at supper, a quarter further round than you left it.',
+    later: { ends: [
+      'Four hundred. Xiaomai has counted them with you, out loud, a little faster than you go.',
+      'There is a cat asleep on the last jar. She goes round with it, a quarter to the left, and does not wake up.',
+      '“My cousin came to help yesterday,” says Xiaomai. “I gave him a broom.”',
+    ] },
   },
   {
     id: `${ZHUO}.blind`, title: 'Where did the jar stand?', land: L, sub: 'Aunt Yao, in the tasting room', again: true, when: { hours: [10, 20] },
     asks: ['“Anybody can taste sour,” says Aunt Yao, and ties the cloth over your eyes. “It is all the same vinegar. I want to know where it has been standing.”'],
     parts: [{ is: 'guess', says: 'Where did this jar stand?', tries: 2, wrong: '“You are only guessing,” says Aunt Yao, who is not even tasting. “Rinse, and think about a wall.”', among: [
       { id: 'maple', label: 'Under the maples', tell: 'It is sweet for exactly as long as it takes you to be sure of it.' },
-      { id: 'stable', label: 'Against the stable', tell: 'It is warm at the back, like something breathing on your neck. You would not call it a bad taste. You would call it company.' },
+      { id: 'stable', label: 'Against the stable', tell: 'It is warm at the back, like something breathing on your neck, and there is hay in it.' },
       { id: 'north', label: 'Along the north wall', tell: 'So thin and clear that you hear it more than taste it. Somewhere in it there is moss.' },
       { id: 'stove', label: 'Behind the kitchen', tell: 'It is a year older than it should be. It has been hurried, and is still cross.' },
       { id: 'shrine', label: 'By the family shrine', tell: 'There is smoke in it, a very little. Nobody has been burning wood.' },
     ] }],
     end: '“Good,” she says. “Now you will taste it in everything, and nobody will want to eat with you. Welcome to the family.”',
+    later: { ends: [
+      '“Good,” says Aunt Yao. She drinks off what is left in the spoon and makes the face that everybody makes.',
+      '“Yes. My nephews had a shouting match about that one,” she says. “I like it better for knowing.”',
+      'You take off the cloth. She has gone to see about supper. The jar has a tick on it in chalk.',
+    ] },
   },
   {
     id: `${ZHUO}.brothers`, title: 'Half and half', land: L, sub: 'Aunt Yao', keep: { plain: 'the whole of the Zhuo recipe, in two hands', kinder: 'the whole of the Zhuo recipe, with a mistake in it', cup: 'the whole of the Zhuo recipe, with a ring on it from a cup' }, use: { is: 'show', to: 'thousandIsles:schoolOfNineSails.bing', says: 'Cook Bing reads it with the ladle under her arm. “Two people wrote this,” she says, “and there was a door shut between them. Here. And here. One can taste it.” She reads the end again. “And here somebody opened it.” She copies out only that line.' }, when: { hours: [8, 20] },
@@ -311,11 +341,15 @@ export const RED_DUST_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'in' },
       { id: 'ladle1', after: 15, says: 'The first ladle. It is like being told something surprising.' },
-      { id: 'ladle2', after: 25, says: 'The second. You find that you have ears, all the way down on the inside.' },
+      { id: 'ladle2', after: 25, says: 'The second. Your ears are hot all the way down on the inside.' },
       { id: 'ladle3', after: 35, says: 'The third. Somebody is telling the one about the bear and the abbot’s hat. It is a long one. He is enjoying himself.' },
       { id: 'snow', says: 'And then out, all ten of you, into whatever cold there is.' },
     ], spoilt: { left: 'You left in the middle of the story. They will have to begin it again from the start, they say, and so will you.' } }],
     end: 'Steam goes up from everybody in a straight line. It is a long while before anyone feels the need to put a boot on.',
+    later: { ends: [
+      'Steam goes up from everybody. Somebody rolls in the snow at the edge of the camp, or in the dust if there is none, and says that it is the same.',
+      'One of the nine says that it was not a bear in his father’s time, it was a cow. They all go back in to settle it. You do not.',
+    ] },
   },
   {
     id: `${FURS}.arm`, title: 'Arm-wrestle the dog man', land: L, sub: 'Kuo, who keeps the dogs', again: true, when: { hours: [17, 24] },
@@ -327,6 +361,11 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'first', label: 'At once, before he is ready', tell: 'He is still settling his elbow, and it goes on slipping. Somebody has had tallow on this table.' },
     ] }],
     end: 'It goes down with a crack like a branch. There is a short, shocked quiet, and then eleven dogs come in to see who has done this.',
+    later: { asks: ['“You again,” says Kuo. He moves Soup off the bench, wipes the table, and puts his elbow on it. “I told everybody that you had beaten me. Now they all want to see it.”'], ends: [
+      'It goes down. Kuo looks at his arm, and then at the dogs, who look away.',
+      '“That is what does it,” says Kuo. “I shall think of something.” He thought of something last time as well.',
+      'The table has gone this time, all of one leg. You finish it on the floor, and win that too.',
+    ] },
   },
 
   // ---- Arrow Orchard
@@ -365,7 +404,7 @@ export const RED_DUST_TASKS: Task[] = [
   {
     id: `${ORGAN}.plugs`, title: 'Somebody has stopped the pipes', land: L, when: { hours: [6, 19] },
     asks: ['Six of the low pipes are stopped with clay, pressed in by hand, long ago. You can see the thumb. With those shut, the cliff can only moan. They will come out if you get your fingers behind them.'],
-    parts: [{ is: 'marks', need: 5, marks: marks('pipe1', 'pipe2', 'pipe3', 'pipe4', 'pipe5', 'pipe6'), spoilt: { nest: 'This one is not a plug. It is a nest, made of the same clay, and five faces look at you out of it. You put your hand down. One of the plugs you had out has fallen back in, from shame. Begin again.' } }],
+    parts: [{ is: 'marks', need: 5, marks: marks('pipe1', 'pipe2', 'pipe3', 'pipe4', 'pipe5', 'pipe6'), spoilt: { nest: 'This one is not a plug. It is a nest, made of the same clay, and five faces look at you out of it. You put your hand down. One of the plugs you had out has rolled back in. Begin again.' } }],
     end: 'The cliff draws a breath. A swift comes out of the one that you left alone, looks at the other five, and goes back in.',
   },
   {
@@ -374,7 +413,7 @@ export const RED_DUST_TASKS: Task[] = [
     parts: [{ is: 'solve', says: 'The flat stones are heavy, and the wind will not hold off for you. Where do you begin?', right: ['shutOx', 'shutGoose', 'openSmall', 'openOx'], wrong: 'All forty pipes say the same rude thing together. It takes some time to die down. Begin again.', turns: [
       { id: 'openSmall', label: 'Open the small pipes' }, { id: 'shutGoose', label: 'Stop the goose' }, { id: 'openOx', label: 'Open the ox' }, { id: 'shutOx', label: 'Stop the ox' }, { id: 'openGoose', label: 'Open the goose' },
     ] }],
-    end: 'It is a chord, and it goes on. You had not known that the ground was humming until it stopped being out of tune with it.',
+    end: 'It is a chord, and it goes on. The ground is humming it too. You can feel it through your boots.',
   },
   {
     id: `${ORGAN}.swifts`, title: 'A tune that opens nothing', land: L, keep: 'half of an old tune', use: { is: 'show', to: 'emberWastes:leeward.luoluo', says: 'You hum it for him, as far as it goes, and stop. Luoluo looks at you with his mouth open. Then he hums the other half. It comes out quite easily, as though it had been waiting behind his teeth. “That is Grandmother’s,” he says. “Where did you get the front?”' }, when: { sky: ['dust'], hours: [16, 20], done: [`${ORGAN}.chord`] },
@@ -390,19 +429,24 @@ export const RED_DUST_TASKS: Task[] = [
     parts: [{ is: 'choose', says: 'The court sits at a flat rock. The elder sister asks the questions, and the cook has been appointed to speak for you. “What do you say to the charge of having money?”', options: [
       { id: 'yes', label: '“I have some”', says: 'There is confusion. Nobody has ever said that. They look it up. In the end you are fined one button, and given a receipt, and the cook shakes your hand as if he had won.' },
       { id: 'no', label: '“I have none”', says: 'The younger sister shakes your purse beside her ear. “It is lying,” she says, “but not very much.” She ties it up for you again with a much better knot. You must not walk about like that, they say. There are robbers.' },
-      { id: 'who', label: '“Who wants to know?”', says: '“That is what I asked!” says one of the scarves. “On my first day!” He was robbed here nine years ago and has not yet gone home. He moves up to make room for you on the bench.' },
+      { id: 'who', label: '“Who wants to know?”', says: '“That is what I asked!” says one of the scarves. “On my first day!” He was robbed here himself and has not yet gone home. He moves up to make room for you on the bench.' },
     ] }],
     end: '“Court is closed,” says the elder sister. “There is soup.”',
   },
   {
-    id: `${THIEVES}.pots`, title: 'Soup for three villages', land: L, sub: 'The cook', again: true, pay: { itemId: 'steamed_spirit_rice' }, when: { hours: [20, 3], done: [`${THIEVES}.court`] },
+    id: `${THIEVES}.pots`, title: 'Soup for three doors', land: L, sub: 'The cook', again: true, pay: { itemId: 'steamed_spirit_rice' }, when: { hours: [20, 3], done: [`${THIEVES}.court`] },
     asks: ['Three pots, for three back doors in Saltgate. You set them down, you go away, and you do not knock. “If you knock, they have to thank you,” says the cook, “and then they have to know who you are, and then it is a debt.”'],
     parts: [{ is: 'marks', holding: 'pot', marks: [
-      at('blue', 'The blue door. Last week’s pot is on the step, scrubbed, with three eggs in it.'),
+      at('blue', 'The blue door. The last pot is on the step, scrubbed, with three eggs in it.'),
       at('low', 'The low door. Through the crack somebody can be heard telling children that they are not hungry, they are only awake.'),
       at('green', 'The green door. A dog looks at you. It knows perfectly well what this is, and thumps its tail once.'),
     ], spoilt: { knocked: 'The lid slipped, and a lamp goes on. You are three streets away before you stop. Fetch another pot, and begin again.' } }],
     end: 'You come back with one clean pot and three eggs. The cook looks at the eggs for a while. “They can’t spare those,” he says, and puts them in tomorrow’s.',
+    later: { asks: ['The three pots are standing ready by the fire, with their lids tied on. “Same doors,” says the cook. “And nobody has seen you. I asked.”'], ends: [
+      'One clean pot and three eggs. The cook has stopped saying anything. He holds out his hand for them, and they go into tomorrow’s.',
+      'There is a fourth thing in the clean pot, under the eggs: a child’s drawing of a pot, with legs.',
+      'The cook wants to know whether the lid of the green one fitted. It did. He made it himself, out of a shield.',
+    ] },
   },
   {
     id: `${THIEVES}.raid`, title: 'The rich one', land: L, sub: 'Both sisters', keep: { join: 'your share, in a knotted cloth', warn: 'a bow from a caravan master who did not know why', feed: 'a wooden spoon with three notches' }, use: {
@@ -434,7 +478,7 @@ export const RED_DUST_TASKS: Task[] = [
       at('rope', 'Down the rope and into the settling tank. The tinkers’ beds are here, and their washing, and a stove with a kettle on.'),
       at('bats', 'The bats. If you hold the lamp low, they only look at you.'),
       at('first', 'The first break. A tree has come in through the roof to see what there was.'),
-      at('second', 'The second break: half of the wall has lain down across the channel and gone to sleep.'),
+      at('second', 'The second break. Half of the wall has come down across the channel.'),
       at('room', 'A door, and behind it a dry room with a table and a hook for a coat. A board hangs on the wall. “If the third break is mended, open slowly. It has been a long time and it will be in a hurry.”'),
     ], spoilt: { dark: 'The lamp goes out. About four hundred bats remember something that they have to do outside, and they take you with them.' } }],
     end: '“Did you go past the bats?” says Rivet. You say that you did. “He is going to know,” says Rivet, deeply happy.',
@@ -451,7 +495,7 @@ export const RED_DUST_TASKS: Task[] = [
   },
   {
     id: `${DRY}.water`, title: 'Open it slowly', land: L, sub: 'Pu’s wife, A-Lan', keep: 'a copper cup with a rivet in it', use: { is: 'map', place: 'venomJungle:verdigrisCut', name: 'Verdigris Cut' }, when: { done: [`${DRY}.breaks`] },
-    asks: ['“If you open that,” says A-Lan, “it goes through my kitchen.” Nobody had said it aloud until now. She is not angry. She has lived in eleven places, and was just beginning to like this one.'],
+    asks: ['“If you open that,” says A-Lan, “it goes through my kitchen.” Nobody had said it aloud until now. She is not angry. She has moved house eleven times, and was just beginning to like it here.'],
     parts: [
       { is: 'marks', says: 'There is a dry room behind the second break, with a door, and a hook for a coat.', holding: 'bundle', marks: marks('beds', 'stove', 'washing', 'kettle') },
       { is: 'marks', nextDay: true, says: 'Now the sluice. A little, and wait. A little more.', inOrder: true, marks: [{ id: 'turn1' }, { id: 'turn2', after: 20 }, { id: 'turn3', after: 20 }], spoilt: { hurried: 'It comes down the tunnel like a caravan with no driver. Pu gets the board across just in time. Shut it, and do it again, slowly.' } },
@@ -476,6 +520,11 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'cinnabar', label: 'Cinnabar Cut', tell: 'There is a thumb on it, in red, and the red has not faded at all, though the ink has.' },
     ] }],
     end: 'It goes into the pigeonhole for tomorrow’s cart. “Forty years I carried them,” says Old Cha. “Do you know what is in them? The weather. They nearly all begin with the weather.”',
+    later: { asks: ['The sack has come in. Old Cha has picked one out for you already, and is holding it by the edges. The ink has run on this one too.'], ends: [
+      'It goes into the pigeonhole for tomorrow’s cart. “Heavy,” says Old Cha. “There is a lock of hair in that one. I hope it is wanted.”',
+      '“I went down that road with a fever once,” says Old Cha, putting it in its hole. “I delivered everything to the same house. They were very good about it.”',
+      'He puts it with the others and squares the edges with his thumbs. Eleven for tomorrow. He looks pleased, and says that his back hurts.',
+    ] },
   },
   {
     id: `${LETTERS}.late`, title: 'Thirty-one years late', land: L, sub: 'Brother Shouxin', keep: 'a dried fig, in paper', use: { is: 'opens', at: `${L}:templeOfUndeliveredLetters.hall`, says: 'You find the pigeonhole where the letter ought to have been all that time. It has a number, and nothing in it. You put the fig there, in its paper. When one thinks of it, that is thirty-one years late as well, and it has kept.' }, when: { hours: [6, 18] },
@@ -494,7 +543,7 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'lose', label: 'It falls behind the shelf', says: 'It makes hardly any noise. “How careless of us,” says Brother Quting. “That will be another thirty-one years.” He does not look unhappy.' },
       { id: 'return', label: 'It goes back to the man who wrote it', says: 'He opens it and reads it through as if it had been sent to him. When he has finished he asks whether he might borrow a brush.' },
     ] }],
-    end: 'The curtain is drawn again. You did not count the letters behind it. You find that you know, all the same, that there were a great many.',
+    end: 'The curtain is drawn again. It does not hang flat. There are more letters behind it than there are pigeonholes.',
   },
 
   // ---- The Map Mender's Roof
@@ -520,12 +569,12 @@ export const RED_DUST_TASKS: Task[] = [
       seat: { is: 'show', to: `${L}:fordkeepersRest.porter`, says: 'Bao San puts down what he is carrying, all of it, which he does not do for many people. “A seat,” he says. “On the map.” He lays one broad finger on it, and leaves it there. “Everybody’s map tells you how far it is,” he says. “I have never had one in my hand that said a word about that.”' },
       blank: { is: 'map', place: 'thousandIsles:isleWithNoName', name: 'The Isle with No Name' },
     }, when: { hours: [7, 18], done: [`${ROOF}.hill`] },
-    asks: ['The whole roof is the world, one tile to the day’s walk, and she keeps it by hand. The brush has a long handle, and the ladder has a short one. You measured the hill, so it is your line. There is a little room beside it.'],
+    asks: ['The whole roof is the world, one tile to the day’s walk, and she keeps it by hand. The brush is long, and the ladder is short. You measured the hill, so it is your line. There is a little room beside it.'],
     parts: [
       { is: 'marks', says: 'Up the ladder, along the ridge, and mind the sea.', inOrder: true, holding: 'brush', marks: marks('ladder', 'ridge', 'tile'), spoilt: { fell: 'You have come down by way of the southern lands, and taken two of them with you. She hands you up the tiles. Begin again at the ladder.' } },
       { is: 'choose', says: 'A hundred and ninety-seven. What do you put beside the number?', options: [
         { id: 'true', label: 'Your name', says: '“Good,” she says. “Then they will know whom to be angry with.”' },
-        { id: 'seat', label: 'The stone seat', says: 'She looks up at it from the garden for some time. “Nobody ever puts in where you can sit down,” she says. “It is the only thing that anybody wants to know.”' },
+        { id: 'seat', label: 'The stone seat', says: 'She looks up at it from the garden. “Nobody ever puts in where you can sit down,” she says. “It is the only thing that anybody wants to know.”' },
         { id: 'blank', label: 'Nothing', says: 'She has a tile like that herself, far out in the east, at the end of everything. She has never told a soul whether she has not been there, or has.' },
       ] },
     ],
@@ -544,7 +593,7 @@ export const RED_DUST_TASKS: Task[] = [
       ] },
       { is: 'marks', says: 'The third door asks for an hour. There is a bench. There is nothing whatever to look at.', inOrder: true, marks: [{ id: 'bench' }, { id: 'hour', after: 90 }], spoilt: { left: 'You had something better to do, so it was not worth much, and the door says so by staying shut. Sit down again.' } },
       { is: 'choose', says: 'The fourth door asks for a grudge. One of the clay saints has got up, very quietly, and is standing behind you to see whether you lie.', options: [
-        { id: 'give', label: 'Hand it over', says: 'It is not as heavy as you had thought. It is a good deal older. You keep feeling for it, all the way down the passage, like a tooth.' },
+        { id: 'give', label: 'Hand it over', says: 'It is lighter than you had thought. You keep feeling for it, all the way down the passage, like a tooth.' },
         { id: 'keep', label: '“I should miss it too much”', says: 'There is a pause. That is not one of the answers. Then the clay saint sits down again and folds its hands, and the door opens: it had asked for something you would miss, and you had told it the truth.' },
         { id: 'none', label: '“I have none”', says: 'The clay saint puts a hand on your shoulder. It weighs as much as a wall. You think again. “There was a man with a cart,” you say. The hand is taken away.' },
       ] },
@@ -557,7 +606,7 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['The floor was swept on the morning you were there. There is only one way in. Come before it is light, stand behind the gate, and do not look clever.'],
     parts: [
       { is: 'marks', inOrder: true, marks: [{ id: 'gate' }, { id: 'seen', after: 40, says: 'A carter comes over the field with a broom. He pays at each door as you would pay for bread, and sweeps.' }], spoilt: { left: 'You walked about to keep warm. Somebody with a broom looked at you from the edge of the field, and went away again.' } },
-      { is: 'choose', says: '“He gave my grandfather two coins once,” says the carter. “We have been trying to pay it back. It was forty of us, and then it was me.” His back is bad. He looks at you, and at the broom.', options: [
+      { is: 'choose', says: '“He gave my grandfather two coins once,” says the carter. “We have been trying to pay it back. There was a whole family of us for it, and then there was me.” His back is bad. He looks at you, and at the broom.', options: [
         { id: 'take', label: 'Take the broom, for a morning', says: '“Only on the ninth of the month,” he says. “The other days are mine.” He walks home across the field like a man of thirty.' },
         { id: 'paid', label: 'Tell him it must be paid by now', says: '“Oh, long ago,” he says. “I worked it out. It was the spring that my father died.” He goes on standing there with his broom. “You get to like a place,” he says.' },
         { id: 'coin', label: 'Give him the coin that always comes back', says: 'He takes it, and thanks you, and puts it in his boot. You find it in yours by noon. The two of you have gone on giving it to each other ever since.' },
@@ -577,12 +626,22 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['Between the horses there is a race for people. It is open to all, and is taken very seriously by a baker, two sisters and a man of seventy in red shoes, who has been second for thirty years.'],
     parts: [{ is: 'marks', inOrder: true, within: 80, marks: marks('line', 'bend1', 'rail', 'bend2', 'stand', 'line2') }],
     end: 'You are in front of the red shoes by the length of your nose. He is beaming. “Second!” he shouts to the crowd, both arms in the air, and the crowd goes wild.',
+    later: { asks: ['They are lining up again, the baker, the two sisters and the red shoes. He shows you the soles. He has had them mended for today.'], ends: [
+      'You are in front of the red shoes by a hand. “Second!” he tells you, and shakes yours as if you had done it for him.',
+      'The two sisters go by you on the straight, holding hands. The baker says that they always do, and that there is no rule.',
+      'The baker falls over the line, and lies there, and asks what the time is. He has loaves in.',
+    ] },
   },
   {
     id: `${WHEEL}.mare`, title: 'The mare who does not mind', land: L, sub: 'Feng Hong, rider', again: true, keep: 'what is left of a green ribbon, for coming in', use: { is: 'show', to: 'southernWilds:tentsOfLongGrass.eji', says: 'Granny Eji looks at the tooth marks first. “What is her name?” she asks. You say that it is Tomorrow, and that she came in fourth. Granny Eji nods slowly. “We had one like that,” she says. “She was called Never Mind. You cannot make them do anything. They have to think that it is somebody’s birthday.”' }, when: { every: { days: 3, on: 1 }, hours: [9, 18], done: [`${WHEEL}.turn`] },
     asks: ['Feng Hong has a cracked rib and a mare without a rider. “Her name is Tomorrow,” she says. “She has never won, and I would not mention it. She likes the outside, where she can see people. The more you ask of her, the slower she goes. So do not ask.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, marks: marks('gate', 'outside1', 'outside2', 'outside3', 'finish'), spoilt: { whipped: 'She stops, turns her head all the way round, and looks at you with one eye. The rest of the field goes by. Begin again, and beg her pardon.' } }],
     end: 'She comes in fourth, with her ears up, looking into every face along the rail as if she were hoping to meet somebody. “Fourth!” says Feng Hong. She has to sit down.',
+    later: { asks: ['Feng Hong’s rib is still not right, she says, and holds it when she remembers. Tomorrow has seen you, and is leaning on the gate. “The outside,” says Feng Hong. “And do not ask her for anything.”'], ends: [
+      'Sixth, out of seven. There was a child with a kite at the bend, and she went back to see it again.',
+      'Third! Feng Hong shouts it at people who were there and saw it. Tomorrow has somebody’s hat in her teeth.',
+      'Fifth, with her ears up. On the way back she stops at the noodle stand, where they know her.',
+    ] },
   },
 
   // ---- Widow Gourd's Melon Field
@@ -596,6 +655,11 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'hidden', label: 'The one under the leaves', tell: 'Its stalk has let go by itself. Nobody would know, for it has not moved an inch.' },
     ] }],
     end: 'She cracks it on her knee, and the smell comes up red and cold. She has forgotten that it was for the market. You are given the middle.',
+    later: { asks: ['“Another market day,” says Widow Gourd. “And one of them is ready, and it is not telling. Knock.”'], ends: [
+      'This one does go to market. She has put it in the barrow, and a blanket round it.',
+      'The knife has only touched it, and it splits all the way down by itself. “Late by an hour,” she says, and gives you the big half.',
+      'She knocks after you, on the same melon, with her head on one side. She does not say that you were right. She goes for the barrow.',
+    ] },
   },
   {
     id: `${GOURD}.guard`, title: 'A night in the hut on legs', land: L, sub: 'Widow Gourd', when: { hours: [19, 23] },
@@ -623,7 +687,12 @@ export const RED_DUST_TASKS: Task[] = [
     id: `${DEVILS}.middle`, title: 'Walk in at their pace', land: L, gives: { insight: 'wind' }, again: true, when: { hours: [11.5, 13], sky: ['clear'] },
     asks: ['At noon the twelve of them come over the clay from all sides, lean together, and begin to go round. There is an empty place in the middle. They will let you through if you walk as they walk. Too fast and you are a gust. Too slow and you are a thing.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'edge' }, { id: 'round1' }, { id: 'round2' }, { id: 'round3' }, { id: 'middle', after: 20 }], spoilt: { fast: 'You pushed in. The nearest one picks you up, not roughly, and sets you down outside, in order of height.', slow: 'You stopped to look. They have gone round you, and taken your hat.' } }],
-    end: 'It is quite silent. You can see straight up, as if from the bottom of a well, and the sky at the top is dark blue with one star in it, at noon. You could not say how long. Then they bow, or lean, and there is only a field.',
+    end: 'It is quite silent. You can see straight up, as if from the bottom of a well, and the sky at the top is dark blue with one star in it, at noon. You could not say how long. Then they bow, or lean, and there is only the clay.',
+    later: { asks: ['The twelve of them come over the clay from all sides, as they do on every clear noon, and lean together. There is the empty place. Walk as they walk.'], ends: [
+      'It is quite silent. High up a bird is going round as well, the other way. Then there is only the clay.',
+      'There is the one star, at noon, a little further over than the last time. A feather comes down the whole height of it and lands on your sleeve.',
+      'Two of them have changed places. The small one is next to you now, and leaves a neat ring of sand round your boots.',
+    ] },
   },
   {
     id: `${DEVILS}.hat`, title: 'Whose hat', land: L, keep: 'a hat that has been further than you have', use: { is: 'shelf', line: 'A carrier’s hat, bleached nearly white. You hung it facing the wall. It faces the door. On windy evenings the brim lifts a little, like the ear of a dog who has heard his name.' }, when: { done: [`${DEVILS}.middle`] },
@@ -643,10 +712,15 @@ export const RED_DUST_TASKS: Task[] = [
       { id: 'willow', label: 'The pole by the willow', tell: 'Past that one the ripples are all in a hurry, and then for the length of a cart there are none at all.' },
       { id: 'red', label: 'The red pole', tell: 'It is leaning upstream, and nothing in a river leans upstream by itself. The ground has gone from behind it.' },
       { id: 'heron', label: 'The one with the heron on it', tell: 'The heron is on the pole. On every other morning, it stands in the water beside it.' },
-      { id: 'middle', label: 'The middle pole', tell: 'You throw in a stick, and it goes down past them all in a straight line, except there. It goes round twice and looks at something.' },
+      { id: 'middle', label: 'The middle pole', tell: 'You throw in a stick, and it goes down past them all in a straight line, except there. It goes round twice, and under.' },
       { id: 'far', label: 'The far pole', tell: 'The water beyond it is a very beautiful green. The rest of the river is brown.' },
     ] }],
-    end: 'You hold it, and he drives it in two paces further down. “That will do until tonight,” he says. He has moved them nine thousand times. He has it written on the wall.',
+    end: 'You hold it, and he drives it in two paces further down. “That will do until tonight,” he says. He goes into the hut to make a stroke for it on the wall.',
+    later: { asks: ['The river has been at the bottom again. The first cart is waiting on the bank. “One of them,” says Zhai Wu, and gives you the mallet to hold.'], ends: [
+      'He drives it in two paces further down, and jumps on the spot to be sure. The cart goes over.',
+      '“She will have that one out again by Thursday,” says Zhai Wu. He sounds as if they were married.',
+      'Brother Jing has watched it all from the step, a good way up. He says that he prayed for the pole.',
+    ] },
   },
   {
     id: `${FORD}.over`, title: 'Everything they own', land: L, sub: 'Mrs Yin, from the south', when: { hours: [6, 19] },
@@ -689,18 +763,28 @@ export const RED_DUST_TASKS: Task[] = [
     asks: ['There is no sign, no gate and no name, and forty carts a night. “It is the ruts,” says Ah Duan. “We sweep them out before it gets light, and then he walks home over it.” “I forget,” says Ah Chang.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'broom', marks: marks('bend', 'thorn', 'milestone', 'road'), spoilt: { trod: 'You have left a very clear line of footprints with a broom beside it. Ah Chang is glad that it was not him this time. Begin again, backwards.' } }],
     end: 'The dust lies as smooth as a sheet from the arch to the road. It is the only stretch in the whole of the land that looks like that. You decide not to mention it to them.',
+    later: { asks: ['“It did look nice,” says Ah Duan, and hands you a broom. There have been forty carts since. Ah Chang holds up his boots, to show you that he is carrying them.'], ends: [
+      'As smooth as a sheet, from the arch to the road. Then a hen walks over it. The three of you look at the hen.',
+      'Ah Chang goes home the long way round, through the thorn. You can hear him the whole time.',
+      'Somebody has dropped a turnip in the middle, and nobody can get to it now. It will have to have been there always.',
+    ] },
   },
   {
     id: `${ARCH}.pill`, title: 'Five pills, one of them chalk', land: L, sub: 'Fu, who calls himself Honest', again: true, when: { hours: [18, 4] },
     asks: ['Fu sells five kinds of pill off one tray, and will tell you quite openly that a fifth of his goods is false. “I just do not say which fifth,” he says. “It keeps people awake.” If you point it out, he takes it off the tray for the night.'],
     parts: [{ is: 'guess', says: 'Which of them is false tonight?', tries: 1, wrong: '“That one is real,” says Fu. He eats it to show you. He has to go and lie down for a while: it was a strong one.', among: [
       { id: 'red', label: 'The red ones', tell: 'There is a moth on the tray. It walks over all of them, and at the red ones it lifts its feet.' },
-      { id: 'white', label: 'The white ones', tell: 'You breathe on them. Each clouds over, as a good pill does. The white ones do not mind at all.' },
+      { id: 'white', label: 'The white ones', tell: 'You breathe on them. Each clouds over, as a good pill does. The white ones stay as they were.' },
       { id: 'gold', label: 'The gilded ones', tell: 'Fu’s own thumb is gold, up to the first joint.' },
       { id: 'black', label: 'The black ones', tell: 'You roll one along the table. It goes in a straight line. A real one has a heavy side, where it lay in the furnace.' },
       { id: 'green', label: 'The green ones', tell: 'A customer picks one up, and Fu looks him straight in the eye. He has not done that with anybody all evening.' },
     ] }],
     end: '“It is a pleasure to be caught by somebody who takes an interest,” says Fu. He puts them away, tenderly, in a box marked “false”.',
+    later: { ends: [
+      '“Again!” says Fu. He is as pleased as if he had sold it. It goes into the box marked “false”, which is nearly full.',
+      'He takes it off the tray and looks at it sadly. “I thought that was rather a good one,” he says.',
+      'A customer has been listening. He puts down the one that he was holding, and picks up another, and then he puts that down as well.',
+    ] },
   },
   {
     id: `${ARCH}.customs`, title: 'The customs man', land: L, sub: 'Ah Chang and Ah Duan, guards', when: { hours: [20, 4], done: [`${ARCH}.tracks`] },

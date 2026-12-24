@@ -13,7 +13,7 @@ const { places } = JSON.parse(readFileSync('shared/world/places.json', 'utf8'));
 const { words } = JSON.parse(readFileSync('shared/world/places-words.json', 'utf8'));
 const LANDS = { azureFoothills: 'Azure Cloud Foothills', willowmere: 'Willowmere' };
 const REALM = ['', 'Qi Refining', 'Foundation Establishment'];
-const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+const clock = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 /** The ingredients they give, by name (drafts.test.ts holds them to the game's own). */
 const ITEM = { spirit_jade: 'Spirit Jade', steamed_spirit_rice: 'Steamed Spirit Rice', willow_perch: 'Willow Perch', spirit_rice: 'Spirit Rice', bait_worms: 'Spirit Worms', beast_feed: 'Beast Feed' };
 const capital = (x) => x[0].toUpperCase() + x.slice(1);

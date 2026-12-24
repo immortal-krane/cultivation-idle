@@ -28,7 +28,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     asks: ['There is a baker in the store, behind the sacks. He has been there for a week, and the crew has never eaten so well. He signed for his brother’s debt, and the brother died of being pleased about it. Now it is his. “Du Zhanhun is sitting on the beach,” says Skipper Hei. “He is not hiding. He never does. He has brought a cushion. He says that he only collects from the living, and he can wait.”'],
     parts: [
       { is: 'marks', says: 'Hear both of them.', marks: [
-        at('baker', '“I would pay it,” says the baker. “I have worked it out. I should have to bake every night until I am two hundred and six.” He is putting something in a cloth while he talks. It is a bun. “Would you take him that? He looks cold.”'),
+        at('baker', '“I would pay it,” says the baker. “I have worked it out. I should have to bake every night until I am a hundred and ninety.” He is putting something in a cloth while he talks. It is a bun. “Would you take him that? He looks cold.”'),
         at('beach', 'Du Zhanhun eats the bun, all of it, down to the last crumb on his glove. “I take no pleasure in this one,” he says. “It is written down, and so I am here. If it were written down otherwise, I should be somewhere else.”'),
       ] },
       { is: 'choose', says: 'The tide is right for another hour.', options: [
@@ -41,8 +41,14 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
   {
     id: `${STEPS}.over`, title: 'Over by night', land: L, sub: 'Hai Er, at the bow oar', pay: { stones: 12 }, again: true, when: { realm: 2, hours: [21, 3], done: [`${STEPS}.watch`] },
     asks: ['They are one short for the stern oar. “You put it in like a spoon into a sleeping man’s soup,” whispers Hai Er, “and you pull, and you take it out before he notices. And you do not talk to them. They will want to tell you all about it. Let them do it over there, where they can be loud.”'],
-    parts: [{ is: 'marks', inOrder: true, holding: 'oar', marks: [{ id: 'cave' }, { id: 'reef', after: 10 }, { id: 'guard', after: 12, says: 'The guard boat goes by, so near that you can smell its supper. A small child in the bows puts her own hand over her own mouth.' }, { id: 'swell', after: 10 }, { id: 'keelrest' }], spoilt: { splash: 'Splash. Everyone in the boat looks at you, nine people and a hen. You lie flat for as long as it takes, and drift home on the tide. Again.' } }],
+    parts: [{ is: 'marks', inOrder: true, holding: 'oar', marks: [{ id: 'cave' }, { id: 'reef', after: 10 }, { id: 'guard', after: 12, says: 'The guard boat goes by, so near that you can smell its supper. In your own boat nobody breathes.' }, { id: 'swell', after: 10 }, { id: 'keelrest' }], spoilt: { splash: 'Splash. Everyone in the boat looks at you. You lie flat for as long as it takes, and drift home on the tide. Again.' } }],
     end: 'At Keelrest they step out on to the slip one by one. They stand about a bit. Then the child asks in a perfectly ordinary voice whether there is anything to eat, and they all start to laugh, and cannot stop.',
+    later: { asks: ['“Stern oar,” says Hai Er, and that is the last word that you will get out of him until morning. There are people in the boat already, sitting very straight, with bundles.'], ends: [
+      'At Keelrest a man gets out and stands on the slip with his hat in his hands. He asks whom he has to ask. Nobody, they tell him. He asks again.',
+      'Two sisters get out, who have not looked at each other the whole way over. On the slip one of them says, “You brought the CLOCK?”',
+      'An old woman counts her children on to the slip, and then counts them again, and then she counts you.',
+      'They go up the slip in the dark. After a while there is a light in one of the sheds, and somebody is asking what size their feet are.',
+    ] },
   },
 
   // ---- Keelrest
@@ -51,10 +57,15 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     asks: ['You go along the seams with a mallet and listen. A tight one says “tock”. A loose one says “tuck”. You drive some hemp in there until it comes round to the other opinion. “She will be twenty years out there with people in her,” says Shipwright Gong. “They will never think about you once. That is how you know you did it right.”'],
     parts: [{ is: 'marks', holding: 'mallet', inOrder: true, marks: [
       { id: 'bow' }, { id: 'port' },
-      at('keel', 'Under the keel somebody has written “hello” in chalk. It will be under water by the new moon. You write “hello” back.'),
+      at('keel', 'Under the keel there are words in chalk, where nobody will read them but fish. You add one of your own.'),
       { id: 'starboard' }, { id: 'stern' },
     ], spoilt: { missed: '“Tuck,” says a voice behind you. It is Nail, who is six. She points. You go back to the bow.' } }],
     end: 'Gong walks along her with his palm on the planks, as one does with a horse. He stops once. Then he goes on. It was only that he likes that plank.',
+    later: { asks: ['There is a new row of chalk marks along the hull. “She talks a bit today, on the left,” says Shipwright Gong, and gives you the mallet.'], ends: [
+      'Gong walks along her with his palm on the planks. “Tock,” he says at the end, quietly, to her and not to you.',
+      'There is rice, and you eat it sitting under her, in the shade, with nine other people and their mallets. Nobody talks. Everybody is still listening.',
+      'Nail goes along after you with her ear to the planks. She holds up one finger, thinks, and puts it down again.',
+    ] },
   },
   {
     id: `${KEEL}.boat`, title: 'A small one of your own', land: L, sub: 'Shipwright Gong', owns: 'boat', keep: { plain: 'a half model of your boat, in pine', broad: 'a half model of your boat, in pine', quick: 'a half model of your boat, in pine' }, use: { is: 'shelf', line: 'Half a boat the length of your hand, flat on one side, so that it can hang on a wall. He made it before the real one, with his eyes shut, to see whether he had understood you.' }, when: { realm: 3, done: [`${KEEL}.hull`] },
@@ -65,7 +76,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
       { is: 'choose', says: '“Last one. She is old. She leaks. What do you do with her?”', options: [
         { id: 'plain', label: 'Mend her', says: '“Then I shall put her together so that one can take her apart,” says Gong. “It is slower, and it is dearer, and I am only telling you because I am not going to charge you for it.” He holds out his hand. It is full of splinters.' },
         { id: 'broad', label: 'Turn her over, and live under her', says: 'Gong looks up. “My father did that,” he says. “I was born in one.” He goes to the back of the shed, to a stack that he has never let anybody touch, and draws out a plank.' },
-        { id: 'quick', label: 'Give her to somebody who can', says: '“Good,” says Gong. “Then I need not think about only you.” You have the feeling that at that moment she got a good deal prettier.' },
+        { id: 'quick', label: 'Give her to somebody who can', says: '“Good,” says Gong. “Then I need not think about only you.” He gets up and fetches the good varnish.' },
       ] },
     ],
   },
@@ -126,14 +137,14 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
   // ---- The Tide-Lock Tomb
   {
     id: `${TOMB}.levels`, title: 'The lock room', land: L, when: { realm: 3 },
-    asks: ['The sea door shuts behind you without unkindness. You are in a stone room with three sluices and three doors, one over another. The navigator did not believe in locks that keep people out. He believed in people who can wait for the water.', 'On the wall: “High water lifts the boat. Half water frees the chain. No water shows the way. A sailor boards, casts off, and only then looks where he is going.”'],
+    asks: ['The sea door shuts behind you. You are in a stone room with three sluices and three doors, one over another. The navigator did not believe in locks that keep people out. He believed in people who can wait for the water.', 'On the wall: “High water lifts the boat. Half water frees the chain. No water shows the way. A sailor boards, casts off, and only then looks where he is going.”'],
     parts: [{ is: 'solve', says: 'The boat is up by the ceiling, on a ledge. The chain is half way down. The floor is under your feet.', right: ['high', 'half', 'none'], wrong: 'There is a clank, and a gurgle, and all of it goes back to where it was. A small stone fish on the wall opens its mouth and shuts it again.', turns: [{ id: 'none', label: 'Let all of it out' }, { id: 'half', label: 'Bring it to half' }, { id: 'high', label: 'Let it rise to the top' }] }],
     end: 'The last of the water runs out through a slot in the floor, and there is a stair under it. It has a rope for a handrail, and the rope is new. No. It has only never been used.',
   },
   {
     id: `${TOMB}.ropes`, title: 'The hall of ropes', land: L, when: { realm: 3, done: [`${TOMB}.levels`] },
     asks: ['Seven ropes hang out of the dark. One of them opens the way on. The other six ring a bell, and one gathers that that is embarrassing. Each has a name on a tag, as ropes do on a ship. Under them is cut: “I was in a hurry only once. It was blowing hard, she was going over, and I had one hand free.”'],
-    parts: [{ is: 'guess', says: 'Which one do you pull?', tries: 2, wrong: 'DONG. It goes on for some time. When it is over the room seems to be waiting politely for you to have another go.', among: [
+    parts: [{ is: 'guess', says: 'Which one do you pull?', tries: 2, wrong: 'DONG. You can feel it in your teeth. All the ropes swing, and slowly hang still again.', among: [
       { id: 'anchor', label: 'Anchor', tell: 'You look at the flagstones. Under six of the ropes they are rough. Under the anchor’s somebody has stood, often.' },
       { id: 'mainSheet', label: 'Main sheet', tell: 'Six tags are written out in full, in a fair hand. On the main sheet’s the last stroke runs right off the edge.' },
       { id: 'halyard', label: 'Halyard', tell: 'The dust lies on six of them like fur. On the halyard it lies like fur too, apart from one place, at the height of a hand.' },
@@ -171,7 +182,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'basin' },
       at('cup1', '“That one went off to find out what the sea is made of. That one wanted to live for ever. He may be doing so. He never writes.”'),
-      at('cup2', '“That is my grandson’s. He rows people over. He never says a word about me to anybody. He is ashamed. It is not of me. It is because he has not been here since the plums.”'),
+      at('cup2', '“That is my grandson’s. He rows people over. He never says a word about me to anybody. He is ashamed, because he has not been here since the plums.”'),
       { id: 'shelf' },
     ] }],
     end: 'You put the last one on the shelf. She takes it down again and gives it to you. “You had better have that one,” she says. “It has got your name on it.” It has not. But there is a chip on the rim now, just where your thumb goes, and you could swear that it is an old one.',
@@ -195,7 +206,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'Up to the lamp room. It is a hundred and eight steps.', inOrder: true, holding: 'oilCan', marks: marks('landing', 'oilRoom', 'stair', 'lampRoom'), spoilt: { spilt: 'It runs down a hundred and eight steps and out at the door, very handsomely. Start again from the boat, and mind how you walk.' } },
       { is: 'choose', says: 'It is getting dark. There is the match, still in its dish.', options: [
-        { id: 'light', label: 'Light it', says: 'The beam goes out over the water, and round, and strikes on the reef. It is not half a mile off. All along the shore of Pearlhaven doors are opening. They come out and stand there with their hands over their mouths. In the morning somebody has rowed out a basket of eggs.' },
+        { id: 'light', label: 'Light it', says: 'The beam goes out over the water, and round, and strikes on the reef. It is so near that you can see the weed on it. All along the shore of Pearlhaven doors are opening. They come out and stand there with their hands over their mouths. In the morning somebody has rowed out a basket of eggs.' },
         { id: 'his', label: 'Light it with his can first', says: 'It burns for one night: that is what it was for. You sit up with it. Toward midnight it clouds over. You read the eleven names aloud, and after each of them the light goes by. When his can is empty you fill the lamp from yours, and it never so much as flickers.' },
         { id: 'dark', label: 'Leave it dark until there is somebody here', says: 'A lamp with nobody in it is a promise that no one has made. You fill it, and trim it, and turn the blanket down again. You take the matches with you, so that whoever comes will have to be given them.' },
       ] },
@@ -218,6 +229,11 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     asks: ['Twenty boats tied together with old rope, a plank here and there, and a swell. They sell what they sell. On one night in five it is here, and by morning there is only sea. “You have come over the side like a sack,” says Sister Qiong. “If you want to buy, get to the cook boat without wetting your feet. We do not deal with people who fall in. They drip on the papers. Not that there are papers.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, marks: marks('lookout', 'silk', 'lanterns', 'goats', 'cookBoat'), spoilt: { wet: 'You are in the sea between a boat of silk and a boat of goats. A goat looks over the side. They fish you out with the hook they keep for it, which is worn. Begin again.' } }],
     end: 'The cook has your bowl ready. He had it ready when you left the goats. “I bet my wife a spoon on you,” he says, and gets out a second one.',
+    later: { asks: ['They have tied up in another order tonight, so nothing is where it was. “Dry feet, or no soup,” says Sister Qiong. “The goats are in the middle this time.”'], ends: [
+      'Fat Zhao has your bowl ready. “She had her spoon on you tonight,” he says, and points at his wife with the ladle. “So I have lost again.”',
+      'You sit down with dry feet. Behind you there is a splash, and everybody lifts a bowl to whoever it was.',
+      'The soup is hot. A goat has followed you across, all the way, and has dry feet as well. It gets a bowl.',
+    ] },
   },
   {
     id: `${MARKET}.lot`, title: 'A lot, unseen', land: L, sub: 'Auctioneer Mi, on the raft', keep: { rattles: 'forty left-hand gloves', sloshes: 'a jar of sea from somewhere warm', silent: 'an empty chest with a very good lid' }, use: { rattles: { is: 'show', to: `${MARKET}.coral`, says: '“FORTY?” says Granny Coral. She reaches under the bench and brings out a parcel in brown paper. She has had it for seven years, and has never been able to tell anybody why. They are all right-hand ones.' }, sloshes: { is: 'shelf', line: 'A jar of grey water. When it is cold at home, it is warm. Something very small and blue lives in it and comes to the glass if you tap.' }, silent: { is: 'shelf', line: 'An empty chest. The lid shuts with a sound like a word. You find yourself opening it only in order to shut it.' } }, when: { realm: 3, hours: [21, 4], done: [`${MARKET}.across`] },
@@ -254,7 +270,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'Go out to it again.', marks: marks('post9') },
       { is: 'choose', says: 'It is small and green, and the rope has been held by a great many people.', options: [
-        { id: 'now', label: 'Ring it', says: 'It is not a loud bell. It goes on for much longer than you would think, over the water, from isle to isle, and people look up from what they are doing. By the time that it is quite over you have stopped being sorry that it would be.' },
+        { id: 'now', label: 'Ring it', says: 'It is not a loud bell. It goes on for much longer than you would think, over the water, from isle to isle, and people look up from what they are doing. When it is quite over you see that the coach is sitting down. Nobody has ever seen him do that.' },
         { id: 'later', label: 'Leave it for another day', says: 'You put your hand on it, so that it knows you, and go back. “Well?” shouts Coach Tan Lu. “Later,” you call. He nods for so long that he nearly falls off. There are forty-one people going about in the world with a ring of that bell in their pocket. He knows all of them.' },
       ] },
     ],
@@ -275,10 +291,15 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     asks: ['“If one goes up they all go up,” whispers Uncle Shu, “and when they all go up the eggs get cold, and I lose my place.” You go on your hands and knees, with your collar turned up, and you do not think about fish. They always know. He wants the fallen feathers from the far ledge. There is a fan maker in the school who pays for them.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'hut' }, { id: 'stack1' },
-      { id: 'stare', after: 10, says: 'One of them has seen you. It puts its head on one side. You put yours on one side. It seems to feel that that is reasonable.' },
+      { id: 'stare', after: 10, says: 'One of them has seen you. It puts its head on one side. You put yours on one side. That seems to settle it.' },
       { id: 'ledge' }, { id: 'home' },
     ], spoilt: { up: 'You stood up. There is a sound like the end of the world, and then no sky. Uncle Shu sits down where he is and waits. “Four thousand and six,” he says sadly. “I had got to four thousand and six.”' } }],
     end: 'There is a feather in your hair that you did not pick up. Uncle Shu says to leave it. They do that sometimes. He does not know what it means, and he has got nine of them.',
+    later: { asks: ['“On the ground,” whispers Uncle Shu, and gets down there himself to show you. There are more feathers on the far ledge. He has lost his place already, and it was not you.'], ends: [
+      'All of them are still sitting. Uncle Shu ties up the feathers by size, and moves his lips the whole time. “Three thousand and twelve,” he says. “Do not speak to me.”',
+      'One of the birds has walked back behind you the whole way. Uncle Shu gives it a severe look and puts it down as one.',
+      'There is an egg in your collar. The two of you take it back, on your stomachs, and its mother does not even look round.',
+    ] },
   },
   {
     id: `${WINGS}.count`, title: 'The number for the Board', land: L, sub: 'Uncle Shu, who counts', keep: { less: 'a pencil of Uncle Shu’s', right: 'a pencil of Uncle Shu’s', word: 'a pencil of Uncle Shu’s' }, use: { is: 'shelf', line: 'A pencil, two fingers long, bitten at the end. Every so often you take it down and write a number with it, always a bit smaller than it might be.' }, when: { realm: 3, hours: [5, 19], done: [`${WINGS}.low`] },
@@ -299,10 +320,10 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     asks: ['There is a hole in the rock at low water, and the sea goes in at it and comes out again. In, out. It is slower than you, and does not vary at all. When it goes out you go in. When it comes back you had better be standing on something.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'mouth' },
-      { id: 'ledge1', after: 8, says: 'It comes in after you, up to your knees, and stops, and leaves again. It leaves so politely that you nearly thank it.' },
-      { id: 'ledge2', after: 10, says: 'It is quite dark here. You cannot see it. You find that you do not need to: you breathe out, and there it goes.' },
+      { id: 'ledge1', after: 8, says: 'It comes in after you, up to your knees, and stops, and leaves again. The gravel rattles after it.' },
+      { id: 'ledge2', after: 10, says: 'It is quite dark here. You cannot see the water. You breathe out, and there it goes.' },
       { id: 'dry', after: 10 },
-    ], spoilt: { wet: 'You went when you were ready, and it was not. You are breathed out: that is the only word for it. You lie on the rocks outside like something that has been said. Begin again.' } }],
+    ], spoilt: { wet: 'You went when you were ready, and it was not. You are breathed out, and lie on the rocks outside with weed in your mouth. Go in when it goes out. Begin again.' } }],
     end: 'The last chamber is dry. The air in it is moved to and fro, a very little, by nothing that you can see. You stand in the middle, going to and fro.',
   },
   {
@@ -314,7 +335,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
       at('line3', '“It is not the sea. I have been on the Island That Breathes, and it is the same breath. They are a day’s sail apart. Whoever it is must be very long.”'),
       { id: 'line4', after: 15, says: 'The fourth line is at the top. It is a single stroke, going up a bit, and down a bit. You look at it for a while, and then you see that your own chest is doing it.' },
     ] }],
-    end: 'You go out when it does. In the sun everything goes on as before, but there is a good deal more room between things.',
+    end: 'You go out when it does. In the sun a gull shouts. You hear the whole of it, and then the quiet at the end of it.',
   },
 
   // ---- The Pearl Stair
@@ -360,10 +381,15 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
       { id: 'jetty' },
       at('rock1', 'All of them wish to go to the left of it, apart from one, who is right. She says so very quietly. You put her at the helm.'),
       at('rock2', 'Two are being sick, in step.'),
-      at('rock3', 'You count. Eleven. You count again. It is a seal. It has sat down between the two smallest and is looking straight ahead.'),
+      at('rock3', 'You count. Eleven. One of them is a seal from these rocks, who likes to sit between the two smallest and look straight ahead.'),
       { id: 'home' },
     ], spoilt: { lost: 'Nine. You go back. He is sitting on the second rock, and is quite cheerful. He says that he had wanted to see how long it would take. Begin again from the jetty.' } }],
     end: '“All there?” asks the hat. “All there,” you say. The pupils go up the hill talking louder than they came down it. The quiet one stays for a while and looks at her hand.',
+    later: { asks: ['Another ten, in the same boat. “I am still not here,” says the hat. “The three rocks. Bring back as many as you took.”'], ends: [
+      '“All there?” asks the hat. You say that there is one too many. “He has paid,” says the hat. He means the seal.',
+      'The two who were sick go up the hill arm in arm. They have decided to go in for charts.',
+      '“All there,” you say. The hat does not answer. The class creeps off the boat on tiptoe, and somebody tucks in his feet.',
+    ] },
   },
   {
     id: `${SAILS}.supper`, title: 'The cook everyone fears', land: L, sub: 'A pupil, very pale', when: { realm: 3, hours: [16, 20], done: [`${SAILS}.knots`] },
@@ -373,7 +399,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
       { is: 'choose', says: 'The ladle is quite near.', options: [
         { id: 'rain', label: '“A house. It is raining, and I am in it”', says: 'Cook Bing says nothing. She turns round, goes into the kitchen and shuts the door. After a time you hear a nose being blown. She comes out again and looks round the hall. “FINALLY,” says Cook Bing. You get a second helping, and so does everyone, whether they want it or not.' },
         { id: 'know', label: '“I do not know”', says: '“No,” says Cook Bing. “But you stopped to think.” She moves along to the next. “And you?” The boy puts his whole face into his bowl. “My aunt’s kitchen,” he says, amazed. The ladle has sunk quite low.' },
-        { id: 'ask', label: '“What is it?”', says: 'It would seem that in nineteen years nobody had turned the question round. She lowers the ladle. She sits down. It takes the rest of the evening. There was a boat in it, and a brother, and one particular onion. The masters have moved their chairs nearer, very softly.' },
+        { id: 'ask', label: '“What is it?”', says: 'It would seem that nobody has ever turned the question round. She lowers the ladle. She sits down. It takes the rest of the evening. There was a boat in it, and a brother, and one particular onion. The masters have moved their chairs nearer, very softly.' },
       ] },
     ],
   },
@@ -405,7 +431,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
   },
   {
     id: `${LATE}.pilot`, title: 'Bring them in', land: L, gives: { insight: 'yin', karma: 1 }, when: { realm: 3, sky: ['rain'], hours: [17, 23], done: [`${LATE}.year`] },
-    asks: ['They cannot see the way: that was the whole trouble. You row in front with a lantern on your stern, and the old ferry comes after you, creaking. It is not far to Pearlhaven. It was never very far. If there is a light out there on the reef tonight you will find it a good deal easier.'],
+    asks: ['They cannot see the way: that was the whole trouble. You row in front with a lantern on your stern, and the old ferry comes after you, creaking. It is not far to Pearlhaven. It was never very far. If there is a light out there on the reef tonight you will find it easier.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'lantern', marks: [
       { id: 'boat' },
       at('reef', 'You go by the reef. Up on the deck it is dead quiet. The boy waves to it, as one does to a dog that has bitten one.'),

@@ -92,10 +92,10 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'slip', name: 'The slip', use: 'Sit down by the water', seat: 'The water comes up to where the ships go in, and has a look. It has carried all of them. It is quite ready for the next.', text: [{ says: ['Tar, sawdust, and the smell of dinner. Somebody is singing in one shed and somebody else in the next, and the mallets are keeping time for both.'] }] },
+      { id: 'slip', name: 'The slip', use: 'Sit down by the water', seat: 'A mallet stops. Somebody says “tuck”, in a small clear voice, and it starts again.', text: [{ says: ['Tar, sawdust, and the smell of dinner. Somebody is singing in one shed and somebody else in the next, and the mallets are keeping time for both.'] }] },
       { id: 'shrine', name: 'The shrine of unlaunched boats', use: 'Look at the shelf', text: [
         { says: ['Forty little boats, no longer than your finger. There is a saucer of sea water in front of them. It is changed every day.'] },
-        { says: ['There are thirty-nine little boats. The others have been moved up, so that it does not look like a gap. It looks like a gap that has been waved to.'], when: [{ chose: `${KEEL}.shrine`, as: 'float' }] },
+        { says: ['There are thirty-nine little boats. The others have been moved up, so that it does not look like a gap.'], when: [{ chose: `${KEEL}.shrine`, as: 'float' }] },
       ] },
       { id: 'mooring', name: 'A mooring', use: 'Look at the ring', works: [{ is: 'boat', when: [{ owns: 'boat' }] }], text: [
         { says: ['There is a ring in the stone with nothing tied to it. Under it Gong has already cut a small flat place, for a name.'] },
@@ -148,7 +148,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['The net is hanging there by itself. A needle is stuck into it, still swinging.'], when: [{ did: `${OAR}.favours` }] },
       ] },
       { id: 'gap', name: 'A strip of felt', use: 'Unroll it', hidden: { until: [{ did: `${OAR}.favours` }], hint: 'The cliff has a crack in it here, about as wide as a boat. Nothing about it says that it goes anywhere.' }, offers: [`${OAR}.cove`], text: [{ says: ['It is good thick grey felt, and smells of salt and soup. “Come when nobody would,” it says on the inside.'] }] },
-      { id: 'oars', name: 'The oar room', use: 'Sit down among the oars', hidden: { until: [{ did: `${OAR}.cove` }] }, seat: 'Ninety people got away, and never found out from whom to have it back. Nothing here is owed. You can feel it like a window open somewhere.', text: [
+      { id: 'oars', name: 'The oar room', use: 'Sit down among the oars', hidden: { until: [{ did: `${OAR}.cove` }] }, seat: 'It smells of felt and old varnish. Somebody comes in with a lamp, sees you, and goes out again, and you hear neither the one nor the other.', text: [
         { says: ['Ninety oars on the wall, and on each blade a name. A cook. A judge. “The girl with the cat.” “The cat.”'] },
         { says: ['Eighty-nine, and one more in new paint. They have spelt you right. They must have asked somebody.'], when: [{ did: `${OAR}.widow` }] },
       ] },
@@ -161,7 +161,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
     things: [
       { id: 'door', name: 'A sea door', use: 'Look for the lock', text: [
         { says: ['It is a round stone door, low down, where the tide only just lets go of it. In the middle there is a hole shaped like a key, but big enough for an arm.', 'Over it a ship with nine sails is cut into the rock. There is a school somewhere in the Isles that has the same one over its gate.'] },
-        { says: ['The door stands open. The sea goes up to the sill, looks in, and thinks better of it.'], when: [{ used: `${SAILS}.pilot` }] },
+        { says: ['The door stands open. The sea comes up as far as the sill, and there it stops.'], when: [{ used: `${SAILS}.pilot` }] },
       ] },
       { id: 'lock', name: 'The lock room', use: 'Look at the sluices', hidden: { until: [{ used: `${SAILS}.pilot` }] }, offers: [`${TOMB}.levels`], text: [{ says: ['Three brass wheels, green. By each there is a hollow worn into the floor where somebody used to stand and wait. The one at “slowly” is the deepest.'] }] },
       { id: 'hall', name: 'The hall of ropes', use: 'Look up', hidden: { until: [{ did: `${TOMB}.levels` }] }, offers: [`${TOMB}.ropes`], text: [{ says: ['Seven ropes, very long. The ceiling must be up there somewhere. Every so often one of them moves a little, as ropes do when a ship turns over in her sleep.'] }] },
@@ -190,7 +190,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
       ],
     }],
     things: [
-      { id: 'step', name: 'The step of a small house', use: 'Sit on the step', seat: 'Nobody knows that you are here. It is not on the map. You could go, or you could stay. There is nothing on the other side of either.', text: [
+      { id: 'step', name: 'The step of a small house', use: 'Sit on the step', seat: 'The step is warm. In the house behind you a kettle lid has begun to rattle, and nobody gets up.', text: [
         { says: ['There is a saucer on it. The saucer is empty and has been licked.'] },
         { says: ['There are two saucers on it.'], when: [{ met: 'grandmother', days: 5 }] },
       ] },
@@ -226,7 +226,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['The pages are stiff with salt. It opens by itself at one place, the way a book does that has been opened there too often.'] },
         { says: ['It is shut, with a ribbon round it. Beside it lies a new one. You read only the last line. “Clear. Lamp lit anyway.”'], when: [{ used: `${LATE}.name` }] },
       ] },
-      { id: 'lens', name: 'The great lens', use: 'Go up to the lamp room', offers: [`${LAMP}.oil`, `${LAMP}.keeper`], hidden: { until: [{ did: `${LAMP}.diary` }] }, seat: 'It turns behind you, warm on your back, then not, then warm. It takes no notice of whether anybody is looking. One could learn that from it.', text: [
+      { id: 'lens', name: 'The great lens', use: 'Go up to the lamp room', offers: [`${LAMP}.oil`, `${LAMP}.keeper`], hidden: { until: [{ did: `${LAMP}.diary` }] }, seat: 'The rail is cold and the glass is clean. Far below a wave breaks on the reef, and you see it before you hear it.', text: [
         { says: ['You are in it eleven times, upside down. There is a clean cloth folded over the rail. He polished it every day.'] },
         { says: ['It burns, and goes round, and lies for a moment on each of the isles in turn, like a hand on a row of heads.'], when: [{ did: `${LAMP}.keeper` }] },
       ] },
@@ -302,8 +302,8 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['Wet socks on a line, thirty or so. One pair is an old man’s, darned at the heel, and still dripping.'], when: [{ chose: `${POSTS}.coach`, as: 'shout' }] },
       ] },
       { id: 'bell', name: 'The bell on the ninth post', use: 'Look at it from here', text: [
-        { says: ['It is a small green bell, a long way off, and the wind is trying to ring it. It has been trying for a long time.'] },
-        { says: ['It is a small green bell a long way off. When the wind gets at it you can hear it in your teeth. It is still thinking of that note.'], when: [{ chose: `${POSTS}.bell`, as: 'now' }] },
+        { says: ['It is a small green bell, a long way off. The wind moves the rope about and never quite manages to ring it.'] },
+        { says: ['It is a small green bell a long way off. When the wind gets at it you can hear it in your teeth.'], when: [{ chose: `${POSTS}.bell`, as: 'now' }] },
       ] },
     ],
   },
@@ -312,14 +312,14 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
     people: [{
       id: 'shu', name: 'Uncle Shu', who: 'He counts them. He is never quite sure.', look: 'oldMan', offers: [`${WINGS}.low`, `${WINGS}.count`], hours: [5, 21],
       lines: [
-        { says: 'Four hundred and six, four hundred and seven, four hundred and good morning. One. Two.' },
+        { says: 'Four hundred and eleven, four hundred and twelve, four hundred and good morning. One. Two.' },
         { says: 'Hang your sword on the nail. They do not mind it. I mind it. I once saw a man wave one, to make a point, and it rained eggs.', when: [{ met: 'shu', days: 2 }] },
         { says: 'The one with the bent tail has got chicks. I have not put them down. I told her, ‘I did not see that.’ She looked straight at me. She brought me a fish.', when: [{ did: `${WINGS}.count` }] },
       ],
       asks: [{ id: 'long', ask: 'How long have you been counting?', says: 'Thirty-three years. I came for one summer, for the Board. The first number that I got was a true one. I had it in an envelope. Then I read what they would do with it.', when: [{ did: `${WINGS}.count` }] }],
     }],
     things: [
-      { id: 'ledge', name: 'A grassy ledge', use: 'Lie down in the grass', seat: 'The wind has ten thousand of them on its back and does not feel a thing. After a while it has you too.', text: [{ says: ['All the ledges are full, and they are all talking, and in all of it there is not one that has lost her own egg. You lie there and try to work out how.'] }] },
+      { id: 'ledge', name: 'A grassy ledge', use: 'Lie down in the grass', seat: 'One of them lands beside your ear, says something short, and begins to put your hair in order.', text: [{ says: ['All the ledges are full, and they are all talking, and in all of it there is not one that has lost her own egg. You lie there and try to work out how.'] }] },
       { id: 'nail', name: 'A nail by the door of the hut', use: 'Look at the nail', text: [
         { says: ['It says “SWORDS” over it. A sword hangs there with a nest in the guard. There is a slip on it: “Back in a minute.” The nest has had four families in it.'] },
       ] },
@@ -333,7 +333,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['Hhhhh, says the hole, and wets your shoes. Then it takes a very long time about it, and says the other half.'] },
         { says: ['Hhhhh, says the hole. You say it too. It is only good manners.'], when: [{ did: `${LUNG}.wall` }] },
       ] },
-      { id: 'wall', name: 'The last chamber', use: 'Hold the lamp to the wall', hidden: { until: [{ did: `${LUNG}.in` }], hint: 'There is a dry sound at the end of it, a long way in, as if there were a room there.' }, offers: [`${LUNG}.wall`], seat: 'The sea comes up to the door, and goes, and comes. You need not do anything about it. It has been doing this without you, and now it is doing it with you.', text: [{ says: ['It is dry. There is a hollow in the floor where a good many people have sat, one after another, with a very long time in between.'] }] },
+      { id: 'wall', name: 'The last chamber', use: 'Hold the lamp to the wall', hidden: { until: [{ did: `${LUNG}.in` }], hint: 'There is a dry sound at the end of it, a long way in, as if there were a room there.' }, offers: [`${LUNG}.wall`], seat: 'The hollow in the floor fits you. The sea comes up to the door, and goes, and the flame of your lamp leans after it.', text: [{ says: ['It is dry. There is a hollow in the floor where a good many people have sat, one after another, with a very long time in between.'] }] },
     ],
   },
   {
@@ -404,7 +404,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: ['Nine hundred charts, and each has been corrected by whoever ran on to the thing that was not on it. “Rock here.” “And here.” “Not here, I was mistaken, sorry.”', 'On one, right out in the blue, it says, “There is a house here. She gave me tea.” Someone else has written, “Where?”'] },
         { says: ['Nine hundred charts, and all the rocks that anybody was ever sorry about. There is a peg on the wall that says “Pilots”, and a hat on it in your size.'], when: [{ did: `${SAILS}.pilot` }] },
       ] },
-      { id: 'deck', name: 'The ship on dry land', use: 'Climb up to the masthead', seat: 'From up here you can see every way that there is out of the Isles, all at once, and the wind is in none of them more than in another.', text: [{ says: ['She has never been in the water. She has been sunk on paper six thousand times. The figurehead has a scarf on. It is somebody’s birthday.'] }] },
+      { id: 'deck', name: 'The ship on dry land', use: 'Climb up to the masthead', seat: 'The mast creaks as if she were under way. Down in the yard somebody very small is being untied from another one.', text: [{ says: ['She has never been in the water. She has been sunk on paper six thousand times. The figurehead has a scarf on. It is somebody’s birthday.'] }] },
     ],
   },
   {

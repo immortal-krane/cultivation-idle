@@ -81,3 +81,9 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - Old Kang adds a second person to the night on the dyke.
 - Willowmere has no paid work in its houses: its places already pay as much as they may.
 - Not possible yet: a free bed in somebody's home, bouts in an arena, ordering furniture.
+
+## What the second reader asks (Red Dust, Leviathan Coast, Thousand Isles, Southern Wilds)
+- **Where to begin reading:** the Late Boat, all three parts (Thousand Isles); the House Under the Pines, then the Third-Tide Cave (coast); the Lamp Nobody Lit (Thousand Isles); Widow Gourd's Melon Field (Red Dust); the Drum Holes, then the Gallery of Hands (Southern Wilds).
+- May so many places be this gentle and sad, close together on the coast and the Isles?
+- The shouting comic people (Mother Ruo, Coach Tan Lu, Big Wu, Captain Lu): welcome, or too many?
+- "Soup for three villages" is now "Soup for three doors", because the doors were all in Saltgate. The place's short description still says it feeds three villages.

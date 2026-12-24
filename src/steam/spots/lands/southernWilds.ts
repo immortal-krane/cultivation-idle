@@ -65,7 +65,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
       { id: 'rings', name: 'Seven rings of stones', use: 'Walk the rings', text: [{ says: ['The oldest stones are in the middle, and as you go outward it gets later. You have to walk a long way round to get through one bad decade.'] }], offers: [`${L}:herdersCount.missing`] },
       { id: 'gap', name: 'The gap in the ring', use: 'Stand in it', hidden: { until: [did('herdersCount.missing')] }, text: [{ says: ['It is as wide as a horse. With your arms held out you can touch the big year with one hand and the small year with the other.'] }, { says: ['You know what comes through here now, one morning in seven. You step out of the way of it, without thinking, although it is afternoon.'], when: [did('herdersCount.turn')] }], offers: [`${L}:herdersCount.turn`] },
       { id: 'edge', name: 'The outside of the seventh ring', use: 'Look at the newest stones', text: [{ says: ['The last stone is this spring’s. There is still a sling round it and a child’s mitten under it, where a corner had to be propped up.'] }, { says: ['Yours stands after the last one. The herd has been by. There is some wool on it, so it has been accepted.'], when: [did('herdersCount.stone')] }], offers: [`${L}:herdersCount.stone`] },
-      { id: 'seat', name: 'The middle stone', use: 'Sit down', text: [{ says: ['It is low and flat. It is the first year. They had six horses, and were so pleased that they sat on it.'] }], seat: 'A hundred and forty years stand round you with their backs to the wind.' },
+      { id: 'seat', name: 'The middle stone', use: 'Sit down', text: [{ says: ['It is low and flat. It is the first year. They had six horses, and were so pleased that they sat on it.'] }], seat: 'The top has been sat smooth. A lark goes up from behind the biggest of the stones, and you hear it long after you have lost it.' },
     ],
     changed: [
       { id: 'stoneBig', when: [chose('herdersCount.stone', 'big')] },
@@ -94,7 +94,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         lines: [
           { says: 'Do not mind the parrot. It was brought up in a temple.' },
           { says: 'I have got a new hat now. It is a better hat. I do not want to talk about it.', when: [chose('brokenOathCove.oath', 'quarrel')] },
-          { says: 'Ban has brought the anchor back. He left it outside my door, with a ribbon on. I fell over it.', when: [chose('brokenOathCove.oath', 'truth')] },
+          { says: 'Ban has brought the anchor back. She left it outside my door, with a ribbon on. I fell over it.', when: [chose('brokenOathCove.oath', 'truth')] },
           { says: 'You told nobody? Not a soul? But then how is she to find out?', when: [chose('brokenOathCove.oath', 'leave')] },
         ],
       },
@@ -119,7 +119,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     things: [
       { id: 'sign', name: 'The sign at the head of the path', use: 'Read the sign', text: [{ says: ['EMPTY HANDS WELCOME. FULL HANDS WILL BE EMPTIED.', 'It has been spelled correctly throughout, and there is a small picture of an anchor, crossed out, drawn in again, and crossed out.'] }] },
       { id: 'oath', name: 'A plank from a ship', use: 'Read the oath', text: [{ says: ['It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.”', 'The first three lines have been struck out. Each time it was with a different knife. The fourth line has been left.'] }, { says: ['It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.”', 'The first three lines have been struck out, each with a different knife. The fourth has been cut again, deeper. Under it is nailed a napkin with three thumbprints on it, and some gravy.'], when: [{ used: `${L}:brokenOathCove.oath` }, { chose: `${L}:brokenOathCove.oath`, as: 'truth' }] }] },
-      { id: 'lookout', name: 'The lookout', use: 'Sit down', text: [{ says: ['Three telescopes on three nails. All of them are pointing at the other two ships.'] }], seat: 'The water in the bay is as green as a bottle. From up here it seems a strange thing to fall out over.' },
+      { id: 'lookout', name: 'The lookout', use: 'Sit down', text: [{ says: ['Three telescopes on three nails. All of them are pointing at the other two ships.'] }], seat: 'Down on the slip two people are having words about a bucket. Up here you get only the vowels.' },
     ],
   },
   {
@@ -129,7 +129,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
       { id: 'mouth', name: 'Five holes in the rock', use: 'Lay a hand on the wall', text: [{ says: ['Boom, says the rock. The hunters up on the high ground have a name for it, and a song about it, and have never come down to look.', 'If you were very big, and lay on your side, asleep, with the sea for a blanket, it would sound like this from inside.'] }], offers: [`${L}:drumHoles.beat`] },
       { id: 'hoard', name: 'A flat stone, set on edge', use: 'Move the stone', hidden: { until: [did('drumHoles.beat')] }, text: [{ says: ['It fits its hole to a hair. This was somebody’s third or fourth stone. The ones that did not fit are lying about.'] }, { says: ['Thirty-one. You did not come to count them. You were only passing, three hours out of your way.'], when: [chose('drumHoles.hoard', 'count')] }], offers: [`${L}:drumHoles.hoard`] },
       { id: 'hands', name: 'A row of small hands', use: 'Look at the hands', hidden: { until: [did('drumHoles.beat')] }, text: [{ says: ['Nine of them, red, in order of size. The smallest is only a smudge with a thumb. You can see how it was held up to reach.'] }, { says: ['Nine of them, in order of size. You know this red. In the cave by the trackers’ road there are eleven people lying on their stomachs, and now you know where they had left the children.'], when: [did('galleryOfHands.light')] }] },
-      { id: 'ledge', name: 'The dry ledge', use: 'Sit down', hidden: { until: [did('drumHoles.beat')] }, text: [{ says: ['The spray comes up to within an inch of it and no further, and has done for a very long time. The line is as straight as a shelf.'] }], seat: 'Six, and one. Before long you are breathing in on the seventh too.' },
+      { id: 'ledge', name: 'The dry ledge', use: 'Sit down', hidden: { until: [did('drumHoles.beat')] }, text: [{ says: ['The spray comes up to within a finger’s breadth of it and no further, and has done for a very long time. The line is as straight as a shelf.'] }], seat: 'Six, and one. Before long you are breathing in on the seventh too.' },
     ],
   },
   {
@@ -183,9 +183,9 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'gate', name: 'The root gate', use: 'Look up', text: [{ says: ['Two roots, each as thick as a house, have grown up out of the ground, met, and gone down again. Nobody built it. The Hall was put where the gate was.', 'There is a bell for visitors, at a height of four metres. It is not for that sort of visitor.'] }] },
+      { id: 'gate', name: 'The root gate', use: 'Look up', text: [{ says: ['Two roots, each as thick as a house, have grown up out of the ground, met, and gone down again. Nobody built it. The Hall was put where the gate was.', 'There is a bell for visitors, as high up as a roof. It is not for that sort of visitor.'] }] },
       { id: 'pangolin', name: 'A bucket by the nursery door', use: 'Look into the bucket', hidden: { until: [did('hallOfSharedBreath.chosen')] }, text: [{ says: ['A ball of brown scales. It opens by a finger’s breadth. An eye, half an ear, and the point of a nose appear. The nose confirms something.', 'It shuts again. It has been a full day.'] }] },
-      { id: 'hearth', name: 'The breath hall', use: 'Sit down', text: [{ says: ['Moss on the floor, one great window full of leaves, and in the middle the old tusker, going up and down.'] }], seat: 'There is room against her side for about nine people. A badger moves over.' },
+      { id: 'hearth', name: 'The breath hall', use: 'Sit down', text: [{ says: ['Moss on the floor, one great window full of leaves, and in the middle the old tusker, going up and down.'] }], seat: 'She is as warm as a stove, and goes up and down. A badger moves over for you.' },
     ],
   },
   {
@@ -205,7 +205,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     things: [
       { id: 'edge', name: 'The edge of the noise', use: 'Listen', text: [{ says: ['There are so many birds that it takes a moment to hear them singly, just as you do not see leaves.'] }, { says: ['You find it at once now. You go by the quiet, as other people go by a church tower.'], when: [did('rootSagesTree.birds')] }], offers: [`${L}:rootSagesTree.birds`] },
       { id: 'bark', name: 'The door of bark', use: 'Lay a hand on it', hidden: { until: [did('rootSagesTree.birds')] }, text: [{ says: ['Something is going up inside, very slowly: water, you suppose. It has been on its way to the top since the spring before last.'] }] },
-      { id: 'root', name: 'A root at the right height', use: 'Sit down', hidden: { until: [did('rootSagesTree.birds')] }, text: [{ says: ['When you were first here it was a little too low. You are nearly sure of it.'] }], seat: 'It is not silent. It is only that everything in here is in the middle of a very long word.' },
+      { id: 'root', name: 'A root at the right height', use: 'Sit down', hidden: { until: [did('rootSagesTree.birds')] }, text: [{ says: ['When you were first here it was a little too low. You are nearly sure of it.'] }], seat: 'Low down in the wood something creaks, and has not finished creaking when you get up again.' },
     ],
   },
   {
@@ -215,7 +215,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
       { id: 'book', name: 'The tally office', use: 'Open the tally book', text: [{ says: ['Page after page of the same tidy hand: so many trunks, so many planks, so many for Cordhaven. In the margins he drew birds. As the pages go on there are fewer trees in the numbers, and fewer birds in the margins.', 'On the last page there are none.'] }], offers: [`${L}:silentSawyard.day`] },
       { id: 'cart', name: 'A cart with a tree through it', use: 'Look at the cart', text: [{ says: ['The tree is as thick as your arm. It has lifted the front wheels a hand’s breadth off the ground, and seems to be in no doubt about the rest.'] }] },
       { id: 'gutter', name: 'The gutter of the saw house', use: 'Look into it', hidden: { until: [did('silentSawyard.day')] }, text: [{ says: ['Leaves, sawdust, and one small green thing with its mind made up.'] }, { says: ['Leaves and sawdust. It looks like a gutter now, and rather dull.'], when: [did('silentSawyard.plant')] }], offers: [`${L}:silentSawyard.plant`] },
-      { id: 'bench', name: 'The bench outside the bunk house', use: 'Sit down', text: [{ says: ['Twelve sets of initials, and a draughts board cut into the wood between the fifth and the sixth.'] }], seat: 'You can hear the forest from here. It is not doing anything. It is merely a good deal closer than it was when they put the bench up.' },
+      { id: 'bench', name: 'The bench outside the bunk house', use: 'Sit down', text: [{ says: ['Twelve sets of initials, and a draughts board cut into the wood between the fifth and the sixth.'] }], seat: 'A branch has grown as far as the back of the bench. It touches your shoulder whenever there is a wind.' },
     ],
     changed: [
       { id: 'treeStump', when: [chose('silentSawyard.plant', 'stump'), did('silentSawyard.plant')] },
@@ -231,7 +231,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         lines: [
           { says: 'Stand on the plate. Breathe out. Thank you. It will go no further than the nine trees.' },
           { says: 'You are up a little since last time. Boots, I dare say. I always say boots.', when: [days('cheng', 2)] },
-          { says: 'She walks already, that child. Seven kilos four hundred. I have seen dumplings with less character.', when: [did('upperleaf.lift'), days('cheng', 4)] },
+          { says: 'She walks already, that child. Nearly fifteen catties. I have seen dumplings with less character.', when: [did('upperleaf.lift'), days('cheng', 4)] },
         ],
       },
       {
@@ -245,7 +245,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         asks: [{ id: 'finger', ask: 'Ask about the tenth finger', says: 'It is in the rail of the third bridge. We were in the middle of a post. It seemed a pity to stop.' }],
       },
       {
-        id: 'mayor', name: 'Mayor Shu Gaoming', who: 'He is the mayor of a town seventy metres up, and he is afraid of heights.', look: 'townsman', hours: [8, 18], serves: ['board'], offers: [`${L}:upperleaf.mayor`],
+        id: 'mayor', name: 'Mayor Shu Gaoming', who: 'He is the mayor of a town in the treetops, and he is afraid of heights.', look: 'townsman', hours: [8, 18], serves: ['board'], offers: [`${L}:upperleaf.mayor`],
         lines: [
           { says: 'Come away from the window, there is a good fellow. No, I can see it perfectly well from here.' },
           { says: 'I have been as far as the second tree by myself. I did not look, but I was there. There is a man who sells buns!', when: [did('upperleaf.mayor')] },
@@ -337,7 +337,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'tree', name: 'The red tree', use: 'Look at the cords', text: [{ says: ['It must have had leaves once, and very likely still has them. All that you can see is cord, bright on the outside, and pink, and then white towards the trunk.', 'When the wind blows, it does not rustle. It sounds like a great many people putting on their coats.'] }] },
-      { id: 'skull', name: 'An extremely big skull', use: 'Look at it closely', text: [{ says: ['There is no hole in it, from any arrow or spear. You look for some time. She was seventy or eighty years old, by the teeth. She lay down.'] }] },
+      { id: 'skull', name: 'An extremely big skull', use: 'Look at it closely', text: [{ says: ['There is no hole in it, from any arrow or spear. She was seventy or eighty years old, by the teeth. She lay down.'] }] },
       { id: 'bench', name: 'The bench in the yard', use: 'Sit down', text: [{ says: ['One end of it has sand under it and the other end has leaves.'] }], seat: 'You sit where the hot wind stops and the damp one begins. You can lean from the one into the other.' },
     ],
     changed: [
@@ -349,10 +349,10 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     id: `${L}:galleryOfHands`,
     people: [],
     things: [
-      { id: 'boulder', name: 'A boulder with a hand on it', use: 'Put your hand on it', text: [{ says: ['It fits. You had thought that people must have been smaller. The thumb is pointing at the ferns.'] }], offers: [`${L}:galleryOfHands.light`] },
+      { id: 'boulder', name: 'A boulder with a hand on it', use: 'Put your hand on it', text: [{ says: ['It fits. The thumb is pointing at the ferns.'] }], offers: [`${L}:galleryOfHands.light`] },
       { id: 'walls', name: 'The painted walls', use: 'Move the lamp', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['The tusker charges when you want her to and stops when you want her to. After a while you feel that you ought to let her graze.'] }] },
-      { id: 'fawn', name: 'A fawn in white clay', use: 'Kneel down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['It is looking at whoever painted it. It is not afraid. It is only wondering whether there is any more.'] }, { says: ['There is a second hand beside the first now. You could not say that the fawn looks different, and still you do not turn your back on it when you go.'], when: [chose('galleryOfHands.fawn', 'hand')] }, { says: ['It has grass to stand in. You see now that the two long strokes are just where the wind would have been.'], when: [chose('galleryOfHands.fawn', 'grass')] }], offers: [`${L}:galleryOfHands.fawn`] },
-      { id: 'floor', name: 'The floor of the middle room', use: 'Sit down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.'] }, { says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart.', 'Where they come down again lies a shell with a hole in it. It looks as if it had flown off just at that moment, and nobody had stopped for it.'], when: [{ used: `${L}:drumHoles.hoard` }, { chose: `${L}:drumHoles.hoard`, as: 'shell' }] }], seat: 'It is dry, and it is neither warm nor cold. It would be easy to be of no particular year.' },
+      { id: 'fawn', name: 'A fawn in white clay', use: 'Kneel down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['It is looking at whoever painted it, and wondering whether there is any more.'] }, { says: ['There is a second hand beside the first now. You could not say that the fawn looks different, and still you do not turn your back on it when you go.'], when: [chose('galleryOfHands.fawn', 'hand')] }, { says: ['It has grass to stand in. You see now that the two long strokes are just where the wind would have been.'], when: [chose('galleryOfHands.fawn', 'grass')] }], offers: [`${L}:galleryOfHands.fawn`] },
+      { id: 'floor', name: 'The floor of the middle room', use: 'Sit down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.'] }, { says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart.', 'Where they come down again lies a shell with a hole in it. It looks as if it had flown off just at that moment, and nobody had stopped for it.'], when: [{ used: `${L}:drumHoles.hoard` }, { chose: `${L}:drumHoles.hoard`, as: 'shell' }] }], seat: 'The clay is cool. You put your hand down flat, and there is a heel under it, about as long as your thumb.' },
     ],
     changed: [
       { id: 'handOnWall', when: [chose('galleryOfHands.fawn', 'hand')] },
@@ -401,7 +401,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     people: [],
     things: [
       { id: 'grove', name: 'A small wood', use: 'Count the trees', text: [{ says: ['Fourteen. A cuckoo is sitting in one of them with the expression of somebody who has got into the wrong coach.'] }, { says: ['Fourteen. The one with your ribbon stands at the edge now, on the side that you came from.'], when: [did('walkingGrove.ribbon')] }], offers: [`${L}:walkingGrove.ribbon`] },
-      { id: 'hollow', name: 'A hollow between the roots', use: 'Lie down', hidden: { until: [did('walkingGrove.ribbon')] }, text: [{ says: ['It is filled with dry leaves, and they have been shaken up like a pillow.'] }, { says: ['The leaves have been shaken up. There is rather more room in the hollow than before, and it is your sort of length.'], when: [did('walkingGrove.sleep')] }], offers: [`${L}:walkingGrove.sleep`], seat: 'Nothing moves. You could take your oath that nothing had only just stopped.' },
+      { id: 'hollow', name: 'A hollow between the roots', use: 'Lie down', hidden: { until: [did('walkingGrove.ribbon')] }, text: [{ says: ['It is filled with dry leaves, and they have been shaken up like a pillow.'] }, { says: ['The leaves have been shaken up. There is rather more room in the hollow than before, and it is your sort of length.'], when: [did('walkingGrove.sleep')] }], offers: [`${L}:walkingGrove.sleep`], seat: 'Nothing moves. Every leaf is still, and all of them went still at the same moment.' },
       { id: 'patch', name: 'A patch of black earth', use: 'Look at the patch', text: [{ says: ['It is round, and as soft as cake. Here and there on the edge the grass has been pressed down in a long mark, pointing east, with great delicacy, as one walks through a room where people are asleep.'] }] },
     ],
     changed: [{ id: 'ribbonTied', when: [did('walkingGrove.ribbon')] }],
@@ -412,7 +412,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     things: [
       { id: 'loom', name: 'Her loom', use: 'Look at the cloth', text: [{ says: ['The cloth goes over the beam and down into a basket. You follow it with your fingers: nine hundred years of it, a row for every week.', 'There are plain years. There is a stretch, quite early on, where she has made a mistake in every row, and one can tell that she was laughing.'] }, { says: ['It is finished. The end has been knotted, and it was not you who did that.'], when: [did('barrowOfTheWoodsBride.weave')] }], offers: [`${L}:barrowOfTheWoodsBride.threads`, `${L}:barrowOfTheWoodsBride.weave`] },
       { id: 'shoes', name: 'A pair of red shoes', use: 'Look at the shoes', text: [{ says: ['They stand by the root door with the toes pointing in. She had made up her mind before she took them off.'] }] },
-      { id: 'window', name: 'A window onto roots', use: 'Look out', hidden: { until: [did('barrowOfTheWoodsBride.weave')], hint: 'The door at the back is a root, as thick as your body. It has been asked, politely, by better people than you.' }, text: [{ says: ['Roots, and dark earth, and a beetle on its way home. On the sill lies a thimble.'] }], offers: [`${L}:barrowOfTheWoodsBride.window`] },
+      { id: 'window', name: 'A window onto roots', use: 'Look out', hidden: { until: [did('barrowOfTheWoodsBride.weave')], hint: 'The door at the back is a root, as thick as your body. There is no handle, and no gap to put a knife in.' }, text: [{ says: ['Roots, and dark earth, and a beetle on its way home. On the sill lies a thimble.'] }], offers: [`${L}:barrowOfTheWoodsBride.window`] },
       { id: 'cups', name: 'Two cups on a shelf', use: 'Look at the cups', hidden: { until: [did('barrowOfTheWoodsBride.weave')] }, text: [{ says: ['There is a dry ring of tea in one. In the other is rainwater, quite fresh, and a leaf.'] }] },
     ],
     changed: [{ id: 'innerDoorOpen', when: [did('barrowOfTheWoodsBride.weave')] }],
@@ -479,7 +479,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     things: [
       { id: 'racks', name: 'Sixty racks in brown water', use: 'Look along the racks', text: [{ says: ['Bamboo, rope and patience. When the tide is going out they come up one after another, dripping, like people getting out of a bath.'] }] },
       { id: 'drawer', name: 'The bandage drawer', use: 'Open the drawer', text: [{ says: ['Bandages, rolled. A bottle of something brown. A list of names, with dates. The naval captain is in it three times.'] }] },
-      { id: 'landing', name: 'The end of the landing', use: 'Sit down', text: [{ says: ['Past the third plank there is a place in the sun, with a heap of shells on either side to put your elbows on.'] }], seat: 'The tide comes in under the boards, looks at your feet, and is in no hurry to have an opinion.' },
+      { id: 'landing', name: 'The end of the landing', use: 'Sit down', text: [{ says: ['Past the third plank there is a place in the sun, with a heap of shells on either side to put your elbows on.'] }], seat: 'The tide comes in under the boards. Behind you both sisters are talking at once, and none of it is about you.' },
     ],
   },
 ];

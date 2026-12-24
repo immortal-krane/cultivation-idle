@@ -47,7 +47,7 @@ By the time you have found your boots, twenty-nine tents are down and on horses.
 
    - The wind gets up. Without being asked, a horse walks round to that side of you, and stays there.
    - You feed it a twist of dry grass. It thinks about it, and glows.
-   - *If it goes wrong:* You ran. There are sparks in the grass, and nineteen people stamping, and a goat going the other way at great speed. The fire goes back to the old hearth, and so do you.
+   - *If it goes wrong:* You ran. There are sparks in the grass, and half the camp stamping, and a goat going the other way at great speed. The fire goes back to the old hearth, and so do you.
 
 *At the end:* It goes in under the first pot of milk, and nobody makes a speech. But Granny Eji moves up on her side of it, and there is a space, and it is the size of you.
 
@@ -62,7 +62,7 @@ He wrestles. He also knits. *08:00 to 22:00.*
 
 **Belts** (08:00 to 20:00, after “How to come in”, once a day)
 
-You take hold of Muren’s belt, and Muren takes hold of yours. After that nothing whatever happens for some time. “They are talking,” somebody explains to a child.
+You take hold of Muren’s belt, and Muren takes hold of yours. After that nothing happens at all. “They are talking,” somebody explains to a child.
 
 He is going to try something. What? (2 tries, another answer each day)
    - **He will push:** His back heel has found itself a tuft of grass, and is settling in.
@@ -72,6 +72,10 @@ He is going to try something. What? (2 tries, another answer each day)
    - *If it goes wrong:* Sky. Grass. Muren’s face, upside down and full of concern.
 
 *At the end:* You are the one who is still standing. The winner has to dance like an eagle, and it turns out that nobody has told you. Muren does it behind you, lying down, with his arms, so that you can copy.
+
+*From the second time on, first:* Muren is standing in the grass with his arms out, knitting put by. “Belt,” he says happily, and takes hold of yours.
+
+*And at the end, by the day:* You are the one who is still standing, so you dance the eagle. The small boy from the tent door shows you what to do with your elbows. / Muren lies on his back and laughs. Then he wants to know how you did it, and makes you do it to him again, slowly. / You dance like an eagle. Two old women talk it over, and settle on a hen, but a good one.
 
 *Gives:* a body lesson.
 
@@ -132,9 +136,9 @@ A hundred and forty stones stand in seven rings, one stone for each year of the 
    - The stone after it is no larger than a loaf. It has been set very straight.
    - There is nothing in the space. The grass has been kept short.
 2. Somebody at the tents will know.
-   - “That was the white winter,” says Granny Eji. “In the spring we had one mare. You cannot count one. We stood there with the stone, and none of us could think how big it ought to be.”
+   - “That was the white winter,” says Granny Eji. “In the spring they had one mare. You cannot count one. My grandmother stood there with the stone, and nobody could tell her how big it ought to be.”
 
-*At the end:* “So we left a gap,” she says, “wide enough for her to walk through. She did. She brought the next hundred years in behind her.”
+*At the end:* “So they left a gap,” she says, “wide enough for her to walk through. She did. She brought the next hundred years in behind her.”
 
 ### The gap in the ring
 
@@ -166,7 +170,7 @@ On most mornings the sun comes up behind some stone or other. Today there are ho
 
 The tents have voted, by coughing. You may set a stone for your own year, on the outside of the seventh ring. “Only it has to be the right size,” says the chief. “It is not for us. We shall believe whatever you put.”
 
-You walk up and down the stream bed for a good while.
+You walk up and down the stream bed, looking.
    - **One that you can barely lift.** It takes you all afternoon. You put it down four times on the way, and each time you think of something else that happened in the spring. By the time that it stands you agree with it.
    - **One that fits in a palm.** You set it, and stand back, and have to look for it. A foal comes and blows on it. “Small years are the ones you learn the most in,” says the chief, “and I would not wish one on anybody.”
    - **One with a crack right across.** It holds. You had not been sure that it would. After a week there is grass in the crack, and by the look of it, it is the best grass in the ring.
@@ -176,7 +180,7 @@ You walk up and down the stream bed for a good while.
 *Sit down.*
 
 - It is low and flat. It is the first year. They had six horses, and were so pleased that they sat on it.
-- *Sitting here:* A hundred and forty years stand round you with their backs to the wind.
+- *Sitting here:* The top has been sat smooth. A lark goes up from behind the biggest of the stones, and you hear it long after you have lost it.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -209,6 +213,8 @@ Something has just stopped. Who is lying? (1 try, another answer each day)
 
 *At the end:* You win seven buttons and the respect of a parrot. Fat Quan behind the bar will change buttons into money, at a rate that he calls friendly.
 
+*And at the end, by the day:* You win four buttons, and one of them is Captain Mei’s. She does up her coat with a fork. / “BLESS YOU, MY CHILD,” says the parrot, as you sweep up the buttons. Captain Lou looks at the floor. / You win a button that you lost here yourself. Fat Quan gives you the friendly rate on it.
+
 *Gives:* 6 spirit stones.
 
 **Three locks** (21:00 to 04:00, only once)
@@ -230,7 +236,7 @@ He has the hulk, a parrot, and a soft heart that he is ashamed of.
 
 - *First:* Do not mind the parrot. It was brought up in a temple.
 - *If you chose “Tell Lou that Ban has the anchor yet” in “What they swore”:* I have got a new hat now. It is a better hat. I do not want to talk about it.
-- *If you chose “Tell them all what each has said” in “What they swore”:* Ban has brought the anchor back. He left it outside my door, with a ribbon on. I fell over it.
+- *If you chose “Tell them all what each has said” in “What they swore”:* Ban has brought the anchor back. She left it outside my door, with a ribbon on. I fell over it.
 - *If you chose “Say that you were not listening” in “What they swore”:* You told nobody? Not a soul? But then how is she to find out?
 
 ### Captain Ban
@@ -290,7 +296,7 @@ Once they had one ship between them, and swore an oath on it. Nobody can agree w
 *Sit down.*
 
 - Three telescopes on three nails. All of them are pointing at the other two ships.
-- *Sitting here:* The water in the bay is as green as a bottle. From up here it seems a strange thing to fall out over.
+- *Sitting here:* Down on the slip two people are having words about a bucket. Up here you get only the vowels.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -311,7 +317,7 @@ The sea comes in at five holes and hits the back of the rock like a fist on a do
 Go on the seventh.
    - You had begun to think that you were good at this. The sixth takes you round the knees.
    - You notice that you have stopped counting. Your heart has been doing it for you.
-   - *If it goes wrong:* You went on the sixth. The sea picks you up, has a look at you, and puts you back outside with some weed on your head.
+   - *If it goes wrong:* You went on the sixth. The sea picks you up, turns you over, and puts you back outside with some weed on your head.
 
 *At the end:* You are out on the dry ledge, and every bone that you have is humming one note. It is quite a low one. It goes on until the evening.
 
@@ -354,7 +360,7 @@ It is the best hoard that you have ever found. What do you do?
 
 *Sit down.* *Hidden: seen after “Six that beat, and one that breathes”.*
 
-- The spray comes up to within an inch of it and no further, and has done for a very long time. The line is as straight as a shelf.
+- The spray comes up to within a finger’s breadth of it and no further, and has done for a very long time. The line is as straight as a shelf.
 - *Sitting here:* Six, and one. Before long you are breathing in on the seventh too.
 
 Owner: [ ] yes  [ ] changes:
@@ -389,13 +395,17 @@ No path comes down here, and that is why they do. You are on the ledge under the
 
 **Before the gulls** (04:00 to 07:00, after “No light”, once a day)
 
-The sand is boiling, and it is turtles. Each is the size of a walnut and has been alive for one minute. The gulls are still asleep on the cliff, with their heads turned round backwards. The first of them will wake in about that time as well.
+The sand is boiling, and it is turtles. Each is the size of a walnut and has been alive for one minute. The gulls are still asleep on the cliff, with their heads turned round backwards. The first of them will wake in about a minute.
 
 (within 60 seconds)
    - This one is going inland, at full speed, with great courage. You turn it round.
    - It has stopped to rest in the shade of your shoe.
 
 *At the end:* The last wave takes the last walnut. High up on the cliff the first gull unfolds its head and looks down. There is an empty beach, and you, whistling.
+
+*From the second time on, first:* Another patch of sand has begun to boil. The gulls are asleep, with their heads on backwards. You have about a minute.
+
+*And at the end, by the day:* The last one stops where the water begins, as if it had been told about this and did not believe it. Then it is gone. / One gull is awake already. It looks at you, and you look at it. When it looks back at the beach there is nothing there.
 
 ### Tracks down to the water
 
@@ -470,10 +480,14 @@ She has the nursery and the healing pens, and hay in her hair. *06:00 to 20:00.*
 “Three to see to,” says Bo Lin. “Speak to them before you touch them. It does not matter what you say. I usually tell them what I had for supper.”
 
    - A young stag with a cord burn round his leg, a red one. You say that you had rice. He puts the leg in your hand.
-   - A tiger with a thorn. You tell him about the soup as well. He would like you to know that he could have done this himself.
+   - A tiger with something in his paw. You tell him about the soup as well. He would like you to know that he could have done this himself.
    - A tusker with a cold. There is no salve for that. You stand there and are sneezed on.
 
 *At the end:* “I ought to have said,” says Bo Lin, holding out a bucket and a towel. “For that one we wear the hat.” It is hanging behind her on the wall. It has a very wide brim.
+
+*From the second time on, first:* “The same three,” says Bo Lin. “And do take the hat.”
+
+*And at the end, by the day:* You have worn the hat, and it was the towel that you needed. The tusker looks much better for it. / The stag has put his leg in your lap before you had said a word. “Now he thinks that you have supper on purpose for him,” says Bo Lin. / The pangolin has come along in the bucket and has watched all of it with one eye. Bo Lin has given him a very small towel.
 
 *Gives:* 1 Spirit Grass.
 
@@ -505,7 +519,7 @@ Whose is this one? (2 tries, another answer each day)
 
 *Look up.*
 
-- Two roots, each as thick as a house, have grown up out of the ground, met, and gone down again. Nobody built it. The Hall was put where the gate was. / There is a bell for visitors, at a height of four metres. It is not for that sort of visitor.
+- Two roots, each as thick as a house, have grown up out of the ground, met, and gone down again. Nobody built it. The Hall was put where the gate was. / There is a bell for visitors, as high up as a roof. It is not for that sort of visitor.
 
 ### A bucket by the nursery door
 
@@ -518,7 +532,7 @@ Whose is this one? (2 tries, another answer each day)
 *Sit down.*
 
 - Moss on the floor, one great window full of leaves, and in the middle the old tusker, going up and down.
-- *Sitting here:* There is room against her side for about nine people. A badger moves over.
+- *Sitting here:* She is as warm as a stove, and goes up and down. A badger moves over for you.
 
 **Being known here**
 
@@ -573,7 +587,7 @@ Up here on the shelf every tree is shouting. There are bulbuls, barbets, and som
    - A finch flies straight at a great grey trunk, thinks better of it, and goes round.
    - It is quiet, as a room is when somebody in it is reading.
 
-*At the end:* There is a fold in the bark, and a honeycomb on a leaf at the foot of it. The fold is a door. It was not made. It was only never quite closed.
+*At the end:* There is a fold in the bark, and a honeycomb on a leaf at the foot of it. The fold is a door. Nobody made it.
 
 ### The door of bark
 
@@ -586,7 +600,7 @@ Up here on the shelf every tree is shouting. There are bulbuls, barbets, and som
 *Sit down.* *Hidden: seen after “Where nobody sings”.*
 
 - When you were first here it was a little too low. You are nearly sure of it.
-- *Sitting here:* It is not silent. It is only that everything in here is in the middle of a very long word.
+- *Sitting here:* Low down in the wood something creaks, and has not finished creaking when you get up again.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -634,7 +648,7 @@ There is a seedling in the gutter of the saw house. It has two leaves and no pro
 1. Where does it go?
    - **Beside the thirteenth trunk.** You dig in the shade of the big one, with its saw. There is a knock overhead, wood on wood, though there is no wind.
    - **In the doorway of the saw house.** If it takes, nobody will ever get a log in here again. You press the earth down with some satisfaction.
-   - **Out where there is most light.** It is a thing they never once thought of here, what a tree might like. You walk about for some time with a bowl in your hands, looking at the sky.
+   - **Out where there is most light.** It is a thing they never once thought of here, what a tree might like. You walk about with a bowl in your hands, looking at the sky.
 2. (another day) Go back and see.
    - It has a third leaf. Round it, in the soft earth, are the prints of a very large deer, which has stood here for a long time and eaten nothing.
 
@@ -643,7 +657,7 @@ There is a seedling in the gutter of the saw house. It has two leaves and no pro
 *Sit down.*
 
 - Twelve sets of initials, and a draughts board cut into the wood between the fifth and the sixth.
-- *Sitting here:* You can hear the forest from here. It is not doing anything. It is merely a good deal closer than it was when they put the bench up.
+- *Sitting here:* A branch has grown as far as the back of the bench. It touches your shoulder whenever there is a wind.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -657,11 +671,11 @@ He works the lift, and knows what everybody weighs. *06:00 to 21:00.*
 
 - *First:* Stand on the plate. Breathe out. Thank you. It will go no further than the nine trees.
 - *After 2 days of speaking with Cheng Zhong:* You are up a little since last time. Boots, I dare say. I always say boots.
-- *After “What goes down”, after 4 days of speaking with Cheng Zhong:* She walks already, that child. Seven kilos four hundred. I have seen dumplings with less character.
+- *After “What goes down”, after 4 days of speaking with Cheng Zhong:* She walks already, that child. Nearly fifteen catties. I have seen dumplings with less character.
 
 **What goes down** (07:00 to 19:00, only once)
 
-Upperleaf is seventy metres up, and there is a lift. It has two baskets on one rope. When something goes down, something of the same weight comes up. “I have a midwife at the bottom, in a hurry,” says Cheng Zhong, and looks at you with professional interest. “Would you say that you were more of a midwife, or more of a midwife and a bag?”
+Upperleaf is so high up that birds go by underneath it, and there is a lift. It has two baskets on one rope. When something goes down, something of the same weight comes up. “I have a midwife at the bottom, in a hurry,” says Cheng Zhong, and looks at you with professional interest. “Would you say that you were more of a midwife, or more of a midwife and a bag?”
 
    - He calls it out. He has a carrying voice. Along the bridges people turn round and nod, and somebody writes it down.
    - The basket drops, and stops. Half way, another basket goes by the other way with a woman in it, very upright. “Much obliged,” she says.
@@ -688,12 +702,12 @@ Nobody falls off Upperleaf. The handrail has four thousand posts, and everyone w
 1. Three offcuts, each a little less bad than the one before.
 2. (another day) She has looked at the third one and has not said anything, which from her is a diploma. On the bridge to the ninth tree there is a plain post, and what goes on it is for you to say.
    - **A pangolin, asleep.** It is meant to be a pangolin. People put a hand on it as they go by. By the spring its back has a shine, and a child has told you that it is a very good pinecone.
-   - **A grip that fits a hand.** It looks like nothing at all. Luo Diao shuts her eyes, takes hold of it, and leans out over seventy metres of air. “Yes,” she says. “That is the one that I would want.”
+   - **A grip that fits a hand.** It looks like nothing at all. Luo Diao shuts her eyes, takes hold of it, and leans out over nothing at all. “Yes,” she says. “That is the one that I would want.”
    - **Leave the knot, and carve round it.** The knot was the hard part. You go all round it like a river round a stone. “I should have planed that off,” says Luo Diao, and goes home, and next day there is a post in the market with a knot in it.
 
 ### Mayor Shu Gaoming
 
-He is the mayor of a town seventy metres up, and he is afraid of heights. *08:00 to 18:00.*
+He is the mayor of a town in the treetops, and he is afraid of heights. *08:00 to 18:00.*
 
 - *First:* Come away from the window, there is a good fellow. No, I can see it perfectly well from here.
 - *After “Eight bridges”:* I have been as far as the second tree by myself. I did not look, but I was there. There is a man who sells buns!
@@ -792,7 +806,7 @@ Nobody goes into the trees without one. You tie it to a branch here, where the r
 The cord is as long as your arm, and still damp from the dye.
    - **For yourself.** “Good,” she says. “The ones who say that they do not need it are the ones that I have to go and take down.” She ties it low, where you will be able to reach it if you come back on your knees.
    - **For somebody still in there.** She does not ask who. She takes you round to the far side of the tree, the side toward the wood, where the cords hang close together. “These we do up in a bow,” she says. “So that it is easy for them, if their hands are cold.”
-   - **Untie one that has hung too long.** You choose one that is nearly white. It comes undone at a touch. Mrs Jie looks at it for some time. “I know that knot,” she says. “He has the melon stall at Reedmere. He has been back for thirty years. Wait until I see him.”
+   - **Untie one that has hung too long.** You choose one that is nearly white. It comes undone at a touch. Mrs Jie holds it up to the light. “I know that knot,” she says. “He has the melon stall at Reedmere. He has been back for thirty years. Wait until I see him.”
 
 *Kept:* an end of red cord, tied by somebody who meant it.
 
@@ -817,6 +831,10 @@ A tracker. You may hire her by the day. *05:00 to 16:00.*
    - *If it goes wrong:* You followed a very interesting trail. It was yours. Go back to the fern.
 
 *At the end:* Below you the whole herd goes by, calves on the inside, and one very old cow at the back whom all the rest are waiting for without letting her see it. “Thirty-four,” says Nan Ju. After supper, since it has been a good day, she adds: “And one on the way.”
+
+*From the second time on, first:* Nan Ju looks at your boots, and nods, and goes. There is a fern moving.
+
+*And at the end, by the day:* The herd goes by below you. Nan Ju counts on her fingers, runs out of them, and borrows yours. / No herd today. A tiger crosses the stream, stops in the middle to drink, and goes on. Nan Ju does not breathe until it has gone. Then she says, “Well.” / The old cow comes last again. This time she stands and looks straight up at the two of you. Nan Ju lifts one hand, about as high as her belt.
 
 *Gives:* 1 Grey Wolf Pelt.
 
@@ -880,7 +898,7 @@ A trader from Mirage Sands. She does not like trees. *Comes one day in 3.*
 
 *Look at it closely.*
 
-- There is no hole in it, from any arrow or spear. You look for some time. She was seventy or eighty years old, by the teeth. She lay down.
+- There is no hole in it, from any arrow or spear. She was seventy or eighty years old, by the teeth. She lay down.
 
 ### The bench in the yard
 
@@ -899,11 +917,11 @@ One cave 90 m long. Nascent Soul.
 
 *Put your hand on it.*
 
-- It fits. You had thought that people must have been smaller. The thumb is pointing at the ferns.
+- It fits. The thumb is pointing at the ferns.
 
 **From the side** (only once)
 
-By the trail is a boulder with a hand on it, in red. It is pointing, if a hand can be said to point, at a bank of ferns. Behind the ferns the air is cold. You hold up a light and see some brown stains and a good deal of rock. Then your arm gets tired, and you let the lantern down.
+By the trail is a boulder with a hand on it, in red. It is pointing, if a hand can be said to point, at a bank of ferns. Behind the ferns the air is cold. You hold up a light and see some brown stains and a lot of rock. Then your arm gets tired, and you let the lantern down.
 
 Hold it low, and from the side.
    - The rock has a belly, and the belly is a tusker’s. You move the light. She lowers her head. You move it on, and she charges, and you see which foot she leads with.
@@ -924,7 +942,7 @@ Hold it low, and from the side.
 
 *Kneel down.* *Hidden: seen after “From the side”.*
 
-- It is looking at whoever painted it. It is not afraid. It is only wondering whether there is any more.
+- It is looking at whoever painted it, and wondering whether there is any more.
 - *If you chose “Put your own hand beside it” in “The white one”:* There is a second hand beside the first now. You could not say that the fawn looks different, and still you do not turn your back on it when you go.
 - *If you chose “Paint in some grass, where it stands” in “The white one”:* It has grass to stand in. You see now that the two long strokes are just where the wind would have been.
 
@@ -937,7 +955,7 @@ In front of the fawn the painter has put a hand. It is not a print this time. It
 There is some of the red left, in a hollow of the rock.
    - **Put your own hand beside it.** It is cold, and then it is there. Yours has a scar that shows. You wonder who will hold a lamp to it, and from which side.
    - **Paint in some grass, where it stands.** You are no painter. It is seven strokes, and two of them are too long. But it had been standing on nothing for four thousand years, and now it is standing somewhere.
-   - **Put out the light, and sit a while.** You had thought that it would be black. There is a very little light in the white clay, or in your eyes. You could not swear that it stays in the same place.
+   - **Put out the light, and sit a while.** It is not all black. There is a very little light in the white clay, or in your eyes. You could not swear that it stays in the same place.
 
 ### The floor of the middle room
 
@@ -945,7 +963,7 @@ There is some of the red left, in a hollow of the rock.
 
 - Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.
 - *Once you have brought out what you kept from “What was worth hiding”, if you chose “Take one shell” in “What was worth hiding”:* Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. / Where they come down again lies a shell with a hole in it. It looks as if it had flown off just at that moment, and nobody had stopped for it.
-- *Sitting here:* It is dry, and it is neither warm nor cold. It would be easy to be of no particular year.
+- *Sitting here:* The clay is cool. You put your hand down flat, and there is a heel under it, about as long as your thumb.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1029,6 +1047,10 @@ There is something in this one. What is it? (2 tries, another answer each day)
 
 *At the end:* It goes into the good tin, wrapped in a bean leaf. The tin rattles as the smallest one carries it off. He has to be stopped from telling the road about it.
 
+*From the second time on, first:* There is a place kept at the end of the row, and somebody has drawn round your feet there with a stick. “We have not looked at any without you,” says the second eldest. “Only at some.”
+
+*And at the end, by the day:* It goes into the good tin. The smallest one asks to have it out again, to say good night to it. / “I said so,” says the eldest, who had said something else. / Grandmother Po holds it to the sun herself, for a long time, and gives it back without a word. Then she counts the children.
+
 *Gives:* 4 spirit stones.
 
 **It might still grow** (after “Hold it to the light”, only once)
@@ -1098,7 +1120,7 @@ There is a wood in the middle of the grass, and it is a small one. You count fou
 
 - It is filled with dry leaves, and they have been shaken up like a pillow.
 - *After “Going along”:* The leaves have been shaken up. There is rather more room in the hollow than before, and it is your sort of length.
-- *Sitting here:* Nothing moves. You could take your oath that nothing had only just stopped.
+- *Sitting here:* Nothing moves. Every leaf is still, and all of them went still at the same moment.
 
 **Going along** (20:00 to 03:00, after “Fourteen trees”, only once)
 
@@ -1135,13 +1157,13 @@ A mound with 4 living rooms. Nascent Soul, late.
 
 She married the oldest tree in the wood. She was a weaver, from down by the river. By his clock they had an afternoon together, and by hers it was nine hundred years. In the first room of the mound stands her loom, and it is moving, very gently, like somebody rocking a cradle with one foot. There is one row to go. It wants four threads, and four pegs beside it are empty.
 
-1. Each peg has a scrap of its own colour left on it: gold, white, red, green.
+1. Each peg has a scrap of its own colour left on it. The gold is bark fibre, as in the old trunk at the Silent Sawyard. The white is from a horse, and there are horses at the tents. The red can only be Mrs Jie’s, at Cord’s End. The green is moss, and wet: the Swallowing Green.
    - The silent sawyard. In the bark of the thirteenth trunk is a fibre like gold wire. It lets go when you ask.
    - The tents. A white mare has been rubbing her neck on the hitching rail, and has left you more than enough.
    - Cord’s End. Mrs Jie cuts it without asking what it is for, and then asks what it is for, and then cuts it again, longer.
    - The Swallowing Green. You draw out one strand of moss, and it goes on coming.
 2. Hang them on the pegs.
-   - The loom has stopped rocking. You can tell when a room is holding its breath.
+   - The loom has stopped rocking. The bench in front of it stands a little further out than it did.
 
 **The missing row** (after “Four threads”, only once)
 
@@ -1149,7 +1171,7 @@ She wove it all in, row on row. The gold is him, and he comes first, because he 
 
 You sit down on her bench. Your feet find the pedals by themselves.
    - *The answer:* gold, white, red, green, gold.
-   - *If it goes wrong:* The shuttle comes back, politely, and the thread with it, wound up again.
+   - *If it goes wrong:* The shuttle comes back, and the thread with it, wound up again. Begin with him.
 
 *At the end:* The loom beats once, and does not beat again. In the quiet you hear a creak at the back of the room, where a root as thick as you are is drawing in its knees.
 
@@ -1167,7 +1189,7 @@ You sit down on her bench. Your feet find the pedals by themselves.
 
 *Look out.* *Hidden: seen after “The missing row”.*
 
-- *Before that:* The door at the back is a root, as thick as your body. It has been asked, politely, by better people than you.
+- *Before that:* The door at the back is a root, as thick as your body. There is no handle, and no gap to put a knife in.
 - Roots, and dark earth, and a beetle on its way home. On the sill lies a thimble.
 
 **Her window** (after “The missing row”, only once)
@@ -1210,7 +1232,7 @@ Half way up the gorge hangs a comb as big as a door, and it hums. Over the edge 
    - The rope sings a little. Something small and furious has found your ear. You do not wave.
    - *If it goes wrong:* The rope ran, and stopped: the elder boy had put his foot on it. He has done that before. “Again,” says a voice from below, in no very good temper.
 
-*At the end:* First comes the basket, and then she does. She has nineteen stings and she counts them like change. “Nobody has held it that still since their father,” she says, and gives you the end piece.
+*At the end:* First comes the basket, and then she does. She has fourteen stings and she counts them like change. “Nobody has held it that still since their father,” she says, and gives you the end piece.
 
 *Gives:* 1 Roast Beast Meat.
 
@@ -1223,6 +1245,10 @@ Today it is you who goes over. They tie you in with a knot that has no name, and
 
 *At the end:* You are up, and you find that you cannot let go of the rope. The younger boy undoes your fingers for you, one after another, and tells you the name of each finger, which he has only just learned.
 
+*From the second time on, first:* “You,” says Yan Shan, and holds out the knot. It is another comb, a little further along. “Smoke, wait, say thank you, cut. And half!”
+
+*And at the end, by the day:* You are up. The elder boy takes his foot off the rope and looks at the view. / Four stings. Yan Shan takes them out with her thumbnail and tells you what each was for. / The basket comes up, and you after it. The younger boy has prayed for both, he says, and the basket was easier.
+
 *Gives:* 1 Fate Thread.
 
 **His share** (after “The other end”, after “Where nobody sings”, only once)
@@ -1230,7 +1256,7 @@ Today it is you who goes over. They tie you in with a knot that has no name, and
 “One comb out of nine we leave under the quiet tree,” says Yan Shan. “My mother did, and hers did. We have never seen anybody. But it is always gone, and the leaf has been folded up.” She has it ready, in a dock leaf. “You know where it is. We only ever know where it is not.”
 
    - You set it down at the foot of the door. The bark there is as warm as a cat.
-   - An arm comes out. It takes quite some time. It has moss on it as far as the elbow, and one finger is held out in front, and has honey on it already.
+   - An arm comes out, slowly. It has moss on it as far as the elbow, and one finger is held out in front, and has honey on it already.
 
 *At the end:* “Tell,” says the Root Sage. You wait. You have become good at that. “Her,” he says. And when the sun has gone round to the other side of the trunk: “More.”
 
@@ -1320,6 +1346,10 @@ Hao San is nineteen. She has beaten both her sisters, two uncles and a naval cap
 
 *At the end:* You lay down the knife, and so does she, and the eldest sister leans over and counts the shells aloud. “Eight,” she says, “and eight.” It is quiet in the shed. A gull stops. Hao San takes the ribbon out of her hair, ties her sleeves back with it, and turns over a second bucket.
 
+*From the second time on, first:* There are two buckets out. Hao San has tied her sleeves back already. “Best of today,” she says, and pushes the knife across.
+
+*And at the end, by the day:* “Nine,” says the eldest sister, “and nine.” Hao San counts them again herself. She counts yours twice. / She has you by half an oyster. There is a long argument about whether there can be half an oyster. Hao Er eats it. / You put down the knife first. “Hm!” says Hao San. It is the nicest thing that she has said to anyone since the captain.
+
 *Gives:* 1 Steamed Spirit Rice.
 
 ### Sixty racks in brown water
@@ -1339,6 +1369,6 @@ Hao San is nineteen. She has beaten both her sisters, two uncles and a naval cap
 *Sit down.*
 
 - Past the third plank there is a place in the sun, with a heap of shells on either side to put your elbows on.
-- *Sitting here:* The tide comes in under the boards, looks at your feet, and is in no hurry to have an opinion.
+- *Sitting here:* The tide comes in under the boards. Behind you both sisters are talking at once, and none of it is about you.
 
 Owner: [ ] yes  [ ] changes:

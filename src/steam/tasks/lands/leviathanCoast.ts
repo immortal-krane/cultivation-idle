@@ -12,7 +12,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
   // ---- The Sheltered Garden
   {
     id: `${GARDEN}.round`, title: 'The gardener’s round', land: L, gives: { insight: 'life' }, when: { realm: 2 },
-    asks: ['A wooden gardener with a can goes round six beds, creaking, as it has every day for longer than the wall has been down. Only one of the beds is green. The others are a tangle. It does not seem to have been told.'],
+    asks: ['A wooden gardener with a can goes round six beds, creaking, as it has every day for longer than the wall has been down. Only one of the beds is green. The others are a tangle.'],
     parts: [
       { is: 'marks', says: 'Walk behind it, and see what it does.', inOrder: true, marks: [
         at('bed1', 'It walks straight by the first bed. It does not even turn its head.'),
@@ -60,9 +60,14 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
       at('crate', 'Half a crate, marked “This side up”. It is.'),
       at('ribs', 'Three ribs of something, bolted together. You whistle, and somebody whistles back a long way off, and you both feel rather pleased.'),
       at('boot', 'A boot. You look about for the other for longer than you meant to.'),
-      at('door', 'A cabin door with a brass seven on it. Driftrow will want to know what number it can have.'),
+      at('door', 'A cabin door, with its brass number still on. Somebody in Driftrow will have to be that number now.'),
     ] }],
     end: 'Zhou walks round the heap and knocks on it. “That is a kitchen,” he says. “And nearly half of a stair.”',
+    later: { asks: ['“It blew again,” says Zhou, who is already outside in his trousers. “North end, and look under the weed. I am short of a good straight one.”'], ends: [
+      'Zhou walks round it, and knocks. “Shelf,” he says. “Shelf. Shelf. Somebody’s leg.” He means a table’s.',
+      '“That has been a house already,” says Zhou, and shows you the nail holes. “Twice.” He is very pleased with it.',
+      'He measures the longest piece with his arms, and then stands there with them spread, and asks you to go and open the door for him.',
+    ] },
   },
   {
     id: `${DRIFT}.frame`, title: 'A house by lunch', land: L, sub: 'Zhou the carpenter', keep: 'a thumb still black from a door in Driftrow', use: { is: 'show', to: `${L}:shipOnTheHill.lu`, says: 'Captain Lu takes hold of your thumb and smells it. “Pitch,” he says. “Whose ship?” You say that it is a house now, and used to be several. He does not say anything for a while. “They put the name up over the door?” he asks. “Before there is a door? Yes. Yes, that is the right way round.”' }, when: { hours: [6, 14] },
@@ -71,8 +76,8 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
       { id: 'rope' },
       { id: 'shout1', after: 8, says: '“HUP!” Forty people lean back, and a good many bits of ship groan.' },
       { id: 'shout2', after: 8, says: '“HUP!” The man beside you is on his back in the sand. He has lived here all his life.' },
-      { id: 'shout3', after: 8, says: '“HUP!” It comes up all of a piece, and hangs there, thinking, and drops on to its stones with a thud that you feel in your teeth.' },
-    ], spoilt: { early: 'You pulled on the second. The whole frame turns its head to look at you and lies down again. “Now we know,” says Zhou. Everybody spits on their hands.' } }],
+      { id: 'shout3', after: 8, says: '“HUP!” It comes up all of a piece, and hangs there, and drops on to its stones with a thud that you feel in your teeth.' },
+    ], spoilt: { early: 'You pulled on the second. The whole frame twists, and leans, and lies down again. “Now we know,” says Zhou. Everybody spits on their hands.' } }],
     end: 'They nail a ship’s name over the door before there is a door. You are shown where to put your thumb.',
   },
   {
@@ -96,11 +101,16 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     id: `${SHIP}.bells`, title: 'The watches', land: L, sub: 'Captain Lu, retired', pay: { stones: 8 }, again: true, when: { hours: [6, 10] },
     asks: ['The ship has been on the hill for twenty-six years, and in that time has not missed a watch. The bell is rung at morning, noon and dusk, and each time the captain looks at the sky, looks at the beans, and says what the weather is doing. “I overslept once,” says Captain Lu. “We hit nothing. But it was luck.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
-      { id: 'morning', hours: [6, 11], says: '“Fair,” says the captain. It is raining. “Fair for beans,” he says.' },
-      { id: 'noon', hours: [11, 15], says: '“Position?” he asks you. You look about. You say, “On a hill, sir.” He writes it down.' },
+      { id: 'morning', hours: [6, 11], says: '“Fair,” says the captain, whatever it is doing up there. “Fair for beans.”' },
+      { id: 'noon', hours: [11, 15], says: '“Position?” he asks you. “On a hill, sir.” He writes it down.' },
       { id: 'dusk', hours: [17, 21] },
-    ], spoilt: { late: 'You rang it late. He says nothing. He goes and looks over the side to see whether anything has happened. Begin the day again tomorrow, or now, if you can find another morning in it.' } }],
+    ], spoilt: { late: 'You rang it late. He says nothing. He goes and looks over the side to see whether anything has happened. Begin again at the morning bell.' } }],
     end: '“All well,” says Captain Lu. He has said so to nobody for twenty-six years. He has to clear his throat.',
+    later: { asks: ['The rope of the bell has been left where you can reach it. “You have the watch,” says Captain Lu. He has cleaned his buttons.'], ends: [
+      '“All well,” says Captain Lu. The beans have come up a finger’s breadth since the last time, and that goes in the log too.',
+      '“All well.” He looks over the side, as always. A goat looks up at him, as always.',
+      '“All well,” he says. He goes below, and you hear him tell the cat, in case there is a cat.',
+    ] },
   },
   {
     id: `${SHIP}.wheel`, title: 'At the wheel', land: L, sub: 'Captain Lu, retired', gives: { insight: 'water' }, when: { sky: ['storm'], done: [`${SHIP}.bells`] },
@@ -208,7 +218,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'You have the oldest harpoon on the coast in your hand, and it is a good throwing hand now.', options: [
         { id: 'throw', label: 'Throw it, as far as you can', says: 'It goes in without a splash. A long way out something breathes, twice, a deep one and a light one. Behind you the old man has come out from under the trees. He has not noticed. He is up to his knees.' },
-        { id: 'lay', label: 'Lay it down where the tide will take it', says: 'The first wave turns it over. The second looks at it. The third has it. The Bao stand along the beach in a row, like people who have come to see somebody off.' },
+        { id: 'lay', label: 'Lay it down where the tide will take it', says: 'The first wave turns it over. The second drags it a little way. The third has it. The Bao stand along the beach in a row, like people who have come to see somebody off.' },
         { id: 'plant', label: 'Stand it in the sand, point down', says: 'It stands there like a post for tying up a boat. By the next morning there is a boat. They have built it in one night, the five of them. It is quite small, and has no place on it for a harpoon.' },
       ] },
     ],
@@ -219,7 +229,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     id: `${SKINS}.skin`, title: 'When the guard turns its head', land: L, keep: 'a sea serpent’s skin, as thin as a page', use: { is: 'shelf', line: 'A sea serpent’s skin, rolled up like a letter. When it is going to rain it unrolls by itself, and the room is full of small grey windows.' }, when: { realm: 3 },
     asks: ['They come here to change. One lies in the warm pool and struggles out of its old skin like somebody getting out of a wet boot, and the others keep watch, with their heads up, turning slowly. It is rude to look. The old skins are hung over the rocks to dry, or it seems so. Take a dry one. Move while the head is turned away.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'plank' }, { id: 'rock1', after: 6 }, { id: 'rock2', after: 9 }, { id: 'skin', after: 6 }, { id: 'back', after: 9 }], spoilt: { seen: 'A head as big as a cart is looking at you from quite near. It does not bite. It breathes out, and you are sitting on the bank, soaked, some way away. Try the first plank again.' } }],
-    end: 'It weighs nothing. You hold it up to the sky, and can see the grey through it, and all the small windows where the scales were. When you look round, the guard is watching you. It must have been for some time.',
+    end: 'It weighs nothing. You hold it up to the sky, and can see the grey through it, and all the small windows where the scales were. When you look round, the guard is watching you, all three heads of it.',
   },
   {
     id: `${SKINS}.guard`, title: 'The small one', land: L, gives: { insight: 'water' }, when: { realm: 3, done: [`${SKINS}.skin`] },
@@ -280,12 +290,12 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
       at('cradle', 'You take out the old ones and lay the new ones in. There is a trick to it. He told you twice: nothing over the eyes.'),
       { id: 'out' },
     ], spoilt: { dropped: 'Some have gone into the surf. That is not so bad, he says: it is the same address. He cuts you fresh ones.' } }],
-    end: 'Out past the Reach there is a breath, slow, going up white into the rain. Then another, nearer. You find that you have taken off your hat.',
+    end: 'Out past the Reach there is a breath, slow, going up white into the rain. Then another, nearer. You have taken off your hat.',
   },
 
   // ---- The Street Behind the Gate
   {
-    id: `${STREET}.swim`, title: 'Down the street by its lamps', land: L, gives: { insight: 'time' }, keep: 'a sealed key', use: { is: 'opens', at: `${STREET}.cupboard`, says: 'The wax comes off in one piece. The key turns as if it had been oiled that morning, and the cupboard opens a hand’s breadth, and stops. It would like you to do the rest.' }, when: { realm: 3 },
+    id: `${STREET}.swim`, title: 'Down the street by its lamps', land: L, gives: { insight: 'time' }, keep: 'a sealed key', use: { is: 'opens', at: `${STREET}.cupboard`, says: 'The wax comes off in one piece. The key turns as if it had been oiled that morning, and the cupboard opens a hand’s breadth, and stops.' }, when: { realm: 3 },
     asks: ['Behind the drowned gate there is a street. The lamps are lit. Nine houses stand along it with their doors shut, and weed grows up out of the flower pots, very well kept. Take a deep breath. Take another.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('lamp1', 'There is no flame in the lamp. There is just light, and it does not flicker when you go past.'),
@@ -293,7 +303,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
       at('house7', 'The seventh door opens. There is a kitchen, with something still hanging over the hearth, and a calendar on the wall, one leaf for every day.'),
       at('calendar', 'You turn back the leaves. Market. Market. Aunt’s birthday. The last one has no writing on it. Somebody has torn it half way off, and then stopped, as if there had been a knock.'),
       at('lamp9', 'Under the last lamp you wait. You ought to need air by now. A leaf from somewhere is hanging in the water, and it is not falling.'),
-    ], spoilt: { air: 'You had to go up. When you have your breath again the lamps are still lit, and all the doors are shut. It is very patient, for a street.' } }],
+    ], spoilt: { air: 'You had to go up. When you have your breath again the lamps are still lit, and all the doors are shut. Go down and begin at the first lamp.' } }],
     end: 'On the way back the seventh door opens again. Someone has put a key on the step, with wax over it.',
   },
   {
@@ -355,8 +365,14 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
   {
     id: `${BLUE}.run`, title: 'Down to Gullwatch', land: L, sub: 'Old Shan, the lookout', pay: { stones: 14 }, again: true, when: { realm: 3, sky: ['storm'] },
     asks: ['There is a small blue flame on the tip of every pine. They do not burn. They hiss a little. “That is the quarter of an hour,” says Old Shan. “When it goes out, there it is. The lamp in Gullwatch should be lit before that. I used to run it. I used to have knees.”'],
-    parts: [{ is: 'marks', inOrder: true, within: 150, marks: [{ id: 'pines' }, { id: 'bend' }, { id: 'steps' }, { id: 'lamp' }], spoilt: { fell: 'You took the corner with a good deal of spirit, and the slope with even more. You are not hurt. You are at the bottom of the wrong valley. Begin again from the pines.' } }],
+    parts: [{ is: 'marks', inOrder: true, within: 150, marks: [{ id: 'pines' }, { id: 'bend' }, { id: 'steps' }, { id: 'lamp' }], spoilt: { fell: 'You took the corner fast, and the slope faster. You are not hurt. You are at the bottom of the wrong valley. Begin again from the pines.' } }],
     end: 'You get the shutter open and the wick lit, and out in the dark five little lights turn round, all together, as if somebody had called them by their names.',
+    later: { asks: ['The blue is on the pines again. Old Shan has his hand on your back already. “I have counted the boats,” he says. “They are all still out. Go!”'], ends: [
+      'The shutter, the wick. Two little lights turn round, and then a third, that had not known which way it was facing.',
+      'Somebody has trimmed the wick since the last time, and left a dry cloth on the nail for you. All the boats have turned before the thunder is over.',
+      'The lamp catches. Down on the slip people begin to shout names into the rain, and one after another the names shout back.',
+      'The last boat takes a long time to turn. When it does there is a dog in the bow of it, barking at the lamp.',
+    ] },
   },
   {
     id: `${BLUE}.sit`, title: 'Until the first thunder', land: L, sub: 'Old Shan, the lookout', gives: { insight: 'lightning' }, when: { realm: 3, sky: ['storm'], done: [`${BLUE}.run`] },
