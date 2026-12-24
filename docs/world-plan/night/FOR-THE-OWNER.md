@@ -116,3 +116,9 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - Look at the quiet days first: Qingming, the Ghost Festival, and the shared cake at the Shrine of Both Armies.
 - May a hidden place show as a wide circle without a name once somebody has spoken of it?
 - Your own notes on the map are six signs, no free text: the save has no honest place for text. Signs are forgotten in the next life, what was heard stays.
+
+## What a reader asks of the towns and houses
+- **Where to begin reading:** Hunter village, "Walk on my left"; Reed Landing, "A lamp for whom?"; Dyke End, Old Kang; Mountain village, Lou Qing's steps; Cordhaven, "Berth one"; then the Private home page in rooms.md.
+- The woman who shut a door is told eight times, in eight towns. Does the story carry that?
+- The comedy in Soul Valley's towns and on the Battlefield (the ghost who loves eggs, the helmet that wants its hat): the right tone?
+- Families open their door after three days, a whole town at once. Too soon?

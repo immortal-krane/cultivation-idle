@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGION_MAP_BY_ID } from '../data/map';
 import type { RoomCame } from './doorRoom';
+import { RUMOUR_OF } from './living/run';
 import * as steam from './engine';
 import type { Near } from './page';
 import { homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
@@ -41,6 +42,19 @@ describe('a thing in an ordinary building', () => {
 
   it('is known by the client’s own words for its rooms', () => {
     expect(['', 'guard', 'government', 'cultivation', 'dorm', 'scriptures', 'herbs', 'Inn', 'miller'].map(kindOf)).toEqual(['home', 'office', 'office', 'hall', 'sect', 'library', 'herbs', 'inn', null]);
+  });
+
+  it('tells at the inn what is heard on the road, once a day and only there', () => {
+    const says = 'Somebody lights a lamp up there every night.';
+    RUMOUR_OF.set('azureFoothills:x', { of: 'azureFoothills:x', says, realm: 0 } as never);
+    try {
+      const hear = (at: string) => speak(at).page!.buttons.filter((x) => x.id === 'hear').map((x) => x.can);
+      expect([hear(`${INN}/counter@12#4`), hear(`${INN}/bed@12#4`)]).toEqual([[true], []]);
+      const page = answer(`${INN}/counter@12#4`, 'hear').page!;
+      expect([page.text, page.notes.length]).toEqual([[says], 1]);
+      expect(hear(`${INN}/counter@12#4`)).toEqual([false]);
+      expect(answer(`${INN}/counter@12#4`, 'hear').page!.text).not.toEqual([says]);
+    } finally { RUMOUR_OF.clear(); }
   });
 
   it('sells a bed for the night, and says the hour they wake', () => {

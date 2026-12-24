@@ -49,7 +49,7 @@ const AZURE: Spot[] = [
         id: 'bian', name: 'Smith Bian', who: 'He makes ploughshares, and swords when he is made to.', look: 'porter', hours: [6, 19], offers: [`${CITY}.hammer`],
         lines: [
           { says: 'Speak up. Thirty years of this, and I only hear what is made of iron.' },
-          { says: 'I hear you have got ears. I heard it from the anvil. She said you were polite.', when: [did(`${CITY}.hammer`)] },
+          { says: 'You have got ears. My wife says that I shouted at you for an hour. Did I? I did not hear any of it.', when: [did(`${CITY}.hammer`)] },
           { says: 'A sword comes back with a notch in it and a story. A ploughshare comes back with a notch in it and a turnip. I know which one I would sooner have for supper.', when: [days('bian', 4)] },
         ],
         asks: [{ id: 'stone', ask: 'Ask about the Sword-Testing Stone', says: 'It is split down the middle. Every young fool in the hills has hit it, and then they bring me the sword. I should like to put up a sign with my address.' }],
@@ -60,7 +60,7 @@ const AZURE: Spot[] = [
           { says: 'Do not lean on that. Nor that. You may lean on the wall, I did not make the wall.' },
           { says: 'It opens! Three generations, and it was the damp. I have told my wife that I found it out myself. She asked who had been here.', when: [did(`${CITY}.drawer`)] },
         ],
-        asks: [{ id: 'wood', ask: 'Ask what wood is best', says: 'Dead for ten years, cut in winter, and carried by somebody who was not in a hurry. You can have two of the three.' }],
+        asks: [{ id: 'wood', ask: 'Ask what wood is best', says: 'Walnut. There is none, because the tax house wanted a staircase. So it is elm. Look at that. Elm! I have to be civil to it all day.' }],
       },
       {
         id: 'fu', name: 'Captain Fu', who: 'The captain of the watch. He sleeps from four until six.', look: 'guard', serves: ['board'], offers: [`${CITY}.tower`],
@@ -70,8 +70,8 @@ const AZURE: Spot[] = [
           { says: 'I know your step by now. That is worth something at night. It means I do not throw the stool.', when: [days('fu', 5)] },
         ],
         asks: [
-          { id: 'night', ask: 'Ask whether it is safe at night', says: 'In the city? Nobody has been eaten here for eleven years. He was very drunk, and it was a very small wolf, and he only lost the hat.' },
-          { id: 'cave', ask: 'Ask whether he has seen the hermit', says: 'He used to come down for salt. He had a cave up there, where the cloud sits lowest. The salt has been lying at the gate for nine years. We dust it.' },
+          { id: 'night', ask: 'Ask whether it is safe at night', says: 'In the city? One man was bitten, before I had the watch. He was very drunk, and it was a very small wolf, and he only lost the hat.' },
+          { id: 'cave', ask: 'Ask whether he has seen the hermit', says: 'He used to come down for salt. He had a cave up there, where the cloud sits lowest. The last lot is still lying at the gate. We dust it.' },
         ],
       },
       {
@@ -106,7 +106,7 @@ const AZURE: Spot[] = [
       {
         id: 'elder', name: 'Elder Fang of the six rolls', who: 'He signs for all six unions, and was thrown out of one of them.', look: 'scholar', hours: [8, 18], serves: ['union'],
         lines: [
-          { says: 'Six crafts, six rolls, six colours of ribbon. Do ask. Nobody asks. They only say that it is a good colour.' },
+          { says: 'Which roll? Six crafts, six rolls. Cooks at the end, please, and wipe your hands first. No, you need not be a cook. Everybody wipes their hands.' },
           { says: 'It was the cooks. Since you have never mentioned it, I may as well tell you. It was a steamed egg of my own, and there was a roof.', when: [days('elder', 3)] },
         ],
       },
@@ -130,13 +130,13 @@ const AZURE: Spot[] = [
     things: [
       { id: 'arch', name: 'The ten arches', use: 'Look up at them', offers: [`${CITY}.arch`], text: [
         { says: ['Ten arches go over the streets of Cloudrest, and people will tell you which family paid for each. For one of them they tell you two families, and then they look at each other.'] },
-        { says: ['Since you have been stronger, walking through the city makes your teeth itch, and only on one street. You have taken to going round by the dyers.'], when: [{ realm: 2 }] },
-        { says: ['The old one stands in its row with the other nine. It has gone back to being quiet. When you pass underneath it is quiet in your direction.'], when: [did(`${CITY}.arch`)] },
+        { says: ['There is one street here where your teeth itch, since you have been stronger. You have been going round by the dyers.'], when: [{ realm: 2 }] },
+        { says: ['The old one stands in its row with the other nine. When you pass underneath it, your teeth do not itch any more.'], when: [did(`${CITY}.arch`)] },
       ] },
       { id: 'notices', name: 'Old notices behind the new', use: 'Read the edges', text: [
         { says: ['Under this week’s notices are last year’s, and under those one that nobody has ever taken down. “Whoever has borrowed the long ladder is to bring it back. No questions will be asked. How is one question.” It has gone brown, and it is still up.', 'Further down: “Lost, between the Cloud-Washing Steps and home: one shoe, and my temper.”'] },
       ] },
-      { id: 'yourTable', name: 'The table by the back window', use: 'Sit down', hidden: { until: [did(`${CITY}.table`)] }, text: [{ says: ['It rocks a little. It is the only table here that does, and he has offered to mend it, and you have said no.'] }], seat: 'Somebody has put a cup down beside you before you have shut your eyes. It is still warm when you open them.' },
+      { id: 'yourTable', name: 'The table by the back window', use: 'Sit down', hidden: { until: [did(`${CITY}.table`)] }, text: [{ says: ['It rocks a little. He has offered to mend it, and you have said no.'] }], seat: 'Somebody has put a cup down beside you before you have shut your eyes. It is still warm when you open them.' },
     ],
   },
 
@@ -146,7 +146,7 @@ const AZURE: Spot[] = [
       {
         id: 'lian', name: 'Fishwife Lian', who: 'She weighs honestly, and says so.', look: 'stallholder', hours: [4, 14], serves: ['trade'], goods: ['stream_minnow', 'willow_perch'], offers: [`${RIVER}.scales`],
         lines: [
-          { says: 'A pound is a pound here. My mother’s thumb is buried under that willow, and it is the only thumb in the business that ever was.' },
+          { says: 'Perch? Two? Three? A pound is a pound here. Come on, there is a queue, and my feet are wet. No, you cannot have that one, that one is my supper.' },
           { says: 'You have a level eye. If you ever get tired of heaven, there is a stool here.', when: [did(`${RIVER}.scales`)] },
         ],
         asks: [{ id: 'bites', ask: 'Ask what bites, and when', says: 'Perch before the sun is on the water, minnows after. Eel when you are not looking. If nothing bites at all, somebody upstream is washing a carpet.' }],
@@ -173,8 +173,8 @@ const AZURE: Spot[] = [
         { says: ['One rail is yours now. It has a rag on it, so that they know which ones not to be sorry about.'], when: [did(`${RIVER}.smoke`)] },
       ] },
       { id: 'boat', name: 'The boat that does not go out', use: 'Look at her', text: [
-        { says: ['She has been painted every spring. The rope has been changed. Swallows have nested under the bench, and somebody has laid a board there so that they do not get wet.', 'Below her the mud has dried in the shape of a boat.'] },
-        { says: ['You knock on her side and hear wood. Then you hear something else, a good deal further down, as if somebody had knocked back out of politeness.'], when: [{ realm: 3 }] },
+        { says: ['She has been painted every spring. The rope has been changed. Swallows have nested under the bench, and somebody has laid a board over them.', 'Below her the mud has dried in the shape of a boat.'] },
+        { says: ['You knock on her side and hear wood. Then, much further down, something knocks back.'], when: [{ realm: 3 }] },
       ] },
     ],
   },
@@ -186,7 +186,7 @@ const AZURE: Spot[] = [
         id: 'song', name: 'Caravan Master Song', who: 'She has been everywhere, and most of it was shut.', look: 'townswoman', serves: ['merchant'], comes: { oneIn: 3, with: 'lu' }, offers: [`${TRADE}.freight`],
         lines: [
           { says: 'The edge of the world? Twice. There is a man there who sells hats.' },
-          { says: 'You walk like somebody who has shut a gate behind them. That is all I want from a carrier. The rest one can teach a mule.', when: [did(`${TRADE}.freight`)] },
+          { says: 'It got there, and nobody has written to me about it. Do you know how seldom nobody writes to me? Come for another.', when: [did(`${TRADE}.freight`)] },
           { says: 'There is always a place for you on the second cart. It is the one with the good wheel.', when: [days('song', 3)] },
         ],
         asks: [{ id: 'milestone', ask: 'Ask what one ought to see', says: 'The Milestone of All Roads, over in Red Dust. All the distances are on it, and they are all wrong, because it was carried there. But it is a very fine list of places.' }],
@@ -224,7 +224,7 @@ const AZURE: Spot[] = [
       {
         id: 'xie', name: 'Headwoman Xie', who: 'She was chosen because she had not been listening.', look: 'townswoman', hours: [5, 20], offers: [`${FARM}.hand`],
         lines: [
-          { says: 'I looked up, and they were all looking at me. That was nineteen years ago. Can you carry a bucket?' },
+          { says: 'I looked up, and they were all looking at me. I was twenty-six. Can you carry a bucket?' },
           { says: 'You did the whole row, corners and all. They have moved a bowl to the end of the harvest table. They have not said whose it is.', when: [did(`${FARM}.hand`)] },
           { says: 'Sit down, your place is still warm. The dog has been keeping it.', when: [days('xie', 5)] },
         ],
@@ -298,7 +298,7 @@ const AZURE: Spot[] = [
       { id: 'clearing', name: 'The clearing behind the last house', use: 'Look at the ground', hidden: { until: [{ realm: 3 }], hint: 'Grass, and a few stones. The dogs go round it.' }, offers: [`${HUNT}.clearing`], text: [
         { says: ['There is a track here, going off to the north. You follow it back to see where it comes from, and it does not come from anywhere. It begins, with both feet together, in the middle of the grass.'] },
       ] },
-      { id: 'racks', name: 'The drying racks', use: 'Look at the hides', text: [{ says: ['Hides, stretched and scraped, and on each a small knot of thread to say who shot it. One rack has had the same thread for forty years. The last three have a thread of the same colour, tied by somebody else.'] }] },
+      { id: 'racks', name: 'The drying racks', use: 'Look at the hides', text: [{ says: ['Hides, stretched and scraped, and on each a small knot of thread to say who shot it. One thread has been the same since the racks were built. The last three have a thread of the same colour, tied by somebody else.'] }] },
     ],
   },
 
@@ -328,7 +328,7 @@ const AZURE: Spot[] = [
         lines: [
           { says: 'Name, business, goats.' },
           { says: 'Pass. No, wait. Who is on the gate tonight? You did not bring the bell back to its hook. Ah. It is on the hook. I see. Pass.', when: [did(`${MOUNT}.watch`)] },
-          { says: 'I looked at the wall after you had gone. Thirty-one years I have been standing with my back to the wrong side of it.', when: [did(`${MOUNT}.wall`)] },
+          { says: 'I looked at the wall after you had gone. All these years I have been standing with my back to the wrong side of it.', when: [did(`${MOUNT}.wall`)] },
         ],
       },
     ],
@@ -350,7 +350,7 @@ const AZURE: Spot[] = [
       {
         id: 'kong', name: 'Foreman Kong', who: 'He takes his hat off to the mountain every morning. Not to the owner.', look: 'porter', hours: [5, 19], offers: [`${MINE}.shift`, `${MINE}.lamp`],
         lines: [
-          { says: 'Do not whistle down there. It is not bad luck. It is only that we all have to listen to it.' },
+          { says: 'Hat on. Not that one, that is Ping’s. And no whistling down there, we all have to listen to it.' },
           { says: 'You have ears. That is half of it. The other half is to run at once, and to be embarrassed afterwards.', when: [did(`${MINE}.shift`)] },
           { says: 'Your lamp is on its hook. There are fourteen of us now. I have had to tell the cook.', when: [did(`${MINE}.lamp`)] },
         ],
@@ -375,11 +375,11 @@ const AZURE: Spot[] = [
     ],
     things: [
       { id: 'cage', name: 'The cage at the mouth of the mine', use: 'Look into the cage', text: [
-        { says: ['It was made for a canary. A moth sits in it, as large as your hand and as grey as ash, and gives about as much light as a good intention. The little door is open. It has been open for years.', 'When she moves to the other side, nobody goes down.'] },
+        { says: ['It was made for a canary. A moth sits in it, as large as your hand and as grey as ash, and glows a little. The little door is open. It has been open for years.', 'When she moves to the other side, nobody goes down.'] },
         { says: ['She turns round when she sees you, slowly, like somebody who has got to put on their spectacles first.'], when: [did(`${MINE}.moth`)] },
       ] },
       { id: 'warm', name: 'The last wall of all', use: 'Lay a hand on it', hidden: { until: [{ realm: 3 }], hint: 'The end of the gallery. The stone here is dry, and somebody has hung socks up to dry on it.' }, offers: [`${MINE}.warm`], text: [
-        { says: ['It is warm. It has been warm since last winter. It is no warmer today than it was yesterday, and you find that you are breathing in time with something.'] },
+        { says: ['It is warm. It has been warm since last winter. You leave your hand on it, and after a while you are breathing in time with it.'] },
       ] },
     ],
   },
@@ -416,7 +416,7 @@ const WATER: Spot[] = [
       {
         id: 'pei', name: 'Lock Keeper Pei', who: 'He lets the water up, and he lets the water down. He has never been thanked by either.', look: 'fisherman', hours: [5, 21], offers: [`${LAKE}.lock`],
         lines: [
-          { says: 'There is a big gate and a small gate, and in between there is you. People find it frightening. It is just a very slow stair.' },
+          { says: 'The big gate sticks. I have written to the elders about it. One is for mending it. So I lean on it, and my shoulder is like this now. Look at it. Go on, feel.' },
           { says: 'You have the hands for it. I do not say so often. I have never said so, in fact. Now I shall have to go and look at the water for a while.', when: [did(`${LAKE}.lock`)] },
         ],
       },
@@ -429,11 +429,11 @@ const WATER: Spot[] = [
         asks: [{ id: 'kuo', ask: 'Ask where one learns to treat a fever', says: 'There is a man for fevers, over at the stud, who is not called what he is called. He has very good hands. I send people. I do not ask, and they do not tell me.', when: [did('willowmere:thornappleHideout.herbalist')] }],
       },
       {
-        id: 'dai', name: 'Tiler Dai', who: 'Every roof here is his. He looks up a good deal.', look: 'townsman', hours: [6, 18],
+        id: 'dai', name: 'Tiler Dai', who: 'Every roof here is his. He looks up a lot.', look: 'townsman', hours: [6, 18],
         lines: [
           { says: 'You see that one? The third row, the ninth from the left. It is a finger crooked. I was twenty-six. I have to go past it every day.' },
           { says: 'You looked at it. Everybody I tell looks at it. I ought to stop telling people.', when: [days('dai', 2)] },
-          { says: 'So you can throw a tile. Then you know. A pot can be as it likes, but a tile has neighbours.', when: [{ made: 'clay.tiles' }] },
+          { says: 'So you can throw a tile! The school wants sixty before the rain, and I have got a back. No? Nobody ever says yes to that.', when: [{ made: 'clay.tiles' }] },
         ],
       },
       {
@@ -470,7 +470,7 @@ const WATER: Spot[] = [
       {
         id: 'bian', name: 'Eel Woman Bian', who: 'She puts her arm into places where you would not put a stick.', look: 'washerwoman', hours: [4, 20], offers: [`${REED}.eels`],
         lines: [
-          { says: 'You have to want it less than it does. That is the whole of it. Give me your hand. No, further down.' },
+          { says: 'Sleeve up. Further. You will not want that shirt again. Now your arm, in there. What do you mean, what is in there?' },
           { says: 'You did not scream. You made a noise like a kettle, but you did not scream.', when: [did(`${REED}.eels`)] },
         ],
       },
@@ -479,7 +479,7 @@ const WATER: Spot[] = [
         lines: [
           { says: 'It is a very nice village that you have here. I shall not be in your way much longer.' },
           { says: 'I went and looked at my door. It is still standing there with nothing round it. I knocked. One does. Then I came home. I said that to my wife: I came home. We both noticed it.', when: [{ did: 'willowmere:lowWater.marks' }] },
-          { says: 'I have put my name on the window at last. My grandson held the lamp. He asked whose window it had been before that. I said, mine.', when: [did(`${REED}.lamp`)] },
+          { says: 'I have cut our name under our own window at last. My grandson held the lamp. He asked whose window it had been before that. I said, mine.', when: [did(`${REED}.lamp`)] },
         ],
       },
       {
@@ -492,11 +492,11 @@ const WATER: Spot[] = [
     ],
     things: [
       { id: 'windows', name: 'The windows on the lake side', use: 'Look at them', text: [
-        { says: ['There is a lamp in every window on the lake side, and not one on the land side. They are set at the same height, and somebody has trimmed the wicks. From here they shine at nothing.'] },
+        { says: ['There is a lamp in nearly every window on the lake side, and not one on the land side. They are set at the same height, and somebody has trimmed the wicks. There is nobody out there to see them.'] },
         { says: ['Seen from the village it is a row of lamps. Seen from the water it is a street. You have seen it from the water.'], when: [did(`${REED}.windows`)] },
       ] },
       { id: 'yours', name: 'The seventh window', use: 'Trim the wick', hidden: { until: [did(`${REED}.lamp`)] }, text: [{ says: ['It is yours to light. When you are not here somebody else does it, and nobody will say who. The wick is always cut straight, and you always cut it crooked.'] }] },
-      { id: 'reeds', name: 'The reed beds', use: 'Look for the brown ones', works: [{ is: 'raw', raw: 'lakeReed' }], text: [{ says: ['Taller than you, and all of them talking. The ones that rattle are ready. The ones that whisper want another month.'] }] },
+      { id: 'reeds', name: 'The reed beds', use: 'Look for the brown ones', works: [{ is: 'raw', raw: 'lakeReed' }], text: [{ says: ['They are taller than you. The ones that rattle are ready, and the ones that only rustle want another month.'] }] },
     ],
   },
 
@@ -506,7 +506,7 @@ const WATER: Spot[] = [
       {
         id: 'tu', name: 'Ploughman Tu', who: 'He walks behind a buffalo. He says that one gets used to the view.', look: 'farmer', hours: [5, 19], offers: [`${PADDY}.furrow`],
         lines: [
-          { says: 'You look at the far bank. You do not look at the plough. If you look at the plough, it looks at you, and then you are both lost.' },
+          { says: 'Morning. Mind the buffalo. Mind the rope. Mind where she has just been.' },
           { says: 'There were people here from Millrace yesterday, to see it. They walked along it with their hands behind their backs. One of them took his hat off.', when: [did(`${PADDY}.furrow`)] },
           { says: 'The children are over at the stud again. They have left me the buffalo that nobody is shy with.', when: [days('tu', 2)] },
         ],
@@ -515,7 +515,7 @@ const WATER: Spot[] = [
         id: 'ji', name: 'Mother Ji', who: 'The healer. She was a midwife, and still tells people to push.', look: 'oldWoman', hours: [6, 21], serves: ['doctor'], offers: [`${PADDY}.pots`],
         lines: [
           { says: 'I have had everybody in this village by the feet. It makes it very hard for them to be grand.' },
-          { says: 'You know the pots now. Then you may sit on that side of the fire. That is the side where one is given things to stir.', when: [did(`${PADDY}.pots`)] },
+          { says: 'You know the pots now. Sit on that side of the fire, then, and stir. Not so fast. Push. No, stir, I mean stir.', when: [did(`${PADDY}.pots`)] },
         ],
       },
       {
@@ -528,7 +528,7 @@ const WATER: Spot[] = [
     ],
     things: [
       { id: 'ford', name: 'The ford', use: 'See where the stones are today', offers: [`${PADDY}.ford`], text: [
-        { says: ['Forty flat stones, laid by somebody with long legs. The river has never agreed to where the last nine are, and moves them about a little in the night.'] },
+        { says: ['Forty flat stones, laid by somebody with long legs. The last nine are never where they were yesterday. The river moves them about a little in the night.'] },
       ] },
       { id: 'yourFurrow', name: 'A furrow with a rope round it', use: 'Look along it', hidden: { until: [did(`${PADDY}.furrow`)] }, text: [{ says: ['It is straight, but for one place in the middle, where a frog was. They have planted round it for the look of the thing. Every other row in the field follows yours, frog and all.'] }] },
     ],
@@ -586,7 +586,7 @@ const WATER: Spot[] = [
       {
         id: 'mrsHao', name: 'Mrs Hao', who: 'His wife. She does the talking.', look: 'stallholder', hours: [5, 21], serves: ['trade'], goods: ['spirit_rice'], offers: [`${MILL}.race`, `${MILL}.key`],
         lines: [
-          { says: 'You will have to forgive him. He says very little, but he says it so that they can hear it in Dyke End.' },
+          { says: 'You will have to forgive him. He says very little, but he says it so that they can hear it in Dyke End. Have you eaten? You have not eaten. Do not lean on that, it is flour. That is flour as well. My sister leant on it at the wedding.' },
           { says: 'He was never a talker, not even when he could hear. He once said “fine” in the middle of a week, and I was so surprised that I married him.', when: [days('mrsHao', 2)] },
           { says: 'He has cut you a key! He has not even cut me a key. I use the window.', when: [did(`${MILL}.key`)] },
         ],
@@ -595,12 +595,12 @@ const WATER: Spot[] = [
     ],
     things: [
       { id: 'mill', name: 'The first mill', use: 'Watch the wheel', text: [
-        { says: ['The river falls seven metres here, and does it in three jumps, and at the foot of every jump somebody has stood a mill in its way. The wheel comes up out of the dark green side of itself, and goes round, and is wet again.'] },
+        { says: ['The river comes down here in three jumps, as high as a house together, and at the foot of every jump somebody has stood a mill in its way. The wheel comes up dark green and dripping, goes over, and is under again.'] },
         { says: ['There is a groove in the floor where people stand who know when to step back. You are standing in it.'], when: [did(`${MILL}.start`)] },
       ] },
       { id: 'third', name: 'The third mill', use: 'Listen at the door', offers: [`${MILL}.bees`], text: [
         { says: ['It is locked. Inside something is running that is not a mill. In the wood of the door, at the height of a forehead, there is a smooth place.'] },
-        { says: ['The stone has not turned for eleven years, and yet the whole mill hums. They have built in the hopper, down the chute and all along the beam. It is a mill for something else now. They seem to be very busy.'], when: [{ used: `${MILL}.key` }] },
+        { says: ['The stone has not turned for twelve years, and yet the whole mill hums. They have built in the hopper, down the chute and all along the beam. Nobody has looked up at you. They are busy.'], when: [{ used: `${MILL}.key` }] },
       ] },
     ],
   },
@@ -634,8 +634,8 @@ const WATER: Spot[] = [
     ],
     things: [
       { id: 'white', name: 'The white goose behind the inn', use: 'Go a little nearer', text: [
-        { says: ['There is a sign. It says NO. You read it, and at that moment you find out what it was about. It is the left hand, and it is not deep. It is more of a remark.'] },
-        { says: ['She puts her head on one side. Then she lays her beak on your sleeve, does not bite, and leaves it there for the space of one breath, so that you know that she could.'], when: [did('willowmere:gooseDroverAtNight.sixtieth')] },
+        { says: ['There is a sign. It says NO. You read it, and at that moment you find out what it was about. It is the left hand, and it is not deep.'] },
+        { says: ['She puts her head on one side. Then she lays her beak on your sleeve, does not bite, and goes back to her straw.'], when: [did('willowmere:gooseDroverAtNight.sixtieth')] },
       ] },
       { id: 'gate', name: 'The meadow gate', use: 'Try the latch', text: [
         { says: ['It is a plain gate with a stone on a rope, so that it falls shut by itself. The latch is worn on the outside. On the inside the wood is worn at the height of an elbow, where somebody has leant and waited.'] },
@@ -651,7 +651,7 @@ const WATER: Spot[] = [
 const FAR: Spot[] = [
   // ---- Red Dust
   { id: T.dustCity, people: [
-    { id: 'shao', name: 'Landlady Shao', who: 'She wipes the tables twice, for the dust that comes while she is wiping.', look: 'stallholder', hours: [6, 24], serves: ['restaurant', 'teahouse'], offers: [`${T.dustCity}.cloth`], lines: [
+    { id: 'shao', name: 'Landlady Rong', who: 'She wipes the tables twice, for the dust that comes while she is wiping.', look: 'stallholder', hours: [6, 24], serves: ['restaurant', 'teahouse'], offers: [`${T.dustCity}.cloth`], lines: [
       { says: 'Sit anywhere. It is all the same dust. Tip your cup out first.' },
       { says: 'I have kept you the chair by the wall. There the dust only comes from three sides.', when: [days('shao', 3)] },
       { says: 'They have stopped quarrelling at table four. I told them that it was a west wind. They had wanted to know since the spring.', when: [did(`${T.dustCity}.cloth`)] },
@@ -666,36 +666,36 @@ const FAR: Spot[] = [
       { says: 'That is Big Sister. She gives a lot, and it tastes of nails. That is Aunt Sour. You need not ask.' },
       { says: 'You told them apart by the rope! My son still tastes them. He goes about all day with his mouth like this.', when: [did(`${T.ochre}.which`)] },
     ] },
-  ], things: [{ id: 'wells', name: 'The seven wells', use: 'Draw some water', works: [{ is: 'water' }], text: [{ says: ['Seven wells in a row, and on the seventh a lid with a stone on it. “She is resting,” somebody has chalked on it. Under that is a year, and it has been wiped out and written in again, eleven times.'] }] }] },
+  ], things: [{ id: 'wells', name: 'The seven wells', use: 'Draw some water', works: [{ is: 'water' }], text: [{ says: ['Seven wells in a row, and on the seventh a lid with a stone on it. “She is resting,” somebody has chalked on it. Under that is a year, and it has been wiped out and written in again so often that the lid has a dent there.'] }] }] },
   { id: T.maple, people: [
     { id: 'mei', name: 'Dyer Mei', who: 'She makes red out of leaves. In Red Dust that is no small thing.', look: 'townswoman', hours: [7, 19], offers: [`${T.maple}.red`], lines: [
-      { says: 'Everything here is red, and they come to me from three towns away for red. It is the wrong red, that is why. That is a red that has happened to people. Mine is one that they have chosen.' },
-      { says: 'I have put it in the window, the one that you did. A bride has asked for it. I said, that is not a cloth, that is a beginning.', when: [did(`${T.maple}.red`)] },
+      { says: 'Red? Of course red. They come from three towns away, through all that red dust, and what do they want? I have a very good blue. Nobody has ever asked to see the blue.' },
+      { says: 'I have put it in the window, the one that you did. A bride wants it. I have told her that it is not for sale, and she has been back twice.', when: [did(`${T.maple}.red`)] },
     ] },
-  ], things: [{ id: 'maple', name: 'The maple by the ford', use: 'Look up', text: [{ says: ['It has been told by four seasons that it ought to be red, and has settled on its own time for it. A rope hangs from the lowest branch, with a knot in it that has been polished by generations of children.'] }] }] },
+  ], things: [{ id: 'maple', name: 'The maple by the ford', use: 'Look up', text: [{ says: ['It is always the last in the whole valley to turn red. Then it is red for a week, and people come out with chairs. A rope hangs from the lowest branch, with a knot in it that has been polished by generations of children.'] }] }] },
   { id: T.kiln, people: [
     { id: 'huo', name: 'Brickmaker Huo', who: 'He has made half of the city, and would not live there.', look: 'porter', hours: [5, 19], offers: [`${T.kiln}.stamp`], lines: [
-      { says: 'Eleven kilns, and all of them hungry. If you hear one cough, step to the side.' },
+      { says: 'Wood or bricks? If it is wood, over there. If it is bricks, you are three days early, whatever they told you. And if that kiln coughs, step to the side.' },
       { says: 'It is in the south wall now, yours, the fourth row from the top. I pointed it out to the captain. He said that it was a brick.', when: [did(`${T.kiln}.stamp`)] },
     ] },
-  ], things: [{ id: 'seconds', name: 'The heap of seconds', use: 'Turn one over', text: [{ says: ['Bricks that have bent, burst or married each other in the fire. One has the print of a dog’s foot in it, quite clear, with four toes. It has been lying on the very top for years. Nobody has ever wanted to build it in, and nobody has thrown it away.'] }] }] },
+  ], things: [{ id: 'seconds', name: 'The heap of seconds', use: 'Turn one over', text: [{ says: ['Bricks that have bent, burst or married each other in the fire. One has the print of a dog’s foot in it, clear, with four toes. Somebody has set it on the very top, where it can be seen.'] }] }] },
   { id: T.cinna, people: [
     { id: 'nuan', name: 'Pit Nurse Nuan', who: 'She counts them in, and makes them wash.', look: 'townswoman', hours: [5, 21], serves: ['doctor'], offers: [`${T.cinna}.hands`], lines: [
-      { says: 'Hands. The other side. When did you last eat something with that? Cinnabar is a very pretty red, and it is patient.' },
+      { says: 'Hands. The other side. When did you last eat something with that? Go and wash. No, now. I shall count.' },
       { says: 'You have washed before you came in. I shall have to sit down.', when: [did(`${T.cinna}.hands`)] },
     ] },
   ], things: [{ id: 'cut', name: 'The cut', use: 'Look down', text: [{ says: ['A slit in the hill, as red inside as a mouth. The ladders are pale with use on every second rung. Whoever works here works for seven years and then stops, whether they want to or not. That is her rule, and she has had it cut into the rock.'] }] }] },
   { id: T.saltGate, people: [
-    { id: 'older', name: 'Toll Sister Yun, the older', who: 'She takes the toll in the morning. She tells the story as it was.', look: 'oldWoman', hours: [5, 13], offers: [`${T.saltGate}.tale`], lines: [
+    { id: 'older', name: 'Toll Sister Yun, the older', who: 'She takes the toll in the morning. She tells the story as it was.', look: 'oldWoman', hours: [5, 14], offers: [`${T.saltGate}.tale`], lines: [
       { says: 'Two coppers for a mule. One for a mule that is only passing through. I can tell by the ears.' },
       { says: 'Has my sister told you how it goes? Then you have heard it wrong. Sit down.', when: [days('older', 2)] },
-      { says: 'We have agreed on one thing, since you have been here. It was winter. It has taken us forty years to get as far as that.', when: [did(`${T.saltGate}.tale`)] },
+      { says: 'We have agreed on one thing, since you have been here. It was winter. It has taken us all our lives to get as far as that.', when: [did(`${T.saltGate}.tale`)] },
     ] },
-    { id: 'younger', name: 'Toll Sister Yun, the younger', who: 'She takes the toll in the afternoon. She tells the story as it was.', look: 'oldWoman', hours: [12, 21], lines: [
+    { id: 'younger', name: 'Toll Sister Yun, the younger', who: 'She takes the toll in the afternoon. She tells the story as it was.', look: 'oldWoman', hours: [11, 21], lines: [
       { says: 'Two coppers for a mule. My sister lets the thin ones through for one. She believes that I have not noticed.' },
       { says: 'It was winter. I give her that. But it was a green door.', when: [did(`${T.saltGate}.tale`)] },
     ] },
-  ], things: [{ id: 'gate', name: 'The salt gate', use: 'Look at the posts', text: [{ says: ['Both posts have been licked hollow by mules, up to the height that a mule can reach. Above that they are square. It has been going on for three hundred years, and some day a mule is going to bring down the gate.'] }] }] },
+  ], things: [{ id: 'gate', name: 'The salt gate', use: 'Look at the posts', text: [{ says: ['Both posts have been licked hollow by mules, up to the height that a mule can reach. Above that they are square. Somebody has measured how much is left, and has written the date beside it.'] }] }] },
   { id: T.rest, people: [
     { id: 'gan', name: 'Stable Boy Gan', who: 'He is sixty. The name has stuck.', look: 'oldMan', serves: ['bed'], offers: [`${T.rest}.loads`], lines: [
       { says: 'Your beast first, then you. If you have not got a beast, then you wait until I have thought of something.' },
@@ -713,16 +713,16 @@ const FAR: Spot[] = [
       { says: 'Read it, take it down, bring it back signed. And do not draw on it. There was somebody who drew on it.' },
       { says: 'You brought the rope back dry. How do you bring a rope back dry in Blackwind? No. I am going to think about it on the night watch. It is a long one.', when: [did(`${T.reedmoor}.rope`)] },
     ] },
-  ], things: [{ id: 'oath', name: 'A plank full of names', use: 'Read the names', text: [{ says: ['Whoever goes out into the marsh writes their name on the plank, and whoever comes back rubs it out with a thumb. It is quite grey with thumbs. Four names have been there for a long time. Somebody goes over them in fresh ink, every spring.'] }] }] },
+  ], things: [{ id: 'oath', name: 'A plank full of names', use: 'Read the names', text: [{ says: ['Whoever goes out into the marsh writes their name on the plank, and whoever comes back rubs it out with a thumb. It is grey with thumbs. Four names have been there for a long time. Somebody goes over them in fresh ink, every spring.'] }] }] },
   { id: T.rush, people: [
     { id: 'cai', name: 'Rush Peeler Cai', who: 'She peels a rush in one go without looking. She looks at you meanwhile.', look: 'oldWoman', hours: [6, 22], offers: [`${T.rush}.peel`], lines: [
-      { says: 'You take the skin off all but one strip. If you take that off as well, it cannot stand up. It is the same with my son.' },
+      { says: 'Come in, do not mind the smell, that is the mutton, you stop noticing it after a week, my husband still notices it but he is from the coast. Sit. Not there. That is wet. Everybody sits there. Did you want a light or did you want to learn it?' },
       { says: 'It burnt for as long as a bowl of soup, yours. The first one of mine went out when I said “look”.', when: [did(`${T.rush}.peel`)] },
     ] },
-  ], things: [{ id: 'rushes', name: 'Rush lights, hung up by the thousand', use: 'Walk under them', text: [{ says: ['They hang from every beam in bundles of forty and smell of mutton. The whole village must be put to bed before the wind changes. It burnt down once, and very brightly. People came in from the marsh by the light of it who had been lost for two days. They still talk about that part.'] }] }] },
+  ], things: [{ id: 'rushes', name: 'Rush lights, hung up by the thousand', use: 'Walk under them', text: [{ says: ['They hang from every beam in bundles and smell of mutton. The village burnt down once, and very brightly. Two people who had been lost in the marsh for days came home by the light of it, and helped to carry water.'] }] }] },
   { id: T.cinFord, people: [
     { id: 'wan', name: 'Factor Wan', who: 'He buys cinnabar on this bank, and sells it on that one.', look: 'merchant', hours: [7, 19], offers: [`${T.cinFord}.packs`], lines: [
-      { says: 'It is nine steps from here to where it costs double. People think that it is the nine steps they are paying for. It is the seventh.' },
+      { says: 'Buying or selling? If you are buying, it is cheaper on this side. If you are selling, it is dearer on that one. You will see the difficulty. It is nine steps long, and I lose a sack in it every other year.' },
       { says: 'I have had the seventh stone marked. With a red flag. My competitors are very grateful to me, and I am not at all happy about it.', when: [did(`${T.cinFord}.packs`)] },
     ] },
   ], things: [{ id: 'ford', name: 'The red ford', use: 'Look at the water', text: [{ says: ['Sacks have been dropped here for two hundred years, and the stones have drunk it in. In the evening, when the sun is low, the ford looks as if somebody had laid out a carpet for you across the marsh. Then a frog sits down on it.'] }] }] },
@@ -731,7 +731,7 @@ const FAR: Spot[] = [
       { says: 'Four are mine. The fifth is a cousin. We say “good morning” to him, and he knows what we mean.' },
       { says: 'The cousin was in first. The cousin! He has been in to eat with us. It turns out that he can cook.', when: [did(`${T.eelgrass}.boats`)] },
     ] },
-  ], things: [{ id: 'racks', name: 'The eel racks', use: 'Count them', text: [{ says: ['Eel skins, split and stretched, as grey as roofs. They make belts out of them, and door hinges, and in one case a hat. They do not make jokes about the hat.'] }] }] },
+  ], things: [{ id: 'racks', name: 'The eel racks', use: 'Count them', text: [{ says: ['Eel skins, split and stretched, as grey as roofs. They make belts out of them, and door hinges, and one hat. The man with the hat is standing behind you.'] }] }] },
 
   // ---- Ember Wastes
   { id: T.cinder, people: [
@@ -755,19 +755,19 @@ const FAR: Spot[] = [
       { says: 'Left of the rock, women. Right of the rock, men. On the rock, the headman’s mother. Do not look at the rock.' },
       { says: 'She has asked who you were. The headman’s mother. She said, “They know how to sit.” She has never said that about the headman.', when: [did(`${T.cool}.stones`)] },
     ] },
-  ], things: [{ id: 'falls', name: 'The pool below the falls', use: 'Put your feet in', text: [{ says: ['It is cold. It is so cold, and all round you everything is so hot, that you say something out loud. Everybody in the pool nods. They have all said it.'] }], seat: 'With the water on your shoulders and the hot wind on your face you are for a while exactly the right temperature. It is a thing that happens to people less often than one would think.' }] },
+  ], things: [{ id: 'falls', name: 'The pool below the falls', use: 'Put your feet in', text: [{ says: ['It is cold. It is so cold, and all round you everything is so hot, that you say something out loud. Everybody in the pool nods. They have all said it.'] }], seat: 'The water is on your shoulders and the hot wind is on your face. Somebody’s soap floats past, and a hand comes after it.' }] },
   { id: T.hook, people: [
     { id: 'xie', name: 'Granny Hook', who: 'She has been stung forty times, and has got something to say about each of them.', look: 'oldWoman', hours: [16, 10], offers: [`${T.hook}.shoes`], lines: [
-      { says: 'The big ones look dreadful, and it is like a bee. It is the little yellow one. If you see the little yellow one, say good evening and walk away backwards.' },
+      { says: 'The big scorpions look dreadful, and it is like a bee. It is the little yellow one. If you see the little yellow one, say good evening and walk away backwards.' },
       { says: 'You knocked your shoes out this morning. I could hear it from here. Good. One lives longer with a habit than with a sword.', when: [did(`${T.hook}.shoes`)] },
     ] },
-  ], things: [{ id: 'lamp', name: 'A lamp with green glass', use: 'Hold it to the wall', text: [{ says: ['In green light they shine. You hold it to the wall and see that it was not a wall that you had been leaning against. It was a wall with an audience.'] }] }] },
+  ], things: [{ id: 'lamp', name: 'A lamp with green glass', use: 'Hold it to the wall', text: [{ says: ['In green light a scorpion shines. You hold the lamp to the wall that you have been leaning on, and step away from the wall.'] }] }] },
   { id: T.saltash, people: [
     { id: 'yan', name: 'Raker Yan', who: 'He walks backwards all day. It is so that he does not tread on it.', look: 'farmer', hours: [5, 19], serves: ['trade'], goods: ['roast_beast_meat'], offers: [`${T.saltash}.rake`], lines: [
       { says: 'White salt from the top, for the table. Grey salt from below, for the hides. The pink, that is where Little Yan fell in with a beetroot.' },
       { says: 'They would like to know in the kitchen who raked the third pan. It has got no footprints in it. I said that it was me. I am sorry.', when: [did(`${T.saltash}.rake`)] },
     ] },
-  ], things: [{ id: 'pans', name: 'The salt pans', use: 'Look into one', text: [{ says: ['The sky is lying in it, with ash clouds and all, and very slowly it is growing a skin. When you bend over it you see yourself, and round your face a frame of small white squares.'] }] }] },
+  ], things: [{ id: 'pans', name: 'The salt pans', use: 'Look into one', text: [{ says: ['The sky is lying in it, with ash clouds and all, and it is growing a skin. Along the edge the skin has broken up into small white squares.'] }] }] },
 
   // ---- Frostpeak
   { id: T.frost, people: [
@@ -775,7 +775,7 @@ const FAR: Spot[] = [
       { says: 'That is a three-bowl coat. Sit by the stove. Do not touch the stove. Everybody touches the stove.' },
       { says: 'You knock three times now. I heard it from the kitchen, and I said, that is somebody from here.', when: [did(`${T.frost}.tale`)] },
       { says: 'Two bowls. You have got a better coat. Or you are staying longer.', when: [days('nuan', 4)] },
-    ], asks: [{ id: 'sage', ask: 'Ask about the Frozen Sage', says: 'Up there, looking out over the pass. People say that he is about to say something. My grandmother said that already. One takes him a scarf. The wind takes it off him, and somebody down here finds a scarf.' }] },
+    ], asks: [{ id: 'sage', ask: 'Ask about the Frozen Sage', says: 'Up there, looking out over the pass. People say that he is about to say something. My grandmother said that already. One takes him a scarf. The wind takes it off again, and somebody down here gets a new scarf.' }] },
     { id: 'zhai', name: 'Snow Warden Zhai', who: 'He digs out the doors, beginning with the midwife’s.', look: 'guard', offers: [`${T.frost}.doors`], lines: [
       { says: 'The midwife, the well, the bakery. Then the rest, by age. The headman comes last, he has got a window.' },
       { says: 'You had the bakery done before the smell. I ate the first bun standing on the step. I had not known that there was a step.', when: [did(`${T.frost}.doors`)] },
@@ -783,38 +783,38 @@ const FAR: Spot[] = [
   ], things: [{ id: 'coats', name: 'The coat on the hook by the gate', use: 'Look in the pockets', text: [{ says: ['It belongs to nobody. Whoever comes to the gate without a coat puts it on, and whoever has found one hangs it up again. In the left pocket there are two walnuts. In the right one a slip of paper: “Take the walnuts. Put something in.”'] }] }] },
   { id: T.pinewatch, people: [
     { id: 'shan', name: 'Forester Shan', who: 'He knocks on trees and says “come in”.', look: 'porter', hours: [6, 18], offers: [`${T.pinewatch}.fell`], lines: [
-      { says: 'You do not ask the tree whether it wants to. You ask it which way.' },
+      { says: 'That one comes down today. That one comes down tomorrow. That one is my wife’s, and stays. Have you got a hat? Not to wear.' },
       { says: 'It lies exactly where you put your hat. The hat is a bit flat. You are going to want to keep it.', when: [did(`${T.pinewatch}.fell`)] },
     ] },
   ], things: [{ id: 'stump', name: 'The stump in the square', use: 'Count the rings', text: [{ says: ['Four hundred, and somebody has put pins in it. “My birth.” “The big snow.” “The road.” Near the middle, where the rings are as fine as hair, one pin has no slip. An old man says that that was there when they felled it.'] }] }] },
   { id: T.coldforge, people: [
     { id: 'ying', name: 'Jade Cutter Ouyang', who: 'He works with gloves on, and not because of the jade.', look: 'scholar', hours: [7, 18], offers: [`${T.coldforge}.cut`], lines: [
-      { says: 'Frost jade does not like your hand. It does not like anybody’s hand. One must do it as with a cat: be busy with something else.' },
-      { says: 'It has not melted? Nor cracked? Then you had cold fingers and a good heart, or the other way round. It comes to the same.', when: [did(`${T.coldforge}.cut`)] },
+      { says: 'Door! Not so hard! And do not breathe on that. Nor on that. My wife has given up coming in altogether, she shouts it through the wall. What do you want?' },
+      { says: 'It has not melted? Nor cracked? Not even at the corner? Then you come back and do the others, and I shall go and sit in the kitchen. I have not been warm since the autumn.', when: [did(`${T.coldforge}.cut`)] },
     ] },
-  ], things: [{ id: 'bench', name: 'A bench without a stove', use: 'Breathe on it', text: [{ says: ['There is no fire in the workshop. There may not be. On the wall hang eleven pairs of gloves, thinner and thinner, and the last pair is only a drawing of gloves.'] }] }] },
+  ], things: [{ id: 'bench', name: 'A bench without a stove', use: 'Breathe on it', text: [{ says: ['There is no fire in the workshop. There may not be. On the wall hang seven pairs of gloves, each pair thinner than the last. The seventh is only a drawing of gloves.'] }] }] },
   { id: T.warmwater, people: [
     { id: 'bo', name: 'Bath Father Bo', who: 'He says who may go in when. The water says how long.', look: 'oldMan', serves: ['bed'], offers: [`${T.warmwater}.source`], lines: [
       { says: 'First you wash, then you go in. That is not politeness. That is because the ones below you drink it. As soup.' },
       { says: 'It is running again as it did when I was a boy. I have had to put up a sign: “Hotter than you think.”', when: [did(`${T.warmwater}.source`)] },
     ] },
-  ], things: [{ id: 'pool', name: 'The lowest pool', use: 'Sit down up to your chin', text: [{ says: ['Snow falls on your head, and the rest of you does not care. Opposite sits somebody with a small white hat of snow. You nod to each other, carefully.'] }], seat: 'Your head is in the winter, and all the rest of you is somewhere else. It is easier than usual to think of nothing. Then somebody asks you to pass the ladle.' }] },
+  ], things: [{ id: 'pool', name: 'The lowest pool', use: 'Sit down up to your chin', text: [{ says: ['Opposite sits somebody with a small white hat of snow. You nod to each other, carefully, so that neither hat falls off.'] }], seat: 'Snow settles on your eyelashes. Somebody asks you to pass the ladle, and later somebody asks you to pass it back.' }] },
   { id: T.snowmelt, people: [
     { id: 'tian', name: 'Terrace Mother Tian', who: 'She has got forty days in which to do everything.', look: 'washerwoman', hours: [4, 21], offers: [`${T.snowmelt}.channels`], lines: [
       { says: 'Forty days without snow. Barley needs forty-one. So we do the first one indoors, on trays, in bed. My husband sleeps next to the barley.' },
-      { says: 'The lowest terrace had water before noon! I have never seen it have water before noon. It has gone quite silly, it is putting out leaves.', when: [did(`${T.snowmelt}.channels`)] },
+      { says: 'The lowest terrace had water before noon! I have never seen it have water before noon. It has gone silly, it is putting out leaves.', when: [did(`${T.snowmelt}.channels`)] },
     ] },
   ], things: [{ id: 'trays', name: 'Barley under a quilt', use: 'Lift the corner', text: [{ says: ['Under a good quilt with a pattern of ducks lie eight trays, in rows, like children. Here and there something pale has put out one finger. You put the corner back and find that you are walking on tiptoe.'] }] }] },
 
   // ---- Kunlun
   { id: T.ramstone, people: [
     { id: 'mo', name: 'Foreman Mo of the quarry', who: 'He has not dropped a stone for twenty-six years. He knocks on wood when he says it.', look: 'porter', hours: [5, 19], offers: [`${T.ramstone}.wedges`], lines: [
-      { says: 'You do not break it. You give it a reason. Then you go and have your dinner, and it does it by itself.' },
+      { says: 'Mind your feet. That is a wedge, and that is a wedge, and that is the lad’s dinner. If you see a hammer lying about, tell me whose it is.' },
       { says: 'It split as straight as a door. I have shown the lads. They said, “Who was that?” I said, “That was somebody who can wait.”', when: [did(`${T.ramstone}.wedges`)] },
-    ], asks: [{ id: 'gate', ask: 'Ask about the Gate of the Fallen Sect', says: 'It is our stone. My great-grandfather’s mark is on the left post. He was never paid for the right one, because they fell first. We go up there at New Year and look at it. It is standing very well.' }] },
+    ], asks: [{ id: 'gate', ask: 'Ask about the Gate of the Fallen Sect', says: 'It is our stone. My great-grandfather’s mark is on the left post. He was never paid for the right one, because they fell first. We go up there at New Year and look at it. It has not moved by a hair.' }] },
     { id: 'chun', name: 'Tea Wife Ge', who: 'She keeps the teahouse. There is stone dust in it, and nobody has ever said so.', look: 'stallholder', hours: [5, 23], serves: ['teahouse'], lines: [
       { says: 'It is the water. No, it is not the water. It is them. They come in, sit down, and fall quietly off themselves on to my floor.' },
-      { says: 'You have wiped your feet. There were forty men in here, and it went quite silent.', when: [days('chun', 2)] },
+      { says: 'You have wiped your feet. There were forty men in here, and you could hear them chew.', when: [days('chun', 2)] },
     ] },
   ], things: [{ id: 'block', name: 'The stone that nobody fetched', use: 'Walk round it', text: [{ says: ['It is the finest that ever came out of the hill, as white as a tooth, and as long as three carts. Somebody ordered it, measured it, and paid, and did not come back. The whole town sits on it in the evening. It has got very comfortable.'] }] }] },
   { id: T.hornfold, people: [
@@ -826,13 +826,13 @@ const FAR: Spot[] = [
   { id: T.underfall, people: [
     { id: 'ling', name: 'Ling the Loud', who: 'She has lived beside the falls all her life. Away from them she whispers, and is surprised.', look: 'townswoman', hours: [6, 21], offers: [`${T.underfall}.signs`], lines: [
       { says: 'GOOD MORNING! NO, YOU MUST WATCH MY HANDS! THIS IS “SOUP”!' },
-      { says: 'She taps you on the arm, and says with her fingers, quite quickly: you, two days, where? You answer. You have only noticed afterwards that you did.', when: [did(`${T.underfall}.signs`)] },
+      { says: 'She taps you on the arm, and says with her fingers, quickly: you, two days, where? You answer. You have only noticed afterwards that you did.', when: [did(`${T.underfall}.signs`)] },
     ] },
-  ], things: [{ id: 'spray', name: 'The bench in the spray', use: 'Sit down', text: [{ says: ['One cannot hear anything here. One cannot hear oneself, either. Two old men sit there every evening. They used to quarrel dreadfully, people say, up in the village.'] }], seat: 'After a while the noise is so great that it is quiet. You sit in it as in a house with thick walls.' }] },
+  ], things: [{ id: 'spray', name: 'The bench in the spray', use: 'Sit down', text: [{ says: ['One cannot hear anything here. One cannot hear oneself, either. Two old men sit there every evening. They used to quarrel dreadfully, people say, up in the village.'] }], seat: 'The boards tremble under you all the time. After a while your sleeves are wet, and somebody has moved up to make room for you.' }] },
   { id: T.seafoot, people: [
     { id: 'pan', name: 'Carter Pan Long', who: 'He goes down with stone and up with salt. He tells it according to which it is.', look: 'porter', hours: [5, 22], serves: ['bed'], offers: [`${T.seafoot}.tale`], lines: [
-      { says: 'Down, you want to walk in front, so that you do not see. Up, you want to walk behind, so that you can push. There is no way in which you sit.' },
-      { says: 'I told it to my mule from the front to the back. He stopped in the middle of the road. He is used to it the other way.', when: [did(`${T.seafoot}.tale`)] },
+      { says: 'Down is easy. Down kills you. Up is only work. Get on or get off, but not on the left side, the left side is Barley’s, she bites.' },
+      { says: 'I told it to my mule from the front to the back. She stopped in the middle of the road and looked round. She knows it the other way.', when: [did(`${T.seafoot}.tale`)] },
     ] },
   ], things: [{ id: 'brake', name: 'A brake log, worn to a stick', use: 'Weigh it in your hand', text: [{ says: ['When they set out from the top, it is a whole tree trunk, chained on behind. Down here they take it off, and it makes about one pot of tea. They always do make the tea.'] }] }] },
 
@@ -856,14 +856,14 @@ const FAR: Spot[] = [
   ], things: [{ id: 'gatePalms', name: 'The two palms', use: 'Look up', text: [{ says: ['They are the gate. There has never been a wall. All the same, everybody goes in between them, and whoever once went round the outside is still talked about.'] }] }] },
   { id: T.potters, people: [
     { id: 'potter', name: 'Potter Sha Lan', who: 'She makes jars that sweat. It is on purpose.', look: 'townswoman', hours: [5, 11], offers: [`${T.potters}.jar`], lines: [
-      { says: 'A good jar lets a little through. What gets out takes the heat along with it. I have told that to my mother-in-law as well.' },
+      { says: 'Not that one, it is wet. Not that one, it is sold. That one leans. What do you want it for, water? Then say so, and do not stand in my light.' },
       { says: 'It is hanging in the shade by the school, yours. It drips. They come in at noon, all of them, and put their foreheads against it.', when: [did(`${T.potters}.jar`)] },
     ] },
   ], things: [{ id: 'shade', name: 'The shade', use: 'Move along with it', text: [{ says: ['There is one wall, and so there is one strip of shade. In the morning the village sits on the left side of the square, and in the evening on the right. At noon it stands in a row with its back against the wall, breathing in.'] }] }] },
   { id: T.glass, people: [
     { id: 'sifter', name: 'Sand Sifter Sai', who: 'He picks out the grains that are too proud to melt.', look: 'youthMale', hours: [6, 20], offers: [`${T.glass}.listen`], lines: [
       { says: 'This one is glass. This one is glass. This one is a bit of beetle. This one is gold, and it is no good at all, it makes it go yellow.' },
-      { says: 'I listen to it now, too, before I put it in. My master says that I have got like you. He did not say it in a bad way.', when: [did(`${T.glass}.listen`)] },
+      { says: 'I listen to it now, too, before I put it in. My master says that I have got like you. I think it was meant well. I did not ask.', when: [did(`${T.glass}.listen`)] },
     ] },
   ], things: [{ id: 'pane', name: 'A window with no house', use: 'Look through', text: [{ says: ['It is standing in the sand in its frame, by itself. They set each pane up in the wind for a year before they sell it. Through this one everything is a little further away, and a little more in order.'] }] }] },
   { id: T.saltFerry, people: [
@@ -877,7 +877,7 @@ const FAR: Spot[] = [
       { says: 'A turn is as long as it takes this bowl to sink. There is a hole in it. No, there is only the one bowl. If I had two, I should need a second judge.' },
       { says: 'Both of them came to complain about you, separately, and in the same words. Now you are a judge.', when: [did(`${T.green}.turn`)] },
     ] },
-  ], things: [{ id: 'edge', name: 'The last furrow', use: 'Stand with a foot on each side', text: [{ says: ['On this side there are beans. On that side there is nothing, as far as the sky. Every year they move the furrow by one step. By the steps you can count the years, and in one of them it went back by nine.'] }] }] },
+  ], things: [{ id: 'edge', name: 'The last furrow', use: 'Stand with a foot on each side', text: [{ says: ['On this side there are beans. On that side there is nothing, as far as the sky. Every year they move the furrow by one step. In one year it went back by nine.'] }] }] },
 
   // ---- Leviathan Coast
   { id: T.tidewatch, people: [
@@ -886,10 +886,10 @@ const FAR: Spot[] = [
       { says: 'Your potato is in there somewhere. In ten years I shall still be able to say, somebody who was very careful brought that potato.', when: [did(`${T.tidewatch}.pot`)] },
     ], asks: [{ id: 'bell', ask: 'Ask about the Tide Bell', says: 'It rings by itself when the sea is coming back. People from inland think that that is lovely. We think, washing.' }] },
     { id: 'menders', name: 'Four net menders, and a song', who: 'They sing one verse for each row of knots, and stop in the middle if somebody listens.', look: 'townswoman', hours: [13, 21], offers: [`${T.tidewatch}.tale`], lines: [
-      { says: 'They have stopped singing. They look at you kindly. It is quite clear that they will go on when you have gone.' },
+      { says: 'They have stopped singing. They look at you kindly. It is clear that they will go on when you have gone.' },
       { says: 'They look up, move along the bench, and do not stop.', when: [did(`${T.tidewatch}.tale`)] },
     ] },
-  ], things: [{ id: 'pier', name: 'The post at the end of the pier', use: 'Feel for the notches', text: [{ says: ['Every boat has cut a notch in it before she went out for the first time. On the way home somebody always puts a hand on theirs. You find eleven with green moss growing in them.'] }] }] },
+  ], things: [{ id: 'pier', name: 'The post at the end of the pier', use: 'Feel for the notches', text: [{ says: ['Every boat has cut a notch in it before she went out for the first time. On the way home somebody always puts a hand on theirs. There is green moss in some of them.'] }] }] },
   { id: T.ribstead, people: [
     { id: 'gu', name: 'Bone Carver Gui Ya', who: 'The whole village stands inside a whale, and they live from what is over.', look: 'oldMan', hours: [7, 20], offers: [`${T.ribstead}.comb`], lines: [
       { says: 'That is a rib. That is a rib as well. That over there is a house, but it has got a rib in it.' },
@@ -898,10 +898,10 @@ const FAR: Spot[] = [
   ], things: [{ id: 'arch', name: 'The street of ribs', use: 'Walk along it', text: [{ says: ['Twenty-two pairs. The washing hangs from the ninth to the fourteenth. In a storm the whole street hums on one note, very low, and the dogs lie down and are quite calm.'] }] }] },
   { id: T.dewfield, people: [
     { id: 'lian', name: 'Lotus Uncle Zhen', who: 'He grows lotus three steps from the salt sea. Everybody told him.', look: 'farmer', hours: [4, 17], offers: [`${T.dewfield}.bank`], lines: [
-      { says: 'Sweet water floats on salt. That is all that I know. It is enough, if one does not stir.' },
+      { says: 'Sweet water floats on salt. That is all. Please do not lean over it. I am sorry. It is only that somebody leant over it once.' },
       { says: 'It held. I went out in my nightshirt, twice, and it held. There is a bud on your side.', when: [did(`${T.dewfield}.bank`)] },
     ] },
-  ], things: [{ id: 'pond', name: 'The lotus pond by the sea', use: 'Put a finger in', text: [{ says: ['On top it tastes of nothing. You push your arm in up to the elbow, and there it is cold, and tastes of tears. The lotus stands with its feet just above that. It must be holding its breath.'] }] }] },
+  ], things: [{ id: 'pond', name: 'The lotus pond by the sea', use: 'Put a finger in', text: [{ says: ['On top it tastes of nothing. You push your arm in up to the elbow, and there it is cold, and tastes of tears. The lotus stands with its feet just above that.'] }] }] },
   { id: T.saltgrass, people: [
     { id: 'twig', name: 'Auntie Samphire', who: 'She gathers what other people walk on.', look: 'oldWoman', hours: [5, 18], offers: [`${T.saltgrass}.tide`], lines: [
       { says: 'That there you can eat. That there you can eat if you are angry. And that there is a crab.' },
@@ -911,7 +911,7 @@ const FAR: Spot[] = [
   { id: T.shelf, people: [
     { id: 'yu', name: 'Jade Cutter Mrs Yan', who: 'She sells the crumbs. The big pieces go to people who do not look at them.', look: 'townswoman', hours: [7, 18], serves: ['trade'], goods: ['spirit_jade'], lines: [
       { says: 'Hold it up. You see the line in it? That is a day. I do not know which. The sea was rough, and it has remembered it.' },
-      { says: 'You always look at the crumbs first. I put the good crumbs on the left now.', when: [days('yu', 2)] },
+      { says: 'Crumbs again? Good. I have put the best of them on the left, and I have told nobody.', when: [days('yu', 2)] },
     ] },
   ], things: [{ id: 'ledge', name: 'The stone shelf', use: 'Look at the edge', text: [{ says: ['It sticks out over the sea like a table over an edge, and the whole village stands on it. Underneath, says a sign, it is as sound as a bell. Somebody has added to it: “Who has been underneath?”'] }] }] },
   { id: T.gull, people: [
@@ -919,13 +919,13 @@ const FAR: Spot[] = [
       { says: 'Sail. No. Gull. Sail? Gull. You stop noticing how you say it.' },
       { says: 'My father has read the log. He asked who writes “I do not know” in that place where one ought to write “nothing”. I said, somebody honest.', when: [did(`${T.gull}.watch`)] },
     ] },
-  ], things: [{ id: 'glass', name: 'The long glass', use: 'Look through it', text: [{ says: ['Sea. Sea. A fin, or a wave. Then somebody on the far shore, quite small and very sharp, at the other end of another glass. They wave.'] }] }] },
+  ], things: [{ id: 'glass', name: 'The long glass', use: 'Look through it', text: [{ says: ['Sea. Sea. A fin, or a wave. Then somebody on the far shore, small and very sharp, at the other end of another glass. They wave.'] }] }] },
 
   // ---- Valley of Wailing Souls (the places' own rule: nothing here about the night of the old sect, and nothing of the palace)
   { id: T.lantern, people: [
     { id: 'an', name: 'Innwife An', who: 'She hangs out one lantern for each guest, and takes none in before they are all home.', look: 'stallholder', serves: ['bed'], offers: [`${T.lantern}.late`], lines: [
       { says: 'Tell me when you are going out, and tell me when you are coming back. If you do not know when, then say that. I only have to know what I am sitting up for.' },
-      { says: 'Yours has got a blue patch on it. I did not do that. It came back like that, the night that you were late.', when: [days('an', 3)] },
+      { says: 'Yours has got a blue patch on it now. It came back like that, the night that you were late, and I did not patch it.', when: [days('an', 3)] },
       { says: 'He pays for his room, and he says good morning. That is more than most of them do.', when: [did(`${T.lantern}.late`)] },
     ] },
   ], things: [{ id: 'lanterns', name: 'The lanterns under the eaves', use: 'Count them', text: [{ says: ['Nine guests, and nine lanterns. You count again, because it is that kind of valley. Nine. Then the innwife comes out with a tenth, looks up the road, and hangs it at the end.'] }] }] },
@@ -934,10 +934,10 @@ const FAR: Spot[] = [
       { says: 'He holds up one finger. When he has tied off the rope he says, “Good morning.”' },
       { says: 'You did not say anything, either. So. I have been wanting to talk about the weather with somebody for some time. After work.', when: [did(`${T.gorge}.rope`)] },
     ] },
-  ], things: [{ id: 'edge', name: 'The edge', use: 'Listen', text: [{ says: ['The wind comes up out of the gorge and sounds as if somebody were just about to say something. They have hung little pieces of jade along the edge, so that it has something to say it with. It is much better like that.'] }] }] },
+  ], things: [{ id: 'edge', name: 'The edge', use: 'Listen', text: [{ says: ['The wind comes up out of the gorge and sounds as if somebody were just about to say something. They have hung little pieces of jade along the edge, so that it has something to say it with. When it is calm, somebody goes along and polishes them.'] }] }] },
   { id: T.plum, people: [
     { id: 'hong', name: 'Plum Grandmother Hong', who: 'Her plums ripen by night. She sits with them.', look: 'oldWoman', hours: [17, 8], offers: [`${T.plum}.pick`], lines: [
-      { says: 'Do not pull. Hold your hand under it, and think of something else.' },
+      { says: 'Sit there, dear. Not under that one, it drips. Are you warm enough? Nobody is ever warm enough. There is a blanket, and there is another blanket.' },
       { says: 'There is a jar with your name on it. It is not wine yet, and it is not plums any more. It is at the age when one leaves them alone.', when: [did(`${T.plum}.pick`)] },
     ] },
   ], things: [{ id: 'trees', name: 'The plum bank', use: 'Stand among them', text: [{ says: ['The motes that drift about everywhere in this valley settle in the plum trees in the evening. Nobody knows why. From the road it looks as if they were in blossom, all the year round.'] }] }] },
@@ -954,7 +954,7 @@ const FAR: Spot[] = [
       { says: 'If your lip goes numb, that is the pepper. If your ear goes numb, call me.' },
       { says: 'You may go behind the counter. I have only ever let my sister behind the counter, and she has had to promise.', when: [did(`${T.leaf}.leaves`)] },
     ], asks: [{ id: 'tree', ask: 'Ask about the Mother Tree', says: 'Whoever is born here gets a leaf from her tied to the cradle. When it falls off, the child gets its name. Mine held on for four months. My mother called me “You” until then.' }] },
-    { id: 'pharm', name: 'Antidote Seller Bao', who: 'He has been bitten by everything that he sells something for.', look: 'merchant', hours: [7, 21], serves: ['market', 'doctor'], lines: [
+    { id: 'pharm', name: 'Antidote Seller Tong', who: 'He has been bitten by everything that he sells something for.', look: 'merchant', hours: [7, 21], serves: ['market', 'doctor'], lines: [
       { says: 'What was it? Green? Bright green, or a tired green? Did it look sorry?' },
       { says: 'You come in on your own feet these days. I am pleased for you. It is bad for trade.', when: [days('pharm', 3)] },
     ] },
@@ -973,7 +973,7 @@ const FAR: Spot[] = [
   ], things: [{ id: 'pens', name: 'Pens in the mist', use: 'Lean on the fence', text: [{ says: ['One sees no more of them than their breath. Eight little clouds, going up, each in its own time. If you wait a bit, there is a ninth, and it goes up a good deal higher.'] }] }] },
   { id: T.saltvine, people: [
     { id: 'vine', name: 'Terrace Father Nong', who: 'He waters his rice with tears, people say. It is a vine.', look: 'oldMan', hours: [5, 19], offers: [`${T.saltvine}.vine`], lines: [
-      { says: 'She drinks salt out of the hill, and sweats it out on the leaves. We shake her in the morning. She does not like it. Would you?' },
+      { says: 'She sweats salt. On the leaves, there. We shake her in the morning, before breakfast, and she sulks until noon. I would.' },
       { says: 'You asked her first. I saw that. You need not have gone red.', when: [did(`${T.saltvine}.vine`)] },
     ] },
   ], things: [{ id: 'terraces', name: 'The rice terraces', use: 'Look down', text: [{ says: ['They go down like the steps of a very wide house, and on every one of them the sky is lying. Between them, along the walls, run the vines, all white, as if somebody had left them out in the frost. It is as warm as a kitchen.'] }] }] },
@@ -981,10 +981,10 @@ const FAR: Spot[] = [
   // ---- Thousand Isles
   { id: T.pearl, people: [
     { id: 'orr', name: 'Oyster Cook Mai', who: 'She opens them for you, and keeps what is in them if you did not see it.', look: 'stallholder', hours: [8, 24], serves: ['restaurant'], offers: [`${T.pearl}.shells`], lines: [
-      { says: 'Eat, eat. If you bite on something hard, then say so. If you do not say so, I shall see it all the same. You have got a very honest forehead.' },
-      { says: 'You opened forty of them and gave me back the only pearl. I have made a hole in it. It is hanging over the till. So that they see that it does happen.', when: [did(`${T.pearl}.shells`)] },
+      { says: 'Eat, eat. If you bite on something hard, then say so. If you do not say so, I shall see it all the same. It goes red, your forehead, just there.' },
+      { says: 'Forty oysters, and you left me the only pearl. I have made a hole in it, and it is hanging over the till. So that they see that it does happen.', when: [did(`${T.pearl}.shells`)] },
     ] },
-    { id: 'kids', name: 'The children of Pearl Quay', who: 'There are eleven of them, and one is the door.', look: 'childBoy', hours: [9, 20], offers: [`${T.pearl}.tale`], lines: [
+    { id: 'kids', name: 'The children of Pearl Quay', who: 'There are a dozen of them, and one is the door.', look: 'childBoy', hours: [9, 20], offers: [`${T.pearl}.tale`], lines: [
       { says: 'You can play if you like. You have to be the lamp. Whoever is new is the lamp. You must not laugh.' },
       { says: 'We have changed it! Now the door can say one thing. It mostly says “ow”.', when: [did(`${T.pearl}.tale`)] },
     ] },
@@ -1003,20 +1003,20 @@ const FAR: Spot[] = [
   ], things: [{ id: 'nets', name: 'Nets, hung up to dry', use: 'Walk through', text: [{ says: ['They hang from pole to pole right through the village, and one goes through them as through one curtain after another. Behind the ninth somebody is sitting and having lunch. “Shut it behind you,” they say.'] }] }] },
   { id: T.ring, people: [
     { id: 'paddle', name: 'Granny Lotus-Boat', who: 'She rows round the ring once a day, and always the same way.', look: 'oldWoman', hours: [5, 18], offers: [`${T.ring}.round`], lines: [
-      { says: 'Never the other way. Then they would have to turn round, and with such a long neck that is no fun.' },
+      { says: 'Hush. You may get in. Left foot. Never the other way round, they have all got their faces turned to this side.' },
       { says: 'It opened behind you, not in front of you. I saw it. They only do that for those who row as if nobody were watching.', when: [did(`${T.ring}.round`)] },
     ] },
-  ], things: [{ id: 'middle', name: 'The middle of the ring', use: 'Look across', text: [{ says: ['The village lies all round it, on stilts, with its face inwards, and in the middle there is nothing but lotus. Nobody rows in there. “One has to leave something,” they say, and look quite content.'] }] }] },
+  ], things: [{ id: 'middle', name: 'The middle of the ring', use: 'Look across', text: [{ says: ['The village lies all round it, on stilts, with its face inwards, and in the middle there is nothing but lotus. Nobody rows in there.'] }] }] },
 
   // ---- Ghostlight Fens
   { id: T.lampwick, people: [
     { id: 'wick', name: 'Tea Aunt Wick', who: 'She lights the lamp first and then the stove. In the Fens one does it in that order.', look: 'oldWoman', hours: [5, 24], serves: ['teahouse'], offers: [`${T.lampwick}.lamps`], lines: [
-      { says: 'Come in, shut it, and then say who you are. In that order, please.' },
+      { says: 'Come in, shut it, and then say who you are. No, shut it first. It is shut? Then who are you?' },
       { says: 'It is you. I heard it by the step. One need not ask, then, but I do like to hear it said.', when: [days('wick', 3)] },
     ] },
     { id: 'post', name: 'Warden Ox', who: 'He guards the board. Notices used to go out by themselves in the night, and come back answered.', look: 'guard', serves: ['board'], lines: [
       { says: 'If there is one on it that is wet through, leave it. That one is not for you.' },
-      { says: 'There was one for you, last night, quite wet. I dried it. It only says “thank you”. I would not worry about it.', when: [days('post', 4)] },
+      { says: 'There was one for you, last night, wet through. I dried it. It only says “thank you”. I would not worry about it.', when: [days('post', 4)] },
     ] },
   ], things: [{ id: 'poles', name: 'The lamp poles on the causeway', use: 'Count them', text: [{ says: ['Thirty on the way out. You count them again on the way back, and there are thirty-one. The people of Lampwick say that one should not count on the way back. It is not dangerous. It only puts them out.'] }] }] },
   { id: T.pale, people: [
@@ -1027,7 +1027,7 @@ const FAR: Spot[] = [
   ], things: [{ id: 'stones', name: 'White stones in black water', use: 'Look at them', text: [{ says: ['They are whitewashed every spring, by whoever has fallen in most often. At present that is the headman. He has done it very thoroughly.'] }] }] },
   { id: T.tallow, people: [
     { id: 'chandler', name: 'Chandler Fei', who: 'He smells of mutton, and people are glad when he comes.', look: 'porter', hours: [6, 19], serves: ['trade'], goods: ['pine_soot_inkstick'], offers: [`${T.tallow}.dip`], lines: [
-      { says: 'Dip, wait, dip. If you do not wait, then you get a very short, fat candle. I had an apprentice like that. I mean that he looked like one as well.' },
+      { says: 'It is mutton. It does not wash out. My wife has a chair for me by the door, on the outside. Which size?' },
       { says: 'The seventeenth dip! You waited! I thought that you had gone home.', when: [did(`${T.tallow}.dip`)] },
     ] },
   ], things: [{ id: 'racks', name: 'The dipping racks', use: 'Smell', text: [{ says: ['Rows of white fingers, pointing down. Nine sizes. The smallest burns for as long as it takes to say goodnight to somebody, and is the one that they sell most of.'] }] }] },
@@ -1047,28 +1047,28 @@ const FAR: Spot[] = [
   ], things: [{ id: 'poles', name: 'The banners that were brought in', use: 'Look at them', text: [{ says: ['Both sides hang here, all mixed up, in the order in which they were found. There was some argument about that at the beginning. Then it turned out that nobody could say any longer which was which without looking at a book.'] }] }] },
   { id: T.iron, people: [
     { id: 'zhu', name: 'Picker Foreman Hei', who: 'He gets black iron out of the ground. A good deal of it has been a sword.', look: 'porter', hours: [6, 19], offers: [`${T.iron}.sort`], lines: [
-      { says: 'Ore on the left. Swords on the right. If you do not know, put it to your ear.' },
-      { says: 'You put it on the right, and it was a ploughshare. I should have done the same. It had been a sword before that. It lay down quite happily.', when: [did(`${T.iron}.sort`)] },
+      { says: 'Left, ore. Right, swords. Not sure, ear.' },
+      { says: 'You put it on the right, and it was a ploughshare. I should have done the same. My eyes are no better than yours. Ear. Next.', when: [did(`${T.iron}.sort`)] },
     ] },
   ], things: [{ id: 'line', name: 'The iron line', use: 'Follow it with your eyes', text: [{ says: ['A black stripe in the ground, a hand wide, dead straight, from one horizon to the other. Here two armies stood opposite each other and leant. Nothing grows on it. On both sides of it there are daisies, right up to the edge.'] }] }] },
   { id: T.well, people: [
     { id: 'kui', name: 'Well Keeper Kui Liu', who: 'It is the only well. He has never sent anybody away from it.', look: 'oldMan', offers: [`${T.well}.queue`], lines: [
       { says: 'The queue begins there. No, there is nobody in it. But that is where it begins.' },
-      { says: 'It went quite well with you at the bucket. One of them bowed. They do not do that for me. I have known them for too long.', when: [did(`${T.well}.queue`)] },
+      { says: 'It went well with you at the bucket. One of them bowed. They do not do that for me. I have known them for too long.', when: [did(`${T.well}.queue`)] },
     ] },
   ], things: [{ id: 'well', name: 'The last well', use: 'Draw some water', works: [{ is: 'water' }], text: [{ says: ['Two flights of steps go down to it, from two sides, both worn hollow. They fought about everything round here but this. You can see that by the steps: nobody has ever run on them.'] }] }] },
 
   // ---- Cloudpiercer
   { id: T.saddle, people: [
     { id: 'wuyin', name: 'Brother Wuyin', who: 'He receives the pilgrims, and tells them how far it still is. He says it kindly.', look: 'monk', hours: [4, 21], serves: ['feast', 'bed'], offers: [`${T.saddle}.tale`], lines: [
-      { says: 'You have done the easy half. Everybody would like to know whether that is a figure of speech.' },
+      { says: 'You have done the easy half. The hard half has a rope. Soup is on the left, feet are on the right, and please do not mix up the basins.' },
       { says: 'You have read the whole guest book. There is one who read it before you. It took him a winter. He is our abbot now.', when: [did(`${T.saddle}.tale`)] },
     ], asks: [{ id: 'well', ask: 'Ask about the Well Into the Sky', says: 'One looks down into it, and there are clouds in it. It is a reflection, I say. Then they look up. It is quite often a clear day.' }] },
     { id: 'pots', name: 'Kitchen Sister Lao', who: 'Water boils too early up here, and she takes it personally.', look: 'washerwoman', hours: [3, 22], serves: ['restaurant', 'teahouse'], offers: [`${T.saddle}.beans`], lines: [
       { says: 'It bubbles, it steams, it makes a great to-do, and it is not hot. I have known people like that. Sit down.' },
       { says: 'Soft! They have been soft ever since you were here. There is a pilgrim who has asked for the recipe. I told him: a stone.', when: [did(`${T.saddle}.beans`)] },
     ] },
-  ], things: [{ id: 'sticks', name: 'A barrel full of walking sticks', use: 'Choose one', text: [{ says: ['Going up, one takes one out. Coming down, one puts it back in. They all have the same crook in them, from the same mountain. On one somebody has cut a notch for each time. It has got nothing left but notches.'] }] }] },
+  ], things: [{ id: 'sticks', name: 'A barrel full of walking sticks', use: 'Choose one', text: [{ says: ['Going up, one takes one out. Coming down, one puts it back in. On one somebody has cut a notch for each time. There is hardly any stick left between the notches.'] }] }] },
   { id: T.pinegate, people: [
     { id: 'saw', name: 'Sawyer Twins, Left and Right', who: 'It is a long saw. They have been holding it between them since they were nine.', look: 'porter', hours: [6, 18], offers: [`${T.pinegate}.saw`], lines: [
       { says: '“You only ever pull,” says Left. “Never push,” says Right. “It is the same with a marriage,” says Left. “He is not married,” says Right.' },
@@ -1083,7 +1083,7 @@ const FAR: Spot[] = [
   ], things: [{ id: 'cloths', name: 'Cloths on the terraces', use: 'Touch one', text: [{ says: ['Every evening they spread out four hundred cloths over the terraces, and every morning they wring them out. From above it must look as if somebody were trying to make a bed for the mountain.'] }] }] },
   { id: T.silver, people: [
     { id: 'miner', name: 'Night Foreman Xing', who: 'They only dig by night. By day one cannot see it.', look: 'porter', hours: [18, 6], offers: [`${T.silver}.dark`], lines: [
-      { says: 'Put it out. All the way. Now wait until you are no longer afraid of it. Then you will see the vein.' },
+      { says: 'Lamp out. Out, I said. That is not out, that is small. Now stand there and do not touch anybody.' },
       { says: 'You still blink when you come out, as we do. My wife says that you can tell a starsilver miner by the hat, the pick, and how he looks at a candle.', when: [did(`${T.silver}.dark`)] },
     ] },
   ], things: [{ id: 'curtain', name: 'The black curtain', use: 'Go through quickly', text: [{ says: ['It hangs across the mouth of the mine, three times one behind another. Between the second and the third stands a bench. One sits there until one’s eyes have come along.'] }] }] },
@@ -1092,7 +1092,7 @@ const FAR: Spot[] = [
       { says: 'Nobody stops here. They have come up all that way for the top. I say, turn round. Once. It does not cost anything.' },
       { says: 'I have hung up what you said, over the door. Two people have stopped to read it. Then they turned round.', when: [did(`${T.seaward}.sea`)] },
     ] },
-  ], things: [{ id: 'bench', name: 'A bench with its back to the mountain', use: 'Sit down', text: [{ says: ['All the other benches on this road look up. This one looks down, over the clouds, to where there is a line that might be the sea. In the wood somebody has cut with great care: “There”.'] }], seat: 'You sit with your back to where you are going. It does not run away. You had been a little afraid that it would.' }] },
+  ], things: [{ id: 'bench', name: 'A bench with its back to the mountain', use: 'Sit down', text: [{ says: ['All the other benches on this road look up. This one looks down, over the clouds, to where there is a line that might be the sea. In the wood somebody has cut with great care: “There”.'] }], seat: 'Behind you a pilgrim goes by, counting under his breath. In front of you a cloud comes up over the edge, and goes away on the other side.' }] },
 
   // ---- Southern Wilds
   { id: T.cord, people: [
@@ -1114,7 +1114,7 @@ const FAR: Spot[] = [
   ], things: [{ id: 'quay', name: 'A quay in the grass', use: 'Look over the edge', text: [{ says: ['Bollards, rings, a flight of steps down, and at the foot of the steps a meadow. A cow is lying at berth four. She has got a rope round her, and has been properly made fast.'] }] }] },
   { id: T.mere, people: [
     { id: 'reed', name: 'Reed Uncle Sang', who: 'He cuts reeds and asks the frogs’ pardon.', look: 'farmer', hours: [5, 18], offers: [`${T.mere}.quiet`], lines: [
-      { says: 'When they are singing you may cut. When they stop, you stop. They are not thinking of you. But whatever they are thinking of may be thinking of you.' },
+      { says: 'Excuse me. No, not you. Them. I say it every morning. My father did not, and he had wet feet all his life. When they stop singing, you stop.' },
       { says: 'You heard it before I did. I said so at home. My wife said, then take them along with you.', when: [did(`${T.mere}.quiet`)] },
     ] },
   ], things: [{ id: 'mere', name: 'The mere', use: 'Look at the far side', text: [{ says: ['There is a jetty on this side and a jetty on that side. Nobody lives over there. In the evening they set down a bowl on this one. In the morning the bowl is on that one, washed, and somebody has to row over and fetch it.'] }] }] },

@@ -17,6 +17,7 @@ import { slept } from './doorCraft';
 import { readPress } from './doorRead';
 import { sitPress } from './doorSit';
 import { doorAt, doorClosed, doorPage, doorPress, LINES, under, type Door, type Keeps } from './doors';
+import { hear, hearButton } from './living/run';
 import { button, came, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { homesId, mayUse, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
 import type { RoomAct } from './rooms/types';
@@ -51,6 +52,11 @@ export function roomPress(g: Game, id: string, pressed: string): RoomCame {
   if (!r) return came({});
   const away = refused(s, r.land);
   if (away) return came({ toast: away });
+  if (pressed === 'hear' && hearsay(r) && mayUse(s, r)) {
+    const told = hear(g, innId(r), r.land);
+    const page = home(g, r);
+    return came({ page: told ? { ...page, text: [told.says], notes: told.note ? [told.note] : [] } : page });
+  }
   const [head, ...rest] = pressed.split('>');
   const act = head.startsWith('do:') && mayUse(s, r) ? (r.thing.does ?? [])[Number(head.slice(3))] : undefined;
   if (!act) return came({ page: home(g, r) });
@@ -62,6 +68,10 @@ export function roomPress(g: Game, id: string, pressed: string): RoomCame {
   return { ...c, page: page && { ...page, buttons: [...page.buttons, BACK] } };
 }
 
+/** Whoever lets beds stands at a counter that travellers come to, and hears what they say (living/run.ts). */
+const hearsay = (r: Room): boolean => r.thing.id === 'counter' && !!r.thing.does?.some((act) => act.is === 'bed');
+const innId = (r: Room): string => `inn.${r.town}`;
+
 function home(g: Game, r: Room): Page {
   const s = g.state;
   const mine = mayUse(s, r);
@@ -72,7 +82,7 @@ function home(g: Game, r: Room): Page {
       if (!offered(g, r, act)) return [];
       const why = shutNow(g, r, act);
       return [button(`do:${i}`, act.label ?? WORDS[act.is] ?? '', why || told(act), !why)];
-    }) : [],
+    }).concat(hearsay(r) ? hearButton(s, innId(r), r.land) : []) : [],
   };
 }
 
