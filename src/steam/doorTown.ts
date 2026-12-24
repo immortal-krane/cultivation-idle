@@ -28,6 +28,7 @@ import { ITEM_GROUPS, itemGroup } from '../ui/itemGroups';
 import { itemStatLines } from '../ui/itemStats';
 import { askPage } from './doorAsk';
 import type { TownDoor } from './doors';
+import { hear, hearButton } from './living/run';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const AMOUNTS = [1, 10, 100];
@@ -61,6 +62,11 @@ export function townPress(g: Game, door: TownDoor, id: string): Came {
     }
   } else if (door.is === 'teahouse') {
     if (verb === 'listen') return pressed(() => g.listenInTeahouse(), () => teaPage(g, door));
+    if (verb === 'hear') {
+      const told = hear(g, teaId(door), door.town.regionId);
+      const page = teaPage(g, door);
+      return show(told ? { ...page, text: [told.says.includes('“') ? told.says : `“${told.says}”`], notes: [told.note, ...page.notes].filter(Boolean) } : page);
+    }
     if (verb === 'forget') {
       g.dropRumour(Number(rest[0]));
       return show(teaPage(g, door));
@@ -251,7 +257,13 @@ function mealPage(g: Game, what: 'tea' | 'dish', id: string): Page | null {
   };
 }
 
+/** Under this name it is kept that this town's tables have told of another place today (living/run.ts). */
+const teaId = (door: TownDoor): string => `tea.${door.town.id}`;
 function teaPage(g: Game, door: TownDoor): Page {
+  const page = ownTeaPage(g, door);
+  return page.buttons.length < LONG ? { ...page, buttons: [...page.buttons, ...hearButton(g.state, teaId(door), door.town.regionId)] } : page;
+}
+function ownTeaPage(g: Game, door: TownDoor): Page {
   const s = g.state;
   const shut = listenBlocker(s);
   const held = rumoursHeld(s);

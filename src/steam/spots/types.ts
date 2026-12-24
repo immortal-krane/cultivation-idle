@@ -23,7 +23,8 @@ export type Ask =
   | { made: string }              // a piece of a craft made or done, by its id ("clay.cups")
   | { owns: 'house' | 'boat' }
   | { used: string }              // the keepsake of this task was shown, used or put up (tasks/types.ts, KeepUse)
-  | { set: string; of: number };  // has so many keepsakes of this set
+  | { set: string; of: number }   // has so many keepsakes of this set
+  | { event: string };            // it is that day (living/types.ts); living/run.ts writes it, no draft of a place does
 
 /** What somebody keeps. The first nine are pages the website has, opened by whoever serves them in a town. */
 export type Service =

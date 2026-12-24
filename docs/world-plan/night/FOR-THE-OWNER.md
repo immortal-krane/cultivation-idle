@@ -110,3 +110,9 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
   "Lost things in the pool" tells the same finds every day, also after they were given away; "The calf that knows you" says one sentence three times; the seven camphor scenes ask
   in the same words; "One goose short" is hard to count along; "The nine-paddle race" is every seven days but its board counts in years; "The man in the kiln" tells next week at once.
 - Willow Staff Hall's seven daily tasks tell the same ending every day. You have read those words, so nothing was touched; "Morning drill" and "Help to mix the bath" would gain most.
+
+## The living world (read/livingWorld.md)
+47 days in the sixteen lands (market mornings, race day, and all nine festivals of the game), one true sentence about each of 218 places for innkeepers, ferrymen and road people to tell, and a map where a place is known, heard of or only guessed.
+- Look at the quiet days first: Qingming, the Ghost Festival, and the shared cake at the Shrine of Both Armies.
+- May a hidden place show as a wide circle without a name once somebody has spoken of it?
+- Your own notes on the map are six signs, no free text: the save has no honest place for text. Signs are forgotten in the next life, what was heard stays.

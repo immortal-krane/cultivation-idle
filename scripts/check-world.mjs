@@ -205,7 +205,7 @@ const WINDOW = 48;
 const NOTES = ['name', 'care', 'why', 'realm', 'access', 'links', 'resources', 'size'];
 
 /** What the writers have left for the owner to read. No build holds it: src/steam/spots/gate.test.ts proves that. */
-const DRAFTS = /^src\/steam\/(spots|tasks)\/lands\//;
+const DRAFTS = /^src\/steam\/((spots|tasks)\/lands|living\/drafts)\//;
 /** The places of these drafts the owner has said yes to since: one line each in src/steam/spots/list.ts. */
 export function approved(root = ROOT) {
   const list = /APPROVED: string\[\] = \[([\s\S]*?)\];/.exec(readFileSync(join(root, 'src/steam/spots/list.ts'), 'utf8'));

@@ -23,6 +23,7 @@ import { maskShut } from '../engine/systems/maskFace';
 import { tradeBlocker } from '../engine/systems/settlement';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { requestProgress, requestsHeld, rumoursHeld, rumourText, terrorOf } from '../engine/systems/wilds';
+import { placesOnMap, type PlaceOnMap } from './doorPlace';
 import { folkIn } from './folk';
 import { plain, shut } from './page';
 
@@ -229,8 +230,11 @@ function marksOf(g: Game, land: string, begun: ReturnType<typeof begunIn>, names
   return [...found].map(([id, m]) => ({ land, id, line: sentence(m.parts.join(', ')), closed: [...m.closed].join(' '), tags: [...m.tags] }));
 }
 
-/** Everything the map can say of every land and its marks at once: it is small, and the map is opened to compare. */
-export function mapWords(g: Game): { lands: LandWords[]; marks: MarkWords[] } {
+/**
+ * Everything the map can say of every land and its marks at once: it is small, and the map is opened to compare. `places`: the new
+ * places they know, have heard of or guess at (doorPlace.ts), by their ids in shared/world.
+ */
+export function mapWords(g: Game): { lands: LandWords[]; marks: MarkWords[]; places: PlaceOnMap[] } {
   const s = g.state;
   const lands: LandWords[] = [];
   const marks: MarkWords[] = [];
@@ -256,5 +260,5 @@ export function mapWords(g: Game): { lands: LandWords[]; marks: MarkWords[] } {
     });
     marks.push(...marksOf(g, land, begun, names));
   }
-  return { lands, marks };
+  return { lands, marks, places: placesOnMap(s) };
 }

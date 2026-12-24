@@ -41,6 +41,7 @@ import { taskHome, taskNear, taskPress } from './doorTask';
 import { boatPress } from './doorCraft';
 import { beastHome, beastPress } from './doorBeast';
 import { schoolHome, schoolNear, schoolPress } from './doorSchool';
+import { placeHome, placePress, placeReached } from './doorPlace';
 import { roomHome, roomNear, roomPress } from './doorRoom';
 import { spotHome, spotNear, spotPress } from './doorSpot';
 import { tuneHome, tuneNear, tunePress } from './doorTune';
@@ -246,6 +247,7 @@ export function homeOf(id: string): string {
  * or null when nothing came of it (already found, not marked, on the road, or in a land their realm does not open).
  */
 export function folkReach(g: Game, kind: string, id: string): Came | null {
+  if (kind === 'spot') return placeReached(g, id);
   if (kind === 'landmark' && landmarkOf(id) && findOnFoot(g, landmarkOf(id).regionId, () => reachLandmark(g, id))) return came({ toast: placeWords('Landmark found', landmarkOf(id)) });
   if (kind === 'hidden' && HIDDEN_PLACE_BY_ID[id] && findOnFoot(g, HIDDEN_PLACE_BY_ID[id].regionId, () => reachHiddenPlace(g, id))) return came({ toast: placeWords('Hidden place found', HIDDEN_PLACE_BY_ID[id]) });
   return null;
@@ -260,6 +262,7 @@ export function folkUse(g: Game, kind: string, id: string): Came {
   if (kind === 'task') return taskHome(g, id);
   if (kind === 'school') return schoolHome(g, id);
   if (kind === 'spot') return spotHome(g, id);
+  if (kind === 'place') return placeHome(g, id);
   if (kind === 'room') return roomHome(g, id);
   if (kind === 'flute') return tuneHome(g);
   const s = g.state;
@@ -297,6 +300,7 @@ export function folkPress(g: Game, kind: string, id: string, button: string): Ca
   if (kind === 'task') return taskPress(g, id, button);
   if (kind === 'school') return schoolPress(g, id, button);
   if (kind === 'spot') return spotPress(g, id, button);
+  if (kind === 'place') return placePress(g, id, button);
   if (kind === 'room') return roomPress(g, id, button);
   if (kind === 'flute') return tunePress(g, id, button);
   if (kind === 'elder' || kind === 'towns') return doorPress(g, doorAt(kind, id), button);

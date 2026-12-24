@@ -5,7 +5,8 @@
 // its words are data; which places there are is spots/run.ts, SPOT_BY_ID.
 //
 // A button's id is what it does and what it is about: "ask:<id>", "task:<task>" (doorTask.ts), "sit", or "serve:<what>", whose
-// own buttons follow a ">", "work:<number>" in the same way (doorCraft.ts), and "keep:<task>", a keepsake shown or used here.
+// own buttons follow a ">", "work:<number>" in the same way (doorCraft.ts), "keep:<task>", a keepsake shown or used here, and
+// "hear", what they have heard of another place (living/run.ts).
 import { ITEMS } from '../data/items';
 import { BED_PRICE } from '../data/steamCrafts';
 import { itemName } from '../data/itemNames';
@@ -28,8 +29,9 @@ import { hiddenPress } from './doorHidden';
 import { ownSectPress } from './doorOwnSect';
 import { doorClosed, doorPage, doorPress, LINES, under, type Keeps, type TownDoor } from './doors';
 import { taskButtons, taskIn, taskUnder } from './doorTask';
+import { hear, hearButton, tells as hears } from './living/run';
 import { BOATS } from './mapWords';
-import { button, came, chronicled, plain, refused, type Button, type Came, type Near, type Page } from './page';
+import { button, came, chronicled, LONG, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { all, at, isHere, landOf, lineOf, metId, nextStep, personOf, shown, SPOT_BY_ID, standing, STANDING, textOf, thingOf } from './spots/run';
 import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
 import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
@@ -100,6 +102,11 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
     const q = asked(s, a).find((x) => x.id === rest);
     return came({ page: q ? { ...homePage(g, a), text: [quoted(q.says)] } : homePage(g, a) });
   }
+  if (pressed === 'hear' && a.p && hears(a.spot, a.p)) {
+    const told = hear(g, at(a.spot, a.p.id), a.land, a.spot.id);
+    const page = homePage(g, a);
+    return came({ page: told ? { ...page, text: [quoted(told.says)], notes: [told.note, ...page.notes].filter(Boolean) } : page });
+  }
   if (verb === 'sit' && a.x?.seat) {
     // The client seats them; the page goes, as on the quiet seats.
     if (s.action?.type !== 'meditate') g.meditate();
@@ -138,6 +145,11 @@ function offers(s: GameState, a: At): string[] {
 }
 
 function homePage(g: Game, a: At): Page {
+  const page = ownPage(g, a);
+  // Hearsay comes last, and only where the page has a row left for it.
+  return a.p && hears(a.spot, a.p) && page.buttons.length < LONG ? { ...page, buttons: [...page.buttons, ...hearButton(g.state, at(a.spot, a.p.id), a.land, a.spot.id)] } : page;
+}
+function ownPage(g: Game, a: At): Page {
   const s = g.state;
   const w = (a.p ?? a.x)!;
   const step = a.p && a.spot.standing && timesMet(s, metId(a.spot, a.p.id)) ? nextStep(s, a.spot) : '';
@@ -317,6 +329,7 @@ export function spotsNow(g: Game, land: string, hour: number): { land: string; f
     };
   });
   // `feather`: with one in the ring the client lets it turn when somebody faint is near. `marked`: places of this land that a keepsake showed the way to, found or not.
+  // Those they only heard of or guess at, and the rest of what the map says of a place, are in mapWords (doorPlace.ts).
   const marked = theirs(s, 'map').filter((x) => isUsed(s, x.t.id) && x.use.place.startsWith(`${land}:`)).map((x) => x.use.place);
   return { land, feather: turns(s), marked: [...new Set(marked)], places };
 }

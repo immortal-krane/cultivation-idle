@@ -19,6 +19,16 @@ import type { Spot } from './types';
 export const APPROVED: string[] = [
 ];
 
+/**
+ * The days whose words they have said yes to, by their ids (living/drafts/events.ts, read in docs/world-plan/read/livingWorld.md).
+ * One goes into the game only with a yes to its place as well.
+ */
+export const APPROVED_EVENTS: string[] = [
+];
+/** The lands whose hearsay they have said yes to. What is said of a place goes into the game only with a yes to that place as well. */
+export const APPROVED_RUMOURS: string[] = [
+];
+
 /** The kinds of building (rooms/uses.ts: "inn", "home" and the rest) whose words the owner has read and said yes to. */
 export const APPROVED_ROOMS: string[] = [
 ];

@@ -13,6 +13,8 @@ import { craftRank, hasMade } from '../../engine/systems/steamCraft';
 import { calendar } from '../../engine/systems/time';
 import { LAND } from '../../world3d/regions';
 import { weatherAt } from '../../world3d/sky';
+import { eventOn, withEvents } from '../living/run';
+import { SHIPPED_EVENTS } from '../living/shipped';
 import { isUsed, ofSet } from '../tasks/keeps';
 import { TASK_BY_ID } from '../tasks/list';
 import { inHours, isDone } from '../tasks/run';
@@ -20,8 +22,8 @@ import type { Task } from '../tasks/types';
 import { SHIPPED_SPOTS } from './shipped';
 import type { Ask, Line, Spot, SpotPerson, SpotThing } from './types';
 
-/** Every place that is in the game. The drafts are not (list.ts). */
-export const SPOT_BY_ID = new Map(SHIPPED_SPOTS.map((x) => [x.id, x]));
+/** Every place that is in the game, with its days in it. The drafts are not (list.ts). */
+export const SPOT_BY_ID = new Map(withEvents(SHIPPED_SPOTS, SHIPPED_EVENTS).map((x) => [x.id, x]));
 
 /** How well a place knows them, in the only words they are told. */
 export const STANDING = ['Stranger', 'Known face', 'Welcome', 'Trusted', 'One of us'];
@@ -54,6 +56,7 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('made' in a) return hasMade(s, a.made);
   if ('used' in a) return isUsed(s, a.used);
   if ('set' in a) return ofSet(s, a.set) >= a.of;
+  if ('event' in a) return eventOn(s, a.event);
   if ('owns' in a) return a.owns === 'house' ? s.kept.house : s.kept.boat.own;
   return known >= a.standing;
 }

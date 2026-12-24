@@ -5,6 +5,7 @@
 // the orders and the Returning Lamp want done rather than brought. `asks` and `end` are the document's words, held to it by
 // doorTask.test.ts; the few others only say how it is done. The other new places' own are never copied here by hand.
 import { HALL_TASKS } from '../schools/willowStaffHall';
+import { SHIPPED_EVENTS } from '../living/shipped';
 import { SHIPPED_TASKS } from '../spots/shipped';
 import type { Task } from './types';
 
@@ -103,5 +104,5 @@ export const LORE_TASKS: Task[] = [
     parts: [{ is: 'marks', marks: [{ id: 'rang' }] }],
   },
 ];
-export const TASKS: Task[] = [...LORE_TASKS, ...HALL_TASKS, ...SHIPPED_TASKS];
+export const TASKS: Task[] = [...LORE_TASKS, ...HALL_TASKS, ...SHIPPED_TASKS, ...SHIPPED_EVENTS.flatMap((e) => e.tasks ?? [])];
 export const TASK_BY_ID = new Map(TASKS.map((t) => [t.id, t]));
