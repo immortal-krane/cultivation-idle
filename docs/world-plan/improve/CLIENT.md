@@ -68,7 +68,6 @@ All four are one bar with a band between two posts and a point that moves:
 
 | file | course | hand |
 | --- | --- | --- |
-| blackwindMarsh | `WIND.high` | steady |
 | fallenBattlefield | `P.hold` | steady |
 | ghostlightFens | `HALL.breath` | breath |
 | ghostlightFens | `BARROW.channel` | steady |
