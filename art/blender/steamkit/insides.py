@@ -503,7 +503,8 @@ def row_of(name, set_):
 
 
 def houses():
-    return [importlib.import_module(os.path.basename(f)[:-3]).HOUSE for f in sorted(glob.glob(os.path.join(HERE, 'in_*.py')))]
+    found = [importlib.import_module(os.path.basename(f)[:-3]) for f in sorted(glob.glob(os.path.join(HERE, 'in_*.py')))]
+    return [h for m in found for h in (getattr(m, 'HOUSES', None) or [m.HOUSE])]  # one file may hold a whole sect's
 
 
 def opened(set_):

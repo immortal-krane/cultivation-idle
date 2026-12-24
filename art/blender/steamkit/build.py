@@ -64,6 +64,15 @@ SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
 SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
 SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
 SETS['willowhall'] = ()  # the posts, hedge and bell of Willow Staff Hall (willowhall.py)
+SETS['pillsect'] = ()  # Hundred Pills Valley's own (pillsect.py)
+SETS['beastsect'] = ()  # Myriad Beast Mountain's own (beastsect.py)
+SETS['thundersect'] = ()  # Heavenly Thunder Monastery's own (thundersect.py)
+SETS['lampsect2'] = ()  # the Returning Lamp Soul Sect's later stages (lampsect2.py)
+SETS['starsect'] = ()  # the Nine Star Formation Pavilion's gate, towers, workshops and garden (starsect.py)
+SETS['bloodsect'] = ()  # Blood Moon Palace: what stands on the water besides the hall, the towers and the oath stage (bloodsect.py)
+SETS['wildnorth'] = ()  # what the new places of the north have (wildnorth.py)
+SETS['wildmire'] = ()  # what the new places of marsh, fens and jungle have (wildmire.py)
+SETS['azuremore'] = ()  # what Azure Cloud Sword still missed: the hall of past heads, the guest court, the seclusion terrace (azuremore.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

@@ -1,0 +1,2895 @@
+{
+ "atlas": "steamKit_thundersect.png",
+ "atlasSlots": 39,
+ "materialMakerOverrides": [],
+ "materials": {
+  "thunderIron": [
+   0,
+   0,
+   512
+  ],
+  "thunderEarth": [
+   512,
+   0,
+   512
+  ],
+  "kitBronze": [
+   1024,
+   0,
+   512
+  ],
+  "flat545a62": [
+   1536,
+   0,
+   512
+  ],
+  "thunderCopper": [
+   0,
+   512,
+   512
+  ],
+  "flat8a8f95": [
+   512,
+   512,
+   512
+  ],
+  "flata9aeb3": [
+   1024,
+   512,
+   512
+  ],
+  "stonea9aeb3_1.6_0.6_0": [
+   1536,
+   512,
+   256
+  ],
+  "stone8a8f95_1.0_0.42_0": [
+   1792,
+   512,
+   256
+  ],
+  "tile3d434a": [
+   1536,
+   768,
+   256
+  ],
+  "stone545a62_1.3_0.5_0": [
+   1792,
+   768,
+   256
+  ],
+  "timber4a4136X": [
+   0,
+   1024,
+   256
+  ],
+  "roofUnder4a4136": [
+   256,
+   1024,
+   256
+  ],
+  "timber4a4136Y": [
+   512,
+   1024,
+   256
+  ],
+  "roofFascia4a4136": [
+   768,
+   1024,
+   256
+  ],
+  "timber4a4136Z": [
+   1024,
+   1024,
+   256
+  ],
+  "thunderBars": [
+   1280,
+   1024,
+   256
+  ],
+  "thunderDoor": [
+   1536,
+   1024,
+   256
+  ],
+  "timber6e5236Z": [
+   1792,
+   1024,
+   256
+  ],
+  "thunderScorch": [
+   0,
+   1280,
+   256
+  ],
+  "thunderPool": [
+   256,
+   1280,
+   256
+  ],
+  "thunderLoam": [
+   512,
+   1280,
+   256
+  ],
+  "flat7a5a40": [
+   768,
+   1280,
+   256
+  ],
+  "timber5d4338Y": [
+   1024,
+   1280,
+   256
+  ],
+  "timber6e5236X": [
+   1280,
+   1280,
+   256
+  ],
+  "thunderSign": [
+   1536,
+   1280,
+   256
+  ],
+  "thunderCoal": [
+   1792,
+   1280,
+   256
+  ],
+  "thunderWater": [
+   0,
+   1536,
+   256
+  ],
+  "kitCloth6f6a60": [
+   256,
+   1536,
+   256
+  ],
+  "kitCloth8a5a34": [
+   512,
+   1536,
+   256
+  ],
+  "frostIce": [
+   768,
+   1536,
+   256
+  ],
+  "sootMouth": [
+   1024,
+   1536,
+   256
+  ],
+  "flat5f564a": [
+   1280,
+   1536,
+   256
+  ],
+  "vatWater": [
+   1536,
+   1536,
+   256
+  ],
+  "flat8f8265": [
+   1792,
+   1536,
+   256
+  ],
+  "flatd8cdb2": [
+   0,
+   1792,
+   256
+  ],
+  "dot8f7a4c": [
+   256,
+   1792,
+   64
+  ],
+  "dot1c1822": [
+   320,
+   1792,
+   64
+  ],
+  "dot8a8f94": [
+   384,
+   1792,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "thunderStairGate",
+   "kit": "land",
+   "w": 21.4,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7060,
+    "LOD1": 5166,
+    "LOD2": 548
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 16.0,
+    "passages": [
+     {
+      "x": 0.0,
+      "w": 6.0
+     }
+    ],
+    "rods": [
+     [
+      -6.6,
+      0,
+      16.01
+     ],
+     [
+      6.6,
+      0,
+      17.41
+     ]
+    ],
+    "things": [
+     {
+      "id": "gateBells",
+      "verb": "listen",
+      "at": [
+       0,
+       0,
+       5.4
+      ],
+      "stand": [
+       0,
+       -2.0,
+       0.03
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 376,
+    "mm_roofTiles_3d434a": 836,
+    "mm_stoneFoundation_545a62": 10,
+    "mm_stoneFoundation_8a8f95": 28,
+    "mm_stoneFoundation_a9aeb3": 29
+   },
+   "bytes": 684608
+  },
+  {
+   "name": "thunderCellHouse",
+   "kit": "land",
+   "w": 21.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4274,
+    "LOD1": 3554,
+    "LOD2": 538
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.686,
+    "smoke": [
+     [
+      -7.3,
+      2.4,
+      6.65,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 450,
+    "mm_darkTimber_6e5236": 28,
+    "mm_roofTiles_3d434a": 948,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 129
+   },
+   "bytes": 494084
+  },
+  {
+   "name": "thunderSilentCells",
+   "kit": "land",
+   "w": 21.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4344,
+    "LOD1": 3624,
+    "LOD2": 548
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.686,
+    "smoke": [
+     [
+      -7.3,
+      2.4,
+      6.65,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 450,
+    "mm_darkTimber_6e5236": 28,
+    "mm_roofTiles_3d434a": 948,
+    "mm_stoneFoundation_545a62": 35,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 129
+   },
+   "bytes": 505212
+  },
+  {
+   "name": "thunderIronHall",
+   "kit": "land",
+   "w": 27.0,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9532,
+    "LOD1": 7904,
+    "LOD2": 956
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.853,
+    "things": [
+     {
+      "id": "handStone0",
+      "verb": "touch",
+      "at": [
+       -6.6,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       -6.6,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "handStone1",
+      "verb": "touch",
+      "at": [
+       -4.4,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       -4.4,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "handStone2",
+      "verb": "touch",
+      "at": [
+       4.4,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       4.4,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.85,
+      1.2,
+      17.85
+     ],
+     [
+      3.85,
+      1.2,
+      17.85
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 918,
+    "mm_roofTiles_3d434a": 1844,
+    "mm_stoneFoundation_545a62": 65,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 313
+   },
+   "bytes": 1102504
+  },
+  {
+   "name": "thunderWeightHouse",
+   "kit": "land",
+   "w": 16.0,
+   "d": 13.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5210,
+    "LOD1": 4230,
+    "LOD2": 592
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.678,
+    "things": [
+     {
+      "id": "weightFrame",
+      "verb": "lift",
+      "at": [
+       5.6,
+       -5.45,
+       2.0
+      ],
+      "stand": [
+       3.6,
+       -5.45,
+       0.4
+      ],
+      "face": 90
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 516,
+    "mm_darkTimber_6e5236": 9,
+    "mm_roofTiles_3d434a": 968,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 9,
+    "mm_stoneFoundation_a9aeb3": 134
+   },
+   "bytes": 598372
+  },
+  {
+   "name": "thunderColdPool",
+   "kit": "land",
+   "w": 17.4,
+   "d": 14.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4229,
+    "LOD1": 3519,
+    "LOD2": 610
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.438
+   },
+   "materials": {
+    "mm_canopyFabric_6f6a60": 12,
+    "mm_canopyFabric_8a5a34": 12,
+    "mm_darkTimber_4a4136": 500,
+    "mm_darkTimber_6e5236": 14,
+    "mm_roofTiles_3d434a": 792,
+    "mm_stoneFoundation_545a62": 40,
+    "mm_stoneFoundation_8a8f95": 9,
+    "mm_stoneFoundation_a9aeb3": 181
+   },
+   "bytes": 516636
+  },
+  {
+   "name": "thunderRoofedYard",
+   "kit": "land",
+   "w": 20.0,
+   "d": 15.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6370,
+    "LOD1": 5466,
+    "LOD2": 596
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 10.148,
+    "things": [
+     {
+      "id": "yardFootprints",
+      "verb": "train",
+      "at": [
+       -5.7,
+       -3.6,
+       0.3
+      ],
+      "stand": [
+       -5.7,
+       -3.6,
+       0.33
+      ],
+      "face": 0
+     },
+     {
+      "id": "yardGong",
+      "verb": "ring",
+      "at": [
+       6.4,
+       5.3,
+       1.55
+      ],
+      "stand": [
+       6.4,
+       4.3,
+       0.3
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.07,
+      0,
+      10.15
+     ],
+     [
+      3.07,
+      0,
+      10.15
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 512,
+    "mm_roofTiles_3d434a": 1274,
+    "mm_stoneFoundation_545a62": 5,
+    "mm_stoneFoundation_8a8f95": 44,
+    "mm_stoneFoundation_a9aeb3": 76
+   },
+   "bytes": 728216
+  },
+  {
+   "name": "thunderPostShed",
+   "kit": "land",
+   "w": 15.0,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7711,
+    "LOD1": 5655,
+    "LOD2": 786
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8.385,
+    "things": [
+     {
+      "id": "strikingPost",
+      "verb": "train",
+      "at": [
+       -4.85,
+       -1.8,
+       1.5
+      ],
+      "stand": [
+       -4.85,
+       -2.7,
+       0.3
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.33,
+      0,
+      8.38
+     ],
+     [
+      3.33,
+      0,
+      8.38
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 448,
+    "mm_darkTimber_6e5236": 486,
+    "mm_roofTiles_3d434a": 842,
+    "mm_stoneFoundation_545a62": 5,
+    "mm_stoneFoundation_8a8f95": 36,
+    "mm_stoneFoundation_a9aeb3": 64
+   },
+   "bytes": 913872
+  },
+  {
+   "name": "thunderBellFoundry",
+   "kit": "land",
+   "w": 31.0,
+   "d": 17.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7906,
+    "LOD1": 5504,
+    "LOD2": 1112
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.4,
+    "things": [
+     {
+      "id": "crackedBells",
+      "verb": "strike",
+      "at": [
+       -5.55,
+       -4.8,
+       1.3
+      ],
+      "stand": [
+       -5.55,
+       -6.0,
+       0.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "castingPit",
+      "verb": "look",
+      "at": [
+       11.5,
+       0.4,
+       1.8
+      ],
+      "stand": [
+       11.5,
+       -2.4,
+       0.4
+      ],
+      "face": 0
+     }
+    ],
+    "smoke": [
+     [
+      3.4,
+      3.8,
+      13.4,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 556,
+    "mm_darkTimber_5d4338": 312,
+    "mm_roofTiles_3d434a": 1160,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 188
+   },
+   "bytes": 837592
+  },
+  {
+   "name": "thunderChantHall",
+   "kit": "land",
+   "w": 22.0,
+   "d": 18.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10348,
+    "LOD1": 8220,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.64,
+    "things": [
+     {
+      "id": "ironDrum",
+      "verb": "strike",
+      "at": [
+       7.4,
+       -6.6,
+       2.6
+      ],
+      "stand": [
+       7.4,
+       -7.5,
+       1.2
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.04,
+      0.9,
+      14.64
+     ],
+     [
+      3.04,
+      0.9,
+      14.64
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 954,
+    "mm_roofTiles_3d434a": 1634,
+    "mm_stoneFoundation_545a62": 60,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 245
+   },
+   "bytes": 1104320
+  },
+  {
+   "name": "thunderBellHouse",
+   "kit": "land",
+   "w": 10.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4146,
+    "LOD1": 3332,
+    "LOD2": 628
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.215,
+    "rods": [
+     [
+      0.0,
+      0.5,
+      13.22
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 410,
+    "mm_darkTimber_6e5236": 10,
+    "mm_roofTiles_3d434a": 732,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 25,
+    "mm_stoneFoundation_a9aeb3": 150
+   },
+   "bytes": 481208
+  },
+  {
+   "name": "thunderRodTerrace",
+   "kit": "land",
+   "w": 24.0,
+   "d": 25.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6048,
+    "LOD1": 3636,
+    "LOD2": 686
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.7,
+    "rods": [
+     [
+      6.56,
+      2.72,
+      10.6
+     ],
+     [
+      2.72,
+      6.56,
+      12.4
+     ],
+     [
+      -2.72,
+      6.56,
+      13.6
+     ],
+     [
+      -6.56,
+      2.72,
+      11.8
+     ],
+     [
+      -6.56,
+      -2.72,
+      10.0
+     ],
+     [
+      -2.72,
+      -6.56,
+      8.8
+     ],
+     [
+      2.72,
+      -6.56,
+      8.4
+     ],
+     [
+      6.56,
+      -2.72,
+      9.3
+     ],
+     [
+      0.0,
+      3.7,
+      17.6
+     ]
+    ],
+    "things": [
+     {
+      "id": "stormSeat",
+      "verb": "sit",
+      "at": [
+       0,
+       0,
+       2.5
+      ],
+      "stand": [
+       0,
+       -1.5,
+       2.12
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_stoneFoundation_8a8f95": 96,
+    "mm_stoneFoundation_a9aeb3": 159
+   },
+   "bytes": 782360
+  },
+  {
+   "name": "thunderStormWatch",
+   "kit": "land",
+   "w": 11.6,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4914,
+    "LOD1": 4002,
+    "LOD2": 384
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.8,
+    "things": [
+     {
+      "id": "stormBell",
+      "verb": "ring",
+      "at": [
+       1.55,
+       -2.8,
+       2.8
+      ],
+      "stand": [
+       1.55,
+       -3.5,
+       0.5
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -5.1,
+      3.0,
+      10.2
+     ],
+     [
+      5.1,
+      3.0,
+      11.8
+     ]
+    ],
+    "smoke": [
+     [
+      -2.4,
+      2.2,
+      6.1,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 394,
+    "mm_darkTimber_6e5236": 14,
+    "mm_roofTiles_3d434a": 754,
+    "mm_stoneFoundation_545a62": 50,
+    "mm_stoneFoundation_8a8f95": 14,
+    "mm_stoneFoundation_a9aeb3": 129
+   },
+   "bytes": 543164
+  },
+  {
+   "name": "thunderIronRod",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 280
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 21356
+  },
+  {
+   "name": "thunderStairBell",
+   "kit": "prop",
+   "w": 0.8,
+   "d": 1.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 420
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_4a4136": 18,
+    "mm_roofTiles_3d434a": 6,
+    "mm_stoneFoundation_545a62": 5
+   },
+   "bytes": 24792
+  },
+  {
+   "name": "thunderStrikingPost",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 1.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 217
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 36
+   },
+   "bytes": 18944
+  },
+  {
+   "name": "thunderStoneLocks",
+   "kit": "prop",
+   "w": 2.4,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 126
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 11284
+  },
+  {
+   "name": "thunderCellHouseOpen",
+   "kit": "land",
+   "w": 21.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4330,
+    "LOD1": 3610,
+    "LOD2": 538
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.9,
+      "z": 0.45,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.45
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.686,
+    "smoke": [
+     [
+      -7.3,
+      2.4,
+      6.65,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -8.74,
+        "y0": -2.9,
+        "z0": 0.45,
+        "x1": 8.74,
+        "y1": 4.04,
+        "z1": 3.15
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.9,
+        "z": 0.45,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -7.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      -7.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      -4.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      -4.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      -1.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      1.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      4.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      4.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      7.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      7.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      8.95,
+      0.7,
+      2.496,
+      0.34,
+      0.62,
+      90
+     ],
+     [
+      -8.95,
+      0.7,
+      2.496,
+      0.34,
+      0.62,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 466,
+    "mm_darkTimber_6e5236": 28,
+    "mm_roofTiles_3d434a": 948,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 16,
+    "mm_stoneFoundation_a9aeb3": 140
+   },
+   "bytes": 513796
+  },
+  {
+   "name": "thunderSilentCellsOpen",
+   "kit": "land",
+   "w": 21.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4400,
+    "LOD1": 3680,
+    "LOD2": 548
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.9,
+      "z": 0.45,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.45
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.686,
+    "smoke": [
+     [
+      -7.3,
+      2.4,
+      6.65,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -8.74,
+        "y0": -2.9,
+        "z0": 0.45,
+        "x1": 8.74,
+        "y1": 4.04,
+        "z1": 3.15
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.9,
+        "z": 0.45,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -7.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      -7.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      -4.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      -4.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      -1.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      1.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      4.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      4.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      7.5,
+      -2.85,
+      2.496,
+      0.34,
+      0.62,
+      0
+     ],
+     [
+      7.5,
+      4.25,
+      2.496,
+      0.34,
+      0.62,
+      180
+     ],
+     [
+      8.95,
+      0.7,
+      2.496,
+      0.34,
+      0.62,
+      90
+     ],
+     [
+      -8.95,
+      0.7,
+      2.496,
+      0.34,
+      0.62,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 466,
+    "mm_darkTimber_6e5236": 28,
+    "mm_roofTiles_3d434a": 948,
+    "mm_stoneFoundation_545a62": 35,
+    "mm_stoneFoundation_8a8f95": 16,
+    "mm_stoneFoundation_a9aeb3": 140
+   },
+   "bytes": 524916
+  },
+  {
+   "name": "thunderIronHallOpen",
+   "kit": "land",
+   "w": 27.0,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9688,
+    "LOD1": 8060,
+    "LOD2": 956
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -5.4,
+      "z": 1.4,
+      "w": 2.6,
+      "h": 3.0
+     }
+    ],
+    "storeys": [
+     1.4,
+     7.112
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.853,
+    "things": [
+     {
+      "id": "handStone0",
+      "verb": "touch",
+      "at": [
+       -6.6,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       -6.6,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "handStone1",
+      "verb": "touch",
+      "at": [
+       -4.4,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       -4.4,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "handStone2",
+      "verb": "touch",
+      "at": [
+       4.4,
+       -7.65,
+       2.65
+      ],
+      "stand": [
+       4.4,
+       -8.5,
+       1.4
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.85,
+      1.2,
+      17.85
+     ],
+     [
+      3.85,
+      1.2,
+      17.85
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -9.74,
+        "y0": -5.4,
+        "z0": 1.4,
+        "x1": 9.74,
+        "y1": 7.54,
+        "z1": 6.2
+       },
+       {
+        "x0": 1.711,
+        "y0": 3.69,
+        "z0": 5.85,
+        "x1": 6.09,
+        "y1": 4.92,
+        "z1": 7.462
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -5.4,
+        "z": 1.4,
+        "w": 2.6,
+        "h": 3.0,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     },
+     {
+      "room": 1,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -7.14,
+        "y0": -2.54,
+        "z0": 7.112,
+        "x1": 7.14,
+        "y1": 4.94,
+        "z1": 10.712
+       }
+      ],
+      "doors": [],
+      "joined": true,
+      "entry": {
+       "x": 6.64,
+       "y": 4.305,
+       "z": 7.112
+      }
+     }
+    ],
+    "windows": [
+     [
+      -8.571,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      -8.571,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      -5.714,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      -5.714,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      -2.857,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      -2.857,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      0.0,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      2.857,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      2.857,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      5.714,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      5.714,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      8.571,
+      -5.35,
+      4.832,
+      0.7,
+      1.0,
+      0
+     ],
+     [
+      8.571,
+      7.75,
+      4.832,
+      0.7,
+      1.0,
+      180
+     ],
+     [
+      9.95,
+      -3.75,
+      4.832,
+      0.7,
+      1.0,
+      90
+     ],
+     [
+      -9.95,
+      -3.75,
+      4.832,
+      0.7,
+      1.0,
+      -90
+     ],
+     [
+      9.95,
+      -0.45,
+      4.832,
+      0.7,
+      1.0,
+      90
+     ],
+     [
+      -9.95,
+      -0.45,
+      4.832,
+      0.7,
+      1.0,
+      -90
+     ],
+     [
+      9.95,
+      2.85,
+      4.832,
+      0.7,
+      1.0,
+      90
+     ],
+     [
+      -9.95,
+      2.85,
+      4.832,
+      0.7,
+      1.0,
+      -90
+     ],
+     [
+      9.95,
+      6.15,
+      4.832,
+      0.7,
+      1.0,
+      90
+     ],
+     [
+      -9.95,
+      6.15,
+      4.832,
+      0.7,
+      1.0,
+      -90
+     ],
+     [
+      -5.92,
+      -2.75,
+      9.888,
+      0.7,
+      0.8,
+      0
+     ],
+     [
+      -5.92,
+      5.15,
+      9.888,
+      0.7,
+      0.8,
+      180
+     ],
+     [
+      -2.96,
+      -2.75,
+      9.888,
+      0.7,
+      0.8,
+      0
+     ],
+     [
+      -2.96,
+      5.15,
+      9.888,
+      0.7,
+      0.8,
+      180
+     ],
+     [
+      0.0,
+      -2.75,
+      9.888,
+      0.7,
+      0.8,
+      0
+     ],
+     [
+      0.0,
+      5.15,
+      9.888,
+      0.7,
+      0.8,
+      180
+     ],
+     [
+      2.96,
+      -2.75,
+      9.888,
+      0.7,
+      0.8,
+      0
+     ],
+     [
+      2.96,
+      5.15,
+      9.888,
+      0.7,
+      0.8,
+      180
+     ],
+     [
+      5.92,
+      -2.75,
+      9.888,
+      0.7,
+      0.8,
+      0
+     ],
+     [
+      5.92,
+      5.15,
+      9.888,
+      0.7,
+      0.8,
+      180
+     ],
+     [
+      7.35,
+      -0.8,
+      9.888,
+      0.7,
+      0.8,
+      90
+     ],
+     [
+      -7.35,
+      -0.8,
+      9.888,
+      0.7,
+      0.8,
+      -90
+     ],
+     [
+      7.35,
+      3.2,
+      9.888,
+      0.7,
+      0.8,
+      90
+     ],
+     [
+      -7.35,
+      3.2,
+      9.888,
+      0.7,
+      0.8,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 940,
+    "mm_roofTiles_3d434a": 1884,
+    "mm_stoneFoundation_545a62": 65,
+    "mm_stoneFoundation_8a8f95": 19,
+    "mm_stoneFoundation_a9aeb3": 325
+   },
+   "bytes": 1173588
+  },
+  {
+   "name": "thunderWeightHouseOpen",
+   "kit": "land",
+   "w": 16.0,
+   "d": 13.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5256,
+    "LOD1": 4276,
+    "LOD2": 592
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.0,
+      "z": 0.4,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.4
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.678,
+    "things": [
+     {
+      "id": "weightFrame",
+      "verb": "lift",
+      "at": [
+       5.6,
+       -5.45,
+       2.0
+      ],
+      "stand": [
+       3.6,
+       -5.45,
+       0.4
+      ],
+      "face": 90
+     }
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -5.34,
+        "y0": -3.0,
+        "z0": 0.4,
+        "x1": 5.34,
+        "y1": 4.74,
+        "z1": 3.9
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.0,
+        "z": 0.4,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -4.2,
+      -2.95,
+      2.974,
+      0.6,
+      0.6,
+      0
+     ],
+     [
+      -4.2,
+      4.95,
+      2.974,
+      0.6,
+      0.6,
+      180
+     ],
+     [
+      -1.4,
+      4.95,
+      2.974,
+      0.6,
+      0.6,
+      180
+     ],
+     [
+      1.4,
+      4.95,
+      2.974,
+      0.6,
+      0.6,
+      180
+     ],
+     [
+      4.2,
+      -2.95,
+      2.974,
+      0.6,
+      0.6,
+      0
+     ],
+     [
+      4.2,
+      4.95,
+      2.974,
+      0.6,
+      0.6,
+      180
+     ],
+     [
+      5.55,
+      -1.0,
+      2.974,
+      0.6,
+      0.6,
+      90
+     ],
+     [
+      -5.55,
+      -1.0,
+      2.974,
+      0.6,
+      0.6,
+      -90
+     ],
+     [
+      5.55,
+      3.0,
+      2.974,
+      0.6,
+      0.6,
+      90
+     ],
+     [
+      -5.55,
+      3.0,
+      2.974,
+      0.6,
+      0.6,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 532,
+    "mm_darkTimber_6e5236": 9,
+    "mm_roofTiles_3d434a": 968,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 11,
+    "mm_stoneFoundation_a9aeb3": 140
+   },
+   "bytes": 616500
+  },
+  {
+   "name": "thunderColdPoolOpen",
+   "kit": "land",
+   "w": 17.4,
+   "d": 14.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4275,
+    "LOD1": 3565,
+    "LOD2": 610
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.8,
+      "z": 0.5,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.5
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.438,
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -5.34,
+        "y0": -3.8,
+        "z0": 0.5,
+        "x1": 5.34,
+        "y1": 5.14,
+        "z1": 4.1
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.8,
+        "z": 0.5,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -3.733,
+      -3.75,
+      3.14,
+      0.4,
+      0.9,
+      0
+     ],
+     [
+      -3.733,
+      5.35,
+      3.14,
+      0.4,
+      0.9,
+      180
+     ],
+     [
+      -0.0,
+      5.35,
+      3.14,
+      0.4,
+      0.9,
+      180
+     ],
+     [
+      3.733,
+      -3.75,
+      3.14,
+      0.4,
+      0.9,
+      0
+     ],
+     [
+      3.733,
+      5.35,
+      3.14,
+      0.4,
+      0.9,
+      180
+     ],
+     [
+      5.55,
+      -1.5,
+      3.14,
+      0.4,
+      0.9,
+      90
+     ],
+     [
+      -5.55,
+      -1.5,
+      3.14,
+      0.4,
+      0.9,
+      -90
+     ],
+     [
+      5.55,
+      3.1,
+      3.14,
+      0.4,
+      0.9,
+      90
+     ],
+     [
+      -5.55,
+      3.1,
+      3.14,
+      0.4,
+      0.9,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_canopyFabric_6f6a60": 12,
+    "mm_canopyFabric_8a5a34": 12,
+    "mm_darkTimber_4a4136": 516,
+    "mm_darkTimber_6e5236": 14,
+    "mm_roofTiles_3d434a": 792,
+    "mm_stoneFoundation_545a62": 40,
+    "mm_stoneFoundation_8a8f95": 11,
+    "mm_stoneFoundation_a9aeb3": 187
+   },
+   "bytes": 534724
+  },
+  {
+   "name": "thunderBellFoundryOpen",
+   "kit": "land",
+   "w": 31.0,
+   "d": 17.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7952,
+    "LOD1": 5550,
+    "LOD2": 1112
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.8,
+      "z": 0.4,
+      "w": 2.6,
+      "h": 3.0
+     }
+    ],
+    "storeys": [
+     0.4
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.4,
+    "things": [
+     {
+      "id": "crackedBells",
+      "verb": "strike",
+      "at": [
+       -5.55,
+       -4.8,
+       1.3
+      ],
+      "stand": [
+       -5.55,
+       -6.0,
+       0.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "castingPit",
+      "verb": "look",
+      "at": [
+       11.5,
+       0.4,
+       1.8
+      ],
+      "stand": [
+       11.5,
+       -2.4,
+       0.4
+      ],
+      "face": 0
+     }
+    ],
+    "smoke": [
+     [
+      3.4,
+      3.8,
+      13.4,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "forge",
+      "within": [
+       {
+        "x0": -6.14,
+        "y0": -3.8,
+        "z0": 0.4,
+        "x1": 6.14,
+        "y1": 5.94,
+        "z1": 4.8
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.8,
+        "z": 0.4,
+        "w": 2.6,
+        "h": 3.0,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -4.8,
+      -3.75,
+      3.568,
+      0.7,
+      0.9,
+      0
+     ],
+     [
+      -4.8,
+      6.15,
+      3.568,
+      0.7,
+      0.9,
+      180
+     ],
+     [
+      -1.6,
+      6.15,
+      3.568,
+      0.7,
+      0.9,
+      180
+     ],
+     [
+      1.6,
+      6.15,
+      3.568,
+      0.7,
+      0.9,
+      180
+     ],
+     [
+      4.8,
+      -3.75,
+      3.568,
+      0.7,
+      0.9,
+      0
+     ],
+     [
+      4.8,
+      6.15,
+      3.568,
+      0.7,
+      0.9,
+      180
+     ],
+     [
+      6.35,
+      -2.133,
+      3.568,
+      0.7,
+      0.9,
+      90
+     ],
+     [
+      -6.35,
+      -2.133,
+      3.568,
+      0.7,
+      0.9,
+      -90
+     ],
+     [
+      6.35,
+      1.2,
+      3.568,
+      0.7,
+      0.9,
+      90
+     ],
+     [
+      -6.35,
+      1.2,
+      3.568,
+      0.7,
+      0.9,
+      -90
+     ],
+     [
+      6.35,
+      4.533,
+      3.568,
+      0.7,
+      0.9,
+      90
+     ],
+     [
+      -6.35,
+      4.533,
+      3.568,
+      0.7,
+      0.9,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 572,
+    "mm_darkTimber_5d4338": 312,
+    "mm_roofTiles_3d434a": 1160,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 16,
+    "mm_stoneFoundation_a9aeb3": 194
+   },
+   "bytes": 855976
+  },
+  {
+   "name": "thunderChantHallOpen",
+   "kit": "land",
+   "w": 22.0,
+   "d": 18.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10394,
+    "LOD1": 8266,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -4.7,
+      "z": 1.2,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     1.2
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.64,
+    "things": [
+     {
+      "id": "ironDrum",
+      "verb": "strike",
+      "at": [
+       7.4,
+       -6.6,
+       2.6
+      ],
+      "stand": [
+       7.4,
+       -7.5,
+       1.2
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -3.04,
+      0.9,
+      14.64
+     ],
+     [
+      3.04,
+      0.9,
+      14.64
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -7.94,
+        "y0": -4.7,
+        "z0": 1.2,
+        "x1": 7.94,
+        "y1": 6.24,
+        "z1": 5.8
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -4.7,
+        "z": 1.2,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -6.56,
+      -4.65,
+      4.5,
+      0.6,
+      1.3,
+      0
+     ],
+     [
+      -6.56,
+      6.45,
+      4.5,
+      0.6,
+      1.3,
+      180
+     ],
+     [
+      -3.28,
+      -4.65,
+      4.5,
+      0.6,
+      1.3,
+      0
+     ],
+     [
+      -3.28,
+      6.45,
+      4.5,
+      0.6,
+      1.3,
+      180
+     ],
+     [
+      0.0,
+      6.45,
+      4.5,
+      0.6,
+      1.3,
+      180
+     ],
+     [
+      3.28,
+      -4.65,
+      4.5,
+      0.6,
+      1.3,
+      0
+     ],
+     [
+      3.28,
+      6.45,
+      4.5,
+      0.6,
+      1.3,
+      180
+     ],
+     [
+      6.56,
+      -4.65,
+      4.5,
+      0.6,
+      1.3,
+      0
+     ],
+     [
+      6.56,
+      6.45,
+      4.5,
+      0.6,
+      1.3,
+      180
+     ],
+     [
+      8.15,
+      -2.833,
+      4.5,
+      0.6,
+      1.3,
+      90
+     ],
+     [
+      -8.15,
+      -2.833,
+      4.5,
+      0.6,
+      1.3,
+      -90
+     ],
+     [
+      8.15,
+      0.9,
+      4.5,
+      0.6,
+      1.3,
+      90
+     ],
+     [
+      -8.15,
+      0.9,
+      4.5,
+      0.6,
+      1.3,
+      -90
+     ],
+     [
+      8.15,
+      4.633,
+      4.5,
+      0.6,
+      1.3,
+      90
+     ],
+     [
+      -8.15,
+      4.633,
+      4.5,
+      0.6,
+      1.3,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 970,
+    "mm_roofTiles_3d434a": 1634,
+    "mm_stoneFoundation_545a62": 60,
+    "mm_stoneFoundation_8a8f95": 16,
+    "mm_stoneFoundation_a9aeb3": 251
+   },
+   "bytes": 1122576
+  },
+  {
+   "name": "thunderBellHouseOpen",
+   "kit": "land",
+   "w": 10.0,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4192,
+    "LOD1": 3378,
+    "LOD2": 628
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.8,
+      "z": 0.7,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.7
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.215,
+    "rods": [
+     [
+      0.0,
+      0.5,
+      13.22
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -3.04,
+        "y0": -2.8,
+        "z0": 0.7,
+        "x1": 3.04,
+        "y1": 3.54,
+        "z1": 4.3
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.8,
+        "z": 0.7,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      0.0,
+      3.75,
+      3.34,
+      0.5,
+      0.9,
+      180
+     ],
+     [
+      3.25,
+      0.5,
+      3.34,
+      0.5,
+      0.9,
+      90
+     ],
+     [
+      -3.25,
+      0.5,
+      3.34,
+      0.5,
+      0.9,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 426,
+    "mm_darkTimber_6e5236": 10,
+    "mm_roofTiles_3d434a": 732,
+    "mm_stoneFoundation_545a62": 30,
+    "mm_stoneFoundation_8a8f95": 27,
+    "mm_stoneFoundation_a9aeb3": 156
+   },
+   "bytes": 499568
+  },
+  {
+   "name": "thunderStormWatchOpen",
+   "kit": "land",
+   "w": 11.6,
+   "d": 10.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4968,
+    "LOD1": 4056,
+    "LOD2": 384
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.3,
+      "z": 0.5,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.5
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.8,
+    "things": [
+     {
+      "id": "stormBell",
+      "verb": "ring",
+      "at": [
+       1.55,
+       -2.8,
+       2.8
+      ],
+      "stand": [
+       1.55,
+       -3.5,
+       0.5
+      ],
+      "face": 0
+     }
+    ],
+    "rods": [
+     [
+      -5.1,
+      3.0,
+      10.2
+     ],
+     [
+      5.1,
+      3.0,
+      11.8
+     ]
+    ],
+    "smoke": [
+     [
+      -2.4,
+      2.2,
+      6.1,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -3.64,
+        "y0": -2.3,
+        "z0": 0.5,
+        "x1": 3.64,
+        "y1": 3.44,
+        "z1": 3.3
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.3,
+        "z": 0.5,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -2.6,
+      -2.25,
+      2.612,
+      0.8,
+      0.34,
+      0
+     ],
+     [
+      -2.6,
+      3.65,
+      2.612,
+      0.8,
+      0.34,
+      180
+     ],
+     [
+      0.0,
+      3.65,
+      2.612,
+      0.8,
+      0.34,
+      180
+     ],
+     [
+      2.6,
+      -2.25,
+      2.612,
+      0.8,
+      0.34,
+      0
+     ],
+     [
+      2.6,
+      3.65,
+      2.612,
+      0.8,
+      0.34,
+      180
+     ],
+     [
+      3.85,
+      0.7,
+      2.612,
+      0.8,
+      0.34,
+      90
+     ],
+     [
+      -3.85,
+      0.7,
+      2.612,
+      0.8,
+      0.34,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_4a4136": 410,
+    "mm_darkTimber_6e5236": 14,
+    "mm_roofTiles_3d434a": 754,
+    "mm_stoneFoundation_545a62": 54,
+    "mm_stoneFoundation_8a8f95": 16,
+    "mm_stoneFoundation_a9aeb3": 135
+   },
+   "bytes": 566656
+  }
+ ],
+ "mmMaterials": [
+  "mm_canopyFabric_6f6a60",
+  "mm_canopyFabric_8a5a34",
+  "mm_darkTimber_4a4136",
+  "mm_darkTimber_5d4338",
+  "mm_darkTimber_6e5236",
+  "mm_roofTiles_3d434a",
+  "mm_stoneFoundation_545a62",
+  "mm_stoneFoundation_8a8f95",
+  "mm_stoneFoundation_a9aeb3"
+ ],
+ "seconds": {
+  "build": 13.2,
+  "atlasBake": 3.0,
+  "export": 2.1
+ },
+ "sheet": "steamKit_thundersect",
+ "size": 2048
+}

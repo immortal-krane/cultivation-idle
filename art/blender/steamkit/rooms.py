@@ -508,7 +508,7 @@ def inside(spec, lod=0):
     r = {'tea': tea_room, 'inn': lodging.inn_room, 'granary': granary.room, 'restaurant': eatery.room, 'house': lambda s: insides.of(s).room(s), 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
     use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office', *schoolrooms.PLANS) else '')  # what the building is for, where that is not a home or a shop
-    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
+    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use, **({'things': r.things} if getattr(r, 'things', None) else {})}
 
 
 # -- what is built (build.py's VARIANTS; last, so that every material is there) -------------------------------

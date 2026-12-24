@@ -1,0 +1,2595 @@
+{
+ "atlas": "steamKit_beastsect.png",
+ "atlasSlots": 71,
+ "materialMakerOverrides": [],
+ "materials": {
+  "woodLeaf3f6f35": [
+   0,
+   0,
+   512
+  ],
+  "beastThatch8b7442": [
+   512,
+   0,
+   512
+  ],
+  "beastLog": [
+   1024,
+   0,
+   512
+  ],
+  "logged80603f_0.32": [
+   1536,
+   0,
+   512
+  ],
+  "woodLeaf4f813a": [
+   0,
+   512,
+   512
+  ],
+  "woodBark7c6a4e": [
+   512,
+   512,
+   512
+  ],
+  "woodDeck": [
+   1024,
+   512,
+   512
+  ],
+  "beastSand": [
+   1536,
+   512,
+   512
+  ],
+  "woodLeaf659445": [
+   0,
+   1024,
+   512
+  ],
+  "beastCane": [
+   512,
+   1024,
+   512
+  ],
+  "stonea09a84_1.6_0.6_0": [
+   1024,
+   1024,
+   256
+  ],
+  "beastEarth": [
+   1280,
+   1024,
+   256
+  ],
+  "beastBars": [
+   1536,
+   1024,
+   256
+  ],
+  "beastThatch5f6b39": [
+   1792,
+   1024,
+   256
+  ],
+  "woodBark8b7a5a": [
+   1024,
+   1280,
+   256
+  ],
+  "beastTwig": [
+   1280,
+   1280,
+   256
+  ],
+  "flat5a5a4c": [
+   1536,
+   1280,
+   256
+  ],
+  "hoopIron": [
+   1792,
+   1280,
+   256
+  ],
+  "woodHay": [
+   0,
+   1536,
+   256
+  ],
+  "beastDoor": [
+   256,
+   1536,
+   256
+  ],
+  "hideB": [
+   512,
+   1536,
+   256
+  ],
+  "vatWater": [
+   768,
+   1536,
+   256
+  ],
+  "flat5a4636": [
+   1024,
+   1536,
+   256
+  ],
+  "stone5a5a4c_1.3_0.5_0": [
+   1280,
+   1536,
+   128
+  ],
+  "timber6e5236X": [
+   1408,
+   1536,
+   128
+  ],
+  "stone7d7a69_1.0_0.42_0": [
+   1536,
+   1536,
+   128
+  ],
+  "roofUnder6e5236": [
+   1664,
+   1536,
+   128
+  ],
+  "timber6e5236Z": [
+   1792,
+   1536,
+   128
+  ],
+  "timber96673aX": [
+   1920,
+   1536,
+   128
+  ],
+  "beastThatchX8b7442": [
+   1280,
+   1664,
+   128
+  ],
+  "timber6e5236Y": [
+   1408,
+   1664,
+   128
+  ],
+  "bone": [
+   1536,
+   1664,
+   128
+  ],
+  "timber96673aY": [
+   1664,
+   1664,
+   128
+  ],
+  "planked96673a_0.3": [
+   1792,
+   1664,
+   128
+  ],
+  "beastThatchEdge8b7442": [
+   1920,
+   1664,
+   128
+  ],
+  "beastThatchX5f6b39": [
+   0,
+   1792,
+   128
+  ],
+  "flat262131": [
+   128,
+   1792,
+   128
+  ],
+  "woodVine": [
+   256,
+   1792,
+   128
+  ],
+  "hideA": [
+   384,
+   1792,
+   128
+  ],
+  "beastWorn": [
+   512,
+   1792,
+   128
+  ],
+  "flat7a5a40": [
+   640,
+   1792,
+   128
+  ],
+  "lanternPaperCoalse0561c": [
+   768,
+   1792,
+   128
+  ],
+  "timber5d4338Y": [
+   896,
+   1792,
+   128
+  ],
+  "lanternPaperFlameff9a36": [
+   1024,
+   1792,
+   128
+  ],
+  "timber96673aZ": [
+   1152,
+   1792,
+   128
+  ],
+  "beastThatchEdge5f6b39": [
+   1280,
+   1792,
+   128
+  ],
+  "flat4c5a52": [
+   1408,
+   1792,
+   128
+  ],
+  "kitClothd8cdb2": [
+   1536,
+   1792,
+   128
+  ],
+  "lanternPaperefe2c0": [
+   1664,
+   1792,
+   128
+  ],
+  "flat7d6c49": [
+   1792,
+   1792,
+   128
+  ],
+  "kitBronze": [
+   1920,
+   1792,
+   128
+  ],
+  "jar6a5a40": [
+   0,
+   1920,
+   128
+  ],
+  "lanternCap6f4827": [
+   128,
+   1920,
+   128
+  ],
+  "sootMouth": [
+   256,
+   1920,
+   128
+  ],
+  "lanternPapere8d9b4": [
+   384,
+   1920,
+   128
+  ],
+  "jarLid8f7a4c": [
+   512,
+   1920,
+   128
+  ],
+  "flat8a3a2a": [
+   640,
+   1920,
+   128
+  ],
+  "lanternPaper8fd0a8": [
+   768,
+   1920,
+   128
+  ],
+  "lanternPaperc9a6ff": [
+   896,
+   1920,
+   128
+  ],
+  "lanternPapere88a6a": [
+   1024,
+   1920,
+   128
+  ],
+  "lanternPaperffb35a": [
+   1152,
+   1920,
+   128
+  ],
+  "lanternPaper9cc4ee": [
+   1280,
+   1920,
+   128
+  ],
+  "dot5f452d": [
+   1408,
+   1920,
+   64
+  ],
+  "dot241f1b": [
+   1472,
+   1920,
+   64
+  ],
+  "dot8f7a4c": [
+   1536,
+   1920,
+   64
+  ],
+  "dot9c3a2c": [
+   1600,
+   1920,
+   64
+  ],
+  "dote4dcc8": [
+   1664,
+   1920,
+   64
+  ],
+  "dot8fa08c": [
+   1728,
+   1920,
+   64
+  ],
+  "dot3f6f5a": [
+   1792,
+   1920,
+   64
+  ],
+  "dotc9a24a": [
+   1856,
+   1920,
+   64
+  ],
+  "dotd0a878": [
+   1920,
+   1920,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "beastTreeHouse",
+   "kit": "land",
+   "w": 15.0,
+   "d": 27.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10568,
+    "LOD1": 6894,
+    "LOD2": 1217
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 20.0,
+    "things": [
+     {
+      "id": "crowsNest",
+      "verb": "look",
+      "at": [
+       0.6,
+       0.6,
+       11.9
+      ],
+      "stand": [
+       0.6,
+       1.1,
+       10.9
+      ],
+      "face": 0
+     }
+    ],
+    "perches": [
+     [
+      0.6,
+      2.7,
+      10.9,
+      2.0
+     ]
+    ]
+   },
+   "materials": {
+    "glow_e8d9b4": 27,
+    "mm_darkTimber_5d4338": 208,
+    "mm_darkTimber_6e5236": 1160,
+    "mm_darkTimber_96673a": 126
+   },
+   "bytes": 1263400
+  },
+  {
+   "name": "beastAviary",
+   "kit": "land",
+   "w": 21.0,
+   "d": 24.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 17116,
+    "LOD1": 7939,
+    "LOD2": 1691
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 18.0,
+    "things": [
+     {
+      "id": "birdTrough",
+      "verb": "feed",
+      "at": [
+       4.2,
+       -3.6,
+       0.6
+      ],
+      "stand": [
+       4.0,
+       -4.6,
+       0
+      ],
+      "face": 180
+     },
+     {
+      "id": "birdPool",
+      "verb": "look",
+      "at": [
+       -3.6,
+       5.8,
+       0.3
+      ],
+      "stand": [
+       -3.0,
+       3.5,
+       0
+      ],
+      "face": 180
+     }
+    ],
+    "perches": [
+     [
+      2.0,
+      1.8,
+      5.0,
+      1.0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 374,
+    "mm_darkTimber_96673a": 100,
+    "mm_stoneFoundation_5a5a4c": 91,
+    "mm_stoneFoundation_7d7a69": 105
+   },
+   "bytes": 1747716
+  },
+  {
+   "name": "beastBirdLoft",
+   "kit": "land",
+   "w": 13.0,
+   "d": 12.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10994,
+    "LOD1": 7294,
+    "LOD2": 404
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15.175,
+    "perches": [
+     [
+      0,
+      0.4,
+      13.674775253507622,
+      1.0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 2912,
+    "mm_darkTimber_96673a": 148,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 4,
+    "mm_stoneFoundation_a09a84": 26
+   },
+   "bytes": 1024516
+  },
+  {
+   "name": "beastJarHall",
+   "kit": "land",
+   "w": 16.0,
+   "d": 13.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 11225,
+    "LOD1": 5816,
+    "LOD2": 656
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.942
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 400,
+    "mm_stoneFoundation_5a5a4c": 30,
+    "mm_stoneFoundation_7d7a69": 9,
+    "mm_stoneFoundation_a09a84": 97,
+    "own_coals": 49,
+    "own_flame": 256
+   },
+   "bytes": 989592
+  },
+  {
+   "name": "beastSerpentHouse",
+   "kit": "land",
+   "w": 21.0,
+   "d": 12.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10616,
+    "LOD1": 6590,
+    "LOD2": 290
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8.474,
+    "smoke": [
+     [
+      -7.6,
+      3.1,
+      8.4,
+      0
+     ],
+     [
+      7.6,
+      3.1,
+      7.7,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_5d4338": 504,
+    "mm_darkTimber_6e5236": 2512,
+    "mm_darkTimber_96673a": 96,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 24,
+    "mm_stoneFoundation_a09a84": 75,
+    "own_coals": 12
+   },
+   "bytes": 961148
+  },
+  {
+   "name": "beastInfirmary",
+   "kit": "land",
+   "w": 23.0,
+   "d": 16.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7846,
+    "LOD1": 4910,
+    "LOD2": 250
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.475,
+    "things": [
+     {
+      "id": "beastSling",
+      "verb": "look",
+      "at": [
+       6.8,
+       -5.3,
+       2.0
+      ],
+      "stand": [
+       5.2,
+       -5.9,
+       0.4
+      ],
+      "face": 90
+     }
+    ],
+    "smoke": [
+     [
+      -6.4,
+      4.0,
+      10.6,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_canopyFabric_d8cdb2": 18,
+    "mm_darkTimber_6e5236": 1910,
+    "mm_darkTimber_96673a": 42,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 45,
+    "mm_stoneFoundation_a09a84": 38,
+    "own_coals": 6
+   },
+   "bytes": 680080
+  },
+  {
+   "name": "beastKennels",
+   "kit": "land",
+   "w": 20.0,
+   "d": 8.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3512,
+    "LOD1": 2156,
+    "LOD2": 384
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.2,
+    "things": [
+     {
+      "id": "emptyPen",
+      "verb": "look",
+      "at": [
+       4.65,
+       -1.5,
+       2.6
+      ],
+      "stand": [
+       4.65,
+       -2.5,
+       0.14
+      ],
+      "face": 0
+     },
+     {
+      "id": "kennelBowls",
+      "verb": "feed",
+      "at": [
+       -4.65,
+       -1.5,
+       1.0
+      ],
+      "stand": [
+       -4.65,
+       -2.5,
+       0.14
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "glow_efe2c0": 120,
+    "mm_darkTimber_6e5236": 100,
+    "mm_darkTimber_96673a": 36,
+    "mm_stoneFoundation_7d7a69": 5
+   },
+   "bytes": 403268
+  },
+  {
+   "name": "beastTamingRing",
+   "kit": "land",
+   "w": 22.0,
+   "d": 22.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9329,
+    "LOD1": 4230,
+    "LOD2": 860
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.6,
+    "things": [
+     {
+      "id": "clawPost",
+      "verb": "touch",
+      "at": [
+       0,
+       0,
+       1.4
+      ],
+      "stand": [
+       0,
+       -1.0,
+       0.07
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 34,
+    "mm_darkTimber_96673a": 456,
+    "own_coals": 147,
+    "own_flame": 768
+   },
+   "bytes": 900556
+  },
+  {
+   "name": "beastTrialPen",
+   "kit": "land",
+   "w": 20.0,
+   "d": 20.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10913,
+    "LOD1": 5834,
+    "LOD2": 1050
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.549,
+    "things": [
+     {
+      "id": "clawPost",
+      "verb": "touch",
+      "at": [
+       0,
+       0,
+       1.4
+      ],
+      "stand": [
+       0,
+       -1.0,
+       0.07
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 284,
+    "mm_darkTimber_96673a": 610,
+    "own_coals": 147,
+    "own_flame": 768
+   },
+   "bytes": 1080068
+  },
+  {
+   "name": "beastTrackStand",
+   "kit": "land",
+   "w": 24.0,
+   "d": 8.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5332,
+    "LOD1": 3904,
+    "LOD2": 578
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.962,
+    "things": [
+     {
+      "id": "seat0L",
+      "verb": "sit",
+      "at": [
+       -4.25,
+       -3.02,
+       1.01
+      ],
+      "stand": [
+       -4.25,
+       -3.02,
+       1.01
+      ],
+      "face": 0
+     },
+     {
+      "id": "seat0R",
+      "verb": "sit",
+      "at": [
+       4.25,
+       -3.02,
+       1.01
+      ],
+      "stand": [
+       4.25,
+       -3.02,
+       1.01
+      ],
+      "face": 0
+     },
+     {
+      "id": "seat1L",
+      "verb": "sit",
+      "at": [
+       -4.25,
+       -1.32,
+       1.46
+      ],
+      "stand": [
+       -4.25,
+       -1.32,
+       1.46
+      ],
+      "face": 0
+     },
+     {
+      "id": "seat1R",
+      "verb": "sit",
+      "at": [
+       4.25,
+       -1.32,
+       1.46
+      ],
+      "stand": [
+       4.25,
+       -1.32,
+       1.46
+      ],
+      "face": 0
+     },
+     {
+      "id": "seat2L",
+      "verb": "sit",
+      "at": [
+       -4.25,
+       0.38,
+       1.91
+      ],
+      "stand": [
+       -4.25,
+       0.38,
+       1.91
+      ],
+      "face": 0
+     },
+     {
+      "id": "seat2R",
+      "verb": "sit",
+      "at": [
+       4.25,
+       0.38,
+       1.91
+      ],
+      "stand": [
+       4.25,
+       0.38,
+       1.91
+      ],
+      "face": 0
+     },
+     {
+      "id": "trackGong",
+      "verb": "ring",
+      "at": [
+       -11.4,
+       -3.0,
+       1.35
+      ],
+      "stand": [
+       -11.4,
+       -3.9,
+       0
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 934,
+    "mm_darkTimber_96673a": 40,
+    "mm_stoneFoundation_5a5a4c": 40,
+    "mm_stoneFoundation_7d7a69": 5,
+    "mm_stoneFoundation_a09a84": 61
+   },
+   "bytes": 542300
+  },
+  {
+   "name": "beastCoreMarket",
+   "kit": "land",
+   "w": 20.0,
+   "d": 12.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 11979,
+    "LOD1": 8691,
+    "LOD2": 1161
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15.0,
+    "things": [
+     {
+      "id": "coreCounter",
+      "verb": "trade",
+      "at": [
+       -5.4,
+       -1.2,
+       1.3
+      ],
+      "stand": [
+       -5.4,
+       -2.2,
+       0.35
+      ],
+      "face": 0
+     },
+     {
+      "id": "hideCounter",
+      "verb": "trade",
+      "at": [
+       1.9,
+       -1.2,
+       1.3
+      ],
+      "stand": [
+       1.9,
+       -2.2,
+       0.35
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "glow_8fd0a8": 40,
+    "glow_9cc4ee": 40,
+    "glow_c9a6ff": 40,
+    "glow_e88a6a": 40,
+    "glow_efe2c0": 160,
+    "glow_ffb35a": 40,
+    "mm_darkTimber_6e5236": 844,
+    "mm_darkTimber_96673a": 63,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 4,
+    "mm_stoneFoundation_a09a84": 16,
+    "own_coals": 98,
+    "own_flame": 512
+   },
+   "bytes": 1213236
+  },
+  {
+   "name": "beastMountainGate",
+   "kit": "land",
+   "w": 23.0,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10624,
+    "LOD1": 7028,
+    "LOD2": 2110
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 18.0,
+    "passages": [
+     {
+      "x": 0.0,
+      "w": 6.0
+     }
+    ],
+    "perches": [
+     [
+      0,
+      0.4,
+      8.5,
+      2.5
+     ]
+    ],
+    "things": [
+     {
+      "id": "pythonTrunk",
+      "verb": "look",
+      "at": [
+       0,
+       0.4,
+       8.2
+      ],
+      "stand": [
+       0,
+       -5.2,
+       0
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 6,
+    "mm_stoneFoundation_5a5a4c": 20,
+    "own_coals": 98,
+    "own_flame": 512
+   },
+   "bytes": 1248612
+  },
+  {
+   "name": "beastDragonNest",
+   "kit": "land",
+   "w": 18.0,
+   "d": 30.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4750,
+    "LOD1": 2198,
+    "LOD2": 531
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.4,
+    "perches": [
+     [
+      0,
+      -8.6,
+      8.7,
+      3.0
+     ],
+     [
+      0,
+      -0.5,
+      8.2,
+      3.0
+     ]
+    ],
+    "things": [
+     {
+      "id": "dragonNest",
+      "verb": "look",
+      "at": [
+       0.7,
+       -0.9,
+       8.2
+      ],
+      "stand": [
+       0,
+       3.9,
+       7.2
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 130
+   },
+   "bytes": 611696
+  },
+  {
+   "name": "beastPerchWatch",
+   "kit": "land",
+   "w": 14.0,
+   "d": 13.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8038,
+    "LOD1": 4098,
+    "LOD2": 642
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.35,
+    "things": [
+     {
+      "id": "perchHorn",
+      "verb": "sound",
+      "at": [
+       0.2,
+       -1.5,
+       6.58
+      ],
+      "stand": [
+       0.2,
+       -0.6,
+       5.38
+      ],
+      "face": 0
+     }
+    ],
+    "perches": [
+     [
+      7.6,
+      0.7,
+      5.78,
+      1.5
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_5d4338": 264,
+    "mm_darkTimber_6e5236": 1626,
+    "mm_darkTimber_96673a": 129,
+    "mm_stoneFoundation_5a5a4c": 30,
+    "mm_stoneFoundation_7d7a69": 9,
+    "mm_stoneFoundation_a09a84": 153,
+    "own_coals": 49,
+    "own_flame": 256
+   },
+   "bytes": 728736
+  },
+  {
+   "name": "beastFireBasket",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 947
+   },
+   "sockets": null,
+   "materials": {
+    "own_coals": 49,
+    "own_flame": 256
+   },
+   "bytes": 68092
+  },
+  {
+   "name": "beastLogTrough",
+   "kit": "prop",
+   "w": 2.3,
+   "d": 0.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 108
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 12,
+    "mm_darkTimber_96673a": 32
+   },
+   "bytes": 11532
+  },
+  {
+   "name": "beastHayRack",
+   "kit": "prop",
+   "w": 2.4,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 660
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 36,
+    "mm_darkTimber_96673a": 132
+   },
+   "bytes": 50536
+  },
+  {
+   "name": "beastGuJar",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 522
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 32424
+  },
+  {
+   "name": "beastHideFrame",
+   "kit": "prop",
+   "w": 2.2,
+   "d": 1.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 236
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 36
+   },
+   "bytes": 19444
+  },
+  {
+   "name": "beastTreeHouseOpen",
+   "kit": "land",
+   "w": 15.0,
+   "d": 27.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10586,
+    "LOD1": 6880,
+    "LOD2": 1217
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -4.4,
+      "z": 4.7,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     4.7
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 20.0,
+    "things": [
+     {
+      "id": "crowsNest",
+      "verb": "look",
+      "at": [
+       0.6,
+       0.6,
+       11.9
+      ],
+      "stand": [
+       0.6,
+       1.1,
+       10.9
+      ],
+      "face": 0
+     }
+    ],
+    "perches": [
+     [
+      0.6,
+      2.7,
+      10.9,
+      2.0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -3.04,
+        "y0": -4.4,
+        "z0": 4.7,
+        "x1": 3.04,
+        "y1": 0.74,
+        "z1": 7.2
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -4.4,
+        "z": 4.7,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -2.2,
+      -4.35,
+      6.092,
+      1.32,
+      1.218,
+      0
+     ],
+     [
+      -2.2,
+      0.95,
+      6.092,
+      1.32,
+      1.218,
+      180
+     ],
+     [
+      0.0,
+      0.95,
+      6.092,
+      1.32,
+      1.218,
+      180
+     ],
+     [
+      2.2,
+      -4.35,
+      6.092,
+      1.32,
+      1.218,
+      0
+     ],
+     [
+      2.2,
+      0.95,
+      6.092,
+      1.32,
+      1.218,
+      180
+     ],
+     [
+      3.25,
+      -3.05,
+      6.092,
+      1.62,
+      1.218,
+      90
+     ],
+     [
+      -3.25,
+      -3.05,
+      6.092,
+      1.62,
+      1.218,
+      -90
+     ],
+     [
+      3.25,
+      -0.35,
+      6.092,
+      1.62,
+      1.218,
+      90
+     ],
+     [
+      -3.25,
+      -0.35,
+      6.092,
+      1.62,
+      1.218,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "glow_e8d9b4": 27,
+    "mm_darkTimber_5d4338": 208,
+    "mm_darkTimber_6e5236": 1181,
+    "mm_darkTimber_96673a": 126
+   },
+   "bytes": 1271776
+  },
+  {
+   "name": "beastBirdLoftOpen",
+   "kit": "land",
+   "w": 13.0,
+   "d": 12.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10956,
+    "LOD1": 7256,
+    "LOD2": 404
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.2,
+      "z": 0.8,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.8,
+     4.673
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15.175,
+    "perches": [
+     [
+      0,
+      0.4,
+      13.674775253507622,
+      1.0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -4.04,
+        "y0": -3.2,
+        "z0": 0.8,
+        "x1": 4.04,
+        "y1": 3.74,
+        "z1": 4.4
+       },
+       {
+        "x0": -2.44,
+        "y0": 1.89,
+        "z0": 4.05,
+        "x1": 1.109,
+        "y1": 3.12,
+        "z1": 5.023
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.2,
+        "z": 0.8,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     },
+     {
+      "room": 1,
+      "use": "study",
+      "within": [
+       {
+        "x0": -3.49,
+        "y0": -2.34,
+        "z0": 4.673,
+        "x1": 3.49,
+        "y1": 3.14,
+        "z1": 8.173
+       }
+      ],
+      "doors": [],
+      "joined": true,
+      "entry": {
+       "x": -2.99,
+       "y": 2.505,
+       "z": 4.673
+      }
+     }
+    ],
+    "windows": [
+     [
+      -2.867,
+      -3.15,
+      2.72,
+      1.777,
+      1.84,
+      0
+     ],
+     [
+      -2.867,
+      3.95,
+      2.72,
+      1.777,
+      1.84,
+      180
+     ],
+     [
+      0.0,
+      3.95,
+      2.72,
+      1.777,
+      1.84,
+      180
+     ],
+     [
+      2.867,
+      -3.15,
+      2.72,
+      1.777,
+      1.84,
+      0
+     ],
+     [
+      2.867,
+      3.95,
+      2.72,
+      1.777,
+      1.84,
+      180
+     ],
+     [
+      4.25,
+      -2.0,
+      2.72,
+      1.488,
+      1.84,
+      90
+     ],
+     [
+      -4.25,
+      -2.0,
+      2.72,
+      1.488,
+      1.84,
+      -90
+     ],
+     [
+      4.25,
+      0.4,
+      2.72,
+      1.488,
+      1.84,
+      90
+     ],
+     [
+      -4.25,
+      0.4,
+      2.72,
+      1.488,
+      1.84,
+      -90
+     ],
+     [
+      4.25,
+      2.8,
+      2.72,
+      1.488,
+      1.84,
+      90
+     ],
+     [
+      -4.25,
+      2.8,
+      2.72,
+      1.488,
+      1.84,
+      -90
+     ],
+     [
+      -2.5,
+      -2.55,
+      6.753,
+      1.25,
+      1.4,
+      0
+     ],
+     [
+      -2.5,
+      3.35,
+      6.753,
+      1.25,
+      1.4,
+      180
+     ],
+     [
+      0.0,
+      -2.55,
+      6.753,
+      1.25,
+      1.4,
+      0
+     ],
+     [
+      0.0,
+      3.35,
+      6.753,
+      1.25,
+      1.4,
+      180
+     ],
+     [
+      2.5,
+      -2.55,
+      6.753,
+      1.25,
+      1.4,
+      0
+     ],
+     [
+      2.5,
+      3.35,
+      6.753,
+      1.25,
+      1.4,
+      180
+     ],
+     [
+      3.7,
+      0.4,
+      6.753,
+      3.0,
+      1.4,
+      90
+     ],
+     [
+      -3.7,
+      0.4,
+      6.753,
+      3.0,
+      1.4,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 2934,
+    "mm_darkTimber_96673a": 148,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 4,
+    "mm_stoneFoundation_a09a84": 29
+   },
+   "bytes": 1071060
+  },
+  {
+   "name": "beastJarHallOpen",
+   "kit": "land",
+   "w": 16.0,
+   "d": 13.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 11271,
+    "LOD1": 5862,
+    "LOD2": 656
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.6,
+      "z": 0.3,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.3
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.942,
+    "insides": [
+     {
+      "room": 0,
+      "use": "study",
+      "within": [
+       {
+        "x0": -5.94,
+        "y0": -3.6,
+        "z0": 0.3,
+        "x1": 5.94,
+        "y1": 4.94,
+        "z1": 3.2
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.6,
+        "z": 0.3,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -4.65,
+      -3.55,
+      2.478,
+      0.5,
+      0.34,
+      0
+     ],
+     [
+      -4.65,
+      5.15,
+      2.478,
+      0.5,
+      0.34,
+      180
+     ],
+     [
+      -1.55,
+      5.15,
+      2.478,
+      0.5,
+      0.34,
+      180
+     ],
+     [
+      1.55,
+      5.15,
+      2.478,
+      0.5,
+      0.34,
+      180
+     ],
+     [
+      4.65,
+      -3.55,
+      2.478,
+      0.5,
+      0.34,
+      0
+     ],
+     [
+      4.65,
+      5.15,
+      2.478,
+      0.5,
+      0.34,
+      180
+     ],
+     [
+      6.15,
+      -1.4,
+      2.478,
+      0.5,
+      0.34,
+      90
+     ],
+     [
+      -6.15,
+      -1.4,
+      2.478,
+      0.5,
+      0.34,
+      -90
+     ],
+     [
+      6.15,
+      3.0,
+      2.478,
+      0.5,
+      0.34,
+      90
+     ],
+     [
+      -6.15,
+      3.0,
+      2.478,
+      0.5,
+      0.34,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_6e5236": 416,
+    "mm_stoneFoundation_5a5a4c": 30,
+    "mm_stoneFoundation_7d7a69": 11,
+    "mm_stoneFoundation_a09a84": 103,
+    "own_coals": 49,
+    "own_flame": 256
+   },
+   "bytes": 1008004
+  },
+  {
+   "name": "beastSerpentHouseOpen",
+   "kit": "land",
+   "w": 21.0,
+   "d": 12.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10564,
+    "LOD1": 6538,
+    "LOD2": 290
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.8,
+      "z": 0.6,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.6
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8.474,
+    "smoke": [
+     [
+      -7.6,
+      3.1,
+      8.4,
+      0
+     ],
+     [
+      7.6,
+      3.1,
+      7.7,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -7.94,
+        "y0": -2.8,
+        "z0": 0.6,
+        "x1": 7.94,
+        "y1": 4.34,
+        "z1": 3.7
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.8,
+        "z": 0.6,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -7.029,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      -7.029,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      -4.686,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      -4.686,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      -2.343,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      -2.343,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      0.0,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      2.343,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      2.343,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      4.686,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      4.686,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      7.029,
+      -2.75,
+      2.28,
+      1.171,
+      1.05,
+      0
+     ],
+     [
+      7.029,
+      4.55,
+      2.28,
+      1.171,
+      1.05,
+      180
+     ],
+     [
+      8.15,
+      -1.567,
+      2.28,
+      1.233,
+      1.05,
+      90
+     ],
+     [
+      -8.15,
+      -1.567,
+      2.28,
+      1.233,
+      1.05,
+      -90
+     ],
+     [
+      8.15,
+      0.9,
+      2.28,
+      1.233,
+      1.05,
+      90
+     ],
+     [
+      -8.15,
+      0.9,
+      2.28,
+      1.233,
+      1.05,
+      -90
+     ],
+     [
+      8.15,
+      3.367,
+      2.28,
+      1.233,
+      1.05,
+      90
+     ],
+     [
+      -8.15,
+      3.367,
+      2.28,
+      1.233,
+      1.05,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_5d4338": 504,
+    "mm_darkTimber_6e5236": 2528,
+    "mm_darkTimber_96673a": 96,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 26,
+    "mm_stoneFoundation_a09a84": 78,
+    "own_coals": 12
+   },
+   "bytes": 967988
+  },
+  {
+   "name": "beastInfirmaryOpen",
+   "kit": "land",
+   "w": 23.0,
+   "d": 16.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7882,
+    "LOD1": 4950,
+    "LOD2": 250
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.6,
+      "z": 0.4,
+      "w": 2.7,
+      "h": 3.0
+     }
+    ],
+    "storeys": [
+     0.4
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.475,
+    "things": [
+     {
+      "id": "beastSling",
+      "verb": "look",
+      "at": [
+       6.8,
+       -5.3,
+       2.0
+      ],
+      "stand": [
+       5.2,
+       -5.9,
+       0.4
+      ],
+      "face": 90
+     }
+    ],
+    "smoke": [
+     [
+      -6.4,
+      4.0,
+      10.6,
+      0
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -8.34,
+        "y0": -3.6,
+        "z0": 0.4,
+        "x1": 8.34,
+        "y1": 6.14,
+        "z1": 4.7
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.6,
+        "z": 0.4,
+        "w": 2.7,
+        "h": 3.0,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -7.371,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      -7.371,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      -4.914,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      -4.914,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      -2.457,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      -2.457,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      0.0,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      2.457,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      2.457,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      4.914,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      4.914,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      7.371,
+      -3.55,
+      2.656,
+      1.351,
+      1.598,
+      0
+     ],
+     [
+      7.371,
+      6.35,
+      2.656,
+      1.351,
+      1.598,
+      180
+     ],
+     [
+      8.55,
+      -1.933,
+      2.656,
+      1.833,
+      1.598,
+      90
+     ],
+     [
+      -8.55,
+      -1.933,
+      2.656,
+      1.833,
+      1.598,
+      -90
+     ],
+     [
+      8.55,
+      1.4,
+      2.656,
+      1.833,
+      1.598,
+      90
+     ],
+     [
+      -8.55,
+      1.4,
+      2.656,
+      1.833,
+      1.598,
+      -90
+     ],
+     [
+      8.55,
+      4.733,
+      2.656,
+      1.833,
+      1.598,
+      90
+     ],
+     [
+      -8.55,
+      4.733,
+      2.656,
+      1.833,
+      1.598,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_canopyFabric_d8cdb2": 18,
+    "mm_darkTimber_6e5236": 1928,
+    "mm_darkTimber_96673a": 42,
+    "mm_stoneFoundation_5a5a4c": 5,
+    "mm_stoneFoundation_7d7a69": 45,
+    "mm_stoneFoundation_a09a84": 41,
+    "own_coals": 6
+   },
+   "bytes": 697364
+  },
+  {
+   "name": "beastPerchWatchOpen",
+   "kit": "land",
+   "w": 14.0,
+   "d": 13.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8089,
+    "LOD1": 4150,
+    "LOD2": 642
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.6,
+      "z": 1.6,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     1.6
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.35,
+    "things": [
+     {
+      "id": "perchHorn",
+      "verb": "sound",
+      "at": [
+       0.2,
+       -1.5,
+       6.58
+      ],
+      "stand": [
+       0.2,
+       -0.6,
+       5.38
+      ],
+      "face": 0
+     }
+    ],
+    "perches": [
+     [
+      7.6,
+      0.7,
+      5.78,
+      1.5
+     ]
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -3.84,
+        "y0": -2.6,
+        "z0": 1.6,
+        "x1": 3.84,
+        "y1": 3.74,
+        "z1": 4.9
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -2.6,
+        "z": 1.6,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -2.733,
+      -2.55,
+      4.042,
+      0.7,
+      0.62,
+      0
+     ],
+     [
+      -2.733,
+      3.95,
+      4.042,
+      0.7,
+      0.62,
+      180
+     ],
+     [
+      0.0,
+      3.95,
+      4.042,
+      0.7,
+      0.62,
+      180
+     ],
+     [
+      2.733,
+      -2.55,
+      4.042,
+      0.7,
+      0.62,
+      0
+     ],
+     [
+      2.733,
+      3.95,
+      4.042,
+      0.7,
+      0.62,
+      180
+     ],
+     [
+      4.05,
+      -1.5,
+      4.042,
+      0.7,
+      0.62,
+      90
+     ],
+     [
+      -4.05,
+      -1.5,
+      4.042,
+      0.7,
+      0.62,
+      -90
+     ],
+     [
+      4.05,
+      0.7,
+      4.042,
+      0.7,
+      0.62,
+      90
+     ],
+     [
+      -4.05,
+      0.7,
+      4.042,
+      0.7,
+      0.62,
+      -90
+     ],
+     [
+      4.05,
+      2.9,
+      4.042,
+      0.7,
+      0.62,
+      90
+     ],
+     [
+      -4.05,
+      2.9,
+      4.042,
+      0.7,
+      0.62,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_5d4338": 264,
+    "mm_darkTimber_6e5236": 1642,
+    "mm_darkTimber_96673a": 129,
+    "mm_stoneFoundation_5a5a4c": 30,
+    "mm_stoneFoundation_7d7a69": 11,
+    "mm_stoneFoundation_a09a84": 159,
+    "own_coals": 49,
+    "own_flame": 256
+   },
+   "bytes": 748332
+  }
+ ],
+ "mmMaterials": [
+  "glow_8fd0a8",
+  "glow_9cc4ee",
+  "glow_c9a6ff",
+  "glow_e88a6a",
+  "glow_e8d9b4",
+  "glow_efe2c0",
+  "glow_ffb35a",
+  "mm_canopyFabric_d8cdb2",
+  "mm_darkTimber_5d4338",
+  "mm_darkTimber_6e5236",
+  "mm_darkTimber_96673a",
+  "mm_stoneFoundation_5a5a4c",
+  "mm_stoneFoundation_7d7a69",
+  "mm_stoneFoundation_a09a84",
+  "own_coals",
+  "own_flame"
+ ],
+ "seconds": {
+  "build": 14.4,
+  "atlasBake": 2.8,
+  "export": 2.7
+ },
+ "sheet": "steamKit_beastsect",
+ "size": 2048
+}
