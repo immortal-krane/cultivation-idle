@@ -39,7 +39,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
   },
   {
     id: id('lowcloudLanding', 'declare'), title: 'Anything to declare', land: LAND, when: { hours: [8, 18] },
-    keep: { nothing: 'a customs paper for nothing at all, properly stamped', stone: 'a pebble with its duty paid', heavy: 'a customs paper for something heavy, stamped “In transit”' }, use: { nothing: { is: 'show', to: 'frostpeak:politeToll.gu', says: 'Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the other two over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.' }, stone: { is: 'shelf', line: 'A pebble, and under it the receipt that says it may be here. The receipt is the larger of the two. Nothing else in the house can prove as much.' }, heavy: { is: 'opens', at: `${LAND}:cloudfall.edge`, says: 'You read it through once more. Goods: heavy. Sender: yourself. When the next bit of cloud goes over the edge, you let go of the paper, and it goes too. It does not fall. It is more as if somebody had taken it out of your hand.' } },
+    keep: { nothing: 'a customs paper for nothing at all, properly stamped', stone: 'a pebble with its duty paid', heavy: 'a customs paper for something heavy, stamped “In transit”' }, use: { nothing: { is: 'show', to: 'frostpeak:politeToll.gu', says: 'Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the others over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.' }, stone: { is: 'shelf', line: 'A pebble, and under it the receipt that says it may be here. The receipt is the larger of the two. Nothing else in the house can prove as much.' }, heavy: { is: 'opens', at: `${LAND}:cloudfall.edge`, says: 'You read it through once more. Goods: heavy. Sender: yourself. When the next bit of cloud goes over the edge, you let go of the paper, and it goes too. It does not fall. It is more as if somebody had taken it out of your hand.' } },
     asks: ['Officer Xi was sent here nineteen years ago to catch smugglers. He asks whether you would walk the quay with him, as a second pair of eyes. He says it as if there were a first case waiting.'],
     parts: [
       { is: 'marks', inOrder: true, marks: [
@@ -97,7 +97,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { is: 'marks', inOrder: true, marks: [
         { id: 'stair' },
         at('bucket', 'A bare cell with a bucket in the middle of it. A drop falls from the roof into the bucket. There is no rain above this roof. There never has been.'),
-        at('sat', 'You try to hear where it comes from. Each drop is a little early, as if it had been waiting for you to stop expecting it.', 60),
+        at('sat', 'You try to hear where it comes from. Each drop is a little early, and you miss it every time.', 60),
       ], spoilt: { left: 'You went down to ask somebody about the roof. They all looked at the abbot. Go up again.' } },
       { is: 'choose', says: 'The bucket is full. What do you do with it?', options: [
         { id: 'pour', label: 'Pour it over the wall', says: 'It takes a long time to be gone. “That will be Saltgrass,” says the abbot, when you come down. “They will be so surprised. It is a fine day there.”' },
@@ -137,7 +137,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'In the evening she stands at the town gate with her back to the road. “If I stayed until I had seen it all,” she says, “how long would that be?”', options: [
         { id: 'thread', label: 'Too long for the thread', says: 'She laughs, and picks up the bag. At the first bend she looks back once, the way one looks at the number of a page.' },
-        { id: 'market', label: 'It is here every week', says: '“Every week?” she says. You can see something in her sit down that has been standing up for years.' },
+        { id: 'market', label: 'It is here every week', says: '“Every week?” she says. She puts down the bag. She had been holding it since the morning.' },
         { id: 'night', label: 'Stay one night and see', says: 'You take two rooms. She sits at the window until the last lamp in the street is out, and then for another hour, to see what a street does when it thinks nobody is there. In the morning she is waiting at the door.' },
       ] },
       { is: 'marks', says: 'Bring her home.', marks: marks('court') },
@@ -266,14 +266,14 @@ export const CLOUDPIERCER_TASKS: Task[] = [
   // ---- The Needle Roost
   {
     id: id('needleRoost', 'slow'), title: 'On foot, and slowly', land: LAND, when: { realm: 3 },
-    asks: ['Sixty cranes are asleep, and one is not. He stands on the lowest needle on one leg, and he is not looking at your face. He is looking at your hands.'],
+    asks: ['Sixty cranes are asleep, and one is not. He stands on the lowest needle on one leg, and he is looking at your hands. Go in on foot, slowly, with nothing in them, as far as the tallest needle.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('edge', 'He puts the other leg down.'),
       at('rock', 'Two more heads come out from under two more wings. Nobody says anything.'),
       at('grass', 'One of them has a bald line across her back, as wide as an arrow. She goes and stands behind the others.'),
       { id: 'foot' },
     ], spoilt: { ran: 'You hurried, and the sky is full of cranes. It takes them until you have gone all the way back to come down.', startled: 'Whatever you did there, somebody at the Ledges did it once as well. They have all gone up. Go back to the edge.' } }],
-    end: 'You are under the tallest needle, and sixty birds have decided to go on sleeping. The lookout stays on two legs. It is not trust. It is only good manners, for now.',
+    end: 'You are under the tallest needle, and sixty birds have decided to go on sleeping. The lookout stays on two legs. He does not take his eyes off you until you are out again.',
   },
   {
     id: id('needleRoost', 'bow'), title: 'The bow', land: LAND, when: { realm: 3, done: [id('needleRoost', 'slow')] },
@@ -314,7 +314,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     id: id('apesWinery', 'pears'), title: 'Nine baskets short', land: LAND, when: { realm: 2, done: [id('apesWinery', 'fruit')] },
     asks: ['Saddlefields loses pears every autumn. It is never eight baskets, and never ten. The farmers would like it to stop, and somebody ought to find out first what it is.'],
     parts: [
-      { is: 'marks', says: 'Look at both ends of it.', marks: [
+      { is: 'marks', says: 'Look round the orchard and the barn, and then go and count the vats.', marks: [
         at('farmer', '“Nine,” says the farmer. “Nine last year. Nine in the year of the hail, when we had eleven. You would think that they would come down a little for hail.”'),
         at('ladder', 'A ladder leans on the last row, on the outside. The farmers say it is not theirs. The rungs are worn, but only where a thumb would go.'),
         at('vats', 'Nine vats, and nine baskets fill them exactly. The baskets are hung up afterwards, clean, in order of size.'),
@@ -335,7 +335,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     parts: [{ is: 'marks', says: 'Look at each of the doors, and learn what it can tell.', marks: [
       at('cliff', 'The den under the cliff has a flat stone for a doorstep, in shade the whole day. It keeps no print and no hair. But lay your hand on it: it can only be warm for one reason.'),
       at('thorn', 'A thorn grows across the second door, and it takes a little of her each time she comes home. Old hair is grey and hangs down. Today’s stands up.'),
-      at('hollow', 'The third is in a hollow full of sand. In the morning a print has an edge like cut cheese. By evening the wind has eaten it round.'),
+      at('hollow', 'The third is in a hollow full of sand. In the morning a print has an edge like cut bean curd. By evening the wind has eaten it round.'),
     ] }],
     end: 'You walk back across the stones. Your own prints are there in the hollow, and in the middle of each is another, put down with care.',
   },
@@ -386,7 +386,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
   },
   {
     id: id('nineGaps', 'nine'), title: 'All nine', land: LAND, keep: 'one half of a blue ribbon; the other half is on the ninth flag', use: { is: 'show', to: `${LAND}:lowcloudLanding.gao`, says: 'Lift Captain Gao lays the ribbon over his palm and moves the hand up and down a little. Then he looks at you, from the boots to the hat. “You were a barrel and a half,” he says. “You are a barrel and a quarter. I do not know what you have put down, but I would leave it there.”' }, gives: { insight: 'wind' }, when: { realm: 3, hours: [6, 18], done: [id('nineGaps', 'six')] },
-    asks: ['After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Fly the line,” says Shuo. “Not the flags. The flags are only where the line has been.”'],
+    asks: ['After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Do not go from flag to flag,” says Shuo. “Fly one long line that happens to pass them. Look at the next flag before you have got to this one.”'],
     parts: [{ is: 'marks', inOrder: true, within: 100, marks: marks('flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6', 'flag7', 'flag8', 'flag9'), spoilt: { fell: 'Straw again, and a flag going by above you. “That was nearly a line!” shouts Shuo.' } }],
     end: 'Nobody cheers. You stand on the ninth and feel which way it is all going. Back at the start Instructor Shuo sits down, slowly, feeling for the bench behind him with one hand first.',
   },
@@ -428,7 +428,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('edge', 'It goes over your feet first. You still have them. You ask them to move, and they do.'),
       { id: 'in' },
-      at('white', 'There is no up in here. After a time you notice that you have been leaning on that, all your life, without thanking it.', 45),
+      at('white', 'There is no up in here. You put out a hand to steady yourself on something, and there is nothing, and you do not fall over.', 45),
       at('under', 'Something goes by you, going down, that is not cloud. It seems to know where it is wanted.', 30),
     ], spoilt: { left: 'You stepped out. The edge was a good deal nearer than you had thought. Take a breath, and go in again.' } }],
     end: 'You walk out on the side you went in by. Your hair is white with drops, and so are your eyebrows. The flat stone has kept you a dry place to sit.',

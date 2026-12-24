@@ -65,7 +65,7 @@ Officer Xi was sent here nineteen years ago to catch smugglers. He asks whether 
 
 *Kept:* a customs paper for nothing at all, properly stamped; or a pebble with its duty paid; or a customs paper for something heavy, stamped “In transit”.
 
-*It is good for something:* shown to frostpeak:politeToll.gu: Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the other two over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.
+*It is good for something:* shown to frostpeak:politeToll.gu: Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the others over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.
 
 *It is good for something:* stands on your shelf at home: A pebble, and under it the receipt that says it may be here. The receipt is the larger of the two. Nothing else in the house can prove as much.
 
@@ -133,7 +133,7 @@ She sells whatever the last boat brought.
 
 *Look at the baskets.*
 
-- Two baskets on one rope, over a wheel so far up that you can hear it and not see it. There is no ox and no engine. Somebody has painted a name on this one: Coming. / The other one, says a porter, is called Also Coming.
+- Two baskets on one rope, over a wheel so far up that you can hear it and not see it. There is no ox, and nobody turns a handle. Somebody has painted a name on this one: Coming. / The other one, says a porter, is called Also Coming.
 
 ### The customs book
 
@@ -195,7 +195,7 @@ The upper cell has no lock. People have climbed up to it before now without aski
 
 1.
    - A bare cell with a bucket in the middle of it. A drop falls from the roof into the bucket. There is no rain above this roof. There never has been.
-   - You try to hear where it comes from. Each drop is a little early, as if it had been waiting for you to stop expecting it.
+   - You try to hear where it comes from. Each drop is a little early, and you miss it every time.
    - *If it goes wrong:* You went down to ask somebody about the roof. They all looked at the abbot. Go up again.
 2. The bucket is full. What do you do with it?
    - **Pour it over the wall.** It takes a long time to be gone. “That will be Saltgrass,” says the abbot, when you come down. “They will be so surprised. It is a fine day there.”
@@ -318,7 +318,7 @@ She is a hundred and forty, and the head of the clan.
 
 - *First:* Sit. You have been walking fast. I can hear it in your sleeves, they have not finished yet.
 - *After 2 days of speaking with Old Madam Qu:* I hurried once. There was a fire. We lost the roof, and I dropped a cup. I still think about the cup.
-- *After “As far as Cloudsaddle”:* She talks about nothing but noodles. It has been good for the weaving. There is somewhere in it now.
+- *After “As far as Cloudsaddle”:* She talks about nothing but noodles. It has been good for the weaving. Last week one of the girls put a street into a border.
 - *When you are one of them here:* Come in. No, leave the door, somebody will shut it by and by.
 
 **As far as Cloudsaddle** (from Core Formation, 05:00 to 14:00, only once)
@@ -336,7 +336,7 @@ Qu Lan is nineteen, and has never seen anybody she is not related to. She may go
    - She burns her tongue on a bowl of noodles and is delighted. At home nothing comes to the table until it has quite finished being hot.
 3. In the evening she stands at the town gate with her back to the road. “If I stayed until I had seen it all,” she says, “how long would that be?”
    - **Too long for the thread.** She laughs, and picks up the bag. At the first bend she looks back once, the way one looks at the number of a page.
-   - **It is here every week.** “Every week?” she says. You can see something in her sit down that has been standing up for years.
+   - **It is here every week.** “Every week?” she says. She puts down the bag. She had been holding it since the morning.
    - **Stay one night and see.** You take two rooms. She sits at the window until the last lamp in the street is out, and then for another hour, to see what a street does when it thinks nobody is there. In the morning she is waiting at the door.
 4. Bring her home.
 
@@ -348,7 +348,7 @@ She has the first loom.
 
 - *First:* You are standing in the moon. No, stay there now. If you jump out of it I shall have a jump in the cloth.
 - *After 2 days of speaking with Qu Suyin:* I make a scarf in one winter. If I made it in half a winter it would only be damp.
-- *After “As far as Cloudsaddle”:* I saw what they ask for it in Cloudsaddle. She told me. I have thought about it, and I have decided to be flattered.
+- *After “As far as Cloudsaddle”:* I saw what they ask for it in Cloudsaddle. She told me. I was cross for the whole of a day. Then I put up my price.
 - *After “A length of cloud”:* You wear it with the bad place on the outside. So do I. It is the only part that anybody made on purpose.
 
 **A length of cloud** (from Core Formation, 20:00 to 04:00, after “Thread before sunrise”, only once)
@@ -588,9 +588,9 @@ He is going up tomorrow.
 *Read the board.*
 
 - One line, half wiped: “Wear the other pair.” Nobody remembers now who wrote it, or which pair.
-- *If you chose “The Keeper remembers you” in “One line on the wall”:* “The Keeper remembers you.” It is written large enough to be read from the door. Somebody has added, in pencil: “He asked after Hui.”
+- *If you chose “The Keeper remembers you” in “One line on the wall”:* “The Keeper remembers you.” It is written large enough to be read from the door. Somebody has added, much smaller: “He asked after Hui.”
 - *If you chose “Do not be slow where there are apes” in “One line on the wall”:* “Do not be slow where there are apes.” Under it is a small drawing of a man letting a lady pass.
-- *If you chose “Hold on when the light is below” in “One line on the wall”:* “Hold on when the light is below.” The chalk has been gone over since. It looks as if somebody meant to thank it.
+- *If you chose “Hold on when the light is below” in “One line on the wall”:* “Hold on when the light is below.” The chalk has been gone over since, more than once, and not by the same person.
 
 ### The view platform
 
@@ -650,7 +650,7 @@ She married Ou Da’s son, and can tell the hour a cup was caught.
 
 - *First:* Have a cup. That is about four in the morning. I was up, so I may as well know.
 - *After 2 days of speaking with Yunniang:* My husband went to see the stair, and he is still seeing it. I keep one cup from the evening he left. I do not drink it. I only like to know that I could.
-- *After “What hour is this cup”:* You tasted the bell in it. I have lived with those two for six years, and neither of them has ever tasted the bell. They hear it. That is quite another thing.
+- *After “What hour is this cup”:* You tasted the bell in it. I have lived with those two for six years, and neither of them has ever tasted the bell. They hear it. That is not the same.
 
 **What hour is this cup** (once a day)
 
@@ -676,7 +676,7 @@ She puts a cup in front of you. When was it caught? (2 tries, another answer eac
 
 *Sit down under the nets.*
 
-- Forty nets in rows, as grey as the air. They look as if they were for catching something very small that everybody had agreed not to mention.
+- Forty nets in rows, as grey as the air. A pilgrim once hung his shirt on one to dry. The brothers still bring it up, and it is the only thing that they bring up together.
 - *Sitting here:* At first light every knot has a drop on it, and all the drops have the same small sun in them.
 
 Owner: [ ] yes  [ ] changes:
@@ -767,12 +767,12 @@ A ring of six needles. Core Formation and up.
 *Let him look at you.*
 
 - A crane as tall as you are, on one leg, on the lowest of the needles. He is looking at your hands. People at the Ledges have had things in theirs.
-- *After “On foot, and slowly”:* He looks at your hands for a shorter time than before. It is a beginning. He has it written down somewhere, behind that eye.
+- *After “On foot, and slowly”:* He looks at your hands for a shorter time than before. Then he looks at them again, in case.
 - *After “The bow”:* He opens one eye, and shuts it again. It is only you.
 
 **On foot, and slowly** (from Core Formation, only once)
 
-Sixty cranes are asleep, and one is not. He stands on the lowest needle on one leg, and he is not looking at your face. He is looking at your hands.
+Sixty cranes are asleep, and one is not. He stands on the lowest needle on one leg, and he is looking at your hands. Go in on foot, slowly, with nothing in them, as far as the tallest needle.
 
    - He puts the other leg down.
    - Two more heads come out from under two more wings. Nobody says anything.
@@ -780,7 +780,7 @@ Sixty cranes are asleep, and one is not. He stands on the lowest needle on one l
    - *If it goes wrong:* You hurried, and the sky is full of cranes. It takes them until you have gone all the way back to come down.
    - *If it goes wrong:* Whatever you did there, somebody at the Ledges did it once as well. They have all gone up. Go back to the edge.
 
-*At the end:* You are under the tallest needle, and sixty birds have decided to go on sleeping. The lookout stays on two legs. It is not trust. It is only good manners, for now.
+*At the end:* You are under the tallest needle, and sixty birds have decided to go on sleeping. The lookout stays on two legs. He does not take his eyes off you until you are out again.
 
 **The bow** (from Core Formation, after “On foot, and slowly”, only once)
 
@@ -835,7 +835,7 @@ A hollow and nine stone vats. Foundation Establishment and up.
 
 - An old grey ape with purple hands. He shuts one eye, to see fewer of you, and smells your sleeve. Then he points at the row of vats, and at your feet, and shakes his head.
 - *After “Fruit for a cup”:* He knows you by the sleeve. He moves over by about half an ape.
-- *After “Nine baskets short”:* He has a stick with nine notches cut in it. He holds it up beside your face, for some time, and seems to find that you match.
+- *After “Nine baskets short”:* He has a stick with nine notches cut in it. He holds it up beside your face, and looks from one to the other, and nods.
 
 **Fruit for a cup** (from Foundation Establishment, 06:00 to 18:00, only once)
 
@@ -854,7 +854,7 @@ Bring him pears. The ones on the ground are nobody’s. The ones on the tree are
 
 Saddlefields loses pears every autumn. It is never eight baskets, and never ten. The farmers would like it to stop, and somebody ought to find out first what it is.
 
-1. Look at both ends of it.
+1. Look round the orchard and the barn, and then go and count the vats.
    - “Nine,” says the farmer. “Nine last year. Nine in the year of the hail, when we had eleven. You would think that they would come down a little for hail.”
    - A ladder leans on the last row, on the outside. The farmers say it is not theirs. The rungs are worn, but only where a thumb would go.
    - Nine vats, and nine baskets fill them exactly. The baskets are hung up afterwards, clean, in order of size.
@@ -915,7 +915,7 @@ Three dens round a field of stones, and one leopard. She sleeps in a different o
 Look at each of the doors, and learn what it can tell.
    - The den under the cliff has a flat stone for a doorstep, in shade the whole day. It keeps no print and no hair. But lay your hand on it: it can only be warm for one reason.
    - A thorn grows across the second door, and it takes a little of her each time she comes home. Old hair is grey and hangs down. Today’s stands up.
-   - The third is in a hollow full of sand. In the morning a print has an edge like cut cheese. By evening the wind has eaten it round.
+   - The third is in a hollow full of sand. In the morning a print has an edge like cut bean curd. By evening the wind has eaten it round.
 
 *At the end:* You walk back across the stones. Your own prints are there in the hollow, and in the middle of each is another, put down with care.
 
@@ -1008,7 +1008,7 @@ Six tops, six flags, in any style you have. “Some hop it,” says Shuo, “and
 
 **All nine** (from Core Formation, 06:00 to 18:00, after “The first six”, only once)
 
-After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Fly the line,” says Shuo. “Not the flags. The flags are only where the line has been.”
+After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Do not go from flag to flag,” says Shuo. “Fly one long line that happens to pass them. Look at the next flag before you have got to this one.”
 
 (within 100 seconds)
    - *If it goes wrong:* Straw again, and a flag going by above you. “That was nearly a line!” shouts Shuo.
@@ -1103,7 +1103,7 @@ She draws the stars, and sleeps by day. *18:00 to 06:00.*
 *Sit down here.*
 
 - Every lamp in the land is below you, and there are not many. You could put them all out by holding up your thumb.
-- *Sitting here:* Nothing is above you but what has always been there. After a while it begins to look back.
+- *Sitting here:* You look up until your neck gives out, and then you lie down on your back and go on.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1145,7 +1145,7 @@ He is from Saltgrass, and had only ever seen it from underneath. *14:00 to 21:00
 Today the cloud is full. It comes over the edge as wide as a river, and falls, and makes no sound whatever. People step back from it all the same, as they would from a wet dog.
 
    - It goes over your feet first. You still have them. You ask them to move, and they do.
-   - There is no up in here. After a time you notice that you have been leaning on that, all your life, without thanking it.
+   - There is no up in here. You put out a hand to steady yourself on something, and there is nothing, and you do not fall over.
    - Something goes by you, going down, that is not cloud. It seems to know where it is wanted.
    - *If it goes wrong:* You stepped out. The edge was a good deal nearer than you had thought. Take a breath, and go in again.
 
@@ -1314,8 +1314,8 @@ A tablet stands on the landing. The letters are deep and square and all of one s
 
 *Sit down here.*
 
-- A landing is where one stops on the way to somewhere. This has been swept by people who stopped.
-- *Sitting here:* There is the sky above you and the sky below you, and you have your back against the only thing that there is.
+- A square of stone, with a wall on one side and no rail on the other. It has been swept this morning.
+- *Sitting here:* You have your back against the wall. After a look over the side you pull your feet in as well.
 
 ### The door
 
@@ -1379,7 +1379,7 @@ He has the goods rope, and all that hangs on it.
 
 - *First:* Down comes ore, up goes everything else. If it has a handle it is freight. If it has a face it sits still and does not help.
 - *18:00 to 00:00:* I go over the rope every night with my bare hands, from one end to the other. In all my time I have found four things in it. Three of them were bees.
-- *After “The midwife’s bag”:* You did not hold on to the sides. The good ones do not. It is the basket’s job to hold on to you.
+- *After “The midwife’s bag”:* You did not hold on to the sides. Most people do, and then I have to bend the basket straight again. You can go up any time.
 
 ### Deaf Ruan
 
@@ -1465,7 +1465,7 @@ There is a book under Teacher Fei’s bed that belongs to the library on the roc
 
 He keeps the inn by the ropeyard.
 
-- *First:* Rooms on the street side are cheaper. On the other side you hear the wheel, and people pay to be sure that it is going round.
+- *First:* There is a room on the street side, and there is a room on the side where the wheel is. I sleep on the side where the wheel is. I have not slept since the autumn. Take the street.
 - *After 2 days of speaking with Host Lu:* There is a hen in the kitchen who came down in a basket by herself. She had been charged for. I have not liked to do anything about it.
 
 *Opens:* the kitchen; a bed for the night.
@@ -1475,7 +1475,7 @@ He keeps the inn by the ropeyard.
 He has the teahouse.
 
 - *First:* Sit where you like. The ropemen sit on the left, the sorters on the right, and whoever is in the middle hears both sides of it.
-- *19:00 to 00:00:* You will want to know what comes over the cliff after dark. So does everybody. They stop talking when I come round with the pot. I come round very slowly.
+- *19:00 to 00:00:* You will want to know what comes over the cliff after dark. So does everybody. They stop talking when I come round with the pot. So I have to go by what they were saying when I was at the next table.
 - *After 3 days of speaking with Old Xie:* You have sat in the middle again. I notice that sort of thing. The left side and the right side get what is in the pot, and the middle gets a fresh one.
 
 *Opens:* the teahouse.
@@ -1484,7 +1484,7 @@ He has the teahouse.
 
 She sells rope, and what people buy when they came for rope.
 
-- *First:* All of it has been hung from, for a day and a night, by Cao himself. You will find that nobody in this town is afraid of heights. We are only afraid of cheap goods.
+- *First:* Rope? The grey or the brown? Take the grey. The brown is cheaper, my cousin makes the brown, I would not hang a ham from it. And gloves. Look at your hands! You want gloves. And a hook. Nobody ever thinks of the hook, and then they come back for the hook.
 - *After 2 days of speaking with Nan Ying:* Up at Ramstone the wind takes everything that they do not nail down. Then it drops it here. I sell a good many of them their own hats.
 
 *Opens:* the market.
@@ -1493,7 +1493,7 @@ She sells rope, and what people buy when they came for rope.
 
 He minds the notice board.
 
-- *First:* Read it from the top. The ones at the bottom are the ones that nobody has wanted since spring, and they have begun to look at people.
+- *First:* Read it from the top. The ones at the bottom have been up since the spring, and I have had to pin them twice. If you took one of those I should be obliged to you.
 - *After 2 days of speaking with Guard Lei:* In my second week here a wardrobe came down. It landed on its feet, with the doors shut. I wrote to Ramstone, and Ramstone wrote that they were not short of one. So I keep my coat in it.
 
 *Opens:* the request board.
@@ -1503,7 +1503,7 @@ He minds the notice board.
 He sits in the back row.
 
 - *First:* Did you know that the grey diver hides in the chest? It is geography.
-- *If you chose “Let the back row teach it” in “The lesson at the back”:* I am the teacher now on the days with an ‘s’ in them. We are doing the queen’s relations.
+- *If you chose “Let the back row teach it” in “The lesson at the back”:* I am the teacher now on the days when it is windy. That is all of them. We are doing the queen’s relations.
 - *If you chose “Write it on the wall instead” in “The lesson at the back”:* It is a river. I knew that it was a river. I liked it better when it was in the chest.
 - *If you chose “Hold it in the sorting hall” in “The lesson at the back”:* It is so quiet in there that you can hear yourself not knowing the answer.
 
@@ -1568,7 +1568,7 @@ You put both hands down into the dark, and they close on something. What is it? 
 
 *Look under the bank.*
 
-- A stream comes out of the grass as if it had always been there and somebody had only now lifted the edge. A chain goes in beside it. It is cold in the mouth of the hole, and it smells of stones that have never been told about the sun.
+- A stream comes out of the grass as if it had always been there and somebody had only now lifted the edge. A chain goes in beside it. It is cold in the mouth of the hole, and it smells of wet stone and, a little, of fish.
 
 **In by the chain** (from Qi Refining, 04:00 to 10:00, only once)
 

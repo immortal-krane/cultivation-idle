@@ -17,7 +17,7 @@ She picks the lotus, in a mask and two pairs of gloves. *06:00 to 21:00.*
 - *First:* Stand there. No, there. You were downwind of a yellow one.
 - *Once Shuang Er knows you:* You came back. Put out your tongue. Good. You have no idea what I was looking for, and I shall not tell you.
 - *After “Three looks at one lotus”:* Your chart is better than mine. You wrote down what the water did. I used to draw the flowers.
-- *After “Inside the stakes”:* You have been in the middle. Do not tell me. I have been working round the outside of it for twenty years, and I should like to go on wondering.
+- *After “Inside the stakes”:* You have been in the middle. Well? No, tell me while I work, I have forty to cut before they turn. Nothing? Twenty years I have been going round it, and there is nothing in it?
 - **Ask about the mask.** It is for my nose. It wants to help. It says, what a lovely smell, let us go nearer. The mask is so that we do not have to discuss it.
 - **Ask who buys them.** Reedmoor. They ask for the one that acts slowly. I say that all of them act slowly if you are patient with them. Then they give me money, and I go home and wash.
 - **Ask about the raft.** South-west, where nobody would live. She is there because nobody would live there. Take her toad’s venom, or serpent’s gall. She does not care for cake.
@@ -62,7 +62,7 @@ White stakes stand in a ring, and nobody poles inside them who has not first bee
    - The bow comes out into the open, and there is nothing to push against.
    - *If it goes wrong:* You leaned out to smell one. The punt has done this for longer than you have. It takes you back to the stakes. Begin again.
 
-*At the end:* In the middle there are no flowers. There is a round of plain black water, and nine shades of lotus stand about it, all facing in. Something was there once. They have kept its place.
+*At the end:* In the middle there are no flowers. There is plain black water, and nine shades of lotus stand round it, all facing in. You wait a while, since they seem to be waiting. Nothing comes but a dragonfly.
 
 *Gives:* a little insight into the Dao of Water.
 
@@ -135,7 +135,7 @@ A Blood Moon barge lies upside down behind the king’s own bank. Nobody has bee
 
 *Look at them.*
 
-- Deer, pig, goose. One boot. Every bone is clean, and all the long ones lie the same way. You had not known that they did this, and you do not know why, and it bothers you more than the teeth.
+- Deer, pig, goose. One boot. Every bone is clean, and all the long ones lie the same way. It bothers you more than the teeth did.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -271,7 +271,7 @@ There are three gaps on the benches.
 
 *It is good for something:* used at blackwindMarsh:stubbornHollow.empty: The key fits. Inside it is dry, and swept, and there is one chair, by the window. “It is not for anybody,” says Granny Qiu, behind you. She has brought a second one.
 
-*It is good for something:* used at fallenBattlefield:dogsOfTheLeftWing.mouth: A grey head comes up out of the rocks, and smells at your knee for a long time. On it is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.
+*It is good for something:* used at fallenBattlefield:dogsOfTheLeftWing.mouth: A grey head comes up out of the rocks, and smells at your knee for a long time. What she smells there is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.
 
 ### Uncle Bing
 
@@ -361,7 +361,7 @@ She cooks for ninety, and knows which of them do not eat.
 
 - *First:* If you are a prisoner it is the left-hand pot. If you are not, it is the same soup, but you may complain.
 - *After “One bed”:* I heard about the bed. In here everybody hears about a bed.
-- *After “Not me, my friend”:* One bowl fewer. I have told them that I miscounted. I have been miscounting for nineteen years, they think that I am simple.
+- *After “Not me, my friend”:* One bowl fewer. I have told them that I miscounted. I have been miscounting since before Leng Jiu came. They think I am simple.
 - **Ask why she stays.** Somebody has to be here when they find out that they are hungry. The Palace tells them about blood for the whole day. By evening it is mostly about dumplings.
 
 **One bed** (16:00 to 22:00, only once)
@@ -370,7 +370,7 @@ She cooks for ninety, and knows which of them do not eat.
 
 1.
    - *If it goes wrong:* “Are we finished?” says Leng Jiu. You are not. He has a way of tilting a bucket with one toe. Begin again with the first plank.
-2. It is dark when you find the bed. A novice of about eleven is standing beside it with a blanket. She was told that it was hers. So were you. She is being very polite about it.
+2. It is dark when you find the bed. A novice of about eleven is standing beside it with a blanket. She was told that it was hers. So were you. “It is all right,” she says, and does not go away.
    - **Let her have it.** You lie down on the deck. It is, at least, clean. In the morning there is a second blanket on you, and nobody in the hall will look you in the eye.
    - **Half each.** She sleeps like something thrown down a stair. By midnight you own a strip as wide as your arm. By morning you are scrubbing again, for having been found on the floor.
    - **Take it.** She nods, and says good night, and goes. It is a good bed. By the time it gets light you know every plank in the ceiling over it.
@@ -487,8 +487,8 @@ Seven steps go down into water that is red to the bottom. “Everybody is brough
 
 She has the wall by the towers, and a cold. *18:00 to 07:00.*
 
-- *First:* Four towers, four lamps, one of me. If you were going to steal it, I should like to know how you mean to carry it.
-- *Once She Wanying knows you:* It is you. Good. I had a whole speech ready for somebody else.
+- *First:* Four towers, four lamps, one of me, and not a dry handkerchief in the place. If you have come to steal it, bring your own bucket. Do not stand there. You are in the draught, and then I am.
+- *Once She Wanying knows you:* It is you. Good. I need not shout, then. It goes to my ears when I shout.
 
 ### The Blood Pool
 
@@ -513,7 +513,7 @@ She has the wall by the towers, and a cold. *18:00 to 07:00.*
 
 **Where the red comes from** (only once)
 
-Seven hundred years of blood, says the Palace, and it has never been known to dry. You have cut yourself often enough to know what blood does when it is left standing. Nobody has told you not to walk round the wall.
+Seven hundred years of blood, says the Palace, and it has never been known to dry. You have cut yourself often enough to know that blood does not do that. Nobody has told you not to walk round the wall and look.
 
 1.
    - The crust at the waterline is hard, and orange where it has broken. You scratch some off. It would take the edge off a knife.
@@ -706,7 +706,7 @@ There are four small rooms, and in each lies a serpent of stone. Over the doors 
 1. The first is cold. Somewhere up the stair there must be something to burn.
    - You set down the pan by its jaw. The frost goes off it from the nose backwards. That takes a while. It is a long serpent.
    - *If it goes wrong:* They have gone out on the stair. Blow on the rest, and carry them lower.
-2. In the second room burn three lamps that nobody has filled for a thousand years. The serpent has its tail over its eyes.
+2. In the second room burn three lamps that nobody has filled for a thousand years. The serpent has its tail over its eyes. Put the lamps out.
 3. In the third every step that you take goes round the walls and comes back larger.
    - The echo of your coming in goes round twice more. Then it gets tired, and lies down.
    - *If it goes wrong:* You moved your foot. It sounds like the arrival of an army. Sit down again.
@@ -844,7 +844,7 @@ He has one leg, and an inn on twenty.
 - *First:* Boots off. I do not mind who you are, or what you have killed. Boots off, and then you can tell me.
 - *After “Thirty-one over the stove”:* You turned the odd one. Nobody turns it. I went up afterwards to do it, and it was done.
 - *After 4 days of speaking with Landlord Ke:* There is a fire on your side of the house tonight. You did not ask for it. I am only telling you so that you do not mention it.
-- **Am I ready for the south?** Stand up. Turn round. No. I say no to everybody the first time. Those who go anyway were ready, or they were not, and I cannot hold them. Those who sit down again live to be asked a second time.
+- **Am I ready for the south?** Stand up. Turn round. No. I say no to everybody the first time. If you are going to go anyway, buy salt, and leave a name with Corporal Lu. If you are not, there are dumplings.
 - **Am I ready now?** *(from Core Formation)* You would come back from the Battlefield, if you walked round what is shining. From the Fens too, if you did not answer anything that knew your name. That is a yes. I do not say it often, I have to go and lie down.
 - **Ask about the leg.** It is on the Battlefield. I have had word of it twice.
 
@@ -934,7 +934,7 @@ He guards the last board before the border. *06:00 to 22:00.*
 
 - There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.
 - *Once you have brought out what you kept from “One nail”:* There is still no name over the altar. There is a nail. Somebody has hung a hat on it, and somebody else a horseshoe, and under it is a card in Landlord Ke’s hand: “Mind the nail.” The orange is a new one.
-- *Sitting here:* It is dry, and nobody asks you for anything. You had not known how tired that part of you was.
+- *Sitting here:* It is dry, and nobody asks you for anything. Through the wall you can hear the kitchen, and one of the scholars losing an argument.
 
 ### Three long parcels
 
@@ -990,7 +990,7 @@ All round you, as far as the marsh goes, there are frogs, and every one of them 
 *Look into it.* *Hidden: seen after “Where nobody is singing”.*
 
 - *Before that:* Black water, and beyond it more of the same.
-- It is twenty paces across and perfectly round, and there is black marsh on every side of it, coming up to the edge and no further. Nothing holds it back that you can see. It seems to have been asked.
+- It is twenty paces across and perfectly round, and there is black marsh on every side of it, coming up to the edge and no further. Nothing holds it back that you can see. You put a finger in on either side, and one of them comes out brown.
 - *After “The sky of some other day”:* It is evening in there today, and there are swifts. In the marsh it is not evening, and there has never been a swift.
 
 **The sky of some other day** (after “Where nobody is singing”, only once)
@@ -1002,7 +1002,7 @@ Over the marsh there is mist, as there always is. In the pool there is blue. You
    - The string has gone. The patched one gets smaller and smaller, and the head stands still, and looks up. For a moment it is looking at you.
    - *If it goes wrong:* You stood up, and the water shook. When it is flat again it shows you mist. Sit down.
 
-*At the end:* Whose day that was, you do not find out, or when. But it was a good one. It has not been used up.
+*At the end:* Whose day that was, you do not find out, or when. When you stand up the back of your neck is warm, as it is after a day in the sun.
 
 *Gives:* a little insight into the Dao of Water.
 
@@ -1017,7 +1017,7 @@ There is a healer in Bittersweet Vale who asks every traveller for one flask of 
 
 *Kept:* a flask of clear water, for the healer of Bittersweet Vale.
 
-*It is good for something:* shown to redDust:bittersweetVale.geng: She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands quite still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.
+*It is good for something:* shown to redDust:bittersweetVale.geng: She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.
 
 ### Nine flat stones
 
@@ -1025,7 +1025,7 @@ There is a healer in Bittersweet Vale who asks every traveller for one flask of 
 
 - Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.
 - *Once you have brought out what you kept from “One flask, before it is light”:* On the ninth stone stands an empty flask. It has a label, in the hand of somebody who writes a great many labels: “The same again, please, if anybody is going. It need not be soon. Geng, Bittersweet Vale.” / Nobody has ever sat on the ninth, so it was a good place to put it.
-- *Sitting here:* You sit where eight sorts of people have sat, and none of them has left anything behind, not so much as a name. It is very quiet of them.
+- *Sitting here:* The stone has been worn to fit somebody rather broader than you. Nobody has left anything behind here, not so much as a name.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1199,7 +1199,7 @@ The jar is full. It has to be full on the other side as well. Big Tooth holds th
 
 *Kept:* a name that children gave you: Not Too Bad.
 
-*It is good for something:* used at blackwindMarsh:stakeField.hut: There is chalk on the sill. You look at the wall for some time. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.
+*It is good for something:* used at blackwindMarsh:stakeField.hut: There is chalk on the sill. You look at the wall, and put the chalk down again. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.
 
 ### Chives
 
@@ -1240,8 +1240,8 @@ A shrine and a rope ferry, 5 buildings. Anyone from Qi Refining.
 
 The eldest ferryman. He keeps the ropes. *06:00 to 22:00.*
 
-- *First:* Wherever you are going, it is on the other side. That is all that I have ever found out about it.
-- *After “A knot for somebody”:* I looked at your knot this morning. It is holding. Whether they are, I cannot tell you from here.
+- *First:* Sit in the middle, and keep your hands inside. If the rope creaks, let it creak. If I creak, that is the knee.
+- *After “A knot for somebody”:* I looked at your knot this morning. It is holding. I would have tied it lower down, but it is holding.
 - **Ask why Mu Chengfeng has no rope.** He was here one winter. The Ferryman of the Black Water, they call him. I made him a rope, and he gave it back. He said that it was too early, or else too late. I did not like to ask which of the two.
 - **Ask about the carved serpent.** My people leave milk for it. Eight went up to be dragons, and send us floods. One of them stayed here and minded the eels. You tell me whom you would give milk to.
 
@@ -1262,7 +1262,7 @@ For whom?
 
 He pulls, and does not talk while he does it. *05:00 to 21:00.*
 
-- *First:* Get in, or stay out. The boat does not mind. It is the bit in between that is wet.
+- *First:* In or out. Mind the duck.
 - *After “Count who gets out”:* You did not talk. My wife came to look at you, because I had told her that somebody did not talk.
 
 **Count who gets out** (06:00 to 20:00, once a day)
@@ -1331,7 +1331,7 @@ At night the ferry goes over once in each hour, whether anybody has called or no
 
 *Sit down.*
 
-- A saucer of milk stands on it. Something has been at it, and it was not a cat, for the saucer is still in one piece, and a cat would have moved it.
+- A saucer of milk stands on it. Something has been at it, and it was not a cat. The wet goes off down the step in one long line, without any feet.
 - *Sitting here:* The rope creaks as the boat goes over, and creaks as it comes back. You breathe with it, and the river goes by underneath.
 
 Owner: [ ] yes  [ ] changes:
@@ -1368,7 +1368,7 @@ He makes kites, in a land without any wind. *15:00 to 21:00, comes one day in 2.
 *Stand among them.*
 
 - They lie flat and point to the north, like the hair of somebody who has been told to look nice. You wet a finger and hold it up. It gets cold on no side at all.
-- *Sitting here:* You sit with your back to the south. Nothing happens, for some time, with great determination.
+- *Sitting here:* You sit with your back to the south. After a while you turn up your collar. There is no wind at all. You leave it up.
 
 **Today’s wind** (17:00 to 20:00, only once)
 
@@ -1707,11 +1707,11 @@ Across the water stands Lampwick with all its lamps lit. Lampwick is also behind
 She brings his coat, and stays. *20:00 to 05:00.*
 
 - *First:* He tells people that it is for his knees. I tell them that I am here for his coat. We have never once asked each other.
-- *After “Third from the bridge”:* He talks about her now. She sang flat, did you know? I had thought that I was making that up.
+- *After “Third from the bridge”:* He talks about her now. She sang flat, did you know? I thought I had made that up.
 
 **Third from the bridge** (from Core Formation, 20:00 to 04:00, after “One window short”, only once)
 
-“My mother rowed out to look at it, when I was nineteen,” says Wei Huilan. “Every night since then he has left a lamp in our window, so that she can find the house. And over there it is always dark. He thinks that it means something. So do I. We do not think the same thing.”
+“My mother rowed out to look at it, when I was eight,” says Wei Huilan. “Every night since then he has left a lamp in our window, so that she can find the house. And over there it is always dark. He thinks that it means something. So do I. We do not think the same thing.”
 
 Neither of them has ever dared to try anything. You are not family.
    - **Put out the lamp at home.** Huilan goes back and does it. Now both towns have a dark window, third from the bridge. “So,” says the old man. “She has not lost her way. She has only moved.” They walk home, arguing about soup.
@@ -1725,7 +1725,7 @@ Neither of them has ever dared to try anything. You are not family.
 *Sit down.*
 
 - It has two dips in it, one deep and one beginning.
-- *Sitting here:* The lamps over there are quite steady. A lamp in water ought to shake a little. You decide not to follow that thought to the end of it tonight.
+- *Sitting here:* The lamps over there are quite steady. A lamp in water ought to shake a little. You throw in a pebble, and they do not.
 
 ### The other town
 

@@ -4,6 +4,7 @@
 //
 //   node scripts/spots-to-read.mjs            every land that has a file
 //   node scripts/spots-to-read.mjs redDust    only that one
+//   node scripts/spots-to-read.mjs rooms      what the things in ordinary buildings answer (src/steam/rooms/uses.ts)
 //
 // It never writes over an answer: a page with a tick or a written change in it is left as it is. The page of the two first
 // lands' activities (TWO-LANDS-TO-READ.md) is tasks-to-read.mjs's, and is not touched here.
@@ -15,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'docs/world-plan/read';
 
 /** An answer is a tick anywhere, or anything written after "changes:". */
-export const answered = (page) => /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|Whole land):.*changes:[^\S\n]*\S/m.test(page.replace(/\r/g, ''));
+export const answered = (page) => /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|Whole land|All of them):.*changes:[^\S\n]*\S/m.test(page.replace(/\r/g, ''));
 
 const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
 const hours = (h) => `${clock(h[0])} to ${clock(h[1])}`;
@@ -141,11 +142,49 @@ export function landPage({ title, spots, tasks, places, words, names }) {
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
 }
 
+const ACTS = {
+  market: 'the town’s market', restaurant: 'the town’s kitchen', teahouse: 'the town’s teahouse', auction: 'the town’s auction', board: 'the request board', union: 'the trade union', merchant: 'the travelling merchant',
+  feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled',
+};
+/** The page of what the things in ordinary buildings answer, one kind of building after another. */
+export function roomsPage(kinds) {
+  const when = (l) => [l.known ? `once this town has known you for ${l.known} days` : '', l.hours ? hours(l.hours) : '', l.seasons ? `in ${l.seasons.join(' and ')}` : ''].filter(Boolean).join(', ');
+  const act = (a) => {
+    const named = (x) => (a.label ? `**${a.label}:** ${x}` : capital(x));
+    if (a.is === 'sit') return [`- ${named(`you sit down and cultivate. ${a.says}`)}`];
+    if (a.is === 'bench') return [`- ${named(`the page of ${a.craft}`)}`];
+    if (a.is === 'books') return [`- ${named(a.book ? 'opens one of the game’s own books' : 'opens a shelf of the game’s own books')}`];
+    if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
+    return [`- ${named(ACTS[a.is])}`];
+  };
+  const out = [
+    '# The insides of ordinary buildings: to read', '',
+    `${kinds.length} kinds of building, in every town and village. One page serves every inn, and which of its lines is said goes by the house and the week. These are drafts: none of it is in the game until you say yes.`, '',
+    'At each kind write an x in `yes`, or what you want different after `changes:`. A kind left blank stays out. If you like all of them, tick only the line below.', '',
+    'All of them: [ ] yes  [ ] changes:', '',
+  ];
+  for (const k of kinds) {
+    out.push(`## ${k.name}`, '');
+    for (const x of k.things) {
+      out.push(`### ${x.name}`, '', `*${dot(x.use)}*`, '');
+      if (x.leave) out.push(`- *Until the town has known you for ${x.leave.days} days:* ${x.leave.not}`);
+      for (const l of x.says) { const c = when(l); out.push(`- ${c ? `*${capital(c)}:* ` : ''}${l.says}`); }
+      out.push('');
+      if (x.does?.length) out.push('*You can:*', '', ...x.does.flatMap(act), '');
+    }
+    if (k.stories?.length) out.push('### Small stories', '', 'One house in twelve has one, told at its door to somebody the town knows.', '', ...k.stories.map((x) => `- ${x}`), '');
+    out.push('Owner: [ ] yes  [ ] changes:', '');
+  }
+  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { readDrafts } = await import('./ship-spots.mjs');
   const { morePlaces } = await import('./check-world.mjs');
   const only = process.argv.slice(2);
-  const [drafts, , { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES }, { REGIONS }, { SECTS, SECT_RANKS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/combat.ts', 'src/data/sects.ts']);
+  /** A file that is no land's own (lands/towns.ts) says at each place which land it is in. */
+  const MANY = { towns: 'The towns and villages' };
+  const [drafts, , { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES }, { REGIONS }, { SECTS, SECT_RANKS }, { ROOM_KINDS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/combat.ts', 'src/data/sects.ts', 'src/steam/rooms/uses.ts']);
   const json = (f) => JSON.parse(readFileSync(join(ROOT, 'shared/world', f), 'utf8'));
   const more = morePlaces();
   const places = [...json('places.json').places, ...more], words = { ...Object.fromEntries(more.filter((p) => p.name).map((p) => [p.id, { name: p.name }])), ...json('places-words.json').words };
@@ -157,9 +196,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const file = `${OUT}/${d.land}.md`;
     if (d.broken.length) { left++; console.error(`${d.land} was not written: ${d.broken.map((x) => x.split('\n')[0]).join('; ')}`); continue; }
     if (existsSync(join(ROOT, file)) && answered(readFileSync(join(ROOT, file), 'utf8'))) { left++; console.error(`${file} has answers in it, and was left as it is.`); continue; }
-    const page = landPage({ title: REGIONS.find((r) => r.id === d.land)?.name ?? d.land, spots: d.spots, tasks: d.tasks, places, words, names });
+    const inLand = MANY[d.land] ? Object.fromEntries(d.spots.map(({ id }) => [id, { size: `In ${small(REGIONS.find((r) => r.id === id.split(':')[0])?.name ?? id)}`, ...words[id] }])) : {};
+    const page = landPage({ title: REGIONS.find((r) => r.id === d.land)?.name ?? MANY[d.land] ?? d.land, spots: d.spots, tasks: d.tasks, places, words: { ...words, ...inLand }, names });
     writeFileSync(join(ROOT, file), page);
     console.log(`${file}: ${d.spots.length} places, ${d.tasks.length} things to do, ${page.split(/\s+/).length} words`);
+  }
+  if (!only.length || only.includes('rooms')) {
+    const file = `${OUT}/rooms.md`;
+    if (existsSync(join(ROOT, file)) && answered(readFileSync(join(ROOT, file), 'utf8'))) { left++; console.error(`${file} has answers in it, and was left as it is.`); }
+    else { const page = roomsPage(ROOM_KINDS); writeFileSync(join(ROOT, file), page); console.log(`${file}: ${ROOM_KINDS.length} kinds of building, ${page.split(/\s+/).length} words`); }
   }
   process.exit(left ? 1 : 0);
 }

@@ -1,0 +1,1451 @@
+{
+  "_": "The districts of the seven sects (docs/world-plan/sects.md): where each stands, how far it reaches (metres), who may go in, and the buildings it wants. `needs`: buildings with no model in art/models/steam/kit yet (all of them are drawn in art/blender/steamkit/lampsect.py). Positions are from sects.md and the rough ground: measure before laying out. The people and things are src/steam/spots/lands/sects.ts, what is done there is src/steam/tasks/lands/sects.ts.",
+  "sects": [
+    {
+      "sect": "azureCloud",
+      "name": "Azure Cloud Sword Sect",
+      "seat": [624, 640],
+      "stands": true,
+      "note": "The buildings stand already (FoothillsSect.cs). Only pastHeadsHall and seclusionHouse are new; two guest houses are added at the gate."
+    },
+    {
+      "sect": "hundredPills",
+      "name": "Hundred Pills Valley",
+      "seat": [6333, -1614],
+      "stands": false
+    },
+    {
+      "sect": "myriadBeast",
+      "name": "Myriad Beast Mountain",
+      "seat": [4632, -5157],
+      "stands": false
+    },
+    {
+      "sect": "heavenlyThunder",
+      "name": "Heavenly Thunder Monastery",
+      "seat": [4150, 2960],
+      "stands": false
+    },
+    {
+      "sect": "nineStar",
+      "name": "Nine Star Formation Pavilion",
+      "seat": [-2710, 2316],
+      "stands": false
+    },
+    {
+      "sect": "bloodMoon",
+      "name": "Blood Moon Palace",
+      "seat": [-2500, -3290],
+      "stands": false
+    },
+    {
+      "sect": "returningLamp",
+      "name": "Returning Lamp Soul Sect",
+      "seat": [-3550, 2560],
+      "stands": false,
+      "note": "Visited, not joined. src/data/sects.ts has no entry for it, so nothing may ask { sect: returningLamp }. Its approved people and words are src/steam/lore/lamp.ts."
+    }
+  ],
+  "places": [
+    {
+      "id": "azureFoothills:azureGate",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "The Foot of the Stair",
+      "at": [624, 640],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "mountainGate": 1,
+        "sectHallSide": 3,
+        "sectPavilion": 2,
+        "azureGuestHouse": 2,
+        "errandBoard": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "bed"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureShelves",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "The Three Shelves",
+      "at": [712, 782],
+      "reach": 130,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "sectHall": 2,
+        "sectHallSide": 8,
+        "sectDorm": 28,
+        "sectPavilion": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureInner",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "The Inner Court",
+      "at": [815, 985],
+      "reach": 80,
+      "opens": "anyone by day; desks for Inner Disciples",
+      "buildings": {
+        "innerGate": 1,
+        "sectHall": 3,
+        "sectHallSide": 10,
+        "sectDorm": 8,
+        "scriptureTower": 3
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureSword",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "Sword Peak",
+      "at": [1110, 1330],
+      "reach": 55,
+      "opens": "anyone behind the rope; lessons for Inner Disciples",
+      "buildings": {
+        "swordStone": 1,
+        "sectHallSideGreen": 5,
+        "sectPavilion": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureCrafts",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "Artifact Peak and Its Bridges",
+      "at": [688, 1088],
+      "reach": 55,
+      "opens": "anyone",
+      "buildings": {
+        "artifactForge": 1,
+        "sectHallSide": 4,
+        "sectPavilion": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureTrial",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "Trial Peak",
+      "at": [1040, 976],
+      "reach": 50,
+      "opens": "anyone",
+      "buildings": {
+        "trialRing": 1,
+        "sectHallSide": 3,
+        "sectPavilion": 2,
+        "rankStone": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "doctor"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureSupreme",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "Supreme Peak",
+      "at": [928, 1216],
+      "reach": 80,
+      "opens": "the terrace for anyone; the inner halls for Core Disciples",
+      "buildings": {
+        "supremeHall": 1,
+        "summitHall": 4,
+        "summitPavilion": 6,
+        "spanGate": 2,
+        "pastHeadsHall": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureSpur",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "The Abandoned Spur",
+      "at": [464, 1344],
+      "reach": 45,
+      "opens": "anyone who finds it",
+      "buildings": {
+        "ruinHall": 2,
+        "ruinHut": 3
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "azureFoothills:azureSeclusion",
+      "sect": "azureCloud",
+      "land": "azureFoothills",
+      "name": "The Seclusion Terrace",
+      "at": [1240, 1165],
+      "reach": 50,
+      "opens": "the path for anyone; a house for Core Disciples",
+      "buildings": {
+        "seclusionHouse": 4,
+        "seclusionHouseSealed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillGate",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Buyers’ Yard",
+      "at": [6180, -1700],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "pillValleyGate": 1,
+        "pillMarketHall": 1,
+        "pillWeighingHouse": 1,
+        "hmMirageHall": 1,
+        "hmMirageLongHouse": 1,
+        "countryBarn": 1,
+        "watchTower": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "market"
+        },
+        {
+          "service": "bed"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillSick",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Sick House",
+      "at": [6232, -1782],
+      "reach": 30,
+      "opens": "anyone",
+      "buildings": {
+        "pillSickHouse": 1,
+        "herbTrays": 3,
+        "wardWell": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "doctor"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillOuter",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Outer Court",
+      "at": [6320, -1900],
+      "reach": 70,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "sectHall": 2,
+        "sectHallSide": 6,
+        "sectDorm": 12,
+        "wardWell": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillFurnaces",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Thousand Furnaces",
+      "at": [6333, -1614],
+      "reach": 75,
+      "opens": "anyone as far as the yard; the tower for Outer Disciples, its third floor for Core Disciples",
+      "buildings": {
+        "sectHall": 1,
+        "alchemyFurnace": 1,
+        "pillCourt": 1,
+        "pillFurnaceHouseA": 4,
+        "pillFurnaceHouseB": 4,
+        "pillFurnaceTower": 1,
+        "pillAshHouse": 1,
+        "pillFuelStack": 6,
+        "pillAshBarrow": 3,
+        "pillYardFurnace": 4
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillTerrace",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Herb Terraces",
+      "at": [6440, -1570],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "pillDryingHouse": 4,
+        "pillShadeHouse": 4,
+        "sectHallSide": 1,
+        "pillTerraceA": 4,
+        "pillTerraceB": 3,
+        "pillDryingRack": 8,
+        "plantingBed": 6,
+        "hmMirageHouseA": 2,
+        "hmMirageShed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillTesting",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Testing Court",
+      "at": [6560, -1745],
+      "reach": 45,
+      "opens": "Inner Disciples; the bench outside for anyone",
+      "buildings": {
+        "pillTestingHall": 1,
+        "sectHallSide": 2,
+        "sectDorm": 8,
+        "scriptureTower": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillElders",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Elders’ Court",
+      "at": [6450, -1700],
+      "reach": 40,
+      "opens": "Core Disciples; the wall of bottles for anyone",
+      "buildings": {
+        "sectHall": 1,
+        "sectHallSide": 3,
+        "summitPavilion": 1,
+        "wardShrine": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "emberWastes:pillVault",
+      "sect": "hundredPills",
+      "land": "emberWastes",
+      "name": "The Flame Vault",
+      "at": [6330, -1470],
+      "reach": 30,
+      "opens": "the gate for anyone; the vault for Elders",
+      "buildings": {
+        "pillFlameVault": 1,
+        "pillFlameGate": 1,
+        "hmMirageCottage": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastGate",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Trade Yard",
+      "at": [4632, -4900],
+      "reach": 55,
+      "opens": "anyone",
+      "buildings": {
+        "beastMountainGate": 1,
+        "stockadeWall": 8,
+        "beastCoreMarket": 1,
+        "hmJungleHall": 1,
+        "hmJungleLongHouse": 1,
+        "hmJungleBarn": 1,
+        "stockadeTower": 2,
+        "beastHideFrame": 3
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "market"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastCamp",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Camp on Stilts",
+      "at": [4480, -5050],
+      "reach": 65,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "stiltHouseA": 7,
+        "stiltHouseB": 6,
+        "sectHallGreen": 2,
+        "hmJungleLongHouse": 3,
+        "sectHallSideGreen": 2,
+        "beastFireBasket": 12
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastKennels",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Kennels",
+      "at": [4632, -5157],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "sectHallGreen": 1,
+        "beastYard": 5,
+        "beastPen": 4,
+        "beastKennels": 6,
+        "beastBirdLoft": 2,
+        "beastAviary": 1,
+        "hmJungleBarn": 2,
+        "hmJungleShed": 2,
+        "hmJungleHouseA": 3,
+        "beastHayRack": 4,
+        "beastLogTrough": 6
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastTrack",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Rings and the Track",
+      "at": [4395, -5300],
+      "reach": 75,
+      "opens": "anyone",
+      "buildings": {
+        "beastTamingRing": 1,
+        "beastTrialPen": 1,
+        "beastTrackStand": 1,
+        "beastPen": 2,
+        "beastInfirmary": 1,
+        "hmJungleShed": 1,
+        "sectPavilionGreen": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastJars",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Jar Halls",
+      "at": [4870, -5230],
+      "reach": 45,
+      "opens": "the yard for anyone; the halls for Inner Disciples",
+      "buildings": {
+        "bambooGate": 1,
+        "beastJarHall": 3,
+        "beastSerpentHouse": 1,
+        "hmJungleDeepHouse": 2,
+        "hmJungleHouseB": 2,
+        "reedShrine": 1,
+        "beastGuJar": 6
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastTrees",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Houses in the Trees",
+      "at": [4755, -5400],
+      "reach": 60,
+      "opens": "the ground for anyone; the ladders for Inner Disciples",
+      "buildings": {
+        "beastTreeHouse": 9,
+        "motherTree": 1,
+        "scriptureTowerGreen": 1,
+        "sectPavilionGreen": 2,
+        "sectHallSideGreen": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastHead",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Head’s Court",
+      "at": [4650, -5230],
+      "reach": 35,
+      "opens": "Core Disciples; the skull for anyone",
+      "buildings": {
+        "sectHallGreen": 1,
+        "sectHallSideGreen": 3,
+        "beastIdol": 2,
+        "reedShrine": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "venomJungle:beastPerch",
+      "sect": "myriadBeast",
+      "land": "venomJungle",
+      "name": "The Dragon Perch",
+      "at": [4340, -4800],
+      "reach": 30,
+      "opens": "anyone may climb by day; the night for Elders",
+      "buildings": {
+        "perchA": 1,
+        "perchB": 1,
+        "beastDragonNest": 1,
+        "beastPerchWatch": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderFoot",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Foot of the Nine Hundred",
+      "at": [3760, 2390],
+      "reach": 50,
+      "opens": "anyone",
+      "buildings": {
+        "thunderStairGate": 1,
+        "hmFrostHall": 1,
+        "hmFrostLongHouse": 1,
+        "hmFrostTallHouse": 1,
+        "hmFrostShed": 2,
+        "hmFrostHouseA": 1,
+        "hmFrostHouseB": 1,
+        "thunderStairBell": 9
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "bed"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderCells",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Novices’ Court",
+      "at": [3900, 2480],
+      "reach": 55,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "thunderCellHouse": 9,
+        "thunderSilentCells": 1,
+        "sectHall": 1,
+        "sectHallSide": 4,
+        "hmFrostShed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderIron",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Iron Hall",
+      "at": [4060, 2560],
+      "reach": 50,
+      "opens": "anyone may watch; the weights for whoever can lift them",
+      "buildings": {
+        "thunderIronHall": 1,
+        "thunderWeightHouse": 1,
+        "thunderColdPool": 1,
+        "thunderRoofedYard": 1,
+        "thunderPostShed": 1,
+        "thunderCellHouse": 2,
+        "thunderStrikingPost": 12,
+        "thunderStoneLocks": 2,
+        "hmFrostShed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderBells",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Bell Quarter",
+      "at": [4110, 2940],
+      "reach": 70,
+      "opens": "anyone",
+      "buildings": {
+        "bellTemple": 1,
+        "thunderChantHall": 1,
+        "starTerrace": 2,
+        "thunderBellFoundry": 1,
+        "sectHallSide": 2,
+        "thunderBellHouse": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderGarden",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Monks’ Garden",
+      "at": [4180, 2680],
+      "reach": 50,
+      "opens": "the garden for anyone; the quiet houses for Inner Disciples",
+      "buildings": {
+        "thunderCellHouse": 7,
+        "scriptureTower": 1,
+        "sectHallSide": 2,
+        "icePavilion": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderAbbot",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Abbot’s Court",
+      "at": [4235, 2760],
+      "reach": 35,
+      "opens": "the porch for anyone; the hall for Core Disciples",
+      "buildings": {
+        "sectHall": 1,
+        "sectHallSide": 3,
+        "summitPavilion": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "frostpeak:thunderRods",
+      "sect": "heavenlyThunder",
+      "land": "frostpeak",
+      "name": "The Rod Terrace",
+      "at": [4330, 3060],
+      "reach": 30,
+      "opens": "Core Disciples; the shelter for anyone",
+      "buildings": {
+        "thunderRodTerrace": 1,
+        "hmFrostCottage": 1,
+        "thunderStormWatch": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starGate",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Four Gates",
+      "at": [-2230, 3180],
+      "reach": 45,
+      "opens": "anyone who picks the right one",
+      "buildings": {
+        "starGateFalse": 3,
+        "starGate": 1,
+        "starGateHouse": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starTerraces",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Pavilion Terraces",
+      "at": [-2710, 2316],
+      "reach": 45,
+      "opens": "anyone",
+      "buildings": {
+        "soulPavilion": 1,
+        "starTerrace": 1,
+        "starTower": 1,
+        "instrumentHouse": 1,
+        "chartHall": 1,
+        "sectHallSide": 1,
+        "summitPavilion": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starCourt",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Disciples’ Court",
+      "at": [-2050, 3000],
+      "reach": 65,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "sectDorm": 10,
+        "sectHall": 1,
+        "sectHallSide": 5
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starGarden",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Garden of Seventy Gates",
+      "at": [-2300, 2890],
+      "reach": 60,
+      "opens": "anyone; the heart for Core Disciples",
+      "buildings": {
+        "starHedge": 24,
+        "starHedgeCorner": 12,
+        "starHedgeEnd": 8,
+        "starHedgeGate": 10,
+        "heartPavilion": 1,
+        "summitPavilion": 5,
+        "hmSoulCottage": 1,
+        "hmSoulShed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starWorks",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Array Works",
+      "at": [-1850, 3180],
+      "reach": 50,
+      "opens": "the yard for anyone; the benches for Inner Disciples",
+      "buildings": {
+        "starFlagHouse": 1,
+        "starDiscFoundry": 1,
+        "starPuppetHouse": 1,
+        "hmSoulHouseA": 2,
+        "hmSoulShed": 1,
+        "starTestGround": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starLibrary",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Library Court",
+      "at": [-1890, 2900],
+      "reach": 40,
+      "opens": "the desk for anyone; the shelves for Inner Disciples",
+      "buildings": {
+        "scriptureTower": 1,
+        "sectHall": 1,
+        "sectDorm": 3,
+        "sectPavilion": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:starMaster",
+      "sect": "nineStar",
+      "land": "soulValley",
+      "name": "The Master’s Tower",
+      "at": [-2690, 2395],
+      "reach": 25,
+      "opens": "the door for anyone",
+      "buildings": {
+        "masterTower": 1,
+        "hmSoulTallHouse": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonGate",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Gate over the Water",
+      "at": [-2500, -3130],
+      "reach": 50,
+      "opens": "anyone",
+      "buildings": {
+        "bloodGate": 1,
+        "causewayHouse": 2,
+        "watchTower": 2,
+        "hmFensHall": 1,
+        "hmFensHouseA": 1,
+        "captivesDock": 1,
+        "landingStage": 1,
+        "boardwalkRedLamp": 8
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "ferry"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonIsland",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Palace Island",
+      "at": [-2500, -3290],
+      "reach": 60,
+      "opens": "the stage for anyone; the hall for Outer Disciples",
+      "buildings": {
+        "bloodHall": 1,
+        "bloodTower": 6,
+        "bloodStage": 1,
+        "bloodLongHall": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonPiles",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Outer Quarter",
+      "at": [-2740, -3270],
+      "reach": 70,
+      "opens": "anyone by day; beds for Servants",
+      "buildings": {
+        "stiltHouseA": 8,
+        "stiltHouseB": 6,
+        "reedmoorPavilion": 2,
+        "bloodLongHall": 2,
+        "bloodWorkshop": 1,
+        "hmFensShed": 3,
+        "boardwalkRed": 12
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "teahouse"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonPool",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Crimson Pool",
+      "at": [-2740, -3470],
+      "reach": 40,
+      "opens": "Inner Disciples; the shrine for anyone",
+      "buildings": {
+        "poolHouse": 1,
+        "stiltHouseA": 3,
+        "bloodCell": 3,
+        "hmFensHouseB": 2,
+        "bloodShrine": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonTower",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Soul Tower",
+      "at": [-2260, -3430],
+      "reach": 40,
+      "opens": "two floors for anyone; the third for Inner Disciples, the top for Elders",
+      "buildings": {
+        "soulTower": 1,
+        "lanternHall": 1,
+        "bindingWorkshop": 1,
+        "hmFensHouseA": 2,
+        "hmFensShed": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonDuel",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Duel Ground",
+      "at": [-2240, -3230],
+      "reach": 40,
+      "opens": "anyone",
+      "buildings": {
+        "bloodStage": 1,
+        "duelStand": 2,
+        "hmFensHouseB": 1,
+        "hmFensLongHouse": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "doctor"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonInner",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Inner Court",
+      "at": [-2370, -3500],
+      "reach": 45,
+      "opens": "Inner Disciples",
+      "buildings": {
+        "bloodTower": 1,
+        "bloodResidence": 6,
+        "bloodCell": 2,
+        "reedmoorPavilion": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "blackwindMarsh:moonCourt",
+      "sect": "bloodMoon",
+      "land": "blackwindMarsh",
+      "name": "The Court of the Head",
+      "at": [-2490, -3560],
+      "reach": 40,
+      "opens": "Core Disciples; the garden for anyone at night",
+      "buildings": {
+        "bloodHall": 1,
+        "bloodResidence": 2,
+        "hmFensDeepHouse": 1,
+        "bloodShrine": 1,
+        "stillPool": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampRoad",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Lamp Road",
+      "at": [-3200, 2200],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "lampGate": 1,
+        "hmSoulHall": 1,
+        "mournersInn": 1,
+        "hmSoulShopLow": 1,
+        "hmSoulShopTall": 1,
+        "hmSoulBarn": 1,
+        "hmSoulCottage": 4,
+        "hmSoulHouseA": 3,
+        "wardShrine": 1,
+        "lampRoadUnlit": 14
+      },
+      "needs": [
+        "lampGate",
+        "mournersInn",
+        "lampRoadUnlit"
+      ],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        },
+        {
+          "service": "bed"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampOuter",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Outer Court of the Lamp",
+      "at": [-3480, 2310],
+      "reach": 110,
+      "opens": "anyone",
+      "buildings": {
+        "sectDorm": 18,
+        "sectHall": 2,
+        "soulLecture": 1,
+        "lampBath": 1,
+        "sectHallSide": 11,
+        "wardWell": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampNames",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Court of Names",
+      "at": [-3550, 2560],
+      "reach": 55,
+      "opens": "anyone",
+      "buildings": {
+        "lampNameHall": 1,
+        "lampGalleryA": 1,
+        "lampGalleryB": 3,
+        "needleBell": 1,
+        "sectHallSide": 1,
+        "wardShrine": 2,
+        "lampStele": 9
+      },
+      "needs": [
+        "lampNameHall",
+        "lampGalleryA",
+        "lampGalleryB",
+        "lampStele"
+      ],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampInner",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Inner Court of the Lamp",
+      "at": [-3750, 2525],
+      "reach": 75,
+      "opens": "Core Formation",
+      "buildings": {
+        "sectDorm": 14,
+        "soulLecture": 1,
+        "dreamHall": 1,
+        "quietCell": 6,
+        "scriptureTower": 1,
+        "sectHallSide": 3
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampCraft",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Lampwrights’ Quarter",
+      "at": [-3325, 2525],
+      "reach": 60,
+      "opens": "anyone",
+      "buildings": {
+        "incenseHouse": 1,
+        "lampFoundry": 1,
+        "lampPaperHouse": 1,
+        "lampPuppetHouse": 1,
+        "lampEnchantHouse": 1,
+        "lampDryShed": 4,
+        "hmSoulHouseB": 5,
+        "hmSoulShed": 1
+      },
+      "needs": [
+        "incenseHouse"
+      ],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampOrchids",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Orchid Terraces",
+      "at": [-3740, 1785],
+      "reach": 80,
+      "opens": "anyone",
+      "buildings": {
+        "hmSoulHall": 1,
+        "orchidShade": 4,
+        "hmSoulCottage": 4,
+        "hmSoulHouseA": 3,
+        "hmSoulHouseB": 3,
+        "waterMill": 1,
+        "hmSoulBarn": 1
+      },
+      "needs": [
+        "orchidShade"
+      ],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampMirror",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Trial Ground",
+      "at": [-3560, 2725],
+      "reach": 55,
+      "opens": "Core Formation",
+      "buildings": {
+        "trialRing": 1,
+        "mirrorHall": 1,
+        "quietCell": 4,
+        "lampStand": 1,
+        "hmSoulHouseD": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampNeedles",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Needle Court",
+      "at": [-3325, 2825],
+      "reach": 80,
+      "opens": "Nascent Soul",
+      "buildings": {
+        "needleHouse": 10,
+        "needleLookout": 4,
+        "lampCouncil": 1,
+        "needleBell": 1,
+        "lampChainHead": 8
+      },
+      "needs": [
+        "needleHouse",
+        "lampChainHead"
+      ],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampHead",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Court of the Great Lamp",
+      "at": [-3400, 2760],
+      "reach": 40,
+      "opens": "anyone at eight in the evening; Nascent Soul otherwise",
+      "buildings": {
+        "lampCouncil": 1,
+        "hmSoulTallHouse": 1,
+        "founderShrine": 1,
+        "sectHallSide": 2,
+        "needleLookout": 2
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampWard",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Quiet Ward",
+      "at": [-3660, 2850],
+      "reach": 45,
+      "opens": "the gate for anyone; the ward for Spirit Severing",
+      "buildings": {
+        "sealedHall": 3,
+        "hmSoulCottage": 3,
+        "wardTower": 4
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    },
+    {
+      "id": "soulValley:lampOld",
+      "sect": "returningLamp",
+      "land": "soulValley",
+      "name": "The Old Ground",
+      "at": [-3590, 2050],
+      "reach": 60,
+      "opens": "anyone by day",
+      "buildings": {
+        "ruinHall": 8,
+        "wardShrine": 3,
+        "ruinHut": 1
+      },
+      "needs": [],
+      "realm": 0,
+      "do": [
+        {
+          "service": "talk"
+        }
+      ]
+    }
+  ]
+}

@@ -60,3 +60,10 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - Soul Valley: the last archer is shown the old arrowheads. Nothing hints at whose arrows they are.
 - Keepsakes that were a place, a promise or an animal became things: a lump of clay from your pit, a rope end, a thumb black from the door,
   a curl of iron, two tracings off a map roof, a bitten sleeve for the goat, a few hairs for the grey mare, an end of the red cord.
+
+## The seven sects' own grounds (read/sects.md)
+58 districts, 99 people, 88 things to do.
+- Three buckets and a sieve: Luan Shuigen's grandchildren make it "rain" on him, once. He is yours, so look at it first.
+- New lore to judge: Azure Cloud's abandoned spur was an orphans' house. Hundred Pills Valley keeps 212 bottles for the people its pills killed. The Returning Lamp's shrine holds fourteen coats.
+- Nobody can ask "are you of this sect" of the Returning Lamp until it can be joined.
+- Left out: a lantern on Blood Moon's water with a name from the Weeping Stele (it would hint), the Lamp Well (sects.md says ask first), Nine Star's thirteenth stone, storms.

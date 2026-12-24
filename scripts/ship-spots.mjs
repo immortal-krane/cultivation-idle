@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Writes src/steam/spots/shipped.ts: the new places the owner has said yes to (APPROVED in src/steam/spots/list.ts), with what is
-// done there and the tunes they answer. It is all the game's engine knows of them. Then run
+// done there and the tunes they answer. It is all the game's engine knows of them. And src/steam/rooms/shipped.ts, the kinds of
+// ordinary building they have said yes to (APPROVED_ROOMS there). Then run
 // `npm test -- src/steam/spots/gate.test.ts`.
 //
 //   node scripts/ship-spots.mjs            write it, and say what is missing
@@ -12,6 +13,7 @@ import { createServer } from 'vite';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'src/steam/spots/shipped.ts';
+const ROOMS_OUT = 'src/steam/rooms/shipped.ts';
 
 /** Everything the writers have left, read as the game's own build reads it. */
 export async function readDrafts(files = ['src/steam/spots/list.ts']) {
@@ -39,6 +41,13 @@ export const SHIPPED_FLUTE = '${flute}';
 `;
 };
 
+export const roomText = (rooms) => `// The kinds of building whose words the owner has read: this is all the game's engine knows of them.
+// Written by \`node scripts/ship-spots.mjs\` from uses.ts and the list APPROVED_ROOMS in spots/list.ts. Do not edit it.
+import type { RoomKind } from './types';
+
+export const SHIPPED_ROOMS: RoomKind[] = ${JSON.stringify(rooms, null, 2)};
+`;
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [drafts, list] = await readDrafts();
   const broken = drafts.flatMap((d) => d.broken);
@@ -52,7 +61,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(1);
   }
   for (const x of list.waitsFor(all)) console.log(`note: ${x}`);
-  if (!process.argv.includes('--check')) writeFileSync(join(ROOT, OUT), text(ship));
-  console.log(`${process.argv.includes('--check') ? 'would ship' : `${OUT}:`} ${ship.spots.length} of ${all.spots.length} places, ${ship.tasks.length} activities, ${ship.tunes.length} tunes`);
+  const rooms = list.approvedRooms();
+  if (!process.argv.includes('--check')) { writeFileSync(join(ROOT, OUT), text(ship)); writeFileSync(join(ROOT, ROOMS_OUT), roomText(rooms)); }
+  console.log(`${process.argv.includes('--check') ? 'would ship' : `${OUT}:`} ${ship.spots.length} of ${all.spots.length} places, ${ship.tasks.length} activities, ${ship.tunes.length} tunes, ${rooms.length} kinds of building`);
   process.exit(0);
 }

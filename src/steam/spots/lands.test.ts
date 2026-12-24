@@ -39,7 +39,8 @@ afterEach(() => { for (const id of added.splice(0)) TASK_BY_ID.delete(id); vi.us
 afterAll(() => vi.useRealTimers());
 
 it('there are lands to read, or none is written yet', () => {
-  expect(drafts.every((d) => w.places.some((p) => p.land === d.land)), drafts.map((d) => d.land).join()).toBe(true);
+  // A file of many lands (towns.ts) has only places that are somewhere.
+  expect(drafts.every((d) => w.places.some((p) => p.land === d.land || d.spots.some((x) => x.id === p.id))), drafts.map((d) => d.land).join()).toBe(true);
 });
 
 it('the tunes for the flute have no fault', () => {
@@ -57,7 +58,7 @@ describe.each(drafts.map((d) => [d.land, d] as const))('%s', (land, d) => {
   });
   if (d.tasks.length) {
     it.each(d.tasks.map((t) => [t.id, t] as const))(`${land}: %s can be done from start to end, every way`, (_, t) => {
-      expect(placeOf(t.id)).toContain(land);
+      expect(placeOf(t.id)).toContain(t.land);
       playEveryWay(t);
     }, 30_000);
   }

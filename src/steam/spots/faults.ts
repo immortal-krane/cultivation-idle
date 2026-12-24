@@ -24,7 +24,8 @@ import type { Ask, Line, Service, Spot, SpotPerson, SpotThing } from './types';
 
 /** What only files outside src know: shared/world, and the figures the builder has (scripts/check-world.mjs, loadKnown). */
 export interface World {
-  places: { id: string; land: string; realm: number; do: { service: string; of?: string }[] }[];
+  /** `from`: the file beside places.json that names it (scripts/check-world.mjs, morePlaces). */
+  places: { id: string; land: string; realm: number; do: { service: string; of?: string }[]; from?: string }[];
   words: Record<string, { name: string; people?: string }>;
   looks: Set<string>;
   /** Tasks and errands that ship already, by id: an errand has no parts here. */
@@ -105,6 +106,14 @@ export function checkTunes(tunes: Tune[], flute: string, drafts: LandDraft[], wo
   return told;
 }
 
+/** A file that is no land's (lands/towns.ts) has places of many: each land's share of it is looked at as that land's. */
+function shares(d: LandDraft, lands: Set<string>): LandDraft[] {
+  if (lands.has(d.land)) return [d];
+  const of = (id: string) => id.slice(0, Math.max(0, id.indexOf(':')));
+  const all = [...new Set([...d.spots.map((x) => of(x.id)), ...d.tasks.map((t) => of(t.id))])];
+  return all.map((land) => ({ land, spots: d.spots.filter((x) => of(x.id) === land), tasks: d.tasks.filter((t) => of(t.id) === land), broken: [] }));
+}
+
 export function check(drafts: LandDraft[], world: World, only = ''): Map<string, Told> {
   const out = new Map<string, Told>();
   const spots = new Map<string, Spot>(), tasks = new Map(world.tasks);
@@ -125,10 +134,16 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
   const placeNames = new Set([...Object.values(world.words).map((w) => w.name.replace(/^The /, '')), ...SETTLEMENTS.map((x) => x.name)]);
   const soldAnywhere = new Set(SETTLEMENTS.flatMap((x) => marketStock(x).map((e) => e.itemId)));
 
-  for (const d of drafts) {
-    if (only && d.land !== only) continue;
-    const told: Told = { faults: [...d.broken], notes: [], missing: world.places.filter((p) => p.land === d.land && !spots.has(p.id)).map((p) => p.id), idle: d.tasks.flatMap((t) => idle(t).map((k) => `${t.id}: ${k}`)) };
-    out.set(d.land, told);
+  const lands = new Set(world.places.map((p) => p.land));
+  const parts = drafts.filter((d) => !only || d.land === only).flatMap((whole) => {
+    // A land is asked for the places of places.json, and a file of many lands for those of the list that names its own.
+    const from = new Set(whole.spots.map((x) => placeById.get(x.id)?.from));
+    const wanted = world.places.filter((p) => (lands.has(whole.land) ? p.land === whole.land && !p.from : !!p.from && from.has(p.from)));
+    const told: Told = { faults: [...whole.broken], notes: [], missing: wanted.filter((p) => !spots.has(p.id)).map((p) => p.id), idle: whole.tasks.flatMap((t) => idle(t).map((k) => `${t.id}: ${k}`)) };
+    out.set(whole.land, told);
+    return shares(whole, lands).map((d) => ({ d, told }));
+  });
+  for (const { d, told } of parts) {
     const bad = (at: string, why: string) => { told.faults.push(`${at}: ${why}`); };
     const note = (at: string, why: string) => { told.notes.push(`${at}: ${why}`); };
     const town = SETTLEMENT_BY_REGION[d.land];

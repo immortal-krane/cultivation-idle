@@ -1,8 +1,9 @@
 // The page the owner reads of a land's new places (spots-to-read.mjs): every word of a place stands on it, and an answer is kept.
 import { describe, expect, it } from 'vitest';
 import { YARD, YARD_ID, YARD_TASKS } from '../src/steam/spots/invented';
+import { ROOM_KINDS } from '../src/steam/rooms/uses';
 // @ts-expect-error a plain script, run by hand as `node scripts/spots-to-read.mjs`
-import { answered, landPage } from './spots-to-read.mjs';
+import { answered, landPage, roomsPage } from './spots-to-read.mjs';
 
 const land = (tasks = YARD_TASKS, spots = [YARD]): string => landPage({
   title: 'Red Dust', spots, tasks, places: [{ id: YARD_ID }], words: { [YARD_ID]: { name: 'The Invented Yard', size: '1 yard', realm: 'Anyone' } },
@@ -35,6 +36,16 @@ describe('the page of a land for the owner to read', () => {
     for (const t of YARD_TASKS) expect(page.split(`**${t.title}** (`)).toHaveLength(2);
     expect(land([...YARD_TASKS, { ...YARD_TASKS[0], id: `${YARD_ID}.spare`, title: 'A spare one' }])).toContain('### Also here');
     expect(land(YARD_TASKS, [])).toContain('## Not finished yet');
+  });
+
+  it('holds every word of the rooms, and what each thing lets one do', () => {
+    const page = roomsPage(ROOM_KINDS) as string;
+    for (const x of wordsOf(ROOM_KINDS)) expect(page, x).toContain(x);
+    for (const k of ROOM_KINDS) for (const x of [...(k.stories ?? []), ...k.things.flatMap((t) => t.leave?.not ?? [])]) expect(page).toContain(x);
+    expect(page).not.toMatch(/undefined|\[object|NaN/);
+    expect(page.match(/^Owner: \[ \] yes {2}\[ \] changes:$/gm)).toHaveLength(17);
+    expect(answered(page)).toBe(false);
+    expect(answered(page.replace('All of them: [ ] yes  [ ] changes:', 'All of them: [ ] yes  [ ] changes: shorter'))).toBe(true);
   });
 
   it('knows an answer when it sees one', () => {

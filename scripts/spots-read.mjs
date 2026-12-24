@@ -15,17 +15,21 @@ const load = async (file) => (await runnerImport(join(ROOT, file), { root: ROOT,
 const lists = (m) => Object.values(m).filter(Array.isArray).flat().filter((x) => x && typeof x === 'object' && typeof x.id === 'string');
 const names = (dir) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter((n) => n.endsWith('.ts') && !n.endsWith('.test.ts')).map((n) => n.slice(0, -3)) : []);
 
+const LANDS = ['azureFoothills', 'blackwindMarsh', 'cloudpiercer', 'emberWastes', 'fallenBattlefield', 'frostpeak', 'ghostlightFens', 'kunlun', 'leviathanCoast', 'mirageSands', 'redDust', 'soulValley', 'southernWilds', 'thousandIsles', 'venomJungle', 'willowmere'];
 const SPOTS = 'src/steam/spots/lands', TASKS = 'src/steam/tasks/lands';
-const wanted = process.argv.slice(2), lands = wanted.length ? wanted : [...new Set([...names(SPOTS), ...names(TASKS), 'azureFoothills', 'willowmere'])];
+const wanted = process.argv.slice(2), lands = wanted.length ? wanted : [...new Set([...names(SPOTS), ...names(TASKS), 'azureFoothills', 'willowmere'])].filter((n) => LANDS.includes(n));
 const out = {}, broken = [];
 const read = async (file) => { try { return lists(await load(file)); } catch (e) { broken.push(`${file}: ${String(e.message ?? e).split('\n')[0]}`); return null; } };
 const drafts = (await read('src/steam/tasks/drafts.ts')) ?? [];
+// A file that is no land's (towns.ts, the sects') goes to the lands its ids begin with.
+const shared = async (dir) => (await Promise.all(names(dir).filter((n) => !LANDS.includes(n)).map((n) => read(`${dir}/${n}.ts`)))).flatMap((x) => x ?? []);
+const moreSpots = await shared(SPOTS), moreTasks = await shared(TASKS), of = (land) => (x) => x.id.startsWith(`${land}:`);
 for (const land of lands) {
   const spots = existsSync(join(ROOT, SPOTS, `${land}.ts`)) ? await read(`${SPOTS}/${land}.ts`) : null;
   const own = existsSync(join(ROOT, TASKS, `${land}.ts`)) ? await read(`${TASKS}/${land}.ts`) : null;
   const seen = new Set((own ?? []).map((t) => t.id));
-  const tasks = [...(own ?? []), ...drafts.filter((t) => t.id.startsWith(`${land}:`) && !seen.has(t.id))];
-  out[land] = { spots: spots ?? [], tasks, from: [spots && 'spots', own && 'tasks', tasks.length > (own?.length ?? 0) && 'drafts'].filter(Boolean) };
+  const tasks = [...(own ?? []), ...moreTasks.filter(of(land)).filter((t) => !seen.has(t.id)), ...drafts.filter((t) => t.id.startsWith(`${land}:`) && !seen.has(t.id))];
+  out[land] = { spots: [...(spots ?? []), ...moreSpots.filter(of(land))], tasks, from: [spots && 'spots', own && 'tasks', tasks.length > (own?.length ?? 0) && 'drafts'].filter(Boolean) };
 }
 if (broken.length) out.broken = broken;
 process.stdout.write(JSON.stringify(out));

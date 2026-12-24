@@ -80,7 +80,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'lift', name: 'The rope lift', use: 'Look at the baskets', text: [{ says: ['Two baskets on one rope, over a wheel so far up that you can hear it and not see it. There is no ox and no engine. Somebody has painted a name on this one: Coming.', 'The other one, says a porter, is called Also Coming.'] }] },
+      { id: 'lift', name: 'The rope lift', use: 'Look at the baskets', text: [{ says: ['Two baskets on one rope, over a wheel so far up that you can hear it and not see it. There is no ox, and nobody turns a handle. Somebody has painted a name on this one: Coming.', 'The other one, says a porter, is called Also Coming.'] }] },
       {
         id: 'book', name: 'The customs book', use: 'Read the last nineteen years', text: [
           { says: ['“First year. Rope, rice, salt. One forged permit. It was my own. I had filled it in wrongly.”', '“Eighth year. A man declared a grievance. Told him there is no duty on those, if they are for his own use.”', '“Twelfth year. Nothing. Fine weather.”', '“Nineteenth year. Cheese.”'] },
@@ -170,7 +170,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         lines: [
           { says: 'Sit. You have been walking fast. I can hear it in your sleeves, they have not finished yet.' },
           { says: 'I hurried once. There was a fire. We lost the roof, and I dropped a cup. I still think about the cup.', when: [{ met: 'old', days: 2 }] },
-          { says: 'She talks about nothing but noodles. It has been good for the weaving. There is somewhere in it now.', when: [{ did: id('quSilkCourt', 'city') }] },
+          { says: 'She talks about nothing but noodles. It has been good for the weaving. Last week one of the girls put a street into a border.', when: [{ did: id('quSilkCourt', 'city') }] },
           { says: 'Come in. No, leave the door, somebody will shut it by and by.', when: [{ standing: 4 }] },
         ],
       },
@@ -179,7 +179,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         lines: [
           { says: 'You are standing in the moon. No, stay there now. If you jump out of it I shall have a jump in the cloth.' },
           { says: 'I make a scarf in one winter. If I made it in half a winter it would only be damp.', when: [{ met: 'suyin', days: 2 }] },
-          { says: 'I saw what they ask for it in Cloudsaddle. She told me. I have thought about it, and I have decided to be flattered.', when: [{ did: id('quSilkCourt', 'city') }] },
+          { says: 'I saw what they ask for it in Cloudsaddle. She told me. I was cross for the whole of a day. Then I put up my price.', when: [{ did: id('quSilkCourt', 'city') }] },
           { says: 'You wear it with the bad place on the outside. So do I. It is the only part that anybody made on purpose.', when: [{ did: id('quSilkCourt', 'loom') }] },
         ],
       },
@@ -294,9 +294,9 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
       {
         id: 'board', name: 'The board over the counter', use: 'Read the board', text: [
           { says: ['One line, half wiped: “Wear the other pair.” Nobody remembers now who wrote it, or which pair.'] },
-          { says: ['“The Keeper remembers you.” It is written large enough to be read from the door. Somebody has added, in pencil: “He asked after Hui.”'], when: [{ chose: id('secondCup', 'wall'), as: 'keeper' }] },
+          { says: ['“The Keeper remembers you.” It is written large enough to be read from the door. Somebody has added, much smaller: “He asked after Hui.”'], when: [{ chose: id('secondCup', 'wall'), as: 'keeper' }] },
           { says: ['“Do not be slow where there are apes.” Under it is a small drawing of a man letting a lady pass.'], when: [{ chose: id('secondCup', 'wall'), as: 'apes' }] },
-          { says: ['“Hold on when the light is below.” The chalk has been gone over since. It looks as if somebody meant to thank it.'], when: [{ chose: id('secondCup', 'wall'), as: 'light' }] },
+          { says: ['“Hold on when the light is below.” The chalk has been gone over since, more than once, and not by the same person.'], when: [{ chose: id('secondCup', 'wall'), as: 'light' }] },
         ],
       },
       { id: 'platform', name: 'The view platform', use: 'Look back at the stair', text: [{ says: ['From here it is a scratch on the sky. You can cover all of it with one finger, and there is not a guest at the inn who has not done that.'] }], seat: 'The road from Frostpeak comes up on one side and the stair goes up on the other. In between is a bench.' },
@@ -325,13 +325,13 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         lines: [
           { says: 'Have a cup. That is about four in the morning. I was up, so I may as well know.' },
           { says: 'My husband went to see the stair, and he is still seeing it. I keep one cup from the evening he left. I do not drink it. I only like to know that I could.', when: [{ met: 'yun', days: 2 }] },
-          { says: 'You tasted the bell in it. I have lived with those two for six years, and neither of them has ever tasted the bell. They hear it. That is quite another thing.', when: [{ did: id('dewGarden', 'hour') }] },
+          { says: 'You tasted the bell in it. I have lived with those two for six years, and neither of them has ever tasted the bell. They hear it. That is not the same.', when: [{ did: id('dewGarden', 'hour') }] },
         ],
       },
     ],
     things: [
       { id: 'jars', name: 'The jars in the shed', use: 'Read the labels', text: [{ says: ['Every jar has its hour on it. “Dusk, clear.” “Midnight, frost.” “Dawn, geese going over.” One says only “Quarrel”, and is kept at the back, for vinegar.'] }] },
-      { id: 'nets', name: 'Under the nets', use: 'Sit down under the nets', text: [{ says: ['Forty nets in rows, as grey as the air. They look as if they were for catching something very small that everybody had agreed not to mention.'] }], seat: 'At first light every knot has a drop on it, and all the drops have the same small sun in them.' },
+      { id: 'nets', name: 'Under the nets', use: 'Sit down under the nets', text: [{ says: ['Forty nets in rows, as grey as the air. A pilgrim once hung his shirt on one to dry. The brothers still bring it up, and it is the only thing that they bring up together.'] }], seat: 'At first light every knot has a drop on it, and all the drops have the same small sun in them.' },
     ],
   },
   {
@@ -348,7 +348,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
     id: id('needleRoost'),
     people: [],
     things: [
-      { id: 'lookout', name: 'The lookout', use: 'Let him look at you', offers: [id('needleRoost', 'slow'), id('needleRoost', 'bow')], text: [{ says: ['A crane as tall as you are, on one leg, on the lowest of the needles. He is looking at your hands. People at the Ledges have had things in theirs.'] }, { says: ['He looks at your hands for a shorter time than before. It is a beginning. He has it written down somewhere, behind that eye.'], when: [{ did: id('needleRoost', 'slow') }] }, { says: ['He opens one eye, and shuts it again. It is only you.'], when: [{ did: id('needleRoost', 'bow') }] }] },
+      { id: 'lookout', name: 'The lookout', use: 'Let him look at you', offers: [id('needleRoost', 'slow'), id('needleRoost', 'bow')], text: [{ says: ['A crane as tall as you are, on one leg, on the lowest of the needles. He is looking at your hands. People at the Ledges have had things in theirs.'] }, { says: ['He looks at your hands for a shorter time than before. Then he looks at them again, in case.'], when: [{ did: id('needleRoost', 'slow') }] }, { says: ['He opens one eye, and shuts it again. It is only you.'], when: [{ did: id('needleRoost', 'bow') }] }] },
       { id: 'edge', name: 'The nursery ledge', use: 'Look up at the ledge', offers: [id('needleRoost', 'flight')], text: [{ says: ['Grey heads in a row along the ledge, all looking down, and a white one behind them, looking at how far out they are standing.'] }, { says: ['The ledge is empty but for down, and one old nest that somebody has begun to tidy for next year.'], when: [{ did: id('needleRoost', 'flight') }] }] },
       { id: 'foot', name: 'The foot of the tallest needle', use: 'Sit down here', text: [{ says: ['No wind comes in here, though you can hear it going round and round outside, looking for the way.'] }], seat: 'High up sixty birds turn over in their sleep, one after the other, all the way round the ring.' },
     ],
@@ -357,7 +357,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
     id: id('apesWinery'),
     people: [],
     things: [
-      { id: 'keeper', name: 'The vat keeper', use: 'Stand in front of him', offers: [id('apesWinery', 'fruit'), id('apesWinery', 'pears')], text: [{ says: ['An old grey ape with purple hands. He shuts one eye, to see fewer of you, and smells your sleeve. Then he points at the row of vats, and at your feet, and shakes his head.'] }, { says: ['He knows you by the sleeve. He moves over by about half an ape.'], when: [{ did: id('apesWinery', 'fruit') }] }, { says: ['He has a stick with nine notches cut in it. He holds it up beside your face, for some time, and seems to find that you match.'], when: [{ did: id('apesWinery', 'pears') }] }] },
+      { id: 'keeper', name: 'The vat keeper', use: 'Stand in front of him', offers: [id('apesWinery', 'fruit'), id('apesWinery', 'pears')], text: [{ says: ['An old grey ape with purple hands. He shuts one eye, to see fewer of you, and smells your sleeve. Then he points at the row of vats, and at your feet, and shakes his head.'] }, { says: ['He knows you by the sleeve. He moves over by about half an ape.'], when: [{ did: id('apesWinery', 'fruit') }] }, { says: ['He has a stick with nine notches cut in it. He holds it up beside your face, and looks from one to the other, and nods.'], when: [{ did: id('apesWinery', 'pears') }] }] },
       { id: 'vats', name: 'The eight vats', use: 'Look into the vats', offers: [id('apesWinery', 'tread')], text: [{ says: ['Stone, and older than the farms. The first one hisses, the second mutters, and by the eighth they are only humming, as people do when they have stopped listening to the tune.'] }] },
       { id: 'ninth', name: 'The ninth vat', use: 'Sit down beside it', text: [{ says: ['The lid is off. He took it off while you were looking at something else, and he is looking at something else himself.', 'There is no smell of pears. It smells of the whole of one particular autumn, and you were not there, and you miss it.'] }], seat: 'You sit with your back to the warm stone. He is on the other side of it, doing the same.', hidden: { until: [{ did: id('apesWinery', 'tread') }, { did: id('apesWinery', 'pears') }], hint: 'The ninth vat has a lid on it, and he is sitting on the lid.' } },
       { id: 'swing', name: 'The rope swing', use: 'Look at the swing', text: [{ says: ['It goes out over the first vat. That is either a mistake or the whole idea.'] }] },
@@ -420,7 +420,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
     things: [
       { id: 'chart', name: 'This autumn’s chart', use: 'Read the chart', text: [{ says: ['The northern sky, in brown ink: the Dipper, the Ox, the Girl, Emptiness, the Rooftop, the Encampment, the Wall. Each of them has a remark beside it. The Ox: “Slow, but one always knows where one is.” Emptiness: “Two stars. More than you would expect.”', 'At the Rooftop there are two dots, a clean space, and the ring of a cup where she has sat and looked at it.'] }, { says: ['The northern sky, in brown ink. At the Rooftop there is something where the third dot should be, and it has had more care than all the rest of the page.', 'In the margin is a very small man, sitting down.'], when: [{ did: id('starNeedle', 'missing') }] }] },
       { id: 'note', name: 'A note on the door', use: 'Read the note', text: [{ says: ['“Day. Go away.” And under it, in the same hand, but later: “If you have flown all this way, there is soup. Do not wake me to say thank you.”'] }] },
-      { id: 'roof', name: 'The edge of the roof', use: 'Sit down here', text: [{ says: ['Every lamp in the land is below you, and there are not many. You could put them all out by holding up your thumb.'] }], seat: 'Nothing is above you but what has always been there. After a while it begins to look back.' },
+      { id: 'roof', name: 'The edge of the roof', use: 'Sit down here', text: [{ says: ['Every lamp in the land is below you, and there are not many. You could put them all out by holding up your thumb.'] }], seat: 'You look up until your neck gives out, and then you lie down on your back and go on.' },
     ],
   },
   {
@@ -483,7 +483,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
       { id: 'brooms', name: 'Three brooms', use: 'Look at the brooms', offers: [id('stairThatGoesDown', 'broom')], text: [{ says: ['There is not a leaf on the steps. The brooms lean at the top of the stair, and the wet has not dried out of the newest.', 'So this is where they are.'] }, { says: ['Four brooms. Yours has been cut down by the width of a hand, to suit somebody.'], when: [{ did: id('stairThatGoesDown', 'broom') }] }] },
       { id: 'first', name: 'The first step down', use: 'Look down the stair', offers: [id('stairThatGoesDown', 'count')], text: [{ says: ['It goes down the outer face of the land, with the sea under it. The steps are not all of one height. In all that empty country behind you there is nobody to ask what it is for.'] }, { says: ['Forty steps, and you know now where the other one is kept.'], when: [{ did: id('stairThatGoesDown', 'count') }] }] },
       { id: 'tablet', name: 'The tablet on the landing', use: 'Read the tablet', offers: [id('stairThatGoesDown', 'tablet')], text: [{ says: ['A plain slab with square letters. The stair is swept all round it, and the letters have been cleaned out with something small, like a straw.'] }], hidden: { until: [{ did: id('stairThatGoesDown', 'count') }], hint: 'A landing, and nothing on it. It is very well swept, for nothing.' } },
-      { id: 'landing', name: 'The landing', use: 'Sit down here', text: [{ says: ['A landing is where one stops on the way to somewhere. This has been swept by people who stopped.'] }], seat: 'There is the sky above you and the sky below you, and you have your back against the only thing that there is.' },
+      { id: 'landing', name: 'The landing', use: 'Sit down here', text: [{ says: ['A square of stone, with a wall on one side and no rail on the other. It has been swept this morning.'] }], seat: 'You have your back against the wall. After a look over the side you pull your feet in as well.' },
       { id: 'door', name: 'The door', use: 'Look at the door', text: [{ says: ['Stone, without a handle or a hinge. There is dust on this side of it, a finger thick, and they have swept up to the very edge of the dust and left it alone.', 'You bend down. No dust has come out from under it. It is quite clean in there. It does not open.'] }] },
     ],
   },
@@ -514,7 +514,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         lines: [
           { says: 'Down comes ore, up goes everything else. If it has a handle it is freight. If it has a face it sits still and does not help.' },
           { says: 'I go over the rope every night with my bare hands, from one end to the other. In all my time I have found four things in it. Three of them were bees.', hours: [18, 24] },
-          { says: 'You did not hold on to the sides. The good ones do not. It is the basket’s job to hold on to you.', when: [{ did: id('undercliff', 'bag') }] },
+          { says: 'You did not hold on to the sides. Most people do, and then I have to bend the basket straight again. You can go up any time.', when: [{ did: id('undercliff', 'bag') }] },
         ],
       },
       {
@@ -545,7 +545,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
       {
         id: 'lu', name: 'Host Lu', who: 'He keeps the inn by the ropeyard.', look: 'host', serves: ['restaurant', 'bed'],
         lines: [
-          { says: 'Rooms on the street side are cheaper. On the other side you hear the wheel, and people pay to be sure that it is going round.' },
+          { says: 'There is a room on the street side, and there is a room on the side where the wheel is. I sleep on the side where the wheel is. I have not slept since the autumn. Take the street.' },
           { says: 'There is a hen in the kitchen who came down in a basket by herself. She had been charged for. I have not liked to do anything about it.', when: [{ met: 'lu', days: 2 }] },
         ],
       },
@@ -553,21 +553,21 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'xie', name: 'Old Xie', who: 'He has the teahouse.', look: 'teaMaster', serves: ['teahouse'],
         lines: [
           { says: 'Sit where you like. The ropemen sit on the left, the sorters on the right, and whoever is in the middle hears both sides of it.' },
-          { says: 'You will want to know what comes over the cliff after dark. So does everybody. They stop talking when I come round with the pot. I come round very slowly.', hours: [19, 24] },
+          { says: 'You will want to know what comes over the cliff after dark. So does everybody. They stop talking when I come round with the pot. So I have to go by what they were saying when I was at the next table.', hours: [19, 24] },
           { says: 'You have sat in the middle again. I notice that sort of thing. The left side and the right side get what is in the pot, and the middle gets a fresh one.', when: [{ met: 'xie', days: 3 }] },
         ],
       },
       {
         id: 'nan', name: 'Nan Ying', who: 'She sells rope, and what people buy when they came for rope.', look: 'stallholder', serves: ['market'],
         lines: [
-          { says: 'All of it has been hung from, for a day and a night, by Cao himself. You will find that nobody in this town is afraid of heights. We are only afraid of cheap goods.' },
+          { says: 'Rope? The grey or the brown? Take the grey. The brown is cheaper, my cousin makes the brown, I would not hang a ham from it. And gloves. Look at your hands! You want gloves. And a hook. Nobody ever thinks of the hook, and then they come back for the hook.' },
           { says: 'Up at Ramstone the wind takes everything that they do not nail down. Then it drops it here. I sell a good many of them their own hats.', when: [{ met: 'nan', days: 2 }] },
         ],
       },
       {
         id: 'lei', name: 'Guard Lei', who: 'He minds the notice board.', look: 'guard', serves: ['board'],
         lines: [
-          { says: 'Read it from the top. The ones at the bottom are the ones that nobody has wanted since spring, and they have begun to look at people.' },
+          { says: 'Read it from the top. The ones at the bottom have been up since the spring, and I have had to pin them twice. If you took one of those I should be obliged to you.' },
           { says: 'In my second week here a wardrobe came down. It landed on its feet, with the doors shut. I wrote to Ramstone, and Ramstone wrote that they were not short of one. So I keep my coat in it.', when: [{ met: 'lei', days: 2 }] },
         ],
       },
@@ -575,7 +575,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'shitou', name: 'Shitou', who: 'He sits in the back row.', look: 'childBoy',
         lines: [
           { says: 'Did you know that the grey diver hides in the chest? It is geography.' },
-          { says: 'I am the teacher now on the days with an ‘s’ in them. We are doing the queen’s relations.', when: [{ chose: id('undercliff', 'lesson'), as: 'back' }] },
+          { says: 'I am the teacher now on the days when it is windy. That is all of them. We are doing the queen’s relations.', when: [{ chose: id('undercliff', 'lesson'), as: 'back' }] },
           { says: 'It is a river. I knew that it was a river. I liked it better when it was in the chest.', when: [{ chose: id('undercliff', 'lesson'), as: 'chalk' }] },
           { says: 'It is so quiet in there that you can hear yourself not knowing the answer.', when: [{ chose: id('undercliff', 'lesson'), as: 'inside' }] },
         ],
@@ -603,7 +603,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'bank', name: 'The hole under the bank', use: 'Look under the bank', offers: [id('sunkenStream', 'chain')], text: [{ says: ['A stream comes out of the grass as if it had always been there and somebody had only now lifted the edge. A chain goes in beside it. It is cold in the mouth of the hole, and it smells of stones that have never been told about the sun.'] }] },
+      { id: 'bank', name: 'The hole under the bank', use: 'Look under the bank', offers: [id('sunkenStream', 'chain')], text: [{ says: ['A stream comes out of the grass as if it had always been there and somebody had only now lifted the edge. A chain goes in beside it. It is cold in the mouth of the hole, and it smells of wet stone and, a little, of fish.'] }] },
       { id: 'shelf', name: 'The dry shelf', use: 'Sit down in the dark', text: [{ says: ['You cannot see it, and it is exactly where your hand thought it was.'] }], seat: 'The water goes by on one side, and you learn how wide it is by listening.' },
     ],
   },

@@ -18,7 +18,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { says: 'Stand there. No, there. You were downwind of a yellow one.' },
           { says: 'You came back. Put out your tongue. Good. You have no idea what I was looking for, and I shall not tell you.', when: [{ met: 'picker', days: 1 }] },
           { says: 'Your chart is better than mine. You wrote down what the water did. I used to draw the flowers.', when: [{ did: t('nineShadeLotusWater.chart') }] },
-          { says: 'You have been in the middle. Do not tell me. I have been working round the outside of it for twenty years, and I should like to go on wondering.', when: [{ did: t('nineShadeLotusWater.inner') }] },
+          { says: 'You have been in the middle. Well? No, tell me while I work, I have forty to cut before they turn. Nothing? Twenty years I have been going round it, and there is nothing in it?', when: [{ did: t('nineShadeLotusWater.inner') }] },
         ],
         asks: [
           { id: 'mask', ask: 'Ask about the mask', says: 'It is for my nose. It wants to help. It says, what a lovely smell, let us go nearer. The mask is so that we do not have to discuss it.' },
@@ -53,7 +53,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       },
       { id: 'kingsBank', name: 'The king’s bank', use: 'Look at it from here', text: [{ says: ['It is the highest of them, and gets the light first. The mud is worn into the shape of one crocodile, fourteen paces from the nose to the end.', 'The others lie facing it. When he turns over in his sleep, so do they, from the front row to the back.'] }] },
       { id: 'secondBank', name: 'The second-best bank', use: 'Look at it from here', text: [{ says: ['It is nearly as high as the king’s, and gets nearly as much light, and nobody lies on it. The small ones go round.', 'There is a shape in this one too. The left eye of it must have been on the side away from the king. That may be how he lost the bank. They call him Old Sunken-Eye, where he lives now.'] }] },
-      { id: 'bones', name: 'Bones in a neat heap', use: 'Look at them', text: [{ says: ['Deer, pig, goose. One boot. Every bone is clean, and all the long ones lie the same way. You had not known that they did this, and you do not know why, and it bothers you more than the teeth.'] }] },
+      { id: 'bones', name: 'Bones in a neat heap', use: 'Look at them', text: [{ says: ['Deer, pig, goose. One boot. Every bone is clean, and all the long ones lie the same way. It bothers you more than the teeth did.'] }] },
     ],
   },
   {
@@ -160,7 +160,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         lines: [
           { says: 'If you are a prisoner it is the left-hand pot. If you are not, it is the same soup, but you may complain.' },
           { says: 'I heard about the bed. In here everybody hears about a bed.', when: [{ did: t('novicesStilts.bunk') }] },
-          { says: 'One bowl fewer. I have told them that I miscounted. I have been miscounting for nineteen years, they think that I am simple.', when: [{ did: t('novicesStilts.friend') }] },
+          { says: 'One bowl fewer. I have told them that I miscounted. I have been miscounting since before Leng Jiu came. They think I am simple.', when: [{ did: t('novicesStilts.friend') }] },
         ],
         asks: [{ id: 'why', ask: 'Ask why she stays', says: 'Somebody has to be here when they find out that they are hungry. The Palace tells them about blood for the whole day. By evening it is mostly about dumplings.' }],
       },
@@ -218,8 +218,8 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       {
         id: 'she', name: 'She Wanying', who: 'She has the wall by the towers, and a cold.', look: 'swordFemale', hours: [18, 7],
         lines: [
-          { says: 'Four towers, four lamps, one of me. If you were going to steal it, I should like to know how you mean to carry it.' },
-          { says: 'It is you. Good. I had a whole speech ready for somebody else.', when: [{ met: 'she', days: 1 }] },
+          { says: 'Four towers, four lamps, one of me, and not a dry handkerchief in the place. If you have come to steal it, bring your own bucket. Do not stand there. You are in the draught, and then I am.' },
+          { says: 'It is you. Good. I need not shout, then. It goes to my ears when I shout.', when: [{ met: 'she', days: 1 }] },
         ],
       },
     ],
@@ -353,7 +353,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { says: 'There is a fire on your side of the house tonight. You did not ask for it. I am only telling you so that you do not mention it.', when: [{ met: 'ke', days: 4 }] },
         ],
         asks: [
-          { id: 'ready', ask: 'Am I ready for the south?', says: 'Stand up. Turn round. No. I say no to everybody the first time. Those who go anyway were ready, or they were not, and I cannot hold them. Those who sit down again live to be asked a second time.' },
+          { id: 'ready', ask: 'Am I ready for the south?', says: 'Stand up. Turn round. No. I say no to everybody the first time. If you are going to go anyway, buy salt, and leave a name with Corporal Lu. If you are not, there are dumplings.' },
           { id: 'again', ask: 'Am I ready now?', says: 'You would come back from the Battlefield, if you walked round what is shining. From the Fens too, if you did not answer anything that knew your name. That is a yes. I do not say it often, I have to go and lie down.', when: [{ realm: 3 }] },
           { id: 'leg', ask: 'Ask about the leg', says: 'It is on the Battlefield. I have had word of it twice.' },
         ],
@@ -406,7 +406,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'chapel', name: 'A chapel to nobody in particular', use: 'Go in', text: [{ says: ['There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.'] }, { says: ['There is still no name over the altar. There is a nail. Somebody has hung a hat on it, and somebody else a horseshoe, and under it is a card in Landlord Ke’s hand: “Mind the nail.” The orange is a new one.'], when: [{ used: `${L}:bogIronDiggings.nail` }] }], seat: 'It is dry, and nobody asks you for anything. You had not known how tired that part of you was.' },
+      { id: 'chapel', name: 'A chapel to nobody in particular', use: 'Go in', text: [{ says: ['There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.'] }, { says: ['There is still no name over the altar. There is a nail. Somebody has hung a hat on it, and somebody else a horseshoe, and under it is a card in Landlord Ke’s hand: “Mind the nail.” The orange is a new one.'], when: [{ used: `${L}:bogIronDiggings.nail` }] }], seat: 'It is dry, and nobody asks you for anything. Through the wall you can hear the kitchen, and one of the scholars losing an argument.' },
       { id: 'parcels', name: 'Three long parcels', use: 'Look at them', offers: [t('dryBoot.notebook')], hidden: { until: [{ did: t('dryBoot.loft') }, { did: t('dryBoot.bones') }], hint: 'Somebody’s luggage. It is not yours.' }, text: [{ says: ['Oilcloth, and a great deal of string. On each of them hangs a label: “Scrolls. Fragile.” One has fallen over, and it went through the floor.'] }] },
       { id: 'salt', name: 'Salt, by the sack', use: 'Read the board above it', text: [{ says: ['“For the Fens: carry some. For the Battlefield: carry some. For soup: ask Widow Ding.” And below that: “It does not work on anything with a face. K.”'] }] },
     ],
@@ -419,11 +419,11 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       {
         id: 'eye', name: 'The clear pool', use: 'Look into it', offers: [t('clearwaterEye.sky'), t('clearwaterEye.flask')], hidden: { until: [{ did: t('clearwaterEye.frogs') }], hint: 'Black water, and beyond it more of the same.' },
         text: [
-          { says: ['It is twenty paces across and perfectly round, and there is black marsh on every side of it, coming up to the edge and no further. Nothing holds it back that you can see. It seems to have been asked.'] },
+          { says: ['It is twenty paces across and perfectly round, and there is black marsh on every side of it, coming up to the edge and no further. Nothing holds it back that you can see. You put a finger in on either side, and one of them comes out brown.'] },
           { says: ['It is evening in there today, and there are swifts. In the marsh it is not evening, and there has never been a swift.'], when: [{ did: t('clearwaterEye.sky') }] },
         ],
       },
-      { id: 'stones', name: 'Nine flat stones', use: 'Choose one', hidden: { until: [{ did: t('clearwaterEye.frogs') }] }, text: [{ says: ['Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.'] }, { says: ['On the ninth stone stands an empty flask. It has a label, in the hand of somebody who writes a great many labels: “The same again, please, if anybody is going. It need not be soon. Geng, Bittersweet Vale.”', 'Nobody has ever sat on the ninth, so it was a good place to put it.'], when: [{ used: `${L}:clearwaterEye.flask` }] }], seat: 'You sit where eight sorts of people have sat, and none of them has left anything behind, not so much as a name. It is very quiet of them.' },
+      { id: 'stones', name: 'Nine flat stones', use: 'Choose one', hidden: { until: [{ did: t('clearwaterEye.frogs') }] }, text: [{ says: ['Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.'] }, { says: ['On the ninth stone stands an empty flask. It has a label, in the hand of somebody who writes a great many labels: “The same again, please, if anybody is going. It need not be soon. Geng, Bittersweet Vale.”', 'Nobody has ever sat on the ninth, so it was a good place to put it.'], when: [{ used: `${L}:clearwaterEye.flask` }] }], seat: 'The stone has been worn to fit somebody rather broader than you. Nobody has left anything behind here, not so much as a name.' },
     ],
   },
   {
@@ -504,8 +504,8 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       {
         id: 'shu', name: 'Shu Kuan', who: 'The eldest ferryman. He keeps the ropes.', look: 'fisherman', hours: [6, 22], offers: [t('ferrymensRopeShrine.knot')], serves: ['ferry'],
         lines: [
-          { says: 'Wherever you are going, it is on the other side. That is all that I have ever found out about it.' },
-          { says: 'I looked at your knot this morning. It is holding. Whether they are, I cannot tell you from here.', when: [{ did: t('ferrymensRopeShrine.knot') }] },
+          { says: 'Sit in the middle, and keep your hands inside. If the rope creaks, let it creak. If I creak, that is the knee.' },
+          { says: 'I looked at your knot this morning. It is holding. I would have tied it lower down, but it is holding.', when: [{ did: t('ferrymensRopeShrine.knot') }] },
         ],
         asks: [
           { id: 'mu', ask: 'Ask why Mu Chengfeng has no rope', says: 'He was here one winter. The Ferryman of the Black Water, they call him. I made him a rope, and he gave it back. He said that it was too early, or else too late. I did not like to ask which of the two.' },
@@ -515,7 +515,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       {
         id: 'bigHe', name: 'Big He', who: 'He pulls, and does not talk while he does it.', look: 'fisherman', hours: [5, 21], offers: [t('ferrymensRopeShrine.pull')],
         lines: [
-          { says: 'Get in, or stay out. The boat does not mind. It is the bit in between that is wet.' },
+          { says: 'In or out. Mind the duck.' },
           { says: 'You did not talk. My wife came to look at you, because I had told her that somebody did not talk.', when: [{ did: t('ferrymensRopeShrine.pull') }] },
         ],
       },
@@ -536,7 +536,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'ropes', name: 'Forty old ropes', use: 'Look at the knots', text: [{ says: ['One for each of them. This one smells of tobacco. This one has a child’s sock tied into it. This one has been cut through, and spliced, and there is a story about that which they tell you all three at once, in three different ways.', 'One hook is empty, and it has been polished.'] }, { says: ['One of the knots is yours. Beside it there is another one, which was not there yesterday, and you do not know the hand.'], when: [{ did: t('ferrymensRopeShrine.knot') }] }, { says: ['One for each of them, and one that is only a hand long, tied to the last. It has a label: “From a winch. Never crossed anything, and stopped in time.” The ferrymen tell you the story of it now, all three at once, in three different ways.', 'One hook is empty, and it has been polished.'], when: [{ used: 'kunlun:nightWinch.choose' }, { chose: 'kunlun:nightWinch.choose', as: 'cut' }] }] },
-      { id: 'step', name: 'The step of the shrine', use: 'Sit down', text: [{ says: ['A saucer of milk stands on it. Something has been at it, and it was not a cat, for the saucer is still in one piece, and a cat would have moved it.'] }], seat: 'The rope creaks as the boat goes over, and creaks as it comes back. You breathe with it, and the river goes by underneath.' },
+      { id: 'step', name: 'The step of the shrine', use: 'Sit down', text: [{ says: ['A saucer of milk stands on it. Something has been at it, and it was not a cat. The wet goes off down the step in one long line, without any feet.'] }], seat: 'The rope creaks as the boat goes over, and creaks as it comes back. You breathe with it, and the river goes by underneath.' },
     ],
   },
   {
@@ -552,7 +552,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'reeds', name: 'Reeds, all combed one way', use: 'Stand among them', offers: [t('whereTheWindIsBlack.gust')], text: [{ says: ['They lie flat and point to the north, like the hair of somebody who has been told to look nice. You wet a finger and hold it up. It gets cold on no side at all.'] }], seat: 'You sit with your back to the south. Nothing happens, for some time, with great determination.' },
+      { id: 'reeds', name: 'Reeds, all combed one way', use: 'Stand among them', offers: [t('whereTheWindIsBlack.gust')], text: [{ says: ['They lie flat and point to the north, like the hair of somebody who has been told to look nice. You wet a finger and hold it up. It gets cold on no side at all.'] }], seat: 'You sit with your back to the south. After a while you turn up your collar. There is no wind at all. You leave it up.' },
       { id: 'ash', name: 'Black dust under a stone', use: 'Rub it between your fingers', text: [{ says: ['It is ash. There is iron in it, and thread, and something that was once painted blue. Somebody’s whole camp has come over this hill, a pinch at a time.'] }] },
     ],
   },
@@ -688,12 +688,12 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         id: 'huilan', name: 'Wei Huilan', who: 'She brings his coat, and stays.', look: 'townswoman', hours: [20, 5], offers: [t('otherLampwick.window')],
         lines: [
           { says: 'He tells people that it is for his knees. I tell them that I am here for his coat. We have never once asked each other.' },
-          { says: 'He talks about her now. She sang flat, did you know? I had thought that I was making that up.', when: [{ did: t('otherLampwick.window') }] },
+          { says: 'He talks about her now. She sang flat, did you know? I thought I had made that up.', when: [{ did: t('otherLampwick.window') }] },
         ],
       },
     ],
     things: [
-      { id: 'bench', name: 'A stone bench by the water', use: 'Sit down', text: [{ says: ['It has two dips in it, one deep and one beginning.'] }], seat: 'The lamps over there are quite steady. A lamp in water ought to shake a little. You decide not to follow that thought to the end of it tonight.' },
+      { id: 'bench', name: 'A stone bench by the water', use: 'Sit down', text: [{ says: ['It has two dips in it, one deep and one beginning.'] }], seat: 'The lamps over there are quite steady. A lamp in water ought to shake a little. You throw in a pebble, and they do not.' },
       { id: 'shore', name: 'The other town', use: 'Look across', text: [{ says: ['On most nights it is only mist. When it is quite still there are roofs in it, and stairs, and a washing line, and it is all as it is in Lampwick, down to the shirt.'] }, { says: ['You look for the third from the bridge before you have looked at anything else. So does everybody who has ever been told.'], when: [{ did: t('otherLampwick.count') }] }] },
     ],
   },

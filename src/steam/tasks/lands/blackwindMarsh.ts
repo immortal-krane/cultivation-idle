@@ -41,7 +41,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       at('thick', 'They stand so close together here that the punt has to push each of them aside. Each of them comes back and looks in over the edge.'),
       at('middle', 'The bow comes out into the open, and there is nothing to push against.'),
     ], spoilt: { leaned: 'You leaned out to smell one. The punt has done this for longer than you have. It takes you back to the stakes. Begin again.' } }],
-    end: 'In the middle there are no flowers. There is a round of plain black water, and nine shades of lotus stand about it, all facing in. Something was there once. They have kept its place.',
+    end: 'In the middle there are no flowers. There is plain black water, and nine shades of lotus stand round it, all facing in. You wait a while, since they seem to be waiting. Nothing comes but a dragonfly.',
   },
   // ---- The Basking Banks
   {
@@ -157,7 +157,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   {
     id: `${L}:stubbornHollow.table`, title: 'Where you sit', land: L, when: { hours: [17, 21], done: [`${L}:stubbornHollow.letter`] },
-    keep: { stove: 'a spoon with a burnt handle, from the warm place in Stubborn Hollow', door: 'a key on a string, from the place by the door in Stubborn Hollow', dog: 'brown dog hairs, from the place next to the dog in Stubborn Hollow' }, use: { stove: { is: 'show', to: `${L}:stubbornHollow.nian`, says: 'You hold up the spoon. “I burnt that when I was seven,” says Grandfather Nian, “to see. My mother said that I was to look at it every day until I had learned something.” He looks at it. “No,” he says. “Nothing yet. You try.”' }, door: { is: 'opens', at: `${L}:stubbornHollow.empty`, says: 'The key fits. Inside it is dry, and swept, and there is one chair, by the window. “It is not for anybody,” says Granny Qiu, behind you. She has brought a second one.' }, dog: { is: 'opens', at: 'fallenBattlefield:dogsOfTheLeftWing.mouth', says: 'A grey head comes up out of the rocks, and smells at your knee for a long time. On it is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.' } },
+    keep: { stove: 'a spoon with a burnt handle, from the warm place in Stubborn Hollow', door: 'a key on a string, from the place by the door in Stubborn Hollow', dog: 'brown dog hairs, from the place next to the dog in Stubborn Hollow' }, use: { stove: { is: 'show', to: `${L}:stubbornHollow.nian`, says: 'You hold up the spoon. “I burnt that when I was seven,” says Grandfather Nian, “to see. My mother said that I was to look at it every day until I had learned something.” He looks at it. “No,” he says. “Nothing yet. You try.”' }, door: { is: 'opens', at: `${L}:stubbornHollow.empty`, says: 'The key fits. Inside it is dry, and swept, and there is one chair, by the window. “It is not for anybody,” says Granny Qiu, behind you. She has brought a second one.' }, dog: { is: 'opens', at: 'fallenBattlefield:dogsOfTheLeftWing.mouth', says: 'A grey head comes up out of the rocks, and smells at your knee for a long time. What she smells there is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.' } },
     asks: ['When you first came there were five at supper, and a dog. This evening they have had to bring in the bench from the road. Granny Qiu has put out one bowl more than there are people, and now all of them have stopped talking. In this village nobody is asked to sit just anywhere.'],
     parts: [{ is: 'choose', says: 'There are three gaps on the benches.', options: [
       { id: 'stove', label: 'By the stove', says: 'That was Grandfather Nian’s place. He got up from it while you were still in the doorway. Now he looks at the wall until you have sat down, and then he tells you that you are sitting on his hat. The spoon at that place has a burn on the handle.' },
@@ -171,7 +171,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['“There is a bed for guests in the third hall,” says the cook. “Do not let Leng Jiu see you looking for it. He will want to know whether you can scrub.” Behind her somebody asks, quite pleasantly, whether you can scrub.'],
     parts: [
       { is: 'marks', holding: 'brush', marks: marks('plank1', 'plank2', 'plank3', 'plank4'), spoilt: { down: '“Are we finished?” says Leng Jiu. You are not. He has a way of tilting a bucket with one toe. Begin again with the first plank.' } },
-      { is: 'choose', says: 'It is dark when you find the bed. A novice of about eleven is standing beside it with a blanket. She was told that it was hers. So were you. She is being very polite about it.', options: [
+      { is: 'choose', says: 'It is dark when you find the bed. A novice of about eleven is standing beside it with a blanket. She was told that it was hers. So were you. “It is all right,” she says, and does not go away.', options: [
         { id: 'give', label: 'Let her have it', says: 'You lie down on the deck. It is, at least, clean. In the morning there is a second blanket on you, and nobody in the hall will look you in the eye.' },
         { id: 'share', label: 'Half each', says: 'She sleeps like something thrown down a stair. By midnight you own a strip as wide as your arm. By morning you are scrubbing again, for having been found on the floor.' },
         { id: 'take', label: 'Take it', says: 'She nods, and says good night, and goes. It is a good bed. By the time it gets light you know every plank in the ceiling over it.' },
@@ -217,7 +217,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   {
     id: `${L}:bloodPool.spring`, title: 'Where the red comes from', land: L,
-    asks: ['Seven hundred years of blood, says the Palace, and it has never been known to dry. You have cut yourself often enough to know what blood does when it is left standing. Nobody has told you not to walk round the wall.'],
+    asks: ['Seven hundred years of blood, says the Palace, and it has never been known to dry. You have cut yourself often enough to know that blood does not do that. Nobody has told you not to walk round the wall and look.'],
     parts: [
       { is: 'marks', marks: [
         at('rim', 'The crust at the waterline is hard, and orange where it has broken. You scratch some off. It would take the edge off a knife.'),
@@ -287,7 +287,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['There are four small rooms, and in each lies a serpent of stone. Over the doors stand four words: “Cold.” “Dazzled.” “Disturbed.” The fourth has been left blank. It does not seem to be a warning. It reads more like a list left for a housekeeper.'],
     parts: [
       { is: 'marks', says: 'The first is cold. Somewhere up the stair there must be something to burn.', inOrder: true, holding: 'embers', marks: [{ id: 'brazier' }, at('jaw', 'You set down the pan by its jaw. The frost goes off it from the nose backwards. That takes a while. It is a long serpent.')], spoilt: { cold: 'They have gone out on the stair. Blow on the rest, and carry them lower.' } },
-      { is: 'marks', says: 'In the second room burn three lamps that nobody has filled for a thousand years. The serpent has its tail over its eyes.', marks: marks('lamp1', 'lamp2', 'lamp3') },
+      { is: 'marks', says: 'In the second room burn three lamps that nobody has filled for a thousand years. The serpent has its tail over its eyes. Put the lamps out.', marks: marks('lamp1', 'lamp2', 'lamp3') },
       { is: 'marks', says: 'In the third every step that you take goes round the walls and comes back larger.', inOrder: true, marks: [{ id: 'sit' }, { id: 'still', after: 40, says: 'The echo of your coming in goes round twice more. Then it gets tired, and lies down.' }], spoilt: { stirred: 'You moved your foot. It sounds like the arrival of an army. Sit down again.' } },
       { is: 'solve', says: 'The fourth has no name. The other eight were given theirs when they went up to be dragons. This one was asked as well. Its answer lies on the floor in pieces.', right: ['would', 'rather', 'not'], wrong: 'The pieces slide back to where they were lying. They have plenty of time.', turns: [
         { id: 'not', label: '“Not”' }, { id: 'heaven', label: '“Heaven”' }, { id: 'rather', label: '“Rather”' }, { id: 'gladly', label: '“Gladly”' }, { id: 'would', label: '“Would”' },
@@ -412,10 +412,10 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'second', after: 25, says: 'Two kites, a red one and a patched one. A head goes by along the edge, running, and a hand with a string.' },
       { id: 'third', after: 25, says: 'The string has gone. The patched one gets smaller and smaller, and the head stands still, and looks up. For a moment it is looking at you.' },
     ], spoilt: { stood: 'You stood up, and the water shook. When it is flat again it shows you mist. Sit down.' } }],
-    end: 'Whose day that was, you do not find out, or when. But it was a good one. It has not been used up.',
+    end: 'Whose day that was, you do not find out, or when. When you stand up the back of your neck is warm, as it is after a day in the sun.',
   },
   {
-    id: `${L}:clearwaterEye.flask`, title: 'One flask, before it is light', land: L, keep: 'a flask of clear water, for the healer of Bittersweet Vale', use: { is: 'show', to: 'redDust:bittersweetVale.geng', says: 'She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands quite still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.' }, when: { hours: [2, 5], done: [`${L}:clearwaterEye.sky`] },
+    id: `${L}:clearwaterEye.flask`, title: 'One flask, before it is light', land: L, keep: 'a flask of clear water, for the healer of Bittersweet Vale', use: { is: 'show', to: 'redDust:bittersweetVale.geng', says: 'She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.' }, when: { hours: [2, 5], done: [`${L}:clearwaterEye.sky`] },
     asks: ['There is a healer in Bittersweet Vale who asks every traveller for one flask of water with nothing in it. It has to be filled while the pool is dark. Afterwards there is already a sky in it.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'flask', marks: [
       { id: 'ninth' },
@@ -489,7 +489,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: 'He is sitting on the far bank, dry, and you never heard him pass. “That was how I went to work, for forty years,” says Old Huang. “An eel sleeps lightly. The man who owns it sleeps even lighter.”',
   },
   {
-    id: `${L}:stakeField.jar`, title: 'With a jar on your head', land: L, keep: 'a name that children gave you: Not Too Bad', use: { is: 'opens', at: `${L}:stakeField.hut`, says: 'There is chalk on the sill. You look at the wall for some time. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.' }, when: { hours: [7, 19], done: [`${L}:stakeField.night`] },
+    id: `${L}:stakeField.jar`, title: 'With a jar on your head', land: L, keep: 'a name that children gave you: Not Too Bad', use: { is: 'opens', at: `${L}:stakeField.hut`, says: 'There is chalk on the sill. You look at the wall, and put the chalk down again. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.' }, when: { hours: [7, 19], done: [`${L}:stakeField.night`] },
     asks: ['The jar is full. It has to be full on the other side as well. Big Tooth holds the record, with half a cup lost, and he has a ribbon for it, and he is standing where you will be able to see it the whole way.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'jar', marks: marks('stake1', 'stake40', 'stake90', 'stake150', 'far'), spoilt: { wet: 'You, and the water, and then the jar, which floats. All four of them know a song about it. Begin again.', spilt: 'It has gone down the back of your neck. You would not think that one jar held so much. Fill it, and begin again.' } }],
     end: 'Nobody laughs. Tadpole takes the jar down, looks into it, and shows it to the others. They walk a little way off and talk about it. Then Big Tooth comes back with a face like a judge and tells you what they have decided to call you.',
@@ -709,7 +709,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   {
     id: `${L}:otherLampwick.window`, title: 'Third from the bridge', land: L, gives: { insight: 'illusion' }, when: { realm: 3, hours: [20, 4], done: [`${L}:otherLampwick.count`] },
-    asks: ['“My mother rowed out to look at it, when I was nineteen,” says Wei Huilan. “Every night since then he has left a lamp in our window, so that she can find the house. And over there it is always dark. He thinks that it means something. So do I. We do not think the same thing.”'],
+    asks: ['“My mother rowed out to look at it, when I was eight,” says Wei Huilan. “Every night since then he has left a lamp in our window, so that she can find the house. And over there it is always dark. He thinks that it means something. So do I. We do not think the same thing.”'],
     parts: [{ is: 'choose', says: 'Neither of them has ever dared to try anything. You are not family.', options: [
       { id: 'out', label: 'Put out the lamp at home', says: 'Huilan goes back and does it. Now both towns have a dark window, third from the bridge. “So,” says the old man. “She has not lost her way. She has only moved.” They walk home, arguing about soup.' },
       { id: 'light', label: 'Light a lamp here', says: 'You set it on the bench, and third from the bridge a light comes up. It is only your own lamp in the water. You all know that. The old man lifts his hand to it, and Huilan lets him.' },

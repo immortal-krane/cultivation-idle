@@ -11,7 +11,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       {
         id: 'zuo', name: 'Uncle Zuo', who: 'A stonecutter. He sweeps nine hundred steps, from the top, because of the way that dust goes.', look: 'oldMan', offers: [`${L}:nineHundredthStep.last`],
         lines: [
-          { says: 'Mind the forty-third. My grandfather did that one, and he was in love.' },
+          { says: 'Mind the forty-third. It had cracked, and my grandfather cut a new one in the week that he was married. It slopes.' },
           { says: 'You have been to the top. Was there any dust?', when: [{ did: `${L}:nineHundredthStep.nine` }] },
           { says: 'I cut that word again this morning. Only to freshen it. My hand went round it as if it knew the way.', when: [{ did: `${L}:nineHundredthStep.last` }] },
         ],
@@ -21,7 +21,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         id: 'lian', name: 'Xue Lian', who: 'An outer disciple of Azure Cloud. She comes at dawn, in secret, and so does somebody else.', look: 'discipleFemale', hours: [4, 8],
         lines: [
           { says: 'I come here to be by myself. So does Fatty Peng. We have both been coming here to be by ourselves for a month.' },
-          { says: 'Two hundred and sixty. He did two hundred and sixty-one, and then he lay on it. I gave him my water. It was only so that he would get off the step.', when: [{ met: 'lian', days: 2 }] },
+          { says: 'Two hundred and sixty. He did two hundred and sixty-one, and then he lay on it. I gave him my water. He was in the way.', when: [{ met: 'lian', days: 2 }] },
         ],
       },
       {
@@ -35,7 +35,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     things: [
       { id: 'stair', name: 'The foot of the stair', use: 'Look up', offers: [`${L}:nineHundredthStep.three`, `${L}:nineHundredthStep.nine`], text: [{ says: ['It goes straight up a bare spur, and it does not get narrower with distance. He allowed for that, and made each step a hair wider than the last.'] }] },
       { id: 'tools', name: 'His tools', use: 'Look at them', text: [{ says: ['They hang in order of size, with a line drawn round each. One of the lines is empty. It is the shape of a small hammer, and beside it, in very old chalk: “Lent. To my brother. 1st month.”'] }] },
-      { id: 'top', name: 'The nine hundredth step', use: 'Sit down', hidden: { until: [{ did: `${L}:nineHundredthStep.nine` }] }, text: [{ says: ['It is no wider than a bench, and it is dished in the middle. He sat here a good deal.'] }], seat: 'It is not heaven. It is quite a lot of sky, though, and nobody is using it.' },
+      { id: 'top', name: 'The nine hundredth step', use: 'Sit down', hidden: { until: [{ did: `${L}:nineHundredthStep.nine` }] }, text: [{ says: ['It is no wider than a bench, and it is worn hollow in the middle, where he sat.'] }], seat: 'It is not heaven. It is a lot of sky, though, and nobody is using it.' },
     ],
   },
   {
@@ -64,12 +64,12 @@ export const FROSTPEAK_SPOTS: Spot[] = [
           { says: 'He holds up the slate. “You came back. He said it would be you. He said that you hum when you go uphill.”', when: [{ did: `${L}:listeningBladeRetreat.tea` }] },
           { says: 'He looks at the paper door, which is open by a finger. “Pei Song,” says Pei Song, aloud, very quietly, to see whether it still works.', when: [{ did: `${L}:listeningBladeRetreat.question` }] },
         ],
-        asks: [{ id: 'how', ask: 'How did you come to be here?', says: 'He writes for some time. “Senior Sister Qiu Lan sent me with a letter,” it says. “He said through the door, That one can wait. He meant the letter.”' }],
+        asks: [{ id: 'how', ask: 'How did you come to be here?', says: 'He fills the whole slate. “Senior Sister Qiu Lan sent me with a letter,” it says. “He said through the door, That one can wait. He meant the letter.”' }],
       },
     ],
     things: [
       { id: 'door', name: 'The paper door', use: 'Stand in front of it', offers: [`${L}:listeningBladeRetreat.question`], text: [{ says: ['There is a shape behind it, sitting up straight. After a moment the shape moves a little to one side, so as not to be stared at.'] }, { says: ['The door stands open by the breadth of a finger. A draught comes out, with a smell of ink, and of somebody who has had nine years to get tired of his own cooking.'], when: [{ did: `${L}:listeningBladeRetreat.question` }] }] },
-      { id: 'floor', name: 'The practice floor', use: 'Sit where the wall is not', text: [{ says: ['The boards are polished in two places only, a sword’s length apart. Beyond them there is air, and then a stair on a far ridge that does not arrive anywhere.'] }], seat: 'You listen until there is nothing left to hear, and then to that.' },
+      { id: 'floor', name: 'The practice floor', use: 'Sit where the wall is not', text: [{ says: ['The boards are polished in two places only, a sword’s length apart. Beyond them there is air, and then a stair on a far ridge that does not arrive anywhere.'] }], seat: 'The wind comes up over the edge of the boards. Behind you, on the other side of the paper, somebody turns a page.' },
     ],
     changed: [{ id: 'paperDoorAjar', when: [{ did: `${L}:listeningBladeRetreat.question` }] }],
   },
@@ -152,7 +152,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         { says: 'You have mended the third rib. It is better than it was. Do you mind if I stand under it for a moment?', when: [{ did: `${L}:manWithThePaperUmbrella.rains` }] },
       ],
     }],
-    things: [{ id: 'circle', name: 'A dry place, as wide as two people', use: 'Stand in it', text: [{ says: ['Grass, quite dry, with the wet all round it in a ring. There is a snail exactly on the edge, making up its mind.'] }], seat: 'It drums on the paper. After a time you can tell the drops that have come from Willowmere from the ones that have come down off the ice.' }],
+    things: [{ id: 'circle', name: 'A dry place, as wide as two people', use: 'Stand in it', text: [{ says: ['Dry grass, with the wet all round it in a ring. There is a snail exactly on the edge, making up its mind.'] }], seat: 'It drums on the paper. After a time you can tell the drops that have come from Willowmere from the ones that have come down off the ice.' }],
   },
   {
     id: `${L}:lowthaw`,
@@ -167,7 +167,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         id: 'pu', name: 'Clerk Pu', who: 'She counts the ice in, and counts it out, and minds about the difference.', look: 'townswoman', offers: [`${L}:lowthaw.block`],
         lines: [
           { says: 'Four hundred and six blocks. Do not breathe on them.' },
-          { says: 'I sell a thing that is a little less every time I look at it. My mother wanted me to go into cloth.', when: [{ standing: 1 }] },
+          { says: 'Straw is dear this year. If you see any going cheap in Red Dust I want to know the same day, and it has to be dry. Not hay. Everybody brings me hay.', when: [{ standing: 1 }] },
           { says: 'My father pressed my hand into it while my mother was looking for us both. It is colder than he was. I go in there when I want to be told that I am two.', when: [{ standing: 4 }] },
         ],
       },
@@ -175,14 +175,14 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         id: 'bo', name: 'Auntie Bo', who: 'She has the inn. It is one room, one stove, and one opinion.', look: 'oldWoman', serves: ['bed', 'restaurant'], offers: [`${L}:lowthaw.thaw`],
         lines: [
           { says: 'Shut the door! No, stay. But shut it.' },
-          { says: 'They come in here with their hands blue, and ask for something cold to drink. I have stopped wondering about it.', when: [{ met: 'bo', days: 2 }] },
+          { says: 'You again. Wipe your nose. That stool is wet, that one is Old Ba’s, and that one has a leg off. So you will have to stand.', when: [{ met: 'bo', days: 2 }] },
           { says: 'You may put your bowl on the wall now with the rest of ours. It is the nail by the window. Nobody has had it since Ba’s wife.', when: [{ standing: 3 }] },
         ],
       },
       {
         id: 'ba', name: 'Old Ba', who: 'He won last year. He would rather not talk about it, and does.', look: 'oldMan',
         lines: [
-          { says: '“You just look. That is all I did. I looked, and I said, ‘The ninth.’”' },
+          { says: 'I do not like to talk about it. It was the ninth, a little before breakfast, and I was standing there, no, there, by the window, with my bowl, it was leek, and I said, ‘It will go today,’ and it went. But I do not like to talk about it.' },
           { says: 'If I win again they will burn my house down. I have been trying to be wrong since the new year. It is not as easy as they make it seem.', when: [{ did: `${L}:lowthaw.thaw` }] },
         ],
       },
@@ -202,7 +202,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'oldest', name: 'The third ice house', use: 'Look at the back', offers: [`${L}:lowthaw.oldest`], text: [{ says: ['Straw walls as thick as a bed is long. Behind all the other blocks stands one with a rope round it, as they put round a stage.'] }], seat: 'The cold does not do anything to you. It only waits, with great politeness, for you to stop being something else.' },
+      { id: 'oldest', name: 'The third ice house', use: 'Look at the back', offers: [`${L}:lowthaw.oldest`], text: [{ says: ['Straw walls as thick as a bed is long. Behind all the other blocks stands one with a rope round it, so that nobody loads it by mistake.'] }], seat: 'The cold starts with whatever you are sitting on, and works its way up. By the time that it has got to your teeth you have stopped minding the rest.' },
       { id: 'wall', name: 'The thaw wall', use: 'Read the names', text: [{ says: ['Sixty years of days, and who said them. In one year there is only a line across, and “It did not.” Nobody has rubbed it out. They ate their own soup that year.'] }] },
     ],
   },
@@ -250,7 +250,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     ],
     people: [
       {
-        id: 'watch', name: 'Xiong Que', who: 'She has the watch. Her family has had it for sixty years, and hers is the first shift on which something came.', look: 'youthFemale', hours: [6, 22],
+        id: 'watch', name: 'Xiong Que', who: 'She has the watch. Her family has had it for sixty years, and in all that time there has been one pedlar.', look: 'youthFemale', hours: [6, 22],
         lines: [
           { says: 'I had you at the rim. I want that written down.' },
           { says: 'What do people do when they meet? Do they bow first, or say something first? We have only ever read about it.', when: [{ standing: 1 }] },
@@ -270,20 +270,20 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         lines: [
           { says: 'You will be wanting to tell us how fine it is out there. They all do. There was one.' },
           { says: 'My grandfather brought us in here for a week. Until it had blown over. He never told anybody what it was. So how are we to know whether it has?', when: [{ met: 'bai', days: 2 }] },
-          { says: 'I have had this pepper. I do not hold with it. I should like to try it once more, to be certain.', when: [{ standing: 4 }] },
+          { says: 'I have had this pepper. I did not like it. I was awake until morning, thinking about it. Is there any more?', when: [{ standing: 4 }] },
         ],
       },
       {
         id: 'heng', name: 'Xiong Heng', who: 'He is master of the carving hall. He has no view about leaving. He is in the middle of a heron.', look: 'townsman', offers: [`${L}:hollowOfTheXiong.carve`],
         lines: [
           { says: 'Come in or go out. The door makes a draught, and the heron is cold.' },
-          { says: 'I have finished three pieces in my life. The rest I stopped. You will know the difference when you have done it.', when: [{ standing: 2 }] },
+          { says: 'Hold the lamp. Higher. That is its foot, I am doing the neck. Yes, there. You can stay, if you can keep your arm up.', when: [{ standing: 2 }] },
         ],
       },
     ],
     things: [
-      { id: 'smoke', name: 'Smoke, standing up out of the rocks', use: 'Follow it', offers: [`${L}:hollowOfTheXiong.smoke`], text: [{ says: ['You count fourteen threads of it, quite straight, side by side. Rock does not smoke. Or it does not cook leeks.'] }] },
-      { id: 'hall', name: 'The carving hall', use: 'Sit with the ice', hidden: { until: [{ did: `${L}:hollowOfTheXiong.carve` }] }, text: [{ says: ['Birds, bridges, a wedding, a sneeze. They stand along the walls in the light from the snow, and drip not at all.'] }], seat: 'Your own piece is on the shelf across from you. You wait to see which of you will change first.' },
+      { id: 'smoke', name: 'Smoke, standing up out of the rocks', use: 'Follow it', offers: [`${L}:hollowOfTheXiong.smoke`], text: [{ says: ['You count fourteen threads of it, side by side. Rock does not smoke. And if it did, it would not smell of leeks.'] }] },
+      { id: 'hall', name: 'The carving hall', use: 'Sit with the ice', hidden: { until: [{ did: `${L}:hollowOfTheXiong.carve` }] }, text: [{ says: ['Birds, bridges, a wedding, a sneeze. They stand along the walls in the light from the snow, and drip not at all.'] }], seat: 'Your own piece is on the shelf across from you, between a duck and somebody’s aunt. It looks smaller than it did when you were making it.' },
       { id: 'pond', name: 'The pond with the bridge', use: 'Lean on the rail', hidden: { until: [{ did: `${L}:hollowOfTheXiong.smoke` }] }, text: [{ says: ['Two paths go round it, one on either side, both well trodden. It turns out that they lead to the same door. It depends whom you are not speaking to.'] }] },
     ],
   },
@@ -302,7 +302,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     things: [
       { id: 'four', name: 'Four pictures of one mountain', use: 'Look at them', offers: [`${L}:painterOfOneMountain.four`], text: [{ says: ['It is the same mountain four times. Then you look at the edges. He was twenty when he did the first, and in a hurry about the sky.'] }] },
       { id: 'pile', name: 'The pile behind the hut', use: 'Look at the top one', text: [{ says: ['Ninety years of it, folded small. It is used for the stove, for the windows, and for the short leg of the table. The one that you unfold would make you famous.'] }] },
-      { id: 'blank', name: 'The second stool', use: 'Sit down', hidden: { until: [{ did: `${L}:painterOfOneMountain.ink` }] }, text: [{ says: ['One leg has been sawn, so that whoever sits on it leans very slightly to the north. The view is better.'] }], seat: 'It does not do anything. You had thought that you were good at not doing anything.' },
+      { id: 'blank', name: 'The second stool', use: 'Sit down', hidden: { until: [{ did: `${L}:painterOfOneMountain.ink` }] }, text: [{ says: ['One leg has been sawn, so that whoever sits on it leans very slightly to the north. The view is better.'] }], seat: 'A cloud takes the top off the mountain, and after a while it puts it back. “Hm,” says Master Hao. You had been going to say the same.' },
     ],
   },
   {
@@ -311,7 +311,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     things: [
       { id: 'queue', name: 'A queue', use: 'Join it', offers: [`${L}:monkeysBath.rank`, `${L}:monkeysBath.place`], text: [{ says: ['Seven red faces, seven wet fur collars, and the silence of a very good teahouse.'] }, { says: ['Somebody has moved over before you have quite arrived.'], when: [{ did: `${L}:monkeysBath.place` }] }] },
       { id: 'rail', name: 'A very old towel rail', use: 'Look at it', text: [{ says: ['It is iron, and was made by somebody who could do better. At Warmwater they say that there used to be a bathhouse here, that the monkeys were let in one hard winter, out of pity, and that it was very well run from then on.'] }] },
-      { id: 'pool', name: 'The top pool', use: 'Get in', hidden: { until: [{ did: `${L}:monkeysBath.place` }] }, offers: [`${L}:monkeysBath.soak`], text: [{ says: ['There is a snowflake on the grey one’s head, and he has not noticed. Everybody else has.'] }], seat: 'Water comes up out of the mountain and goes on down it, and stops here for a while in between, and so do you.' },
+      { id: 'pool', name: 'The top pool', use: 'Get in', hidden: { until: [{ did: `${L}:monkeysBath.place` }] }, offers: [`${L}:monkeysBath.soak`], text: [{ says: ['There is a snowflake on the grey one’s head, and he has not noticed. Everybody else has.'] }], seat: 'It is so hot that you get in by inches. Somebody’s elbow is in your side, and it is not worth the trouble of finding out whose.' },
     ],
   },
   {
@@ -320,7 +320,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     things: [
       { id: 'stone', name: 'A flat stone, in full view', use: 'Look round', offers: [`${L}:eldersLarder.swap`], text: [{ says: ['There are old scratches on it, and grease, and a dent the size of a haunch. This is where things are put down. You cannot see anybody. Then a snowdrift scratches itself.'] }, { says: ['Somebody has left you a radish. It has one very careful bite in it, to show that it is good.'], when: [{ did: `${L}:eldersLarder.swap` }] }] },
       { id: 'nest', name: 'A nest of coats', use: 'Look from here', hidden: { until: [{ did: `${L}:eldersLarder.swap` }] }, offers: [`${L}:eldersLarder.coat`], text: [{ says: ['Otter, wolf, quilted blue. All the collars have been turned inwards, where they are softest. In the middle something is asleep with its thumb in its mouth, and its other thumb, and one toe.'] }, { says: ['Your old coat is in there, right at the top, under its chin.'], when: [{ did: `${L}:eldersLarder.coat` }] }] },
-      { id: 'rack', name: 'The larder', use: 'Consider it', offers: [`${L}:eldersLarder.raid`], text: [{ says: ['Rows and rows, all by size, all by age, with a finger’s breadth between. You know innkeepers who could learn from it.'] }] },
+      { id: 'rack', name: 'The larder', use: 'Consider it', offers: [`${L}:eldersLarder.raid`], text: [{ says: ['Rows and rows, by size and then by age, with a finger’s breadth between, so that the air can get round. The oldest is at the back.'] }] },
     ],
   },
   {
@@ -351,7 +351,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'terraces', name: 'The seventh bed', use: 'Sit on the edge', text: [{ says: ['Nine beds, one above the other, and each the shape of the one that you would draw if you were asked to draw a bed. A feather is stuck in the corner of each, for the snow.'] }], seat: 'Nothing is growing any faster for your sitting here. You find that you had been hoping.' },
+      { id: 'terraces', name: 'The seventh bed', use: 'Sit on the edge', text: [{ says: ['Nine beds, one above the other, each with a low wall of stones round it to keep the melt in. A feather is stuck in the corner of each, for the snow.'] }], seat: 'Nothing is growing any faster for your sitting here. You find that you had been hoping.' },
       { id: 'loft', name: 'The ladder to the drying loft', use: 'Listen', offers: [`${L}:lotusSteps.novice`], text: [{ says: ['It smells of tea and dust, and a little of supper. The third rung creaks.'] }] },
     ],
     changed: [{ id: 'gongMoved', when: [{ chose: `${L}:lotusSteps.novice`, as: 'answer' }] }],
@@ -373,7 +373,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
           { says: 'THEY ARE VERY NICE! THEY NEVER INTERRUPT!' },
           { says: 'I WENT HOME FOR THE NEW YEAR! MY SISTER ASKED ME TO LEAVE!', when: [{ met: 'cook', days: 2 }] },
         ],
-        asks: [{ id: 'tag', ask: 'Ask about the tag', says: 'I HAVE MADE ONE LIKE IT! I PUT IT ON AND WENT TO MY SISTER! I STAYED FOR NINE DAYS! SHE ASKED ME WHETHER I WAS ILL!', when: [{ used: 'emberWastes:warmSnowHermitage.quiet' }] }],
+        asks: [{ id: 'tag', ask: 'Ask about the tag', says: 'I HAVE MADE ONE LIKE IT! I PUT IT ON AND WENT TO MY SISTER! I STAYED A WHOLE WEEK! SHE ASKED ME WHETHER I WAS ILL!', when: [{ used: 'emberWastes:warmSnowHermitage.quiet' }] }],
       },
       {
         id: 'girl', name: 'Tao, from Snowmelt', who: 'She brings up the paper boats that nobody has come for.', look: 'townswoman', hours: [8, 17],
@@ -399,7 +399,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       ],
       asks: [{ id: 'why', ask: 'Why does everybody think that it is blood?', says: 'Because it is a hollow, and red, and there is one person standing in it with a knife. It is for the jars. I have tried a spoon. They still ran.' }],
     }],
-    things: [{ id: 'hollow', name: 'The hollow', use: 'Look at the snow', text: [{ says: ['For most of the day it is snow, and there is nothing whatever to be seen, but that nobody has ever walked across the middle.'] }], seat: 'It is as if something under the snow had thought of a colour. You sit as still as you can, and it is a moment before you see that your hands have it too.' }],
+    things: [{ id: 'hollow', name: 'The hollow', use: 'Look at the snow', text: [{ says: ['For most of the day it is plain snow, and there is nothing to see. But there are no tracks across the middle of it, not even a hare’s.'] }], seat: 'You have sat down at the edge of it, and not on it. You could not say why.' }],
   },
   {
     id: `${L}:lastchimney`,
@@ -412,7 +412,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         { says: 'I light it at nine now. She sleeps right through. The charcoal burner has turned out to have a cousin, and a small debt. I cannot stop her.', when: [{ chose: `${L}:lastchimney.tell`, as: 'quiet' }] },
         { says: '“She will not look out of the window now. She says, ‘Is it lit?’ and I say, ‘It is,’ and she goes to sleep. She used to have to see it.”', when: [{ chose: `${L}:lastchimney.tell`, as: 'carry' }] },
       ],
-      asks: [{ id: 'clock', ask: 'Ask about the key', says: 'I asked her at supper what that key had been for. ‘The clock,’ she said. And then she winked. I had not known that she could. I think that she had been saving it up.', when: [{ used: `${L}:lastchimney.tell` }, { chose: `${L}:lastchimney.tell`, as: 'quiet' }] }],
+      asks: [{ id: 'clock', ask: 'Ask about the key', says: 'I asked her at supper what that key had been for. ‘The clock,’ she said. And then she winked. I did not know she could. I think she had been saving it up.', when: [{ used: `${L}:lastchimney.tell` }, { chose: `${L}:lastchimney.tell`, as: 'quiet' }] }],
     }],
     things: [
       { id: 'thresholds', name: 'A row of thresholds', use: 'Read them', offers: [`${L}:lastchimney.thresholds`], text: [{ says: ['The walls come up to your knee, and are full of snow, like boxes. But every threshold has been swept, and all the way up to the last one.'] }, { says: ['The walls come up to your knee, and are full of snow, like boxes. On the last threshold stands a door of ice, as high as your thumb.', 'You left it open. It is shut now, and in front of it are the tracks of a mouse, who seems to have wiped his feet.'], when: [{ used: `${L}:hollowOfTheXiong.carve` }, { chose: `${L}:hollowOfTheXiong.carve`, as: 'door' }] }] },
@@ -441,8 +441,8 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     id: `${L}:blueThroat`,
     people: [],
     things: [
-      { id: 'mouth', name: 'A mouth of blue light', use: 'Look down it', hidden: { until: [{ did: `${L}:painterOfOneMountain.four` }], hint: 'The foot of the ice, blue and white, for a mile. When the sun is low there is one blue in it that is not like the others. You cannot keep your eye on it.' }, offers: [`${L}:blueThroat.slide`, `${L}:blueThroat.glove`], text: [{ says: ['It looks as if the mountain were about to say something. There is a small cold wind out of it, in, and out.'] }] },
-      { id: 'wall', name: 'The clear wall', use: 'Sit in front of it', hidden: { until: [{ did: `${L}:blueThroat.slide` }] }, text: [{ says: ['You can see a long way into it. There is a leaf in there, quite green, from before anybody had thought of a name for leaves.'] }], seat: 'It moves, they say, by the breadth of a hand each year. You sit there and are overtaken.' },
+      { id: 'mouth', name: 'A mouth of blue light', use: 'Look down it', hidden: { until: [{ did: `${L}:painterOfOneMountain.four` }], hint: 'The foot of the ice, blue and white, for a mile. When the sun is low there is one blue in it that is not like the others. You cannot keep your eye on it.' }, offers: [`${L}:blueThroat.slide`, `${L}:blueThroat.glove`], text: [{ says: ['A small cold wind comes out of it, and stops, and after a moment goes back in.'] }] },
+      { id: 'wall', name: 'The clear wall', use: 'Sit in front of it', hidden: { until: [{ did: `${L}:blueThroat.slide` }] }, text: [{ says: ['You can see a long way into it. There is a leaf in there, still green. Nobody has been able to say what it fell off.'] }], seat: 'It moves, they say, by the breadth of a hand each year. You sit there and are overtaken.' },
     ],
   },
   {
@@ -470,7 +470,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       {
         id: 'cook', name: 'Fan Dou', who: 'The cook. He fought with a halberd for six years, and hated each day of it.', look: 'porter',
         lines: [
-          { says: 'It is only what there was. And a bay leaf. And I browned the bones first. It is nothing.' },
+          { says: 'It is only what there was. And a bay leaf. And I browned the bones first. You do not have to finish it.' },
           { says: 'People have begun to cough when they come round the bend, so that I can put a bowl out. I never asked them to. One of them had walked from Kunlun, and he coughed for the last mile.', when: [{ met: 'cook', days: 2 }] },
           { says: 'They have painted me a sign. It has my name on it. I had to go for a walk.', when: [{ chose: `${L}:politeToll.work`, as: 'pot' }] },
         ],
@@ -527,7 +527,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
       id: 'ji', name: 'Brother Ji', who: 'He counts strikes. He will tell you how many, but not what for.', look: 'monk', offers: [`${L}:thunderTerrace.seats`, `${L}:thunderTerrace.count`],
       lines: [
         { says: 'He holds up one hand for you to wait. It is a clear day. You wait. After a time he puts the hand down. “One never knows,” he says.' },
-        { says: 'Sit where the grass is. The grass has thought about it for longer than you have.', sky: ['snow'] },
+        { says: 'Sit where the grass is. Where there is no grass there is a reason.', sky: ['snow'] },
         { says: 'Your hair has gone down again. Give it a week.', when: [{ did: `${L}:thunderTerrace.seats` }] },
         { says: 'He has begun again, from one. “There was no need to know,” he says. “I had been carrying it about like a bucket.”', when: [{ chose: `${L}:thunderTerrace.count`, as: 'nothing' }] },
       ],
@@ -535,7 +535,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     }],
     things: [
       { id: 'stone', name: 'The black stone', use: 'See to the vein', serves: ['vein', 'feast'], opens: 'thunderTerrace', hidden: { until: [{ did: `${L}:thunderTerrace.seats` }], hint: 'A black stone, as tall as you are, and warm. The monk shakes his head. Not from there. Begin at the back, like everybody.' }, text: [{ says: ['Lightning strikes this every time, and never the peak behind, which is taller. The monastery holds the vein under it, by the usual rules. The stone was not asked.'] }] },
-      { id: 'first', name: 'The first seat', use: 'Look at it', text: [{ says: ['Nine hollows, and this is the nearest. It is hardly worn at all. But there are two marks in it, side by side, where somebody once had both his hands flat on the ground.'] }], seat: 'Nothing is happening. It is about to be happening. You would not have thought that there was so much room between the two.' },
+      { id: 'first', name: 'The first seat', use: 'Look at it', text: [{ says: ['Nine hollows, and this is the nearest. It is hardly worn at all. But there are two marks in it, side by side, where somebody once had both his hands flat on the ground.'] }], seat: 'There is a smell of struck flint here, whatever the weather is doing. You find that you have put both hands in your lap.' },
     ],
   },
   {

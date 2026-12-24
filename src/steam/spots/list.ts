@@ -6,6 +6,8 @@
 //   2. run `node scripts/ship-spots.mjs`;
 //   3. run `npm test -- src/steam/spots/gate.test.ts`.
 // A word changed after the yes makes gate.test.ts fail, and needs a new yes before step 2 is done again.
+import { ROOM_KINDS } from '../rooms/uses';
+import type { RoomKind } from '../rooms/types';
 import { DRAFTS } from '../tasks/drafts';
 import { usesOf } from '../tasks/keeps';
 import type { Task } from '../tasks/types';
@@ -16,6 +18,11 @@ import type { Spot } from './types';
 /** The places whose words the owner has read and said yes to. */
 export const APPROVED: string[] = [
 ];
+
+/** The kinds of building (rooms/uses.ts: "inn", "home" and the rest) whose words the owner has read and said yes to. */
+export const APPROVED_ROOMS: string[] = [
+];
+export const approvedRooms = (all: RoomKind[] = ROOM_KINDS, approved: string[] = APPROVED_ROOMS): RoomKind[] => all.filter((k) => approved.includes(k.id));
 
 /** One land as its writer left it. `broken`: why a file of it could not be read at all. */
 export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken: string[] }

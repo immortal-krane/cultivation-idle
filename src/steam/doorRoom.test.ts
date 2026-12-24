@@ -1,0 +1,187 @@
+// What the things in an ordinary building answer (rooms/), as the Steam client asks. The words are drafts and are put into the
+// game here for the test only; how they are written is checked as well.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REGION_MAP_BY_ID } from '../data/map';
+import type { RoomCame } from './doorRoom';
+import * as steam from './engine';
+import type { Near } from './page';
+import { homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
+import type { RoomAct, RoomKind } from './rooms/types';
+import { ROOM_KINDS } from './rooms/uses';
+import { nextDay, open, setClock, state } from './tasks/playing';
+
+const near = (id: string) => JSON.parse(steam.beside('room', id)) as Near;
+const speak = (id: string) => JSON.parse(steam.speak('room', id)) as RoomCame;
+const answer = (id: string, button: string) => JSON.parse(steam.answer('room', id, button)) as RoomCame;
+const labels = (c: RoomCame) => (c.page?.buttons ?? []).map((b) => b.label);
+const rich = (land: string, stones = 5000) => open(land, [], 4, (s) => { s.spiritStones = stones; s.tutorial.announced.push('world', 'sect', 'skill:cuisine', 'skill:mining', 'skill:farming'); });
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  setClock();
+  for (const k of ROOM_KINDS) ROOM_BY_ID.set(k.id, k);
+  rich('azureFoothills');
+});
+afterEach(() => { for (const k of ROOM_KINDS) ROOM_BY_ID.delete(k.id); vi.useRealTimers(); });
+
+const INN = 'azureFoothills/cloudrest/inn';
+const HOUSE = 'azureFoothills/farming/house';
+
+describe('a thing in an ordinary building', () => {
+  it('answers nothing while its kind has not shipped, or when the building, the land or the thing is none', () => {
+    expect(near(`${INN}/bed@12#4`)).toMatchObject({ line: 'A guest’s bed', key: true });
+    for (const id of ['nowhere/x/inn/bed@12#4', `${INN}/anvil@12#4`, 'azureFoothills/cloudrest/dragon/bed@12#4', 'azureFoothills/a b/inn/bed', '']) {
+      expect(near(id)).toEqual({ line: '', under: '', key: false, done: false });
+      expect(speak(id).page).toBeNull();
+      expect(answer(id, 'do:0')).toMatchObject({ page: null, toast: '' });
+    }
+    ROOM_BY_ID.delete('inn');
+    expect(near(`${INN}/bed@12#4`).key).toBe(false);
+  });
+
+  it('is known by the client’s own words for its rooms', () => {
+    expect(['', 'guard', 'government', 'cultivation', 'dorm', 'scriptures', 'herbs', 'Inn', 'miller'].map(kindOf)).toEqual(['home', 'office', 'office', 'hall', 'sect', 'library', 'herbs', 'inn', null]);
+  });
+
+  it('sells a bed for the night, and says the hour they wake', () => {
+    const stones = state().spiritStones;
+    const page = answer(`${INN}/bed@22#4`, 'do:0').page!;
+    expect(page.buttons.at(-1)).toMatchObject({ id: 'home', label: 'Back' });
+    const c = answer(`${INN}/bed@22#4`, 'do:0>sleep');
+    expect(c).toMatchObject({ wakes: 6, page: null });
+    expect(state().spiritStones).toBe(stones - 8);
+    rich('azureFoothills', 0);
+    expect(answer(`${INN}/bed@22#4`, 'do:0').page!.buttons[0].can).toBe(false);
+  });
+
+  it('opens the town’s own market, one for every shop of the town, and none where the land has none', () => {
+    const shop = (land: string, use: string) => `${land}/town/${use}/counter@12#1`;
+    const one = answer(shop('azureFoothills', 'cloth'), 'do:0').page!, two = answer(shop('azureFoothills', 'herbs'), 'do:0').page!;
+    expect(one.buttons).toEqual(two.buttons);
+    expect(one.buttons.every((b) => b.id.startsWith('do:0>') || b.id === 'home')).toBe(true);
+    rich('soulValley');
+    expect(labels(speak(shop('soulValley', 'cloth')))).toEqual([]);
+    expect(labels(speak('soulValley/lanternRest/inn/counter@12#1'))).toEqual(['Ask for a bed']);
+  });
+
+  it('gives a book and a way back to the thing, never to all their books', () => {
+    const shelf = `${INN.replace('inn', 'library')}/shelf@12#1`;
+    const kinds = answer(shelf, 'do:2').page!;
+    expect(kinds.title).toBe('Herbs and beasts');
+    expect(kinds.buttons.map((b) => b.label)).not.toContain('Back to your books');
+    expect(answer(shelf, `${kinds.buttons[0].id}`).page!.title).toBe('Seed and Season');
+    expect(answer(shelf, 'do:2>home').page!.title).toBe('The shelves');
+  });
+
+  it('tells the client which bench to open, once the craft is known', () => {
+    expect(answer(`${INN}/stove@12#1`, 'do:0').bench).toBe('cuisine');
+    open('azureFoothills', [], 0, (s) => { s.tutorial.announced = []; });
+    expect(answer(`${INN}/stove@12#1`, 'do:0')).toMatchObject({ toast: 'You have not learned this craft yet.' });
+  });
+
+  it('seats them, and lets nobody face the wall whose karma is clean', () => {
+    const mat = 'azureFoothills/farming/shrine/cushion@6#2';
+    expect(labels(speak(mat))).toEqual(['Sit down and cultivate']);
+    expect(answer(mat, 'do:0').toast).toContain('knees');
+    expect(state().action?.type).toBe('meditate');
+    open('azureFoothills', [], 2, (s) => { s.player.karma = -40; s.tutorial.announced.push('meridians', 'seclusion'); });
+    expect(labels(speak(mat))).toContain('Face the wall');
+    expect(answer(mat, 'do:1').page!.title).toBe('Face the wall');
+  });
+
+  it('does nothing for somebody the land does not count', () => {
+    rich('willowmere');
+    expect(near(`${INN}/bed@12#4`).under).toContain('You have not made the journey');
+    expect(answer(`${INN}/bed@12#4`, 'do:0')).toMatchObject({ page: null });
+  });
+});
+
+describe('somebody’s home', () => {
+  it('keeps a stranger at the door, and opens to whoever has knocked on three days, in every house of the town', () => {
+    const table = `${HOUSE}/table@12#7`;
+    expect(speak(table).page!.text[0]).toContain('You have not been asked to sit down');
+    for (let i = 0; i < 3; i++) { speak(`${HOUSE}/door@12#${i}`); speak(`${HOUSE}/door@12#${i}`); nextDay(); }
+    expect(speak(table).page!.text[0]).not.toContain('You have not been asked');
+    expect(speak('azureFoothills/hunter/house/table@12#7').page!.text[0]).toContain('You have not been asked'); // another town
+    expect(speak(`${HOUSE}/chest@12#7`).page!.text[0]).toContain('stays shut');
+    expect(Object.keys(state().known.people).filter((x) => x.includes(':room.'))).toEqual(['azureFoothills:room.farming.homes']);
+  });
+
+  it('has a story in one house of twelve, and tells it only to somebody it knows', () => {
+    const doors = Array.from({ length: 48 }, (_, i) => `${HOUSE}/door@12#${i}`);
+    expect(doors.filter((d) => speak(d).page!.text.length > 1)).toEqual([]);
+    for (let i = 0; i < 3; i++) { speak(doors[0]); nextDay(); }
+    expect(doors.filter((d) => speak(d).page!.text.length > 1)).toHaveLength(4);
+  });
+});
+
+describe('a hand lent', () => {
+  const FIELD = (town: string, seed: number) => `azureFoothills/${town}/farm/field@9#${seed}`;
+  const right = (id: string) => { const r = roomAt(id)!; return rightOf(state(), r, r.thing.does!.find((a): a is Extract<RoomAct, { is: 'work' }> => a.is === 'work')!).id; };
+  it('is paid once a day in the whole land, whichever house it is lent in, and only when it was the right one', () => {
+    const id = FIELD('farming', 1), stones = state().spiritStones;
+    const wrong = answer(id, 'do:0').page!.buttons.map((b) => b.id).find((b) => b.startsWith('do:0>') && b !== `do:0>${right(id)}`)!;
+    expect(answer(id, wrong).page!.text[0]).toContain('doing very well');
+    expect(state().spiritStones).toBe(stones);
+    expect(answer(id, `do:0>${right(id)}`).toast).toContain('2 spirit stones');
+    expect(state().spiritStones).toBe(stones + 2);
+    const other = FIELD('hunter', 9);
+    expect(answer(other, `do:0>${right(other)}`).toast).toBe('You have lent a hand in this land today.');
+    expect(state().spiritStones).toBe(stones + 2);
+    nextDay();
+    answer(other, `do:0>${right(other)}`);
+    expect(state().spiritStones).toBe(stones + 4);
+  });
+  it('is not asked for in Willowmere, whose places pay what a day there may', () => {
+    rich('willowmere');
+    expect(labels(speak('willowmere/paddyford/farm/field@9#1'))).toEqual(['Ask what does well here']);
+  });
+});
+
+describe('the words of the seventeen kinds', () => {
+  const PAGE = 900, LABEL = 42;
+  it('there are seventeen, and each thing has a word for every hour, season and stranger', () => {
+    expect(ROOM_KINDS).toHaveLength(17);
+    const s = state();
+    for (const k of ROOM_KINDS) for (const x of k.things) for (let hour = 0; hour < 24; hour += 3) for (let season = 0; season < 4; season++) {
+      const at = { land: 'azureFoothills', town: 'farming', kind: k, thing: x, hour, seed: hour + season };
+      const now = structuredClone(s);
+      now.time.worldSec += season * 1440 * 30;
+      expect(sayOf(now, at), `${k.id}/${x.id} at ${hour}`).not.toBe('');
+    }
+  });
+  it.each(ROOM_KINDS.map((k) => [k.id, k] as [string, RoomKind]))('%s fits its pages', (_, k) => {
+    expect(new Set(k.things.map((x) => x.id)).size).toBe(k.things.length);
+    for (const x of k.things) {
+      expect(x.id).toMatch(/^[a-z][A-Za-z0-9]{0,23}$/);
+      expect(x.use.length, x.id).toBeLessThanOrEqual(LABEL);
+      for (const l of x.says) expect(l.says.length).toBeLessThanOrEqual(PAGE);
+      for (const a of x.does ?? []) {
+        expect((a.label ?? '').length).toBeLessThanOrEqual(LABEL);
+        if (a.is === 'work') for (const y of a.among) expect(y.label.length).toBeLessThanOrEqual(LABEL);
+      }
+    }
+    const text = JSON.stringify(k);
+    expect(text).not.toMatch(/—| – |undefined|TODO|\p{Extended_Pictographic}/u);
+    expect(text).not.toMatch(/[A-Za-z]'[A-Za-z]/);
+  });
+  it('every page behind every thing opens in every land', () => {
+    for (const land of Object.keys(REGION_MAP_BY_ID).filter((l) => ['azureFoothills', 'soulValley', 'blackwindMarsh', 'fallenBattlefield', 'willowmere'].includes(l))) {
+      open(land, [], 8, (s) => { s.spiritStones = 1e6; s.player.karma = -20; });
+      for (const k of ROOM_KINDS) for (const x of k.things) {
+        const id = `${land}/town/${k.id}/${x.id}@12#3`;
+        for (const b of speak(id).page!.buttons.filter((y) => y.can)) {
+          const c = answer(id, b.id);
+          expect(!!c.page || !!c.toast || !!c.bench, `${id} ${b.label}`).toBe(true);
+          expect(c.page?.title ?? 'x').not.toBe('');
+        }
+      }
+    }
+  });
+  it('spreads its answers', () => {
+    const n = [0, 0, 0, 0];
+    for (let i = 0; i < 400; i++) n[pick(`farm#${i}`, 4)]++;
+    expect(Math.min(...n)).toBeGreaterThan(60);
+    expect(homesId(roomAt(`${HOUSE}/door`)!)).toBe('azureFoothills:room.farming.homes');
+  });
+});

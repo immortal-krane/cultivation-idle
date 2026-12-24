@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLUTE, TUNES } from '../tunes';
 import { YARD, YARD_ID, YARD_TASKS } from './invented';
-import { APPROVED, approvedOf, loadDrafts, waitsFor } from './list';
+import { SHIPPED_ROOMS } from '../rooms/shipped';
+import { ROOM_KINDS } from '../rooms/uses';
+import { APPROVED, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, waitsFor } from './list';
 import { SHIPPED_FLUTE, SHIPPED_SPOTS, SHIPPED_TASKS, SHIPPED_TUNES } from './shipped';
 
 /** Every file a build from here takes in, by its imports. One that brings only types is left out, as the build leaves it out. */
@@ -26,17 +28,17 @@ function reach(entry: string): Map<string, string> {
   }
   return seen;
 }
-const DRAFT = /^src\/steam\/(spots\/(lands\/|list|faults|invented)|tasks\/(lands\/|drafts|playing)|tunes\.ts$)/;
+const DRAFT = /^src\/steam\/(spots\/(lands\/|list|faults|invented)|tasks\/(lands\/|drafts|playing)|rooms\/uses|tunes\.ts$)/;
 
 describe('what the owner has not read is not in the game', () => {
   it('a draft would be found, however far down it is imported', () => {
-    expect([...reach('src/steam/spots/gate.test.ts').keys()].filter((x) => DRAFT.test(x))).toEqual(expect.arrayContaining(['src/steam/spots/list.ts', 'src/steam/tasks/drafts.ts', 'src/steam/tunes.ts']));
+    expect([...reach('src/steam/spots/gate.test.ts').keys()].filter((x) => DRAFT.test(x))).toEqual(expect.arrayContaining(['src/steam/spots/list.ts', 'src/steam/tasks/drafts.ts', 'src/steam/tunes.ts', 'src/steam/rooms/uses.ts']));
   });
 
   it.each(['src/steam/engine.ts', 'src/main.tsx'])('%s reaches no draft', (entry) => {
     const files = reach(entry);
     expect(files.size).toBeGreaterThan(100);
-    if (entry.includes('steam')) for (const x of ['src/steam/spots/shipped.ts', 'src/steam/doorSpot.ts', 'src/steam/doorTune.ts', 'src/steam/tasks/list.ts']) expect([...files.keys()]).toContain(x);
+    if (entry.includes('steam')) for (const x of ['src/steam/spots/shipped.ts', 'src/steam/doorSpot.ts', 'src/steam/doorRoom.ts', 'src/steam/rooms/shipped.ts', 'src/steam/doorTune.ts', 'src/steam/tasks/list.ts']) expect([...files.keys()]).toContain(x);
     expect([...files.keys()].filter((x) => DRAFT.test(x))).toEqual([]);
     // A list of files by pattern would bring them in with no import to see.
     for (const [file, text] of files) for (const m of text.matchAll(/import\.meta\.glob\([^)]*\)/g)) expect(m[0], file).not.toMatch(/lands|steam/);
@@ -47,6 +49,9 @@ describe('what the owner has not read is not in the game', () => {
     const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks) };
     expect({ spots: SHIPPED_SPOTS, tasks: SHIPPED_TASKS, tunes: SHIPPED_TUNES, flute: SHIPPED_FLUTE }).toEqual(JSON.parse(JSON.stringify(approvedOf(all))));
     expect(SHIPPED_SPOTS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED)].sort());
+    expect(SHIPPED_ROOMS).toEqual(approvedRooms());
+    expect(SHIPPED_ROOMS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED_ROOMS)].sort());
+    expect(approvedRooms(ROOM_KINDS, ['inn']).map((x) => x.id)).toEqual(['inn']);
   });
 
   it('one line lets in a place, all that is done there and the tune it answers, and nothing else', () => {

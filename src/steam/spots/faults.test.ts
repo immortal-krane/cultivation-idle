@@ -134,8 +134,11 @@ describe('the checker of the places', () => {
     const { places } = JSON.parse(readFileSync('shared/world/places.json', 'utf8')) as Pick<World, 'places'>;
     const all = check(['azureFoothills', 'willowmere'].map((land) => ({ land, spots: [], tasks: DRAFTS.filter((t) => t.land === land), broken: [] })), { ...world(), places, tasks: new Map(TASKS.map((t) => [t.id, t])) });
     const faults = [...all.values()].flatMap((x) => x.faults);
-    expect(faults.filter((x) => !x.endsWith('nobody offers them'))).toEqual([]);
-    expect(faults).toHaveLength(2);
+    // Only the drafts are looked at here, with no people: who offers them, and the other leaves about water with whoever asks for all
+    // seven, are in the lands' own files, and lands.test.ts looks at everything together.
+    const elsewhere = (x: string) => x.endsWith('nobody offers them') || (x.startsWith('willowmere:roofsBelow.notes use: ') && x.includes('the set "waterLeaves"'));
+    expect(faults.filter((x) => !elsewhere(x))).toEqual([]);
+    expect(faults).toHaveLength(4);
   });
 
   it('reads the names of people out of the plan, and not those of places', () => {
