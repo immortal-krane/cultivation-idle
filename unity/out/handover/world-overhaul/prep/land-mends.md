@@ -43,13 +43,15 @@ By hand, without Unity: `python doors.py <dry run's out folder> <land> <e,n,radi
 
 ## Draft 8: the two straight edges draft 6 left (`8-far-water-edges`)
 
-Pack only, no land built. Goes on after 6. It changes `Air.shader`, `FarLand.shader` and one line of `DayLight.cs` (it hands the shaders the water's evening).
+Pack only, no land built. Goes on after 6. It changes `Air.shader`, `FarLand.shader` and `DayLight.cs`.
 **Not seen in the game: the look is still to be proven by pictures.**
 
 - **The sea (north coast, Leviathan Coast).** The line is where the seabed ends, 40 m down. Projected into the pictures it falls within 2 pixels of the line seen: at 11,600 E on the Coast (the map's edge) and at 11,472 E in the north (the last square of the land beyond). The air pass reads depth, and water leaves none. Past the bed it took the sea for sky and filled 2,600 m with mist, under the surface too: about 33% mist beyond the line, 2 to 8% before it. Now the air ends at the water's face on both sides, so both get the same.
 - **Willowmere's lake.** Its water stands at 0 m and its bed at -6.5 m, so the far land's older rule for "ground under the waterline" was painted over draft 6's new colours. Draft 6 never showed there. Both now go through one function, a copy of `Water.shader`'s far look: the same colours by depth, evening colours, sky, long swell and sun path.
 - **What else it changes:** all far water under the waterline (sea, lakes, the Fens' and Blackwind's marsh pools), and the haze over water beyond 1 km, which now fades into the sky's.
 - **Known differences left:** the far copy takes 2.5 m as the depth to full colour for every land, though a land's plan may set its own; and it has no small ripples.
-- **Seen in passing, not mended:** the open sea outside the built tiles has a material of its own (`Sea.mat`) that no code turns to evening colours, while each land's water is turned. A step may show there at dusk from high up.
+- **The open sea at dusk (second version, after review).** The sea outside the built tiles kept its noon colours all night: its own light was about 8 times as bright as the tiles' water, and the first version would have opened a straight edge there at dusk. `DayLight.cs` now gives it the same evening colours as each land's water, when the game starts, on a copy of its material.
+- **The swell** on far water starts where the bed is 3.2 to 5 m down (first 2 to 4), so the Blackwind River, up to 3.0 m deep, stays still. Some 20 tiles of the Fens hold real sea and are marked still near by: a small difference stays there.
+- **Look for in the pictures:** far shores at 2 to 3 km, where the land keeps its cool tint and the water now does not; and in `fens-wide-noon` a line where the tiles end, for the Fens' plan sets 5 m to full colour. If it shows, hand the shader each land's own number.
 
 Proven: both shaders compile (`shader-check.py`), `together.cjs` says ALL PASS. To look at: `willow-west-high-noon` and `-dusk`, `north-coast-high`, `coast-sea-high`, the same at dusk, `fens-wide-noon` and `-dusk`, and the low views for the horizon.
