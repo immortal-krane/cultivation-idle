@@ -4,20 +4,27 @@
 //
 // A button's id is what it does and what it is about, parted by colons, the shelf it was opened from and the item last:
 // "one:Pills:0:<item>", "use:5:Pills:0:<item>". A mark or a lock names which way it goes, so an old press never undoes it.
+import { BEAST_BY_ID } from '../data/beasts';
+import { TECHNIQUES } from '../data/combat';
+import { COMPANION_BY_ID } from '../data/companions';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM } from '../data/crafting';
+import { DAOS } from '../data/daos';
 import { DISCIPLINE_BY_ID } from '../data/disciplines';
 import { compareItems, itemBaseName, itemName } from '../data/itemNames';
 import { allGradesOf, doseItemId, ITEMS } from '../data/items';
 import { PUPPET_BY_ITEM } from '../data/puppets';
 import { RACE_NUMBERS } from '../data/races';
 import { REALMS, realmTitle } from '../data/realms';
+import { titleName } from '../data/titles';
 import type { EquipSlot, Modifier } from '../data/types';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
 import { MISMATCH_POTENCY } from '../data/weapons';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
-import type { GameState } from '../engine/state';
+import type { GameState, GearSet } from '../engine/state';
+import { roomFor } from '../engine/supporter';
 import { AUTO_BUFF_WHEN_WORDS, AUTO_BUFFS_MAX, autoBuffOf, autoBuffStatus, autoBuffWhen, keptUp } from '../engine/systems/autoBuffs';
+import { findBeast } from '../engine/systems/beasts';
 import { holds } from '../engine/systems/disciplines';
 import { compareEquip, setBonus, setCounts } from '../engine/systems/equipSets';
 import { doseStakes } from '../engine/systems/foundationsStakes';
@@ -25,11 +32,13 @@ import { scrollLead } from '../engine/systems/foundationsScrolls';
 import { finalStatChanges, statRowsNow, swapLosses, type FinalStatChange } from '../engine/systems/gearCompare';
 import { alreadyKnows, bulkStop, isBreakthroughOnly, itemCount, mealOutcome, pillPreview, splitBlocker, unreadScrolls, usesStack } from '../engine/systems/inventory';
 import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, lastNatalCopy, lostBonds, natalSpares, temperBlocker, temperCost } from '../engine/systems/natal';
-import { favouritesFirst } from '../engine/systems/presets';
+import { setTakesOff } from '../engine/systems/planningClarity';
+import { ALL_PARTS, favouritesFirst, GEAR_SETS_MAX, gearSetMissing, gearSetPath, gearSetWorn, PART_NAMES } from '../engine/systems/presets';
 import { canRefine, daoRefineCost, refineChance } from '../engine/systems/refinement';
 import { roadBlocker } from '../engine/systems/roads';
 import { inSeclusion } from '../engine/systems/seclusion';
 import { isLocked, junkForSale, junkMarkBlocker, keptFor, pedlarPays } from '../engine/systems/settlement';
+import { findTreasure, treasureDef } from '../engine/systems/treasures';
 import { TALISMAN_ID } from '../engine/systems/tribulation';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { sellValue } from '../engine/systems/unions';
@@ -47,6 +56,12 @@ const refiningStones = (n: number): string => `${n} Refining ${n === 1 ? 'Stone'
 const list = (mods: Modifier[]): string => mods.map((m) => describeModifier(m.key, m.value)).join(', ');
 const dot = (t: string): string => (/[.!?]$/.test(t) ? t : `${t}.`);
 const many = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
+/** A few letters that stand for a long text in a button's id. */
+function short(t: string): string {
+  let h = 5381;
+  for (const c of t) h = (h * 33 + c.charCodeAt(0)) % 4294967291;
+  return h.toString(36);
+}
 
 const SLOTS: { id: EquipSlot; name: string }[] = [{ id: 'weapon', name: 'Weapon' }, { id: 'robe', name: 'Robe' }, { id: 'treasure', name: 'Treasure' }];
 const slotOf = (id: string): { id: EquipSlot; name: string } | undefined => SLOTS.find((x) => x.id === id);
@@ -99,6 +114,8 @@ export function bagPress(g: Game, id: string): Came {
   };
   const at = (from: number): At => ({ kind: rest[from] ?? '', n: Math.max(0, Math.floor(Number(rest[from + 1])) || 0), item: rest.slice(from + 2).join(':') });
 
+  const sets = setsPress(g, id, 'worn');
+  if (sets) return sets;
   if (verb === 'kinds') return show(kindsPage(g));
   if (verb === 'shelf') return show(shelfPage(g, at(0)));
   if (verb === 'skip') return show(skipPage(g, at(0)));
@@ -486,11 +503,7 @@ function keepPage(g: Game, at: At): Page {
 // ---- Junk
 
 /** The pile as it was shown, so that nothing goes which was not on the page. */
-function junkMark(s: GameState): string {
-  let h = 5381;
-  for (const c of junkForSale(s).map((j) => `${j.itemId} ${j.qty} ${j.paid}`).sort().join()) h = (h * 33 + c.charCodeAt(0)) % 4294967291;
-  return h.toString(36);
-}
+const junkMark = (s: GameState): string => short(junkForSale(s).map((j) => `${j.itemId} ${j.qty} ${j.paid}`).sort().join());
 
 function junkPage(g: Game, changed = false): Page {
   const s = g.state;
@@ -529,6 +542,7 @@ function wornPage(g: Game): Page {
     buttons: [
       ...SLOTS.map(row),
       button('better', 'Look for better among what you hold'),
+      setsButton(s),
       ...lostBonds(s).map((l) => button(`loosen:${l.bond}:${l.itemId}`, 'A bond whose treasure is gone', ITEMS[l.itemId] ? itemName(l.itemId) : 'A treasure that is no longer made')),
       button('home', 'Back to the ring'),
     ],
@@ -642,3 +656,136 @@ function loosenPage(g: Game, bond: number, id: string): Page {
     notes: [], buttons: [button('worn', 'Keep the bond'), button(`free:${bond}:${id}`, 'Let it go')],
   };
 }
+
+// ---- Sets kept, and changed into with one press (the website's Sets, ui/GearSets.tsx). Reached from here and from the page of
+// arts (doorArts.ts), which gives its own way back. A set is named by its place in the list and by what it holds, so a button
+// made before the list changed never wears, writes over or forgets another one.
+
+const setMark = (set: GearSet): string => short(JSON.stringify({ ...set, parts: null }));
+const setId = (s: GameState, i: number): string => `${i}:${setMark(s.gearSets[i])}`;
+const setAt = (s: GameState, i: string, mark: string): number | null => (/^\d$/.test(i) && s.gearSets[Number(i)] && setMark(s.gearSets[Number(i)]) === mark ? Number(i) : null);
+const isPart = (t: string): t is keyof GearSet['parts'] => Object.hasOwn(ALL_PARTS, t);
+
+/** The way to the sets, on a page of what they wear or fight with. */
+export function setsButton(s: GameState): Button {
+  const worn = s.gearSets.findIndex((_, i) => gearSetWorn(s, i));
+  return button('sets', 'Sets you keep', worn >= 0 ? `You are in ${plain(s.gearSets[worn].name)}` : s.gearSets.length ? many(s.gearSets.length, 'set', 'sets') : 'Keep what you have on, to change into later');
+}
+
+/** A press of the sets' own, or null when the button is not one of theirs. `back`: the button of the page they were opened from. */
+export function setsPress(g: Game, id: string, back: string): Came | null {
+  const s = g.state;
+  const [verb, a = '', b = '', part = '', to = ''] = id.split(':');
+  const show = (page: Page, toast = ''): Came => came({ toast, page });
+  if (verb === 'sets') return show(setsPage(g, back));
+  if (verb === 'setNew') {
+    // It names how many there were: pressed twice, it keeps one.
+    if (a !== String(s.gearSets.length) || s.gearSets.length >= roomFor(GEAR_SETS_MAX)) return show(setsPage(g, back));
+    const name = Array.from({ length: s.gearSets.length + 1 }, (_, i) => `Set ${i + 1}`).find((n) => !s.gearSets.some((x) => x.name === n)) ?? '';
+    g.saveGearSet(s.gearSets.length, name);
+    return show(setPage(g, s.gearSets.length - 1), `What you have on is kept as ${name}.`);
+  }
+  if (!['set', 'setWear', 'setParts', 'setPart', 'setOver', 'setWrite', 'setDrop', 'setForget'].includes(verb)) return null;
+  const at = setAt(s, a, b);
+  if (at === null) return show(setsPage(g, back));
+  const name = plain(s.gearSets[at].name);
+  if (verb === 'setWear' && !gearSetWorn(s, at)) return show(setPage(g, at), chronicled(g, () => g.wearGearSet(at)));
+  if (verb === 'setParts') return show(partsPage(g, at));
+  if (verb === 'setPart') {
+    if (isPart(part) && (to === 'on' || to === 'off')) g.setGearSetPart(at, part, to === 'on');
+    return show(partsPage(g, at));
+  }
+  if (verb === 'setOver') return show(sureSetPage(g, at, 'Write over it', `Keep what you have on now as ${name}? What it held before is forgotten.`, 'setWrite'));
+  if (verb === 'setDrop') return show(sureSetPage(g, at, 'Forget it', `Forget ${name}? Nothing you own is lost, only the list of it.`, 'setForget'));
+  if (verb === 'setWrite') {
+    g.saveGearSet(at, s.gearSets[at].name);
+    return show(setPage(g, at), `${name} now holds what you have on.`);
+  }
+  if (verb === 'setForget') {
+    g.deleteGearSet(at);
+    return show(setsPage(g, back), `${name} is forgotten.`);
+  }
+  return show(setPage(g, at));
+}
+
+function setsPage(g: Game, back: string): Page {
+  const s = g.state;
+  const most = roomFor(GEAR_SETS_MAX);
+  return {
+    title: 'Sets you keep', sub: `${s.gearSets.length} of ${most}`, text: ['Keep what you have on as a set, and change into it later with one press. Each set can change all of it, or only what you choose.'], notes: [],
+    buttons: [
+      ...s.gearSets.map((set, i) => {
+        const missing = gearSetMissing(s, i).length;
+        return button(`set:${setId(s, i)}`, plain(set.name), [gearSetWorn(s, i) ? 'You are in it now' : setPath(s, i), ...(missing ? [`${missing} missing`] : [])].filter(Boolean).join('. '));
+      }),
+      ...(s.gearSets.length < most ? [button(`setNew:${s.gearSets.length}`, 'Keep what you have on as a new set')] : []),
+      button(back, 'Back'),
+    ],
+  };
+}
+
+/** The path a set is for, when it changes anything that belongs to a path. */
+function setPath(s: GameState, i: number): string {
+  const on = s.gearSets[i].parts ?? ALL_PARTS;
+  return on.gear || on.belt ? gearSetPath(s, i) : '';
+}
+
+/** What a set changes, a line a part. */
+function setHolds(s: GameState, set: GearSet): string[] {
+  const on = set.parts ?? ALL_PARTS;
+  const names = (all: (string | null | undefined)[]): string => all.filter(Boolean).join(', ') || 'none';
+  const itemOf = (id: string | null): string | null => (id && ITEMS[id] ? itemName(id) : id && 'a thing that is no longer made');
+  const beast = (uid: number | null): string | null => {
+    const b = uid === null ? null : findBeast(s, uid);
+    return b ? (BEAST_BY_ID[b.species]?.name ?? 'A beast') : null;
+  };
+  const treasure = (uid: number | null): string | null => {
+    const t = uid === null ? null : findTreasure(s, uid);
+    return t ? treasureDef(t).name : null;
+  };
+  return [
+    ...(on.gear ? [`Gear: ${names(SLOTS.map((x) => itemOf(set.gear[x.id])))}`] : []),
+    ...(on.belt ? [`Arts: ${names(set.belt.map((id) => id && (TECHNIQUES[id]?.name ?? 'an art you have lost')))}`] : []),
+    ...(on.beasts && set.beasts ? [`Beasts: ${names(set.beasts.map(beast))}`] : []),
+    ...(on.treasures && set.treasures ? [`Treasures: ${names(set.treasures.map(treasure))}`] : []),
+    ...(on.title ? [`Title: ${(set.title && titleName(set.title, s.player.gender)) || 'none'}`] : []),
+    ...(on.friends ? [`Friends’ bonuses: ${names(set.friends.map((id) => COMPANION_BY_ID[id]?.name))}`] : []),
+    ...(on.daos && set.daos ? [`Dao abilities: ${names([...set.daos.combat, ...set.daos.utility].map((id) => id && DAOS[id]?.name))}`] : []),
+    ...(on.formation && set.formation ? [`Formation: ${names(set.formation.map(itemOf))}`] : []),
+  ].map(plain);
+}
+
+function setPage(g: Game, i: number): Page {
+  const s = g.state;
+  const set = s.gearSets[i];
+  const worn = gearSetWorn(s, i);
+  const missing = gearSetMissing(s, i);
+  const off = worn ? [] : setTakesOff(s, set);
+  const id = setId(s, i);
+  const holds = setHolds(s, set);
+  return {
+    title: plain(set.name), sub: worn ? 'You are in it now' : setPath(s, i), text: holds.length ? holds : ['It changes nothing now.'],
+    notes: [...(missing.length ? [`You no longer have: ${missing.join(', ')}.`] : []), ...(off.length ? [`Changing into it takes off: ${off.join(', ')}.`] : [])].map(plain),
+    buttons: [
+      button(`setWear:${id}`, 'Change into it', worn ? 'You are in it now' : '', !worn),
+      button(`setParts:${id}`, 'Choose what it changes', `${PART_NAMES.filter(([p]) => (set.parts ?? ALL_PARTS)[p]).length} of ${PART_NAMES.length} kinds`),
+      button(`setOver:${id}`, 'Write over it with what you have on now'),
+      button(`setDrop:${id}`, 'Forget it'),
+      button('sets', 'Back'),
+    ],
+  };
+}
+
+function partsPage(g: Game, i: number): Page {
+  const s = g.state;
+  const on = s.gearSets[i].parts ?? ALL_PARTS;
+  const id = setId(s, i);
+  return {
+    title: plain(s.gearSets[i].name), sub: 'What it changes', text: ['What it does not change is left as you have it.'], notes: [],
+    buttons: [...PART_NAMES.map(([part, name]) => button(`setPart:${id}:${part}:${on[part] ? 'off' : 'on'}`, `${name}: ${on[part] ? 'changed' : 'left alone'}`)), button(`set:${id}`, 'Back')],
+  };
+}
+
+const sureSetPage = (g: Game, i: number, yes: string, ask: string, verb: string): Page => ({
+  title: plain(g.state.gearSets[i].name), sub: '', text: [ask], notes: [], buttons: [button(`set:${setId(g.state, i)}`, 'Keep it as it is'), button(`${verb}:${setId(g.state, i)}`, yes)],
+});

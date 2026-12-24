@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { RACE_STROKES, RIDDLES_PER_DAY, type FestivalDef, type RiddleDef } from '../data/festivals';
+import { RACE_STROKES, RIDDLES_PER_DAY, type FestivalDef } from '../data/festivals';
 import { currentRiddle, festivalNow, festivalRealmFor, riddlesToday, riteBlocker, upcomingFestivals, type FestivalTime } from '../engine/systems/festivals';
 import { useSettings } from '../platform/settings';
 import { RealClock } from './components';
 import { describeModifier, fmtInt } from './format';
+import { shuffled } from './lanternRiddles';
 import { SEASON_HAND_NOTE } from './seasonHand';
 import { ownKey } from './shortcuts';
 import { useGame } from './useGame';
@@ -115,17 +116,6 @@ function OnePress({ def }: { def: FestivalDef }) {
       {said ? <span aria-live="polite">{said}</span> : blocked && <span className="muted text-sm">{blocked}</span>}
     </div>
   );
-}
-
-/** The same order for a riddle's answers every time it is shown, and not always the right one first. */
-function shuffled(r: RiddleDef): string[] {
-  let h = 0;
-  for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) | 0;
-  const at = Math.abs(h) % 3;
-  const [right, ...wrong] = r.answers;
-  const out = [...wrong];
-  out.splice(at, 0, right);
-  return out;
 }
 
 function Riddles() {

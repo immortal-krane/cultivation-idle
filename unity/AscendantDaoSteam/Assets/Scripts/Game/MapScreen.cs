@@ -7,6 +7,9 @@
 // What may be travelled to is the website's rule, asked of its engine (src/steam/travel.ts): the array and the road, with its
 // prices and locks. Within the land they stand in, and the land their save counts them in, a place they have found can be gone
 // back to freely. Nothing here knows a rule of the game.
+//
+// What a place offers, who is there and what they have begun is the engine's word too (src/steam/mapWords.ts), told of every place
+// and shown only of those they know. The filters hide what does not match: they never show a place that was not shown before.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,8 +41,14 @@ namespace AscendantDao.Game
         float want = Open0, aimX, aimY, glideE, glideN, shownAt, nextYou, cardAt; bool gliding, dirty, byKeys, dragging, pads; float dragged; Vector2 dragFrom;
         MapMark chosen; int land = -1; Transform card; string cardSays; Action first, other, third; float nextAsk;
         MapMark[] order; int step = -1; string here, counts, roadTo; float youE, youN, youTurn; int realm;
+        // What the engine says of the places, and the filters. Without it (an engine packed before) there are neither.
+        JsonValue told; readonly Dictionary<string, JsonValue> marksTold = new Dictionary<string, JsonValue>(), landsTold = new Dictionary<string, JsonValue>(); int tellings;
+        InputAction[] filterKeys; UnityEngine.UI.Button[] filterButtons; readonly bool[] filters = new bool[Filters.Length]; MapMark[] drawn, reached;
         // For the whole visit.
         float kept = Open0; string lastHere; float nextWatch; bool busy;
+
+        /// <summary>The engine's name for a filter, and what its button says.</summary>
+        static readonly string[][] Filters = { new[] { "services", "Services" }, new[] { "people", "People" }, new[] { "resources", "Resources" }, new[] { "danger", "Danger" }, new[] { "business", "Unfinished" } };
 
         sealed class View { public Image sign; public Text name; }
 
@@ -68,6 +77,8 @@ namespace AscendantDao.Game
             next = Key("Next", "<Keyboard>/e", "<Gamepad>/rightShoulder"); before = Key("Before", "<Keyboard>/q", "<Gamepad>/leftShoulder");
             me = Key("Me", "<Keyboard>/c", "<Gamepad>/buttonNorth"); go = Key("Go", "<Keyboard>/enter", "<Gamepad>/buttonSouth"); go.AddBinding("<Keyboard>/numpadEnter");
             second = Key("Second", "<Keyboard>/r", "<Gamepad>/buttonWest"); mark = Key("Mark", "<Keyboard>/f", "<Gamepad>/rightStickPress");
+            var pads5 = new[] { "dpad/up", "dpad/right", "dpad/down", "dpad/left", "leftStickPress" }; filterKeys = new InputAction[Filters.Length];
+            for (int i = 0; i < Filters.Length; i++) filterKeys[i] = Key("Filter " + Filters[i][0], "<Keyboard>/" + (i + 1), "<Gamepad>/" + pads5[i]);
             press = keys.AddAction("Press", InputActionType.Button, "<Mouse>/leftButton");
         }
 
@@ -125,6 +136,7 @@ namespace AscendantDao.Game
         void Shut()
         {
             Blind(false); keys.Disable(); kept = want; root = null; card = null; chosen = null; land = -1; views.Clear(); names = unders = null; order = null; first = other = third = null; cardSays = null; dragging = gliding = false;
+            told = null; marksTold.Clear(); landsTold.Clear(); filterButtons = null; Array.Clear(filters, 0, filters.Length); drawn = reached = null;
             if (paint != null) { Destroy(paint); paint = null; }
             if (sheet == null && coming != null && coming.isDone) sheet = coming.asset as MapSheet;
             if (sheet != null) { Resources.UnloadAsset(sheet.lines); Resources.UnloadAsset(sheet.ground); Resources.UnloadAsset(sheet.lands); Resources.UnloadAsset(sheet); sheet = null; }
@@ -155,6 +167,7 @@ namespace AscendantDao.Game
             heading = hud.Written(root, 30, Paper.Ink, FontStyle.Bold, TextAnchor.UpperLeft); Corner(heading.rectTransform, new Vector2(0, 1), new Vector2(40, -32));
             foot = hud.Written(root, 18, Paper.Ink, FontStyle.Normal, TextAnchor.LowerLeft); Corner(foot.rectTransform, Vector2.zero, new Vector2(40, 26));
             Know(); You(); want = kept; plan.scale = want; plan.east = youE; plan.north = youN; aimX = aimY = 0f; byKeys = pads = Controls.UsingGamepad; Foot(); step = -1; dirty = true;
+            if (keeper.Living) { keeper.Engine.AskMapWords(); Learn(); }
         }
 
         static Image Piece(string name, Transform on, Sprite s, float size)
@@ -191,11 +204,76 @@ namespace AscendantDao.Game
             {
                 var p = keeper.Spot(m.region, m.id); bool found = p != null && keeper.Found(p);
                 m.state = found ? MarkState.Found : m.secret ? MarkState.Unknown : m.kind == MarkKind.Town || trodden.Contains(m.region) ? MarkState.Heard : MarkState.Unknown;
-                m.chosen = false; m.wide = m.title.Length * 10.5f; // until it is written
+                m.chosen = m.shown = m.named = false; m.wide = m.title.Length * 10.5f; // until it is written
                 if (m.state != MarkState.Unknown && p != null) list.Add(m);
             }
-            var at = Standing(rig); float e = -at.x, n = -at.z; order = list.ToArray(); Array.Sort(order, (a, b) => Far(a, e, n).CompareTo(Far(b, e, n)));
+            var at = Standing(rig); float e = -at.x, n = -at.z; reached = list.ToArray(); Array.Sort(reached, (a, b) => Far(a, e, n).CompareTo(Far(b, e, n))); order = reached; drawn = sheet.marks;
             foreach (var l in sheet.names) { l.under = l.built ? Lock(l.id) : null; l.wide = l.name.Length * 15.5f; }
+        }
+
+        // ------------------------------------------------------------ what the places offer, and the filters
+
+        static string Of(string region, string id) { return region + "|" + id; }
+        JsonValue Told(MapMark m) { JsonValue v; return marksTold.TryGetValue(Of(m.region, m.id), out v) ? v : null; }
+        JsonValue Told(MapLand l) { JsonValue v; return landsTold.TryGetValue(l.id, out v) ? v : null; }
+
+        /// <summary>The engine's words have come, for the first time or anew.</summary>
+        void Learn()
+        {
+            var now = keeper.Living ? keeper.Engine.MapWords : null; if (now == null || now == told) return;
+            told = now; tellings++; marksTold.Clear(); landsTold.Clear(); if (now["marks"] == null || now["lands"] == null) return;
+            foreach (var v in now["marks"].Items) marksTold[Of(S(v, "land"), S(v, "id"))] = v;
+            foreach (var v in now["lands"].Items) landsTold[S(v, "id")] = v;
+            if (filterButtons == null) Buttons();
+            Sift();
+        }
+
+        /// <summary>The filters' row above the keys, all off. Made again when another device is taken up: each says what to press for it.</summary>
+        void Buttons()
+        {
+            if (filterButtons != null) { var old = filterButtons[0].transform.parent.gameObject; old.SetActive(false); Destroy(old); }
+            var row = (RectTransform)hud.Row(root); Corner(row, Vector2.zero, new Vector2(40, 88)); row.sizeDelta = new Vector2(1300, 54);
+            filterButtons = new UnityEngine.UI.Button[Filters.Length];
+            for (int i = 0; i < Filters.Length; i++)
+            {
+                int which = i; filterButtons[i] = hud.Button(row, hud.controls.Label(filterKeys[i]) + "   " + Filters[i][1], () => { byKeys = false; Toggle(which); });
+                Hud.Chosen(filterButtons[i], filters[i]);
+            }
+        }
+
+        void Toggle(int i)
+        {
+            if (busy || Carried || filterButtons == null) return;
+            filters[i] = !filters[i]; Hud.Chosen(filterButtons[i], filters[i]); step = -1; Sift();
+            if (filters[i] && order.Length == 0) hud.Toast("No place you know of matches.");
+        }
+
+        bool Filtering { get { return Array.IndexOf(filters, true) >= 0; } }
+
+        /// <summary>The mark they have put on the compass is unfinished business of its own.</summary>
+        bool Goal(MapMark m) { return compass.Goal != null && compass.Goal.id == m.id && compass.Goal.region == m.region; }
+
+        bool Matches(MapMark m)
+        {
+            if (filters[Filters.Length - 1] && Goal(m)) return true;
+            var tags = Told(m)?["tags"]; if (tags == null) return false;
+            foreach (var t in tags.Items) for (int i = 0; i < Filters.Length; i++) if (filters[i] && t.AsString() == Filters[i][0]) return true;
+            return false;
+        }
+
+        /// <summary>Which marks may be drawn, chosen and stepped through. What they know (Know) is not touched: a filter only takes away.</summary>
+        void Sift()
+        {
+            bool on = Filtering; drawn = on ? Array.FindAll(sheet.marks, Matches) : sheet.marks; order = on ? Array.FindAll(reached, Matches) : reached;
+            foreach (var m in sheet.marks) m.shown = m.named = false; // Lay says again of those it is given
+            foreach (var l in sheet.names)
+            {
+                var under = l.built ? Lock(l.id) : null; var says = on && l.built ? Told(l)?["under"] : null;
+                if (says != null) for (int i = 0; i < Filters.Length; i++) { var w = filters[i] ? S(says, Filters[i][0]) : ""; if (w != "") under = under == null ? w : under + ". " + w; }
+                l.under = under;
+            }
+            if (chosen != null && on && !Matches(chosen)) Choose(null, -1);
+            cardSays = null; dirty = true;
         }
 
         static float Far(MapMark m, float e, float n) { return (m.east - e) * (m.east - e) + (m.north - n) * (m.north - n); }
@@ -261,6 +339,7 @@ namespace AscendantDao.Game
                 if (dragged > 5f && d != Vector2.zero) { plan.east -= d.x * plan.scale; plan.north -= d.y * plan.scale; byKeys = false; dirty = true; }
                 if (!press.IsPressed()) { dragging = false; if (dragged <= 5f) { byKeys = false; Pick(p.x, p.y); } }
             }
+            if (filterButtons != null) for (int i = 0; i < filterKeys.Length; i++) if (filterKeys[i].WasPressedThisFrame()) Toggle(i);
             if (me.WasPressedThisFrame()) { Glide(youE, youN); Choose(null, -1); byKeys = true; }
             int way = next.WasPressedThisFrame() ? 1 : before.WasPressedThisFrame() ? -1 : 0;
             if (way != 0 && order.Length > 0)
@@ -269,7 +348,7 @@ namespace AscendantDao.Game
             }
             // With the keys the middle of the screen is the pointer: moved off what was chosen, the card goes.
             if (byKeys && !gliding && card != null && (chosen != null ? Mathf.Abs(plan.X(chosen.east)) + Mathf.Abs(plan.Y(chosen.north)) > 70f : sheet.LandAt(plan.east, plan.north) != land)) Choose(null, -1);
-            if (go.WasPressedThisFrame()) { if (card == null || byKeys && chosen == null && plan.At(sheet.marks, 0f, 0f, 26f) != null) Pick(0f, 0f); else if (Time.unscaledTime > cardAt + 0.2f && first != null) first(); }
+            if (go.WasPressedThisFrame()) { if (card == null || byKeys && chosen == null && plan.At(drawn, 0f, 0f, 26f) != null) Pick(0f, 0f); else if (Time.unscaledTime > cardAt + 0.2f && first != null) first(); }
             else if (second.WasPressedThisFrame() && other != null) other();
             else if (mark.WasPressedThisFrame() && third != null) third();
         }
@@ -284,7 +363,7 @@ namespace AscendantDao.Game
 
         void Pick(float x, float y)
         {
-            var m = plan.At(sheet.marks, x, y, 26f); if (m != null) { Choose(m, -1); return; }
+            var m = plan.At(drawn, x, y, 26f); if (m != null) { Choose(m, -1); return; }
             int l = sheet.LandAt(plan.East(x), plan.North(y)); Choose(null, l == land && chosen == null ? -1 : l); // the same land again puts its card away
         }
 
@@ -300,7 +379,8 @@ namespace AscendantDao.Game
         /// <summary>The slow things: where they stand, a land's page come from the engine, the device in hand.</summary>
         void Look()
         {
-            if (pads != Controls.UsingGamepad) { Foot(); cardSays = null; }
+            if (pads != Controls.UsingGamepad) { Foot(); if (filterButtons != null) Buttons(); cardSays = null; }
+            Learn();
             if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); if (e != youE || n != youN || t != youTurn) dirty = true; }
             if (land < 0) return;
             if (keeper.Living && Time.unscaledTime > nextAsk) { nextAsk = Time.unscaledTime + 3f; keeper.Engine.AskLand(sheet.names[land].id); } // stones come and go while one looks
@@ -313,7 +393,7 @@ namespace AscendantDao.Game
         {
             dirty = false; float dots = plan.scale / hud.Dots;
             paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots);
-            float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, sheet.marks, x, y);
+            float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, drawn, x, y);
             arrow.anchoredPosition = new Vector2(x, y); arrow.localEulerAngles = new Vector3(0, 0, -youTurn);
             foreach (var m in sheet.marks)
             {
@@ -334,7 +414,12 @@ namespace AscendantDao.Game
                 {
                     if (!l.shown) continue;
                     names[i] = hud.Written(layer, 30, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter); names[i].text = l.name; names[i].rectTransform.sizeDelta = new Vector2(400, MapPlan.LandTall); l.wide = names[i].preferredWidth; dirty = true;
-                    if (l.under != null) { unders[i] = hud.Written(layer, 19, Paper.Faded, FontStyle.Italic, TextAnchor.MiddleCenter); unders[i].text = l.under; unders[i].rectTransform.sizeDelta = new Vector2(400, 26); l.wide = Mathf.Max(l.wide, unders[i].preferredWidth); }
+                }
+                var below = l.under ?? "";
+                if (l.shown && (unders[i] != null ? unders[i].text : "") != below)
+                {
+                    if (unders[i] == null) { unders[i] = hud.Written(layer, 19, Paper.Faded, FontStyle.Italic, TextAnchor.MiddleCenter); unders[i].rectTransform.sizeDelta = new Vector2(400, 26); }
+                    unders[i].text = below; l.wide = Mathf.Max(names[i].preferredWidth, unders[i].preferredWidth); dirty = true;
                 }
                 names[i].enabled = l.shown; if (unders[i] != null) unders[i].enabled = l.shown; if (!l.shown) continue;
                 names[i].rectTransform.anchoredPosition = new Vector2(l.x, l.y); if (unders[i] != null) unders[i].rectTransform.anchoredPosition = new Vector2(l.x, l.y - 29f);
@@ -356,31 +441,44 @@ namespace AscendantDao.Game
             if (land < 0) { if (card != null) Destroy(card.gameObject); card = null; first = other = third = null; cardSays = null; return; }
             var l = sheet.names[land]; var page = keeper.Living ? keeper.Engine.LandPage : null; if (page != null && S(page, "id") != l.id) page = null;
             var a = page?["array"]; var r = page?["road"]; bool aloft = rig.walker.Flying;
-            var says = l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
+            var place = chosen != null ? Told(chosen) : null; var whole = Told(l); string warn = l.built ? S(whole, "warn") : "";
+            var says = tellings + "|" + l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
             if (says == cardSays) return;
             cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
             card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
             if (chosen != null) hud.Aside(card, Kinds[(int)chosen.kind] + ", " + l.name + (chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
-            else if (page != null)
+            if (chosen != null && whole != null && l.built)
+            {
+                if (S(place, "line") != "") hud.Line(card, S(place, "line"));
+                if (S(place, "closed") != "") hud.Aside(card, S(place, "closed"));
+                hud.Line(card, S(whole, "danger") + ".");
+            }
+            else if (chosen == null && page != null)
             {
                 hud.Line(card, S(page, "terrain") + ". " + S(page, "weather") + ".");
                 hud.Line(card, S(page, "danger") + (S(page, "held") != "" ? ". Held by " + S(page, "held") : "") + ".");
                 hud.Aside(card, S(page, "about"));
+                if (S(whole, "line") != "") hud.Aside(card, S(whole, "line"));
             }
+            if (warn != "") hud.Line(card, warn, Paper.Cinnabar);
+            // What they have begun: on the land's own card, and at a place of it that has to do with it.
+            if (l.built && whole != null && whole["begun"] != null && (chosen == null || Tagged(place, "business"))) foreach (var b in whole["begun"].Items) hud.Aside(card, b.AsString());
             Ways(l, page, a, r, aloft);
             if (chosen != null && l.built && Settings.Compass)
             {
-                var m = chosen; bool on = Pinned; third = () => { compass.Mark(on ? null : m); cardSays = null; };
+                var m = chosen; bool on = Pinned; third = () => { compass.Mark(on ? null : m); cardSays = null; if (Filtering) Sift(); };
                 Button(mark, on ? "Take it off the compass" : "Show it on the compass", third);
             }
         }
+
+        static bool Tagged(JsonValue place, string tag) { var tags = place?["tags"]; if (tags != null) foreach (var t in tags.Items) if (t.AsString() == tag) return true; return false; }
 
         void Button(InputAction key, string text, Action does) { hud.Button(card, hud.controls.Label(key) + "   " + text, () => { if (!busy && !Carried) does(); }); }
 
         void Ways(MapLand l, JsonValue page, JsonValue a, JsonValue r, bool aloft)
         {
             if (!l.built) { hud.Line(card, "Not in this version yet. It can be seen, but not travelled to."); return; }
-            var shut = Lock(l.id); if (shut != null) { hud.Line(card, shut + "."); return; }
+            var shut = Lock(l.id); if (shut != null) { if (S(Told(l), "warn") == "") hud.Line(card, shut + "."); return; } // the warning above has said it
             if (aloft) { hud.Line(card, "Come down to the ground to travel."); return; }
             if (roadTo != "") { hud.Line(card, "You are on the road, and it has to be walked to its end."); return; }
             var town = keeper.Spot(l.id, SaveKeeper.Arrival); var spot = chosen != null ? keeper.Spot(chosen.region, chosen.id) : town; bool found = spot != null && keeper.Found(spot);

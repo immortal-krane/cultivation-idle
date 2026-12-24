@@ -126,9 +126,13 @@ describe('the doors of the Steam world', () => {
   it('knows a keeper by their counter, whatever they look like, and leaves everybody else to talk', () => {
     open();
     expect(near('towns', 'azureFoothills|farmer|5|keep').line).toBe('Trade with them');
-    for (const look of ['farmer', 'merchant', 'auctioneer', 'discipleMale']) expect(near('towns', `azureFoothills|${look}|5`).line).toBe('Speak');
+    for (const look of ['farmer', 'porter', 'oldMan', 'discipleMale']) expect(near('towns', `azureFoothills|${look}|5`).line).toBe('Speak');
     expect(near('towns', 'azureFoothills|teaMaster|5').line).toBe('Sit down for tea');
     expect(near('towns', 'azureFoothills|host|5').line).toBe('Ask what the kitchen has');
+    expect(near('towns', 'azureFoothills|scholar|5').line).toBe('Ask about the craft unions');
+    expect(near('towns', 'azureFoothills|merchant|5').line).toBe('Ask what the caravans brought');
+    expect(near('towns', 'azureFoothills|monk|5').line).toBe('Ask about the festivals');
+    expect(near('towns', 'redDust|auctioneer|5').line).toBe('Ask what goes under the hammer');
     // No market in the engine's Valley: whoever keeps a stall there only talks.
     expect(near('towns', 'soulValley|stallholder|5').line).toBe('Speak');
   });
@@ -141,6 +145,19 @@ describe('the doors of the Steam world', () => {
     expect(state().buffs.some((b) => b.id === 'poisoned')).toBe(false);
     expect(before - state().spiritStones).toBe(doctorFee(1));
     expect(after.page!.buttons.some((b) => b.id === 'doctor')).toBe(false);
+  });
+
+  it('is asked at the counter where a thing is found, and comes back to the counter', () => {
+    open();
+    const ask = answer('towns', KEEPER, press(speak('towns', KEEPER).page, 'ask').id).page!;
+    expect(ask.title).toBe('Ask where something is found');
+    const ores = answer('towns', KEEPER, press(ask, 'ask:of:azureFoothills:ore').id).page!;
+    const told = answer('towns', KEEPER, press(ores, 'ask:it:').id).page!;
+    expect(told.title).toBe(ITEMS.copper_ore.name);
+    expect(told.text[0]).toMatch(/^“.+”$/);
+    expect(answer('towns', KEEPER, press(ask, 'home').id).page!.title).toBe('The market');
+    // Nobody but the market's keeper is asked.
+    expect(answer('towns', GUARD, 'ask').page!.title).toBe('The request board');
   });
 
   it('serves tea and one rumour a day', () => {
@@ -179,6 +196,22 @@ describe('the doors of the Steam world', () => {
     answer('towns', GUARD, `accept:${wants.id}`);
     expect(state().spiritStones).toBe(before + wants.pay);
     expect(state().wilds!.requests).toHaveLength(0);
+  });
+
+  it('asks the board’s guard what threatens the town, after a press on the board too, and comes back to it', () => {
+    open();
+    const board = speak('towns', GUARD).page!;
+    const taken = answer('towns', GUARD, press(board, 'accept:').id).page!;
+    for (const page of [board, taken]) {
+      const watch = answer('towns', GUARD, press(page, 'watch>').id).page!;
+      expect(watch.sub).toBe('What the watch knows');
+      const deeper = answer('towns', GUARD, press(watch, 'watch>prowl').id).page!;
+      const again = answer('towns', GUARD, press(deeper, 'watch>home').id).page!;
+      expect(again).toEqual(watch);
+      const back = answer('towns', GUARD, press(again, 'home').id).page!;
+      expect(back.title).toBe('The request board');
+      expect(back.buttons.some((b) => b.id === 'watch>')).toBe(true);
+    }
   });
 
   it('takes a disciple in by the exam, asked twice, and only by the sect’s own rules', () => {

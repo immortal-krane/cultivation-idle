@@ -26,6 +26,7 @@ import { boardDaysLeft, boardFor, deliverBlocker, listenBlocker, requestProgress
 import { about, describeModifier, duration } from '../ui/format';
 import { ITEM_GROUPS, itemGroup } from '../ui/itemGroups';
 import { itemStatLines } from '../ui/itemStats';
+import { askPage } from './doorAsk';
 import type { TownDoor } from './doors';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
@@ -86,6 +87,8 @@ export function townPress(g: Game, door: TownDoor, id: string): Came {
     }
     if (verb === 'junk') return show(junkPage(g));
     if (verb === 'junkAll') return pressed(() => g.sellJunk(), () => marketPage(g, door));
+    // "Ask where something is found": its pages are doorAsk.ts's, and change nothing.
+    if (verb === 'ask') return show(askPage(g, door, rest));
     if (verb === 'doctor') return pressed(() => g.seeDoctor(), () => marketPage(g, door));
   }
   return show(townHome(g, door));
@@ -117,6 +120,7 @@ function marketPage(g: Game, door: TownDoor): Page {
       button('sell', 'Sell what you carry', mine ? `${mine} ${mine === 1 ? 'kind' : 'kinds'} they would take` : 'You are carrying nothing anyone here wants.', mine > 0),
       ...(junk.length ? [button('junk', `Sell your junk for ${stones(junk.reduce((n, j) => n + j.paid, 0))}`, 'What you marked as junk, and scrolls you already know')] : []),
       ...(hurt.length ? [button('doctor', `Send for the town’s doctor, ${stones(fee)}`, `Heals ${hurt.map((b) => b.name).join(', ')}`, s.spiritStones >= fee)] : []),
+      button('ask', 'Ask where something is found'),
     ],
   };
 }

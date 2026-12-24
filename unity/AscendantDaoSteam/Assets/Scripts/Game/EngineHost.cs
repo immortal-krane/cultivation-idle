@@ -95,6 +95,10 @@ namespace AscendantDao.Game
         /// <summary>What was last told of a land (engine.ts, region). Its "id" says which: it may still be the one before.</summary>
         public JsonValue LandPage { get { return landPage; } }
         public void AskLand(string id) { if (maps) Ask(() => { var s = Text("region", id); landPage = s.Length > 0 ? JsonValue.Parse(s) : null; }); }
+        volatile bool words; volatile JsonValue mapWords;
+        /// <summary>What every place on the map offers them (engine.ts, mapWords), or null: not come yet, or an engine packed before it was written.</summary>
+        public JsonValue MapWords { get { return mapWords; } }
+        public void AskMapWords() { if (words) Ask(() => mapWords = JsonValue.Parse(Text("mapWords"))); }
         /// <summary>Go there, by the road or by the array. What came of it is left for <see cref="TakeTravelled"/>.</summary>
         public void Travel(string id, bool road) { travelled = null; if (maps) Ask(() => { var why = Text(road ? "road" : "array", id); view = JsonValue.Parse(Text("view")); travelled = why; }); }
         /// <summary>Why they could not go, empty when they did; null until it is known. Once.</summary>
@@ -169,6 +173,7 @@ namespace AscendantDao.Game
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
+                words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);
                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
                 if (data != null)

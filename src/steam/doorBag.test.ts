@@ -6,6 +6,8 @@ import { itemName } from '../data/itemNames';
 import { REFINING_STONE } from '../data/crafting';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
+import { roomFor } from '../engine/supporter';
+import { GEAR_SETS_MAX } from '../engine/systems/presets';
 import { junkForSale, pedlarPays } from '../engine/systems/settlement';
 import { temperCost } from '../engine/systems/natal';
 
@@ -58,7 +60,7 @@ const offers = (page: Page | null, start: string) => page!.buttons.some((b) => b
 const at = (id: string, kind = 'Pills') => `${kind}:0:${id}`;
 const said = (page: Page) => [page.title, page.sub, ...page.text, ...page.notes, ...page.buttons.flatMap((b) => [b.label, b.under])].join('\n');
 
-const ACTS = /^(use|full|wear|off|read|readAll|road|setUp|belt|unbelt|up|down|letUp|split|lock|unlock|mark|unmark|pedlar|refine|bind|temper|free):?/;
+const ACTS = /^(use|full|wear|off|read|readAll|road|setUp|belt|unbelt|up|down|letUp|split|lock|unlock|mark|unmark|pedlar|refine|bind|temper|free|setNew|setWear|setPart|setWrite|setForget)(:|$)/;
 /** Every page of the ring that can be reached without doing anything, walked to the end. */
 function walk(): Page[] {
   const first = home();
@@ -309,13 +311,82 @@ describe('the storage ring of the Steam world', () => {
     expect(state().refinement.weapon).toBe(0);
   });
 
+  it('keeps sets of what is worn, changes into them, and writes over or forgets one only after asking', () => {
+    const robe = find((x) => x.equip?.slot === 'robe' && x.equip.realmReq === 0);
+    open((s) => (s.equipment = { weapon: SWORD, robe, treasure: null }));
+    const kept = () => upgradeRaw(JSON.parse(steam.row('')), 'cloud').gearSets;
+    const none = answer(press(answer('worn').page, 'sets').id).page!;
+    expect(none.buttons.map((b) => b.id)).toEqual(['setNew:0', 'worn']);
+    const first = answer('setNew:0').page!;
+    expect(state().gearSets).toHaveLength(1);
+    answer('setNew:0');
+    expect(state().gearSets).toHaveLength(1);
+    expect(first.text.join(' ')).toContain(itemName(SWORD));
+    expect(press(first, 'setWear').can).toBe(false);
+
+    // Take the sword off, and the set puts it on again: nothing is made and nothing is lost.
+    answer(press(answer('slot:weapon').page, 'off:').id);
+    expect(state().equipment.weapon).toBeNull();
+    const wear = press(answer(press(answer('sets').page, 'set:').id).page, 'setWear');
+    expect(wear.can).toBe(true);
+    const bag = state().bank;
+    answer(wear.id);
+    expect(state().equipment).toMatchObject({ weapon: SWORD, robe });
+    expect(state().bank[SWORD] ?? 0).toBe(bag[SWORD] - 1);
+    const worn = state();
+    answer(wear.id);
+    expect(state().equipment).toEqual(worn.equipment);
+    expect(state().bank).toEqual(worn.bank);
+
+    // Only the parts they leave on are changed.
+    const id = wear.id.slice('setWear:'.length);
+    answer(press(answer(`setParts:${id}`).page, `setPart:${id}:gear`).id);
+    expect(state().gearSets[0].parts!.gear).toBe(false);
+    answer(`setPart:${id}:gear:off`);
+    answer(`setPart:${id}:toString:on`);
+    expect(Object.keys(state().gearSets[0].parts!)).toHaveLength(8);
+    answer(press(answer('slot:weapon').page, 'off:').id);
+    answer(`setWear:${id}`);
+    expect(state().equipment.weapon).toBeNull();
+    answer(`setPart:${id}:gear:on`);
+
+    // Writing over it asks first, and an old button does not write or wear what it did not show.
+    const over = answer(`setOver:${id}`).page!;
+    expect(over.text[0]).toContain('is forgotten');
+    expect(state().gearSets[0].gear.weapon).toBe(SWORD);
+    answer(press(over, 'setWrite').id);
+    expect(state().gearSets[0].gear.weapon).toBeNull();
+    const now = state();
+    for (const old of ['setWear', 'setWrite', 'setForget']) answer(`${old}:${id}`);
+    expect(state().gearSets).toEqual(now.gearSets);
+    expect(state().equipment).toEqual(now.equipment);
+    expect(kept()).toEqual(now.gearSets);
+
+    // As many as the website keeps, then one forgotten.
+    for (let i = 1; i < 8; i++) answer(`setNew:${i}`);
+    const all = state().gearSets;
+    expect(all).toHaveLength(roomFor(GEAR_SETS_MAX));
+    expect(new Set(all.map((x) => x.name)).size).toBe(all.length);
+    const list = answer('sets').page!;
+    expect(offers(list, 'setNew')).toBe(false);
+    check([list]);
+    const drop = answer(press(answer(press(list, 'set:1').id).page, 'setDrop').id).page!;
+    expect(state().gearSets).toHaveLength(all.length);
+    const forget = press(drop, 'setForget').id;
+    answer(forget);
+    expect(state().gearSets).toEqual(all.filter((_, i) => i !== 1));
+    // The next one has the same things in it and stands in its place now: made anew, it takes the free name.
+    answer(`setNew:${all.length - 1}`);
+    expect(state().gearSets.at(-1)!.name).toBe(all[1].name);
+  });
+
   it('does nothing for a press it never offered', () => {
     open();
     const before = state();
-    const odd = ['', 'one', 'one:Pills:0:constructor', 'wear:Gear:0:no_such_thing', 'use:1:Pills:0:__proto__', 'shelf:Nothing:0', 'shelf:Pills:-4', 'shelf:Pills:1e9', 'slot:constructor', 'off:hat', 'refine:0:constructor', 'runes:x', 'free:0:', 'free:x:y', 'loosen:9:z', 'temper:1:Gear:0:', 'bind:Gear:0:toString', 'pedlar:', 'letUp:x', 'split:all:Pills:0:spirit_grass', 'road:Other:0:hermit_token', 'grades:Pills:0:x', 'skip:x:0', `use:1:Pills:0:${QI_PILL}`];
+    const odd = ['', 'one', 'one:Pills:0:constructor', 'wear:Gear:0:no_such_thing', 'use:1:Pills:0:__proto__', 'shelf:Nothing:0', 'shelf:Pills:-4', 'shelf:Pills:1e9', 'slot:constructor', 'off:hat', 'refine:0:constructor', 'runes:x', 'free:0:', 'free:x:y', 'loosen:9:z', 'temper:1:Gear:0:', 'bind:Gear:0:toString', 'pedlar:', 'letUp:x', 'split:all:Pills:0:spirit_grass', 'road:Other:0:hermit_token', 'grades:Pills:0:x', 'skip:x:0', 'set', 'set:0:x', 'setWear:0:', 'setNew:', 'setNew:3', 'setPart:0:x:gear:off', 'setForget:9:x', `use:1:Pills:0:${QI_PILL}`];
     for (const id of odd) check([answer(id).page!]);
     const after = state();
-    for (const k of ['bank', 'equipment', 'spiritStones', 'junk', 'locked', 'natal', 'refinement', 'autoBuffs', 'talismanBelt'] as const) expect(after[k], k).toEqual(before[k]);
+    for (const k of ['bank', 'equipment', 'spiritStones', 'junk', 'locked', 'natal', 'refinement', 'autoBuffs', 'talismanBelt', 'gearSets'] as const) expect(after[k], k).toEqual(before[k]);
   });
 
   it('has a page for everything in the game that fits the screen and says it in letters', () => {
@@ -329,8 +400,10 @@ describe('the storage ring of the Steam world', () => {
         for (const id of ids.filter((x) => (ITEMS[x].baseId ?? x) === QI_PILL)) s.bank[id] = 5;
         s.junk = ids.filter((_, i) => i % 230 === from);
       });
+      for (let i = 0; i < 3; i++) answer(`setNew:${i}`);
       const pages = walk();
       expect(pages.length).toBeGreaterThan(100);
+      expect(pages.filter((p) => p.sub === 'What it changes').length).toBeGreaterThanOrEqual(3);
       check(pages);
     }
     // And a late ring with all of it: only the shelves and the ways through them.
