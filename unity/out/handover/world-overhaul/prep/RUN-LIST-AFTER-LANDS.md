@@ -44,12 +44,12 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Caverns for the six other mines | **yes, if the first three are liked** | not drawn | Blender, "Make the rooms again", pack | `caves.py` | with any pack, two or three at a time |
 
 ### Land mends
-**Seven are drafted** (`land-mends.md`, as of `8ed065cc`), read by me 24 December. Nothing of them was seen in Unity.
+**Seven are drafted** (`land-mends.md`, as of `fe3df869`), read by me 24 December. Nothing of them was seen in Unity.
 
 | Draft | Needs | State |
 | --- | --- | --- |
-| 1 street heights | Azure | **not cleared.** The doors come right, but moved houses now stand over new sheer drops, up to 4.9 m in one metre: beside water, a road or a neighbour, where the bank cannot be eased out. Worst: the farmhouse at 565 W, 304 S, on the river bank and the shrine near 559 W, 239 S |
-| 4 Tidewatch's streets | the Coast, and 1 | **waits for 1.** Worst: the barn at 9950 E, 321 N, raised 3.7 m right beside a house |
+| 1 street heights | Azure | **cleared** as of `fe3df869`: no new sheer drop, by my own comparison of the dry runs. Ten houses are held back by what stands beside them; doors still over 1 m off their street: hillside 9 (was 15), Riverside 5 (was 7), listed in `land-mends.md` |
+| 4 Tidewatch's streets | the Coast, and 1 | **cleared** with 1. Three houses still over 1 m off their street (15 before, the pier counted). One bank by 9961 E, 408 N is 2.2 m high, cut into the hill behind a house: look at it |
 | 2 the gate's quay | Azure | cleared. Look at the gap between the gate's pier and the bridge's rail: 1.3 m |
 | 3 the blood tower's walks | Blackwind | cleared |
 | 5 bare banks on the rice steps | Azure, Blackwind | cleared; only pictures can say whether it looks right |
