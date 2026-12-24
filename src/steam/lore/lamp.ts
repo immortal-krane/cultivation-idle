@@ -112,7 +112,7 @@ export const LAMP_PEOPLE: LorePerson[] = [
     },
   },
   {
-    id: 'lamp.bell', name: 'Rong Qiu', who: 'bell ringer', land: LAND,
+    id: 'lamp.bell', name: 'Rong Qiu', who: 'bell ringer', land: LAND, offers: ['lamp.bell.evening'],
     lines: [
       'Forty-one, forty-two. Good evening. Forty-three.',
       'The small bell is for the living, so I hit it. The large one I only lean on.',
@@ -167,7 +167,7 @@ export const LAMP_PEOPLE: LorePerson[] = [
     },
   },
   {
-    id: 'lamp.boy', name: 'Chai Dou', who: 'the youngest lampbearer, twelve years old', land: LAND,
+    id: 'lamp.boy', name: 'Chai Dou', who: 'the youngest lampbearer, twelve years old', land: LAND, offers: ['lamp.errand.lastlamp'],
     lines: [
       'I can be quiet. Yesterday I was quiet from the kitchen all the way to the well.',
       'I have broken four lamps. Kou Xiaoman says five, but one was already cracked.',

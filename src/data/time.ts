@@ -3,6 +3,8 @@ import type { Element, SeasonId } from './types';
 
 /** Real seconds in one in-game day [T]. A year is 360 days = 24 real hours. */
 export const DAY_REAL_SEC = 240;
+/** Real seconds in one day of the Steam walk (DayClock.cs): six of the game's own, so people have time to walk home in it. */
+export const WALK_DAY_SEC = 1440;
 export const DAYS_PER_MONTH = 30;
 export const MONTHS_PER_YEAR = 12;
 export const DAYS_PER_YEAR = DAYS_PER_MONTH * MONTHS_PER_YEAR;

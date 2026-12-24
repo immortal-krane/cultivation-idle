@@ -32,6 +32,8 @@ export interface LorePerson {
   /** Of an order: the order they speak for. */
   order?: { name: string; kind: string; history: string; custom: string };
   wish?: Wish;
+  /** What they would have done rather than brought (tasks/list.ts). */
+  offers?: string[];
 }
 
 export interface LoreThing {

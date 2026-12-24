@@ -1,0 +1,76 @@
+// Something to do at a place of the Steam world: sweep a cistern, carry a load up a hill, keep a night's watch, set stones in
+// their order, choose between two people. Twenty-two kinds of them are planned (docs/world-plan/interactions.md), and all are
+// made of the few parts below. What is done with them is tasks/run.ts; the words shown are the task's own.
+//
+// The client knows where a mark is and when somebody reaches it, drops what they carry or walks off. It says so by the mark's
+// id, and everything else (what is next, whether it was in time, whether it counts) is decided here.
+import type { Gift } from '../lore/types';
+
+/** From this hour to that one, over midnight when the second is the smaller. */
+export type Hours = [from: number, until: number];
+
+/** Something to reach, touch or finish. Only the client knows where it is. */
+export interface Mark {
+  id: string;
+  /** It counts only at these hours. */
+  hours?: Hours;
+  /** Seconds that must have gone by since the mark before it, or since the part began: a cup drunk, a vat trodden. */
+  after?: number;
+}
+
+interface Shared {
+  /** What is asked now, in the task's own words. */
+  says?: string;
+  /** Not on the same day as the part before it. */
+  nextDay?: true;
+}
+/** Marks, all of them or any `need` of them. */
+export interface Marks extends Shared {
+  is: 'marks';
+  marks: Mark[];
+  need?: number;
+  inOrder?: true;
+  /** Seconds for all of it, from the first moment. */
+  within?: number;
+  /** What is in their hands meanwhile. The client draws it, and says when it is let go. */
+  holding?: string;
+  /** What ends it, by the client's word for it, and what is told then. The part starts over; nothing else is lost. */
+  spoilt?: Record<string, string>;
+}
+/** One of these, for good. */
+export interface Choose extends Shared { is: 'choose'; options: { id: string; label: string; says?: string }[] }
+/** The right turns in the right order. A wrong one starts it over. */
+export interface Solve extends Shared { is: 'solve'; turns: { id: string; label: string }[]; right: string[]; wrong: string }
+/** Which of these is it today? Another one each day, and so many tries in a day. */
+export interface Guess extends Shared { is: 'guess'; among: { id: string; label: string }[]; tries: number; wrong: string }
+export interface Give extends Shared { is: 'give'; gives: Gift[][] }
+export type Part = Marks | Choose | Solve | Guess | Give;
+
+/** When it can be begun at all. */
+export interface When {
+  hours?: Hours;
+  /** The kinds of weather it wants (world3d/sky.ts). */
+  sky?: string[];
+  /** Every so many days of the calendar, on this one of them. */
+  every?: { days: number; on: number };
+  realm?: number;
+  /** Tasks that must have been finished before. */
+  done?: string[];
+}
+
+export interface Task {
+  /** Its name in the save (engine/systems/known.ts): for ever, once it has shipped. */
+  id: string;
+  title: string;
+  land: string;
+  /** Who asks, or where it is. */
+  sub?: string;
+  /** What is told before it is begun. */
+  asks: string[];
+  parts: Part[];
+  /** What happens when the last of it is done. */
+  end?: string;
+  when?: When;
+  /** It can be done again on another day. It is written down once, and pays nothing at any time. */
+  again?: true;
+}

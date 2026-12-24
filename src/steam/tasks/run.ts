@@ -1,0 +1,205 @@
+// Doing a task (tasks/types.ts): what is next, whether what the client reports counts, and what is told of it.
+//
+// One thing is in hand at a time (known.ts, `doing`), and it is kept by the save, so that somebody who closes the game with a
+// load on their back still has it. Each part finished is a step at the task's own name, for good. Nothing here pays.
+import { realmTitle } from '../../data/realms';
+import { WALK_DAY_SEC } from '../../data/time';
+import type { Game } from '../../engine/game';
+import type { GameState } from '../../engine/state';
+import { metToday, stepOf, walkDay } from '../../engine/systems/known';
+import { giveBlocker } from '../../engine/systems/knownGive';
+import { calendar } from '../../engine/systems/time';
+import { weatherAt } from '../../world3d/sky';
+import { LAND } from '../../world3d/regions';
+import { refused } from '../page';
+import type { Guess, Hours, Mark, Marks, Part, Task } from './types';
+
+/** What came of it. `ended`: the last part is done. `fresh`: a part was finished, and another waits. */
+export interface Told { words: string; ended?: true; fresh?: true }
+const told = (words: string): Told => ({ words });
+
+const clock = (h: number): string => `${String(Math.floor(h) % 24).padStart(2, '0')}:00`;
+export const inHours = (hour: number, [from, until]: Hours): boolean => (from <= until ? hour >= from && hour < until : hour >= from || hour < until);
+const only = (h: Hours): string => `This can only be done between ${clock(h[0])} and ${clock(h[1])}.`;
+
+export const isDone = (s: GameState, t: Task): boolean => stepOf(s, t.id) >= t.parts.length;
+export const inHand = (s: GameState, t: Task): boolean => s.known.doing?.id === t.id;
+/** Which part they are at: the one in hand, or the first not done. One that can be done again starts over. */
+export function partNow(s: GameState, t: Task): number {
+  const { doing } = s.known;
+  if (doing?.id === t.id) return Math.min(doing.part, t.parts.length - 1);
+  return isDone(s, t) ? 0 : stepOf(s, t.id);
+}
+const triesOf = (t: Task): string => `${t.id}.tries`;
+
+/** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
+export function whyNot(s: GameState, t: Task, hour: number, titleOf: (id: string) => string): string {
+  if (isDone(s, t) && !t.again) return 'You have done this.';
+  const away = refused(s, t.land);
+  if (away) return away;
+  const w = t.when;
+  if (w?.realm && s.player.realm < w.realm) return `This wants ${realmTitle(w.realm)}.`;
+  const before = w?.done?.find((id) => !stepOf(s, id));
+  if (before) return `First: ${titleOf(before)}.`;
+  const p = t.parts[partNow(s, t)];
+  if ((isDone(s, t) || p.nextDay) && metToday(s, t.id)) return 'That is enough for today. Come back tomorrow.';
+  if (p.is === 'guess' && metToday(s, triesOf(t))) return 'You have had your tries today. Come back tomorrow.';
+  if (w?.every && walkDay(s) % w.every.days !== w.every.on) {
+    const days = (w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days;
+    return days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`;
+  }
+  if (w?.hours && !inHours(hour, w.hours)) return only(w.hours);
+  if (w?.sky && !w.sky.includes(weatherAt(t.land, walkDay(s), hour, calendar(s).season, LAND[t.land]?.seed ?? 1).kind)) return 'The weather is not right for it.';
+  return '';
+}
+
+/** Take it up. What was in hand before is put down. */
+export function begin(g: Game, t: Task, hour: number, titleOf: (id: string) => string): string {
+  const why = whyNot(g.state, t, hour, titleOf);
+  if (why) return why;
+  g.setDoing({ id: t.id, part: partNow(g.state, t), marks: [], since: Date.now() });
+  return '';
+}
+
+/** Put it down: the parts finished stay finished. */
+export const putDown = (g: Game, t: Task): boolean => inHand(g.state, t) && g.setDoing(null);
+
+/** This part again from its start. */
+const again = (g: Game, words: string): Told => {
+  const d = g.state.known.doing!;
+  g.setDoing({ ...d, marks: [], since: Date.now() });
+  return told(words);
+};
+
+/** The part in hand is done: the step is taken, and the next one is in hand unless it waits for another day. */
+function finish(g: Game, t: Task, stepTaken = false): Told {
+  const s = g.state;
+  const part = partNow(s, t);
+  if (!stepTaken && stepOf(s, t.id) === part) g.rememberStep(t.id, part + 1);
+  g.rememberPerson(t.id);
+  if (part + 1 >= t.parts.length) {
+    g.setDoing(null);
+    return { words: t.end ?? 'It is done.', ended: true };
+  }
+  const next = t.parts[part + 1];
+  g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
+  return { words: next.nextDay ? 'That is enough for today. Come back tomorrow.' : (next.says ?? ''), fresh: true };
+}
+
+const wanted = (p: Marks): number => Math.min(p.need ?? p.marks.length, p.marks.length);
+/** The marks that count now: the next one, or all that are left. */
+function open(p: Marks, did: string[]): Mark[] {
+  const left = p.marks.filter((m) => !did.includes(m.id));
+  return p.inOrder ? left.slice(0, 1) : left;
+}
+/** A part against the clock runs from its first mark, or from its beginning when it has only one. */
+const running = (p: Marks, did: string[]): boolean => p.within !== undefined && (did.length > 0 || p.marks.length === 1);
+const lateBy = (p: Marks, did: string[], since: number): boolean => running(p, did) && Date.now() - since > p.within! * 1000;
+
+/** The client says a mark was reached, or gives the word for what ended it. */
+export function report(g: Game, t: Task, word: string, hour: number): Told {
+  const s = g.state;
+  const d = s.known.doing;
+  const p = t.parts[partNow(s, t)];
+  if (!d || !inHand(s, t) || p.is !== 'marks') return told('');
+  if (p.spoilt && Object.hasOwn(p.spoilt, word)) return again(g, p.spoilt[word]);
+  if (lateBy(p, d.marks, d.since)) return again(g, 'Too slow. Begin again.');
+  const mark = open(p, d.marks).find((m) => m.id === word);
+  if (!mark) return told('');
+  if (mark.hours && !inHours(hour, mark.hours)) return told(only(mark.hours));
+  if (mark.after && Date.now() - d.since < mark.after * 1000) return told('Not yet.');
+  const marks = [...d.marks, word];
+  if (marks.length >= wanted(p)) return finish(g, t);
+  g.setDoing({ ...d, marks, since: p.within !== undefined && d.marks.length ? d.since : Date.now() });
+  return told(`${marks.length} of ${wanted(p)}`);
+}
+
+/** Which is the right one today: the same all day, and nobody's to choose. */
+export function rightToday(s: GameState, t: Task, p: Guess): string {
+  let h = 2166136261;
+  for (const c of `${t.id}:${walkDay(s)}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return p.among[(h >>> 0) % p.among.length].id;
+}
+
+/** One of a page's own presses: "choose:<id>", "turn:<id>", "guess:<id>", "give:<step>:<way>". The step is in the last so that the same press sent twice gives once. */
+export function press(g: Game, t: Task, verb: string, a: string, b: string): Told {
+  const s = g.state;
+  const d = s.known.doing;
+  const part = partNow(s, t);
+  const p: Part = t.parts[part];
+  if (!d || !inHand(s, t)) return told('');
+  if (verb === 'choose' && p.is === 'choose') {
+    const o = p.options.find((x) => x.id === a);
+    if (!o) return told('');
+    g.rememberChoice(t.parts.length > 1 ? `${t.id}.${part}` : t.id, o.id);
+    const f = finish(g, t);
+    return { ...f, words: [o.says, f.words === 'It is done.' && o.says ? '' : f.words].filter(Boolean).join('\n') };
+  }
+  if (verb === 'turn' && p.is === 'solve') {
+    if (!p.turns.some((x) => x.id === a)) return told('');
+    if (p.right[d.marks.length] !== a) return again(g, p.wrong);
+    if (d.marks.length + 1 === p.right.length) return finish(g, t);
+    g.setDoing({ ...d, marks: [...d.marks, a] });
+    return told('');
+  }
+  if (verb === 'guess' && p.is === 'guess') {
+    if (!p.among.some((x) => x.id === a) || d.marks.includes(a)) return told('');
+    if (a === rightToday(s, t, p)) return finish(g, t);
+    if (d.marks.length + 1 < p.tries) g.setDoing({ ...d, marks: [...d.marks, a] });
+    else { g.rememberPerson(triesOf(t)); g.setDoing(null); }
+    return told(p.wrong);
+  }
+  if (verb === 'give' && p.is === 'give') {
+    const gift = /^\d$/.test(b) ? p.gives[Number(b)] : undefined;
+    if (!gift || Number(a) !== part + 1) return told('');
+    const why = giveBlocker(s, t.id, part + 1, gift);
+    if (why) return told(why);
+    return g.giveForStep(t.id, part + 1, gift) ? finish(g, t, true) : told('');
+  }
+  return told('');
+}
+
+/** What the client needs to show for the thing in hand, and which marks to light. */
+export interface Hand { id: string; title: string; says: string; left: string[]; did: number; of: number; holding: string; seconds: number }
+export function hand(s: GameState, t: Task): Hand | null {
+  const d = s.known.doing;
+  if (!d || !inHand(s, t)) return null;
+  const p = t.parts[partNow(s, t)];
+  const base = { id: t.id, title: t.title, says: p.says ?? t.asks[0] ?? '' };
+  if (p.is !== 'marks') return { ...base, left: [], did: 0, of: 0, holding: '', seconds: -1 };
+  const late = lateBy(p, d.marks, d.since);
+  const did = late ? [] : d.marks;
+  const seconds = running(p, did) ? Math.max(0, Math.ceil(p.within! - (Date.now() - d.since) / 1000)) : -1;
+  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds };
+}
+
+const NAME = /^[A-Za-z][\w.-]{0,29}$/;
+/** What is wrong with a task as it is written, for the tests: nothing here may ship with a line of it. */
+export function faults(t: Task, all: Task[]): string[] {
+  const out: string[] = [];
+  const say = (bad: unknown, what: string) => { if (bad) out.push(`${t.id}: ${what}`); };
+  const named = (ids: string[], what: string) => { say(ids.some((x) => !NAME.test(x)) || new Set(ids).size !== ids.length, `${what} need names of their own`); };
+  say(!/^[A-Za-z][\w:.-]{0,49}$/.test(t.id), 'a name the save does not take');
+  say(!t.parts.length || t.parts.length > 60, 'no parts, or too many');
+  say(!t.asks.length, 'nothing is asked');
+  say(t.when?.hours?.some((h) => h < 0 || h > 24), 'hours that are none');
+  say(t.when?.every && !(t.when.every.days > 1 && t.when.every.on >= 0 && t.when.every.on < t.when.every.days), 'a day that never comes');
+  say(t.when?.done?.some((id) => id === t.id), 'waits for itself');
+  t.parts.forEach((p, i) => {
+    say(i === 0 && p.nextDay, 'its first part waits for another day');
+    // Done again it would take the gift, the day or the choice a second time.
+    say(t.again && (p.is === 'give' || p.is === 'choose' || p.nextDay), 'cannot be done again');
+    if (p.is === 'marks') {
+      named(p.marks.map((m) => m.id), 'marks');
+      say(!p.marks.length || p.marks.length > 60 || (p.need ?? 1) < 1 || (p.need ?? 0) > p.marks.length, 'marks that cannot all be reached');
+      say(p.within !== undefined && (p.within <= 0 || p.marks.some((m) => m.after)), 'one clock at a time');
+      say(Object.keys(p.spoilt ?? {}).some((w) => p.marks.some((m) => m.id === w)), 'a mark that spoils itself');
+      say(p.marks.some((m) => (m.after ?? 0) > WALK_DAY_SEC), 'a wait longer than a day');
+    } else if (p.is === 'choose') { named(p.options.map((o) => o.id), 'options'); say(p.options.length < 2 || p.options.length > 8, 'no choice, or too much of one'); }
+    else if (p.is === 'solve') { named(p.turns.map((x) => x.id), 'turns'); say(p.turns.length > 10 || p.right.length < 2 || p.right.length > 60 || p.right.some((r) => !p.turns.some((x) => x.id === r)), 'cannot be solved'); }
+    else if (p.is === 'guess') { named(p.among.map((x) => x.id), 'guesses'); say(p.among.length < 2 || p.among.length > 10 || p.tries < 1 || p.tries >= p.among.length, 'no guess at all'); }
+    else say(!p.gives.length || p.gives.length > 9, 'nothing to give');
+  });
+  say(all.filter((x) => x.id === t.id).length !== 1, 'a name used twice');
+  return out;
+}

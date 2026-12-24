@@ -14,6 +14,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
 import { byArray, byRoad, landPage, mapShort } from './travel';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+import { taskInHand } from './doorTask';
 import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
@@ -23,6 +24,7 @@ import { RANKED_BY_ID } from '../data/physiqueRanks';
 import { realmStageName } from '../data/realms';
 import { ELEMENT_INFO, ROOT_GRADES } from '../data/roots';
 import { SKILL_ACTIONS } from '../data/skills';
+import { WALK_DAY_SEC } from '../data/time';
 import { MARTIAL_PATHS, type MartialPathId } from '../data/types';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
 import { Game, type CatchUpRun } from '../engine/game';
@@ -316,9 +318,6 @@ export function view(): string {
   });
 }
 
-/** Real seconds in one day of the Steam walk (DayClock.cs): six of the game's own, so people have time to walk home in it. */
-const WALK_DAY_SEC = 1440;
-
 /**
  * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
  * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
@@ -394,6 +393,12 @@ export const folk = (land: string): string => JSON.stringify(folkIn(need(), land
 
 /** What is told beside one of them. */
 export const beside = (kind: string, id: string): string => JSON.stringify(folkNear(need(), kind, id));
+
+/** What they have in hand (tasks/run.ts): which marks to light, what is carried, the seconds left. Empty when nothing. */
+export function inHand(): string {
+  const h = taskInHand(need());
+  return h ? JSON.stringify(h) : '';
+}
 
 /** Right up to a landmark: the first time finds it. Empty when nothing came of it. */
 export function reach(kind: string, id: string): string {

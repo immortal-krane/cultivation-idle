@@ -6,11 +6,11 @@
 // the books or the people, whose text is only in the Steam build.
 //
 // A next life keeps what was read and looked into, so nothing found once is found again. The people meet a stranger.
-import { DAY_REAL_SEC } from '../../data/time';
+import { WALK_DAY_SEC } from '../../data/time';
 import type { GameState } from '../state';
 
 export interface KnownPerson {
-  /** On how many days of the game's calendar they have spoken. */
+  /** On how many days of the Steam walk they have spoken: the days one sees go by there. */
   met: number;
   /** The last of those days. */
   day: number;
@@ -20,8 +20,13 @@ export interface KnownState {
   people: Record<string, KnownPerson>;
   /** A place being looked into, to the last step taken there (1 is the first). */
   steps: Record<string, number>;
+  /** What they chose where there was one choice, by the place. */
+  chose: Record<string, string>;
+  /** The one thing they have in hand now, or null: what it is, the part they are at (0 is the first), what of that is done, and when it was last touched (ms). */
+  doing: KnownDoing | null;
 }
-export const newKnown = (): KnownState => ({ read: [], people: {}, steps: {} });
+export interface KnownDoing { id: string; part: number; marks: string[]; since: number }
+export const newKnown = (): KnownState => ({ read: [], people: {}, steps: {}, chose: {}, doing: null });
 
 /** The most of each kind a save holds: far more than the world has, and small enough that no save grows without end. */
 export const KNOWN_MOST = 2000;
@@ -41,11 +46,14 @@ export function noteRead(s: GameState, book: string): boolean {
 
 /** On how many days this person has spoken with them: 0 is a stranger. */
 export const timesMet = (s: GameState, person: string): number => (Object.hasOwn(s.known.people, person) ? s.known.people[person].met : 0);
-/** They spoke with this person today. Counts once a day of the game's calendar. */
+export const walkDay = (s: GameState): number => Math.floor(s.time.worldSec / WALK_DAY_SEC);
+/** Whether today has been counted already for this name. */
+export const metToday = (s: GameState, person: string): boolean => timesMet(s, person) > 0 && s.known.people[person].day >= walkDay(s);
+/** They spoke with this person today. Counts once a day. */
 export function noteMet(s: GameState, person: string): boolean {
   if (!isName(person)) return false;
   const { people } = s.known;
-  const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+  const today = walkDay(s);
   const was = Object.hasOwn(people, person) ? people[person] : undefined;
   if (was ? was.day >= today : Object.keys(people).length >= KNOWN_MOST) return false;
   people[person] = { met: (was?.met ?? 0) + 1, day: today };
@@ -61,12 +69,31 @@ export function takeStep(s: GameState, place: string, step: number): boolean {
   return true;
 }
 
-/** What the next life keeps. */
-export const knownAfterRebirth = (old: GameState): KnownState => ({ ...newKnown(), read: [...old.known.read], steps: { ...old.known.steps } });
+export const choiceAt = (s: GameState, place: string): string => (Object.hasOwn(s.known.chose, place) ? s.known.chose[place] : '');
+/** They chose this at a place. The first choice stands. */
+export function noteChoice(s: GameState, place: string, choice: string): boolean {
+  if (!isName(place) || !isName(choice) || choiceAt(s, place) || Object.keys(s.known.chose).length >= KNOWN_MOST) return false;
+  s.known.chose[place] = choice;
+  return true;
+}
+
+/** The most marks one part of a thing in hand can have. */
+export const MARKS_MOST = 60;
+/** Take something in hand, change what of it is done, or put it down (null). */
+export function setDoing(s: GameState, doing: KnownDoing | null): boolean {
+  if (doing && (!isName(doing.id) || whole(doing.part, STEP_MOST) !== doing.part || doing.marks.length > MARKS_MOST || !doing.marks.every(isName) || !Number.isFinite(doing.since))) return false;
+  if (!doing && !s.known.doing) return false;
+  s.known.doing = doing && { id: doing.id, part: doing.part, marks: [...doing.marks], since: doing.since };
+  return true;
+}
+
+/** What the next life keeps. What was in hand is let go. */
+export const knownAfterRebirth = (old: GameState): KnownState => ({ ...newKnown(), read: [...old.known.read], steps: { ...old.known.steps }, chose: { ...old.known.chose } });
 
 /** A store from outside, made safe to read (save.ts, repair). */
 export function repairKnown(s: GameState): void {
-  const { read, people, steps } = s.known;
+  const { read, people, steps, chose } = s.known;
+  const doing = s.known.doing as Partial<KnownDoing> | null;
   s.known = {
     read: [...new Set((read as unknown[]).filter(isName))].slice(0, KNOWN_MOST),
     people: Object.fromEntries(Object.entries(people as Record<string, unknown>)
@@ -75,5 +102,7 @@ export function repairKnown(s: GameState): void {
       .filter(([, p]) => p.met > 0).slice(0, KNOWN_MOST)),
     steps: Object.fromEntries(Object.entries(steps as Record<string, unknown>)
       .map(([id, n]) => [id, whole(n, STEP_MOST)] as const).filter(([id, n]) => isName(id) && n > 0).slice(0, KNOWN_MOST)),
+    chose: Object.fromEntries(Object.entries((chose ?? {}) as Record<string, unknown>).filter((x): x is [string, string] => isName(x[0]) && isName(x[1])).slice(0, KNOWN_MOST)),
+    doing: doing && isName(doing.id) && Array.isArray(doing.marks) ? { id: doing.id, part: whole(doing.part, STEP_MOST), marks: doing.marks.filter(isName).slice(0, MARKS_MOST), since: whole(doing.since, 1e15) } : null,
   };
 }

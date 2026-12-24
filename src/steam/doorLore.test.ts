@@ -8,7 +8,7 @@ import type { Came, Near, Page } from './page';
 import { ITEMS } from '../data/items';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { SECTS } from '../data/sects';
-import { DAY_REAL_SEC } from '../data/time';
+import { WALK_DAY_SEC } from '../data/time';
 import { Game } from '../engine/game';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
@@ -43,7 +43,7 @@ function open(land: string, bank: Record<string, number> = {}, change: (s: GameS
 /** The next day of the game's calendar, with nothing replayed. */
 function nextDay() {
   const s = state();
-  s.time.worldSec += DAY_REAL_SEC;
+  s.time.worldSec += WALK_DAY_SEC;
   reopen(s);
 }
 /** What must stay as it is whatever is given: all of the save but the ring, the store and the Chronicle. */
@@ -148,7 +148,7 @@ describe('the lore of the Steam world', () => {
     expect([said.page, said.says]).toEqual([null, `“${person('lamp.lampwright').lines[0]}”`]);
     expect(near('lamp.lampwright').under).not.toBe('');
     expect(answer('lamp.lampwright', 'give:1:0')).toEqual({ toast: near('lamp.lampwright').under, says: '', page: null });
-    expect([state().bank, state().known]).toEqual([{ spirit_thread: 9 }, { read: [], people: {}, steps: {} }]);
+    expect([state().bank, state().known]).toEqual([{ spirit_thread: 9 }, { read: [], people: {}, steps: {}, chose: {}, doing: null }]);
     for (const id of ['', 'lamp', 'constructor', 'lamp.lines.nine', 'order.']) {
       expect([near(id).key, speak(id), answer(id, 'give:1:0')], id).toEqual([false, { toast: '', says: '', page: null }, { toast: '', says: '', page: null }]);
     }
@@ -202,7 +202,7 @@ describe('the lore of the Steam world', () => {
     endLife(g, 'oldAge');
     const next = rebirthState(g.state)!;
     g.dispose();
-    expect(next.known).toEqual({ read: ['lamp.text.walker'], people: {}, steps: { 'lamp.welcome': 1, 'lamp.errand.wicks': 1 } });
+    expect(next.known).toEqual({ read: ['lamp.text.walker'], people: {}, steps: { 'lamp.welcome': 1, 'lamp.errand.wicks': 1 }, chose: {}, doing: null });
     // The same store in a cultivator who has made the journey: what the next life meets.
     open('soulValley', { spirit_thread: 9 }, (s) => (s.known = next.known));
     expect(near('lamp.lampwright').line).toBe('Speak with the stranger');
@@ -224,12 +224,15 @@ describe('the lore of the Steam world', () => {
         pages.push(page);
         for (const b of page.buttons.filter((x) => x.can && !x.id.startsWith('give:') && !seen.has(x.id))) {
           seen.add(b.id);
-          queue.push(answer(id, b.id).page!);
+          const next = answer(id, b.id).page;
+          // Only what is done out in the world closes the page: it is in hand then, and its page is there to go back to.
+          if (!next) expect(b.id).toMatch(/^task:.*>begin$/);
+          queue.push(next ?? speak(id).page!);
         }
       }
     };
     for (const p of PEOPLE) {
-      open(p.land, {}, (s) => (s.known = { read: ['lamp.history'], people: Object.fromEntries(PEOPLE.map((x) => [x.id, { met: 5, day: 0 }])), steps: {} }));
+      open(p.land, {}, (s) => (s.known = { read: ['lamp.history'], people: Object.fromEntries(PEOPLE.map((x) => [x.id, { met: 5, day: 0 }])), steps: {}, chose: {}, doing: null }));
       walk(p.id);
     }
     open('azureFoothills');

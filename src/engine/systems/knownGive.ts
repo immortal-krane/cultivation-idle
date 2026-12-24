@@ -4,19 +4,15 @@
 import { ITEMS } from '../../data/items';
 import type { GameContext, GameState } from '../state';
 import { haveAnyGrade, payAnyGrade } from './inventory';
-import { noteMet, stepOf, takeStep, timesMet } from './known';
+import { metToday, noteMet, stepOf, takeStep } from './known';
 import { isLocked } from './settlement';
-import { DAY_REAL_SEC } from '../../data/time';
 
 export interface Given { itemId: string; qty: number }
-
-/** Whether this place was already given to on this day of the calendar. The day is kept as a meeting with the place itself. */
-const givenToday = (s: GameState, place: string): boolean => timesMet(s, place) > 0 && s.known.people[place].day >= Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
 /** Why these cannot be given for this step now, or null. Any grade of a thing will do; a locked one, or the copy a natal bond lives in, stays. */
 export function giveBlocker(s: GameState, place: string, step: number, items: Given[], onceADay = false): string | null {
   if (step !== stepOf(s, place) + 1) return 'That is done already.';
-  if (onceADay && givenToday(s, place)) return 'You have brought it today. Come back tomorrow.';
+  if (onceADay && metToday(s, place)) return 'You have brought it today. Come back tomorrow.';
   const plain = items.every((x) => Object.hasOwn(ITEMS, x.itemId) && !ITEMS[x.itemId].baseId && Number.isInteger(x.qty) && x.qty > 0);
   if (!items.length || !plain || new Set(items.map((x) => x.itemId)).size !== items.length) return 'There is nothing to give.';
   for (const { itemId, qty } of items) {

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DAY_REAL_SEC } from '../../data/time';
+import { WALK_DAY_SEC } from '../../data/time';
 import { deserialize, serialize } from '../save';
 import { createInitialState, SAVE_VERSION, type GameState } from '../state';
 import { hasRead, KNOWN_MOST, noteMet, noteRead, stepOf, takeStep, timesMet } from './known';
@@ -19,7 +19,7 @@ describe('what is remembered of the world', () => {
     expect([noteRead(s, 'herbsAzure'), noteRead(s, 'herbsAzure')]).toEqual([true, false]);
     expect(hasRead(s, 'herbsAzure')).toBe(true);
     expect([timesMet(s, 'cloudrest:herbs1'), noteMet(s, 'cloudrest:herbs1'), noteMet(s, 'cloudrest:herbs1')]).toEqual([0, true, false]);
-    s.time.worldSec += DAY_REAL_SEC;
+    s.time.worldSec += WALK_DAY_SEC;
     expect(noteMet(s, 'cloudrest:herbs1')).toBe(true);
     expect(timesMet(s, 'cloudrest:herbs1')).toBe(2);
   });
@@ -55,7 +55,7 @@ describe('what is remembered of the world', () => {
   it('starts empty for a save from before it, and changes nothing else in that save', () => {
     const now = fresh();
     const { known, version, ...rest } = deserialize(before(JSON.parse(JSON.stringify(now)))) as GameState;
-    expect([known, version]).toEqual([{ read: [], people: {}, steps: {} }, SAVE_VERSION]);
+    expect([known, version]).toEqual([{ read: [], people: {}, steps: {}, chose: {}, doing: null }, SAVE_VERSION]);
     const { known: _k, version: _v, ...was } = deserialize(serialize(now));
     expect(rest).toEqual(was);
   });
@@ -63,7 +63,7 @@ describe('what is remembered of the world', () => {
   it.skipIf(!existsSync('e2e/.shot-save.json'))('a long-played save comes over whole', () => {
     const raw = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8')) as Record<string, unknown>;
     const s = deserialize(before(raw));
-    expect(s.known).toEqual({ read: [], people: {}, steps: {} });
+    expect(s.known).toEqual({ read: [], people: {}, steps: {}, chose: {}, doing: null });
     expect(s.player.name).toBe((raw.player as { name: string }).name);
     expect(s.bank).toEqual(raw.bank);
     expect(deserialize(serialize(s)).known).toEqual(s.known);
@@ -72,19 +72,26 @@ describe('what is remembered of the world', () => {
   it('mends a store that came damaged from outside', () => {
     const raw = JSON.parse(serialize(fresh())) as Record<string, unknown>;
     delete raw.sum;
-    raw.known = { read: ['good', 'good', 5, null, 'a b', '__proto__'], people: { ann: { met: 2.7, day: -4 }, bob: null, cy: { met: 'x', day: 1 }, 'a b': { met: 1, day: 1 } }, steps: { a: 2, b: 1e9, c: -1, d: null } };
-    expect(deserialize(JSON.stringify(raw)).known).toEqual({ read: ['good'], people: { ann: { met: 2, day: 0 } }, steps: { a: 2, b: 99 } });
+    raw.known = { read: ['good', 'good', 5, null, 'a b', '__proto__'], people: { ann: { met: 2.7, day: -4 }, bob: null, cy: { met: 'x', day: 1 }, 'a b': { met: 1, day: 1 } }, steps: { a: 2, b: 1e9, c: -1, d: null }, chose: { a: 'his', b: 3, 'a b': 'x', c: '<b>' }, doing: { id: 'load', part: 2.5, marks: ['gate', 4, 'a b'], since: 'x' } };
+    expect(deserialize(JSON.stringify(raw)).known).toEqual({ read: ['good'], people: { ann: { met: 2, day: 0 } }, steps: { a: 2, b: 99 }, chose: { a: 'his' }, doing: { id: 'load', part: 2, marks: ['gate'], since: 0 } });
+    for (const doing of ['x', 5, {}, { id: '__proto__', marks: [] }, { id: 'load' }]) {
+      raw.known = { read: [], people: {}, steps: {}, chose: {}, doing };
+      expect(deserialize(JSON.stringify(raw)).known.doing).toBeNull();
+    }
     raw.known = { read: null, people: [], steps: 'x' };
-    expect(deserialize(JSON.stringify(raw)).known).toEqual({ read: [], people: {}, steps: {} });
+    expect(deserialize(JSON.stringify(raw)).known).toEqual({ read: [], people: {}, steps: {}, chose: {}, doing: null });
   });
 
   it('a next life keeps books and places, and the people meet a stranger', () => {
     const g = new Game(fresh(), 'known-test');
     g.createCharacter({ name: 'Wei', gender: 'female', root: { grade: 'triple', elements: ['wood', 'fire', 'earth'] }, physique: 'mortal', luck: 50, manual: STARTER_MANUALS[0], path: 'jian', race: 'human' } as unknown as Parameters<Game['createCharacter']>[0]);
     noteRead(g.state, 'herbsAzure'); noteMet(g.state, 'cloudrest:herbs1'); takeStep(g.state, 'soulValley:drownedStair', 1);
+    expect([g.rememberChoice('water', 'his'), g.rememberChoice('water', 'hers'), g.rememberChoice('a b', 'his')]).toEqual([true, false, false]);
+    expect([g.setDoing({ id: 'load', part: 0, marks: ['gate'], since: 5 }), g.setDoing({ id: 'load', part: -1, marks: [], since: 5 }), g.setDoing({ id: 'load', part: 0, marks: ['a b'], since: 5 }), g.setDoing({ id: 'load', part: 0, marks: [], since: NaN })]).toEqual([true, false, false, false]);
+    expect(deserialize(serialize(g.state)).known.doing).toEqual({ id: 'load', part: 0, marks: ['gate'], since: 5 });
     endLife(g, 'oldAge');
     const next = rebirthState(g.state)!;
-    expect(next.known).toEqual({ read: ['herbsAzure'], people: {}, steps: { 'soulValley:drownedStair': 1 } });
+    expect(next.known).toEqual({ read: ['herbsAzure'], people: {}, steps: { 'soulValley:drownedStair': 1 }, chose: { water: 'his' }, doing: null });
     next.known.read.push('other');
     expect(g.state.known.read).toEqual(['herbsAzure']);
     g.dispose();
@@ -159,7 +166,7 @@ describe('what is given for a step at a place', () => {
     const bowl = (step: number) => g.giveForStep('lamp.errand.bowls', step, [{ itemId: 'lotus_root_congee', qty: 1 }], true);
     expect([bowl(1), bowl(2), bowl(2)]).toEqual([true, false, false]);
     expect(g.state.bank.lotus_root_congee).toBe(4);
-    g.state.time.worldSec += DAY_REAL_SEC;
+    g.state.time.worldSec += WALK_DAY_SEC;
     expect([bowl(2), bowl(3)]).toEqual([true, false]);
     expect([g.state.bank.lotus_root_congee, stepOf(g.state, 'lamp.errand.bowls')]).toEqual([3, 2]);
     g.dispose();

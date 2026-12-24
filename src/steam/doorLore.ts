@@ -5,7 +5,8 @@
 // A next life keeps the steps and what was read, and is a stranger to everybody.
 //
 // A button's id is its page and what it is about, parted by colons: "part:<page>", "give:<step>:<way>". The step is in it so
-// that the same press sent twice gives once.
+// that the same press sent twice gives once. "task:<task>" opens what they would have done, and its own buttons follow a ">".
+// Somebody's id may have the hour of the walk's day after it, as a task's has (doorTask.ts).
 import { ITEMS } from '../data/items';
 import type { Game } from '../engine/game';
 import type { GameState } from '../engine/state';
@@ -14,6 +15,7 @@ import { hasRead, stepOf, timesMet } from '../engine/systems/known';
 import { giveBlocker } from '../engine/systems/knownGive';
 import { LAMP_PEOPLE, LAMP_THINGS, WELCOME, WHO_DID_IT } from './lore/lamp';
 import { ORDERS } from './lore/orders';
+import { taskButtons, taskHome, taskPress } from './doorTask';
 import type { Gift, LorePerson, LoreThing, Wish } from './lore/types';
 import { button, came, chronicled, refused, type Button, type Came, type Near, type Page } from './page';
 
@@ -39,7 +41,8 @@ const wishDone = (s: GameState, w: Wish): boolean => stepOf(s, w.id) >= (w.times
 
 // ---- Beside one of them
 
-export function loreNear(g: Game, id: string): Near {
+export function loreNear(g: Game, asked: string): Near {
+  const [id] = asked.split('@');
   const s = g.state;
   const p = PEOPLE.get(id);
   if (p) {
@@ -53,7 +56,8 @@ export function loreNear(g: Game, id: string): Near {
 }
 
 /** The use key beside one of them. Somebody whose land they have not made the journey to still has a word to say. */
-export function loreHome(g: Game, id: string): Came {
+export function loreHome(g: Game, asked: string): Came {
+  const [id] = asked.split('@');
   const s = g.state;
   const t = THINGS.get(id);
   if (t) return came({ page: readPart(g, t, 0) });
@@ -64,7 +68,17 @@ export function loreHome(g: Game, id: string): Came {
   return came({ page: id === GATE && !stepOf(s, WELCOMED) ? welcomePage(0) : personPage(g, p) });
 }
 
-export function lorePress(g: Game, id: string, pressed: string): Came {
+/** A task's page under the page of whoever offers it: its buttons carry its name, and one leads back to them. */
+function offered(g: Game, p: LorePerson, hour: string, pressed: string): Came {
+  const [task, ...inner] = pressed.slice('task:'.length).split('>');
+  if (!p.offers?.includes(task)) return came({ page: personPage(g, p) });
+  const id = hour ? `${task}@${hour}` : task;
+  const c = inner.length ? taskPress(g, id, inner.join('>')) : taskHome(g, id);
+  return { ...c, page: c.page && { ...c.page, buttons: [...c.page.buttons.map((b) => ({ ...b, id: `task:${task}>${b.id}` })), back(`Back to ${p.name}`)] } };
+}
+
+export function lorePress(g: Game, asked: string, pressed: string): Came {
+  const [id, hour = ''] = asked.split('@');
   const s = g.state;
   const [verb, a, b] = pressed.split(':');
   const t = THINGS.get(id);
@@ -82,6 +96,7 @@ export function lorePress(g: Game, id: string, pressed: string): Came {
     g.rememberStep(WELCOMED, 1);
     return came({ page: welcomePage(1) });
   }
+  if (verb === 'task') return offered(g, p, hour, pressed);
   if (verb === 'who' && asksWho(s, p)) return came({ page: { title: p.name, sub: capital(p.who), text: [quoted(WHO_DID_IT)], notes: [], buttons: [back()] } });
   if (verb === 'part' && id === HEAD) return came({ page: readPart(g, HISTORY, Number(a), [back('Back to Shen Gui')]) });
   if (verb === 'began' && p.order) return came({ page: { title: p.order.name, sub: p.order.kind, text: [p.order.history], notes: [], buttons: [back(`Back to ${p.name}`)] } });
@@ -110,6 +125,7 @@ function personPage(g: Game, p: LorePerson): Page {
     notes: [...aboutThem(s, p), ...(w && wishDone(s, w) ? ['You have brought what was asked.'] : [])],
     buttons: [
       ...(w && !wishDone(s, w) ? [button('wish', 'Ask what they need')] : []),
+      ...taskButtons(g, p.offers ?? []),
       ...(p.order ? [button('began', 'Ask how it began')] : []),
       ...(p.id === HEAD ? [button('part:0', 'Ask how the sect began')] : []),
       ...(asksWho(s, p) ? [button('who', 'Ask who did it')] : []),

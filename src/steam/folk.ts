@@ -36,6 +36,7 @@ import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../e
 import { SEARCH_VERB } from '../world3d/finds';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
 import { loreHome, loreNear, lorePress } from './doorLore';
+import { taskHome, taskNear, taskPress } from './doorTask';
 import { doorAt, doorClosed, doorPage, doorPress, ownPage, ownPress } from './doors';
 import { came, chronicled, plain, refused, shut, type Button, type Came, type Near, type Page } from './page';
 import { steamWords } from './words';
@@ -148,6 +149,7 @@ function townLine(s: GameState, id: string): string {
 /** What is told at the foot of the screen beside it. */
 export function folkNear(g: Game, kind: string, id: string): Near {
   if (kind === 'lore') return loreNear(g, id);
+  if (kind === 'task') return taskNear(g, id);
   const s = g.state;
   if (kind === 'landmark') {
     const def = landmarkOf(id);
@@ -218,6 +220,7 @@ const placeWords = (head: string, d: { name: string; lore: string; dao: string }
 export function folkUse(g: Game, kind: string, id: string): Came {
   if (kind === 'self') return ownPage(g, id);
   if (kind === 'lore') return loreHome(g, id);
+  if (kind === 'task') return taskHome(g, id);
   const s = g.state;
   const near = folkNear(g, kind, id);
   if (!near.key) return came({ says: near.under });
@@ -249,6 +252,7 @@ export function folkPress(g: Game, kind: string, id: string, button: string): Ca
   const s = g.state;
   if (kind === 'self') return ownPress(g, id, button);
   if (kind === 'lore') return lorePress(g, id, button);
+  if (kind === 'task') return taskPress(g, id, button);
   if (kind === 'elder' || kind === 'towns') return doorPress(g, doorAt(kind, id), button);
   if (kind === 'traveller') {
     const inst = met(s, id);

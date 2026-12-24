@@ -32,7 +32,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.bench.gift', does: 'bring 5 Talisman Paper for the pupils who cannot buy any.', gives: [[{ itemId: 'talisman_paper', qty: 5 }]] },
   },
   {
-    id: 'order.reed', name: 'Fu Caiping', who: 'who has the night beds', land: 'willowmere',
+    id: 'order.reed', name: 'Fu Caiping', who: 'who has the night beds', land: 'willowmere', offers: ['order.reed.night'],
     lines: [
       'I do not ask how. I ask when, and whether it itches.',
       'You again. It was the other arm in the spring.',
@@ -45,7 +45,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.reed.gift', does: '5 Morning Dew Lotus, 2 Minor Healing Pills', gives: [[{ itemId: 'dew_lotus', qty: 5 }], [{ itemId: 'minor_healing_pill', qty: 2 }]] },
   },
   {
-    id: 'order.barley', name: 'Kuanren', who: 'the monk in charge of the fields', land: 'willowmere',
+    id: 'order.barley', name: 'Kuanren', who: 'the monk in charge of the fields', land: 'willowmere', offers: ['order.barley.field'],
     lines: [
       'You would like to be rid of a bad deed. Good. That corner wants weeding.',
       'I have prayed for rain, and I have dug a ditch. I recommend both, and the ditch first.',
@@ -71,7 +71,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.kiln.gift', does: '4 Black Meteoric Iron for pins', gives: [[{ itemId: 'black_iron', qty: 4 }]] },
   },
   {
-    id: 'order.scales', name: 'Tong Baishi', who: 'grandmother of the house', land: 'redDust',
+    id: 'order.scales', name: 'Tong Baishi', who: 'grandmother of the house', land: 'redDust', offers: ['order.scales.parcel'],
     lines: [
       'Goods on the left, promises on the right. You would be surprised which is heavier.',
       'My grandson says you are honest. He is ten, but he has been right before.',
@@ -83,7 +83,7 @@ export const ORDERS: LorePerson[] = [
     },
   },
   {
-    id: 'order.winter', name: 'Huo Mian', who: 'awake until the thaw', land: 'frostpeak',
+    id: 'order.winter', name: 'Huo Mian', who: 'awake until the thaw', land: 'frostpeak', offers: ['order.winter.watch'],
     lines: [
       'We have been friends for forty years. Counting it up, that makes about eighty days.',
       'I have been awake nine days. Is the bridge at Pinewatch still down, or is it down again?',
@@ -96,7 +96,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.winter.gift', does: '6 Frost Pine for the door fire', gives: [[{ itemId: 'frost_pine', qty: 6 }]] },
   },
   {
-    id: 'order.pine', name: 'Cen Bufu', who: 'of the lowest hut', land: 'kunlun',
+    id: 'order.pine', name: 'Cen Bufu', who: 'of the lowest hut', land: 'kunlun', offers: ['order.pine.message'],
     lines: [
       'There are seven of us, and I am on good terms with the pine.',
       'Whatever she told you in the upper hut, the opposite is wrong as well.',
@@ -109,7 +109,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.pine.gift', does: 'bring one Bodhi Leaf Tea and drink it with whoever is at home.', gives: [[{ itemId: 'bodhi_tea', qty: 1 }]] },
   },
   {
-    id: 'order.ox', name: 'Bian Daniang', who: 'who leads the morning climb', land: 'kunlun',
+    id: 'order.ox', name: 'Bian Daniang', who: 'who leads the morning climb', land: 'kunlun', offers: ['order.ox.stone', 'order.ox.load'],
     lines: [
       'Straight back. The mountain is not going to admire you.',
       'I never learned to fight. I learned to carry, and then somebody stood in my way.',
@@ -122,7 +122,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.ox.gift', does: 'bring 3 Roast Beast Meat, because everybody will be hungry.', gives: [[{ itemId: 'roast_beast_meat', qty: 3 }]] },
   },
   {
-    id: 'order.kite', name: 'Yao Zhiyuan', who: 'nineteen, on his second pair of eyebrows', land: 'cloudpiercer',
+    id: 'order.kite', name: 'Yao Zhiyuan', who: 'nineteen, on his second pair of eyebrows', land: 'cloudpiercer', offers: ['order.kite.reel'],
     lines: [
       'Let the line run. If you pull, it knows where you are.',
       'My aunt can tell a storm by its first growl. I can tell it by where it hits me.',
@@ -135,7 +135,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.kite.gift', does: '4 Spirit Thread and 2 Purple Bamboo for a new kite', gives: [[{ itemId: 'spirit_thread', qty: 4 }, { itemId: 'purple_bamboo', qty: 2 }]] },
   },
   {
-    id: 'order.cloud', name: 'Zhan Buji', who: 'the oldest, who has the broom', land: 'cloudpiercer',
+    id: 'order.cloud', name: 'Zhan Buji', who: 'the oldest, who has the broom', land: 'cloudpiercer', offers: ['order.cloud.string', 'order.cloud.cup'],
     lines: [
       'You have been pushing at it for a long time. Has it ever pushed back?',
       'I swept this yard yesterday. Today I am enjoying it.',
@@ -147,7 +147,7 @@ export const ORDERS: LorePerson[] = [
     },
   },
   {
-    id: 'order.oar', name: 'Mai Jiu', who: 'who steers', land: 'leviathanCoast',
+    id: 'order.oar', name: 'Mai Jiu', who: 'who steers', land: 'leviathanCoast', offers: ['order.oar.seat'],
     lines: [
       'I am not angry with it. It was hungry and we were there. I should still like my boat back.',
       'Can you row? Can you row tired? Those are two questions.',
@@ -159,7 +159,7 @@ export const ORDERS: LorePerson[] = [
     },
   },
   {
-    id: 'order.ladle', name: 'Jiang Dashao', who: 'who stirs', land: 'emberWastes',
+    id: 'order.ladle', name: 'Jiang Dashao', who: 'who stirs', land: 'emberWastes', offers: ['order.ladle.dish'],
     lines: [
       'Your pill tastes of hurry. So did your lunch.',
       'Fire does not know which kitchen it is in.',
@@ -171,7 +171,7 @@ export const ORDERS: LorePerson[] = [
     },
   },
   {
-    id: 'order.rope', name: 'Teng Gaogao', who: 'thirteen, who tests the new ropes', land: 'southernWilds',
+    id: 'order.rope', name: 'Teng Gaogao', who: 'thirteen, who tests the new ropes', land: 'southernWilds', offers: ['order.rope.line'],
     lines: [
       'I go first because I weigh the least. When I weigh more, I shall have to be sensible.',
       'You are looking down. Everybody does. The rope does not mind.',
@@ -184,7 +184,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.rope.gift', does: '8 Ironwood for pegs', gives: [[{ itemId: 'ironwood', qty: 8 }]] },
   },
   {
-    id: 'order.ink', name: 'Miao Yizi', who: 'who has the north wall', land: 'ghostlightFens',
+    id: 'order.ink', name: 'Miao Yizi', who: 'who has the north wall', land: 'ghostlightFens', offers: ['order.ink.talisman'],
     lines: [
       'I have written the same character for six years. Last week I got it right, by accident.',
       'Write by the fen lights, not by a candle. A candle flatters you.',
@@ -210,7 +210,7 @@ export const ORDERS: LorePerson[] = [
     wish: { id: 'order.drum.gift', does: 'He wants 3 Blood Essence for the drum skin, and waits quite pleasantly while you think it over.', gives: [[{ itemId: 'blood_essence', qty: 3 }]] },
   },
   {
-    id: 'order.nightwater', name: 'Shui Jingming', who: 'ninth of the line, who answers the door', land: 'soulValley',
+    id: 'order.nightwater', name: 'Shui Jingming', who: 'ninth of the line, who answers the door', land: 'soulValley', offers: ['order.nightwater.lent'],
     lines: [
       'You are returning the ladle? Then you may come in as far as the shelf.',
       'We lent an umbrella to a tailor in my grandfather’s time. There is no rain here. We thought he would notice.',
