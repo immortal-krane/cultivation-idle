@@ -854,6 +854,86 @@
    "bytes": 1606788
   },
   {
+   "name": "cliffHermitageOpen",
+   "kit": "land",
+   "w": 8.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2988,
+    "LOD1": 2818,
+    "LOD2": 1728
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 1.15,
+      "y": -1.9,
+      "z": 1.0,
+      "w": 1.2,
+      "h": 2.1
+     }
+    ],
+    "storeys": [
+     1.0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.388,
+    "insides": [
+     {
+      "room": 0,
+      "use": "house",
+      "within": [
+       {
+        "x0": -2.42,
+        "y0": -1.9,
+        "z0": 1.0,
+        "x1": 2.42,
+        "y1": 1.92,
+        "z1": 3.2
+       }
+      ],
+      "doors": [
+       {
+        "x": 1.15,
+        "y": -1.9,
+        "z": 1.0,
+        "w": 1.2,
+        "h": 2.1,
+        "face": 0,
+        "step": 1.8,
+        "leaf": "single"
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -1.4,
+      -1.9,
+      2.4,
+      1.5,
+      1.2,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 336,
+    "mm_darkTimber_96673a": 13,
+    "mm_plaster": 24,
+    "mm_redLacquer": 307,
+    "mm_roofTiles": 688,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 490252
+  },
+  {
    "name": "peakPagodaOpen",
    "kit": "land",
    "w": 11.0,
@@ -1096,9 +1176,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 17.1,
-  "atlasBake": 2.4,
-  "export": 2.7
+  "build": 16.7,
+  "atlasBake": 2.3,
+  "export": 2.5
  },
  "sheet": "steamKit_cloudland",
  "size": 2048

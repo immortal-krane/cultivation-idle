@@ -90,7 +90,7 @@ namespace AscendantDao.EditorTools
             if (Directory.Exists(Out)) AssetDatabase.DeleteAsset(Out.TrimEnd('/'));
             Directory.CreateDirectory(Out + "Tiles"); Directory.CreateDirectory(SharedDir);
             AssetDatabase.Refresh();
-            ReadEdges(); Field(); WriteEdges();
+            ReadEdges(); Field(); WriteEdges(); Specks();
             float groundBase = GroundBase, groundRange = Mathf.Ceil(hi - groundBase) + 20f;
             report.Add(land.title + ": " + land.own.Count + " tiles of " + Size + " m; ground " + lo.ToString("0.0") + " to " + hi.ToString("0.0") + " m (heights kept from " + groundBase + " over " + groundRange + " m)");
 

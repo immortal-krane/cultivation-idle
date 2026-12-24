@@ -16,6 +16,8 @@ r isles 9150,-2035 hmIsles,stiltHouse,junk -each
 r islesDeep 9304,-2030 hmIslesDeepHouse
 r islesHall 9225,-2068 hmIslesHall
 r furnace 6075,-635 furnacePalace,redGate,redCornerTower,caravanserai,cinderGate -each
+r gate6 7169,-2030 cinderGate
+r inn 6088,-625 inn
 r dust 2320,-1190 wtDustTallHouse,redGate,redCornerTower -each
 r wardbell 53,-160 wardBellTower
 echo "== ROOMS DONE $(date +%T)"

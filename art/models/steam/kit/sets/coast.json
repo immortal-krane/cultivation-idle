@@ -1320,6 +1320,141 @@
     "mm_darkTimber_6b4d36": 610
    },
    "bytes": 302556
+  },
+  {
+   "name": "tideTowerOpen",
+   "kit": "land",
+   "w": 9.0,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3047,
+    "LOD1": 2647,
+    "LOD2": 1601
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0,
+      "y": -3.1,
+      "z": 1.2,
+      "w": 1.2,
+      "h": 2.1
+     }
+    ],
+    "storeys": [
+     1.2,
+     3.6
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.948,
+    "insides": [
+     {
+      "room": 0,
+      "use": "house",
+      "within": [
+       {
+        "x0": -2.5,
+        "y0": -3.1,
+        "z0": 1.2,
+        "x1": 2.5,
+        "y1": 2.5,
+        "z1": 3.3
+       },
+       {
+        "x0": -2.45,
+        "y0": 1.4,
+        "z0": 2.95,
+        "x1": 1.55,
+        "y1": 2.5,
+        "z1": 3.95
+       }
+      ],
+      "doors": [
+       {
+        "x": 0,
+        "y": -3.1,
+        "z": 1.2,
+        "w": 1.2,
+        "h": 2.1,
+        "face": 0,
+        "step": 0.7,
+        "leaf": "single"
+       }
+      ]
+     },
+     {
+      "room": 1,
+      "use": "house",
+      "within": [
+       {
+        "x0": -2.5,
+        "y0": -2.5,
+        "z0": 3.6,
+        "x1": 2.5,
+        "y1": 2.5,
+        "z1": 6.2
+       }
+      ],
+      "doors": [],
+      "joined": true,
+      "entry": {
+       "x": 2.05,
+       "y": 1.95,
+       "z": 3.6
+      }
+     }
+    ],
+    "windows": [
+     [
+      0,
+      -2.6,
+      4.55,
+      0.6,
+      1.1,
+      0
+     ],
+     [
+      2.6,
+      0,
+      4.55,
+      0.6,
+      1.1,
+      90
+     ],
+     [
+      0,
+      2.6,
+      4.55,
+      0.6,
+      1.1,
+      180
+     ],
+     [
+      -2.6,
+      0,
+      4.55,
+      0.6,
+      1.1,
+      270
+     ]
+    ]
+   },
+   "materials": {
+    "glow_ffb04a": 14,
+    "mm_canopyFabric_5b2019": 24,
+    "mm_canopyFabric_97352a": 12,
+    "mm_darkTimber": 354,
+    "mm_darkTimber_97352a": 39,
+    "mm_roofTiles_4c4138": 632,
+    "mm_stoneFoundation_7d7b76": 5,
+    "mm_stoneFoundation_a6a196": 128
+   },
+   "bytes": 478100
   }
  ],
  "mmMaterials": [
@@ -1352,7 +1487,7 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 5.6,
+  "build": 5.3,
   "atlasBake": 2.4,
   "export": 1.4
  },

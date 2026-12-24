@@ -122,7 +122,7 @@ namespace AscendantDao.Game
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
-            Window();
+            Window(); DoorLeaves.Tick(transform.position, target.position);
         }
 
         // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
