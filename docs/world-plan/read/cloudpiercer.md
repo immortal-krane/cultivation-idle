@@ -36,6 +36,10 @@ Who is waiting at the bottom, and how many barrels does Gao need at the top? (2 
 
 *At the end:* The basket goes up as if it had only been waiting to be asked. Far overhead somebody leans out and shouts a number. “He is guessing the next one,” says Gao. “He never gets it.”
 
+*From the second time on, first:* “You know how it goes,” says Gao. “A grown body is a barrel and a half, a child is half a barrel. Take the next whole barrel above it.”
+
+*And at the end, by the day:* “That is what I make it,” says Gao. He has it written on his palm already, and shows you. / The basket stops once on the way up, and then goes on. “Somebody looked down,” says Gao. / Up it goes. A hat comes down by itself, and Gao hangs it on a nail with the others.
+
 *Gives:* 6 spirit stones.
 
 ### Officer Xi
@@ -234,6 +238,10 @@ Thread rain is thin. Hens’ feet run. The tax collector comes back. The wedding
 
 *At the end:* It goes up on the board. “Nobody in this house will get wet by it,” says Brother Jue. “That is why somebody here should take the trouble.”
 
+*From the second time on, first:* “Thread, hens, tax, wedding, aunt,” says Brother Jue, and gives you the chalk. “Look over the wall first.”
+
+*And at the end, by the day:* It goes up on the board. The abbot comes past, reads it, and opens his umbrella. / A guest reads it and goes back in for his hat. Brother Jue has to explain to him about up and down. / Brother Jue copies it into the big book. There are years of rain in there, and three of the days are underlined.
+
 *Gives:* 1 Calm Qi Pill.
 
 ### Novice Mu
@@ -252,6 +260,10 @@ The cistern is dry to the bottom, and Fu Niang’s jars come up at noon. Sweep t
    - *If it goes wrong:* There goes half a heel. The novice puts his hand over his mouth. Then he breathes on the dust and pats some of it back, and you both agree to begin again.
 
 *At the end:* The water goes in, and the footprints go under it. “They are about the abbot’s size,” you say. “A great many people are that size,” says the novice, very fast.
+
+*From the second time on, first:* The cistern is dry again, and the jars come up at noon. “You know which bit not to,” says the novice.
+
+*And at the end, by the day:* The water goes in. The novice has laid a row of pebbles along the footprints, in case somebody else sweeps here. / There was a button in the drain. The novice takes it round the whole house, and nobody will own to it. / Fu Niang looks over the edge while she pours. “You have missed a bit,” she says. It is her own shadow.
 
 *Gives:* 1 Steamed Spirit Rice.
 
@@ -512,11 +524,15 @@ He keeps the inn. He has failed the climb twice.
 When it snows on the Frostpeak road a lamp is no use to anybody. Host Hui goes out on the platform and beats a pan, and listens, and beats it again. His arms are tired.
 
    - Nothing answers but the snow, which is going past sideways.
-   - A pan answers. It is a very small one, and it is not where the road is.
+   - Something answers. It is very small, and it is not where the road is.
    - You beat, and it answers, and each time it is a little nearer to being right.
-   - *If it goes wrong:* You went in to warm your hands. Out there the small pan stopped, and then began again in quite another place. So must you.
+   - *If it goes wrong:* You went in to warm your hands. Out there it stopped answering, and then began again in quite another place. So must you.
 
-*At the end:* Two men and a mule come up out of the white. The pan is tied to the mule. “We thought it was you who were lost,” they say. “We have been trying to bring you in.”
+*At the end:* Two men and a mule come up out of the white. A small pan is tied to the mule. “We thought it was you who were lost,” they say. “We have been trying to bring you in.”
+
+*From the second time on, first:* It is snowing on the road again. Host Hui holds out the pan, and rubs his arms.
+
+*And at the end, by the day:* It is a boy with a spoon and a kettle. He would like to know whether this is Frostpeak. It is not. / Three nuns come up on one rope, singing. The one in front has a ladle and a lid. / A pedlar comes up out of the white, hitting a saucepan. He has sold it to Host Hui before he is through the door.
 
 *Gives:* 8 spirit stones.
 
@@ -622,6 +638,10 @@ The elder brother. He hangs his nets loose.
 
 *At the end:* It comes to a jar and a half. Each of the brothers looks at the half, and then at the other’s side of the garden.
 
+*From the second time on, first:* “Loose,” says Ou Da. “Tight,” says Ou Er. The nets lie in two heaps, and it will soon be dusk.
+
+*And at the end, by the day:* A jar and a half. Yunniang tastes it, and says that it was a restless night. / A jar and a half. A spider has been at one of the loose ones, and Ou Er comes over to point it out. / A jar and a half, and a moth. The brothers cannot agree on whose side it was.
+
 *Gives:* 1 Morning Dew Lotus.
 
 ### Ou Er
@@ -641,6 +661,10 @@ The tea kitchen in Cloudsaddle takes two buckets a day, and pays for what arrive
    - *If it goes wrong:* The left one went over your foot. The right one, which had nothing to do with it, went over the other. Back to the cistern.
 
 *At the end:* The kitchen monk puts a spoon in one and then in the other. “Caught in the fourth hour,” he says, “and carried by somebody who was counting.”
+
+*From the second time on, first:* Two buckets, filled and waiting. “Do not look at them,” says Ou Er.
+
+*And at the end, by the day:* The kitchen monk looks into both buckets, and then at your boots. “Dry,” he says, and pays you. / The kettle is waiting. You get the first cup, and drink it standing, with your shoulders still up by your ears. / “Is that all of it?” says the kitchen monk, as he does every day.
 
 *Gives:* 10 spirit stones.
 
@@ -665,6 +689,10 @@ She puts a cup in front of you. When was it caught? (2 tries, another answer eac
    - *If it goes wrong:* She drinks what you have left and says nothing. One of the brothers coughs, on your behalf.
 
 *At the end:* “Yes,” she says. “Most people taste the cup.” She fills it again from another jar, for herself, and shuts her eyes. You can see her go to some hour or other, and stay there.
+
+*From the second time on, first:* Yunniang has a cup ready. “Supper at dusk,” she says. “Cold at midnight, the bell in the fourth hour, tin at dawn. And noon is only water.”
+
+*And at the end, by the day:* “Yes,” she says. Ou Da had said something else, and goes out to look at his nets. / “Yes,” she says. “That was a good one. There were geese.” / “Yes,” she says. She drinks the rest of it herself, and tells you what the weather did next.
 
 ### The jars in the shed
 
@@ -879,6 +907,10 @@ Eight vats, and somebody has to be in each of them before the one behind it stop
 
 *At the end:* You are purple to the knee. Five apes measure their knees against yours, and one of them is satisfied.
 
+*From the second time on, first:* The vats are hissing, and the vat keeper is knocking on the rim to see whether it is still there. Eight of them, each before the one behind it stops.
+
+*And at the end, by the day:* A very small ape has been in the last vat the whole time, and has to be lifted out by the scruff. / The vat keeper drops his stick on the seventh, and beats the eighth with his heel. He is still in time. / You are purple to the knee. All the way home you leave footprints that people will ask each other about.
+
 *Gives:* a body lesson.
 
 ### The ninth vat
@@ -930,6 +962,10 @@ Where is she? (1 try, another answer each day)
    - *If it goes wrong:* Nobody is in. A small stone moves on the rock behind you, once, on purpose. By the time you have turned round the rock is bare. One more to her.
 
 *At the end:* She is lying with her chin on her feet, watching the way you ought to have come. Then one ear turns round, and the rest of her goes perfectly still. One to you.
+
+*From the second time on, first:* She is at home behind one of the three. You may walk round once, and you have one guess.
+
+*And at the end, by the day:* She is washing a foot, and stops with the foot in the air. One to you. / She yawns, so that you can see every one of her teeth, and turns her back. One to you. / She looks at you, and then past you, in case there is somebody else who found the way. One to you.
 
 ### A row of pebbles
 
@@ -1006,6 +1042,10 @@ Six tops, six flags, in any style you have. “Some hop it,” says Shuo, “and
 
 *At the end:* On the sixth flag you remember not to bow.
 
+*From the second time on, first:* “Six tops,” says Shuo. “I have shaken up the straw. That is to say, I fell in it.”
+
+*And at the end, by the day:* “I saw the fourth one,” says Shuo. “I shall not say anything about the fourth one.” / A boy on the start platform claps, and then asks whether you meant the third. / You are over. Behind you Shuo tries it himself, and you hear the straw.
+
 **All nine** (from Core Formation, 06:00 to 18:00, after “The first six”, only once)
 
 After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Do not go from flag to flag,” says Shuo. “Fly one long line that happens to pass them. Look at the next flag before you have got to this one.”
@@ -1064,6 +1104,10 @@ She draws the stars, and sleeps by day. *18:00 to 06:00.*
    - *If it goes wrong:* “That was the Ox,” she says, “and now it is nowhere. I shall have to write ‘nowhere’.” Take hold of the ring again.
 
 *At the end:* She reads the night back to you like a list of shopping. Then the moon comes up, and she says something to it that is not in any chart, and goes in.
+
+*From the second time on, first:* “Either you are late or the Ox is early,” says Watcher Yin. “Hold that.”
+
+*And at the end, by the day:* She finds a star that she has written down twice, and is short with it. / There is soup afterwards. She asks what you thought of the north, and does not wait for the answer. / The moon is up before she has finished. She shuts the book in its face.
 
 *Gives:* 1 Fate Thread.
 
@@ -1198,6 +1242,10 @@ She mends the robes.
    - *If it goes wrong:* That sleeve was warm. Ying Suyi shakes her head at you across three rows: not that one. She lets you thread the needle again, for as long as it takes.
 
 *At the end:* They all fill at once, and wave, and hang down. “It is only wind,” she says, and she waves back.
+
+*From the second time on, first:* “Left sleeves again,” says Ying Suyi, and holds out the needle and the grey thread.
+
+*And at the end, by the day:* She looks at your stitches, and undoes one of them. “He was particular,” she says. / She gives you half of her bread at the bench. She has brought more than she can eat, as she does every day. / By the time that you have put the needle back the wind has got up again. She looks at the sleeves, and rolls up her own.
 
 *Gives:* 1 Spirit Thread.
 
@@ -1403,6 +1451,10 @@ A lump comes down the rope, black with dust like all the others. You hit it. Wha
 
 *At the end:* “Good,” says Ruan, rather loudly. You will have to say it again on the other side, he tells you, if you would like him to hear what you said.
 
+*From the second time on, first:* “One note is iron,” says Ruan. “Copper goes on. Meteoric says nothing, and is heavy. Marrow is in the knees, and violet gold answers back.” He gives you the hammer.
+
+*And at the end, by the day:* “THAT IS WHAT I MAKE IT,” says Ruan. He had his good ear to the bench the whole time. / He nods, and puts it in its basket. Then he has you hit his lunch, which has gone hard, and laughs until he coughs. / “Good,” says Ruan. At the next bench a sorter quietly takes something out of one basket and puts it in another.
+
 *Gives:* 1 Cold Iron Ore.
 
 ### Granny Hua
@@ -1548,6 +1600,10 @@ You put both hands down into the dark, and they close on something. What is it? 
    - *If it goes wrong:* “No,” says the dark. After a moment it says it again, to itself, and enjoys it.
 
 *At the end:* “It is,” says Dai Ming. “It takes most people a year to believe their hands.” When you come out into the day there is a fish in your sleeve. You did not feel him put it there.
+
+*From the second time on, first:* “Good evening,” says Dai Ming. “Hands in. A fish lies still, an eel has gone, a root goes on into the wall. After that it is boots.”
+
+*And at the end, by the day:* “It is,” says Dai Ming. When you get out, the fish is in your hat. / Something lands in your lap, wet. “That one was going your way,” says Dai Ming. / “It is,” says Dai Ming, and hands you a fish, and asks what you are worried about, because your hands are cold.
 
 *Gives:* 1 Silver Stream Minnow.
 

@@ -20,6 +20,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'five', label: 'Five barrels', tell: 'Three pilgrims, all grown, all looking up, and each of them letting the others go first.' },
     ] }],
     end: 'The basket goes up as if it had only been waiting to be asked. Far overhead somebody leans out and shouts a number. “He is guessing the next one,” says Gao. “He never gets it.”',
+    later: { asks: ['“You know how it goes,” says Gao. “A grown body is a barrel and a half, a child is half a barrel. Take the next whole barrel above it.”'], ends: ['“That is what I make it,” says Gao. He has it written on his palm already, and shows you.', 'The basket stops once on the way up, and then goes on. “Somebody looked down,” says Gao.', 'Up it goes. A hat comes down by itself, and Gao hangs it on a nail with the others.'] },
   },
   {
     id: id('lowcloudLanding', 'missed'), title: 'What Pang said he would miss', land: LAND, when: { hours: [14, 24] },
@@ -61,6 +62,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     asks: ['The cistern is dry to the bottom, and Fu Niang’s jars come up at noon. Sweep the floor before they do. One line of footprints goes straight across it, left from the last time it was full. “Not those,” says the novice.'],
     parts: [{ is: 'marks', holding: 'broom', marks: marks('north', 'east', 'south', 'west', 'drain'), spoilt: { touched: 'There goes half a heel. The novice puts his hand over his mouth. Then he breathes on the dust and pats some of it back, and you both agree to begin again.' } }],
     end: 'The water goes in, and the footprints go under it. “They are about the abbot’s size,” you say. “A great many people are that size,” says the novice, very fast.',
+    later: { asks: ['The cistern is dry again, and the jars come up at noon. “You know which bit not to,” says the novice.'], ends: ['The water goes in. The novice has laid a row of pebbles along the footprints, in case somebody else sweeps here.', 'There was a button in the drain. The novice takes it round the whole house, and nobody will own to it.', 'Fu Niang looks over the edge while she pours. “You have missed a bit,” she says. It is her own shadow.'] },
   },
   {
     id: id('stillrainMonastery', 'rain'), title: 'Write up today’s rain', land: LAND, pay: { itemId: 'calm_qi_pill' }, again: true, when: { realm: 1 },
@@ -76,6 +78,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'aunt', label: 'The long aunt', tell: 'Grey, from one side of the world to the other, and quite flat. It has put its bags down.' },
     ] }],
     end: 'It goes up on the board. “Nobody in this house will get wet by it,” says Brother Jue. “That is why somebody here should take the trouble.”',
+    later: { asks: ['“Thread, hens, tax, wedding, aunt,” says Brother Jue, and gives you the chalk. “Look over the wall first.”'], ends: ['It goes up on the board. The abbot comes past, reads it, and opens his umbrella.', 'A guest reads it and goes back in for his hat. Brother Jue has to explain to him about up and down.', 'Brother Jue copies it into the big book. There are years of rain in there, and three of the days are underlined.'] },
   },
   {
     id: id('stillrainMonastery', 'storm'), title: 'A storm from above', land: LAND, gives: { insight: 'rain' }, when: { realm: 1, every: { days: 5, on: 3 } },
@@ -190,10 +193,11 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     parts: [{ is: 'marks', inOrder: true, holding: 'pan', marks: [
       { id: 'first' },
       at('second', 'Nothing answers but the snow, which is going past sideways.', 20),
-      at('third', 'A pan answers. It is a very small one, and it is not where the road is.', 20),
+      at('third', 'Something answers. It is very small, and it is not where the road is.', 20),
       at('edge', 'You beat, and it answers, and each time it is a little nearer to being right.', 20),
-    ], spoilt: { left: 'You went in to warm your hands. Out there the small pan stopped, and then began again in quite another place. So must you.' } }],
-    end: 'Two men and a mule come up out of the white. The pan is tied to the mule. “We thought it was you who were lost,” they say. “We have been trying to bring you in.”',
+    ], spoilt: { left: 'You went in to warm your hands. Out there it stopped answering, and then began again in quite another place. So must you.' } }],
+    end: 'Two men and a mule come up out of the white. A small pan is tied to the mule. “We thought it was you who were lost,” they say. “We have been trying to bring you in.”',
+    later: { asks: ['It is snowing on the road again. Host Hui holds out the pan, and rubs his arms.'], ends: ['It is a boy with a spoon and a kettle. He would like to know whether this is Frostpeak. It is not.', 'Three nuns come up on one rope, singing. The one in front has a ladle and a lid.', 'A pedlar comes up out of the white, hitting a saucepan. He has sold it to Host Hui before he is through the door.'] },
   },
 
   // ---- The Dew Garden
@@ -205,6 +209,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { is: 'marks', says: 'Come back at first light. Wring them into the jar, and touch none but the one you are wringing.', inOrder: true, marks: ['row1', 'row2', 'row3', 'jar'].map((x): Mark => ({ id: x, hours: [4, 8] })), spoilt: { touched: 'Your shoulder brushed the next one. It is all down your back now, and it is every bit as cold as they said.' } },
     ],
     end: 'It comes to a jar and a half. Each of the brothers looks at the half, and then at the other’s side of the garden.',
+    later: { asks: ['“Loose,” says Ou Da. “Tight,” says Ou Er. The nets lie in two heaps, and it will soon be dusk.'], ends: ['A jar and a half. Yunniang tastes it, and says that it was a restless night.', 'A jar and a half. A spider has been at one of the loose ones, and Ou Er comes over to point it out.', 'A jar and a half, and a moth. The brothers cannot agree on whose side it was.'] },
   },
   {
     id: id('dewGarden', 'hour'), title: 'What hour is this cup', land: LAND, again: true,
@@ -217,12 +222,14 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'noon', label: 'At noon', tell: 'You wait. It goes down. You have had a drink of water.' },
     ] }],
     end: '“Yes,” she says. “Most people taste the cup.” She fills it again from another jar, for herself, and shuts her eyes. You can see her go to some hour or other, and stay there.',
+    later: { asks: ['Yunniang has a cup ready. “Supper at dusk,” she says. “Cold at midnight, the bell in the fourth hour, tin at dawn. And noon is only water.”'], ends: ['“Yes,” she says. Ou Da had said something else, and goes out to look at his nets.', '“Yes,” she says. “That was a good one. There were geese.”', '“Yes,” she says. She drinks the rest of it herself, and tells you what the weather did next.'] },
   },
   {
     id: id('dewGarden', 'buckets'), title: 'Two buckets to Cloudsaddle', land: LAND, pay: { stones: 10 }, again: true, when: { hours: [5, 12] },
     asks: ['The tea kitchen in Cloudsaddle takes two buckets a day, and pays for what arrives. “Do not look at them,” says Ou Er. “They can tell.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'yoke', marks: [{ id: 'cistern' }, at('bend', 'The left one says something, very low. You look at a tree.'), at('pavilion', 'A pilgrim asks you the way to the stair. You tell him with your eyebrows, and he thanks you and goes the wrong way.'), { id: 'kitchen' }], spoilt: { spilt: 'The left one went over your foot. The right one, which had nothing to do with it, went over the other. Back to the cistern.' } }],
     end: 'The kitchen monk puts a spoon in one and then in the other. “Caught in the fourth hour,” he says, “and carried by somebody who was counting.”',
+    later: { asks: ['Two buckets, filled and waiting. “Do not look at them,” says Ou Er.'], ends: ['The kitchen monk looks into both buckets, and then at your boots. “Dry,” he says, and pays you.', 'The kettle is waiting. You get the first cup, and drink it standing, with your shoulders still up by your ears.', '“Is that all of it?” says the kitchen monk, as he does every day.'] },
   },
 
   // ---- Old Cloudsaddle
@@ -309,6 +316,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     asks: ['Eight vats, and somebody has to be in each of them before the one behind it stops hissing. The vat keeper beats the time on a rim. He is not sober, but he is never late.'],
     parts: [{ is: 'marks', inOrder: true, within: 75, marks: marks('vat1', 'vat2', 'vat3', 'vat4', 'vat5', 'vat6', 'vat7', 'vat8'), spoilt: { fell: 'You are lying in it. All the apes lie down in theirs, because it looks like the new way of doing it. He has to begin the count again.' } }],
     end: 'You are purple to the knee. Five apes measure their knees against yours, and one of them is satisfied.',
+    later: { asks: ['The vats are hissing, and the vat keeper is knocking on the rim to see whether it is still there. Eight of them, each before the one behind it stops.'], ends: ['A very small ape has been in the last vat the whole time, and has to be lifted out by the scruff.', 'The vat keeper drops his stick on the seventh, and beats the eighth with his heel. He is still in time.', 'You are purple to the knee. All the way home you leave footprints that people will ask each other about.'] },
   },
   {
     id: id('apesWinery', 'pears'), title: 'Nine baskets short', land: LAND, when: { realm: 2, done: [id('apesWinery', 'fruit')] },
@@ -348,6 +356,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'hollow', label: 'In the hollow', tell: 'One grain is still rolling down the side of it.' },
     ] }],
     end: 'She is lying with her chin on her feet, watching the way you ought to have come. Then one ear turns round, and the rest of her goes perfectly still. One to you.',
+    later: { asks: ['She is at home behind one of the three. You may walk round once, and you have one guess.'], ends: ['She is washing a foot, and stops with the foot in the air. One to you.', 'She yawns, so that you can see every one of her teeth, and turns her back. One to you.', 'She looks at you, and then past you, in case there is somebody else who found the way. One to you.'] },
   },
   {
     id: id('leopardsThreeDoors', 'third'), title: 'In the third den', land: LAND, keep: 'a tuft of leopard’s fur, left on purpose', use: { is: 'shelf', line: 'A tuft of grey fur. There has not been a mouse in the house since you put it there. The neighbour’s cat came in once, looked up at it, and went out again backwards.' }, gives: { insight: 'darkness' }, when: { realm: 3, hours: [21, 4], done: [id('leopardsThreeDoors', 'door')] },
@@ -383,6 +392,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     asks: ['Six tops, six flags, in any style you have. “Some hop it,” says Shuo, “and some glide. One man said that he walked, and I was not looking, so I had to let him have it.”'],
     parts: [{ is: 'marks', inOrder: true, within: 70, marks: marks('flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6'), spoilt: { fell: 'Straw. “Which one was it?” calls Shuo, and by the time you have it out of your ears you know.' } }],
     end: 'On the sixth flag you remember not to bow.',
+    later: { asks: ['“Six tops,” says Shuo. “I have shaken up the straw. That is to say, I fell in it.”'], ends: ['“I saw the fourth one,” says Shuo. “I shall not say anything about the fourth one.”', 'A boy on the start platform claps, and then asks whether you meant the third.', 'You are over. Behind you Shuo tries it himself, and you hear the straw.'] },
   },
   {
     id: id('nineGaps', 'nine'), title: 'All nine', land: LAND, keep: 'one half of a blue ribbon; the other half is on the ninth flag', use: { is: 'show', to: `${LAND}:lowcloudLanding.gao`, says: 'Lift Captain Gao lays the ribbon over his palm and moves the hand up and down a little. Then he looks at you, from the boots to the hat. “You were a barrel and a half,” he says. “You are a barrel and a quarter. I do not know what you have put down, but I would leave it there.”' }, gives: { insight: 'wind' }, when: { realm: 3, hours: [6, 18], done: [id('nineGaps', 'six')] },
@@ -402,6 +412,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       at('girl', '“The Girl. Do not nod, you will shake the whole north.”', 25),
     ], spoilt: { left: '“That was the Ox,” she says, “and now it is nowhere. I shall have to write ‘nowhere’.” Take hold of the ring again.' } }],
     end: 'She reads the night back to you like a list of shopping. Then the moon comes up, and she says something to it that is not in any chart, and goes in.',
+    later: { asks: ['“Either you are late or the Ox is early,” says Watcher Yin. “Hold that.”'], ends: ['She finds a star that she has written down twice, and is short with it.', 'There is soup afterwards. She asks what you thought of the north, and does not wait for the answer.', 'The moon is up before she has finished. She shuts the book in its face.'] },
   },
   {
     id: id('starNeedle', 'missing'), title: 'One star short', land: LAND, gives: { insight: 'star' }, when: { realm: 3, hours: [20, 4], sky: ['clear'], done: [id('starNeedle', 'ring')] },
@@ -451,6 +462,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     asks: ['“It goes for the left sleeves,” says Ying Suyi. “I do not know why. I have stopped being offended.” She gives you a needle, and grey thread for the grey ones. She will not have a stranger’s colour on anybody.'],
     parts: [{ is: 'marks', holding: 'needle', marks: marks('robe1', 'robe2', 'robe3', 'robe4'), spoilt: { touched: 'That sleeve was warm. Ying Suyi shakes her head at you across three rows: not that one. She lets you thread the needle again, for as long as it takes.' } }],
     end: 'They all fill at once, and wave, and hang down. “It is only wind,” she says, and she waves back.',
+    later: { asks: ['“Left sleeves again,” says Ying Suyi, and holds out the needle and the grey thread.'], ends: ['She looks at your stitches, and undoes one of them. “He was particular,” she says.', 'She gives you half of her bread at the bench. She has brought more than she can eat, as she does every day.', 'By the time that you have put the needle back the wind has got up again. She looks at the sleeves, and rolls up her own.'] },
   },
   {
     id: id('fieldOfEmptyRobes', 'hems'), title: 'Read the hems', land: LAND, when: { realm: 4 },
@@ -546,6 +558,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'violet', label: 'Violet gold ore', tell: 'You look round to see who answered. There is only the wall, and it is too near.' },
     ] }],
     end: '“Good,” says Ruan, rather loudly. You will have to say it again on the other side, he tells you, if you would like him to hear what you said.',
+    later: { asks: ['“One note is iron,” says Ruan. “Copper goes on. Meteoric says nothing, and is heavy. Marrow is in the knees, and violet gold answers back.” He gives you the hammer.'], ends: ['“THAT IS WHAT I MAKE IT,” says Ruan. He had his good ear to the bench the whole time.', 'He nods, and puts it in its basket. Then he has you hit his lunch, which has gone hard, and laughs until he coughs.', '“Good,” says Ruan. At the next bench a sorter quietly takes something out of one basket and puts it in another.'] },
   },
   {
     id: id('undercliff', 'bag'), title: 'The midwife’s bag', land: LAND, pay: { stones: 15 },
@@ -608,6 +621,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       { id: 'foot', label: 'Dai Ming’s foot', tell: 'It is a good deal warmer than the water. It has begun to laugh.' },
     ] }],
     end: '“It is,” says Dai Ming. “It takes most people a year to believe their hands.” When you come out into the day there is a fish in your sleeve. You did not feel him put it there.',
+    later: { asks: ['“Good evening,” says Dai Ming. “Hands in. A fish lies still, an eel has gone, a root goes on into the wall. After that it is boots.”'], ends: ['“It is,” says Dai Ming. When you get out, the fish is in your hat.', 'Something lands in your lap, wet. “That one was going your way,” says Dai Ming.', '“It is,” says Dai Ming, and hands you a fish, and asks what you are worried about, because your hands are cold.'] },
   },
   {
     id: id('sunkenStream', 'fall'), title: 'Behind the fall', land: LAND, gives: { insight: 'water' }, when: { realm: 1, hours: [4, 10], done: [id('sunkenStream', 'chain')] },

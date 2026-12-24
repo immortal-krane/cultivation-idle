@@ -59,6 +59,10 @@ Somebody meant to build a stair to heaven, and began here, in the nettles. The s
 
 *At the end:* You stand up straight under it and look out. It is a hill. You have climbed a hill with somebody sitting on your neck. Going down, you nearly float.
 
+*From the second time on, first:* The stair again, from the nettles up. Three hundred steps, and no knee to the stone.
+
+*And at the end, by the day:* A goat is standing on the three hundredth step when you get there. It does not look as if it had noticed any weight. / Your legs shake all the way down. At the bottom Uncle Zuo moves his dust to one side to let you by. / Somebody has left half a bun on the three hundredth step, with a stone on it for the wind. Two different people have bitten it.
+
 *Gives:* a body lesson.
 
 **As far as he got** (from Qi Refining, after “As far as three hundred”, only once)
@@ -132,6 +136,10 @@ Stand still in the middle of the hollow. Where is it coming from? (2 tries, anot
 
 *At the end:* You sit down by it. After a while you notice that it only hums while somebody is flying over, up on Sword Peak, too far off to see. It stops when they have landed.
 
+*From the second time on, first:* “It has begun,” says Keeper Hong. “Down there somewhere. You go, your ears are younger.”
+
+*And at the end, by the day:* The tag says “Sneezed”. You sit by it until it has stopped, and then Keeper Hong comes with the rust oil. / It hums until it is nearly dark. Somebody up there is taking the long way home. / It stops in the middle of a note. Far up on the peak somebody shouts “Sorry!”
+
 *Gives:* a little insight into the Dao of the Sword.
 
 ### Three hundred swords in the moss
@@ -185,6 +193,10 @@ Do not look at the sword. It is there to be looked at. Which way will he come? (
    - *If it goes wrong:* Something taps you on the hat. “Hat,” says the voice behind the door. Pei Song steps back and bows again.
 
 *At the end:* “Better,” says the voice. “That time I heard one of you, and not two.” You both look at the door, each of you wondering which.
+
+*From the second time on, first:* Pei Song bows, and raises the wooden sword. Behind the paper door a cup is put down.
+
+*And at the end, by the day:* “Left foot,” says the voice. You both look down at your left feet. / “Good,” says the voice. “And one of you has a button loose.” / There is one knock on the floor behind the door. Pei Song holds up the slate. “That is a good one,” it says.
 
 *Gives:* a little insight into the Dao of the Sword.
 
@@ -447,6 +459,10 @@ Ice is cut in the morning, while it still thinks that it is stone. “Saw it str
 
 *At the end:* She lays her cheek against it and writes down a number. It will be a cold drink in Red Dust in the seventh month, for somebody who will say that it is not as cold as last year’s.
 
+*From the second time on, first:* “One for the south,” says Clerk Pu. “Straight, and then quick. The saw is where you left it.”
+
+*And at the end, by the day:* Clerk Pu counts it in. Then she counts the whole row again, because you spoke to her. / This one has a small fish in it, near the bottom. She writes it down as ice. / It goes in at the end of the row. A cutter gives you half of his hot turnip, and you eat it with your gloves on.
+
 *Gives:* 8 spirit stones.
 
 ### Auntie Bo
@@ -471,6 +487,10 @@ Four days are chalked up on the inn’s wall. Which would you put a bowl on? (2 
    - *If it goes wrong:* Auntie Bo chalks your name under it. Behind her somebody very quietly pushes his own bowl towards himself.
 
 *At the end:* “Well, he is no better than he was,” says Auntie Bo, of nobody in particular, and fills your bowl. There is a certain amount of meat in it that the losers will not have had.
+
+*From the second time on, first:* The four days have been wiped off the inn’s wall and chalked up again. Somebody has seen something, and is not saying what.
+
+*And at the end, by the day:* Auntie Bo gives you your soup, and tells you to eat it before it is as cold as the pond. / Old Ba looks at what you have chosen, and groans, and moves his bowl next to yours. / “That is what the carter says,” says Auntie Bo. “And he is never awake to see it.” She fills your bowl all the same.
 
 *Gives:* 1 Lotus Root Congee.
 
@@ -586,12 +606,16 @@ He shoes whatever is brought in. He has eight fingers, and will tell you that it
 
 “She does not kick,” says Smith Guo, who has a dent in him. “She only objects to being noticed. Hold up her feet for me, and talk about something else. And whatever you do, do not look her in the eye.”
 
-   - You ask Smith Guo about his mother. Two nails are in before anybody has noticed.
-   - His mother, it turns out, is very well. Duchess has one ear back, and is listening.
+   - You ask Smith Guo how his mother is. Two nails are in before anybody has noticed.
+   - His mother is very well. She has been at the plum wine. Duchess has one ear back, and is listening.
    - You have run out of mother. You tell them both about the price of rice.
    - *If it goes wrong:* You looked. There is a short and very busy time, and then you are both sitting in the snow with a shoe each. Begin again.
 
 *At the end:* Duchess walks up and down the yard and listens to herself. Then she comes and stands next to you with her face turned away. It is a great honour, says Smith Guo, and it will be your hat that she is after.
+
+*From the second time on, first:* It is Duchess again, all four feet. “Talk about something else,” says Smith Guo, “and do not look her in the eye.”
+
+*And at the end, by the day:* She has your hat before you have straightened your back. Smith Guo says not to pull. / She leaned on you for the whole of the last foot. Smith Guo says that she has put on weight, and then says very quickly that she has not. / She walks out into the yard, finds the one patch of ice, and goes round it.
 
 *Gives:* 1 Cold Iron Ore.
 
@@ -611,9 +635,13 @@ Four ways up, and three of them are shut today. Look at the brothers. Which one 
    - **The way through Pinewatch:** Hu Da is picking his teeth with something. It is long, and green, and has a bit of bark on it.
    - **The path by Warmwater:** Both of them are pink, and their fingernails are clean.
    - **The high track:** They are talking much too loudly, like people who have had the wind in their ears since yesterday.
-   - *If it goes wrong:* The nuns are back within the hour, white to the waist. They are very forgiving about it. You would prefer them not to be.
+   - *If it goes wrong:* They are back within the hour, white to the waist. They are very forgiving about it. You would prefer them not to be.
 
 *At the end:* You tell the nuns. They bless you, and then, after a look at each other, they bless the two Hus as well. Hu Er asks whether it washes off.
+
+*From the second time on, first:* The two Hus have just come in, and are saying nothing about it. There is somebody at the door who would like to know which way.
+
+*And at the end, by the day:* It is a man with a cage of hens. An hour later you can still hear them, a long way up, so it must be open. / It is a wedding party, and it is late. The bride goes in front with a shovel. / It is an old man by himself. Hu Da looks at him, and sighs, and picks up his bag, and goes back the way that he came.
 
 *Gives:* 5 spirit stones.
 
@@ -877,10 +905,14 @@ The lowest pool is about as warm as tea that somebody has forgotten. It has a go
 There is a place for you between the grey one and the torn ear. The rule is that nobody gets out before somebody else does.
 
    - Every bone that you own says “ah”.
-   - Your face has gone the same colour as everybody else’s. You had been the odd one out.
+   - Your face has gone the same colour as everybody else’s.
    - *If it goes wrong:* You got out first. There is a rattle of teeth, which is laughter. Get back in and begin again.
 
 *At the end:* It is one of the twins who gives in. You all watch him go. Then there is a general rush for the towel rail, and you get a corner of something that was once a flag.
+
+*From the second time on, first:* They move up for you, between the grey one and the torn ear. Nobody gets out before somebody else does.
+
+*And at the end, by the day:* It is the fat one who gives in, down in the lowest pool. After some looking at each other everybody agrees that it counts. / It is the torn ear. He gets out slowly, as if he had meant to, and falls over the towel rail. / It is the mother, because the baby has gone off with the towel. The grey one has a look through your hair while you wait.
 
 *Gives:* a body lesson.
 
@@ -1062,6 +1094,10 @@ He says it again, slower, as people do to strangers. What does he mean? (2 tries
 
 *At the end:* You have it. He puts his palms together, and then with one finger he adds something small on the end. You ask the pilgrims’ cook about it afterwards. It is a comment on your accent.
 
+*From the second time on, first:* The oldest of the four comes out of the water hall, sees you, and says something with both arms.
+
+*And at the end, by the day:* You do as you are told. He bows, and gives you a bun that has been in his sleeve. / You answer him with your own hands. He looks shocked, and then delighted. You will have to ask the cook what you said. / “THAT IS RIGHT!” shouts Auntie Fen from the other side of the yard.
+
 **The bell that nobody has heard** (17:00 to 21:00, after “What was that?”, only once)
 
 Every evening they ring the bell, and every evening the river is louder. The ringer does not listen. He watches a bowl of water that stands on the ground, and strikes when it is flat again. Tonight he puts the beam in your hands.
@@ -1157,6 +1193,10 @@ The alchemist who buys it is waiting at Pinewatch, and he only wants it red. “
    - *If it goes wrong:* You cut the corner, over the open field. By the far side you are carrying a jar of water that is the colour of nothing at all.
 
 *At the end:* The alchemist holds it to the light. “Lovely,” he says, and seals it, and writes on the label in a clear round hand: “NOT BLOOD.”
+
+*From the second time on, first:* “The same again,” says Herbalist Sang. “Snow round it, keep to the trees, and run.”
+
+*And at the end, by the day:* The alchemist has a whole shelf of them by now, all with the same label. “People ask,” he says. / He puts his nose to it before he seals it. “Melon,” he says, and looks at you, and smells it again. / His boy writes the label today. It says “PROBABLY NOT BLOOD”. The alchemist writes another.
 
 *Gives:* 14 spirit stones.
 
@@ -1272,10 +1312,14 @@ He has been dead for four hundred years. He does not regard it as an excuse.
    - **The left lace:** He is looking at you like a man who can already hear you fall down a ladder.
    - **The heels:** He walks round behind you, and stays there.
    - **The mud:** “Which field was it?” he says. “I should like to write to the farmer.”
-   - **They are on the wrong feet:** He looks from one to the other, and back again. For the first time in four hundred years he seems at a loss.
+   - **They are on the wrong feet:** He looks from one to the other, and back again, and does not know how to begin.
    - *If it goes wrong:* “That,” says the sergeant, with terrible patience, “is the only part of them that is right.”
 
 *At the end:* “Better,” he says when you have seen to it. “An army is a great many people with dry feet. The rest is noise.” And he goes on down the wall and shouts at somebody who is not there.
+
+*From the second time on, first:* “You there! Feet!” The sergeant has seen you from the far end of the wall.
+
+*And at the end, by the day:* “Dismissed,” he says. After three steps he turns round, to see whether you have undone it again. / “Little Ruan had a pair like those,” he says. Then he tells you to stand up straight. / He looks for a second fault, and does not find one, and goes away in a bad temper.
 
 **End to end, at his pace** (from Foundation Establishment, after “Boot inspection”, only once)
 
@@ -1564,11 +1608,15 @@ They are not allowed to jump. It is a sheet, two broom handles and the washing l
 
 A wooden ramp goes out over nothing, and stops. On the slopes below somebody has stamped three rings in the snow. The kite in the hut is patched, with somebody’s old quilt, and a note on it says: “Lean. It is not a horse.”
 
-   - There is a moment when the ramp has stopped and nothing has begun yet. You will remember it.
+   - There is a moment when the ramp has stopped and nothing has begun yet.
    - The wind has got under you, and is holding you up from below, like a hand under a child who is learning to swim.
    - *If it goes wrong:* You are in a drift, up to the arms, with the kite on top of you. From the hut two small voices call out a number. It is a mark, out of ten.
 
 *At the end:* You come down inside the last ring, on your feet, run six steps, and sit down. It is a long walk back up to the ramp. Halfway there you notice that you are not walking.
+
+*From the second time on, first:* Somebody has stamped the three rings out again. The kite is in the hut, and the wind is coming up the slope.
+
+*And at the end, by the day:* From the hut two small voices call out “Eight!” and then there is an argument about it. / You come down in the last ring, sitting. Nobody is looking. You stamp the ring out again where you have sat on it. / You land on your feet, with your mouth full of snow, because you were shouting.
 
 *Gives:* a little insight into the Dao of Wind.
 
@@ -1725,11 +1773,15 @@ She gathers lost gloves all winter. She has never lost one herself, having none.
 After dark she drives slowly, and lets the deer shake their heads. On this road there are always a few people who have been too proud to turn back. They will not call out. But they come towards a bell.
 
    - A lantern, a long way off to the left. It stops. It comes nearer.
-   - It is a pedlar, with ice in his beard. “I was not lost,” he says. “Of course not,” says Granny Mo. “Get on.”
-   - Now there are five on the sled, sitting very close, and all of them were just out for the air.
+   - It is a man with ice in his beard. “I was not lost,” he says. “Of course not,” says Granny Mo. “Get on.”
+   - Now the sled is full. They sit very close, and all of them were just out for the air.
    - *If it goes wrong:* You let the bell hang still for a moment, to listen. Somewhere out there somebody has stopped walking. Go back to the last bend and begin again.
 
 *At the end:* At the Three Blanket House they climb down, stiffly, and remark on the mildness of the evening. Not one of them says thank you. But each of them, on his way in, puts out a hand and stops one of the bells, very gently, as one takes leave of a person.
+
+*From the second time on, first:* After dark Granny Mo lets the deer shake their heads. “Keep it ringing,” she says. “They will not call out.”
+
+*And at the end, by the day:* Two of them get down at the inn holding hands in one glove. It turns out that they have never met. / They go in one by one. Landlady Nie looks at the back of each neck, and has the blankets ready. / The last one down goes round to the front, when he thinks that nobody is looking, and thanks the deer.
 
 *Gives:* 6 spirit stones.
 

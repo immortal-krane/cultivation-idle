@@ -19,6 +19,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       at('step300', '“Three hundred. There is a sort of weight. I put it down to the soup.”'),
     ], spoilt: { knelt: 'You put one knee down, only for a moment. The stair takes that as an answer. Begin again from the grass.' } }],
     end: 'You stand up straight under it and look out. It is a hill. You have climbed a hill with somebody sitting on your neck. Going down, you nearly float.',
+    later: { asks: ['The stair again, from the nettles up. Three hundred steps, and no knee to the stone.'], ends: ['A goat is standing on the three hundredth step when you get there. It does not look as if it had noticed any weight.', 'Your legs shake all the way down. At the bottom Uncle Zuo moves his dust to one side to let you by.', 'Somebody has left half a bun on the three hundredth step, with a stone on it for the wind. Two different people have bitten it.'] },
   },
   {
     id: `${L}:nineHundredthStep.nine`, title: 'As far as he got', land: L, pay: { stones: 20 }, when: { realm: 1, done: [`${L}:nineHundredthStep.three`] },
@@ -62,6 +63,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       { id: 'bent', label: 'From the bent one', tell: 'It is nearly one note. It has a wobble in it, like a plate on a table.' },
     ] }],
     end: 'You sit down by it. After a while you notice that it only hums while somebody is flying over, up on Sword Peak, too far off to see. It stops when they have landed.',
+    later: { asks: ['“It has begun,” says Keeper Hong. “Down there somewhere. You go, your ears are younger.”'], ends: ['The tag says “Sneezed”. You sit by it until it has stopped, and then Keeper Hong comes with the rust oil.', 'It hums until it is nearly dark. Somebody up there is taking the long way home.', 'It stops in the middle of a note. Far up on the peak somebody shouts “Sorry!”'] },
   },
 
   // ---- Listening Blade Retreat
@@ -85,6 +87,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       { id: 'not', label: 'He will not', tell: 'He is waiting for you to be clever. He looks quite comfortable.' },
     ] }],
     end: '“Better,” says the voice. “That time I heard one of you, and not two.” You both look at the door, each of you wondering which.',
+    later: { asks: ['Pei Song bows, and raises the wooden sword. Behind the paper door a cup is put down.'], ends: ['“Left foot,” says the voice. You both look down at your left feet.', '“Good,” says the voice. “And one of you has a button loose.”', 'There is one knock on the floor behind the door. Pei Song holds up the slate. “That is a good one,” it says.'] },
   },
   {
     id: `${L}:listeningBladeRetreat.cell`, title: 'A night with the door shut', land: L, when: { realm: 1, hours: [19, 24], done: [`${L}:listeningBladeRetreat.tea`] },
@@ -201,6 +204,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       { is: 'marks', says: 'Now run.', inOrder: true, within: 60, holding: 'iceBlock', marks: [{ id: 'pond' }, at('ramp', 'It has begun to sweat, and so have you.'), { id: 'straw' }] },
     ],
     end: 'She lays her cheek against it and writes down a number. It will be a cold drink in Red Dust in the seventh month, for somebody who will say that it is not as cold as last year’s.',
+    later: { asks: ['“One for the south,” says Clerk Pu. “Straight, and then quick. The saw is where you left it.”'], ends: ['Clerk Pu counts it in. Then she counts the whole row again, because you spoke to her.', 'This one has a small fish in it, near the bottom. She writes it down as ice.', 'It goes in at the end of the row. A cutter gives you half of his hot turnip, and you eat it with your gloves on.'] },
   },
   {
     id: `${L}:lowthaw.thaw`, title: 'When will the pond go?', land: L, pay: { itemId: 'lotus_root_congee' }, again: true, when: { hours: [11, 21] },
@@ -212,6 +216,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       { id: 'late', label: 'Not for a long time yet', tell: 'The ducks have gone back to sleeping in the stable. They have moved the ox over.' },
     ] }],
     end: '“Well, he is no better than he was,” says Auntie Bo, of nobody in particular, and fills your bowl. There is a certain amount of meat in it that the losers will not have had.',
+    later: { asks: ['The four days have been wiped off the inn’s wall and chalked up again. Somebody has seen something, and is not saying what.'], ends: ['Auntie Bo gives you your soup, and tells you to eat it before it is as cold as the pond.', 'Old Ba looks at what you have chosen, and groans, and moves his bowl next to yours.', '“That is what the carter says,” says Auntie Bo. “And he is never awake to see it.” She fills your bowl all the same.'] },
   },
   {
     id: `${L}:lowthaw.ride`, title: 'South with the cart', land: L, when: { hours: [18, 23] },
@@ -253,24 +258,26 @@ export const FROSTPEAK_TASKS: Task[] = [
   {
     id: `${L}:threeBlanketHouse.passes`, title: 'Which way is open?', land: L, pay: { stones: 5 }, again: true, when: { hours: [6, 20] },
     asks: ['Hu Da and Hu Er carry over the passes for a living, and have come in by one of them. They will not say by which: a porter’s road is his own business. There is a party of nuns at the door who would dearly like to know.'],
-    parts: [{ is: 'guess', tries: 2, says: 'Four ways up, and three of them are shut today. Look at the brothers. Which one is open?', wrong: 'The nuns are back within the hour, white to the waist. They are very forgiving about it. You would prefer them not to be.', among: [
+    parts: [{ is: 'guess', tries: 2, says: 'Four ways up, and three of them are shut today. Look at the brothers. Which one is open?', wrong: 'They are back within the hour, white to the waist. They are very forgiving about it. You would prefer them not to be.', among: [
       { id: 'east', label: 'The Hold road', tell: 'There is pepper in Hu Er’s beard. There is only one place on this side of the range where they put pepper in the soup.' },
       { id: 'wood', label: 'The way through Pinewatch', tell: 'Hu Da is picking his teeth with something. It is long, and green, and has a bit of bark on it.' },
       { id: 'steam', label: 'The path by Warmwater', tell: 'Both of them are pink, and their fingernails are clean.' },
       { id: 'high', label: 'The high track', tell: 'They are talking much too loudly, like people who have had the wind in their ears since yesterday.' },
     ] }],
     end: 'You tell the nuns. They bless you, and then, after a look at each other, they bless the two Hus as well. Hu Er asks whether it washes off.',
+    later: { asks: ['The two Hus have just come in, and are saying nothing about it. There is somebody at the door who would like to know which way.'], ends: ['It is a man with a cage of hens. An hour later you can still hear them, a long way up, so it must be open.', 'It is a wedding party, and it is late. The bride goes in front with a shovel.', 'It is an old man by himself. Hu Da looks at him, and sighs, and picks up his bag, and goes back the way that he came.'] },
   },
   {
     id: `${L}:threeBlanketHouse.mule`, title: 'Four shoes for Duchess', land: L, pay: { itemId: 'iron_ore' }, again: true, when: { hours: [7, 18] },
     asks: ['“She does not kick,” says Smith Guo, who has a dent in him. “She only objects to being noticed. Hold up her feet for me, and talk about something else. And whatever you do, do not look her in the eye.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'hoof', marks: [
-      { id: 'front1', says: 'You ask Smith Guo about his mother. Two nails are in before anybody has noticed.' },
-      { id: 'front2', after: 8, says: 'His mother, it turns out, is very well. Duchess has one ear back, and is listening.' },
+      { id: 'front1', says: 'You ask Smith Guo how his mother is. Two nails are in before anybody has noticed.' },
+      { id: 'front2', after: 8, says: 'His mother is very well. She has been at the plum wine. Duchess has one ear back, and is listening.' },
       { id: 'back1', after: 8, says: 'You have run out of mother. You tell them both about the price of rice.' },
       { id: 'back2', after: 8 },
     ], spoilt: { looked: 'You looked. There is a short and very busy time, and then you are both sitting in the snow with a shoe each. Begin again.' } }],
     end: 'Duchess walks up and down the yard and listens to herself. Then she comes and stands next to you with her face turned away. It is a great honour, says Smith Guo, and it will be your hat that she is after.',
+    later: { asks: ['It is Duchess again, all four feet. “Talk about something else,” says Smith Guo, “and do not look her in the eye.”'], ends: ['She has your hat before you have straightened your back. Smith Guo says not to pull.', 'She leaned on you for the whole of the last foot. Smith Guo says that she has put on weight, and then says very quickly that she has not.', 'She walks out into the yard, finds the one patch of ice, and goes round it.'] },
   },
 
   // ---- The Hollow of the Xiong
@@ -371,8 +378,9 @@ export const FROSTPEAK_TASKS: Task[] = [
   {
     id: `${L}:monkeysBath.soak`, title: 'A morning in the top pool', land: L, gives: { body: true }, again: true, when: { hours: [6, 20], done: [`${L}:monkeysBath.place`] },
     asks: ['There is a place for you between the grey one and the torn ear. The rule is that nobody gets out before somebody else does.'],
-    parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'in', says: 'Every bone that you own says “ah”.' }, { id: 'hot', after: 30, says: 'Your face has gone the same colour as everybody else’s. You had been the odd one out.' }, { id: 'out', after: 30 }], spoilt: { early: 'You got out first. There is a rattle of teeth, which is laughter. Get back in and begin again.' } }],
+    parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'in', says: 'Every bone that you own says “ah”.' }, { id: 'hot', after: 30, says: 'Your face has gone the same colour as everybody else’s.' }, { id: 'out', after: 30 }], spoilt: { early: 'You got out first. There is a rattle of teeth, which is laughter. Get back in and begin again.' } }],
     end: 'It is one of the twins who gives in. You all watch him go. Then there is a general rush for the towel rail, and you get a corner of something that was once a flag.',
+    later: { asks: ['They move up for you, between the grey one and the torn ear. Nobody gets out before somebody else does.'], ends: ['It is the fat one who gives in, down in the lowest pool. After some looking at each other everybody agrees that it counts.', 'It is the torn ear. He gets out slowly, as if he had meant to, and falls over the towel rail.', 'It is the mother, because the baby has gone off with the towel. The grey one has a look through your hair while you wait.'] },
   },
 
   // ---- The Elder’s Larder
@@ -450,6 +458,7 @@ export const FROSTPEAK_TASKS: Task[] = [
       { id: 'fell', label: 'Somebody has dropped a sandal in', tell: 'He lifts one foot, and looks downstream with real grief.' },
     ] }],
     end: 'You have it. He puts his palms together, and then with one finger he adds something small on the end. You ask the pilgrims’ cook about it afterwards. It is a comment on your accent.',
+    later: { asks: ['The oldest of the four comes out of the water hall, sees you, and says something with both arms.'], ends: ['You do as you are told. He bows, and gives you a bun that has been in his sleeve.', 'You answer him with your own hands. He looks shocked, and then delighted. You will have to ask the cook what you said.', '“THAT IS RIGHT!” shouts Auntie Fen from the other side of the yard.'] },
   },
   {
     id: `${L}:templeOfTheFallingWater.boat`, title: 'A boat over the falls', land: L, keep: 'a paper boat with most of the words gone', use: { is: 'shelf', line: 'A paper boat with three words left on it. On a wet day they say something different. You have never held it up to the light to look for the others.' },
@@ -493,6 +502,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     asks: ['The alchemist who buys it is waiting at Pinewatch, and he only wants it red. “Pack snow round it, keep it under the trees, and run,” says Herbalist Sang. “And if anybody asks what is in the jar, do not begin with what it is not.”'],
     parts: [{ is: 'marks', inOrder: true, within: 110, holding: 'jar', marks: [{ id: 'fill' }, { id: 'shade1', says: 'A woodcutter looks at the jar, and at your hands, and takes a step back.' }, { id: 'shade2' }, { id: 'pinewatch' }], spoilt: { sun: 'You cut the corner, over the open field. By the far side you are carrying a jar of water that is the colour of nothing at all.' } }],
     end: 'The alchemist holds it to the light. “Lovely,” he says, and seals it, and writes on the label in a clear round hand: “NOT BLOOD.”',
+    later: { asks: ['“The same again,” says Herbalist Sang. “Snow round it, keep to the trees, and run.”'], ends: ['The alchemist has a whole shelf of them by now, all with the same label. “People ask,” he says.', 'He puts his nose to it before he seals it. “Melon,” he says, and looks at you, and smells it again.', 'His boy writes the label today. It says “PROBABLY NOT BLOOD”. The alchemist writes another.'] },
   },
   {
     id: `${L}:redSnow.lens`, title: 'What it is, then', land: L, when: { realm: 1, hours: [5, 9], sky: ['clear'], done: [`${L}:redSnow.jar`] },
@@ -539,9 +549,10 @@ export const FROSTPEAK_TASKS: Task[] = [
       { id: 'lace', label: 'The left lace', tell: 'He is looking at you like a man who can already hear you fall down a ladder.' },
       { id: 'heel', label: 'The heels', tell: 'He walks round behind you, and stays there.' },
       { id: 'mud', label: 'The mud', tell: '“Which field was it?” he says. “I should like to write to the farmer.”' },
-      { id: 'feet', label: 'They are on the wrong feet', tell: 'He looks from one to the other, and back again. For the first time in four hundred years he seems at a loss.' },
+      { id: 'feet', label: 'They are on the wrong feet', tell: 'He looks from one to the other, and back again, and does not know how to begin.' },
     ] }],
     end: '“Better,” he says when you have seen to it. “An army is a great many people with dry feet. The rest is noise.” And he goes on down the wall and shouts at somebody who is not there.',
+    later: { asks: ['“You there! Feet!” The sergeant has seen you from the far end of the wall.'], ends: ['“Dismissed,” he says. After three steps he turns round, to see whether you have undone it again.', '“Little Ruan had a pair like those,” he says. Then he tells you to stand up straight.', 'He looks for a second fault, and does not find one, and goes away in a bad temper.'] },
   },
   {
     id: `${L}:fourthWall.pace`, title: 'End to end, at his pace', land: L, when: { realm: 2, done: [`${L}:fourthWall.boots`] },
@@ -652,8 +663,9 @@ export const FROSTPEAK_TASKS: Task[] = [
   {
     id: `${L}:kiteJump.three`, title: 'Three marks in the snow', land: L, gives: { insight: 'wind' }, again: true, when: { realm: 1, hours: [7, 18] },
     asks: ['A wooden ramp goes out over nothing, and stops. On the slopes below somebody has stamped three rings in the snow. The kite in the hut is patched, with somebody’s old quilt, and a note on it says: “Lean. It is not a horse.”'],
-    parts: [{ is: 'marks', inOrder: true, holding: 'kite', marks: [{ id: 'ramp', says: 'There is a moment when the ramp has stopped and nothing has begun yet. You will remember it.' }, { id: 'near' }, { id: 'middle', says: 'The wind has got under you, and is holding you up from below, like a hand under a child who is learning to swim.' }, { id: 'far' }], spoilt: { landed: 'You are in a drift, up to the arms, with the kite on top of you. From the hut two small voices call out a number. It is a mark, out of ten.' } }],
+    parts: [{ is: 'marks', inOrder: true, holding: 'kite', marks: [{ id: 'ramp', says: 'There is a moment when the ramp has stopped and nothing has begun yet.' }, { id: 'near' }, { id: 'middle', says: 'The wind has got under you, and is holding you up from below, like a hand under a child who is learning to swim.' }, { id: 'far' }], spoilt: { landed: 'You are in a drift, up to the arms, with the kite on top of you. From the hut two small voices call out a number. It is a mark, out of ten.' } }],
     end: 'You come down inside the last ring, on your feet, run six steps, and sit down. It is a long walk back up to the ramp. Halfway there you notice that you are not walking.',
+    later: { asks: ['Somebody has stamped the three rings out again. The kite is in the hut, and the wind is coming up the slope.'], ends: ['From the hut two small voices call out “Eight!” and then there is an argument about it.', 'You come down in the last ring, sitting. Nobody is looking. You stamp the ring out again where you have sat on it.', 'You land on your feet, with your mouth full of snow, because you were shouting.'] },
   },
   {
     id: `${L}:kiteJump.line`, title: 'Luo Qingtian’s line', land: L, keep: 'a ribbon off Luo Qingtian’s kite', use: { is: 'show', to: 'cloudpiercer:nineGaps.shuo', says: 'Instructor Shuo winds the ribbon round his finger. “He leans too early,” he says. “It is all in the creases.” You say that he did it for nine years, and tells everybody so. Shuo looks across at the seventh gap. “Does he teach?” he says, as if it did not matter to him.' }, when: { realm: 1, sky: ['clear'], hours: [7, 18], done: [`${L}:kiteJump.three`] },
@@ -741,11 +753,12 @@ export const FROSTPEAK_TASKS: Task[] = [
     asks: ['After dark she drives slowly, and lets the deer shake their heads. On this road there are always a few people who have been too proud to turn back. They will not call out. But they come towards a bell.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'bell', marks: [
       { id: 'bend1', says: 'A lantern, a long way off to the left. It stops. It comes nearer.' },
-      { id: 'bend2', after: 10, says: 'It is a pedlar, with ice in his beard. “I was not lost,” he says. “Of course not,” says Granny Mo. “Get on.”' },
-      { id: 'bend3', after: 10, says: 'Now there are five on the sled, sitting very close, and all of them were just out for the air.' },
+      { id: 'bend2', after: 10, says: 'It is a man with ice in his beard. “I was not lost,” he says. “Of course not,” says Granny Mo. “Get on.”' },
+      { id: 'bend3', after: 10, says: 'Now the sled is full. They sit very close, and all of them were just out for the air.' },
       { id: 'inn' },
     ], spoilt: { quiet: 'You let the bell hang still for a moment, to listen. Somewhere out there somebody has stopped walking. Go back to the last bend and begin again.' } }],
     end: 'At the Three Blanket House they climb down, stiffly, and remark on the mildness of the evening. Not one of them says thank you. But each of them, on his way in, puts out a hand and stops one of the bells, very gently, as one takes leave of a person.',
+    later: { asks: ['After dark Granny Mo lets the deer shake their heads. “Keep it ringing,” she says. “They will not call out.”'], ends: ['Two of them get down at the inn holding hands in one glove. It turns out that they have never met.', 'They go in one by one. Landlady Nie looks at the back of each neck, and has the blankets ready.', 'The last one down goes round to the front, when he thinks that nobody is looking, and thanks the deer.'] },
   },
   {
     id: `${L}:sledOfLittleBells.hand`, title: 'Whose hand is this?', land: L, keep: 'a pair of gloves that fits', use: { is: 'show', to: `${L}:hollowOfTheXiong.watch`, says: 'Xiong Que has only read about this part. You take off the green one, and hold out your hand. She thinks, and takes hold of it, and shakes it once, hard, like a mat. “And then?” she says. You say that that is all. “It is very good,” says Xiong Que. “One would not think of it by oneself.”' }, when: { done: [`${L}:sledOfLittleBells.gloves`] },

@@ -87,3 +87,7 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - May so many places be this gentle and sad, close together on the coast and the Isles?
 - The shouting comic people (Mother Ruo, Coach Tan Lu, Big Wu, Captain Lu): welcome, or too many?
 - "Soup for three villages" is now "Soup for three doors", because the doors were all in Saltgate. The place's short description still says it feeds three villages.
+
+## What the reader asks of the sects (read/sects.md)
+- **Where to begin reading:** the Kennels, "On the list"; the Quiet Ward, "Black to the third line"; the Orchid Terraces, "Three buckets and a sieve"; the Lamp Road, "What she looked like", then "Without a word"; the Seclusion Terrace, "Four that knock back".
+- Blood Moon Palace is mostly funny and kind here (a clerk who refuses beautifully, a sister who faints). Is that dark enough for the sect it is?

@@ -32,6 +32,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'green', label: 'The green one', tell: 'The leaves are reflected, and none of the flowers. Then you count the leaves, and there is one too many.' },
     ] }],
     end: 'You cut it below the water and lay it face down in the basket. She gives you an armful of bloodvine from the rim. “Nobody ever paints that,” she says, “and it has never pretended to be anything.”',
+    later: { asks: ['“Not yesterday’s,” says the picker. “Look at the water, not at the flowers. Which?”'], ends: ['She lays it in the basket with a wet cloth over it, and washes her gloves with the gloves on.', 'She makes a mark on the side of the punt. There are a great many marks there, and no two days are alike.', '“Reedmoor will ask for one of the others,” says the picker. “They always do.” She gives you your bloodvine.'] },
   },
   {
     id: `${L}:nineShadeLotusWater.inner`, title: 'Inside the stakes', land: L, gives: { insight: 'water' }, when: { done: [`${L}:nineShadeLotusWater.chart`, `${L}:poisonEatersRaft.antidote`] },
@@ -183,6 +184,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['“Every one of them will tell you that it has not been fed,” says Bu Gao. “Go along the pen from left to right. Except for Sister. She is at the far right, and she goes first. We tried it the other way.” He holds up a hand, to show you. It has four fingers.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'eelBucket', marks: marks('right', 'left', 'second', 'third', 'gate'), spoilt: { bitten: 'It has you by the boot. It is as long as your hand, and will not be talked out of it. Bu Gao tickles it under the chin until it sneezes. Begin again, with Sister.' } }],
     end: 'Bu Gao counts them, and then he counts you. “Nine,” he says, “and ten. That is how it ought to come out.” There is an eel left over. Sister watches you put it in your bag, and you can see that she will remember it.',
+    later: { asks: ['“None of them has ever been fed in its life,” says Bu Gao. “Sister first, at the far right. Then from the left.”'], ends: ['Bu Gao counts them, and then his fingers. Nothing is missing that was not missing before.', 'The smallest has gone to sleep with the eel half out of its mouth. Nobody likes to take it away.', 'Sister follows you along the fence for as far as it goes, and then has a look at how it is fastened.'] },
   },
   {
     id: `${L}:novicesStilts.friend`, title: 'Not me, my friend', land: L, when: { hours: [20, 4], done: [`${L}:novicesStilts.bunk`] },
@@ -318,6 +320,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'grown', label: 'The pit that grew over', tell: 'You can find no hole at all, only grass that is a little too red at the bottom, and gives when you stand on it.' },
     ] }],
     end: 'It comes up as big as a loaf, and it takes both of your arms and one knee. Under it lie three the size of plums. You cover them up. “See you in thirty years,” says Hong Laoda. He says it to the plums.',
+    later: { asks: ['“One is ripe,” says Hong Laoda. “Four are not. Look first, the bucket is heavy.”'], ends: ['You pat the peat down over the small ones. Hong Laoda comes and pats it again after you.', 'There is a frog sitting on it, as red as the iron. You put the frog back as well.', 'He weighs it in his arms. “My father would have said that it was small,” he says. He says so of all of them.'] },
   },
   {
     id: `${L}:bogIronDiggings.nail`, title: 'One nail', land: L, gives: { skill: 'forging' }, keep: 'a crooked nail of your own iron', use: { is: 'opens', at: `${L}:dryBoot.chapel`, says: 'There is a bare wall over the altar, and you put your nail in it. It bends once more on the way, and then it stays. You have nothing to hang on it. You leave it as it is, and it looks a good deal better there than you had expected.' }, when: { hours: [6, 19] },
@@ -374,6 +377,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'pike', label: 'A pike’s', tell: 'It is flat and thin, and there are teeth along it, and one of them has found your thumb.' },
     ] }],
     end: 'So now the question is yours. You ask what they are really looking for out there. They have never yet given the same answer twice, and they always look at one another first.',
+    later: { asks: ['The bag goes round the table. “Without looking,” says Scholar Dou. “And whoever is wrong has to answer.”'], ends: ['Your question. You ask what is the worst soup that they have ever had. Widow Ding is standing in the kitchen door.', 'Your question. You ask which of them snores. You get three different names, and nobody has given his own.', 'Your question. You ask Scholar Gan what he had wanted to be. “Taller,” he says.'] },
   },
   {
     id: `${L}:dryBoot.notebook`, title: 'Three spades and a notebook', land: L, when: { done: [`${L}:dryBoot.loft`, `${L}:dryBoot.bones`] },
@@ -436,6 +440,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'nothing', label: 'Nothing. That was her soup', tell: 'She frowns. She tastes it again. She gets up by herself and fetches the salt.' },
     ] }],
     end: '“Good,” she says, when she has her face back. She writes it down: the day, the dose, what it was like, and under “Present” your name. There are forty years of it, and the handwriting never gets any worse.',
+    later: { asks: ['“Are you watching?” says Mei Kushen, and has swallowed it before you can say yes.'], ends: ['She writes it down, crosses out “unpleasant”, and puts “brisk”.', '“And what did I say?” she asks. You tell her. She goes and apologises to the stove.', 'She reads you yesterday’s line, and then today’s, and would like to know which is better written.'] },
   },
   {
     id: `${L}:poisonEatersRaft.antidote`, title: 'A guest in the wrong chair', land: L, gives: { recipe: 'remedy.antidote' }, keep: 'a small gourd that tastes of pond', use: { is: 'show', to: `${L}:nineShadeLotusWater.picker`, says: 'Shuang Er smells at the gourd through her mask, and then without it. “Pond,” she says. “She puts that in on purpose. Otherwise people would take it for pleasure.” She nods over at the stakes. “It is good for getting in. It is no good at all for staying there.”' },
@@ -457,6 +462,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       { id: 'corner1' }, at('corner2', 'It has moved by the width of a bean. “There!” says Mei Kushen.'), { id: 'corner3' }, { id: 'corner4' }, { id: 'corner1b' },
     ], spoilt: { stuck: 'You pushed too hard, and the pole has stayed where it was while the raft went on. You wade after it. Begin again at the first corner.' } }],
     end: 'The still room swings out into what there is of the sun. All along the edge the ugly plants turn their heads, one after another, like a row of people in a theatre when somebody has come in late.',
+    later: { asks: ['The water has turned again in the night, and the garden is facing backwards. Mei Kushen holds out the pole. “Every corner,” she says, “and gently.”'], ends: ['The beans are in the sun. Mei Kushen moves her chair into the shade that they have left.', 'Something under the raft comes loose with a belch. She writes down the smell.', 'It stops a little crooked. “Leave it,” says Mei Kushen. “It is good for the ones that sulk.”'] },
   },
   {
     id: `${L}:poisonEatersRaft.year`, title: 'This year’s', land: L, gives: { insight: 'poison' }, when: { done: [`${L}:poisonEatersRaft.taster`, `${L}:poisonEatersRaft.antidote`] },
@@ -479,6 +485,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['“You are thinking,” says Tadpole. “I can see it from here. Your forehead goes like that.” She shows you. “Your feet have been walking for years. Let them.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, marks: marks('stake1', 'stake40', 'stake90', 'stake150', 'far'), spoilt: { wet: 'Splash. “What were you thinking about?” says Tadpole. You were thinking about not thinking. She has seen that before. Begin again.' } }],
     end: '“Better,” says Tadpole. She is on the far bank already, eating something. “You only thought once, in the middle. It was about lunch.” It was.',
+    later: { asks: ['“Again,” says Tadpole. “And do not do that thing with your forehead.”'], ends: ['“You thought twice,” says Tadpole. “But you were quick about it.”', 'Sprat has fallen off something, to see you better.', 'Tadpole has gone home for her tea. On the last stake lies half a radish, with a bite in it, and you think that it is for you.'] },
   },
   {
     id: `${L}:stakeField.night`, title: 'Tock', land: L, when: { hours: [20, 5], done: [`${L}:stakeField.fast`] },
@@ -499,6 +506,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['On the ninth everybody races, Rushlight against Reedmoor, and whoever falls in swims the rest. The prize is a bun. “You are neither,” says Old Huang, looking you over, “so you will have to run for yourself. It is a lonely way to win a bun.”'],
     parts: [{ is: 'marks', inOrder: true, within: 50, marks: [{ id: 'stake1' }, at('stake40', 'Somebody goes by between your legs.'), { id: 'stake90' }, at('stake150', 'You pass Big Tooth. He is swimming, with dignity.'), { id: 'far' }], spoilt: { wet: 'You are swimming. So are most of the others. A grandmother on the bank is shouting something about elbows. Begin again.' } }],
     end: 'You are fourth, behind three people who come up to your belt. The bun is cut into as many pieces as there are runners, as it is every time, and is stale, as it is every time.',
+    later: { asks: ['It is the ninth. Both banks are full, and the bun is on its plate. “You are still neither,” says Old Huang.'], ends: ['You are sixth. The grandmother who was shouting about elbows is second, and shows you hers.', 'Admiral, who is a kitten, gets there first. There is a long argument about it, and he is given the end piece.'] },
   },
   // ---- The Ferrymen's Rope Shrine
   {
@@ -514,6 +522,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
       ] },
     ],
     end: '“Then that is what it was,” says Big He. He cuts it into the post as you said it. The post goes back a long way, and here and there a number is higher than it ought to be, and nobody has corrected it.',
+    later: { asks: ['Six get in, and the duck. Big He gives you the rope, and lays a finger on his lips.'], ends: ['Big He cuts it into the post. The knife has got quite thin.', 'He cuts it in, and nods, and gives you half an onion.', 'He cuts it in. A woman on the bank asks him whether that was right. He looks at her until she picks up her basket.'] },
   },
   {
     id: `${L}:ferrymensRopeShrine.splice`, title: 'Married, not tied', land: L, pay: { stones: 10 }, gives: { skill: 'fishing' }, when: { hours: [6, 20] },
@@ -586,6 +595,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     asks: ['“You feed them at the edge,” says Yin Lan, who may talk up here, and does so all day. “Pluck the web once, and she comes to see what you have brought. Twice is a fly. Three times is another spider, and I would rather that you did not.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'moths', marks: marks('north', 'gable', 'chimneySide', 'oldLady'), spoilt: { plucked: 'You plucked twice. She has come all the way down to look at so large a fly. Yin Lan hums at her until she loses interest. Begin again at the north beam.' } }],
     end: 'The last of them is called the Old Lady, and weighs as much as a cat. She takes the moth from you, wraps it, thinks about it, and hands it back. “That is for your supper,” says Yin Lan, and has to sit down. “She only does that with family.”',
+    later: { asks: ['“They have been asking for you,” says Yin Lan. “Once, at the edge, not twice, you know what comes of twice, she sulks, and then who has to sing to her? North beam first.”'], ends: ['The Old Lady takes the moth, and lets one leg rest on your sleeve while she eats.', 'The one in the gable has moved house, by about a yard. Yin Lan tells you why, all the way down the ladder.', 'The Old Lady wraps the moth and hangs it up next to three others. “Those are for guests,” says Yin Lan.'] },
   },
   {
     id: `${L}:quietLoomHouse.weave`, title: 'One hand’s breadth', land: L, keep: 'a hand’s breadth of grey silk, with one mistake in it', use: { is: 'show', to: 'cloudpiercer:quSilkCourt.min', says: 'Qu Min turns it over and looks at the back, as they all do. Her finger stops at the one thread. “They saw that,” she says. “They saw it, and they left it in, and it has held.” It is some time before she gives it back to you.' }, when: { hours: [7, 20], done: [`${L}:quietLoomHouse.signs`] },
@@ -661,9 +671,10 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     id: `${L}:coldRow.wash`, title: 'Warm water', land: L, pay: { stones: 15 }, gives: { skill: 'puppetry' }, again: true, when: { realm: 3, hours: [6, 12] },
     asks: ['“Once a week, each of them,” says Auntie Mi, “and the water is to be warm.” You say that surely they cannot feel it. “No,” says Auntie Mi. “I can.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'basin', marks: [
-      { id: 'kettle' }, at('hands', 'The hands first. These have a baker’s burns on them. You find that you are being careful of the burns.'), at('face', 'Then the face, from the forehead down, and you say good morning. Everybody does. It was never decided.'), { id: 'cloth' },
+      { id: 'kettle' }, at('hands', 'The hands first. They tell you what each of them did. The baker’s have burns on them, and everybody is careful of the burns.'), at('face', 'Then the face, from the forehead down, and you say good morning. Everybody does. It was never decided.'), { id: 'cloth' },
     ], spoilt: { cold: 'It has gone cold while you were getting up your courage. Auntie Mi has already put the kettle on again. Begin again.' } }],
     end: 'He gets up and goes to his work, and holds the door for somebody on his way out. “It is only a habit,” says Auntie Mi. You ask whether she means his or hers. She has never been able to find out.',
+    later: { asks: ['“It is warm,” says Auntie Mi, with her elbow in it. “Yours is the one by the window today.”'], ends: ['She looks behind the ears, where people forget. You had not forgotten.', 'He gets up, and does up his own top button. Auntie Mi waits until he has gone out before she says anything, and then she does not.', 'There is some warm water over. Auntie Mi washes her own hands in it, and then holds the basin for you.'] },
   },
   {
     id: `${L}:coldRow.ending`, title: 'You may stop', land: L, gives: { insight: 'death' }, when: { realm: 3, hours: [16, 20], done: [`${L}:coldRow.contracts`] },
