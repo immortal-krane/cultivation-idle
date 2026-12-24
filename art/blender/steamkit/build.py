@@ -76,6 +76,8 @@ SETS['azuremore'] = ()  # what Azure Cloud Sword still missed: the hall of past 
 SETS['twolands'] = ()  # what the new places of Azure Foothills and Willowmere have (twolands.py)
 SETS['wildsouth'] = ()  # what the new places of the battlefield, the mountains, the wilds, the wastes, the coast, the sands and the isles have (wildsouth.py)
 SETS['undergrounds'] = ()  # the insides of the new places that lie under the ground or under water (undergrounds.py)
+SETS['lampsect'] = ()  # the Returning Lamp Soul Sect's first stage (lampsect.py)
+SETS['smallthings'] = ()  # two ways into the ground, and small things many places share (smallthings.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
