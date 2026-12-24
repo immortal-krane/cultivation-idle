@@ -136,5 +136,5 @@ export function liveADeed(ctx: GameContext, id: string, day: number): { text: st
 
 /** Everything one could find, cheapest first, for a deed to name. */
 const FINDS = Object.values(ITEMS)
-  .filter((i) => (i.category === 'material' || i.category === 'herb' || i.category === 'ore') && !i.id.startsWith('part_'))
+  .filter((i) => (i.category === 'material' || i.category === 'herb' || i.category === 'ore') && !i.steam && !i.id.startsWith('part_'))
   .sort((a, b) => a.sellPrice - b.sellPrice);

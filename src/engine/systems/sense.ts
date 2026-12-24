@@ -41,6 +41,11 @@ function soulRankSense(state: GameState): number {
   return state.soul ? soulSense(state.soul.rank, state.soul.stage) : 0;
 }
 
+/** Whether they feel what is hidden behind this much of it, at a place of the Steam world. */
+export const senses = (state: GameState, needed: number): boolean => spiritualSense(state) >= needed;
+/** What a realm alone gives, to write such a number by. */
+export const senseOfRealm = (realm: number): number => realm * SENSE_PER_REALM;
+
 export function senseBreakdown(state: GameState): { label: string; value: number }[] {
   const soulIndex = SOUL_STRENGTHS.findIndex((g) => g.id === state.player.soulStrength);
   const out = [

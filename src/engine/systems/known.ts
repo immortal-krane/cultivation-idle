@@ -28,8 +28,14 @@ export interface KnownState {
 export interface KnownDoing { id: string; part: number; marks: string[]; since: number }
 export const newKnown = (): KnownState => ({ read: [], people: {}, steps: {}, chose: {}, doing: null });
 
-/** The most of each kind a save holds: far more than the world has, and small enough that no save grows without end. */
-export const KNOWN_MOST = 2000;
+/**
+ * The most of each kind a save holds: more than the world has, and small enough that no save grows without end. The need, for
+ * 258 places: about eight people at each, and five things to do there that write down up to three names, is 5,900 names of people
+ * and days, 2,600 steps and 2,100 books. That is about six tenths of a megabyte. With every list full it is still under 1.3,
+ * and the save service takes two for the whole save (known.test.ts).
+ */
+export const KNOWN_MOST = 4000;
+export const PEOPLE_MOST = 8000;
 const STEP_MOST = 99;
 const NAME = /^[A-Za-z][\w:.-]{0,59}$/;
 /** An id this store takes. Names every object has already ("constructor") are not ids. */
@@ -55,7 +61,7 @@ export function noteMet(s: GameState, person: string): boolean {
   const { people } = s.known;
   const today = walkDay(s);
   const was = Object.hasOwn(people, person) ? people[person] : undefined;
-  if (was ? was.day >= today : Object.keys(people).length >= KNOWN_MOST) return false;
+  if (was ? was.day >= today : Object.keys(people).length >= PEOPLE_MOST) return false;
   people[person] = { met: (was?.met ?? 0) + 1, day: today };
   return true;
 }
@@ -70,7 +76,7 @@ export function noteStamp(s: GameState, name: string, stamp: number): boolean {
   if (!isName(name) || !Number.isInteger(stamp) || stamp < 0 || lastStamp(s, name) === stamp) return false;
   const { people } = s.known;
   const was = timesMet(s, name);
-  if (!was && Object.keys(people).length >= KNOWN_MOST) return false;
+  if (!was && Object.keys(people).length >= PEOPLE_MOST) return false;
   people[name] = { met: was + 1, day: stamp };
   return true;
 }
@@ -105,16 +111,20 @@ export function setDoing(s: GameState, doing: KnownDoing | null): boolean {
 /** What the next life keeps. What was in hand is let go. */
 export const knownAfterRebirth = (old: GameState): KnownState => ({ ...newKnown(), read: [...old.known.read], steps: { ...old.known.steps }, chose: { ...old.known.chose } });
 
+/** Names that only say something was had today: pay, a blessing, a day's digging. Yesterday's are let go, so that they do not pile up. */
+const DAY_ONLY = /^raw\.|\.(paid|blessed)$/;
+
 /** A store from outside, made safe to read (save.ts, repair). */
 export function repairKnown(s: GameState): void {
   const { read, people, steps, chose } = s.known;
   const doing = s.known.doing as Partial<KnownDoing> | null;
+  const today = walkDay(s);
   s.known = {
     read: [...new Set((read as unknown[]).filter(isName))].slice(0, KNOWN_MOST),
     people: Object.fromEntries(Object.entries(people as Record<string, unknown>)
       .filter(([id, p]) => isName(id) && typeof p === 'object' && p !== null)
       .map(([id, p]) => [id, { met: whole((p as KnownPerson).met, 1e6), day: whole((p as KnownPerson).day, 1e9) }] as const)
-      .filter(([, p]) => p.met > 0).slice(0, KNOWN_MOST)),
+      .filter(([id, p]) => p.met > 0 && !(DAY_ONLY.test(id) && p.day < today)).slice(0, PEOPLE_MOST)),
     steps: Object.fromEntries(Object.entries(steps as Record<string, unknown>)
       .map(([id, n]) => [id, whole(n, STEP_MOST)] as const).filter(([id, n]) => isName(id) && n > 0).slice(0, KNOWN_MOST)),
     chose: Object.fromEntries(Object.entries((chose ?? {}) as Record<string, unknown>).filter((x): x is [string, string] => isName(x[0]) && isName(x[1])).slice(0, KNOWN_MOST)),

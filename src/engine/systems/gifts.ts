@@ -23,9 +23,9 @@ export function giftContents(state: GameState, kind: GiftKind): { stones: number
     case 'envelope':
       return { stones: Math.round(wagerFor(realm) * ENVELOPE_WAGERS), itemId: null, qty: 0 };
     case 'pill':
-      return { stones: 0, itemId: best((id) => ITEMS[id].category === 'pill' && (ITEMS[id].pill?.heal ?? 0) > 0, (id) => ITEMS[id].pill!.heal!), qty: 3 };
+      return { stones: 0, itemId: best((id) => ITEMS[id].category === 'pill' && !ITEMS[id].steam && (ITEMS[id].pill?.heal ?? 0) > 0, (id) => ITEMS[id].pill!.heal!), qty: 3 };
     case 'feast':
-      return { stones: 0, itemId: best((id) => ITEMS[id].category === 'food' && !!ITEMS[id].food && !id.startsWith('fest_'), (id) => ITEMS[id].food!.heal), qty: 2 };
+      return { stones: 0, itemId: best((id) => ITEMS[id].category === 'food' && !ITEMS[id].steam && !!ITEMS[id].food && !id.startsWith('fest_'), (id) => ITEMS[id].food!.heal), qty: 2 };
     case 'feed':
       return { stones: 0, itemId: FEED_BY_REALM[Math.min(FEED_BY_REALM.length - 1, Math.floor(realm / 2))], qty: 5 };
     case 'letter':

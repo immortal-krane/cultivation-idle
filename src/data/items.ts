@@ -29,6 +29,7 @@ import { HIDDEN_ITEMS } from './hiddenRecipes';
 import { NAMED_ROOT_ITEMS } from './namedRoots';
 import { GARDEN_ITEMS } from './garden';
 import { FISHING_ITEMS } from './fishing';
+import { STEAM_GOODS } from './steamGoods';
 import type { ItemDef, Modifier } from './types';
 import { RACE_NUMBERS } from './races';
 
@@ -670,7 +671,7 @@ const list: ItemDef[] = [
 
 // ── Grade variants ─────────────────────────────────────────
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
-const NO_VARIANTS = new Set(['spirit_spring_water']);
+const NO_VARIANTS = new Set(['spirit_spring_water', ...STEAM_GOODS.map((i) => i.id)]);
 
 /** Whether a pill's description gives a number that its grade changes. */
 function writesStrength(base: ItemDef): boolean {
@@ -801,6 +802,8 @@ list.push(...SOUL_ROAD_ITEMS);
 list.push(...REFINED_ITEMS, ...BLADE_POISON_ITEMS, ...HIDDEN_ITEMS, ...GARDEN_ITEMS, ...FISHING_ITEMS);
 // Storm-Touched Bark and what it makes (the Thunderwood Root, data/namedRoots.ts).
 list.push(...NAMED_ROOT_ITEMS);
+// The small goods of the Steam world (data/steamGoods.ts): nothing on the website gives or sells them.
+list.push(...STEAM_GOODS);
 
 const variants: ItemDef[] = [];
 for (const base of list) {

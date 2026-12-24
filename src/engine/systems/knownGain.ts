@@ -1,26 +1,33 @@
 // What a place of the Steam world gives that makes somebody stronger (docs/world-plan/TWO-LANDS-PLAN.md, S1 and S10): a body
-// lesson, a little insight, an art shown by somebody who knows it, a plain thing to keep. And a bout that costs nobody anything.
+// lesson, a little insight, an art shown by somebody who knows it, a plain thing to keep, a little karma, a lesson in a profession,
+// how a thing is made. And a bout that costs nobody anything.
 //
 // The website cannot earn these, so they are small, and the limits are kept here and not by whoever asks (owner, 2026-12-24):
-// one body lesson on a real day wherever it is taken, insight and things once ever at a place, and only arts of the two lowest
-// realms. A Ranked Ascent cultivator gets none of it.
+// one body lesson on a real day wherever it is taken, one in each profession, insight and karma and things once ever at a place,
+// and only arts of the two lowest realms. A Ranked Ascent cultivator gets none of it.
 import { DAOS, daoInsightBar, type DaoId } from '../../data/daos';
 import { TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { TEMPER_SESSION_SEC } from '../../data/physiques';
+import { BLESSINGS, CRAFTS, isDeed, KARMA_GAIN_EVER, KARMA_GAIN_MOST, PIECE_BY_ID, type CraftId } from '../../data/steamCrafts';
+import { SKILLS } from '../../data/skills';
 import { realmTitle } from '../../data/realms';
 import { scrollFor } from '../../data/techniqueSources';
+import type { SkillId } from '../../data/types';
 import { wallClock } from '../clock';
 import type { GameContext, GameState } from '../state';
+import { blessAt } from './blessing';
 import { completeRoadStage, gainRoad, roadBlocker } from './bodyRoad';
 import { gainInsight } from './dao';
 import { refusedBy } from './disciplines';
 import { localDay } from './festivals';
 import { addItem } from './inventory';
+import { addKarma } from './karma';
 import { lastStamp, noteStamp, stepOf, takeStep } from './known';
 import { WORK_PAY_MOST } from './knownGive';
 import { effectiveLuck } from './luck';
 import { progressPerSession } from './physique';
+import { beginCraft, knowsRecipe, learnRecipe, notePiece, skillLesson } from './steamCraft';
 import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 
 /** What is given when something is done at a place. */
@@ -33,6 +40,18 @@ export interface Gain {
   art?: string;
   /** A plain thing, once ever at the place. */
   item?: string;
+  /** A little karma, for better or worse, once ever at the place. */
+  karma?: number;
+  /** The day's lesson in this profession. */
+  skill?: SkillId;
+  /** How a thing is made that nobody makes unshown (data/steamCrafts.ts, taught). */
+  recipe?: string;
+  /** A teacher takes them on in this craft. */
+  craft?: CraftId;
+  /** A piece of a craft that is done and not made. */
+  piece?: string;
+  /** A place's blessing, once on any day there. */
+  blessing?: 'fishing';
 }
 
 /** A lesson is worth this much ordinary tempering, at their own pace and for no materials. */
@@ -43,11 +62,17 @@ const LESSON = 'body.lesson';
 
 /** Whether a gain may be given anywhere at all, for the tests of whoever writes one. */
 export function fairGain(gain: Gain): boolean {
-  const { insight, art, item } = gain;
+  const { insight, art, item, karma, skill, recipe, craft, piece, blessing } = gain;
   if (insight && !Object.hasOwn(DAOS, insight)) return false;
   if (art && !(Object.hasOwn(TECHNIQUES, art) && (TECHNIQUES[art].realm ?? 0) <= SHOWN_REALM_MOST && scrollFor(art))) return false;
   if (item && !(Object.hasOwn(ITEMS, item) && !ITEMS[item].baseId && ITEMS[item].sellPrice <= WORK_PAY_MOST)) return false;
-  return !!(insight || gain.body || art || item);
+  if (karma !== undefined && !(Number.isInteger(karma) && karma !== 0 && Math.abs(karma) <= KARMA_GAIN_MOST)) return false;
+  if (skill && !Object.hasOwn(SKILLS, skill)) return false;
+  if (recipe && !(Object.hasOwn(PIECE_BY_ID, recipe) && PIECE_BY_ID[recipe].taught)) return false;
+  if (craft && !Object.hasOwn(CRAFTS, craft)) return false;
+  if (piece && !(Object.hasOwn(PIECE_BY_ID, piece) && isDeed(PIECE_BY_ID[piece]))) return false;
+  if (blessing && blessing !== 'fishing') return false;
+  return !!(insight || gain.body || art || item || karma || skill || recipe || craft || piece || blessing);
 }
 
 export const hadLesson = (s: GameState): boolean => lastStamp(s, LESSON) === localDay(wallClock());
@@ -76,19 +101,36 @@ function shown(g: GameContext, id: string): string {
   return `You have learned ${art.name}.`;
 }
 
+const KARMA = 'karma.given';
+/** Karma for a deed at a place, as far as all such deeds together may still move it. */
+function karmaFor(g: GameContext, by: number): string {
+  const s = g.state;
+  let moved = 0;
+  while (moved < Math.abs(by) && stepOf(s, KARMA) < KARMA_GAIN_EVER && takeStep(s, KARMA, stepOf(s, KARMA) + 1)) moved++;
+  if (!moved) return '';
+  addKarma(g, Math.sign(by) * moved, 'Something you did on the road');
+  return by > 0 ? 'Your karma is a little lighter for it.' : 'Your karma is a little heavier for it.';
+}
+
 /** Give what a place gives, and say what came of each. Empty when nothing did. */
 export function gainAt(g: GameContext, place: string, gain: Gain): string[] {
   const s = g.state;
   if (s.legacy.seasonal || !fairGain(gain)) return [];
   const out: string[] = [];
-  // Insight and things: once ever at a place, whoever asks.
-  if ((gain.insight || gain.item) && !stepOf(s, `${place}.given`) && takeStep(s, `${place}.given`, 1)) {
+  // Insight, karma and things: once ever at a place, whoever asks.
+  if ((gain.insight || gain.item || gain.karma) && !stepOf(s, `${place}.given`) && takeStep(s, `${place}.given`, 1)) {
     if (gain.item) { addItem(s, gain.item, 1); g.log(`You are given ${ITEMS[gain.item].name}.`, 'loot'); out.push(`You are given ${ITEMS[gain.item].name}.`); }
     if (gain.insight) {
       gainInsight(g, gain.insight, daoInsightBar(gain.insight, s.daos[gain.insight]?.level ?? 0) / 10);
       out.push(`Your understanding of the ${DAOS[gain.insight].name} deepens.`);
     }
+    if (gain.karma) out.push(karmaFor(g, gain.karma));
   }
+  if (gain.craft && beginCraft(g, gain.craft)) out.push(`${CRAFTS[gain.craft].name}: somebody is showing you how.`);
+  if (gain.recipe && !knowsRecipe(s, gain.recipe) && learnRecipe(g, gain.recipe)) out.push(`You know now how it is made: ${PIECE_BY_ID[gain.recipe].name}.`);
+  if (gain.piece) out.push(...notePiece(g, gain.piece));
+  if (gain.skill) out.push(skillLesson(g, gain.skill));
+  if (gain.blessing && blessAt(g, place, gain.blessing)) out.push(BLESSINGS[gain.blessing].line);
   if (gain.art) out.push(shown(g, gain.art));
   if (gain.body) out.push(lesson(g));
   g.invalidate();

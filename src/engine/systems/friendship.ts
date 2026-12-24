@@ -85,7 +85,7 @@ function shelf(key: string): { id: string; realm: number }[] {
       list.push({ id, realm });
       shelves!.set(k, list);
     };
-    const items = Object.values(ITEMS).sort((a, b) => a.sellPrice - b.sellPrice);
+    const items = Object.values(ITEMS).filter((i) => !i.steam).sort((a, b) => a.sellPrice - b.sellPrice);
     for (const i of items) {
       if (i.teaches?.kind === 'technique') {
         const t = techniques.get(i.teaches.id);

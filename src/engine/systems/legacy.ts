@@ -494,6 +494,8 @@ export function rebirthState(old: GameState): GameState | null {
     exchange: old.exchange,
     // Books read and places looked into are not new to them again. The people of this life knew somebody else.
     known: knownAfterRebirth(old),
+    // What was left to ripen goes on ripening, and a house and a boat stand where they stood.
+    kept: structuredClone(old.kept),
     stats: old.stats,
     // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
     // Nor read every page's introduction again: beginTutorial keeps the list for a later life.

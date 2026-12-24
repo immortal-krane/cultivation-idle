@@ -49,7 +49,7 @@ const far = (s: GameState) => {
   s.bodyRoad.realm = 8;
   s.legacy.bodyRoad.highest = 8;
   s.legacy.bodyRoad.inheritances = INHERITANCES.slice(0, 4).map((d) => d.id);
-  s.player.root.elements = [{ element: 'fire', affinity: 60 }, { element: 'wood', affinity: 60 }, { element: 'water', affinity: 60 }];
+  s.player.root.elements = [{ element: 'fire', purity: 60 }, { element: 'wood', purity: 60 }, { element: 'water', purity: 60 }];
   s.player.foundMethods = BODY_METHODS.filter((m) => m.own).slice(0, 2).map((m) => m.techniqueId);
   s.player.learnedTechniques = [...s.player.learnedTechniques, BODY_METHODS[0].techniqueId];
   s.physique.bodies = [{ id: 'fireBody', stage: 6, progress: 0 }, { id: 'woodBody', stage: 3, progress: 0 }];
@@ -158,7 +158,7 @@ describe('their own body in the Steam world', () => {
 
   it('keeps back what they choose, of the road’s own materials only', () => {
     open(plenty);
-    const item = nextRoadRealm(state())!.materials[0].itemId;
+    const item = nextRoadRealm(state())!.materials[0]!.itemId;
     const page = answer(press(answer('supplies').page, `reserve:${item}`).id).page!;
     answer(press(page, 'keep:2500:').id);
     expect(state().bodyRoad.keep).toEqual({ [item]: 2500 });
@@ -230,7 +230,7 @@ describe('their own body in the Steam world', () => {
   });
 
   it('forges a body, faces its trial, and gives it up only after asking', () => {
-    open((s) => { s.player.root.elements = [{ element: 'fire', affinity: 80 }]; plenty(s); });
+    open((s) => { s.player.root.elements = [{ element: 'fire', purity: 80 }]; plenty(s); });
     const list = answer(press(answer('forged:0').page, 'methods').id).page!;
     expect(ids(list)).toContain('method:fireBody');
     nothing('begin:thunderbolt');

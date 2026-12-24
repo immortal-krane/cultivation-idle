@@ -1,10 +1,12 @@
 import { BAIT_BY_ID, FISH_BY_ID, LIKED_MULT, POND_BREED_SEC, POND_FISHING_HALF, POND_MAX, POND_PER_SPRING, SPIRIT_CHANCE, WATER_BY_ID } from '../../data/fishing';
 import { skillLevel } from './skills';
 import { ITEMS } from '../../data/items';
+import { BLESSED_FISH_MULT } from '../../data/steamCrafts';
 import type { SkillActionDef } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
+import { holdsBlessing } from './blessing';
 import { addItem, itemCount, removeItem } from './inventory';
 
 /**
@@ -31,7 +33,7 @@ export function catchFish(g: GameContext, def: SkillActionDef, double: boolean):
   const cast = def.fishing;
   const w = cast ? WATER_BY_ID[cast.water] : undefined;
   if (!cast || !w) return null;
-  const spirit = chance(s.rng, spiritChance(cast.water, cast.bait));
+  const spirit = chance(s.rng, spiritChance(cast.water, cast.bait) * (holdsBlessing(s, 'fishing') ? BLESSED_FISH_MULT : 1));
   const fish = spirit ? w.fish[1] : w.fish[0];
   const qty = (spirit ? 1 : fish.likes === cast.bait ? 2 : 1) * (double ? 2 : 1) * (BAIT_BY_ID[cast.bait]?.haul ?? 1);
   addItem(s, fish.id, qty);

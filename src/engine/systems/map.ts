@@ -16,6 +16,7 @@ import type { GameContext, GameState } from '../state';
 import { addItem } from './inventory';
 import { awareness } from './sense';
 import { playerStats } from '../stats';
+import { dropCord } from './blessing';
 import { greetArrival, nothingDares } from './recognition';
 import { notePeakArrival } from './peak';
 import { meetPastLife } from './pastLifeMeeting';
@@ -266,6 +267,7 @@ export function tickTravel(ctx: GameContext): void {
   const fog = weatherAmbushMult(s) * seasonAmbushMult(s) * (terrorSlain(s, toId) ? TERROR_SLAIN_AMBUSH_MULT : 1);
   s.map.travellingTo = null;
   s.map.regionId = toId;
+  dropCord(s);
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
   // Over the Yellow Springs to the far bank: how the Ghost Cultivator is found (systems/races.ts).

@@ -3,7 +3,7 @@
  "stamp": "2026-12-04T09:00:00.000123+00:00",
  "slot": 0,
  "data": {
-  "version": 171,
+  "version": 172,
   "created": true,
   "rng": {
    "seed": 567894504
@@ -1703,6 +1703,16 @@
    "chose": {},
    "doing": null
   },
+  "kept": {
+   "left": [],
+   "house": false,
+   "boat": {
+    "own": false,
+    "sail": false,
+    "tank": false,
+    "lantern": false
+   }
+  },
   "storm": null,
   "daoPowers": {
    "cooldowns": {},
@@ -2277,6 +2287,6 @@
    "seeded": true,
    "off": false
   },
-  "csum": "1ak6tx7na6z"
+  "csum": "7v2aslme6l"
  }
 }

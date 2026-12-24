@@ -17,6 +17,7 @@ import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNex
 import { REALMS } from '../data/realms';
 import { HEAVENLY_COLLECTION } from '../data/treasures';
 import { repairCarry } from './systems/carryRecords';
+import { repairKept } from './systems/kept';
 import { repairKnown } from './systems/known';
 import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
 import { PERK_BY_ID, perkCost } from '../data/legacy';
@@ -120,6 +121,9 @@ const migrations: Record<number, Migration> = {
   // 170 -> 171: one store for books read, people who know them and places looked into (`known`, systems/known.ts).
   // It starts empty, from mergeDefaults. The version moves so an older page does not take a save and drop what it holds.
   170: (raw) => raw,
+  // 171 -> 172: what was left somewhere to ripen, the small house and the boat (`kept`, systems/kept.ts). It starts empty,
+  // from mergeDefaults, and the version moves for the same reason as above.
+  171: (raw) => raw,
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {
@@ -1782,6 +1786,7 @@ function repair(state: GameState): void {
   t.announced = t.announced.filter((k): k is string => typeof k === 'string');
   t.seen = t.seen.filter((k): k is string => typeof k === 'string');
   repairKnown(state);
+  repairKept(state);
   scrubNonFinite(state);
   // New Chronicle lines are numbered from the largest id, and the sounds and banners play for a
   // line whose id is above the last one seen. An old migration wrote a line with an id so large

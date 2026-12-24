@@ -352,7 +352,7 @@ describe('sealed for their blood', () => {
   it('warns that what an earlier life sealed is sealed again with it, and reads the late purses back', () => {
     clan((s) => {
       s.legacy.lives = 2;
-      s.legacy.inheritance = { graves: [], sealed: { stones: 9e6, realm: 9, life: 1, released: 1e6 } };
+      s.legacy.inheritance = { recipes: [], sectLine: null, graves: [], sealed: { stones: 9e6, realm: 9, life: 1, released: 1e6 } };
       s.spiritStones = 3.3e27;
     });
     expect(words(answer('seal').page!)).toContain('8.0M spirit stones still sealed by life 1');
@@ -378,7 +378,7 @@ describe('every page', () => {
       s.clan.caravans = SETTLEMENTS.slice(1, 1 + CARAVANS_MAX - 1).map((t, i) => ({ id: i + 1, to: t.id, stake: 5e12, size: 'great', back: DAY + 4 + i, escort: i ? null : 3, again: i === 1 }));
       s.clan.nextCaravan = CARAVANS_MAX;
       s.clan.caravansHome = 99;
-      s.legacy.inheritance = { graves: [], sealed: { stones: 9e6, realm: 9, life: 0, released: 0 } };
+      s.legacy.inheritance = { recipes: [], sectLine: null, graves: [], sealed: { stones: 9e6, realm: 9, life: 0, released: 0 } };
       s.spiritStones = 1e15;
       s.bank.stele_rubbing = 3;
     }, 80],

@@ -8,6 +8,7 @@ import { weatherAt, type Weather } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
 import type { GameContext, GameState } from '../state';
 import { roomLevel } from './abode';
+import { holdsBlessing } from './blessing';
 import { calendar, calendarAt } from './time';
 
 /** The weather where you stand now, and what it does. */
@@ -78,7 +79,8 @@ export function weatherAmbushMult(state: GameState): number {
 
 /** Spring floods: the days a road between these two lands gains now. */
 export function floodDays(state: GameState, fromId: string, toId: string): number {
-  if (calendar(state).season !== 'spring') return 0;
+  // A blessing cord (systems/blessing.ts): the floods do not slow this one journey.
+  if (calendar(state).season !== 'spring' || holdsBlessing(state, 'cord')) return 0;
   return FLOOD_LANDS.includes(fromId) || FLOOD_LANDS.includes(toId) ? SPRING_FLOOD_DAYS : 0;
 }
 

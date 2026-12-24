@@ -1,5 +1,6 @@
 import type { BonesWay, CarryPerk, DiscipleTask, IncenseAnswer, KindDeedId } from '../data/carry';
 import type { RiddleState } from './systems/daoRiddle';
+import { newKept, type KeptState } from './systems/kept';
 import { newKnown, type KnownState } from './systems/known';
 import type { RequestKind, RumourKind } from '../data/wilds';
 import type { CurseId } from '../data/curses';
@@ -29,7 +30,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 171;
+export const SAVE_VERSION = 172;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -3347,6 +3348,8 @@ export interface GameState {
   walk: WalkState;
   /** Books read, people who know them, places looked into (systems/known.ts). */
   known: KnownState;
+  /** What stands somewhere and waits for them, and the small house and the boat of the Steam world (systems/kept.ts). */
+  kept: KeptState;
   gu: GuState;
   lineage: LineageState;
   /** A tribulation being faced in person in the walk (systems/tribulation.ts), or null. */
@@ -3724,6 +3727,7 @@ export function createInitialState(seed: number, now: number): GameState {
     map: { regionId: HOME_REGION, travellingTo: null, arrivesOnDay: -1, visited: [HOME_REGION], journeys: 0, ambushed: 0, ambushesAvoided: 0 },
     walk: { picked: {}, landmarks: [], secrets: [] },
     known: newKnown(),
+    kept: newKept(),
     storm: null,
     daoPowers: { cooldowns: {}, stormBolts: 0, painted: null, paintDay: -1, paintSec: 0, side: null, sideSec: 0, clock: '', stepDay: '', stepUsed: 0, starDay: '', magmaDay: '', readDay: '', fateDay: '', fateUsed: 0 },
     merchants: {},

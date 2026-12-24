@@ -54,7 +54,7 @@ import { realmFightBlocker } from './secretRealm';
  * each land, rumours heard in the teahouse, and a request board in every town. All of it this life's.
  */
 
-function wilds(state: GameState): WildsState {
+export function wilds(state: GameState): WildsState {
   state.wilds ??= freshWilds();
   return state.wilds;
 }

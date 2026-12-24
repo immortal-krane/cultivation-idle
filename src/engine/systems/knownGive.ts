@@ -13,6 +13,11 @@ export interface Given { itemId: string; qty: number }
 export function giveBlocker(s: GameState, place: string, step: number, items: Given[], onceADay = false): string | null {
   if (step !== stepOf(s, place) + 1) return 'That is done already.';
   if (onceADay && metToday(s, place)) return 'You have brought it today. Come back tomorrow.';
+  return cannotPart(s, items);
+}
+
+/** Why these cannot be handed over, whatever for, or null. */
+export function cannotPart(s: GameState, items: Given[]): string | null {
   const plain = items.every((x) => Object.hasOwn(ITEMS, x.itemId) && !ITEMS[x.itemId].baseId && Number.isInteger(x.qty) && x.qty > 0);
   if (!items.length || !plain || new Set(items.map((x) => x.itemId)).size !== items.length) return 'There is nothing to give.';
   for (const { itemId, qty } of items) {

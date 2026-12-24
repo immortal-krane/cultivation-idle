@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { WALK_DAY_SEC } from '../../data/time';
 import { deserialize, serialize } from '../save';
 import { createInitialState, SAVE_VERSION, type GameState } from '../state';
-import { hasRead, KNOWN_MOST, noteMet, noteRead, stepOf, takeStep, timesMet } from './known';
+import { hasRead, KNOWN_MOST, noteMet, noteRead, PEOPLE_MOST, stepOf, takeStep, timesMet } from './known';
 import { giveBlocker, type Given } from './knownGive';
 import { endLife, rebirthState } from './legacy';
 import { STARTER_MANUALS } from '../../data/manuals';
@@ -32,6 +32,22 @@ describe('what is remembered of the world', () => {
     expect(takeStep(s, 'soulValley:drownedStair', 2)).toBe(true);
     expect(stepOf(s, 'soulValley:drownedStair')).toBe(2);
     for (const bad of [Number.NaN, 0, -1, 3.5, Infinity]) expect(takeStep(s, 'soulValley:drownedStair', bad)).toBe(false);
+  });
+
+  it('fits in a save with every list full of long names, and lets go of what only said "today"', () => {
+    const s = fresh();
+    const id = (i: number) => `willowmere:laneOfTheGoosePotters.thing${i}`;
+    s.known.read = Array.from({ length: KNOWN_MOST }, (_, i) => id(i));
+    s.known.people = Object.fromEntries(Array.from({ length: PEOPLE_MOST }, (_, i) => [id(i), { met: 12, day: 4321 }]));
+    s.known.steps = Object.fromEntries(s.known.read.map((x) => [x, 3]));
+    s.known.chose = Object.fromEntries(s.known.read.map((x) => [x, 'hers']));
+    expect(JSON.stringify(s.known).length).toBeLessThan(1_300_000);
+    expect(Object.keys(deserialize(serialize(s)).known.people)).toHaveLength(PEOPLE_MOST);
+    s.known.people = {};
+    noteMet(s, 'heron.jars.paid'); noteMet(s, 'raw.blueClay'); noteMet(s, 'oldYu');
+    expect(Object.keys(deserialize(serialize(s)).known.people)).toHaveLength(3);
+    s.time.worldSec += WALK_DAY_SEC;
+    expect(Object.keys(deserialize(serialize(s)).known.people)).toEqual(['oldYu']);
   });
 
   it('refuses names that are not ids, and never holds more than its most', () => {

@@ -238,6 +238,13 @@ import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { noteChoice, noteMet, noteRead, noteStamp, setDoing, takeStep, type KnownDoing } from './systems/known';
 import { friendlyBout, gainAt, type Gain, type Sparring } from './systems/knownGain';
 import { giveForStep, payForWork, type Given, type WorkPay } from './systems/knownGive';
+import type { BlessingId, CraftId, HoneyId, LeftKind } from '../data/steamCrafts';
+import { blessAt, tieCord } from './systems/blessing';
+import type { BoatChange } from './systems/kept';
+import { leaveThere, moveHive, takeLeft, type LeaveOpts } from './systems/leftThere';
+import { deliver, type Order } from './systems/orders';
+import { beginCraft, gatherRaw, makePiece } from './systems/steamCraft';
+import { drinkCup, eatAtHome, fillCup, fitBoat, putInChest, sleepAt, takeBoat, takeFromChest, takeHouse, type BedAt } from './systems/steamHome';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
@@ -3636,6 +3643,73 @@ export class Game implements GameContext {
   /** What a place of the Steam world gives that makes somebody stronger, and what came of it (systems/knownGain.ts). */
   gainAt(place: string, gain: Gain): string[] {
     const words = gainAt(this, place, gain);
+    this.remembered(words.length > 0);
+    return words;
+  }
+  /** The crafts of the Steam world (systems/steamCraft.ts): taken on by a teacher, a piece made or done, a day's digging. */
+  beginCraft(craft: CraftId): boolean {
+    return this.remembered(beginCraft(this, craft));
+  }
+  makePiece(id: string): string[] {
+    return this.told(makePiece(this, id));
+  }
+  gatherRaw(raw: string): boolean {
+    return this.remembered(gatherRaw(this, raw));
+  }
+  /** What is left somewhere to ripen (systems/leftThere.ts). */
+  leaveThere(kind: LeftKind, at: string, what: string, opts: LeaveOpts = {}): boolean {
+    return this.remembered(leaveThere(this, kind, at, what, opts));
+  }
+  takeLeft(at: string): string[] {
+    return this.told(takeLeft(this, at));
+  }
+  moveHive(at: string, what: HoneyId): boolean {
+    return this.remembered(moveHive(this, at, what));
+  }
+  /** One blessing at a time (systems/blessing.ts). */
+  blessAt(place: string, id: BlessingId): boolean {
+    return this.remembered(blessAt(this, place, id));
+  }
+  tieCord(): boolean {
+    return this.remembered(tieCord(this));
+  }
+  /** A bed, a cup, a table, a chest, a house and a boat (systems/steamHome.ts). The hour is for the world's own sky. */
+  sleepAt(where: BedAt): { hour: number } | null {
+    const woke = sleepAt(this, where);
+    this.remembered(!!woke);
+    return woke;
+  }
+  fillCup(): boolean {
+    return this.remembered(fillCup(this));
+  }
+  drinkCup(): boolean {
+    return this.remembered(drinkCup(this));
+  }
+  eatAtHome(itemId: string): boolean {
+    return this.remembered(eatAtHome(this, itemId));
+  }
+  putInChest(itemId: string): boolean {
+    return this.remembered(putInChest(this, itemId));
+  }
+  takeFromChest(itemId: string): boolean {
+    return this.remembered(takeFromChest(this, itemId));
+  }
+  takeHouse(): boolean {
+    return this.remembered(takeHouse(this));
+  }
+  takeBoat(): boolean {
+    return this.remembered(takeBoat(this));
+  }
+  fitBoat(change: BoatChange): boolean {
+    return this.remembered(fitBoat(this, change));
+  }
+  /** Something carried from one place to another, and the stones paid for it (systems/orders.ts). */
+  deliver(order: Order): number {
+    const paid = deliver(this, order);
+    this.remembered(paid > 0);
+    return paid;
+  }
+  private told(words: string[]): string[] {
     this.remembered(words.length > 0);
     return words;
   }

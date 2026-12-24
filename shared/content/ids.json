@@ -1,5 +1,5 @@
 {
- "saveVersion": 171,
+ "saveVersion": 172,
  "maxOfflineSec": 86400,
  "realms": [
   {
@@ -17522,6 +17522,351 @@
    "id": "stormwood_ward_talisman",
    "name": "Stormwood Ward",
    "category": "talisman"
+  },
+  {
+   "id": "blue_clay",
+   "name": "Goose-Blue Clay",
+   "category": "material"
+  },
+  {
+   "id": "spirit_clay",
+   "name": "Clay That Hums",
+   "category": "material"
+  },
+  {
+   "id": "thin_cane",
+   "name": "Thin Cane",
+   "category": "material"
+  },
+  {
+   "id": "lake_reed",
+   "name": "Lake Reed",
+   "category": "material"
+  },
+  {
+   "id": "mountain_plum",
+   "name": "Mountain Plum",
+   "category": "material"
+  },
+  {
+   "id": "pine_resin",
+   "name": "Pine Resin",
+   "category": "material"
+  },
+  {
+   "id": "medicine_jar",
+   "name": "Medicine Jar",
+   "category": "material"
+  },
+  {
+   "id": "wine_jar",
+   "name": "Wine Jar",
+   "category": "material"
+  },
+  {
+   "id": "spirit_clay_jar",
+   "name": "Jar of Humming Clay",
+   "category": "material"
+  },
+  {
+   "id": "roof_tile",
+   "name": "Roof Tiles",
+   "category": "material"
+  },
+  {
+   "id": "pale_honey",
+   "name": "Pale Honey",
+   "category": "material"
+  },
+  {
+   "id": "clear_honey",
+   "name": "Clear Honey",
+   "category": "material"
+  },
+  {
+   "id": "dark_honey",
+   "name": "Dark Honey",
+   "category": "material"
+  },
+  {
+   "id": "beeswax",
+   "name": "Beeswax",
+   "category": "material"
+  },
+  {
+   "id": "jar_seal",
+   "name": "Wax Jar Seal",
+   "category": "material"
+  },
+  {
+   "id": "honey_salve",
+   "name": "Honey Salve",
+   "category": "pill"
+  },
+  {
+   "id": "honeyed_rice",
+   "name": "Honeyed Rice",
+   "category": "food"
+  },
+  {
+   "id": "honey_cake",
+   "name": "Honey Cakes",
+   "category": "food"
+  },
+  {
+   "id": "wine_yeast",
+   "name": "Yeast Cake",
+   "category": "material"
+  },
+  {
+   "id": "rice_vinegar",
+   "name": "Rice Vinegar",
+   "category": "material"
+  },
+  {
+   "id": "wine_plum_season",
+   "name": "Plum Wine, One Season",
+   "category": "food"
+  },
+  {
+   "id": "wine_plum_year",
+   "name": "Plum Wine, One Year",
+   "category": "food"
+  },
+  {
+   "id": "wine_plum_three",
+   "name": "Plum Wine, Three Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_plum_ten",
+   "name": "Plum Wine, Ten Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_plum_thirty",
+   "name": "Plum Wine, Thirty Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_honey_season",
+   "name": "Honey Wine, One Season",
+   "category": "food"
+  },
+  {
+   "id": "wine_honey_year",
+   "name": "Honey Wine, One Year",
+   "category": "food"
+  },
+  {
+   "id": "wine_honey_three",
+   "name": "Honey Wine, Three Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_honey_ten",
+   "name": "Honey Wine, Ten Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_honey_thirty",
+   "name": "Honey Wine, Thirty Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_lotus_season",
+   "name": "Lotus Wine, One Season",
+   "category": "food"
+  },
+  {
+   "id": "wine_lotus_year",
+   "name": "Lotus Wine, One Year",
+   "category": "food"
+  },
+  {
+   "id": "wine_lotus_three",
+   "name": "Lotus Wine, Three Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_lotus_ten",
+   "name": "Lotus Wine, Ten Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_lotus_thirty",
+   "name": "Lotus Wine, Thirty Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_pine_season",
+   "name": "Pine Wine, One Season",
+   "category": "food"
+  },
+  {
+   "id": "wine_pine_year",
+   "name": "Pine Wine, One Year",
+   "category": "food"
+  },
+  {
+   "id": "wine_pine_three",
+   "name": "Pine Wine, Three Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_pine_ten",
+   "name": "Pine Wine, Ten Years",
+   "category": "food"
+  },
+  {
+   "id": "wine_pine_thirty",
+   "name": "Pine Wine, Thirty Years",
+   "category": "food"
+  },
+  {
+   "id": "plain_antidote",
+   "name": "Plain Antidote",
+   "category": "pill"
+  },
+  {
+   "id": "bamboo_flute",
+   "name": "Bamboo Flute",
+   "category": "material"
+  },
+  {
+   "id": "twisted_rope",
+   "name": "Twisted Rope",
+   "category": "material"
+  },
+  {
+   "id": "boat_pitch",
+   "name": "Pitch",
+   "category": "material"
+  },
+  {
+   "id": "boat_plank",
+   "name": "Boat Plank",
+   "category": "material"
+  },
+  {
+   "id": "hand_net",
+   "name": "Hand Net",
+   "category": "material"
+  },
+  {
+   "id": "crab_pot",
+   "name": "Crab Pot",
+   "category": "material"
+  },
+  {
+   "id": "lake_crab",
+   "name": "Lake Crab",
+   "category": "material"
+  },
+  {
+   "id": "smoked_perch",
+   "name": "Smoked Perch",
+   "category": "food"
+  },
+  {
+   "id": "boat_sail",
+   "name": "Small Sail",
+   "category": "material"
+  },
+  {
+   "id": "boat_tank",
+   "name": "Fish Tank for a Boat",
+   "category": "material"
+  },
+  {
+   "id": "boat_lantern",
+   "name": "Bow Lantern",
+   "category": "material"
+  },
+  {
+   "id": "blessing_cord",
+   "name": "Blessing Cord",
+   "category": "material"
+  },
+  {
+   "id": "goose_feather",
+   "name": "Goose Feather",
+   "category": "material"
+  },
+  {
+   "id": "stone_cup",
+   "name": "Stone Cup",
+   "category": "material"
+  },
+  {
+   "id": "stone_cup_full",
+   "name": "Stone Cup, Full",
+   "category": "material"
+  },
+  {
+   "id": "furn_clayCups",
+   "name": "Clay Cups",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_clayBowlCracked",
+   "name": "Blue Bowl with a Crack",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_clayBowlThumb",
+   "name": "Blue Bowl with a Thumbprint",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_clayBowlWhole",
+   "name": "Blue Bowl",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_clayVase",
+   "name": "Blue Vase",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_clayLamp",
+   "name": "Clay Lamp",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_waxCandle",
+   "name": "Wax Candle",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_caneBasket",
+   "name": "Cane Basket",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_caneMat",
+   "name": "Reed Mat",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_caneBlind",
+   "name": "Cane Blind",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_caneScreen",
+   "name": "Standing Screen",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_caneBed",
+   "name": "Bamboo Bed",
+   "category": "furniture"
+  },
+  {
+   "id": "furn_camphorChest",
+   "name": "Camphor Chest",
+   "category": "furniture"
   },
   {
    "id": "line_core_jadeRabbit",
