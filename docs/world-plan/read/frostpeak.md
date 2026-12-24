@@ -1188,7 +1188,7 @@ She collects it in jars. She will tell you what it is not. *05:00 to 11:00.*
 
 The alchemist who buys it is waiting at Pinewatch, and he only wants it red. “Pack snow round it, keep it under the trees, and run,” says Herbalist Sang. “And if anybody asks what is in the jar, do not begin with what it is not.”
 
-(within 110 seconds)
+(within 340 seconds)
    - A woodcutter looks at the jar, and at your hands, and takes a step back.
    - *If it goes wrong:* You cut the corner, over the open field. By the far side you are carrying a jar of water that is the colour of nothing at all.
 

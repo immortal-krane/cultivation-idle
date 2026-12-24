@@ -6,99 +6,174 @@
   "lowcloudLanding": {
    "name": "Lowcloud Landing",
    "status": "flagged",
-   "shape": "street",
-   "at": [10990, 2700],
-   "reach": 54,
-   "needsReach": 54,
-   "slope": 0.06,
-   "falls": 3.9,
-   "wayIn": 188,
-   "near": "stairThatGoesDown 460 m",
+   "shape": "quay",
+   "at": [11083, 2675],
+   "reach": 89,
+   "needsReach": 89,
+   "slope": 0.03,
+   "falls": 3.8,
+   "wayIn": 245,
+   "near": "stairThatGoesDown 549 m",
    "flags": [
-    "no water near enough for landingStage, pier, so it lies ashore: the nearest is 112 m off, bearing 98"
+    "steep: the ground falls 10 m under a house, so it is cut deep into the hill",
+    "steep: the ground falls 9 m under the hall, so it is cut deep into the hill"
    ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: lift (The rope lift), book (The customs book), quay (The end of the quay)",
+    "things with nothing at their spot to be seen: lift (The rope lift), quay (The end of the quay)",
     "marks with no thing to be at, set by the script: cook, mate, office",
-    "not built yet, sizes guessed: ropeLift"
+    "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
    "entries": {
-    "sites": [
+    "mounds": [
      {
-      "id": "lowcloudLanding",
-      "name": "Lowcloud Landing",
-      "kind": "spot",
-      "at": [10975.93, 2711.22],
-      "radius": 44.8,
-      "height": 4.3,
-      "ease": 16.6,
-      "why": "level enough for its houses"
+      "at": [11081.02, 2645.03],
+      "radius": 6.3,
+      "level": 10.9,
+      "ease": 3.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11090.68, 2642.49],
+      "radius": 6.3,
+      "level": 8.9,
+      "ease": 16.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11070.05, 2644.36],
+      "radius": 6.3,
+      "level": 11.0,
+      "ease": 3.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11087.51, 2654.7],
+      "radius": 6.3,
+      "level": 10.0,
+      "ease": 3.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11086.34, 2672.56],
+      "radius": 6.8,
+      "level": 10.2,
+      "ease": 3.1,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11087.83, 2684.87],
+      "radius": 6.8,
+      "level": 11.1,
+      "ease": 3.6,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11088.84, 2697.24],
+      "radius": 6.8,
+      "level": 9.9,
+      "ease": 3.2,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11092.34, 2721.8],
+      "radius": 6.8,
+      "level": 8.3,
+      "ease": 6.3,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11081.88, 2722.19],
+      "radius": 6.8,
+      "level": 8.0,
+      "ease": 3.9,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11101.68, 2713.67],
+      "radius": 7.6,
+      "level": 9.7,
+      "ease": 5.7,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11070.84, 2716.05],
+      "radius": 7.6,
+      "level": 7.7,
+      "ease": 3.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11067.71, 2632.1],
+      "radius": 8.1,
+      "level": 11.3,
+      "ease": 3.0,
+      "why": "a level floor at Lowcloud Landing"
+     },
+     {
+      "at": [11078.41, 2631.07],
+      "radius": 10.2,
+      "level": 10.7,
+      "ease": 16.0,
+      "why": "a level floor at Lowcloud Landing"
      }
     ],
     "places": [
      {
       "id": "lowcloudLanding",
       "name": "Lowcloud Landing",
-      "model": "hmCloudHouseA",
-      "size": [8.4, 5.6, 5.8],
-      "near": [10972.17, 2730.94],
+      "model": "hmCloudHall",
+      "size": [16.0, 8.0, 7.7],
+      "near": [11078.41, 2631.07],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 97.8,
+      "facing": 96.7,
       "room": "main",
       "about": [
        {
-        "what": "landingStage",
-        "at": [3.79, -13.3],
-        "turn": 270.0
+        "what": "waterBarrel",
+        "at": [-7.7, 6.05],
+        "turn": 0.0
        }
       ]
      },
      {
       "id": "lowcloudLanding1",
-      "name": "a house",
+      "name": "the long house",
       "of": "lowcloudLanding",
-      "model": "hmCloudHouseA",
-      "size": [8.4, 5.6, 5.8],
-      "near": [10970.5, 2718.77],
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [11067.71, 2632.1],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 97.8,
+      "facing": 96.7,
       "room": "house2",
       "about": [
        {
         "what": "netRack",
-        "at": [6.12, -5.1],
+        "at": [-0.53, -6.81],
         "turn": 0.0
        }
       ]
      },
      {
       "id": "lowcloudLanding2",
-      "name": "a cottage",
+      "name": "a house",
       "of": "lowcloudLanding",
-      "model": "hmCloudCottage",
-      "size": [9.4, 5.8, 6.5],
-      "near": [10968.62, 2705.77],
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [11081.02, 2645.03],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 97.8,
-      "room": "house3",
-      "about": [
-       {
-        "what": "netRack",
-        "at": [-7.74, 0.59],
-        "turn": 180.0
-       }
-      ]
+      "facing": 96.7,
+      "room": "house3"
      },
      {
       "id": "lowcloudLanding3",
@@ -106,110 +181,122 @@
       "of": "lowcloudLanding",
       "model": "hmCloudHouseA",
       "size": [8.4, 5.6, 5.8],
-      "near": [10984.85, 2729.2],
+      "near": [11090.68, 2642.49],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 277.8,
+      "facing": 96.7,
       "room": "house4",
       "about": [
        {
+        "what": "netRack",
+        "at": [3.15, 8.19],
+        "turn": 0.0
+       },
+       {
         "what": "goodsStove",
-        "at": [3.05, -5.72],
+        "at": [8.11, 5.97],
         "turn": 0.0
        }
       ]
      },
      {
       "id": "lowcloudLanding4",
-      "name": "a shop",
+      "name": "a house",
       "of": "lowcloudLanding",
-      "model": "hmCloudShopLow",
-      "size": [6.0, 11.0, 8.1],
-      "near": [10986.0, 2717.68],
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [11070.05, 2644.36],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 277.8,
+      "facing": 96.7,
       "room": "house5"
      },
      {
       "id": "lowcloudLanding5",
-      "name": "a cottage",
+      "name": "a house",
       "of": "lowcloudLanding",
-      "model": "hmCloudCottage",
-      "size": [9.4, 5.8, 6.5],
-      "near": [10982.06, 2708.07],
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [11087.51, 2654.7],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 277.8,
-      "room": "house6"
+      "facing": 96.7,
+      "room": "house6",
+      "about": [
+       {
+        "what": "openBook",
+        "at": [8.86, 8.8],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "lowcloudLanding6",
-      "name": "a cottage",
+      "name": "a house",
       "of": "lowcloudLanding",
-      "model": "hmCloudCottage",
-      "size": [9.4, 5.8, 6.5],
-      "near": [10980.28, 2695.09],
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [11080.67, 2662.02],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 277.8,
+      "facing": 96.7,
       "room": "house7",
       "about": [
        {
         "what": "netRack",
-        "at": [4.72, -8.08],
-        "turn": 49.0
+        "at": [3.12, 7.08],
+        "turn": 0.0
        }
       ]
      },
      {
       "id": "lowcloudLanding7",
-      "name": "a house",
+      "name": "a cottage",
       "of": "lowcloudLanding",
-      "model": "hmCloudHouseA",
-      "size": [8.4, 5.6, 5.8],
-      "near": [11014.05, 2712.46],
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [11086.34, 2672.56],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 187.8,
+      "facing": 96.7,
       "room": "house8"
      },
      {
       "id": "lowcloudLanding8",
-      "name": "the long house",
+      "name": "a cottage",
       "of": "lowcloudLanding",
-      "model": "hmCloudLongHouse",
-      "size": [12.0, 6.5, 7.0],
-      "near": [11000.7, 2714.74],
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [11087.83, 2684.87],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 187.8,
+      "facing": 96.7,
       "room": "house9"
      },
      {
       "id": "lowcloudLanding9",
-      "name": "a shop",
+      "name": "a cottage",
       "of": "lowcloudLanding",
-      "model": "hmCloudShopLow",
-      "size": [6.0, 11.0, 8.1],
-      "near": [10954.17, 2723.39],
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [11088.84, 2697.24],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 187.8,
+      "facing": 96.7,
       "room": "house10"
      },
      {
@@ -218,20 +305,13 @@
       "of": "lowcloudLanding",
       "model": "hmCloudCottage",
       "size": [9.4, 5.8, 6.5],
-      "near": [10945.48, 2708.99],
+      "near": [11090.92, 2709.48],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 187.8,
-      "room": "house11",
-      "about": [
-       {
-        "what": "netRack",
-        "at": [-3.96, -10.04],
-        "turn": 0.0
-       }
-      ]
+      "facing": 96.7,
+      "room": "house11"
      },
      {
       "id": "lowcloudLanding11",
@@ -239,12 +319,12 @@
       "of": "lowcloudLanding",
       "model": "hmCloudCottage",
       "size": [9.4, 5.8, 6.5],
-      "near": [11011.8, 2699.74],
+      "near": [11092.34, 2721.8],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 7.8,
+      "facing": 96.7,
       "room": "house12"
      },
      {
@@ -253,84 +333,113 @@
       "of": "lowcloudLanding",
       "model": "hmCloudCottage",
       "size": [9.4, 5.8, 6.5],
-      "near": [11000.41, 2701.31],
+      "near": [11081.88, 2722.19],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 7.8,
+      "facing": 96.7,
       "room": "house13"
      },
      {
       "id": "lowcloudLanding13",
-      "name": "a house",
+      "name": "a shop",
       "of": "lowcloudLanding",
-      "model": "hmCloudHouseA",
-      "size": [8.4, 5.6, 5.8],
-      "near": [10956.46, 2706.62],
+      "model": "hmCloudShopLow",
+      "size": [6.0, 11.0, 8.1],
+      "near": [11101.68, 2713.67],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 7.8,
-      "room": "house14"
-     },
-     {
-      "id": "lowcloudLanding14",
-      "name": "the hall",
-      "of": "lowcloudLanding",
-      "model": "hmCloudHall",
-      "size": [16.0, 8.0, 7.7],
-      "near": [10980.3, 2743.14],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 187.8,
-      "room": "house15"
-     },
-     {
-      "id": "lowcloudLanding15",
-      "name": "the pier",
-      "of": "lowcloudLanding",
-      "model": "pier",
-      "size": [7.0, 18.0, 2.2],
-      "near": [10946.09, 2698.17],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 277.8,
+      "facing": 96.7,
+      "room": "house14",
       "about": [
        {
-        "what": "landingStage",
-        "at": [7.68, 1.01],
-        "turn": 90.0
+        "what": "waterBarrel",
+        "at": [-6.03, 0.99],
+        "turn": 0.0
        }
       ]
      },
      {
-      "id": "lowcloudLanding16",
-      "name": "the pier",
+      "id": "lowcloudLanding14",
+      "name": "a shop",
       "of": "lowcloudLanding",
-      "model": "pier",
-      "size": [7.0, 18.0, 2.2],
-      "near": [10949.56, 2682.82],
+      "model": "hmCloudShopLow",
+      "size": [6.0, 11.0, 8.1],
+      "near": [11070.84, 2716.05],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 277.8
+      "facing": 96.7,
+      "room": "house15"
+     },
+     {
+      "id": "lowcloudLanding15",
+      "name": "the cliff lift head",
+      "of": "lowcloudLanding",
+      "model": "cliffLiftHead",
+      "size": [9.0, 10.5, 8.7],
+      "near": [11140.14, 2733.18],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 225.0
+     },
+     {
+      "id": "lowcloudLanding16",
+      "name": "the cliff lift foot",
+      "of": "lowcloudLanding",
+      "model": "cliffLiftFoot",
+      "size": [7.8, 6.6, 4.4],
+      "near": [11108.6, 2701.64],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 45.0,
+      "about": [
+       {
+        "what": "netRack",
+        "at": [6.48, -2.98],
+        "turn": 51.7
+       }
+      ]
      }
     ],
-    "waiting": [
+    "posts": [
      {
-      "model": "ropeLift",
-      "what": "the rope lift",
-      "size": [5, 4, 60],
-      "near": [10991.81, 2686.96],
-      "facing": 326.8,
-      "on": "ground"
+      "model": "pier",
+      "at": [11105.63, 2668.07],
+      "facing": 96.7
+     },
+     {
+      "model": "pier",
+      "at": [11104.69, 2655.95],
+      "facing": 96.7
+     },
+     {
+      "model": "landingStage",
+      "at": [11103.7, 2680.74],
+      "facing": 186.7,
+      "prop": true
+     },
+     {
+      "model": "landingStage",
+      "at": [11100.17, 2636.12],
+      "facing": 186.7,
+      "prop": true
+     }
+    ],
+    "landings": [
+     {
+      "id": "lowcloudLandingLanding",
+      "name": "Lowcloud Landing",
+      "at": [11097.5, 2659.94],
+      "facing": 45
      }
     ]
    },
@@ -338,21 +447,21 @@
     "spot": "cloudpiercer:lowcloudLanding",
     "land": "cloudpiercer",
     "rooms": {
-     "main": [10972.17, 2730.94],
-     "house2": [10970.5, 2718.77],
-     "house3": [10968.62, 2705.77],
-     "house4": [10984.85, 2729.2],
-     "house5": [10986.0, 2717.68],
-     "house6": [10982.06, 2708.07],
-     "house7": [10980.28, 2695.09],
-     "house8": [11014.05, 2712.46],
-     "house9": [11000.7, 2714.74],
-     "house10": [10954.17, 2723.39],
-     "house11": [10945.48, 2708.99],
-     "house12": [11011.8, 2699.74],
-     "house13": [11000.41, 2701.31],
-     "house14": [10956.46, 2706.62],
-     "house15": [10980.3, 2743.14]
+     "main": [11078.41, 2631.07],
+     "house2": [11067.71, 2632.1],
+     "house3": [11081.02, 2645.03],
+     "house4": [11090.68, 2642.49],
+     "house5": [11070.05, 2644.36],
+     "house6": [11087.51, 2654.7],
+     "house7": [11080.67, 2662.02],
+     "house8": [11086.34, 2672.56],
+     "house9": [11087.83, 2684.87],
+     "house10": [11088.84, 2697.24],
+     "house11": [11090.92, 2709.48],
+     "house12": [11092.34, 2721.8],
+     "house13": [11081.88, 2722.19],
+     "house14": [11101.68, 2713.67],
+     "house15": [11070.84, 2716.05]
     },
     "people": [
      {
@@ -361,12 +470,16 @@
       "look": "porter",
       "day": [
        {
-        "hours": [5.5, 21.5],
-        "walk": [
-         [10974.93, 2718.22],
-         [10970.93, 2676.22]
-        ],
-        "does": "walks"
+        "hours": [5.5, 17.0],
+        "at": [11098.95, 2649.68],
+        "facing": 277,
+        "does": "works"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [11099.01, 2650.71],
+        "facing": 239,
+        "does": "sits"
        },
        {
         "hours": [21.5, 5.5],
@@ -382,14 +495,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [10973.65, 2676.94],
-        "facing": 188,
+        "at": [11094.48, 2670.62],
+        "facing": 219,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [10976.27, 2714.91],
-        "facing": 185,
+        "at": [11090.78, 2663.69],
+        "facing": 20,
         "does": "stands"
        },
        {
@@ -406,15 +519,15 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [10978.59, 2707.21],
-        "facing": 326,
+        "at": [11091.36, 2672.4],
+        "facing": 169,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [10988.71, 2725.59],
-        "facing": 98,
-        "does": "works"
+        "at": [11095.41, 2663.15],
+        "facing": 326,
+        "does": "stands"
        },
        {
         "hours": [21.5, 6.5],
@@ -430,15 +543,15 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [10986.82, 2690.57],
-        "facing": 147,
+        "at": [11100.67, 2644.48],
+        "facing": 277,
         "does": "works"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [10988.64, 2724.56],
-        "facing": 60,
-        "does": "sits"
+        "at": [11085.74, 2666.07],
+        "facing": 75,
+        "does": "stands"
        },
        {
         "hours": [21.5, 5.5],
@@ -454,14 +567,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [10936.58, 2699.88],
-        "facing": 280,
-        "does": "stands"
+        "at": [11062.37, 2632.19],
+        "facing": 277,
+        "does": "works"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [10967.77, 2725.32],
-        "facing": 278,
+        "at": [11062.47, 2633.55],
+        "facing": 233,
         "does": "works"
        },
        {
@@ -478,14 +591,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [11000.13, 2710.58],
-        "facing": 188,
+        "at": [11083.33, 2631.99],
+        "facing": 79,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [10970.06, 2712.11],
-        "facing": 99,
+        "at": [11095.33, 2673.19],
+        "facing": 210,
         "does": "stands"
        },
        {
@@ -502,14 +615,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [10979.61, 2718.56],
-        "facing": 278,
+        "at": [11108.08, 2712.91],
+        "facing": 97,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [10981.0, 2714.1],
-        "facing": 240,
+        "at": [11093.7, 2661.5],
+        "facing": 347,
         "does": "stands"
        },
        {
@@ -522,43 +635,44 @@
     ],
     "things": {
      "lift": {
-      "at": [10971.45, 2711.84],
+      "at": [11089.92, 2672.81],
       "reach": 2.2
      },
      "book": {
-      "at": [10979.62, 2713.83],
-      "reach": 2.2
+      "at": [11097.37, 2661.28],
+      "reach": 2.2,
+      "on": "openBook#1"
      },
      "quay": {
-      "at": [10975.0, 2706.8],
+      "at": [11087.14, 2665.85],
       "reach": 2.2,
-      "facing": 12
+      "facing": 97
      }
     },
     "marks": {
      "mate": {
-      "at": [10969.56, 2735.91],
+      "at": [11037.26, 2694.02],
       "reach": 1.8
      },
      "cook": {
-      "at": [11000.49, 2704.9],
+      "at": [11097.59, 2683.28],
       "reach": 1.8
      },
      "gao": {
-      "at": [10974.93, 2718.22],
+      "at": [11098.95, 2649.68],
       "reach": 2.4,
       "who": "gao"
      },
      "nets": {
-      "at": [10967.81, 2725.32],
+      "at": [11062.42, 2632.19],
       "reach": 1.8
      },
      "crates": {
-      "at": [10988.66, 2725.59],
+      "at": [11099.0, 2649.67],
       "reach": 1.8
      },
      "office": {
-      "at": [10985.99, 2687.8],
+      "at": [11039.89, 2696.91],
       "reach": 1.8
      }
     },
@@ -566,82 +680,80 @@
      {
       "look": "fisherman",
       "hours": [5.5, 17.5],
-      "at": [10967.88, 2726.68],
-      "facing": 234,
-      "does": "works"
+      "at": [11093.43, 2666.02],
+      "facing": 97,
+      "does": "stands"
      },
      {
       "look": "fisherman",
       "hours": [6.0, 18.3],
-      "at": [10966.67, 2698.22],
-      "facing": 98,
+      "at": [11089.56, 2664.12],
+      "facing": 277,
       "does": "works"
      },
      {
       "look": "fisherman",
       "hours": [6.5, 19.1],
-      "at": [10944.38, 2693.12],
-      "facing": 188,
-      "does": "works"
+      "at": [11093.43, 2668.49],
+      "facing": 97,
+      "does": "stands"
      },
      {
       "look": "porter",
       "hours": [7.0, 19.9],
       "walk": [
-       [10944.93, 2704.72],
-       [10926.93, 2704.72],
-       [10924.93, 2704.72],
-       [10924.43, 2704.72],
-       [11027.43, 2704.22],
-       [11012.43, 2704.22],
-       [11027.43, 2704.22],
-       [10924.43, 2704.72],
-       [10924.93, 2704.72],
-       [10926.93, 2704.72]
+       [11095.45, 2708.99],
+       [11094.95, 2711.99],
+       [11096.95, 2721.49],
+       [11094.95, 2711.99]
       ],
       "does": "walks"
      },
      {
       "look": "porter",
       "hours": [7.5, 17.5],
-      "walk": [
-       [10956.93, 2711.22],
-       [10958.93, 2711.22],
-       [10961.93, 2708.72],
-       [10970.93, 2676.22],
-       [10961.93, 2708.72],
-       [10958.93, 2711.22]
-      ],
-      "does": "walks"
+      "at": [11089.27, 2670.22],
+      "facing": 129,
+      "does": "stands"
      },
      {
       "look": "porter",
       "hours": [5.5, 18.3],
       "walk": [
-       [10976.43, 2730.22],
-       [10974.93, 2718.22]
+       [11072.45, 2631.49],
+       [11072.45, 2636.49],
+       [11074.95, 2639.99],
+       [11081.45, 2639.99],
+       [11083.45, 2639.99],
+       [11083.95, 2640.49],
+       [11085.45, 2644.49],
+       [11083.95, 2640.49],
+       [11083.45, 2639.99],
+       [11081.45, 2639.99],
+       [11074.95, 2639.99],
+       [11072.45, 2636.49]
       ],
       "does": "walks"
      },
      {
       "look": "stallholder",
       "hours": [6.0, 19.1],
-      "at": [10979.61, 2719.56],
-      "facing": 286,
+      "at": [11108.08, 2713.91],
+      "facing": 88,
       "does": "stands"
      },
      {
       "look": "townswoman",
       "hours": [6.5, 19.9],
-      "at": [10974.75, 2705.27],
-      "facing": 11,
+      "at": [11096.86, 2674.27],
+      "facing": 216,
       "does": "stands"
      },
      {
       "look": "townswoman",
       "hours": [7.0, 17.5],
-      "at": [11000.83, 2709.87],
-      "facing": 178,
+      "at": [11092.36, 2685.13],
+      "facing": 87,
       "does": "stands"
      }
     ],
@@ -650,13 +762,14 @@
       "id": "lift",
       "kind": "lift",
       "name": "Step into the rope lift",
+      "car": "cliffLiftCar",
       "line": [
-       [10989.43, 2666.22],
-       [10989.61, 2665.53],
-       [10995.64, 2643.04]
+       [11112.41, 2705.45],
+       [11134.75, 2727.8],
+       [11136.45, 2729.49]
       ],
-      "up": [0, 9.6, 0],
-      "seconds": 18.0,
+      "up": [0, 0.9, 0],
+      "seconds": 24.0,
       "back": true
      }
     ]
@@ -676,7 +789,7 @@
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: sutra (The Sutra of the Bucket), ledger (Those It Has Fallen On), rail (The rail in the rain hall)",
+    "things with nothing at their spot to be seen: sutra (The Sutra of the Bucket), rail (The rail in the rain hall)",
     "marks with no thing to be at, set by the script: bucket, drain, sit, stair"
    ],
    "wrong": [],
@@ -723,7 +836,14 @@
       "on": "level",
       "exact": true,
       "facing": 310.1,
-      "room": "main"
+      "room": "main",
+      "about": [
+       {
+        "what": "openBook",
+        "at": [-11.6, 1.93],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "stillrainMonastery1",
@@ -953,7 +1073,7 @@
       "of": "stillrainMonastery",
       "model": "cloudGate",
       "size": [15.0, 3.0, 8.4],
-      "near": [9662.91, 3112.59],
+      "near": [9662.89, 3112.61],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1044,7 +1164,7 @@
        },
        {
         "hours": [17.3, 21.5],
-        "at": [9680.16, 3091.61],
+        "at": [9680.16, 3092.11],
         "facing": 0,
         "does": "stands"
        },
@@ -1120,8 +1240,9 @@
       "reach": 2.2
      },
      "ledger": {
-      "at": [9680.39, 3093.13],
-      "reach": 2.2
+      "at": [9689.25, 3129.04],
+      "reach": 2.2,
+      "on": "openBook#1"
      },
      "bell": {
       "at": [9664.41, 3065.04],
@@ -1136,70 +1257,70 @@
     },
     "marks": {
      "north": {
-      "at": [9696.0, 3123.1],
+      "at": [9696.0, 3123.13],
       "reach": 1.8
      },
      "east": {
-      "at": [9734.93, 3084.17],
+      "at": [9734.96, 3084.17],
       "reach": 1.8
      },
      "south": {
-      "at": [9696.0, 3046.73],
+      "at": [9696.0, 3046.7],
       "reach": 1.8
      },
      "west": {
-      "at": [9657.07, 3084.17],
+      "at": [9657.04, 3084.17],
       "reach": 1.8
      },
      "drain": {
-      "at": [9664.29, 3065.13],
+      "at": [9660.64, 3073.21],
       "reach": 1.8
      },
      "sit": {
-      "at": [9680.28, 3107.93],
-      "reach": 1.8,
-      "leave": 12,
-      "facing": 181
-     },
-     "light": {
-      "at": [9680.28, 3107.93],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 181
-     },
-     "strike": {
-      "at": [9680.28, 3107.93],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 181
-     },
-     "rain": {
-      "at": [9680.28, 3107.93],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 181
-     },
-     "gone": {
-      "at": [9680.28, 3107.93],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 181
-     },
-     "stair": {
-      "at": [9700.1, 3057.22],
+      "at": [9700.11, 3057.2],
       "reach": 1.8,
       "leave": 12,
       "facing": 334
      },
+     "light": {
+      "at": [9700.11, 3057.2],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 334
+     },
+     "strike": {
+      "at": [9700.11, 3057.2],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 334
+     },
+     "rain": {
+      "at": [9700.11, 3057.2],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 334
+     },
+     "gone": {
+      "at": [9700.11, 3057.2],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 334
+     },
+     "stair": {
+      "at": [9675.29, 3098.79],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 105
+     },
      "bucket": {
-      "at": [9691.9, 3111.11],
+      "at": [9715.48, 3070.48],
       "reach": 1.8
      },
      "sat": {
-      "at": [9691.9, 3111.11],
+      "at": [9715.48, 3070.48],
       "reach": 1.8,
       "leave": 6,
-      "facing": 221
+      "facing": 307
      }
     },
     "crowd": [
@@ -1231,7 +1352,40 @@
       "facing": 335,
       "does": "sits"
      }
-    ]
+    ],
+    "events": {
+     "stormGuests": {
+      "changed": [
+       {
+        "id": "stormMats",
+        "model": "goodsMat",
+        "at": [9682.24, 3098.99],
+        "facing": 124
+       },
+       {
+        "id": "stormTea",
+        "model": "teaTable",
+        "at": [9662.23, 3066.79],
+        "facing": 129
+       }
+      ],
+      "people": [
+       {
+        "id": "shoes",
+        "name": "A lady holding her shoes",
+        "look": "townswoman",
+        "day": [
+         {
+          "hours": [6, 21],
+          "at": [9686.7, 3098.24],
+          "facing": 249,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   },
   "quSilkCourt": {
@@ -1805,7 +1959,7 @@
    ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: step (The last step), cushion (The step below his)",
+    "things with nothing at their spot to be seen: step (The last step)",
     "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -1816,12 +1970,19 @@
       "name": "The Man on the Last Step",
       "model": "seatStone",
       "size": [2.1, 2.1, 2.0],
-      "near": [8506.15, 3242.74],
+      "near": [8510.0, 3250.61],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 251.5
+      "facing": 251.5,
+      "about": [
+       {
+        "what": "seatCushion",
+        "at": [-5.25, 7.32],
+        "turn": 250.0
+       }
+      ]
      }
     ]
    },
@@ -1837,14 +1998,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [8505.47, 3244.85],
-        "facing": 342,
+        "at": [8508.1, 3248.47],
+        "facing": 222,
         "does": "sits"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [8505.71, 3246.29],
-        "facing": 353,
+        "at": [8509.39, 3248.25],
+        "facing": 195,
         "does": "sits"
        }
       ]
@@ -1856,32 +2017,33 @@
       "reach": 2.2
      },
      "cushion": {
-      "at": [8509.4, 3246.43],
+      "at": [8506.14, 3248.56],
       "reach": 2.2,
+      "on": "seatCushion#1",
       "facing": 252
      }
     },
     "marks": {
      "sit": {
-      "at": [8505.42, 3244.83],
+      "at": [8508.06, 3248.46],
       "reach": 1.8,
       "leave": 12,
       "facing": 252
      },
      "cup": {
-      "at": [8505.42, 3244.83],
+      "at": [8508.06, 3248.46],
       "reach": 1.8,
       "leave": 6,
       "facing": 252
      },
      "wind": {
-      "at": [8505.42, 3244.83],
+      "at": [8508.06, 3248.46],
       "reach": 1.8,
       "leave": 6,
       "facing": 252
      },
      "pear": {
-      "at": [8505.42, 3244.83],
+      "at": [8508.06, 3248.46],
       "reach": 1.8,
       "leave": 6,
       "facing": 252
@@ -2232,7 +2394,61 @@
       "facing": 118
      }
     },
-    "crowd": []
+    "crowd": [],
+    "events": {
+     "highNinth": {
+      "changed": [
+       {
+        "id": "ninthTable",
+        "model": "teaTable",
+        "at": [6311.71, 2871.19],
+        "facing": 227
+       },
+       {
+        "id": "ninthFlag",
+        "model": "bannerOchre",
+        "at": [6296.02, 2866.79],
+        "facing": 175
+       }
+      ],
+      "things": {
+       "yellowCups": {
+        "at": [6309.38, 2867.0],
+        "facing": 7,
+        "reach": 2.2
+       }
+      },
+      "people": [
+       {
+        "id": "climber",
+        "name": "A cheerful man with one shoe",
+        "look": "youthMale",
+        "day": [
+         {
+          "hours": [8, 19],
+          "at": [6307.42, 2868.76],
+          "facing": 77,
+          "does": "stands"
+         }
+        ]
+       }
+      ],
+      "marks": {
+       "first": {
+        "at": [6290.58, 2871.25],
+        "reach": 2.2
+       },
+       "second": {
+        "at": [6290.58, 2871.25],
+        "reach": 2.2
+       },
+       "third": {
+        "at": [6290.58, 2871.25],
+        "reach": 2.2
+       }
+      }
+     }
+    }
    }
   },
   "dewGarden": {
@@ -3231,7 +3447,8 @@
      },
      "vats": {
       "at": [8442.66, 2354.37],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "waterVat#1"
      },
      "beam": {
       "at": [8453.44, 2348.47],
@@ -3260,18 +3477,16 @@
   },
   "leopardsThreeDoors": {
    "name": "The Leopard's Three Doors",
-   "status": "flagged",
+   "status": "clean",
    "shape": "ruin",
    "at": [8752, 1952],
-   "reach": 12,
+   "reach": 22,
    "needsReach": 22,
    "slope": 0.05,
    "falls": 1.6,
    "wayIn": 63,
    "near": "apesWinery 502 m",
-   "flags": [
-    "reach must be 22 (it is 12)"
-   ],
+   "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: tally (A row of pebbles), den (The den in the hollow)",
     "marks with no thing to be at, set by the script: cliff, hollow, in, thorn"
@@ -3668,41 +3883,91 @@
    "status": "flagged",
    "shape": "yard",
    "at": [9312, 2944],
-   "reach": 12,
-   "needsReach": 12,
-   "slope": 0.38,
-   "falls": 6.5,
-   "wayIn": 333,
+   "reach": 15,
+   "needsReach": 15,
+   "slope": 0.51,
+   "falls": 12.5,
+   "wayIn": 220,
    "near": "stillrainMonastery 407 m, farPagoda4 54 m",
    "flags": [
-    "steep: the ground falls 8 m under the round house, so it is cut deep into the hill",
-    "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
+    "steep: the ground falls 13 m under a house, so it is cut deep into the hill"
    ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: chart (This autumn’s chart), note (A note on the door), roof (The edge of the roof)",
-    "marks with no thing to be at, set by the script: count",
-    "not in the kit list yet, sizes from the model or its script: needleHouse"
+    "things with nothing at their spot to be seen: roof (The edge of the roof)",
+    "marks with no thing to be at, set by the script: count"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [9316.02, 2944.83],
-      "radius": 7.0,
-      "level": 261.9,
+      "at": [9302.8, 2947.48],
+      "radius": 3.0,
+      "level": 267.5,
+      "ease": 3.7,
+      "why": "a level floor at The Star Needle"
+     },
+     {
+      "at": [9313.09, 2938.63],
+      "radius": 10.3,
+      "level": 261.4,
       "ease": 16.0,
       "why": "a level floor at The Star Needle"
      }
     ],
-    "waiting": [
+    "places": [
      {
-      "model": "needleHouse",
-      "what": "the round house",
-      "size": [8, 8, 5],
-      "near": [9316.02, 2944.83],
-      "facing": 333.4,
-      "on": "ground"
+      "id": "starNeedle",
+      "name": "The Star Needle",
+      "model": "halfLadder",
+      "size": [0.8, 0.9, 12.0],
+      "near": [9306.79, 2951.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 112.1,
+      "about": [
+       {
+        "what": "openBook",
+        "at": [-0.1, 2.4],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "starNeedle1",
+      "name": "a house",
+      "of": "starNeedle",
+      "model": "starNeedleHouse",
+      "size": [12.7, 12.7, 9.1],
+      "near": [9313.09, 2938.63],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 220.0
+     },
+     {
+      "id": "starNeedle2",
+      "name": "the sighting ring stand",
+      "of": "starNeedle",
+      "model": "sightingRingStand",
+      "size": [2.6, 2.1, 2.4],
+      "near": [9302.8, 2947.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 140.0,
+      "about": [
+       {
+        "what": "sightingRing",
+        "at": [0.0, 0.0],
+        "turn": 0.0,
+        "up": 2.2
+       }
+      ]
      }
     ]
    },
@@ -3718,14 +3983,14 @@
       "day": [
        {
         "hours": [18, 2.6],
-        "at": [9311.42, 2941.54],
-        "facing": 331,
+        "at": [9312.08, 2951.44],
+        "facing": 217,
         "does": "stands"
        },
        {
         "hours": [2.6, 6],
-        "at": [9305.44, 2946.16],
-        "facing": 108,
+        "at": [9309.51, 2944.82],
+        "facing": 5,
         "does": "stands"
        }
       ]
@@ -3733,61 +3998,73 @@
     ],
     "things": {
      "chart": {
-      "at": [9314.23, 2949.08],
-      "reach": 2.2
+      "at": [9310.04, 2949.97],
+      "reach": 2.2,
+      "on": "openBook#1"
      },
      "note": {
-      "at": [9307.83, 2939.95],
-      "reach": 2.2
+      "reach": 2.4,
+      "at": [9310.98, 2933.62],
+      "on": "starNeedleHouse",
+      "facing": 40,
+      "up": 0.7
      },
      "roof": {
-      "at": [9307.64, 2949.53],
+      "at": [9306.26, 2944.8],
       "reach": 2.2,
-      "facing": 105
+      "facing": 112
      }
     },
     "marks": {
      "ring": {
-      "at": [9309.62, 2944.77],
-      "reach": 1.8,
-      "leave": 12,
-      "facing": 105
+      "at": [9302.8, 2947.48],
+      "on": "sightingRingStand",
+      "facing": 140,
+      "up": 2.2,
+      "reach": 2.4,
+      "leave": 12
      },
      "heart": {
-      "at": [9309.62, 2944.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 105
+      "at": [9302.8, 2947.48],
+      "on": "sightingRingStand",
+      "facing": 140,
+      "up": 2.2,
+      "reach": 2.4,
+      "leave": 6
      },
      "ghost": {
-      "at": [9309.62, 2944.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 105
+      "at": [9302.8, 2947.48],
+      "on": "sightingRingStand",
+      "facing": 140,
+      "up": 2.2,
+      "reach": 2.4,
+      "leave": 6
      },
      "girl": {
-      "at": [9309.62, 2944.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 105
+      "at": [9302.8, 2947.48],
+      "on": "sightingRingStand",
+      "facing": 140,
+      "up": 2.2,
+      "reach": 2.4,
+      "leave": 6
      },
      "count": {
-      "at": [9311.11, 2951.61],
+      "at": [9305.18, 2945.43],
       "reach": 1.8,
       "leave": 12,
-      "facing": 105
+      "facing": 112
      },
      "edge": {
-      "at": [9311.11, 2951.61],
+      "at": [9305.18, 2945.43],
       "reach": 1.8,
       "leave": 6,
-      "facing": 105
+      "facing": 112
      },
      "low": {
-      "at": [9311.11, 2951.61],
+      "at": [9305.18, 2945.43],
       "reach": 1.8,
       "leave": 6,
-      "facing": 105
+      "facing": 112
      }
     },
     "crowd": []
@@ -3951,23 +4228,22 @@
    "reach": 75,
    "needsReach": 75,
    "slope": 0.02,
-   "falls": 1.0,
+   "falls": 1.1,
    "wayIn": 216,
    "near": "cloudfall 416 m, spot_cloudpiercer_19 102 m",
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: rows (Ninety poles), bench (The mender’s bench)",
-    "marks with no thing to be at, set by the script: hem1, hem2, hem3, hem4, hem5, him, ledge1, ledge2, pole, robe1, robe2, robe3, robe4",
-    "not built yet, sizes guessed: robePoles"
+    "marks with no thing to be at, set by the script: hem1, hem2, hem3, hem4, hem5, him, ledge1, ledge2, pole, robe1, robe2, robe3, robe4"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [10042.0, 2434.87],
-      "radius": 16.3,
-      "level": 110.1,
+      "at": [10046.61, 2436.19],
+      "radius": 18.7,
+      "level": 109.8,
       "ease": 3.0,
       "why": "a level floor at The Field of Empty Robes"
      }
@@ -3985,16 +4261,1189 @@
       "exact": true,
       "facing": 215.5,
       "room": "main"
-     }
-    ],
-    "waiting": [
+     },
      {
-      "model": "robePoles",
-      "what": "rows of robes on poles",
-      "size": [24, 18, 2],
-      "near": [10042.0, 2434.87],
-      "facing": 215.5,
-      "on": "ground"
+      "id": "fieldOfEmptyRobes1",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10042.54, 2451.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes2",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10044.73, 2449.82],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes3",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10046.93, 2448.25],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes4",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10049.13, 2446.68],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes5",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10051.32, 2445.11],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes6",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10053.52, 2443.55],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes7",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10055.72, 2441.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes8",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10057.92, 2440.41],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes9",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10060.11, 2438.84],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes10",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10062.31, 2437.27],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes11",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10041.08, 2449.36],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes12",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10043.28, 2447.79],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes13",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10045.48, 2446.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes14",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10047.67, 2444.65],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes15",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10049.87, 2443.08],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes16",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10052.07, 2441.51],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes17",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10054.27, 2439.94],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes18",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10056.46, 2438.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes19",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10058.66, 2436.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes20",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10060.86, 2435.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes21",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10039.63, 2447.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes22",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10041.83, 2445.75],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes23",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10044.02, 2444.18],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes24",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10046.22, 2442.62],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes25",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10048.42, 2441.05],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes26",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10050.61, 2439.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes27",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10052.81, 2437.91],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes28",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10055.01, 2436.34],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes29",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10057.21, 2434.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes30",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10059.4, 2433.2],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes31",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10038.18, 2445.29],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes32",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10040.37, 2443.72],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes33",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10042.57, 2442.15],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes34",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10044.77, 2440.58],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes35",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10046.96, 2439.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes36",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10049.16, 2437.44],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes37",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10051.36, 2435.87],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes38",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10053.56, 2434.3],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes39",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10055.75, 2432.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes40",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10057.95, 2431.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes41",
+      "name": "the empty robe pole",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobePole",
+      "size": [1.6, 0.6, 2.4],
+      "near": [10036.72, 2443.25],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes42",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10038.92, 2441.69],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes43",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10041.12, 2440.12],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes44",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10043.31, 2438.55],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes45",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10045.51, 2436.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes46",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10047.71, 2435.41],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes47",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10049.91, 2433.84],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes48",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10052.1, 2432.27],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes49",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10054.3, 2430.7],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes50",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10056.5, 2429.13],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes51",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10035.27, 2441.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes52",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10037.47, 2439.65],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes53",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10039.66, 2438.08],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes54",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10041.86, 2436.51],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes55",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10044.06, 2434.94],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes56",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10046.26, 2433.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes57",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10048.45, 2431.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes58",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10050.65, 2430.24],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes59",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10052.85, 2428.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes60",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10055.04, 2427.1],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes61",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10033.82, 2439.19],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes62",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10036.01, 2437.62],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes63",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10038.21, 2436.05],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes64",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10040.41, 2434.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes65",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10042.61, 2432.91],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes66",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10044.8, 2431.34],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes67",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10047.0, 2429.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes68",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10049.2, 2428.2],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes69",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10051.39, 2426.63],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes70",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10053.59, 2425.06],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes71",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10032.36, 2437.15],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes72",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10034.56, 2435.58],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes73",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10036.76, 2434.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes74",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10038.96, 2432.44],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes75",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10041.15, 2430.87],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes76",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10043.35, 2429.31],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes77",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10045.55, 2427.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes78",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10047.74, 2426.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes79",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10049.94, 2424.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes80",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10052.14, 2423.03],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes81",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10030.91, 2435.12],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes82",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10033.11, 2433.55],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes83",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10035.31, 2431.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes84",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10037.5, 2430.41],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes85",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10039.7, 2428.84],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes86",
+      "name": "the empty robe a",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeA",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10041.9, 2427.27],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes87",
+      "name": "the empty robe b",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeB",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10044.09, 2425.7],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes88",
+      "name": "the empty robe c",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeC",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10046.29, 2424.13],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes89",
+      "name": "the empty robe d",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeD",
+      "size": [0.7, 0.5, 2.4],
+      "near": [10048.49, 2422.56],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes90",
+      "name": "the empty robe e",
+      "of": "fieldOfEmptyRobes",
+      "model": "emptyRobeE",
+      "size": [0.7, 0.5, 1.9],
+      "near": [10050.68, 2420.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5
+     },
+     {
+      "id": "fieldOfEmptyRobes91",
+      "name": "the robe mender bench",
+      "of": "fieldOfEmptyRobes",
+      "model": "robeMenderBench",
+      "size": [1.7, 0.7, 1.4],
+      "near": [10020.38, 2442.86],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 135.5
      }
     ]
    },
@@ -4013,8 +5462,8 @@
        {
         "hours": [5.5, 21.5],
         "walk": [
-         [10036.0, 2426.0],
-         [10019.5, 2415.0]
+         [10023.0, 2442.5],
+         [10016.5, 2410.0]
         ],
         "does": "walks"
        },
@@ -4028,66 +5477,66 @@
     ],
     "things": {
      "rows": {
-      "at": [10027.03, 2433.73],
+      "at": [10028.09, 2434.79],
       "reach": 2.2
      },
      "bench": {
-      "at": [10036.13, 2427.66],
+      "at": [10036.76, 2432.62],
       "reach": 2.2,
-      "facing": 316
+      "facing": 263
      }
     },
     "marks": {
      "robe1": {
-      "at": [10004.8, 2457.8],
-      "reach": 2.2
-     },
-     "robe2": {
-      "at": [10057.8, 2459.2],
-      "reach": 2.2
-     },
-     "robe3": {
-      "at": [10059.2, 2406.2],
-      "reach": 2.2
-     },
-     "robe4": {
-      "at": [10006.2, 2404.8],
-      "reach": 2.2
-     },
-     "hem1": {
-      "at": [10068.6, 2423.8],
-      "reach": 2.2
-     },
-     "hem2": {
-      "at": [10043.2, 2396.2],
-      "reach": 2.2
-     },
-     "hem3": {
-      "at": [10006.6, 2410.4],
-      "reach": 2.2
-     },
-     "hem4": {
-      "at": [9995.4, 2440.2],
-      "reach": 2.2
-     },
-     "hem5": {
-      "at": [10020.8, 2467.8],
-      "reach": 2.2
-     },
-     "pole": {
-      "at": [10057.4, 2465.6],
-      "reach": 2.2
-     },
-     "ledge1": {
       "at": [10034.5, 2469.4],
       "reach": 2.2
      },
+     "robe2": {
+      "at": [10069.4, 2429.5],
+      "reach": 2.2
+     },
+     "robe3": {
+      "at": [10029.5, 2394.6],
+      "reach": 2.2
+     },
+     "robe4": {
+      "at": [9994.6, 2434.5],
+      "reach": 2.2
+     },
+     "hem1": {
+      "at": [9999.7, 2434.9],
+      "reach": 2.2
+     },
+     "hem2": {
+      "at": [10013.2, 2464.4],
+      "reach": 2.2
+     },
+     "hem3": {
+      "at": [10050.7, 2464.5],
+      "reach": 2.2
+     },
+     "hem4": {
+      "at": [10069.5, 2435.1],
+      "reach": 2.2
+     },
+     "hem5": {
+      "at": [10050.8, 2399.6],
+      "reach": 2.2
+     },
+     "pole": {
+      "at": [10013.3, 2399.5],
+      "reach": 2.2
+     },
+     "ledge1": {
+      "at": [10005.2, 2405.8],
+      "reach": 2.2
+     },
      "ledge2": {
-      "at": [10063.2, 2411.1],
+      "at": [10022.7, 2468.3],
       "reach": 2.2
      },
      "him": {
-      "at": [9998.4, 2415.4],
+      "at": [10068.1, 2421.9],
       "reach": 2.2
      }
     },
@@ -4095,8 +5544,8 @@
     "changed": [
      {
       "id": "blueRobe",
-      "model": "bannerBlue",
-      "at": [10019.17, 2444.67],
+      "model": "emptyRobeBlue",
+      "at": [10017.67, 2445.1],
       "facing": 216
      }
     ]
@@ -4104,21 +5553,19 @@
   },
   "stairThatGoesDown": {
    "name": "The Stair That Goes Down",
-   "status": "flagged",
+   "status": "clean",
    "shape": "lone",
    "at": [10640, 3000],
-   "reach": 20,
+   "reach": 24,
    "needsReach": 24,
    "slope": 0.22,
    "falls": 8.2,
    "wayIn": 36,
    "near": "quSilkCourt 390 m",
-   "flags": [
-    "reach must be 24 (it is 20)"
-   ],
+   "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: brooms (Three brooms), first (The first step down), tablet (The tablet on the landing), landing (The landing)",
+    "things with nothing at their spot to be seen: first (The first step down), tablet (The tablet on the landing), landing (The landing)",
     "marks with no thing to be at, set by the script: look, names, part1, part2, part3, part4, pole, string, twigs"
    ],
    "wrong": [],
@@ -4143,7 +5590,15 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 132.2
+      "facing": 132.2,
+      "about": [
+       {
+        "what": "threeBrooms",
+        "at": [1.6, 3.53],
+        "turn": 359.8,
+        "up": 0.8
+       }
+      ]
      },
      {
       "id": "stairThatGoesDown1",
@@ -4180,8 +5635,9 @@
     "people": [],
     "things": {
      "brooms": {
-      "at": [10643.87, 2993.83],
-      "reach": 2.2
+      "at": [10639.62, 2999.18],
+      "reach": 2.2,
+      "on": "threeBrooms#1"
      },
      "first": {
       "at": [10635.94, 2995.39],
@@ -4357,16 +5813,15 @@
    "status": "clean",
    "shape": "street",
    "at": [7728, 1568],
-   "reach": 80,
-   "needsReach": 80,
+   "reach": 103,
+   "needsReach": 103,
    "slope": 0.03,
    "falls": 4.8,
    "wayIn": 90,
    "near": "oldCloudsaddle 470 m",
    "flags": [],
    "unity": [
-    "marks with no thing to be at, set by the script: back, bag, basket, book, front, kang, ramstone, top, winch",
-    "not built yet, sizes guessed: goodsRope"
+    "marks with no thing to be at, set by the script: back, bag, basket, book, front, kang, ramstone, top, winch"
    ],
    "wrong": [],
    "entries": {
@@ -4410,7 +5865,14 @@
       "on": "level",
       "exact": true,
       "facing": 0.0,
-      "room": "main"
+      "room": "main",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [-4.55, -5.35],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "undercliff1",
@@ -4424,14 +5886,7 @@
       "on": "level",
       "exact": true,
       "facing": 0.0,
-      "room": "house2",
-      "about": [
-       {
-        "what": "goodsStove",
-        "at": [0.02, -5.0],
-        "turn": 0.0
-       }
-      ]
+      "room": "house2"
      },
      {
       "id": "undercliff2",
@@ -4765,26 +6220,55 @@
      },
      {
       "id": "undercliff26",
-      "name": "a roadside shrine",
+      "name": "the goods pylon",
       "of": "undercliff",
-      "model": "roadShrine",
-      "size": [2.2, 2.2, 2.8],
-      "near": [7715.18, 1534.43],
+      "model": "goodsPylon",
+      "size": [4.2, 3.4, 8.2],
+      "near": [7714.53, 1533.77],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 10.0
-     }
-    ],
-    "waiting": [
+     },
      {
-      "model": "goodsRope",
-      "what": "the goods rope",
-      "size": [5, 5, 12],
-      "near": [7694.31, 1554.42],
-      "facing": 90.0,
-      "on": "ground"
+      "id": "undercliff27",
+      "name": "a roadside shrine",
+      "of": "undercliff",
+      "model": "roadShrine",
+      "size": [2.2, 2.2, 2.8],
+      "near": [7710.13, 1595.52],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 147.0
+     },
+     {
+      "id": "undercliff28",
+      "name": "the goods station",
+      "of": "undercliff",
+      "model": "goodsStation",
+      "size": [11.5, 7.5, 7.4],
+      "near": [7771.8, 1524.12],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 75.0
+     },
+     {
+      "id": "undercliff29",
+      "name": "the goods station",
+      "of": "undercliff",
+      "model": "goodsStation",
+      "size": [11.5, 7.5, 7.4],
+      "near": [7817.84, 1540.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 255.0
      }
     ]
    },
@@ -4867,7 +6351,7 @@
        },
        {
         "hours": [17.3, 21.5],
-        "at": [7705.04, 1558.0],
+        "at": [7698.49, 1557.55],
         "facing": 180,
         "does": "works"
        },
@@ -4891,7 +6375,7 @@
        },
        {
         "hours": [17.0, 21.5],
-        "at": [7704.01, 1558.0],
+        "at": [7697.45, 1557.55],
         "facing": 144,
         "does": "sits"
        },
@@ -5022,8 +6506,8 @@
        {
         "hours": [17.3, 21.5],
         "walk": [
-         [7705.0, 1566.0],
-         [7717.0, 1566.0]
+         [7717.0, 1566.0],
+         [7729.5, 1566.0]
         ],
         "does": "walks"
        },
@@ -5037,35 +6521,35 @@
     ],
     "things": {
      "rope": {
-      "at": [7697.71, 1554.42],
+      "at": [7714.98, 1536.33],
       "reach": 2.2,
-      "on": "goodsRope#1"
+      "on": "goodsPylon#1"
      },
      "shrine": {
-      "at": [7715.53, 1536.4],
+      "at": [7711.22, 1593.85],
       "reach": 2.2,
       "on": "roadShrine#1"
      }
     },
     "marks": {
      "bag": {
-      "at": [7711.8, 1531.4],
+      "at": [7717.9, 1532.3],
       "reach": 2.2
      },
      "basket": {
-      "at": [7691.4, 1584.2],
+      "at": [7689.3, 1581.1],
       "reach": 2.2
      },
      "top": {
-      "at": [7744.2, 1604.6],
+      "at": [7740.7, 1605.2],
       "reach": 2.2
      },
      "ramstone": {
-      "at": [7764.6, 1551.8],
+      "at": [7766.7, 1557.9],
       "reach": 2.2
      },
      "front": {
-      "at": [7769.1, 1547.3],
+      "at": [7688.0, 1569.7],
       "reach": 2.2
      },
      "middle": {
@@ -5073,19 +6557,19 @@
       "reach": 1.8
      },
      "back": {
-      "at": [7728.0, 1606.4],
+      "at": [7746.5, 1532.5],
       "reach": 2.2
      },
      "book": {
-      "at": [7691.7, 1590.7],
+      "at": [7710.3, 1532.1],
       "reach": 2.2
      },
      "winch": {
-      "at": [7760.7, 1591.1],
+      "at": [7705.8, 1601.3],
       "reach": 2.2
      },
      "kang": {
-      "at": [7731.7, 1531.2],
+      "at": [7767.9, 1570.6],
       "reach": 2.2
      }
     },
@@ -5111,8 +6595,8 @@
      {
       "look": "porter",
       "hours": [6.5, 19.1],
-      "at": [7697.76, 1555.42],
-      "facing": 254,
+      "at": [7775.55, 1527.01],
+      "facing": 255,
       "does": "works"
      },
      {
@@ -5195,49 +6679,83 @@
      {
       "look": "townsman",
       "hours": [5.5, 19.1],
-      "at": [7697.76, 1556.52],
-      "facing": 239,
+      "at": [7775.13, 1528.56],
+      "facing": 236,
       "does": "works"
      },
      {
       "look": "townsman",
       "hours": [6.0, 19.9],
       "walk": [
-       [7694.0, 1570.0],
-       [7706.0, 1570.0]
+       [7706.0, 1570.0],
+       [7717.0, 1570.0]
       ],
       "does": "walks"
      },
      {
       "look": "stallholder",
       "hours": [6.5, 17.5],
-      "at": [7730.65, 1618.86],
-      "facing": 270,
+      "at": [7722.95, 1564.46],
+      "facing": 55,
       "does": "stands"
      },
      {
       "look": "childGirl",
       "hours": [7.0, 18.3],
-      "at": [7722.95, 1564.46],
-      "facing": 55,
+      "at": [7732.26, 1575.27],
+      "facing": 210,
       "does": "stands"
      }
     ],
     "rides": [
      {
-      "id": "lift",
-      "kind": "lift",
+      "id": "cable",
+      "kind": "cable",
       "name": "Stand on the goods rope’s board",
+      "car": "goodsRopeCar",
       "line": [
-       [7666.0, 1533.5],
-       [7665.01, 1533.76],
-       [7633.16, 1542.3]
+       [7775.5, 1527.0],
+       [7785.16, 1529.59],
+       [7794.82, 1532.18],
+       [7804.48, 1534.76],
+       [7814.14, 1537.35]
       ],
-      "up": [0, 9.8, 0],
-      "seconds": 23.6,
+      "up": [
+       0,
+       3.0,
+       4.3,
+       4.3,
+       0
+      ],
+      "seconds": 15.4,
       "back": true
      }
-    ]
+    ],
+    "events": {
+     "ropeWalk": {
+      "changed": [
+       {
+        "id": "walkFlag",
+        "model": "bannerRed",
+        "at": [7712.39, 1537.4],
+        "facing": 112
+       },
+       {
+        "id": "walkSacks",
+        "model": "goodsCartSacks",
+        "at": [7713.68, 1538.81],
+        "facing": 152
+       }
+      ],
+      "things": {
+       "ropeRun": {
+        "at": [7714.88, 1538.63],
+        "facing": 177,
+        "reach": 2.2
+       }
+      }
+     }
+    }
    }
   },
   "sunkenStream": {
@@ -5249,25 +6767,27 @@
    "needsReach": 60,
    "slope": 0.01,
    "falls": 0.4,
-   "wayIn": 98,
+   "wayIn": 107,
    "near": "nineGaps 489 m",
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: bank (The hole under the bank), shelf (The dry shelf)",
-    "marks with no thing to be at, set by the script: bend1, bend2, bend3, fourth",
-    "not built yet, sizes guessed: caveMouth"
+    "things with nothing at their spot to be seen: bank (The hole under the bank)"
    ],
    "wrong": [],
    "entries": {
-    "waiting": [
+    "places": [
      {
+      "id": "sunkenStream",
+      "name": "The Sunken Stream",
       "model": "caveMouth",
-      "what": "the way down",
-      "size": [8, 6, 5],
-      "near": [6421.06, 1856.82],
-      "facing": 97.9,
-      "on": "ground"
+      "size": [9.3, 7.5, 5.0],
+      "near": [6422.49, 1857.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 107.1
      }
     ]
    },
@@ -5282,15 +6802,8 @@
       "look": "fisherman",
       "day": [
        {
-        "hours": [5.5, 17.0],
-        "at": [6424.32, 1856.35],
-        "facing": 97,
-        "does": "stands"
-       },
-       {
-        "hours": [17.0, 21.5],
-        "at": [6430.51, 1858.66],
-        "facing": 233,
+        "hours": [0, 24],
+        "inside": "sunkenStream",
         "does": "stands"
        }
       ]
@@ -5298,55 +6811,41 @@
     ],
     "things": {
      "bank": {
-      "at": [6426.34, 1851.25],
+      "at": [6425.59, 1851.41],
       "reach": 2.2
      },
      "shelf": {
-      "at": [6424.24, 1860.92],
-      "reach": 2.2,
-      "facing": 151
+      "inside": "sunkenStream"
      }
     },
     "marks": {
      "bank": {
-      "at": [6426.34, 1851.25],
+      "at": [6425.59, 1851.41],
       "reach": 2.2,
       "leave": 12,
-      "facing": 8
+      "facing": 17
      },
      "bend1": {
-      "at": [6423.93, 1863.34],
-      "reach": 1.8
+      "inside": "sunkenStream"
      },
      "bend2": {
-      "at": [6434.34, 1859.07],
-      "reach": 1.8
+      "inside": "sunkenStream"
      },
      "bend3": {
-      "at": [6430.07, 1848.66],
-      "reach": 1.8
+      "inside": "sunkenStream"
      },
      "fourth": {
-      "at": [6426.83, 1861.82],
-      "reach": 1.8,
-      "leave": 12,
-      "facing": 178
+      "inside": "sunkenStream",
+      "leave": 12
      },
      "loud": {
-      "at": [6426.83, 1861.82],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 178
+      "inside": "sunkenStream"
      },
      "grey": {
-      "at": [6426.83, 1861.82],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 178
+      "inside": "sunkenStream"
      },
      "shelf": {
-      "at": [6424.24, 1860.92],
-      "reach": 2.2
+      "inside": "sunkenStream"
      }
     },
     "crowd": []
@@ -5365,11 +6864,27 @@
    "near": "townSaddlefields 277 m, shop 14 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: sticks (A barrel full of walking sticks)",
-    "marks with no thing to be at, set by the script: climb, down, forty, found, last, read"
+    "marks with no thing to be at, set by the script: climb, down, forty, found, last, read",
+    "its chief thing is a prop (walkingSticks) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
-   "entries": {},
+   "entries": {
+    "places": [
+     {
+      "id": "townCloudsaddle0",
+      "name": "the walking sticks",
+      "of": "townCloudsaddle",
+      "model": "walkingSticks",
+      "size": [0.6, 0.6, 2.0],
+      "near": [8460.14, 2945.66],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 130.5
+     }
+    ]
+   },
    "run": {
     "spot": "cloudpiercer:townCloudsaddle",
     "land": "cloudpiercer",
@@ -5416,33 +6931,34 @@
     ],
     "things": {
      "sticks": {
-      "at": [8481.48, 2901.35],
-      "reach": 2.2
+      "at": [8461.05, 2944.88],
+      "reach": 2.2,
+      "on": "walkingSticks#1"
      }
     },
     "marks": {
      "forty": {
-      "at": [8404.29, 2956.7],
+      "at": [8516.39, 2974.07],
       "reach": 1.8
      },
      "found": {
-      "at": [8522.35, 2926.09],
+      "at": [8412.41, 2911.97],
       "reach": 1.8
      },
      "climb": {
-      "at": [8534.96, 2987.55],
+      "at": [8420.83, 2999.97],
       "reach": 1.8
      },
      "last": {
-      "at": [8509.93, 2871.46],
+      "at": [8531.02, 2993.15],
       "reach": 1.8
      },
      "read": {
-      "at": [8396.0, 2895.24],
+      "at": [8515.53, 2875.4],
       "reach": 1.8
      },
      "down": {
-      "at": [8425.42, 3003.13],
+      "at": [8397.78, 2890.89],
       "reach": 1.8
      }
     },

@@ -8,203 +8,174 @@
    "status": "flagged",
    "shape": "court",
    "at": [6690, -1595],
-   "reach": 46,
-   "needsReach": 131,
+   "reach": 84,
+   "needsReach": 84,
    "slope": 0.09,
    "falls": 5.8,
    "wayIn": 254,
    "near": "pillTesting 198 m, sectPavilion 77 m",
    "flags": [
-    "reach must be 131 (it is 46)"
+    "steep: the ground falls 5 m under the sleeping hall, so it is cut deep into the hill"
    ],
    "unity": [
     "things with nothing at their spot to be seen: failed (The library of failed recipes)",
-    "marks with no thing to be at, set by the script: bed1, bed2, bed3, bed4, bed5",
-    "not built yet, sizes guessed: furnaceRow, glassBeds"
+    "marks with no thing to be at, set by the script: bed1, bed2, bed3, bed4, bed5"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [6732.03, -1637.39],
-      "radius": 6.4,
-      "level": 24.9,
+      "at": [6672.41, -1584.51],
+      "radius": 6.6,
+      "level": 30.7,
+      "ease": 4.9,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6691.03, -1563.38],
+      "radius": 6.6,
+      "level": 30.3,
       "ease": 3.0,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6674.64, -1535.68],
-      "radius": 6.4,
-      "level": 36.0,
-      "ease": 4.8,
+      "at": [6663.88, -1524.13],
+      "radius": 9.2,
+      "level": 39.5,
+      "ease": 8.8,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6739.26, -1479.56],
-      "radius": 6.4,
-      "level": 31.3,
+      "at": [6730.75, -1628.2],
+      "radius": 9.2,
+      "level": 25.0,
+      "ease": 3.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6724.38, -1527.23],
+      "radius": 9.2,
+      "level": 30.4,
+      "ease": 6.7,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6697.6, -1624.54],
+      "radius": 8.7,
+      "level": 26.7,
+      "ease": 3.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6691.32, -1611.75],
+      "radius": 10.5,
+      "level": 27.5,
+      "ease": 3.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6677.32, -1617.34],
+      "radius": 10.5,
+      "level": 28.1,
+      "ease": 3.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6684.06, -1579.48],
+      "radius": 10.5,
+      "level": 30.3,
+      "ease": 3.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6694.61, -1529.9],
+      "radius": 13.1,
+      "level": 34.5,
+      "ease": 9.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6721.93, -1658.82],
+      "radius": 13.1,
+      "level": 22.9,
+      "ease": 4.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6680.42, -1525.84],
+      "radius": 13.1,
+      "level": 37.1,
+      "ease": 12.8,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6707.98, -1657.47],
+      "radius": 13.1,
+      "level": 23.7,
+      "ease": 4.9,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6712.66, -1569.83],
+      "radius": 11.7,
+      "level": 29.3,
       "ease": 3.4,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6748.4, -1601.11],
-      "radius": 6.7,
-      "level": 25.4,
-      "ease": 3.5,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6756.96, -1551.2],
-      "radius": 6.7,
-      "level": 25.8,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6697.02, -1559.53],
-      "radius": 6.3,
-      "level": 30.3,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6708.62, -1615.9],
-      "radius": 6.3,
-      "level": 26.3,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6721.86, -1525.19],
-      "radius": 9.2,
-      "level": 31.2,
-      "ease": 8.2,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6739.1, -1624.65],
-      "radius": 9.2,
-      "level": 25.1,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6732.79, -1530.81],
-      "radius": 9.2,
-      "level": 29.6,
-      "ease": 6.2,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6693.03, -1614.77],
-      "radius": 10.5,
-      "level": 27.2,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6678.44, -1619.62],
-      "radius": 10.5,
-      "level": 28.1,
-      "ease": 3.5,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6681.73, -1577.27],
-      "radius": 10.5,
-      "level": 30.3,
-      "ease": 3.1,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6696.92, -1533.34],
-      "radius": 13.1,
-      "level": 34.1,
-      "ease": 9.4,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6728.43, -1656.13],
-      "radius": 13.1,
-      "level": 22.5,
-      "ease": 5.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6683.52, -1530.12],
-      "radius": 13.1,
-      "level": 36.6,
-      "ease": 11.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6714.59, -1653.95],
-      "radius": 13.1,
-      "level": 23.7,
-      "ease": 5.8,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6710.05, -1566.79],
-      "radius": 11.7,
-      "level": 29.5,
-      "ease": 3.0,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6721.74, -1608.3],
+      "at": [6722.13, -1608.54],
       "radius": 11.7,
       "level": 26.4,
       "ease": 3.0,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6743.99, -1642.98],
+      "at": [6735.73, -1644.98],
       "radius": 11.9,
+      "level": 24.2,
+      "ease": 5.6,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6743.16, -1546.68],
+      "radius": 14.3,
+      "level": 27.3,
+      "ease": 6.0,
+      "why": "a level floor at The Pill Terraces"
+     },
+     {
+      "at": [6759.29, -1612.11],
+      "radius": 14.3,
       "level": 24.3,
-      "ease": 5.9,
+      "ease": 4.3,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6741.67, -1549.85],
+      "at": [6726.55, -1548.51],
       "radius": 14.3,
-      "level": 27.2,
-      "ease": 5.5,
+      "level": 28.7,
+      "ease": 7.2,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6762.04, -1604.97],
+      "at": [6744.79, -1621.3],
       "radius": 14.3,
-      "level": 24.0,
-      "ease": 6.2,
+      "level": 25.0,
+      "ease": 4.0,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6724.43, -1550.72],
+      "at": [6707.08, -1526.85],
       "radius": 14.3,
-      "level": 29.1,
-      "ease": 7.0,
+      "level": 33.6,
+      "ease": 10.8,
       "why": "a level floor at The Pill Terraces"
      },
      {
-      "at": [6749.87, -1619.9],
-      "radius": 14.3,
-      "level": 24.5,
-      "ease": 3.3,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6709.25, -1526.85],
-      "radius": 14.3,
-      "level": 33.3,
-      "ease": 11.6,
-      "why": "a level floor at The Pill Terraces"
-     },
-     {
-      "at": [6758.8, -1575.12],
+      "at": [6752.3, -1577.7],
       "radius": 20.4,
-      "level": 25.5,
-      "ease": 9.2,
+      "level": 25.8,
+      "ease": 8.6,
       "why": "a level floor at The Pill Terraces"
      }
     ],
@@ -214,7 +185,7 @@
       "name": "The Pill Terraces",
       "model": "pillCourt",
       "size": [32.0, 21.0, 3.0],
-      "near": [6758.8, -1575.12],
+      "near": [6752.3, -1577.7],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -227,7 +198,7 @@
       "of": "pillTerraces",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [6710.05, -1566.79],
+      "near": [6712.66, -1569.83],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -241,7 +212,7 @@
       "of": "pillTerraces",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [6721.74, -1608.3],
+      "near": [6722.13, -1608.54],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -251,7 +222,12 @@
       "about": [
        {
         "what": "plantingBed",
-        "at": [-13.74, 6.98],
+        "at": [7.87, 9.5],
+        "turn": 335.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [-12.19, 7.49],
         "turn": 335.0
        }
       ]
@@ -262,13 +238,25 @@
       "of": "pillTerraces",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [6697.02, -1559.53],
+      "near": [6702.87, -1559.27],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 164.5,
-      "room": "house3"
+      "room": "house3",
+      "about": [
+       {
+        "what": "glassBedFrame",
+        "at": [-10.81, -1.31],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-10.81, -1.31],
+        "turn": 90.0
+       }
+      ]
      },
      {
       "id": "pillTerraces4",
@@ -276,7 +264,7 @@
       "of": "pillTerraces",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [6716.67, -1622.35],
+      "near": [6715.34, -1622.62],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -286,37 +274,22 @@
       "about": [
        {
         "what": "plantingBed",
-        "at": [6.57, -7.61],
+        "at": [6.01, -9.0],
         "turn": 335.0
        },
        {
         "what": "plantingBed",
-        "at": [13.31, -9.14],
+        "at": [-1.3, -6.48],
         "turn": 335.0
        },
        {
         "what": "plantingBed",
-        "at": [1.46, -6.59],
+        "at": [6.83, -5.68],
         "turn": 335.0
        },
        {
         "what": "plantingBed",
-        "at": [-8.6, -0.98],
-        "turn": 335.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [8.31, -2.12],
-        "turn": 335.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [13.95, -5.71],
-        "turn": 335.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [19.39, -9.2],
+        "at": [-8.15, 0.8],
         "turn": 335.0
        }
       ]
@@ -327,13 +300,45 @@
       "of": "pillTerraces",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [6694.86, -1570.63],
+      "near": [6697.36, -1570.95],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 164.5,
-      "room": "house5"
+      "room": "house5",
+      "about": [
+       {
+        "what": "glassBedFrame",
+        "at": [-5.78, -11.09],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-5.78, -11.09],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedFrame",
+        "at": [-2.38, -6.89],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-2.38, -6.89],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedFrame",
+        "at": [-5.78, -6.89],
+        "turn": 90.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-5.78, -6.89],
+        "turn": 90.0
+       }
+      ]
      },
      {
       "id": "pillTerraces6",
@@ -341,7 +346,7 @@
       "of": "pillTerraces",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [6708.62, -1615.9],
+      "near": [6708.57, -1613.71],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -351,22 +356,12 @@
       "about": [
        {
         "what": "plantingBed",
-        "at": [7.41, -8.9],
+        "at": [4.77, 7.14],
         "turn": 335.0
        },
        {
         "what": "plantingBed",
-        "at": [-0.47, 9.06],
-        "turn": 335.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [2.45, -6.73],
-        "turn": 335.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [7.6, -4.91],
+        "at": [-0.37, 9.43],
         "turn": 335.0
        }
       ]
@@ -377,7 +372,7 @@
       "of": "pillTerraces",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [6741.67, -1549.85],
+      "near": [6743.16, -1546.68],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -390,7 +385,7 @@
       "of": "pillTerraces",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [6762.04, -1604.97],
+      "near": [6759.29, -1612.11],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -403,7 +398,7 @@
       "of": "pillTerraces",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [6724.43, -1550.72],
+      "near": [6726.55, -1548.51],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -416,7 +411,7 @@
       "of": "pillTerraces",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [6749.87, -1619.9],
+      "near": [6744.79, -1621.3],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -429,7 +424,7 @@
       "of": "pillTerraces",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [6709.25, -1526.85],
+      "near": [6707.08, -1526.85],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -442,13 +437,30 @@
       "of": "pillTerraces",
       "model": "scriptureTower",
       "size": [16.0, 14.0, 15.1],
-      "near": [6743.99, -1642.98],
+      "near": [6735.73, -1644.98],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 254.5,
-      "room": "house7"
+      "room": "house7",
+      "about": [
+       {
+        "what": "plantingBed",
+        "at": [-5.48, 12.53],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [-4.03, -11.93],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [0.91, -11.0],
+        "turn": 65.0
+       }
+      ]
      },
      {
       "id": "pillTerraces13",
@@ -456,7 +468,7 @@
       "of": "pillTerraces",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6696.92, -1533.34],
+      "near": [6694.61, -1529.9],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -470,20 +482,13 @@
       "of": "pillTerraces",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6728.43, -1656.13],
+      "near": [6721.93, -1658.82],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 254.5,
-      "room": "house9",
-      "about": [
-       {
-        "what": "plantingBed",
-        "at": [-15.26, -1.57],
-        "turn": 65.0
-       }
-      ]
+      "room": "house9"
      },
      {
       "id": "pillTerraces15",
@@ -491,7 +496,7 @@
       "of": "pillTerraces",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6683.52, -1530.12],
+      "near": [6680.42, -1525.84],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -505,7 +510,7 @@
       "of": "pillTerraces",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6714.59, -1653.95],
+      "near": [6707.98, -1657.47],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -519,7 +524,7 @@
       "of": "pillTerraces",
       "model": "pillWay",
       "size": [15.0, 5.0, 1.0],
-      "near": [6721.86, -1525.19],
+      "near": [6663.88, -1524.13],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -532,7 +537,7 @@
       "of": "pillTerraces",
       "model": "pillWay",
       "size": [15.0, 5.0, 1.0],
-      "near": [6739.1, -1624.65],
+      "near": [6730.75, -1628.2],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -545,7 +550,7 @@
       "of": "pillTerraces",
       "model": "pillWay",
       "size": [15.0, 5.0, 1.0],
-      "near": [6732.79, -1530.81],
+      "near": [6724.38, -1527.23],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -558,39 +563,12 @@
       "of": "pillTerraces",
       "model": "alchemyFurnace",
       "size": [13.0, 13.0, 8.1],
-      "near": [6693.03, -1614.77],
+      "near": [6691.32, -1611.75],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 254.5,
-      "about": [
-       {
-        "what": "plantingBed",
-        "at": [18.27, -0.05],
-        "turn": 65.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [12.85, -0.86],
-        "turn": 65.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [16.02, 3.74],
-        "turn": 65.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [13.43, 6.73],
-        "turn": 65.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [10.67, 2.54],
-        "turn": 65.0
-       }
-      ]
+      "facing": 254.5
      },
      {
       "id": "pillTerraces21",
@@ -598,7 +576,75 @@
       "of": "pillTerraces",
       "model": "alchemyFurnace",
       "size": [13.0, 13.0, 8.1],
-      "near": [6678.44, -1619.62],
+      "near": [6677.32, -1617.34],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 254.5
+     },
+     {
+      "id": "pillTerraces22",
+      "name": "the furnace",
+      "of": "pillTerraces",
+      "model": "alchemyFurnace",
+      "size": [13.0, 13.0, 8.1],
+      "near": [6684.06, -1579.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 254.5,
+      "about": [
+       {
+        "what": "glassBedFrame",
+        "at": [-0.37, 10.87],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-0.37, 10.87],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedFrame",
+        "at": [-0.37, 14.27],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [-0.37, 14.27],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedFrame",
+        "at": [3.83, 10.87],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [3.83, 10.87],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedFrame",
+        "at": [3.83, 14.27],
+        "turn": 0.0
+       },
+       {
+        "what": "glassBedPanes",
+        "at": [3.83, 14.27],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "pillTerraces23",
+      "name": "the pill furnace row",
+      "of": "pillTerraces",
+      "model": "pillFurnaceRow",
+      "size": [8.8, 2.0, 1.5],
+      "near": [6693.64, -1625.98],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -607,78 +653,93 @@
       "about": [
        {
         "what": "plantingBed",
-        "at": [21.27, -8.06],
+        "at": [11.09, 5.23],
         "turn": 65.0
        },
        {
         "what": "plantingBed",
-        "at": [10.44, -4.8],
+        "at": [8.5, 0.41],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [8.28, 7.36],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [3.31, 6.63],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [4.09, 12.86],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [-1.43, 6.78],
+        "turn": 65.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [5.97, 17.65],
         "turn": 65.0
        }
       ]
      },
      {
-      "id": "pillTerraces22",
-      "name": "the furnace",
+      "id": "pillTerraces24",
+      "name": "the pill furnace row",
       "of": "pillTerraces",
-      "model": "alchemyFurnace",
-      "size": [13.0, 13.0, 8.1],
-      "near": [6681.73, -1577.27],
+      "model": "pillFurnaceRow",
+      "size": [8.8, 2.0, 1.5],
+      "near": [6696.34, -1625.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 254.5,
+      "about": [
+       {
+        "what": "plantingBed",
+        "at": [11.75, 0.6],
+        "turn": 65.0
+       }
+      ]
+     },
+     {
+      "id": "pillTerraces25",
+      "name": "the pill furnace row",
+      "of": "pillTerraces",
+      "model": "pillFurnaceRow",
+      "size": [8.8, 2.0, 1.5],
+      "near": [6699.03, -1624.48],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 254.5
-     }
-    ],
-    "waiting": [
-     {
-      "model": "glassBeds",
-      "what": "beds under glass",
-      "size": [10, 4, 3],
-      "near": [6748.4, -1601.11],
-      "facing": 254.5,
-      "on": "ground"
      },
      {
-      "model": "glassBeds",
-      "what": "beds under glass",
-      "size": [10, 4, 3],
-      "near": [6756.96, -1551.2],
+      "id": "pillTerraces26",
+      "name": "the pill furnace row",
+      "of": "pillTerraces",
+      "model": "pillFurnaceRow",
+      "size": [8.8, 2.0, 1.5],
+      "near": [6701.73, -1623.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 254.5,
-      "on": "ground"
-     },
-     {
-      "model": "furnaceRow",
-      "what": "a row of small furnaces",
-      "size": [10, 2, 2],
-      "near": [6732.03, -1637.39],
-      "facing": 254.5,
-      "on": "ground"
-     },
-     {
-      "model": "furnaceRow",
-      "what": "a row of small furnaces",
-      "size": [10, 2, 2],
-      "near": [6674.64, -1535.68],
-      "facing": 254.5,
-      "on": "ground"
-     },
-     {
-      "model": "furnaceRow",
-      "what": "a row of small furnaces",
-      "size": [10, 2, 2],
-      "near": [6724.61, -1631.96],
-      "facing": 254.5,
-      "on": "ground"
-     },
-     {
-      "model": "furnaceRow",
-      "what": "a row of small furnaces",
-      "size": [10, 2, 2],
-      "near": [6739.26, -1479.56],
-      "facing": 254.5,
-      "on": "ground"
+      "about": [
+       {
+        "what": "plantingBed",
+        "at": [10.89, -1.06],
+        "turn": 65.0
+       }
+      ]
      }
     ]
    },
@@ -686,17 +747,17 @@
     "spot": "emberWastes:pillTerraces",
     "land": "emberWastes",
     "rooms": {
-     "main": [6710.05, -1566.79],
-     "house2": [6721.74, -1608.3],
-     "house3": [6697.02, -1559.53],
-     "house4": [6716.67, -1622.35],
-     "house5": [6694.86, -1570.63],
-     "house6": [6708.62, -1615.9],
-     "house7": [6743.99, -1642.98],
-     "house8": [6696.92, -1533.34],
-     "house9": [6728.43, -1656.13],
-     "house10": [6683.52, -1530.12],
-     "house11": [6714.59, -1653.95]
+     "main": [6712.66, -1569.83],
+     "house2": [6722.13, -1608.54],
+     "house3": [6702.87, -1559.27],
+     "house4": [6715.34, -1622.62],
+     "house5": [6697.36, -1570.95],
+     "house6": [6708.57, -1613.71],
+     "house7": [6735.73, -1644.98],
+     "house8": [6694.61, -1529.9],
+     "house9": [6721.93, -1658.82],
+     "house10": [6680.42, -1525.84],
+     "house11": [6707.98, -1657.47]
     },
     "people": [
      {
@@ -808,7 +869,7 @@
        },
        {
         "hours": [17.8, 22],
-        "at": [6703.36, -1629.96],
+        "at": [6697.5, -1635.08],
         "facing": 139,
         "does": "works"
        },
@@ -846,40 +907,40 @@
     ],
     "things": {
      "failed": {
-      "at": [6688.54, -1575.75],
+      "at": [6691.51, -1579.98],
       "reach": 2.2
      },
      "furnaces": {
-      "at": [6685.9, -1616.75],
+      "at": [6691.72, -1626.18],
       "reach": 2.2,
-      "on": "alchemyFurnace#1",
+      "on": "@furnaces#1 pillFurnaceRow#1",
       "facing": 136
      },
      "beds": {
-      "at": [6745.61, -1601.89],
+      "at": [6708.69, -1631.92],
       "reach": 2.2,
-      "on": "glassBeds#1"
+      "on": "plantingBed#1"
      }
     },
     "marks": {
      "bed1": {
-      "at": [6730.95, -1597.74],
+      "at": [6681.4, -1554.09],
       "reach": 1.8
      },
      "bed2": {
-      "at": [6699.59, -1635.18],
+      "at": [6726.24, -1574.18],
       "reach": 1.8
      },
      "bed3": {
-      "at": [6654.27, -1616.7],
+      "at": [6721.0, -1623.04],
       "reach": 1.8
      },
      "bed4": {
-      "at": [6658.32, -1567.73],
+      "at": [6672.92, -1633.15],
       "reach": 1.8
      },
      "bed5": {
-      "at": [6706.15, -1556.45],
+      "at": [6648.44, -1590.54],
       "reach": 1.8
      }
     },
@@ -943,7 +1004,7 @@
      {
       "look": "discipleFemale",
       "hours": [7.0, 17.5],
-      "at": [6692.57, -1604.25],
+      "at": [6692.57, -1603.75],
       "facing": 254,
       "does": "drills"
      },
@@ -971,7 +1032,7 @@
      {
       "look": "discipleFemale",
       "hours": [6.5, 17.5],
-      "at": [6689.01, -1584.72],
+      "at": [6689.71, -1585.43],
       "facing": 254,
       "does": "drills"
      },
@@ -989,7 +1050,40 @@
       "facing": 89,
       "does": "stands"
      }
-    ]
+    ],
+    "events": {
+     "contestDay": {
+      "changed": [
+       {
+        "id": "contestRed",
+        "model": "bannerRed",
+        "at": [6691.88, -1628.97],
+        "facing": 357
+       },
+       {
+        "id": "contestOchre",
+        "model": "bannerOchre",
+        "at": [6708.78, -1634.72],
+        "facing": 358
+       }
+      ],
+      "people": [
+       {
+        "id": "mother",
+        "name": "The mother of furnace nineteen",
+        "look": "townswoman",
+        "day": [
+         {
+          "hours": [8, 18],
+          "at": [6690.15, -1624.5],
+          "facing": 137,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   },
   "emberVents": {
@@ -1008,8 +1102,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: vein (The mouth of the ember vein), stone (The flat stone between two vents), rules (The rent collector’s board)",
-    "marks with no thing to be at, set by the script: letter",
-    "changed, but no prop of the kit is that: boothFourSmoke, boothFourEmpty"
+    "marks with no thing to be at, set by the script: booth1, booth2, booth3, booth4, booth5, booth6, letter, wall"
    ],
    "wrong": [],
    "entries": {
@@ -1311,6 +1404,36 @@
      }
     },
     "marks": {
+     "booth1": {
+      "at": [5051.4, -179.2],
+      "reach": 2.2
+     },
+     "booth2": {
+      "at": [5083.1, -159.3],
+      "reach": 2.2
+     },
+     "booth3": {
+      "at": [5116.3, -176.8],
+      "reach": 2.2
+     },
+     "booth4": {
+      "at": [5117.7, -214.3],
+      "reach": 2.2
+     },
+     "booth5": {
+      "at": [5085.9, -234.2],
+      "reach": 2.2
+     },
+     "booth6": {
+      "at": [5052.8, -216.7],
+      "reach": 2.2
+     },
+     "wall": {
+      "at": [5050.5, -198.0],
+      "reach": 2.2,
+      "leave": 12,
+      "facing": 268
+     },
      "stone": {
       "at": [5086.62, -192.05],
       "reach": 2.2,
@@ -1345,7 +1468,7 @@
       "who": "wen"
      },
      "letter": {
-      "at": [5104.4, -228.5],
+      "at": [5048.8, -208.1],
       "reach": 2.2
      }
     },
@@ -1360,10 +1483,20 @@
     ],
     "changed": [
      {
-      "id": "boothFourSmoke"
+      "id": "boothFourSmoke",
+      "kind": "smoke",
+      "at": [5081.95, -188.61],
+      "up": 4.2,
+      "facing": 157,
+      "of": "wtDustCottage"
      },
      {
-      "id": "boothFourEmpty"
+      "id": "boothFourEmpty",
+      "kind": "gone",
+      "at": [5083.19, -191.56],
+      "up": 1.6,
+      "facing": 157,
+      "of": "wtDustCottage"
      }
     ]
    }
@@ -1373,29 +1506,35 @@
    "status": "flagged",
    "shape": "lone",
    "at": [5680, -1264],
-   "reach": 12,
-   "needsReach": 17,
-   "slope": 0.31,
-   "falls": 5.8,
-   "wayIn": 108,
+   "reach": 28,
+   "needsReach": 28,
+   "slope": 0.41,
+   "falls": 15.3,
+   "wayIn": 111,
    "near": "townEmberhook 605 m",
    "flags": [
-    "steep: the ground falls 6 m under the cinder gate old, so it is cut deep into the hill",
-    "reach must be 17 (it is 12)"
+    "steep: the ground falls 8 m under the cinder gate old, so it is cut deep into the hill",
+    "steep: the ground falls 15 m under the ember gate top, so it is cut deep into the hill"
    ],
    "unity": [
     "things with nothing at their spot to be seen: flow (The edge of the old flow)",
-    "marks with no thing to be at, set by the script: falls, ladle, step, tile",
-    "changed, but no prop of the kit is that: wetGate"
+    "marks with no thing to be at, set by the script: falls, ladle, step, tile"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [5688.1, -1265.75],
+      "at": [5698.41, -1274.72],
       "radius": 11.0,
-      "level": 76.4,
-      "ease": 14.5,
+      "level": 72.9,
+      "ease": 16.0,
+      "why": "a level floor at Salamander's Ember Tomb"
+     },
+     {
+      "at": [5670.96, -1261.11],
+      "radius": 17.8,
+      "level": 78.4,
+      "ease": 16.0,
       "why": "a level floor at Salamander's Ember Tomb"
      }
     ],
@@ -1403,14 +1542,39 @@
      {
       "id": "salamandersEmberTomb",
       "name": "Salamander's Ember Tomb",
-      "model": "cinderGateOld",
-      "size": [18.0, 7.0, 10.2],
-      "near": [5688.1, -1265.75],
+      "model": "emberGateTop",
+      "size": [27.0, 19.0, 7.6],
+      "near": [5671.42, -1261.3],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 107.9
+      "facing": 111.4,
+      "about": [
+       {
+        "what": "lavaTreeHole",
+        "at": [-8.24, 13.0],
+        "turn": 250.0
+       },
+       {
+        "what": "lavaTreeHole",
+        "at": [1.85, 13.35],
+        "turn": 27.0
+       }
+      ]
+     },
+     {
+      "id": "salamandersEmberTomb1",
+      "name": "the cinder gate old",
+      "of": "salamandersEmberTomb",
+      "model": "cinderGateOld",
+      "size": [18.0, 7.0, 10.2],
+      "near": [5698.41, -1274.72],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 111.4
      }
     ]
    },
@@ -1426,14 +1590,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [5677.9, -1265.04],
-        "facing": 105,
+        "at": [5679.0, -1267.8],
+        "facing": 140,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [5684.39, -1264.01],
-        "facing": 235,
+        "at": [5684.04, -1267.24],
+        "facing": 246,
         "does": "stands"
        }
       ]
@@ -1441,63 +1605,65 @@
     ],
     "things": {
      "gate": {
-      "at": [5692.28, -1267.1],
+      "at": [5702.51, -1276.33],
       "reach": 2.2,
       "on": "cinderGateOld#1"
      },
      "flow": {
-      "at": [5679.43, -1261.68],
+      "at": [5680.74, -1264.54],
       "reach": 2.2
      }
     },
     "marks": {
      "tile": {
-      "at": [5676.77, -1260.83],
+      "at": [5686.06, -1272.5],
       "reach": 1.8
      },
      "ladle": {
-      "at": [5684.51, -1263.32],
+      "at": [5676.92, -1272.82],
       "reach": 1.8
      },
      "step": {
-      "at": [5679.32, -1272.68],
+      "at": [5681.5, -1262.0],
       "reach": 1.8
      },
      "falls": {
-      "at": [5675.4, -1263.59],
+      "at": [5688.41, -1274.41],
       "reach": 1.8
      },
      "road": {
-      "at": [5694.23, -1270.14],
+      "at": [5702.79, -1277.95],
       "reach": 4
      },
      "gate": {
-      "at": [5692.28, -1267.1],
-      "reach": 2.2
+      "at": [5702.51, -1276.33],
+      "reach": 2.2,
+      "on": "cinderGateOld#1"
      }
     },
     "crowd": [],
     "changed": [
      {
-      "id": "wetGate"
+      "id": "wetGate",
+      "kind": "water",
+      "at": [5702.51, -1276.33],
+      "up": 0.0
      }
     ]
    }
   },
   "grottoDoor": {
    "name": "The Grotto Door",
-   "status": "flagged",
+   "status": "clean",
    "shape": "lone",
    "at": [6640, -1168],
-   "reach": 12,
+   "reach": 14,
    "needsReach": 14,
    "slope": 0.17,
-   "falls": 3.7,
+   "falls": 3.9,
    "wayIn": 0,
    "near": "pillTerraces 429 m",
-   "flags": [
-    "reach must be 14 (it is 12)"
-   ],
+   "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: ledge (A crack going up the rock), stones (The ring of offering stones)",
     "marks with no thing to be at, set by the script: chimney, crack, fan, small"
@@ -1506,14 +1672,14 @@
    "entries": {
     "mounds": [
      {
-      "at": [6646.06, -1164.5],
+      "at": [6646.27, -1164.38],
       "radius": 5.5,
-      "level": 190.8,
-      "ease": 3.1,
+      "level": 190.9,
+      "ease": 3.0,
       "why": "a level floor at The Grotto Door"
      },
      {
-      "at": [6638.04, -1167.62],
+      "at": [6638.04, -1167.61],
       "radius": 7.5,
       "level": 192.0,
       "ease": 3.0,
@@ -1526,32 +1692,32 @@
       "name": "The Grotto Door",
       "model": "caveDen",
       "size": [13.0, 8.0, 7.2],
-      "near": [6633.13, -1166.67],
+      "near": [6633.13, -1166.64],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 101.0,
+      "facing": 101.2,
       "about": [
        {
-        "what": "wayMark",
-        "at": [-9.82, 8.9],
-        "turn": 79.0
+        "what": "grottoOfferings",
+        "at": [-6.2, 7.3],
+        "turn": 0.0
        },
        {
         "what": "wayMark",
-        "at": [-8.95, 2.53],
-        "turn": 116.5
+        "at": [-9.81, 8.94],
+        "turn": 78.8
        },
        {
         "what": "wayMark",
-        "at": [-5.23, 6.77],
-        "turn": 154.0
+        "at": [-8.96, 2.57],
+        "turn": 116.3
        },
        {
         "what": "wayMark",
-        "at": [9.29, 2.12],
-        "turn": 191.5
+        "at": [8.62, 1.92],
+        "turn": 153.8
        }
       ]
      },
@@ -1561,7 +1727,7 @@
       "of": "grottoDoor",
       "model": "campTentPlain",
       "size": [6.0, 6.0, 4.5],
-      "near": [6646.06, -1164.5],
+      "near": [6646.27, -1164.38],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1570,23 +1736,28 @@
       "about": [
        {
         "what": "wayMark",
-        "at": [-5.59, -1.13],
+        "at": [-5.09, -2.22],
         "turn": 150.0
        },
        {
         "what": "wayMark",
-        "at": [5.7, 0.55],
+        "at": [7.23, -0.26],
         "turn": 187.5
        },
        {
         "what": "wayMark",
-        "at": [8.39, 0.82],
+        "at": [7.49, 2.53],
         "turn": 225.0
        },
        {
         "what": "wayMark",
-        "at": [9.91, 5.69],
+        "at": [9.91, 5.93],
         "turn": 262.5
+       },
+       {
+        "what": "wayMark",
+        "at": [2.72, 7.8],
+        "turn": 52.5
        }
       ]
      }
@@ -1623,14 +1794,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [6645.65, -1168.92],
-        "facing": 279,
+        "at": [6644.59, -1168.57],
+        "facing": 277,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
         "walk": [
-         [6642.0, -1167.0],
+         [6642.5, -1166.5],
          [6640.0, -1157.0]
         ],
         "does": "walks"
@@ -1670,7 +1841,7 @@
        {
         "hours": [17.0, 21.5],
         "walk": [
-         [6642.0, -1167.0],
+         [6642.5, -1166.5],
          [6640.0, -1157.0]
         ],
         "does": "walks"
@@ -1680,7 +1851,7 @@
     ],
     "things": {
      "cave": {
-      "at": [6637.94, -1167.6],
+      "at": [6637.94, -1167.59],
       "reach": 2.2,
       "on": "caveDen#1"
      },
@@ -1695,19 +1866,19 @@
     },
     "marks": {
      "crack": {
-      "at": [6647.99, -1160.44],
+      "at": [6644.77, -1159.78],
       "reach": 1.8
      },
      "chimney": {
-      "at": [6646.5, -1174.93],
+      "at": [6648.22, -1172.77],
       "reach": 1.8
      },
      "fan": {
-      "at": [6633.07, -1174.5],
+      "at": [6635.23, -1176.22],
       "reach": 1.8
      },
      "small": {
-      "at": [6633.5, -1159.57],
+      "at": [6629.62, -1161.98],
       "reach": 1.8
      }
     },
@@ -1729,13 +1900,13 @@
      {
       "look": "youthFemale",
       "hours": [6.5, 19.1],
-      "at": [6637.86, -1174.77],
-      "facing": 17,
+      "at": [6637.16, -1174.06],
+      "facing": 25,
       "does": "stands"
      }
     ],
     "out": {
-     "fell": [6647.99, -1160.44]
+     "fell": [6644.77, -1159.78]
     }
    }
   },
@@ -1753,8 +1924,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: shelf (A shelf of bowls)",
-    "marks with no thing to be at, set by the script: dawn, dusk, gulls, night, noon, ships, stone, stool",
-    "changed, but no prop of the kit is that: whiteWall"
+    "marks with no thing to be at, set by the script: dawn, dusk, gulls, night, noon, ships, stone, stool"
    ],
    "wrong": [],
    "entries": {
@@ -1977,7 +2147,12 @@
     "crowd": [],
     "changed": [
      {
-      "id": "whiteWall"
+      "id": "whiteWall",
+      "model": "whiteWallPanel",
+      "at": [7334.43, -1581.91],
+      "up": 1.2,
+      "facing": 312,
+      "of": "wtDustHouseA"
      }
     ]
    }
@@ -1989,25 +2164,24 @@
    "at": [6544, -208],
    "reach": 50,
    "needsReach": 50,
-   "slope": 0.18,
-   "falls": 5.4,
+   "slope": 0.16,
+   "falls": 5.7,
    "wayIn": 193,
    "near": "warmSnowHermitage 412 m",
    "flags": [
     "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
    ],
    "unity": [
-    "things with nothing at their spot to be seen: book (The listening book)",
     "marks with no thing to be at, set by the script: breath1"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [6552.8, -212.57],
+      "at": [6553.09, -208.93],
       "radius": 7.5,
-      "level": 246.3,
-      "ease": 3.0,
+      "level": 247.6,
+      "ease": 4.5,
       "why": "a level floor at The Throat"
      }
     ],
@@ -2017,67 +2191,72 @@
       "name": "The Throat",
       "model": "caveHermit",
       "size": [13.0, 8.0, 7.2],
-      "near": [6553.69, -207.65],
+      "near": [6554.15, -204.04],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 190.3,
+      "facing": 192.3,
       "about": [
        {
-        "what": "palisade",
-        "at": [3.34, 15.42],
-        "turn": 339.6
+        "what": "openBook",
+        "at": [-6.2, 5.95],
+        "turn": 0.0
        },
        {
         "what": "palisade",
-        "at": [-6.78, 14.99],
-        "turn": 25.2
+        "at": [4.2, 21.61],
+        "turn": 341.3
+       },
+       {
+        "what": "palisade",
+        "at": [-6.0, 21.53],
+        "turn": 19.6
        },
        {
         "what": "wayMark",
-        "at": [0.55, 12.93],
-        "turn": 349.7
+        "at": [1.29, 16.72],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [-5.98, 12.82],
-        "turn": 349.7
+        "at": [-4.97, 17.41],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [0.39, 20.61],
-        "turn": 349.7
+        "at": [1.92, 24.83],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [-4.33, 21.46],
-        "turn": 349.7
+        "at": [-3.27, 25.23],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [1.82, 28.48],
-        "turn": 349.7
+        "at": [3.12, 32.03],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [-2.9, 29.34],
-        "turn": 349.7
+        "at": [-1.57, 33.04],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [3.25, 36.35],
-        "turn": 349.7
+        "at": [4.82, 39.84],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [-1.47, 37.21],
-        "turn": 349.7
+        "at": [0.13, 40.86],
+        "turn": 347.7
        },
        {
         "what": "wayMark",
-        "at": [0.36, 46.73],
-        "turn": 34.7
+        "at": [2.28, 50.32],
+        "turn": 32.7
        }
       ]
      }
@@ -2096,8 +2275,8 @@
        {
         "hours": [5.5, 21.5],
         "walk": [
-         [6552.93, -213.08],
-         [6549.43, -222.08]
+         [6552.93, -209.58],
+         [6548.93, -223.08]
         ],
         "does": "walks"
        }
@@ -2106,60 +2285,61 @@
     ],
     "things": {
      "posts": {
-      "at": [6551.93, -221.17],
+      "at": [6551.15, -221.15],
       "reach": 2.2,
       "on": "wayMark#1"
      },
      "book": {
-      "at": [6554.8, -212.47],
+      "at": [6546.58, -209.66],
       "reach": 2.2,
-      "facing": 190
+      "on": "openBook#1",
+      "facing": 192
      }
     },
     "marks": {
      "post1": {
-      "at": [6545.52, -220.0],
+      "at": [6545.6, -220.3],
       "reach": 1.8
      },
      "post2": {
-      "at": [6550.4, -223.3],
+      "at": [6544.59, -226.7],
       "reach": 1.8
      },
      "post3": {
-      "at": [6550.4, -223.3],
+      "at": [6544.59, -226.7],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "post4": {
-      "at": [6550.4, -223.3],
+      "at": [6544.59, -226.7],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "breath1": {
-      "at": [6560.25, -210.23],
+      "at": [6542.93, -213.49],
       "reach": 1.8,
       "leave": 12,
-      "facing": 190
+      "facing": 192
      },
      "breath2": {
-      "at": [6560.25, -210.23],
+      "at": [6542.93, -213.49],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "breath3": {
-      "at": [6560.25, -210.23],
+      "at": [6542.93, -213.49],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "breath4": {
-      "at": [6560.25, -210.23],
+      "at": [6542.93, -213.49],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "post5": {
       "at": [6543.43, -230.55],
@@ -2169,25 +2349,25 @@
       "at": [6543.43, -230.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "post7": {
       "at": [6543.43, -230.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "post8": {
       "at": [6543.43, -230.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      },
      "post9": {
       "at": [6543.43, -230.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 190
+      "facing": 192
      }
     },
     "crowd": [
@@ -2195,8 +2375,8 @@
       "look": "townsman",
       "hours": [5.5, 17.5],
       "walk": [
-       [6552.93, -213.08],
-       [6549.43, -222.08]
+       [6552.93, -209.58],
+       [6548.93, -223.08]
       ],
       "does": "walks"
      }
@@ -2221,8 +2401,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: floor (The warm floor of the hall)",
-    "marks with no thing to be at, set by the script: grey1, grey2, grey3, kindling, tag, taper, white1, white2, white3",
-    "changed, but no prop of the kit is that: kitchenSmoke"
+    "marks with no thing to be at, set by the script: grey1, grey2, grey3, kindling, tag, taper, white1, white2, white3"
    ],
    "wrong": [],
    "entries": {
@@ -2608,6 +2787,7 @@
      "bell": {
       "at": [6920.06, 0.54],
       "reach": 2.2,
+      "on": "frozenBell#1",
       "wait": 17,
       "facing": 64
      },
@@ -2629,45 +2809,48 @@
     "crowd": [],
     "changed": [
      {
-      "id": "kitchenSmoke"
+      "id": "kitchenSmoke",
+      "kind": "smoke",
+      "at": [6913.1, -7.52],
+      "up": 6.8,
+      "facing": 64,
+      "of": "wtDustHall"
      }
     ]
    }
   },
   "ashCraneRookery": {
    "name": "Ash Crane Rookery",
-   "status": "flagged",
+   "status": "clean",
    "shape": "lone",
    "at": [6928, -700],
-   "reach": 12,
-   "needsReach": 15,
+   "reach": 16,
+   "needsReach": 16,
    "slope": 0.09,
    "falls": 2.1,
    "wayIn": 217,
    "near": "grottoDoor 549 m",
-   "flags": [
-    "reach must be 15 (it is 12)"
-   ],
+   "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: hide (A hide of woven ember wood), book (The count book)",
+    "things with nothing at their spot to be seen: hide (A hide of woven ember wood)",
     "marks with no thing to be at, set by the script: between, crouch, lift, set",
-    "not built yet, sizes guessed: nestLedge"
+    "to be shown by Unity on what stands there: craneNest on nest0 to nest9 of craneNestLedge, craneEgg in one"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [6931.38, -695.97],
-      "radius": 8.0,
-      "level": 176.4,
-      "ease": 3.0,
+      "at": [6919.14, -697.13],
+      "radius": 6.6,
+      "level": 177.3,
+      "ease": 3.2,
       "why": "a level floor at Ash Crane Rookery"
      },
      {
-      "at": [6919.32, -697.33],
-      "radius": 6.6,
-      "level": 177.2,
-      "ease": 3.2,
+      "at": [6932.53, -694.86],
+      "radius": 7.3,
+      "level": 176.4,
+      "ease": 3.0,
       "why": "a level floor at Ash Crane Rookery"
      }
     ],
@@ -2687,24 +2870,34 @@
      {
       "id": "ashCraneRookery",
       "name": "Ash Crane Rookery",
+      "model": "craneNestLedge",
+      "size": [12.6, 5.5, 2.6],
+      "near": [6929.4, -697.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 55.6,
+      "about": [
+       {
+        "what": "openBook",
+        "at": [-6.0, 4.75],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "ashCraneRookery1",
+      "name": "the reed hut",
+      "of": "ashCraneRookery",
       "model": "reedHut",
       "size": [7.0, 8.0, 5.7],
-      "near": [6919.32, -697.33],
+      "near": [6919.14, -697.13],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 136.9
-     }
-    ],
-    "waiting": [
-     {
-      "model": "nestLedge",
-      "what": "the ledge of nests",
-      "size": [14, 4, 5],
-      "near": [6928.88, -697.62],
-      "facing": 56.7,
-      "on": "ground"
      }
     ]
    },
@@ -2721,20 +2914,8 @@
        {
         "hours": [4, 20],
         "walk": [
-         [6932.0, -695.5],
-         [6934.0, -700.5],
-         [6934.5, -701.0],
-         [6935.0, -702.5],
-         [6934.5, -703.0],
-         [6934.0, -703.5],
-         [6931.0, -705.5],
-         [6920.5, -710.0],
-         [6931.0, -705.5],
-         [6934.0, -703.5],
-         [6934.5, -703.0],
-         [6935.0, -702.5],
-         [6934.5, -701.0],
-         [6934.0, -700.5]
+         [6927.5, -700.5],
+         [6920.5, -710.0]
         ],
         "does": "walks"
        }
@@ -2745,56 +2926,133 @@
      "hide": {
       "at": [6924.16, -696.62],
       "reach": 2.2,
-      "facing": 57
+      "facing": 56
      },
      "book": {
-      "at": [6932.77, -698.99],
-      "reach": 2.2
+      "at": [6937.65, -698.63],
+      "reach": 2.2,
+      "on": "openBook#1"
      }
     },
     "marks": {
      "crouch": {
-      "at": [6921.63, -701.34],
-      "reach": 1.8
-     },
-     "between": {
-      "at": [6934.87, -698.66],
-      "reach": 1.8
-     },
-     "waited": {
-      "at": [6934.87, -698.66],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 57
-     },
-     "lift": {
       "at": [6927.47, -706.98],
       "reach": 1.8
      },
-     "set": {
-      "at": [6928.53, -692.52],
+     "between": {
+      "at": [6929.71, -691.4],
       "reach": 1.8
+     },
+     "waited": {
+      "at": [6929.71, -691.4],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 56
+     },
+     "lift": {
+      "at": [6935.0, -699.7],
+      "reach": 1.8
+     },
+     "set": {
+      "at": [6922.06, -700.86],
+      "reach": 1.8
+     },
+     "holeLeft": {
+      "at": [6925.02, -698.64],
+      "reach": 1.6,
+      "leave": 12,
+      "facing": 56
+     },
+     "holeEdge": {
+      "at": [6925.02, -698.64],
+      "reach": 1.6,
+      "leave": 3,
+      "facing": 56
+     },
+     "holeMiddle": {
+      "at": [6925.02, -698.64],
+      "reach": 1.6,
+      "leave": 3,
+      "facing": 56
+     },
+     "holeLow": {
+      "at": [6925.02, -698.64],
+      "reach": 1.6,
+      "leave": 3,
+      "facing": 56
+     },
+     "holeEast": {
+      "at": [6925.02, -698.64],
+      "reach": 1.6,
+      "leave": 3,
+      "facing": 56
      },
      "hide": {
       "at": [6924.16, -696.62],
       "reach": 2.2,
       "leave": 12,
-      "facing": 57
+      "facing": 56
      },
      "hush": {
       "at": [6924.16, -696.62],
       "reach": 2.2,
       "leave": 6,
-      "facing": 57
+      "facing": 56
      },
      "gone": {
       "at": [6924.16, -696.62],
       "reach": 2.2,
       "leave": 6,
-      "facing": 57
+      "facing": 56
      }
     },
-    "crowd": []
+    "crowd": [],
+    "events": {
+     "leavingMorning": {
+      "changed": [
+       {
+        "id": "leavingMat",
+        "model": "goodsMat",
+        "at": [6924.34, -699.41],
+        "facing": 356
+       },
+       {
+        "id": "leavingStove",
+        "model": "goodsStove",
+        "at": [6923.41, -691.68],
+        "facing": 171
+       }
+      ],
+      "people": [
+       {
+        "id": "smith",
+        "name": "A smith from Cinderforge",
+        "look": "porter",
+        "day": [
+         {
+          "hours": [3, 8],
+          "at": [6925.75, -698.28],
+          "facing": 316,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "grandchild",
+        "name": "A child on his shoulders",
+        "look": "childGirl",
+        "day": [
+         {
+          "hours": [3, 8],
+          "at": [6922.89, -694.71],
+          "facing": 146,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   },
   "barefootMile": {
@@ -3020,7 +3278,8 @@
      },
      "bench": {
       "at": [5054.33, -1864.97],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "stoneBench#1"
      },
      "look": {
       "at": [5000.7, -1879.1],
@@ -3069,8 +3328,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: masks (A row of masks)",
-    "marks with no thing to be at, set by the script: dawn, ford, girl, ninth, river",
-    "changed, but no prop of the kit is that: maskGone, paperMask"
+    "marks with no thing to be at, set by the script: dawn, ford, girl, ninth, river"
    ],
    "wrong": [],
    "entries": {
@@ -3114,7 +3372,14 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 357.4
+      "facing": 357.4,
+      "about": [
+       {
+        "what": "maskString",
+        "at": [-1.67, 7.01],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "ashenWanderersFire1",
@@ -3350,7 +3615,7 @@
       "who": "mei"
      },
      "ninth": {
-      "at": [4233.91, 458.23],
+      "at": [4224.24, 450.24],
       "reach": 1.8
      },
      "cinder": {
@@ -3359,41 +3624,41 @@
       "who": "cinder"
      },
      "girl": {
-      "at": [4253.41, 426.82],
+      "at": [4258.77, 442.48],
       "reach": 1.8
      },
      "river": {
-      "at": [4244.96, 427.07],
+      "at": [4236.99, 426.48],
       "reach": 1.8,
       "leave": 12,
-      "facing": 339
+      "facing": 13
      },
      "willow": {
-      "at": [4244.96, 427.07],
+      "at": [4236.99, 426.48],
       "reach": 1.8,
       "leave": 6,
-      "facing": 339
+      "facing": 13
      },
      "road": {
-      "at": [4244.96, 427.07],
+      "at": [4236.99, 426.48],
       "reach": 1.8,
       "leave": 6,
-      "facing": 339
+      "facing": 13
      },
      "masks": {
-      "at": [4244.96, 427.07],
+      "at": [4236.99, 426.48],
       "reach": 1.8,
       "leave": 6,
-      "facing": 339
+      "facing": 13
      },
      "dawn": {
-      "at": [4244.96, 430.07],
+      "at": [4236.99, 429.48],
       "reach": 1.8,
       "wait": 4,
-      "facing": 333
+      "facing": 16
      },
      "ford": {
-      "at": [4236.99, 426.48],
+      "at": [4230.41, 430.0],
       "reach": 1.8
      }
     },
@@ -3403,7 +3668,11 @@
       "hours": [5.5, 17.5],
       "walk": [
        [4232.0, 428.0],
-       [4254.0, 426.0]
+       [4243.0, 429.0],
+       [4248.5, 429.0],
+       [4254.0, 426.0],
+       [4248.5, 429.0],
+       [4243.0, 429.0]
       ],
       "does": "walks"
      },
@@ -3481,17 +3750,31 @@
       "hours": [5.5, 19.1],
       "walk": [
        [4232.0, 428.0],
-       [4254.0, 426.0]
+       [4243.0, 429.0],
+       [4248.5, 429.0],
+       [4254.0, 426.0],
+       [4248.5, 429.0],
+       [4243.0, 429.0]
       ],
       "does": "walks"
      }
     ],
     "changed": [
      {
-      "id": "maskGone"
+      "id": "maskGone",
+      "kind": "gone",
+      "at": [4240.74, 439.26],
+      "up": 1.6,
+      "facing": 135,
+      "of": "campFire"
      },
      {
-      "id": "paperMask"
+      "id": "paperMask",
+      "model": "paperMask",
+      "at": [4240.55, 439.45],
+      "up": 1.6,
+      "facing": 135,
+      "of": "campFire"
      }
     ]
    }
@@ -3515,8 +3798,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: nails (The row of nails)",
-    "marks with no thing to be at, set by the script: hot, miner1, miner2, miner3",
-    "changed, but no prop of the kit is that: ninthNail"
+    "marks with no thing to be at, set by the script: hot, miner1, miner2, miner3"
    ],
    "wrong": [],
    "entries": {
@@ -3854,7 +4136,12 @@
     ],
     "changed": [
      {
-      "id": "ninthNail"
+      "id": "ninthNail",
+      "model": "wallNail",
+      "at": [5371.43, 283.94],
+      "up": 1.6,
+      "facing": 326,
+      "of": "wtDustHall"
      }
     ]
    }
@@ -4408,7 +4695,32 @@
       "facing": 139,
       "does": "stands"
      }
-    ]
+    ],
+    "events": {
+     "firstLeaf": {
+      "changed": [
+       {
+        "id": "leafBaskets",
+        "model": "goodsBaskets",
+        "at": [7789.6, -557.19],
+        "facing": 82
+       },
+       {
+        "id": "leafTable",
+        "model": "teaTable",
+        "at": [7791.4, -562.32],
+        "facing": 118
+       }
+      ],
+      "things": {
+       "firstPot": {
+        "at": [7793.0, -561.49],
+        "facing": 158,
+        "reach": 2.2
+       }
+      }
+     }
+    }
    }
   },
   "falseLightShore": {
@@ -4420,24 +4732,22 @@
    "needsReach": 37,
    "slope": 0.0,
    "falls": 0.3,
-   "wayIn": 311,
+   "wayIn": 317,
    "near": "ashPaintersHouse 283 m",
    "flags": [
-    "all water here: an islet of 53 m is heaped up for it"
+    "all water here: an islet of 63 m is heaped up for it"
    ],
    "unity": [
     "water on every side, further than a boardwalk goes",
-    "things with nothing at their spot to be seen: heads (A row of figureheads)",
-    "marks with no thing to be at, set by the script: huts, nets, point, sleeper, wheels, wick, wrecks",
-    "not built yet, sizes guessed: beaconCart",
-    "changed, but no prop of the kit is that: beaconOut, emptyStore"
+    "things with nothing at their spot to be seen: beacon (A lamp on wheels), heads (A row of figureheads)",
+    "marks with no thing to be at, set by the script: huts, nets, point, sleeper, wheels, wick, wrecks"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [7587.98, -1453.26],
-      "radius": 26.6,
+      "at": [7590.75, -1456.0],
+      "radius": 31.5,
       "level": 1.0,
       "ease": 5.0,
       "why": "firm ground for False Light Shore"
@@ -4455,7 +4765,7 @@
        [7476, -1368],
        [7524, -1396],
        [7560, -1432],
-       [7576, -1436]
+       [7580, -1436]
       ],
       "why": "on foot from the nearest road, 435 m"
      }
@@ -4466,17 +4776,22 @@
       "name": "False Light Shore",
       "model": "hmIslesCottage",
       "size": [9.4, 5.8, 5.6],
-      "near": [7589.49, -1437.41],
+      "near": [7593.92, -1440.4],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 185.5,
+      "facing": 191.5,
       "room": "main",
       "about": [
        {
+        "what": "figureheadDragon",
+        "at": [-4.4, 5.85],
+        "turn": 0.0
+       },
+       {
         "what": "goodsCrates",
-        "at": [-4.4, 5.1],
+        "at": [-0.93, 7.09],
         "turn": 0.0
        }
       ]
@@ -4487,17 +4802,37 @@
       "of": "falseLightShore",
       "model": "hmIslesShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [7600.29, -1445.6],
+      "near": [7603.8, -1449.68],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 238.1,
+      "facing": 244.2,
       "about": [
        {
-        "what": "goodsCrates",
+        "what": "figureheadDragon",
         "at": [2.26, 5.22],
         "turn": 13.7
+       },
+       {
+        "what": "figureheadLady",
+        "at": [-2.77, 4.68],
+        "turn": 0.0
+       },
+       {
+        "what": "figureheadLady",
+        "at": [0.69, 9.6],
+        "turn": 0.0
+       },
+       {
+        "what": "goodsCrates",
+        "at": [5.0, 2.23],
+        "turn": 52.7
+       },
+       {
+        "what": "goodsCrates",
+        "at": [5.26, -0.85],
+        "turn": 0.0
        }
       ]
      },
@@ -4507,13 +4842,25 @@
       "of": "falseLightShore",
       "model": "hmIslesCottage",
       "size": [9.4, 5.8, 5.6],
-      "near": [7602.83, -1458.9],
+      "near": [7604.93, -1463.17],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 290.8,
-      "room": "house2"
+      "facing": 296.8,
+      "room": "house2",
+      "about": [
+       {
+        "what": "figureheadLady",
+        "at": [-2.81, 5.74],
+        "turn": 0.0
+       },
+       {
+        "what": "goodsCrates",
+        "at": [1.06, 7.46],
+        "turn": 337.0
+       }
+      ]
      },
      {
       "id": "falseLightShore3",
@@ -4521,12 +4868,24 @@
       "of": "falseLightShore",
       "model": "hmIslesShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [7591.95, -1466.64],
+      "near": [7593.29, -1469.73],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 343.5
+      "facing": 349.5,
+      "about": [
+       {
+        "what": "falseBeaconLit",
+        "at": [-1.45, 12.56],
+        "turn": 327.3
+       },
+       {
+        "what": "figureheadMerchant",
+        "at": [0.4, 4.12],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "falseLightShore4",
@@ -4534,16 +4893,21 @@
       "of": "falseLightShore",
       "model": "hmIslesShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [7582.67, -1465.46],
+      "near": [7584.19, -1467.58],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 23.5,
+      "facing": 29.5,
       "about": [
        {
-        "what": "goodsCrates",
-        "at": [-2.0, 3.7],
+        "what": "figureheadDragon",
+        "at": [-2.0, 4.45],
+        "turn": 0.0
+       },
+       {
+        "what": "figureheadMerchant",
+        "at": [1.71, 5.64],
         "turn": 0.0
        }
       ]
@@ -4554,30 +4918,30 @@
       "of": "falseLightShore",
       "model": "hmIslesCottage",
       "size": [9.4, 5.8, 5.6],
-      "near": [7573.07, -1456.93],
+      "near": [7575.54, -1458.08],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 76.2,
+      "facing": 82.2,
       "room": "house3",
       "about": [
        {
-        "what": "goodsCrates",
-        "at": [4.4, 5.1],
+        "what": "figureheadDragon",
+        "at": [4.4, 5.85],
+        "turn": 0.0
+       },
+       {
+        "what": "figureheadLady",
+        "at": [0.49, 8.22],
+        "turn": 3.7
+       },
+       {
+        "what": "figureheadMerchant",
+        "at": [9.36, 2.95],
         "turn": 0.0
        }
       ]
-     }
-    ],
-    "waiting": [
-     {
-      "model": "beaconCart",
-      "what": "the light on wheels",
-      "size": [3, 2, 4],
-      "near": [7589.36, -1454.06],
-      "facing": 310.8,
-      "on": "ground"
      }
     ]
    },
@@ -4585,9 +4949,9 @@
     "spot": "emberWastes:falseLightShore",
     "land": "emberWastes",
     "rooms": {
-     "main": [7589.49, -1437.41],
-     "house2": [7602.83, -1458.9],
-     "house3": [7573.07, -1456.93]
+     "main": [7593.92, -1440.4],
+     "house2": [7604.93, -1463.17],
+     "house3": [7575.54, -1458.08]
     },
     "people": [
      {
@@ -4597,14 +4961,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [7584.49, -1443.51],
-        "facing": 5,
+        "at": [7596.35, -1460.66],
+        "facing": 94,
         "does": "works"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [7590.88, -1455.55],
-        "facing": 308,
+        "at": [7593.4, -1458.59],
+        "facing": 314,
         "does": "stands"
        },
        {
@@ -4622,8 +4986,8 @@
        {
         "hours": [6.0, 21.5],
         "walk": [
-         [7583.98, -1462.76],
-         [7577.48, -1455.76]
+         [7585.75, -1465.0],
+         [7580.25, -1457.5]
         ],
         "does": "walks"
        },
@@ -4641,14 +5005,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [7586.56, -1461.53],
-        "facing": 204,
+        "at": [7605.55, -1454.68],
+        "facing": 64,
         "does": "works"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [7583.58, -1453.58],
-        "facing": 86,
+        "at": [7586.35, -1455.86],
+        "facing": 92,
         "does": "stands"
        },
        {
@@ -4665,8 +5029,8 @@
       "day": [
        {
         "hours": [21, 4],
-        "at": [7591.25, -1464.3],
-        "facing": 270,
+        "at": [7592.85, -1467.32],
+        "facing": 300,
         "does": "watches",
         "lantern": true,
         "sees": 13,
@@ -4679,8 +5043,8 @@
        },
        {
         "hours": [12, 21],
-        "at": [7591.37, -1449.66],
-        "facing": 223,
+        "at": [7594.5, -1452.78],
+        "facing": 229,
         "does": "stands"
        }
       ]
@@ -4688,50 +5052,49 @@
     ],
     "things": {
      "beacon": {
-      "at": [7587.92, -1452.81],
-      "reach": 2.2,
-      "on": "beaconCart#1"
+      "at": [7597.38, -1450.47],
+      "reach": 2.2
      },
      "heads": {
-      "at": [7588.3, -1461.85],
+      "at": [7590.17, -1464.58],
       "reach": 2.2
      }
     },
     "marks": {
      "crates": {
-      "at": [7584.48, -1443.56],
+      "at": [7596.3, -1460.65],
       "reach": 1.8
      },
      "nets": {
-      "at": [7599.14, -1442.27],
+      "at": [7582.91, -1469.56],
       "reach": 1.8
      },
      "sleeper": {
-      "at": [7599.64, -1458.48],
+      "at": [7575.43, -1452.73],
       "reach": 1.8
      },
      "wheels": {
-      "at": [7585.39, -1468.7],
+      "at": [7588.42, -1441.13],
       "reach": 1.8
      },
      "wick": {
-      "at": [7569.69, -1457.68],
+      "at": [7605.77, -1448.94],
       "reach": 1.8
      },
      "huts": {
-      "at": [7590.1, -1469.17],
+      "at": [7575.64, -1449.38],
       "reach": 1.8
      },
      "wrecks": {
-      "at": [7572.41, -1451.52],
+      "at": [7594.25, -1443.82],
       "reach": 1.8
      },
      "point": {
-      "at": [7584.04, -1438.94],
+      "at": [7607.04, -1458.5],
       "reach": 1.8
      },
      "road": {
-      "at": [7574.77, -1441.84],
+      "at": [7578.81, -1443.26],
       "reach": 4
      }
     },
@@ -4739,75 +5102,79 @@
      {
       "look": "townsman",
       "hours": [5.5, 17.5],
-      "at": [7585.89, -1443.55],
-      "facing": 320,
+      "at": [7597.03, -1461.76],
+      "facing": 37,
       "does": "works"
      },
      {
       "look": "townsman",
       "hours": [6.0, 18.3],
       "walk": [
-       [7583.98, -1462.76],
-       [7577.48, -1455.76]
+       [7585.75, -1465.0],
+       [7580.25, -1457.5]
       ],
       "does": "walks"
      },
      {
       "look": "townsman",
       "hours": [6.5, 19.1],
-      "at": [7587.9, -1458.66],
-      "facing": 1,
+      "at": [7590.11, -1461.36],
+      "facing": 7,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [7.0, 19.9],
-      "at": [7589.78, -1464.73],
-      "facing": 311,
+      "at": [7591.34, -1467.6],
+      "facing": 317,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [7.5, 17.5],
-      "at": [7583.65, -1463.21],
-      "facing": 24,
+      "at": [7585.4, -1465.45],
+      "facing": 30,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [5.5, 18.3],
-      "at": [7578.38, -1451.09],
-      "facing": 256,
+      "at": [7602.67, -1454.5],
+      "facing": 117,
       "does": "works"
      },
      {
       "look": "townsman",
       "hours": [6.0, 19.1],
       "walk": [
-       [7577.48, -1455.76],
-       [7577.48, -1452.76],
-       [7577.98, -1452.26],
-       [7578.48, -1451.76],
-       [7575.48, -1442.26],
-       [7578.48, -1451.76],
-       [7577.98, -1452.26],
-       [7577.48, -1452.76]
+       [7580.25, -1457.5],
+       [7579.25, -1454.5],
+       [7578.75, -1454.0],
+       [7579.25, -1444.0],
+       [7578.75, -1454.0],
+       [7579.25, -1454.5]
       ],
       "does": "walks"
      },
      {
       "look": "townsman",
       "hours": [6.5, 19.9],
-      "at": [7584.12, -1448.92],
-      "facing": 138,
+      "at": [7587.37, -1451.29],
+      "facing": 144,
       "does": "stands"
      },
      {
       "look": "porter",
       "hours": [7.0, 17.5],
       "walk": [
-       [7583.98, -1462.76],
-       [7575.48, -1442.26]
+       [7585.75, -1465.0],
+       [7586.75, -1462.5],
+       [7587.25, -1462.0],
+       [7587.25, -1453.0],
+       [7579.25, -1444.0],
+       [7587.25, -1453.0],
+       [7587.25, -1462.0],
+       [7586.75, -1462.5]
       ],
       "does": "walks"
      },
@@ -4815,22 +5182,34 @@
       "look": "porter",
       "hours": [7.5, 18.3],
       "walk": [
-       [7588.98, -1441.76],
-       [7597.48, -1447.26]
+       [7593.25, -1445.0],
+       [7597.75, -1446.0],
+       [7599.75, -1448.0],
+       [7601.25, -1451.0],
+       [7599.75, -1448.0],
+       [7597.75, -1446.0]
       ],
       "does": "walks"
      }
     ],
     "changed": [
      {
-      "id": "beaconOut"
+      "id": "beaconOut",
+      "model": "falseBeaconOut",
+      "at": [7592.43, -1457.11],
+      "facing": 317
      },
      {
-      "id": "emptyStore"
+      "id": "emptyStore",
+      "kind": "gone",
+      "at": [7593.29, -1443.54],
+      "up": 1.6,
+      "facing": 192,
+      "of": "hmIslesCottage"
      }
     ],
     "out": {
-     "seen": [7574.03, -1441.21]
+     "seen": [7578.15, -1442.56]
     }
    }
   },
@@ -4848,7 +5227,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: board (A board about the smoke)",
-    "not in the kit list yet, sizes from the model or its script: pillMarketHall, pillValleyGate, pillWeighingHouse"
+    "marks with no thing to be at, set by the script: back, front"
    ],
    "wrong": [],
    "entries": {
@@ -4894,6 +5273,20 @@
      },
      {
       "id": "pillGate2",
+      "name": "a house",
+      "of": "pillGate",
+      "model": "pillWeighingHouse",
+      "size": [12.7, 12.8, 8.9],
+      "near": [6152.5, -1703.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 92.8,
+      "room": "house3"
+     },
+     {
+      "id": "pillGate3",
       "name": "the barn",
       "of": "pillGate",
       "model": "countryBarn",
@@ -4906,7 +5299,7 @@
       "facing": 272.8
      },
      {
-      "id": "pillGate3",
+      "id": "pillGate4",
       "name": "the watchtower",
       "of": "pillGate",
       "model": "watchTower",
@@ -4919,7 +5312,7 @@
       "facing": 92.8
      },
      {
-      "id": "pillGate4",
+      "id": "pillGate5",
       "name": "the watchtower",
       "of": "pillGate",
       "model": "watchTower",
@@ -4930,32 +5323,32 @@
       "on": "level",
       "exact": true,
       "facing": 272.8
-     }
-    ],
-    "waiting": [
-     {
-      "model": "pillWeighingHouse",
-      "what": "a house",
-      "size": [12.7, 12.8, 5],
-      "near": [6153.06, -1703.25],
-      "facing": 92.8,
-      "on": "ground"
      },
      {
+      "id": "pillGate6",
+      "name": "the pill valley gate",
+      "of": "pillGate",
       "model": "pillValleyGate",
-      "what": "the pill valley gate",
-      "size": [22.1, 6.0, 5],
+      "size": [22.1, 6.0, 10.4],
       "near": [6169.74, -1684.44],
-      "facing": 2.8,
-      "on": "ground"
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 2.8
      },
      {
+      "id": "pillGate7",
+      "name": "the hall",
+      "of": "pillGate",
       "model": "pillMarketHall",
-      "what": "the hall",
-      "size": [28.1, 14.4, 5],
+      "size": [28.1, 14.4, 8.6],
       "near": [6198.37, -1708.45],
-      "facing": 282.8,
-      "on": "ground"
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 282.8
      }
     ]
    },
@@ -4964,7 +5357,8 @@
     "land": "emberWastes",
     "rooms": {
      "main": [6169.77, -1717.93],
-     "house2": [6184.66, -1705.14]
+     "house2": [6184.66, -1705.14],
+     "house3": [6153.06, -1703.25]
     },
     "people": [
      {
@@ -5032,7 +5426,7 @@
        },
        {
         "hours": [21.5, 6.5],
-        "room": "main",
+        "room": "house3",
         "does": "sleeps"
        }
       ]
@@ -5049,7 +5443,26 @@
       "on": "pillValleyGate#1"
      }
     },
-    "marks": {},
+    "marks": {
+     "board": {
+      "at": [6179.38, -1703.52],
+      "reach": 2.2,
+      "leave": 12,
+      "facing": 273
+     },
+     "back": {
+      "at": [6188.66, -1716.47],
+      "reach": 1.8
+     },
+     "middle": {
+      "at": [6170.49, -1703.09],
+      "reach": 1.8
+     },
+     "front": {
+      "at": [6172.75, -1680.23],
+      "reach": 1.8
+     }
+    },
     "crowd": []
    }
   },
@@ -5063,12 +5476,11 @@
    "slope": 0.09,
    "falls": 3.1,
    "wayIn": 159,
-   "near": "pillGate 97 m, pillGate 80 m",
+   "near": "pillGate 97 m, pillGate 78 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: jar (A jar with a slot in the lid), porch (The porch)",
-    "marks with no thing to be at, set by the script: chair",
-    "not in the kit list yet, sizes from the model or its script: pillSickHouse"
+    "things with nothing at their spot to be seen: porch (The porch)",
+    "marks with no thing to be at, set by the script: chair"
    ],
    "wrong": [],
    "entries": {
@@ -5104,6 +5516,20 @@
      {
       "id": "pillSick",
       "name": "The Sick House",
+      "model": "pillSickHouse",
+      "size": [24.3, 17.7, 13.0],
+      "near": [6222.6, -1769.79],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 159.3,
+      "room": "main"
+     },
+     {
+      "id": "pillSick1",
+      "name": "the well",
+      "of": "pillSick",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
       "near": [6218.66, -1787.41],
@@ -5115,37 +5541,34 @@
       "about": [
        {
         "what": "herbTrays",
-        "at": [-9.12, -11.2],
+        "at": [-9.17, -11.22],
         "turn": 295.0
        },
        {
         "what": "herbTrays",
-        "at": [-11.53, -6.03],
+        "at": [-11.58, -6.06],
         "turn": 295.0
        },
        {
         "what": "herbTrays",
-        "at": [-11.48, -12.3],
+        "at": [-11.53, -12.32],
         "turn": 295.0
+       },
+       {
+        "what": "slotJar",
+        "at": [-4.7, -2.29],
+        "turn": 0.0
        }
       ]
-     }
-    ],
-    "waiting": [
-     {
-      "model": "pillSickHouse",
-      "what": "a house",
-      "size": [24.3, 17.7, 5],
-      "near": [6222.74, -1770.16],
-      "facing": 159.3,
-      "on": "ground"
      }
     ]
    },
    "run": {
     "spot": "emberWastes:pillSick",
     "land": "emberWastes",
-    "rooms": {},
+    "rooms": {
+     "main": [6222.74, -1770.16]
+    },
     "people": [
      {
       "id": "xi",
@@ -5163,6 +5586,11 @@
         "at": [6226.27, -1786.04],
         "facing": 294,
         "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
        }
       ]
      },
@@ -5173,23 +5601,29 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [6207.44, -1785.97],
+        "at": [6207.38, -1785.97],
         "facing": 274,
         "does": "works"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [6215.65, -1785.15],
-        "facing": 82,
+        "at": [6217.55, -1784.27],
+        "facing": 89,
         "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "main",
+        "does": "sleeps"
        }
       ]
      }
     ],
     "things": {
      "jar": {
-      "at": [6217.43, -1784.05],
-      "reach": 2.2
+      "at": [6213.86, -1788.01],
+      "reach": 2.2,
+      "on": "slotJar#1"
      },
      "porch": {
       "at": [6224.53, -1779.61],
@@ -5199,7 +5633,7 @@
     },
     "marks": {
      "chair": {
-      "at": [6212.79, -1763.78],
+      "at": [6236.93, -1776.3],
       "reach": 1.8
      }
     },
@@ -5208,18 +5642,16 @@
   },
   "pillOuter": {
    "name": "The Outer Court",
-   "status": "flagged",
+   "status": "clean",
    "shape": "court",
    "at": [6320, -1900],
-   "reach": 70,
+   "reach": 126,
    "needsReach": 126,
    "slope": 0.03,
    "falls": 2.1,
    "wayIn": 360,
    "near": "pillSick 147 m, shelter_emberWastes_6 36 m",
-   "flags": [
-    "reach must be 126 (it is 70)"
-   ],
+   "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: dorm (The door of Dormitory Three), notice (The mission hall’s door)",
     "marks with no thing to be at, set by the script: roof"
@@ -5745,266 +6177,297 @@
    "wayIn": 217,
    "near": "pillTerrace 115 m, hpHall 0 m",
    "flags": [
-    "steep: the ground falls 7 m under a house, so it is cut deep into the hill",
-    "steep: the ground falls 7 m under the pill furnace tower, so it is cut deep into the hill"
+    "steep: the ground falls 13 m under the pill furnace tower, so it is cut deep into the hill"
    ],
    "unity": [
     "stands already, so not laid out again: 1 sectHall, 1 alchemyFurnace, 1 pillCourt",
     "things with nothing at their spot to be seen: wall (The chalk on the wall of House Two)",
-    "marks with no thing to be at, set by the script: back, bellows, growl, ledge, mouth",
-    "not in the kit list yet, sizes from the model or its script: pillAshBarrow, pillAshHouse, pillFuelStack, pillFurnaceHouseA, pillFurnaceHouseB, pillFurnaceTower, pillYardFurnace"
+    "marks with no thing to be at, set by the script: back, bellows, growl, ledge, mouth"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [6338.52, -1563.33],
-      "radius": 2.5,
-      "level": 30.4,
-      "ease": 3.0,
-      "why": "a level floor at The Thousand Furnaces"
-     },
-     {
-      "at": [6342.42, -1565.0],
-      "radius": 3.2,
-      "level": 29.8,
-      "ease": 3.6,
-      "why": "a level floor at The Thousand Furnaces"
-     },
-     {
-      "at": [6348.26, -1549.14],
+      "at": [6331.41, -1573.92],
       "radius": 8.3,
-      "level": 33.7,
-      "ease": 16.0,
+      "level": 27.1,
+      "ease": 3.9,
       "why": "a level floor at The Thousand Furnaces"
      },
      {
-      "at": [6375.81, -1569.96],
+      "at": [6374.87, -1571.19],
       "radius": 11.6,
-      "level": 29.6,
-      "ease": 3.6,
-      "why": "a level floor at The Thousand Furnaces"
-     },
-     {
-      "at": [6349.83, -1572.83],
-      "radius": 11.6,
-      "level": 27.8,
-      "ease": 8.1,
-      "why": "a level floor at The Thousand Furnaces"
-     },
-     {
-      "at": [6379.87, -1595.78],
-      "radius": 11.6,
-      "level": 27.7,
+      "level": 29.5,
       "ease": 3.5,
       "why": "a level floor at The Thousand Furnaces"
      },
      {
-      "at": [6361.86, -1554.87],
+      "at": [6349.45, -1574.48],
       "radius": 11.6,
-      "level": 30.8,
-      "ease": 4.9,
+      "level": 27.6,
+      "ease": 7.6,
       "why": "a level floor at The Thousand Furnaces"
      },
      {
-      "at": [6326.34, -1571.15],
+      "at": [6378.38, -1596.58],
+      "radius": 11.6,
+      "level": 27.5,
+      "ease": 3.6,
+      "why": "a level floor at The Thousand Furnaces"
+     },
+     {
+      "at": [6362.38, -1555.42],
+      "radius": 11.6,
+      "level": 30.7,
+      "ease": 5.3,
+      "why": "a level floor at The Thousand Furnaces"
+     },
+     {
+      "at": [6337.59, -1555.21],
       "radius": 16.2,
-      "level": 27.7,
+      "level": 32.5,
       "ease": 16.0,
       "why": "a level floor at The Thousand Furnaces"
      }
     ],
-    "waiting": [
+    "places": [
      {
+      "id": "pillFurnaces",
+      "name": "The Thousand Furnaces",
       "model": "pillFurnaceHouseB",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6375.81, -1569.96],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6375.21, -1570.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 217.4,
-      "on": "ground"
+      "room": "main",
+      "about": [
+       {
+        "what": "pillYardFurnace",
+        "at": [5.53, 9.56],
+        "turn": 90.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces1",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseB",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6349.83, -1572.83],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6349.01, -1574.14],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 127.4,
-      "on": "ground"
+      "room": "house2",
+      "about": [
+       {
+        "what": "pillFuelStack",
+        "at": [7.0, 11.29],
+        "turn": 90.0
+       },
+       {
+        "what": "pillFuelStack",
+        "at": [-7.35, 10.01],
+        "turn": 0.0
+       },
+       {
+        "what": "pillYardFurnace",
+        "at": [-3.4, 12.34],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces2",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseB",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6379.87, -1595.78],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6378.82, -1596.92],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 307.4,
-      "on": "ground"
+      "room": "house3",
+      "about": [
+       {
+        "what": "pillFuelStack",
+        "at": [-7.35, 10.01],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces3",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseB",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6338.96, -1587.06],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6338.14, -1588.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 127.4,
-      "on": "ground"
+      "room": "house4",
+      "about": [
+       {
+        "what": "pillAshBarrow",
+        "at": [-7.35, 10.31],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces4",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseA",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6369.0, -1610.0],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6367.96, -1611.14],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 307.4,
-      "on": "ground"
+      "room": "house5",
+      "about": [
+       {
+        "what": "pillAshBarrow",
+        "at": [-7.35, 10.31],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces5",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseA",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6316.43, -1594.29],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6313.01, -1597.34],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 127.4,
-      "on": "ground"
+      "room": "house6",
+      "about": [
+       {
+        "what": "pillFuelStack",
+        "at": [7.35, 10.01],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces6",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseA",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6379.68, -1625.76],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6380.23, -1627.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 307.4,
-      "on": "ground"
+      "room": "house7",
+      "about": [
+       {
+        "what": "pillFuelStack",
+        "at": [6.57, 10.18],
+        "turn": 0.0
+       },
+       {
+        "what": "pillYardFurnace",
+        "at": [9.72, 6.39],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces7",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillFurnaceHouseA",
-      "what": "a house",
-      "size": [15.3, 13.8, 5],
-      "near": [6361.86, -1554.87],
+      "size": [15.3, 13.8, 11.9],
+      "near": [6362.72, -1554.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 217.4,
-      "on": "ground"
+      "room": "house8",
+      "about": [
+       {
+        "what": "pillFuelStack",
+        "at": [7.35, 10.01],
+        "turn": 0.0
+       },
+       {
+        "what": "pillYardFurnace",
+        "at": [3.35, 9.56],
+        "turn": 0.0
+       }
+      ]
      },
      {
+      "id": "pillFurnaces8",
+      "name": "the pill furnace tower",
+      "of": "pillFurnaces",
       "model": "pillFurnaceTower",
-      "what": "the pill furnace tower",
-      "size": [20.3, 21.7, 5],
-      "near": [6326.34, -1571.15],
+      "size": [20.3, 21.7, 24.0],
+      "near": [6338.32, -1554.26],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 217.4,
-      "on": "ground"
+      "room": "house9"
      },
      {
+      "id": "pillFurnaces9",
+      "name": "a house",
+      "of": "pillFurnaces",
       "model": "pillAshHouse",
-      "what": "a house",
-      "size": [9.0, 10.8, 5],
-      "near": [6348.26, -1549.14],
-      "facing": 217.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6342.42, -1565.0],
+      "size": [9.0, 10.8, 7.0],
+      "near": [6331.41, -1573.92],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 137.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6391.02, -1598.12],
-      "facing": 274.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6315.04, -1619.34],
-      "facing": 51.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6359.89, -1566.31],
-      "facing": 188.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6363.88, -1621.24],
-      "facing": 325.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillFuelStack",
-      "what": "the pill fuel stack",
-      "size": [3.5, 1.7, 5],
-      "near": [6328.02, -1597.32],
-      "facing": 102.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillAshBarrow",
-      "what": "the pill ash barrow",
-      "size": [0.9, 2.3, 5],
-      "near": [6385.63, -1578.03],
-      "facing": 239.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillAshBarrow",
-      "what": "the pill ash barrow",
-      "size": [0.9, 2.3, 5],
-      "near": [6352.18, -1624.21],
-      "facing": 16.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillAshBarrow",
-      "what": "the pill ash barrow",
-      "size": [0.9, 2.3, 5],
-      "near": [6338.52, -1563.33],
-      "facing": 153.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillYardFurnace",
-      "what": "the pill yard furnace",
-      "size": [0.9, 0.9, 5],
-      "near": [6388.24, -1607.1],
-      "facing": 290.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillYardFurnace",
-      "what": "the pill yard furnace",
-      "size": [0.9, 0.9, 5],
-      "near": [6326.0, -1601.99],
-      "facing": 67.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillYardFurnace",
-      "what": "the pill yard furnace",
-      "size": [0.9, 0.9, 5],
-      "near": [6367.26, -1564.13],
-      "facing": 204.4,
-      "on": "ground"
-     },
-     {
-      "model": "pillYardFurnace",
-      "what": "the pill yard furnace",
-      "size": [0.9, 0.9, 5],
-      "near": [6367.97, -1624.3],
-      "facing": 341.4,
-      "on": "ground"
+      "about": [
+       {
+        "what": "pillAshBarrow",
+        "at": [0.98, -8.65],
+        "turn": 80.0
+       }
+      ]
      }
     ]
    },
    "run": {
     "spot": "emberWastes:pillFurnaces",
     "land": "emberWastes",
-    "rooms": {},
+    "rooms": {
+     "main": [6374.87, -1571.19],
+     "house2": [6349.45, -1574.48],
+     "house3": [6378.38, -1596.58],
+     "house4": [6338.58, -1588.71],
+     "house5": [6367.51, -1610.8],
+     "house6": [6313.46, -1597.68],
+     "house7": [6379.79, -1626.67],
+     "house8": [6362.38, -1555.42],
+     "house9": [6337.59, -1555.21]
+    },
     "people": [
      {
       "id": "tao",
@@ -6014,56 +6477,31 @@
        {
         "hours": [14, 24],
         "walk": [
-         [6356.45, -1577.8],
-         [6351.95, -1582.8],
-         [6350.95, -1583.8],
-         [6346.45, -1582.3],
-         [6341.95, -1578.8],
-         [6341.45, -1578.3],
-         [6339.45, -1576.8],
-         [6337.95, -1576.3],
-         [6335.95, -1578.3],
-         [6328.95, -1585.8],
-         [6327.95, -1586.8],
-         [6321.45, -1586.8],
-         [6315.95, -1583.3],
-         [6315.45, -1583.3],
-         [6313.95, -1584.8],
-         [6312.45, -1586.8],
-         [6310.95, -1588.8],
-         [6307.95, -1592.8],
-         [6307.45, -1593.3],
-         [6305.95, -1595.3],
-         [6305.45, -1597.3],
-         [6308.45, -1610.3],
-         [6314.95, -1616.8],
-         [6317.45, -1619.8],
-         [6317.45, -1623.8],
-         [6317.45, -1619.8],
-         [6314.95, -1616.8],
-         [6308.45, -1610.3],
-         [6305.45, -1597.3],
-         [6305.95, -1595.3],
-         [6307.45, -1593.3],
-         [6307.95, -1592.8],
-         [6310.95, -1588.8],
-         [6312.45, -1586.8],
-         [6313.95, -1584.8],
-         [6315.45, -1583.3],
-         [6315.95, -1583.3],
-         [6321.45, -1586.8],
-         [6327.95, -1586.8],
-         [6328.95, -1585.8],
-         [6335.95, -1578.3],
-         [6337.95, -1576.3],
-         [6339.45, -1576.8],
-         [6341.45, -1578.3],
-         [6341.95, -1578.8],
-         [6346.45, -1582.3],
-         [6350.95, -1583.8],
-         [6351.95, -1582.8]
+         [6356.45, -1579.8],
+         [6368.95, -1579.8],
+         [6374.45, -1580.3],
+         [6384.45, -1589.8],
+         [6388.95, -1594.3],
+         [6416.45, -1628.3],
+         [6420.45, -1632.3],
+         [6423.95, -1635.8],
+         [6288.95, -1635.8],
+         [6315.45, -1637.8],
+         [6288.95, -1635.8],
+         [6423.95, -1635.8],
+         [6420.45, -1632.3],
+         [6416.45, -1628.3],
+         [6388.95, -1594.3],
+         [6384.45, -1589.8],
+         [6374.45, -1580.3],
+         [6368.95, -1579.8]
         ],
         "does": "walks"
+       },
+       {
+        "hours": [24, 14],
+        "room": "main",
+        "does": "sleeps"
        }
       ]
      },
@@ -6083,23 +6521,28 @@
         "at": [6357.04, -1599.66],
         "facing": 352,
         "does": "stands"
+       },
+       {
+        "hours": [18, 6],
+        "room": "house2",
+        "does": "sleeps"
        }
       ]
      }
     ],
     "things": {
      "six": {
-      "at": [6294.8, -1618.2],
+      "at": [6293.62, -1618.32],
       "reach": 2.2,
       "on": "alchemyFurnace"
      },
      "tower": {
-      "at": [6319.21, -1580.49],
+      "at": [6330.46, -1564.55],
       "reach": 2.2,
       "on": "pillFurnaceTower#1"
      },
      "wall": {
-      "at": [6350.04, -1602.57],
+      "at": [6350.37, -1602.21],
       "reach": 2.2
      }
     },
@@ -6125,11 +6568,11 @@
       "reach": 2.2
      },
      "bellows": {
-      "at": [6319.0, -1584.3],
+      "at": [6319.0, -1590.3],
       "reach": 2.2
      },
      "back": {
-      "at": [6358.4, -1563.8],
+      "at": [6353.2, -1560.8],
       "reach": 2.2
      },
      "ledge": {
@@ -6152,38 +6595,16 @@
    "wayIn": 259,
    "near": "pillFurnaces 115 m, pillFurnaces 53 m",
    "flags": [
-    "steep: the ground falls 8 m under a house, so it is cut deep into the hill",
+    "steep: the ground falls 9 m under a house, so it is cut deep into the hill",
     "steep: the ground falls 7 m under the pill terrace a, so it is cut deep into the hill"
    ],
    "unity": [
     "things with nothing at their spot to be seen: under (The underside of the fifth rack)",
-    "marks with no thing to be at, set by the script: rack1, rack2, rack3, rack4, rack5, rack6, rack7, rack8",
-    "not in the kit list yet, sizes from the model or its script: pillDryingHouse, pillDryingRack, pillShadeHouse, pillTerraceA, pillTerraceB"
+    "marks with no thing to be at, set by the script: rack1, rack2, rack3, rack4, rack5, rack6, rack7, rack8"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
-     {
-      "at": [6463.14, -1564.59],
-      "radius": 2.5,
-      "level": 33.7,
-      "ease": 3.0,
-      "why": "a level floor at The Herb Terraces"
-     },
-     {
-      "at": [6410.67, -1544.47],
-      "radius": 2.5,
-      "level": 33.8,
-      "ease": 3.4,
-      "why": "a level floor at The Herb Terraces"
-     },
-     {
-      "at": [6445.28, -1547.91],
-      "radius": 2.5,
-      "level": 37.9,
-      "ease": 3.0,
-      "why": "a level floor at The Herb Terraces"
-     },
      {
       "at": [6460.63, -1569.13],
       "radius": 4.0,
@@ -6199,80 +6620,80 @@
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6403.13, -1607.46],
+      "at": [6403.88, -1606.99],
       "radius": 11.0,
       "level": 27.7,
       "ease": 4.7,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6436.04, -1531.54],
+      "at": [6435.81, -1532.39],
       "radius": 11.0,
-      "level": 41.1,
-      "ease": 11.2,
+      "level": 40.6,
+      "ease": 11.6,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6469.19, -1613.48],
+      "at": [6462.76, -1618.65],
       "radius": 11.0,
-      "level": 28.2,
-      "ease": 5.3,
+      "level": 27.1,
+      "ease": 4.9,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6421.13, -1524.4],
+      "at": [6420.99, -1525.95],
       "radius": 11.0,
-      "level": 39.8,
+      "level": 38.8,
       "ease": 16.0,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6423.79, -1542.08],
+      "at": [6423.8, -1542.97],
       "radius": 11.4,
-      "level": 35.9,
+      "level": 35.2,
       "ease": 16.0,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6452.33, -1611.62],
+      "at": [6451.71, -1610.98],
       "radius": 11.4,
-      "level": 27.3,
-      "ease": 7.9,
+      "level": 27.5,
+      "ease": 8.3,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6394.3, -1574.02],
+      "at": [6394.05, -1558.94],
       "radius": 11.4,
-      "level": 29.2,
-      "ease": 3.9,
+      "level": 30.4,
+      "ease": 9.6,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6454.65, -1556.3],
+      "at": [6453.97, -1556.87],
       "radius": 11.4,
-      "level": 35.1,
+      "level": 34.7,
       "ease": 16.0,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6462.44, -1596.47],
+      "at": [6462.55, -1595.59],
       "radius": 11.4,
-      "level": 29.8,
+      "level": 29.7,
       "ease": 3.0,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6403.2, -1536.34],
+      "at": [6400.42, -1538.46],
       "radius": 11.4,
-      "level": 35.9,
-      "ease": 11.4,
+      "level": 35.6,
+      "ease": 11.7,
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6468.01, -1580.72],
+      "at": [6469.09, -1579.73],
       "radius": 11.4,
-      "level": 32.3,
-      "ease": 9.5,
+      "level": 32.7,
+      "ease": 9.1,
       "why": "a level floor at The Herb Terraces"
      },
      {
@@ -6297,10 +6718,10 @@
       "why": "a level floor at The Herb Terraces"
      },
      {
-      "at": [6395.89, -1554.56],
+      "at": [6397.43, -1577.53],
       "radius": 12.5,
-      "level": 31.6,
-      "ease": 11.7,
+      "level": 29.1,
+      "ease": 3.1,
       "why": "a level floor at The Herb Terraces"
      },
      {
@@ -6352,34 +6773,19 @@
       "room": "house2",
       "about": [
        {
-        "what": "plantingBed",
-        "at": [13.08, -23.44],
-        "turn": 25.0
+        "what": "pillDryingRack",
+        "at": [5.55, 6.1],
+        "turn": 90.0
        },
        {
-        "what": "plantingBed",
-        "at": [9.66, -20.91],
-        "turn": 25.0
+        "what": "pillDryingRack",
+        "at": [8.32, 3.08],
+        "turn": 0.0
        },
        {
-        "what": "plantingBed",
-        "at": [8.38, -16.54],
-        "turn": 25.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [20.03, -24.95],
-        "turn": 25.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [15.23, -39.29],
-        "turn": 25.0
-       },
-       {
-        "what": "plantingBed",
-        "at": [7.47, -44.32],
-        "turn": 25.0
+        "what": "pillDryingRack",
+        "at": [-7.1, 4.95],
+        "turn": 0.0
        }
       ]
      },
@@ -6395,10 +6801,90 @@
       "on": "level",
       "exact": true,
       "facing": 349.2,
-      "room": "house3"
+      "room": "house3",
+      "about": [
+       {
+        "what": "pillDryingRack",
+        "at": [-3.9, 4.95],
+        "turn": 0.0
+       },
+       {
+        "what": "pillDryingRack",
+        "at": [7.1, 4.95],
+        "turn": 0.0
+       },
+       {
+        "what": "pillDryingRack",
+        "at": [3.88, -10.05],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "pillTerrace3",
+      "name": "a house",
+      "of": "pillTerrace",
+      "model": "pillDryingHouse",
+      "size": [18.3, 12.8, 8.5],
+      "near": [6415.87, -1564.81],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 169.2,
+      "room": "house4"
+     },
+     {
+      "id": "pillTerrace4",
+      "name": "a house",
+      "of": "pillTerrace",
+      "model": "pillDryingHouse",
+      "size": [18.3, 12.8, 8.5],
+      "near": [6422.98, -1602.02],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 349.2,
+      "room": "house5"
+     },
+     {
+      "id": "pillTerrace5",
+      "name": "a house",
+      "of": "pillTerrace",
+      "model": "pillDryingHouse",
+      "size": [18.3, 12.8, 8.5],
+      "near": [6397.24, -1576.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 169.2,
+      "room": "house6",
+      "about": [
+       {
+        "what": "pillDryingRack",
+        "at": [6.37, 13.7],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "pillTerrace6",
+      "name": "a house",
+      "of": "pillTerrace",
+      "model": "pillDryingHouse",
+      "size": [18.3, 12.8, 8.5],
+      "near": [6427.99, -1617.42],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 349.2,
+      "room": "house7"
+     },
+     {
+      "id": "pillTerrace7",
       "name": "a shed",
       "of": "pillTerrace",
       "model": "hmMirageShed",
@@ -6408,193 +6894,191 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 259.2
-     }
-    ],
-    "waiting": [
-     {
-      "model": "pillDryingHouse",
-      "what": "a house",
-      "size": [18.3, 12.8, 5],
-      "near": [6416.07, -1565.83],
-      "facing": 169.2,
-      "on": "ground"
+      "facing": 259.2,
+      "about": [
+       {
+        "what": "pillDryingRack",
+        "at": [2.0, 3.65],
+        "turn": 0.0
+       }
+      ]
      },
      {
-      "model": "pillDryingHouse",
-      "what": "a house",
-      "size": [18.3, 12.8, 5],
-      "near": [6422.79, -1600.99],
-      "facing": 349.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingHouse",
-      "what": "a house",
-      "size": [18.3, 12.8, 5],
-      "near": [6395.89, -1554.56],
-      "facing": 169.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingHouse",
-      "what": "a house",
-      "size": [18.3, 12.8, 5],
-      "near": [6427.79, -1616.4],
-      "facing": 349.2,
-      "on": "ground"
-     },
-     {
+      "id": "pillTerrace8",
+      "name": "the pill terrace a",
+      "of": "pillTerrace",
       "model": "pillTerraceA",
-      "what": "the pill terrace a",
-      "size": [18, 9.3, 5],
-      "near": [6423.79, -1542.08],
+      "size": [18.0, 9.3, 4.3],
+      "near": [6423.8, -1542.97],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 179.2,
-      "on": "ground"
+      "about": [
+       {
+        "what": "plantingBed",
+        "at": [14.86, 5.79],
+        "turn": 15.0
+       }
+      ]
      },
      {
+      "id": "pillTerrace9",
+      "name": "the pill terrace a",
+      "of": "pillTerrace",
       "model": "pillTerraceA",
-      "what": "the pill terrace a",
-      "size": [18, 9.3, 5],
-      "near": [6452.33, -1611.62],
-      "facing": 316.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6451.71, -1610.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 316.2
      },
      {
+      "id": "pillTerrace10",
+      "name": "the pill terrace a",
+      "of": "pillTerrace",
       "model": "pillTerraceA",
-      "what": "the pill terrace a",
-      "size": [18, 9.3, 5],
-      "near": [6394.3, -1574.02],
-      "facing": 93.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6394.05, -1558.94],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 93.2
      },
      {
+      "id": "pillTerrace11",
+      "name": "the pill terrace a",
+      "of": "pillTerrace",
       "model": "pillTerraceA",
-      "what": "the pill terrace a",
-      "size": [18, 9.3, 5],
-      "near": [6454.65, -1556.3],
-      "facing": 230.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6453.97, -1556.87],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 230.2
      },
      {
+      "id": "pillTerrace12",
+      "name": "the pill terrace b",
+      "of": "pillTerrace",
       "model": "pillTerraceB",
-      "what": "the pill terrace b",
-      "size": [18.0, 9.3, 5],
-      "near": [6462.44, -1596.47],
-      "facing": 7.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6462.55, -1595.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 7.2
      },
      {
+      "id": "pillTerrace13",
+      "name": "the pill terrace b",
+      "of": "pillTerrace",
       "model": "pillTerraceB",
-      "what": "the pill terrace b",
-      "size": [18.0, 9.3, 5],
-      "near": [6403.2, -1536.34],
-      "facing": 144.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6400.42, -1538.46],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 144.2
      },
      {
+      "id": "pillTerrace14",
+      "name": "the pill terrace b",
+      "of": "pillTerrace",
       "model": "pillTerraceB",
-      "what": "the pill terrace b",
-      "size": [18.0, 9.3, 5],
-      "near": [6468.01, -1580.72],
-      "facing": 281.2,
-      "on": "ground"
+      "size": [18.0, 9.3, 4.3],
+      "near": [6469.09, -1579.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 281.2
      },
      {
+      "id": "pillTerrace15",
+      "name": "a house",
+      "of": "pillTerrace",
       "model": "pillShadeHouse",
-      "what": "a house",
-      "size": [17.4, 8.8, 5],
-      "near": [6403.13, -1607.46],
-      "facing": 58.2,
-      "on": "ground"
+      "size": [17.4, 8.8, 4.8],
+      "near": [6403.88, -1606.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 58.2
      },
      {
+      "id": "pillTerrace16",
+      "name": "a house",
+      "of": "pillTerrace",
       "model": "pillShadeHouse",
-      "what": "a house",
-      "size": [17.4, 8.8, 5],
-      "near": [6436.04, -1531.54],
+      "size": [17.4, 8.8, 4.8],
+      "near": [6435.81, -1532.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 195.2,
-      "on": "ground"
+      "about": [
+       {
+        "what": "plantingBed",
+        "at": [6.46, 7.27],
+        "turn": 359.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [5.16, 10.61],
+        "turn": 359.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [12.67, 3.86],
+        "turn": 359.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [0.87, -7.33],
+        "turn": 359.0
+       },
+       {
+        "what": "plantingBed",
+        "at": [-4.39, -7.24],
+        "turn": 359.0
+       }
+      ]
      },
      {
+      "id": "pillTerrace17",
+      "name": "a house",
+      "of": "pillTerrace",
       "model": "pillShadeHouse",
-      "what": "a house",
-      "size": [17.4, 8.8, 5],
-      "near": [6469.19, -1613.48],
-      "facing": 332.2,
-      "on": "ground"
+      "size": [17.4, 8.8, 4.8],
+      "near": [6462.76, -1618.65],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 332.2
      },
      {
+      "id": "pillTerrace18",
+      "name": "a house",
+      "of": "pillTerrace",
       "model": "pillShadeHouse",
-      "what": "a house",
-      "size": [17.4, 8.8, 5],
-      "near": [6421.13, -1524.4],
-      "facing": 109.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6463.14, -1564.59],
-      "facing": 246.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6408.46, -1619.6],
-      "facing": 23.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6410.67, -1544.47],
-      "facing": 160.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6462.25, -1604.41],
-      "facing": 297.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6386.15, -1586.31],
-      "facing": 74.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6445.28, -1547.91],
-      "facing": 211.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6433.06, -1624.37],
-      "facing": 348.2,
-      "on": "ground"
-     },
-     {
-      "model": "pillDryingRack",
-      "what": "the pill drying rack",
-      "size": [2.2, 0.9, 5],
-      "near": [6384.33, -1560.8],
-      "facing": 125.2,
-      "on": "ground"
+      "size": [17.4, 8.8, 4.8],
+      "near": [6420.99, -1525.95],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 109.2
      }
     ]
    },
@@ -6604,7 +7088,11 @@
     "rooms": {
      "main": [6448.55, -1577.85],
      "house2": [6432.41, -1566.37],
-     "house3": [6437.78, -1594.47]
+     "house3": [6437.78, -1594.47],
+     "house4": [6416.07, -1565.83],
+     "house5": [6422.79, -1600.99],
+     "house6": [6397.43, -1577.53],
+     "house7": [6427.79, -1616.4]
     },
     "people": [
      {
@@ -6614,8 +7102,8 @@
       "day": [
        {
         "hours": [4, 14.8],
-        "at": [6441.4, -1544.04],
-        "facing": 350,
+        "at": [6441.78, -1544.43],
+        "facing": 334,
         "does": "works"
        },
        {
@@ -6658,7 +7146,7 @@
     ],
     "things": {
      "beds": {
-      "at": [6440.85, -1542.94],
+      "at": [6440.68, -1544.2],
       "reach": 2.2,
       "on": "plantingBed#1"
      },
@@ -6669,35 +7157,35 @@
     },
     "marks": {
      "rack1": {
-      "at": [6435.79, -1546.02],
+      "at": [6445.37, -1609.93],
       "reach": 1.8
      },
      "rack2": {
-      "at": [6457.65, -1565.72],
+      "at": [6420.36, -1609.08],
       "reach": 1.8
      },
      "rack3": {
-      "at": [6459.25, -1590.42],
+      "at": [6404.66, -1596.72],
       "reach": 1.8
      },
      "rack4": {
-      "at": [6442.21, -1610.94],
+      "at": [6398.68, -1584.32],
       "reach": 1.8
      },
      "rack5": {
-      "at": [6418.61, -1609.02],
+      "at": [6404.65, -1552.77],
       "reach": 1.8
      },
      "rack6": {
-      "at": [6403.69, -1593.71],
+      "at": [6433.34, -1544.38],
       "reach": 1.8
      },
      "rack7": {
-      "at": [6399.7, -1567.73],
+      "at": [6452.53, -1562.74],
       "reach": 1.8
      },
      "rack8": {
-      "at": [6409.03, -1549.96],
+      "at": [6459.48, -1587.51],
       "reach": 1.8
      },
      "under": {
@@ -6710,21 +7198,18 @@
   },
   "pillTesting": {
    "name": "The Testing Court",
-   "status": "flagged",
+   "status": "clean",
    "shape": "court",
    "at": [6560, -1745],
-   "reach": 45,
+   "reach": 95,
    "needsReach": 95,
    "slope": 0.08,
    "falls": 5.6,
    "wayIn": 96,
    "near": "pillElders 118 m, wtDustCottage 106 m",
-   "flags": [
-    "reach must be 95 (it is 45)"
-   ],
+   "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: window (A window with a grating), tongues (A row of brass plates)",
-    "not in the kit list yet, sizes from the model or its script: pillTestingHall"
+    "things with nothing at their spot to be seen: window (A window with a grating), tongues (A row of brass plates)"
    ],
    "wrong": [],
    "entries": {
@@ -6818,6 +7303,20 @@
      {
       "id": "pillTesting",
       "name": "The Testing Court",
+      "model": "pillTestingHall",
+      "size": [17.3, 18.6, 12.1],
+      "near": [6536.91, -1727.12],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 95.7,
+      "room": "main"
+     },
+     {
+      "id": "pillTesting1",
+      "name": "the hall",
+      "of": "pillTesting",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
       "near": [6556.48, -1711.93],
@@ -6826,10 +7325,10 @@
       "on": "level",
       "exact": true,
       "facing": 185.7,
-      "room": "main"
+      "room": "house2"
      },
      {
-      "id": "pillTesting1",
+      "id": "pillTesting2",
       "name": "the hall",
       "of": "pillTesting",
       "model": "sectHallSide",
@@ -6840,10 +7339,10 @@
       "on": "level",
       "exact": true,
       "facing": 5.7,
-      "room": "house2"
+      "room": "house3"
      },
      {
-      "id": "pillTesting2",
+      "id": "pillTesting3",
       "name": "the book tower",
       "of": "pillTesting",
       "model": "scriptureTower",
@@ -6854,10 +7353,10 @@
       "on": "level",
       "exact": true,
       "facing": 185.7,
-      "room": "house3"
+      "room": "house4"
      },
      {
-      "id": "pillTesting3",
+      "id": "pillTesting4",
       "name": "the sleeping hall",
       "of": "pillTesting",
       "model": "sectDorm",
@@ -6868,10 +7367,10 @@
       "on": "level",
       "exact": true,
       "facing": 5.7,
-      "room": "house4"
+      "room": "house5"
      },
      {
-      "id": "pillTesting4",
+      "id": "pillTesting5",
       "name": "the sleeping hall",
       "of": "pillTesting",
       "model": "sectDorm",
@@ -6882,10 +7381,10 @@
       "on": "level",
       "exact": true,
       "facing": 185.7,
-      "room": "house5"
+      "room": "house6"
      },
      {
-      "id": "pillTesting5",
+      "id": "pillTesting6",
       "name": "the sleeping hall",
       "of": "pillTesting",
       "model": "sectDorm",
@@ -6896,20 +7395,6 @@
       "on": "level",
       "exact": true,
       "facing": 5.7,
-      "room": "house6"
-     },
-     {
-      "id": "pillTesting6",
-      "name": "the sleeping hall",
-      "of": "pillTesting",
-      "model": "sectDorm",
-      "size": [22.0, 8.4, 5.8],
-      "near": [6511.87, -1724.72],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 95.7,
       "room": "house7"
      },
      {
@@ -6918,7 +7403,7 @@
       "of": "pillTesting",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6508.87, -1751.76],
+      "near": [6511.87, -1724.72],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -6932,7 +7417,7 @@
       "of": "pillTesting",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6533.02, -1705.02],
+      "near": [6508.87, -1751.76],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -6946,7 +7431,7 @@
       "of": "pillTesting",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6539.02, -1788.3],
+      "near": [6533.02, -1705.02],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -6960,23 +7445,27 @@
       "of": "pillTesting",
       "model": "sectDorm",
       "size": [22.0, 8.4, 5.8],
-      "near": [6511.01, -1678.68],
+      "near": [6539.02, -1788.3],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 95.7,
       "room": "house11"
-     }
-    ],
-    "waiting": [
+     },
      {
-      "model": "pillTestingHall",
-      "what": "the hall",
-      "size": [17.3, 18.6, 5],
-      "near": [6537.78, -1727.21],
+      "id": "pillTesting11",
+      "name": "the sleeping hall",
+      "of": "pillTesting",
+      "model": "sectDorm",
+      "size": [22.0, 8.4, 5.8],
+      "near": [6511.01, -1678.68],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
       "facing": 95.7,
-      "on": "ground"
+      "room": "house12"
      }
     ]
    },
@@ -6984,17 +7473,18 @@
     "spot": "emberWastes:pillTesting",
     "land": "emberWastes",
     "rooms": {
-     "main": [6556.48, -1711.93],
-     "house2": [6532.3, -1761.73],
-     "house3": [6559.18, -1729.08],
-     "house4": [6554.47, -1762.13],
-     "house5": [6580.07, -1730.71],
-     "house6": [6578.94, -1764.58],
-     "house7": [6511.87, -1724.72],
-     "house8": [6508.87, -1751.76],
-     "house9": [6533.02, -1705.02],
-     "house10": [6539.02, -1788.3],
-     "house11": [6511.01, -1678.68]
+     "main": [6537.78, -1727.21],
+     "house2": [6556.48, -1711.93],
+     "house3": [6532.3, -1761.73],
+     "house4": [6559.18, -1729.08],
+     "house5": [6554.47, -1762.13],
+     "house6": [6580.07, -1730.71],
+     "house7": [6578.94, -1764.58],
+     "house8": [6511.87, -1724.72],
+     "house9": [6508.87, -1751.76],
+     "house10": [6533.02, -1705.02],
+     "house11": [6539.02, -1788.3],
+     "house12": [6511.01, -1678.68]
     },
     "people": [
      {
@@ -7250,7 +7740,7 @@
    "slope": 0.41,
    "falls": 13.7,
    "wayIn": 248,
-   "near": "pillFurnaces 144 m, pillFurnaces 81 m",
+   "near": "pillFurnaces 144 m, pillFurnaces 85 m",
    "flags": [
     "steep: the ground falls 5 m under a cottage, so it is cut deep into the hill",
     "steep: the ground falls 11 m under the pill flame vault, so it is cut deep into the hill",
@@ -7258,8 +7748,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: book (The book on the chain)",
-    "marks with no thing to be at, set by the script: sit",
-    "not in the kit list yet, sizes from the model or its script: pillFlameGate, pillFlameVault"
+    "marks with no thing to be at, set by the script: sit"
    ],
    "wrong": [],
    "entries": {
@@ -7316,24 +7805,33 @@
       "exact": true,
       "facing": 247.7,
       "room": "main"
-     }
-    ],
-    "waiting": [
-     {
-      "model": "pillFlameVault",
-      "what": "the pill flame vault",
-      "size": [20.1, 14.9, 5],
-      "near": [6323.21, -1484.23],
-      "facing": 337.7,
-      "on": "ground"
      },
      {
+      "id": "pillVault1",
+      "name": "the pill flame vault",
+      "of": "pillVault",
+      "model": "pillFlameVault",
+      "size": [20.1, 14.9, 11.0],
+      "near": [6323.42, -1484.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 337.7,
+      "room": "house2"
+     },
+     {
+      "id": "pillVault2",
+      "name": "the pill flame gate",
+      "of": "pillVault",
       "model": "pillFlameGate",
-      "what": "the pill flame gate",
-      "size": [9.5, 3.2, 5],
-      "near": [6322.26, -1454.78],
-      "facing": 167.7,
-      "on": "ground"
+      "size": [9.5, 3.2, 7.2],
+      "near": [6322.34, -1455.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 167.7
      }
     ]
    },
@@ -7341,7 +7839,8 @@
     "spot": "emberWastes:pillVault",
     "land": "emberWastes",
     "rooms": {
-     "main": [6332.37, -1462.11]
+     "main": [6332.37, -1462.11],
+     "house2": [6323.21, -1484.23]
     },
     "people": [
      {
@@ -7409,11 +7908,27 @@
    "near": "throat 555 m, furnacePalace 0 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: anvil (The anvil in the square)",
-    "marks with no thing to be at, set by the script: bellows, chain, hot, last, late, nail, walk"
+    "marks with no thing to be at, set by the script: bellows, chain, hot, last, late, nail, walk",
+    "its chief thing is a prop (anvil) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
-   "entries": {},
+   "entries": {
+    "places": [
+     {
+      "id": "townCinderforge0",
+      "name": "the anvil",
+      "of": "townCinderforge",
+      "model": "anvil",
+      "size": [0.7, 0.6, 2.0],
+      "near": [6033.67, -467.14],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 265.4
+     }
+    ]
+   },
    "run": {
     "spot": "emberWastes:townCinderforge",
     "land": "emberWastes",
@@ -7426,8 +7941,8 @@
       "day": [
        {
         "hours": [6, 16.1],
-        "at": [6051.57, -478.91],
-        "facing": 43,
+        "at": [6099.56, -505.54],
+        "facing": 90,
         "does": "stands"
        },
        {
@@ -7445,14 +7960,14 @@
       "day": [
        {
         "hours": [6, 16.8],
-        "at": [6100.14, -480.55],
-        "facing": 132,
+        "at": [6051.53, -478.72],
+        "facing": 43,
         "does": "stands"
        },
        {
         "hours": [16.8, 21],
-        "at": [6086.14, -538.34],
-        "facing": 247,
+        "at": [6099.96, -480.59],
+        "facing": 132,
         "does": "stands"
        }
       ]
@@ -7460,49 +7975,50 @@
     ],
     "things": {
      "anvil": {
-      "at": [6099.56, -502.34],
-      "reach": 2.2
+      "at": [6032.48, -467.23],
+      "reach": 2.2,
+      "on": "anvil#1"
      }
     },
     "marks": {
      "nail": {
-      "at": [5985.16, -371.8],
+      "at": [6125.31, -498.59],
       "reach": 1.8
      },
      "bellows": {
-      "at": [6105.93, -393.16],
+      "at": [6030.61, -572.54],
       "reach": 1.8
      },
      "chain": {
-      "at": [6119.13, -519.85],
+      "at": [5929.06, -502.41],
       "reach": 1.8
      },
      "hot": {
-      "at": [6006.52, -570.33],
+      "at": [5964.37, -384.17],
       "reach": 1.8
      },
      "last": {
-      "at": [5923.72, -478.82],
+      "at": [6088.38, -384.65],
       "reach": 1.8
      },
      "walk": {
-      "at": [6102.21, -489.72],
+      "at": [6078.02, -409.17],
       "reach": 1.8
      },
      "white": {
-      "at": [6102.21, -489.72],
+      "at": [6078.02, -409.17],
       "reach": 1.8,
       "leave": 3,
-      "facing": 287
+      "facing": 221
      },
      "door": {
-      "at": [6102.21, -489.72],
+      "at": [6078.02, -409.17],
       "reach": 1.8,
       "leave": 3,
-      "facing": 287
+      "facing": 221
      },
      "late": {
-      "at": [5953.97, -445.46],
+      "at": [5978.16, -526.72],
       "reach": 1.8
      }
     },
@@ -7522,7 +8038,8 @@
    "near": "emberVents 663 m, wtDustHouseD 9 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: heap (The slag heap)"
+    "things with nothing at their spot to be seen: heap (The slag heap)",
+    "marks with no thing to be at, set by the script: peep, plug"
    ],
    "wrong": [],
    "entries": {},
@@ -7557,7 +8074,30 @@
       "reach": 2.2
      }
     },
-    "marks": {},
+    "marks": {
+     "peep": {
+      "at": [5068.26, -847.57],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 177
+     },
+     "plug": {
+      "at": [5048.93, -923.82],
+      "reach": 1.8
+     },
+     "mould1": {
+      "at": [5070.12, -882.05],
+      "reach": 1.8
+     },
+     "mould2": {
+      "at": [5071.62, -879.46],
+      "reach": 1.8
+     },
+     "mould3": {
+      "at": [5073.12, -876.86],
+      "reach": 1.8
+     }
+    },
     "crowd": []
    }
   },

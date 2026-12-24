@@ -3,7 +3,7 @@
 
     python scripts/spots-layout.py                 all 16 lands
     python scripts/spots-layout.py willowmere      one land; more may be named
-    python scripts/spots-layout.py willowmere --only heronwatch     one place, and nothing is written (--draw <file.svg> draws it)
+    python scripts/spots-layout.py willowmere --only heronwatch     one place, and nothing is written (--draw <file.svg> draws it, --show prints it)
 
 Reads shared/world/places.json and places-words.json, the writers' files (scripts/spots-read.mjs), the kit's sizes and doors, and the
 ground, water, roads and houses that the land's last dry run left in unity/out (docs/world-plan/night/LAYOUT.md). Writes
@@ -20,6 +20,7 @@ LEAVE = {'willowmere:willowStaffHall'}   # done by hand (docs/world-plan/build/w
 GAP = 1.6                                # no two buildings nearer than this
 BODY = .45                               # how wide somebody is, from the middle
 
+sys.path.insert(0, HERE); sys.dont_write_bytecode = True; from spots_pieces import MANY, NEEDS, TRUNK, ON, OUT, IN, CHANGED, SHOWN, RIDES, RIDES_LATER, BOARDS, ALOFT, WALL, DRY, BANKS, AT, OPENWATER, HELD, BRINK, WITHIN, LANDING, HUNG, HANGS   # what they are made of beyond their houses
 def rd(path): return json.load(open(path, encoding='utf8'))
 r1 = lambda v: round(v, 1) + 0.
 r2 = lambda v: round(v, 2) + 0.
@@ -53,7 +54,7 @@ def size(o): return math.hypot(o['w'], o['d']) / 2
 
 GATES = {'cloudGate', 'compoundGate', 'compoundGateRich', 'bambooGate', 'vineGate', 'paleArch', 'redArch', 'frostGate', 'ribGate', 'cinderGateOld', 'villageGate', 'pillValleyGate', 'lampGate'}
 FENCES = {'fenceBamboo', 'palisade', 'villageWall', 'warWall'}
-MOUTHS = {'sealedDoor', 'tombMouth', 'caveDen', 'caveHermit', 'caveSpring', 'iceDen', 'cliffHermitage'}   # their back wants a slope
+MOUTHS = {'sealedDoor', 'tombMouth', 'caveDen', 'caveHermit', 'caveSpring', 'iceDen', 'cliffHermitage', 'caveMouth', 'tunnelMouth'}   # their back wants a slope
 BOATS = {'ferryBoat', 'junk'}
 SHORE = {'pier', 'landingStage', 'shipSlip'}      # one end on the land
 AFLOAT = {'fishPens', 'fenLantern', 'sunkenFerry', 'drownedPagoda', 'drownedPagodaLeaning', 'fenColumns', 'fenArches', 'fenRing', 'reefLight', 'reefLightTall', 'seaStackA', 'seaStackB', 'seaStackC', 'karstC', 'reedShrine', 'lakePagoda', 'reedHut', 'stillPool', 'hotSpring', 'pondLarge'}  # may stand in water
@@ -63,7 +64,6 @@ BEDS = {'plantingBed', 'vegBed', 'herbTrays', 'pondSmall'}
 STALLS = {'stallA', 'stallB', 'stallC', 'stallD', 'stallE', 'stallF', 'teaAwning', 'goodsMat'}
 TENTS = {'campTentA', 'campTentB', 'campTentPlain', 'campTentRed'}
 SEATS = {'seatStone', 'stoneBench', 'slabRest'}
-LEAVES = {'leafSingle': (8, 7, 5), 'leafDouble': (11, 8, 5), 'leafHall': (15, 10, 7), 'leafInn': (12, 9, 6), 'leafTea': (9, 8, 5)}   # in the kit these are doors
 MAINS = ['pillCourt', 'caravanserai', 'summitHall', 'Hall', 'MerchantHall', 'campPavilion', 'resRichC', 'resRichA', 'lesserHall', 'sectHallSide', 'LongHouse', 'BoardHouse', 'ShopTall', 'DeepHouse', 'HouseB', 'HouseA', 'Cottage']
 NAMES = [('ShopTall', 'the tall shop'), ('ShopLow', 'a shop'), ('MerchantHall', 'the hall'), ('Hall', 'the hall'), ('BoardHouse', 'the boarding house'), ('LongHouse', 'the long house'), ('DeepHouse', 'the deep house'),
          ('TallHouse', 'the tall house'), ('LoftHouse', 'a house with a loft'), ('StoneHouse', 'the stone house'), ('Cottage', 'a cottage'), ('Barn', 'the barn'), ('Shed', 'a shed'), ('Store', 'the store'), ('House', 'a house')]
@@ -73,43 +73,12 @@ CAPTIONS = {'scriptureTower': 'the book tower', 'watchTower': 'the watchtower', 
             'junk': 'a junk at its mooring', 'hotSpring': 'a hot pool', 'dyeRack': 'cloth drying', 'swordGrave': 'the swords', 'sectDorm': 'the sleeping hall', 'drumTower': 'the drum tower', 'starTerrace': 'the star terrace'}
 
 # What does not exist yet, by place: (its name, what it is, wide, deep, high, how many, how it stands). Only what is seen from above needs a size.
-NEEDS = {
- 'lowcloudLanding': [('ropeLift', 'the rope lift', 5, 4, 60, 1, 'mouth')], 'starNeedle': [('needleHouse', 'the round house', 8, 8, 5, 1, 'focus')], 'fieldOfEmptyRobes': [('robePoles', 'rows of robes on poles', 24, 18, 2, 1, 'focus')],
- 'undercliff': [('goodsRope', 'the goods rope', 5, 5, 12, 1, 'mouth')], 'sunkenStream': [('caveMouth', 'the way down', 8, 6, 5, 1, 'mouth')], 'rocsSill': [('pineNest', 'the nest', 14, 14, 4, 1, 'focus')], 'kiteJump': [('kiteRamp', 'the ramp', 6, 16, 4, 1, 'focus')],
- 'sledOfLittleBells': [('sled', 'the sled', 2, 4, 1.5, 1, 'focus')], 'doorOfTheGhostKing': [('stoneOfficials', 'the twelve officials', 16, 10, 3, 1, 'focus')], 'needleLadder': [('needleRungs', 'the foot of the needle', 10, 10, 60, 1, 'mouth')],
- 'nineShadeLotusWater': [('lotusNineShades', 'the lotus', 20, 20, 1, 1, 'water')], 'threeChimneys': [('drownedHouse', 'the house with the dry attic', 9, 7, 6, 1, 'water')], 'novicesStilts': [('bloodStiltHall', 'the novices’ quarters', 14, 9, 7, 3, 'water')],
- 'bloodPool': [('poolRing', 'the ring round the pool', 18, 18, 4, 1, 'water')], 'poisonEatersRaft': [('raftTwoHuts', 'the raft', 12, 8, 4, 1, 'islet')], 'stakeField': [('stakes200', 'the stakes', 24, 24, 3, 1, 'water')],
- 'ferrymensRopeShrine': [('ropeFerry', 'the rope ferry', 8, 6, 5, 1, 'water')], 'coldRow': [('caveRow', 'the nine caves', 40, 7, 6, 1, 'mouth')], 'hallOfLevelWater': [('sunkHall', 'a sunk hall', 30, 16, 6, 2, 'water')], 'whitepan': [('longKiln', 'a long kiln', 20, 5, 4, 2, 'house')],
- 'barrowThatFloats': [('turfIsland', 'the turf island', 34, 30, 2, 1, 'islet')], 'unlitQuarter': [('gardenWalls', 'garden walls under the water', 40, 40, 1, 1, 'islet')], 'ropewater': [('ferryTower', 'a ferry tower', 4, 4, 9, 2, 'water')],
- 'loomTrees': [('webCanopy', 'the webbed trees', 30, 30, 14, 1, 'focus')], 'greenEar': [('caveMouth', 'the way in behind the water', 8, 6, 5, 1, 'mouth')], 'blueBowlKiln': [('climbingKiln', 'the climbing kiln', 30, 4.5, 4, 1, 'house')], 'yusBeeCliff': [('beeCliff', 'the hives in the rock', 12, 3, 8, 1, 'mouth')],
- 'twinRopes': [('ropeFerry', 'a rope ferry', 8, 6, 5, 2, 'water')], 'redOrgan': [('pipeCliff', 'the pipes', 40, 8, 25, 1, 'mouth')], 'dryAqueduct': [('aqueduct', 'the aqueduct', 60, 5, 9, 1, 'focus')], 'dustwheelCircle': [('raceTrack', 'the track', 70, 44, 2, 1, 'focus')],
- 'shrineOfTheWhisker': [('whiskerCase', 'the whisker in its case', 3, 1, 2, 1, 'house')], 'whistlingCanes': [('caneHouse', 'a woven house', 8, 6, 5, 10, 'house')], 'camphorThatRemembers': [('camphorGreat', 'the camphor', 12, 12, 34, 1, 'focus')],
- 'gravediggerGeneralsRows': [('graveRows', 'the rows', 40, 30, 1, 1, 'focus')], 'pickersRow': [('dugout', 'a dugout', 5, 4, 2, 6, 'house')], 'sappersTown': [('tunnelMouth', 'the way down', 6, 6, 3, 1, 'mouth')], 'ropeBasketLibrary': [('basketLift', 'the basket', 4, 4, 20, 1, 'mouth')],
- 'woodThatLiesDown': [('flatPines', 'the pines that lie down', 30, 30, 2, 1, 'focus')], 'drumHoles': [('caveMouth', 'the sea caves', 8, 6, 5, 1, 'mouth')], 'upperleaf': [('greatTree', 'a great tree', 14, 14, 45, 8, 'house')], 'galleryOfHands': [('caveMouth', 'the mouth of the cave', 8, 6, 5, 1, 'mouth')],
- 'walkingGrove': [('walkingTrees', 'the fourteen trees', 16, 16, 9, 1, 'focus')], 'barrowOfTheWoodsBride': [('barrowMound', 'the barrow', 16, 14, 5, 1, 'mouth')], 'pillTerraces': [('furnaceRow', 'a row of small furnaces', 10, 2, 2, 4, 'house'), ('glassBeds', 'beds under glass', 10, 4, 3, 2, 'house')],
- 'ashCraneRookery': [('nestLedge', 'the ledge of nests', 14, 4, 5, 1, 'mouth')], 'falseLightShore': [('beaconCart', 'the light on wheels', 3, 2, 4, 1, 'focus')], 'thirdTideCave': [('caveMouth', 'the mouth of the cave', 8, 6, 5, 1, 'mouth')], 'manWhoOwesABoat': [('boatBuilding', 'the boat', 10, 5, 4, 1, 'focus')],
- 'secondOasis': [('palmsPool', 'the palms and the pool', 14, 12, 8, 1, 'focus')], 'nineChainKiln': [('chainKiln', 'the kiln', 14, 14, 40, 1, 'focus')], 'houseOfUnpouredGlass': [('glassHall', 'a hall of glass', 14, 8, 6, 2, 'house')], 'unlitSteps': [('caveMouth', 'the boat cave', 10, 8, 6, 1, 'mouth')],
- 'tideLockTomb': [('caveMouth', 'the tide lock', 8, 6, 5, 1, 'mouth')], 'lung': [('caveMouth', 'the mouth of the cave', 8, 6, 5, 1, 'mouth')],
-}
-
-# What `changed` of the writers' files is, as a prop of the kit. What is not here is smoke, a light, a door, a house, a beast or a thing on a wall: no
-# prop is that, and it is told in `unity`. ('water': it lies on the water.)
-CHANGED = dict(newKettle='goodsStove', dykeMended='palisade', pickedPears='goodsBaskets', jarOnLadder='goodsJars', blueRobe='bannerBlue', seventhFlag='bannerRed', bedsPloughed='vegBed', bedsUp='plantingBed', bedsHigh='node_gather_spirit_grass', flowerFence='fenceBamboo',
-    flowerSoldier='node_gather_soul_orchid', lampAtHome='stoneLantern', lampAtStone='stoneLantern', lampAtQuay='postLanternCream', fourthBoard='noticeBoard', handrail='fenceBamboo', taxedCrates='goodsCrates', plaitedReeds='sheaves', supperTable='teaTable', clearedBed='plantingBed',
-    puppetAtRest='puppetBench', emptyPegs='netRack', boat1='woodPile', boat5='ferryBoat', firstLamps='stoneLantern', secondLamps='stoneLantern', tablesNearer='teaTable', expedition='noticeBoard', openCart='goodsCartSacks', plumBlossom='node_gather_immortal_peach_blossom', roseJar='goodsJars',
-    yinStove='goodsStove', sixthBedInFlower='node_gather_soul_orchid', yourLampOnTheRoad='postLanternCream', fallenStoneUpright='secretStone', basketsInARow='goodsBaskets', campMoved='campTentA', stoneBig='seatStone', stoneSmall='secretCairn', stoneCracked='secretStone', treeStump='chopBlock',
-    treeDoor='node_cut_ironwood', treeLight='node_cut_spirit_wood', amberSeedling='node_gather_bodhi_leaf', newPoles='landStake', launched='ferryBoat', ownBoat='ferryBoat', tarShut='waterVat', lampLit='postLanternRed', lampLit2='postLanternCream', lampKept='stoneLantern', campAsh='campFire',
-    raceGold='bannerOchre', lanternPath='postLanternCream', newCanes='node_cut_purple_bamboo', litHouse='postLanternCream', earStool='seatStone', eleventhPost='fenceBamboo', herbBeds='plantingBed', jarsByDoor='goodsJars')
 # The wrong ones among the right (Errand.cs: `wrong`), by task and the task's own word for it: how many, and whether it is wrong as soon as it is trodden on.
 WRONGS = {'eighthPeaksFooting.awake asleep': 3, 'apesWinery.fruit picked': 3, 'warmSnowHermitage.sweep mixed': 2, 'bittersweetVale.plum green': 2, 'redOrgan.plugs nest': 2, 'mothfall.silk asleep': 2, 'verdigrisCut.seam plain': 2, 'thornfold.hedge low': 1, 'moonOrchidCourt.bed upright': 2,
     'shelteredGarden.weed pulled': 2, 'sluiceUnderTheDyke.bronze greedy': 1, 'heronwatch.nets round': 1, 'gooseBlueClayPits.dig brown': 2, 'pearlStair.down grabbed': 1, 'monkeysBath.place stole': 1, 'sledOfLittleBells.gloves wrong': 1, 'novicesStilts.hatchlings bitten': 1,
     'hollowReedCamp.smoke spoons': 'zone', 'clearwaterEye.frogs loud': 'zone', 'redSnow.jar sun': 'zone', 'rocsSill.feather upwind': 'zone', 'windmaneFlats.downwind smelt': 'zone', 'loomTrees.thread tore': 'zone', 'secondOasis.turn on': 'zone'}
 # Hoops to go through one after the other, against the clock (`ring`). `mounted`: from the saddle or in a boat, so wider.
 COURSES = {'nineGaps.six': 4.6, 'nineGaps.nine': 4.6, 'dustwheelCircle.foot': 4.2, 'dustwheelCircle.mare': 9., 'ninePaddleLanding.seat': 5., 'ninePaddleLanding.race': 5., 'kiteJump.line': 4.2, 'blueThroat.slide': 5.}
-# What carries one (Rides.cs). A lift and a sled look for a drop, a cable for something to cross.
-RIDES = {'lowcloudLanding': ('lift', 'Step into the rope lift'), 'undercliff': ('lift', 'Stand on the goods rope’s board'), 'ropeBasketLibrary': ('lift', 'Step into the basket'), 'nightWinch': ('lift', 'Stand on the winch’s board'),
-    'sledOfLittleBells': ('sled', 'Sit on the sled'), 'twinRopes': ('cable', 'Step onto the rope ferry'), 'ferrymensRopeShrine': ('cable', 'Step onto the rope ferry'), 'ropewater': ('cable', 'Step onto the rope ferry')}
-RIDES_LATER = {'highLoosetop': 'its basket lift wants a deck up in the trees to come to', 'upperleaf': 'its counterweight lift wants a deck up in the trees to come to', 'diggersCamp': 'its winch wants a pit to go down into'}
 # In a town or a sect that stands, who keeps to which of its houses (by what they serve, who they are and what they look like).
 TRADES = [(r'auction', 'auction'), (r'teahouse|restaurant|\btea\b|tea house|\bcooks?\b', 'teahouse|^inn$|LongHouse|caravanserai|sectHallSide'), (r'\bbed\b|\binn\b|guest court', '^inn$|LongHouse|caravanserai|sectDorm'), (r'ploughshare|smith|practice swords|\bforge', 'artifactForge|smelter|^craft'),
     (r'guard|\bwatch\b|gates?\b|toll', '[gG]ate|^guard|watchTower|crossTower'), (r'union|scripture|lecture|elder.* signs', 'gov|scripture|cultivation|sectHall'), (r'\bboard\b', 'gov|[gG]ate|Hall'), (r'shrine|prays|monk|temple', '[sS]hrine|[tT]emple|[pP]agoda'), (r'\bdye', 'dye'),
@@ -127,7 +96,7 @@ def glb_size(f):
     lo, hi = [9e9] * 3, [-9e9] * 3; nodes = [n for n in j['nodes'] if 'mesh' in n and n.get('name', '').endswith('_LOD0')] or [n for n in j['nodes'] if 'mesh' in n and not n.get('name', '').startswith('COL_')]
     for n in nodes:
         for p in j['meshes'][n['mesh']]['primitives']: a = j['accessors'][p['attributes']['POSITION']]; lo = [min(x, y) for x, y in zip(lo, a['min'])]; hi = [max(x, y) for x, y in zip(hi, a['max'])]
-    return (hi[0] - lo[0], hi[2] - lo[2], hi[1]) if nodes else None
+    return (hi[0] - lo[0], hi[2] - lo[2], hi[1], (hi[0] + lo[0]) / 2, (hi[2] + lo[2]) / 2) if nodes else None
 
 class Kit:
     def __init__(self):
@@ -135,7 +104,19 @@ class Kit:
         self.v = {}
         for f in reversed(files):
             for v in rd(f)['variants']: self.v[v['name']] = v
-        self.inside = {re.sub(r'Room\w*$', '', n) for n in self.v if 'Room' in n}
+        # Built, painted and written up, and joined to the list by the next kit build: as good as in it (docs/world-plan/night/LAYOUT.md, "Before Unity")
+        self.late, self.mid, self.high = set(), {}, {}
+        for f in glob.glob(ROOT + 'art/models/steam/kit/sets/*.json'):
+            for v in rd(f)['variants']:
+                n = v['name']; g = ROOT + 'art/models/steam/kit/%s.glb' % n
+                if v['kit'] not in ('land', 'prop') or n in self.v and n not in self.late or not os.path.exists(g): continue
+                self.v[n] = v; self.late.add(n)
+                if n.endswith('Open'): continue
+                try: q = glb_size(g)
+                except Exception: q = None
+                if q: self.mid[n] = (r2(q[3]) if abs(q[3]) > .3 else 0., r2(q[4]) if abs(q[4]) > .3 else 0.); self.high[n] = q[2]; v['w'], v['d'] = r1(q[0]), r1(q[1])
+        f = ROOT + 'art/models/steam/kit/sets/undergrounds.json'; self.caverns = {v['name'][7:]: {q['id'] for q in (v.get('sockets') or {}).get('spots') or [] if q.get('id')} for v in rd(f)['variants'] if v['kit'] == 'cavern'} if os.path.exists(f) else {}
+        self.inside = {re.sub(r'Room\w*$', '', n) for n in self.v if 'Room' in n} | {n for n in self.late if n + 'Open' in self.v or n.startswith(('loosetopH', 'loosetopS', 'noviceS', 'noviceR', 'starNeedleH'))}
         self.uses = collections.defaultdict(set)
         for n in self.v:
             m = re.match(r'(\w+?)Room([a-z]\w*)$', n)
@@ -160,19 +141,22 @@ class Kit:
             m = re.search(r'([\d.]+) by ([\d.]+) m', t); a = re.search(r'([\d.]+) m across', t); q = (float(m[1]), float(m[2])) if m else (float(a[1]), float(a[1])) if a else (30., 30.) if n == 'hedgeMaze' else None
             if q: self.coming[n] = q; self.guessed.add(n)
     def item(self, model):
-        if model in LEAVES: w, d, h = LEAVES[model]; return dict(model=model, w=w, d=d, h=h, doors=[(0, 1.2)], front=True, kit='missing', what='a house among the leaves')
         v = self.v.get(model)
         if v is None:
-            if model in self.coming: w, d = self.coming[model]; shut = bool(SHUT.search(model)) or w * d < 14; return dict(model=model, w=w, d=d, h=5, doors=[] if shut else [(0, 2.)], front=not shut, kit='missing', what=name_of(model))
+            if model in self.coming: w, d = self.coming[model]; shut = bool(SHUT.search(model)) or w * d < 14 or model not in self.guessed; return dict(model=model, w=w, d=d, h=5, doors=[] if shut else [(0, 2.)], front=not shut, kit='missing', what=name_of(model))
             like = next((k for k in sorted(self.v, key=len, reverse=True) if len(k) > 5 and model.startswith(k)), None); self.guessed.add(model)
             if like: return {**self.item(like), 'model': model, 'kit': 'missing', 'what': name_of(model)}
             return dict(model=model, w=10., d=8., h=5, doors=[(0, 2.)], front=True, kit='missing', what=name_of(model))   # a guess, told in `unity`
-        s = v.get('sockets') or {}; doors = [(q['x'], q['w']) for q in s.get('doors') or [] if abs(q['y'] + v['d'] / 2) < 1.2]
-        solid = v['kit'] != 'prop'; h = s.get('roofTop') or (4.5 if model in ('pier',) else 2)
-        front = solid and model not in FENCES | WALKS | SHORE | BOATS | AFLOAT | {'spearLine', 'karstC', 'hollowTree', 'glassField', 'stoneRing', 'swordGrave', 'ventConeSmall', 'venomPoolB', 'hotSpring', 'stillPool', 'dyeRack', 'cutBlocks', 'sandColumns', 'redArches', 'skyWell', 'kilnChimney'} or model in STILTS
+        s = v.get('sockets') or {}
+        if model in self.late and not s.get('doors') and model + 'Open' in self.v: s = {**s, 'doors': (self.v[model + 'Open'].get('sockets') or {}).get('doors')}
+        doors = [(q['x'], q['w']) for q in s.get('doors') or [] if abs(q['y'] + v['d'] / 2) < (4. if model in self.late else 1.2)]
+        solid = v['kit'] != 'prop'; h = s.get('roofTop') or (4.5 if model in ('pier',) else 2); mx, mz = self.mid.get(model, (0., 0.)); doors = [(x - mx, w) for x, w in doors]; pts = {}
+        for q in s.get('points') or []:
+            a = q.get('stand') or q.get('at') or (q['x'], q['y'], q['z']); pts[q['name']] = (a[0] - mx, -a[1] - mz, a[2], q.get('face') or 0)
+        front = solid and not (model in self.late and model not in self.inside and not doors) and model not in FENCES | WALKS | SHORE | BOATS | AFLOAT | {'spearLine', 'karstC', 'hollowTree', 'glassField', 'stoneRing', 'swordGrave', 'ventConeSmall', 'venomPoolB', 'hotSpring', 'stillPool', 'dyeRack', 'cutBlocks', 'sandColumns', 'redArches', 'skyWell', 'kilnChimney'} or model in STILTS
         if model not in self.inside and (v['w'] * v['d'] < 6 or re.search('Post$|Locks$|StoneLock', model)): front = False; doors = []
         if not doors and front and (model in self.inside or model in MOUTHS): doors = [(0., 2.)]
-        return dict(model=model, w=v['w'], d=v['d'], h=h, doors=doors, front=front, kit=v['kit'], room=model in self.inside, what=name_of(model))
+        return dict(model=model, w=v['w'], d=v['d'], h=h, doors=doors, front=front, kit=v['kit'], room=model in self.inside, what=name_of(model), points=pts, mid=(mx, mz))
 
 def name_of(model):
     if model in CAPTIONS: return CAPTIONS[model]
@@ -243,6 +227,22 @@ class Plot:
             for j in range(max(-n, int(y - 6)), min(n, int(y + 6)) + 1):
                 for i in range(max(-n, int(x - 6)), min(n, int(x + 6)) + 1):
                     if math.hypot(i - x, j - y) < 6: self.kind[j + n][i + n] = BUILT
+    def isles(self):
+        """Sand bars and islets no path comes to are not built on: every dry piece that lies wholly inside and is small."""
+        m = 2 * self.n + 1; seen = [bytearray(m) for _ in range(m)]; parts = []
+        for j in range(m):
+            for i in range(m):
+                if seen[j][i] or self.kind[j][i] == WET: continue
+                q = [(i, j)]; seen[j][i] = 1; edge = False
+                for a, b in q:
+                    if a in (0, m - 1) or b in (0, m - 1): edge = True
+                    for u, v in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                        if 0 <= u < m and 0 <= v < m and not seen[v][u] and self.kind[v][u] != WET: seen[v][u] = 1; q.append((u, v))
+                parts.append((edge, q))
+        big = max((len(q) for _, q in parts), default=0)
+        for edge, q in parts:
+            if len(q) < big * (.12 if edge else .3):
+                for a, b in q: self.kind[b][a] = BUILT if self.kind[b][a] == FREE else self.kind[b][a]
     def of(self, x, y):
         i, j = round(x) + self.n, round(y) + self.n
         return self.kind[j][i] if 0 <= i <= 2 * self.n and 0 <= j <= 2 * self.n else BUILT
@@ -325,7 +325,8 @@ SHAPES = {
  'natural landmark': ['lone'], 'rare phenomenon': ['lone'], 'beast territory': ['lone', 'ruin'], 'forbidden ground': ['ruin', 'lone'], 'hidden island': ['lone']}
 YOUNG = {'childBoy', 'childGirl', 'youthMale', 'youthFemale'}
 WATER_WORDS = re.compile(r'\b(water|stream|river|shore|bank|sea|pool|tide|spring|brook|ford|shallows)\b', re.I)
-KEYS = [(r'well', 'Well'), (r'bell', 'Bell|gateBell'), (r'board|notice|list|roll', 'noticeBoard'), (r'stove|pot|kettle|soup|kitchen|bowl', 'goodsStove|campFire'), (r'stone|stele|tablet|carv|name', 'Stele|Cairn|cutBlocks|seatStone'), (r'shrine|altar|incense|offering', 'Shrine|shrine'),
+KEYS = [(r'books?\b|ledger|register|diary|chart\b', 'openBook'), (r'cushion|mat\b', 'seatCushion'), (r'chair', 'emptyChair'), (r'sundial|something round', 'sundial'), (r'hook', 'emptyHookPost|lastLampHook'), (r'jar with a slot', 'slotJar'), (r'sign', 'signpostArms'), (r'cups?\b', 'cupShelf'), (r'bucket', 'yokeAndBuckets'), (r'arrows', 'arrowsInAir'), (r'hide\b', 'hideOfReeds'),
+        (r'anvil', 'anvil'), (r'spool', 'cordSpool'), (r'score|tally|wall', 'scoreWall'), (r'small flags', 'flagRack'), (r'walking sticks', 'walkingSticks'), (r'broom', 'threeBrooms'), (r'well', 'Well'), (r'bell', 'Bell|gateBell'), (r'board|notice|list|roll', 'noticeBoard'), (r'stove|pot|kettle|soup|kitchen|bowl', 'goodsStove|campFire'), (r'stone|stele|tablet|carv|name', 'Stele|Cairn|cutBlocks|seatStone'), (r'shrine|altar|incense|offering', 'Shrine|shrine'),
         (r'fire|ember|hearth', 'campFire|goodsStove|Forge|kilnChimney'), (r'table|game|dice', 'Table'), (r'bench|seat|sit|chair|rest', 'stoneBench|seatStone|slabRest'), (r'boat|ferry|oar|hull|ship', 'ferryBoat|junk|sunkenFerry|landingStage|pirateHulk'), (r'gate|arch', 'Gate|Arch'),
         (r'bed|herb|plant|field|garden', 'plantingBed|vegBed|herbTrays'), (r'cart', 'Cart'), (r'net|line', 'netRack'), (r'hide|skin', 'hideRack'), (r'jar|barrel|vat|wine', 'goodsJars|Vat'), (r'crate|box|sack|goods|parcel', 'goods'), (r'tomb|door|mouth|cave', 'tombMouth|sealedDoor|cave|Mouth'), (r'grave|bone', 'Grave|Bones'),
         (r'sword', 'swordGrave|swordCourt|spearLine'), (r'pool|spring', 'hotSpring|stillPool|pond|Pool'), (r'furnace|forge', 'Furnace|Forge|smelter'), (r'lamp|lantern|light', 'Lantern|Light'), (r'banner|flag', 'banner|Banner'), (r'fence|wall|palisade', 'fence|palisade|Wall'), (r'pen|beast|stable|horse', 'beastPen|beastYard|hitchRail|waterTrough'), (r'tower|look', 'Tower'), (r'mat|stall|counter', 'stall|goodsMat|teaAwning'), (r'tent', 'campTent'), (r'peg|post|mark|way', 'wayMark'), (r'ore|vein', 'ore')]
@@ -341,7 +342,7 @@ class Place:
     def __init__(self, p, g, kit, words, spec, written, places):
         self.p, self.g, self.kit, self.spec, self.places = p, g, kit, spec, places; self.id = p['id']; self.land, self.key = p['id'].split(':'); w = words.get(p['id'], {}); self.name = w.get('name') or p.get('name') or self.key
         self.rng = random.Random(int(hashlib.md5((p['id'] + str(spec.get('seed', ''))).encode()).hexdigest()[:8], 16)); self.at = p['at']; self.notes, self.wrong, self.flags = [], [], []; self.placed = []; self.L = p['reach']; self.unity = []
-        p.setdefault('access', {'is': 'open'}); p.setdefault('category', 'town'); self.standing = []; self.spot = next((s for s in written['spots'] if s['id'] == p['id']), None); self.tasks = [t for t in written['tasks'] if t['id'].startswith(p['id'] + '.')]; self.used = []
+        p.setdefault('access', {'is': 'open'}); p.setdefault('category', 'town'); self.standing = []; self.spot = next((s for s in written['spots'] if s['id'] == p['id']), None); self.festive = [q for q in written.get('events') or [] if q['place'] == p['id']]; self.days = {}; self.tasks = [t for t in written['tasks'] if t['id'].startswith(p['id'] + '.')]; self.used = []
     def flag(self, s):
         if s not in self.flags: self.flags.append(s)
 
@@ -355,27 +356,52 @@ class Place:
             for m, n in got.items(): b[m] -= n
             if got: self.unity.append('stands already, so not laid out again: ' + ', '.join('%d %s' % (n, m) for m, n in got.items()))
         self.items, self.decks, self.marks_n = [], collections.Counter(), 0
+        for a in NEEDS.get(self.key, '').split():   # what stands on another piece is not wanted twice
+            for m, _ in ON.get(re.split('[*:]', a)[0], []): b.pop(m, None)
         for m, n in b.items():
             if m in WALKS: self.decks[m] += n; continue
             for i in range(n): o = self.kit.item(m); o['key'] = '%s#%d' % (m, i + 1); o['n'] = i; self.items.append(o)
-        if any(m in LEAVES for m in b): self.flag('leaf models in places.json are doors, not houses: %s wait for a house' % ', '.join(sorted(m for m in b if m in LEAVES)))
-        for name, what, w, d, h, n, how in NEEDS.get(self.key, []):
-            if how == 'islet': self.unity.append('%s (%s, about %d by %d m) is not built: a plain islet stands in for it' % (what, name, w, d)); continue
-            for i in range(n): self.items.append(dict(model=name, key='%s#%d' % (name, i + 1), n=i, w=w, d=d, h=h, doors=[(0, 2.)] if how == 'house' else [], front=how in ('house', 'mouth'), kit='missing', what=what, how=how))
-        self.bare = []
+        for a in NEEDS.get(self.key, '').split():
+            m, how = (a.split(':') + [None])[:2]; m, n = (m.split('*') + [1])[:2]
+            for i in range(int(n)):
+                if m in MANY: w, d, h, _ = MANY[m]; o = dict(model=m, w=w, d=d, h=h, doors=[], front=how == 'mouth', kit='many', what=self.kit.item(MANY[m][3][0][0])['what'])
+                else: o = self.kit.item(m)
+                if m in TRUNK: o['w'], o['d'] = TRUNK[m]
+                if how == 'house' and not o['doors']: o['doors'] = [(0., 2.)]; o['front'] = True
+                if how in ('focus', 'water', 'islet'): o['doors'] = [] if m != 'streetGate' else o['doors']
+                o.update(key='%s#%d' % (m, sum(q['model'] == m for q in self.items) + 1), n=i, how=how); self.items.append(o)
+        self.boardsof = next((o for o in self.items if o['model'] == BOARDS.get(self.key)), None)
+        self.inside = self.indoors(); self.bare, self.shapes, self.below = [], [], []
         for c in (self.spot.get('changed') or []) if self.spot else []:
-            m = CHANGED.get(c['id'])
-            if m and m in self.kit.v: o = self.kit.item(m); o.update(key='changed ' + c['id'], n=0, change=c['id'], kit='changed', doors=[], front=False); self.items.append(o)
-            else: self.bare.append(c['id'])
+            m = CHANGED.get(c['id']); spot = None
+            if isinstance(m, tuple): m, spot = m[0], m[1:]
+            if c['id'] in WITHIN and self.inside:
+                k = WITHIN[c['id']]; self.below.append({'id': c['id'], **({'model': m} if m else {'kind': SHOWN.get(c['id'], 'small')}), 'inside': self.key, **({'by': k} if k else {})})
+                if c['id'] not in self.kit.caverns.get(self.key, ()): self.unity.append('%s has no spot of its name in its cavern: %s' % (c['id'], 'put it at ' + k if k else 'give it one'))
+                continue
+            if c['id'] in SHOWN or c['id'] in HUNG or not m: self.shapes.append(c['id']); continue
+            if m not in self.kit.v and m not in self.kit.coming: self.bare.append(c['id']); continue
+            o = self.kit.item(m); o.update(key='changed ' + c['id'], n=0, change=c['id'], kit='changed', doors=[], front=False, takes=spot); self.items.append(o)
+        self.upon = [o for o in self.items if o.get('takes')]; self.items = [o for o in self.items if not o.get('takes')]
         for o in self.items:
             m = o['model']; how = o.get('how'); o['big'] = o['kit'] in HOUSEY or how is not None
-            o['cls'] = ('mouth' if m in MOUTHS or how == 'mouth' else 'water' if how == 'water' or m in WANTS_WATER else 'gate' if m in GATES else 'wall' if m in FENCES else 'bed' if m in BEDS else 'tent' if m in TENTS else 'stall' if m in STALLS else 'seat' if m in SEATS else 'mark' if m == 'wayMark'
+            o['cls'] = ('mouth' if m in MOUTHS or how == 'mouth' else 'water' if how in ('water', 'islet') or m in WANTS_WATER else 'gate' if m in GATES else 'wall' if m in FENCES else 'bed' if m in BEDS else 'tent' if m in TENTS else 'stall' if m in STALLS else 'seat' if m in SEATS else 'mark' if m == 'wayMark'
                         else 'focus' if m in FOCUS or how == 'focus' else 'stair' if m.startswith('placeStair') else 'house' if o['front'] and (o['doors'] or o['big']) else 'big' if o['big'] else 'prop')
         rank = lambda o: next((i for i, k in enumerate(MAINS) if o['model'].endswith(k)), 40 if o['w'] * o['d'] > 60 else 60)
         self.items.sort(key=lambda o: (o['cls'] != 'house', rank(o), -o['w'] * o['d'], o['key']))
         self.by = collections.defaultdict(list)
         for o in self.items: self.by[o['cls']].append(o)
         self.size = max(7., math.sqrt(sum((o['w'] + (5 if o['big'] else 2)) * (o['d'] + (6 if o['big'] else 2)) for o in self.items if o['cls'] != 'mark') / math.pi) * 1.15)
+
+    def indoors(self):
+        """Who and what of this place is behind its door: not in metres of the land, but in the inside of its own."""
+        ids = [t['id'] for t in (self.spot['things'] if self.spot else [])] + [q['id'] for q in (self.spot['people'] if self.spot else [])] + [m['id'] for t in self.tasks for q in t.get('parts', []) for m in q.get('marks') or []]
+        deep = self.kit.caverns.get(self.key)   # the drawn inside has a spot by its name for whoever and whatever belongs there
+        within = set(ids) - set(OUT[self.key].split()) if self.key in OUT else set(ids) & set(IN.get(self.key, '').split())
+        if deep is None and within: self.unity.append('no cavern_%s is drawn: nobody can be inside' % self.key)
+        lost = within - (deep or set())
+        if deep is not None and lost: self.wrong.append('inside, and the cavern has no spot for: ' + ', '.join(sorted(lost)))
+        return within
 
     # ---- where, and from which side one comes
     def middle(self):
@@ -392,7 +418,7 @@ class Place:
                     if s < best: best, c = s, (x, y)
         self.c = c; R = min(self.size, 40); self.lie = Plot.slope(_moved(plot, *c), R); k = [0, 0, 0, 0]
         for i, j in spread(120): k[plot.of(c[0] + i * R, c[1] + j * R)] += 1
-        self.wet = k[WET] / 120; self.over = self.wet > .5; self.down = self.lie[1]; self.deep = max(0., self.g.level(self.at[0] + c[0], self.at[1] + c[1]) - self.lie[3]) if self.over and self.g.file else 0.
+        self.wet = k[WET] / 120; self.over = self.wet > .5 and self.key not in BANKS; self.down = self.lie[1]; self.deep = max(0., self.g.level(self.at[0] + c[0], self.at[1] + c[1]) - self.lie[3]) if self.over and self.g.file else 0.
         self.shore = None
         if self.wet > 0 or self.by['water'] or self.decks:
             near = [(math.hypot(x, y), x, y) for x in range(-60, 61, 2) for y in range(-60, 61, 2) if plot.of(c[0] + x, c[1] + y) == WET]
@@ -414,6 +440,123 @@ class Place:
     # ---- fitting one thing in
     def doorway(self, o, deep=3.5):
         x, w = max(o['doors'], key=lambda q: q[1]); x0, y0 = local(o, x, o['d'] / 2 + deep / 2 + .05); return dict(x=x0, y=y0, f=o['f'], w=max(1.6, w) + .8, d=deep)
+    def unfold(self):
+        """What is made of many pieces is laid as one, and is its pieces from here on."""
+        out = []
+        for o in self.placed:
+            if o['kit'] != 'many': out.append(o); continue
+            for i, (m, a, b, turn, up) in enumerate(MANY[o['model']][3]):
+                q = self.kit.item(m); x, y = local(o, a, b)
+                if m in TRUNK: q['w'], q['d'] = TRUNK[m]
+                q.update(x=x, y=y, f=(o['f'] + turn) % 360, key='%s %s#%d' % (o['key'], m, i + 1), n=i, cls='part', big=False, doors=[], part=o['key'], how=o.get('how'), zone=None, up=up); q['r'] = rect(q); q['over'] = up > 2.5; out.append(q)
+        self.placed = out
+        for o in list(self.placed):
+            for m, point in ON.get(o['model'], []):
+                if point not in o.get('points', {}): continue
+                a, b, z, face = o['points'][point]; q = self.kit.item(m); x, y = local(o, a, b); q.update(x=x, y=y, f=(o['f'] - face) % 360, key='%s on %s' % (m, o['key']), n=0, cls='part', big=False, doors=[], part=o['key'], how=None, zone=None, up=round(z, 2), over=True); q['r'] = rect(q); self.placed.append(q)
+        if self.key in HANGS:
+            m, up, aside = HANGS[self.key]; w = self.hung(aside, up)
+            if w: q = self.kit.item(m); q.update(x=w[0][0], y=w[0][1], f=w[1], key=m + '#1', n=0, cls='part', big=False, doors=[], part='wall', how=None, zone=None, up=up, over=True); q['r'] = rect(q); self.placed.append(q)
+        for o in self.upon:
+            t = o['takes']; at = next((q for q in self.placed if q['key'] == 'changed ' + t[0] or q['model'] == t[0] or q.get('part', '').startswith(t[0] + '#')), None)
+            if not at: self.bare.append(o['change']); self.unity.append('%s takes the place of %s, which is not here' % (o['change'], t[0])); continue
+            a, b, z, face = at['points'].get(t[1], (0, 0, 0, 0)) if len(t) > 1 else (0, 0, 0, 0); x, y = local(at, a, b); o.update(x=x, y=y, f=(at['f'] - face) % 360, cls='part', part=at['key'], zone=None, up=round(z, 2), over=True, big=False); o['r'] = rect(o); self.placed.append(o)
+    def told_at(self, key):
+        """Where the words say more than the name: the table AT of spots_pieces.py. None if it says nothing of this, or it cannot be so."""
+        w = AT.get(self.key, {}).get(key)
+        if not w: return None
+        w = w.split(); k = w[0]; num = lambda i, d: float(w[i]) if len(w) > i else d; free = lambda x, y, far=6., room=.9: self.freemark(x, y, far, room)
+        E, N = self.at; deep = lambda q: max(0., self.g.level(E + q[0], N + q[1]) - self.plot.h(*q)) if self.g.file and self.g.wet(E + q[0], N + q[1]) else 0.
+        def spot(i):
+            q = self.things_.get(i) or self.marks_.get(i) or self.stand.get(i)
+            if q is None or not (q.get('at') or q.get('walk')): v = self.told_at(i) if i != key and i in AT.get(self.key, {}) else None; return v and v.get('at')
+            return q.get('at') or q['walk'][0]
+        if k == 'on':
+            m, n = (w[1].split('#') + ['1'])[:2]; L = [o for o in self.placed if o['model'] == m and not o.get('change')]
+            if len(L) < int(n): return None
+            o = L[int(n) - 1]; q = (0., 0., o['h'], 0.) if w[2] == '^' else o['points'].get(w[2][1:])
+            if not q: self.unity.append('%s has no point %s' % (m, w[2])); return None
+            x, y = local(o, q[0], q[1]); up = q[2] + (o.get('up') or 0.) + deep((o['x'], o['y'])) if o['kit'] != 'many' else 0.; v = dict(at=(x, y), on=m, facing=round(o['f'] - q[3]) % 360, reach=num(3, 2.4))
+            if q[2] < .4 and not deep((x, y)): a = free(x, y, 2.5, .4); return dict(v, at=a) if a else None
+            return dict(v, up=r2(max(up, .05)))
+        if k == 'by':
+            q = spot(w[1])
+            if not q: return None
+            e, u = way(self.turn + num(3, 0)); a = free(q[0] + e * num(2, 2), q[1] + u * num(2, 2), 8., .8); return a and dict(at=a, reach=1.6)
+        if k == 'line':
+            if w[1] not in self.rows:
+                q = spot(w[1]) or free(*self.c, 20) or free(*self.c, 45, .6) or self.start; n, gap = int(w[4]), num(3, 8); best = None; near = sorted((x for x in map(self.spotof, self.came) if self.plot.of(*x) == FREE), key=lambda x: math.dist(x, q)); start = [q] + ([] if spot(w[1]) else near[::max(1, len(near) // 60)])
+                for q, i in ((q, i) for q in start for i in range(0, 72, 1 if len(start) == 1 else 3)):
+                    if best and q is not start[0] and i == 0: break   # the first start that has one
+                    e, u = way(i * 5); L = [(q[0] + e * gap * j, q[1] + u * gap * j) for j in range(n + 1)]
+                    if not all(self.plot.of(a[0], a[1]) in (FREE, ROAD) and all(off(a, o) > 1. for o in self.placed if not o.get('over')) for a in L[1:]) or not self.clear_far(L[0], L[-1]): continue
+                    hs = [self.level(*a) for a in L]; cost = max(hs) - min(hs) + max(0, math.hypot(*L[-1]) - self.p['reach'] + 2) * 9
+                    if len(w) > 5: cost -= min(12, max(self.level(a[0] + s * u * 9, a[1] - s * e * 9) - self.level(*a) for s in (0,) for a in L) + max(self.level(*L[1]) - self.level(L[1][0] + s * u * 9, L[1][1] - s * e * 9) for s in (-1, 1)))
+                    if best is None or cost < best[0]: best = (cost, L)
+                self.rows[w[1]] = best and best[1]
+                if not best: self.unity.append('no straight way of %d m from %s' % (n * gap, w[1]))
+            self.widen(); L = self.rows[w[1]]; return L and dict(at=(round(L[int(w[2])][0], 2), round(L[int(w[2])][1], 2)), reach=1.8)
+        if k == 'bank': q = self.bankspot(w[1]); return q and dict(at=q, reach=2.5)
+        if k in ('mid', 'ride') and self.lines:
+            a, b = self.lines[0]; t = num(1, .5) if k == 'mid' else 0. if w[1] == 'a' else 1.; q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+            if k == 'ride': q = free(*q, 6, .6); return q and dict(at=q, reach=3)
+            self.onwater.add(q); return dict(at=q, reach=4, by='boat')
+        if k == 'mid' and self.across: q = (self.c[0] + self.across[0] * num(1, .5), self.c[1] + self.across[1] * num(1, .5)); self.onwater.add(q); return dict(at=q, reach=4, by='boat')
+        if k == 'strand':   # the nearest dry ground to a place on the water, where people wait for whoever comes back
+            for d in range(10, 600, 6):
+                for i in range(max(8, d // 6)):
+                    e, u = way(i * 360 / max(8, d // 6)); q = (e * d, u * d); a = (E + q[0], N + q[1])
+                    if self.g.mine(*a) and not self.g.wet(*a) and all(not self.g.wet(a[0] + x, a[1] + y) for x, y in ((3, 0), (-3, 0), (0, 3), (0, -3))) and all(math.dist(q, t) > 3 for t in self.marktaken) and all(poly_off(a, f['corners']) > 1.5 for f in self.g.feet if math.hypot(f['x'] - a[0], f['y'] - a[1]) < f['r'] + 6): self.onwater.add(q); return dict(at=q, reach=2.2)
+            return None
+        if k == 'wade':
+            L = sorted((abs(math.dist(q, self.c) - 12), q) for q in (self.spotof(c) for c in self.came) if self.plot.of(*q) == WET and all(math.dist(q, t) > 2.6 for t in self.marktaken))
+            if not L: self.unity.append('no water that can be waded for ' + key); return None
+            near = [self.marks_[m]['at'] for m in AT[self.key] if AT[self.key][m].startswith('wade') and self.marks_.get(m, {}).get('at')]; q = min(L[:600], key=lambda t: math.dist(t[1], near[0]) if near else t[0])[1]; return dict(at=q, reach=1.8, facing=self.view(q))
+        if k == 'lane':
+            L = [q for q in (self.lane or []) if math.dist(q, self.c) > self.size * .6]; far = 0.
+            for a, b in zip(L, L[1:]):
+                far += math.dist(a, b)
+                if far >= num(1, 5): q = free(*b, 4, .8) or b; self.roadside.add(q); return dict(at=q, reach=2.4)
+            q = self.farspot(*self.spotat(0, self.foot + num(1, 5)), 3.); return q and dict(at=q, reach=2.4)
+        if k == 'sit':
+            i = int(num(2, 1)); T = self.of('teaTable|teaAwning|Tea|tea|Bench') or self.placed; o = T[0]; x, y = way(o['f'] + i * 40 - 100); q = self.free(o['x'] + x * (o['d'] / 2 + 2.6), o['y'] + y * (o['d'] / 2 + 2.6), 9, 1.5); self.sitters.append((w[1], q)) if q else None; return q and dict(at=q, reach=1.8)
+        return None
+    def way_down(self):
+        """Dry, level ground for a stair or cellar doors, looking the way one comes out. A mouth that stands there is its own way in, and needs none."""
+        if any((c.get('takes') or ['x']) and c['model'] == 'towerStumpOpen' for c in self.placed if c.get('change')): return None   # that is the way in, once it has been dug out
+        if any(o['model'] in MOUTHS | {'mineMouth', 'tunnelMouth', 'caveMouth'} for o in self.placed) and self.key not in LANDING: return None
+        E, N = self.at; G = self.g; feet = [f for f in G.feet]
+        def good(a, r=2.3):
+            if not G.mine(*a): return False
+            pts = [(a[0] + way(i * 45)[0] * r, a[1] + way(i * 45)[1] * r) for i in range(8)] + [a]; y = G.h(*a)
+            if any(G.wet(*q) or G.road(*q) or abs(G.h(*q) - y) > .55 for q in pts): return False
+            if any(math.hypot(f['x'] - a[0], f['y'] - a[1]) < f['r'] + 6 and poly_off(a, f['corners']) < r + .4 for f in feet): return False
+            q = (a[0] - E, a[1] - N); return not any(off(q, o) < r + .3 for o in self.placed if o['cls'] != 'mark' and not o.get('over')) and all(math.dist(q, d[:2]) > 2.2 for d in self.dots) and all(math.dist(q, t) > 2.2 for t in self.marktaken)
+        for o in sorted((o for o in self.placed if o['cls'] in ('house', 'focus', 'mouth') and not o.get('over')), key=lambda o: -o['w'] * o['d']) if self.key not in LANDING else []:
+            for t in (90, 270, 180):   # beside it or behind it, never before its door
+                b = (o['f'] + t) % 360; e, u = way(b); half = (o['d'] if t == 180 else o['w']) / 2
+                for k in (2.9, 3.6, 4.6):
+                    a = (E + o['x'] + e * (half + k), N + o['y'] + u * (half + k))
+                    if good(a): return dict(at=(a[0] - E, a[1] - N), facing=b)
+        to = LANDING.get(self.key); to = self.marks_.get(to) if isinstance(to, str) else None; c = to and to.get('at') and (E + to['at'][0], N + to['at'][1]) or (E + self.c[0], N + self.c[1])
+        for d in range(0, 700, 4):
+            for i in range(max(1, min(72, d // 2))):
+                e, u = way(i * 360 / max(1, min(72, d // 2))); a = (c[0] + e * d, c[1] + u * d)
+                if good(a) and (self.key in LANDING or self.gets(a[0] - E, a[1] - N, 1.5) or d > 60): return dict(at=(a[0] - E, a[1] - N), facing=bearing(E + self.c[0] - a[0], N + self.c[1] - a[1]) if self.key in LANDING else self.turn)
+        self.wrong.append('no way down to its inside'); return None
+    def clear_far(self, a, b):
+        """Nothing in the way and no step too steep, also beyond the houses' own ground."""
+        n = max(2, int(math.dist(a, b) / .5)); P = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n + 1)]
+        return all(self.plot.of(*q) in (FREE, ROAD) for q in P[2:]) and all(abs(self.level(*q) - self.level(*z)) < .55 for q, z in zip(P, P[1:])) and all(off(q, o) > .5 for q in P[3:] for o in self.placed if o['cls'] != 'mark' and not o.get('over'))
+    def pointed(self, key):
+        """A piece may say itself where somebody stands for this: its maker has named the spot."""
+        if self.nodes: w = ALOFT[self.key]['at'].get(key); return self.ref(w) if w else None
+        for o in self.placed:
+            q = (o.get('points') or {}).get(key) or (o.get('points') or {}).get(key + '0')
+            if q and not o.get('change') and key not in ('stand', 'door', 'seat', 'light', 'gate', 'rope', 'tree', 'front', 'back', 'side'):
+                x, y = local(o, q[0], q[1]); up = round(max(0., q[2]) + (o.get('up') or 0.), 2); s = self.freemark(x, y, 1.5, .4) if up < .4 else (x, y)
+                if s: return dict(at=s, on=o['model'], facing=round(o['f'] - q[3]) % 360, **({'up': up} if up >= .4 else {}))
+        return None
     def fits(self, o, gap=GAP, L=None, water=None):
         L = L or self.L; c = rect(o)
         if any(math.hypot(*q) > L - .5 for q in c): return False
@@ -441,6 +584,7 @@ class Place:
         o['r'] = rect(o); o['zone'] = rect(self.doorway(o)) if o['doors'] else None; self.placed.append(o); return True
     def settle(self, o, x, y, f, far=None, **k):
         """Stands it at the wanted spot, or as near as it can be. Until it fits the reach is stretched, and that is said."""
+        if self.key in BANKS and o['n'] % 2 and o['cls'] in ('house', 'prop', 'seat', 'stall', 'tent') and self.across: x, y = x + self.across[0], y + self.across[1]
         own = self.spec.get('items', {}).get(o['key'])
         if own: o['x'], o['y'], o['f'] = own[0], own[1], own[2] % 360; o['own'] = True; return self.put(o)
         hilly = self.lie[0] > .12 and o['big']; a0 = self.rng.random() * 360
@@ -465,7 +609,7 @@ class Place:
 
     # ---- the shapes. `out` is towards the way in, `right` is to the right of whoever stands there looking in
     def arrange(self):
-        self.placed, self.lost, self.keepfree = [], [], []; self.L = self.p['reach']; t = self.turn; rng = self.rng; H = list(self.by['house']); B = list(self.by['big']); kinds = SHAPES.get(self.p['category'], ['yard'])
+        self.placed, self.lost, self.keepfree = [], [], []; self.nodes = {}; self.L = self.p['reach']; t = self.turn; rng = self.rng; H = list(self.by['house']); B = list(self.by['big']); kinds = SHAPES.get(self.p['category'], ['yard'])
         shape = self.spec.get('shape') or kinds[rng.randrange(len(kinds))]; n = len(H)
         if 'shape' not in self.spec:
             if n <= 1 and shape in ('street', 'bent', 'row', 'court', 'ring'): shape = 'yard'
@@ -476,7 +620,17 @@ class Place:
             if shape == 'quay' and self.shore is None: shape = 'street'
             if self.lie[0] > .16 and n >= 3: shape = 'row'
             if shape == 'camp' and not self.by['tent'] and n > 3: shape = 'ring'
-        self.fixed = []
+        self.fixed = []; self.across = None
+        if self.key in BANKS:   # the nearest dry ground beyond the water: every other house goes there
+            best = None
+            for i in range(24):
+                e, u = way(i * 15); wet = 0
+                for d in range(4, 110, 2):
+                    k = self.plot.of(self.c[0] + e * d, self.c[1] + u * d)
+                    if k == WET: wet += 2
+                    elif wet > 12 and k == FREE: best = min(best, (d, e, u)) if best else (d, e, u); break
+            if best: d = best[0] + 16; self.across = (best[1] * d, best[2] * d)
+        if self.key in ALOFT: return self.aloft(ALOFT[self.key])
         if self.raft: shape = 'raft'
         self.shape = shape; P = self.spotat; self.yard = (0., 0.); lane = True
         corridor = lambda a, b, w=3., turn=t: dict(zip(('x', 'y', 'f', 'w', 'd'), (*P((0), (a + b) / 2, turn), turn, w, b - a)))
@@ -571,7 +725,19 @@ class Place:
         if self.islet and not H and self.by['mouth']: self.keepfree = []
         for i, o in enumerate(self.by['mouth']): x, y = way(up + (-1) ** i * ((i + 1) // 2) * 40); q = max(6., self.size * .75) if H else 1. if self.islet and i == 0 else o['d'] / 2 + 3 + i * 4; self.settle(o, self.c[0] + x * q, self.c[1] + y * q, up + (-1) ** i * ((i + 1) // 2) * 40 + 180)
         self.dry = []
+        if self.boardsof:   # it floats, with its edge against the bank
+            o = self.boardsof; R = [(o['w'] / 2, 0), (-o['w'] / 2, 0)]; round_ = o['w'] > 40; best = None; dry = [(x, y) for x in range(-90, 91, 3) for y in range(-90, 91, 3) if self.plot.of(x, y) in (FREE, ROAD)]
+            for d in range(0, 96, 3):
+                for i in range(max(1, d)):
+                    e, u = way(i * 360 / max(1, d)); x, y = self.c[0] + e * d, self.c[1] + u * d
+                    if not all(self.plot.of(x + a * (o['w'] / 2 + .5), y + b * (o['d'] / 2 + .5)) == WET for a, b in spread(40)) or not dry: continue
+                    q = min(dry, key=lambda t: math.dist(t, (x, y))); gap = math.dist(q, (x, y)) - (o['w'] / 2 if round_ else o['d'] / 2); cost = d + max(0, gap - 3) * 3
+                    if best is None or cost < best[0]: best = (cost, x, y, bearing(q[0] - x, q[1] - y), q)
+                if best and best[0] < d: break
+            if best: o['x'], o['y'], o['f'] = best[1:4]; o['r'] = rect(o); self.placed.append(o); self.bankat = best[4]; self.shore = (best[3] + 180) % 360
+            else: self.lost.append(o)
         for i, o in enumerate(self.by['water']):
+            if o is self.boardsof: continue
             b = self.shore if self.shore is not None else t + 90; x, y = way(b); q = max(4., getattr(self, 'waterside', 8.)) + o['d'] / 2 * .4; s = (-1) ** i * ((i + 1) // 2) * (o['w'] + 4); m = o['model']
             face = b if m in SHORE else b + 180 if o.get('how') else b + 90 if m in BOATS else rng.uniform(0, 360)
             if m == 'landingStage': face = b + 90   # its long side goes out from the bank
@@ -617,6 +783,44 @@ class Place:
                     hand[s] += .8
                 hand[s] += o['w'] + .12; self.settle(o, o['x'], o['y'], o['f'], far=6)
         self.waymarks()
+    def aloft(self, T):
+        """A village in the trees: decks round trunks at one height, a bridge from each to the next, houses upon them."""
+        self.shape = 'aloft'; self.dry = []; self.open = (0., 0., 5.); turn = self.spec.get('turn', T['turn']); self.turn = turn; self.nodes, self.bridges = {}, []; one = {}
+        def stand(key, model, x, y, f, up=0., **k):
+            o = self.kit.item(model); o.update(key=key, n=0, how=None, big=False, cls='deck', zone=None, over=True, up=up); o.update(k); q = dict(x=x, y=y, f=f % 360); o['x'], o['y'] = local(q, *o['mid']); o['f'] = f % 360; o['r'] = rect(o); self.placed.append(o); return o
+        for k, model, wide, trunk, parent, b, bridge, homes in T['nodes']:
+            if parent is None: x, y = T['middle']
+            else:
+                q = self.nodes[parent]; e, u = way(b + turn); d = q['r'] + int(bridge[-2:]) + wide; x, y = q['x'] + e * d, q['y'] + u * d; a = (q['x'] + e * q['r'], q['y'] + u * q['r']); c = (x - e * wide, y - u * wide); self.bridges.append((a, c)); stand('bridge%d' % len(self.bridges), bridge, *a, b + turn + 90, cls='bridge')
+            f = turn if T['ground'] else (b or 0) + turn; o = stand(k, model, x, y, f); self.nodes[k] = dict(x=x, y=y, f=f % 360, r=wide, trunk=trunk, o=o)
+            for m, right, front, face in homes:
+                q = local(self.nodes[k], right, front); one[m] = one.get(m, 0) + 1; h = self.kit.item(m); stand('%s#%d' % (m, one[m]), m, *q, f + face, cls='house' if h['room'] else 'gear', **({'w': 2 * WALL[m], 'd': 2 * WALL[m], 'round': WALL[m]} if m in WALL else {}), doors=[(0., 1.2)] if h['room'] else [])
+        self.foot = max(math.hypot(q['x'], q['y']) + q['r'] for q in self.nodes.values()); self.c = (0., 0.)
+    def onboards(self, x, y):
+        for q in self.nodes.values():
+            d = math.hypot(x - q['x'], y - q['y'])
+            if d < q['r'] - .35:
+                if d <= q['trunk']: return False
+                for k, a in (q['o']['points'].items() if ALOFT[self.key]['ground'] else ()):   # the houses that stand on this deck are of one piece with it
+                    if k.startswith('door') and abs(a[2] - ALOFT[self.key]['ground']) < 1:
+                        u = math.hypot(a[0], a[1]); e = local(dict(x=0, y=0, f=q['f']), a[0] / u, a[1] / u); along = (x - q['x']) * e[0] + (y - q['y']) * e[1]
+                        if along > u + .2 and abs((x - q['x']) * e[1] - (y - q['y']) * e[0]) < 1.5 + BODY: return False
+                return True
+        return any(off((x, y), dict(x=(a[0] + b[0]) / 2, y=(a[1] + b[1]) / 2, w=.9, d=math.dist(a, b) + 1.4, f=bearing(b[0] - a[0], b[1] - a[1]))) <= 0 for a, b in self.bridges)
+    def ref(self, w):
+        """A spot aloft: 'bridge 3' its middle, 'S 90 3.5' on that deck by bearing from its front and metres from the trunk, 'T5 .watch' a point its piece names."""
+        w = w.split()
+        if w[0] == 'bridge': a, b = self.bridges[int(w[1]) - 1]; return dict(at=((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), z=0.)
+        q = self.nodes[w[0]]
+        if w[1][0] == '.': o = q['o']; a = o['points'][w[1][1:]]; return dict(at=local(o, a[0], a[1]), z=a[2] - ALOFT[self.key]['ground'], facing=round(o['f'] - a[3]) % 360)
+        e, u = way(q['f'] + float(w[1])); return dict(at=(q['x'] + e * float(w[2]), q['y'] + u * float(w[2])), z=0.)
+    def floor(self):
+        """How high the boards are, over the sea as the ground is: every trunk's foot on the ground, no board nearer to a hill than a storey."""
+        T = ALOFT[self.key]; hs = [self.plot.h(q['x'], q['y']) for q in self.nodes.values()]; under = [self.plot.h(*q) for a, b in self.bridges for q in (a, b, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2))]
+        if T['ground']: self.base = sorted(hs)[len(hs) // 2]; self.high = self.base + T['ground']; self.pads = [(q['x'], q['y'], 6., self.base, 7.) for q in self.nodes.values()]
+        else: self.base = None; self.high = max(max(hs + under) + 7., min(hs) + 17.); self.pads = []
+        if self.high - min(hs) > 24.5: self.flag('its highest boards are %.0f m over the ground: Unity looks for a floor no higher than 25' % (self.high - min(hs)))
+    def upto(self, at, z=0.): return r1(self.high + z - self.level(*at))
     def unhold(self, o, i):
         if i == 0: self.keepfree = [k for k in self.keepfree if not (math.hypot(k['x'] - self.c[0] - self.open[0], k['y'] - self.c[1] - self.open[1]) < 3 and max(k['w'], k['d']) < 60 and k['w'] > 4)]
     def gate(self, o, out):
@@ -637,6 +841,7 @@ class Place:
             self.settle(o, x, y, f)
 
 def o_corners(o): return rect(o) + [(o['x'], o['y'])]
+def nought(o): m = o.get('mid') or (0., 0.); return local(o, -m[0], -m[1])   # a piece's own nought is where Unity puts it, and is not always its middle
 class _moved:
     """A plot seen from another middle."""
     def __init__(self, p, x, y): self.p, self.x, self.y, self.g = p, x, y, p.g
@@ -653,16 +858,18 @@ class Laid(Place):
         """What the water leaves to stand on: the bottom of a lake, or an islet heaped up in a marsh."""
         self.islet = None; self.sunk = self.surface = False; plot = self.plot; n = plot.n; self.nowhere = not self.g.mine(*self.at)
         if self.g.file and self.over and self.deep > 1 and self.items and all(o['model'] in BOATS for o in self.items) and len(self.items) < 6: self.surface = True; self.flag('a boat on open water %.0f m deep: whoever is here stands in the boat, and one comes by boat' % self.deep); self.lane = None
+        elif self.boardsof or self.key in OPENWATER: pass
         elif self.g.file and (self.p.get('water') in ('sea', 'lake') and self.over or self.over and self.deep > 4):
             self.sunk = True; self.flag('stands on the bottom, under %.0f m of water: Unity settles how one gets there and what is seen' % self.deep)
             for row in plot.kind:
                 for i, k in enumerate(row):
                     if k == WET: row[i] = FREE
             self.over = False; self.wet = 0.; self.shore = None; self.start = self.c; self.country = Country(self.g, self.at, self.c, 40); self.lane = None
+        if self.key in OPENWATER: self.surface = self.over = True; self.lane = None
         self.raft = self.over and not self.sunk and len([o for o in self.items if o['model'] in BOATS]) >= 6 and not self.by['house']
         dry = [o for o in self.items if o['cls'] not in ('water', 'mark') and not o.get('change') and o['model'] not in AFLOAT | STILTS]
         crowd = sum(self.p.get('people', {}).values()) + len(self.tasks) + (len(self.spot['things']) if self.spot else 0)
-        if self.over and (dry or crowd) and not self.sunk and not self.raft and not self.surface:
+        if self.over and (dry or crowd) and not self.boardsof and not self.sunk and not self.raft and not self.surface:
             size_ = max(4., math.sqrt(sum((o['w'] + 5) * (o['d'] + 5) for o in dry) / math.pi) * 1.1 + 2 + min(4, crowd * .3)) + (2 if self.by['house'] else 0); size_ = max([size_] + [size(o) + 3 for o in dry]); lv = self.g.level(self.at[0] + self.c[0], self.at[1] + self.c[1]) + .9
             self.islet = dict(at=self.c, r=size_, level=lv, ease=max(5., 2.6 * (self.deep + .9))); self.over = False; r = size_ + 1.5
             for y in range(int(-r), int(r) + 1):
@@ -681,6 +888,7 @@ class Laid(Place):
     def levels(self):
         """Ground is levelled under what needs it: once for a whole village, or house by house where it falls away."""
         self.pads, self.site = [], None
+        if self.nodes: return self.floor()
         if self.islet: self.pads.append((*self.islet['at'], self.islet['r'], self.islet['level'], self.islet['ease']))
         solid = [o for o in self.placed if o['big'] and o['cls'] not in ('wall', 'water', 'stair') or o['cls'] in ('stall', 'tent')]
         self.foot = max([math.hypot(q[0] - self.c[0], q[1] - self.c[1]) for o in self.placed if o['cls'] != 'mark' and not (o['cls'] == 'water' and not self.over) for q in o['r']] + [5.])
@@ -691,6 +899,7 @@ class Laid(Place):
         if want == 'one' or len(houses) >= 3 and rng <= 5.5 and wet < .04 and R <= 60:
             ease = clamp(rng * 3.2, 9., 40.); self.site = dict(radius=R, height=mid, ease=ease); self.pads.append((*self.c, R, mid, ease)); return
         for o in sorted(solid, key=lambda o: o['w'] * o['d']):
+            if o['model'] in BRINK: continue
             hs = [self.plot.h(*local(o, a * o['w'] / 2, b * o['d'] / 2)) for a in (-1, 0, 1) for b in (-1, 0, 1)]; cut = max(hs) - min(hs)
             if o['cls'] == 'mouth': cut = max(hs[2::3]) - min(hs[2::3]); hs = hs[2::3]   # its back is in the slope; only the front is levelled
             if cut < .7: continue
@@ -708,11 +917,11 @@ class Laid(Place):
         """Every half metre that somebody can stand on, coming from the way in."""
         fx, fy = way(self.turn); self.ext = min(self.foot + 9, self.plot.n - 2); n = self.gn = int(self.ext / STEP); w = 2 * n + 1; bar = bytearray(w * w); cx, cy = self.c
         for o in self.placed:
-            if o['cls'] == 'mark' or o['model'] in SHORE or self.surface: continue
+            if o['cls'] in ('mark', 'deck', 'bridge') or o['model'] in SHORE or self.surface or o.get('over') and not self.nodes or o is self.boardsof: continue
             r = size(o) + BODY; i0, i1 = max(0, int((o['x'] - r - cx) / STEP) + n), min(w - 1, int((o['x'] + r - cx) / STEP) + n + 1); j0, j1 = max(0, int((o['y'] - r - cy) / STEP) + n), min(w - 1, int((o['y'] + r - cy) / STEP) + n + 1)
             for j in range(j0, j1 + 1):
                 for i in range(i0, i1 + 1):
-                    if off((cx + (i - n) * STEP, cy + (j - n) * STEP), o) < BODY: bar[j * w + i] = 1
+                    if (math.dist((cx + (i - n) * STEP, cy + (j - n) * STEP), (o['x'], o['y'])) - o['round'] if o.get('round') else off((cx + (i - n) * STEP, cy + (j - n) * STEP), o)) < BODY: bar[j * w + i] = 1
         self.bar = bar; deck = set(); self.deck = deck
         for q in self.walks:
             for a, b in zip(q, q[1:]):
@@ -721,10 +930,14 @@ class Laid(Place):
                     x, y = a[0] + (b[0] - a[0]) * t / m, a[1] + (b[1] - a[1]) * t / m
                     for u in (-.8, 0, .8):
                         for v in (-.8, 0, .8): i, j = round((x + u - cx) / STEP) + n, round((y + v - cy) / STEP) + n; (0 <= i < w and 0 <= j < w) and deck.add(j * w + i)
+        if self.nodes: deck |= {k for k in range(w * w) if self.onboards(cx + (k % w - n) * STEP, cy + (k // w - n) * STEP)}
+        if self.boardsof:
+            z = {**self.boardsof, 'w': self.boardsof['w'] - .8, 'd': self.boardsof['d'] - .8}; deck |= {k for k in range(w * w) for q in [(cx + (k % w - n) * STEP, cy + (k // w - n) * STEP)] if (off(q, z) <= 0 if z['w'] < 40 else 9.5 < math.dist(q, (z['x'], z['y'])) < z['w'] / 2 - 1)}
         hs = {}; plot, g = self.plot, self.g; steep = self.lie[0] > .1 or self.pads and max(p[4] for p in self.pads) > 0
         def ok(k):
             if bar[k]: return False
             if k in deck: return True
+            if self.nodes: return False
             x, y = cx + (k % w - n) * STEP, cy + (k // w - n) * STEP; t = plot.of(x, y)
             return t in (FREE, ROAD) or t == WET and g.level(self.at[0] + x, self.at[1] + y) - plot.h(x, y) < .6
         def h(k):
@@ -734,6 +947,7 @@ class Laid(Place):
             c = [(math.hypot(i, j), i, j) for i in range(-90, 91) for j in range(-90, 91) if plot.of(cx + i, cy + j) == ROAD]; self.lane = [(cx + i, cy + j) for _, i, j in sorted(c)[:40:4]] or None
         want = (self.lane[:3] if self.town and self.lane else []) + [self.spotat(0, self.foot + 5)] + ([q for q in self.lane if self.foot + 2 < math.dist(q, self.c) < self.ext - 1] if self.lane else []); start = None
         if self.over or self.islet and not self.lane or self.apart: want = [self.c]
+        if self.nodes: q = list(self.nodes.values())[0]; want = [local(q, 0, q['trunk'] + 1.4)]
         cells = sorted(((math.dist((cx + (k % w - n) * STEP, cy + (k // w - n) * STEP), q)), k) for q in want[:3] for k in range(0, w * w, 3) if abs(cx + (k % w - n) * STEP - q[0]) < 7 and abs(cy + (k // w - n) * STEP - q[1]) < 7)
         start = next((k for d, k in cells if ok(k)), None)
         if start is None: start = next((k for d, k in sorted((math.hypot(k % w - n, k // w - n), k) for k in range(0, w * w, 5)) if ok(k)), None)
@@ -761,7 +975,26 @@ class Laid(Place):
                 if k is not None and k not in came and ok(k):
                     c = flood(k)
                     if len(c) > len(came): came = c; self.cut = True
+        self.bankof = {}
+        if self.key in BANKS and came:   # the other bank is a place of its own, and what one goes over by is the ride
+            done = set(came); parts = [came]
+            for k in range(0, w * w, 37):
+                if k not in done and k not in deck and ok(k): c = flood(k); done |= set(c); parts.append(c)
+            parts = [p for p in parts if len(p) > 700]; mean = lambda p: sum(self.spotof(k)[0] for k in p) / len(p)
+            if len(parts) > 1:
+                parts = sorted(parts, key=len)[-2:]; parts.sort(key=mean); came = {**parts[0], **parts[1]}; self.bankof = {**{k: 'west' for k in parts[0]}, **{k: 'east' for k in parts[1]}}
         self.came = came
+    def bank(self, at): return self.bankof.get(self.cellat(*at))
+    def bankspot(self, side):
+        """A dry spot by the water, on that bank."""
+        c = self.bankat if self.boardsof and self.boardsof in self.placed else self.lines[0][0] if self.lines and self.bank(self.lines[0][0]) == side else self.lines[0][1] if self.lines else self.c; best = None
+        for k in self.came:
+            if self.bankof and side != 'any' and self.bankof.get(k) != side: continue
+            q = self.spotof(k)
+            if self.plot.of(*q) != FREE or not any(self.plot.of(q[0] + a, q[1] + b) == WET for a, b in ((3, 0), (-3, 0), (0, 3), (0, -3))): continue
+            d = math.dist(q, c) + sum(8 for t in self.marktaken if math.dist(t, q) < 2.5)
+            if best is None or d < best[0]: best = (d, q)
+        return best and best[1]
     def cellat(self, x, y):
         n = self.gn; i, j = round((x - self.c[0]) / STEP) + n, round((y - self.c[1]) / STEP) + n
         return j * (2 * n + 1) + i if 0 <= i <= 2 * n and 0 <= j <= 2 * n else None
@@ -770,12 +1003,16 @@ class Laid(Place):
         return any(self.cellat(x + a, y + b) in self.came for a in (-r, 0, r) for b in (-r, 0, r))
     def boards(self):
         """Boardwalks to what stands in the water, each to the nearest ground or to the last one laid."""
-        if self.surface: self.fixed = [[local(o, -o['w'] / 2 + 1, 0), local(o, o['w'] / 2 - 1, 0)] for o in self.placed[:1]]
+        if self.surface and self.key in OPENWATER: self.fixed = []; self.boat = True
+        elif self.surface: self.fixed = [[local(o, -o['w'] / 2 + 1, 0), local(o, o['w'] / 2 - 1, 0)] for o in self.placed[:1]]
         self.walks = list(self.fixed); self.apart = self.raft; self.walk(); need = []
+        if self.nodes: return
         if self.raft: need.append((0, self.fixed[0][1]))
         for o in self.placed:
-            if self.surface or o['cls'] in ('mark', 'wall') or o['model'] in SHORE | BOATS or o['cls'] == 'water' and not o.get('how') and not self.over: continue
-            if o['big'] or o['cls'] == 'stall': q = local(o, 0, o['d'] / 2 + 1.); (self.gets(*q) or self.plot.of(*q) != WET and self.plot.of(o['x'], o['y']) != WET) or need.append((math.dist(q, self.c), q))
+            if o.get('over') or o['cls'] == 'part' or self.surface or o['cls'] in ('mark', 'wall') or o['model'] in SHORE | BOATS or o['cls'] == 'water' and not o.get('how') and not self.over: continue
+            if o is self.boardsof:
+                q = local(o, 0, o['d'] / 2 + .3); need.append((0, q)) if math.dist(self.bankat, q) > 3 else None; continue
+            if o['big'] or o['cls'] == 'stall': q = local(o, max(o['doors'], key=lambda z: z[1])[0] if o['doors'] else 0, o['d'] / 2 + 1.1); (self.gets(*q) or self.plot.of(*q) != WET and self.plot.of(o['x'], o['y']) != WET) or need.append((math.dist(q, self.c), q))
         if self.islet and self.lane and self.country.best: need.append((0, self.c)) if not self.gets(*self.start) and math.dist(self.start, self.c) < 70 else None
         if not need: self.checkapart(); return
         cells = {(round(x), round(y)) for x, y in map(self.spotof, self.came)}; base = {c for c in cells if self.plot.of(*c) != WET}
@@ -832,6 +1069,7 @@ class Laid(Place):
             for i in range(1 if r == 0 else max(8, int(r * 5))):
                 e, u = way(i * 360 / max(8, int(r * 5))); q = (x + e * r, y + u * r); k = self.cellat(*q)
                 if k not in self.came or any(math.dist(q, t) < room for t in self.taken): continue
+                if self.nodes and self.onbridge(q): continue
                 if k not in self.deck and self.plot.of(*q) != FREE and not (self.town and self.plot.of(*q) == ROAD and not self.g.wet(self.at[0] + q[0], self.at[1] + q[1])): continue
                 if keep and any(o['doors'] and math.dist(q, local(o, max(o['doors'], key=lambda d: d[1])[0], o['d'] / 2 + .6)) < 1.1 for o in self.placed): continue
                 if math.hypot(*q) > self.p['reach'] - .3 and math.hypot(*q) > self.L - .5: continue
@@ -839,6 +1077,7 @@ class Laid(Place):
                 return q
             r += .5
         return None
+    def onbridge(self, q): return all(math.dist(q, (n['x'], n['y'])) > n['r'] - .3 for n in self.nodes.values())
     def of(self, pat): return [o for o in self.placed + self.standing if re.search(pat, o['model'])]
     def by_item(self, o, side=0, room=1.):
         """Stands before a thing, and looks at it."""
@@ -856,6 +1095,12 @@ class Laid(Place):
         return None
     def job(self, look, i):
         c = (self.c[0] + self.open[0], self.c[1] + self.open[1]); g = lambda pat: self.of(pat); young = look in YOUNG
+        if self.nodes:   # aloft each has a deck to stand on, and nobody walks up and down a rope bridge all day
+            L = list(self.nodes.values())
+            for k in range(len(L)):
+                q = L[(i * 5 + k) % len(L)]; self.idle += 1; e, u = way(self.idle * 137.5); s = self.free(q['x'] + e * q['r'] * .75, q['y'] + u * q['r'] * .75, 3.5, 1.3)
+                if s: return dict(at=s, facing=bearing(s[0] - q['x'], s[1] - q['y']) if self.idle % 3 else bearing(q['x'] - s[0], q['y'] - s[1]), does='stands')
+            return None
         def at(L, does, back=False):
             if not L: return None
             k = i % len(L); o = L[k]; self.busy[o['key']] += 1
@@ -885,7 +1130,8 @@ class Laid(Place):
         return in_open('stands') or in_open('stands', 4.)
     def neat(self, s):
         """A spot as Unity reads it: metres east and north of Cloudrest's plaza."""
-        E, N = self.at; s = dict(s)
+        E, N = self.at; s = dict(s); z = s.pop('z', 0.)
+        if self.nodes and s.get('at'): s['up'] = self.upto(s['at'], z)
         if s.get('at'): s['at'] = [r2(E + s['at'][0]), r2(N + s['at'][1])]
         if s.get('walk'): s['walk'] = [[r2(E + x), r2(N + y)] for x, y in s['walk']]
         if 'facing' in s: s['facing'] = round(s['facing']) % 360
@@ -904,15 +1150,25 @@ class Laid(Place):
             if counts[s['look']] > 0: counts[s['look']] -= 1
             a, b = s.get('hours') or [5.5 + i % 3 * .5, 21.5]; own = told.get(s['id'], {})
             if 'day' in own: P.append(dict(id=s['id'], name=s['name'], look=s['look'], day=own['day'])); continue
+            if s['id'] in self.inside: P.append(dict(id=s['id'], name=s['name'], look=s['look'], day=[dict(hours=s.get('hours') or [0, 24], inside=self.key, does='stands')])); self.stand[s['id']] = dict(inside=self.key); continue
             serve = s.get('serves') or []; pat = 'stall|goodsMat|Shop|Store|awning' if set(serve) & {'market', 'trade', 'merchant', 'union'} else 'Hall|BoardHouse|LongHouse|leaf|teaAwning|goodsStove' if set(serve) & {'restaurant', 'teahouse', 'bed', 'feast'} else 'Boat|Stage|pier|junk' if 'ferry' in serve else 'noticeBoard' if 'board' in serve else None
             first = None
             if pat and self.of(pat): o = self.of(pat)[0]; q = self.by_item(o); first = q and dict(at=q[0], facing=(q[1] + 180) % 360, does='stands')
             if self.town and s['look'] != 'fisherman': first = self.before('%s %s %s' % (' '.join(serve), s['who'], s['look']), i) or first
+            q = self.told_at(s['id']) or self.pointed(s['id'])
+            if q: first = {**{k: v for k, v in q.items() if k in ('at', 'facing', 'up', 'z')}, 'does': 'stands'}
+            if first and 'facing' not in first: first['facing'] = self.turn
             first = first or self.job(s['look'], i)
+            side = self.bankof and (re.search(r'\b(east|west)\b (?:bank|rope)|(?:bank|rope)[^.]*\b(east|west)\b', s['who'], re.I) or None)
+            if side:
+                side = (side[1] or side[2]).lower()
+                if self.bank(first.get('at') or first['walk'][0]) != side: q = self.bankspot(side); H = [o for o in self.placed if o['cls'] == 'house' and self.bank(local(o, 0, o['d'] / 2 + 1.3)) == side]; q = local(H[i % len(H)], .9, H[i % len(H)]['d'] / 2 + 1.5) if H else q; q = q and self.free(*q, 9, 1.4); first = dict(at=q, facing=self.turn, does='stands') if q else first
+                second_ok = False
+            else: second_ok = True
             if not first: self.wrong.append('no spot for %s' % s['id']); continue
             if 'at' in own or 'facing' in own or 'does' in own: first = {**{k: v for k, v in first.items() if k != 'walk'}, **{k: tuple(v) if k == 'at' else v for k, v in own.items()}}
             self.stand[s['id']] = first; span = (b - a) % 24 or 24; day = []; second = None
-            if span > 9 and first.get('at'):
+            if span > 9 and first.get('at') and not first.get('up') and not self.nodes and second_ok and s['id'] not in AT.get(self.key, {}):
                 self.taken.append(first['at']); second = self.town and self.before('', i + 5, True) or self.job(['oldMan', 'townsman', 'teaMaster'][i % 3] if s['look'] not in YOUNG else s['look'], i + 1)
             if second: cut = r1((a + span * .72) % 24); day += [dict(hours=[a, cut], **self.neat(first)), dict(hours=[cut, b], **self.neat(second))]; self.dots.append((*second['at'], 'p2')) if second.get('at') else None
             else: day.append(dict(hours=[a, b], **self.neat(first)))
@@ -920,6 +1176,8 @@ class Laid(Place):
             if s['id'] in self.watch or GUARDS.search(s['who']): self.eyes(s, day, first)
             P.append(dict(id=s['id'], name=s['name'], look=s['look'], day=day)); q = first.get('at') or first['walk'][0]; self.dots.append((*q, 'p'))
         crowd = []; night = self.p['category'] == 'hidden market'; i = 0
+        for look, q in self.sitters:
+            counts[look] -= 1 if counts[look] > 0 else 0; crowd.append(dict(look=look, hours=[7, 23], **self.neat(dict(at=q, facing=self.view(q), does='sits')))); self.dots.append((*q, 'c'))
         for look, n in counts.items():
             for j in range(max(0, n)):
                 s = self.job(look, i + j)
@@ -941,21 +1199,123 @@ class Laid(Place):
                 self.watched = (x, y, d['facing'], seen(d['facing']), len(marks))
                 if seen(d['facing']) >= len(marks): self.wrong.append('%s sees every mark at once' % s['id'])
         if on: self.outs = {k: v for k, v in self.outs.items() if v}; self.outs.update({k: self.free(*self.spotat(0, self.foot * .95), 14, .5, False) or self.start for t, _ in self.hide for p in t['parts'] for k in (p.get('spoilt') or {}) if k in SEEN})
+    # ---- the days on which something is on (docs/world-plan/night/LIVING.md)
+    def events(self):
+        """Whoever and whatever comes for one day stands two or three metres from the one it is said to be beside, and looks at it."""
+        out = {}; names = {q['id'] for q in (self.spot['people'] if self.spot else [])}; clean = lambda q: self.neat({k: v for k, v in q.items() if k != 'z'})
+        for ev in self.festive:
+            taken, marks = list(self.taken), list(self.marktaken); new = {}; day = {}
+            def where(k):
+                q = new.get(k) or self.things_.get(k) or self.marks_.get(k) or self.stand.get(k)
+                if not q: return None
+                return q if q.get('inside') else dict(at=q.get('at') or q['walk'][0], up=q.get('up', 0), z=q.get('z', 0.))
+            def beside(by, want=2.4, room=1.2, turn=0):
+                q = where(by)
+                if not q: return None
+                if q.get('inside'): return dict(inside=self.key)
+                x, y = q['at'] if q['at'] not in self.onwater else self.bankspot('any') or q['at']; b0 = bearing(x - self.c[0], y - self.c[1]) if math.dist((x, y), self.c) > 2 else self.turn + 90
+                for r_ in (want, want + .5, want + 1.2, want + 2.2, want + 3.5, want + 6.):
+                    for i in range(24):
+                        a, b = way(b0 + turn + (-1) ** i * ((i + 1) // 2) * 15); p = (x + a * r_, y + b * r_); k = self.cellat(*p)
+                        if self.nodes and (k not in self.came or self.onbridge(p)) or not self.nodes and k not in self.came: continue
+                        if q['up'] and not self.nodes and k in self.came and q['up'] > 2.5: continue
+                        if any(math.dist(p, t) < room for t in self.taken) or any(math.dist(p, t) < .8 for t in self.marktaken) or any(off(p, o) < room - .5 for o in self.placed if not o.get('over') and o['cls'] != 'mark' and o is not self.boardsof): continue
+                        if k not in self.deck and self.plot.of(*p) not in ((FREE, ROAD) if self.town else (FREE,)): continue
+                        if any(o['doors'] and math.dist(p, local(o, max(o['doors'], key=lambda d: d[1])[0], o['d'] / 2 + 1.)) < 1.6 for o in self.placed): continue
+                        self.taken.append(p); return dict(at=p, facing=bearing(x - p[0], y - p[1]), **({'z': q['z']} if self.nodes and q['z'] else {}))
+                return None
+            todo = [('changed', q, 1.7) for q in ev.get('put') or []] + [('things', q, 1.1) for q in ev.get('things') or []] + [('people', q, 1.1) for q in ev.get('people') or []]
+            for n, (kind, q, room) in enumerate(sorted(todo, key=lambda t: t[1]['by'] in {u['id'] for _, u, _ in todo})):
+                w = beside(q['by'], 2.8 if kind == 'changed' else 2.3, room, n * 70)
+                if not w: self.wrong.append('%s: no spot for %s beside %s' % (ev['id'], q['id'], q['by'])); continue
+                new[q['id']] = w
+                if w.get('at'): self.dots.append((*w['at'], 'e'))
+                if kind == 'changed': day.setdefault(kind, []).append(dict(id=q['id'], model=q['model'], **clean(w)))
+                elif kind == 'things': day.setdefault(kind, {})[q['id']] = dict(clean(w), **({} if w.get('inside') else {'reach': 2.2}))
+                else: day.setdefault(kind, []).append(dict(id=q['id'], name=q['name'], look=q['look'], day=[dict(hours=q.get('hours') or [6, 21], **clean(w), does='stands')]))
+            for t in ev.get('tasks') or []:
+                own = [q['id'] for q in (ev.get('things') or []) + (ev.get('people') or []) if t['id'].split('.')[-1] in (q.get('offers') or q.get('tasks') or [])] or list(new)
+                for part in t.get('parts', []):
+                    ms = part.get('marks') if part.get('is') == 'marks' else None; last = None
+                    for i, m in enumerate(ms or []):
+                        k = m['id']
+                        if k in day.get('marks', {}): continue
+                        if where(k): v = clean({a: b for a, b in where(k).items() if a in ('at', 'inside', 'z')}); v.update({} if v.get('inside') else {'reach': 2.2})
+                        else:
+                            by = own[0] if own else ([q['by'] for q in ev.get('put') or []] or [None])[0]; w = by and beside(by, 5. + (i % 2) * 2.5 if len(ms) > 1 else 3.5, 2.2, i * 360 / len(ms))
+                            if not w: self.wrong.append('%s: no spot for the mark %s' % (ev['id'], k)); continue
+                            v = dict(clean(w), **({} if w.get('inside') else {'reach': 1.8}))
+                            if w.get('at'): self.dots.append((*w['at'], 'e'))
+                        day.setdefault('marks', {})[k] = v
+            if day: out[ev['id']] = day
+            self.taken, self.marktaken = taken, marks
+        return out
+    def hung(self, aside, up):
+        """On the front wall of a house, beside its door; or on the ground before it."""
+        H = [o for o in self.placed if o['cls'] == 'house' and not o.get('change')] or [o for o in self.placed + self.standing if o['cls'] in ('mouth', 'focus') or 'cls' not in o]
+        if not H: return None
+        o = H[0]; x = max(o['doors'], key=lambda d: d[1])[0] if o.get('doors') else 0.; side = x + aside if x + aside < o['w'] / 2 - .4 else x - aside if x - aside > -o['w'] / 2 + .4 else 0.; return local(o, side, o['d'] / 2 + (.03 if up else .45)), round(o['f']) % 360, o['model']
+    def shown(self, ab):
+        """What changes and is no piece of the kit: where it is and what it is, in one shape."""
+        out = []; H = [o for o in self.placed if o['cls'] in ('house', 'mouth', 'focus') and not o.get('change')] or self.standing or self.placed; seen = collections.Counter()
+        for c in self.shapes:
+            if c.startswith('moored') and self.boardsof:
+                o = self.boardsof; w = self.moorings(c); out.append(dict(id=c, moves=o['model'], at=ab(*w[0]), facing=w[1], on='water')) if w else self.unity.append('no other water for ' + c); continue
+            if c in HUNG:
+                m, up, aside = HUNG[c]; t = self.things_.get('tree') if c.startswith('cord') else None
+                if t and t.get('at'): out.append(dict(id=c, model=m, at=ab(*t['at']), up=up, facing=round(t.get('facing', self.turn)) % 360)); continue
+                w = self.hung(aside, up)
+                if w: out.append(dict(id=c, model=m, at=ab(*w[0]), up=up, facing=w[1], of=w[2])); continue
+            kind = SHOWN.get(c)
+            if not kind: out.append(dict(id=c)); self.unity.append('changed, and no word yet what is seen: ' + c); continue
+            word = re.sub(r'([A-Z])', r' \1', c).lower(); hit = next((self.things_[k] for k in list(self.things_) if k.lower() in word and self.things_[k].get('at')), None); q = next((self.stand[k] for k in self.stand if k.lower() in word and self.stand[k].get('at')), None); a = hit or q
+            if kind in ('smoke', 'smokeOff', 'light', 'door') or not a:
+                if not H: out.append(dict(id=c, kind=kind, at=ab(*self.c), up=0.)); continue
+                o = H[seen[kind] % len(H)]; seen[kind] += 1; x, y = (o['x'], o['y']) if kind.startswith('smoke') else local(o, 0, o['d'] / 2 + (0. if kind == 'door' else .3)); up = o['h'] if kind.startswith('smoke') else 0. if kind == 'door' else 1.6
+                out.append(dict(id=c, kind=kind, at=ab(x, y), up=r1(up), facing=round(o['f']) % 360, of=o['model']))
+            else: out.append(dict(id=c, kind=kind, at=ab(*a['at']), up=0. if kind in ('water', 'people', 'gone', 'ground') else 1.4, **({'facing': round(a['facing']) % 360} if 'facing' in a else {})))
+        return out
+    def moorings(self, c):
+        """Another mooring for what floats: all of it in the water, and off the bank that its name says."""
+        o = self.boardsof; R = max(o['w'], o['d']) / 2 + 1; to = next((v['at'] for k, v in self.places.items() if k.split(':')[1].lower() == c[6:].lower()), None); best = None; E, N = self.at
+        for d in range(int(R * 2), 640, 20):
+            for i in range(24):
+                x, y = way(i * 15); q = (o['x'] + x * d, o['y'] + y * d)
+                if not all(self.g.wet(E + q[0] + a * R, N + q[1] + b * R) for a, b in spread(24)): continue
+                bank = min((r_ for r_ in range(int(R), int(R) + 60, 4) for j in range(16) if not self.g.wet(E + q[0] + way(j * 22.5)[0] * r_, N + q[1] + way(j * 22.5)[1] * r_)), default=int(R) + 60); cost = math.dist((E + q[0], N + q[1]), to) + (bank - R) * 6 if to else abs(d - 260) - bank * 6
+                if best is None or cost < best[0]: best = (cost, q)
+        return best and (best[1], round(o['f']) % 360)
     # ---- what carries one
+    def hoist(self):
+        """The lift of a village in the trees: straight up beside the edge of its deck, and a step onto the boards."""
+        k, head, car, name = ALOFT[self.key]['lift']; o = next(o for o in self.placed if o['model'] == head); top = o['points']['basketTop' if 'basketTop' in o['points'] else 'cageTop']; q = self.nodes[k]; b = bearing(o['x'] - q['x'], o['y'] - q['y']); e, u = way(b); d = q['r'] + self.kit.item(car)['w'] / 2 + .15; a = (q['x'] + e * d, q['y'] + u * d); s = self.free(q['x'] + e * (q['r'] - 2.2) + u * 1.9, q['y'] + u * (q['r'] - 2.2) - e * 1.9, 4, .5, False) or (q['x'], q['y']); E, N = self.at; ab = lambda w: [r2(E + w[0]), r2(N + w[1])]
+        self.lines.append([a, s]); self.landing = a; h = self.upto(a); return [dict(id='lift', kind='lift', name=name, car=car, line=[ab(a), ab(a), ab(s)], up=[0, h, self.upto(s)], seconds=r1(clamp(h / 1.6, 8, 40)), back=True)]
     def carry(self):
         if self.key in RIDES_LATER: self.unity.append('no ride yet: ' + RIDES_LATER[self.key])
         if self.key not in RIDES or not self.g.file: return []
-        kind, name = RIDES[self.key]; own = self.spec.get('ride'); E, N = self.at; h = self.level; gentle = lambda q: self.plot.of(*q) == FREE and max(abs(h(q[0] + a, q[1] + b) - h(*q)) for a, b in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))) < 1. and all(off(q, o) > 2.2 for o in self.placed)
+        kind, name, head, foot, car = RIDES[self.key]; own = self.spec.get('ride'); E, N = self.at; h = self.level; gentle = lambda q: self.plot.of(*q) == FREE and max(abs(h(q[0] + a, q[1] + b) - h(*q)) for a, b in ((1.5, 0), (-1.5, 0), (0, 1.5), (0, -1.5))) < 1. and all(off(q, o) > (4. if head else 2.2) for o in self.placed if not o.get('over'))
         near = [q for q in (self.spotof(k) for k in list(self.came)[::7]) if gentle(q)]; self.rng.shuffle(near); near = near[:260]; best = None; n = self.plot.n - 2
+        def ends(a, b, up):
+            low, top = (a, b) if up or kind != 'lift' else (b, a); out = []
+            for end, model, q, to in ((0, head, top if kind == 'lift' else a, low if kind == 'lift' else b), (1, foot, low if kind == 'lift' else b, top if kind == 'lift' else a)):
+                if not model: continue
+                o = self.kit.item(model); f = bearing(to[0] - q[0], to[1] - q[1]); small = o['w'] * o['d'] < 4; o.update(f=f, key='%s#%d' % (model, end + 1), n=end, how=None, big=False, cls='part', part='ride', doors=[], zone=None); side = dict(x=q[0], y=q[1], f=f)
+                o['x'], o['y'] = local(side, 0 if o['w'] > 8 or kind == 'lift' and not small else o['w'] / 2 + 1.3, -(o['d'] / 2 + .9) if o['w'] > 8 or kind == 'lift' and not small else 0.); out.append(o)
+            return out
+        free_ = lambda o: not any(clearance(rect(o), rect(p)) < .6 for p in self.placed if not p.get('over') and p['cls'] != 'mark')
+        seated = lambda a, b, up: all(free_(o) for o in ends(a, b, up))
         for a in ([tuple(own[0])] if own else near):
             for i in range(24):
                 e, u = way(i * 15)
                 for d in ((10, 16, 24, 34, 46) if kind == 'lift' else (40, 60, 85) if kind == 'sled' else (22, 30, 40, 52, 66, 82)):
                     b = (a[0] + e * d, a[1] + u * d)
+                    if self.bankof and self.bank(a) == self.bank(b): continue
                     if max(abs(b[0]), abs(b[1])) > n or not gentle(b): continue
                     if kind == 'lift':
                         up = h(*b) - h(*a)
                         if abs(up) < 7: continue
+                        lo, hi_ = (a, b) if up > 0 else (b, a)
+                        if any(h(lo[0] + (hi_[0] - lo[0]) * t / 10, lo[1] + (hi_[1] - lo[1]) * t / 10) > min(h(*a), h(*b)) + abs(up) * t / 10 + .9 for t in range(1, 10)): continue
                         score = abs(up) - d * .55
                     elif kind == 'sled':
                         hs = [h(a[0] + e * t, a[1] + u * t) for t in range(0, d + 1, 5)]; up = hs[0] - hs[-1]
@@ -965,19 +1325,29 @@ class Laid(Place):
                         mid = [(a[0] + e * d * t / 8, a[1] + u * d * t / 8) for t in range(2, 7)]; low = min(h(*a), h(*b)); deep = sum(low - h(*q) for q in mid) / 5; wet = sum(self.plot.of(*q) == WET for q in mid)
                         if wet < 3 and deep < 3 or max(h(*q) for q in mid) > low + 1.5 or abs(h(*a) - h(*b)) > d * .25: continue
                         score = min(deep, 12) + wet * 3 - abs(d - 40) * .12
+                    if head and (not best or score > best[0]) and not seated(a, b, h(*a) <= h(*b)): score -= 100   # what stands at its two ends has to fit as well
                     if not best or score > best[0]: best = (score, a, b, e, u, d)
         if not best: self.unity.append('no ground near for its %s: %s' % (kind, 'no drop of 7 m that can be stood at both above and below' if kind == 'lift' else 'no even slope' if kind == 'sled' else 'nothing to cross between two level banks')); return []
-        _, a, b, e, u, d = best; ab = lambda q: [r2(E + q[0]), r2(N + q[1])]; ride = dict(id=kind, kind=kind, name=name)
+        _, a, b, e, u, d = best; ab = lambda q: [r2(E + q[0]), r2(N + q[1])]; ride = dict(id=kind, kind=kind, name=name, **({'car': car} if car else {}))
         if kind == 'lift':
             if h(*a) > h(*b): a, b = b, a
-            top = h(*b) - h(*a); m = (a[0] * .97 + b[0] * .03, a[1] * .97 + b[1] * .03); ride.update(line=[ab(a), ab(m), ab(b)], up=[0, r1(top + 1.2 + h(*a) - h(*m)), 0], seconds=r1(clamp((top + d) / 1.8, 8, 40)), back=True)
+            top = h(*b) - h(*a); k = 1 - 2.4 / d if head else .97; m = (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); ride.update(line=[ab(a), ab(m), ab(b)], up=[0, r1(max(.4, h(*b) + .3 - h(*m))), 0], seconds=r1(clamp((top + d) / 1.8, 8, 40)), back=True)
         elif kind == 'sled': k = max(2, d // 12); ride.update(line=[ab((a[0] + e * d * t / k, a[1] + u * d * t / k)) for t in range(k + 1)], up=[0] * (k + 1), seconds=r1(d / 6.5), back=False)
         else:
             q = [(a[0] + e * d * t / 4, a[1] + u * d * t / 4) for t in range(5)]; ride.update(line=[ab(p) for p in q], up=[0] + [r1(max(.6, h(*a) + (h(*b) - h(*a)) * t / 4 + .8 - h(*q[t]))) for t in (1, 2, 3)] + [0], seconds=r1(clamp(d / 2.6, 9, 40)), back=True)
-        self.lines.append([a, b]); return [ride]
+        for o in ends(a, b, True):
+            if not free_(o): self.unity.append('no room for %s at the end of its ride: it is over something' % o['model']); continue
+            o['r'] = rect(o); self.placed.append(o)
+        self.lines.append([a, b]); more = []
+        if self.key == 'twinRopes':   # two ropes, side by side
+            for off_ in (12, -12, 16, -16, 20, -20):
+                q = [(p[0] - u * off_, p[1] + e * off_) for p in (a, b)]
+                if all(self.plot.of(*z) == FREE for z in q) and all(off(z, o) > 2.5 for z in q for o in self.placed if not o.get('over')):
+                    second = dict(ride, id='cable2', car='twinFerryWest', line=[[r2(z[0] - u * off_), r2(z[1] + e * off_)] for z in ride['line']]); more = [second]; self.lines.append(q); break
+        return [ride] + more
     def reserve(self):
         """The things and the marks are found first, so that nobody is stood upon them."""
-        self.things_, self.marks_, self.said = {}, {}, []; E, N = self.at; told = self.spec.get('things', {}); used = collections.Counter()
+        self.things_, self.marks_, self.said = {}, {}, []; self.rows, self.sitters, self.whois, self.roadside = {}, [], {}, set(); E, N = self.at; told = self.spec.get('things', {}); used = collections.Counter()
         def match(text):
             for pat, models in KEYS:
                 if re.search(r'(?<![a-z])' + '(?:%s)' % pat, text.lower()):
@@ -986,6 +1356,9 @@ class Laid(Place):
             return None
         for i, t in enumerate(self.spot['things'] if self.spot else []):
             if t['id'] in told: self.things_[t['id']] = dict(told[t['id']]); continue
+            if t['id'] in self.inside: self.things_[t['id']] = dict(inside=self.key); continue
+            q = self.told_at(t['id']) or self.pointed(t['id'])
+            if q: self.things_[t['id']] = dict({'reach': 2.4}, **q); self.taken.append(q['at']); self.dots.append((*q['at'], 't')); continue
             o = match(t['id'] + ' ') or match(t['name']); q = None
             if o: s = local(o, 0, o['d'] / 2 + .9); q = self.free(*s, 6, .5, False)
             if not q and self.town: q = (self.before(t['name'], i + 2) or {}).get('at'); q and self.said.append('%s (%s)' % (t['id'], t['name']))
@@ -1001,11 +1374,15 @@ class Laid(Place):
                 for i, m in enumerate(ms):
                     key = m['id']; full = '%s.%s' % (short, key); had = self.marks_.get(key); own = told.get(full) or told.get(key)
                     if own: v = dict(own)
+                    elif key in self.inside: v = dict(inside=self.key)
                     elif key in course and not had: v = course[key]
                     elif had and not m.get('after'): last = key; continue
                     elif m.get('after') and last: v = {k: x for k, x in self.marks_[last].items() if k not in ('ring', 'wait')}; v['leave'] = 3 if set(spoilt) & STILL else 6
-                    elif key in self.things_: v = {k: x for k, x in self.things_[key].items() if k in ('at', 'reach', 'room')}
+                    elif not had and AT.get(self.key, {}).get(key, '').startswith('who '): self.later.append(key); self.whois[key] = AT[self.key][key][4:]; v = dict(at=None, reach=2.4, who=self.whois[key])
+                    elif not had and key not in self.things_ and self.told_at(key): v = self.told_at(key)
+                    elif key in self.things_: v = {k: x for k, x in self.things_[key].items() if k in ('at', 'reach', 'room', 'up', 'z', 'on')}
                     elif key in names: self.later.append(key); v = dict(at=None, reach=2.4, who=key)
+                    elif not had and self.pointed(key): v = dict(self.pointed(key), reach=2.4)
                     elif key in other: o = self.g.clear(other[key]['at']); v = dict(at=(o[0] - E, o[1] - N), reach=8, away=other[key]['id'])
                     else: v = self.mark(key, m, match, other, i, len(many), turn)
                     if v is None: self.wrong.append('no spot for the mark %s' % full); continue
@@ -1054,9 +1431,11 @@ class Laid(Place):
             e = min(self.p['reach'] * .5, 60 if n > 2 else 34); x, y = way(turn + i * 360 / max(1, n)); q = self.farspot(c[0] + x * e, c[1] + y * e)
             if q: self.used.append(key); return dict(at=q, reach=2.2)
         x, y = way(turn + i * 360 / max(1, n)); r = R * (.95 if n > 3 else .7); q = free(c[0] + x * r, c[1] + y * r); self.used.append(key); return q and dict(at=q, reach=1.8)
+    def widen(self):
+        if self.wide is None: self.wide = Country(self.g, self.at, self.start, min(self.p['reach'], 200) + 50, [o for o in self.placed if o['big']], True)
     def farspot(self, x, y, room=5.):
         """A spot beyond the houses, on firm ground that can be walked to from them."""
-        if self.wide is None: self.wide = Country(self.g, self.at, self.start, min(self.p['reach'], 200) + 50, [o for o in self.placed if o['big']], True)
+        self.widen()
         for r in range(0, 44, 3):
             for i in range(max(1, r)):
                 e, u = way(i * 360 / max(1, r)); q = (round(x + e * r, 1), round(y + u * r, 1))
@@ -1065,7 +1444,7 @@ class Laid(Place):
     def nearer(self, long, part):
         ids = [m['id'] for m in part['marks'] if self.marks_.get(m['id'], {}).get('at')]; fast = COURSES.get(long, 4.6); far = lambda: sum(math.dist(self.marks_[a]['at'], self.marks_[b]['at']) for a, b in zip(ids, ids[1:]))
         for _ in range(4):
-            f, own = far(), [k for k in dict.fromkeys(ids) if k not in self.things_ and not any(self.marks_[k].get(x) for x in ('who', 'away', 'up')) and k not in self.spec.get('marks', {})]
+            f, own = far(), [k for k in dict.fromkeys(ids) if k not in self.things_ and not any(self.marks_[k].get(x) for x in ('who', 'away', 'up', 'on')) and k not in self.spec.get('marks', {})]
             if f * 1.2 / fast <= part['within'] * .92 or not own: return
             k = clamp(part['within'] * .75 * fast / 1.2 / f, .3, .85); still = [self.marks_[i]['at'] for i in ids if i not in own]; q = still or [self.marks_[i]['at'] for i in own]; c = (sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q))
             for i in own:
@@ -1118,15 +1497,17 @@ class Laid(Place):
 
     # ---- all of it, in order
     def run(self):
-        self.dots, self.marktaken = [], []; self.onwater = set(); self.lines = []; self.town = bool(self.p.get('town')); self.rides = []; self.gather(); self.plot = Plot(self.g, self.at, min(220, max(self.p['reach'], self.size)) + 40); self.outs = {}; self.wide = None; self.middle(); self.firm(); self.arrange(); self.levels(); self.stands_already(); self.boards(); P, crowd = self.people_after()
+        self.dots, self.marktaken, self.taken = [], [], []; self.onwater = set(); self.lines = []; self.town = bool(self.p.get('town')); self.rides = []; self.gather(); self.plot = Plot(self.g, self.at, min(220, max(self.p['reach'], self.size)) + 40); self.plot.isles() if self.key in BANKS else None; self.outs = {}; self.wide = None; self.middle(); self.firm(); self.arrange(); self.levels(); self.unfold(); self.stands_already(); self.boards(); self.rides = self.hoist() if self.nodes else self.carry(); P, crowd = self.people_after(); self.days = self.events()
         reach = max([math.hypot(*q) for o in self.placed if o['cls'] != 'mark' for q in o['r']] + [math.dist((0, 0), q[:2]) for q in self.dots if q[:2] not in self.onwater] + [0]) + .5
-        if reach > self.p['reach'] + .6: self.flag('reach must be %d (it is %d)' % (math.ceil(reach), self.p['reach']))
-        self.need = math.ceil(reach) if reach > self.p['reach'] + .6 else self.p['reach']; self.check(); self.words(); return self.emit(P, crowd)
+        says = max(self.p['reach'], self.p.get('says', 0))   # laid out within the first number, so that the place does not grow with each run
+        if reach > says + .6: self.flag('reach must be %d (it is %d)' % (math.ceil(reach), says))
+        self.need = math.ceil(reach) if reach > says + .6 else says; self.check(); self.words(); return self.emit(P, crowd)
     def people_after(self):
         P, crowd = self.people(); self.outs = {k: v for k, v in self.outs.items() if v}
         for key in self.later:
-            s = self.stand.get(key)
-            if s: q = s.get('at') or s['walk'][0]; self.marks_[key].update(at=q)
+            s = self.stand.get(self.whois.get(key, key))
+            if s and s.get('inside'): self.marks_[key] = dict(inside=self.key, who=key)
+            elif s: q = s.get('at') or s['walk'][0]; self.marks_[key].update(at=q)
             else: self.wrong.append('the mark %s is a person who has no spot' % key); self.marks_.pop(key)
         return P, crowd
     def words(self):
@@ -1138,19 +1519,22 @@ class Laid(Place):
         if self.lie[0] > .3 and self.by['house']: self.flag('steep: one in %.1f across the whole of it' % (1 / self.lie[0]))
         elif self.lie[2] > 9 and not self.pads and self.by['house']: self.flag('the ground falls %.0f m across it' % self.lie[2])
         if self.islet: self.flag('all water here: an islet of %d m is heaped up for it' % (self.islet['r'] * 2))
-        if self.dry:
+        if self.dry and self.key in DRY: self.unity.append('no water here, and none is meant: ' + DRY[self.key])
+        elif self.dry:
             w = self.water_at(); self.flag('no water near enough for %s, so it lies ashore: %s' % (', '.join(sorted({o['model'] for o in self.dry})), 'the nearest is %d m off, bearing %d' % w if w else 'none within 400 m'))
         if self.g.file and not self.lane and not self.sunk: U.append('no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better')
         if self.apart and not self.sunk: U.append('water on every side, further than a boardwalk goes')
         if self.said: U.append('things with nothing at their spot to be seen: ' + ', '.join(self.said))
         if self.decks:
             have = sum(self.decks.values()); want = sum(math.ceil(sum(math.dist(a, b) for a, b in zip(q, q[1:])) / 4) for q in self.walks)
-            if not self.walks: self.straight(have); U.append('its %d boardwalk pieces are one walk along the way in: nothing stood in water that needed them' % have)
+            if not self.walks and self.boardsof: pass
+            elif not self.walks: self.straight(have); U.append('its %d boardwalk pieces are one walk along the way in: nothing stood in water that needed them' % have)
             elif abs(have - want) > max(2, have * .4): U.append('the boardwalk wants %d pieces; places.json has %d' % (want, have))
         if self.used: U.append('marks with no thing to be at, set by the script: ' + ', '.join(sorted(set(self.used))))
         late = {o['model'] for o in self.placed if o['kit'] == 'missing'}; known = {m for m in late if m in self.kit.coming and m not in self.kit.guessed}
         if known: U.append('not in the kit list yet, sizes from the model or its script: ' + ', '.join(sorted(known)))
         if late - known: U.append('not built yet, sizes guessed: ' + ', '.join(sorted(late - known)))
+        if self.key in HELD: U.append('to be shown by Unity on what stands there: ' + HELD[self.key])
         if self.p.get('moved'): U.append('it lies ' + self.p['moved'])
         if not self.spot and not self.tasks: U.append('nobody has written its people or its tasks yet: run the land again when they have')
     def water_at(self):
@@ -1168,6 +1552,7 @@ class Laid(Place):
         for o in self.lost: W.append('no room for %s' % o['key'])
         for i, a in enumerate(A):
             for b in A[i + 1:]:
+                if a.get('over') or b.get('over') or self.boardsof in (a, b) or a.get('part') and (a['part'] == b.get('part') or a['part'] == b['key']) or b.get('part') == a['key']: continue
                 if a['cls'] == b['cls'] == 'wall' or {a['cls'], b['cls']} == {'wall', 'gate'} or math.hypot(a['x'] - b['x'], a['y'] - b['y']) > size(a) + size(b) + 2: continue
                 d = clearance(rect(a), rect(b)); g = .85 if a['cls'] == b['cls'] == 'bed' else .3 if self.raft and a['model'] in BOATS and b['model'] in BOATS else GAP - .05
                 if d < g: W.append('%s and %s: %.1f m apart' % (a['key'], b['key'], d))
@@ -1175,14 +1560,14 @@ class Laid(Place):
             if o['doors']:
                 z = rect(self.doorway(o, 2.4))
                 for q in A:
-                    if q is not o and q['model'] not in SHORE and apart(z, rect(q)) < 0: W.append('the door of %s is blocked by %s' % (o['key'], q['key']))
+                    if q is not o and not q.get('over') and q is not self.boardsof and q['model'] not in SHORE and apart(z, rect(q)) < 0: W.append('the door of %s is blocked by %s' % (o['key'], q['key']))
                 d = max(o['doors'], key=lambda q: q[1]); s = local(o, d[0], o['d'] / 2 + 1.1)
-                if not self.gets(*s) and o['cls'] != 'water': W.append('the door of %s cannot be walked to' % o['key'])
-                elif not self.gets(*s): self.unity.append('%s stands in the water and is reached by boat' % o['key'])
+                if not self.gets(*s, 1.2 if self.plot.of(*s) == WET else .75) and o['cls'] != 'water': W.append('the door of %s cannot be walked to' % o['key'])
+                elif not self.gets(*s, 1.2): self.unity.append('%s stands in the water and is reached by boat' % o['key'])
         for k, v in self.marks_.items():
-            if v.get('at') and not v.get('away') and not v.get('up') and v['at'] not in self.onwater and not self.gets(*v['at'], r=.5) and not (self.wide and self.wide.reaches(v['at']) < 9e8 and self.plot.of(*v['at']) == FREE): W.append('the mark %s cannot be walked to' % k)
+            if v.get('at') and not v.get('away') and not v.get('wade') and not v.get('up') and not v.get('z') and v['at'] not in self.onwater and v['at'] not in self.roadside and not self.gets(*v['at'], r=.5) and not (self.wide and self.wide.reaches(v['at']) < 9e8 and self.plot.of(*v['at']) == FREE): W.append('the mark %s cannot be walked to' % k)
         for x, y, k in self.dots:
-            if k in 'pc' and not self.gets(x, y, .5): W.append('somebody at %.0f, %.0f cannot be walked to' % (x, y))
+            if k in 'pc' and not self.gets(x, y, .5) and not any((q.get('z') or q.get('up')) and q.get('at') == (x, y) for q in self.stand.values()): W.append('somebody at %.0f, %.0f cannot be walked to' % (x, y))
     def emit(self, P, crowd):
         E, N = self.at; ab = lambda x, y: [r2(E + x), r2(N + y)]; e = collections.OrderedDict((k, []) for k in ('sites', 'mounds', 'roads', 'places', 'posts', 'afloat', 'walks', 'landings', 'waiting')); names = self.spec.get('names', {})
         if self.site: e['sites'].append(dict(id=self.key, name=self.name, kind='spot', at=ab(*self.c), radius=r1(self.site['radius']), height=r1(self.site['height']), ease=r1(self.site['ease']), why='level enough for its houses'))
@@ -1194,25 +1579,27 @@ class Laid(Place):
             if len(q) > 2:
                 tol = 5.; s = simple(q, tol)
                 while len(s) > 7: tol *= 1.4; s = simple(q, tol)
-                e['roads'].append(dict(id=self.key + 'Lane', name='the lane to ' + self.name, kind='lane', points=[[round(E + x), round(N + y)] for x, y in reversed(s)], why='on foot from the nearest road, %d m' % self.country.best.get(self.country.road, 0)))
-        wet = lambda o: self.plot.of(o['x'], o['y']) == WET; everything = self.placed; self.placed = [o for o in everything if not o.get('change')]
+                e['roads'].append(dict(id=self.key + 'Lane', name='the lane to ' + self.name, kind='lane', points=[[round(E + x), round(N + y)] for x, y in list(reversed(s)) + ([self.landing] if self.nodes else [])], why='on foot from the nearest road, %d m' % self.country.best.get(self.country.road, 0)))
+        wet = lambda o: not self.nodes and self.plot.of(o['x'], o['y']) == WET; everything = self.placed; self.placed = [o for o in everything if not o.get('change')]
         stands = [o for o in self.placed if o['kit'] != 'missing' and not wet(o) and o['kit'] != 'prop']; loose = [o for o in self.placed if o['kit'] == 'prop' and not wet(o)]
         if not stands and loose: loose.sort(key=lambda o: (o['cls'] == 'mark', -o['w'] * o['d'])); stands.append(loose.pop(0)); self.unity.append('its chief thing is a prop (%s) standing as a place of its own: no plan does that yet' % stands[0]['model'])
-        number = 0; main = True
+        number = 0; main = not self.town   # a town is a place of its own already
         for o in stands:
             j = dict(id=self.key if main else '%s%d' % (self.key, number), name=self.name if main else names.get(o['key'], o['what'])); number += 1
             if not main: j['of'] = self.key
-            j.update(model=o['model'], size=[r1(o['w']), r1(o['d']), r1(o['h'])], near=ab(o['x'], o['y']), to=0, rise=0, on='level', exact=True, facing=round(o['f'], 1) % 360)
+            j.update(model=o['model'], size=[r1(o['w']), r1(o['d']), r1(o['h'])], near=ab(*nought(o)), to=0, rise=0, on='level', exact=True, facing=round(o['f'], 1) % 360)
+            if self.nodes: j['y'] = r1(self.high if o['key'] not in self.nodes or not ALOFT[self.key]['ground'] else self.base); j.pop('on')
             if o.get('roomkey'): j['room'] = o['roomkey']
             o['entry'] = j; e['places'].append(j); main = False
         for o in loose:
-            h = min(stands, key=lambda s: math.hypot(s['x'] - o['x'], s['y'] - o['y'])) ; fx, fy = way(h['f']); dx, dy = o['x'] - h['x'], o['y'] - h['y']
-            h['entry'].setdefault('about', []).append(dict(what=o['model'], at=[r2(-fy * dx + fx * dy), r2(fx * dx + fy * dy)], turn=round(o['f'] - h['f'], 1) % 360))
+            h = min(stands, key=lambda s: math.hypot(s['x'] - o['x'], s['y'] - o['y'])) ; fx, fy = way(h['f']); a, b = nought(o), nought(h); dx, dy = a[0] - b[0], a[1] - b[1]
+            h['entry'].setdefault('about', []).append(dict(what=o['model'], at=[r2(-fy * dx + fx * dy), r2(fx * dx + fy * dy)], turn=round(o['f'] - h['f'], 1) % 360, **({'up': r2(o['up'])} if o.get('up') else {})))
         for o in self.placed:
-            if o['kit'] == 'missing': e['waiting'].append(dict(model=o['model'], what=o['what'], size=[o['w'], o['d'], o['h']], near=ab(o['x'], o['y']), facing=round(o['f'], 1) % 360, on='water' if wet(o) else 'ground')); continue
+            if o['kit'] == 'missing': e['waiting'].append(dict(model=o['model'], what=o['what'], size=[o['w'], o['d'], o['h']], near=ab(*nought(o)), facing=round(o['f'], 1) % 360, on='water' if wet(o) else 'ground')); continue
             if wet(o):
-                j = dict(model=o['model'], at=ab(o['x'], o['y']), facing=round(o['f'], 1) % 360)
-                if o['model'] in BOATS | {'sunkenFerry'}: e['afloat'].append(j)
+                j = dict(model=o['model'], at=ab(*nought(o)), facing=round(o['f'], 1) % 360)
+                if o.get('up'): j['up'] = r2(o['up'])
+                if o['model'] in BOATS | {'sunkenFerry', 'poisonRaft', 'floatingBarrow'}: e['afloat'].append(j)
                 else:
                     if not stands and not any('id' in q for q in e['posts']): j = dict(id=self.key, name=self.name, **j)
                     if o['kit'] == 'prop': j['prop'] = True
@@ -1221,35 +1608,48 @@ class Laid(Place):
         for i, q in enumerate([] if self.surface else self.walks): e['walks'].append(dict(id='%sWalk%d' % (self.key, i + 1), name='the boardwalk', points=[[r1(E + x), r1(N + y)] for x, y in q], deck=1., of=self.key, **({'red': True} if self.decks['boardwalkRed'] + self.decks['boardwalkRedLamp'] else {})))
         def clean(v):
             v = dict(v)
-            if v.get('at') is not None: v['at'] = ab(*v['at'])
-            v.pop('away', None); return v
+            if v.get('at') is not None: z = v.pop('z', 0.); v.update({'up': self.upto(v['at'], z)} if self.nodes and not v.get('away') else {}); v['at'] = ab(*v['at'])
+            v.pop('away', None); v.pop('wade', None); return v
         self.far_ = {k: v['away'] for k, v in self.marks_.items() if v.get('away')}
-        self.rides = self.carry(); run = dict(spot=self.id, land=self.land, rooms=self.rooms, people=P, things={k: clean(v) for k, v in self.things_.items()}, marks={k: clean(v) for k, v in self.marks_.items()}, crowd=crowd)
+        run = dict(spot=self.id, land=self.land, rooms=self.rooms, people=P, things={k: clean(v) for k, v in self.things_.items()}, marks={k: clean(v) for k, v in self.marks_.items()}, crowd=crowd)
         self.placed = everything; ch = []
         for o in everything:
-            if o.get('change'): ch.append(dict(id=o['change'], model=o['model'], at=ab(o['x'], o['y']), facing=round(o['f']) % 360, **({'on': 'water'} if wet(o) else {})))
+            if o.get('change'): ch.append(dict(id=o['change'], model=o['model'], at=ab(*nought(o)), facing=round(o['f']) % 360, **({'on': 'water'} if wet(o) else {}), **({'up': r2(o['up'])} if o.get('up') else {})))
         for c in self.bare: ch.append(dict(id=c))
+        ch += self.below
+        ch += self.shown(ab)
         if self.bare: self.unity.append('changed, but no prop of the kit is that: ' + ', '.join(self.bare))
         if ch: run['changed'] = ch
         if self.rides: run['rides'] = self.rides
+        if self.inside:
+            d = self.way_down()
+            if d: run['down'] = dict(at=ab(*d['at']), facing=round(d['facing']) % 360)
+            q = self.told_at('down')
+            if q: run['downBest'] = dict(at=ab(*q['at']), facing=round(q.get('facing', self.turn)) % 360, up=r1(q.get('up') or 0.))
+        if self.key == 'nineChainKiln':
+            k = next((o for o in self.placed if o['model'] == 'nineChainKiln'), None); posts = [o for o in self.placed if o['model'] == 'kilnChainPost']; lugs = [(n, local(k, a[0], a[1])) for n, a in k['points'].items() if n.startswith('lug')] if k else []; run['ropes'] = []
+            for n, at in lugs:
+                o = min(posts, key=lambda o: math.dist((o['x'], o['y']), at)); posts.remove(o); run['ropes'].append(dict(**{'from': dict(on='nineChainKiln', point=n)}, to=dict(on='kilnChainPost', point='chain', nth=[q for q in self.placed if q['model'] == 'kilnChainPost'].index(o)), sag=1.5, model='kilnChain'))
+        if self.days: run['events'] = self.days
+        if self.nodes: self.unity.append('up in the trees: `y` is the floor of each piece over the sea%s' % ('' if ALOFT[self.key]['ground'] else ', and `trunks` is where a tree of the game must stand under a deck')); e['trunks'] = [] if ALOFT[self.key]['ground'] else [ab(q['x'], q['y']) for q in self.nodes.values()]
         if self.outs: run['out'] = {k: ab(*v) for k, v in self.outs.items()}
         for o in self.placed:   # a boat of one's own lies where there is a stage with its foot in the water
             if o['model'] in SHORE and any(self.plot.of(*local(o, x, y)) == WET for x in (-o['w'] / 2, 0, o['w'] / 2) for y in (-o['d'] / 2, 0, o['d'] / 2)) and not o.get('ashore'):
                 q = next((q for r in (1, 2.5, 4, 6, 8) for i in range(16) for q in [(o['x'] + way(i * 22.5)[0] * (min(o['w'], o['d']) / 2 + r), o['y'] + way(i * 22.5)[1] * (min(o['w'], o['d']) / 2 + r))] if self.cellat(*q) in self.came and self.plot.of(*q) == FREE), None)
                 if q: e['landings'].append(dict(id=self.key + 'Landing', name=self.name, at=ab(*q), facing=round(bearing(o['x'] - q[0], o['y'] - q[1])))); break
         self.status = 'impossible' if self.nowhere or self.wrong else 'flagged' if self.flags else 'no words yet' if self.p.get('kind') and not self.spot and not self.tasks else 'clean'
-        return collections.OrderedDict(name=self.name, status=self.status, shape=self.shape, at=[E, N], reach=self.p['reach'], needsReach=self.need, slope=round(self.lie[0], 2), falls=r1(self.lie[2]), wayIn=round(self.turn), near=self.neighbours(), flags=self.flags, unity=self.unity, wrong=self.wrong, entries={k: v for k, v in e.items() if v}, run=run)
+        return collections.OrderedDict(name=self.name, status=self.status, shape=self.shape, at=[E, N], reach=max(self.p['reach'], self.p.get('says', 0)), needsReach=self.need, slope=round(self.lie[0], 2), falls=r1(self.lie[2]), wayIn=round(self.turn), near=self.neighbours(), flags=self.flags, unity=self.unity, wrong=self.wrong, entries={k: v for k, v in e.items() if v}, run=run)
     def neighbours(self):
         q = sorted(((math.dist(self.at, v['at']), k.split(':')[1]) for k, v in self.places.items() if v['land'] == self.p['land'] and k != self.id))[:1]; f = sorted(self.plot.near)[:1]
         return ', '.join(['%s %d m' % (k, d) for d, k in q] + ['%s %d m' % (k, d) for d, k in f])
 
 # ---------------------------------------------------------------- the sheet
 
-INK = {'house': '#8a5a3c', 'big': '#7a6a8a', 'mouth': '#3f3f46', 'water': '#2f6f8f', 'gate': '#b03a2e', 'wall': '#6b6b5a', 'bed': '#6b8e4e', 'tent': '#c08a3e', 'stall': '#c0603e', 'seat': '#a09070', 'focus': '#b8860b', 'mark': '#999', 'stair': '#777', 'prop': '#a08a70'}
+INK = {'deck': '#d9b98a', 'bridge': '#7a5b3a', 'gear': '#7a6a8a', 'part': '#9c8f7a', 'house': '#8a5a3c', 'big': '#7a6a8a', 'mouth': '#3f3f46', 'water': '#2f6f8f', 'gate': '#b03a2e', 'wall': '#6b6b5a', 'bed': '#6b8e4e', 'tent': '#c08a3e', 'stall': '#c0603e', 'seat': '#a09070', 'focus': '#b8860b', 'mark': '#999', 'stair': '#777', 'prop': '#a08a70'}
 def esc(s): return str(s).replace('&', '&amp;').replace('<', '&lt;')
 def sheet(land, L, ground):
     C, W, H = 6, 270, 312; rows = math.ceil(len(L) / C); s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="Verdana,sans-serif">' % (C * W + 20, rows * H + 70), '<rect width="100%" height="100%" fill="#f6f1e4"/>',
-         '<text x="14" y="26" font-size="18">%s: %d places, each to its own scale, north up</text>' % (esc(land), len(L)), '<text x="14" y="46" font-size="10">brown house, violet other building, black cave or tomb, red gate, green bed, orange tent or stall, blue in water; dashed = not built yet; red tick = door; red dot = named person, blue = others, green ring = mark, dashed red ring = a wrong one, violet line = a ride, yellow = thing; dashed circle = reach</text>']
+         '<text x="14" y="26" font-size="18">%s: %d places, each to its own scale, north up</text>' % (esc(land), len(L)), '<text x="14" y="46" font-size="10">brown house, violet other building, black cave or tomb, red gate, green bed, orange tent or stall, blue in water; dashed = not built yet; red tick = door; red dot = named person, blue = others, green ring = mark, dashed red ring = a wrong one, pink = only there on its day, violet line = a ride, yellow = thing; dashed circle = reach</text>']
     for i, (p, r) in enumerate(L):
         x0, y0 = 12 + i % C * W, 60 + i // C * H; S = W - 14; R = clamp(max(p.foot + 5, 14), 14, 110); k = S / (2 * R); cx, cy = p.c; X = lambda x: x0 + (x - cx + R) * k; Y = lambda y: y0 + (R - y + cy) * k; s.append('<clipPath id="c%d"><rect x="%d" y="%d" width="%d" height="%d"/></clipPath><g clip-path="url(#c%d)"><rect x="%d" y="%d" width="%d" height="%d" fill="#e4e8cf"/>' % (i, x0, y0, S, S, i, x0, y0, S, S))
         q = max(1, int(R / 32)); hs = [p.level(cx + a, cy + b) for a in range(-int(R), int(R) + 1, 4 * q) for b in range(-int(R), int(R) + 1, 4 * q)]; lo, hi = min(hs), max(hs)
@@ -1268,10 +1668,11 @@ def sheet(land, L, ground):
         if p.lane: s.append('<polyline points="%s" fill="none" stroke="#b9975b" stroke-width="%.1f"/>' % (' '.join('%.1f,%.1f' % (X(x), Y(y)) for x, y in p.lane if math.dist((x, y), p.c) > p.foot + 1), 2.5 * k))
         for w in p.walks: s.append('<polyline points="%s" fill="none" stroke="#7a5b3a" stroke-width="%.1f"/>' % (' '.join('%.1f,%.1f' % (X(x), Y(y)) for x, y in w), 2 * k))
         for o in p.placed:
+            if o['cls'] == 'deck': q = p.nodes[o['key']]; s.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="#222" stroke-width=".5"/>' % (X(q['x']), Y(q['y']), q['r'] * k, INK['deck'])); continue
             s.append('<polygon points="%s" fill="%s" stroke="#222" stroke-width=".5"%s/>' % (' '.join('%.1f,%.1f' % (X(x), Y(y)) for x, y in o['r']), INK[o['cls']], ' fill-opacity=".45" stroke-dasharray="3 2"' if o['kit'] == 'missing' else ''))
             if o['doors']: d = max(o['doors'], key=lambda q: q[1])[0]; a, b = local(o, d, o['d'] / 2), local(o, d, o['d'] / 2 + 1.4); s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#c0392b" stroke-width="1.6"/>' % (X(a[0]), Y(a[1]), X(b[0]), Y(b[1])))
         for a, b in p.lines: s.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#6a1b9a" stroke-width="2"/>' % (X(a[0]), Y(a[1]), X(b[0]), Y(b[1])))
-        for x, y, t in p.dots: s.append('<circle cx="%.1f" cy="%.1f" r="%s" %s/>' % (X(x), Y(y), 3 if t == 'm' else 2.4, {'p': 'fill="#c0392b"', 'p2': 'fill="#e59a90"', 'c': 'fill="#2b4c9b"', 'm': 'fill="none" stroke="#1d7a3a" stroke-width="1.4"', 'x': 'fill="none" stroke="#c0392b" stroke-dasharray="2 1"', 't': 'fill="#e3b505" stroke="#222" stroke-width=".4"'}[t]))
+        for x, y, t in p.dots: s.append('<circle cx="%.1f" cy="%.1f" r="%s" %s/>' % (X(x), Y(y), 3 if t == 'm' else 2.4, {'p': 'fill="#c0392b"', 'p2': 'fill="#e59a90"', 'c': 'fill="#2b4c9b"', 'm': 'fill="none" stroke="#1d7a3a" stroke-width="1.4"', 'x': 'fill="none" stroke="#c0392b" stroke-dasharray="2 1"', 'e': 'fill="#d86ab0"', 't': 'fill="#e3b505" stroke="#222" stroke-width=".4"'}[t]))
         s.append('</g><text x="%d" y="%d" font-size="11" font-weight="bold">%s</text>' % (x0, y0 + S + 13, esc(p.name[:38]))); s.append('<text x="%d" y="%d" font-size="8.5" fill="%s">%s</text>' % (x0, y0 + S + 25, {'clean': '#1d7a3a', 'flagged': '#9a6a00', 'impossible': '#b00020', 'no words yet': '#777'}[p.status], esc('%s, %s, %s, %d m across' % (p.status, p.shape, p.p['category'], 2 * R))[:70])); s.append('<text x="%d" y="%d" font-size="7.5">%s</text>' % (x0, y0 + S + 36, esc((p.wrong + p.flags + [''])[0][:64])))
     s.append('</svg>'); return '\n'.join(s)
 
@@ -1284,7 +1685,7 @@ def lower():
 def main():
     lower(); args = sys.argv[1:]; only = None
     if '--only' in args: k = args.index('--only'); only = args[k + 1].split(','); args = args[:k] + args[k + 2:]
-    draw = None
+    draw = None; show = '--show' in args; args = [a for a in args if a != '--show']
     if '--draw' in args: k = args.index('--draw'); draw = args[k + 1]; args = args[:k] + args[k + 2:]
     for a in list(args):   # a file of all the lands' places may be asked for too
         if a == 'all': args.remove(a)
@@ -1303,6 +1704,10 @@ def main():
                 q['category'] = 'part of a great sect'; q['town'] = q.get('sect') in {s['sect'] for s in j.get('sects', []) if s.get('stands')}; kit.wish(q.get('new') or {})
                 if q['town']: q['buildings'] = {m: n for m, n in q['buildings'].items() if m in q['needs']}
             P.append(q)
+    f = ROOT + 'scripts/spots-layout/reach-was.json'
+    for p in P:
+        was = (rd(f) if os.path.exists(f) else {}).get(p['id'])
+        if was: p['says'] = p['reach']; p['reach'] = was
     places = {p['id']: p for p in P}; words = rd(ROOT + 'shared/world/places-words.json')['words']
     out = subprocess.run(['node', ROOT + 'scripts/spots-read.mjs', *lands], capture_output=True, cwd=ROOT)
     if out.returncode: raise SystemExit(out.stderr.decode('utf8', 'replace'))
@@ -1340,6 +1745,7 @@ def main():
                 if any(apart(u, v) < GAP - .1 for u in R[:n] for v in R[n:]): print('WRONG        %s and %s lie on one another' % (a.key, b.key)); bad += 1
         print('-- %s: %d places, %.1f s, words from: %s; ground: %s' % (land, len(L), time.time() - t0, ', '.join(written[land]['from']) or 'nobody yet', g.said))
         if only:
+            if show: print(json.dumps({q.key: r for q, r in L}, ensure_ascii=False, indent=1))
             if draw: open(draw, 'w', encoding='utf8').write(sheet(land, L, g))
             continue
         os.makedirs(ROOT + 'shared/world/spots', exist_ok=True); os.makedirs(ROOT + 'docs/world-plan/build', exist_ok=True)

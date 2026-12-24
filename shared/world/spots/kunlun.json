@@ -517,24 +517,34 @@
      }
     },
     "marks": {
+     "gate": {
+      "at": [5846.51, 1307.32],
+      "reach": 4
+     },
+     "trough": {
+      "at": [5846.51, 1307.32],
+      "reach": 4,
+      "leave": 6,
+      "facing": 284
+     },
      "left": {
-      "at": [5818.54, 1308.01],
-      "reach": 1.8
-     },
-     "back": {
-      "at": [5842.3, 1279.5],
-      "reach": 1.8
-     },
-     "right": {
-      "at": [5805.1, 1270.24],
-      "reach": 1.8
-     },
-     "hook": {
       "at": [5831.06, 1305.34],
       "reach": 1.8
      },
+     "back": {
+      "at": [5835.0, 1266.44],
+      "reach": 1.8
+     },
+     "right": {
+      "at": [5798.93, 1284.43],
+      "reach": 1.8
+     },
+     "hook": {
+      "at": [5839.54, 1297.74],
+      "reach": 1.8
+     },
      "needle": {
-      "at": [5811.0, 1265.88],
+      "at": [5804.42, 1272.86],
       "reach": 1.8
      },
      "jin": {
@@ -548,11 +558,11 @@
       "who": "yin"
      },
      "dyer": {
-      "at": [5795.91, 1269.15],
+      "at": [5792.84, 1281.48],
       "reach": 1.8
      },
      "horn": {
-      "at": [5804.57, 1310.73],
+      "at": [5821.55, 1315.64],
       "reach": 1.8
      }
     },
@@ -580,7 +590,40 @@
       "facing": 61,
       "does": "stands"
      }
-    ]
+    ],
+    "events": {
+     "firstShearing": {
+      "changed": [
+       {
+        "id": "shearSacks",
+        "model": "goodsCartSacks",
+        "at": [5814.51, 1284.9],
+        "facing": 84
+       },
+       {
+        "id": "shearFlag",
+        "model": "bannerRed",
+        "at": [5816.06, 1287.72],
+        "facing": 154
+       }
+      ],
+      "people": [
+       {
+        "id": "cousin",
+        "name": "A cousin from Hornfold",
+        "look": "farmer",
+        "day": [
+         {
+          "hours": [6, 18],
+          "at": [5818.89, 1286.86],
+          "facing": 224,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   },
   "unswornHouse": {
@@ -598,8 +641,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: errand (The Book of the Errand), list (A planting list), jar (The fortieth jar), hall (The swept hall)",
-    "marks with no thing to be at, set by the script: daybook, go, order, receipt, store, students",
-    "changed, but no prop of the kit is that: bootsOutside, sixBrooms"
+    "marks with no thing to be at, set by the script: daybook, go, order, receipt, store, students"
    ],
    "wrong": [],
    "entries": {
@@ -951,10 +993,20 @@
       "facing": 260
      },
      {
-      "id": "bootsOutside"
+      "id": "bootsOutside",
+      "model": "bootPair",
+      "at": [9085.61, 1223.01],
+      "up": 0.0,
+      "facing": 260,
+      "of": "lesserHall"
      },
      {
-      "id": "sixBrooms"
+      "id": "sixBrooms",
+      "model": "sixBrooms",
+      "at": [9086.2, 1222.09],
+      "up": 0.8,
+      "facing": 260,
+      "of": "lesserHall"
      }
     ],
     "out": {
@@ -967,42 +1019,40 @@
    "status": "clean",
    "shape": "court",
    "at": [7408, 1616],
-   "reach": 25,
-   "needsReach": 25,
-   "slope": 0.15,
-   "falls": 4.8,
-   "wayIn": 144,
+   "reach": 47,
+   "needsReach": 47,
+   "slope": 0.16,
+   "falls": 4.6,
+   "wayIn": 113,
    "near": "townRamstone 784 m",
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: goat (The goat), bees (On Keeping Bees Where There Are None), roads (A Short Way Round Kunlun), seat (The window seat)",
-    "marks with no thing to be at, set by the script: page1, rock, shelf1, shelf2, shelf3, shelf4",
-    "not built yet, sizes guessed: basketLift",
-    "changed, but no prop of the kit is that: leftWithUs"
+    "marks with no thing to be at, set by the script: page1, rock, shelf1, shelf2, shelf3, shelf4"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [7410.79, 1621.59],
+      "at": [7408.09, 1617.04],
       "radius": 6.3,
-      "level": 121.1,
-      "ease": 6.5,
+      "level": 120.1,
+      "ease": 5.2,
       "why": "a level floor at The Rope-Basket Library"
      },
      {
-      "at": [7425.28, 1619.06],
+      "at": [7421.39, 1623.1],
       "radius": 6.3,
-      "level": 122.7,
-      "ease": 4.2,
+      "level": 123.0,
+      "ease": 4.8,
       "why": "a level floor at The Rope-Basket Library"
      },
      {
-      "at": [7405.82, 1605.35],
+      "at": [7411.89, 1601.28],
       "radius": 8.5,
-      "level": 120.7,
-      "ease": 5.4,
+      "level": 122.2,
+      "ease": 5.7,
       "why": "a level floor at The Rope-Basket Library"
      }
     ],
@@ -1012,12 +1062,12 @@
       "name": "The Rope-Basket Library",
       "model": "hmKunlunHouseA",
       "size": [8.4, 5.6, 6.8],
-      "near": [7410.79, 1621.59],
+      "near": [7408.09, 1617.04],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 144.4,
+      "facing": 113.0,
       "room": "main"
      },
      {
@@ -1026,12 +1076,12 @@
       "of": "ropeBasketLibrary",
       "model": "hmKunlunHouseA",
       "size": [8.4, 5.6, 6.8],
-      "near": [7425.28, 1619.06],
+      "near": [7421.39, 1623.1],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 234.4,
+      "facing": 203.0,
       "room": "house2"
      },
      {
@@ -1040,22 +1090,38 @@
       "of": "ropeBasketLibrary",
       "model": "quarryCrane",
       "size": [8.0, 12.0, 10.8],
-      "near": [7405.82, 1605.35],
+      "near": [7411.89, 1601.28],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 54.4
-     }
-    ],
-    "waiting": [
+      "facing": 23.0
+     },
      {
-      "model": "basketLift",
-      "what": "the basket",
-      "size": [4, 4, 20],
-      "near": [7428.37, 1610.08],
-      "facing": 266.6,
-      "on": "ground"
+      "id": "ropeBasketLibrary3",
+      "name": "the basket lift head",
+      "of": "ropeBasketLibrary",
+      "model": "basketLiftHead",
+      "size": [3.0, 5.8, 4.4],
+      "near": [7378.49, 1586.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 45.0
+     },
+     {
+      "id": "ropeBasketLibrary4",
+      "name": "the basket bell",
+      "of": "ropeBasketLibrary",
+      "model": "basketBell",
+      "size": [0.7, 0.6, 2.4],
+      "near": [7393.29, 1598.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 225.0
      }
     ]
    },
@@ -1063,8 +1129,8 @@
     "spot": "kunlun:ropeBasketLibrary",
     "land": "kunlun",
     "rooms": {
-     "main": [7410.79, 1621.59],
-     "house2": [7425.28, 1619.06]
+     "main": [7408.09, 1617.04],
+     "house2": [7421.39, 1623.1]
     },
     "people": [
      {
@@ -1074,14 +1140,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [7413.97, 1618.54],
-        "facing": 134,
+        "at": [7412.25, 1616.28],
+        "facing": 100,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [7413.84, 1617.06],
-        "facing": 142,
+        "at": [7413.01, 1615.09],
+        "facing": 107,
         "does": "stands"
        },
        {
@@ -1094,85 +1160,90 @@
     ],
     "things": {
      "goat": {
-      "at": [7411.45, 1610.79],
+      "at": [7413.87, 1608.85],
       "reach": 2.2
      },
      "bees": {
-      "at": [7417.26, 1619.78],
+      "at": [7414.16, 1619.55],
       "reach": 2.2
      },
      "roads": {
-      "at": [7419.14, 1609.25],
+      "at": [7421.25, 1611.53],
       "reach": 2.2
      },
      "seat": {
-      "at": [7410.58, 1615.67],
+      "at": [7410.59, 1612.56],
       "reach": 2.2,
-      "facing": 267
+      "facing": 265
      }
     },
     "marks": {
      "page1": {
-      "at": [7412.32, 1626.53],
+      "at": [7422.43, 1603.94],
       "reach": 1.8
      },
      "page2": {
-      "at": [7412.32, 1626.53],
+      "at": [7422.43, 1603.94],
       "reach": 1.8,
       "leave": 6,
-      "facing": 267
+      "facing": 265
      },
      "page3": {
-      "at": [7412.32, 1626.53],
+      "at": [7422.43, 1603.94],
       "reach": 1.8,
       "leave": 6,
-      "facing": 267
+      "facing": 265
      },
      "seat": {
-      "at": [7410.58, 1615.67],
+      "at": [7410.59, 1612.56],
       "reach": 2.2,
       "leave": 12,
-      "facing": 267
+      "facing": 265
      },
      "string": {
-      "at": [7410.58, 1615.67],
+      "at": [7410.59, 1612.56],
       "reach": 2.2,
       "leave": 6,
-      "facing": 267
+      "facing": 265
      },
      "blank": {
-      "at": [7410.58, 1615.67],
+      "at": [7410.59, 1612.56],
       "reach": 2.2,
       "leave": 6,
-      "facing": 267
+      "facing": 265
      },
      "rock": {
-      "at": [7408.64, 1624.02],
+      "at": [7422.84, 1607.2],
       "reach": 1.8,
       "leave": 12,
-      "facing": 267
+      "facing": 265
      },
      "shelf1": {
-      "at": [7407.76, 1600.18],
+      "at": [7415.71, 1597.87],
       "reach": 1.8
      },
      "shelf2": {
-      "at": [7402.15, 1622.51],
+      "at": [7399.85, 1614.56],
       "reach": 1.8
      },
      "shelf3": {
-      "at": [7424.49, 1628.12],
+      "at": [7416.54, 1630.42],
       "reach": 1.8
      },
      "shelf4": {
-      "at": [7430.09, 1605.78],
+      "at": [7432.4, 1613.73],
       "reach": 1.8
      }
     },
     "crowd": [],
     "changed": [
      {
-      "id": "leftWithUs"
+      "id": "leftWithUs",
+      "model": "leftGift",
+      "at": [7411.63, 1617.05],
+      "up": 0.0,
+      "facing": 113,
+      "of": "hmKunlunHouseA"
      }
     ],
     "rides": [
@@ -1180,13 +1251,14 @@
       "id": "lift",
       "kind": "lift",
       "name": "Step into the basket",
+      "car": "basketLiftBasket",
       "line": [
-       [7367.08, 1652.69],
-       [7367.8, 1651.97],
-       [7391.12, 1628.65]
+       [7392.12, 1599.65],
+       [7382.51, 1590.03],
+       [7380.81, 1588.33]
       ],
-      "up": [0, 67.8, 0],
-      "seconds": 40.0,
+      "up": [0, 1.5, 0],
+      "seconds": 13.3,
       "back": true
      }
     ]
@@ -1239,6 +1311,11 @@
       "facing": 193.6,
       "about": [
        {
+        "what": "stickRack",
+        "at": [-3.13, 3.13],
+        "turn": 330.0
+       },
+       {
         "what": "stoneBench",
         "at": [6.5, 8.4],
         "turn": 114.0
@@ -1272,39 +1349,45 @@
     "marks": {
      "box": {
       "at": [9201.23, 896.1],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "roadShrine#1"
      },
      "leaf": {
-      "at": [9195.69, 893.55],
+      "at": [9203.59, 887.5],
       "reach": 1.8
      },
      "bench": {
       "at": [9205.16, 889.05],
       "reach": 2.2,
+      "on": "stoneBench#1",
       "leave": 12,
       "facing": 308
      },
      "carter": {
       "at": [9205.16, 889.05],
       "reach": 2.2,
+      "on": "stoneBench#1",
       "leave": 6,
       "facing": 308
      },
      "girl": {
       "at": [9205.16, 889.05],
       "reach": 2.2,
+      "on": "stoneBench#1",
       "leave": 6,
       "facing": 308
      },
      "officer": {
       "at": [9205.16, 889.05],
       "reach": 2.2,
+      "on": "stoneBench#1",
       "leave": 6,
       "facing": 308
      },
      "dusk": {
       "at": [9205.16, 889.05],
       "reach": 2.2,
+      "on": "stoneBench#1",
       "leave": 6,
       "facing": 308
      }
@@ -1326,8 +1409,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: mule (The mule), yard (The step by the back door)",
-    "marks with no thing to be at, set by the script: clay, cup, dark, first, floor, grey, heap, rim, second, third",
-    "changed, but no prop of the kit is that: tenthWell"
+    "marks with no thing to be at, set by the script: clay, cup, dark, first, grey, heap, rim, second, third"
    ],
    "wrong": [],
    "entries": {
@@ -1376,7 +1458,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7349.94, 189.45],
+      "near": [7356.26, 185.6],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1389,7 +1471,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7356.26, 185.6],
+      "near": [7343.87, 181.94],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1402,7 +1484,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7343.87, 181.94],
+      "near": [7343.39, 200.64],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1415,7 +1497,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7343.39, 200.64],
+      "near": [7353.63, 178.54],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1428,7 +1510,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7353.63, 178.54],
+      "near": [7334.58, 185.02],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1441,7 +1523,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7334.58, 185.02],
+      "near": [7357.97, 194.08],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1454,7 +1536,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7357.97, 194.08],
+      "near": [7346.44, 174.53],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1467,7 +1549,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7346.44, 174.53],
+      "near": [7336.37, 197.79],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1480,7 +1562,7 @@
       "of": "wellDiggersHouse",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [7336.37, 197.79],
+      "near": [7362.45, 181.68],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1505,17 +1587,21 @@
         "hours": [5.5, 21.5],
         "walk": [
          [7352.5, 196.5],
-         [7352.5, 192.5],
+         [7352.5, 192.0],
          [7354.5, 189.5],
-         [7353.0, 187.0],
+         [7352.5, 186.5],
          [7352.0, 186.0],
          [7353.0, 183.5],
-         [7357.0, 179.5],
+         [7356.0, 180.5],
+         [7358.0, 178.5],
+         [7358.5, 177.5],
+         [7358.0, 178.5],
+         [7356.0, 180.5],
          [7353.0, 183.5],
          [7352.0, 186.0],
-         [7353.0, 187.0],
+         [7352.5, 186.5],
          [7354.5, 189.5],
-         [7352.5, 192.5]
+         [7352.5, 192.0]
         ],
         "does": "walks"
        },
@@ -1563,7 +1649,7 @@
      "holes": {
       "at": [7352.41, 186.98],
       "reach": 2.2,
-      "on": "wardWell#1"
+      "on": "changed tenthWell"
      },
      "mule": {
       "at": [7348.4, 192.63],
@@ -1577,44 +1663,33 @@
     },
     "marks": {
      "first": {
-      "at": [7328.81, 200.06],
+      "at": [7353.87, 209.07],
       "reach": 1.8
      },
      "second": {
-      "at": [7352.06, 207.19],
+      "at": [7358.9, 183.38],
       "reach": 1.8
      },
      "third": {
-      "at": [7359.19, 183.94],
+      "at": [7334.13, 174.93],
       "reach": 1.8
      },
      "heap": {
-      "at": [7335.94, 176.81],
+      "at": [7326.93, 201.87],
       "reach": 1.8
      },
      "floor": {
-      "at": [7335.57, 201.45],
-      "reach": 1.8,
-      "leave": 12,
-      "facing": 137
+      "inside": "wellDiggersHouse",
+      "leave": 12
      },
      "still": {
-      "at": [7335.57, 201.45],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 137
+      "inside": "wellDiggersHouse"
      },
      "steps": {
-      "at": [7335.57, 201.45],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 137
+      "inside": "wellDiggersHouse"
      },
      "under": {
-      "at": [7335.57, 201.45],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 137
+      "inside": "wellDiggersHouse"
      },
      "ma": {
       "at": [7352.5, 196.5],
@@ -1631,32 +1706,39 @@
       "reach": 2.2
      },
      "clay": {
-      "at": [7350.34, 202.97],
+      "at": [7358.21, 189.0],
       "reach": 1.8
      },
      "grey": {
-      "at": [7350.33, 181.03],
+      "at": [7334.79, 181.19],
       "reach": 1.8
      },
      "dark": {
-      "at": [7331.33, 192.01],
+      "at": [7339.49, 205.81],
       "reach": 1.8
      },
      "cup": {
-      "at": [7332.91, 199.08],
+      "at": [7347.37, 177.87],
       "reach": 1.8
      },
      "rim": {
-      "at": [7353.67, 184.21],
+      "at": [7341.81, 207.75],
       "reach": 1.8
      }
     },
     "crowd": [],
     "changed": [
      {
-      "id": "tenthWell"
+      "id": "tenthWell",
+      "model": "wardWell",
+      "at": [7349.94, 189.45],
+      "facing": 135
      }
-    ]
+    ],
+    "down": {
+     "at": [7339.99, 178.05],
+     "facing": 225
+    }
    }
   },
   "backPracticeCourt": {
@@ -1666,24 +1748,24 @@
    "at": [8640, 1232],
    "reach": 40,
    "needsReach": 40,
-   "slope": 0.03,
-   "falls": 4.0,
-   "wayIn": 225,
+   "slope": 0.02,
+   "falls": 3.9,
+   "wayIn": 227,
    "near": "unswornHouse 432 m, spot_kunlun_0 53 m",
    "flags": [
-    "steep: the ground falls 7 m under the sword court, so it is cut deep into the hill"
+    "steep: the ground falls 8 m under the sword court, so it is cut deep into the hill"
    ],
    "unity": [
-    "things with nothing at their spot to be seen: wall (The score wall), sentinels (The two sentinels), cushion (Behind the third rack)",
+    "things with nothing at their spot to be seen: sentinels (The two sentinels)",
     "marks with no thing to be at, set by the script: back, bow, bowOut, high, last, low, master, over, pei, reach, rules, rush, strike, turn, under"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [8644.45, 1244.17],
+      "at": [8642.69, 1240.85],
       "radius": 25.3,
-      "level": 196.9,
+      "level": 196.6,
       "ease": 16.0,
       "why": "a level floor at The Back Practice Court"
      }
@@ -1700,7 +1782,7 @@
        [8516, 1116],
        [8596, 1192]
       ],
-      "why": "on foot from the nearest road, 474 m"
+      "why": "on foot from the nearest road, 470 m"
      }
     ],
     "places": [
@@ -1709,12 +1791,34 @@
       "name": "The Back Practice Court",
       "model": "swordCourt",
       "size": [34.0, 34.0, 7.4],
-      "near": [8644.45, 1244.17],
+      "near": [8642.69, 1240.85],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 225.4
+      "facing": 227.2,
+      "about": [
+       {
+        "what": "scoreWall",
+        "at": [-1.58, 23.2],
+        "turn": 250.0
+       },
+       {
+        "what": "bowSentinel",
+        "at": [8.69, 19.45],
+        "turn": 27.0
+       },
+       {
+        "what": "bowSentinel",
+        "at": [6.01, 26.83],
+        "turn": 164.0
+       },
+       {
+        "what": "seatCushion",
+        "at": [-1.24, 19.19],
+        "turn": 301.0
+       }
+      ]
      }
     ]
    },
@@ -1725,86 +1829,88 @@
     "people": [],
     "things": {
      "wall": {
-      "at": [8627.72, 1230.67],
-      "reach": 2.2
+      "at": [8625.53, 1225.77],
+      "reach": 2.2,
+      "on": "scoreWall#1"
      },
      "sentinels": {
-      "at": [8636.49, 1226.78],
+      "at": [8634.71, 1223.31],
       "reach": 2.2
      },
      "cushion": {
-      "at": [8627.43, 1223.65],
+      "at": [8628.01, 1227.55],
       "reach": 2.2,
-      "facing": 49
+      "on": "seatCushion#1",
+      "facing": 158
      }
     },
     "marks": {
      "low": {
-      "at": [8663.39, 1213.02],
+      "at": [8654.9, 1199.32],
       "reach": 1.8
      },
      "rules": {
-      "at": [8627.95, 1194.2],
+      "at": [8617.86, 1199.2],
       "reach": 1.8
      },
      "master": {
-      "at": [8601.95, 1221.02],
+      "at": [8600.48, 1230.37],
       "reach": 1.8
      },
      "pei": {
-      "at": [8613.63, 1257.14],
+      "at": [8623.41, 1258.28],
       "reach": 1.8
      },
      "last": {
-      "at": [8656.89, 1256.39],
+      "at": [8662.98, 1244.62],
       "reach": 1.8
      },
      "bow": {
-      "at": [8611.88, 1219.03],
+      "at": [8650.42, 1206.25],
       "reach": 1.8,
       "leave": 12,
-      "facing": 72
+      "facing": 309
      },
      "high": {
-      "at": [8604.25, 1249.11],
+      "at": [8624.79, 1195.45],
       "reach": 1.8
      },
      "back": {
-      "at": [8664.38, 1239.05],
+      "at": [8603.13, 1246.24],
       "reach": 1.8
      },
      "over": {
-      "at": [8658.42, 1204.89],
+      "at": [8635.63, 1258.3],
       "reach": 1.8
      },
      "bowOut": {
-      "at": [8624.47, 1195.75],
+      "at": [8663.08, 1235.75],
       "reach": 1.8
      },
      "rush": {
-      "at": [8649.9, 1224.48],
+      "at": [8657.85, 1231.35],
       "reach": 1.8
      },
      "under": {
-      "at": [8639.46, 1206.61],
+      "at": [8652.89, 1208.3],
       "reach": 1.8
      },
      "turn": {
-      "at": [8619.39, 1208.81],
+      "at": [8630.63, 1200.7],
       "reach": 1.8
      },
      "reach": {
-      "at": [8610.55, 1224.47],
+      "at": [8614.17, 1214.34],
       "reach": 1.8
      },
      "strike": {
-      "at": [8618.36, 1240.56],
+      "at": [8612.35, 1235.12],
       "reach": 1.8
      }
     },
     "crowd": [],
     "out": {
-     "fell": [8603.06, 1217.88]
+     "fell": [8656.52, 1202.14]
     }
    }
   },
@@ -1816,17 +1922,26 @@
    "reach": 100,
    "needsReach": 100,
    "slope": 0.01,
-   "falls": 0.8,
+   "falls": 1.0,
    "wayIn": 180,
    "near": "townHornfold 307 m, spot_kunlun_3 170 m",
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: trunk (The longest trunk), tree (The upright pine)",
     "marks with no thing to be at, set by the script: bent, foot, fork, gap, roots, tips, top, twins",
-    "not built yet, sizes guessed: flatPines"
+    "to be shown by Unity on what stands there: pineSwing at swing of swingPine"
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {
+      "at": [6060.31, 1024.39],
+      "radius": 28.3,
+      "level": 200.9,
+      "ease": 3.0,
+      "why": "a level floor at The Wood That Lies Down"
+     }
+    ],
     "roads": [
      {
       "id": "woodThatLiesDownLane",
@@ -1839,19 +1954,75 @@
        [5988, 876],
        [6000, 872],
        [6056, 920],
-       [6060, 968]
+       [6060, 964]
       ],
       "why": "on foot from the nearest road, 542 m"
      }
     ],
-    "waiting": [
+    "places": [
      {
-      "model": "flatPines",
-      "what": "the pines that lie down",
-      "size": [30, 30, 2],
-      "near": [6059.77, 1022.6],
-      "facing": 180.0,
-      "on": "ground"
+      "id": "woodThatLiesDown",
+      "name": "The Wood That Lies Down",
+      "model": "flatPineA",
+      "size": [42.8, 10.6, 1.4],
+      "near": [6041.11, 1036.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0
+     },
+     {
+      "id": "woodThatLiesDown1",
+      "name": "the flat pine b",
+      "of": "woodThatLiesDown",
+      "model": "flatPineB",
+      "size": [26.6, 9.3, 1.4],
+      "near": [6062.65, 1023.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0
+     },
+     {
+      "id": "woodThatLiesDown2",
+      "name": "the flat pine c",
+      "of": "woodThatLiesDown",
+      "model": "flatPineC",
+      "size": [17.4, 7.4, 1.4],
+      "near": [6066.4, 1023.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0
+     },
+     {
+      "id": "woodThatLiesDown3",
+      "name": "the flat pine b",
+      "of": "woodThatLiesDown",
+      "model": "flatPineB",
+      "size": [26.6, 9.3, 1.4],
+      "near": [6054.97, 1014.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0
+     },
+     {
+      "id": "woodThatLiesDown4",
+      "name": "the swing pine",
+      "of": "woodThatLiesDown",
+      "model": "swingPine",
+      "size": [2.0, 2.0, 9.6],
+      "near": [6046.31, 1013.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0
      }
     ]
    },
@@ -1868,8 +2039,8 @@
        {
         "hours": [5.5, 21.5],
         "walk": [
-         [6060.0, 1006.0],
-         [6064.0, 979.0]
+         [6064.0, 1008.0],
+         [6064.0, 974.0]
         ],
         "does": "walks"
        }
@@ -1882,8 +2053,8 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [6063.84, 1007.2],
-        "facing": 11,
+        "at": [6065.07, 1007.89],
+        "facing": 276,
         "does": "stands"
        },
        {
@@ -1901,14 +2072,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [6061.23, 1006.97],
-        "facing": 70,
+        "at": [6058.0, 1007.16],
+        "facing": 82,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [6066.87, 1007.15],
-        "facing": 286,
+        "at": [6070.49, 1008.23],
+        "facing": 268,
         "does": "stands"
        }
       ]
@@ -1927,8 +2098,8 @@
        {
         "hours": [17.0, 21.5],
         "walk": [
-         [6060.0, 1006.0],
-         [6064.0, 979.0]
+         [6064.0, 1008.0],
+         [6064.0, 974.0]
         ],
         "does": "walks"
        }
@@ -1941,8 +2112,8 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [6057.43, 1006.74],
-        "facing": 79,
+        "at": [6061.09, 1008.09],
+        "facing": 92,
         "does": "stands"
        },
        {
@@ -1956,12 +2127,12 @@
     ],
     "things": {
      "trunk": {
-      "at": [6059.2, 1007.0],
+      "at": [6059.2, 1008.0],
       "reach": 2.2,
-      "facing": 78
+      "facing": 90
      },
      "tree": {
-      "at": [6068.78, 1006.96],
+      "at": [6068.15, 1007.83],
       "reach": 2.2
      }
     },
@@ -1975,11 +2146,11 @@
       "reach": 2.2
      },
      "twins": {
-      "at": [6042.88, 1035.26],
+      "at": [6037.97, 1034.33],
       "reach": 2.2
      },
      "gap": {
-      "at": [6077.05, 1039.96],
+      "at": [6077.05, 1041.46],
       "reach": 2.2
      },
      "bent": {
@@ -1991,7 +2162,7 @@
       "reach": 2.2
      },
      "west": {
-      "at": [6034.0, 1008.0],
+      "at": [6028.7, 1008.0],
       "reach": 1.8
      },
      "foot": {
@@ -2004,6 +2175,73 @@
      }
     },
     "crowd": [],
+    "events": {
+     "trunkRun": {
+      "changed": [
+       {
+        "id": "runFlagA",
+        "model": "bannerGreen",
+        "at": [6058.48, 1005.3],
+        "facing": 15
+       },
+       {
+        "id": "runFlagB",
+        "model": "bannerRed",
+        "at": [6069.0, 1005.17],
+        "facing": 342
+       }
+      ],
+      "things": {
+       "start": {
+        "at": [6061.08, 1006.68],
+        "facing": 305,
+        "reach": 2.2
+       }
+      },
+      "people": [
+       {
+        "id": "granny",
+        "name": "Somebody’s grandmother",
+        "look": "oldWoman",
+        "day": [
+         {
+          "hours": [8, 17],
+          "at": [6059.8, 1005.78],
+          "facing": 345,
+          "does": "stands"
+         }
+        ]
+       }
+      ],
+      "marks": {
+       "root": {
+        "at": [6053.98, 1003.1],
+        "facing": 64,
+        "reach": 1.8
+       },
+       "second": {
+        "at": [6051.26, 1007.35],
+        "facing": 106,
+        "reach": 1.8
+       },
+       "third": {
+        "at": [6063.47, 1005.48],
+        "facing": 268,
+        "reach": 1.8
+       },
+       "fourth": {
+        "at": [6062.79, 999.16],
+        "facing": 325,
+        "reach": 1.8
+       },
+       "crown": {
+        "at": [6059.18, 1000.35],
+        "facing": 352,
+        "reach": 1.8
+       }
+      }
+     }
+    },
     "out": {
      "fell": [6045.1, 961.7]
     }
@@ -2154,22 +2392,23 @@
    "needsReach": 50,
    "slope": 0.01,
    "falls": 1.7,
-   "wayIn": 207,
+   "wayIn": 243,
    "near": "westDoor 389 m",
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: glass (The glass), robes (A row of folded robes)",
-    "marks with no thing to be at, set by the script: box, first, fourth, last, ninth, rock, seventh, stall, stand"
+    "marks with no thing to be at, set by the script: box, first, fourth, last, ninth, rock, seventh, stall, stand",
+    "to be shown by Unity on what stands there: foldedRobe, fourteen on the table"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [4929.83, 1209.8],
+      "at": [4937.17, 1206.56],
       "radius": 18.3,
-      "level": 191.5,
-      "ease": 6.0,
+      "level": 191.3,
+      "ease": 9.4,
       "why": "a level floor at The Struck Table"
      }
     ],
@@ -2179,16 +2418,21 @@
       "name": "The Struck Table",
       "model": "glassField",
       "size": [24.0, 24.0, 5.1],
-      "near": [4929.83, 1209.8],
+      "near": [4937.17, 1206.56],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 206.7,
+      "facing": 243.2,
       "about": [
        {
+        "what": "bentRod",
+        "at": [-2.46, 15.68],
+        "turn": 250.0
+       },
+       {
         "what": "seatStone",
-        "at": [15.26, 1.26],
+        "at": [15.38, 2.59],
         "turn": 20.0
        }
       ]
@@ -2208,8 +2452,8 @@
        {
         "hours": [5.5, 21.5],
         "walk": [
-         [4923.75, 1197.79],
-         [4917.25, 1174.29]
+         [4925.25, 1200.29],
+         [4905.75, 1185.29]
         ],
         "does": "walks"
        }
@@ -2218,67 +2462,67 @@
     ],
     "things": {
      "glass": {
-      "at": [4921.63, 1199.62],
+      "at": [4924.9, 1202.93],
       "reach": 2.2
      },
      "robes": {
-      "at": [4937.53, 1197.12],
+      "at": [4937.39, 1192.47],
       "reach": 2.2
      },
      "stone": {
-      "at": [4941.48, 1200.47],
+      "at": [4939.84, 1191.43],
       "reach": 2.2,
       "on": "seatStone#1",
-      "facing": 252
+      "facing": 293
      }
     },
     "marks": {
      "first": {
-      "at": [4942.92, 1177.16],
+      "at": [4905.29, 1203.97],
       "reach": 1.8
      },
      "fourth": {
-      "at": [4914.59, 1176.42],
+      "at": [4928.46, 1220.5],
       "reach": 1.8
      },
      "seventh": {
-      "at": [4905.13, 1203.14],
+      "at": [4952.4, 1204.63],
       "reach": 1.8
      },
      "ninth": {
-      "at": [4928.86, 1224.2],
+      "at": [4942.31, 1176.59],
       "reach": 1.8
      },
      "last": {
-      "at": [4950.98, 1204.34],
+      "at": [4913.85, 1176.83],
       "reach": 1.8
      },
      "stand": {
-      "at": [4911.4, 1201.93],
+      "at": [4948.73, 1211.15],
       "reach": 1.8,
       "leave": 12,
-      "facing": 108
+      "facing": 234
      },
      "hum": {
-      "at": [4911.4, 1201.93],
+      "at": [4948.73, 1211.15],
       "reach": 1.8,
       "leave": 6,
-      "facing": 108
+      "facing": 234
      },
      "stall": {
-      "at": [4947.3, 1211.06],
+      "at": [4952.3, 1199.07],
       "reach": 1.8
      },
      "box": {
-      "at": [4943.02, 1180.24],
+      "at": [4931.03, 1172.24],
       "reach": 1.8
      },
      "rock": {
-      "at": [4909.19, 1181.52],
+      "at": [4904.2, 1193.51],
       "reach": 1.8
      },
      "path": {
-      "at": [4916.17, 1172.29],
+      "at": [4904.16, 1184.15],
       "reach": 4
      }
     },
@@ -2298,9 +2542,8 @@
    "near": "westDoor 401 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: court (The court), mat (The second mat)",
-    "marks with no thing to be at, set by the script: kettle",
-    "changed, but no prop of the kit is that: secondCup"
+    "things with nothing at their spot to be seen: court (The court)",
+    "marks with no thing to be at, set by the script: kettle"
    ],
    "wrong": [],
    "entries": {
@@ -2339,12 +2582,19 @@
       "of": "sealedAbode",
       "model": "sealedDoor",
       "size": [13.0, 7.0, 8.6],
-      "near": [4374.0, 871.3],
+      "near": [4373.88, 871.32],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 100.9
+      "facing": 100.9,
+      "about": [
+       {
+        "what": "seatCushion",
+        "at": [6.2, 5.5],
+        "turn": 0.0
+       }
+      ]
      }
     ]
    },
@@ -2364,36 +2614,41 @@
       "reach": 2.2
      },
      "door": {
-      "at": [4378.32, 870.47],
+      "at": [4378.2, 870.49],
       "reach": 2.2,
       "on": "sealedDoor#1"
      },
      "mat": {
-      "at": [4383.2, 866.46],
+      "at": [4381.63, 876.15],
       "reach": 2.2,
-      "facing": 62
+      "on": "seatCushion#1",
+      "facing": 142
      }
     },
     "marks": {
      "mat": {
-      "at": [4383.2, 866.46],
-      "reach": 2.2
+      "at": [4381.63, 876.15],
+      "reach": 2.2,
+      "on": "seatCushion#1"
      },
      "door": {
-      "at": [4378.32, 870.47],
-      "reach": 2.2
+      "at": [4378.2, 870.49],
+      "reach": 2.2,
+      "on": "sealedDoor#1"
      },
      "kettle": {
-      "at": [4372.84, 858.29],
+      "at": [4381.71, 891.1],
       "reach": 1.8
      },
      "table": {
       "at": [4381.21, 833.92],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "teaTable#1"
      },
      "sit": {
       "at": [4381.21, 833.92],
       "reach": 2.2,
+      "on": "teaTable#1",
       "leave": 6,
       "facing": 10
      }
@@ -2401,7 +2656,10 @@
     "crowd": [],
     "changed": [
      {
-      "id": "secondCup"
+      "id": "secondCup",
+      "model": "brideCups",
+      "at": [4382.69, 876.16],
+      "facing": 101
      }
     ]
    }
@@ -2414,7 +2672,7 @@
    "reach": 32,
    "needsReach": 32,
    "slope": 0.03,
-   "falls": 2.0,
+   "falls": 2.1,
    "wayIn": 150,
    "near": "woodThatLiesDown 727 m",
    "flags": [],
@@ -2463,7 +2721,14 @@
       "on": "level",
       "exact": true,
       "facing": 28.6,
-      "room": "main"
+      "room": "main",
+      "about": [
+       {
+        "what": "strawCrate",
+        "at": [-3.9, 5.76],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "nightWinch1",
@@ -2539,7 +2804,11 @@
         "hours": [5.5, 21.5],
         "walk": [
          [6610.87, 1482.61],
-         [6628.37, 1466.11]
+         [6619.87, 1475.11],
+         [6621.37, 1473.61],
+         [6628.37, 1466.11],
+         [6621.37, 1473.61],
+         [6619.87, 1475.11]
         ],
         "does": "walks"
        },
@@ -2578,7 +2847,7 @@
        {
         "hours": [21, 4],
         "at": [6617.37, 1484.72],
-        "facing": 285,
+        "facing": 150,
         "does": "watches",
         "lantern": true,
         "sees": 13,
@@ -2678,7 +2947,7 @@
       "facing": 60
      },
      "lid": {
-      "at": [6612.56, 1491.69],
+      "at": [6609.33, 1473.13],
       "reach": 1.8
      },
      "zhuo": {
@@ -2690,6 +2959,22 @@
       "at": [6615.37, 1474.11],
       "reach": 2.4,
       "who": "fang"
+     },
+     "post1": {
+      "at": [6621.7, 1472.92],
+      "reach": 1.8
+     },
+     "post2": {
+      "at": [6624.03, 1464.22],
+      "reach": 1.8
+     },
+     "post3": {
+      "at": [6626.36, 1455.53],
+      "reach": 1.8
+     },
+     "look": {
+      "at": [6628.69, 1446.84],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -2698,7 +2983,11 @@
       "hours": [5.5, 17.5],
       "walk": [
        [6610.87, 1482.61],
-       [6628.37, 1466.11]
+       [6619.87, 1475.11],
+       [6621.37, 1473.61],
+       [6628.37, 1466.11],
+       [6621.37, 1473.61],
+       [6619.87, 1475.11]
       ],
       "does": "walks"
      },
@@ -2736,16 +3025,17 @@
       "kind": "lift",
       "name": "Stand on the winch’s board",
       "line": [
-       [6589.87, 1555.11],
-       [6589.87, 1553.73],
-       [6589.87, 1509.11]
+       [6560.93, 1502.61],
+       [6589.49, 1486.12],
+       [6590.37, 1485.61]
       ],
-      "up": [0, 72.3, 0],
-      "seconds": 40.0,
+      "up": [0, 0.4, 0],
+      "seconds": 23.8,
       "back": true
      }
     ],
     "out": {
+     "strayed": [6621.7, 1472.92],
      "seen": [6629.36, 1464.52]
     }
    }
@@ -2889,7 +3179,8 @@
      },
      "heap": {
       "at": [5396.46, 1419.06],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "secretBones#1"
      },
      "hornfold": {
       "at": [5861.9, 786.82],
@@ -2996,7 +3287,7 @@
    "unity": [
     "things with nothing at their spot to be seen: spring (The two waters)",
     "its 3 boardwalk pieces are one walk along the way in: nothing stood in water that needed them",
-    "marks with no thing to be at, set by the script: kneel, lift, plank, set",
+    "marks with no thing to be at, set by the script: freshEnd, kneel, lift, plank, saltEnd, set",
     "its chief thing is a prop (herbTrays) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -3089,41 +3380,55 @@
      }
     },
     "marks": {
-     "lift": {
+     "saltEnd": {
       "at": [9455.56, 910.99],
       "reach": 1.8
      },
+     "freshEnd": {
+      "at": [9460.78, 904.0],
+      "reach": 1.8
+     },
+     "where": {
+      "at": [9460.78, 904.0],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 323
+     },
+     "lift": {
+      "at": [9459.04, 911.77],
+      "reach": 1.8
+     },
      "plank": {
-      "at": [9462.5, 908.01],
+      "at": [9461.44, 907.11],
       "reach": 1.8
      },
      "set": {
-      "at": [9456.45, 903.49],
+      "at": [9454.03, 906.11],
       "reach": 1.8
      },
      "kneel": {
-      "at": [9459.04, 911.77],
+      "at": [9458.32, 901.72],
       "reach": 1.8,
       "leave": 12,
-      "facing": 191
+      "facing": 358
      },
      "fresh": {
-      "at": [9459.04, 911.77],
+      "at": [9458.32, 901.72],
       "reach": 1.8,
       "leave": 6,
-      "facing": 191
+      "facing": 358
      },
      "salt": {
-      "at": [9459.04, 911.77],
+      "at": [9458.32, 901.72],
       "reach": 1.8,
       "leave": 6,
-      "facing": 191
+      "facing": 358
      },
      "between": {
-      "at": [9459.04, 911.77],
+      "at": [9458.32, 901.72],
       "reach": 1.8,
       "leave": 6,
-      "facing": 191
+      "facing": 358
      }
     },
     "crowd": []
@@ -3223,7 +3528,25 @@
       "facing": 241
      }
     },
-    "crowd": []
+    "crowd": [],
+    "events": {
+     "redPaper": {
+      "changed": [
+       {
+        "id": "blockFlagA",
+        "model": "bannerRed",
+        "at": [7098.61, 879.01],
+        "facing": 333
+       },
+       {
+        "id": "blockLamp",
+        "model": "postLanternRed",
+        "at": [7096.03, 879.03],
+        "facing": 28
+       }
+      ]
+     }
+    }
    }
   },
   "townHornfold": {

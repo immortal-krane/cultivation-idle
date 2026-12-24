@@ -328,10 +328,10 @@ export const readWorld = (root = ROOT) => {
 
 function main() {
   const world = readWorld(), known = loadKnown(), found = faults(world, known).concat(leaks(world.places, world.words, shipped()));
-  if (found.length) { console.error(found.map((f) => `  ${f}`).join('\n')); console.error(`check-world: ${found.length} faults`); process.exit(1); }
   const w = waits(world.places, known), text = list(world.places, world.words, known), path = join(ROOT, LIST);
-  if (process.argv.includes('--write')) writeFileSync(path, text);
-  else if (!existsSync(path) || readFileSync(path, 'utf8').replaceAll('\r\n', '\n') !== text) { console.error(`check-world: ${LIST} is out of date: node scripts/check-world.mjs --write`); process.exit(1); }
+  if (process.argv.includes('--write')) writeFileSync(path, text); // the list is written with faults too, and they are still told
+  if (found.length) { console.error(found.map((f) => `  ${f}`).join('\n')); console.error(`check-world: ${found.length} faults`); process.exit(1); }
+  if (!existsSync(path) || readFileSync(path, 'utf8').replaceAll('\r\n', '\n') !== text) { console.error(`check-world: ${LIST} is out of date: node scripts/check-world.mjs --write`); process.exit(1); }
   const unread = Object.values(world.words).filter((x) => !x.read).length;
   console.log(`check-world: ${world.places.length} places, no faults. ${GROUPS.map((_, g) => `group ${g + 1}: ${world.places.filter((p) => p.group === g + 1).length}`).join(', ')}. Left out: ${world.leftOut.length}`);
   console.log(`  can be built today: ${w.states.now} whole, ${w.states.part} in part. Waits: ${w.states.model} for something made, ${w.states.service} for a system`);

@@ -193,7 +193,7 @@ export const DRAFTS: Task[] = [
   {
     id: `${W}:roofsBelow.roofs`, title: 'From roof to roof', land: W,
     asks: ['Six roof ridges stand out of the middle of the lake. On the last one is a window with a lamp in it.'],
-    parts: [{ is: 'marks', inOrder: true, marks: marks('ridge1', 'ridge2', 'ridge3', 'ridge4', 'ridge5', 'window'), spoilt: { fell: 'The lake is warmer than it should be. Climb out, and begin again from the boat.' } }],
+    parts: [{ is: 'marks', inOrder: true, marks: marks('ridge1', 'ridge2', 'ridge3', 'ridge4', 'ridge5', 'lampWindow'), spoilt: { fell: 'The lake is warmer than it should be. Climb out, and begin again from the boat.' } }],
     end: 'A dry room, a bed that has been made, a kettle. The lamp is lit. There is no dust on anything but the door.',
   },
   {

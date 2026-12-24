@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prints what the writers have given each land's places, as JSON, for scripts/spots-layout.py: { "<land>": { spots, tasks, from } }.
+// Prints what the writers have given each land's places, as JSON, for scripts/spots-layout.py: { "<land>": { spots, tasks, events, from } }.
 // A land with no file yet has empty lists; its tasks then come from src/steam/tasks/drafts.ts where that has some.
 //
 //   node scripts/spots-read.mjs [land ...]
@@ -21,6 +21,8 @@ const wanted = process.argv.slice(2), lands = wanted.length ? wanted : [...new S
 const out = {}, broken = [];
 const read = async (file) => { try { return lists(await load(file)); } catch (e) { broken.push(`${file}: ${String(e.message ?? e).split('\n')[0]}`); return null; } };
 const drafts = (await read('src/steam/tasks/drafts.ts')) ?? [];
+// The days on which something is on at one of the places (docs/world-plan/night/LIVING.md): laid out beside those who are always there.
+const days = existsSync(join(ROOT, 'src/steam/living/drafts/events.ts')) ? ((await read('src/steam/living/drafts/events.ts')) ?? []).filter((e) => typeof e.place === 'string') : [];
 // A file that is no land's (towns.ts, the sects') goes to the lands its ids begin with.
 const shared = async (dir) => (await Promise.all(names(dir).filter((n) => !LANDS.includes(n)).map((n) => read(`${dir}/${n}.ts`)))).flatMap((x) => x ?? []);
 const moreSpots = await shared(SPOTS), moreTasks = await shared(TASKS), of = (land) => (x) => x.id.startsWith(`${land}:`);
@@ -29,7 +31,7 @@ for (const land of lands) {
   const own = existsSync(join(ROOT, TASKS, `${land}.ts`)) ? await read(`${TASKS}/${land}.ts`) : null;
   const seen = new Set((own ?? []).map((t) => t.id));
   const tasks = [...(own ?? []), ...moreTasks.filter(of(land)).filter((t) => !seen.has(t.id)), ...drafts.filter((t) => t.id.startsWith(`${land}:`) && !seen.has(t.id))];
-  out[land] = { spots: [...(spots ?? []), ...moreSpots.filter(of(land))], tasks, from: [spots && 'spots', own && 'tasks', tasks.length > (own?.length ?? 0) && 'drafts'].filter(Boolean) };
+  out[land] = { events: days.filter((e) => e.place.startsWith(`${land}:`)), spots: [...(spots ?? []), ...moreSpots.filter(of(land))], tasks, from: [spots && 'spots', own && 'tasks', tasks.length > (own?.length ?? 0) && 'drafts'].filter(Boolean) };
 }
 if (broken.length) out.broken = broken;
 process.stdout.write(JSON.stringify(out));

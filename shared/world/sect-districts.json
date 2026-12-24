@@ -309,7 +309,7 @@
       "land": "emberWastes",
       "name": "The Outer Court",
       "at": [6320, -1900],
-      "reach": 70,
+      "reach": 126,
       "opens": "anyone by day; beds for Servants",
       "buildings": {
         "sectHall": 2,
@@ -386,7 +386,7 @@
       "land": "emberWastes",
       "name": "The Testing Court",
       "at": [6560, -1745],
-      "reach": 45,
+      "reach": 95,
       "opens": "Inner Disciples; the bench outside for anyone",
       "buildings": {
         "pillTestingHall": 1,
@@ -504,7 +504,7 @@
       "land": "venomJungle",
       "name": "The Kennels",
       "at": [4632, -5157],
-      "reach": 60,
+      "reach": 86,
       "opens": "anyone",
       "buildings": {
         "sectHallGreen": 1,
@@ -583,7 +583,7 @@
       "land": "venomJungle",
       "name": "The Houses in the Trees",
       "at": [4755, -5400],
-      "reach": 60,
+      "reach": 141,
       "opens": "the ground for anyone; the ladders for Inner Disciples",
       "buildings": {
         "beastTreeHouse": 9,
@@ -606,7 +606,7 @@
       "land": "venomJungle",
       "name": "The Head’s Court",
       "at": [4650, -5230],
-      "reach": 35,
+      "reach": 47,
       "opens": "Core Disciples; the skull for anyone",
       "buildings": {
         "sectHallGreen": 1,
@@ -628,7 +628,7 @@
       "land": "venomJungle",
       "name": "The Dragon Perch",
       "at": [4340, -4800],
-      "reach": 30,
+      "reach": 41,
       "opens": "anyone may climb by day; the night for Elders",
       "buildings": {
         "perchA": 1,
@@ -679,7 +679,7 @@
       "land": "frostpeak",
       "name": "The Novices’ Court",
       "at": [3900, 2480],
-      "reach": 55,
+      "reach": 97,
       "opens": "anyone by day; beds for Servants",
       "buildings": {
         "thunderCellHouse": 9,
@@ -701,7 +701,7 @@
       "sect": "heavenlyThunder",
       "land": "frostpeak",
       "name": "The Iron Hall",
-      "at": [4060, 2560],
+      "at": [4012, 2547],
       "reach": 50,
       "opens": "anyone may watch; the weights for whoever can lift them",
       "buildings": {
@@ -729,7 +729,7 @@
       "land": "frostpeak",
       "name": "The Bell Quarter",
       "at": [4110, 2940],
-      "reach": 70,
+      "reach": 94,
       "opens": "anyone",
       "buildings": {
         "bellTemple": 1,
@@ -752,8 +752,8 @@
       "sect": "heavenlyThunder",
       "land": "frostpeak",
       "name": "The Monks’ Garden",
-      "at": [4180, 2680],
-      "reach": 50,
+      "at": [4180, 2778],
+      "reach": 85,
       "opens": "the garden for anyone; the quiet houses for Inner Disciples",
       "buildings": {
         "thunderCellHouse": 7,
@@ -775,7 +775,7 @@
       "land": "frostpeak",
       "name": "The Abbot’s Court",
       "at": [4235, 2760],
-      "reach": 35,
+      "reach": 96,
       "opens": "the porch for anyone; the hall for Core Disciples",
       "buildings": {
         "sectHall": 1,
@@ -796,7 +796,7 @@
       "land": "frostpeak",
       "name": "The Rod Terrace",
       "at": [4330, 3060],
-      "reach": 30,
+      "reach": 36,
       "opens": "Core Disciples; the shelter for anyone",
       "buildings": {
         "thunderRodTerrace": 1,
@@ -838,7 +838,7 @@
       "land": "soulValley",
       "name": "The Pavilion Terraces",
       "at": [-2710, 2316],
-      "reach": 45,
+      "reach": 59,
       "opens": "anyone",
       "buildings": {
         "soulPavilion": 1,
@@ -863,7 +863,7 @@
       "land": "soulValley",
       "name": "The Disciples’ Court",
       "at": [-2050, 3000],
-      "reach": 65,
+      "reach": 88,
       "opens": "anyone by day; beds for Servants",
       "buildings": {
         "sectDorm": 10,
@@ -1027,7 +1027,7 @@
       "land": "blackwindMarsh",
       "name": "The Outer Quarter",
       "at": [-2740, -3270],
-      "reach": 70,
+      "reach": 79,
       "opens": "anyone by day; beds for Servants",
       "buildings": {
         "stiltHouseA": 8,
@@ -1055,7 +1055,7 @@
       "land": "blackwindMarsh",
       "name": "The Crimson Pool",
       "at": [-2740, -3470],
-      "reach": 40,
+      "reach": 51,
       "opens": "Inner Disciples; the shrine for anyone",
       "buildings": {
         "poolHouse": 1,
@@ -1078,7 +1078,7 @@
       "land": "blackwindMarsh",
       "name": "The Soul Tower",
       "at": [-2260, -3430],
-      "reach": 40,
+      "reach": 50,
       "opens": "two floors for anyone; the third for Inner Disciples, the top for Elders",
       "buildings": {
         "soulTower": 1,
@@ -1126,7 +1126,7 @@
       "land": "blackwindMarsh",
       "name": "The Inner Court",
       "at": [-2370, -3500],
-      "reach": 45,
+      "reach": 81,
       "opens": "Inner Disciples",
       "buildings": {
         "bloodTower": 1,
@@ -1148,7 +1148,7 @@
       "land": "blackwindMarsh",
       "name": "The Court of the Head",
       "at": [-2490, -3560],
-      "reach": 40,
+      "reach": 99,
       "opens": "Core Disciples; the garden for anyone at night",
       "buildings": {
         "bloodHall": 1,
@@ -1206,7 +1206,7 @@
       "land": "soulValley",
       "name": "The Outer Court of the Lamp",
       "at": [-3480, 2310],
-      "reach": 110,
+      "reach": 198,
       "opens": "anyone",
       "buildings": {
         "sectDorm": 18,
@@ -1260,7 +1260,7 @@
       "land": "soulValley",
       "name": "The Inner Court of the Lamp",
       "at": [-3750, 2525],
-      "reach": 75,
+      "reach": 102,
       "opens": "Core Formation",
       "buildings": {
         "sectDorm": 14,
@@ -1361,7 +1361,7 @@
       "sect": "returningLamp",
       "land": "soulValley",
       "name": "The Needle Court",
-      "at": [-3325, 2825],
+      "at": [-3193, 2813],
       "reach": 80,
       "opens": "Nascent Soul",
       "buildings": {

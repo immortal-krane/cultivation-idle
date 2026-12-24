@@ -2,13 +2,13 @@
 
 Written by `node scripts/check-world.mjs --write` from `shared/world/places.json`. Do not edit it by hand.
 
-258 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (152): it can stand and has something to do, and the last column comes later. **No** (103): 101 need something made first (**Make**), 2 have nothing to do until a system exists.
+258 places. **Yes** (3): all of it can be built with today’s kit and systems. **In part** (154): it can stand and has something to do, and the last column comes later. **No** (101): 99 need something made first (**Make**), 2 have nothing to do until a system exists.
 
 Every place’s words are drafts until the owner has read them (`read` in `shared/world/places-words.json`), so none may ship before that. "Yes" still means a line of data or text for each seat, spot and thing to read.
 
 | What waits | Places |
 | --- | --- |
-| a new model | 54 |
+| a new model | 52 |
 | an inside under the ground | 26 |
 | its ground raised or cut | 11 |
 | a new creature | 9 |
@@ -111,17 +111,18 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Stillrain Monastery | Cloudpiercer Peaks | 9696, 3080 | in part | chore, night |
 | The Cloudfall | Cloudpiercer Peaks | 10192, 2048 | no | **Make:** cloud falling over a cliff edge 300 m wide |
 | The Field of Empty Robes | Cloudpiercer Peaks | 10032, 2432 | no | **Make:** rows of robes on poles. chore, track |
-| Lowcloud Landing | Cloudpiercer Peaks | 10990, 2700 | no | **Make:** a rope lift up the cliff. ride |
+| Lowcloud Landing | Cloudpiercer Peaks | 11083, 2675 | no | **Make:** a rope lift up the cliff. ride |
 | The Star Needle | Cloudpiercer Peaks | 9312, 2944 | no | **Make:** a round house on a needle, a sighting ring, half a ladder. lesson |
 | The Sunken Stream | Cloudpiercer Peaks | 6432, 1856 | no | **Make:** a low river cave, 120 m. dive, gate: tide |
 | Undercliff | Cloudpiercer Peaks | 7728, 1568 | no | **Make:** a goods rope up the cliff. ride, chore, carry |
 
 ## Group 2: Myriad Venom Jungle, Blackwind Marsh, Ghostlight Fens
 
-59 places: 1 yes, 28 in part, 30 no.
+59 places: 1 yes, 29 in part, 29 no.
 
 | Place | Land | East, north | Today | Waits for |
 | --- | --- | --- | --- | --- |
+| High Loosetop | Myriad Venom Jungle | 3871, -6241 | in part | ride, chore |
 | The Hundred Drips | Myriad Venom Jungle | 5968, -4624 | in part | visits |
 | The Last Dry Bed | Myriad Venom Jungle | 5150, -4450 | in part | night |
 | The Leech Doctors of Tanglehouse | Myriad Venom Jungle | 7480, -5600 | in part | heal, chore, visits |
@@ -131,7 +132,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Salt-Frog Farm | Myriad Venom Jungle | 5872, -6690 | in part | chore, track |
 | The Still Wood | Myriad Venom Jungle | 2250, -5900 | in part | course, gate: thing |
 | The Strangler Court | Myriad Venom Jungle | 2224, -4624 | in part | puzzle, gate: puzzle |
-| The Temple of the Kind Serpent | Myriad Venom Jungle | 2420, -6450 | in part | night |
+| The Temple of the Kind Serpent | Myriad Venom Jungle | 2406, -6605 | in part | night |
 | Verdigris Cut | Myriad Venom Jungle | 4144, -4624 | in part | trade |
 | The Walking Medicine Cart | Myriad Venom Jungle | 3620, -6600 | in part | game, walk, trade |
 | The Envoy's Tomb | Myriad Venom Jungle | 1648, -5872 | no | **Make:** seven rooms under a slab. puzzle, carry, gate: puzzle |
@@ -139,9 +140,8 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Green Ear | Myriad Venom Jungle | 3340, -5200 | no | **Make:** three rooms behind a waterfall. choice |
 | The Green Eye | Myriad Venom Jungle | 3376, -5872 | no | **Make:** a sinkhole 90 m wide and 35 m deep |
 | The Haft | Myriad Venom Jungle | 2010, -6620 | no | **Make:** a broken spear shaft, 180 m long. course |
-| High Loosetop | Myriad Venom Jungle | 3856, -6256 | no | **Make:** rope bridges between trees, and a basket lift. ride, chore |
 | The Loom Trees | Myriad Venom Jungle | 6640, -4528 | no | **Make:** a webbed canopy. stealth |
-| Ropewater | Myriad Venom Jungle | 2900, -5030 | no | **Make:** a rope ferry with two towers. chore, carry, night |
+| Ropewater | Myriad Venom Jungle | 3100, -5035 | no | **Make:** a rope ferry with two towers. chore, carry, night |
 | Rustwater | Myriad Venom Jungle | 1552, -5008 | no | **Make:** a red lake whose water falls at noon. tide |
 | Thornfold | Myriad Venom Jungle | 7120, -4144 | no | **Make:** goats. herd, chore |
 | The Tomb with Its Door Outside | Myriad Venom Jungle | 3570, -4570 | no | **Make:** three guard rooms and a coffin room with a garden. puzzle, gate: puzzle |
@@ -151,7 +151,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Bog-iron Diggings | Blackwind Marsh | -110, -2790 | in part | choice |
 | Clearwater Eye | Blackwind Marsh | -3700, -2960 | in part | carry |
 | The Dry Boot | Blackwind Marsh | -60, -4600 | in part | night, game |
-| The Eel Lantern Market | Blackwind Marsh | -1840, -4100 | in part | event, trade |
+| The Eel Lantern Market | Blackwind Marsh | -1840, -4088 | in part | event, trade |
 | The Quiet Loom House | Blackwind Marsh | 200, -2520 | in part | chore, track |
 | Stubborn Hollow | Blackwind Marsh | -1520, -2512 | in part | chore, visits |
 | Where the Wind Is Black | Blackwind Marsh | -176, -2210 | in part | game |
@@ -174,7 +174,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Grandfather Peat's Farm | Ghostlight Fens | -176, -6520 | in part | chore |
 | The Market of the Snuffed Lamp | Ghostlight Fens | -2768, -5968 | in part | event, trade |
 | The Study on Eleven Posts | Ghostlight Fens | -3150, -4550 | in part | carry |
-| The Barrow That Floats | Ghostlight Fens | -3440, -6064 | no | **Make:** a turf island that moves; three rooms in the barrow. ride, gate: favour |
+| The Barrow That Floats | Ghostlight Fens | -3440, -6104 | no | **Make:** a turf island that moves; three rooms in the barrow. ride, gate: favour |
 | The Candle Cellar | Ghostlight Fens | -300, -5650 | no | **Make:** five dry rooms and a tunnel to a creek. track, choice |
 | The Hall of Level Water | Ghostlight Fens | -3700, -4650 | no | **Make:** sunk sect halls with dry floors to stand on. boat, puzzle, tide |
 | The Paper Procession | Ghostlight Fens | -1560, -6330 | no | **Make:** forty paper servants and an empty chair. walk |
@@ -191,12 +191,12 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Two Lantern Crossing | Willowmere Plains | -2660, 200 | yes |  |
 | The Goose-Blue Clay Pits | Willowmere Plains | -1170, -1280 | in part | chore, choice |
 | The Goose Drover at Night | Willowmere Plains | -2400, -250 | in part | walk |
-| Heronwatch | Willowmere Plains | -3400, 60 | in part | boat, chore |
+| Heronwatch | Willowmere Plains | -3474, -143 | in part | boat, chore |
 | Hoofmarsh Stud | Willowmere Plains | -330, -1800 | in part | chore, visits |
 | Low Water | Willowmere Plains | -2576, -1936 | in part | carry |
 | Nine Paddle Landing | Willowmere Plains | -3620, -2220 | in part | chore, event |
 | Rain Cup Spring | Willowmere Plains | -3130, -1880 | in part | chore |
-| Shrine of the Joining Waters | Willowmere Plains | -272, -1168 | in part | chore |
+| Shrine of the Joining Waters | Willowmere Plains | -407, -1090 | in part | chore |
 | Thornapple Hideout | Willowmere Plains | -656, -2224 | in part | track, stealth, choice |
 | Willow Staff Hall | Willowmere Plains | -960, -1110 | in part | join, chore, event |
 | The Camphor That Remembers | Willowmere Plains | -3060, -160 | no | **Make:** a camphor with a crown 60 m across |
@@ -214,7 +214,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Arrow Orchard | Red Dust Crossroads | 1456, -2400 | in part | game |
 | Bittersweet Vale | Red Dust Crossroads | 1840, 656 | in part | chore, visits |
 | The Compass That Will Not Settle | Red Dust Crossroads | 496, -1072 | in part | puzzle |
-| Fordkeeper's Rest | Red Dust Crossroads | 3930, -2280 | in part | chore |
+| Fordkeeper's Rest | Red Dust Crossroads | 3811, -2267 | in part | chore |
 | Hollow Reed Camp | Red Dust Crossroads | 112, -1552 | in part | choice, stealth |
 | The Honest Thieves | Red Dust Crossroads | 4200, -1420 | in part | choice |
 | Iron Abacus Hall | Red Dust Crossroads | 2704, -620 | in part | join, walk, puzzle |
@@ -230,11 +230,11 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Dustwheel Circle | Red Dust Crossroads | 2060, -330 | no | **Make:** a race track with stands; horses. course, event |
 | The Red Organ | Red Dust Crossroads | 4432, -1936 | no | **Make:** a cliff of forty wind-cut pipes. puzzle |
 | Tomb of the Toll Saint | Red Dust Crossroads | 3376, -208 | no | **Make:** six rooms that each ask a toll. choice |
-| Twin Ropes | Red Dust Crossroads | 3680, 330 | no | **Make:** two rope ferries. event, choice |
+| Twin Ropes | Red Dust Crossroads | 3592, 340 | no | **Make:** two rope ferries. event, choice |
 
 ## Group 4: Kunlun Highlands, Battlefield of Fallen Gods, The Southern Wilds
 
-46 places: 0 yes, 32 in part, 14 no.
+46 places: 0 yes, 33 in part, 13 no.
 
 | Place | Land | East, north | Today | Waits for |
 | --- | --- | --- | --- | --- |
@@ -257,7 +257,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Order of the Level Grave | Battlefield of Fallen Gods | 2900, -3180 | in part | join, carry |
 | The Pang Drill Yard | Battlefield of Fallen Gods | 3290, -3650 | in part | spar, choice |
 | The Parley Table | Battlefield of Fallen Gods | 1200, -5500 | in part | carry |
-| Quarrel's End Ford | Battlefield of Fallen Gods | 4048, -2512 | in part | trade, choice, night |
+| Quarrel's End Ford | Battlefield of Fallen Gods | 3712, -2455 | in part | trade, choice, night |
 | The Roll Call | Battlefield of Fallen Gods | 2060, -2720 | in part | carry |
 | Second Planting | Battlefield of Fallen Gods | 1130, -5040 | in part | carry, visits |
 | The Shrine of Both Armies | Battlefield of Fallen Gods | 1552, -4432 | in part | night |
@@ -267,22 +267,22 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Gravedigger General's Rows | Battlefield of Fallen Gods | 1330, -2760 | no | **Make:** a thousand graves in straight rows. master page, chore |
 | Pickers' Row | Battlefield of Fallen Gods | 400, -2800 | no | **Make:** dugouts. trade, choice |
 | The Sappers' Town | Battlefield of Fallen Gods | 976, -4528 | no | **Make:** 600 m of tunnels and twelve rooms. track |
-| Broken Oath Cove | The Southern Wilds | 8560, -6900 | in part | choice, stealth |
+| Broken Oath Cove | The Southern Wilds | 8391, -6738 | in part | choice, stealth |
 | Cord's End | The Southern Wilds | 8464, -3930 | in part | track, night |
 | The Hall of Shared Breath | The Southern Wilds | 8752, -5872 | in part | join, visits, heal |
 | The Herder's Count | The Southern Wilds | 8000, -6880 | in part | puzzle |
 | Honeyglass Bank | The Southern Wilds | 8944, -4240 | in part | chore |
 | The Honey Hunters | The Southern Wilds | 8720, -4450 | in part | chore |
-| The Oyster Racks | The Southern Wilds | 8464, -3376 | in part | game, visits |
+| The Oyster Racks | The Southern Wilds | 8540, -3422 | in part | game, visits |
 | The Root Sage's Tree | The Southern Wilds | 9520, -4624 | in part | master page |
 | Shellback Strand | The Southern Wilds | 10330, -5700 | in part | herd |
 | The Silent Sawyard | The Southern Wilds | 10000, -5008 | in part | chore |
+| Upperleaf | The Southern Wilds | 8512, -5363 | in part | ride, lesson, trade |
 | The Barrow of the Wood's Bride | The Southern Wilds | 9990, -5480 | no | **Make:** a mound with a root door and a loom; four living rooms. puzzle, carry, gate: thing |
 | The Drum Holes | The Southern Wilds | 9520, -6430 | no | **Make:** five linked sea caves. course, gate: tide |
 | The Gallery of Hands | The Southern Wilds | 9232, -5776 | no | **Make:** a cave of three rooms, 90 m; beasts painted on the walls (the owner's to paint). puzzle |
 | The Swallowing Green | The Southern Wilds | 8272, -5968 | no | **Make:** 500 m of moss over water. course |
 | The Tents of Long Grass | The Southern Wilds | 7410, -6900 | no | **Make:** horses. game, walk, join |
-| Upperleaf | The Southern Wilds | 8560, -5296 | no | **Make:** eight more great trees joined by walks, and a counterweight lift. ride, lesson, trade |
 | The Walking Grove | The Southern Wilds | 7580, -6560 | no | **Make:** fourteen trees that stand somewhere else each time. ride |
 
 ## Group 5: Scorched Ember Wastes, Leviathan Coast, Mirage Sands, The Thousand Isles
@@ -311,11 +311,11 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Standing Water | Leviathan Coast | 10768, 2112 | in part | course |
 | The Weighing House | Leviathan Coast | 9648, 144 | in part | game |
 | Blue Fire on the Pines | Leviathan Coast | 9440, -208 | no | **Make:** blue fire on the pine tops. course |
-| The Man Who Owes a Boat | Leviathan Coast | 10272, 1760 | no | **Make:** a boat in five states of being built. carry, visits |
+| The Man Who Owes a Boat | Leviathan Coast | 10315, 1598 | no | **Make:** a boat in five states of being built. carry, visits |
 | The Sheltered Garden | Leviathan Coast | 8304, 440 | no | **Make:** a gardener's puppet. puzzle |
-| The Street Behind the Gate | Leviathan Coast | 11100, 350 | no | **Make:** open sea, where no tile of the world is built; nine drowned houses with lamps still lit. dive, gate: thing |
+| The Street Behind the Gate | Leviathan Coast | 10726, 612 | no | **Make:** open sea, where no tile of the world is built; nine drowned houses with lamps still lit. dive, gate: thing |
 | The Third-Tide Cave | Leviathan Coast | 10560, 420 | no | **Make:** a sea cave, 80 m deep; the bones of a very small leviathan. tide, gate: tide |
-| The Woman Who Fishes Without a Line | Leviathan Coast | 10900, 1650 | no | **Make:** open sea, where no tile of the world is built. master page, boat, gate: boat |
+| The Woman Who Fishes Without a Line | Leviathan Coast | 10701, 1516 | no | **Make:** open sea, where no tile of the world is built. master page, boat, gate: boat |
 | The Court of Small Foxes | Mirage Sands | 5488, -2896 | in part | herd, puzzle |
 | The Diggers' Camp | Mirage Sands | 7504, -2704 | in part | game, choice |
 | The Sand Reader's Tower | Mirage Sands | 6544, -2416 | in part | carry |
@@ -327,7 +327,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Second Oasis | Mirage Sands | 4912, -2128 | no | **Make:** palms and a pool that are there on some days only. event |
 | The Water Under the Sand | Mirage Sands | 5900, -3300 | no | **Make:** 2 km of water tunnels. chore, choice, gate: favour |
 | Yongsha, the City Under | Mirage Sands | 4300, -2440 | no | **Make:** a buried city, made in stages. puzzle, gate: puzzle |
-| The House of the Quiet Oar | The Thousand Isles | 8310, -1550 | in part | boat, carry, visits, gate: boat, gate: favour |
+| The House of the Quiet Oar | The Thousand Isles | 8238, -1550 | in part | boat, carry, visits, gate: boat, gate: favour |
 | The Isle with No Name | The Thousand Isles | 11357, -2703 | in part | master page, boat, gate: boat |
 | Keelrest | The Thousand Isles | 7888, -1060 | in part | chore, boat, event |
 | The Lamp Nobody Lit | The Thousand Isles | 10478, -1081 | in part | boat, choice |
@@ -335,8 +335,8 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The School of Nine Sails | The Thousand Isles | 10060, -1400 | in part | join, boat, puzzle |
 | The Late Boat | The Thousand Isles | 9700, -2600 | no | **Make:** open water with no shore. boat, walk |
 | The Lung | The Thousand Isles | 9835, -1068 | no | **Make:** three chambers of a tidal cave. tide, gate: tide |
-| The Pearl Stair | The Thousand Isles | 10060, -2790 | no | **Make:** open sea, where no tile of the world is built; a sunken court of fourteen rooms. tide, puzzle, gate: tide, gate: thing |
+| The Pearl Stair | The Thousand Isles | 9705, -2853 | no | **Make:** open sea, where no tile of the world is built; a sunken court of fourteen rooms. tide, puzzle, gate: tide, gate: thing |
 | Ten Thousand Wings | The Thousand Isles | 8602, -1133 | no | **Make:** sea birds in flocks. herd, game |
 | The Tide-Lock Tomb | The Thousand Isles | 10278, -3498 | no | **Make:** five rooms that fill and empty with the tide. tide, puzzle, gate: tide, gate: thing |
-| The Unlit Steps | The Thousand Isles | 8192, -784 | no | **Make:** a boat cave. choice, ride |
+| The Unlit Steps | The Thousand Isles | 8268, -947 | no | **Make:** a boat cave. choice, ride |
 | The Nine Posts | The Thousand Isles | 10664, -2508 | no | course, boat |

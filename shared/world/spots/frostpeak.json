@@ -444,8 +444,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: door (The paper door), floor (The practice floor)",
-    "marks with no thing to be at, set by the script: bend, kitchen, mat, store",
-    "changed, but no prop of the kit is that: paperDoorAjar"
+    "marks with no thing to be at, set by the script: bend, kitchen, mat, store"
    ],
    "wrong": [],
    "entries": {
@@ -626,7 +625,12 @@
     ],
     "changed": [
      {
-      "id": "paperDoorAjar"
+      "id": "paperDoorAjar",
+      "kind": "door",
+      "at": [676.59, 1559.32],
+      "up": 0.0,
+      "facing": 217,
+      "of": "resRichC"
      }
     ]
    }
@@ -1368,10 +1372,26 @@
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "things with nothing at their spot to be seen: circle (A dry place, as wide as two people)"
+    "things with nothing at their spot to be seen: circle (A dry place, as wide as two people)",
+    "its chief thing is a prop (paperUmbrellaShut) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
-   "entries": {},
+   "entries": {
+    "places": [
+     {
+      "id": "manWithThePaperUmbrella",
+      "name": "The Man With the Paper Umbrella",
+      "model": "paperUmbrellaShut",
+      "size": [0.1, 0.1, 2.0],
+      "near": [1561.35, 1051.0],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 258.9
+     }
+    ]
+   },
    "run": {
     "spot": "frostpeak:manWithThePaperUmbrella",
     "land": "frostpeak",
@@ -2038,6 +2058,39 @@
       "does": "walks"
      }
     ],
+    "events": {
+     "thawBet": {
+      "changed": [
+       {
+        "id": "thawTable",
+        "model": "teaTable",
+        "at": [3947.52, 651.13],
+        "facing": 72
+       },
+       {
+        "id": "thawFlag",
+        "model": "bannerBlue",
+        "at": [3947.6, 653.05],
+        "facing": 112
+       }
+      ],
+      "people": [
+       {
+        "id": "stick",
+        "name": "A man with a stick and a pond",
+        "look": "farmer",
+        "day": [
+         {
+          "hours": [7, 17],
+          "at": [3948.63, 653.67],
+          "facing": 137,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
+     }
+    },
     "out": {
      "fell": [3952.95, 639.46]
     }
@@ -2295,7 +2348,32 @@
       ],
       "does": "walks"
      }
-    ]
+    ],
+    "events": {
+     "longNight": {
+      "changed": [
+       {
+        "id": "nightTable",
+        "model": "teaTable",
+        "at": [449.75, 1835.22],
+        "facing": 39
+       },
+       {
+        "id": "nightLamp",
+        "model": "postLanternRed",
+        "at": [455.18, 1836.27],
+        "facing": 121
+       }
+      ],
+      "things": {
+       "dough": {
+        "at": [452.64, 1839.4],
+        "facing": 209,
+        "reach": 2.2
+       }
+      }
+     }
+    }
    }
   },
   "hollowOfTheXiong": {
@@ -2820,18 +2898,16 @@
   },
   "painterOfOneMountain": {
    "name": "The Painter of One Mountain",
-   "status": "flagged",
+   "status": "clean",
    "shape": "yard",
    "at": [3424, 2192],
-   "reach": 12,
+   "reach": 24,
    "needsReach": 24,
    "slope": 0.07,
    "falls": 1.8,
    "wayIn": 158,
    "near": "fourthWall 328 m",
-   "flags": [
-    "reach must be 24 (it is 12)"
-   ],
+   "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: four (Four pictures of one mountain), pile (The pile behind the hut), blank (The second stool)",
     "marks with no thing to be at, set by the script: corners, dark, ink1, stool"
@@ -3339,8 +3415,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: loft (The ladder to the drying loft)",
-    "marks with no thing to be at, set by the script: falls, leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, sit, steps, terrace",
-    "changed, but no prop of the kit is that: gongMoved"
+    "marks with no thing to be at, set by the script: falls, leaf1, leaf2, leaf3, leaf4, leaf5, leaf6, sit, steps, terrace"
    ],
    "wrong": [],
    "entries": {
@@ -3612,7 +3687,12 @@
     "crowd": [],
     "changed": [
      {
-      "id": "gongMoved"
+      "id": "gongMoved",
+      "kind": "moved",
+      "at": [4641.37, 2541.82],
+      "up": 1.6,
+      "facing": 235,
+      "of": "hmFrostCottage"
      }
     ]
    }
@@ -3911,7 +3991,6 @@
    "near": "sledOfLittleBells 445 m, spot_frostpeak_11 63 m",
    "flags": [],
    "unity": [
-    "jar: 1217 m in 110 seconds is too far",
     "things with nothing at their spot to be seen: hollow (The hollow)",
     "marks with no thing to be at, set by the script: deepest, fill, look, pink, rose, rub, shade1, shade2, wine"
    ],
@@ -4335,7 +4414,8 @@
      },
      "hearth": {
       "at": [2180.68, 1595.01],
-      "reach": 2.2
+      "reach": 2.2,
+      "on": "kilnChimney#1"
      }
     },
     "crowd": [],
@@ -4704,8 +4784,8 @@
     "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
    ],
    "unity": [
-    "things with nothing at their spot to be seen: mouth (A mouth of blue light), wall (The clear wall)",
-    "marks with no thing to be at, set by the script: nie, pair, slip, steps"
+    "things with nothing at their spot to be seen: mouth (A mouth of blue light)",
+    "marks with no thing to be at, set by the script: nie"
    ],
    "wrong": [],
    "entries": {
@@ -4744,9 +4824,7 @@
       "reach": 2.2
      },
      "wall": {
-      "at": [5734.64, 3021.5],
-      "reach": 2.2,
-      "facing": 147
+      "inside": "blueThroat"
      }
     },
     "marks": {
@@ -4756,29 +4834,22 @@
       "ring": true
      },
      "bend": {
-      "at": [5711.5, 3032.9],
-      "reach": 3.5,
-      "ring": true
+      "inside": "blueThroat"
      },
      "ledge": {
-      "at": [5760.2, 3037.5],
-      "reach": 3.5,
-      "ring": true
+      "inside": "blueThroat"
      },
      "pair": {
-      "at": [5723.89, 3012.77],
-      "reach": 1.8
+      "inside": "blueThroat"
      },
      "slip": {
-      "at": [5734.84, 3030.33],
-      "reach": 1.8
+      "inside": "blueThroat"
      },
      "steps": {
-      "at": [5739.38, 3015.07],
-      "reach": 1.8
+      "inside": "blueThroat"
      },
      "nie": {
-      "at": [5739.57, 3018.09],
+      "at": [5739.57, 3015.59],
       "reach": 1.8
      }
     },
@@ -4790,41 +4861,58 @@
    "status": "flagged",
    "shape": "ruin",
    "at": [5504, 2304],
-   "reach": 20,
-   "needsReach": 20,
-   "slope": 0.19,
-   "falls": 8.6,
-   "wayIn": 218,
+   "reach": 24,
+   "needsReach": 24,
+   "slope": 0.2,
+   "falls": 8.7,
+   "wayIn": 219,
    "near": "politeToll 458 m",
    "flags": [
-    "steep: the ground falls 7 m under the nest, so it is cut deep into the hill",
+    "steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill",
     "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
    ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: sill (The edge, under the wind), under (Under the nest)",
-    "marks with no thing to be at, set by the script: below, drift1, drift2, drift3, edge, nest, trunk1, trunk2",
-    "not built yet, sizes guessed: pineNest"
+    "marks with no thing to be at, set by the script: below, drift1, drift2, drift3, edge, trunk1, trunk2",
+    "to be shown by Unity on what stands there: rocFeather and huntersBook in the shed"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
       "at": [5505.06, 2295.38],
-      "radius": 11.2,
+      "radius": 11.5,
       "level": 563.1,
-      "ease": 16.0,
+      "ease": 15.4,
       "why": "a level floor at The Roc's Sill"
      }
     ],
-    "waiting": [
+    "places": [
      {
-      "model": "pineNest",
-      "what": "the nest",
-      "size": [14, 14, 4],
-      "near": [5505.06, 2295.38],
-      "facing": 217.9,
-      "on": "ground"
+      "id": "rocsSill",
+      "name": "The Roc's Sill",
+      "model": "rocNestCrag",
+      "size": [15.5, 13.3, 4.2],
+      "near": [5504.02, 2294.1],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 219.0
+     },
+     {
+      "id": "rocsSill1",
+      "name": "the roc nest",
+      "of": "rocsSill",
+      "model": "rocNest",
+      "size": [18.1, 17.7, 3.4],
+      "near": [5504.02, 2294.1],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 219.0
      }
     ]
    },
@@ -4835,59 +4923,62 @@
     "people": [],
     "things": {
      "sill": {
-      "at": [5493.13, 2305.92],
+      "at": [5493.14, 2306.05],
       "reach": 2.2
      },
      "under": {
-      "at": [5501.52, 2303.01],
+      "at": [5501.2, 2303.52],
       "reach": 2.2,
-      "facing": 88
+      "facing": 78
      }
     },
     "marks": {
      "drift1": {
-      "at": [5488.56, 2310.82],
+      "at": [5488.76, 2310.69],
       "reach": 1.8
      },
      "drift2": {
-      "at": [5505.16, 2315.91],
+      "at": [5505.36, 2316.24],
       "reach": 1.8
      },
      "drift3": {
-      "at": [5513.87, 2294.54],
+      "at": [5513.83, 2293.16],
       "reach": 1.8
      },
      "edge": {
-      "at": [5490.55, 2289.83],
+      "at": [5490.71, 2289.85],
       "reach": 1.8
      },
      "upwind": {
-      "at": [5497.22, 2313.01],
+      "at": [5497.41, 2313.11],
       "reach": 3.8,
       "wrong": "upwind",
       "zone": true
      },
      "trunk1": {
-      "at": [5486.18, 2301.53],
+      "at": [5485.89, 2301.51],
       "reach": 1.8
      },
      "trunk2": {
-      "at": [5502.31, 2312.82],
+      "at": [5502.43, 2313.08],
       "reach": 1.8
      },
      "nest": {
-      "at": [5501.08, 2289.16],
-      "reach": 1.8
+      "at": [5504.02, 2294.1],
+      "on": "rocNestCrag",
+      "facing": 219,
+      "up": 4.1,
+      "reach": 2.4
      },
      "below": {
-      "at": [5498.17, 2315.86],
+      "at": [5498.19, 2316.15],
       "reach": 1.8
      },
      "jump": {
-      "at": [5498.17, 2315.86],
+      "at": [5498.19, 2316.15],
       "reach": 1.8,
       "leave": 6,
-      "facing": 88
+      "facing": 78
      }
     },
     "crowd": []
@@ -5113,38 +5204,36 @@
    "status": "flagged",
    "shape": "yard",
    "at": [2304, 2304],
-   "reach": 12,
-   "needsReach": 18,
-   "slope": 0.47,
-   "falls": 13.5,
-   "wayIn": 251,
+   "reach": 23,
+   "needsReach": 23,
+   "slope": 0.4,
+   "falls": 17.3,
+   "wayIn": 250,
    "near": "hollowOfTheXiong 524 m",
    "flags": [
-    "steep: the ground falls 12 m under a cottage, so it is cut deep into the hill",
-    "reach must be 18 (it is 12)",
-    "its way in is cut off by steep ground or water: it wants steps, or another side to come from",
-    "steep: one in 2.1 across the whole of it"
+    "steep: the ground falls 11 m under a cottage, so it is cut deep into the hill",
+    "steep: the ground falls 8 m under the kite mark, so it is cut deep into the hill",
+    "steep: one in 2.5 across the whole of it"
    ],
    "unity": [
     "things with nothing at their spot to be seen: hut (The kite in the hut), edge (The end of the ramp)",
-    "marks with no thing to be at, set by the script: far, near, ramp",
-    "not in the kit list yet, sizes from the model or its script: kiteRamp"
+    "marks with no thing to be at, set by the script: far, near, ramp"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [2304.81, 2309.75],
+      "at": [2302.94, 2308.29],
       "radius": 6.8,
-      "level": 251.6,
+      "level": 252.7,
       "ease": 16.0,
       "why": "a level floor at The Kite Jump"
      },
      {
-      "at": [2307.27, 2293.19],
-      "radius": 9.8,
-      "level": 252.7,
-      "ease": 11.6,
+      "at": [2315.84, 2312.18],
+      "radius": 8.9,
+      "level": 244.9,
+      "ease": 16.0,
       "why": "a level floor at The Kite Jump"
      }
     ],
@@ -5160,7 +5249,7 @@
        [2200, 2364],
        [2244, 2356],
        [2240, 2328],
-       [2288, 2296]
+       [2284, 2292]
       ],
       "why": "on foot from the nearest road, 992 m"
      }
@@ -5171,30 +5260,53 @@
       "name": "The Kite Jump",
       "model": "hmFrostCottage",
       "size": [9.4, 5.8, 7.1],
-      "near": [2304.81, 2309.75],
+      "near": [2302.94, 2308.29],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 251.3,
+      "facing": 249.6,
       "room": "main",
       "about": [
        {
-        "what": "goodsStove",
-        "at": [-4.4, 5.05],
+        "what": "childrenKite",
+        "at": [-3.63, 5.87],
         "turn": 0.0
        }
       ]
-     }
-    ],
-    "waiting": [
+     },
      {
+      "id": "kiteJump1",
+      "name": "the kite ramp",
+      "of": "kiteJump",
       "model": "kiteRamp",
-      "what": "the ramp",
-      "size": [6, 16, 4],
-      "near": [2307.27, 2293.19],
-      "facing": 251.3,
-      "on": "ground"
+      "size": [4.7, 20.7, 5.1],
+      "near": [2312.16, 2292.28],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 58.6
+     },
+     {
+      "id": "kiteJump2",
+      "name": "the kite mark",
+      "of": "kiteJump",
+      "model": "kiteMark",
+      "size": [10.8, 10.7, 3.3],
+      "near": [2315.84, 2312.18],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 169.6,
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [-4.01, 9.94],
+        "turn": 249.0
+       }
+      ]
      }
     ]
    },
@@ -5202,7 +5314,7 @@
     "spot": "frostpeak:kiteJump",
     "land": "frostpeak",
     "rooms": {
-     "main": [2304.81, 2309.75]
+     "main": [2302.94, 2308.29]
     },
     "people": [
      {
@@ -5212,14 +5324,14 @@
       "day": [
        {
         "hours": [7, 14.9],
-        "at": [2297.29, 2311.85],
-        "facing": 71,
+        "at": [2314.88, 2302.41],
+        "facing": 239,
         "does": "stands"
        },
        {
         "hours": [14.9, 18],
-        "at": [2297.82, 2311.0],
-        "facing": 32,
+        "at": [2314.25, 2303.22],
+        "facing": 200,
         "does": "stands"
        },
        {
@@ -5237,14 +5349,20 @@
        {
         "hours": [6.0, 21.5],
         "walk": [
-         [2300.67, 2308.5],
-         [2300.67, 2299.5],
-         [2299.67, 2295.0],
-         [2298.17, 2293.5],
-         [2298.17, 2290.0],
-         [2298.17, 2293.5],
-         [2299.67, 2295.0],
-         [2300.67, 2299.5]
+         [2298.91, 2306.88],
+         [2299.41, 2304.38],
+         [2301.41, 2302.38],
+         [2310.91, 2302.38],
+         [2312.91, 2302.88],
+         [2313.41, 2303.38],
+         [2314.91, 2302.88],
+         [2320.41, 2297.38],
+         [2314.91, 2302.88],
+         [2313.41, 2303.38],
+         [2312.91, 2302.88],
+         [2310.91, 2302.38],
+         [2301.41, 2302.38],
+         [2299.41, 2304.38]
         ],
         "does": "walks"
        },
@@ -5262,14 +5380,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [2309.62, 2300.83],
-        "facing": 249,
+        "at": [2311.32, 2302.32],
+        "facing": 247,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [2304.22, 2296.05],
-        "facing": 30,
+        "at": [2306.07, 2296.88],
+        "facing": 25,
         "does": "stands"
        },
        {
@@ -5282,51 +5400,51 @@
     ],
     "things": {
      "hut": {
-      "at": [2304.87, 2304.02],
+      "at": [2307.18, 2306.77],
       "reach": 2.2
      },
      "edge": {
-      "at": [2310.7, 2298.05],
+      "at": [2312.51, 2298.58],
       "reach": 2.2,
-      "facing": 61
+      "facing": 59
      }
     },
     "marks": {
      "ramp": {
-      "at": [2309.16, 2308.51],
+      "at": [2309.0, 2293.84],
       "reach": 1.8
      },
      "near": {
-      "at": [2315.18, 2296.5],
+      "at": [2298.7, 2298.54],
       "reach": 1.8
      },
      "middle": {
-      "at": [2306.17, 2299.5],
+      "at": [2307.91, 2300.88],
       "reach": 1.8
      },
      "far": {
-      "at": [2297.15, 2302.49],
+      "at": [2317.12, 2303.23],
       "reach": 1.8
      },
      "lift": {
-      "at": [2294.1, 2298.2],
+      "at": [2298.5, 2303.8],
       "reach": 2.4,
       "ring": true
      },
      "turn": {
-      "at": [2313.8, 2302.6],
+      "at": [2313.2, 2298.6],
       "reach": 2.4,
       "ring": true
      },
      "line": {
-      "at": [2313.3, 2302.3],
+      "at": [2303.2, 2294.9],
       "reach": 2.4,
       "ring": true
      }
     },
     "crowd": [],
     "out": {
-     "landed": [2309.16, 2308.51]
+     "landed": [2309.0, 2293.84]
     }
    }
   },
@@ -5517,14 +5635,13 @@
    "wayIn": 264,
    "near": "townColdforge 1020 m",
    "flags": [
-    "its way in is cut off by steep ground or water: it wants steps, or another side to come from",
-    "no water near enough for brokenLanding, so it lies ashore: none within 400 m"
+    "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
    ],
    "unity": [
+    "no water here, and none is meant: the broken landing is half a bridge in the snow",
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: guards (Two guards in the ice), bridge (The end of the bridge)",
-    "marks with no thing to be at, set by the script: bar, grave, left, right, sergeant, snow",
-    "changed, but no prop of the kit is that: frozenGateAjar"
+    "marks with no thing to be at, set by the script: bar, grave, left, right, sergeant, snow"
    ],
    "wrong": [],
    "entries": {
@@ -5619,7 +5736,12 @@
     "crowd": [],
     "changed": [
      {
-      "id": "frozenGateAjar"
+      "id": "frozenGateAjar",
+      "kind": "door",
+      "at": [2171.18, 3374.83],
+      "up": 0.0,
+      "facing": 122,
+      "of": "brokenLanding"
      }
     ]
    }
@@ -5631,18 +5753,26 @@
    "at": [180, 2336],
    "reach": 12,
    "needsReach": 12,
-   "slope": 0.02,
-   "falls": 0.9,
-   "wayIn": 310,
+   "slope": 0.01,
+   "falls": 1.3,
+   "wayIn": 307,
    "near": "redSnow 445 m",
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: track (Two lines in the snow)",
-    "marks with no thing to be at, set by the script: bend1, child, inn, smith, woodcutter",
-    "not built yet, sizes guessed: sled"
+    "marks with no thing to be at, set by the script: bend1, child, inn, smith, woodcutter"
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {
+      "at": [187.23, 2338.56],
+      "radius": 4.4,
+      "level": 101.5,
+      "ease": 3.0,
+      "why": "a level floor at The Sled of Little Bells"
+     }
+    ],
     "roads": [
      {
       "id": "sledOfLittleBellsLane",
@@ -5650,19 +5780,50 @@
       "kind": "lane",
       "points": [
        [136, 2368],
-       [176, 2336]
+       [156, 2348],
+       [172, 2344]
       ],
       "why": "on foot from the nearest road, 66 m"
      }
     ],
-    "waiting": [
+    "places": [
      {
-      "model": "sled",
-      "what": "the sled",
-      "size": [2, 4, 1.5],
-      "near": [183.51, 2330.62],
-      "facing": 309.9,
-      "on": "ground"
+      "id": "sledOfLittleBells",
+      "name": "The Sled of Little Bells",
+      "model": "bellSled",
+      "size": [1.3, 6.1, 2.1],
+      "near": [182.62, 2334.15],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 307.3
+     },
+     {
+      "id": "sledOfLittleBells1",
+      "name": "the sled track",
+      "of": "sledOfLittleBells",
+      "model": "sledTrack",
+      "size": [1.3, 6.0, 2.0],
+      "near": [187.23, 2338.56],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 227.3
+     },
+     {
+      "id": "sledOfLittleBells2",
+      "name": "the sled track spur",
+      "of": "sledOfLittleBells",
+      "model": "sledTrackSpur",
+      "size": [3.7, 0.8, 2.0],
+      "near": [185.55, 2326.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 4.3
      }
     ]
    },
@@ -5678,14 +5839,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [185.46, 2328.89],
-        "facing": 308,
+        "at": [186.79, 2333.89],
+        "facing": 305,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [178.19, 2331.14],
-        "facing": 85,
+        "at": [179.39, 2334.91],
+        "facing": 76,
         "does": "stands"
        }
       ]
@@ -5693,46 +5854,46 @@
     ],
     "things": {
      "track": {
-      "at": [185.25, 2335.18],
+      "at": [186.66, 2339.82],
       "reach": 2.2
      }
     },
     "marks": {
      "smith": {
-      "at": [180.13, 2329.33],
+      "at": [182.03, 2330.52],
       "reach": 1.8
      },
      "woodcutter": {
-      "at": [181.32, 2334.35],
+      "at": [179.87, 2340.23],
       "reach": 1.8
      },
      "child": {
-      "at": [185.06, 2331.31],
+      "at": [189.35, 2337.25],
       "reach": 1.8
      },
      "wrong": {
-      "at": [183.84, 2328.15],
+      "at": [180.24, 2334.67],
       "reach": 1.8,
       "wrong": "wrong"
      },
      "bend1": {
-      "at": [178.49, 2332.18],
+      "at": [190.5, 2334.19],
       "reach": 1.8
      },
      "bend2": {
-      "at": [178.49, 2332.18],
+      "at": [190.5, 2334.19],
       "reach": 1.8,
       "leave": 6,
-      "facing": 101
+      "facing": 285
      },
      "bend3": {
-      "at": [178.49, 2332.18],
+      "at": [190.5, 2334.19],
       "reach": 1.8,
       "leave": 6,
-      "facing": 101
+      "facing": 285
      },
      "inn": {
-      "at": [185.14, 2334.52],
+      "at": [178.06, 2336.75],
       "reach": 1.8
      }
     },
@@ -5742,11 +5903,12 @@
       "id": "sled",
       "kind": "sled",
       "name": "Sit on the sled",
+      "car": "bellSled",
       "line": [
-       [170.17, 2317.5],
-       [181.72, 2324.16],
-       [193.26, 2330.83],
-       [204.81, 2337.5]
+       [185.75, 2318.5],
+       [189.2, 2331.38],
+       [192.65, 2344.26],
+       [196.1, 2357.14]
       ],
       "up": [
        0,
@@ -5768,79 +5930,71 @@
    "reach": 50,
    "needsReach": 50,
    "slope": 0.2,
-   "falls": 9.6,
-   "wayIn": 169,
+   "falls": 8.7,
+   "wayIn": 168,
    "near": "thunderCells 166 m",
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: bricks (A heap of grey bricks), steps (The first of the nine hundred)",
-    "marks with no thing to be at, set by the script: bench, first, last, top, turn",
-    "not in the kit list yet, sizes from the model or its script: thunderStairBell, thunderStairGate"
+    "marks with no thing to be at, set by the script: bench, first, last, top, turn"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [3739.34, 2390.96],
-      "radius": 2.0,
-      "level": 123.4,
+      "at": [3743.37, 2373.06],
+      "radius": 4.0,
+      "level": 119.0,
+      "ease": 3.0,
+      "why": "a level floor at The Foot of the Nine Hundred"
+     },
+     {
+      "at": [3751.36, 2389.42],
+      "radius": 4.0,
+      "level": 121.7,
       "ease": 3.4,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3760.14, 2392.71],
-      "radius": 4.0,
-      "level": 116.9,
-      "ease": 3.7,
-      "why": "a level floor at The Foot of the Nine Hundred"
-     },
-     {
-      "at": [3738.4, 2380.1],
-      "radius": 4.0,
-      "level": 119.9,
-      "ease": 3.0,
-      "why": "a level floor at The Foot of the Nine Hundred"
-     },
-     {
-      "at": [3765.12, 2388.11],
+      "at": [3747.63, 2380.48],
       "radius": 6.3,
-      "level": 115.7,
-      "ease": 6.4,
+      "level": 118.8,
+      "ease": 4.8,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3750.2, 2386.25],
+      "at": [3739.13, 2365.3],
       "radius": 6.5,
-      "level": 120.6,
-      "ease": 8.4,
+      "level": 118.4,
+      "ease": 6.8,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3772.94, 2382.61],
+      "at": [3767.82, 2387.26],
       "radius": 7.3,
-      "level": 114.6,
-      "ease": 9.8,
+      "level": 115.6,
+      "ease": 6.7,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3759.52, 2353.12],
+      "at": [3750.18, 2364.05],
       "radius": 8.1,
-      "level": 116.0,
-      "ease": 11.5,
+      "level": 116.7,
+      "ease": 4.6,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3748.14, 2368.4],
+      "at": [3727.24, 2374.64],
       "radius": 12.2,
-      "level": 117.5,
-      "ease": 3.0,
+      "level": 121.3,
+      "ease": 3.6,
       "why": "a level floor at The Foot of the Nine Hundred"
      },
      {
-      "at": [3766.05, 2368.95],
+      "at": [3764.06, 2372.24],
       "radius": 10.2,
-      "level": 114.4,
-      "ease": 8.9,
+      "level": 116.0,
+      "ease": 9.5,
       "why": "a level floor at The Foot of the Nine Hundred"
      }
     ],
@@ -5853,9 +6007,10 @@
        [3580, 1978],
        [3608, 2046],
        [3668, 2110],
+       [3668, 2150],
        [3684, 2190],
        [3748, 2262],
-       [3764, 2346]
+       [3760, 2342]
       ],
       "why": "on foot from the nearest road, 511 m"
      }
@@ -5866,13 +6021,20 @@
       "name": "The Foot of the Nine Hundred",
       "model": "hmFrostLongHouse",
       "size": [12.0, 6.5, 7.7],
-      "near": [3759.52, 2353.12],
+      "near": [3750.18, 2364.05],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5,
-      "room": "main"
+      "facing": 116.0,
+      "room": "main",
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [-5.7, 5.55],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "thunderFoot1",
@@ -5880,13 +6042,25 @@
       "of": "thunderFoot",
       "model": "hmFrostHall",
       "size": [16.0, 8.0, 8.4],
-      "near": [3766.05, 2368.95],
+      "near": [3764.06, 2372.24],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5,
-      "room": "house2"
+      "facing": 116.0,
+      "room": "house2",
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [7.7, 6.3],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStairBell",
+        "at": [-7.7, 6.3],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "thunderFoot2",
@@ -5894,13 +6068,20 @@
       "of": "thunderFoot",
       "model": "hmFrostHouseB",
       "size": [10.4, 6.0, 7.3],
-      "near": [3772.94, 2382.61],
+      "near": [3767.82, 2387.26],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5,
-      "room": "house3"
+      "facing": 116.0,
+      "room": "house3",
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [-4.47, 9.28],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "thunderFoot3",
@@ -5908,40 +6089,54 @@
       "of": "thunderFoot",
       "model": "hmFrostTallHouse",
       "size": [6.5, 8.2, 11.4],
-      "near": [3750.2, 2386.25],
+      "near": [3739.13, 2365.3],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5,
-      "room": "house4"
+      "facing": 116.0,
+      "room": "house4",
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [-4.98, 7.68],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "thunderFoot4",
-      "name": "a house",
-      "of": "thunderFoot",
-      "model": "hmFrostHouseA",
-      "size": [8.4, 5.6, 7.1],
-      "near": [3765.12, 2388.11],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 114.5,
-      "room": "house5"
-     },
-     {
-      "id": "thunderFoot5",
       "name": "a shed",
       "of": "thunderFoot",
       "model": "hmFrostShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [3760.14, 2392.71],
+      "near": [3743.37, 2373.06],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5
+      "facing": 116.0,
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [2.0, 3.8],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderFoot5",
+      "name": "a house",
+      "of": "thunderFoot",
+      "model": "hmFrostHouseA",
+      "size": [8.4, 5.6, 7.1],
+      "near": [3747.63, 2380.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 116.0,
+      "room": "house5"
      },
      {
       "id": "thunderFoot6",
@@ -5949,94 +6144,42 @@
       "of": "thunderFoot",
       "model": "hmFrostShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [3738.4, 2380.1],
+      "near": [3751.36, 2389.42],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 114.5
-     }
-    ],
-    "waiting": [
+      "facing": 116.0,
+      "about": [
+       {
+        "what": "thunderStairBell",
+        "at": [-2.85, 9.48],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStairBell",
+        "at": [-2.0, 3.8],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStairBell",
+        "at": [2.0, 3.8],
+        "turn": 0.0
+       }
+      ]
+     },
      {
+      "id": "thunderFoot7",
+      "name": "the thunder stair gate",
+      "of": "thunderFoot",
       "model": "thunderStairGate",
-      "what": "the thunder stair gate",
-      "size": [21.2, 5.2, 5],
-      "near": [3748.14, 2368.4],
-      "facing": 114.5,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3731.9, 2374.6],
-      "facing": 88.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3773.23, 2390.72],
-      "facing": 225.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3752.17, 2350.98],
-      "facing": 2.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3739.34, 2390.96],
-      "facing": 139.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3777.98, 2369.13],
-      "facing": 276.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3735.9, 2362.7],
-      "facing": 53.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3756.73, 2395.47],
-      "facing": 190.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3771.85, 2357.23],
-      "facing": 327.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStairBell",
-      "what": "the thunder stair bell",
-      "size": [0.6, 1.2, 5],
-      "near": [3732.61, 2380.36],
-      "facing": 104.9,
-      "on": "ground"
+      "size": [21.2, 5.2, 16.0],
+      "near": [3727.24, 2374.64],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 87.6
      }
     ]
    },
@@ -6044,11 +6187,11 @@
     "spot": "frostpeak:thunderFoot",
     "land": "frostpeak",
     "rooms": {
-     "main": [3759.52, 2353.12],
-     "house2": [3766.05, 2368.95],
-     "house3": [3772.94, 2382.61],
-     "house4": [3750.2, 2386.25],
-     "house5": [3765.12, 2388.11]
+     "main": [3750.18, 2364.05],
+     "house2": [3764.06, 2372.24],
+     "house3": [3767.82, 2387.26],
+     "house4": [3739.13, 2365.3],
+     "house5": [3747.63, 2380.48]
     },
     "people": [
      {
@@ -6059,20 +6202,10 @@
        {
         "hours": [5, 20],
         "walk": [
-         [3771.27, 2366.48],
-         [3768.27, 2360.98],
-         [3766.77, 2359.48],
-         [3759.27, 2360.48],
-         [3758.77, 2360.48],
-         [3757.77, 2358.98],
-         [3756.27, 2355.98],
-         [3755.27, 2352.98],
-         [3756.27, 2355.98],
-         [3757.77, 2358.98],
-         [3758.77, 2360.48],
-         [3759.27, 2360.48],
-         [3766.77, 2359.48],
-         [3768.27, 2360.98]
+         [3769.27, 2369.98],
+         [3768.27, 2360.48],
+         [3758.27, 2350.48],
+         [3768.27, 2360.48]
         ],
         "does": "walks"
        },
@@ -6090,14 +6223,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [3763.34, 2351.38],
-        "facing": 114,
+        "at": [3753.96, 2362.21],
+        "facing": 116,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [3758.54, 2375.56],
-        "facing": 166,
+        "at": [3767.56, 2368.78],
+        "facing": 256,
         "does": "stands"
        },
        {
@@ -6110,37 +6243,37 @@
     ],
     "things": {
      "bricks": {
-      "at": [3755.11, 2371.12],
+      "at": [3761.23, 2364.06],
       "reach": 2.2
      },
      "steps": {
-      "at": [3761.98, 2375.51],
+      "at": [3769.15, 2372.05],
       "reach": 2.2
      }
     },
     "marks": {
      "gate": {
-      "at": [3757.87, 2346.37],
+      "at": [3758.61, 2348.33],
       "reach": 4
      },
      "first": {
-      "at": [3773.6, 2388.64],
+      "at": [3761.25, 2352.02],
       "reach": 1.8
      },
      "bench": {
-      "at": [3773.28, 2362.77],
+      "at": [3737.13, 2356.15],
       "reach": 1.8
      },
      "turn": {
-      "at": [3753.15, 2351.82],
+      "at": [3730.14, 2379.12],
       "reach": 1.8
      },
      "last": {
-      "at": [3731.94, 2363.33],
+      "at": [3744.28, 2397.95],
       "reach": 1.8
      },
      "top": {
-      "at": [3732.26, 2387.2],
+      "at": [3768.41, 2393.81],
       "reach": 1.8
      }
     },
@@ -6152,12 +6285,12 @@
    "status": "flagged",
    "shape": "court",
    "at": [3900, 2480],
-   "reach": 55,
+   "reach": 97,
    "needsReach": 97,
    "slope": 0.06,
    "falls": 7.8,
    "wayIn": 10,
-   "near": "thunderFoot 166 m",
+   "near": "thunderIron 130 m",
    "flags": [
     "steep: the ground falls 13 m under the hall, so it is cut deep into the hill",
     "steep: the ground falls 7 m under a house, so it is cut deep into the hill",
@@ -6166,13 +6299,11 @@
     "steep: the ground falls 11 m under a house, so it is cut deep into the hill",
     "steep: the ground falls 5 m under a house, so it is cut deep into the hill",
     "steep: the ground falls 8 m under the thunder silent cells, so it is cut deep into the hill",
-    "steep: the ground falls 10 m under the hall, so it is cut deep into the hill",
-    "reach must be 97 (it is 55)"
+    "steep: the ground falls 10 m under the hall, so it is cut deep into the hill"
    ],
    "unity": [
     "things with nothing at their spot to be seen: cell (The end cell, on the left), wall (The wall of the bath house)",
-    "marks with no thing to be at, set by the script: sill, steps, table",
-    "not in the kit list yet, sizes from the model or its script: thunderCellHouse, thunderSilentCells"
+    "marks with no thing to be at, set by the script: sill, steps, table"
    ],
    "wrong": [],
    "entries": {
@@ -6379,6 +6510,146 @@
      },
      {
       "id": "thunderCells5",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3896.06, 2485.72],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 99.6,
+      "room": "house6"
+     },
+     {
+      "id": "thunderCells6",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3940.6, 2488.38],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 279.6,
+      "room": "house7"
+     },
+     {
+      "id": "thunderCells7",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3888.05, 2414.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house8"
+     },
+     {
+      "id": "thunderCells8",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3916.81, 2419.52],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house9"
+     },
+     {
+      "id": "thunderCells9",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3863.21, 2428.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house10"
+     },
+     {
+      "id": "thunderCells10",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3935.59, 2430.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house11"
+     },
+     {
+      "id": "thunderCells11",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3848.54, 2446.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house12"
+     },
+     {
+      "id": "thunderCells12",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3954.94, 2453.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house13"
+     },
+     {
+      "id": "thunderCells13",
+      "name": "a house",
+      "of": "thunderCells",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3849.77, 2462.72],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house14"
+     },
+     {
+      "id": "thunderCells14",
+      "name": "the thunder silent cells",
+      "of": "thunderCells",
+      "model": "thunderSilentCells",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3950.27, 2412.09],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 9.6,
+      "room": "house15"
+     },
+     {
+      "id": "thunderCells15",
       "name": "a shed",
       "of": "thunderCells",
       "model": "hmFrostShed",
@@ -6390,88 +6661,6 @@
       "exact": true,
       "facing": 9.6
      }
-    ],
-    "waiting": [
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3896.4, 2485.67],
-      "facing": 99.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3940.27, 2488.43],
-      "facing": 279.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3888.11, 2415.01],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3916.86, 2419.85],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3863.27, 2428.65],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3935.64, 2431.14],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3848.6, 2446.92],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3955.0, 2453.92],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [3849.83, 2463.06],
-      "facing": 9.6,
-      "on": "ground"
-     },
-     {
-      "model": "thunderSilentCells",
-      "what": "the thunder silent cells",
-      "size": [21.3, 11.6, 5],
-      "near": [3950.33, 2412.42],
-      "facing": 9.6,
-      "on": "ground"
-     }
     ]
    },
    "run": {
@@ -6482,7 +6671,17 @@
      "house2": [3893.26, 2462.9],
      "house3": [3930.23, 2448.42],
      "house4": [3877.58, 2466.69],
-     "house5": [3937.55, 2467.0]
+     "house5": [3937.55, 2467.0],
+     "house6": [3896.4, 2485.67],
+     "house7": [3940.27, 2488.43],
+     "house8": [3888.11, 2415.01],
+     "house9": [3916.86, 2419.85],
+     "house10": [3863.27, 2428.65],
+     "house11": [3935.64, 2431.14],
+     "house12": [3848.6, 2446.92],
+     "house13": [3955.0, 2453.92],
+     "house14": [3849.83, 2463.06],
+     "house15": [3950.33, 2412.42]
     },
     "people": [
      {
@@ -6588,29 +6787,23 @@
    "needsReach": 50,
    "slope": 0.25,
    "falls": 17.3,
-   "wayIn": 324,
+   "wayIn": 325,
    "near": "thunderCells 130 m, thunderCells 74 m",
    "flags": [
+    "steep: the ground falls 5 m under a shed, so it is cut deep into the hill",
     "steep: the ground falls 6 m under a house, so it is cut deep into the hill",
-    "steep: the ground falls 6 m under the thunder cold pool, so it is cut deep into the hill",
-    "steep: the ground falls 8 m under the thunder roofed yard, so it is cut deep into the hill",
+    "steep: the ground falls 5 m under a house, so it is cut deep into the hill",
+    "steep: the ground falls 5 m under the thunder cold pool, so it is cut deep into the hill",
+    "steep: the ground falls 9 m under the thunder roofed yard, so it is cut deep into the hill",
     "steep: the ground falls 6 m under the hall, so it is cut deep into the hill"
    ],
    "unity": [
-    "marks with no thing to be at, set by the script: one",
-    "not in the kit list yet, sizes from the model or its script: thunderCellHouse, thunderColdPool, thunderIronHall, thunderPostShed, thunderRoofedYard, thunderStoneLocks, thunderStrikingPost, thunderWeightHouse",
-    "it lies 49 m from where sect-districts.json has it, which is in the water"
+    "things with nothing at their spot to be seen: posts (The striking posts)",
+    "marks with no thing to be at, set by the script: one"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
-     {
-      "at": [4006.8, 2505.56],
-      "radius": 1.9,
-      "level": 112.2,
-      "ease": 3.0,
-      "why": "a level floor at The Iron Hall"
-     },
      {
       "at": [4007.79, 2566.36],
       "radius": 4.0,
@@ -6619,52 +6812,52 @@
       "why": "a level floor at The Iron Hall"
      },
      {
-      "at": [4025.9, 2533.93],
+      "at": [4016.98, 2555.29],
       "radius": 10.4,
-      "level": 121.8,
+      "level": 126.6,
+      "ease": 12.1,
+      "why": "a level floor at The Iron Hall"
+     },
+     {
+      "at": [4028.09, 2536.23],
+      "radius": 12.1,
+      "level": 122.4,
+      "ease": 14.1,
+      "why": "a level floor at The Iron Hall"
+     },
+     {
+      "at": [3984.38, 2549.46],
+      "radius": 13.4,
+      "level": 120.8,
+      "ease": 12.2,
+      "why": "a level floor at The Iron Hall"
+     },
+     {
+      "at": [4007.65, 2540.75],
+      "radius": 13.4,
+      "level": 121.6,
       "ease": 7.9,
       "why": "a level floor at The Iron Hall"
      },
      {
-      "at": [3977.97, 2552.61],
-      "radius": 12.1,
-      "level": 122.8,
-      "ease": 13.4,
-      "why": "a level floor at The Iron Hall"
-     },
-     {
-      "at": [4017.74, 2521.88],
-      "radius": 13.4,
-      "level": 118.5,
-      "ease": 8.5,
-      "why": "a level floor at The Iron Hall"
-     },
-     {
-      "at": [4005.76, 2541.4],
-      "radius": 13.4,
-      "level": 121.3,
-      "ease": 8.2,
-      "why": "a level floor at The Iron Hall"
-     },
-     {
-      "at": [4018.59, 2556.17],
+      "at": [4016.72, 2520.65],
       "radius": 12.7,
-      "level": 127.7,
-      "ease": 15.5,
+      "level": 118.2,
+      "ease": 12.0,
       "why": "a level floor at The Iron Hall"
      },
      {
-      "at": [3989.58, 2572.69],
+      "at": [3991.04, 2569.82],
       "radius": 14.2,
-      "level": 126.1,
+      "level": 125.0,
       "ease": 16.0,
       "why": "a level floor at The Iron Hall"
      },
      {
-      "at": [3990.54, 2523.33],
+      "at": [3991.49, 2521.56],
       "radius": 19.5,
       "level": 115.6,
-      "ease": 14.1,
+      "ease": 15.4,
       "why": "a level floor at The Iron Hall"
      }
     ],
@@ -6687,6 +6880,146 @@
      {
       "id": "thunderIron",
       "name": "The Iron Hall",
+      "model": "thunderIronHall",
+      "size": [27.3, 24.0, 17.9],
+      "near": [3991.93, 2522.85],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 198.9,
+      "room": "main",
+      "about": [
+       {
+        "what": "thunderStoneLocks",
+        "at": [-16.93, 9.02],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-6.95, 15.57],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderIron1",
+      "name": "the thunder cold pool",
+      "of": "thunderIron",
+      "model": "thunderColdPool",
+      "size": [16.7, 15.4, 6.4],
+      "near": [4016.9, 2521.18],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 198.9,
+      "room": "house2",
+      "about": [
+       {
+        "what": "thunderStrikingPost",
+        "at": [8.05, 10.36],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [4.86, 10.61],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [10.93, 8.97],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderIron2",
+      "name": "a house",
+      "of": "thunderIron",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [3984.49, 2549.78],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 198.9,
+      "room": "house3",
+      "about": [
+       {
+        "what": "thunderStrikingPost",
+        "at": [-10.35, 8.24],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-13.06, 6.54],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-7.25, 9.02],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderIron3",
+      "name": "a house",
+      "of": "thunderIron",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4007.76, 2541.07],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 198.9,
+      "room": "house4",
+      "about": [
+       {
+        "what": "thunderStrikingPost",
+        "at": [3.18, 8.9],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-2.05, 9.62],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-4.85, 8.33],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderIron4",
+      "name": "a house",
+      "of": "thunderIron",
+      "model": "thunderWeightHouse",
+      "size": [16.3, 14.1, 6.7],
+      "near": [4028.22, 2536.61],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 198.9,
+      "room": "house5",
+      "about": [
+       {
+        "what": "thunderStrikingPost",
+        "at": [5.63, 11.32],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderIron5",
+      "name": "a shed",
+      "of": "thunderIron",
       "model": "hmFrostShed",
       "size": [4.6, 3.0, 3.0],
       "near": [4007.79, 2566.36],
@@ -6694,184 +7027,58 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 198.9
-     }
-    ],
-    "waiting": [
-     {
-      "model": "thunderIronHall",
-      "what": "the hall",
-      "size": [27.3, 24.0, 5],
-      "near": [3990.54, 2523.33],
       "facing": 198.9,
-      "on": "ground"
+      "about": [
+       {
+        "what": "thunderStoneLocks",
+        "at": [2.0, 3.4],
+        "turn": 0.0
+       },
+       {
+        "what": "thunderStrikingPost",
+        "at": [-0.07, 6.04],
+        "turn": 0.0
+       }
+      ]
      },
      {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4017.74, 2521.88],
-      "facing": 198.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderWeightHouse",
-      "what": "a house",
-      "size": [16.3, 14.1, 5],
-      "near": [3977.97, 2552.61],
-      "facing": 198.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4005.76, 2541.4],
-      "facing": 198.9,
-      "on": "ground"
-     },
-     {
-      "model": "thunderPostShed",
-      "what": "a shed",
-      "size": [15.3, 10.0, 5],
-      "near": [4025.9, 2533.93],
-      "facing": 198.9,
-      "on": "ground"
-     },
-     {
+      "id": "thunderIron6",
+      "name": "the thunder roofed yard",
+      "of": "thunderIron",
       "model": "thunderRoofedYard",
-      "what": "the thunder roofed yard",
-      "size": [20.3, 16.0, 5],
-      "near": [3989.58, 2572.69],
-      "facing": 243.8,
-      "on": "ground"
+      "size": [20.3, 16.0, 10.1],
+      "near": [3991.36, 2569.97],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 244.9
      },
      {
-      "model": "thunderColdPool",
-      "what": "the thunder cold pool",
-      "size": [16.7, 15.4, 5],
-      "near": [4018.59, 2556.17],
-      "facing": 20.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStoneLocks",
-      "what": "the thunder stone locks",
-      "size": [2.2, 0.4, 5],
-      "near": [3981.67, 2562.58],
-      "facing": 157.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStoneLocks",
-      "what": "the thunder stone locks",
-      "size": [2.2, 0.4, 5],
-      "near": [4032.02, 2522.97],
-      "facing": 294.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3968.55, 2526.64],
-      "facing": 71.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [4014.17, 2568.64],
-      "facing": 208.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [4006.8, 2505.56],
-      "facing": 345.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3967.36, 2554.9],
-      "facing": 122.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [4030.48, 2542.25],
-      "facing": 259.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3979.77, 2510.99],
-      "facing": 36.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3999.13, 2563.14],
-      "facing": 173.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [4021.82, 2510.24],
-      "facing": 310.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3966.98, 2535.41],
-      "facing": 87.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [4023.9, 2565.26],
-      "facing": 224.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3998.44, 2503.99],
-      "facing": 1.8,
-      "on": "ground"
-     },
-     {
-      "model": "thunderStrikingPost",
-      "what": "the thunder striking post",
-      "size": [0.9, 0.8, 5],
-      "near": [3978.03, 2563.11],
-      "facing": 138.8,
-      "on": "ground"
+      "id": "thunderIron7",
+      "name": "a shed",
+      "of": "thunderIron",
+      "model": "thunderPostShed",
+      "size": [15.3, 10.0, 8.4],
+      "near": [4016.85, 2554.96],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 21.9
      }
     ]
    },
    "run": {
     "spot": "frostpeak:thunderIron",
     "land": "frostpeak",
-    "rooms": {},
+    "rooms": {
+     "main": [3991.49, 2521.56],
+     "house2": [4016.72, 2520.65],
+     "house3": [3984.38, 2549.46],
+     "house4": [4007.65, 2540.75],
+     "house5": [4028.09, 2536.23]
+    },
     "people": [
      {
       "id": "tieniu",
@@ -6880,15 +7087,20 @@
       "day": [
        {
         "hours": [6, 14.6],
-        "at": [4003.79, 2518.39],
-        "facing": 292,
+        "at": [4005.25, 2518.36],
+        "facing": 289,
         "does": "sits"
        },
        {
         "hours": [14.6, 18],
-        "at": [3988.43, 2510.47],
-        "facing": 26,
+        "at": [3993.44, 2533.86],
+        "facing": 177,
         "does": "stands"
+       },
+       {
+        "hours": [18, 6],
+        "room": "main",
+        "does": "sleeps"
        }
       ]
      },
@@ -6899,72 +7111,76 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [4005.33, 2522.77],
-        "facing": 267,
+        "at": [3998.21, 2532.39],
+        "facing": 202,
         "does": "sits"
        },
        {
         "hours": [15.4, 19],
-        "at": [3992.11, 2509.51],
-        "facing": 9,
+        "at": [3988.96, 2509.35],
+        "facing": 22,
         "does": "stands"
+       },
+       {
+        "hours": [19, 6],
+        "room": "house2",
+        "does": "sleeps"
        }
       ]
      }
     ],
     "things": {
      "pool": {
-      "at": [4021.65, 2564.21],
+      "at": [4013.93, 2512.52],
       "reach": 2.2,
       "on": "thunderColdPool#1"
      },
      "posts": {
-      "at": [3969.78, 2527.04],
-      "reach": 2.2,
-      "on": "thunderStrikingPost#1"
+      "at": [3991.88, 2508.02],
+      "reach": 2.2
      }
     },
     "marks": {
      "morning": {
-      "at": [3972.86, 2572.34],
+      "at": [3975.14, 2570.53],
       "reach": 4
      },
      "breakfast": {
-      "at": [3972.86, 2572.34],
+      "at": [3975.14, 2570.53],
       "reach": 4,
       "leave": 6,
       "facing": 82
      },
      "uncle": {
-      "at": [3972.86, 2572.34],
+      "at": [3975.14, 2570.53],
       "reach": 4,
       "leave": 6,
       "facing": 82
      },
      "notyet": {
-      "at": [3972.86, 2572.34],
+      "at": [3975.14, 2570.53],
       "reach": 4,
       "leave": 6,
       "facing": 82
      },
      "thanks": {
-      "at": [3972.86, 2572.34],
+      "at": [3975.14, 2570.53],
       "reach": 4,
       "leave": 6,
       "facing": 82
      },
      "one": {
-      "at": [3977.43, 2514.81],
+      "at": [3971.68, 2539.2],
       "reach": 1.8
      },
      "two": {
-      "at": [3977.43, 2514.81],
+      "at": [3971.68, 2539.2],
       "reach": 1.8,
       "leave": 6,
       "facing": 82
      },
      "three": {
-      "at": [3977.43, 2514.81],
+      "at": [3971.68, 2539.2],
       "reach": 1.8,
       "leave": 6,
       "facing": 82
@@ -6978,7 +7194,7 @@
    "status": "flagged",
    "shape": "row",
    "at": [4110, 2940],
-   "reach": 70,
+   "reach": 94,
    "needsReach": 94,
    "slope": 0.2,
    "falls": 16.1,
@@ -6991,13 +7207,11 @@
     "steep: the ground falls 38 m under the thunder bell foundry, so it is cut deep into the hill",
     "steep: the ground falls 31 m under the hall, so it is cut deep into the hill",
     "steep: the ground falls 20 m under the star terrace, so it is cut deep into the hill",
-    "steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill",
-    "reach must be 94 (it is 70)"
+    "steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill"
    ],
    "unity": [
     "stands already, so not laid out again: 1 bellTemple",
-    "things with nothing at their spot to be seen: mould (A pit with something hanging over it), mat (A mat in the chant hall)",
-    "not in the kit list yet, sizes from the model or its script: thunderBellFoundry, thunderBellHouse, thunderChantHall"
+    "things with nothing at their spot to be seen: mould (A pit with something hanging over it)"
    ],
    "wrong": [],
    "entries": {
@@ -7063,9 +7277,9 @@
      {
       "id": "thunderBells",
       "name": "The Bell Quarter",
-      "model": "sectHallSide",
-      "size": [17.0, 12.0, 7.6],
-      "near": [4056.18, 2954.9],
+      "model": "thunderChantHall",
+      "size": [22.3, 20.7, 14.6],
+      "near": [4103.61, 2970.62],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -7079,7 +7293,7 @@
       "of": "thunderBells",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [4164.12, 2923.66],
+      "near": [4056.18, 2954.9],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -7089,6 +7303,69 @@
      },
      {
       "id": "thunderBells2",
+      "name": "the thunder bell foundry",
+      "of": "thunderBells",
+      "model": "thunderBellFoundry",
+      "size": [24.2, 17.9, 13.4],
+      "near": [4075.38, 2978.44],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 209.4,
+      "room": "house3",
+      "about": [
+       {
+        "what": "seatCushion",
+        "at": [17.58, 6.48],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "thunderBells3",
+      "name": "the hall",
+      "of": "thunderBells",
+      "model": "sectHallSide",
+      "size": [17.0, 12.0, 7.6],
+      "near": [4164.12, 2923.66],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 209.4,
+      "room": "house4"
+     },
+     {
+      "id": "thunderBells4",
+      "name": "a house",
+      "of": "thunderBells",
+      "model": "thunderBellHouse",
+      "size": [10.3, 12.1, 13.2],
+      "near": [4104.59, 2930.57],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 209.4,
+      "room": "house5"
+     },
+     {
+      "id": "thunderBells5",
+      "name": "a house",
+      "of": "thunderBells",
+      "model": "thunderBellHouse",
+      "size": [10.3, 12.1, 13.2],
+      "near": [4127.47, 2976.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 209.4,
+      "room": "house6"
+     },
+     {
+      "id": "thunderBells6",
       "name": "the star terrace",
       "of": "thunderBells",
       "model": "starTerrace",
@@ -7101,7 +7378,7 @@
       "facing": 255.9
      },
      {
-      "id": "thunderBells3",
+      "id": "thunderBells7",
       "name": "the star terrace",
       "of": "thunderBells",
       "model": "starTerrace",
@@ -7113,48 +7390,18 @@
       "exact": true,
       "facing": 255.9
      }
-    ],
-    "waiting": [
-     {
-      "model": "thunderChantHall",
-      "what": "the hall",
-      "size": [22.3, 20.7, 5],
-      "near": [4103.03, 2969.58],
-      "facing": 209.4,
-      "on": "ground"
-     },
-     {
-      "model": "thunderBellFoundry",
-      "what": "the thunder bell foundry",
-      "size": [24.2, 17.9, 5],
-      "near": [4078.16, 2976.46],
-      "facing": 209.4,
-      "on": "ground"
-     },
-     {
-      "model": "thunderBellHouse",
-      "what": "a house",
-      "size": [10.3, 12.1, 5],
-      "near": [4104.24, 2929.94],
-      "facing": 209.4,
-      "on": "ground"
-     },
-     {
-      "model": "thunderBellHouse",
-      "what": "a house",
-      "size": [10.3, 12.1, 5],
-      "near": [4127.11, 2976.17],
-      "facing": 209.4,
-      "on": "ground"
-     }
     ]
    },
    "run": {
     "spot": "frostpeak:thunderBells",
     "land": "frostpeak",
     "rooms": {
-     "main": [4056.18, 2954.9],
-     "house2": [4164.12, 2923.66]
+     "main": [4103.03, 2969.58],
+     "house2": [4056.18, 2954.9],
+     "house3": [4078.16, 2976.46],
+     "house4": [4164.12, 2923.66],
+     "house5": [4104.24, 2929.94],
+     "house6": [4127.11, 2976.17]
     },
     "people": [
      {
@@ -7164,8 +7411,8 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [4083.15, 2908.83],
-        "facing": 318,
+        "at": [4084.37, 2908.87],
+        "facing": 303,
         "does": "stands"
        },
        {
@@ -7212,8 +7459,9 @@
       "reach": 2.2
      },
      "mat": {
-      "at": [4085.13, 2908.36],
+      "at": [4086.92, 2963.11],
       "reach": 2.2,
+      "on": "seatCushion#1",
       "facing": 209
      }
     },
@@ -7226,7 +7474,7 @@
    "status": "flagged",
    "shape": "row",
    "at": [4180, 2778],
-   "reach": 50,
+   "reach": 85,
    "needsReach": 85,
    "slope": 0.2,
    "falls": 16.8,
@@ -7236,13 +7484,10 @@
     "steep: the ground falls 7 m under the hall, so it is cut deep into the hill",
     "steep: the ground falls 8 m under the book tower, so it is cut deep into the hill",
     "steep: the ground falls 8 m under a house, so it is cut deep into the hill",
-    "steep: the ground falls 5 m under a house, so it is cut deep into the hill",
-    "reach must be 85 (it is 50)"
+    "steep: the ground falls 5 m under a house, so it is cut deep into the hill"
    ],
    "unity": [
-    "things with nothing at their spot to be seen: garden (The garden), sill (The porch of a quiet house)",
-    "not in the kit list yet, sizes from the model or its script: thunderCellHouse",
-    "it lies 98 m from where sect-districts.json has it, which is in the water"
+    "things with nothing at their spot to be seen: garden (The garden), sill (The porch of a quiet house)"
    ],
    "wrong": [],
    "entries": {
@@ -7362,6 +7607,90 @@
      },
      {
       "id": "thunderGarden2",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4203.32, 2762.24],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house3"
+     },
+     {
+      "id": "thunderGarden3",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4136.98, 2791.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house4"
+     },
+     {
+      "id": "thunderGarden4",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4210.27, 2805.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house5"
+     },
+     {
+      "id": "thunderGarden5",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4216.62, 2772.84],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house6"
+     },
+     {
+      "id": "thunderGarden6",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4231.34, 2795.14],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house7"
+     },
+     {
+      "id": "thunderGarden7",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4225.6, 2753.25],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house8"
+     },
+     {
+      "id": "thunderGarden8",
       "name": "the book tower",
       "of": "thunderGarden",
       "model": "scriptureTower",
@@ -7372,10 +7701,10 @@
       "on": "level",
       "exact": true,
       "facing": 203.2,
-      "room": "house3"
+      "room": "house9"
      },
      {
-      "id": "thunderGarden3",
+      "id": "thunderGarden9",
       "name": "the ice pavilion",
       "of": "thunderGarden",
       "model": "icePavilion",
@@ -7388,7 +7717,21 @@
       "facing": 203.2
      },
      {
-      "id": "thunderGarden4",
+      "id": "thunderGarden10",
+      "name": "a house",
+      "of": "thunderGarden",
+      "model": "thunderCellHouse",
+      "size": [21.3, 11.6, 5.7],
+      "near": [4238.16, 2808.54],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 203.2,
+      "room": "house10"
+     },
+     {
+      "id": "thunderGarden11",
       "name": "the ice pavilion",
       "of": "thunderGarden",
       "model": "icePavilion",
@@ -7400,64 +7743,6 @@
       "exact": true,
       "facing": 203.2
      }
-    ],
-    "waiting": [
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4203.18, 2761.93],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4136.85, 2791.06],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4210.14, 2804.85],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4216.49, 2772.52],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4231.21, 2794.83],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4225.46, 2752.94],
-      "facing": 203.2,
-      "on": "ground"
-     },
-     {
-      "model": "thunderCellHouse",
-      "what": "a house",
-      "size": [21.3, 11.6, 5],
-      "near": [4238.02, 2808.23],
-      "facing": 203.2,
-      "on": "ground"
-     }
     ]
    },
    "run": {
@@ -7466,7 +7751,14 @@
     "rooms": {
      "main": [4162.93, 2774.22],
      "house2": [4179.08, 2762.01],
-     "house3": [4217.4, 2819.47]
+     "house3": [4203.18, 2761.93],
+     "house4": [4136.85, 2791.06],
+     "house5": [4210.14, 2804.85],
+     "house6": [4216.49, 2772.52],
+     "house7": [4231.21, 2794.83],
+     "house8": [4225.46, 2752.94],
+     "house9": [4217.4, 2819.47],
+     "house10": [4238.02, 2808.23]
     },
     "people": [
      {
@@ -7537,7 +7829,7 @@
    "status": "flagged",
    "shape": "row",
    "at": [4235, 2760],
-   "reach": 35,
+   "reach": 96,
    "needsReach": 96,
    "slope": 0.43,
    "falls": 19.8,
@@ -7547,7 +7839,6 @@
     "steep: the ground falls 8 m under the hall, so it is cut deep into the hill",
     "steep: the ground falls 7 m under the hall, so it is cut deep into the hill",
     "steep: the ground falls 13 m under the hall, so it is cut deep into the hill",
-    "reach must be 96 (it is 35)",
     "steep: one in 2.4 across the whole of it"
    ],
    "unity": [
@@ -7717,7 +8008,7 @@
    "status": "flagged",
    "shape": "court",
    "at": [4330, 3060],
-   "reach": 30,
+   "reach": 36,
    "needsReach": 36,
    "slope": 0.47,
    "falls": 27.9,
@@ -7726,14 +8017,12 @@
    "flags": [
     "steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill",
     "steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill",
-    "reach must be 36 (it is 30)",
     "its way in is cut off by steep ground or water: it wants steps, or another side to come from",
     "steep: one in 2.1 across the whole of it"
    ],
    "unity": [
     "things with nothing at their spot to be seen: rods (The nine rods), flat (The flat stone in the middle)",
-    "marks with no thing to be at, set by the script: chain1, chain2, chain3, chain4, chain5, chain6, chain7, chain8, chain9",
-    "not in the kit list yet, sizes from the model or its script: thunderRodTerrace, thunderStormWatch"
+    "marks with no thing to be at, set by the script: chain1, chain2, chain3, chain4, chain5, chain6, chain7, chain8, chain9"
    ],
    "wrong": [],
    "entries": {
@@ -7789,24 +8078,33 @@
       "exact": true,
       "facing": 170.9,
       "room": "main"
-     }
-    ],
-    "waiting": [
-     {
-      "model": "thunderStormWatch",
-      "what": "the thunder storm watch",
-      "size": [11.3, 11.8, 5],
-      "near": [4346.28, 3048.46],
-      "facing": 260.9,
-      "on": "ground"
      },
      {
+      "id": "thunderRods1",
+      "name": "the thunder storm watch",
+      "of": "thunderRods",
+      "model": "thunderStormWatch",
+      "size": [11.3, 11.8, 11.8],
+      "near": [4346.83, 3048.55],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 260.9,
+      "room": "house2"
+     },
+     {
+      "id": "thunderRods2",
+      "name": "the thunder rod terrace",
+      "of": "thunderRods",
       "model": "thunderRodTerrace",
-      "what": "the thunder rod terrace",
-      "size": [22.8, 24.0, 5],
-      "near": [4341.6, 3074.05],
-      "facing": 90.9,
-      "on": "ground"
+      "size": [22.8, 24.0, 17.7],
+      "near": [4341.01, 3074.06],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.9
      }
     ]
    },
@@ -7814,7 +8112,8 @@
     "spot": "frostpeak:thunderRods",
     "land": "frostpeak",
     "rooms": {
-     "main": [4320.87, 3070.83]
+     "main": [4320.87, 3070.83],
+     "house2": [4346.28, 3048.46]
     },
     "people": [
      {
@@ -8198,7 +8497,63 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "events": {
+     "scrubDay": {
+      "changed": [
+       {
+        "id": "scrubJars",
+        "model": "goodsJars",
+        "at": [5021.97, 2806.1],
+        "facing": 174
+       }
+      ],
+      "things": {
+       "emptyPool": {
+        "at": [5022.08, 2801.02],
+        "facing": 4,
+        "reach": 2.2
+       }
+      },
+      "people": [
+       {
+        "id": "towel",
+        "name": "A guest in a towel",
+        "look": "townswoman",
+        "day": [
+         {
+          "hours": [7, 14],
+          "at": [5020.64, 2801.67],
+          "facing": 44,
+          "does": "stands"
+         }
+        ]
+       }
+      ],
+      "marks": {
+       "north": {
+        "at": [5022.31, 2811.09],
+        "facing": 184,
+        "reach": 1.8
+       },
+       "east": {
+        "at": [5021.46, 2798.62],
+        "facing": 4,
+        "reach": 1.8
+       },
+       "south": {
+        "at": [5017.48, 2803.9],
+        "facing": 64,
+        "reach": 1.8
+       },
+       "west": {
+        "at": [5018.67, 2812.84],
+        "facing": 154,
+        "reach": 1.8
+       }
+      }
+     }
+    }
    }
   },
   "townSnowmelt": {

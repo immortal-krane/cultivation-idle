@@ -1,5 +1,6 @@
 {
  "why": "The Court of the Head has one dry stretch wide enough for its hall, so the hall is put there by hand; the Outer Quarter comes out whole only along a bent lane.",
+ "stakeField": { "at": [0, -20], "items": { "fenceBamboo#1": [14, -26, 240] } },
  "moonPiles": { "shape": "bent" },
  "moonCourt": { "items": { "bloodHall#1": [-2, -13, 180] } }
 }
