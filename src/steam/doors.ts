@@ -19,18 +19,25 @@ import { auctionHome, auctionPress } from './doorAuction';
 import { bagHome, bagPress } from './doorBag';
 import { beastHome, beastPress } from './doorBeast';
 import { bodyHome, bodyPress } from './doorBody';
+import { bossHome, bossPress } from './doorBoss';
+import { clanHome, clanPress } from './doorClan';
 import { deedsHome, deedsPress } from './doorDeeds';
+import { delveHome, delvePress } from './doorDelve';
 import { feastHome, feastPress } from './doorFeast';
 import { fightHome, fightPress } from './doorFight';
+import { guHome, guPress } from './doorGu';
+import { hiddenHome, hiddenPress } from './doorHidden';
 import { homeHome, homePress } from './doorHome';
 import { lineHome, linePress } from './doorLine';
 import { merchantHome, merchantPress } from './doorMerchant';
+import { ownSectHome, ownSectPress } from './doorOwnSect';
 import { peopleHome, peoplePress } from './doorPeople';
 import { readHome, readPress } from './doorRead';
 import { sectHome, sectPress } from './doorSect';
 import { sitHome, sitPress } from './doorSit';
 import { soulHome, soulPress } from './doorSoul';
 import { townHome, townPress } from './doorTown';
+import { treasureHome, treasurePress } from './doorTreasure';
 import { unionHome, unionPress } from './doorUnion';
 import { watchHome, watchPress } from './doorWatch';
 import { button as row, came, refused, type Came, type Page } from './page';
@@ -114,11 +121,19 @@ function watch(g: Game, door: TownDoor): Page {
   return { ...page, notes: [...page.notes, ...(invasionsOpen(s) ? ['When a host comes, a town that nobody holds falls, and its stalls shut for a while. Ask any guard who keeps a board to hold the gate.'] : [])], buttons: [...page.buttons, row('home', 'Back to the board')] };
 }
 
+/** The tea master hears what the land hides: the same page as their own of that name, and a way back to the tea. */
+const HEARD = 'hidden>';
+const teaed = (page: Page | null): Page | null => page && { ...page, buttons: [...page.buttons, row(HEARD, 'Ask what this land hides')] };
+function heard(page: Page | null): Page | null {
+  const p = under('hidden', page);
+  return p && { ...p, buttons: [...p.buttons, row('home', 'Back to the tea')] };
+}
+
 /** The page a door opens on. `words`: what they say as they turn to you. */
 export function doorPage(g: Game, door: Door, words: string): Page {
   if (door.is === 'sect') return sectHome(g, door, words);
   const page = OTHER[door.is]?.home(g, door, words) ?? townHome(g, door, words);
-  return door.is === 'board' ? guarded(page)! : page;
+  return door.is === 'board' ? guarded(page)! : door.is === 'teahouse' ? teaed(page)! : page;
 }
 
 /** A button of a door's page. The door may have shut since the page was opened: then the page goes, and they are told why. */
@@ -133,36 +148,62 @@ export function doorPress(g: Game, door: Door | null, button: string): Came {
     const c = townPress(g, door, button);
     return { ...c, page: guarded(c.page) };
   }
+  if (door.is === 'teahouse') {
+    if (button.startsWith(HEARD)) { const c = button === HEARD ? came({ page: hiddenHome(g) }) : hiddenPress(g, button.slice(HEARD.length)); return { ...c, page: heard(c.page) }; }
+    const c = townPress(g, door, button);
+    return { ...c, page: teaed(c.page) };
+  }
   return OTHER[door.is]?.press(g, door, button) ?? townPress(g, door, button);
 }
 
 /**
  * Pages that are their own and not somebody's. The client asks for one as the kind "self" and its name, or for "all": the
- * list of them, which leads to every one. A page added here needs nothing of the client.
+ * list of them, which leads to every one. A page added here needs nothing of the client. The list opens on three parts, because a
+ * menu does not scroll.
  */
-type OwnPage = { name: string; opens: PageKey; home: (g: Game) => Page; press: (g: Game, button: string) => Came };
+type Part = 'self' | 'house' | 'road';
+const PARTS: Record<Part, string> = { self: 'You', house: 'Your people and your home', road: 'Out in the world' };
+type OwnPage = { part: Part; name: string; opens: PageKey; home: (g: Game) => Page; press: (g: Game, button: string) => Came };
 const OWN: Record<string, OwnPage> = {
-  deeds: { name: 'What you have begun', opens: 'overview', home: deedsHome, press: deedsPress },
-  bag: { name: 'Your storage ring', opens: 'bank', home: bagHome, press: bagPress },
-  arts: { name: 'Your manual and your arts', opens: 'techniques', home: artsHome, press: artsPress },
-  body: { name: 'Your body', opens: 'physique', home: bodyHome, press: bodyPress },
-  soul: { name: 'Your soul', opens: 'soul', home: soulHome, press: soulPress },
-  sit: { name: 'Seclusion and meridians', opens: 'meridians', home: sitHome, press: sitPress },
-  fight: { name: 'The martial stage', opens: 'martial', home: fightHome, press: fightPress },
-  people: { name: 'Those who walk with you', opens: 'companions', home: peopleHome, press: peoplePress },
-  line: { name: 'Masters and disciples', opens: 'lineage', home: lineHome, press: linePress },
-  beast: { name: 'Your beasts', opens: 'abode', home: beastHome, press: beastPress },
-  home: { name: 'Your home', opens: 'abode', home: homeHome, press: homePress },
-  read: { name: 'Something to read', opens: 'cultivation', home: readHome, press: readPress },
+  deeds: { part: 'self', name: 'What you have begun', opens: 'overview', home: deedsHome, press: deedsPress },
+  bag: { part: 'self', name: 'Your storage ring', opens: 'bank', home: bagHome, press: bagPress },
+  arts: { part: 'self', name: 'Your manual and your arts', opens: 'techniques', home: artsHome, press: artsPress },
+  body: { part: 'self', name: 'Your body', opens: 'physique', home: bodyHome, press: bodyPress },
+  soul: { part: 'self', name: 'Your soul', opens: 'soul', home: soulHome, press: soulPress },
+  sit: { part: 'self', name: 'Seclusion and meridians', opens: 'meridians', home: sitHome, press: sitPress },
+  treasure: { part: 'self', name: 'Your treasures', opens: 'treasures', home: treasureHome, press: treasurePress },
+  read: { part: 'self', name: 'Something to read', opens: 'cultivation', home: readHome, press: readPress },
+  home: { part: 'house', name: 'Your home', opens: 'abode', home: homeHome, press: homePress },
+  people: { part: 'house', name: 'Those who walk with you', opens: 'companions', home: peopleHome, press: peoplePress },
+  line: { part: 'house', name: 'Masters and disciples', opens: 'lineage', home: lineHome, press: linePress },
+  beast: { part: 'house', name: 'Your beasts', opens: 'abode', home: beastHome, press: beastPress },
+  gu: { part: 'house', name: 'Your Gu', opens: 'gu', home: guHome, press: guPress },
+  clan: { part: 'house', name: 'Your clan', opens: 'clan', home: clanHome, press: clanPress },
+  ownSect: { part: 'house', name: 'Your own sect', opens: 'ownSect', home: ownSectHome, press: ownSectPress },
+  delve: { part: 'road', name: 'Dungeons and secret realms', opens: 'combat', home: delveHome, press: delvePress },
+  fight: { part: 'road', name: 'The martial stage', opens: 'martial', home: fightHome, press: fightPress },
+  boss: { part: 'road', name: 'The world boss', opens: 'combat', home: bossHome, press: bossPress },
+  hidden: { part: 'road', name: 'What this land hides', opens: 'world', home: hiddenHome, press: hiddenPress },
 };
-/** The list of their own pages: those that are open, and the next one to open, so that nobody is shown nine shut doors. */
+/** The parts that hold an open page, and in a part its open pages and the next one to open, so that nobody is shown nine shut doors. */
+const LIST = 'part:';
+const isPart = (p: string): p is Part => Object.hasOwn(PARTS, p);
+const openIn = (g: Game, part: Part) => Object.entries(OWN).filter(([, o]) => o.part === part && isUnlocked(g.state, o.opens));
 function allHome(g: Game): Page {
-  const open = Object.entries(OWN).filter(([, o]) => isUnlocked(g.state, o.opens));
-  const next = Object.values(OWN).filter((o) => !isUnlocked(g.state, o.opens)).slice(0, 1).map((o) => `${o.name}: ${UNLOCK_BY_KEY[o.opens].requirement}.`);
-  return { title: 'What is yours', sub: '', text: [], notes: next, buttons: open.map(([id, o]) => row(id, o.name)) };
+  const parts = (Object.keys(PARTS) as Part[]).map((p) => ({ p, open: openIn(g, p) })).filter((x) => x.open.length);
+  return { title: 'What is yours', sub: '', text: [], notes: [], buttons: parts.map(({ p, open }) => row(LIST + p, PARTS[p], `${open.length} ${open.length === 1 ? 'page' : 'pages'}`)) };
+}
+function partPage(g: Game, part: Part): Page {
+  const shut = Object.values(OWN).find((o) => o.part === part && !isUnlocked(g.state, o.opens));
+  return {
+    title: PARTS[part], sub: 'What is yours', text: [], notes: shut ? [`${shut.name}: ${UNLOCK_BY_KEY[shut.opens].requirement}.`] : [],
+    buttons: [...openIn(g, part).map(([id, o]) => row(id, o.name)), row('all', 'Back to what is yours')],
+  };
 }
 function allPress(g: Game, button: string): Came {
   const cut = button.indexOf('>'); const name = cut < 0 ? button : button.slice(0, cut);
+  if (button === 'all') return came({ page: allHome(g) });
+  if (button.startsWith(LIST)) return came({ page: isPart(button.slice(LIST.length)) ? partPage(g, button.slice(LIST.length) as Part) : allHome(g) });
   if (!Object.hasOwn(OWN, name)) return came({});
   return cut < 0 ? came({ page: under(name, OWN[name].home(g)) }) : through(name, OWN[name].press(g, button.slice(cut + 1)));
 }

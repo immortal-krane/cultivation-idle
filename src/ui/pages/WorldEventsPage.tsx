@@ -1,4 +1,5 @@
 import { an } from '../../engine/numText';
+import { finds, FLOOR_INFO } from '../secretRealmWords';
 import { chancePct } from '../oddsText';
 import { useMemo, useState } from 'react';
 import { RemindMe } from '../RemindMe';
@@ -7,12 +8,13 @@ import { RealmExitNote } from '../RealmExit'; // the Foundations audit, 8 Dec 20
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { GUARDIAN_SCALE, MONSTER_SCALE_PER_FLOOR, realmBeast, SAFE_POINT_EVERY, sealItemId, SUPPLY_USES, TRAPS, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
+import { GUARDIAN_SCALE, MONSTER_SCALE_PER_FLOOR, realmBeast, SAFE_POINT_EVERY, sealItemId, SUPPLY_USES, TRAPS, type SecretRealmDef } from '../../data/secretRealms';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { monsterDuelStats } from '../../engine/systems/quickFight';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { PowerTag } from '../Power';
-import { HABITS, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS } from '../../data/bossHabits';
+import { HABITS } from '../../data/bossHabits';
+import { ASSAULT_HABIT, spoilNames } from '../worldBossWords';
 import { WORLD_BOSS_ASSAULT_SEC, WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS, WORLD_DAMAGE_PCT_PER_HOUR, type WorldBossDef } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
 import { currentRealm, entryRequirements, fightOddsNote, floorChoices, realmSchedule, sealBlocker, visibleRealms } from '../../engine/systems/secretRealm';
@@ -318,12 +320,6 @@ function SecretRealms() {
   );
 }
 
-/** The names of what a list can give, each once, the first few. */
-function finds(list: { itemId: string }[], most = 5): string {
-  const names = [...new Set(list.map((x) => ITEMS[x.itemId]?.name).filter(Boolean))] as string[];
-  return names.length > most ? `${names.slice(0, most).join(', ')} and ${names.length - most} more` : names.join(', ');
-}
-
 /**
  * A look before you enter (roadmap stage 38, the review's "before entry show enemies, guardian, your
  * supplies, rewards and time"): what lives there and how strong it is against you now, what you
@@ -404,18 +400,6 @@ function RealmPreview({ def, closesIn }: { def: SecretRealmDef; closesIn: number
     </details>
   );
 }
-
-const FLOOR_INFO: Record<FloorType, { icon: string; title: string; text: string }> = {
-  beast: { icon: '🐾', title: 'Beast Lair', text: 'Something prowls this chamber, guarding bones and treasure.' },
-  herbs: { icon: '🌿', title: 'Herb Garden', text: 'Spirit herbs grow thick between the stones, among the thorns.' },
-  treasure: { icon: '💰', title: 'Treasure Chamber', text: 'An ancient vault. The dust has not been disturbed in centuries. Nor have the traps.' },
-  spring: { icon: '⛲', title: 'Spirit Spring', text: 'A pool of pure qi, untouched by the realm’s dangers.' },
-  stele: { icon: '🪨', title: 'Inheritance Stele', text: 'A stele pulses with the will of whoever sealed this realm. It will test you.' },
-  rival: { icon: '⚔️', title: 'A Rival Within', text: 'Another cultivator has come this far, with a heavy bag.' },
-  trap: { icon: '🗡️', title: 'A Trapped Passage', text: 'Something in this passage is waiting to kill whoever walks it.' },
-  fork: { icon: '🔀', title: 'A Fork', text: 'The way splits in two. Each passage leads to a floor of its own, and you cannot see down either.' },
-  guardian: { icon: '👑', title: 'The Guardian', text: 'The realm’s final guardian rises before its treasure.' },
-};
 
 function ItemList({ items, stones }: { items: Record<string, number>; stones: number }) {
   const entries = Object.entries(items);
@@ -626,25 +610,6 @@ function WorldBoss() {
   );
 }
 
-/**
- * A world boss's habit, as it plays out in a quick assault (systems/quickFight.ts): the full fight's
- * answers (a stun, an art, a pill on auto-heal) have no place in a minute's assault, so its own are said.
- */
-const ASSAULT_HABIT: Record<NonNullable<WorldBossDef['habit']>, { what: string; answer: string }> = {
-  venomTide: {
-    what: `Every ${TIDE_EVERY_SEC} seconds its venom rises in you, up to ${TIDE_MAX_STACKS} times, each draining ${TIDE_DRAIN_PCT}% of your vitality a second.`,
-    answer: 'A deep well of vitality, and a fast first minute: the tide only grows.',
-  },
-  stoneShell: {
-    what: `For the last ${SHELL_SEC} of every ${SHELL_EVERY_SEC} seconds it hardens: physical blows do ${Math.round(SHELL_TAKES.physical * 100)}% of their damage, qi blows ${Math.round(SHELL_TAKES.qi * 100)}%, soul blows ${Math.round(SHELL_TAKES.soul * 100)}%.`,
-    answer: 'Qi or soul blows, which it stops less.',
-  },
-  lastStand: {
-    what: `Below ${Math.round(LAST_STAND_BELOW * 100)}% of its vitality it strikes ${LAST_STAND_SPEED} times as fast.`,
-    answer: 'A sturdy guard and vitality to spare for its last third.',
-  },
-};
-
 function BossHabit({ habit }: { habit: NonNullable<WorldBossDef['habit']> }) {
   const h = ASSAULT_HABIT[habit];
   return (
@@ -655,13 +620,6 @@ function BossHabit({ habit }: { habit: NonNullable<WorldBossDef['habit']> }) {
       <span className="faint">What answers it: {h.answer}</span>
     </div>
   );
-}
-
-/** A world boss's spoil table in words: each item once, with how many a draw gives. */
-function spoilNames(table: { itemId: string; min: number; max: number }[]): string {
-  const seen = new Map<string, { min: number; max: number }>();
-  for (const x of table) if (!seen.has(x.itemId)) seen.set(x.itemId, x);
-  return [...seen].map(([id, x]) => `${ITEMS[id]?.name ?? id}${x.max > 1 ? ` (${x.min === x.max ? x.min : `${x.min}–${x.max}`})` : ''}`).join(', ');
 }
 
 /** A realm opened with its seal (systems/secretRealm.ts): shown only once you hold the seal. */

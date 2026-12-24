@@ -27,6 +27,13 @@ A piece is **done** only when it was used in the packed game and its save opened
 | Body, soul, seclusion and meridians | The same | Yes | Yes | No |
 | Martial stage, gear sets | The same | Yes | Yes | No |
 | Companions, masters and disciples, beasts | The same | Yes | Yes | No |
+| Treasures: subduing, attuning, feeding, tempering, leads, Nascent Treasures | The same, under "You" | Yes | Yes | No |
+| Gu: food, killer moves, refining | The same, under "Your people and your home" | Yes | Yes | No |
+| Clan: family, standing, trading house, towns, the inheritance seal | The same | Yes | Yes | No |
+| A sect of one's own, spirit veins, the lower realms | The same | Yes | Yes | No |
+| Dungeons, secret realms, the realm trial | The same, under "Out in the world" | Yes | Yes | No |
+| The world boss | The same | Yes | Yes | No |
+| Hidden masters, graves, rough stones, the Ghost Market, the Arena of the Drowned | The same, and the tea master | Yes | Yes | No |
 | Map: what a place offers, five filters | The map | Yes | Yes | No |
 
 The check for the packed game is `unity/out/handover/doors/doors-check.py` (`-savecheck doors`, `DoorTour.cs`).
@@ -39,8 +46,10 @@ The check for the packed game is `unity/out/handover/doors/doors-check.py` (`-sa
 - Books on shelves in rooms: today they are read from the menu.
 - Anything that wants typing: names for beasts and gear sets, an own bid at an auction. One small text box in the client answers all of it.
 - Played by hand: body trials (they run by themselves), the festival's drum race, bouts on the stage (they are told).
-- No Steam page yet: dungeons, secret realms, the world boss, Gu, unsubdued treasures, a sect of one's own, clans, spirit veins, hidden masters.
-- Needs the server: the heavenly ranking, player duels, online sect wars, gifts.
+- "What is yours" now opens on three parts, because nineteen pages do not fit one menu.
+- A sect of one's own takes its specialty's name and a clan its family's, for good: both pages say so before founding. The text box above would let the player choose.
+- Meeting a raid on one's own sect in person, the dungeon queue, stopping a run at a healing reserve, and reminders.
+- Needs the server: Heaven's Calamity, the heavenly ranking, player duels, online sect wars, gifts.
 
 ## Missing in the built world
 
@@ -68,6 +77,9 @@ Still open: when building may start in Unity, new figures and their cost, exclus
 - **What Unity has to tell later**, as `answer('lore', id, ...)`; none of these does anything yet: `lamp.lampwright` `shelf:first|second|third`; `lamp.bell` `rang`; `lamp.incense` `night`, then `smell:0-3`; `lamp.boy` `walked`; `order.<id>` `did:<deed>` for the ox, rope, kite, reed, winter, barley, cloud and oar.
 - **Words written, waiting for the owner:** the four answers to He Anran's question about the smell, and what Luan Shuigen says of how the bed is doing (end of [LORE-TO-READ.md](LORE-TO-READ.md)); and the 258 new places ([PLACES-TO-READ.md](PLACES-TO-READ.md)).
 
+- **Things to do** (kind `task`, `src/steam/doorTask.ts`, `src/steam/tasks/`): seventeen, all from the approved words: thirteen of the orders' people have one, and two of the Lamp's do. They pay nothing. Each is a list of parts of five kinds: marks to reach, a choice, a puzzle, a guess, something given. Any of them can ask for hours, weather, a time limit, another day or an earlier task. The new places' activities use the same parts once their words are read.
+- **What Unity has to tell for them:** `answer('task', '<task>@<hour>', 'did:<mark>')` at each mark of `tasks/list.ts`, and the spoilt word (`did:down`, `did:left`, `did:spoke`) when it happens. `inHand()` gives what to light and what they hold.
+
 - **Buildings:** eight buildings, two bridges, twelve lamps and small things and seven rooms are written in Blender code and drawn once ([lampsect-kit.md](lampsect-kit.md)). The owner said on 2026-12-24 to keep this look. They wait for the kit build, then Unity.
 
 ## New places
@@ -88,3 +100,9 @@ They are in the website as well. The Steam pages refuse the press where it matte
 - `data/lateOpportunities.ts`, the saber in the ice: two answers share the id `leave`, so the last one does what the one before it does.
 - `invasionBlocker`, `throneBlocker` and `answerBlocker` do not ask whether the player is sealed in seclusion.
 - `quietRealms.ts` says "Gather herb gathering before anyone else".
+- `secretRealm.ts` any unknown choice walks past a beast free. A dungeon started while a place is kept throws the place away. A chaos run that is resumed becomes an ordinary one. A refused start still logs that you step out and drops technique buffs.
+- `worldBoss.ts` neither assault nor claim asks the realm, and a refused assault wipes the last one's result.
+- `finds.ts` `sealInheritance`: sealing again stops what an earlier seal still pays out in this life, and the website does not say so.
+- `treasures.ts` a founder's treasure that eats is told it is near climbing; it has no rank.
+- `clan.ts` `childGiftBlocker` and `ownSect.ts` `giveToDisciple` take locked items; `dutyBlocker` and `setHerdCore` accept anything they are given.
+- `veins.ts` a failed assault can kill a guard who is away, and a bond can go on pointing at a disciple who is gone.

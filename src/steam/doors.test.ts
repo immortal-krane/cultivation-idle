@@ -7,6 +7,7 @@ import { ELDERS } from '../data/sectElders';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { marketStock, SETTLEMENT_BY_ID, SETTLEMENTS } from '../data/settlements';
 import { doctorFee } from '../data/aroundFights';
+import { UNLOCKS } from '../data/unlocks';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
 import { boardFor } from '../engine/systems/wilds';
@@ -49,7 +50,7 @@ function walk(kind: string, id: string, first: Page): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|promote|stand)\b/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|promote|stand)\b|^hidden>(wait|duel|sweep|cut|risk|fight|buy|step|dare)/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(kind, id, b.id).page!;
     pages.push(page);
@@ -176,6 +177,20 @@ describe('the doors of the Steam world', () => {
     expect(answer('towns', tea, press(heard.page, 'forget:').id).page!.buttons.some((b) => b.id.startsWith('forget'))).toBe(false);
   });
 
+  it('hears from the tea master what the land hides, does there what their own page does, and comes back to the tea', () => {
+    open((s) => { s.player.realm = 8; });
+    const tea = 'azureFoothills|teaMaster|2';
+    const told = answer('towns', tea, press(speak('towns', tea).page!, 'hidden>').id).page!;
+    const own = speak('self', 'hidden').page!;
+    expect([told.title, told.text]).toEqual([own.title, own.text]);
+    expect(told.buttons.map((b) => b.id)).toEqual([...own.buttons.map((b) => `hidden>${b.id}`), 'home']);
+    const stones = answer('towns', tea, 'hidden>stones').page!;
+    expect(stones.title).toBe(answer('self', 'hidden', 'stones').page!.title);
+    expect(answer('towns', tea, 'hidden>home').page!.title).toBe(told.title);
+    expect(press(answer('towns', tea, 'home').page!, 'hidden>').label).toBe('Ask what this land hides');
+    expect(speak('towns', KEEPER).page!.buttons.some((b) => b.id.startsWith('hidden'))).toBe(false);
+  });
+
   it('takes a request from the board, pays it once when the goods are handed over, and keeps it through a save', () => {
     open();
     const wants = boardFor(state(), 'cloudrest').find((r) => r.kind === 'deliver')!;
@@ -283,6 +298,33 @@ describe('the doors of the Steam world', () => {
     expect(state().sect.id).toBeNull();
     expect(gone.page!.notes.join(' ')).toContain('do not open to you again');
     expect(press(answer('elder', HEAD, 'ask').page, 'exam').can).toBe(false);
+  });
+
+  it('lists their own pages in three parts, those that are open and the next to open, and each leads to its page and back', () => {
+    const own = (b: string) => answer('self', 'all', b).page!;
+    open((s) => { s.player.realm = 0; s.player.stage = 1; });
+    const few = speak('self', 'all').page!;
+    expect(few.buttons.length).toBeLessThanOrEqual(3);
+    for (const b of few.buttons) expect(own(b.id).notes.length, b.id).toBeLessThanOrEqual(1);
+    open((s) => { s.player.realm = 8; s.tutorial.announced = UNLOCKS.map((u) => u.key); });
+    const parts = speak('self', 'all').page!.buttons;
+    expect(parts.map((b) => b.id)).toEqual(['part:self', 'part:house', 'part:road']);
+    const titles = new Map<string, string>();
+    for (const part of parts) {
+      const page = own(part.id);
+      expect(page.buttons.length).toBeLessThanOrEqual(12);
+      expect(page.buttons.at(-1)!.id).toBe('all');
+      for (const b of page.buttons.slice(0, -1)) {
+        const opened = own(b.id);
+        expect(titles.has(b.id), b.id).toBe(false);
+        titles.set(b.id, opened.title);
+        for (const x of opened.buttons) expect(x.id.startsWith(`${b.id}>`), x.id).toBe(true);
+        expect(opened.title).toBe(speak('self', b.id).page!.title);
+      }
+    }
+    expect([...titles.keys()]).toEqual(['deeds', 'bag', 'arts', 'body', 'soul', 'sit', 'treasure', 'read', 'home', 'people', 'line', 'beast', 'gu', 'clan', 'ownSect', 'delve', 'fight', 'boss', 'hidden']);
+    expect(own('all').title).toBe('What is yours');
+    for (const bad of ['part:', 'part:constructor', 'part:toString', 'constructor', 'gone>x', '']) expect(() => answer('self', 'all', bad), bad).not.toThrow();
   });
 
   it('has a page for every town and every old sect that fits the screen and says everything in letters', () => {
