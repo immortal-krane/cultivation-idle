@@ -189,7 +189,7 @@ export const MORE: More[] = [
       asks: ['“Now without thinking,” says Left. A trunk lies over the pit, as thick as a barrel. “Last time there was thinking in it,” says Right. “One hears it. It goes ‘you, me, you, hm’.” They look at you. How far does it go before the saw has something to say?'],
       parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'bark' }, { id: 'sap' }, at('ring40', 'Forty rings. In that one there was a dry summer. You feel it in the wrists.'), { id: 'ring80' }, at('heartwood', 'The heart. It goes slower, and lower, and nobody on either end of it is there any more.'), { id: 'farSap' }, { id: 'farBark' }], spoilt: { sang: 'It sang. “Hm,” it said, on two notes. “There,” says Right. “I heard that,” says Left. “So did the dog.”' } }],
       end: 'It drops. You stagger back, and whoever is on the other end staggers back, and it is only then that you see which of the two it was.',
-      course: { by: 'marks', tiers: [{ name: 'Through the bark', marks: 2 }, { name: 'Into the heart', marks: 5 }, { name: 'And out on the other side', marks: 7, gives: { skill: 'woodcutting' } }] },
+      course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Through the bark', marks: 2 }, { name: 'Into the heart', marks: 5 }, { name: 'And out on the other side', marks: 7, gives: { skill: 'woodcutting' } }] },
     }],
   },
 

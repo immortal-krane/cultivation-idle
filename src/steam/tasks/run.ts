@@ -187,7 +187,7 @@ export function report(g: Game, t: Task, word: string, hour: number): Told {
   const mark = open(p, d.marks).find((m) => m.id === word);
   if (!mark) return told('');
   if (mark.hours && !inHours(hour, mark.hours)) return told(only(mark.hours));
-  if (mark.after && Date.now() - d.since < mark.after * 1000) return told('Not yet.');
+  if (mark.after && !t.course?.hand && Date.now() - d.since < mark.after * 1000) return told('Not yet.');
   // Sooner than a hand could have done it: it does not count, and the round is still to be done.
   if (t.course?.hand && Date.now() - d.since < HAND_LEAST[t.course.hand] * 1000) return told('');
   const marks = [...d.marks, word];

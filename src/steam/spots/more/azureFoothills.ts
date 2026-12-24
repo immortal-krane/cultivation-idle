@@ -107,7 +107,7 @@ export const MORE: More[] = [
         { id: 'ring1' }, { id: 'ring2', after: 12 }, { id: 'ring3', after: 12, says: 'Your feet have gone. You assume that they are still down there.' }, { id: 'ring4', after: 14 }, { id: 'ring5', after: 14, says: 'A pine needle floats up to your chin, looks at you, and goes round.' },
         { id: 'ring6', after: 16 }, { id: 'ring7', after: 16, says: 'It is not cold any more. That is the moment to be careful.' }, { id: 'ring8', after: 18, says: 'The incense goes out. Nobody has thought of what comes after that.' },
       ], spoilt: { hands: 'Your hands have shut. They pull you out by the collar, and Ai Jun looks at you, and then at his column, and writes down a colour.', out: 'You are out, and into the blanket. Fei Yao rubs a ring off the slate, and will not say whether she is richer.' } }],
-      course: { by: 'marks', tiers: [{ name: 'Pink', marks: 3 }, { name: 'Blue', marks: 5 }, { name: 'As blue as the potter would like', marks: 8, gives: { body: true } }] },
+      course: { by: 'marks', hand: 'breath', tiers: [{ name: 'Pink', marks: 3 }, { name: 'Blue', marks: 5 }, { name: 'As blue as the potter would like', marks: 8, gives: { body: true } }] },
     }],
     topics: [{ id: `${PINE}.jade`, place: PINE, name: 'What good jade sounds like', says: 'It rings once, and does not rattle.' }],
     eyes: [{

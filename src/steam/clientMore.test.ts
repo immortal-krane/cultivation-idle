@@ -155,6 +155,16 @@ describe('what is drawn of the second layer', () => {
     expect(steam.inHand()).toBe('');
   });
 
+  it('has one clock for a round by hand: a wait written at a mark is for whoever stands there on foot', () => {
+    const t = byHand('breath'), [p] = t.parts;
+    if (p.is !== 'marks') throw new Error('it has marks');
+    TASK_BY_ID.set(t.id, { ...t, parts: [{ ...p, marks: p.marks.map((m) => ({ ...m, after: 12 })) }] });
+    tell(t.id, 'begin');
+    later(HAND_LEAST.breath + 0.1);
+    tell(t.id, 'did:a');
+    expect(hand().did).toBe(1);
+  });
+
   it('leaves a course that is run on foot as quick as they are', () => {
     tell(TASKS[1].id, 'begin');
     for (const m of ['a', 'b']) tell(TASKS[1].id, `did:${m}`);

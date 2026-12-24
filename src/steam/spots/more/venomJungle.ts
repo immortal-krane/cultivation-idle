@@ -608,7 +608,7 @@ export const MORE: More[] = [
           { id: 'cup4', after: 6, says: 'It burns, and then it apologises.' }, { id: 'cup5', after: 6, says: 'You can hear your hair.' }, { id: 'cup6', after: 6, says: 'For a moment you are entirely sure that you are the frog. The frog looks doubtful.' },
           { id: 'cup7', after: 8, says: 'Cold, from the inside out. Somewhere a door is open. You go and shut it, in your mind, and that helps.' }, { id: 'cup8', after: 8, says: 'Nothing. He watches you closely. “That is the one,” he says. “That was the hard one.”' }, { id: 'cup9', after: 8, says: 'It tastes of tea.' },
         ], spoilt: { enough: '“Enough,” you say. “Good,” he says, and at once there is a bucket, and a blanket, and a biscuit. He seems to think better of you than before.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Three cups, and a biscuit', marks: 3 }, { name: 'Six cups, and a blanket', marks: 6 }, { name: 'The whole row', marks: 9, gives: { body: true } }] },
+        course: { by: 'marks', hand: 'breath', tiers: [{ name: 'Three cups, and a biscuit', marks: 3 }, { name: 'Six cups, and a blanket', marks: 6 }, { name: 'The whole row', marks: 9, gives: { body: true } }] },
       },
     ],
   },
@@ -823,7 +823,7 @@ export const MORE: More[] = [
         id: `${LOOM}.high`, title: 'Over the big one’s head', land: L, again: true, when: { hours: [21, 4], done: [`${LOOM}.thread`] },
         asks: ['“There is a way right up over the top,” says Mo Qiniang, very low. “Seven boughs. I did it before I was married. One goes when the wind breathes out, and stands when it breathes in. If a thread goes, stay where you are, and let yourself down. She only wants to know what it was.”'],
         parts: [{ is: 'marks', inOrder: true, marks: marks('bough1', 'bough2', 'bough3', 'overWeb', 'bough5', 'bough6', 'crown'), spoilt: { tore: 'One small high note. You stand very still. Something large comes along the thread, puts out a foot, and touches your boot, all round, with great care. Then it goes and mends the place. You let yourself down.' } }],
-        course: { by: 'marks', tiers: [{ name: 'As far as the third bough', marks: 3 }, { name: 'Over her head', marks: 5 }, { name: 'Out at the top, among the stars', marks: 7, gives: { insight: 'wood' } }] },
+        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'As far as the third bough', marks: 3 }, { name: 'Over her head', marks: 5 }, { name: 'Out at the top, among the stars', marks: 7, gives: { insight: 'wood' } }] },
       },
       {
         id: `${LOOM}.dusk`, title: 'Five moths before dark', land: L, again: true, when: { hours: [17, 21] },
@@ -1246,7 +1246,7 @@ export const MORE: More[] = [
         id: `${DRIPS}.between`, title: 'Between two drops', land: L, again: true, when: { done: [`${DRIPS}.closer`] },
         asks: ['A drill for the shoulders and for the head. Sit up when the ring opens in the puddle, breathe out when it reaches the edge, and do not move for the drop itself. “You may listen for it, or look for it, or feel it on your knee,” says Xiang Bu. “I look. Ten of them, if you can. Most people scratch their nose at four.”'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'drop1' }, { id: 'drop2', after: 3 }, { id: 'drop3', after: 3, says: 'Three. Your nose begins.' }, { id: 'drop4', after: 3 }, { id: 'drop5', after: 3 }, { id: 'drop6', after: 3, says: 'Six. It has stopped being your nose. It is a nose, somewhere.' }, { id: 'drop7', after: 3 }, { id: 'drop8', after: 3 }, { id: 'drop9', after: 3 }, { id: 'drop10', after: 3 }], spoilt: { flinched: 'You moved. The ring in the puddle has a dent in it. “That was a good one until then,” says the keeper. He says it to everybody, and it is always true.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Four, and then the nose', marks: 4 }, { name: 'Seven, and no nose', marks: 7 }, { name: 'Ten rings with nothing in them', marks: 10, gives: { insight: 'stone' } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Four, and then the nose', marks: 4 }, { name: 'Seven, and no nose', marks: 7 }, { name: 'Ten rings with nothing in them', marks: 10, gives: { insight: 'stone' } }] },
       },
       {
         id: `${DRIPS}.rings`, title: 'One of them falls out of step', land: L, again: true, when: { hours: [6, 20] },

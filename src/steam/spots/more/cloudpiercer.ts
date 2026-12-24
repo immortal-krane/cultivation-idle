@@ -1067,7 +1067,7 @@ export const MORE: More[] = [
         asks: ['“You take the tail rope,” says Cao. “What goes up wants to swing. You hold it so that it does not want to. When the wind comes, give. When it goes, take. If you pull when it pulls, then I have two people in the air.” Overhead hangs a chest of drawers, looking down on you.'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'off' }, at('roofs', 'Over the roofs. A woman takes in her washing without looking up. She has done it before.'), { id: 'bees' }, at('line', 'Now it is over the line where the wind begins. You feel it in your elbows.'), { id: 'crack' }, { id: 'wheel' }, at('hands', 'High up somebody has taken hold of it. Your rope goes slack, and your arms float up by themselves.')], spoilt: { swung: 'It swung. It goes past you, and comes back past you, and all the drawers open. “Socks!” shouts somebody up there. It is raining socks.' } }],
         end: '“They have it,” says Cao. He puts his ear to the rope to be quite sure. “Not one drawer,” he says.',
-        course: { by: 'marks', tiers: [{ name: 'Over the roofs', marks: 2 }, { name: 'Over the line of the wind', marks: 4 }, { name: 'Not one drawer', marks: 7, gives: { body: true } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Over the roofs', marks: 2 }, { name: 'Over the line of the wind', marks: 4 }, { name: 'Not one drawer', marks: 7, gives: { body: true } }] },
       },
       {
         id: id('undercliff', 'crate'), title: 'A crate for up there', land: LAND, again: true, order: {}, when: { hours: [6, 17] },
@@ -1134,7 +1134,7 @@ export const MORE: More[] = [
         asks: ['“It is seven chains,” says Dai Ming. “I have counted them when they knock together. I stand underneath, and if you come down again I shall hear it, and move to one side.” He seems to think it a very ordinary offer.'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'chain1' }, { id: 'chain2' }, at('chain3', 'This one swings. It knocks against the next, and down below somebody says, “Three.”'), { id: 'chain4' }, at('chain5', 'Here is where the draught comes from. It is on your left, and as wide as a door.'), { id: 'chain6' }, { id: 'chain7' }], spoilt: { fell: 'It is a long way down, and at the bottom of it is a river. “Good evening,” says Dai Ming, to one side.' } }],
         end: 'You hang from the seventh with both hands, and there is no eighth. Below you somebody claps, in the dark, politely.',
-        course: { by: 'marks', tiers: [{ name: 'He has moved to one side', marks: 3 }, { name: 'As far as the draught', marks: 5 }, { name: 'Seven', marks: 7 }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'He has moved to one side', marks: 3 }, { name: 'As far as the draught', marks: 5 }, { name: 'Seven', marks: 7 }] },
       },
       {
         id: id('sunkenStream', 'word'), title: 'One word, and wait', land: LAND, gives: { topic: ECHO }, when: { realm: 1, hours: [4, 10], done: [id('sunkenStream', 'touch')] },

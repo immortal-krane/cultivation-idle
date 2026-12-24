@@ -68,24 +68,13 @@ All four are one bar with a band between two posts and a point that moves:
 
 | file | course | hand |
 | --- | --- | --- |
-| azureFoothills | `PINE.breaths` | breath |
 | blackwindMarsh | `WIND.high` | steady |
-| cloudpiercer | `undercliff.loads` | steady |
-| cloudpiercer | `sunkenStream.chains` | steady |
-| cloudpiercerTowns | `PINE.pull` | tap |
 | fallenBattlefield | `P.hold` | steady |
-| frostpeak | `listeningBladeRetreat.boards` | steady |
-| frostpeak | `monkeysBath.last` | breath |
-| frostpeak | `politeToll.pole` | steady |
-| frostpeak | `kiteJump.peg` | aim |
 | ghostlightFens | `HALL.breath` | breath |
 | ghostlightFens | `BARROW.channel` | steady |
 | soulValley | `spadeCamp.trench` | steady |
 | soulValley | `needleLadder.rock` | steady |
 | soulValley | `needleLadder.night` | tap |
-| venomJungle | `OLD.row` | breath |
-| venomJungle | `LOOM.high` | tap |
-| venomJungle | `DRIPS.between` | steady |
 
 On foot, with their marks laid apart: azureFoothillsSect `TRIAL.posts`; blackwindMarsh `BANKS.nearer`, `STAKES.count`, `STAKES.cup`; cloudpiercer `secondCup.goats`, `leopardsThreeDoors.across`,
 `nineGaps.line`, `stairThatGoesDown.bad`; cloudpiercerTowns `SADDLE.stair`, `SILVER.seam`; fallenBattlefield `S.dark`, `D.follow`; frostpeak `nineHundredthStep.climb`, `blueThroat.deep`;
