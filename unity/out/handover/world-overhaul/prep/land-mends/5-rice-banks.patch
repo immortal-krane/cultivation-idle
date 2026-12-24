@@ -1,0 +1,56 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
+index 2d0ef14..2d205fd 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFields.cs
+@@ -161,11 +161,19 @@ namespace AscendantDao.EditorTools
+             return Mathf.Lerp(0.24f, -0.1f, (d - Crest * s) / (In * s));
+         }
+ 
++        /// <summary>How far a spot `d` metres in from a terrace's outer edge, `W` wide, is on the face of a bank (0 to 1): the rise at its back, and the outermost of its own lip.</summary>
++        static float Riser(float d, float W)
++        {
++            float s = Mathf.Min(1f, W / 4.4f), up = W - 0.9f * s; // as in Tread
++            return Mathf.Max(Mathf.InverseLerp(up - 0.5f, up, d), Mathf.InverseLerp(0.8f, 0.3f, d));
++        }
++
+         const float PaddyWater = 0.1f; // over the terrace's level
+ 
+         /// <summary>Steps the hillside along its contours: level paddies, each with a raised lip at its outer edge, and two earth paths up through them.</summary>
+         static void CarveTerraces()
+         {
++            bool mud = land.plan["riceBanks"] != null && land.plan["riceBanks"].AsString() == "mud"; // each step's bank bare and dark, so the steps show from below, where the water does not
+             foreach (var t in terraces)
+             {
+                 int R = Mathf.CeilToInt(t.rx * 1.2f + 4f), gx0 = Mathf.RoundToInt(t.c.x - X0) - R, gz0 = Mathf.RoundToInt(t.c.y - Z0) - R, N = R * 2 + 1;
+@@ -185,6 +193,7 @@ namespace AscendantDao.EditorTools
+                         greenAt[k] = true; used[k] = 3;
+                         if (path < 1.3f) soilAt[k] = e < 1f ? 0.9f : 0.4f;
+                         else if (e < 0.94f && path > 3.1f && tread < PaddyWater) { wet[j * N + i] = true; level[j * N + i] = L * t.step; }
++                        else if (mud && e < 0.97f && path > 3.1f) soilAt[k] = Mathf.Max(soilAt[k], 0.95f * Riser(lip, t.step / Mathf.Max(0.08f, here)));
+                     }
+                 // No water stands beside a drop: there the bank is made up to its full height first.
+                 var made = new List<int>();
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+index 3cbada6..978f3f9 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+@@ -3,6 +3,7 @@
+   "wayside": true,
+   "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
+   "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
++  "riceBanks": "mud",
+   "edgeKeep": 96,
+   "afoot": 1,
+   "look": {
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+index a1a90dc..13b8261 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+@@ -123,6 +123,7 @@
+       "why": "masterplan 35 m; the rough ground is 47 m under the crags"
+     }
+   ],
++  "riceBanks": "mud",
+   "water": {
+     "bank": 10,
+     "lip": 2.5,
