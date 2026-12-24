@@ -1,0 +1,704 @@
+[
+ {
+  "n": 169,
+  "id": "cloudpiercer:lowcloudLanding",
+  "decision": "build",
+  "did": [
+   "The lift is a ride: Stillrain, the Empty Robes and the Cloudfall, each named as above you; the stair that goes down from Nascent Soul on; six things that happen among the passengers",
+   "A bell at the foot of the lift, at the height of a hand and of a child’s, so that it can be called without finding Gao",
+   "Cargo inspection with Officer Xi: ten loads to send up, weigh again or have opened, three ranks; it teaches how a load hangs, which Undercliff uses",
+   "Gao says what is above and what is below"
+  ],
+  "how": [
+   "ride",
+   "judge",
+   "topic",
+   "knows"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Flagged and still open: the ground falls 10 m under one house and 9 m under the hall. They want a terrace, or to be moved to the quay",
+   "callBell and scale beside cliffLiftFoot"
+  ],
+  "left": [
+   "The basket is not drawn going up: a ride is a page and an arrival"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 170,
+  "id": "cloudpiercer:stillrainMonastery",
+  "decision": "build",
+  "did": [
+   "The land’s one full library: the rain by the day, nine clouds from behind, and a bucket with quarrels in the margin that has to be mended",
+   "Meditation at the rail in four depths; the third needs what the cloud book teaches, the fourth the upper cell",
+   "Snow swept into the cistern, only while it really snows; counting between light and bang on storm days",
+   "The head of the lift, and a soup basket to the Star Needle by night",
+   "A line that ends a joke begun in Kunlun’s library on the rope"
+  ],
+  "how": [
+   "library",
+   "dwell",
+   "ride",
+   "marks",
+   "guess",
+   "knows",
+   "hidden"
+  ],
+  "needsModel": [],
+  "layout": [
+   "liftHead, soupRope, shelves, mats; marks board, lowRoof, longRoof, bigRoof, steps"
+  ],
+  "left": [
+   "Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here",
+   "Brother Jue’s line waits for kunlun:ropeBasketLibrary.notes, which only Kunlun can teach"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 171,
+  "id": "cloudpiercer:quSilkCourt",
+  "decision": "build",
+  "did": [
+   "Weaving, the new craft: Qu Suyin teaches it once you have sat through her night at the loom; the fifth loom is a bench of your own",
+   "Cloud thread to gather, from the fourth to the eighth hour, beside a boy who holds the hooks",
+   "Qu Min shows how silk is reeled, and gets her hands back by it; the topic opens a line about the grey bride’s hair",
+   "Weaving to order: silk, a sail, a cushion, a robe, the last two for friends",
+   "A border chosen by you for your scarf: moon, street or plain",
+   "A bolt carried to the tailor in Cloudsaddle"
+  ],
+  "how": [
+   "craft",
+   "raw",
+   "solve",
+   "topic",
+   "order",
+   "bond",
+   "choose",
+   "give"
+  ],
+  "needsModel": [
+   "silkReel: a light wheel with nine arms, a skein on it, on a low stand"
+  ],
+  "layout": [
+   "fifthLoom and reel in the loom hall; Qu Dou by the platform; marks take, needle, road",
+   "A mark for the tailor at Cloudsaddle"
+  ],
+  "left": [
+   "Clothing changes nothing about how you look yet: the border is a keepsake on your shelf"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 172,
+  "id": "cloudpiercer:manOnTheLastStep",
+  "decision": "build",
+  "did": [
+   "Sitting one step below him and saying nothing, in four depths up to Soul realm and a high sense",
+   "One answer to that, and he gives it without a word about it",
+   "A way there: the tea basket from Cloudsaddle, for whoever has climbed the whole stair"
+  ],
+  "how": [
+   "dwell",
+   "ride",
+   "sense",
+   "course"
+  ],
+  "needsModel": [],
+  "layout": [
+   "His way in is cut off by steep ground: it wants steps up from the last landing of the Long Stair, or the stair course cannot reach him",
+   "teaBasket by the cushion"
+  ],
+  "left": [
+   "The walking way itself is layout work"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 173,
+  "id": "cloudpiercer:secondCup",
+  "decision": "build",
+  "did": [
+   "Three rooms, one of them quiet, and a book of eight earlier guests",
+   "Four teas, and whom each is for; it practises cooking",
+   "Host Hui on the four things to know about the stair; Old Ge on where the porter is today",
+   "Minding the stove, so that Hui can go up his third time: he comes back, and it is told",
+   "The little stair by the rail against the glass, by the goats as far as you get, and a board of your own times"
+  ],
+  "how": [
+   "rooms",
+   "guess",
+   "course",
+   "records",
+   "bench",
+   "knows",
+   "stop"
+  ],
+  "needsModel": [],
+  "layout": [
+   "A knoll behind the inn, as high as three houses, with a stair and a rail on one side and ledges on the other; marks start, bench, turn, rail, bell, hay, thorn, lip, kid, crack, thistle"
+  ],
+  "left": [
+   "Nothing here has been seen in Unity"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 174,
+  "id": "cloudpiercer:dewGarden",
+  "decision": "build",
+  "did": [
+   "A whole night with Yunniang: dusk, midnight, the bell, dawn, each at its hour; it teaches that dew stays the hour it was caught",
+   "That is used by Old Ge for tea, by Infirmarian Sheng for medicine, and by Yunniang for the cup she never drank from",
+   "Yunniang’s still: spring water, extract, lotus ink",
+   "A bed under the last net"
+  ],
+  "how": [
+   "marks",
+   "topic",
+   "order",
+   "grow",
+   "gift",
+   "bond"
+  ],
+  "needsModel": [],
+  "layout": [
+   "marks dusk, midnight, fourth, dawn under the nets; row under the last net"
+  ],
+  "left": [
+   "Dew itself is not an item; it is what the still and the tea are made of"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 175,
+  "id": "cloudpiercer:oldCloudsaddle",
+  "decision": "build",
+  "did": [
+   "Four houses to look into, each with a water jar and its rings",
+   "Working out from the rings who left first; it teaches how a cistern goes dry, and that saves Saddlefields later",
+   "Half a recipe, which Kitchen Sister Lao knows",
+   "The room behind the sixteenth door, and one of the nine children, grown old, for whoever settled the door by the sum"
+  ],
+  "how": [
+   "marks",
+   "solve",
+   "topic",
+   "keepsake",
+   "hidden",
+   "comes"
+  ],
+  "needsModel": [
+   "doorNoNails: one of the sealed doors, standing open, the nail holes empty"
+  ],
+  "layout": [
+   "Insides for four of the houses: secondHouse, ninthHouse, loomHouse, teacherHouse, and marks house2, house5, house9, house16"
+  ],
+  "left": [
+   "The insides are not built"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 176,
+  "id": "cloudpiercer:needleRoost",
+  "decision": "build",
+  "did": [
+   "The lookout, who gets used to you in five steps, down to falling asleep on your watch",
+   "A second crane that was shot once: she lets near only whoever has learned to listen in Frostpeak",
+   "Moss, grass and down laid out for the old nest",
+   "Flying the ring of six needles behind the young ones, against the glass"
+  ],
+  "how": [
+   "care",
+   "knows",
+   "marks",
+   "course"
+  ],
+  "needsModel": [],
+  "layout": [
+   "needle1 to needle6 as a ring in the air; moss, grass, down, stone below the ledge"
+  ],
+  "left": [
+   "Flying is what the player can do already; a ride on a crane is not offered, they are nobody’s mounts"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 177,
+  "id": "cloudpiercer:apesWinery",
+  "decision": "build",
+  "did": [
+   "The land’s ladder: four apes on a log over the first vat, each to be read differently",
+   "Which basket has an ape in it",
+   "The vat keeper as an animal that gets to know you; from the second step on he takes jars into the ninth vat, moonshadow wine among them",
+   "A cool ledge for your own jars, a plum tree that is yours to pick from the low branches of"
+  ],
+  "how": [
+   "spar",
+   "guess",
+   "care",
+   "order",
+   "leave",
+   "raw"
+  ],
+  "needsModel": [
+   "stoneCupLarge: a cup hollowed out of a stone, purple inside"
+  ],
+  "layout": [
+   "ledge behind the ninth vat; plumTree by the swing; the log over the first vat"
+  ],
+  "left": [
+   "Nothing here has been seen in Unity"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 178,
+  "id": "cloudpiercer:leopardsThreeDoors",
+  "decision": "build",
+  "did": [
+   "Telling how old a sign is: ten signs, three ranks; the second shows you her own lookout",
+   "Crossing the field unseen, by marks",
+   "Which way the sheep should go past her; Seaward tells you how it turned out, and its cart takes the road afterwards",
+   "The den itself is found by the first layer’s three doors, a different one each time"
+  ],
+  "how": [
+   "judge",
+   "course",
+   "choose",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "thorn, stone1 to stone6, hollow; lookoutRock above them"
+  ],
+  "left": [
+   "Fighting stays where it is, the hunt for snow leopards at the Cloud-Sea Ledges: this one is not to be killed"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 179,
+  "id": "cloudpiercer:nineGaps",
+  "decision": "build",
+  "did": [
+   "As far as you get, in four steps from three flags to all nine; the sixth teaches how the wind turns",
+   "The first six against the glass in four steps, which is what they are for once you can do them",
+   "All nine in one line, in three steps",
+   "A board of your own bests, and every eighteenth day a contest over the six"
+  ],
+  "how": [
+   "course",
+   "topic",
+   "records",
+   "contest"
+  ],
+  "needsModel": [
+   "ribbonBlue: a blue ribbon on a flag pole, moving"
+  ],
+  "layout": [
+   "flag1 to flag9 as in the first layer, and the straw"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 180,
+  "id": "cloudpiercer:starNeedle",
+  "decision": "build",
+  "did": [
+   "A sighting ring, with a bench for divination",
+   "The seven a pilot steers by and the one that only looks like them; the topic is used on the roof and at Starsilver",
+   "The roof in four depths",
+   "Sixty years of her charts laid side by side: what the missing star did to two people who drew it",
+   "The soup basket, up from Stillrain and back"
+  ],
+  "how": [
+   "bench",
+   "solve",
+   "topic",
+   "dwell",
+   "hidden",
+   "sense",
+   "ride"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Flagged and still open: the ground falls 13 m under the house. It wants a terrace on the needle",
+   "ring, oldCharts, soupHook; marks first, twenty, forty, teacher on the roof"
+  ],
+  "left": [
+   "There is no way on foot, on purpose: basket or flight"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 181,
+  "id": "cloudpiercer:cloudfall",
+  "decision": "build",
+  "did": [
+   "Sitting where the cloud goes over, in four depths; the third needs what Frostpeak’s falling water teaches, the fourth Stillrain’s cloud book",
+   "Sheets of dried cloud to take off the rock before the sun, every third day",
+   "Whose voice it is that says to shut the gate: an investigation as far as Seaward, and it gets shut"
+  ],
+  "how": [
+   "dwell",
+   "knows",
+   "marks",
+   "choose",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "wet1 to wet3, corner, edge1, edge2, roll by the edge",
+   "A gate and a house at the last field of Seaward"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 182,
+  "id": "cloudpiercer:fieldOfEmptyRobes",
+  "decision": "build",
+  "did": [
+   "Four robes that can be looked at closely, each with its hem, its mending and its trade",
+   "Matching them to four names out of Cloudsaddle’s guest book; they get their names on the poles, and somebody comes for one",
+   "What a hem says, a topic that Kitchen Sister Lao’s apron answers to"
+  ],
+  "how": [
+   "solve",
+   "topic",
+   "changed",
+   "comes",
+   "gift"
+  ],
+  "needsModel": [
+   "poleSlips: four paper slips tied to robe poles"
+  ],
+  "layout": [
+   "robe12 and robe33 in the rows, robe58 and robe70 by the bench"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 183,
+  "id": "cloudpiercer:stairThatGoesDown",
+  "decision": "build",
+  "did": [
+   "The bad steps, found with your feet, by marks as far as the landing",
+   "The ninth step, which the tablet warns of",
+   "The landing in three depths. Nobody is told who sweeps, or what is behind the door"
+  ],
+  "how": [
+   "course",
+   "dwell"
+  ],
+  "needsModel": [],
+  "layout": [
+   "marks eighth to thirtythird on the steps as numbered from the top, and the landing"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 184,
+  "id": "cloudpiercer:porterWithTheStove",
+  "decision": "build",
+  "did": [
+   "He moves on every second day between four places, and people there know it",
+   "Hot food to buy, and his stove to cook on",
+   "A live coal carried to somebody in the snow, only while it snows"
+  ],
+  "how": [
+   "roam",
+   "goods",
+   "bench",
+   "gift",
+   "marks",
+   "stop"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Four stopping places: by the Second Cup, the Dew Garden, Starsilver’s wall, the last pavilion"
+  ],
+  "left": [
+   "He stands at his stops and is not seen walking between them"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 185,
+  "id": "cloudpiercer:undercliff",
+  "decision": "build",
+  "did": [
+   "The small rope to the Peaks as a ride: the Nine Gaps, Pinegate, and the old town once its line is spliced",
+   "Holding a load level as it goes up, by marks",
+   "What a rope will tell you: ten lengths, three ranks",
+   "Nan Ying lends a hook and gloves; the hook opens a sill in the Sunken Stream",
+   "A crate for Ramstone, over the border"
+  ],
+  "how": [
+   "ride",
+   "course",
+   "judge",
+   "borrow",
+   "order"
+  ],
+  "needsModel": [],
+  "layout": [
+   "smallStation by the goods pylon; marks off, roofs, bees, line, crack, wheel, hands",
+   "A mark ramstone in Kunlun’s layout"
+  ],
+  "left": [
+   "A ride may not leave its land, so the great rope to Ramstone is told and not ridden",
+   "What is inside the 26 houses is the room helpers’ work"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 186,
+  "id": "cloudpiercer:sunkenStream",
+  "decision": "build",
+  "did": [
+   "Fishing the dark water",
+   "Seven chains up a chimney, by marks",
+   "One word, and wait: how wide a dark room is; Starsilver uses it",
+   "A room with air behind the water, and what somebody left there",
+   "A sill above the last chain for whoever has borrowed the hook: it looks out in Pinegate"
+  ],
+  "how": [
+   "bench",
+   "course",
+   "solve",
+   "topic",
+   "hidden",
+   "lent",
+   "knows"
+  ],
+  "needsModel": [],
+  "layout": [
+   "chain1 to chain7, airRoom with nail, bench, wall, water, highSill"
+  ],
+  "left": [
+   "Swimming under the sill is told, not swum"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 187,
+  "id": "cloudpiercer:townCloudsaddle",
+  "decision": "build",
+  "did": [
+   "The Long Stair as far as you get, in four steps",
+   "Three rooms and a book, foot basins, and a short shelf with the stair’s bills and volume forty-one",
+   "The Well Into the Sky looked into with a pebble, a word and a bucket; it is not explained",
+   "A post that points up, level and down; the tea basket up to the man; a cart along the level"
+  ],
+  "how": [
+   "course",
+   "rooms",
+   "pool",
+   "library",
+   "marks",
+   "choose",
+   "ride"
+  ],
+  "needsModel": [],
+  "layout": [
+   "foot, pav1 to pav5, throat, last on the Long Stair",
+   "well, signpost, basins, teaRope, cartStand"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 188,
+  "id": "cloudpiercer:townPinegate",
+  "decision": "build",
+  "did": [
+   "The long saw by marks, as far as it goes without singing",
+   "Sawing to order: planks, parts, a staff, a table, a shelf",
+   "Timber to buy, and a yard to supply, which gives you a peg",
+   "Resin from the gate of pines"
+  ],
+  "how": [
+   "course",
+   "order",
+   "supply",
+   "goods",
+   "bench",
+   "raw"
+  ],
+  "needsModel": [
+   "wallPegs: a short board with pegs, one of them new"
+  ],
+  "layout": [
+   "The saw pit: bark, sap, ring40, ring80, heartwood, farSap, farBark; wantPlank on the yard wall"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 189,
+  "id": "cloudpiercer:townSaddlefields",
+  "decision": "build",
+  "did": [
+   "A strip on the top terrace",
+   "The great jar that is going dry: found by what the old town taught, stopped with resin, and then the village has water to spare for the first time. You say where it goes, and it stays so",
+   "Dew lifted in cloths before the sun is there already (first layer)"
+  ],
+  "how": [
+   "grow",
+   "marks",
+   "give",
+   "choose",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "greatJar in a house of its own, channel, goatTrough, wayCup, terrace"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 190,
+  "id": "cloudpiercer:townStarsilver",
+  "decision": "build",
+  "did": [
+   "A place at the face",
+   "What the wall says when you knock: practises mining, and needs what the Sunken Stream teaches",
+   "Along the seam in the dark, by marks, spoilt by looking round",
+   "Starsilver drawn into thread, and a flag for friends",
+   "Felt shoes and a lidded lamp to borrow; the lamp shows what is written on the wall"
+  ],
+  "how": [
+   "bench",
+   "guess",
+   "course",
+   "order",
+   "borrow",
+   "lent"
+  ],
+  "needsModel": [],
+  "layout": [
+   "thread, branch, prop3, low, step, arch, pool, end along the seam; hookWall"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 191,
+  "id": "cloudpiercer:townSeaward",
+  "decision": "build",
+  "did": [
+   "Old Yonder’s tube: what is on the line today",
+   "Eleven pegs beside the stair, and who is sitting above them; it leads to the find the land has already, without giving it",
+   "Sen Ruo, who drives people backwards to the Cloudfall, Cloudsaddle and the three doors"
+  ],
+  "how": [
+   "guess",
+   "marks",
+   "choose",
+   "ride",
+   "comes"
+  ],
+  "needsModel": [
+   "spyglassPost: a brass tube on a post with two pegs"
+  ],
+  "layout": [
+   "tube on the terrace; the pegs and the ledge on the cliff beside the Long Stair"
+  ],
+  "left": [],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 192,
+  "id": "day:highNinth",
+  "decision": "build",
+  "did": [
+   "On the day, a contest over the little stair: three choices, five others, a cup at the bench and one at the turn",
+   "Two routes, by the rail and by the goats, each with its own best kept on the board, on that day and any other"
+  ],
+  "how": [
+   "contest",
+   "course",
+   "records",
+   "event"
+  ],
+  "needsModel": [],
+  "layout": [
+   "As 173"
+  ],
+  "left": [
+   "The day itself is src/steam/living/drafts, another helper’s"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 193,
+  "id": "day:stormGuests",
+  "decision": "build",
+  "did": [
+   "Mats and a glass screen put out for guests, and a roofer among them, on the day only",
+   "Counting how far down each bang is",
+   "The ground at the rail, whose second depth needs a storm sat through"
+  ],
+  "how": [
+   "event",
+   "guess",
+   "dwell",
+   "hidden"
+  ],
+  "needsModel": [],
+  "layout": [
+   "mats along the rail"
+  ],
+  "left": [
+   "The storm is below the monastery on its day whatever the sky says, since the land’s weather has none. Somebody has to draw it there"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 194,
+  "id": "day:ropeWalk",
+  "decision": "build",
+  "did": [
+   "Six lengths of the great rope, one after another, each with something to be noticed",
+   "The old town’s line spliced and hung: the ride there opens by it, a pylon stands, and the schoolboy counts more baskets"
+  ],
+  "how": [
+   "marks",
+   "solve",
+   "ride",
+   "changed",
+   "event"
+  ],
+  "needsModel": [],
+  "layout": [
+   "wheelEnd, windPart, oldSplice, beeLength, flatPart, basketEnd along the rope let down in the yard; stone, basket, oldTown"
+  ],
+  "left": [
+   "The rides do not stop while the rope is being looked at"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ },
+ {
+  "n": 195,
+  "id": "said:cloudpiercer",
+  "decision": "later",
+  "did": [
+   "For whoever writes them: somebody at most of the places now says what is above, below and on the level, every ride names its stops so, and Cloudsaddle has a post for it",
+   "Worth a rumour: the soup basket, the tea basket, the small rope, the seven chains, the eleven pegs"
+  ],
+  "how": [],
+  "needsModel": [],
+  "layout": [],
+  "left": [
+   "the rumours helper"
+  ],
+  "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+ }
+]
