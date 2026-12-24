@@ -71,8 +71,8 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 | Step | *Est.* |
 | --- | --- |
 | The drafts, one at a time, 0 errors after each | 30 min |
-| `-savecheck moves -shots`, then with `-plainmoves`: every (new) line must say FAIL there | 15 min |
 | **Try the movement without a pack** (`SESSION-HANDOVER.md`, "Trying changed game code without a pack"), in a copy of the last good one. Every check walks, so a fault here would spoil them all | 30 min |
+| `-savecheck moves -shots`, then with `-plainmoves`: every (new) line must say FAIL there | 15 min |
 | Merge the doors, `node unity/tools/sync-shared.mjs --fresh`, their own tests | 30 min |
 | Copy the last good pack, pack, `joined.cjs` says "torn: none" | 30 to 55 min |
 | The checks below | 1 h 45 |
