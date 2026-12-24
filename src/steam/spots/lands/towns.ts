@@ -225,7 +225,7 @@ const AZURE: Spot[] = [
         id: 'xie', name: 'Headwoman Xie', who: 'She was chosen because she had not been listening.', look: 'townswoman', hours: [5, 20], offers: [`${FARM}.hand`],
         lines: [
           { says: 'I looked up, and they were all looking at me. I was twenty-six. Can you carry a bucket?' },
-          { says: 'You did the whole row, corners and all. They have moved a bowl to the end of the harvest table. They have not said whose it is.', when: [did(`${FARM}.hand`)] },
+          { says: 'You brought it right to the end, corners and all. They have moved a bowl to the end of the harvest table. They have not said whose it is.', when: [did(`${FARM}.hand`)] },
           { says: 'Sit down, your place is still warm. The dog has been keeping it.', when: [days('xie', 5)] },
         ],
       },
@@ -351,7 +351,7 @@ const AZURE: Spot[] = [
         id: 'kong', name: 'Foreman Kong', who: 'He takes his hat off to the mountain every morning. Not to the owner.', look: 'porter', hours: [5, 19], offers: [`${MINE}.shift`, `${MINE}.lamp`],
         lines: [
           { says: 'Hat on. Not that one, that is Ping’s. And no whistling down there, we all have to listen to it.' },
-          { says: 'You have ears. That is half of it. The other half is to run at once, and to be embarrassed afterwards.', when: [did(`${MINE}.shift`)] },
+          { says: 'You have ears. That is half of it. The other half is to walk out at once, and to be embarrassed afterwards.', when: [did(`${MINE}.shift`)] },
           { says: 'Your lamp is on its hook. There are fourteen of us now. I have had to tell the cook.', when: [did(`${MINE}.lamp`)] },
         ],
         asks: [{ id: 'deep', ask: 'Ask how deep it goes', says: 'Down to where it was not worth it, and then a bit. My father went a bit further than that. He said that it was warm.' }],
@@ -747,7 +747,7 @@ const FAR: Spot[] = [
   { id: T.slag, people: [
     { id: 'kuai', name: 'Smelter Kuai', who: 'He reads the slag as other people read tea leaves. It is hotter.', look: 'farmer', hours: [5, 20], offers: [`${T.slag}.tap`], lines: [
       { says: 'When it is as white as milk you are too late. When it is as yellow as butter you are too early. I have not had either milk or butter for nine years. I have to go by memory.' },
-      { says: 'You called it, and you were right, and I have told nobody, because I was just about to call it as well.', when: [did(`${T.slag}.tap`)] },
+      { says: 'You were in front of it all the way down. My last one was in front of it as well, until he looked round. He makes buckets now, in Cinderforge.', when: [did(`${T.slag}.tap`)] },
     ] },
   ], things: [{ id: 'heap', name: 'The slag heap', use: 'Climb up a little way', text: [{ says: ['It is black and full of bubbles, and it tinkles underfoot like a dropped tray. On the side out of the wind somebody has scratched a hollow in it. In it, on a handful of earth that has been carried here from very far away, stands a leek.'] }] }] },
   { id: T.cool, people: [
@@ -909,9 +909,10 @@ const FAR: Spot[] = [
     ] },
   ], things: [{ id: 'stakes', name: 'A line of white stakes', use: 'See where it goes', text: [{ says: ['They go out over the flats in a line, and stop. On the last one hangs a bucket with a lid. In it are a dry pair of socks and a note: “Not any further. Really not.”'] }] }] },
   { id: T.shelf, people: [
-    { id: 'yu', name: 'Jade Cutter Mrs Yan', who: 'She sells the crumbs. The big pieces go to people who do not look at them.', look: 'townswoman', hours: [7, 18], serves: ['trade'], goods: ['spirit_jade'], lines: [
+    { id: 'yu', name: 'Jade Cutter Mrs Yan', who: 'She sells the crumbs. The big pieces go to people who do not look at them.', look: 'townswoman', hours: [7, 18], serves: ['trade'], goods: ['spirit_jade'], offers: [`${T.shelf}.crumbs`], lines: [
       { says: 'Hold it up. You see the line in it? That is a day. I do not know which. The sea was rough, and it has remembered it.' },
       { says: 'Crumbs again? Good. I have put the best of them on the left, and I have told nobody.', when: [days('yu', 2)] },
+      { says: 'Somebody wanted to know why mine do not shine like the ones in the harbour. I gave him a cup of water, and let him dip them in himself.', when: [did(`${T.shelf}.crumbs`)] },
     ] },
   ], things: [{ id: 'ledge', name: 'The stone shelf', use: 'Look at the edge', text: [{ says: ['It sticks out over the sea like a table over an edge, and the whole village stands on it. Underneath, says a sign, it is as sound as a bell. Somebody has added to it: “Who has been underneath?”'] }] }] },
   { id: T.gull, people: [
@@ -998,7 +999,7 @@ const FAR: Spot[] = [
   { id: T.netmend, people: [
     { id: 'knot', name: 'Net Father Ou', who: 'He can tell from a hole what went out through it.', look: 'fisherman', hours: [5, 21], offers: [`${T.netmend}.hole`], lines: [
       { says: 'This one was in a hurry. This one was sorry. And this is my wife, with the scissors, because I was late.' },
-      { says: 'I have left that one open, since you told me what it was. It has got a right to it. We catch hardly any less.', when: [did(`${T.netmend}.hole`)] },
+      { says: 'One of your knots is crooked. I have left it. They come up to it, look at it, and turn round. We catch hardly any less.', when: [did(`${T.netmend}.hole`)] },
     ] },
   ], things: [{ id: 'nets', name: 'Nets, hung up to dry', use: 'Walk through', text: [{ says: ['They hang from pole to pole right through the village, and one goes through them as through one curtain after another. Behind the ninth somebody is sitting and having lunch. “Shut it behind you,” they say.'] }] }] },
   { id: T.ring, people: [

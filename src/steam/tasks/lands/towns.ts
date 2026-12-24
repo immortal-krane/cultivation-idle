@@ -221,18 +221,9 @@ const AZURE: Task[] = [
   // ---- Farming village
   {
     id: `${FARM}.hand`, title: 'Whatever wants doing', land: A, sub: 'Headwoman Xie', again: true, gives: { skill: 'farming' }, when: { hours: [5, 12] },
-    later: { asks: ['“One of them wants you more than the others,” says Headwoman Xie. “They do not call. Go and look.”'], ends: ['She looks at the corners. She moves one clod with her foot, and that is all.', 'Somebody has left a cup on the wall at your end of the field, with a leaf over it because of the flies.', 'The dog comes back along the row with you, and lies down across the end of it. Headwoman Xie steps over him.'] },
-    asks: ['“It is not hard,” says Headwoman Xie. “In spring we put it in, in summer we give it a drink, in autumn we take it out, and in winter we mend whatever we did it with. The one thing is to see which row wants you first. They do not call.”'],
-    parts: [
-      { is: 'guess', says: 'Which row wants you first today?', tries: 2, wrong: 'You have done a whole row, and it was perfectly happy before. Look again.', among: [
-        { id: 'ditch', label: 'The one along the ditch', tell: 'Here it squelches. Everything stands up to its ankles, and would like somebody to open the ditch.' },
-        { id: 'south', label: 'The one on the south side', tell: 'The leaves hang like a wet hat. The earth has cracks in it that you could lose a letter in.' },
-        { id: 'hedge', label: 'The one by the hedge', tell: 'One end of it has gone, neatly, in a line. The line ends at a hole. In the hole somebody is chewing.' },
-        { id: 'end', label: 'The one at the far end', tell: 'There is far more here than was ever sown, and most of it has yellow flowers.' },
-        { id: 'middle', label: 'The one in the middle', tell: 'It lies flat, all of it, in one direction. A very pleased dog is sitting at the end.' },
-      ] },
-      { is: 'marks', says: 'Now all of it, up to the end. The corners are looked at.', inOrder: true, marks: marks('start', 'half', 'corner', 'end') },
-    ],
+    later: { asks: ['“They are thirsty,” says Headwoman Xie, and gives you the hoe. “Not in front of it, not behind it. With it.”'], ends: ['She looks at the corners. She moves one clod with her foot, and that is all.', 'Somebody has left a cup on the wall at your end of the field, with a leaf over it because of the flies.', 'The dog comes back along the row with you, and lies down across the end of it. Headwoman Xie steps over him.'] },
+    asks: ['“It is not hard,” says Headwoman Xie. “In spring we put it in, in summer we give it a drink, in autumn we take it out, and in winter we mend whatever we did it with. And every morning the water has to be let in. It is lazy. It goes only where somebody goes with it.”'],
+    parts: [{ is: 'marks', says: 'Open the ditch, and walk the water along the row with the hoe, as slowly as it wants to go. The corners are looked at.', holding: 'hoe', inOrder: true, marks: [at('start', 'You pull out the board. For a moment nothing happens. Then something brown puts its nose round the corner.'), at('half', 'It has stopped at a clod, and is thinking. You move the clod.'), at('corner', 'It would like to go straight on, to the neighbour’s. You show it the corner with the back of the hoe.'), at('end', 'It arrives, turns round once, and lies down. Along the row the leaves get up.')], spoilt: { ahead: 'You were quicker than the water. You look round, and it is not there. It has gone down a mole hole, and somebody down there is cross. Shut the board, stop up the hole, and begin again.' } }],
     end: 'Headwoman Xie comes along the row with her hands behind her back, and looks at the corners. She does not say anything. She goes and fetches a second cup.',
   },
   {
@@ -349,13 +340,16 @@ const AZURE: Task[] = [
     id: `${MINE}.shift`, title: 'A wall that sounds wrong', land: A, sub: 'Foreman Kong', again: true, gives: { skill: 'mining' }, when: { hours: [6, 16] },
     later: { asks: ['The little hammer is hanging ready. “Say good morning to all five,” says Foreman Kong, “and wait until they have answered.”'], ends: ['They come up one by one and sit down in the sun. Ping bets that it will come down before the tea is ready. An bets that it will not, and wins a button.', 'Everybody up, boots off, tea. The cook counts her spoons, and sits down as well.', 'It has held until the evening, all the same. Foreman Kong is not cross. He has it propped before anybody goes in again.'] },
     asks: ['“You go along with the little hammer,” says Foreman Kong, “and you say good morning to it. Every wall. When one of them does not answer as it did yesterday, then you say so, and we all go up and have our tea early. Nobody has ever been angry about it.”'],
-    parts: [{ is: 'guess', says: 'Which wall sounds wrong today?', tries: 1, wrong: 'They go up all the same. In the afternoon a cartload comes down three galleries further on. “Well, we were out of it,” says Foreman Kong. “Tomorrow you listen a little longer.”', among: [
-      { id: 'left', label: 'The left one, by the ladder', tell: '“Tock,” says every wall. This one says “tock”, and then, some way behind it, somebody else says it again.' },
-      { id: 'wet', label: 'The wet one', tell: 'It has dripped for as long as anybody can remember. You put your ear to it, and it is not dripping.' },
-      { id: 'low', label: 'The low gallery', tell: 'You have not even knocked yet. A little dust runs down out of the roof, all by itself, like sugar.' },
-      { id: 'props', label: 'The one with the new props', tell: 'The wall says nothing out of the ordinary. The third prop says “eeh”.' },
-      { id: 'vein', label: 'The one with the good vein', tell: 'It rings. It rings far too well, like a jar. There is nothing behind it to stop it.' },
-    ] }],
+    parts: [
+      { is: 'guess', says: 'Which wall sounds wrong today?', tries: 1, wrong: 'They go up all the same. In the afternoon a cartload comes down three galleries further on. “Well, we were out of it,” says Foreman Kong. “Tomorrow you listen a little longer.”', among: [
+        { id: 'left', label: 'The left one, by the ladder', tell: '“Tock,” says every wall. This one says “tock”, and then, some way behind it, somebody else says it again.' },
+        { id: 'wet', label: 'The wet one', tell: 'It has dripped for as long as anybody can remember. You put your ear to it, and it is not dripping.' },
+        { id: 'low', label: 'The low gallery', tell: 'You have not even knocked yet. A little dust runs down out of the roof, all by itself, like sugar.' },
+        { id: 'props', label: 'The one with the new props', tell: 'The wall says nothing out of the ordinary. The third prop says “eeh”.' },
+        { id: 'vein', label: 'The one with the good vein', tell: 'It rings. It rings far too well, like a jar. There is nothing behind it to stop it.' },
+      ] },
+      { is: 'marks', says: 'Down to the face, tell them, and come up behind them. Walk. When one runs, thirteen run, and there is one ladder.', inOrder: true, marks: [at('face', '“Tea,” you say. Nobody asks whether you are sure. They lay down their picks, side by side, and take their coats.'), at('ladder', 'You stand at the foot of it and count boots. Twenty-six. A little dust runs down the wall, and everybody looks at something else.'), at('mouth', 'Daylight. Somebody holds out a hand to you, and it is Ping. Or An.')], spoilt: { ran: 'You ran, and so everybody runs. On the ladder there are four of them on one rung. “Back,” says Foreman Kong from above, quite quietly. “All of you. And now again, like people who are going to tea.”' } },
+    ],
     end: 'Thirteen men sit outside in the sun with their boots off. Behind them, inside, something says a very long word in a very deep voice. Nobody turns round. “Sugar?” says the cook.',
   },
   {
@@ -578,15 +572,19 @@ const FAR: Task[] = [
   // ---- Red Dust
   {
     id: `${T.dustCity}.cloth`, title: 'Which wind is on the table', land: D, sub: 'Landlady Rong', again: true, when: { hours: [7, 20] },
-    later: { asks: ['The table is red again. “Look first,” says Landlady Rong. “They have put money on it at table four.”'], ends: ['She wipes it. At table four somebody pays somebody else.', '“I could have told you that,” says a man with a mule whip. He had said something else.', 'She wipes it, and shakes the cloth out of the window. Most of it comes in again by the door.'] },
-    asks: ['“Before you wipe it,” says Landlady Rong, “look at it. At table four they have been quarrelling since the spring about where it comes from.” She has left you one table. The dust on it is not an hour old.'],
-    parts: [{ is: 'guess', says: 'Which wind has been sitting here?', tries: 2, wrong: '“Then it would lie on the other side of the teapot,” says somebody at table four. They have all turned round.', among: [
-      { id: 'west', label: 'The west wind', tell: 'It is coarse and yellow, and lies thickest at the table’s eastern edge, as if it had been stopped there.' },
-      { id: 'north', label: 'The north wind', tell: 'It is as fine as flour, and it is cold. There is a little of it even under the cups.' },
-      { id: 'south', label: 'The south wind', tell: 'Among the red there are tiny black husks. Somebody is threshing, where that comes from.' },
-      { id: 'none', label: 'No wind: somebody shook out a coat', tell: 'It lies in a ring round one chair, and on that chair not a grain.' },
-    ] }],
-    end: 'She wipes the table. By the time she has got to the other end there is already some more at this one. “East,” she says, without looking.',
+    later: { asks: ['The table is red again. “Look first,” says Landlady Rong. “They have put money on it at table four.”'], ends: ['You wring out the cloth. At table four somebody pays somebody else.', '“I could have told you that,” says a man with a mule whip. He had said something else.', 'She shakes the cloth out on the other side of the street. Most of it is back before she is.'] },
+    asks: ['“Before you wipe it,” says Landlady Rong, “look at it. At table four they have been quarrelling since the spring about where it comes from.” The tables stand out in front, five of them. The dust on them is not an hour old.'],
+    parts: [
+      { is: 'guess', says: 'Which wind has been sitting here?', tries: 2, wrong: '“Then it would lie on the other side of the teapot,” says somebody at table four. They have all turned round.', among: [
+        { id: 'west', label: 'The west wind', tell: 'It is coarse and yellow, and lies thickest at the table’s eastern edge, as if it had been stopped there.' },
+        { id: 'north', label: 'The north wind', tell: 'It is as fine as flour, and it is cold. There is a little of it even under the cups.' },
+        { id: 'south', label: 'The south wind', tell: 'Among the red there are tiny black husks. Somebody is threshing, where that comes from.' },
+        { id: 'mules', label: 'No wind: the mules, rolling in the yard', tell: 'There are short grey hairs in it, and it smells of somebody who has been enjoying himself.' },
+        { id: 'none', label: 'No wind: somebody shook out a coat', tell: 'It lies in a ring round one chair, and on that chair not a grain.' },
+      ] },
+      { is: 'marks', says: 'Now wipe them, all five. It is the dust that begins again at the first one while you are at the last.', holding: 'cloth', within: 75, marks: [at('table1', 'Red. Then brown. Then, for the space of a breath, a table.'), at('table2', 'Somebody lifts his bowl, lets you wipe under it, and sets it down again, all without stopping talking.'), at('table3', 'A child has drawn a camel in the dust. You wipe round the camel.'), at('table4', 'Table four. Eight elbows go up all at once. They are used to it.'), at('table5', 'This one has one short leg, and it tips the dust into your sleeve. It has been doing that for years.')] },
+    ],
+    end: 'She goes along behind you with a finger. By the time she has got to the last table there is already some more on the first. “East,” she says, without looking.',
   },
   {
     id: `${T.ochre}.which`, title: 'Seven sisters', land: D, sub: 'Well Warden Chang', when: { hours: [5, 20] },
@@ -642,29 +640,25 @@ const FAR: Task[] = [
   },
   {
     id: `${T.rest}.loads`, title: 'What the animal will not have', land: D, sub: 'Stable Boy Gan', again: true, gives: { skill: 'beastTaming' }, when: { hours: [4, 9] },
-    later: { asks: ['They are standing there already in the dark. “One of them has something against today,” says Stable Boy Gan. “Look at the rest of him.”'], ends: ['They go off in a long line. Gan waves until the last one is round the corner.', 'Gan writes it on the strap. That side of the strap is full, and he turns it over.', 'The driver says that he could have told you that. The animal looks at the driver.'] },
-    asks: ['Before the sun is up they stand there in a row and wait to be loaded, and one of them has something against it. “You will not find out by looking at his face,” says Stable Boy Gan. “He has got the same face as yesterday. Look at the rest.”'],
-    parts: [{ is: 'guess', says: 'What is it that he does not want?', tries: 2, wrong: 'He has put his foot on yours. He is not being unkind. He is leaving it there until you have thought it over.', among: [
-      { id: 'left', label: 'Something heavy on the left', tell: 'He is resting his left hind foot on its tip, like somebody waiting for a ferry.' },
-      { id: 'strap', label: 'The strap', tell: 'He has blown himself up. He will hold his breath until you have tightened it, and then let it go.' },
-      { id: 'neighbour', label: 'Whoever is next to him', tell: 'He has turned his whole behind to the mule next door. The mule next door is smiling.' },
-      { id: 'pots', label: 'Anything that rattles', tell: 'His ears are pointing at two different things. One of them is the pots.' },
-      { id: 'hat', label: 'Your hat', tell: 'There is nothing wrong with him at all. He is only looking a little above your eyes.' },
-    ] }],
+    later: { asks: ['They are standing there already in the dark. “He has asked for you,” says Stable Boy Gan. “He would not blow himself up like that for just anybody.”'], ends: ['They go off in a long line. Gan waves until the last one is round the corner.', 'Gan writes it on the strap. That side of the strap is full, and he turns it over.', 'The driver says that he could have told you that. The animal looks at the driver.'] },
+    asks: ['Before the sun is up they stand there in a row and wait to be loaded, and one of them has something against it. That one is yours. “You will not find out what by looking at his face,” says Stable Boy Gan. “He has got the same face as yesterday. Look at the rest.”'],
+    parts: [{ is: 'solve', says: 'He has blown himself up like a frog, and will hold his breath for as long as he can. He is resting his left hind foot on its tip. One ear is pointing at the pots. How do you load him?', wrong: 'He has put his foot on yours. He is not being unkind. He is leaving it there until you have thought it over. Then he shakes, once, and everything is lying in the sand. From the beginning.', turns: [
+      { id: 'left', label: 'The flour, on the left' },
+      { id: 'strap', label: 'Pull the strap tight' },
+      { id: 'pots', label: 'The pots, with straw between them' },
+      { id: 'blanket', label: 'The blanket, without a crease' },
+      { id: 'wait', label: 'Look at the sky until he breathes out' },
+      { id: 'right', label: 'The salt, on the right' },
+    ], right: ['blanket', 'strap', 'wait', 'strap', 'right', 'left', 'pots'] }],
     end: 'They go off in a long line, and for a while one can hear the bells. “The camel from last year,” says Stable Boy Gan, “did not want to go away from here. I wrote it down for him. They have left him with me.”',
   },
   // ---- Blackwind Marsh
   {
     id: `${T.reedmoor}.fog`, title: 'Somebody is out there', land: B, sub: 'Mother Pu', again: true, when: { hours: [17, 24] },
-    later: { asks: ['“There,” says Mother Pu, and lifts the saucepan off its nail. “Listen first.”'], ends: ['She hangs up the saucepan, and then stands at the door a little longer, with her head on one side.', 'There is a new dent in the saucepan. She says that that was the cat.', 'Somebody does knock, later, very low down. It is a toad. Mother Pu lets him sit by the door.'] },
-    asks: ['On most evenings somebody walks past the house three times, because they cannot see it. “I put a lamp out,” says Mother Pu, “and they take it for one of the other lights and walk away from it. One has to make a noise that nobody makes in the marsh. I have a saucepan.”'],
-    parts: [{ is: 'guess', says: 'Listen first. What is it that is going past?', tries: 2, wrong: 'You beat the saucepan for that? It stops. Then it goes on, a little faster, and away from the house.', among: [
-      { id: 'person', label: 'Somebody who is lost', tell: 'Two steps, a stop, one step. Somebody is asking the ground each time.' },
-      { id: 'buffalo', label: 'A buffalo', tell: 'Four steps, all of them sure. Now and then something is torn off and chewed.' },
-      { id: 'heron', label: 'A heron', tell: 'One step. Then nothing for so long that you have forgotten it. Then one step.' },
-      { id: 'neighbour', label: 'The neighbour, coming home', tell: 'They are singing, very low, always the same two lines. They are not lost. They only do not want to startle anybody.' },
-    ] }],
-    end: 'Whoever was lost sits by the stove and holds the cup in both hands. Whoever was not has been left in peace. Mother Pu hangs the saucepan back on its nail. It has got a great many dents, and she knows some of them by name.',
+    later: { asks: ['“There,” says Mother Pu, and lifts the saucepan off its nail. Two steps, a stop, one step. Somebody is asking the ground each time.'], ends: ['She hangs up the saucepan, and then stands at the door a little longer, with her head on one side.', 'There is a new dent in the saucepan. She says that that was the cat.', 'Later somebody else knocks, very low down. It is a toad. Mother Pu lets him sit by the door.'] },
+    asks: ['On most evenings somebody walks past the house three times, because they cannot see it. “I put a lamp out,” says Mother Pu, “and they take it for one of the other lights and walk away from it. One has to make a noise that nobody makes in the marsh. I have a saucepan. You have the legs.”'],
+    parts: [{ is: 'marks', says: 'Beat it at the door, then out at the first jetty, and wait there. Whoever comes, you bring back by the straight way. In the fog every other way is a wet one.', holding: 'saucepan', inOrder: true, marks: [{ id: 'door', says: 'Bong. Out there the steps stop. You can hear somebody thinking.' }, { id: 'first', after: 12, says: 'Bong. Bong. Then there is a hand, and behind it somebody. They take hold of the saucepan, not of you. The saucepan they have heard of.' }, { id: 'warm', says: 'The door stands open, and yellow comes out of it. “Boots there, cloak there,” says Mother Pu.' }], spoilt: { lost: 'You have come away from the straight way, and there is water in your boot. Behind you somebody says “hello?” to quite another light. You beat the saucepan until you have both found the door. Now again.' } }],
+    end: 'Whoever it was sits by the stove and holds the cup in both hands. They had been past the house three times. Mother Pu hangs the saucepan back on its nail. It has got a great many dents, and she knows some of them by name.',
   },
   {
     id: `${T.reedmoor}.rope`, title: 'For whoever is last', land: B, sub: 'Watchman Lei', gives: { body: true }, when: { hours: [6, 18] },
@@ -715,15 +709,13 @@ const FAR: Task[] = [
   },
   {
     id: `${T.slag}.tap`, title: 'Between butter and milk', land: E, sub: 'Smelter Kuai', again: true, gives: { skill: 'forging' }, when: { hours: [6, 20] },
-    later: { asks: ['“Look,” says Smelter Kuai, and gives you the blue glass. “And then say it out loud, so that I have to do it.”'], ends: ['It runs out, and lights all of you up from below. Somebody has laid potatoes along the edge.', 'It comes, and goes dark slowly, from the rim inwards. Kuai wipes the glass and puts it back in his hat.', '“Buckets,” says Kuai afterwards. “But good buckets.”'] },
-    asks: ['Through a hole as big as a coin you can see into it. “Now I look,” says Smelter Kuai, “and then I say. And then forty hundredweight comes out of there, whether I was right or not.” He steps aside. He has given you his piece of blue glass.'],
-    parts: [{ is: 'guess', says: 'What do you say?', tries: 1, wrong: 'It comes out, and it is not good. It is not bad, either. It is going to be a great many buckets. “I have made whole harbours full of buckets,” says Smelter Kuai.', among: [
-      { id: 'butter', label: '“More coal.”', tell: 'It is as yellow as butter, and lies there flat. On top swims a skin with cracks in it.' },
-      { id: 'boil', label: '“Wait until it has stopped talking.”', tell: 'It is the right colour. But it is bubbling, and each bubble says “but”.' },
-      { id: 'now', label: '“Now!”', tell: 'It has gone still. It is not yellow any more, and it is not white yet. You can see the blue glass reflected in it, and behind it, very small, yourself.' },
-      { id: 'milk', label: '“Less air, quickly!”', tell: 'It is as white as milk, and at the edge the bricks are beginning to shine as well.' },
-    ] }],
-    end: 'He pulls out the plug, and it comes. It lights up all of you from below. Everybody’s face looks as it must have looked when they were six. “So,” says Smelter Kuai, when it has got dark again.',
+    later: { asks: ['“Look,” says Smelter Kuai, and gives you the blue glass. The bar is leaning there already. “And then do not stand about.”'], ends: ['Somebody has laid potatoes along the edge of the channel. You get the one that has only burnt on one side.', 'It goes dark slowly, from the rim inwards. Kuai wipes the glass and puts it back in his hat.', '“Buckets,” says Kuai afterwards. “But good buckets.”'] },
+    asks: ['Through a hole as big as a coin you can see into it. “Now I look,” says Smelter Kuai, “and then I say. And then forty hundredweight comes out of there, whether I was right or not.” He gives you his piece of blue glass, and an iron bar. “And somebody has to be in front of it.”'],
+    parts: [
+      { is: 'marks', says: 'Look through the hole, until it is right.', marks: [{ id: 'peep', after: 10, says: 'It is as yellow as butter, with a skin on it. It bubbles, and each bubble says “but”. Then it goes still. You can see the blue glass in it, and behind it, very small, yourself. “Now!” you both say.' }] },
+      { is: 'marks', says: 'Knock out the plug, and then along the channel, and open each mould before it gets there.', holding: 'crowbar', inOrder: true, within: 60, marks: [{ id: 'plug', says: 'It comes. It does not look like something hot. It looks like something that wants to get out.' }, { id: 'mould1', says: 'The gate goes up, and it turns in as if it lived there.' }, { id: 'mould2', says: 'Your eyebrows smell of something.' }, { id: 'mould3', says: 'The last one. It fills to the edge, stands a little higher than the edge, and thinks better of it.' }], spoilt: { cold: 'You stood there and looked at it. Everybody does, once. It has gone dark in the channel, and that is buckets. “I have made whole harbours full of buckets,” says Smelter Kuai. They break it out, and heat it up again.' } },
+    ],
+    end: 'It stands in the moulds, and lights up all of you from below. Everybody’s face looks as it must have looked when they were six. “So,” says Smelter Kuai, when it has got dark again.',
   },
   {
     id: `${T.cool}.stones`, title: 'She knows how to sit', land: E, sub: 'Aunt Shui, and a rock', when: { hours: [6, 20] },
@@ -847,15 +839,18 @@ const FAR: Task[] = [
   },
   {
     id: `${T.palm}.count`, title: 'One more than went out', land: M, sub: 'Gatekeeper Hu Tuo', again: true, when: { hours: [17, 22] },
-    later: { asks: ['“Sixteen went out,” says Gatekeeper Hu Tuo. “I have counted twice. It is seventeen.” He does not like to ask them himself.'], ends: ['“A guest, then,” says Hu Tuo, and puts down another bucket.', 'In the morning there are sixteen again, and one more date stone in the bowl.', 'Mother-of-Dates has made room at the trough. Hu Tuo tells everybody about it, all evening.'] },
+    later: { asks: ['“Sixteen went out,” says Gatekeeper Hu Tuo. “I have counted twice. It is seventeen.” He does not like to ask them himself.'], ends: ['“A guest, then,” says Hu Tuo. He writes down sixteen. Guests are not put in the book.', 'In the morning there are sixteen again, and one more date stone in the bowl.', 'When you come back with the empty bucket, Mother-of-Dates has made room at the trough. Hu Tuo tells everybody about it, all evening.'] },
     asks: ['In the evening they come in between the palms, and he counts them. “Sixteen went out,” says Gatekeeper Hu Tuo. “I have counted seventeen. That happens. Sometimes one joins on, for the company. Go along the row and tell me which of them is not ours.”'],
-    parts: [{ is: 'guess', says: 'Which of them has only joined on?', tries: 2, wrong: '“That is Mother-of-Dates!” says Gatekeeper Hu Tuo. He is shocked. He apologises to her for you.', among: [
-      { id: 'clean', label: 'The one with the clean feet', tell: 'All the others are white with salt up to the knee. She has come from somewhere where there is grass.' },
-      { id: 'mark', label: 'The one without a mark', tell: 'The rest have a palm tree on their necks. He has got nothing on his but an expression.' },
-      { id: 'behind', label: 'The one right at the back', tell: 'She keeps one step further away than one keeps. When the others stop she stops as well, half a moment too late, and looks at the sky.' },
-      { id: 'thirsty', label: 'The one who is not thirsty', tell: 'Everybody is pushing at the trough. He is standing beside it like somebody at a party who does not drink.' },
-      { id: 'polite', label: 'The one who lets the others go first', tell: 'She lets everybody go in ahead of her, one after another, and bends her neck. No camel does that. Not of ours.' },
-    ] }],
+    parts: [
+      { is: 'guess', says: 'Which of them has only joined on?', tries: 2, wrong: '“That is Mother-of-Dates!” says Gatekeeper Hu Tuo. He is shocked. He apologises to her for you.', among: [
+        { id: 'clean', label: 'The one with the clean feet', tell: 'All the others are white with salt up to the knee. She has come from somewhere where there is grass.' },
+        { id: 'mark', label: 'The one without a mark', tell: 'The rest have a palm tree on their necks. He has got nothing on his but an expression.' },
+        { id: 'behind', label: 'The one right at the back', tell: 'She keeps one step further away than one keeps. When the others stop she stops as well, half a moment too late, and looks at the sky.' },
+        { id: 'thirsty', label: 'The one who is not thirsty', tell: 'Everybody is pushing at the trough. He is standing beside it like somebody at a party who does not drink.' },
+        { id: 'polite', label: 'The one who lets the others go first', tell: 'She lets everybody go in ahead of her, one after another, and bends her neck. No camel does that. Not of ours.' },
+      ] },
+      { is: 'marks', says: 'A guest does not push in at the trough. Take a bucket out to the last palm, set it down, step away, and look at something else.', holding: 'bucket', inOrder: true, marks: [{ id: 'bucket' }, { id: 'lastPalm', says: 'You set it down. Somebody is looking a little past you, with great care.' }, { id: 'away', after: 12, says: 'You look at the sunset. Behind you nothing happens, and nothing happens, and then there is a long, long slurp.' }], spoilt: { startled: 'You came running, and the bucket came clanking. The guest is standing out on the salt, and has never heard of buckets. You walk back, and let a little time go by.' } },
+    ],
     end: 'Whoever comes in between the palms is a guest, and may stay. In the morning there are sixteen again, and a date stone is lying on the gatekeeper’s chair, sucked clean. He has got a whole bowl full of them.',
   },
   {
@@ -869,16 +864,10 @@ const FAR: Task[] = [
   },
   {
     id: `${T.glass}.listen`, title: 'The proud ones', land: M, sub: 'Sand Sifter Sai', again: true, when: { hours: [7, 19] },
-    later: { asks: ['Five heaps again. “I have been looking since it got light,” says Sand Sifter Sai. “They have all begun to look like sand.”'], ends: ['Four go in. Sai sweeps the place where the fifth lay, and finds a bit of beetle.', 'What they blow from it is a little green at the edge. The master holds it to the sun, and does not say anything bad.', '“Did you see that?” says Sai. He means the moment when it is round. He asks it every time, and goes red.'] },
-    asks: ['There are five heaps of sand, and today one of them is no good. “If it goes in the pot like that, there is a fog in it,” says Sand Sifter Sai, “and it is a window in front of which it is always autumn.” He has looked at them for so long that he does not see anything any more.'],
-    parts: [{ is: 'guess', says: 'Which heap does not go in?', tries: 2, wrong: '“That one was good,” he says. “I should not mind being that one.” He puts it back.', among: [
-      { id: 'squeak', label: 'The one that squeaks', tell: 'All good sand says something when one steps on it. This one squeaks, and at the end there is a crunch. That is shell.' },
-      { id: 'cold', label: 'The one that is cool', tell: 'It is noon, and it is cool in the middle. It is still damp in there, and will spit.' },
-      { id: 'clings', label: 'The one that clings', tell: 'You let it run through your fingers. It has run out, and your hand is still grey. Dust.' },
-      { id: 'glitter', label: 'The one that glitters', tell: 'It is much the most beautiful. It winks at you with a thousand small yellow eyes. That is gold, and it will not melt with the others.' },
-      { id: 'quiet', label: 'The one that says nothing', tell: 'You hold a shell to it, and then your ear. The others rustle. This one has been in the fire once already. It has got nothing more to say.' },
-    ] }],
-    end: 'The other four go in. When they open the furnace in the evening, something hangs on the pipe that is as clear as a held breath. Sand Sifter Sai is standing at the very back. “Those were mine,” he says, to nobody in particular.',
+    later: { asks: ['Five heaps again. “I have been looking since it got light,” says Sand Sifter Sai. “They have all begun to look like sand.”'], ends: ['It goes in, all of it. Sai sweeps the place where it lay, and finds a bit of beetle.', 'What they blow from it is a little green at the edge. The master holds it to the sun, and does not say anything bad.', '“Did you see that?” says Sai. He means the moment when it is round. He asks it every time, and goes red.'] },
+    asks: ['There are five heaps of sand, and in each of them there is something that is too proud to melt. “If that goes in the pot with the rest, there is a fog in it,” says Sand Sifter Sai, “and it is a window in front of which it is always autumn.” He has looked at them for so long that he does not see anything any more.'],
+    parts: [{ is: 'marks', says: 'All five through the sieve, slowly, with an ear to it. The good sand rustles. You are listening for whatever does not.', holding: 'sieve', marks: [at('heap1', 'Crunch. That is shell. It was a sea here once, and it has not got over it.'), at('heap2', 'It says nothing, and it is cool. It is still damp in the middle. You spread it out in the sun, and it begins to rustle.'), at('heap3', 'It has all run through, and the sieve is still grey. Dust. You blow, and shut your eyes a little too late.'), at('heap4', 'It winks at you with small yellow eyes. Gold. You pick it out grain by grain. It would not melt with the others.'), at('heap5', 'Tick. A bead of old glass. It has been in the fire once already, and has nothing more to learn there. Sai puts it in his pocket.')], spoilt: { thrown: 'You were in a hurry, and it went over the rim, the good and the proud together, and the wind has taken the rest. Sai sweeps up what there is. “It was lovely sand,” he says to the broom. Again, from the first heap.' } }],
+    end: 'When they open the furnace in the evening, something hangs on the pipe that is as clear as a held breath. Sai is standing at the very back. “Those were mine,” he says, to nobody in particular.',
   },
   {
     id: `${T.saltFerry}.across`, title: 'Keep your feet up', land: M, sub: 'Ferryman Zhan', when: { hours: [4, 9] },
@@ -945,6 +934,13 @@ const FAR: Task[] = [
     asks: ['“When the birds are walking, you may walk,” says Auntie Samphire. “When they fly up, all at once, then you turn round. Not when you have got the one that is over there. Then.” She gives you a basket, and does not take her eyes off the birds for one moment.'],
     parts: [{ is: 'marks', says: 'Out along the stakes, with the basket, and in again.', holding: 'basket', inOrder: true, within: 170, marks: [{ id: 'stake2' }, { id: 'stake4', says: 'Here it is thickest, green and red, and it snaps like a cold bean.' }, { id: 'stake6', says: 'The birds have gone up. Just over there is a very fine one.' }, { id: 'stake4back' }, { id: 'shore' }], spoilt: { cut: 'It has come in behind you, not in front. It always does. You wade, with the basket on your head. Auntie Samphire is standing on the shore and says all of it at once. Begin again.' } }],
     end: 'You turn round. Where you were standing there is water, flat and blue, as if there had never been anything else. A duck is swimming past the sixth stake. Auntie Samphire looks into your basket and takes out the crab.',
+  },
+  {
+    id: `${T.shelf}.crumbs`, title: 'Wet, everything is jade', land: C, sub: 'Jade Cutter Mrs Yan', again: true, when: { hours: [8, 16] },
+    later: { asks: ['The tray is standing there, dripping. “They all look lovely again,” says Mrs Yan. “Take them out, and let us have the truth.”'], ends: ['Fewer than yesterday. “It was a vain lot,” says Mrs Yan, and sweeps the dull ones out on to the path.', 'One goes dull, and then, on the counter, shines again. She looks at it for a long time, and puts it in the middle.', 'She gives you a dull one to hold up. In it there is a line, as thin as a hair. “That was a day as well,” she says.'] },
+    asks: ['Mrs Yan has washed the crumbs, and they lie in the tray and shine, every one of them. “Wet, everything is jade,” she says. “There are people who sell them wet. Take them out to the edge for me, and let the wind have them. Then we shall see.”'],
+    parts: [{ is: 'marks', says: 'Out to the edge with the tray, wait until they are dry, and back to the counter. They are light, and they hop.', holding: 'tray', inOrder: true, marks: [{ id: 'tray' }, { id: 'edge', says: 'You set it down where the shelf ends. After that there are only gulls, and you see their backs.' }, { id: 'lee', after: 15, says: 'You wait out of the wind. One after another they go out, like windows in the evening. A few stay lit. Those had it inside.' }, { id: 'counter', says: 'She goes through them with one finger, and does not need to look for long.' }], spoilt: { spilt: 'You hurried, and one has hopped over the rim. You listen. For a long time there is nothing, and then a very small “plip”. “That was the best one,” says Mrs Yan at her counter. It always is. She washes the rest again.' } }],
+    end: 'Those that still shine go on the left. The others go on the path, with all the rest of them, for as long as there have been cutters here. It is the finest path on the coast. People walk along it and look at the sea.',
   },
   {
     id: `${T.gull}.watch`, title: 'Sail. No. Gull.', land: C, sub: 'Look-out Jin the Younger', again: true, when: { hours: [6, 19] },
@@ -1059,16 +1055,19 @@ const FAR: Task[] = [
   },
   {
     id: `${T.netmend}.hole`, title: 'What went out through it', land: I, sub: 'Net Father Ou', again: true, when: { hours: [6, 20] },
-    later: { asks: ['Net Father Ou is holding it up against the sky. “That one is fresh,” he says. “Whose is it?”'], ends: ['He mends it, and tells you about one that was as long as the boat. His wife, indoors, says “shorter”.', 'He mends it with red twine, because the brown is under the cat.', 'He has you tie the last knot. He looks at it, and ties another over it.'] },
+    later: { asks: ['Net Father Ou is holding it up against the sky. “That one is fresh,” he says. “Whose is it?”'], ends: ['He tells you about one that was as long as the boat. His wife, indoors, says “shorter”.', 'It is shut, and it is red. The brown twine was under the cat.', 'He looks at your last knot for a while, and ties another over it.'] },
     asks: ['“Before one shuts a hole one ought to know whose it was,” says Net Father Ou. He holds the net up against the sky, and there it is. “If it was a shark, then thicker twine. If it was the rock, then a thicker captain. Look at the ends.”'],
-    parts: [{ is: 'guess', says: 'Who was that?', tries: 2, wrong: '“He would have been insulted,” says Net Father Ou. “He would have made a much better one.”', among: [
-      { id: 'shark', label: 'A shark', tell: 'It is a clean half moon, as if from a biscuit. All the ends are of the same length.' },
-      { id: 'rock', label: 'A rock', tell: 'A long tear, and the ends are frayed, and on one there is a little green slime. It did not want to be anywhere. It was there already.' },
-      { id: 'turtle', label: 'A turtle', tell: 'Two holes next to each other, and between them the twine has been pushed apart, not torn. Somebody was in there for a while, and then thought of using their elbows.' },
-      { id: 'crab', label: 'Crabs', tell: 'It is not one hole, it is thirty, all of them small and neat, and all round where the bait was hanging.' },
-      { id: 'knife', label: 'Somebody with a knife', tell: 'It has been cut, twelve meshes, from the inside to the outside. At the last a little hair is still hanging, long and quite green.' },
-    ] }],
-    end: 'He threads the needle and starts at the edge. “In my whole life,” says Net Father Ou, “I have never caught anything that was half as interesting as what got away.” He ties the last knot, bites it off, and looks a little sorry.',
+    parts: [
+      { is: 'guess', says: 'Who was that?', tries: 2, wrong: '“He would have been insulted,” says Net Father Ou. “He would have made a much better one.”', among: [
+        { id: 'shark', label: 'A shark', tell: 'It is a clean half moon, as if from a biscuit. All the ends are of the same length.' },
+        { id: 'rock', label: 'A rock', tell: 'A long tear, and the ends are frayed, and on one there is a little green slime. It did not want to be anywhere. It was there already.' },
+        { id: 'turtle', label: 'A turtle', tell: 'Two holes next to each other, and between them the twine has been pushed apart, not torn. Somebody was in there for a while, and then thought of using their elbows.' },
+        { id: 'crab', label: 'Crabs', tell: 'It is not one hole, it is thirty, all of them small and neat, and all round where the bait was hanging.' },
+        { id: 'knife', label: 'Somebody with a knife', tell: 'It has been cut, twelve meshes, from the inside to the outside. At the last a little hair is still hanging, long and quite green.' },
+      ] },
+      { is: 'marks', says: 'Then shut it. Once round, from one sound mesh to the next, and never pull.', holding: 'needle', inOrder: true, marks: [at('knot1', 'Over, under, through. He holds his thumb where yours ought to be.'), at('knot2', 'It looks like a mesh. It looks like a mesh made by somebody on a horse, but it is one.'), at('knot3', 'His wife goes by with the washing, looks, and says “hm”. He says that that is high praise.'), at('knot4', 'The last one meets the first. That is the moment at which one finds out.')], spoilt: { pulled: 'You were in a hurry, and pulled. The whole net has drawn itself together like the mouth of an aunt. “She will let go again,” says Net Father Ou. “They do, if one waits.” He picks it open, and you begin at the first knot.' } },
+    ],
+    end: 'He bites off the twine, and goes over it with his thumb. “In my whole life,” says Net Father Ou, “I have never caught anything that was half as interesting as what got away.” Now it is shut, and he looks a little sorry.',
   },
   {
     id: `${T.ring}.round`, title: 'Once round, always the same way', land: I, sub: 'Granny Lotus-Boat', gives: { insight: 'moon' }, when: { hours: [4, 7] },
@@ -1218,15 +1217,12 @@ const FAR: Task[] = [
   {
     id: `${T.mere}.quiet`, title: 'When they stop', land: S, sub: 'Reed Uncle Sang', again: true, when: { hours: [6, 17] },
     later: { asks: ['They are singing. “Good,” says Reed Uncle Sang, and takes hold of your belt.'], ends: ['They begin again, one after another. Reed Uncle Sang ties up the bundle with one hand. The other still has your belt.', '“Excuse us,” he says to the water, and by now you say it too.', 'One has started off on a note of its own. The rest wait until it has finished.'] },
-    asks: ['Four hundred frogs are singing, and you are to cut reeds. “You need not look round,” says Reed Uncle Sang. “They do that for us. Only when they are quiet. And sometimes one of them gets it wrong. Then you must know why they have stopped.” He gives you the sickle, and takes hold of your belt.'],
-    parts: [{ is: 'guess', says: 'They have stopped. Why?', tries: 1, wrong: 'He has pulled you out by the belt, and you are both lying on the bank. It was that after all, or it was not. “Better lie here once too often,” says Reed Uncle Sang.', among: [
-      { id: 'heron', label: 'A heron: go on cutting', tell: 'They have stopped on the left side only. On the right they sing as before. There is something thin standing there, on one leg.' },
-      { id: 'rain', label: 'Rain: get your hat', tell: 'They have not stopped at all, they have only changed the tune. They are singing it lower now, and far more of them. Your neck feels damp.' },
-      { id: 'big', label: 'Out of the water, quickly', tell: 'It is quiet, all at once, on every side, and the reeds are moving where there is no wind. They are moving in a line.' },
-      { id: 'you', label: 'You: stand still for a moment', tell: 'They stopped when you slipped. One of them says “rek?” It is a question.' },
-      { id: 'cloud', label: 'Only a cloud', tell: 'It has got dark, and then light. The first ones are already starting again.' },
-    ] }],
-    end: 'They begin again, one, then ten, then all of them. Your neck gets warm again. Reed Uncle Sang lets go of your belt. “Three more bundles,” he says, and then, to the water, “excuse us.”',
+    asks: ['Four hundred frogs are singing, and you are to cut reeds. “You need not look round,” says Reed Uncle Sang. “They do that for us. When they are quiet, you are quiet. You do not ask why. Whoever wanted to know why is not here any more.” He gives you the sickle, and takes hold of your belt.'],
+    parts: [
+      { is: 'marks', says: 'Cut along the edge, and do not splash about. They can put up with a sickle. They cannot put up with a hurry.', holding: 'sickle', inOrder: true, marks: [at('reeds1', 'Low down, and towards you. The first bundle leans against your leg like a tired child.'), at('reeds2', 'One of them is sitting on the stalk that you wanted. You take the one beside it.'), at('reeds3', 'Somewhere in front of you one voice drops out. Then ten.')], spoilt: { splashed: 'You ran, and it splashed, and four hundred frogs have shut their mouths. “That was you,” says Reed Uncle Sang. He begs their pardon, and it takes a long time. From the first bundle.' } },
+      { is: 'marks', says: 'Now they have all stopped, on every side. Go and stand by the old post, and do not move until they begin again.', marks: [{ id: 'post', after: 15, says: 'The reeds move where there is no wind. They move in a line, past you, and on. The hand in your belt has got very tight. Then somewhere one of them says “rek?”' }], spoilt: { stirred: 'You have moved, and the reeds have stopped moving. That is worse. He has pulled you out by the belt, and you are both lying on the bank. After a time he says, “Now again. As if you were the post.”' } },
+    ],
+    end: 'They begin again, one, then ten, then all of them. Reed Uncle Sang lets go of your belt. “Three more bundles,” he says, and then, to the water, “excuse us.”',
   },
 ];
 

@@ -1,6 +1,6 @@
 # The towns and villages: to read
 
-77 places and 121 things to do. These are drafts: none of it is in the game, and nothing goes in until you say yes.
+77 places and 122 things to do. These are drafts: none of it is in the game, and nothing goes in until you say yes.
 
 At each place write an x in `yes`, or what you want different after `changes:`. A place left blank stays out. If you like the whole land, tick only the line below.
 
@@ -501,25 +501,23 @@ In Azure Cloud Foothills.
 She was chosen because she had not been listening. *05:00 to 20:00.*
 
 - *First:* I looked up, and they were all looking at me. I was twenty-six. Can you carry a bucket?
-- *After “Whatever wants doing”:* You did the whole row, corners and all. They have moved a bowl to the end of the harvest table. They have not said whose it is.
+- *After “Whatever wants doing”:* You brought it right to the end, corners and all. They have moved a bowl to the end of the harvest table. They have not said whose it is.
 - *After 5 days of speaking with Headwoman Xie:* Sit down, your place is still warm. The dog has been keeping it.
 
 **Whatever wants doing** (05:00 to 12:00, once a day)
 
-“It is not hard,” says Headwoman Xie. “In spring we put it in, in summer we give it a drink, in autumn we take it out, and in winter we mend whatever we did it with. The one thing is to see which row wants you first. They do not call.”
+“It is not hard,” says Headwoman Xie. “In spring we put it in, in summer we give it a drink, in autumn we take it out, and in winter we mend whatever we did it with. And every morning the water has to be let in. It is lazy. It goes only where somebody goes with it.”
 
-1. Which row wants you first today? (2 tries, another answer each day)
-   - **The one along the ditch:** Here it squelches. Everything stands up to its ankles, and would like somebody to open the ditch.
-   - **The one on the south side:** The leaves hang like a wet hat. The earth has cracks in it that you could lose a letter in.
-   - **The one by the hedge:** One end of it has gone, neatly, in a line. The line ends at a hole. In the hole somebody is chewing.
-   - **The one at the far end:** There is far more here than was ever sown, and most of it has yellow flowers.
-   - **The one in the middle:** It lies flat, all of it, in one direction. A very pleased dog is sitting at the end.
-   - *If it goes wrong:* You have done a whole row, and it was perfectly happy before. Look again.
-2. Now all of it, up to the end. The corners are looked at.
+Open the ditch, and walk the water along the row with the hoe, as slowly as it wants to go. The corners are looked at.
+   - You pull out the board. For a moment nothing happens. Then something brown puts its nose round the corner.
+   - It has stopped at a clod, and is thinking. You move the clod.
+   - It would like to go straight on, to the neighbour’s. You show it the corner with the back of the hoe.
+   - It arrives, turns round once, and lies down. Along the row the leaves get up.
+   - *If it goes wrong:* You were quicker than the water. You look round, and it is not there. It has gone down a mole hole, and somebody down there is cross. Shut the board, stop up the hole, and begin again.
 
 *At the end:* Headwoman Xie comes along the row with her hands behind her back, and looks at the corners. She does not say anything. She goes and fetches a second cup.
 
-*From the second time on, first:* “One of them wants you more than the others,” says Headwoman Xie. “They do not call. Go and look.”
+*From the second time on, first:* “They are thirsty,” says Headwoman Xie, and gives you the hoe. “Not in front of it, not behind it. With it.”
 
 *And at the end, by the day:* She looks at the corners. She moves one clod with her foot, and that is all. / Somebody has left a cup on the wall at your end of the field, with a leaf over it because of the flies. / The dog comes back along the row with you, and lies down across the end of it. Headwoman Xie steps over him.
 
@@ -820,7 +818,7 @@ In Azure Cloud Foothills.
 He takes his hat off to the mountain every morning. Not to the owner. *05:00 to 19:00.*
 
 - *First:* Hat on. Not that one, that is Ping’s. And no whistling down there, we all have to listen to it.
-- *After “A wall that sounds wrong”:* You have ears. That is half of it. The other half is to run at once, and to be embarrassed afterwards.
+- *After “A wall that sounds wrong”:* You have ears. That is half of it. The other half is to walk out at once, and to be embarrassed afterwards.
 - *After “Fourteen”:* Your lamp is on its hook. There are fourteen of us now. I have had to tell the cook.
 - **Ask how deep it goes.** Down to where it was not worth it, and then a bit. My father went a bit further than that. He said that it was warm.
 
@@ -828,13 +826,18 @@ He takes his hat off to the mountain every morning. Not to the owner. *05:00 to 
 
 “You go along with the little hammer,” says Foreman Kong, “and you say good morning to it. Every wall. When one of them does not answer as it did yesterday, then you say so, and we all go up and have our tea early. Nobody has ever been angry about it.”
 
-Which wall sounds wrong today? (1 try, another answer each day)
+1. Which wall sounds wrong today? (1 try, another answer each day)
    - **The left one, by the ladder:** “Tock,” says every wall. This one says “tock”, and then, some way behind it, somebody else says it again.
    - **The wet one:** It has dripped for as long as anybody can remember. You put your ear to it, and it is not dripping.
    - **The low gallery:** You have not even knocked yet. A little dust runs down out of the roof, all by itself, like sugar.
    - **The one with the new props:** The wall says nothing out of the ordinary. The third prop says “eeh”.
    - **The one with the good vein:** It rings. It rings far too well, like a jar. There is nothing behind it to stop it.
    - *If it goes wrong:* They go up all the same. In the afternoon a cartload comes down three galleries further on. “Well, we were out of it,” says Foreman Kong. “Tomorrow you listen a little longer.”
+2. Down to the face, tell them, and come up behind them. Walk. When one runs, thirteen run, and there is one ladder.
+   - “Tea,” you say. Nobody asks whether you are sure. They lay down their picks, side by side, and take their coats.
+   - You stand at the foot of it and count boots. Twenty-six. A little dust runs down the wall, and everybody looks at something else.
+   - Daylight. Somebody holds out a hand to you, and it is Ping. Or An.
+   - *If it goes wrong:* You ran, and so everybody runs. On the ladder there are four of them on one rung. “Back,” says Foreman Kong from above, quite quietly. “All of you. And now again, like people who are going to tea.”
 
 *At the end:* Thirteen men sit outside in the sun with their boots off. Behind them, inside, something says a very long word in a very deep voice. Nobody turns round. “Sugar?” says the cook.
 
@@ -1538,20 +1541,27 @@ She wipes the tables twice, for the dust that comes while she is wiping. *06:00 
 
 **Which wind is on the table** (07:00 to 20:00, once a day)
 
-“Before you wipe it,” says Landlady Rong, “look at it. At table four they have been quarrelling since the spring about where it comes from.” She has left you one table. The dust on it is not an hour old.
+“Before you wipe it,” says Landlady Rong, “look at it. At table four they have been quarrelling since the spring about where it comes from.” The tables stand out in front, five of them. The dust on them is not an hour old.
 
-Which wind has been sitting here? (2 tries, another answer each day)
+1. Which wind has been sitting here? (2 tries, another answer each day)
    - **The west wind:** It is coarse and yellow, and lies thickest at the table’s eastern edge, as if it had been stopped there.
    - **The north wind:** It is as fine as flour, and it is cold. There is a little of it even under the cups.
    - **The south wind:** Among the red there are tiny black husks. Somebody is threshing, where that comes from.
+   - **No wind: the mules, rolling in the yard:** There are short grey hairs in it, and it smells of somebody who has been enjoying himself.
    - **No wind: somebody shook out a coat:** It lies in a ring round one chair, and on that chair not a grain.
    - *If it goes wrong:* “Then it would lie on the other side of the teapot,” says somebody at table four. They have all turned round.
+2. Now wipe them, all five. It is the dust that begins again at the first one while you are at the last. (within 75 seconds)
+   - Red. Then brown. Then, for the space of a breath, a table.
+   - Somebody lifts his bowl, lets you wipe under it, and sets it down again, all without stopping talking.
+   - A child has drawn a camel in the dust. You wipe round the camel.
+   - Table four. Eight elbows go up all at once. They are used to it.
+   - This one has one short leg, and it tips the dust into your sleeve. It has been doing that for years.
 
-*At the end:* She wipes the table. By the time she has got to the other end there is already some more at this one. “East,” she says, without looking.
+*At the end:* She goes along behind you with a finger. By the time she has got to the last table there is already some more on the first. “East,” she says, without looking.
 
 *From the second time on, first:* The table is red again. “Look first,” says Landlady Rong. “They have put money on it at table four.”
 
-*And at the end, by the day:* She wipes it. At table four somebody pays somebody else. / “I could have told you that,” says a man with a mule whip. He had said something else. / She wipes it, and shakes the cloth out of the window. Most of it comes in again by the door.
+*And at the end, by the day:* You wring out the cloth. At table four somebody pays somebody else. / “I could have told you that,” says a man with a mule whip. He had said something else. / She shakes the cloth out on the other side of the street. Most of it is back before she is.
 
 ### Gate Captain Gou
 
@@ -1766,19 +1776,15 @@ He is sixty. The name has stuck.
 
 **What the animal will not have** (04:00 to 09:00, once a day)
 
-Before the sun is up they stand there in a row and wait to be loaded, and one of them has something against it. “You will not find out by looking at his face,” says Stable Boy Gan. “He has got the same face as yesterday. Look at the rest.”
+Before the sun is up they stand there in a row and wait to be loaded, and one of them has something against it. That one is yours. “You will not find out what by looking at his face,” says Stable Boy Gan. “He has got the same face as yesterday. Look at the rest.”
 
-What is it that he does not want? (2 tries, another answer each day)
-   - **Something heavy on the left:** He is resting his left hind foot on its tip, like somebody waiting for a ferry.
-   - **The strap:** He has blown himself up. He will hold his breath until you have tightened it, and then let it go.
-   - **Whoever is next to him:** He has turned his whole behind to the mule next door. The mule next door is smiling.
-   - **Anything that rattles:** His ears are pointing at two different things. One of them is the pots.
-   - **Your hat:** There is nothing wrong with him at all. He is only looking a little above your eyes.
-   - *If it goes wrong:* He has put his foot on yours. He is not being unkind. He is leaving it there until you have thought it over.
+He has blown himself up like a frog, and will hold his breath for as long as he can. He is resting his left hind foot on its tip. One ear is pointing at the pots. How do you load him?
+   - *The answer:* the blanket, without a crease, pull the strap tight, look at the sky until he breathes out, pull the strap tight, the salt, on the right, the flour, on the left, the pots, with straw between them.
+   - *If it goes wrong:* He has put his foot on yours. He is not being unkind. He is leaving it there until you have thought it over. Then he shakes, once, and everything is lying in the sand. From the beginning.
 
 *At the end:* They go off in a long line, and for a while one can hear the bells. “The camel from last year,” says Stable Boy Gan, “did not want to go away from here. I wrote it down for him. They have left him with me.”
 
-*From the second time on, first:* They are standing there already in the dark. “One of them has something against today,” says Stable Boy Gan. “Look at the rest of him.”
+*From the second time on, first:* They are standing there already in the dark. “He has asked for you,” says Stable Boy Gan. “He would not blow himself up like that for just anybody.”
 
 *And at the end, by the day:* They go off in a long line. Gan waves until the last one is round the corner. / Gan writes it on the strap. That side of the strap is full, and he turns it over. / The driver says that he could have told you that. The animal looks at the driver.
 
@@ -1808,20 +1814,19 @@ She keeps the teahouse. It is the only house in Reedmoor in which nothing drips.
 
 **Somebody is out there** (17:00 to 00:00, once a day)
 
-On most evenings somebody walks past the house three times, because they cannot see it. “I put a lamp out,” says Mother Pu, “and they take it for one of the other lights and walk away from it. One has to make a noise that nobody makes in the marsh. I have a saucepan.”
+On most evenings somebody walks past the house three times, because they cannot see it. “I put a lamp out,” says Mother Pu, “and they take it for one of the other lights and walk away from it. One has to make a noise that nobody makes in the marsh. I have a saucepan. You have the legs.”
 
-Listen first. What is it that is going past? (2 tries, another answer each day)
-   - **Somebody who is lost:** Two steps, a stop, one step. Somebody is asking the ground each time.
-   - **A buffalo:** Four steps, all of them sure. Now and then something is torn off and chewed.
-   - **A heron:** One step. Then nothing for so long that you have forgotten it. Then one step.
-   - **The neighbour, coming home:** They are singing, very low, always the same two lines. They are not lost. They only do not want to startle anybody.
-   - *If it goes wrong:* You beat the saucepan for that? It stops. Then it goes on, a little faster, and away from the house.
+Beat it at the door, then out at the first jetty, and wait there. Whoever comes, you bring back by the straight way. In the fog every other way is a wet one.
+   - Bong. Out there the steps stop. You can hear somebody thinking.
+   - Bong. Bong. Then there is a hand, and behind it somebody. They take hold of the saucepan, not of you. The saucepan they have heard of.
+   - The door stands open, and yellow comes out of it. “Boots there, cloak there,” says Mother Pu.
+   - *If it goes wrong:* You have come away from the straight way, and there is water in your boot. Behind you somebody says “hello?” to quite another light. You beat the saucepan until you have both found the door. Now again.
 
-*At the end:* Whoever was lost sits by the stove and holds the cup in both hands. Whoever was not has been left in peace. Mother Pu hangs the saucepan back on its nail. It has got a great many dents, and she knows some of them by name.
+*At the end:* Whoever it was sits by the stove and holds the cup in both hands. They had been past the house three times. Mother Pu hangs the saucepan back on its nail. It has got a great many dents, and she knows some of them by name.
 
-*From the second time on, first:* “There,” says Mother Pu, and lifts the saucepan off its nail. “Listen first.”
+*From the second time on, first:* “There,” says Mother Pu, and lifts the saucepan off its nail. Two steps, a stop, one step. Somebody is asking the ground each time.
 
-*And at the end, by the day:* She hangs up the saucepan, and then stands at the door a little longer, with her head on one side. / There is a new dent in the saucepan. She says that that was the cat. / Somebody does knock, later, very low down. It is a toad. Mother Pu lets him sit by the door.
+*And at the end, by the day:* She hangs up the saucepan, and then stands at the door a little longer, with her head on one side. / There is a new dent in the saucepan. She says that that was the cat. / Later somebody else knocks, very low down. It is a toad. Mother Pu lets him sit by the door.
 
 ### Watchman Lei
 
@@ -2018,24 +2023,26 @@ In Scorched Ember Wastes.
 He reads the slag as other people read tea leaves. It is hotter. *05:00 to 20:00.*
 
 - *First:* When it is as white as milk you are too late. When it is as yellow as butter you are too early. I have not had either milk or butter for nine years. I have to go by memory.
-- *After “Between butter and milk”:* You called it, and you were right, and I have told nobody, because I was just about to call it as well.
+- *After “Between butter and milk”:* You were in front of it all the way down. My last one was in front of it as well, until he looked round. He makes buckets now, in Cinderforge.
 
 **Between butter and milk** (06:00 to 20:00, once a day)
 
-Through a hole as big as a coin you can see into it. “Now I look,” says Smelter Kuai, “and then I say. And then forty hundredweight comes out of there, whether I was right or not.” He steps aside. He has given you his piece of blue glass.
+Through a hole as big as a coin you can see into it. “Now I look,” says Smelter Kuai, “and then I say. And then forty hundredweight comes out of there, whether I was right or not.” He gives you his piece of blue glass, and an iron bar. “And somebody has to be in front of it.”
 
-What do you say? (1 try, another answer each day)
-   - **“More coal.”:** It is as yellow as butter, and lies there flat. On top swims a skin with cracks in it.
-   - **“Wait until it has stopped talking.”:** It is the right colour. But it is bubbling, and each bubble says “but”.
-   - **“Now!”:** It has gone still. It is not yellow any more, and it is not white yet. You can see the blue glass reflected in it, and behind it, very small, yourself.
-   - **“Less air, quickly!”:** It is as white as milk, and at the edge the bricks are beginning to shine as well.
-   - *If it goes wrong:* It comes out, and it is not good. It is not bad, either. It is going to be a great many buckets. “I have made whole harbours full of buckets,” says Smelter Kuai.
+1. Look through the hole, until it is right.
+   - It is as yellow as butter, with a skin on it. It bubbles, and each bubble says “but”. Then it goes still. You can see the blue glass in it, and behind it, very small, yourself. “Now!” you both say.
+2. Knock out the plug, and then along the channel, and open each mould before it gets there. (within 60 seconds)
+   - It comes. It does not look like something hot. It looks like something that wants to get out.
+   - The gate goes up, and it turns in as if it lived there.
+   - Your eyebrows smell of something.
+   - The last one. It fills to the edge, stands a little higher than the edge, and thinks better of it.
+   - *If it goes wrong:* You stood there and looked at it. Everybody does, once. It has gone dark in the channel, and that is buckets. “I have made whole harbours full of buckets,” says Smelter Kuai. They break it out, and heat it up again.
 
-*At the end:* He pulls out the plug, and it comes. It lights up all of you from below. Everybody’s face looks as it must have looked when they were six. “So,” says Smelter Kuai, when it has got dark again.
+*At the end:* It stands in the moulds, and lights up all of you from below. Everybody’s face looks as it must have looked when they were six. “So,” says Smelter Kuai, when it has got dark again.
 
-*From the second time on, first:* “Look,” says Smelter Kuai, and gives you the blue glass. “And then say it out loud, so that I have to do it.”
+*From the second time on, first:* “Look,” says Smelter Kuai, and gives you the blue glass. The bar is leaning there already. “And then do not stand about.”
 
-*And at the end, by the day:* It runs out, and lights all of you up from below. Somebody has laid potatoes along the edge. / It comes, and goes dark slowly, from the rim inwards. Kuai wipes the glass and puts it back in his hat. / “Buckets,” says Kuai afterwards. “But good buckets.”
+*And at the end, by the day:* Somebody has laid potatoes along the edge of the channel. You get the one that has only burnt on one side. / It goes dark slowly, from the rim inwards. Kuai wipes the glass and puts it back in his hat. / “Buckets,” says Kuai afterwards. “But good buckets.”
 
 *Gives:* a lesson in forging.
 
@@ -2575,19 +2582,23 @@ He knows everybody’s camel. He is not so good with the people.
 
 In the evening they come in between the palms, and he counts them. “Sixteen went out,” says Gatekeeper Hu Tuo. “I have counted seventeen. That happens. Sometimes one joins on, for the company. Go along the row and tell me which of them is not ours.”
 
-Which of them has only joined on? (2 tries, another answer each day)
+1. Which of them has only joined on? (2 tries, another answer each day)
    - **The one with the clean feet:** All the others are white with salt up to the knee. She has come from somewhere where there is grass.
    - **The one without a mark:** The rest have a palm tree on their necks. He has got nothing on his but an expression.
    - **The one right at the back:** She keeps one step further away than one keeps. When the others stop she stops as well, half a moment too late, and looks at the sky.
    - **The one who is not thirsty:** Everybody is pushing at the trough. He is standing beside it like somebody at a party who does not drink.
    - **The one who lets the others go first:** She lets everybody go in ahead of her, one after another, and bends her neck. No camel does that. Not of ours.
    - *If it goes wrong:* “That is Mother-of-Dates!” says Gatekeeper Hu Tuo. He is shocked. He apologises to her for you.
+2. A guest does not push in at the trough. Take a bucket out to the last palm, set it down, step away, and look at something else.
+   - You set it down. Somebody is looking a little past you, with great care.
+   - You look at the sunset. Behind you nothing happens, and nothing happens, and then there is a long, long slurp.
+   - *If it goes wrong:* You came running, and the bucket came clanking. The guest is standing out on the salt, and has never heard of buckets. You walk back, and let a little time go by.
 
 *At the end:* Whoever comes in between the palms is a guest, and may stay. In the morning there are sixteen again, and a date stone is lying on the gatekeeper’s chair, sucked clean. He has got a whole bowl full of them.
 
 *From the second time on, first:* “Sixteen went out,” says Gatekeeper Hu Tuo. “I have counted twice. It is seventeen.” He does not like to ask them himself.
 
-*And at the end, by the day:* “A guest, then,” says Hu Tuo, and puts down another bucket. / In the morning there are sixteen again, and one more date stone in the bowl. / Mother-of-Dates has made room at the trough. Hu Tuo tells everybody about it, all evening.
+*And at the end, by the day:* “A guest, then,” says Hu Tuo. He writes down sixteen. Guests are not put in the book. / In the morning there are sixteen again, and one more date stone in the bowl. / When you come back with the empty bucket, Mother-of-Dates has made room at the trough. Hu Tuo tells everybody about it, all evening.
 
 ### The two palms
 
@@ -2642,21 +2653,21 @@ He picks out the grains that are too proud to melt. *06:00 to 20:00.*
 
 **The proud ones** (07:00 to 19:00, once a day)
 
-There are five heaps of sand, and today one of them is no good. “If it goes in the pot like that, there is a fog in it,” says Sand Sifter Sai, “and it is a window in front of which it is always autumn.” He has looked at them for so long that he does not see anything any more.
+There are five heaps of sand, and in each of them there is something that is too proud to melt. “If that goes in the pot with the rest, there is a fog in it,” says Sand Sifter Sai, “and it is a window in front of which it is always autumn.” He has looked at them for so long that he does not see anything any more.
 
-Which heap does not go in? (2 tries, another answer each day)
-   - **The one that squeaks:** All good sand says something when one steps on it. This one squeaks, and at the end there is a crunch. That is shell.
-   - **The one that is cool:** It is noon, and it is cool in the middle. It is still damp in there, and will spit.
-   - **The one that clings:** You let it run through your fingers. It has run out, and your hand is still grey. Dust.
-   - **The one that glitters:** It is much the most beautiful. It winks at you with a thousand small yellow eyes. That is gold, and it will not melt with the others.
-   - **The one that says nothing:** You hold a shell to it, and then your ear. The others rustle. This one has been in the fire once already. It has got nothing more to say.
-   - *If it goes wrong:* “That one was good,” he says. “I should not mind being that one.” He puts it back.
+All five through the sieve, slowly, with an ear to it. The good sand rustles. You are listening for whatever does not.
+   - Crunch. That is shell. It was a sea here once, and it has not got over it.
+   - It says nothing, and it is cool. It is still damp in the middle. You spread it out in the sun, and it begins to rustle.
+   - It has all run through, and the sieve is still grey. Dust. You blow, and shut your eyes a little too late.
+   - It winks at you with small yellow eyes. Gold. You pick it out grain by grain. It would not melt with the others.
+   - Tick. A bead of old glass. It has been in the fire once already, and has nothing more to learn there. Sai puts it in his pocket.
+   - *If it goes wrong:* You were in a hurry, and it went over the rim, the good and the proud together, and the wind has taken the rest. Sai sweeps up what there is. “It was lovely sand,” he says to the broom. Again, from the first heap.
 
-*At the end:* The other four go in. When they open the furnace in the evening, something hangs on the pipe that is as clear as a held breath. Sand Sifter Sai is standing at the very back. “Those were mine,” he says, to nobody in particular.
+*At the end:* When they open the furnace in the evening, something hangs on the pipe that is as clear as a held breath. Sai is standing at the very back. “Those were mine,” he says, to nobody in particular.
 
 *From the second time on, first:* Five heaps again. “I have been looking since it got light,” says Sand Sifter Sai. “They have all begun to look like sand.”
 
-*And at the end, by the day:* Four go in. Sai sweeps the place where the fifth lay, and finds a bit of beetle. / What they blow from it is a little green at the edge. The master holds it to the sun, and does not say anything bad. / “Did you see that?” says Sai. He means the moment when it is round. He asks it every time, and goes red.
+*And at the end, by the day:* It goes in, all of it. Sai sweeps the place where it lay, and finds a bit of beetle. / What they blow from it is a little green at the edge. The master holds it to the sun, and does not say anything bad. / “Did you see that?” says Sai. He means the moment when it is round. He asks it every time, and goes red.
 
 ### A window with no house
 
@@ -2904,8 +2915,25 @@ She sells the crumbs. The big pieces go to people who do not look at them. *07:0
 
 - *First:* Hold it up. You see the line in it? That is a day. I do not know which. The sea was rough, and it has remembered it.
 - *After 2 days of speaking with Jade Cutter Mrs Yan:* Crumbs again? Good. I have put the best of them on the left, and I have told nobody.
+- *After “Wet, everything is jade”:* Somebody wanted to know why mine do not shine like the ones in the harbour. I gave him a cup of water, and let him dip them in himself.
 
 *Opens:* a counter with Spirit Jade.
+
+**Wet, everything is jade** (08:00 to 16:00, once a day)
+
+Mrs Yan has washed the crumbs, and they lie in the tray and shine, every one of them. “Wet, everything is jade,” she says. “There are people who sell them wet. Take them out to the edge for me, and let the wind have them. Then we shall see.”
+
+Out to the edge with the tray, wait until they are dry, and back to the counter. They are light, and they hop.
+   - You set it down where the shelf ends. After that there are only gulls, and you see their backs.
+   - You wait out of the wind. One after another they go out, like windows in the evening. A few stay lit. Those had it inside.
+   - She goes through them with one finger, and does not need to look for long.
+   - *If it goes wrong:* You hurried, and one has hopped over the rim. You listen. For a long time there is nothing, and then a very small “plip”. “That was the best one,” says Mrs Yan at her counter. It always is. She washes the rest again.
+
+*At the end:* Those that still shine go on the left. The others go on the path, with all the rest of them, for as long as there have been cutters here. It is the finest path on the coast. People walk along it and look at the sea.
+
+*From the second time on, first:* The tray is standing there, dripping. “They all look lovely again,” says Mrs Yan. “Take them out, and let us have the truth.”
+
+*And at the end, by the day:* Fewer than yesterday. “It was a vain lot,” says Mrs Yan, and sweeps the dull ones out on to the path. / One goes dull, and then, on the counter, shines again. She looks at it for a long time, and puts it in the middle. / She gives you a dull one to hold up. In it there is a line, as thin as a hair. “That was a day as well,” she says.
 
 ### The stone shelf
 
@@ -3347,25 +3375,31 @@ In the Thousand Isles.
 He can tell from a hole what went out through it. *05:00 to 21:00.*
 
 - *First:* This one was in a hurry. This one was sorry. And this is my wife, with the scissors, because I was late.
-- *After “What went out through it”:* I have left that one open, since you told me what it was. It has got a right to it. We catch hardly any less.
+- *After “What went out through it”:* One of your knots is crooked. I have left it. They come up to it, look at it, and turn round. We catch hardly any less.
 
 **What went out through it** (06:00 to 20:00, once a day)
 
 “Before one shuts a hole one ought to know whose it was,” says Net Father Ou. He holds the net up against the sky, and there it is. “If it was a shark, then thicker twine. If it was the rock, then a thicker captain. Look at the ends.”
 
-Who was that? (2 tries, another answer each day)
+1. Who was that? (2 tries, another answer each day)
    - **A shark:** It is a clean half moon, as if from a biscuit. All the ends are of the same length.
    - **A rock:** A long tear, and the ends are frayed, and on one there is a little green slime. It did not want to be anywhere. It was there already.
    - **A turtle:** Two holes next to each other, and between them the twine has been pushed apart, not torn. Somebody was in there for a while, and then thought of using their elbows.
    - **Crabs:** It is not one hole, it is thirty, all of them small and neat, and all round where the bait was hanging.
    - **Somebody with a knife:** It has been cut, twelve meshes, from the inside to the outside. At the last a little hair is still hanging, long and quite green.
    - *If it goes wrong:* “He would have been insulted,” says Net Father Ou. “He would have made a much better one.”
+2. Then shut it. Once round, from one sound mesh to the next, and never pull.
+   - Over, under, through. He holds his thumb where yours ought to be.
+   - It looks like a mesh. It looks like a mesh made by somebody on a horse, but it is one.
+   - His wife goes by with the washing, looks, and says “hm”. He says that that is high praise.
+   - The last one meets the first. That is the moment at which one finds out.
+   - *If it goes wrong:* You were in a hurry, and pulled. The whole net has drawn itself together like the mouth of an aunt. “She will let go again,” says Net Father Ou. “They do, if one waits.” He picks it open, and you begin at the first knot.
 
-*At the end:* He threads the needle and starts at the edge. “In my whole life,” says Net Father Ou, “I have never caught anything that was half as interesting as what got away.” He ties the last knot, bites it off, and looks a little sorry.
+*At the end:* He bites off the twine, and goes over it with his thumb. “In my whole life,” says Net Father Ou, “I have never caught anything that was half as interesting as what got away.” Now it is shut, and he looks a little sorry.
 
 *From the second time on, first:* Net Father Ou is holding it up against the sky. “That one is fresh,” he says. “Whose is it?”
 
-*And at the end, by the day:* He mends it, and tells you about one that was as long as the boat. His wife, indoors, says “shorter”. / He mends it with red twine, because the brown is under the cat. / He has you tie the last knot. He looks at it, and ties another over it.
+*And at the end, by the day:* He tells you about one that was as long as the boat. His wife, indoors, says “shorter”. / It is shut, and it is red. The brown twine was under the cat. / He looks at your last knot for a while, and ties another over it.
 
 ### Nets, hung up to dry
 
@@ -3947,17 +3981,18 @@ He cuts reeds and asks the frogs’ pardon. *05:00 to 18:00.*
 
 **When they stop** (06:00 to 17:00, once a day)
 
-Four hundred frogs are singing, and you are to cut reeds. “You need not look round,” says Reed Uncle Sang. “They do that for us. Only when they are quiet. And sometimes one of them gets it wrong. Then you must know why they have stopped.” He gives you the sickle, and takes hold of your belt.
+Four hundred frogs are singing, and you are to cut reeds. “You need not look round,” says Reed Uncle Sang. “They do that for us. When they are quiet, you are quiet. You do not ask why. Whoever wanted to know why is not here any more.” He gives you the sickle, and takes hold of your belt.
 
-They have stopped. Why? (1 try, another answer each day)
-   - **A heron: go on cutting:** They have stopped on the left side only. On the right they sing as before. There is something thin standing there, on one leg.
-   - **Rain: get your hat:** They have not stopped at all, they have only changed the tune. They are singing it lower now, and far more of them. Your neck feels damp.
-   - **Out of the water, quickly:** It is quiet, all at once, on every side, and the reeds are moving where there is no wind. They are moving in a line.
-   - **You: stand still for a moment:** They stopped when you slipped. One of them says “rek?” It is a question.
-   - **Only a cloud:** It has got dark, and then light. The first ones are already starting again.
-   - *If it goes wrong:* He has pulled you out by the belt, and you are both lying on the bank. It was that after all, or it was not. “Better lie here once too often,” says Reed Uncle Sang.
+1. Cut along the edge, and do not splash about. They can put up with a sickle. They cannot put up with a hurry.
+   - Low down, and towards you. The first bundle leans against your leg like a tired child.
+   - One of them is sitting on the stalk that you wanted. You take the one beside it.
+   - Somewhere in front of you one voice drops out. Then ten.
+   - *If it goes wrong:* You ran, and it splashed, and four hundred frogs have shut their mouths. “That was you,” says Reed Uncle Sang. He begs their pardon, and it takes a long time. From the first bundle.
+2. Now they have all stopped, on every side. Go and stand by the old post, and do not move until they begin again.
+   - The reeds move where there is no wind. They move in a line, past you, and on. The hand in your belt has got very tight. Then somewhere one of them says “rek?”
+   - *If it goes wrong:* You have moved, and the reeds have stopped moving. That is worse. He has pulled you out by the belt, and you are both lying on the bank. After a time he says, “Now again. As if you were the post.”
 
-*At the end:* They begin again, one, then ten, then all of them. Your neck gets warm again. Reed Uncle Sang lets go of your belt. “Three more bundles,” he says, and then, to the water, “excuse us.”
+*At the end:* They begin again, one, then ten, then all of them. Reed Uncle Sang lets go of your belt. “Three more bundles,” he says, and then, to the water, “excuse us.”
 
 *From the second time on, first:* They are singing. “Good,” says Reed Uncle Sang, and takes hold of your belt.
 
