@@ -24,3 +24,7 @@ Still holds: new words stay drafts until read; no deploy; no Meshy; no Unity; th
 
 - Ember Wastes and Red Dust are written too, and other places are begun before Willow Staff Hall was played: "finish everything".
 - Sect buildings are made by sects.md's own numbers, without a yes for each sect. Nothing stands in the world yet.
+
+## Paused at 05:05 (EST), to leave the five-hour limit to the overhaul
+
+The limit went from 28% to 70% in half an hour with fifteen helpers; it starts anew at 12:40 UTC (07:40 EST). Then go on with six or seven at a time, and look at the limit every half hour. Paused, with their work so far on disk, unfinished: Azure and Willowmere's words, sects' words, towns and buildings that answer, Red Dust to Thousand Isles' words, the layout tool's second part, the places layer's second part (craft pages, `own`, sect asks), Blender north, south, sects A, sects B, the cold review of the Unity code.
