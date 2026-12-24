@@ -246,7 +246,7 @@ namespace AscendantDao.Game
                     // The walker goes in a straight line, so a fence or a canal can stop it short (firstBowl: 11.4 m off): set it down beside them and step up again.
                     if (Flat(crowd.Where(by) - w.transform.position).magnitude > 2.2f) { yield return Near(crowd.Where(by) + Vector3.right * 1.4f, 0f); yield return Up(() => crowd.Where(by), 1.6f, 15f); }
                     yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
-                    yield return Until(() => f.Spoke.Length > 0, 4f); // the land's first talk can wait on the engine: give the words time, and say how long they took
+                    yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); if (near && f.PageOpen) { yield return new WaitForSeconds(1f); how[0] = "spoke with somebody of the town, who opened a page"; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); yield break; } // the land's first talk can wait on the engine: give the words time, and say how long they took
                     how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : " (no words: near " + f.Near_ + ", says " + f.Says + ", an act speaking " + (Acts.Here != null && Acts.Here.Says) + ", a hunt speaking " + (Hunts.Here != null && Hunts.Here.Says) + ", menu " + k.Hud.MenuOpen + Why(crowd, by) + ")") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;

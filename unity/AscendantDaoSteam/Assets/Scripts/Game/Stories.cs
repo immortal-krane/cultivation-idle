@@ -174,7 +174,7 @@ namespace AscendantDao.Game
                 if (b.spoke.Length > 0)
                 {
                     string near = folk.Near_.Length > 0 ? folk.Near_ : lastNear; bool them = b.spoke == "towns" ? near.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : near == b.spoke;
-                    bool page = b.spoke.StartsWith("cast|", StringComparison.Ordinal) && folk.PageOpen; // a named person answers with a page, not a line
+                    bool page = (b.spoke == "towns" || b.spoke.StartsWith("cast|", StringComparison.Ordinal)) && folk.PageOpen; // a named person answers with a page, not a line, and so does whoever keeps a stall, a gate or an inn
                     if (!them || folk.Spoke.Length == 0 && !page) continue;
                     Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
                 }
