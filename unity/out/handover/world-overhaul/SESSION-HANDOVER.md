@@ -1,5 +1,8 @@
 # Session handover
 
+## Part B3a (2026-12-24, session lands-13-16, Claude Opus 5.6): five more lands and their insides, packed and checked
+Venom, Mirage, Thousand Isles, Ember, Red Dust again. Pack of 04:33, kept as `unity/Builds/World-b3a`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed.
+
 ## Part B2 (2026-12-24, session lands-13-16, Claude Opus 5.6): five early lands and their insides, packed and checked. B3a is built, not packed
 Azure Foothills, Willowmere, Blackwind Marsh, Frostpeak and Kunlun with their insides, and land on to the horizon past the north and west edges. Pack of 21:56 on the 23rd (4,399 MB, 0 errors, whole), kept as `unity/Builds/World-b2`. Nothing found stops one playing, so it was not packed again. Checks: `TEST-RESULTS.md`; what is open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed. Frame times are not measured yet: with B3a's (`b3a/frames.sh`).
 

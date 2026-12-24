@@ -2,6 +2,16 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-24, part B3a, five more lands, run b3a, pack of 04:33 (Claude Opus 5.6)
+Venom Jungle, Mirage Sands, Thousand Isles, Ember Wastes and Red Dust built again with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3a/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** the Mother Tree's hall and three flights, the Sun Pagoda, the Pearl Palace, the pirate hulk, the lake and peak pagodas, the Furnace Palace, all six Cinder Gates, the inns, the houses of Mirage, the Isles and Red Dust: all pass. The three ward bell towers pass now. The Mother Tree's four small rooms were not walked (the test refused them by a rule of its own); the editor walked all six places there. The divers' house was not reached: that run began in the water.
+- One cottage in the Isles failed "shut at 23:00": somebody stood by its door, which waits for people by design.
+- **Mines and caves:** 15 places, 1 called wrong: at the Buried Court the test set the player into the wall behind the clerk. The court is sound; the test is mended.
+- **Fights** 27 pass, one picture called "22% in view": the serpent is plainly to be seen beside a bush. **People** 136 of 136. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Stories:** Venom 19, Mirage 21, Isles 18, Ember 21, Red Dust 12, none wrong. 0 exceptions.
+- **Seen by me:** 130 pictures of rooms, 158 views, 53 of people, 70 of mines, on sheets. **Seen by a sub-agent:** nine sheets and 76 pictures at full size, 12 findings. One can stop play for a moment: an open door leaf hides the player in small houses. Mended for the next pack.
+- **Not checked:** frame times (they come with the last pack's, all four packs by turns). Sounds. Nothing played by hand.
+
 ## 2026-12-24, part B2, five early lands, run b2, pack of 21:56 on the 23rd (Claude Opus 5.6)
 Azure, Willowmere, Blackwind, Frostpeak and Kunlun built again with their insides, all lands joined. Pushed, not deployed. Results in `unity/out/overhaul/b2/`, notes in its `findings.md`.
 - **The new insides, walked in the game:** all pass but two. The three ward bell towers stop the walker 0.5 m short, at the clerk's stool. Riding up to the cloud pagoda's door stops 5.1 m short.

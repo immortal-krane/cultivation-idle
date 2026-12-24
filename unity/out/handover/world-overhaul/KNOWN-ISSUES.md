@@ -2,6 +2,18 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part B3a (2026-12-24, run b3a, pack of 04:33)
+**Closed by this pack:** one can enter the Mother Tree, the Sun Pagoda, the Pearl Palace, the pirate hulk, the Furnace Palace, the Cinder Gates and the Buried Court; the tall dust houses' stairs can be climbed; the clerk in the ward bell towers can be reached.
+**Open:**
+- An open door leaf hides the player in long houses, cottages and other small houses, in every land. Mended in the code (`DoorLeaves.cs`), in the last pack.
+- In tall houses, granaries and perch houses the camera is so near by the stove that the player is not drawn for a moment.
+- The divers' drying house in the Isles (8705 E, 2580 S) stands in water with no way to it on foot; one swims or flies.
+- One bed upstairs in the house type `resCommonG` cannot be reached, in every land that has it.
+- Saw-toothed banks where levelled ground drops away: the east pagoda in the Isles, the jungle road over the beach, below the houses by Ember's bridge.
+- Ember, a lava fall on the west slope (`needles5`): its picture is smeared into zigzags.
+- The Buried Court: broken columns stand against the two stone lions.
+- Small: blank name boards on the Pearl Palace and the jungle sect hall; pier posts look like glass under water; brick edges glow at dusk; a found place's title lies across the player's head.
+
 ## Part B2 (2026-12-24, run b2, pack of 21:56 on the 23rd)
 **Closed by this pack:** one can enter Cloudrest's towers, the Blood Moon halls, both mills, the pagodas, stilt houses and granaries; the mill's wheel stands in the water; the world goes on past its north and west edges; weather no longer travels along on a jump; fair-day clouds are not dark any more.
 **Open:**
