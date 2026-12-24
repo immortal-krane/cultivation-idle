@@ -52,7 +52,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | third draft, cleared by cleanup-1-4; pack only |
 | `cavern-time.patch` | The caves check does not see a hold-up as a cavern comes in | cleared by cleanup-1-4; alone or with `ore-in-the-rock`; pack only |
 | `blade-line.patch` | The ink beside a thin drawn sword is in dashes | **tried and not good, do not use** |
-| `blade-bare.patch` | The same: no ink line while the blade is that thin | waits for its review; for C1 if cleared in time, pack only |
+| `blade-bare.patch` | The same: no ink line while the blade is that thin | cleared by cleanup-1-4, for C1; pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
 | `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
@@ -1019,4 +1019,5 @@ The very first mine after a start takes longer, as the code itself is made ready
 **On paper** (`blade-bare.png`; columns B2, the 08:54 pack, this patch; then the same again for a blade lying across the view). The trial now holds the blade as in `way-back-0`, pointing mostly away, and shows dashes for both packs, as their pictures do. With the patch no dark point is left along the blade at 0, 24 and 32 degrees off edge-on. It leaves out the last smoothing of the picture and the sword's true light.
 
 **Needs a pack only.** Compiled in a private copy: 0 errors. Applies with `ore-in-the-rock` and `cavern-time`. **Not seen in the game.**
-**Look for, after the pack:** `gaits-*-way-back-0` to `-2` (one calm pale line, still easy to see on pale ground), `-7` and the flight pictures (as before); the line coming and going as the sword turns; the sword's shadow while it is thin; and a thin blade against far mist or sky, where the mist may lie over it.
+**Look for, after the pack:** `gaits-*-way-back-0` to `-2` (one calm pale line, still easy to see on pale ground), `-7` and the flight pictures (as before); the line coming and going as the sword turns; the sword's shadow while it is thin; and a thin blade against low mist at dawn, where it could be lost.
+**Cleared by cleanup-1-4, 24 December,** by reading only. If the line is seen to blink with the sword held still, let it come back only from about 2.8 points and go at 2.5.
