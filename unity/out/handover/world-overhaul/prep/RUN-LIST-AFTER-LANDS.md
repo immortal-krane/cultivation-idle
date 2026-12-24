@@ -34,7 +34,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
 | Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
-| Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **one mend before the merge** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
+| Doors first (`steam-doors`, `1407e6e4`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **not cleared: the elders' stories, and the check's save** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
 | Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
 | Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |
 | Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C2, only on a yes |
@@ -90,19 +90,20 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 8. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
 9. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
 
-## The doors (branch `steam-doors`, tip `7a4d11d2`)
+## The doors (branch `steam-doors`, tip `1407e6e4`)
 Read and tried on paper, 24 December. The merge is the owner's to allow. **`steam-lore` and `world-save` stay out.**
 
 **What clashes**
 - **Lines of code: nothing.** Git merges it into main (`714fe28c`) without a conflict, no uncommitted file here is touched by it, and it lies cleanly over the three movement drafts.
-- **What it does: one thing, to mend first.** 23 beats of the side stories begin when somebody of a town has said a word. Stallkeepers, guards, tea masters, hosts, scholars, merchants, monks and auctioneers now open a page instead, so with them no story begins. In `Stories.cs`, `Look`, a page counts as an answer only from a named person (`cast|`); it must count from `towns|` too. One line, on the doors branch.
-- **Two older checks.** `folk` walks up to whoever stands nearest the gate and wants a spoken word: at a guard or a stall it would say FAIL with nothing wrong. It should take a page as well. `stories` tries four people, and is right again once the line above is in.
+- **What it does: side stories that wait for a word. Half mended in `1407e6e4`, not cleared.** Townspeople are right now: a page of theirs counts as an answer (23 beats). **Elders are not** (I missed them the first time): from Qi Refining's sixth stage every elder of a sect opens a page too, and 15 beats wait on `elder|`. They never begin for whoever has got that far. In `Stories.cs`, `Look`, let any page count, `bool page = folk.PageOpen;`: `them` has already made sure whose it is.
+- **The checks cannot see it.** The save of `stories` and `folk` (`handover/folk/newborn.cjs`) is still a mortal, and pages open with Qi Refining, the sects' at its sixth stage. So there everybody still answers with a line, and `stories` would say PASS with either fault in. It needs a second run on a save with `realm: 1, stage: 7`, as the doors' own has, and a FAIL if no page ever opened in it. On that save `FolkTour`'s "has a word to say" for elders must take a page as well.
+- **`StoryTour` closing the page hides nothing:** PASS still asks that the beat itself showed, and a page without its beat says FAIL. One rare false FAIL: a named person nearer than the townsperson answers instead. The page's own "Close" is not pressed there.
 - **Later drafts.** `home-2-unity` must be cut again after it (C3). Fights 2 and life 4 and 5 touch none of its files.
 
 **Which pack: C1, as its last commit.** No land is built for it and the save keeps its shape (170 on both sides). If it is not allowed or not mended in time, C1 goes without it and it takes the next pack.
 
 **How to merge, once allowed** (the session that wrote it, nobody else working in those files, nothing staged)
-1. The mend and the `folk` check on the branch, and their page tests: `npm test -- src/steam/door src/steam/mapWords --maxWorkers=4`.
+1. The elders' mend and the second save on the branch, read again, and their page tests: `npm test -- src/steam/door src/steam/mapWords --maxWorkers=4`.
 2. `git merge --no-ff steam-doors` on main. It also brings plans, checked data for new places and Blender code for the soul sect; nothing of these reaches the pack.
 3. `node unity/tools/sync-shared.mjs --fresh`, which packs the new `engine.js`. Without it the doors do not open and the map has no filters. Then compile and pack.
 
@@ -111,7 +112,7 @@ Read and tried on paper, 24 December. The merge is the owner's to allow. **`stea
 **Checks**
 1. `python unity/out/handover/doors/doors-check.py --exe <the new pack> -shots`, about 4 minutes. It makes its own save. It covers a stall, a shop indoors, the teahouse, the request board, joining a sect and eleven own pages.
 2. That save opened by the website's code: `npm run crossplay`.
-3. `folk`, `stories`, `map`, `rooms`: these walk through what it changed.
+3. `folk`, `stories`, `map`, `rooms`: these walk through what it changed. `stories` and `folk` on both saves, the mortal and the one in Qi Refining.
 4. By hand, as no check covers it: the doctor, the auction, unions, merchants, festivals, the watch; the map's five filters, by keys 1 to 5 and on a controller; a story begun by talking to a guard.
 
 **What the owner has said** (`docs/world-plan/progress.md` there, and `Decisions.md`)
