@@ -18,5 +18,10 @@
  "townPinegate": {
   "voices": [{"of": "saw", "at": [6665.11, 2647.23], "hours": [6, 14.6]},
    {"of": "saw", "at": [6705.04, 2663.7], "hours": [14.6, 18]}]
+ },
+ "orderPlainCloud": {
+  "why": "one hall, and south of it eight courts that are only stakes with string to be tied between them",
+  "items": {"hmCloudHall#1": [0, 12, 180], "teaTable#1": [13, 10, 0], "landStake#1": [-16, 2, 0], "landStake#2": [-8, 2, 0], "landStake#3": [0, 2, 0], "landStake#4": [8, 2, 0], "landStake#5": [16, 2, 0], "landStake#6": [-16, -6, 0], "landStake#7": [-8, -6, 0], "landStake#8": [0, -6, 0], "landStake#9": [8, -6, 0], "landStake#10": [16, -6, 0], "landStake#11": [-16, -14, 0], "landStake#12": [-8, -14, 0], "landStake#13": [0, -14, 0], "landStake#14": [8, -14, 0], "landStake#15": [16, -14, 0]},
+  "marks": {"court1": {"at": [-12, -2], "reach": 2.4}, "court2": {"at": [-4, -2], "reach": 2.4}, "court3": {"at": [4, -2], "reach": 2.4}, "court4": {"at": [12, -2], "reach": 2.4}, "court5": {"at": [-12, -10], "reach": 2.4}, "court6": {"at": [-4, -10], "reach": 2.4}, "court7": {"at": [4, -10], "reach": 2.4}, "court8": {"at": [12, -10], "reach": 2.4}, "sit": {"at": [13, 7.6], "reach": 2.4, "leave": 6}, "empty": {"at": [13, 7.6], "reach": 2.4}}
  }
 }

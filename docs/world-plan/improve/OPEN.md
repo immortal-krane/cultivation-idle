@@ -19,7 +19,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - For the owner: 453’s race is decided by skill and choices, not steered; no pearl exists as an item; Shen Gui at the Great Lamp says "We have not finished asking".
 - Not goods in the game yet: driftwood, salt, shore weeds, amber, eels, goose eggs, flour.
 - People: each sect's shares of the day (`SectDay.cs`) are a reading of `sects.ts`, for the owner to look at; no loom out of doors and no movement for work on a boat.
-- Blender waits for the overhaul's word that its last pack is checked (24 Dec, 23:45). Then the models' helper runs `rest.sh` in the scratch folder, or by hand: `build.py -- --set` for `undergrounds` (the Sand Reader's three rooms; compare the other caverns), `underworks`, `dustthings`, `farthings`, `junglethings`; and somebody looks at `chalkLines`, `signHooks`, `hookWall`, `iceFall`, `brineTubPan` (MODELS.md).
+- Blender is done for now (25 Dec, 06:06): the five sets are built and looked at, near and far, and the Sand Reader’s three rooms from inside. None has been seen in Unity.
 - Southern Wilds: the oyster water is missing in the world; harbour day has no market of its own.
 - Chess (24 Dec): the engine and the table are written and joined (`BoardTable.cs`, `Folk.cs`), never seen in Unity. How strong the six are against a person nobody knows. Red Dust’s Ah Chang and Ah Duan could have a board too.
 - Two boats: Gong of the Isles gives one only to whoever has none, and makes any other better. My decision, for the owner to read.
@@ -32,4 +32,4 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 
 ## Found on 25 December
 
-- **The eighteen small orders have words and nowhere to stand.** The owner said yes to them on 24 December (`LORE-TO-READ.md`), the engine has their pages and 15 errands, and `sects.md` says roughly where each belongs. They are not among the 392 places. The client can show them now (`lore` in `CLIENT.md`). Still to do: 18 spots in the layout, with their marks. Of the Returning Lamp, whoever does not stand in the valley yet.
+- **The eighteen small orders have their spots now** (`shared/world/order-spots.json`, 25 Dec), with every step of their 15 errands, and so have the Returning Lamp’s people; on paper, not seen in Unity. They are not on the map, since a mark there needs words. Smaller than `sects.md` wished: White Reed 6 houses of 10, Winter Seal 3 of 11, Broken Oar 6 of 12, the others in LAYOUT-FIXES.md. Two Scales’ parcel “to the next land” ends at the last stretch of the road, because the game looks for an errand’s steps only in the land one is in. Stone Ox’s high farms are not built: the load goes from a barn in Hornfold. The Weeping Stele’s text (`lamp.stele`) has no place near it, and the sect’s history (`lamp.history`) has nobody who tells it, since Shen Gui stands there with other words.

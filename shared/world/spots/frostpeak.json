@@ -13305,6 +13305,470 @@
     "why": "it stands among the streets that are there",
     "m": 37
    }
+  },
+  "orderWinterSeal": {
+   "name": "Winter Seal Hermitage",
+   "status": "clean",
+   "shape": "yard",
+   "at": [592, 2744],
+   "reach": 34,
+   "needsReach": 34,
+   "slope": 0.01,
+   "falls": 7.6,
+   "wayIn": 275,
+   "near": "redSnow 441 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [594.98, 2741.52],
+      "radius": 6.8,
+      "level": 184.5,
+      "ease": 7.9,
+      "why": "a level floor at Winter Seal Hermitage"
+     },
+     {
+      "at": [600.26, 2742.21],
+      "radius": 7.5,
+      "level": 180.9,
+      "ease": 5.3,
+      "why": "a level floor at Winter Seal Hermitage"
+     },
+     {
+      "at": [591.17, 2752.68],
+      "radius": 7.5,
+      "level": 187.8,
+      "ease": 6.4,
+      "why": "a level floor at Winter Seal Hermitage"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderWinterSeal",
+      "name": "Winter Seal Hermitage",
+      "model": "hmFrostCottage",
+      "size": [9.4, 5.8, 7.1],
+      "near": [594.98, 2741.52],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 275,
+      "room": "main",
+      "about": [
+       {
+        "what": "campFire",
+        "at": [-2.4, 8.32],
+        "turn": 0
+       },
+       {
+        "what": "woodPile",
+        "at": [-4.4, 4.9],
+        "turn": 0
+       }
+      ]
+     },
+     {
+      "id": "orderWinterSeal1",
+      "name": "the ice den",
+      "of": "orderWinterSeal",
+      "model": "iceDen",
+      "size": [13.0, 11.0, 6.6],
+      "near": [606.74, 2741.64],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 275
+     },
+     {
+      "id": "orderWinterSeal2",
+      "name": "the ice den",
+      "of": "orderWinterSeal",
+      "model": "iceDen",
+      "size": [13.0, 11.0, 6.6],
+      "near": [596.49, 2756.41],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 235
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderWinterSealLane",
+      "name": "the lane to Winter Seal Hermitage",
+      "kind": "lane",
+      "points": [
+       [611.0, 2705.0],
+       [611.8, 2712.1]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderWinterSealLane1",
+      "name": "the lane to Winter Seal Hermitage",
+      "kind": "lane",
+      "points": [
+       [596.0, 2570.0],
+       [598.0, 2570.0],
+       [590.0, 2578.0],
+       [586.0, 2578.0],
+       [582.0, 2582.0],
+       [582.0, 2586.0],
+       [590.0, 2594.0],
+       [570.0, 2614.0],
+       [578.0, 2622.0],
+       [574.0, 2626.0],
+       [570.0, 2626.0],
+       [570.0, 2634.0],
+       [566.0, 2638.0],
+       [566.0, 2642.0],
+       [570.0, 2642.0],
+       [574.0, 2646.0],
+       [570.0, 2650.0],
+       [570.0, 2662.0],
+       [566.0, 2662.0],
+       [562.0, 2666.0],
+       [562.0, 2674.0],
+       [570.0, 2682.0],
+       [574.0, 2682.0],
+       [578.0, 2686.0],
+       [582.0, 2686.0],
+       [590.0, 2678.0],
+       [598.0, 2686.0],
+       [602.0, 2686.0],
+       [606.0, 2690.0],
+       [606.0, 2694.0],
+       [614.0, 2702.0],
+       [612.0, 2704.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderWinterSealLane2",
+      "name": "the lane to Winter Seal Hermitage",
+      "kind": "lane",
+      "points": [
+       [592.0, 2559.0],
+       [594.0, 2563.0],
+       [598.0, 2564.0],
+       [596.0, 2570.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderWinterSealLane3",
+      "name": "the lane to Winter Seal Hermitage",
+      "kind": "lane",
+      "points": [
+       [558.0, 2532.0],
+       [560.0, 2535.0],
+       [559.0, 2545.0],
+       [568.0, 2553.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderWinterSealLane4",
+      "name": "the lane to Winter Seal Hermitage",
+      "kind": "lane",
+      "points": [
+       [554.0, 2498.0],
+       [558.0, 2502.0],
+       [557.0, 2531.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "climbs": [
+     {
+      "id": "orderWinterSealSteps1",
+      "name": "the steps to Winter Seal Hermitage",
+      "of": "orderWinterSeal",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [607.0, 2730.0],
+        "y": 180.0,
+        "facing": 337.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [608.21, 2727.09],
+        "y": 177.0,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [609.41, 2724.18],
+        "y": 177.0,
+        "facing": 337.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [609.41, 2721.03],
+        "y": 174.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [609.41, 2717.88],
+        "y": 174.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [610.62, 2714.97],
+        "y": 171.0,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [611.82, 2712.06],
+        "y": 171.0,
+        "facing": 337.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [606.66, 2730.83, 180.0],
+        "to": [607.34, 2729.17, 180.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [609.07, 2725.01, 177.0],
+        "to": [607.34, 2729.17, 180.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [609.07, 2725.01, 177.0],
+        "to": [609.76, 2723.35, 177.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [609.41, 2718.78, 174.0],
+        "to": [609.41, 2723.28, 177.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [609.41, 2718.78, 174.0],
+        "to": [609.41, 2716.98, 174.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [611.48, 2712.89, 171.0],
+        "to": [609.76, 2717.05, 174.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [611.48, 2712.89, 171.0],
+        "to": [612.17, 2711.23, 171.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "orderWinterSealSteps2",
+      "name": "the steps to Winter Seal Hermitage",
+      "of": "orderWinterSeal",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [592.0, 2559.0],
+        "y": 121.5,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStone20",
+        "at": [591.08, 2556.78],
+        "y": 119.5,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [590.16, 2554.57],
+        "y": 119.5,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [587.94, 2552.34],
+        "y": 116.5,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [585.71, 2550.11],
+        "y": 116.5,
+        "facing": 45.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [582.56, 2550.11],
+        "y": 113.5,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [579.41, 2550.11],
+        "y": 113.5,
+        "facing": 90.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [576.26, 2550.11],
+        "y": 110.5,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [573.11, 2550.11],
+        "y": 110.5,
+        "facing": 90.0
+       },
+       {
+        "model": "stepsStone10",
+        "at": [571.58, 2550.74],
+        "y": 109.5,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [570.06, 2551.37],
+        "y": 109.5,
+        "facing": 112.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [592.34, 2559.83, 121.5],
+        "to": [591.66, 2558.17, 121.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [590.51, 2555.4, 119.5],
+        "to": [591.66, 2558.17, 121.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [590.51, 2555.4, 119.5],
+        "to": [589.82, 2553.73, 119.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [586.34, 2550.75, 116.5],
+        "to": [589.53, 2553.93, 119.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [586.34, 2550.75, 116.5],
+        "to": [585.07, 2549.47, 116.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [580.31, 2550.11, 113.5],
+        "to": [584.81, 2550.11, 116.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [580.31, 2550.11, 113.5],
+        "to": [578.51, 2550.11, 113.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [574.01, 2550.11, 110.5],
+        "to": [578.51, 2550.11, 113.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [574.01, 2550.11, 110.5],
+        "to": [572.21, 2550.11, 110.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [570.89, 2551.03, 109.5],
+        "to": [572.28, 2550.46, 110.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [570.89, 2551.03, 109.5],
+        "to": [569.23, 2551.72, 109.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "frostpeak:orderWinterSeal",
+    "land": "frostpeak",
+    "rooms": {
+     "main": [594.98, 2741.52]
+    },
+    "people": [
+     {
+      "id": "winter",
+      "name": "Huo Mian",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [0, 24],
+        "at": [590.31, 2742.09],
+        "facing": 272,
+        "does": "sits"
+       }
+      ],
+      "lore": "order.winter"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "sit": {
+      "at": [586.7, 2747.2],
+      "reach": 2.4,
+      "leave": 12,
+      "facing": 181
+     },
+     "morning": {
+      "at": [586.7, 2747.2],
+      "reach": 2.4,
+      "wait": 5,
+      "facing": 181
+     }
+    },
+    "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "dry": 316,
+    "steps": 21.0,
+    "m": 394
+   }
   }
  }
 }

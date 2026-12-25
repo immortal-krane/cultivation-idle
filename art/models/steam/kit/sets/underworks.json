@@ -28,22 +28,22 @@
    512,
    512
   ],
-  "slag3f5566": [
-   512,
-   512,
-   512
-  ],
   "sheete2d8bf": [
-   1024,
    512,
-   512
-  ],
-  "slag4f6a80": [
-   1536,
    512,
    512
   ],
   "dustGrey": [
+   1024,
+   512,
+   512
+  ],
+  "slag3f5566": [
+   1536,
+   512,
+   512
+  ],
+  "slag4f6a80": [
    0,
    1024,
    512
@@ -108,37 +108,37 @@
    1536,
    256
   ],
-  "kitCloth6b5a47": [
+  "kitClothb9a988": [
    1536,
    1536,
    256
   ],
-  "kitCloth4b4d50": [
+  "timber8a6238Z": [
    1792,
    1536,
    256
   ],
-  "kitCloth5d6b4a": [
+  "kitCloth6b5a47": [
    0,
    1792,
    256
   ],
-  "kitClothb9a988": [
+  "kitCloth4b4d50": [
    256,
    1792,
    256
   ],
-  "pondWater": [
+  "kitCloth5d6b4a": [
    512,
    1792,
    128
   ],
-  "timbera8322aX": [
+  "pondWater": [
    640,
    1792,
    128
   ],
-  "timber8a6238Z": [
+  "timbera8322aX": [
    768,
    1792,
    128
@@ -153,27 +153,27 @@
    1792,
    128
   ],
-  "glassShine5f8296": [
+  "glassShine4f6a80": [
    1152,
    1792,
    128
   ],
-  "glassShine4f6a80": [
+  "glassShine5f8296": [
    1280,
    1792,
    128
   ],
-  "kitCloth8f4a3c": [
+  "lanternPaperf0c070": [
    1408,
    1792,
    128
   ],
-  "lanternPaperf0c070": [
+  "kitCloth3f5873": [
    1536,
    1792,
    128
   ],
-  "gongDull": [
+  "kitCloth8f4a3c": [
    1664,
    1792,
    128
@@ -183,42 +183,42 @@
    1792,
    128
   ],
-  "kitCloth3f5873": [
+  "lanternCap6f4827": [
    1920,
    1792,
    128
   ],
-  "lanternCap6f4827": [
+  "gongDull": [
    512,
    1920,
    128
   ],
-  "kitClothc9a24a": [
+  "lanternPaperCoalse0561c": [
    640,
    1920,
    128
   ],
-  "lanternPaperCoalse0561c": [
+  "timbera8855aX": [
    768,
    1920,
    128
   ],
-  "kitClothb03a34": [
+  "leekPale": [
    896,
    1920,
    128
   ],
-  "kitCloth3f6fa8": [
+  "kitClothc9a24a": [
    1024,
    1920,
    128
   ],
-  "timbera8855aX": [
+  "kitClothb03a34": [
    1152,
    1920,
    128
   ],
-  "leekPale": [
+  "kitCloth3f6fa8": [
    1280,
    1920,
    128
@@ -327,7 +327,7 @@
    "triangles": {
     "LOD0": 844,
     "LOD1": 96,
-    "LOD2": 84
+    "LOD2": 96
    },
    "sockets": {
     "doors": [],
@@ -362,7 +362,7 @@
     "mm_darkTimber_9a3a30": 12,
     "mm_darkTimber_a8322a": 12
    },
-   "bytes": 83236
+   "bytes": 83384
   },
   {
    "name": "doorElevenLocksOff",
@@ -374,7 +374,7 @@
    "triangles": {
     "LOD0": 844,
     "LOD1": 96,
-    "LOD2": 84
+    "LOD2": 96
    },
    "sockets": {
     "doors": [],
@@ -409,7 +409,7 @@
     "mm_darkTimber_9a3a30": 12,
     "mm_darkTimber_a8322a": 12
    },
-   "bytes": 84344
+   "bytes": 84492
   },
   {
    "name": "lanternRings",
@@ -420,8 +420,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 412,
-    "LOD1": 70,
-    "LOD2": 60
+    "LOD1": 218,
+    "LOD2": 180
    },
    "sockets": {
     "doors": [],
@@ -456,7 +456,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 39528
+   "bytes": 52276
   },
   {
    "name": "petitionTable",
@@ -467,8 +467,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 604,
-    "LOD1": 90,
-    "LOD2": 36
+    "LOD1": 194,
+    "LOD2": 100
    },
    "sockets": {
     "doors": [],
@@ -517,7 +517,7 @@
     "mm_darkTimber_a8855a": 7,
     "own_flame": 24
    },
-   "bytes": 55908
+   "bytes": 65436
   },
   {
    "name": "rushBeds",
@@ -528,8 +528,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1470,
-    "LOD1": 315,
-    "LOD2": 153
+    "LOD1": 372,
+    "LOD2": 210
    },
    "sockets": {
     "doors": [],
@@ -592,7 +592,7 @@
     "mm_canopyFabric_c9a24a": 16,
     "mm_darkTimber_6e5236": 24
    },
-   "bytes": 118076
+   "bytes": 124836
   },
   {
    "name": "tollBox",
@@ -603,8 +603,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 172,
-    "LOD1": 104,
-    "LOD2": 48
+    "LOD1": 116,
+    "LOD2": 104
    },
    "sockets": {
     "doors": [],
@@ -652,7 +652,7 @@
     "mm_darkTimber_6e5236": 6,
     "mm_darkTimber_a8322a": 6
    },
-   "bytes": 29548
+   "bytes": 34584
   },
   {
    "name": "scalesNineWeights",
@@ -663,8 +663,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1220,
-    "LOD1": 220,
-    "LOD2": 54
+    "LOD1": 296,
+    "LOD2": 228
    },
    "sockets": {
     "doors": [],
@@ -698,7 +698,7 @@
     "mm_darkTimber_6e5236": 26,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 74248
+   "bytes": 86808
   },
   {
    "name": "slagHeapWall",
@@ -709,8 +709,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1433,
-    "LOD1": 1220,
-    "LOD2": 482
+    "LOD1": 1410,
+    "LOD2": 708
    },
    "sockets": {
     "doors": [],
@@ -744,7 +744,7 @@
     "own_glass_4f6a80": 91,
     "own_glass_5f8296": 63
    },
-   "bytes": 244168
+   "bytes": 272716
   },
   {
    "name": "boatNoOarsBow",
@@ -755,8 +755,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 268,
-    "LOD1": 84,
-    "LOD2": 36
+    "LOD1": 132,
+    "LOD2": 100
    },
    "sockets": {
     "doors": [],
@@ -806,7 +806,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 35132
+   "bytes": 38884
   },
   {
    "name": "bunkThree",
@@ -817,8 +817,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 408,
-    "LOD1": 312,
-    "LOD2": 240
+    "LOD1": 360,
+    "LOD2": 344
    },
    "sockets": {
     "doors": [],
@@ -857,7 +857,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_8a6238": 36
    },
-   "bytes": 82256
+   "bytes": 92624
   },
   {
    "name": "lowOven",
@@ -868,8 +868,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 388,
-    "LOD1": 235,
-    "LOD2": 74
+    "LOD1": 259,
+    "LOD2": 192
    },
    "sockets": {
     "doors": [],
@@ -910,7 +910,7 @@
     "mm_darkTimber_6e5236": 6,
     "own_coals": 6
    },
-   "bytes": 29692
+   "bytes": 35952
   },
   {
    "name": "handPump",
@@ -921,8 +921,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 366,
-    "LOD1": 158,
-    "LOD2": 106
+    "LOD1": 241,
+    "LOD2": 143
    },
    "sockets": {
     "doors": [],
@@ -972,7 +972,7 @@
     "mm_darkTimber_a8855a": 16,
     "own_pondWater": 6
    },
-   "bytes": 42692
+   "bytes": 49044
   },
   {
    "name": "railTruck",
@@ -983,8 +983,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 868,
-    "LOD1": 380,
-    "LOD2": 160
+    "LOD1": 540,
+    "LOD2": 368
    },
    "sockets": {
     "doors": [],
@@ -1019,7 +1019,7 @@
     "mm_darkTimber_8a6238": 152,
     "mm_darkTimber_a8855a": 24
    },
-   "bytes": 96860
+   "bytes": 119808
   },
   {
    "name": "tunnelProp",
@@ -1030,8 +1030,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 332,
-    "LOD1": 96,
-    "LOD2": 72
+    "LOD1": 154,
+    "LOD2": 120
    },
    "sockets": {
     "doors": [],
@@ -1074,7 +1074,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 30
    },
-   "bytes": 43556
+   "bytes": 49056
   }
  ],
  "mmMaterials": [
@@ -1103,9 +1103,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 2.3,
-  "atlasBake": 3.9,
-  "export": 3.0
+  "build": 1.3,
+  "atlasBake": 2.3,
+  "export": 0.8
  },
  "sheet": "steamKit_underworks",
  "size": 2048

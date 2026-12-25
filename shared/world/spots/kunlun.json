@@ -5727,6 +5727,595 @@
     "why": "it stands among the streets that are there",
     "m": 8
    }
+  },
+  "orderCrookedPine": {
+   "name": "Crooked Pine Hermits",
+   "status": "clean",
+   "shape": "bent",
+   "at": [5060, 920],
+   "reach": 36,
+   "needsReach": 36,
+   "slope": 0.01,
+   "falls": 2.3,
+   "wayIn": 186,
+   "near": "westDoor 289 m",
+   "flags": [],
+   "unity": [
+    "marks with no thing to be at, set by the script: first, second"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [5044.27, 915.53],
+      "radius": 6.8,
+      "level": 187.8,
+      "ease": 3.0,
+      "why": "a level floor at Crooked Pine Hermits"
+     },
+     {
+      "at": [5060.9, 931.05],
+      "radius": 6.8,
+      "level": 187.2,
+      "ease": 3.7,
+      "why": "a level floor at Crooked Pine Hermits"
+     },
+     {
+      "at": [5059.35, 906.87],
+      "radius": 6.8,
+      "level": 187.1,
+      "ease": 4.1,
+      "why": "a level floor at Crooked Pine Hermits"
+     },
+     {
+      "at": [5061.93, 945.03],
+      "radius": 6.8,
+      "level": 185.5,
+      "ease": 3.0,
+      "why": "a level floor at Crooked Pine Hermits"
+     },
+     {
+      "at": [5046.88, 934.23],
+      "radius": 9.8,
+      "level": 187.5,
+      "ease": 6.0,
+      "why": "a level floor at Crooked Pine Hermits"
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderCrookedPineLane",
+      "name": "the lane to Crooked Pine Hermits",
+      "kind": "lane",
+      "points": [
+       [5240, 632],
+       [5236, 680],
+       [5208, 700],
+       [5148, 692],
+       [5112, 724],
+       [5044, 840],
+       [5044, 888]
+      ],
+      "why": "on foot from the nearest road, 727 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderCrookedPine",
+      "name": "Crooked Pine Hermits",
+      "model": "flatPineC",
+      "size": [15.0, 8.0, 1.4],
+      "near": [5046.88, 934.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 112.7
+     },
+     {
+      "id": "orderCrookedPine1",
+      "name": "a cottage",
+      "of": "orderCrookedPine",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5044.27, 915.53],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 89.7,
+      "room": "main"
+     },
+     {
+      "id": "orderCrookedPine2",
+      "name": "a cottage",
+      "of": "orderCrookedPine",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5060.9, 931.05],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 296.8,
+      "room": "house2"
+     },
+     {
+      "id": "orderCrookedPine3",
+      "name": "a cottage",
+      "of": "orderCrookedPine",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5059.19, 919.3],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 279.4,
+      "room": "house3"
+     },
+     {
+      "id": "orderCrookedPine4",
+      "name": "a cottage",
+      "of": "orderCrookedPine",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5059.35, 906.87],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 259.7,
+      "room": "house4"
+     },
+     {
+      "id": "orderCrookedPine5",
+      "name": "a cottage",
+      "of": "orderCrookedPine",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5061.93, 945.03],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 213.6,
+      "room": "house5"
+     }
+    ]
+   },
+   "run": {
+    "spot": "kunlun:orderCrookedPine",
+    "land": "kunlun",
+    "rooms": {
+     "main": [5044.27, 915.53],
+     "house2": [5060.9, 931.05],
+     "house3": [5059.19, 919.3],
+     "house4": [5059.35, 906.87],
+     "house5": [5061.93, 945.03]
+    },
+    "people": [
+     {
+      "id": "pine",
+      "name": "Cen Bufu",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [5, 21],
+        "at": [5055.66, 938.34],
+        "facing": 184,
+        "does": "stands"
+       },
+       {
+        "hours": [21, 5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.pine"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "first": {
+      "at": [5064.51, 907.22],
+      "reach": 1.8
+     },
+     "second": {
+      "at": [5037.49, 932.78],
+      "reach": 1.8
+     }
+    },
+    "crowd": [
+     {
+      "look": "oldWoman",
+      "hours": [5.5, 17.5],
+      "at": [5057.19, 931.22],
+      "facing": 333,
+      "does": "stands"
+     },
+     {
+      "look": "oldWoman",
+      "hours": [6.0, 18.3],
+      "at": [5052.44, 936.01],
+      "facing": 114,
+      "does": "stands"
+     },
+     {
+      "look": "monk",
+      "hours": [6.5, 19.1],
+      "at": [5059.91, 937.66],
+      "facing": 236,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [7.0, 19.9],
+      "at": [5054.06, 929.01],
+      "facing": 14,
+      "does": "sits"
+     },
+     {
+      "look": "scholar",
+      "hours": [7.5, 17.5],
+      "at": [5055.56, 905.18],
+      "facing": 246,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 728
+   }
+  },
+  "orderStoneOx": {
+   "name": "Stone Ox Hall",
+   "status": "clean",
+   "shape": "street",
+   "at": [5886, 918],
+   "reach": 42,
+   "needsReach": 42,
+   "slope": 0.03,
+   "falls": 3.8,
+   "wayIn": 249,
+   "near": "townHornfold 148 m, spot_kunlun_4 94 m",
+   "flags": [],
+   "unity": [
+    "marks with no thing to be at, set by the script: farms"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [5877.11, 904.6],
+      "radius": 4.0,
+      "level": 212.4,
+      "ease": 3.0,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5872.86, 915.28],
+      "radius": 6.3,
+      "level": 211.4,
+      "ease": 4.6,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5863.02, 911.47],
+      "radius": 6.3,
+      "level": 211.0,
+      "ease": 4.6,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5868.63, 899.91],
+      "radius": 6.3,
+      "level": 212.5,
+      "ease": 4.4,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5884.43, 919.99],
+      "radius": 7.3,
+      "level": 209.5,
+      "ease": 4.0,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5888.55, 907.16],
+      "radius": 8.1,
+      "level": 210.8,
+      "ease": 4.7,
+      "why": "a level floor at Stone Ox Hall"
+     },
+     {
+      "at": [5900.05, 918.97],
+      "radius": 10.2,
+      "level": 209.0,
+      "ease": 3.6,
+      "why": "a level floor at Stone Ox Hall"
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderStoneOxLane",
+      "name": "the lane to Stone Ox Hall",
+      "kind": "lane",
+      "points": [
+       [5778, 782],
+       [5778, 810],
+       [5826, 854],
+       [5798, 858],
+       [5814, 870],
+       [5802, 874],
+       [5842, 898]
+      ],
+      "why": "on foot from the nearest road, 464 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderStoneOx",
+      "name": "Stone Ox Hall",
+      "model": "hmKunlunHouseB",
+      "size": [10.4, 6.0, 4.4],
+      "near": [5884.43, 919.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 158.8,
+      "room": "main"
+     },
+     {
+      "id": "orderStoneOx1",
+      "name": "a house",
+      "of": "orderStoneOx",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [5872.86, 915.28],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 158.8,
+      "room": "house2",
+      "about": [
+       {
+        "what": "goodsCrates",
+        "at": [2.25, -5.27],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderStoneOx2",
+      "name": "a house",
+      "of": "orderStoneOx",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [5863.02, 911.47],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 158.8,
+      "room": "house3"
+     },
+     {
+      "id": "orderStoneOx3",
+      "name": "the long house",
+      "of": "orderStoneOx",
+      "model": "hmKunlunLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [5888.55, 907.16],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 338.8,
+      "room": "house4",
+      "about": [
+       {
+        "what": "waterTrough",
+        "at": [-9.99, -4.18],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderStoneOx4",
+      "name": "a shed",
+      "of": "orderStoneOx",
+      "model": "hmKunlunShed",
+      "size": [4.6, 3.0, 2.9],
+      "near": [5877.11, 904.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 338.8,
+      "about": [
+       {
+        "what": "handBoulder",
+        "at": [-1.16, -4.05],
+        "turn": 180.0
+       }
+      ]
+     },
+     {
+      "id": "orderStoneOx5",
+      "name": "a house",
+      "of": "orderStoneOx",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [5868.63, 899.91],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 338.8,
+      "room": "house5",
+      "about": [
+       {
+        "what": "handBoulder",
+        "at": [7.1, 1.77],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderStoneOx6",
+      "name": "the hall",
+      "of": "orderStoneOx",
+      "model": "hmKunlunHall",
+      "size": [16.0, 8.0, 7.3],
+      "near": [5900.05, 918.97],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 248.8,
+      "room": "house6"
+     },
+     {
+      "id": "orderStoneOx7",
+      "name": "the compound gate",
+      "of": "orderStoneOx",
+      "model": "compoundGate",
+      "size": [4.4, 4.0, 5.4],
+      "near": [5851.92, 900.3],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 248.8
+     }
+    ]
+   },
+   "run": {
+    "spot": "kunlun:orderStoneOx",
+    "land": "kunlun",
+    "rooms": {
+     "main": [5884.43, 919.99],
+     "house2": [5872.86, 915.28],
+     "house3": [5863.02, 911.47],
+     "house4": [5888.55, 907.16],
+     "house5": [5868.63, 899.91],
+     "house6": [5900.05, 918.97]
+    },
+    "people": [
+     {
+      "id": "ox",
+      "name": "Bian Daniang",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [4, 21],
+        "at": [5873.57, 919.66],
+        "facing": 339,
+        "does": "works"
+       },
+       {
+        "hours": [21, 4],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.ox"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "gate": {
+      "at": [5849.05, 899.62],
+      "reach": 4
+     },
+     "hall": {
+      "at": [5895.21, 917.09],
+      "reach": 3
+     },
+     "water": {
+      "at": [5898.8, 908.6],
+      "reach": 2.4
+     },
+     "load": {
+      "at": [5915.4, 780.4],
+      "reach": 3
+     },
+     "farms": {
+      "at": [5856.12, 908.81],
+      "reach": 1.8
+     }
+    },
+    "crowd": [
+     {
+      "look": "porter",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [5874.55, 911.27],
+       [5861.55, 905.27],
+       [5855.05, 898.77],
+       [5853.55, 897.77],
+       [5851.05, 896.77],
+       [5850.55, 896.77],
+       [5850.05, 897.27],
+       [5849.55, 898.77],
+       [5850.05, 897.27],
+       [5850.55, 896.77],
+       [5851.05, 896.77],
+       [5853.55, 897.77],
+       [5855.05, 898.77],
+       [5861.55, 905.27]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [6.0, 18.3],
+      "walk": [
+       [5876.05, 907.27],
+       [5867.05, 903.77]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [6.5, 19.1],
+      "at": [5874.65, 920.51],
+      "facing": 287,
+      "does": "works"
+     },
+     {
+      "look": "drillMale",
+      "hours": [7.0, 19.9],
+      "at": [5891.32, 915.75],
+      "facing": 249,
+      "does": "drills"
+     },
+     {
+      "look": "drillMale",
+      "hours": [7.5, 17.5],
+      "at": [5886.16, 911.24],
+      "facing": 249,
+      "does": "drills"
+     },
+     {
+      "look": "drillFemale",
+      "hours": [5.5, 18.3],
+      "at": [5887.52, 917.33],
+      "facing": 249,
+      "does": "drills"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 464
+   }
   }
  }
 }

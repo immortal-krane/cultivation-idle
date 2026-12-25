@@ -2588,10 +2588,7 @@
    "wayIn": 270,
    "near": "townGlasswind 584 m",
    "flags": [],
-   "unity": [
-    "no cavern_sandReadersTower is drawn: nobody can be inside",
-    "marks with no thing to be at, set by the script: camels, even, kiln"
-   ],
+   "unity": [],
    "wrong": [],
    "entries": {
     "mounds": [
@@ -2769,16 +2766,13 @@
       "inside": "sandReadersTower"
      },
      "kiln": {
-      "at": [6546.41, -2409.43],
-      "reach": 1.8
+      "inside": "sandReadersTower"
      },
      "camels": {
-      "at": [6548.49, -2421.37],
-      "reach": 1.8
+      "inside": "sandReadersTower"
      },
      "even": {
-      "at": [6537.1, -2417.2],
-      "reach": 1.8
+      "inside": "sandReadersTower"
      },
      "sunrise": {
       "at": [7060.0, -2576.0],

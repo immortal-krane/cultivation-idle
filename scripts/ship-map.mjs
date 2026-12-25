@@ -16,8 +16,9 @@ const json = (f) => JSON.parse(readFileSync(join(ROOT, 'shared/world', f), 'utf8
 /** All of shared/world that the map asks about. */
 export function readMap() {
   const places = ['places.json', 'sect-districts.json', 'town-spots.json'].flatMap((f) => json(f).places);
-  const laid = {};
-  for (const f of readdirSync(join(ROOT, 'shared/world/spots'))) for (const [k, v] of Object.entries(json(`spots/${f}`).places)) laid[`${f.slice(0, -5)}:${k}`] = v;
+  // The small orders (order-spots.json) are laid out and not on the map: a mark there wants words, and none are approved.
+  const laid = {}, off = new Set(json('order-spots.json').places.map((p) => p.id));
+  for (const f of readdirSync(join(ROOT, 'shared/world/spots'))) for (const [k, v] of Object.entries(json(`spots/${f}`).places)) { const id = `${f.slice(0, -5)}:${k}`; if (!off.has(id)) laid[id] = v; }
   return { places, laid };
 }
 export const text = (facts) => `// Where the places lie that the owner has said yes to: this is all the game's engine knows of where anything new is.

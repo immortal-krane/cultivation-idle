@@ -28,32 +28,32 @@
    512,
    512
   ],
-  "drumSlab": [
+  "seaRockPale": [
    512,
+   512,
+   512
+  ],
+  "drumSlab": [
+   1024,
    512,
    512
   ],
   "screenReed": [
-   1024,
-   512,
-   512
-  ],
-  "caveRock": [
    1536,
    512,
    512
   ],
-  "seaRock": [
+  "caveRock": [
    0,
    1024,
    512
   ],
-  "clayRed": [
+  "seaRock": [
    512,
    1024,
    512
   ],
-  "seaRockPale": [
+  "clayRed": [
    1024,
    1024,
    512
@@ -83,32 +83,32 @@
    1536,
    256
   ],
-  "tinGrey": [
+  "sandLight": [
    256,
    1536,
    256
   ],
-  "boulder8d8a80": [
+  "tinGrey": [
    512,
    1536,
    256
   ],
-  "lockBrass": [
+  "boneOld": [
    768,
    1536,
    256
   ],
-  "boneOld": [
+  "boulder8d8a80": [
    1024,
    1536,
    256
   ],
-  "wickerb88f4f": [
+  "lockBrass": [
    1280,
    1536,
    256
   ],
-  "sandLight": [
+  "wickerb88f4f": [
    1536,
    1536,
    256
@@ -128,27 +128,27 @@
    1792,
    128
   ],
-  "timber6e5236X": [
+  "timber33302eX": [
    256,
    1792,
    128
   ],
-  "timber8a6238X": [
+  "timber6e5236X": [
    384,
    1792,
    128
   ],
-  "timber2e2b2aZ": [
+  "timber3d3936X": [
    512,
    1792,
    128
   ],
-  "timber33302eX": [
+  "timber8a6238X": [
    640,
    1792,
    128
   ],
-  "timber3d3936X": [
+  "timber2e2b2aZ": [
    768,
    1792,
    128
@@ -168,17 +168,17 @@
    1792,
    128
   ],
-  "timber4a4136Y": [
+  "timber4a4136X": [
    1280,
    1792,
    128
   ],
-  "timber4a4136X": [
+  "timber6e5236Y": [
    1408,
    1792,
    128
   ],
-  "timber6e5236Y": [
+  "timber4a4136Y": [
    1536,
    1792,
    128
@@ -213,12 +213,12 @@
    1920,
    128
   ],
-  "timber8f6d4cX": [
+  "kitCloth6b4f7a": [
    384,
    1920,
    128
   ],
-  "kitCloth6b4f7a": [
+  "timber8f6d4cX": [
    512,
    1920,
    128
@@ -238,12 +238,12 @@
    1920,
    128
   ],
-  "leadGrey": [
+  "ropeNew": [
    1024,
    1920,
    128
   ],
-  "ropeNew": [
+  "leadGrey": [
    1152,
    1920,
    128
@@ -311,8 +311,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 571,
-    "LOD1": 70,
-    "LOD2": 32
+    "LOD1": 294,
+    "LOD2": 203
    },
    "sockets": {
     "doors": [],
@@ -346,7 +346,7 @@
     "mm_darkTimber_8a6238": 6,
     "mm_darkTimber_a8855a": 45
    },
-   "bytes": 36136
+   "bytes": 51124
   },
   {
    "name": "tinLidSeat",
@@ -358,7 +358,7 @@
    "triangles": {
     "LOD0": 428,
     "LOD1": 202,
-    "LOD2": 104
+    "LOD2": 154
    },
    "sockets": {
     "doors": [],
@@ -392,7 +392,7 @@
     "mm_darkTimber_4a4136": 12,
     "mm_darkTimber_6e5236": 12
    },
-   "bytes": 44548
+   "bytes": 46064
   },
   {
    "name": "walkerLegs",
@@ -403,8 +403,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 738,
-    "LOD1": 230,
-    "LOD2": 126
+    "LOD1": 446,
+    "LOD2": 182
    },
    "sockets": {
     "doors": [],
@@ -438,7 +438,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_8f6d4c": 134
    },
-   "bytes": 62048
+   "bytes": 72832
   },
   {
    "name": "plumJarRow",
@@ -449,8 +449,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 2398,
-    "LOD1": 620,
-    "LOD2": 60
+    "LOD1": 1442,
+    "LOD2": 610
    },
    "sockets": {
     "doors": [],
@@ -486,7 +486,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 134724
+   "bytes": 179764
   },
   {
    "name": "longVat",
@@ -497,8 +497,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 504,
-    "LOD1": 264,
-    "LOD2": 168
+    "LOD1": 384,
+    "LOD2": 192
    },
    "sockets": {
     "doors": [],
@@ -575,7 +575,7 @@
     "mm_darkTimber_7a6048": 68,
     "mm_darkTimber_a8855a": 24
    },
-   "bytes": 72632
+   "bytes": 82692
   },
   {
    "name": "slatGate",
@@ -586,8 +586,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1374,
-    "LOD1": 180,
-    "LOD2": 108
+    "LOD1": 314,
+    "LOD2": 216
    },
    "sockets": {
     "doors": [],
@@ -622,7 +622,7 @@
     "mm_darkTimber_3d3936": 30,
     "mm_stoneFoundation_7d8486": 12
    },
-   "bytes": 100880
+   "bytes": 115584
   },
   {
    "name": "slatsWhole",
@@ -633,8 +633,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1206,
-    "LOD1": 180,
-    "LOD2": 108
+    "LOD1": 216,
+    "LOD2": 216
    },
    "sockets": {
     "doors": [],
@@ -669,7 +669,7 @@
     "mm_darkTimber_3d3936": 30,
     "mm_stoneFoundation_7d8486": 12
    },
-   "bytes": 88376
+   "bytes": 97028
   },
   {
    "name": "streetBoard",
@@ -680,8 +680,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 242,
-    "LOD1": 146,
-    "LOD2": 85
+    "LOD1": 206,
+    "LOD2": 146
    },
    "sockets": {
     "doors": [],
@@ -715,7 +715,7 @@
     "mm_darkTimber_8d7f6d": 6,
     "mm_darkTimber_a8855a": 6
    },
-   "bytes": 38240
+   "bytes": 44824
   },
   {
    "name": "sandFigureSlab",
@@ -726,8 +726,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 720,
-    "LOD1": 96,
-    "LOD2": 66
+    "LOD1": 336,
+    "LOD2": 306
    },
    "sockets": {
     "doors": [],
@@ -759,7 +759,7 @@
    "materials": {
     "mm_stoneFoundation_77756c": 6
    },
-   "bytes": 60652
+   "bytes": 94220
   },
   {
    "name": "ringedPool",
@@ -770,8 +770,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 696,
-    "LOD1": 315,
-    "LOD2": 210
+    "LOD1": 351,
+    "LOD2": 282
    },
    "sockets": {
     "doors": [],
@@ -803,7 +803,7 @@
    "materials": {
     "own_pondWater": 288
    },
-   "bytes": 99128
+   "bytes": 106688
   },
   {
    "name": "stoneStraws",
@@ -814,7 +814,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 864,
-    "LOD1": 226,
+    "LOD1": 278,
     "LOD2": 107
    },
    "sockets": {
@@ -845,7 +845,7 @@
     ]
    },
    "materials": {},
-   "bytes": 69668
+   "bytes": 71964
   },
   {
    "name": "stringBasket",
@@ -900,8 +900,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1191,
-    "LOD1": 136,
-    "LOD2": 12
+    "LOD1": 291,
+    "LOD2": 291
    },
    "sockets": {
     "doors": [],
@@ -931,7 +931,7 @@
     ]
    },
    "materials": {},
-   "bytes": 86088
+   "bytes": 111668
   },
   {
    "name": "paperCups",
@@ -987,8 +987,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 516,
-    "LOD1": 112,
-    "LOD2": 84
+    "LOD1": 126,
+    "LOD2": 126
    },
    "sockets": {
     "doors": [],
@@ -1018,7 +1018,7 @@
     ]
    },
    "materials": {},
-   "bytes": 59628
+   "bytes": 63560
   }
  ],
  "mmMaterials": [
@@ -1040,9 +1040,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 1.6,
-  "atlasBake": 3.3,
-  "export": 1.1
+  "build": 1.0,
+  "atlasBake": 2.3,
+  "export": 0.7
  },
  "sheet": "steamKit_farthings",
  "size": 2048

@@ -45,5 +45,9 @@
  },
  "rocsSill": {
   "motes": [{"how": "blow", "at": "tufts", "n": 30, "wide": 8, "up": 1.6}]
+ },
+ "orderWinterSeal": {
+  "why": "one watches until morning in the place where one sat down",
+  "marks": {"sit": {"at": [-5.3, 3.2], "reach": 2.4, "leave": 12}, "morning": {"at": [-5.3, 3.2], "reach": 2.4}}
  }
 }

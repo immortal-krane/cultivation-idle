@@ -298,8 +298,8 @@ export function list(places, words, known) {
   return `${out.join('\n')}\n`;
 }
 
-/** Files beside places.json that name more places: the sects' districts and the places inside the towns. Each may not be there yet. */
-const MORE = ['sect-districts.json', 'town-spots.json'];
+/** Files beside places.json that name more places: the sects' districts, the places inside the towns and the small orders. Each may not be there yet. */
+const MORE = ['sect-districts.json', 'town-spots.json', 'order-spots.json'];
 /**
  * The places those files name, for whoever checks what is written at them. Whatever shape a file has, a place in it is a thing
  * with an id of its land and one word ("azureFoothills:cloudrestLoft"). `do` and `realm` as places.json has them, when it says.

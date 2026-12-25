@@ -6059,6 +6059,311 @@
     "why": "it stands among the streets that are there",
     "m": 10
    }
+  },
+  "orderStrawRaft": {
+   "name": "Straw Raft Society",
+   "status": "clean",
+   "shape": "yard",
+   "at": [-67, -10],
+   "reach": 24,
+   "needsReach": 24,
+   "slope": 0.03,
+   "falls": 0.4,
+   "wayIn": 270,
+   "near": "townCloudrest 67 m, shop 0 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "azureFoothills:orderStrawRaft",
+    "land": "azureFoothills",
+    "rooms": {},
+    "people": [
+     {
+      "id": "straw",
+      "name": "Weng Banri",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [7, 22],
+        "at": [-65.38, -2.91],
+        "facing": 0,
+        "does": "stands"
+       }
+      ],
+      "lore": "order.straw"
+     }
+    ],
+    "things": {},
+    "marks": {},
+    "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 4
+   }
+  },
+  "orderLongBench": {
+   "name": "Long Bench Academy",
+   "status": "clean",
+   "shape": "street",
+   "at": [916, 236],
+   "reach": 42,
+   "needsReach": 42,
+   "slope": 0.01,
+   "falls": 1.4,
+   "wayIn": 180,
+   "near": "townMining 166 m, farmHouseC 81 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "orderLongBench",
+      "name": "Long Bench Academy",
+      "kind": "spot",
+      "at": [916.0, 236.0],
+      "radius": 42.2,
+      "height": 39.1,
+      "ease": 9.0,
+      "why": "level enough for its houses"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderLongBench",
+      "name": "Long Bench Academy",
+      "model": "countryStore",
+      "size": [4.0, 4.0, 5.0],
+      "near": [910.4, 256.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "main",
+      "about": [
+       {
+        "what": "longTable",
+        "at": [-1.93, -7.25],
+        "turn": 0.0
+       },
+       {
+        "what": "stoneBench",
+        "at": [-2.39, -3.88],
+        "turn": 180.0
+       }
+      ]
+     },
+     {
+      "id": "orderLongBench1",
+      "name": "the res common b",
+      "of": "orderLongBench",
+      "model": "resCommonB",
+      "size": [9.0, 6.0, 9.2],
+      "near": [909.4, 246.79],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house2",
+      "about": [
+       {
+        "what": "stoneBench",
+        "at": [1.87, -6.25],
+        "turn": 270.0
+       }
+      ]
+     },
+     {
+      "id": "orderLongBench2",
+      "name": "the res poor a",
+      "of": "orderLongBench",
+      "model": "resPoorA",
+      "size": [7.0, 5.0, 5.4],
+      "near": [909.9, 234.65],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house3"
+     },
+     {
+      "id": "orderLongBench3",
+      "name": "the res common a",
+      "of": "orderLongBench",
+      "model": "resCommonA",
+      "size": [10.0, 6.0, 6.0],
+      "near": [909.4, 222.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house4"
+     },
+     {
+      "id": "orderLongBench4",
+      "name": "the res common a",
+      "of": "orderLongBench",
+      "model": "resCommonA",
+      "size": [10.0, 6.0, 6.0],
+      "near": [922.6, 253.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house5"
+     },
+     {
+      "id": "orderLongBench5",
+      "name": "the res poor a",
+      "of": "orderLongBench",
+      "model": "resPoorA",
+      "size": [7.0, 5.0, 5.4],
+      "near": [922.1, 241.95],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house6",
+      "about": [
+       {
+        "what": "noticeBoard",
+        "at": [0.34, -5.35],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderLongBench6",
+      "name": "the res common c",
+      "of": "orderLongBench",
+      "model": "resCommonC",
+      "size": [12.0, 6.5, 6.1],
+      "near": [922.85, 229.95],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house7"
+     },
+     {
+      "id": "orderLongBench7",
+      "name": "the hall",
+      "of": "orderLongBench",
+      "model": "sectHallSide",
+      "size": [17.0, 12.0, 7.6],
+      "near": [916.0, 269.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house8"
+     }
+    ]
+   },
+   "run": {
+    "spot": "azureFoothills:orderLongBench",
+    "land": "azureFoothills",
+    "rooms": {
+     "main": [910.4, 256.32],
+     "house2": [909.4, 246.79],
+     "house3": [909.9, 234.65],
+     "house4": [909.4, 222.74],
+     "house5": [922.6, 253.32],
+     "house6": [922.1, 241.95],
+     "house7": [922.85, 229.95],
+     "house8": [916.0, 269.32]
+    },
+    "people": [
+     {
+      "id": "bench",
+      "name": "Cui Zhengyan",
+      "look": "oldWoman",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [905.35, 253.93],
+        "facing": 270,
+        "does": "sits"
+       },
+       {
+        "hours": [21, 6],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.bench"
+     }
+    ],
+    "things": {},
+    "marks": {},
+    "crowd": [
+     {
+      "look": "scholar",
+      "hours": [5.5, 17.5],
+      "at": [905.15, 255.39],
+      "facing": 243,
+      "does": "stands"
+     },
+     {
+      "look": "scholar",
+      "hours": [6.0, 18.3],
+      "at": [926.05, 241.61],
+      "facing": 90,
+      "does": "stands"
+     },
+     {
+      "look": "youthMale",
+      "hours": [6.5, 19.1],
+      "walk": [
+       [916.0, 261.5],
+       [916.0, 203.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "youthMale",
+      "hours": [7.0, 19.9],
+      "walk": [
+       [914.0, 234.5],
+       [914.0, 222.5]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "youthFemale",
+      "hours": [7.5, 17.5],
+      "walk": [
+       [918.0, 242.0],
+       [916.0, 203.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "youthFemale",
+      "hours": [5.5, 18.3],
+      "at": [915.84, 258.02],
+      "facing": 178,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 46
+   }
   }
  }
 }

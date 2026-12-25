@@ -27,7 +27,7 @@ namespace AscendantDao.Game
             /// <summary>Only after a lasting change has come true, or only until then. Of a beast (School.Beasts.cs): `looks`, how far to the right of its nose the middle of its sight lies; `pace`, to and fro on its way, metres a second; `doors`, where it lies in turn, each `stays` hours, coming from `behind` metres within.</summary>
             public string after = "", before = ""; public float looks, pace, stays, behind; public Vector3[] doors; public float[] faces; }
         /// <summary>`absent`: not here today, as far as the engine has said (only at the new places: a school's people are always there).</summary>
-        internal sealed class One { public string id, look, lore = ""; /* one of the small orders, whose words are not the place's but their own (src/steam/doorLore.ts): "order.reed" */ public readonly List<Turn> day = new List<Turn>(); public Turn now; public Folk.Person body; public float slip, next; public bool absent; public GameObject lit; /* nobody in particular, in an inside: where they stand there */ public string spot = ""; /* one of a crowd that has come for the day (School.Beasts.cs) */ public bool guest, stood; public int tries; }
+        internal sealed class One { public string id, look, lore = ""; /* one of the small orders, whose words are not the place's but their own (src/steam/doorLore.ts): "order.reed" */ public readonly List<string> offers = new List<string>(); /* errands of theirs that are not called after them */ public readonly List<Turn> day = new List<Turn>(); public Turn now; public Folk.Person body; public float slip, next; public bool absent; public GameObject lit; /* nobody in particular, in an inside: where they stand there */ public string spot = ""; /* one of a crowd that has come for the day (School.Beasts.cs) */ public bool guest, stood; public int tries; }
         /// <summary>`shut`: nothing is to be seen of it yet. `yaw`: the way one faces who sits down there.</summary>
         internal sealed class Thing { public string id, room, spot, lore = "", inside = "", after = "", before = ""; public Vector3 at; public float reach, up, yaw; public bool shut, found; }
         /// <summary>A room of a place, by the house it is in.</summary>
@@ -121,7 +121,7 @@ namespace AscendantDao.Game
             if (v.Has("rooms")) foreach (string k in v["rooms"].Keys) { var r = v["rooms"][k]; p.rooms.Add(new Room { id = k, of = p, at = EN(r.IsArray ? r : r["at"]) }); }
             if (v.Has("people")) foreach (var j in v["people"].Items)
             {
-                var one = new One { id = Hunts.S(j, "id"), look = Hunts.S(j, "look"), lore = Hunts.S(j, "lore") }; one.absent = p.Spot && one.lore.Length == 0;
+                var one = new One { id = Hunts.S(j, "id"), look = Hunts.S(j, "look"), lore = Hunts.S(j, "lore") }; if (j.Has("offers")) foreach (var o in j["offers"].Items) one.offers.Add(o.AsString()); one.absent = p.Spot && one.lore.Length == 0;
                 if (j.Has("day")) foreach (var d in j["day"].Items) one.day.Add(TurnOf(d)); else if (j.Has("at") || j.Has("room") || j.Has("walk") || j.Has("inside")) one.day.Add(TurnOf(j)); // all day long the same
                 foreach (var t in one.day) t.inside = Whole(p, t.inside); if (one.id.Length == 0) { one.absent = false; one.spot = Hunts.S(j, "spot"); }
                 p.people.Add(one);
@@ -438,7 +438,7 @@ namespace AscendantDao.Game
         internal static Place PlaceOf(string task)
         {
             if (Here == null || Here.land.Length == 0 || task.Length == 0) return null;
-            string order = OrderOf(task); if (order.Length > 0) { foreach (var p in Here.places) if (HasOrder(p, order)) { Open(p); return p; } return null; }
+            string order = OrderOf(task); if (order.Length > 0) { foreach (var p in Here.places) if (HasOrder(p, order, task)) { Open(p); return p; } return null; }
             foreach (var p in Here.places) if (task.StartsWith(p.task, System.StringComparison.Ordinal)) { Open(p); return p; }
             return null;
         }
@@ -446,7 +446,7 @@ namespace AscendantDao.Game
         /// <summary>Whose task it is, when it is no place's own: "order.reed" of "order.reed.night"; or nothing.</summary>
         static string OrderOf(string task) { if (task.IndexOf(':') >= 0) return ""; int a = task.IndexOf('.'), b = a < 0 ? -1 : task.IndexOf('.', a + 1); return b < 0 ? "" : task.Substring(0, b); }
         /// <summary>Whether they live at this place, also while its plan has not been read yet.</summary>
-        static bool HasOrder(Place p, string order) { return p.run != null ? p.run.IndexOf("\"" + order + "\"", System.StringComparison.Ordinal) >= 0 : p.people.Exists(o => o.lore == order); }
+        static bool HasOrder(Place p, string order, string task) { return p.run != null ? p.run.IndexOf("\"" + order + "\"", System.StringComparison.Ordinal) >= 0 || p.run.IndexOf("\"" + task + "\"", System.StringComparison.Ordinal) >= 0 : p.people.Exists(o => o.lore == order || o.offers.Contains(task)); }
 
         /// <summary>The place of a mark of a task, or null when it is not here.</summary>
         internal static Mark MarkOf(string task, string mark)

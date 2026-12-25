@@ -38,7 +38,7 @@ namespace AscendantDao.Game
         internal static void Did(string task, string mark, bool lost, bool counted)
         {
             if (Here == null || !lost && !counted) return; int dot = task.LastIndexOf('.'); if (dot < 0) return; string order = OrderOf(task);
-            foreach (var p in Here.places) if (p.Spot && (order.Length > 0 ? HasOrder(p, order) : p.name.Length == dot && string.CompareOrdinal(p.name, 0, task, 0, dot) == 0))
+            foreach (var p in Here.places) if (p.Spot && (order.Length > 0 ? HasOrder(p, order, task) : p.name.Length == dot && string.CompareOrdinal(p.name, 0, task, 0, dot) == 0))
                 { if (lost) { p.did.Clear(); return; } string id = "did:" + mark; if (!p.did.Add(id)) { p.did.Clear(); p.did.Add(id); } return; } // done a second time: a new round has begun
         }
 

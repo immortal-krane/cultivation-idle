@@ -10048,6 +10048,572 @@
     "why": "it stands among the streets that are there",
     "m": 15
    }
+  },
+  "orderWhiteReed": {
+   "name": "White Reed Healers",
+   "status": "clean",
+   "shape": "street",
+   "at": [-2992, -180],
+   "reach": 36,
+   "needsReach": 36,
+   "slope": 0.01,
+   "falls": 0.4,
+   "wayIn": 216,
+   "near": "camphorThatRemembers 70 m, camphorThatRemembers 58 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "places": [
+     {
+      "id": "orderWhiteReed",
+      "name": "White Reed Healers",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-2989.67, -165.56],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 125.5,
+      "room": "main",
+      "about": [
+       {
+        "what": "waterVat",
+        "at": [-3.63, -5.17],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderWhiteReed1",
+      "name": "a cottage",
+      "of": "orderWhiteReed",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-2997.14, -176.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 125.5,
+      "room": "house2"
+     },
+     {
+      "id": "orderWhiteReed2",
+      "name": "a shed",
+      "of": "orderWhiteReed",
+      "model": "countryShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [-3002.57, -186.02],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 125.5
+     },
+     {
+      "id": "orderWhiteReed3",
+      "name": "a cottage",
+      "of": "orderWhiteReed",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-2979.1, -173.12],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 305.5,
+      "room": "house3",
+      "about": [
+       {
+        "what": "herbTrays",
+        "at": [2.71, -9.04],
+        "turn": 335.0
+       },
+       {
+        "what": "goodsJars",
+        "at": [-7.22, -0.64],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderWhiteReed4",
+      "name": "the rush beds",
+      "of": "orderWhiteReed",
+      "model": "rushBeds",
+      "size": [6.0, 4.0, 2.1],
+      "near": [-2986.11, -181.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 305.5,
+      "about": [
+       {
+        "what": "herbTrays",
+        "at": [-2.93, -12.35],
+        "turn": 335.0
+       }
+      ]
+     },
+     {
+      "id": "orderWhiteReed5",
+      "name": "a cottage",
+      "of": "orderWhiteReed",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-2991.31, -190.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 305.5,
+      "room": "house4",
+      "about": [
+       {
+        "what": "waterVat",
+        "at": [8.35, 2.47],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderWhiteReed6",
+      "name": "a cottage",
+      "of": "orderWhiteReed",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-2977.06, -159.09],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5,
+      "room": "house5"
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderWhiteReedLane",
+      "name": "the lane to White Reed Healers",
+      "kind": "lane",
+      "points": [
+       [-2702.0, 22.0],
+       [-2714.0, 22.0],
+       [-2718.0, 18.0],
+       [-2734.0, 18.0],
+       [-2746.0, 10.0],
+       [-2754.0, 10.0],
+       [-2758.0, 6.0],
+       [-2766.0, 6.0],
+       [-2770.0, 2.0],
+       [-2782.0, 2.0],
+       [-2814.0, -30.0],
+       [-2842.0, -30.0],
+       [-2954.0, -142.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderWhiteReedLane1",
+      "name": "the lane to White Reed Healers",
+      "kind": "lane",
+      "points": [
+       [-2158.0, 10.0],
+       [-2662.0, 10.0],
+       [-2670.0, 2.0],
+       [-2674.0, 2.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "walks": [
+     {
+      "id": "orderWhiteReedWay1",
+      "name": "the boardwalk",
+      "points": [
+       [-2674.0, 2.0],
+       [-2678.0, 2.0],
+       [-2698.0, 22.0],
+       [-2702.0, 22.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     }
+    ]
+   },
+   "run": {
+    "spot": "willowmere:orderWhiteReed",
+    "land": "willowmere",
+    "rooms": {
+     "main": [-2989.67, -165.56],
+     "house2": [-2997.14, -176.01],
+     "house3": [-2979.1, -173.12],
+     "house4": [-2991.31, -190.22],
+     "house5": [-2977.06, -159.09]
+    },
+    "people": [
+     {
+      "id": "reed",
+      "name": "Fu Caiping",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [14, 11],
+        "at": [-2976.03, -185.87],
+        "facing": 101,
+        "does": "works"
+       },
+       {
+        "hours": [11, 14],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.reed"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "sit": {
+      "at": [-3006.5, -170.7],
+      "reach": 2.4,
+      "leave": 12,
+      "facing": 85
+     },
+     "morning": {
+      "at": [-3006.5, -170.7],
+      "reach": 2.4,
+      "wait": 5,
+      "facing": 85
+     }
+    },
+    "crowd": [
+     {
+      "look": "youthFemale",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [-2993.5, -178.5],
+       [-3006.0, -199.5]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "oldMan",
+      "hours": [6.0, 18.3],
+      "at": [-2981.96, -165.67],
+      "facing": 213,
+      "does": "stands"
+     },
+     {
+      "look": "porter",
+      "hours": [6.5, 19.1],
+      "at": [-2975.55, -166.77],
+      "facing": 126,
+      "does": "works"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "dry": 839,
+    "boards": 36,
+    "m": 876
+   }
+  },
+  "orderBarleyBell": {
+   "name": "Barley Bell Temple",
+   "status": "clean",
+   "shape": "bent",
+   "at": [-1292, -1388],
+   "reach": 44,
+   "needsReach": 44,
+   "slope": 0.01,
+   "falls": 0.5,
+   "wayIn": 194,
+   "near": "gooseBlueClayPits 162 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "orderBarleyBellLane",
+      "name": "the lane to Barley Bell Temple",
+      "kind": "lane",
+      "points": [
+       [-1348, -1544],
+       [-1304, -1500],
+       [-1300, -1428]
+      ],
+      "why": "on foot from the nearest road, 179 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderBarleyBell",
+      "name": "Barley Bell Temple",
+      "model": "farmHouseC",
+      "size": [12.4, 6.4, 5.8],
+      "near": [-1297.09, -1372.81],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 88.6,
+      "room": "main"
+     },
+     {
+      "id": "orderBarleyBell1",
+      "name": "a house",
+      "of": "orderBarleyBell",
+      "model": "farmHouseB",
+      "size": [10.4, 6.0, 5.7],
+      "near": [-1298.45, -1386.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 104.3,
+      "room": "house2",
+      "about": [
+       {
+        "what": "hayStack",
+        "at": [4.13, -6.82],
+        "turn": 344.3
+       }
+      ]
+     },
+     {
+      "id": "orderBarleyBell2",
+      "name": "a cottage",
+      "of": "orderBarleyBell",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-1302.76, -1398.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 118.1,
+      "room": "house3",
+      "about": [
+       {
+        "what": "vegBed",
+        "at": [-9.28, 8.08],
+        "turn": 241.9
+       },
+       {
+        "what": "vegBed",
+        "at": [-5.51, 15.14],
+        "turn": 241.9
+       },
+       {
+        "what": "vegBed",
+        "at": [-14.57, 10.9],
+        "turn": 241.9
+       },
+       {
+        "what": "vegBed",
+        "at": [-10.81, 17.96],
+        "turn": 241.9
+       },
+       {
+        "what": "vegBed",
+        "at": [-19.87, 13.73],
+        "turn": 241.9
+       },
+       {
+        "what": "vegBed",
+        "at": [-16.1, 20.78],
+        "turn": 241.9
+       }
+      ]
+     },
+     {
+      "id": "orderBarleyBell3",
+      "name": "the store",
+      "of": "orderBarleyBell",
+      "model": "countryStore",
+      "size": [4.0, 4.0, 5.0],
+      "near": [-1284.95, -1367.7],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 264.3,
+      "room": "house4",
+      "about": [
+       {
+        "what": "gateBell",
+        "at": [-4.34, -0.84],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderBarleyBell4",
+      "name": "the barn",
+      "of": "orderBarleyBell",
+      "model": "countryBarn",
+      "size": [9.0, 6.2, 5.5],
+      "near": [-1283.7, -1377.9],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 273.4
+     },
+     {
+      "id": "orderBarleyBell5",
+      "name": "a cottage",
+      "of": "orderBarleyBell",
+      "model": "wtReedCottage",
+      "size": [9.4, 5.8, 5.7],
+      "near": [-1286.49, -1392.47],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 286.8,
+      "room": "house5",
+      "about": [
+       {
+        "what": "vegBed",
+        "at": [16.06, -7.44],
+        "turn": 73.19999999999999
+       },
+       {
+        "what": "vegBed",
+        "at": [21.81, -9.17],
+        "turn": 73.19999999999999
+       },
+       {
+        "what": "vegBed",
+        "at": [27.55, -10.9],
+        "turn": 73.19999999999999
+       },
+       {
+        "what": "hayStack",
+        "at": [8.5, 2.19],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderBarleyBell6",
+      "name": "a house",
+      "of": "orderBarleyBell",
+      "model": "farmHouseB",
+      "size": [10.4, 6.0, 5.7],
+      "near": [-1291.81, -1358.21],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 172.3,
+      "room": "house6"
+     }
+    ]
+   },
+   "run": {
+    "spot": "willowmere:orderBarleyBell",
+    "land": "willowmere",
+    "rooms": {
+     "main": [-1297.09, -1372.81],
+     "house2": [-1298.45, -1386.59],
+     "house3": [-1302.76, -1398.01],
+     "house4": [-1284.95, -1367.7],
+     "house5": [-1286.49, -1392.47],
+     "house6": [-1291.81, -1358.21]
+    },
+    "people": [
+     {
+      "id": "barley",
+      "name": "Kuanren",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [5, 21],
+        "at": [-1285.89, -1363.43],
+        "facing": 84,
+        "does": "kneels"
+       },
+       {
+        "hours": [21, 5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.barley"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "row1": {
+      "at": [-1300.0, -1407.6],
+      "reach": 2.4
+     },
+     "row2": {
+      "at": [-1292.0, -1407.6],
+      "reach": 2.4
+     },
+     "row3": {
+      "at": [-1284.0, -1407.6],
+      "reach": 2.4
+     },
+     "row4": {
+      "at": [-1300.0, -1413.0],
+      "reach": 2.4
+     },
+     "row5": {
+      "at": [-1292.0, -1413.0],
+      "reach": 2.4
+     },
+     "row6": {
+      "at": [-1284.0, -1413.0],
+      "reach": 2.4
+     }
+    },
+    "crowd": [
+     {
+      "look": "monk",
+      "hours": [5.5, 17.5],
+      "at": [-1285.16, -1364.4],
+      "facing": 29,
+      "does": "kneels"
+     },
+     {
+      "look": "monk",
+      "hours": [6.0, 18.3],
+      "at": [-1289.64, -1366.73],
+      "facing": 192,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [6.5, 19.1],
+      "at": [-1288.11, -1374.13],
+      "facing": 329,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [7.0, 19.9],
+      "at": [-1293.62, -1368.95],
+      "facing": 113,
+      "does": "sits"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 179
+   }
   }
  }
 }

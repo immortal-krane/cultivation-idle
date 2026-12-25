@@ -38,5 +38,9 @@
    {"piece": "pole30Out", "model": "lampRoadUnlit", "at": [-2145.11, -5063.15], "facing": 0, "how": "hide", "while": "did:pole30"},
    {"piece": "pole30Lit", "model": "lampRoadLit", "at": [-2145.11, -5063.15], "facing": 0, "how": "show", "while": "did:pole30"},
    {"piece": "pole30Lit", "how": "glow", "by": 0.15, "every": 4}]
+ },
+ "orderVermilionInk": {
+  "why": "one writes sitting at the long table",
+  "marks": {"sit": {"at": [-10.2, -15.2], "reach": 2.4}}
  }
 }

@@ -371,7 +371,11 @@ class Place:
     def __init__(self, p, g, kit, words, spec, written, places):
         self.p, self.g, self.kit, self.spec, self.places = p, g, kit, spec, places; self.id = p['id']; self.land, self.key = p['id'].split(':'); w = words.get(p['id'], {}); self.name = w.get('name') or p.get('name') or self.key
         self.rng = random.Random(int(hashlib.md5((p['id'] + str(spec.get('seed', ''))).encode()).hexdigest()[:8], 16)); self.at = p['at']; self.notes, self.wrong, self.flags = [], [], []; self.placed = []; self.L = p['reach']; self.unity = []; self.more = (written.get('more') or {}).get(p['id']); self.inby = {}; self.added = []; self.beside_ = None; self.told = w.get('access') or ''
-        p.setdefault('access', {'is': 'open'}); p.setdefault('category', 'town'); self.standing = []; self.spot = next((s for s in written['spots'] if s['id'] == p['id']), None); self.festive = [q for q in written.get('events') or [] if q['place'] == p['id']]; self.days = {}; self.tasks = [t for t in written['tasks'] if t['id'].startswith(p['id'] + '.')]; self.used = []
+        p.setdefault('access', {'is': 'open'}); p.setdefault('category', 'town'); self.standing = []; self.spot = next((s for s in written['spots'] if s['id'] == p['id']), None); self.festive = [q for q in written.get('events') or [] if q['place'] == p['id']]; self.days = {}; self.tasks = [t for t in written['tasks'] if t['id'].startswith(p['id'] + '.')]; self.used = []; self.lore = written.get('lore') or {}; self.lent = {}
+        if p.get('order'):   # one of the small orders (shared/world/order-spots.json): its words are src/steam/lore/orders.ts, its errands `order.…` in src/steam/tasks/list.ts
+            who = self.lore.get(p['order']) or {}; self.spot = dict(id=p['id'], people=[dict(id=p['order'].split('.')[1], name=who.get('name', ''), who='', look=p['who']['look'], hours=p['who'].get('hours') or [6, 21])], things=[], changed=[])
+            self.tasks = [{**t, 'id': '%s.%s' % (p['id'], t['id'].split('.')[2])} for t in written.get('errands') or [] if t['of'] == p['order']]
+            if who.get('land') != self.land: self.wrong.append('%s is no order of this land' % p['order'])
     def flag(self, s):
         if s not in self.flags: self.flags.append(s)
 
@@ -1207,7 +1211,7 @@ class Laid(Place):
             if not first: self.wrong.append('no spot for %s' % s['id']); continue
             if 'at' in own or 'facing' in own or 'does' in own: first = {**{k: v for k, v in first.items() if k != 'walk'}, **{k: tuple(v) if k == 'at' else v for k, v in own.items()}}
             self.stand[s['id']] = first; span = (b - a) % 24 or 24; day = []; second = None
-            if span > 9 and first.get('at') and not first.get('up') and not self.nodes and second_ok and s['id'] not in AT.get(self.key, {}):
+            if span > 9 and not self.p.get('order') and first.get('at') and not first.get('up') and not self.nodes and second_ok and s['id'] not in AT.get(self.key, {}):
                 self.taken.append(first['at']); second = self.town and self.before('', i + 5, True) or self.job(['oldMan', 'townsman', 'teaMaster'][i % 3] if s['look'] not in YOUNG else s['look'], i + 1)
             if second: cut = r1((a + span * .72) % 24); day += [dict(hours=[a, cut], **self.neat(first)), dict(hours=[cut, b], **self.neat(second))]; self.dots.append((*second['at'], 'p2')) if second.get('at') else None
             else: day.append(dict(hours=[a, b], **self.neat(first)))
@@ -1810,6 +1814,34 @@ class Laid(Place):
             q['day'] = [d for d in q['day'] if d not in out] + [dict(d, before=m['when']) for d in out] + [dict(hours=d['hours'], does=d['does'] if d['does'] != 'walks' else 'stands', after=m['when'], **there) for d in out]
         if 'stops' in H: self.stops(run, H['stops'])
         self.held(run, H)
+    def lored(self, run):
+        """Whoever and whatever has words of its own. An order's place has its one; by hand, `"lore": {"people"|"things": {"<id>": {"by": "<whom or what>", "look", "hours", "offers": [errands not called after them]}}, "marks": {"<mark>": "<place> <its mark>" or {"by"}}}`
+        puts more of them into a place that is laid out already: beside what they are said to be at, where nothing is, and nothing makes room for them."""
+        for q in run['people'] if self.p.get('order') else []: q['lore'] = self.p['order']
+        H = self.spec.get('lore') or {}; taken = [d[:2] for d in self.dots]; W = self.wrong
+        for kind in ('people', 'things'):
+            for i, h in H.get(kind, {}).items():
+                x = self.lore.get(i); key = i.split('.', 1)[1].replace('.', '_')
+                if not x or x['land'] != self.land or bool(x.get('person')) != (kind == 'people'): W.append('by hand: nobody and nothing of this land has the words %s' % i); continue
+                if key in self.stand or key in self.things_ or key in self.marks_: W.append('by hand: %s is somebody else here' % key); continue
+                o = next((o for o in self.placed if o['key'] == h['by']), None); v = self.things_.get(h['by']) or self.stand.get(h['by']) or self.marks_.get(h['by']); a = local(o, 0, o['d'] / 2 + 1.4) if o else v and (v.get('at') or (v.get('walk') or [None])[0]); q = None
+                for r in (0., 1., 1.6, 2.4, 3.4, 5., 7., 9.) if a else ():
+                    for k in range(1 if not r else 16):
+                        e, u = way(self.turn + k * 22.5); p = (a[0] + e * r, a[1] + u * r)
+                        if self.cellat(*p) in self.came and self.gets(*p, .5) and all(math.dist(p, z) > 1.3 for z in taken) and all(off(p, z) > .5 for z in self.placed if z['cls'] != 'mark' and not z.get('over')): q = p; break
+                    if q: break
+                if not q: W.append('by hand: no spot for %s at %s' % (i, h['by'])); continue
+                taken.append(q); self.stand[key] = dict(at=q); c = (o['x'], o['y']) if o else a; f = round(bearing(c[0] - q[0], c[1] - q[1])) % 360; at = [r2(self.at[0] + q[0]), r2(self.at[1] + q[1])]
+                if kind == 'things': run['things'][key] = dict(at=at, facing=f, reach=2., lore=i)
+                else: run['people'].append(dict(id=key, name=x['name'], look=h['look'], lore=i, day=[dict(hours=h.get('hours') or [6, 21], at=at, facing=(f + 180) % 360, does='stands')], **({'offers': h['offers']} if h.get('offers') else {})))
+        for k, to in H.get('marks', {}).items():
+            if k in run['marks']: W.append('by hand: there is a mark %s here already' % k); continue
+            if isinstance(to, str): self.lent[k] = to; run['marks'][k] = dict(at=None, reach=2.4)
+            elif 'by' in to:   # beside one of these, or beside a thing or a person that was here before
+                v = self.stand.get(to['by']) or self.things_.get(to['by'])
+                if v and v.get('at'): run['marks'][k] = dict(at=[r2(self.at[0] + v['at'][0]), r2(self.at[1] + v['at'][1])], reach=to.get('reach', 3.))
+                else: W.append('by hand: nobody and nothing for the mark %s to be beside: %s' % (k, to['by']))
+            else: run['marks'][k] = dict(to)
     def stirred(self, m):
         """A row of `motions`. With `take` it is a piece of the place itself ("<model>#n"), which stands where it was laid out and is no longer among the still ones."""
         m = dict(m); k = m.pop('take', None); o = k and self.took.get(k)
@@ -1993,6 +2025,7 @@ class Laid(Place):
             k = next((o for o in self.placed if o['model'] == 'nineChainKiln'), None); posts = [o for o in self.placed if o['model'] == 'kilnChainPost']; lugs = [(n, local(k, a[0], a[1])) for n, a in k['points'].items() if n.startswith('lug')] if k else []; run['ropes'] = []
             for n, at in lugs:
                 o = min(posts, key=lambda o: math.dist((o['x'], o['y']), at)); posts.remove(o); run['ropes'].append(dict(**{'from': dict(on='nineChainKiln', point=n)}, to=dict(on='kilnChainPost', point='chain', nth=[q for q in self.placed if q['model'] == 'kilnChainPost'].index(o)), sag=1.5, model='kilnChain'))
+        self.lored(run)
         if self.days: run['events'] = self.days
         laid = set(run['marks']) | {k for d in self.days.values() for k in d.get('marks', {})}   # a mark that lies nowhere is a task that nobody can finish
         for q in self.tasks + ((self.more or {}).get('tasks') or []) + [q for ev in self.festive for q in ev.get('tasks') or []]:
@@ -2467,7 +2500,7 @@ def lower():
     except Exception: pass
 
 MORE = """import { runnerImport } from 'vite'; import { existsSync, readdirSync } from 'node:fs';
-const root = process.cwd(), dir = 'src/steam/spots/more', out = { more: {}, days: {}, broken: [] };
+const root = process.cwd(), dir = 'src/steam/spots/more', out = { more: {}, days: {}, lore: {}, errands: [], broken: [] };
 for (const n of existsSync(dir) ? readdirSync(dir) : []) {
   if (!n.endsWith('.ts') || n.endsWith('.test.ts')) continue;
   try { const m = (await runnerImport(root + '/' + dir + '/' + n, { root, configFile: false, logLevel: 'silent' })).module;
@@ -2476,9 +2509,15 @@ for (const n of existsSync(dir) ? readdirSync(dir) : []) {
 }
 const later = 'src/steam/living/drafts/days.ts';   // what was written for the days afterwards; living/list.ts lays it beside the rest (withDays)
 if (existsSync(later)) try { out.days = (await runnerImport(root + '/' + later, { root, configFile: false, logLevel: 'silent' })).module.DAYS ?? {}; } catch (e) { out.broken.push(later + ': ' + String(e.message ?? e).split('\\n')[0]); }
+// Whoever and whatever has words of its own (`lore` in a layout): the small orders and the Returning Lamp, and what they want done.
+const from = async (f) => { try { return (await runnerImport(root + '/' + f, { root, configFile: false, logLevel: 'silent' })).module; } catch (e) { out.broken.push(f + ': ' + String(e.message ?? e).split('\\n')[0]); return {}; } };
+const { ORDERS = [] } = await from('src/steam/lore/orders.ts'), { LAMP_PEOPLE = [], LAMP_THINGS = [] } = await from('src/steam/lore/lamp.ts');
+for (const x of [...ORDERS, ...LAMP_PEOPLE]) out.lore[x.id] = { land: x.land, name: x.name, person: true };
+for (const x of LAMP_THINGS) out.lore[x.id] = { land: x.land };
+out.errands = ((await from('src/steam/tasks/list.ts')).LORE_TASKS ?? []).map((t) => ({ ...t, of: t.id.split('.').slice(0, 2).join('.') }));
 process.stdout.write(JSON.stringify(out));"""
 # spots that a cavern has in its recipe (art/blender/steamkit/cave_*.py) and not yet in the built file; to be taken out once it is built again
-LATER_SPOTS = {'tombOfTheNinthSerpent': {'smallest', 'middlePy', 'largest'} | {'python%d' % k for k in range(1, 8)}}
+LATER_SPOTS = {}
 BY_HAND = ('motions', 'motes', 'voices', 'waters', 'eyes', 'beasts', 'gather', 'gives', 'drifts', 'sky', 'rides', 'arrive', 'kept', 'changed', 'turns', 'moves', 'stops')
 def client(had={}):
     """The words that the game itself reads out of a place's `run`, its creatures and the kinds of change, out of its own source."""
@@ -2498,6 +2537,7 @@ def second_layer(written, lands):
     j = json.loads(out.stdout.decode('utf8')); written.setdefault('broken', []).extend(j['broken'])
     for e in [e for land in lands for e in written[land].get('events') or []]:
         for k, v in j['days'].get(e['id'], {}).items(): e[k] = (e.get(k) or []) + v
+    for land in lands: written[land]['lore'], written[land]['errands'] = j['lore'], j['errands']
     for land in lands: written[land]['more'] = {k: v for k, v in j['more'].items() if k.startswith(land + ':')}; written[land]['from'] += ['second layer'] if written[land]['more'] else []
 
 def main():
@@ -2509,15 +2549,16 @@ def main():
         if a == 'all': args.remove(a)
     lands = args or LANDS
     if set(lands) - set(LANDS): raise SystemExit('No such land: %s' % ', '.join(set(lands) - set(LANDS)))
-    kit = Kit(); P = rd(ROOT + 'shared/world/places.json')['places']; P = list(P.values()) if isinstance(P, dict) else P; 
-    for extra in ('sect-districts', 'town-spots'):   # written after places.json, by others; nothing is missed while they are not there
+    kit = Kit(); P = rd(ROOT + 'shared/world/places.json')['places']; P = list(P.values()) if isinstance(P, dict) else P
+    for extra in ('sect-districts', 'town-spots', 'order-spots'):   # written after places.json, by others; nothing is missed while they are not there
         f = ROOT + 'shared/world/%s.json' % extra
         if not os.path.exists(f): print('(no shared/world/%s.json yet)' % extra); continue
         j = rd(f); L = next((j[k] for k in ('places', 'districts', 'spots', 'towns') if k in j), []) if isinstance(j, dict) else j
         for q in (L.values() if isinstance(L, dict) else L):
             if not q.get('id') or not q.get('at'): print('WRONG  %s: an entry without id or at: %s' % (extra, str(q)[:80])); continue
             q.setdefault('land', q['id'].split(':')[0]); q.setdefault('reach', 40); q.setdefault('people', {}); q['town'] = extra == 'town-spots'
-            if q['town']: q['buildings'] = {}
+            if extra == 'order-spots': q['town'] = bool(q.get('in'))   # in a town they have a house that stands there, and nothing is built
+            elif q['town']: q['buildings'] = {}
             else:   # a sect that stands already gets only what is new; its people go about the halls that are there
                 q['category'] = 'part of a great sect'; q['town'] = q.get('sect') in {s['sect'] for s in j.get('sects', []) if s.get('stands')}; kit.wish(q.get('new') or {})
                 if q['town']: q['buildings'] = {m: n for m, n in q['buildings'].items() if m in q['needs']}
@@ -2526,7 +2567,7 @@ def main():
     for p in P:
         was = (rd(f) if os.path.exists(f) else {}).get(p['id'])
         if was: p['says'] = p['reach']; p['reach'] = was
-    places = {p['id']: p for p in P}; words = rd(ROOT + 'shared/world/places-words.json')['words']
+    places = {p['id']: p for p in P if not p.get('order')}; words = rd(ROOT + 'shared/world/places-words.json')['words']   # nothing is measured from the orders: they came last, and move nobody
     out = subprocess.run(['node', ROOT + 'scripts/spots-read.mjs', *lands], capture_output=True, cwd=ROOT)
     if out.returncode: raise SystemExit(out.stderr.decode('utf8', 'replace'))
     written = json.loads(out.stdout.decode('utf8')); second_layer(written, lands); total = collections.Counter(); bad = 0
@@ -2563,7 +2604,13 @@ def main():
             for k, to in q.far_.items():
                 o = done.get(to)
                 if o and o.came: x, y = min([o.spotof(c) for c in o.came if not o.g.wet(o.at[0] + o.spotof(c)[0], o.at[1] + o.spotof(c)[1])] or map(o.spotof, o.came), key=lambda c: math.dist(c, (o.c[0] + o.open[0], o.c[1] + o.open[1]))); r['run']['marks'][k]['at'] = [r2(o.at[0] + x), r2(o.at[1] + y)]
-        ways_in(land, L, g); [total.subtract([was]) or total.update([q.status]) for (q, _), was in zip(L, stood)]
+        for q, r in L:   # a mark that is another place's too
+            for k, to in q.lent.items():
+                o, m = to.split(); v = next((x['run']['marks'].get(m) for p, x in L if p.key == o), None)
+                if v and v.get('at'): r['run']['marks'][k] = dict(at=v['at'], reach=v.get('reach', 2.4))
+                elif not only: print('WRONG        %s: by hand: %s has no mark %s' % (q.key, o, m)); bad += 1
+        for late in (False, True): ways_in(land, [x for x in L if bool(x[0].p.get('order')) == late], g)
+        [total.subtract([was]) or total.update([q.status]) for (q, _), was in zip(L, stood)]
         # two new places upon each other
         for i, (a, _) in enumerate(L):
             for b, _ in L[i + 1:]:

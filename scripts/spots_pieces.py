@@ -148,6 +148,10 @@ ALOFT = {
         ('d', _D, 4.8, .7, 'S', 70., _B + '10', _HOME(2)), ('e', _D, 4.8, .7, 'S', 165., _B + '18', _HOME(2)), ('f', _D, 4.8, .7, 'H', 190., _B + '10', _HOME(2)), ('g', _D, 4.8, .7, 'H', 290., _B + '14', _HOME(2)), ('h', _D, 4.8, .7, 'L', 50., _B + '10', _HOME(2))],
         at=dict(firstBridge='bridge 1', swayBridge='bridge 6', schoolBridge='bridge 2', longBridge='bridge 8', honeyBridge='bridge 3', meetingDeck='M 90 4.5', comb='f 180 4', fork='H 0 4', ropeWalk='bridge 9', store='H 180 4', basket='L 60 3.6', deckEdge='M 30 6.8',
                 luo='L 270 3', teacher='S 180 4', cao='H 130 4', oldest='M 200 4.6', boy='M 330 4.6', climber='M 270 4.6')),
+    'orderLongRope': dict(turn=0., ground=0., middle=(0., 0.), lift=('L', 'basketLiftHead', 'basketLiftBasket', 'Step into the basket'), nodes=[   # the tree nobody has tied to yet is the bare deck
+        ('M', 'loosetopMeetingDeck', 7.5, .8, None, None, None, []), ('L', _D, 4.8, .7, 'M', 0., _B + '14', [('basketLiftHead', 0., 3.5, 0.)]), ('T', _D, 4.8, .7, 'M', 120., _B + '14', []), ('H', _D, 4.8, 0., 'M', 240., _B + '14', [('loosetopHoneyStore', 0., 0., 180.)]),
+        ('a', _D, 4.8, .7, 'M', 60., _B + '10', _HOME(2)), ('b', _D, 4.8, .7, 'M', 180., _B + '10', _HOME(2)), ('c', _D, 4.8, .7, 'M', 300., _B + '10', _HOME(2)), ('d', _D, 4.8, .7, 'a', 60., _B + '10', _HOME(2)), ('e', _D, 4.8, .7, 'b', 180., _B + '10', _HOME(2)), ('f', _D, 4.8, .7, 'c', 300., _B + '10', _HOME(2))],
+        at=dict(line='M 90 4.6', tree='T 120 3.4', rope='M 200 4.6')),
     'upperleaf': dict(turn=0., ground=10., middle=(16., -58.), lift=('T1', 'leafLiftHead', 'leafLiftCage', 'Step into the lift'), nodes=[
         ('T1', 'upperTreeMarket', 11., 4.2, None, None, None, [('leafLiftHead', 0., -10.6, 180.)]), _UP('T2', 'Homes', 9.4, 'T1', 0.), _UP('T3', 'Homes', 9.4, 'T2', 90.), _UP('T4', 'Homes', 9.4, 'T3', 0.), _UP('T5', 'Garden', 8.6, 'T4', 270.), _UP('T6', 'Homes', 9.4, 'T5', 0.),
         _UP('T7', 'Homes', 9.4, 'T6', 270.), _UP('T8', 'Homes', 9.4, 'T7', 180.), _UP('T9', 'Homes', 9.4, 'T8', 270.)],

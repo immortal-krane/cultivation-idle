@@ -40,5 +40,14 @@
  "sluiceUnderTheDyke": {
   "why": "measured at the lowest floor: the round and the way out stay dry, the low rooms are waded",
   "waters": [{"inside": "sluiceUnderTheDyke", "spot": "crabs", "r": 62, "low": -0.2, "up": 0.7, "high": [5, 17]}]
+ },
+ "orderWhiteReed": {
+  "why": "one sits until morning in the place where one sat down",
+  "marks": {"sit": {"at": [-14.5, 9.3], "reach": 2.4, "leave": 12}, "morning": {"at": [-14.5, 9.3], "reach": 2.4}}
+ },
+ "orderBarleyBell": {
+  "why": "nine beds in three rows south of the houses, and the rows to be worked are between them",
+  "items": {"vegBed#1": [-8, -22, 0], "vegBed#2": [0, -22, 0], "vegBed#3": [8, -22, 0], "vegBed#4": [-8, -28, 0], "vegBed#5": [0, -28, 0], "vegBed#6": [8, -28, 0], "vegBed#7": [-8, -34, 0], "vegBed#8": [0, -34, 0], "vegBed#9": [8, -34, 0]},
+  "marks": {"row1": {"at": [-8, -19.6], "reach": 2.4}, "row2": {"at": [0, -19.6], "reach": 2.4}, "row3": {"at": [8, -19.6], "reach": 2.4}, "row4": {"at": [-8, -25], "reach": 2.4}, "row5": {"at": [0, -25], "reach": 2.4}, "row6": {"at": [8, -25], "reach": 2.4}}
  }
 }

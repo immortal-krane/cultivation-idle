@@ -15,5 +15,9 @@
  },
  "townMapleford": {
   "voices": [{"of": "looms", "at": [2598.56, 88.17], "hours": [6, 20], "near": 4, "reach": 32, "loud": 0.35}]
+ },
+ "orderTwoScales": {
+  "why": "the parcel goes to the last of the road in this land, on the side of the Ember Wastes: a mark in the next land would not be found there",
+  "marks": {"parcel": {"at": [10.3, 9.0], "reach": 2.4}, "door": {"at": [1557, 918], "reach": 6, "away": "the edge of the land"}}
  }
 }

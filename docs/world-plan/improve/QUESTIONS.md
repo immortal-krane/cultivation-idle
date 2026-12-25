@@ -17,5 +17,6 @@ Best first. 1, 2 and 3 also stand in the overhaul’s list (`unity/out/handover/
 13. **Gong of the Isles gives a boat only to whoever has none, and makes any other boat better.** My decision. *I would keep it.*
 14. **In the later lands a day's jobs pay less than one kill** (`PAY.md`). *I would leave it: people go there for what happens, not for the pay.*
 15. **Four lines at Lantern Rest speak of a river, a bank and a bridge, and the ground there has a pond.** They would become: "The pond behind the houses" for "The bank below the inn"; "on the pond" for "along the water"; without "as wide as the river now, and then as narrow as a road"; and without the bridge. *I would change them, since these are your approved words and I have not touched them.*
+16. **The eighteen small orders are not on the map.** A pin needs a name and one short line, and nobody has written those lines. *I would write 18 short ones for you to read; until then one finds the orders by walking.*
 
 Left out on purpose, so that you know: fights inside houses, serious bouts at places (only friendly ones), more than one house of one's own, freight in one's own boat, steering a race, pearls, water, salt and flour as goods, shops with a stock of their own.

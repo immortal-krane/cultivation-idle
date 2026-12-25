@@ -11899,6 +11899,51 @@
     "why": "it stands among the streets that are there",
     "m": 10
    }
+  },
+  "orderPaperKnife": {
+   "name": "Paper Knife House",
+   "status": "clean",
+   "shape": "yard",
+   "at": [-1505, -3895],
+   "reach": 24,
+   "needsReach": 24,
+   "slope": 0.01,
+   "falls": 0.1,
+   "wayIn": 334,
+   "near": "townEelmarket 15 m, wtMarshHouseA 0 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "blackwindMarsh:orderPaperKnife",
+    "land": "blackwindMarsh",
+    "rooms": {},
+    "people": [
+     {
+      "id": "knife",
+      "name": "Xing Zhi",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [7, 21],
+        "at": [-1511.72, -3894.49],
+        "facing": 244,
+        "does": "stands"
+       }
+      ],
+      "lore": "order.knife"
+     }
+    ],
+    "things": {},
+    "marks": {},
+    "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 15
+   }
   }
  }
 }

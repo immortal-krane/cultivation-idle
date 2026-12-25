@@ -9289,6 +9289,574 @@
     "why": "it stands among the streets that are there",
     "m": 38
    }
+  },
+  "orderLongRope": {
+   "name": "Long Rope Clans",
+   "status": "clean",
+   "shape": "aloft",
+   "at": [10566, -4992],
+   "reach": 50,
+   "needsReach": 50,
+   "slope": 0.01,
+   "falls": 0.4,
+   "wayIn": 0,
+   "near": "townCordhaven 162 m, capePavilion 102 m",
+   "flags": [],
+   "unity": [
+    "up in the trees: `y` is the floor of each piece over the sea, and `trunks` is where a tree of the game must stand under a deck"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "orderLongRopeLane",
+      "name": "the lane to Long Rope Clans",
+      "kind": "lane",
+      "points": [
+       [10542, -4924],
+       [10538, -4928],
+       [10554, -4944],
+       [10566, -4960]
+      ],
+      "why": "on foot from the nearest road, 87 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderLongRope",
+      "name": "Long Rope Clans",
+      "model": "loosetopMeetingDeck",
+      "size": [15.0, 15.0, 1.0],
+      "near": [10566.0, -4992.0],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope1",
+      "name": "the loosetop bridge14",
+      "of": "orderLongRope",
+      "model": "loosetopBridge14",
+      "size": [14.0, 1.5, 1.2],
+      "near": [10566.0, -4984.5],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 90.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope2",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10566.0, -4965.7],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope3",
+      "name": "the basket lift head",
+      "of": "orderLongRope",
+      "model": "basketLiftHead",
+      "size": [2.5, 6.0, 4.4],
+      "near": [10566.0, -4962.2],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope4",
+      "name": "the loosetop bridge14",
+      "of": "orderLongRope",
+      "model": "loosetopBridge14",
+      "size": [14.0, 1.5, 1.2],
+      "near": [10572.5, -4995.75],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 210.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope5",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10588.78, -5005.15],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 120.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope6",
+      "name": "the loosetop bridge14",
+      "of": "orderLongRope",
+      "model": "loosetopBridge14",
+      "size": [14.0, 1.5, 1.2],
+      "near": [10559.5, -4995.75],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 330.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope7",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10543.22, -5005.15],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 240.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope8",
+      "name": "the store",
+      "of": "orderLongRope",
+      "model": "loosetopHoneyStore",
+      "size": [4.7, 4.7, 4.8],
+      "near": [10543.22, -5005.15],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 60.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope9",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10572.5, -4988.25],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 150.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope10",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10585.31, -4980.85],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 60.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope11",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10583.94, -4978.47],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 240.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope12",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10586.69, -4983.23],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 240.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope13",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10566.0, -4999.5],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 270.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope14",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10566.0, -5014.3],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 180.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope15",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10568.75, -5014.3],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope16",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10563.25, -5014.3],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope17",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10559.5, -4988.25],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 30.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope18",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10546.69, -4980.85],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 300.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope19",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10545.31, -4983.23],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 120.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope20",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10548.06, -4978.47],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 120.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope21",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10589.47, -4978.45],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 150.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope22",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10602.29, -4971.05],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 60.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope23",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10600.91, -4968.67],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 240.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope24",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10603.66, -4973.43],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 240.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope25",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10566.0, -5019.1],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 270.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope26",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10566.0, -5033.9],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 180.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope27",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10568.75, -5033.9],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope28",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10563.25, -5033.9],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 0.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope29",
+      "name": "the loosetop bridge10",
+      "of": "orderLongRope",
+      "model": "loosetopBridge10",
+      "size": [10.0, 1.5, 1.2],
+      "near": [10542.53, -4978.45],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 30.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope30",
+      "name": "the loosetop deck",
+      "of": "orderLongRope",
+      "model": "loosetopDeck",
+      "size": [9.6, 9.6, 1.0],
+      "near": [10529.71, -4971.05],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 300.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope31",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10528.34, -4973.43],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 120.0,
+      "y": 35.3
+     },
+     {
+      "id": "orderLongRope32",
+      "name": "a house",
+      "of": "orderLongRope",
+      "model": "loosetopHouse",
+      "size": [3.8, 3.8, 4.5],
+      "near": [10531.09, -4968.67],
+      "to": 0,
+      "rise": 0,
+      "exact": true,
+      "facing": 120.0,
+      "y": 35.3
+     }
+    ],
+    "trunks": [
+     [10566.0, -4992.0],
+     [10566.0, -4965.7],
+     [10588.78, -5005.15],
+     [10543.22, -5005.15],
+     [10585.31, -4980.85],
+     [10566.0, -5014.3],
+     [10546.69, -4980.85],
+     [10602.29, -4971.05],
+     [10566.0, -5033.9],
+     [10529.71, -4971.05]
+    ]
+   },
+   "run": {
+    "spot": "southernWilds:orderLongRope",
+    "land": "southernWilds",
+    "rooms": {},
+    "people": [
+     {
+      "id": "rope",
+      "name": "Teng Gaogao",
+      "look": "childGirl",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [10564.43, -4996.32],
+        "does": "stands",
+        "facing": 0,
+        "up": 17.7
+       }
+      ],
+      "lore": "order.rope"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "line": {
+      "at": [10570.6, -4992.0],
+      "reach": 2.4,
+      "up": 17.6
+     },
+     "tree": {
+      "at": [10585.83, -5006.85],
+      "reach": 2.4,
+      "up": 18.8
+     }
+    },
+    "crowd": [
+     {
+      "look": "townswoman",
+      "hours": [5.5, 17.5],
+      "at": [10569.8, -4996.15],
+      "facing": 138,
+      "does": "stands",
+      "up": 17.6
+     },
+     {
+      "look": "townsman",
+      "hours": [6.0, 18.3],
+      "at": [10563.63, -5011.25],
+      "facing": 322,
+      "does": "stands",
+      "up": 18.3
+     },
+     {
+      "look": "childBoy",
+      "hours": [6.5, 19.1],
+      "at": [10570.46, -4988.58],
+      "facing": 232,
+      "does": "stands",
+      "up": 17.5
+     },
+     {
+      "look": "oldWoman",
+      "hours": [7.0, 19.9],
+      "at": [10568.15, -4997.2],
+      "facing": 338,
+      "does": "stands",
+      "up": 17.7
+     }
+    ],
+    "rides": [
+     {
+      "id": "lift",
+      "kind": "lift",
+      "name": "Step into the basket",
+      "car": "basketLiftBasket",
+      "line": [
+       [10566.0, -4959.85],
+       [10566.0, -4959.85],
+       [10567.9, -4963.1]
+      ],
+      "up": [0, 16.8, 17.6],
+      "seconds": 10.5,
+      "back": true
+     }
+    ],
+    "out": {
+     "fell": [10570.6, -4992.0]
+    }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 88
+   }
   }
  }
 }

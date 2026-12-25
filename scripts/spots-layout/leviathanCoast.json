@@ -34,5 +34,11 @@
  },
  "shipOnTheHill": {
   "days": {"crewAboard": {"lead": [5.6, -1.2], "pumps": [2.1, -4.7], "lamp": [-1.1, -7.9], "rail": [-4.3, -11]}}
+ },
+ "orderBrokenOar": {
+  "why": "the ship lies off in deeper water; the boat goes from beside the pier straight out to where the serpents are and straight back, since whoever strays from that way has left the hunt",
+  "items": {"junk#1": [37, -2, 200], "pier#1": [30, 22, 95]},
+  "marks": {"aboard": {"at": [12, 32], "reach": 8, "leave": 14}, "serpents": {"at": [116, 14], "reach": 14, "away": "the open water"}, "home": {"at": [12, 32], "reach": 8}},
+  "rides": [{"id": "round", "kind": "boat", "name": "Sit in the boat", "line": [[10925, 2289], [10975, 2280], [11021, 2274], [11030, 2268], [11021, 2264], [10975, 2272], [10925, 2286]], "seconds": 130, "back": true}]
  }
 }

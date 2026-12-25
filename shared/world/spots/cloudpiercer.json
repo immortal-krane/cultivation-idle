@@ -9218,6 +9218,617 @@
     "why": "it stands among the streets that are there",
     "m": 23
    }
+  },
+  "orderStormKite": {
+   "name": "Storm Kite Lineage",
+   "status": "clean",
+   "shape": "street",
+   "at": [10552, 2600],
+   "reach": 34,
+   "needsReach": 34,
+   "slope": 0.09,
+   "falls": 4.5,
+   "wayIn": 295,
+   "near": "stairThatGoesDown 409 m",
+   "flags": [],
+   "unity": [
+    "marks with no thing to be at, set by the script: reel"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [10550.7, 2611.61],
+      "radius": 4.0,
+      "level": 89.8,
+      "ease": 3.0,
+      "why": "a level floor at Storm Kite Lineage"
+     },
+     {
+      "at": [10560.31, 2608.57],
+      "radius": 6.3,
+      "level": 89.9,
+      "ease": 3.7,
+      "why": "a level floor at Storm Kite Lineage"
+     },
+     {
+      "at": [10542.54, 2616.85],
+      "radius": 6.3,
+      "level": 90.0,
+      "ease": 4.5,
+      "why": "a level floor at Storm Kite Lineage"
+     },
+     {
+      "at": [10554.41, 2597.09],
+      "radius": 6.8,
+      "level": 88.9,
+      "ease": 6.5,
+      "why": "a level floor at Storm Kite Lineage"
+     },
+     {
+      "at": [10543.09, 2602.36],
+      "radius": 6.8,
+      "level": 90.3,
+      "ease": 5.3,
+      "why": "a level floor at Storm Kite Lineage"
+     },
+     {
+      "at": [10568.89, 2597.5],
+      "radius": 8.1,
+      "level": 87.2,
+      "ease": 11.6,
+      "why": "a level floor at Storm Kite Lineage"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderStormKite",
+      "name": "Storm Kite Lineage",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10560.31, 2608.57],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 205.0,
+      "room": "main"
+     },
+     {
+      "id": "orderStormKite1",
+      "name": "a shed",
+      "of": "orderStormKite",
+      "model": "hmCloudShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [10550.7, 2611.61],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 205.0,
+      "about": [
+       {
+        "what": "childrenKite",
+        "at": [2.6, -5.7],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "orderStormKite2",
+      "name": "a house",
+      "of": "orderStormKite",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10542.54, 2616.85],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 205.0,
+      "room": "house2"
+     },
+     {
+      "id": "orderStormKite3",
+      "name": "a cottage",
+      "of": "orderStormKite",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10554.41, 2597.09],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 25.0,
+      "room": "house3"
+     },
+     {
+      "id": "orderStormKite4",
+      "name": "a cottage",
+      "of": "orderStormKite",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10543.09, 2602.36],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 25.0,
+      "room": "house4"
+     },
+     {
+      "id": "orderStormKite5",
+      "name": "the long house",
+      "of": "orderStormKite",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [10568.89, 2597.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 295.0,
+      "room": "house5",
+      "about": [
+       {
+        "what": "cordSpool",
+        "at": [9.62, 3.03],
+        "turn": 0.0
+       }
+      ]
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderStormKiteLane",
+      "name": "the lane to Storm Kite Lineage",
+      "kind": "lane",
+      "points": [
+       [9506.0, 2086.0],
+       [9518.0, 2086.0],
+       [9522.0, 2090.0],
+       [9530.0, 2090.0],
+       [9538.0, 2098.0],
+       [9538.0, 2090.0],
+       [9542.0, 2094.0],
+       [9542.0, 2090.0],
+       [9586.0, 2134.0],
+       [9758.0, 2134.0],
+       [9862.0, 2238.0],
+       [10142.0, 2238.0],
+       [10154.0, 2250.0],
+       [10174.0, 2250.0],
+       [10186.0, 2262.0],
+       [10186.0, 2270.0],
+       [10190.0, 2274.0],
+       [10190.0, 2290.0],
+       [10198.0, 2298.0],
+       [10202.0, 2298.0],
+       [10238.0, 2334.0],
+       [10246.0, 2334.0],
+       [10262.0, 2350.0],
+       [10262.0, 2354.0],
+       [10266.0, 2358.0],
+       [10266.0, 2370.0],
+       [10282.0, 2386.0],
+       [10282.0, 2394.0],
+       [10286.0, 2398.0],
+       [10286.0, 2410.0],
+       [10294.0, 2418.0],
+       [10306.0, 2422.0],
+       [10362.0, 2478.0],
+       [10362.0, 2482.0],
+       [10370.0, 2490.0],
+       [10374.0, 2490.0],
+       [10382.0, 2498.0],
+       [10414.0, 2498.0],
+       [10430.0, 2514.0],
+       [10434.0, 2514.0],
+       [10438.0, 2518.0],
+       [10450.0, 2518.0],
+       [10474.0, 2542.0],
+       [10490.0, 2542.0],
+       [10494.0, 2546.0],
+       [10494.0, 2550.0],
+       [10510.0, 2566.0],
+       [10510.0, 2570.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:orderStormKite",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [10560.31, 2608.57],
+     "house2": [10542.54, 2616.85],
+     "house3": [10554.41, 2597.09],
+     "house4": [10543.09, 2602.36],
+     "house5": [10568.89, 2597.5]
+    },
+    "people": [
+     {
+      "id": "kite",
+      "name": "Yao Zhiyuan",
+      "look": "youthMale",
+      "day": [
+       {
+        "hours": [6, 21],
+        "walk": [
+         [10549.25, 2608.86],
+         [10527.25, 2616.86]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21, 6],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.kite"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "reel": {
+      "at": [10534.58, 2616.81],
+      "reach": 1.8
+     },
+     "down": {
+      "at": [10534.58, 2616.81],
+      "reach": 1.8,
+      "leave": 3,
+      "facing": 96
+     }
+    },
+    "crowd": [
+     {
+      "look": "youthFemale",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [10549.25, 2608.86],
+       [10527.25, 2616.86]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.0, 18.3],
+      "walk": [
+       [10544.75, 2606.36],
+       [10564.25, 2599.36]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "childBoy",
+      "hours": [6.5, 19.1],
+      "at": [10561.21, 2601.26],
+      "facing": 292,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "dry": 1264,
+    "m": 1264
+   }
+  },
+  "orderPlainCloud": {
+   "name": "Plain Cloud Hall",
+   "status": "clean",
+   "shape": "yard",
+   "at": [6722, 2822],
+   "reach": 36,
+   "needsReach": 36,
+   "slope": 0.01,
+   "falls": 0.6,
+   "wayIn": 177,
+   "near": "townPinegate 184 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "orderPlainCloudLane",
+      "name": "the lane to Plain Cloud Hall",
+      "kind": "lane",
+      "points": [
+       [6714, 2682],
+       [6714, 2790]
+      ],
+      "why": "on foot from the nearest road, 140 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderPlainCloud",
+      "name": "Plain Cloud Hall",
+      "model": "hmCloudHall",
+      "size": [16.0, 8.0, 7.7],
+      "near": [6722.0, 2834.0],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180,
+      "room": "main",
+      "about": [
+       {
+        "what": "teaTable",
+        "at": [13.0, 2.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-16.0, 10.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [16.0, 18.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-16.0, 26.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-8.0, 26.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [0.0, 26.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [8.0, 26.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [16.0, 26.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-7.7, 5.8],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-5.75, 7.2],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-10.06, 6.22],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-8.99, 7.82],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-8.0, 10.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-11.32, 4.1],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-10.08, 1.63],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-3.7, 5.97],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-2.47, 7.81],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-12.3, 7.18],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-12.9, 2.08],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-14.74, 4.28],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-14.57, 7.95],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-2.99, 10.13],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-11.01, -0.6],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [0.0, 10.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-16.5, 5.55],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-13.37, 0.15],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [-2.03, 12.53],
+        "turn": 0
+       },
+       {
+        "what": "landStake",
+        "at": [8.0, 10.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [16.0, 10.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-16.0, 18.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [-8.0, 18.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [0.0, 18.0],
+        "turn": 180
+       },
+       {
+        "what": "landStake",
+        "at": [8.0, 18.0],
+        "turn": 180
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:orderPlainCloud",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [6722.0, 2834.0]
+    },
+    "people": [
+     {
+      "id": "cloud",
+      "name": "Zhan Buji",
+      "look": "oldWoman",
+      "day": [
+       {
+        "hours": [5, 22],
+        "at": [6712.65, 2825.68],
+        "facing": 175,
+        "does": "stands"
+       },
+       {
+        "hours": [22, 5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.cloud"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "court1": {
+      "at": [6710.0, 2820.0],
+      "reach": 2.4
+     },
+     "court2": {
+      "at": [6718.0, 2820.0],
+      "reach": 2.4
+     },
+     "court3": {
+      "at": [6726.0, 2820.0],
+      "reach": 2.4
+     },
+     "court4": {
+      "at": [6734.0, 2820.0],
+      "reach": 2.4
+     },
+     "court5": {
+      "at": [6710.0, 2812.0],
+      "reach": 2.4
+     },
+     "court6": {
+      "at": [6718.0, 2812.0],
+      "reach": 2.4
+     },
+     "court7": {
+      "at": [6726.0, 2812.0],
+      "reach": 2.4
+     },
+     "court8": {
+      "at": [6734.0, 2812.0],
+      "reach": 2.4
+     },
+     "sit": {
+      "at": [6735.0, 2829.6],
+      "reach": 2.4,
+      "leave": 12,
+      "facing": 251
+     },
+     "empty": {
+      "at": [6735.0, 2829.6],
+      "reach": 2.4
+     }
+    },
+    "crowd": [
+     {
+      "look": "monk",
+      "hours": [5.5, 17.5],
+      "at": [6716.27, 2819.05],
+      "facing": 312,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [6.0, 18.3],
+      "at": [6708.06, 2821.97],
+      "facing": 90,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [6.5, 19.1],
+      "at": [6716.96, 2825.67],
+      "facing": 227,
+      "does": "sits"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 140
+   }
   }
  }
 }

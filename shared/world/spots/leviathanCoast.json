@@ -4451,6 +4451,422 @@
     "why": "it stands among the streets that are there",
     "m": 15
    }
+  },
+  "orderBrokenOar": {
+   "name": "Broken Oar Covenant",
+   "status": "clean",
+   "shape": "bent",
+   "at": [10905, 2255],
+   "reach": 50,
+   "needsReach": 50,
+   "slope": 0.15,
+   "falls": 6.9,
+   "wayIn": 235,
+   "near": "standingWater 342 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [10901.31, 2262.75],
+      "radius": 6.3,
+      "level": 14.1,
+      "ease": 4.6,
+      "why": "a level floor at Broken Oar Covenant"
+     },
+     {
+      "at": [10891.26, 2252.43],
+      "radius": 6.3,
+      "level": 15.3,
+      "ease": 3.8,
+      "why": "a level floor at Broken Oar Covenant"
+     },
+     {
+      "at": [10891.42, 2270.24],
+      "radius": 6.8,
+      "level": 16.2,
+      "ease": 3.0,
+      "why": "a level floor at Broken Oar Covenant"
+     },
+     {
+      "at": [10902.41, 2276.46],
+      "radius": 8.1,
+      "level": 13.9,
+      "ease": 9.0,
+      "why": "a level floor at Broken Oar Covenant"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderBrokenOar",
+      "name": "Broken Oar Covenant",
+      "model": "hmCoastCottage",
+      "size": [9.4, 5.8, 6.2],
+      "near": [10891.42, 2270.24],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 127.0,
+      "room": "main"
+     },
+     {
+      "id": "orderBrokenOar1",
+      "name": "a shed",
+      "of": "orderBrokenOar",
+      "model": "hmCoastShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [10885.63, 2263.03],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 143.2,
+      "about": [
+       {
+        "what": "netRack",
+        "at": [-0.25, -4.32],
+        "turn": 343.8
+       }
+      ]
+     },
+     {
+      "id": "orderBrokenOar2",
+      "name": "a cottage",
+      "of": "orderBrokenOar",
+      "model": "hmCoastCottage",
+      "size": [9.4, 5.8, 6.2],
+      "near": [10876.5, 2260.09],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 158.5,
+      "room": "house2"
+     },
+     {
+      "id": "orderBrokenOar3",
+      "name": "a house",
+      "of": "orderBrokenOar",
+      "model": "hmCoastHouseA",
+      "size": [8.4, 5.6, 6.2],
+      "near": [10901.31, 2262.75],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 306.2,
+      "room": "house3"
+     },
+     {
+      "id": "orderBrokenOar4",
+      "name": "a house",
+      "of": "orderBrokenOar",
+      "model": "hmCoastHouseA",
+      "size": [8.4, 5.6, 6.2],
+      "near": [10891.26, 2252.43],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 324.6,
+      "room": "house4"
+     },
+     {
+      "id": "orderBrokenOar5",
+      "name": "the long house",
+      "of": "orderBrokenOar",
+      "model": "hmCoastLongHouse",
+      "size": [12.0, 6.5, 6.7],
+      "near": [10902.41, 2276.46],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 209.4,
+      "room": "house5"
+     }
+    ],
+    "posts": [
+     {
+      "model": "pier",
+      "at": [10935.0, 2277.0],
+      "facing": 95
+     }
+    ],
+    "afloat": [
+     {
+      "model": "junk",
+      "at": [10942.0, 2253.0],
+      "facing": 200
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderBrokenOarLane",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10538.0, 1874.0],
+       [10570.0, 1906.0],
+       [10574.0, 1906.0],
+       [10634.0, 1966.0],
+       [10638.0, 1966.0],
+       [10718.0, 2046.0],
+       [10750.0, 2046.0],
+       [10754.0, 2050.0],
+       [10754.0, 2090.0],
+       [10770.0, 2110.0],
+       [10770.0, 2114.0],
+       [10782.0, 2126.0],
+       [10782.0, 2130.0],
+       [10842.0, 2190.0],
+       [10842.0, 2210.0],
+       [10854.0, 2222.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane1",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10511.0, 1767.0],
+       [10518.0, 1774.0],
+       [10518.0, 1778.0],
+       [10522.0, 1782.0],
+       [10522.0, 1834.0],
+       [10530.0, 1842.0],
+       [10530.0, 1866.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane2",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10479.0, 1749.0],
+       [10488.0, 1753.0],
+       [10496.0, 1753.0],
+       [10506.0, 1765.0],
+       [10511.0, 1767.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane3",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10470.0, 1730.0],
+       [10470.0, 1738.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane4",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10490.0, 1678.0],
+       [10486.0, 1682.0],
+       [10486.0, 1698.0],
+       [10474.0, 1710.0],
+       [10474.0, 1718.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane5",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10518.0, 1662.0],
+       [10514.0, 1662.0],
+       [10502.0, 1674.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "orderBrokenOarLane6",
+      "name": "the lane to Broken Oar Covenant",
+      "kind": "lane",
+      "points": [
+       [10458.0, 1502.0],
+       [10494.0, 1538.0],
+       [10498.0, 1550.0],
+       [10506.0, 1558.0],
+       [10506.0, 1562.0],
+       [10526.0, 1582.0],
+       [10530.0, 1582.0],
+       [10558.0, 1610.0],
+       [10570.0, 1614.0],
+       [10594.0, 1638.0],
+       [10594.0, 1650.0],
+       [10578.0, 1666.0],
+       [10558.0, 1666.0],
+       [10554.0, 1662.0],
+       [10530.0, 1662.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "walks": [
+     {
+      "id": "orderBrokenOarWay1",
+      "name": "the boardwalk",
+      "points": [
+       [10530.0, 1866.0],
+       [10538.0, 1874.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     },
+     {
+      "id": "orderBrokenOarWay2",
+      "name": "the boardwalk",
+      "points": [
+       [10470.0, 1738.0],
+       [10470.0, 1742.0],
+       [10478.0, 1750.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     },
+     {
+      "id": "orderBrokenOarWay3",
+      "name": "the boardwalk",
+      "points": [
+       [10474.0, 1718.0],
+       [10470.0, 1730.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     },
+     {
+      "id": "orderBrokenOarWay4",
+      "name": "the boardwalk",
+      "points": [
+       [10502.0, 1674.0],
+       [10494.0, 1674.0],
+       [10490.0, 1678.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     },
+     {
+      "id": "orderBrokenOarWay5",
+      "name": "the boardwalk",
+      "points": [
+       [10530.0, 1662.0],
+       [10518.0, 1662.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     }
+    ]
+   },
+   "run": {
+    "spot": "leviathanCoast:orderBrokenOar",
+    "land": "leviathanCoast",
+    "rooms": {
+     "main": [10891.42, 2270.24],
+     "house2": [10876.5, 2260.09],
+     "house3": [10901.31, 2262.75],
+     "house4": [10891.26, 2252.43],
+     "house5": [10902.41, 2276.46]
+    },
+    "people": [
+     {
+      "id": "oar",
+      "name": "Mai Jiu",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [10884.04, 2265.45],
+        "facing": 307,
+        "does": "works"
+       },
+       {
+        "hours": [21, 6],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.oar"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "aboard": {
+      "at": [10917.0, 2287.0],
+      "reach": 8,
+      "leave": 12,
+      "facing": 116
+     },
+     "serpents": {
+      "at": [11021.0, 2269.0],
+      "reach": 14
+     },
+     "home": {
+      "at": [10917.0, 2287.0],
+      "reach": 8
+     }
+    },
+    "crowd": [
+     {
+      "look": "fisherman",
+      "hours": [5.5, 17.5],
+      "at": [10884.56, 2266.64],
+      "facing": 260,
+      "does": "works"
+     },
+     {
+      "look": "fisherman",
+      "hours": [6.0, 18.3],
+      "at": [10909.2, 2250.96],
+      "facing": 116,
+      "does": "stands"
+     },
+     {
+      "look": "porter",
+      "hours": [6.5, 19.1],
+      "walk": [
+       [10887.25, 2260.71],
+       [10870.25, 2245.71]
+      ],
+      "does": "walks"
+     }
+    ],
+    "rides": [
+     {
+      "id": "round",
+      "kind": "boat",
+      "name": "Sit in the boat",
+      "line": [
+       [10925, 2289],
+       [10975, 2280],
+       [11021, 2274],
+       [11030, 2268],
+       [11021, 2264],
+       [10975, 2272],
+       [10925, 2286]
+      ],
+      "seconds": 130,
+      "back": true
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "dry": 1010,
+    "boards": 65,
+    "m": 1074
+   }
   }
  }
 }

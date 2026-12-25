@@ -229364,7 +229364,7 @@
     "mm_stoneFoundation_86705c": 595,
     "own_caveFloor_4f4c42": 66
    },
-   "bytes": 1264944,
+   "bytes": 1265072,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -231341,6 +231341,464 @@
    "sheet": "steamKit_undergrounds"
   },
   {
+   "name": "cavern_sandReadersTower",
+   "kit": "cavern",
+   "w": 10.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6740
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -1.05,
+      "y0": -0.2,
+      "z0": 0,
+      "x1": 1.05,
+      "y1": 0.2,
+      "z1": 2.5
+     },
+     {
+      "x0": 2.48,
+      "y0": 10.45,
+      "z0": 0.0,
+      "x1": 2.6,
+      "y1": 10.75,
+      "z1": 2.6
+     },
+     {
+      "x0": 3.9,
+      "y0": 10.45,
+      "z0": 0.0,
+      "x1": 4.02,
+      "y1": 10.75,
+      "z1": 2.6
+     },
+     {
+      "x0": 4.28,
+      "y0": 10.45,
+      "z0": -4.0,
+      "x1": 4.4,
+      "y1": 10.75,
+      "z1": -1.4
+     },
+     {
+      "x0": 5.7,
+      "y0": 10.45,
+      "z0": -4.0,
+      "x1": 5.82,
+      "y1": 10.75,
+      "z1": -1.4
+     },
+     {
+      "x0": -3.52,
+      "y0": 10.45,
+      "z0": -4.0,
+      "x1": -3.4,
+      "y1": 10.75,
+      "z1": -1.4
+     },
+     {
+      "x0": -2.1,
+      "y0": 10.45,
+      "z0": -4.0,
+      "x1": -1.98,
+      "y1": 10.75,
+      "z1": -1.4
+     },
+     {
+      "x0": -5.32,
+      "y0": 10.45,
+      "z0": -8.0,
+      "x1": -5.2,
+      "y1": 10.75,
+      "z1": -5.6
+     },
+     {
+      "x0": -3.9,
+      "y0": 10.45,
+      "z0": -8.0,
+      "x1": -3.78,
+      "y1": 10.75,
+      "z1": -5.6
+     },
+     {
+      "x0": -2.85,
+      "y0": 1.55,
+      "z0": 0.0,
+      "x1": -1.35,
+      "y1": 1.89,
+      "z1": 0.75
+     },
+     {
+      "x0": 2.2,
+      "y0": 2.15,
+      "z0": 0.0,
+      "x1": 3.7,
+      "y1": 2.95,
+      "z1": 0.76
+     },
+     {
+      "x0": 2.78,
+      "y0": 3.2,
+      "z0": 0.0,
+      "x1": 3.12,
+      "y1": 3.54,
+      "z1": 0.5
+     },
+     {
+      "x0": 5.3,
+      "y0": 5.5,
+      "z0": -4.0,
+      "x1": 5.66,
+      "y1": 7.7,
+      "z1": -2.1
+     },
+     {
+      "x0": -2.65,
+      "y0": 2.44,
+      "z0": -4.0,
+      "x1": -1.15,
+      "y1": 2.8,
+      "z1": -2.1
+     },
+     {
+      "x0": -0.95,
+      "y0": 2.44,
+      "z0": -4.0,
+      "x1": 0.55,
+      "y1": 2.8,
+      "z1": -2.1
+     },
+     {
+      "x0": 0.5,
+      "y0": 6.8,
+      "z0": -4.0,
+      "x1": 1.9,
+      "y1": 7.6,
+      "z1": -3.24
+     },
+     {
+      "x0": 1.03,
+      "y0": 6.21,
+      "z0": -4.0,
+      "x1": 1.37,
+      "y1": 6.55,
+      "z1": -3.5
+     },
+     {
+      "x0": -1.65,
+      "y0": 9.35,
+      "z0": -4.0,
+      "x1": -1.15,
+      "y1": 9.85,
+      "z1": -3.3
+     },
+     {
+      "x0": -3.23,
+      "y0": 5.3,
+      "z0": -4.0,
+      "x1": -2.87,
+      "y1": 7.1,
+      "z1": -3.56
+     },
+     {
+      "x0": 0.925,
+      "y0": 8.0,
+      "z0": -8.0,
+      "x1": 1.875,
+      "y1": 10.0,
+      "z1": -7.8
+     },
+     {
+      "x0": 1.5926905723602829,
+      "y0": 3.892690572360283,
+      "z0": -8.0,
+      "x1": 2.207309427639717,
+      "y1": 4.507309427639717,
+      "z1": -7.36675633092422
+     },
+     {
+      "x0": 0.833659708863719,
+      "y0": 3.8336597088637197,
+      "z0": -8.0,
+      "x1": 1.4663402911362808,
+      "y1": 4.466340291136281,
+      "z1": -7.348147278870694
+     },
+     {
+      "x0": 1.523592260014472,
+      "y0": 4.623592260014472,
+      "z0": -8.0,
+      "x1": 2.176407739985528,
+      "y1": 5.276407739985529,
+      "z1": -7.327402232757094
+     },
+     {
+      "x0": -2.45,
+      "y0": 3.71,
+      "z0": -8.0,
+      "x1": -1.55,
+      "y1": 4.19,
+      "z1": -7.5
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": 4.2,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": 1.7,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.0,
+      "y": 4.6,
+      "z": 0.0,
+      "face": 180.0,
+      "way": [],
+      "id": "floor",
+      "kind": "thing"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.71,
+      "y": 4.44,
+      "z": 0.0,
+      "face": 90.0,
+      "way": [],
+      "id": "kiln",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -0.228,
+      "y": 6.6,
+      "z": 0.0,
+      "face": 180.0,
+      "way": [],
+      "id": "camels",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -1.406,
+      "y": 7.44,
+      "z": 0.0,
+      "face": -90.0,
+      "way": [],
+      "id": "even",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 3.4,
+      "y": 4.2,
+      "z": 0.0,
+      "face": 90.0,
+      "way": [],
+      "id": "wall1",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 3.4,
+      "y": 7.4,
+      "z": 0.0,
+      "face": 90.0,
+      "way": [],
+      "id": "wall2",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -3.4,
+      "y": 2.4,
+      "z": 0.0,
+      "face": 180.0,
+      "way": [],
+      "id": "crowd1",
+      "kind": "crowd"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 3.7,
+      "y": 9.6,
+      "z": 0.0,
+      "face": -90.0,
+      "way": [],
+      "id": "crowd2",
+      "kind": "crowd"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 3.6,
+      "y": 9.2,
+      "z": -4.0,
+      "face": 180.0,
+      "way": [],
+      "id": "crowd3",
+      "kind": "crowd"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -4.0,
+      "y": 5.0,
+      "z": -8.0,
+      "face": 180.0,
+      "way": [],
+      "id": "crowd4",
+      "kind": "crowd"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 2.1,
+      "y": 10.0,
+      "z": 0.0,
+      "face": 90.0,
+      "way": [],
+      "id": "stairs",
+      "kind": "thing"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 5.05,
+      "y": 9.9,
+      "z": -4.0,
+      "face": 0.0,
+      "way": [],
+      "id": "down",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -1.4,
+      "y": 8.7,
+      "z": -4.0,
+      "face": 180.0,
+      "way": [],
+      "id": "kettle",
+      "kind": "thing"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 4.4,
+      "y": 6.6,
+      "z": -4.0,
+      "face": 90.0,
+      "way": [],
+      "id": "books",
+      "kind": "thing"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.4,
+      "y": 9.0,
+      "z": -8.0,
+      "face": 90.0,
+      "way": [],
+      "id": "bed",
+      "kind": "mark"
+     }
+    ],
+    "lights": [
+     {
+      "x": -1.8,
+      "y": 6.0,
+      "z": 2.55,
+      "reach": 9,
+      "day": false
+     },
+     {
+      "x": 1.9,
+      "y": 6.0,
+      "z": 2.55,
+      "reach": 9,
+      "day": false
+     },
+     {
+      "x": 1.2,
+      "y": 7.2,
+      "z": -1.46,
+      "reach": 9,
+      "day": false
+     },
+     {
+      "x": -1.8,
+      "y": 5.2,
+      "z": -1.46,
+      "reach": 8,
+      "day": false
+     },
+     {
+      "x": -1.2,
+      "y": 7.0,
+      "z": -5.76,
+      "reach": 8,
+      "day": false
+     },
+     {
+      "x": 4.15,
+      "y": 15.75,
+      "z": -0.8,
+      "reach": 5.5,
+      "day": false
+     },
+     {
+      "x": -3.65,
+      "y": 15.75,
+      "z": -4.8,
+      "reach": 5.5,
+      "day": false
+     }
+    ],
+    "use": "sandReadersTower"
+   },
+   "materials": {
+    "glow_e8d9b4": 200,
+    "glow_ffcf7a": 54,
+    "mm_canopyFabric_3f5873": 15,
+    "mm_canopyFabric_7a3b34": 12,
+    "mm_canopyFabric_c2b28a": 6,
+    "mm_darkTimber": 42,
+    "mm_darkTimber_6b4f38": 224,
+    "mm_darkTimber_96673a": 344,
+    "mm_redLacquer": 12,
+    "own_caveFloor_9c7c4c": 95
+   },
+   "bytes": 450356,
+   "sheet": "steamKit_undergrounds"
+  },
+  {
    "name": "cavern_coolCellar",
    "kit": "cavern",
    "w": 10.0,
@@ -232168,7 +232626,7 @@
     "own_caveFloor_9c7c4c": 131,
     "own_caveRock_86adc4": 52
    },
-   "bytes": 622964,
+   "bytes": 622644,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -233526,7 +233984,7 @@
     "own_caveRock_5f645a": 606,
     "own_caveSky": 1
    },
-   "bytes": 710204,
+   "bytes": 710172,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -234137,6 +234595,116 @@
       "face": 105.0,
       "way": [],
       "id": "turn4",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.72,
+      "y": 1.7,
+      "z": 0.0,
+      "face": 180.0,
+      "way": [],
+      "id": "python1",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -0.72,
+      "y": 3.9,
+      "z": 0.0,
+      "face": 180.0,
+      "way": [],
+      "id": "python2",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 2.0,
+      "y": 13.24,
+      "z": -3.4,
+      "face": -90.0,
+      "way": [],
+      "id": "python3",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -2.0,
+      "y": 16.04,
+      "z": -3.4,
+      "face": 90.0,
+      "way": [],
+      "id": "python4",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 2.0,
+      "y": 16.04,
+      "z": -3.4,
+      "face": -90.0,
+      "way": [],
+      "id": "python5",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -0.9,
+      "y": 17.74,
+      "z": -3.4,
+      "face": 180.0,
+      "way": [],
+      "id": "python6",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.9,
+      "y": 26.34,
+      "z": -3.4,
+      "face": 180.0,
+      "way": [],
+      "id": "python7",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "face": 145.0,
+      "way": [],
+      "id": "smallest",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": -0.9,
+      "y": 15.34,
+      "z": -3.4,
+      "face": 120.0,
+      "way": [],
+      "id": "middlePy",
+      "kind": "mark"
+     },
+     {
+      "act": "stand",
+      "look": "",
+      "x": 0.3,
+      "y": 25.34,
+      "z": -3.4,
+      "face": -150.0,
+      "way": [],
+      "id": "largest",
       "kind": "mark"
      }
     ],
@@ -237299,7 +237867,7 @@
     "own_caveSky": 2,
     "own_pondWater": 4
    },
-   "bytes": 3446352,
+   "bytes": 3446320,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -237936,7 +238504,7 @@
     "own_caveSky": 1,
     "own_pondWater": 1
    },
-   "bytes": 401324,
+   "bytes": 401356,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -241865,7 +242433,7 @@
     "own_caveFloor_4c4636": 22,
     "own_caveSky": 1
    },
-   "bytes": 451808,
+   "bytes": 452576,
    "sheet": "steamKit_undergrounds"
   },
   {
@@ -254209,7 +254777,7 @@
    "triangles": {
     "LOD0": 844,
     "LOD1": 96,
-    "LOD2": 84
+    "LOD2": 96
    },
    "sockets": {
     "doors": [],
@@ -254244,7 +254812,7 @@
     "mm_darkTimber_9a3a30": 12,
     "mm_darkTimber_a8322a": 12
    },
-   "bytes": 83236,
+   "bytes": 83384,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254257,7 +254825,7 @@
    "triangles": {
     "LOD0": 844,
     "LOD1": 96,
-    "LOD2": 84
+    "LOD2": 96
    },
    "sockets": {
     "doors": [],
@@ -254292,7 +254860,7 @@
     "mm_darkTimber_9a3a30": 12,
     "mm_darkTimber_a8322a": 12
    },
-   "bytes": 84344,
+   "bytes": 84492,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254304,8 +254872,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 412,
-    "LOD1": 70,
-    "LOD2": 60
+    "LOD1": 218,
+    "LOD2": 180
    },
    "sockets": {
     "doors": [],
@@ -254340,7 +254908,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 39528,
+   "bytes": 52276,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254352,8 +254920,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 604,
-    "LOD1": 90,
-    "LOD2": 36
+    "LOD1": 194,
+    "LOD2": 100
    },
    "sockets": {
     "doors": [],
@@ -254402,7 +254970,7 @@
     "mm_darkTimber_a8855a": 7,
     "own_flame": 24
    },
-   "bytes": 55908,
+   "bytes": 65436,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254414,8 +254982,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1470,
-    "LOD1": 315,
-    "LOD2": 153
+    "LOD1": 372,
+    "LOD2": 210
    },
    "sockets": {
     "doors": [],
@@ -254478,7 +255046,7 @@
     "mm_canopyFabric_c9a24a": 16,
     "mm_darkTimber_6e5236": 24
    },
-   "bytes": 118076,
+   "bytes": 124836,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254490,8 +255058,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 172,
-    "LOD1": 104,
-    "LOD2": 48
+    "LOD1": 116,
+    "LOD2": 104
    },
    "sockets": {
     "doors": [],
@@ -254539,7 +255107,7 @@
     "mm_darkTimber_6e5236": 6,
     "mm_darkTimber_a8322a": 6
    },
-   "bytes": 29548,
+   "bytes": 34584,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254551,8 +255119,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1220,
-    "LOD1": 220,
-    "LOD2": 54
+    "LOD1": 296,
+    "LOD2": 228
    },
    "sockets": {
     "doors": [],
@@ -254586,7 +255154,7 @@
     "mm_darkTimber_6e5236": 26,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 74248,
+   "bytes": 86808,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254598,8 +255166,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1433,
-    "LOD1": 1220,
-    "LOD2": 482
+    "LOD1": 1410,
+    "LOD2": 708
    },
    "sockets": {
     "doors": [],
@@ -254633,7 +255201,7 @@
     "own_glass_4f6a80": 91,
     "own_glass_5f8296": 63
    },
-   "bytes": 244168,
+   "bytes": 272716,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254645,8 +255213,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 268,
-    "LOD1": 84,
-    "LOD2": 36
+    "LOD1": 132,
+    "LOD2": 100
    },
    "sockets": {
     "doors": [],
@@ -254696,7 +255264,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 35132,
+   "bytes": 38884,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254708,8 +255276,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 408,
-    "LOD1": 312,
-    "LOD2": 240
+    "LOD1": 360,
+    "LOD2": 344
    },
    "sockets": {
     "doors": [],
@@ -254748,7 +255316,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_8a6238": 36
    },
-   "bytes": 82256,
+   "bytes": 92624,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254760,8 +255328,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 388,
-    "LOD1": 235,
-    "LOD2": 74
+    "LOD1": 259,
+    "LOD2": 192
    },
    "sockets": {
     "doors": [],
@@ -254802,7 +255370,7 @@
     "mm_darkTimber_6e5236": 6,
     "own_coals": 6
    },
-   "bytes": 29692,
+   "bytes": 35952,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254814,8 +255382,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 366,
-    "LOD1": 158,
-    "LOD2": 106
+    "LOD1": 241,
+    "LOD2": 143
    },
    "sockets": {
     "doors": [],
@@ -254865,7 +255433,7 @@
     "mm_darkTimber_a8855a": 16,
     "own_pondWater": 6
    },
-   "bytes": 42692,
+   "bytes": 49044,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254877,8 +255445,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 868,
-    "LOD1": 380,
-    "LOD2": 160
+    "LOD1": 540,
+    "LOD2": 368
    },
    "sockets": {
     "doors": [],
@@ -254913,7 +255481,7 @@
     "mm_darkTimber_8a6238": 152,
     "mm_darkTimber_a8855a": 24
    },
-   "bytes": 96860,
+   "bytes": 119808,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254925,8 +255493,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 332,
-    "LOD1": 96,
-    "LOD2": 72
+    "LOD1": 154,
+    "LOD2": 120
    },
    "sockets": {
     "doors": [],
@@ -254969,7 +255537,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 30
    },
-   "bytes": 43556,
+   "bytes": 49056,
    "sheet": "steamKit_underworks"
   },
   {
@@ -254981,8 +255549,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 252,
-    "LOD1": 72,
-    "LOD2": 72
+    "LOD1": 96,
+    "LOD2": 88
    },
    "sockets": {
     "doors": [],
@@ -255016,7 +255584,7 @@
     "mm_darkTimber_8d7f6d": 6,
     "mm_darkTimber_a8855a": 86
    },
-   "bytes": 35076,
+   "bytes": 37924,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255120,8 +255688,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 282,
-    "LOD1": 188,
-    "LOD2": 156
+    "LOD1": 224,
+    "LOD2": 192
    },
    "sockets": {
     "doors": [],
@@ -255157,7 +255725,7 @@
     "mm_darkTimber_6e5236": 6,
     "mm_darkTimber_a8855a": 8
    },
-   "bytes": 50444,
+   "bytes": 53820,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255169,8 +255737,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 940,
-    "LOD1": 246,
-    "LOD2": 148
+    "LOD1": 504,
+    "LOD2": 337
    },
    "sockets": {
     "doors": [],
@@ -255219,7 +255787,7 @@
     "mm_darkTimber_4a4136": 30,
     "mm_darkTimber_6e5236": 12
    },
-   "bytes": 67368,
+   "bytes": 82792,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255231,8 +255799,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 331,
-    "LOD1": 94,
-    "LOD2": 78
+    "LOD1": 153,
+    "LOD2": 140
    },
    "sockets": {
     "doors": [],
@@ -255273,7 +255841,7 @@
     "mm_canopyFabric_e2d8bf": 108,
     "mm_darkTimber_a8855a": 8
    },
-   "bytes": 43040,
+   "bytes": 50392,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255285,8 +255853,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1063,
-    "LOD1": 221,
-    "LOD2": 153
+    "LOD1": 239,
+    "LOD2": 219
    },
    "sockets": {
     "doors": [],
@@ -255319,7 +255887,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_a8855a": 66
    },
-   "bytes": 78476,
+   "bytes": 84232,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255331,8 +255899,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 402,
-    "LOD1": 148,
-    "LOD2": 100
+    "LOD1": 376,
+    "LOD2": 176
    },
    "sockets": {
     "doors": [],
@@ -255364,7 +255932,7 @@
    "materials": {
     "mm_canopyFabric_e6e2d6": 50
    },
-   "bytes": 48500,
+   "bytes": 70124,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255376,8 +255944,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 512,
-    "LOD1": 154,
-    "LOD2": 90
+    "LOD1": 375,
+    "LOD2": 105
    },
    "sockets": {
     "doors": [],
@@ -255409,7 +255977,7 @@
    "materials": {
     "mm_darkTimber_a8322a": 132
    },
-   "bytes": 46916,
+   "bytes": 63444,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255421,8 +255989,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1220,
-    "LOD1": 450,
-    "LOD2": 348
+    "LOD1": 500,
+    "LOD2": 488
    },
    "sockets": {
     "doors": [],
@@ -255457,7 +256025,7 @@
     "mm_canopyFabric_9da09f": 204,
     "mm_darkTimber_6e5236": 27
    },
-   "bytes": 157316,
+   "bytes": 170620,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255469,8 +256037,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 244,
-    "LOD1": 156,
-    "LOD2": 120
+    "LOD1": 188,
+    "LOD2": 132
    },
    "sockets": {
     "doors": [],
@@ -255486,7 +256054,7 @@
    "materials": {
     "mm_canopyFabric_8f3a30": 36
    },
-   "bytes": 29552,
+   "bytes": 31928,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255499,7 +256067,7 @@
    "triangles": {
     "LOD0": 536,
     "LOD1": 200,
-    "LOD2": 118
+    "LOD2": 166
    },
    "sockets": {
     "doors": [],
@@ -255533,7 +256101,7 @@
     "mm_darkTimber_6e5236": 6,
     "own_pondWater": 10
    },
-   "bytes": 67224,
+   "bytes": 70584,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255545,8 +256113,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 600,
-    "LOD1": 380,
-    "LOD2": 212
+    "LOD1": 416,
+    "LOD2": 320
    },
    "sockets": {
     "doors": [],
@@ -255564,7 +256132,7 @@
     "mm_darkTimber_8a6238": 96,
     "mm_darkTimber_a8855a": 60
    },
-   "bytes": 76928,
+   "bytes": 87008,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255576,8 +256144,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 192,
-    "LOD1": 132,
-    "LOD2": 108
+    "LOD1": 176,
+    "LOD2": 176
    },
    "sockets": {
     "doors": [],
@@ -255607,7 +256175,7 @@
     ]
    },
    "materials": {},
-   "bytes": 32816,
+   "bytes": 37548,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255619,8 +256187,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1629,
-    "LOD1": 73,
-    "LOD2": 61
+    "LOD1": 99,
+    "LOD2": 75
    },
    "sockets": {
     "doors": [],
@@ -255653,7 +256221,7 @@
     "mm_darkTimber_6e5236": 6,
     "mm_darkTimber_a8855a": 8
    },
-   "bytes": 76348,
+   "bytes": 77996,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255665,8 +256233,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 103
    },
    "sockets": {
     "doors": [],
@@ -255699,7 +256267,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 38512,
+   "bytes": 42288,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255711,8 +256279,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 106
    },
    "sockets": {
     "doors": [],
@@ -255745,7 +256313,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 38500,
+   "bytes": 43156,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255757,8 +256325,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 106
    },
    "sockets": {
     "doors": [],
@@ -255791,7 +256359,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 38512,
+   "bytes": 43168,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255803,8 +256371,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 103
    },
    "sockets": {
     "doors": [],
@@ -255837,7 +256405,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 39216,
+   "bytes": 42992,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255849,8 +256417,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 106
    },
    "sockets": {
     "doors": [],
@@ -255883,7 +256451,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 38512,
+   "bytes": 42464,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255895,8 +256463,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 106
    },
    "sockets": {
     "doors": [],
@@ -255929,7 +256497,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 39212,
+   "bytes": 43160,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255941,8 +256509,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 303,
-    "LOD1": 130,
-    "LOD2": 84
+    "LOD1": 195,
+    "LOD2": 106
    },
    "sockets": {
     "doors": [],
@@ -255975,7 +256543,7 @@
     "mm_darkTimber_6e5236": 48,
     "mm_stoneFoundation_a09684": 48
    },
-   "bytes": 38508,
+   "bytes": 42456,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -255987,8 +256555,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 644,
-    "LOD1": 400,
-    "LOD2": 320
+    "LOD1": 488,
+    "LOD2": 400
    },
    "sockets": {
     "doors": [],
@@ -256025,7 +256593,7 @@
     "mm_canopyFabric_d8a13a": 40,
     "mm_darkTimber_6e5236": 27
    },
-   "bytes": 100612,
+   "bytes": 110632,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -256038,7 +256606,7 @@
    "triangles": {
     "LOD0": 1348,
     "LOD1": 24,
-    "LOD2": 12
+    "LOD2": 24
    },
    "sockets": {
     "doors": [],
@@ -256068,7 +256636,7 @@
     ]
    },
    "materials": {},
-   "bytes": 100800,
+   "bytes": 101568,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -256080,8 +256648,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 294,
-    "LOD1": 184,
-    "LOD2": 112
+    "LOD1": 196,
+    "LOD2": 184
    },
    "sockets": {
     "doors": [],
@@ -256155,7 +256723,7 @@
    "materials": {
     "mm_darkTimber_a8855a": 62
    },
-   "bytes": 51096,
+   "bytes": 57568,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -256167,7 +256735,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 943,
-    "LOD1": 230,
+    "LOD1": 572,
     "LOD2": 110
    },
    "sockets": {
@@ -256201,7 +256769,7 @@
     "glow_f4f0d8": 63,
     "mm_darkTimber_6e5236": 6
    },
-   "bytes": 62692,
+   "bytes": 75176,
    "sheet": "steamKit_dustthings"
   },
   {
@@ -256213,8 +256781,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 571,
-    "LOD1": 70,
-    "LOD2": 32
+    "LOD1": 294,
+    "LOD2": 203
    },
    "sockets": {
     "doors": [],
@@ -256248,7 +256816,7 @@
     "mm_darkTimber_8a6238": 6,
     "mm_darkTimber_a8855a": 45
    },
-   "bytes": 36136,
+   "bytes": 51124,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256261,7 +256829,7 @@
    "triangles": {
     "LOD0": 428,
     "LOD1": 202,
-    "LOD2": 104
+    "LOD2": 154
    },
    "sockets": {
     "doors": [],
@@ -256295,7 +256863,7 @@
     "mm_darkTimber_4a4136": 12,
     "mm_darkTimber_6e5236": 12
    },
-   "bytes": 44548,
+   "bytes": 46064,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256307,8 +256875,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 738,
-    "LOD1": 230,
-    "LOD2": 126
+    "LOD1": 446,
+    "LOD2": 182
    },
    "sockets": {
     "doors": [],
@@ -256342,7 +256910,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_8f6d4c": 134
    },
-   "bytes": 62048,
+   "bytes": 72832,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256354,8 +256922,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 2398,
-    "LOD1": 620,
-    "LOD2": 60
+    "LOD1": 1442,
+    "LOD2": 610
    },
    "sockets": {
     "doors": [],
@@ -256391,7 +256959,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 134724,
+   "bytes": 179764,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256403,8 +256971,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 504,
-    "LOD1": 264,
-    "LOD2": 168
+    "LOD1": 384,
+    "LOD2": 192
    },
    "sockets": {
     "doors": [],
@@ -256481,7 +257049,7 @@
     "mm_darkTimber_7a6048": 68,
     "mm_darkTimber_a8855a": 24
    },
-   "bytes": 72632,
+   "bytes": 82692,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256493,8 +257061,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1374,
-    "LOD1": 180,
-    "LOD2": 108
+    "LOD1": 314,
+    "LOD2": 216
    },
    "sockets": {
     "doors": [],
@@ -256529,7 +257097,7 @@
     "mm_darkTimber_3d3936": 30,
     "mm_stoneFoundation_7d8486": 12
    },
-   "bytes": 100880,
+   "bytes": 115584,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256541,8 +257109,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1206,
-    "LOD1": 180,
-    "LOD2": 108
+    "LOD1": 216,
+    "LOD2": 216
    },
    "sockets": {
     "doors": [],
@@ -256577,7 +257145,7 @@
     "mm_darkTimber_3d3936": 30,
     "mm_stoneFoundation_7d8486": 12
    },
-   "bytes": 88376,
+   "bytes": 97028,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256589,8 +257157,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 242,
-    "LOD1": 146,
-    "LOD2": 85
+    "LOD1": 206,
+    "LOD2": 146
    },
    "sockets": {
     "doors": [],
@@ -256624,7 +257192,7 @@
     "mm_darkTimber_8d7f6d": 6,
     "mm_darkTimber_a8855a": 6
    },
-   "bytes": 38240,
+   "bytes": 44824,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256636,8 +257204,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 720,
-    "LOD1": 96,
-    "LOD2": 66
+    "LOD1": 336,
+    "LOD2": 306
    },
    "sockets": {
     "doors": [],
@@ -256669,7 +257237,7 @@
    "materials": {
     "mm_stoneFoundation_77756c": 6
    },
-   "bytes": 60652,
+   "bytes": 94220,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256681,8 +257249,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 696,
-    "LOD1": 315,
-    "LOD2": 210
+    "LOD1": 351,
+    "LOD2": 282
    },
    "sockets": {
     "doors": [],
@@ -256714,7 +257282,7 @@
    "materials": {
     "own_pondWater": 288
    },
-   "bytes": 99128,
+   "bytes": 106688,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256726,7 +257294,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 864,
-    "LOD1": 226,
+    "LOD1": 278,
     "LOD2": 107
    },
    "sockets": {
@@ -256757,7 +257325,7 @@
     ]
    },
    "materials": {},
-   "bytes": 69668,
+   "bytes": 71964,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256814,8 +257382,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1191,
-    "LOD1": 136,
-    "LOD2": 12
+    "LOD1": 291,
+    "LOD2": 291
    },
    "sockets": {
     "doors": [],
@@ -256845,7 +257413,7 @@
     ]
    },
    "materials": {},
-   "bytes": 86088,
+   "bytes": 111668,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256903,8 +257471,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 516,
-    "LOD1": 112,
-    "LOD2": 84
+    "LOD1": 126,
+    "LOD2": 126
    },
    "sockets": {
     "doors": [],
@@ -256934,7 +257502,7 @@
     ]
    },
    "materials": {},
-   "bytes": 59628,
+   "bytes": 63560,
    "sheet": "steamKit_farthings"
   },
   {
@@ -256946,8 +257514,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1080,
-    "LOD1": 312,
-    "LOD2": 128
+    "LOD1": 432,
+    "LOD2": 144
    },
    "sockets": {
     "doors": [],
@@ -257093,7 +257661,7 @@
     "mm_darkTimber_6e5236": 150,
     "mm_darkTimber_a8855a": 270
    },
-   "bytes": 87628,
+   "bytes": 92700,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257105,8 +257673,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 390,
-    "LOD1": 201,
-    "LOD2": 115
+    "LOD1": 229,
+    "LOD2": 103
    },
    "sockets": {
     "doors": [],
@@ -257139,7 +257707,7 @@
     "mm_darkTimber_6e5236": 15,
     "own_glass_c9dcd8": 60
    },
-   "bytes": 44328,
+   "bytes": 44812,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257151,8 +257719,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 900,
-    "LOD1": 118,
-    "LOD2": 72
+    "LOD1": 196,
+    "LOD2": 196
    },
    "sockets": {
     "doors": [],
@@ -257186,7 +257754,7 @@
     "mm_darkTimber_4a4136": 44,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 67532,
+   "bytes": 79576,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257198,8 +257766,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 288,
-    "LOD1": 84,
-    "LOD2": 60
+    "LOD1": 216,
+    "LOD2": 120
    },
    "sockets": {
     "doors": [],
@@ -257247,7 +257815,7 @@
     "mm_canopyFabric_8f4a3c": 6,
     "mm_stoneFoundation_7f7d74": 36
    },
-   "bytes": 30612,
+   "bytes": 40148,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257302,8 +257870,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 414,
-    "LOD1": 189,
-    "LOD2": 108
+    "LOD1": 265,
+    "LOD2": 202
    },
    "sockets": {
     "doors": [],
@@ -257337,7 +257905,7 @@
     "mm_darkTimber_6e5236": 42,
     "own_glass_9fc7a8": 6
    },
-   "bytes": 35260,
+   "bytes": 42856,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257349,8 +257917,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 542,
-    "LOD1": 291,
-    "LOD2": 178
+    "LOD1": 355,
+    "LOD2": 260
    },
    "sockets": {
     "doors": [],
@@ -257380,7 +257948,7 @@
     ]
    },
    "materials": {},
-   "bytes": 43988,
+   "bytes": 55428,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257392,8 +257960,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1482,
-    "LOD1": 646,
-    "LOD2": 298
+    "LOD1": 854,
+    "LOD2": 778
    },
    "sockets": {
     "doors": [],
@@ -257423,7 +257991,7 @@
     ]
    },
    "materials": {},
-   "bytes": 137780,
+   "bytes": 180448,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257435,7 +258003,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 1360,
-    "LOD1": 396,
+    "LOD1": 816,
     "LOD2": 44
    },
    "sockets": {
@@ -257469,7 +258037,7 @@
     "mm_darkTimber_6e5236": 60,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 67496,
+   "bytes": 79936,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257481,8 +258049,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 879,
-    "LOD1": 659,
-    "LOD2": 488
+    "LOD1": 753,
+    "LOD2": 720
    },
    "sockets": {
     "doors": [],
@@ -257522,7 +258090,7 @@
    "materials": {
     "own_coals": 15
    },
-   "bytes": 138832,
+   "bytes": 157080,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257534,7 +258102,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 852,
-    "LOD1": 276,
+    "LOD1": 312,
     "LOD2": 96
    },
    "sockets": {
@@ -257645,7 +258213,7 @@
     "mm_darkTimber_a8322a": 6,
     "mm_stoneFoundation_7d7f70": 6
    },
-   "bytes": 94860,
+   "bytes": 97380,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257657,8 +258225,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 534,
-    "LOD1": 184,
-    "LOD2": 156
+    "LOD1": 240,
+    "LOD2": 188
    },
    "sockets": {
     "doors": [],
@@ -257694,7 +258262,7 @@
     "mm_darkTimber_a8855a": 9,
     "own_glass_cfe0e0": 20
    },
-   "bytes": 52808,
+   "bytes": 56764,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257706,8 +258274,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 236,
-    "LOD1": 104,
-    "LOD2": 46
+    "LOD1": 176,
+    "LOD2": 128
    },
    "sockets": {
     "doors": [],
@@ -257743,7 +258311,7 @@
     "mm_darkTimber_a8855a": 12,
     "own_pondWater": 5
    },
-   "bytes": 35488,
+   "bytes": 46272,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257755,7 +258323,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 510,
-    "LOD1": 84,
+    "LOD1": 162,
     "LOD2": 78
    },
    "sockets": {
@@ -257788,7 +258356,7 @@
    "materials": {
     "own_pondWater": 6
    },
-   "bytes": 35688,
+   "bytes": 38652,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257800,8 +258368,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 710,
-    "LOD1": 297,
-    "LOD2": 86
+    "LOD1": 513,
+    "LOD2": 318
    },
    "sockets": {
     "doors": [],
@@ -257836,7 +258404,7 @@
     "mm_darkTimber_a8855a": 54,
     "own_pondWater": 14
    },
-   "bytes": 58152,
+   "bytes": 78252,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257848,7 +258416,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 2044,
-    "LOD1": 843,
+    "LOD1": 999,
     "LOD2": 214
    },
    "sockets": {
@@ -257896,7 +258464,7 @@
     "mm_darkTimber_6e5236": 12,
     "mm_darkTimber_8a6238": 6
    },
-   "bytes": 223608,
+   "bytes": 234464,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257908,8 +258476,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 282,
-    "LOD1": 176,
-    "LOD2": 98
+    "LOD1": 222,
+    "LOD2": 190
    },
    "sockets": {
     "doors": [],
@@ -257943,7 +258511,7 @@
     "mm_darkTimber_8a6a4a": 32,
     "mm_darkTimber_a8855a": 16
    },
-   "bytes": 38752,
+   "bytes": 47840,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -257956,7 +258524,7 @@
    "triangles": {
     "LOD0": 980,
     "LOD1": 84,
-    "LOD2": 72
+    "LOD2": 84
    },
    "sockets": {
     "doors": [],
@@ -258075,7 +258643,7 @@
     "mm_darkTimber_6e5236": 36,
     "mm_darkTimber_a8855a": 336
    },
-   "bytes": 75428,
+   "bytes": 75632,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -258087,8 +258655,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 644,
-    "LOD1": 316,
-    "LOD2": 220
+    "LOD1": 360,
+    "LOD2": 258
    },
    "sockets": {
     "doors": [],
@@ -258118,20 +258686,20 @@
     ]
    },
    "materials": {},
-   "bytes": 44112,
+   "bytes": 47452,
    "sheet": "steamKit_junglethings"
   },
   {
    "name": "gardenGateSmall",
    "kit": "land",
-   "w": 1.4,
-   "d": 0.3,
+   "w": 2.2,
+   "d": 0.5,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 244,
-    "LOD1": 144,
-    "LOD2": 108
+    "LOD0": 1596,
+    "LOD1": 628,
+    "LOD2": 218
    },
    "sockets": {
     "doors": [],
@@ -258142,7 +258710,7 @@
      1,
      1
     ],
-    "roofTop": 1.22,
+    "roofTop": 1.232,
     "points": [
      {
       "name": "hand",
@@ -258167,7 +258735,7 @@
     "mm_darkTimber_8a6238": 18,
     "mm_darkTimber_a8855a": 48
    },
-   "bytes": 43468,
+   "bytes": 130976,
    "sheet": "steamKit_junglethings"
   },
   {
@@ -258179,8 +258747,8 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 2806,
-    "LOD1": 320,
-    "LOD2": 96
+    "LOD1": 460,
+    "LOD2": 168
    },
    "sockets": {
     "doors": [],
@@ -258245,7 +258813,7 @@
     "glow_f0c070": 24,
     "own_pondWater": 18
    },
-   "bytes": 244896,
+   "bytes": 260092,
    "sheet": "steamKit_junglethings"
   },
   {

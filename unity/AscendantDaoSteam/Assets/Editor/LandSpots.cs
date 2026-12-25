@@ -5,7 +5,7 @@
 // is there or gone by what the player did is put down with a Changed. A plan that names none builds as it always did.
 //
 //   "spots"     ["heronwatch", ...]; a sect's id ("nineStar") is all its districts in this land, "sects" those of every sect, "towns" what is
-//               new in the towns, "all" everything that is laid out
+//               new in the towns, "orders" the small orders', "all" everything that is laid out
 //   "landings"  [{ id, name, at, facing }]: more places where a boat of one's own can lie, besides the plan's "ferries"
 //
 // More of this is in docs/world-plan/night/UNITY.md.
@@ -32,8 +32,8 @@ namespace AscendantDao.EditorTools
             var asked = plan["spots"]; if (asked == null || !asked.IsArray || asked.Items.Count == 0) return; ReadySizes(); var before = new Dictionary<string, int>(unmade); unmade.Clear();
             var said = JsonValue.NewArray(); var joined = JsonValue.NewArray(); plan[Notes] = said; string path = SpotFiles + id + ".json";
             if (!File.Exists(path)) { said.Items.Add(JsonValue.Of("no " + path + " (scripts/spots-layout.py " + id + ")")); return; }
-            var all = JsonValue.Parse(File.ReadAllText(path))["places"]; var owed = JsonValue.NewArray(); var districts = Listed("sect-districts", id); var towns = Listed("town-spots", id); string text = plan.Stringify(); var seen = new HashSet<string>(); if (plan["places"] != null) foreach (var j in plan["places"].Items) if (j["id"] != null) seen.Add(j["id"].AsString());
-            foreach (string key in Wanted(asked, all, districts, towns))
+            var all = JsonValue.Parse(File.ReadAllText(path))["places"]; var owed = JsonValue.NewArray(); var districts = Listed("sect-districts", id); var towns = Listed("town-spots", id); var orders = Listed("order-spots", id); string text = plan.Stringify(); var seen = new HashSet<string>(); if (plan["places"] != null) foreach (var j in plan["places"].Items) if (j["id"] != null) seen.Add(j["id"].AsString());
+            foreach (string key in Wanted(asked, all, districts, towns, orders))
             {
                 var p = all[key]; JsonValue town, district; if (towns.TryGetValue(key, out town) && town["site"] != null && !text.Contains("\"" + town["site"].AsString() + "\"")) said.Items.Add(JsonValue.Of(key + ": this land has no town called " + town["site"].AsString()));
                 if (districts.TryGetValue(key, out district)) Owe(owed, district, p);
@@ -61,7 +61,7 @@ namespace AscendantDao.EditorTools
         }
         static bool Made(string model) { return ready.Count == 0 || ready.ContainsKey(model); }
 
-        /// <summary>One of the two lists of what the seven sects and the towns are to have in this land, by id.</summary>
+        /// <summary>One of the three lists of what the seven sects, the towns and the small orders are to have in this land, by id.</summary>
         static Dictionary<string, JsonValue> Listed(string file, string id)
         {
             var by = new Dictionary<string, JsonValue>(); string path = "../../shared/world/" + file + ".json"; if (!File.Exists(path)) return by;
@@ -70,7 +70,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>The places a plan asks for, each once: by their own ids, or many by one word.</summary>
-        static List<string> Wanted(JsonValue asked, JsonValue all, Dictionary<string, JsonValue> districts, Dictionary<string, JsonValue> towns)
+        static List<string> Wanted(JsonValue asked, JsonValue all, Dictionary<string, JsonValue> districts, Dictionary<string, JsonValue> towns, Dictionary<string, JsonValue> orders)
         {
             var list = new List<string>(); System.Action<string> add = k => { if (!list.Contains(k)) list.Add(k); };
             foreach (var a in asked.Items)
@@ -78,6 +78,7 @@ namespace AscendantDao.EditorTools
                 string key = a.AsString(); if (key == null) continue; key = key.Substring(key.IndexOf(':') + 1);
                 if (key == "all") { foreach (string k in all.Keys) add(k); foreach (string k in districts.Keys) add(k); }
                 else if (key == "towns") foreach (string k in towns.Keys) add(k);
+                else if (key == "orders") foreach (string k in orders.Keys) add(k);
                 else if (key == "sects" || all[key] == null && !districts.ContainsKey(key) && districts.Values.Any(d => d["sect"].AsString() == key)) { foreach (var d in districts) if (key == "sects" || d.Value["sect"].AsString() == key) add(d.Key); }
                 else add(key);
             }

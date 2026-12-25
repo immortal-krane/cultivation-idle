@@ -247,3 +247,11 @@ What was laid out before does not move. The wishes in the records' `layout` rows
 - By hand and new: a boat in from the sea at Gullwatch, a boat to sit in at the Two-Lantern Crossing and round the Lotus Ring, lightning at the Blue Fire (after its last task, 20 to 23). At `townLanternRest` the lamps float on a pond (order 15).
 - Opening hours: every task was held against the hours of whoever offers it, and none was wrong. The hours of the shops the client deals out itself were not looked at.
 - The dry runs of the Azure Foothills, the Blackwind Marsh and the Leviathan Coast are newer than those the first count was made on.
+
+## 6. The small orders and the Returning Lamp
+
+- `shared/world/order-spots.json` has a place for each of the eighteen small orders. The tool reads it after the other two lists. Nothing is measured from these places, so nothing else moves. Their people carry `lore`, and the marks of `order.*` lie in the same place.
+- Straw Raft, Two Scales and Paper Knife stand before a house that is there already. The other fifteen are new places, most of them with fewer houses than `sects.md` counts.
+- A land's plan switches them on with `"spots": ["orders"]`. They are not on the map: a pin wants words, and none are approved.
+- By hand, `lore` puts people and things of the Returning Lamp into a district that is laid out already (`scripts/spots-layout/soulValley.json`). What was there stays where it was.
+- The tool found no fault in them. Nobody has seen any of it in Unity.

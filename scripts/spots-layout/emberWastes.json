@@ -32,5 +32,9 @@
  "ashPaintersHouse": {
   "voices": [{"of": "brush", "at": [7335.03, -1578.59], "hours": [5.5, 17]},
    {"of": "brush", "at": [7327.78, -1576.46], "hours": [17, 21.5]}]
+ },
+ "orderRedLadle": {
+  "why": "he watches from beside the stove, and whoever cooks stands before it",
+  "people": {"ladle": {"at": [11.0, 20.0], "facing": 277, "does": "stands"}}
  }
 }

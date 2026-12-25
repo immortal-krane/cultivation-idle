@@ -187,7 +187,7 @@ All of these are optional and go in a place's `run` (`shared/world/spots/<land>.
 
 **`beasts` in a cavern**: `inside` instead of `at`, and a spot of the cavern called by its `id`, or with `n` above 1 by `id` and a number (`python1` …). They lie where they are and turn their heads.
 
-**`lore`: somebody or something with words of their own** (`School.cs`). A person or a thing of a layout may have `"lore": "order.reed"`: the id of one of the eighteen small orders or of the Returning Lamp (`src/steam/lore/`). Then the page is the one of `doorLore.ts`, they are there without the place's words naming them, and the marks of their tasks (`order.reed.night`) are looked for in the `marks` of that place.
+**`lore`: somebody or something with words of their own** (`School.cs`). A person or a thing of a layout may have `"lore": "order.reed"`: the id of one of the eighteen small orders or of the Returning Lamp (`src/steam/lore/`). Then the page is the one of `doorLore.ts`, they are there without the place's words naming them, and the marks of their tasks (`order.reed.night`) are looked for in the `marks` of that place. An errand that is not called after its giver (`lamp.errand.lastlamp`, of `lamp.boy`) is named in their row: `"offers": ["lamp.errand.lastlamp"]`.
 
 **`did:<mark>`: something changes while one is at it.** Wherever an id is asked for (`changed`, `motions`, `voices`; also `not:did:…` and joined with +): true once the player has done that mark, until they do it again from the start or go away. So lamps burn pole by pole, nets hang where they were set, a straw man falls when he is struck. `after` and `before` do not take it.
 

@@ -7337,6 +7337,402 @@
     "why": "it stands among the streets that are there",
     "m": 19
    }
+  },
+  "orderVermilionInk": {
+   "name": "Vermilion Ink Shrine",
+   "status": "clean",
+   "shape": "bent",
+   "at": [-1398, -4759],
+   "reach": 32,
+   "needsReach": 32,
+   "slope": 0.04,
+   "falls": 1.5,
+   "wayIn": 0,
+   "near": "townPaleford 124 m, roadShrine 50 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [-1390.23, -4755.67],
+      "radius": 6.8,
+      "level": 1.0,
+      "ease": 3.0,
+      "why": "a level floor at Vermilion Ink Shrine"
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderVermilionInkLane",
+      "name": "the lane to Vermilion Ink Shrine",
+      "kind": "lane",
+      "points": [
+       [-1398, -4707],
+       [-1398, -4727]
+      ],
+      "why": "on foot from the nearest road, 52 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderVermilionInk",
+      "name": "Vermilion Ink Shrine",
+      "model": "hmFensCottage",
+      "size": [9.4, 5.8, 6.7],
+      "near": [-1390.04, -4767.47],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 250.3,
+      "room": "main"
+     },
+     {
+      "id": "orderVermilionInk1",
+      "name": "a cottage",
+      "of": "orderVermilionInk",
+      "model": "hmFensCottage",
+      "size": [9.4, 5.8, 6.7],
+      "near": [-1390.23, -4755.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 273.0,
+      "room": "house2"
+     },
+     {
+      "id": "orderVermilionInk2",
+      "name": "a shed",
+      "of": "orderVermilionInk",
+      "model": "hmFensShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [-1399.9, -4774.16],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 65.8,
+      "about": [
+       {
+        "what": "longTable",
+        "at": [3.21, -4.99],
+        "turn": 184.4
+       }
+      ]
+     },
+     {
+      "id": "orderVermilionInk3",
+      "name": "a house",
+      "of": "orderVermilionInk",
+      "model": "hmFensHouseA",
+      "size": [8.4, 5.6, 6.6],
+      "near": [-1404.26, -4762.2],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 85.1,
+      "room": "house3"
+     },
+     {
+      "id": "orderVermilionInk4",
+      "name": "a house",
+      "of": "orderVermilionInk",
+      "model": "hmFensHouseA",
+      "size": [8.4, 5.6, 6.6],
+      "near": [-1403.21, -4749.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 104.5,
+      "room": "house4"
+     },
+     {
+      "id": "orderVermilionInk5",
+      "name": "the hall",
+      "of": "orderVermilionInk",
+      "model": "hmFensHall",
+      "size": [16.0, 8.0, 7.9],
+      "near": [-1383.1, -4778.08],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 331.6,
+      "room": "house5"
+     }
+    ]
+   },
+   "run": {
+    "spot": "ghostlightFens:orderVermilionInk",
+    "land": "ghostlightFens",
+    "rooms": {
+     "main": [-1390.04, -4767.47],
+     "house2": [-1390.23, -4755.67],
+     "house3": [-1404.26, -4762.2],
+     "house4": [-1403.21, -4749.59],
+     "house5": [-1383.1, -4778.08]
+    },
+    "people": [
+     {
+      "id": "ink",
+      "name": "Miao Yizi",
+      "look": "youthFemale",
+      "day": [
+       {
+        "hours": [17, 9],
+        "walk": [
+         [-1394.5, -4755.5],
+         [-1398.0, -4733.5]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [9, 17],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.ink"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "sit": {
+      "at": [-1408.2, -4774.2],
+      "reach": 2.4
+     },
+     "written": {
+      "at": [-1408.2, -4774.2],
+      "reach": 2.4,
+      "leave": 6,
+      "facing": 73
+     }
+    },
+    "crowd": [
+     {
+      "look": "scholar",
+      "hours": [5.5, 17.5],
+      "at": [-1407.65, -4773.95],
+      "facing": 70,
+      "does": "stands"
+     },
+     {
+      "look": "scholar",
+      "hours": [6.0, 18.3],
+      "at": [-1407.11, -4775.45],
+      "facing": 32,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 52
+   }
+  },
+  "orderSunkenDrum": {
+   "name": "Sunken Drum Cult",
+   "status": "clean",
+   "shape": "street",
+   "at": [-2120, -6136],
+   "reach": 36,
+   "needsReach": 36,
+   "slope": 0.05,
+   "falls": 1.5,
+   "wayIn": 216,
+   "near": "reedWalkersLine 471 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [-2117.8, -6138.79],
+      "radius": 6.3,
+      "level": 0.5,
+      "ease": 3.0,
+      "why": "a level floor at Sunken Drum Cult"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderSunkenDrum",
+      "name": "Sunken Drum Cult",
+      "model": "drownedHouseB",
+      "size": [7.6, 6.6, 4.6],
+      "near": [-2117.8, -6138.79],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 126.0
+     },
+     {
+      "id": "orderSunkenDrum1",
+      "name": "a house",
+      "of": "orderSunkenDrum",
+      "model": "stiltHouseA",
+      "size": [7.0, 7.0, 5.5],
+      "near": [-2125.52, -6144.37],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 126.0,
+      "room": "main"
+     },
+     {
+      "id": "orderSunkenDrum2",
+      "name": "a house",
+      "of": "orderSunkenDrum",
+      "model": "stiltHouseA",
+      "size": [7.0, 7.0, 5.5],
+      "near": [-2128.46, -6153.26],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 126.0,
+      "room": "house2"
+     },
+     {
+      "id": "orderSunkenDrum3",
+      "name": "a house",
+      "of": "orderSunkenDrum",
+      "model": "drownedHouseC",
+      "size": [7.2, 7.0, 5.2],
+      "near": [-2101.92, -6141.18],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 306.0
+     },
+     {
+      "id": "orderSunkenDrum4",
+      "name": "a house",
+      "of": "orderSunkenDrum",
+      "model": "drownedHouseA",
+      "size": [6.6, 6.2, 4.4],
+      "near": [-2107.76, -6148.54],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 306.0
+     },
+     {
+      "id": "orderSunkenDrum5",
+      "name": "the drum stand",
+      "of": "orderSunkenDrum",
+      "model": "drumStand",
+      "size": [3.6, 1.7, 1.5],
+      "near": [-2114.75, -6154.33],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 306.0
+     }
+    ],
+    "posts": [
+     {
+      "model": "stiltHouseB",
+      "at": [-2100.32, -6126.89],
+      "facing": 216.0
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderSunkenDrumLane",
+      "name": "the lane to Sunken Drum Cult",
+      "kind": "lane",
+      "points": [
+       [-1494.0, -6042.0],
+       [-1618.0, -6166.0],
+       [-1894.0, -6166.0],
+       [-1898.0, -6162.0],
+       [-1998.0, -6162.0],
+       [-2002.0, -6158.0],
+       [-2010.0, -6158.0],
+       [-2014.0, -6154.0],
+       [-2078.0, -6154.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ]
+   },
+   "run": {
+    "spot": "ghostlightFens:orderSunkenDrum",
+    "land": "ghostlightFens",
+    "rooms": {
+     "main": [-2125.52, -6144.37],
+     "house2": [-2128.46, -6153.26],
+     "house3": [-2100.32, -6126.89]
+    },
+    "people": [
+     {
+      "id": "drum",
+      "name": "Yu Chenshui",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [-2114.75, -6154.33],
+        "facing": 306,
+        "up": 1.32,
+        "does": "stands"
+       },
+       {
+        "hours": [21, 6],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.drum"
+     }
+    ],
+    "things": {},
+    "marks": {},
+    "crowd": [
+     {
+      "look": "townswoman",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [-2121.29, -6147.31],
+       [-2121.29, -6156.81],
+       [-2128.79, -6166.31],
+       [-2121.29, -6156.81]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "oldMan",
+      "hours": [6.0, 18.3],
+      "at": [-2105.86, -6134.24],
+      "facing": 214,
+      "does": "stands"
+     },
+     {
+      "look": "fisherman",
+      "hours": [6.5, 19.1],
+      "at": [-2119.05, -6134.06],
+      "facing": 344,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "dry": 640,
+    "m": 640
+   }
   }
  }
 }

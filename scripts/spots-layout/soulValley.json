@@ -114,6 +114,7 @@
   "motions": [{"piece": "sixthBedInFlower", "how": "show", "hours": [19, 5]}]
  },
  "lampRoad": {
+  "lore": {"people": {"lamp.registrar": {"by": "lampGate#1", "look": "townswoman", "hours": [4, 22]}, "lamp.walker": {"by": "lampGate#1", "look": "staffMale", "hours": [20, 5]}, "lamp.boy": {"by": "gate", "look": "childBoy", "hours": [7, 4], "offers": ["lamp.errand.lastlamp"]}}, "things": {"lamp.text.gatebook": {"by": "lampGate#1"}, "lamp.text.walker": {"by": "wooden"}}, "marks": {"lastLamp": {"by": "oddLamp"}}},
   "why": "the twenty who go up at four, along the way that Porter Geng goes: `way` is his own walk, from the far end up to the inn",
   "gather": [{"way": [[-3203.5, 2245.05], [-3203.5, 2234.55], [-3201.5, 2232.55], [-3201.5, 2220.55], [-3200.5, 2217.05], [-3200.0, 2216.55], [-3190.5, 2207.05], [-3182.0, 2169.05], [-3180.5, 2164.05], [-3179.0, 2159.05]], "n": 20, "pace": 1.0, "hours": [4, 6], "lantern": true}]
  },
@@ -155,5 +156,28 @@
  },
  "mothfall": {
   "motes": [{"how": "settle", "at": "stone", "n": 26, "wide": 5, "hours": [18, 4]}]
+ },
+ "orderNightwater": {
+  "why": "one door in the rock over the gorge; what was lent is asked after at three doors of Gorgehead",
+  "items": {"sealedDoor#1": [7.7, -2.1, 285]},
+  "marks": {"first": {"at": [259.8, -31.1], "reach": 3, "away": "Gorgehead"}, "second": {"at": [271.9, -14.4], "reach": 3, "away": "Gorgehead"}, "third": {"at": [306.6, -20.7], "reach": 3, "away": "Gorgehead"}}
+ },
+ "lampNames": {
+  "lore": {"people": {"lamp.copyist": {"by": "sectHallSide#1", "look": "oldWoman", "hours": [7, 20]}, "lamp.bell": {"by": "needleBell#1", "look": "oldMan", "hours": [5, 23]}}, "things": {"lamp.lines.great": {"by": "lampNameHall#1"}, "lamp.lines.first": {"by": "lampGalleryA#1"}, "lamp.lines.second": {"by": "lampGalleryB#1"}, "lamp.lines.third": {"by": "lampGalleryB#2"}, "lamp.lines.blank": {"by": "lampGalleryB#3"}, "lamp.lines.lit": {"by": "shelf"}, "lamp.text.copyrules": {"by": "sectHallSide#1"}}, "marks": {"rang": {"by": "bell", "reach": 3.5}}}
+ },
+ "lampOuter": {
+  "lore": {"things": {"lamp.text.beds": {"by": "guestLoft"}}}
+ },
+ "lampCraft": {
+  "lore": {"people": {"lamp.incense": {"by": "incenseHouse#1", "look": "townswoman", "hours": [6, 20]}}, "things": {"lamp.text.smells": {"by": "incenseHouse#1"}}}
+ },
+ "lampOrchids": {
+  "lore": {"people": {"lamp.steward": {"by": "hmSoulHall#1", "look": "farmer", "hours": [5, 19]}}}
+ },
+ "lampWard": {
+  "lore": {"people": {"lamp.ward": {"by": "thirdDoor", "look": "discipleFemale", "hours": [6, 22]}}}
+ },
+ "lampOld": {
+  "lore": {"people": {"lamp.oldwoman": {"by": "ruinHut#1", "look": "oldWoman", "hours": [6, 21]}}}
  }
 }

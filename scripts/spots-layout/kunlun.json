@@ -15,5 +15,9 @@
  },
  "douIronWoolClan": {
   "days": {"firstShearing": {"hold": "nextRam", "side": {"at": "nextRam", "leave": 6}, "ears": {"at": "nextRam", "leave": 6}}}
+ },
+ "orderStoneOx": {
+  "why": "the hall stands on the height, fifty metres over Hornfold: the load is taken at a barn down there and carried up. There is no farm up there, and none is built",
+  "marks": {"water": {"at": [12.8, -9.4], "reach": 2.4}, "load": {"at": [29.4, -137.6], "reach": 3, "away": "Hornfold"}}
  }
 }

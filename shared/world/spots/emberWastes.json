@@ -11249,6 +11249,254 @@
     "why": "it stands among the streets that are there",
     "m": 27
    }
+  },
+  "orderRedLadle": {
+   "name": "Red Ladle School",
+   "status": "clean",
+   "shape": "street",
+   "at": [5632, -1416],
+   "reach": 32,
+   "needsReach": 32,
+   "slope": 0.07,
+   "falls": 2.5,
+   "wayIn": 188,
+   "near": "salamandersEmberTomb 159 m, ventA 55 m",
+   "flags": [],
+   "unity": [],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "orderRedLadle",
+      "name": "Red Ladle School",
+      "kind": "spot",
+      "at": [5632.0, -1416.0],
+      "radius": 32.5,
+      "height": 38.1,
+      "ease": 12.5,
+      "why": "level enough for its houses"
+     }
+    ],
+    "roads": [
+     {
+      "id": "orderRedLadleLane",
+      "name": "the lane to Red Ladle School",
+      "kind": "lane",
+      "points": [
+       [5592, -1876],
+       [5592, -1788],
+       [5600, -1772],
+       [5604, -1668],
+       [5612, -1652],
+       [5620, -1456],
+       [5628, -1448]
+      ],
+      "why": "on foot from the nearest road, 479 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "orderRedLadle",
+      "name": "Red Ladle School",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5627.5, -1401.54],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 98.1,
+      "room": "main"
+     },
+     {
+      "id": "orderRedLadle1",
+      "name": "a house",
+      "of": "orderRedLadle",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [5625.73, -1414.62],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 98.1,
+      "room": "house2",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [-8.86, 2.73],
+        "turn": 180.0
+       }
+      ]
+     },
+     {
+      "id": "orderRedLadle2",
+      "name": "a cottage",
+      "of": "orderRedLadle",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5640.37, -1403.38],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 278.1,
+      "room": "house3",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [-7.55, 0.8],
+        "turn": 270.0
+       }
+      ]
+     },
+     {
+      "id": "orderRedLadle3",
+      "name": "a house",
+      "of": "orderRedLadle",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [5638.45, -1416.11],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 278.1,
+      "room": "house4"
+     },
+     {
+      "id": "orderRedLadle4",
+      "name": "a cottage",
+      "of": "orderRedLadle",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [5636.95, -1427.33],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 278.1,
+      "room": "house5"
+     },
+     {
+      "id": "orderRedLadle5",
+      "name": "the long house",
+      "of": "orderRedLadle",
+      "model": "hmKunlunLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [5635.77, -1389.64],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 188.1,
+      "room": "house6"
+     },
+     {
+      "id": "orderRedLadle6",
+      "name": "the chimney",
+      "of": "orderRedLadle",
+      "model": "kilnChimney",
+      "size": [2.6, 2.6, 14.0],
+      "near": [5616.26, -1410.85],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 108.1,
+      "about": [
+       {
+        "what": "longTable",
+        "at": [7.18, 2.25],
+        "turn": 350.0
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "emberWastes:orderRedLadle",
+    "land": "emberWastes",
+    "rooms": {
+     "main": [5627.5, -1401.54],
+     "house2": [5625.73, -1414.62],
+     "house3": [5640.37, -1403.38],
+     "house4": [5638.45, -1416.11],
+     "house5": [5636.95, -1427.33],
+     "house6": [5635.77, -1389.64]
+    },
+    "people": [
+     {
+      "id": "ladle",
+      "name": "Jiang Dashao",
+      "look": "teaMaster",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [5643.0, -1396.0],
+        "facing": 277,
+        "does": "stands"
+       },
+       {
+        "hours": [21, 6],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ],
+      "lore": "order.ladle"
+     }
+    ],
+    "things": {},
+    "marks": {
+     "stove": {
+      "at": [5640.44, -1397.23],
+      "reach": 1.8
+     },
+     "cooked": {
+      "at": [5640.44, -1397.23],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 213
+     }
+    },
+    "crowd": [
+     {
+      "look": "youthMale",
+      "hours": [5.5, 17.5],
+      "at": [5641.47, -1397.25],
+      "facing": 330,
+      "does": "stands"
+     },
+     {
+      "look": "youthFemale",
+      "hours": [6.0, 18.3],
+      "walk": [
+       [5632.5, -1426.5],
+       [5635.0, -1394.5]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "youthFemale",
+      "hours": [6.5, 19.1],
+      "at": [5634.4, -1398.08],
+      "facing": 186,
+      "does": "stands"
+     },
+     {
+      "look": "host",
+      "hours": [7.0, 19.9],
+      "at": [5636.68, -1405.29],
+      "facing": 323,
+      "does": "stands"
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "nobody has written how one comes there",
+    "m": 480
+   }
   }
  }
 }
