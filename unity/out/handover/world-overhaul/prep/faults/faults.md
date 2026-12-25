@@ -1090,3 +1090,16 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Cost.** One ray a frame for each that walks, some seconds twice or so a day; the search is done once for each, in the frame they come in, up to 72 tries. **Not measured:** that frame, against `-nodays`.
 **Pictures.** `folk-day-<name>` (or as `FolkTour` names its shots: `day-<name>`). Look for: feet that slide while walking, somebody facing a wall, somebody kneeling in the air.
 **Tried.** Alone, with the four above, and after numbers 1 to 27 with `benches-and-plots`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
+
+## A second visit: `second-visit.patch` (drafted 2026-12-25, L2912)
+**What the player gets.** Whoever comes back to a secret or a hidden place they have found sees a few flat stones standing on one another beside it, which were not there before. It holds for all 48 secrets and the 16 hidden places.
+
+**Why stones and not a line for each.** Forty-eight new lines would be neither few nor free of new lore (rules 2 and 4 of `ROUND-D.md`). Stones say "I have been here" without a word. If the owner wants lines, they can be added place by place in `Stories.Book.cs`.
+
+**How.** New file `Returns.cs`. Whether a place is found is asked of the engine once, when they come within 90 m. What is found on this visit gets its stones on the next, once they have been 115 m away. Nothing is paid, told or saved. The stones stop nobody.
+
+**Files.** `Returns.cs` new; its check in `WonderTour.cs`. **Base:** numbers 1 to 27 of `REVIEW-D1.md`, for the check stands on number 26. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck wonders -only return`: in the Foothills, no stones on the visit a place is found, stones on the next. With `-noreturns` the "has its stones" lines must FAIL.
+**Cost.** One look through the land's places a second, and at most a few small things to draw. **Not measured.**
+**Pictures.** `wonder-return-<place>`. Look for: stones in the way of the path, on a roof or a floor where they look odd, or hidden in high grass.
+**Tried.** After numbers 1 to 27, `benches-and-plots` and `named-days`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**

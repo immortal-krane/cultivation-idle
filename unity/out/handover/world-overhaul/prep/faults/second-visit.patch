@@ -1,0 +1,142 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
+new file mode 100644
+index 0000000..82fa137
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
+@@ -0,0 +1,76 @@
++// A place they have found before looks a little different when they come back to it: a few flat stones stand on one another
++// beside it, as whoever passes a second time might have left them. Nothing is said, paid or saved: whether a hidden place or
++// a secret is found is the engine's own word (Engine.Beside's `done`), asked once when they come within reach of it. What
++// is found on this very visit gets its stones on the next, once they have been further off than Gone. Off with -noreturns.
++using System.Collections.Generic;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class Returns : MonoBehaviour
++    {
++        const float Comes = 90f, Gone = 115f; const int Solid = FollowCamera.Solid & ~(1 << 2);
++        public static Returns Here { get; private set; }
++
++        sealed class Visit { public Sites.Site site; public bool known; public int tries; public GameObject stones; }
++        readonly Dictionary<string, Visit> near = new Dictionary<string, Visit>(); readonly List<string> off = new List<string>(); string land = ""; float next;
++
++        /// <summary>For the checks: the stones beside this place, or null.</summary>
++        public GameObject Stones(string id) { Visit v; return near.TryGetValue(id, out v) ? v.stones : null; }
++        public bool Near(string id) { return near.ContainsKey(id); }
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-noreturns")) return;
++            var go = new GameObject("Returns"); DontDestroyOnLoad(go); Here = go.AddComponent<Returns>();
++        }
++
++        void OnDestroy() { Clear(); if (Here == this) Here = null; }
++        void Clear() { foreach (var v in near.Values) if (v.stones != null) Destroy(v.stones); near.Clear(); }
++
++        void Update()
++        {
++            if (Time.unscaledTime < next) return; next = Time.unscaledTime + 1f;
++            var folk = Folk.Here; var k = folk != null ? folk.keeper : null; if (k == null || !k.Living || !k.Engine.Folk) { Clear(); return; }
++            if (k.rig == null || k.rig.walker == null || k.rig.Holding || Underground.Now != null) return; // below, the place above is still being visited
++            var now = Land.Now; string id = now != null ? now.id : ""; if (id != land) { Clear(); land = id; } var sites = Sites.Here; if (sites == null || id.Length == 0) return;
++            var you = k.rig.walker.transform.position;
++            off.Clear(); foreach (var v in near) if (Flat(v.Value.site.stand, you) > Gone) off.Add(v.Key);
++            foreach (var o in off) { if (near[o].stones != null) Destroy(near[o].stones); near.Remove(o); }
++            foreach (var s in sites.sites)
++            {
++                if (s.kind != "hidden" && s.kind != "secret") continue; Visit v;
++                if (!near.TryGetValue(s.id, out v))
++                {
++                    if (s.stand == Vector3.zero || Flat(s.stand, you) > Comes) continue;
++                    var made = near[s.id] = new Visit { site = s }; k.Engine.Beside(s.kind, s.id, a => { if (a != null && Hunts.B(a, "done")) made.known = true; });
++                    continue;
++                }
++                if (v.known && v.stones == null && v.tries < 40) { v.tries++; Lay(v); } // the ground may still be on its way
++            }
++        }
++
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++
++        /// <summary>To one side of where one stands before the place, on open, level, dry ground. They stop nobody.</summary>
++        void Lay(Visit v)
++        {
++            var s = v.site; uint own = 17; foreach (char c in s.id) own = own * 31 + c; bool left = (own & 1) == 0;
++            for (int i = 0; i < 8; i++)
++            {
++                float turn = s.yaw + (left == ((i & 1) == 0) ? -1f : 1f) * (80f + 25f * (i / 2)); var p = s.stand + Quaternion.Euler(0f, turn, 0f) * Vector3.forward * 1.8f; RaycastHit hit; bool hot;
++                if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 2.2f, Solid, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.93f || Waters.Over(hit.point, out hot) - hit.point.y > 0.02f) continue;
++                if (Physics.CheckSphere(hit.point + Vector3.up * 0.45f, 0.3f, Solid, QueryTriggerInteraction.Ignore)) continue;
++                var go = v.stones = new GameObject("Stones " + s.id); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(hit.point - Vector3.up * 0.02f, Quaternion.Euler(0f, own % 360, 0f));
++                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("found stones", h =>
++                {
++                    h.Lump(new Vector3(0f, 0.07f, 0f), new Vector3(0.42f, 0.17f, 0.36f), HandMesh.Ink("#7d7a72"), 3).Lump(new Vector3(0.02f, 0.2f, -0.01f), new Vector3(0.31f, 0.13f, 0.27f), HandMesh.Ink("#8f8a7e"), 5)
++                     .Lump(new Vector3(-0.015f, 0.3f, 0.01f), new Vector3(0.21f, 0.1f, 0.19f), HandMesh.Ink("#75736d"), 8).Lump(new Vector3(0.01f, 0.375f, 0f), new Vector3(0.12f, 0.08f, 0.11f), HandMesh.Ink("#a09a8b"), 11);
++                });
++                go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint; return;
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs.meta
+new file mode 100644
+index 0000000..7e4f4ca
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3fd2a96c0b7e41f58e14c7d05a6b92e7
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+index 32a33e7..70021c5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -1,12 +1,13 @@
+ // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
+ //
+-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats] [-shots]
++//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return] [-shots]
+ //
+ // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
+ //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
+ //   road  the lights on the funeral road: lit by night, out beside the cultivator and lit again behind them, none by day or in another land
+ //   gulls  the small gulls: over open water at the Coast and the Isles by day, in clear air, gone by night, in rain and inland
+ //   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
++//   return  a place found before has a few stones beside it when they come back, and has none on the visit it is found
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -40,9 +41,32 @@ namespace AscendantDao.Game
+             if (only == null || only == "road") yield return Road();
+             if (only == null || only == "gulls") yield return SmallGulls();
+             if (only == null || only == "boats") yield return Boats();
++            if (only == null || only == "return") yield return ComeBack();
+             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
+ 
++        // ---------------------------------------------------------------- a place found before
++
++        IEnumerator Known(Sites.Site s, Action<bool> said_) { bool back = false, done = false; k.Engine.Beside(s.kind, s.id, a => { back = true; done = a != null && Hunts.B(a, "done"); }); yield return Until(() => back, 5f); said_(done); }
++
++        IEnumerator ComeBack()
++        {
++            var gate = Array.Find(k.places, q => q.region == "azureFoothills"); if (gate == null) { Say(false, "there is a way into the Foothills"); yield break; } yield return Put(gate.at, gate.facing);
++            yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == "azureFoothills", 30f); if (Sites.Here == null) { Say(false, "the Foothills have their places"); yield break; }
++            int tried = 0;
++            foreach (var s in Sites.Here.sites)
++            {
++                if (s.kind != "hidden" && s.kind != "secret") continue; bool before = false, after = false; yield return Known(s, d => before = d);
++                yield return Put(s.stand, s.yaw); yield return Until(() => Returns.Here != null && Returns.Here.Near(s.id), 5f); yield return new WaitForSeconds(3f);
++                if (!before && s.kind == "secret") for (int i = 0; i < 4 && !after; i++) { yield return Until(() => Folk.Here.Says && Folk.Here.Near_ == "secret|" + s.id, 3f); if (Folk.Here.Near_ == "secret|" + s.id && !Stories.Before()) Folk.Press(); yield return new WaitForSeconds(1.5f); yield return Known(s, d => after = d); }
++                yield return Known(s, d => after = d); k.Hud.CloseAll(); bool stones = Returns.Here != null && Returns.Here.Stones(s.id) != null;
++                if (!before) Say(!stones, s.id + (after ? " is found now, and has no stones yet" : " is not found, and has no stones")); if (!after) continue;
++                tried++; if (!before) { var away = Array.Find(k.places, q => q.region == gate.region && !q.underground && Vector3.Distance(q.at, s.stand) > 200f); if (away == null) { Say(false, "there is somewhere to go from " + s.id); continue; } yield return Put(away.at, away.facing); yield return Until(() => Returns.Here == null || !Returns.Here.Near(s.id), 5f); yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(5f); stones = Returns.Here != null && Returns.Here.Stones(s.id) != null; }
++                Say(stones, s.id + " was found before, and has its stones" + (stones ? ", " + Vector3.Distance(Returns.Here.Stones(s.id).transform.position, s.stand).ToString("0.0") + " m from where one stands" : "")); yield return Shot("return-" + s.id);
++            }
++            if (tried == 0) Say(false, "one place of the Foothills could be found and come back to");
++        }
++
+         // ---------------------------------------------------------------- the Pool Without a Reflection
+ 
+         IEnumerator Pool()
