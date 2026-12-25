@@ -280,3 +280,7 @@ I looked for a way and found none for the player. They cannot step off a slab in
 - The check's new cases ask for the right things: each looks first that nothing is up. `light-isle.patch` goes on `steam-lore` after `land-stands.patch`, the check on main. I compiled nothing, and the check has never run.
 
 With this, everything sent for the sixteen lands so far is cleared on paper. The pirates' village waits for the coordinator and the owner.
+
+## 13. Fights 6 as it went in (`73c6b066`), and the Bride who is gone (`e7f68883`)
+- **Fights 6: cleared, by reading.** Every line is the cleared patches' own. Put together again by machine, only two places clash, in `Herd.cs` and `EngineHost.cs`, and in both the neighbour's words and ours are kept. The small one behind a grown beast is no part of a fight and goes round people, also when the grown one charges. To know when checking: eight terrors' venom now wears down whoever fights them, so `keep-check` and `lairs-check` may say LOOK, driven off, where they passed before. That alone is no fault of the pack.
+- **The Bride: the fourth line is right** (`unless` on "Shake your head": nobody shakes their head at somebody who is gone). One small fault beside it: her empty lair says "The lights are still here" at any hour, but the lights of the Fens are out by day. Way out: `from = 19f, until = 5f` on that beat, the hours her own first line has. Sent to lands-13-16.
