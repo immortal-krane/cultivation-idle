@@ -145,7 +145,7 @@ Its base (which numbers above it stands on), the line in a check that fails with
 - **37:** wisps over the crests, none through a roofed room.
 
 ## Words for the owner to read
-`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); the wells (9) and the dial (1) in `lands-6-8.words.md`; for drafts not cleared or held: `sect-last-day` (4), `watchers-book`, `keys-and-card`, `false-map`; and the three lines of `planted-swords` (its sheet is still to come from prep-code).
+`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); the wells (9) and the dial (1) in `lands-6-8.words.md`; for drafts not cleared or held: `sect-last-day` (4), `watchers-book`, `keys-and-card`, `false-map`; and `planted-swords.words.md` (3).
 
 ## To be heard or felt, by no picture
 - **11:** the bell on the summit, three strokes.
