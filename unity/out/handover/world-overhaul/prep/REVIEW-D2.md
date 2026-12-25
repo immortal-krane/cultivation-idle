@@ -8,8 +8,12 @@ Read by "clean up lands 1 to 4", from 25 December, against main at `39c55495`. P
 | 2 | `home-and-sound/home-1b-button` | cleared, after 1 |
 | 3 | `home-and-sound/home-2-unity` | cleared, after 1 and 2. The hall has to be in the kit first (end of `REVIEW-D1.md`) |
 | 4 | `lairs/lairs-unity` | cleared as cut again in `9ec0bca8`, after 3; `lairs/build-set.patch` goes on today's `build.py`. Then the kit, and Frostpeak and Mirage built again |
+| 5 | `faults/map-mends`, `terror-deep-water`, `boats-way-out`, `reed-furrow`, `smith-at-forge`, `summit-line`, `jar-lamp` | cleared, after 4, in the order of `faults/E1-ORDER.md` (`c9bae093`) |
+| 6 | `faults/checks-e1` | **sent back**, two places (below) |
+| - | `faults/pool-kerb` | cleared, for the kit |
+| - | `faults/tidewatch-channel` | cleared, only with the Coast's next build |
 
-All four go on in this order and compile together as game, editor and pack with 0 errors, also with any one of them left out. Taken out again, today's files are back byte for byte.
+The first four go on in this order and compile together as game, editor and pack with 0 errors, also with any one of them left out. Taken out again, today's files are back byte for byte.
 
 ## 4. Rooms behind Whitefang's den and the noon tomb
 
@@ -43,3 +47,18 @@ Not tried: Unity, the game, the paper check of the rooms (the author ran it), an
 - `Hunts.Quiet_` is called by the caverns check alone; the game never calls it. With it no beast is on them in that check, at any cavern. That a terror keeps them out is tried by the terror check, with it awake.
 - Small, not in the way: `Quiet_` does not take down a hunt's words that stand on the screen at that moment (`Hush()`), and while `Says` is true nothing below is asked to be looked at. It can only happen if the check starts beside a beast, and would then be a false FAIL.
 - Compiled again with the home's three: 0 errors as game, editor and pack. None of the checks has been run in the game.
+
+## 5 and 6. The mends after D1 (E1, `c9bae093`)
+
+Read against main at `c9bae093`. Each applies there by itself. The compile of all together is the author's (`E1-ORDER.md`), not run again by me. Nothing has been run in the game.
+
+**`checks-e1` goes back. It touches checks only, so the other seven do not wait for it:**
+1. **`LastLandsTour.Clear` runs into the cultivator.** `FollowCamera.Solid` holds people and the cultivator's own capsule. Three pictures are taken from the cultivator's own eyes (`beasts`, `clouds-street-dawn`, `clouds-seat-dawn`), so `CheckSphere` always finds them there and the camera always moves off; the seat's picture is then no longer the view from the seat. People and any `CharacterController` have to be left out, in the sphere and in the ray.
+2. **`FolkTour`: whoever is put aside looks north, not at the person** (`Put(Aside(who), 0f)`). A person out of sight does not walk, they are set down at the other place (`Folk.Day.cs`, `OutOfSight`), and the line passes without legs too. So the walk may go untried, and the picture may show nobody. It has to face them.
+
+**Looked at hardest:**
+- **Boats.** The gate's point lies on a tile of the land, so the water's height is there to read. With the berths moved, `length`, `gone` and `tried` are all made anew from the gate, and the boats stay hidden until the harbour is known to be open or shut. They cannot be moved twice. The Isles have no gate and start as before. With the channel dug they lie at the pier again by themselves. To look at: three empty boats lying in open water before the Sea Gate by night.
+- **Smith.** The cause fits the code: the look is made once, within 40 m, also while one is still being set down. The smith is placed about 0.95 m from the anvil by the forge's own plan (1.7 m is allowed). Still likely, not sure. Wished for, not in the way: when the check fails, let it say whether the forge was looked for, whether it was found real and how far the anvil was, so that one run is enough.
+- **Jar.** The lantern stands 0.9 m from the broken jar, in the same frame, and goes on and off with the other lamps. It has no body: one walks through it.
+
+**The words** of `summit-line` are for the owner to see: "The last step. Everything you climbed is below you now."
