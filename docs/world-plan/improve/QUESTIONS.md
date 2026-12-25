@@ -15,5 +15,6 @@ Best first. 1, 2 and 3 also stand in the overhaul’s list (`unity/out/handover/
 11. **"We have not finished asking"**, says Shen Gui at the Great Lamp. It hints at more than the game tells. *I would leave it.*
 12. **Forty words for shop signs, and how the disciples of each sect spend their day.** Made by me from what the sects are. *Look at them in the game, not on paper.*
 13. **Gong of the Isles gives a boat only to whoever has none, and makes any other boat better.** My decision. *I would keep it.*
+14. **In the later lands a day's jobs pay less than one kill** (`PAY.md`). *I would leave it: people go there for what happens, not for the pay.*
 
 Left out on purpose, so that you know: fights inside houses, serious bouts at places (only friendly ones), more than one house of one's own, freight in one's own boat, steering a race, pearls, water, salt and flour as goods, shops with a stock of their own.

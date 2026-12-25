@@ -11,7 +11,9 @@ import { roadStageTarget } from './bodyRoad';
 import { CODEX_ITEMS } from './codex';
 import { itemCount } from './inventory';
 import { lastStamp, noteStamp, PEOPLE_MOST } from './known';
-import { fairGain, hadLesson, type Gain } from './knownGain';
+import { daoInsightBar } from '../../data/daos';
+import { contemplationGainPerSec } from './dao';
+import { fairGain, hadLesson, INSIGHT_MOST_SEC, type Gain } from './knownGain';
 import { progressPerSession } from './physique';
 
 const DAY = 86_400_000;
@@ -89,6 +91,15 @@ describe('what a place of the Steam world gives', () => {
     const then = had();
     expect(g.gainAt('hall.week', { insight: 'staff', item: 'willow_staff' })).toEqual([]);
     expect([itemCount(g.state, 'willow_staff'), had()]).toEqual([1, then]);
+  });
+
+  it('gives a tenth of a Dao level to a beginner, and never more than an hour of contemplation to somebody far along', () => {
+    const learned = (level: number): number => { open(6); Object.assign(g.state.daos.water, { level, percent: 0 }); g.invalidate(); g.gainAt('ford.week', { insight: 'water' }); return (g.state.daos.water.percent / 100) * daoInsightBar('water', level); };
+    expect(learned(1)).toBeGreaterThanOrEqual(daoInsightBar('water', 1) / 10);
+    const far = learned(8), most = contemplationGainPerSec(g) * INSIGHT_MOST_SEC;
+    expect(far).toBeGreaterThan(0);
+    expect(far).toBeLessThanOrEqual(most * 1.001);
+    expect(most).toBeLessThan(daoInsightBar('water', 8) / 10);
   });
 
   it('shows an art to whoever does not know it, if their realm can hold it and no vow forbids it', () => {

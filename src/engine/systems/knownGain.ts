@@ -18,7 +18,7 @@ import { wallClock } from '../clock';
 import type { GameContext, GameState } from '../state';
 import { blessAt } from './blessing';
 import { completeRoadStage, gainRoad, roadBlocker } from './bodyRoad';
-import { gainInsight } from './dao';
+import { contemplationRate, gainInsight } from './dao';
 import { refusedBy } from './disciplines';
 import { localDay } from './festivals';
 import { addItem } from './inventory';
@@ -34,7 +34,7 @@ import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from '
 
 /** What is given when something is done at a place. */
 export interface Gain {
-  /** A tenth of a level of this Dao, once ever at the place. */
+  /** A tenth of a level of this Dao, but never more than an hour's contemplation, once ever at the place. */
   insight?: DaoId;
   /** The day's body lesson. */
   body?: true;
@@ -60,6 +60,8 @@ export interface Gain {
 
 /** A lesson is worth this much ordinary tempering, at their own pace and for no materials. */
 export const LESSON_MIN = 10;
+/** And a place's insight at most this much of their own contemplation: twenty-two places teach Water, and kept until late they would be days of it. */
+export const INSIGHT_MOST_SEC = 3600;
 /** Arts of a higher realm than this are not to be had from somebody at a place. */
 export const SHOWN_REALM_MOST = 1;
 const LESSON = 'body.lesson';
@@ -129,7 +131,7 @@ export function gainAt(g: GameContext, place: string, gain: Gain): string[] {
   if ((gain.insight || gain.item || gain.karma) && !stepOf(s, `${place}.given`) && takeStep(s, `${place}.given`, 1)) {
     if (gain.item) { addItem(s, gain.item, 1); g.log(`You are given ${ITEMS[gain.item].name}.`, 'loot'); out.push(`You are given ${ITEMS[gain.item].name}.`); }
     if (gain.insight) {
-      gainInsight(g, gain.insight, daoInsightBar(gain.insight, s.daos[gain.insight]?.level ?? 0) / 10);
+      gainInsight(g, gain.insight, Math.min(daoInsightBar(gain.insight, s.daos[gain.insight]?.level ?? 0) / 10, contemplationRate(g) * INSIGHT_MOST_SEC));
       out.push(`Your understanding of the ${DAOS[gain.insight].name} deepens.`);
     }
     if (gain.karma) out.push(karmaFor(g, gain.karma));
