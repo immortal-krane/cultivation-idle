@@ -46,6 +46,11 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 38 | `keys-and-card` | prep-code | `Hud.cs`, `MoveTour.cs`, `Rig.cs`, `SaveKeeper.cs` | cleared as cut again on 18; its few words wait for the owner |
 | 39 | `closed-in-the-middle` | prep-6-8 | new `KeepTour.cs`, `keep-check.py`, `lair-save.cjs`; `SaveCheck.cs` | cleared (check only) |
 | 40 | `every-lair` | prep-6-8 | `HuntsTour.cs`, new `lairs-check.py` | cleared (check only); its saves come with 39 |
+| 41 | `one-journey` | prep-6-8 | `SaveCheck.cs`, its own check | cleared (check only) |
+| 42 | `two-hours` | prep-6-8 | `SaveCheck.cs`, its own check | cleared (check only) |
+| 43 | `shadow-cost` | prep-6-8 | `ViewTour.cs` | cleared (check only) |
+| 44 | `seats-by-ground` | prep-code | `QiSigns.cs`, `Qi.shader`, `SiteTour.cs` | cleared |
+| 45 | `echoes` | prep-code | new `Echoes.cs`; `CavernTour.cs`, `RoomTour.cs` | cleared; the owner has to hear it |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -54,6 +59,8 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 **1 to 27 together:** they go on in this order and compile outside Unity as game, editor and pack with 0 errors (25 December). Taking each out alone was tried for 1 to 8 only; from 9 on, what a draft stands on is in its row.
 
 **1 to 40 together:** the same, in this order, 0 errors (25 December); so do the three held stories and `named-days` on top of them.
+
+**1 to 45 together:** the same, 0 errors (25 December). With `far-lantern` and `one-who-learns` in it too: also 0 errors.
 
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
@@ -103,13 +110,15 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 - **38:** the line of keys now also says "get up" on a seat (18).
 - **39, 40:** wake only with `-savecheck`, on saves they make themselves. Without `-lair` the hunts check does what it did. Half a fight is not kept over a restart: 39 holds the game to what it does today, it does not judge it.
+- **41 to 43:** cut again on 40. 42 now fails on more than 100 MB an hour in the middle land, and says so when two stays are too near to judge by.
+- **44:** the ground is looked at once, before the first mote. At a seat its check reads the ground and not what is drawn, so it passes with `-plainqi` too: the pictures `site-<seat>-signs` have to show the difference. Nobody has counted beforehand whether the Foothills' seats have the 3 kinds the check wants.
+- **45:** only in caves and great halls, nine rays twice a second. The checks read the numbers and hear nothing.
 
 ## Gone back to the author
 - **`named-days`** (living-world). `Open()` cannot see the trees. A named person comes in up to 110 m off, but trunks and stones of the wilds are solid only within 14 m of the cultivator (`Wilds.Trunks`). So a morning place, or the way to it, may lie in a trunk. It has to ask `Wilds` itself. The rest reads right.
 - **`second-visit`** (living-world): stones beside a found place on the next visit. Goes on after 40 and compiles with them, 0 errors. The timing is right: what is found on this visit gets none. Two mends: the same blindness for trees as `named-days` (the stones are laid at up to 90 m), and an engine that gives no answer the first time is not asked again on that visit.
-- **`one-journey`** (prep-6-8). Reads right; does not go on after 30 (`SaveCheck.cs`). To be cut again on 40.
-- **`two-hours`** (prep-6-8). Does not go on after 9 (`SaveCheck.cs`). To be cut again on 40, with its limit by the hour: in two hours there may be only one round between the two it compares, and 200 MB in some 40 minutes is too much to pass.
-- **`shadow-cost`** (prep-6-8). Reads right; does not go on after 20 (`ViewTour.cs`). To be cut again on 40.
+- **`far-lantern`** (prep-code): somebody with a lantern on a height far off. It says "in plain sight", but its line of sight goes through every tree (solid only within 14 m), so the lantern may stand in a crown or behind a wood, and its check would still say PASS. It has to ask `Wilds`.
+- **`one-who-learns`** (prep-code): the third of a class is late and errs. By its own sum the learner can stand still for 7 beats running (some 15 s), and in 8 of 100 spans of 8 s does one cut or none. That looks frozen, and the old check of the sword class ("every sword moves over 2 m in 8 s", `Bench.World.cs`) could say FAIL by chance.
 
 ## Held for the owner
 **`watchers-book`** (prep-13-16): mended (`412f8e85`), goes on after 37. An earlier line of the tale comes back now. Its pages are new lore.
