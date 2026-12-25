@@ -43,6 +43,9 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 35 | `water-stirs` | second-look-1-5 | `Water.shader`, new `StirredWater.cs`, `StirTour.cs`; `SaveCheck.cs` | cleared; cut on 27 |
 | 36 | `wet-footprints` | second-look-1-5 | `Marks.cs`, `Marks.shader`, `Wonders.cs`, new `PrintsTour.cs`; `SaveCheck.cs` | cleared; cut on 27 |
 | 37 | `sand-drift` | lands-6-8 | new `Drift.shader`; `Weather.cs`, `WeatherTour.cs` | cleared; cut on 27; its cost is to be measured |
+| 38 | `keys-and-card` | prep-code | `Hud.cs`, `MoveTour.cs`, `Rig.cs`, `SaveKeeper.cs` | cleared as cut again on 18; its few words wait for the owner |
+| 39 | `closed-in-the-middle` | prep-6-8 | new `KeepTour.cs`, `keep-check.py`, `lair-save.cjs`; `SaveCheck.cs` | cleared (check only) |
+| 40 | `every-lair` | prep-6-8 | `HuntsTour.cs`, new `lairs-check.py` | cleared (check only); its saves come with 39 |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -50,7 +53,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 **1 to 27 together:** they go on in this order and compile outside Unity as game, editor and pack with 0 errors (25 December). Taking each out alone was tried for 1 to 8 only; from 9 on, what a draft stands on is in its row.
 
-**1 to 37 together:** the same, in this order, 0 errors (25 December).
+**1 to 40 together:** the same, in this order, 0 errors (25 December); so do the three held stories and `named-days` on top of them.
 
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
@@ -98,18 +101,24 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **36:** nine marks of the 32 that are kept for such things; one that was written over is laid again within 4 s.
 - **37:** follows the wind as felt (10), and `-nodrift` now leaves all of it out. After a jump of over 20 m, or a pause in which one walked that far, the whole map of what is overhead is asked in one frame (4,096 rays): look for a hitch there.
 
+- **38:** the line of keys now also says "get up" on a seat (18).
+- **39, 40:** wake only with `-savecheck`, on saves they make themselves. Without `-lair` the hunts check does what it did. Half a fight is not kept over a restart: 39 holds the game to what it does today, it does not judge it.
+
 ## Gone back to the author
-- **`keys-and-card`** (prep-code). Read: right, and `Say` calling `HelpWorld` cannot go round in a circle. It does not go on after number 18, which changes the line beside it in `SaveKeeper.cs`. To be cut again on 27.
+- **`named-days`** (living-world). `Open()` cannot see the trees. A named person comes in up to 110 m off, but trunks and stones of the wilds are solid only within 14 m of the cultivator (`Wilds.Trunks`). So a morning place, or the way to it, may lie in a trunk. It has to ask `Wilds` itself. The rest reads right.
+- **`one-journey`** (prep-6-8). Reads right; does not go on after 30 (`SaveCheck.cs`). To be cut again on 40.
+- **`two-hours`** (prep-6-8). Does not go on after 9 (`SaveCheck.cs`). To be cut again on 40, with its limit by the hour: in two hours there may be only one round between the two it compares, and 200 MB in some 40 minutes is too much to pass.
+- **`shadow-cost`** (prep-6-8). Reads right; does not go on after 20 (`ViewTour.cs`). To be cut again on 40.
 
 ## Held for the owner
 **`watchers-book`** (prep-13-16): mended (`412f8e85`), goes on after 37. An earlier line of the tale comes back now. Its pages are new lore.
 
 **`sect-last-day`** (lands-6-8, `Stories.Book.cs`): read, goes on after 37. It tells the day and not the reason. New lore.
 
-**`false-map`** (prep-9-12, `Stories.Book.cs`): read, goes on after 27. New lore, so it stays out until the owner has said yes. Whoever finds the chest without having heard the tale still gets its last line.
+**`false-map`** (prep-9-12, `Stories.Book.cs`): read again as cut on 25 December, goes on after 40. Its last line now makes sense to whoever finds the chest first too. New lore, so it stays out until the owner has said yes.
 
 ## Two drafts in one file
-Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5, 14, 36), `Crowd.cs` (8, 18), `SaveCheck.cs` (9, 14, 28, 30, 35, 36), `SkyClouds.cs` (9, 10), `Weather.cs` (10, 37), `WonderTour.cs` (14, 15, 16, 26), `SaveKeeper.cs` (17, 18), `Underground.cs` (19, 21), `Stories.cs` (21, 34), `Stories.Book.cs` (33, 34), `Grass.shader` (20, 32), `MoveTour.cs` (1, 31), `Hearths.cs` (27), `Ferry.cs` (26), `Rig.cs` (2, 18), `ActsTour.cs` (2, 18, 32), `CavernTour.cs` (19, 21), `Acts.cs` (19), `ViewTour.cs` (20, 27).
+Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5, 14, 36), `Crowd.cs` (8, 18), `SaveCheck.cs` (9, 14, 28, 30, 35, 36, 39), `SkyClouds.cs` (9, 10), `Weather.cs` (10, 37), `WonderTour.cs` (14, 15, 16, 26), `SaveKeeper.cs` (17, 18, 38), `Underground.cs` (19, 21), `Stories.cs` (21, 34), `Stories.Book.cs` (33, 34), `Grass.shader` (20, 32), `MoveTour.cs` (1, 31), `Hearths.cs` (27), `Ferry.cs` (26), `Rig.cs` (2, 18), `ActsTour.cs` (2, 18, 32), `CavernTour.cs` (19, 21), `Acts.cs` (19), `ViewTour.cs` (20, 27).
 
 ## What each draft must bring
 Its base (which numbers above it stands on), the line in a check that fails without it, the switch if it costs time, the cost, the place for its picture, and `<name>.words.md` if anybody reads or hears new words. A shader must be compiled by its author, and says so.
@@ -145,7 +154,7 @@ Its base (which numbers above it stands on), the line in a check that fails with
 - **37:** wisps over the crests, none through a roofed room.
 
 ## Words for the owner to read
-`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); the wells (9) and the dial (1) in `lands-6-8.words.md`; for drafts not cleared or held: `sect-last-day` (4), `watchers-book`, `keys-and-card`, `false-map`; and `planted-swords.words.md` (3).
+`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); `keys-and-card.words.md` (3); the wells (9) and the dial (1) in `lands-6-8.words.md`; for drafts not cleared or held: `sect-last-day` (4), `watchers-book`, `false-map`; and `planted-swords.words.md` (3).
 
 ## To be heard or felt, by no picture
 - **11:** the bell on the summit, three strokes.
