@@ -208,6 +208,8 @@ namespace AscendantDao.Game
         /// </summary>
         public bool Fly()
         {
+            // Asked again while the sword is still coming, and they still stand: they stay where they are. A landing would be refused in water, and leave them flying on its bed.
+            if (Flying && gather > 0f && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, 0.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { Flying = Landing = false; gather = 0f; fallSpeed = 0f; falling = false; return true; }
             if (Flying) { Landing = !Landing; return true; }
             if (world == null || riding != null || Underground.Now != null) return false;
             Flying = true; Landing = false; pace = 0f;
