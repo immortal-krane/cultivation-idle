@@ -28,7 +28,7 @@ Nothing is missing any more: `lightIsland`, `riseSlab` and `candleRack` are in t
 
 ## The island that comes and goes
 
-- **Nobody is left in the water.** While somebody stands on a slab or the rock, or their beast waits there, or they are on foot on the bank behind the bridge (no other way leads back from it), everything stays up, by day too. It goes when they are back or have flown off. Who is set down there from a save finds it up.
+- **Nobody is left in the water.** While somebody stands on a slab or the rock, or their beast waits there, or they are on foot on the bank behind the bridge (no other way leads back from it), everything stays up, by day too. It goes when they are back or have flown off. Who is set down there, from a save or after a lost fight, finds it up at once; so does a beast left there while its rider was far away. The shore south of the rock does not count, and one can stand at the end of the causeway and watch it go.
 - Nothing rises under anybody: a slab waits until the water over it is free.
 - The night is chosen by the game's own day, once at dusk. Nothing is saved and nothing is paid.
 - The bridge lies across the way, not along it, so the slabs go through its gap. That was read from the dry run.
@@ -39,7 +39,7 @@ Nothing of the expansion moves. The nearest new piece is 66 m from one of its bu
 
 ## What the check afterwards must show, the riskiest first
 
-1. **The island.** Run the game with `-savecheck wonders -only isle`. It sets the night itself: nothing by day or on another night, all of it on its own night; it walks there and back, turns the clock to morning while standing on the rock, sets down there again as from a save, and looks that nobody ends in the water. The code compiles; the check has never been run. Look at its pictures too: do the three steps down from the causeway look like steps, and does the rising look calm? Leave a beast on the rock once by hand, since the check does not.
+1. **The island.** Run the game with `-savecheck wonders -only isle`. It sets the night itself: nothing by day or on another night, all of it on its own night; it walks there and back, turns the clock to morning while standing on the rock, sets down there again by day on the rock and on the bank, leaves the beast on the rock while going far away, and looks that nobody ends in the water. The code compiles; the check has never been run. Look at its pictures too: do the three steps down from the causeway look like steps, and does the rising look calm?
 2. **The pale grass.** By day, in rain and at dusk it must read as marsh grass, not as snow or sand. Look at country1, country2, seat-arches and causeway-air.
 3. The shore with the water drawn back: is the white edge gone?
 4. The drowned houses: the roof and some wall above the water, no floor hanging in the air, and no boat passing through them. The pieces were made for the sea's floor, so weed up to 1.2 m long stands straight up from the roofs: does that look wrong in the air?

@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-index 2beadd02..63336dc6 100644
+index 2beadd02..89cd05aa 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
 @@ -1,6 +1,6 @@
@@ -18,7 +18,7 @@ index 2beadd02..63336dc6 100644
  //   sky  the great moon of Mid-Autumn and the falling stars: by night only, none by day, and the moon wider than on other nights
  using System;
  using System.Collections;
-@@ -62,9 +63,59 @@ namespace AscendantDao.Game
+@@ -62,9 +63,72 @@ namespace AscendantDao.Game
              if (only == null || only == "boats") yield return Boats();
              if (only == null || only == "return") yield return ComeBack();
              if (only == null || only == "sky") yield return Sky();
@@ -51,8 +51,21 @@ index 2beadd02..63336dc6 100644
 +            if (widest > 6f) { yield return Put(gap + Vector3.up * 0.8f, 0f); yield return new WaitForSeconds(15f); Say(LightIsle.Up && LightIsle.Firm == all, "nor does it go while they are on the bank behind the bridge"); yield return Put(isle + Vector3.up * 0.1f, 0f); }
 +            way.Add(end); yield return Along(way, ok => back = ok, d => deepest = d); Say(back, "one walks back to the causeway" + (back ? "" : ", but stops at " + w.transform.position.ToString("0.0")));
 +            if (!back) yield return Put(end + Vector3.up * 0.3f, 0f); yield return Until(() => LightIsle.Seen == 0, 40f); p = w.transform.position; Say(LightIsle.Seen == 0 && LightIsle.Firm == 0, "then it goes, " + LightIsle.Seen + " pieces are left"); Say(Waters.Over(p, out hot) - p.y < 0.2f, "and they stand dry on the causeway");
-+            // A place kept from before leads nobody into the water.
-+            LightIsle.wish = -1; k.clock.hour = 12f; yield return Go("ghostlightFens", "hpLanternBridge", x => s = x); yield return Put(isle + Vector3.up * 0.1f, 0f); p = w.transform.position; Say(Waters.Over(p, out hot) - p.y < Waters.Wade, "set down by day where it lay, nobody stands in deep water: " + (Waters.Over(p, out hot) - p.y).ToString("0.0") + " m, " + Flat(p, isle).ToString("0") + " m from there");
++            // Put there by day with the land already in, as after a lost fight.
++            LightIsle.wish = -1; k.clock.hour = 12f; yield return new WaitForSeconds(1f); int before = LightIsle.Seen; yield return Put(isle + Vector3.up * 0.1f, 0f); p = w.transform.position;
++            Say(before == 0 && LightIsle.Firm == all && Waters.Over(p, out hot) < p.y && Flat(p, isle) < 6f, "put on the rock by day, they find it up: " + LightIsle.Firm + " of " + all + ", " + Flat(p, isle).ToString("0.0") + " m from its middle");
++            yield return Put(end + Vector3.up * 0.3f, 0f); yield return Until(() => LightIsle.Seen == 0, 40f); before = LightIsle.Seen; yield return Put(gap + Vector3.up * 0.8f, 0f); Say(widest > 6f && before == 0 && LightIsle.Firm == all, "put on the bank by day, they find the way back up: " + LightIsle.Firm + " of " + all + ", and " + before + " before");
++            // The shore south of the rock is another one.
++            yield return Put(end + Vector3.up * 0.3f, 0f); yield return Until(() => LightIsle.Seen == 0, 40f); yield return Put(new Vector3(3585f, isle.y + 1f, 5475f), 0f); p = w.transform.position; Say(LightIsle.Seen == 0, "on the shore south of the rock (" + p.ToString("0") + ") nothing comes up by day");
++            // Their beast left on the rock, and they far away until the land has gone.
++            var beast = k.rig.mount;
++            if (beast == null) said.Add("LOOK no beast here: one left on the rock was not tried");
++            else
++            {
++                Sites.Site far = null; yield return Go("soulValley", "reflectionlessPool", x => far = x); yield return Until(() => LightIsle.Pieces == 0, 60f); int gone = LightIsle.Pieces; beast.ReturnTo(isle, Quaternion.identity); int most = 0;
++                k.rig.ReturnNear(end + Vector3.up * 0.3f, s.yaw); yield return null; float till = Time.realtimeSinceStartup + 90f; while (k.rig.Holding && Time.realtimeSinceStartup < till) { most = Mathf.Max(most, LightIsle.Firm); yield return null; } w.enabled = true;
++                Say(far != null && gone == 0 && most == all, "a beast left on the rock finds it up when the land comes in again: " + most + " of " + all);
++            }
 +            LightIsle.wish = 0; k.clock.hour = 10f; said.Add("LOOK steepest step on the way " + steep.ToString("0.00") + " m (over the rock's own edge it is climbed in four)");
 +        }
 +

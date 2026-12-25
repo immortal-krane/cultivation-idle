@@ -12,17 +12,18 @@ index 487aa0eb..501e45ea 100644
              foreach (var w in WetThings()) if (InTile(w.at, a, b)) set(w.what, new Vector3(w.at.x, w.y, w.at.y), Quaternion.Euler(0, w.yaw, 0) * Quaternion.Euler(0, 0, w.lean), 1f, 1f); // LandStands.cs
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs
 new file mode 100644
-index 00000000..bff6c8c1
+index 00000000..926c2852
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,171 @@
 +// The island under the lights (Ghostlight Fens). The Bridge of Lanterns is broken, and after dark its lights go on over the water without
 +// it. On about one night in three, from nine until four, pale slabs rise under them, one after the other: from the end of the causeway
 +// through the gap in the bridge to the mud bank behind it, and on to a bare rock with a worn floor. Before light they go down again.
 +//
 +// Nobody is left behind. While somebody stands on a slab or on the rock, or their beast waits there, or they are on foot on the bank
 +// behind the bridge, which no other way leads to, everything stays up, by day too; it goes when they are back or have flown off. Who is
-+// set down there from a save finds it up. Nothing rises under anybody. Looks only: nothing is found, paid or saved.
++// set down there, from a save or after a lost fight, finds it up, and so does a beast that waited there while its rider was far away.
++// Nothing rises under anybody. Looks only: nothing is found, paid or saved.
 +//
 +// Each piece is set down by the land's plan at the height it has when it is up ("stands" with "wet"), and the region builder puts this on it.
 +using System.Collections.Generic;
@@ -34,7 +35,7 @@ index 00000000..bff6c8c1
 +    public sealed class LightIsle : MonoBehaviour
 +    {
 +        const string Rock = "lightIsland"; const int OneIn = 3;
-+        const float From = 21f, Until = 4f, Slow = 4f, PerMetre = 0.09f, West = 30f, Bank = 240f; // Slow: seconds one piece takes; PerMetre: how much later the next one begins
++        const float From = 21f, Until = 4f, Slow = 4f, PerMetre = 0.09f, Near = 30f, Beyond = 216f, South = 20f, Bank = 240f; // Slow: seconds one piece takes; PerMetre: how much later the next one begins; the rest: Behind
 +
 +        /// <summary>For the checks: 1 as if it were such a night, -1 as if it were not, 0 as the night has it.</summary>
 +        internal static int wish;
@@ -47,7 +48,7 @@ index 00000000..bff6c8c1
 +        public static List<Vector3> Way() { var way = new List<Vector3>(); foreach (var p in all) if (p.top) way.Add(p.rest + Vector3.up * (p.rock ? 0.9f : 0.05f)); return way; }
 +
 +        static readonly List<LightIsle> all = new List<LightIsle>(); // the farthest from the rock first
-+        static Rig rig; static float look, ask, turned; static int frame = -1; static bool settled, comes;
++        static Rig rig; static float look, ask, turned; static int frame = -1; static bool settled, comes, known; static Vector3 was;
 +
 +        Vector3 rest; float up, late, soon; bool begun, rock, top, firm, seen; Vector2 half;
 +        readonly List<Collider> solid = new List<Collider>(); readonly List<Renderer> drawn = new List<Renderer>();
@@ -56,9 +57,9 @@ index 00000000..bff6c8c1
 +        {
 +            if (!begun) Begin();
 +            all.Add(this); Order(); Find();
-+            // Somebody is being set down here from a save: it is up before they look for a footing.
-+            if (!Up && rig != null && rig.Holding && rig.walker != null && (Over(rig.walker.transform.position) || Behind(rig.walker.transform.position))) { Up = true; turned = -1000f; }
 +            up = Up && Time.time - turned > late + Slow ? 1f : 0f; Put(); Harden(up >= 1f);
++            // The ground comes in with somebody being set down here, or with their beast still waiting where it was left: it is up at once.
++            if (rig != null && (rig.Holding && Arrived() || Waits())) AtOnce();
 +        }
 +
 +        void OnDisable() { all.Remove(this); Order(); if (all.Count == 0) Up = false; }
@@ -99,7 +100,34 @@ index 00000000..bff6c8c1
 +        static bool Behind(Vector3 p)
 +        {
 +            if (all.Count < 2 || !all[all.Count - 1].rock) return false; var first = all[0].rest; var isle = all[all.Count - 1].rest;
-+            return (p.x - first.x) * Mathf.Sign(isle.x - first.x) > West && Flat(p, isle) < Bank;
++            float along = (p.x - first.x) * Mathf.Sign(isle.x - first.x); return along > Near && along < Beyond && p.z < isle.z + South && Flat(p, isle) < Bank; // the shore south of the rock (z is minus north) is another one
++        }
++
++        /// <summary>On the piece. Not so at the end of the causeway, which the first slab lies against: one can stand there and watch it go.</summary>
++        bool On(Vector3 p)
++        {
++            if (!Over(p)) return false; if (late > 0.01f || all.Count < 2) return true;
++            var way = all[all.Count - 1].rest - rest; way.y = 0f; var d = p - rest; d.y = 0f; return Vector3.Dot(d, way.normalized) > -0.95f;
++        }
++
++        /// <summary>They were just put on a piece or on the bank, not come there on foot.</summary>
++        static bool Arrived()
++        {
++            var w = rig.walker; if (w == null || Underground.Now != null) return false; var at = w.transform.position; if (Behind(at)) return true;
++            foreach (var p in all) if (p.On(at)) return true; return false;
++        }
++
++        /// <summary>Their beast stands where a piece lies when it is up.</summary>
++        static bool Waits()
++        {
++            if (rig.mount == null || rig.mount.Ridden) return false; var at = rig.mount.transform.position;
++            foreach (var p in all) if (at.y > p.rest.y - 0.15f && p.On(at)) return true; return false;
++        }
++
++        static void AtOnce()
++        {
++            if (Up && Firm == all.Count) return; Up = true; turned = -1000f;
++            foreach (var p in all) { p.up = 1f; p.Put(); p.Harden(true); } Physics.SyncTransforms(); // a footing is looked for in this very frame
 +        }
 +
 +        /// <summary>Somebody would be left if it went now.</summary>
@@ -108,7 +136,7 @@ index 00000000..bff6c8c1
 +            if (rig == null) return false;
 +            var w = rig.walker; var beast = rig.mount != null && !rig.mount.Ridden ? rig.mount.transform : null;
 +            if (w != null && !w.Flying && Underground.Now == null && Behind(w.transform.position)) return true;
-+            foreach (var p in all) if (p.firm && (w != null && p.Over(w.transform.position) || beast != null && p.Over(beast.position))) return true;
++            foreach (var p in all) if (p.firm && (w != null && p.On(w.transform.position) || beast != null && p.On(beast.position))) return true;
 +            return false;
 +        }
 +
@@ -122,6 +150,8 @@ index 00000000..bff6c8c1
 +        static void Whole()
 +        {
 +            if (frame == Time.frameCount) return; frame = Time.frameCount; Find();
++            // Set down there while the land was in already. Some are put down and let go within one frame: a leap of 20 m is none of their own.
++            if (rig != null && rig.walker != null) { var at = rig.walker.transform.position; if ((rig.Holding || known && Flat(at, was) > 20f && !rig.walker.Flying) && Arrived()) AtOnce(); was = at; known = true; }
 +            float h = DayClock.Now != null ? DayClock.Now.hour : 12f; bool dark = DayClock.Within(h, 19f, 5f);
 +            if (!dark) settled = comes = false; else if (!settled && Time.unscaledTime >= ask) { ask = Time.unscaledTime + 1f; Settle(); }
 +            bool want = (wish > 0 || wish == 0 && comes) && DayClock.Within(h, From, Until) || (Up || Firm > 0) && Kept();
