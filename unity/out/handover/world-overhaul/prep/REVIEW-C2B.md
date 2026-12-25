@@ -18,3 +18,11 @@ By `cleanup-1-4`, by reading. Nothing was compiled, tested or seen by me. On a t
 **Known and small:** round the mount people step up to 1.65 m off their path, and nothing asks for floor there: by a quay one may walk on air for a moment.
 
 **Must be run, since nobody has:** the compile; `doorArts`, `doorOwnSect` and `doors` tests; `doors-check.py` (a line "LOOK the second press came ..." means the double press was not tried: run it again); `rooms`, `hunts`, `life`, `moves`.
+
+## Later the same evening, 23:20: twenty are cleared
+This replaces what is said above of `low-doors`, `room-for-you` and `doors-mend-A`. By reading; nothing compiled or run by me. All twenty go on together on a throwaway index, in this order: `doors-mend-A` (23:15), `doors-mend-B`, `founder-trial`, `doors-mend-D`, `door-at-night`, `sword-key-in-flinch`, `mount-in-a-lane`, `round-the-mount`, `seller-before-buyer`, `ice-and-lava-lines`, `drink-when-land-is-in`, `stick-by-time`, `mount-seen-again`, `mount-tells-nobody`, `sword-called-off`, `use-key-in-the-dark`, `out-of-the-water`, `movement-checks`, `low-doors`, `room-for-you` (23:19).
+- `doors-mend-A`: the button's name is taken before the press; a part that breaks off is a FAIL and the tour goes on.
+- `doors-mend-D`: a press that throws is undone and told, and the days go on. It needs the engine packed again.
+- `seller-before-buyer`: the seller one faces goes before the buyer beside them. Stories take either. It measures through walls, as before.
+- `room-for-you`: who waits turns first, and one gets up at a time. Coming in together, two people may still be 0.34 m apart in `resRichARoom1` and `sectHallSideRoom8`.
+- **The home:** `home-1-engine` (after `doors-mend-D`, `engine.ts`) and `home-2-unity` (`DoorTour.cs`, and the use key in `Rig.cs`) no longer go on. Both are to be cut again once C2b is in main.
