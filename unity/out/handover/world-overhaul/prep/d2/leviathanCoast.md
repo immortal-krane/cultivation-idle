@@ -24,7 +24,7 @@ None of these is in the patch, so the land can be built without them; each needs
 | Rows | What the player finds | Where |
 | --- | --- | --- |
 | E1-ORDER, Tidewatch's boats | A channel through the bar, 16 m wide and 2.6 m deep, so that the boats lie at the pier again | 10108, 118 north to 10146, 62 north |
-| L2211 | A shrine of driftwood under the ribs, with stone lanterns, papers on sticks and what the sea brought it; a lane leads there from the north, past the carver | Shrine about 10735, 830 north; lane from 10685, 900 to 10731, 765 north |
+| L2211 | A shrine of driftwood under the ribs, with stone lanterns, papers on sticks and what the sea brought it; a lane runs beside the bones, past the carver, about 21 m west of the shrine | Shrine about 10735, 830 north; lane from 10685, 900 to 10731, 765 north |
 | L2250 | Three old hulls: ribs on the sand, a stern and a bow in the shallows | 10786, 924; 10818, 890; 10826, 948, all north |
 | L1386, L2198, L2225 | Weed, driftwood and tide lines along the black sand, Tide Flats, Ribstead and the ferry shore | Mainly 722 to 1250 north; ferry shore 9150 to 9215, 717 S |
 | L2224 | Five rock pools | 10783, 690; 10787, 972; 10778, 1010; 10790, 1026; 10807, 837, all north |
@@ -42,7 +42,7 @@ The expansion never moves. My pieces keep at least 2 m from its lanes; the new l
 ## What the check afterwards must show
 
 1. **The channel, the riskiest part.** The boats check's LOOK line says whether the boats lie at the pier. Walk the bar on both sides: nobody may be caught in the cut. If it goes wrong, take out the channel's one entry in `"marsh"`; the rest stands without it.
-2. **The lane under the ribs.** It climbs at up to 1 in 5. If it cuts the sand badly, take out `bonesWay` and leave the shrine.
+2. **The lane beside the ribs.** It climbs at up to 1 in 5. If it cuts the sand badly, take out `bonesWay` and leave the shrine.
 3. The hulls: they stand out of the water, and the fight where the sea draws back is not touched by them. If it is, take out the stern and the bow.
 4. "NO ROOM FOR" in both "set down by the plan" lines, and the line that says what ground was levelled.
 5. The hunts, seats and marks in the same places as before.

@@ -23,7 +23,7 @@ None of these is in the patch, so the land can be built without them; each needs
 
 | Rows | What the player finds | Where |
 | --- | --- | --- |
-| L2408 | A lane from the Vine-Eaten Gate north to the expansion's Tomb with Its Door Outside: what the gate's marks point at can now be walked to | 3563, 4927 S to 3562, 4609 S, about 400 m |
+| L2408 | A lane from the Vine-Eaten Gate north to the expansion's Tomb with Its Door Outside: what the gate's marks point at can now be walked to | 3563, 4927 S to 3562, 4609 S, about 430 m |
 | L1359 | Twenty-two fallen trunks, blown down or snapped, beside nine roads, never on them; twigs and young trees on the wood's floor | From 3336 to 6881 east |
 | L1418 | Four lamps, four fire baskets and two camp fires in Nineleaf Camp; two baskets each at Mistpen, Fernwater and Saltvine | Nineleaf 4765 to 4838, 5353 to 5426 S |
 | L2364 | No tree between the path and the Hanging Garden, the Mother's Nest, the venom pools or the hollow tree | The last 60 to 100 m before each |
@@ -40,7 +40,7 @@ The expansion never moves. My lane stops short of the tomb's stone ring, and the
 
 ## What the check afterwards must show
 
-1. **The lane to the tomb, the riskiest part.** It winds over uneven ground (55 to 63 m up). Walk and ride it from end to end; see that it does not cut through the houses by the gate. If it does, take out `gateToTomb`; the tomb is still found by the expansion's own means.
+1. **The lane to the tomb, the riskiest part.** It winds over uneven ground (63 m up at most, 51 m in the gully near 3480, 4632 S). Walk and ride it from end to end; see that it does not cut through the houses by the gate. If it does, take out `gateToTomb`; the tomb is still found by the expansion's own means.
 2. The tomb: the lane's end does not cross its door, its sealed door or its ring.
 3. The vines on the houses in the trees: they hang from the deck's edge, not in the air, and not over the stair. If not, take the vines out of those seven places.
 4. The trunks: none on a road, none a horse is caught on. The two longest kinds first.

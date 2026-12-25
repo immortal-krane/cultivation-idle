@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
-index c4da3443..5a28cefd 100644
+index c4da3443..03552997 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
-@@ -1,5 +1,94 @@
+@@ -1,5 +1,93 @@
  {
    "land": "leviathanCoast",
 +  "spots": ["all"],
@@ -11,7 +11,6 @@ index c4da3443..5a28cefd 100644
 +      {"what":"driftwoodA","at":[10800.5,722],"face":115},
 +      {"what":"tideLine","at":[10807.3,745.2],"face":60},
 +      {"what":"tideLine","at":[10787.5,768.3],"face":60},
-+      {"what":"driftwoodB","at":[10784.3,791.5],"face":96},
 +      {"what":"tideLine","at":[10803.5,814.7],"face":60},
 +      {"what":"tidePool","at":[10807,837],"face":120},
 +      {"what":"tideLine","at":[10807.5,860.2],"face":60},
@@ -97,7 +96,7 @@ index c4da3443..5a28cefd 100644
    "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9928, 267], "facing": 108},
    "about": "Leviathan Coast (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black cliffs and black sand, a deep blue sea that breaks white on stacks of basalt, and on the beach the bones of something that came out of it. Tidewatch lies round a sheltered basin with a gate across its mouth.",
    "atStreet": [{"at": [9900, 335], "radius": 150}],
-@@ -73,7 +162,7 @@
+@@ -73,7 +161,7 @@
    "courses": [
      {"id": "goldFall", "points": [[9385, 1232, 5, 188], [9432, 1228, 6, 182], [9462, 1236, 8, 60], [9486, 1262, 12, 4.2], [9540, 1330, 11, 3.4], [9620, 1392, 10, 2.8], [9720, 1432, 10, 2.4], [9850, 1468, 10, 2.0], [9990, 1488, 11, 1.6], [10150, 1524, 11, 1.2], [10320, 1582, 12, 0.8], [10470, 1620, 15, 0.4], [10570, 1640, 20, 0.05]], "why": "off Kunlun's gold plateau in two leaps, and out to sea past Saltgrass"}
    ],
@@ -106,17 +105,17 @@ index c4da3443..5a28cefd 100644
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
    "rivers": {"keepOut": 0.5},
    "roads": {
-@@ -86,7 +175,8 @@
+@@ -86,7 +174,8 @@
        {"id": "isles", "name": "the ferry road", "kind": "country", "points": [[9903.0, 190.0], [9890, 128], [9868, 60], [9840, -10], [9806, -80], [9770, -135], [9716, -212], [9650, -296], [9584, -368], [9480, -470], [9390, -556], [9290, -632], [9200, -676], [9140, -700]]},
        {"id": "beach", "name": "the beach road", "kind": "country", "points": [[9972, 1190], [10070, 1196], [10180, 1206], [10300, 1196], [10420, 1170], [10530, 1130], [10610, 1060], [10662, 960], [10680, 870], [10672, 790], [10650, 720]]},
        {"id": "southRoad", "name": "the road under the hills", "kind": "country", "points": [[8000, -256], [8040, -350], [8125, -400], [8238, -462], [8290, -565], [8330, -645], [8430, -680], [8520, -690], [8620, -700], [8720, -706], [8820, -706], [8920, -700], [9020, -694], [9140, -700]]},
 -      {"id": "farms", "name": "the farm lane", "kind": "lane", "points": [[9908, 1328], [10000, 1378], [10090, 1398], [10150, 1420], [10270, 1474], [10400, 1510]]}
 +      {"id": "farms", "name": "the farm lane", "kind": "lane", "points": [[9908, 1328], [10000, 1378], [10090, 1398], [10150, 1420], [10270, 1474], [10400, 1510]]},
-+      {"id": "bonesWay", "name": "the way under the bones", "kind": "lane", "points": [[10685, 900], [10698, 907], [10711, 893], [10714, 870], [10714, 835], [10714, 812], [10714, 775], [10724, 765], [10731, 765]], "why": "trodden by those who work on the black sand: from the beach road past the carver's yard and between ribs and jaw to the lamps before it"}
++      {"id": "bonesWay", "name": "the way beside the bones", "kind": "lane", "points": [[10685, 900], [10698, 907], [10711, 893], [10714, 870], [10714, 835], [10714, 812], [10714, 775], [10724, 765], [10731, 765]], "why": "trodden by those who work on the black sand: from the beach road past the carver's yard and between ribs and jaw to the lamps before it"}
      ]
    },
    "layout": {
-@@ -196,8 +286,8 @@
+@@ -196,8 +285,8 @@
      {"id": "southPavilion", "name": "the pavilion over the Isles' water", "model": "sectPavilion", "size": [6, 6, 5], "near": [8480, -670], "to": 170, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.6, 3.4]}, {"what": "stoneBench", "at": [-5.4, 2.4], "turn": 90}, {"what": "nature/rock2", "at": [5.6, -3], "size": 0.9}]},
      {"id": "northTower", "name": "the north tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10185, 85], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "clear": 3, "about": [{"what": "nature/rock3", "at": [-8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [3.4, 6.2]}, {"what": "goodsJars", "at": [-6.4, -2]}]},
      {"id": "southTower", "name": "the south tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10119, 27], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "clear": 3, "about": [{"what": "nature/rock3", "at": [8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [-8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [-3.4, 6.2]}, {"what": "waterVat", "at": [6.4, -2]}]},

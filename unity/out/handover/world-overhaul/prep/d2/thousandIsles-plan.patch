@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
-index 13434ced..c5e99a82 100644
+index 13434ced..7ee8e886 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
 @@ -1,5 +1,53 @@
@@ -78,7 +78,7 @@ index 13434ced..c5e99a82 100644
    "stairs": [
 -    {"id": "palaceStair", "name": "the Palace Stair", "width": 9, "points": [[9200, -1944, 3.6], [9200, -1864, 26]]}
 +    {"id": "palaceStair", "name": "the Palace Stair", "width": 9, "points": [[9200, -1944, 3.6], [9200, -1864, 26]]},
-+    {"id": "cliffStair", "name": "the stair to the cliff pagoda", "width": 4, "points": [[9296, -1621, 10.6], [9306, -1667, 24]]}
++    {"id": "cliffStair", "name": "the stair to the cliff pagoda", "width": 4, "points": [[9296, -1621, 9.6], [9306, -1667, 24]]}
    ],
    "layout": {
      "lookout": 0.2,

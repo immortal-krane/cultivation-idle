@@ -4,7 +4,9 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Must exist first, for structures
 
-None of these is in the patch, so the land can be built without them; each needs its line there once it is built. Best first.
+**First of all, the stair to the cliff pagoda, which is in the patch.** Dry run, which writes the stair's measure into `sectspans.json`; then `sectspans.py` makes `thousandIslesStair_cliffStair_0` in Blender and it goes into the kit; then the build. Without it the stair can be walked but shows as plain beams. If the stair is changed, make the piece again.
+
+The rest is not in the patch, so the land can be built without it; each needs its line there once it is built. Best first.
 
 | Piece | Row | What waits for it |
 | --- | --- | --- |
@@ -39,7 +41,7 @@ The expansion never moves. None of its places or lanes lies near the new pagoda,
 
 ## What the check afterwards must show
 
-1. **The pagoda on its shelf, the riskiest part.** Ground is raised and cut to 24 m there. Climb the stair and come down, on foot and mounted; the house at 9283, 1630 S must still have its door and level ground. If not, take out four things together: `cliffPagoda`, `cliffStair`, `cliffLane` and the mound at 9309, 1682 S, with nothing else touched.
+1. **The pagoda on its shelf, the riskiest part.** Ground is raised and cut to 24 m there. The report must not show the stair as plain beams. Climb it and come down, on foot and mounted; the house at 9283, 1630 S must still have its door and level ground. If not, take out four things together: `cliffPagoda`, `cliffStair`, `cliffLane` and the mound at 9309, 1682 S, with nothing else touched.
 2. **The boat to the wreck.** The report must not say "a landing under water". One stands on the divers' stage, not inside the hull, can walk to the figurehead and can sail back. If not, take out `poolShore` and `poolWreck`, always both.
 3. The story at night there (touch the figurehead) still works on foot.
 4. Wading to the wreck in the east without being carried under.
