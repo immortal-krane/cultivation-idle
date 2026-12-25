@@ -32,9 +32,10 @@ namespace AscendantDao.Game
         {
             var far = FarLantern.Here; if (far == null) { Say(false, "somebody far off: there is nobody to look for them"); yield break; } k.clock.hour = 12f; far.Soon(); yield return new WaitForSeconds(4f); Say(!far.Stands, "far off, by day, nobody stands with a lantern");
             int seen = 0; string where = "", others = ""; var follow = k.rig.follow; k.clock.hour = 20f;
-            foreach (var land in new[] { "azureFoothills", "frostpeak", "redDust" })
+            // Low places with heights 120 to 210 m off, by the built ground: where one arrives there are none in the Foothills and Red Dust, and few in Frostpeak.
+            foreach (var spot in new[] { "azureFoothills/seatRiver", "frostpeak/seatLakeIce", "redDust/fish_redDust_2" })
             {
-                var to = Array.Find(k.places, q => q.region == land); if (to == null) continue; yield return Put(to.at, to.facing); far.Soon(); yield return Until(() => far.Stands && far.Lit > 0.99f, 60f); if (!far.Stands) { others += " none in " + land + " after a minute;"; continue; }
+                string land = spot.Split('/')[0]; Sites.Site low = null; yield return Go(land, spot.Split('/')[1], s => low = s); if (low == null) { Say(false, "somebody far off: no place " + spot + " to look from"); continue; } far.Soon(); yield return Until(() => far.Stands && far.Lit > 0.99f, 60f); said.Add("LOOK the far lantern in " + land + ": " + far.Told); if (!far.Stands) { others += " none in " + land + " after a minute;"; continue; }
                 if (FarLantern.Hidden(w.transform.position + Vector3.up * 1.7f, far.At)) { others += " behind trees in " + land + ";"; continue; }
                 seen++; float off = Vector3.Distance(far.At, w.transform.position), up = far.At.y - w.transform.position.y; where += " " + land + " " + off.ToString("0") + " m off and " + up.ToString("0") + " m up;"; follow.enabled = false; follow.transform.rotation = Quaternion.LookRotation(far.At + Vector3.up - follow.transform.position); yield return Shot("far-" + land);
                 var at = far.At; follow.transform.SetPositionAndRotation(at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f, Quaternion.LookRotation(at + Vector3.up * 1.2f - (at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f))); yield return Shot("far-" + land + "-close"); follow.enabled = true;

@@ -24,6 +24,8 @@ namespace AscendantDao.Game
         public Controls controls;
         public Action<bool> onMenu;
         public bool MenuOpen { get { return open.Count > 0; } }
+        /// <summary>The title of the page on top, or nothing (for the checks).</summary>
+        public string Page { get { return open.Count > 0 && open.Peek() != null ? open.Peek().name : ""; } }
         /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
         public bool mustAnswer;
 

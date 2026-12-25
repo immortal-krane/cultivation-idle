@@ -27,6 +27,7 @@ namespace AscendantDao.Game
         const float Left = 0.8f;
         SaveKeeper k; Walker w; Hunts h; string file, region; readonly List<string> said = new List<string>();
 
+        readonly PageWatch pages = new PageWatch();
         static string N(float v, string f = "0.0") { return v.ToString(f, CultureInfo.InvariantCulture); }
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
@@ -71,7 +72,7 @@ namespace AscendantDao.Game
             var kept = spoken ? new Vector3(-(float)place["x"].Number, (float)place["y"].Number, (float)place["z"].Number) : Vector3.zero;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>();
             yield return Until(() => k.Living && !k.rig.Holding, 120f); if (!k.Living) { Note("FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); Application.Quit(); yield break; }
-            k.Hud.CloseAll(); k.Engine.DismissAway(); yield return Until(() => Hunts.Here != null, 10f); h = Hunts.Here;
+            k.Hud.CloseAll(); k.Engine.DismissAway(); yield return Until(() => Hunts.Here != null, 10f); h = Hunts.Here; StartCoroutine(pages.Run(k, Note));
             var gate = k.Spot(region ?? "", SaveKeeper.Arrival); if (gate == null || h == null) { Note("FAIL " + (h == null ? "no hunts in this build" : "no land called " + region + " in this build")); Application.Quit(); yield break; }
 
             if (step == "again" || step == "back")
@@ -143,6 +144,6 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Closed as a player closes it: the game writes its own last save on the way out. `now`: in the same moment, with nothing waited for.</summary>
-        IEnumerator Close(bool now) { if (!now) yield return new WaitForSeconds(1.5f); Note("NOTE closed"); Application.Quit(); }
+        IEnumerator Close(bool now) { if (!now) yield return new WaitForSeconds(1.5f); if (pages.Clean != null) Note(pages.Clean); Note("NOTE closed"); Application.Quit(); }
     }
 }

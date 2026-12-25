@@ -49,7 +49,7 @@ namespace AscendantDao.Game
             }
             if (LandColours.Snowy(p)) return 2; if (land == "fallenBattlefield" || land == "soulValley" || land == "ghostlightFens") return 3; if (wet) return 4;
             var world = TileStreamer.World; if (world == null) return 0; float round = 0f; for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; round += world.CoarseHeight(p.x + Mathf.Sin(a) * 90f, p.z + Mathf.Cos(a) * 90f) / 8f; }
-            return p.y - round > 20f ? 5 : 0;
+            return p.y - round > 15f ? 5 : 0; // over the ground 90 m round it: a knoll of the Foothills has 16 to 19
         }
 
         void Start() { walker = GetComponent<Walker>(); keeper = FindAnyObjectByType<SaveKeeper>(); block = new MaterialPropertyBlock(); }

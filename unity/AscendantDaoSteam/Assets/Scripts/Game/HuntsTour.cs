@@ -15,11 +15,33 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace AscendantDao.Game
 {
+    /// <summary>A page that comes up by itself in the middle of a fight: under it neither side strikes, and a check that does not see it finds a beast that only stands. It fails by the page's name, and the page is shut so that the rest can be tried.</summary>
+    internal sealed class PageWatch
+    {
+        /// <summary>The check has opened a page itself; whether any fight was watched; the pages found.</summary>
+        public bool own, fought; public readonly List<string> found = new List<string>();
+        static bool Fighting(Hunts h, Vector3 you) { if (h == null || h.Herd == null) return false; foreach (var q in h.Herd.all) if (q.Alive && (q.Fights || q.breed.king && q.Edge(you) < 30f)) return true; return false; }
+
+        public IEnumerator Run(SaveKeeper k, Action<string> note)
+        {
+            while (true)
+            {
+                yield return null; if (own || !Fighting(Hunts.Here, k.rig.walker.transform.position)) continue; fought = true; if (!k.Hud.MenuOpen) continue;
+                var page = k.Hud.Page; if (!found.Contains(page)) { found.Add(page); note("FAIL a page opened in the middle of a fight, and under it neither side strikes: \"" + page + "\""); } k.Hud.CloseAll();
+            }
+        }
+
+        /// <summary>What to say at the end, or null.</summary>
+        public string Clean { get { return fought && found.Count == 0 ? "PASS no page opened by itself in the middle of a fight" : null; } }
+    }
+
     public sealed class HuntsTour : MonoBehaviour
     {
         /// <summary>`-lair <land>`, with -den or -perch: that land's terror instead of the Foothills' (lairs-check.py).</summary>
         static readonly string home = Route.Arg("-lair") ?? "azureFoothills"; static bool elsewhere { get { return Route.Arg("-lair") != null; } }
         SaveKeeper k; Walker w; Hunts h; string dir; bool shots; readonly List<string> said = new List<string>();
+
+        readonly PageWatch pages = new PageWatch();
 
         static IEnumerator Tap(Key key, float after = 0.5f)
         {
@@ -94,6 +116,7 @@ namespace AscendantDao.Game
             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; h = Hunts.Here;
             if (h == null || !k.Engine.Hunts) { Done(file, "FAIL this build's engine does not know the hunts: applyhuntsengine.py was not run before it was packed"); yield break; }
+            StartCoroutine(pages.Run(k, said.Add));
             var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
             yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
             var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
@@ -293,10 +316,10 @@ namespace AscendantDao.Game
             while (!tried && terror.Alive && h.DrivenOff == off0 && now() < endC)
             {
                 if (terror.mode != Quarry.Mode.Wind) { w.steerTo = terror.Edge(w.transform.position) > 1.3f ? terror.At : (Vector3?)null; yield return null; continue; }
-                w.steerTo = null; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Tab)); yield return Until(() => k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind, 0.5f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
-                if (!k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind) { yield return new WaitForSeconds(0.3f); k.Hud.CloseAll(); continue; } // the blow came first: the next one, then
+                w.steerTo = null; pages.own = true; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Tab)); yield return Until(() => k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind, 0.5f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+                if (!k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind) { yield return new WaitForSeconds(0.3f); k.Hud.CloseAll(); pages.own = false; continue; } // the blow came first: the next one, then
                 tried = true; int had = blows; yield return Shot("page-over-blow"); yield return new WaitForSeconds(3f);
-                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer + (terror.lane && terror.way.run > 0f ? terror.laneLong / terror.way.run : 0f); k.Hud.CloseAll(); float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
+                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer + (terror.lane && terror.way.run > 0f ? terror.laneLong / terror.way.run : 0f); k.Hud.CloseAll(); pages.own = false; float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
                 Say(waits && blows > had && took < kept + 0.25f, "a page held open 3.5 s over " + terror.breed.name + "'s blow: " + (waits ? "it waits, drawn back" : "it did not wait (" + terror.mode + ", " + (blows - had) + " blows fell)") + ", and comes down " + took.ToString("0.00") + " s after the page shuts, with " + kept.ToString("0.00") + " s of it left (drawn back anew, as it once was, it would take " + (0.4f + h.Herd.rules.windup).ToString("0.00") + " s and more)");
             }
             w.steerTo = null; if (!tried) said.Add("LOOK no blow of the terror's was caught under a page (" + (h.DrivenOff > off0 ? "driven off first" : terror.Alive ? "it never drew back" : "it fell") + ")");
@@ -556,6 +579,6 @@ namespace AscendantDao.Game
             t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
         }
 
-        void Done(string file, string instead) { if (instead != null) said.Add(instead); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
+        void Done(string file, string instead) { if (instead != null) said.Add(instead); if (pages.Clean != null) said.Add(pages.Clean); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
     }
 }
