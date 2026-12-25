@@ -1,6 +1,6 @@
 # Small faults: mends on paper (24 December 2026)
 
-Seven drafts, cut on main after C1, the doors and C2. Nothing here has been seen in the game. Each goes on alone; the five
+Eight drafts, cut on main after C1, the doors and C2. Nothing here has been seen in the game. Each goes on alone; the six
 code drafts also go on together and compile outside Unity (see the end). None changes the save.
 
 | Draft | Needs | What proves it |
@@ -11,6 +11,7 @@ code drafts also go on together and compile outside Unity (see the end). None ch
 | `faults/mount-in-a-lane` | pack | `rooms`: "riding at hmWildsCottage"; `move` must still refuse beside a ball of 1 m |
 | `faults/round-the-mount` | pack | `life`: "(new) ... walked past the waiting mount, 0 through it" |
 | `faults/ice-and-lava-lines` | pack | pictures: an ice fall in Frostpeak, and Ember's `needles5` |
+| `faults/room-for-you` | pack | `rooms`: "(new) ... at 20:00: the nearest came x m", in the first 12 rooms, or in all with pictures |
 | `land-mends/9-goldsteps-boat` | Thousand Isles rebuilt | sail to Goldsteps and back; a picture at 9710 E, 2152 S with the boat in it |
 
 No draft needs Blender.
@@ -44,6 +45,13 @@ No draft needs Blender.
    looked for up to 9 m off, so none is ever found. Moved to the shore at 9710.4 E, 2151.8 S, about half a metre above the sea,
    with 24 m of open water in front. Measured on run b3a's ground. Not checked: a tree or stone standing just there. The draft
    changes both the plan in `Assets/World/Regions` and its copy in `prep/plans`. There is still no pier.
+10. **People of a house inside the player or each other** (`SECOND-LOOK-B3-C1.md`, 1 and 2). `Household.cs`: nobody looks where
+   the player is, and all who come home at one hour start on the same spot of the sill, one frame apart, at one pace: so they
+   walk in inside each other. Now they come in one behind the other, 0.7 m apart; nobody sets out for a place within 1 m of
+   the player or one that is taken; on the way they stop 0.9 m from the player and wait. Nobody vanishes or appears in
+   view: one called out half way turns round and walks out. They wait, they do not look for another seat. Whoever sat there
+   before the player came near stays. Story people are not touched. Left: somebody on foot can still brush a person who
+   already stands beside the way, and a player who stands in the doorway keeps the rest of the house waiting.
 
 ## Old entries in KNOWN-ISSUES.md that look cured
 - In the code, still to be seen in a pack: far water and the open sea at dusk; Azure's rice, the blood tower's gap,
@@ -61,6 +69,6 @@ No draft needs Blender.
 - `faults/exact-paths` is the one older draft not in the code. It moves paths in four lands, so it is not a small fault.
 
 ## What was run
-`git apply --check` on all seven, each alone. `together.cjs` on the five code drafts: ALL PASS (all together, and each taken out
+`git apply --check` on all eight, each alone. `together.cjs` on the six code drafts and the shaders: ALL PASS (all together, and each taken out
 alone). The two shaders: their forward parts compile; the script cannot find the depth parts of `Lava.shader`, which have other names
 and were not touched. No Unity, no game, no picture.
