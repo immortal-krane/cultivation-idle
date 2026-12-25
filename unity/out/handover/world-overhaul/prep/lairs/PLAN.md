@@ -34,8 +34,8 @@ The coordinator said yes to them on 25 December. They stand in `lairs-unity.patc
 | File | What |
 | --- | --- |
 | `lairs.py` | both rooms. Goes to `art/blender/steamkit/` |
-| `build-set.patch` | two lines in `build.py`: the set, and two colours of icy rock that no other piece uses |
-| `lairs-unity.patch` | which mouth leads where, the noon rule, the eight lines |
+| `build-set.patch` | two lines in `build.py`: the set, and two colours of icy rock that no other piece uses. **Cut on the hall's line, which is in the kit since `e2e10581`: the hall first, then this** |
+| `lairs-unity.patch` | which mouth leads where, the noon rule, the eight lines, and the checks below. Goes on with or without the home patches; if with them, after them |
 | `try.sh`, `lairs_check.py` | the check on paper, about two minutes |
 
 ## To put them in
@@ -44,10 +44,12 @@ The coordinator said yes to them on 25 December. They stand in `lairs-unity.patc
 2. `lairs.py` and `build-set.patch`, then `build.py -- --set lairs`. Put `kit.json` back in its old order, as after the wayside set.
 3. Sync, *Check the caverns*, `lairs-unity.patch`.
 4. Build **Frostpeak and Mirage** again: a mouth gets its way down when its land is built.
-5. In the game: both ways in; refused while the terror fights; the tomb at 11:00, 12:00 and 13:30, and coming out after 13:00; `every-lair`.
+5. In the game:
+   - `-savecheck under`: both rooms, in and out. At the tomb it stands in the doorway at 11:00 and at 13:30 and must be refused, goes in at noon, and comes out at 13:30. It sends the beasts home first, since a terror stands before both mouths. Without the way in, or without the noon rule, it says FAIL.
+   - `-savecheck hunts -lair mirageSands` and `-lair frostpeak`: refused while the terror fights, let in once it is dead. The tomb is tried at noon, so that it is the terror that keeps them out.
 
 ## Not known yet
 
-- Nobody has compiled the patch or been in either room in Unity.
+- The patch compiles outside Unity as game, editor and pack, 0 errors, alone and after the home patches (25 December). Nobody has run its checks or been in either room.
 - Where the fade begins at each mouth is measured from the models, not tried. `iceDen` begins at 1.6 m in and not at 2.6 as the plan had it, so that one does not see that its dark is a cup.
 - `NoonTomb.cs` said "there is no room in it". The patch corrects that remark.

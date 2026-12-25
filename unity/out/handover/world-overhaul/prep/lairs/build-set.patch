@@ -1,16 +1,16 @@
 diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
-index 9250d8f..74e10bf 100644
+index 26c79a7..6ab93eb 100644
 --- a/art/blender/steamkit/build.py
 +++ b/art/blender/steamkit/build.py
-@@ -66,6 +66,7 @@ SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
- SETS['court'] = ()  # the buried court (court.py)
+@@ -67,6 +67,7 @@ SETS['court'] = ()  # the buried court (court.py)
  SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
  SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
+ SETS['abode'] = ()  # the player's own hall (abode.py)
 +SETS['lairs'] = ()  # behind two mouths where a terror lives (lairs.py)
  SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
  LATER = {r: s for s, regions in SETS.items() for r in regions}
  
-@@ -230,6 +231,7 @@ def _tinted(base, hexcol, size, axis=None):
+@@ -231,6 +232,7 @@ def _tinted(base, hexcol, size, axis=None):
  CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
          'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
          'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
