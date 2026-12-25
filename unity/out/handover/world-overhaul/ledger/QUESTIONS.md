@@ -25,3 +25,8 @@ One list for the overhaul. Written 25 December 2026, 03:55. "Rec." is what the s
 21. The speed test once on the laptop, and the benchmark journey played once by you, on the next pack.
 22. The mill's words "turns without water", now that the wheel stands in water: rec. still water, it turns all the same, on Steam only.
 23. A moving tide: rec. no, only the sea drawing back for the terror. A standing with each land: rec. not now.
+
+From the world expansion:
+
+24. Windmane Flats' herd needs a body for a horse. One Meshy model (your credits; the cost is said before anything is made), or no herd. Rec. yes, after the character models.
+25. Willow Staff Hall's short description waits for your okay.
