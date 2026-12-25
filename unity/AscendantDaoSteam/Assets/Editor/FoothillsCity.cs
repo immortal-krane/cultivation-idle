@@ -916,8 +916,10 @@ namespace AscendantDao.EditorTools
 
         static void Pads()
         {
+            var bare = land.plan["atStreet"] != null ? (float[])field.Clone() : null;
             foreach (var l in lots) Level(l);
             foreach (var f in feet) if (f.lot == null && !f.fixedY) Level(f);
+            if (bare != null) AtStreet(bare); // LandStreets.cs
             foreach (var f in feet) if (f.lot != null) f.y = f.lot.y;
             foreach (var f in fences) if (f.lot != null) f.y = f.lot.y;
             GovernorsRamp();

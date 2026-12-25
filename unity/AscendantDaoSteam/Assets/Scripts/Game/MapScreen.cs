@@ -308,7 +308,7 @@ namespace AscendantDao.Game
         {
             // Nothing on this screen is walked to by the arrows, so nothing may hold the focus and answer Enter as well.
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null) EventSystem.current.SetSelectedGameObject(null);
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; }
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; if (filterButtons != null) Buttons(); }
             var by = pan.ReadValue<Vector2>();
             if (by.sqrMagnitude > 0.02f) { byKeys = true; gliding = false; aimX = aimY = 0f; plan.east += by.x * plan.scale * 900f * dt; plan.north += by.y * plan.scale * 900f * dt; dirty = true; }
             float turn = wheel.ReadValue<float>(), hold = zoom.ReadValue<float>();

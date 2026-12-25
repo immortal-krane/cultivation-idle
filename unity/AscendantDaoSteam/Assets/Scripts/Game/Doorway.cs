@@ -77,6 +77,11 @@ namespace AscendantDao.Game
         /// <summary>How far open the door is, 0 to 1.</summary>
         public float Ajar { get; private set; }
         public bool Occupied { get; private set; }
+        /// <summary>For the check: as if one of its people were coming home now, for so many seconds.</summary>
+        public void Expect(float seconds) { holdOpen = Time.time + seconds; for (int k = 0; k < held.Length; k++) held[k] = holdOpen; }
+        /// <summary>Out of hours its door still opens for its own people. A stranger does not come in behind them: for one who is not in, and has not just stepped out, the way stays shut.</summary>
+        bool Theirs { get { return !Trading && !In && Time.time - wasIn > 1.5f && Force <= 0; } }
+        float wasIn = -10f;
         /// <summary>How many of its people are in.</summary>
         public int People { get { return family != null ? family.Count : 0; } }
 
@@ -101,6 +106,9 @@ namespace AscendantDao.Game
             who = null; foreach (var d in All) { if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue; string title = d.family.Work(you, within, of, out who); if (title != null) return title; }
             return null;
         }
+
+        /// <summary>For the check: Household.Closest.</summary>
+        public void Closest(Vector3 you, float seconds, ref float near, ref float pair) { if (family != null) family.Closest(you, seconds, ref near, ref pair); }
 
         ResourceRequest coming;
         RoomPlan plan;
@@ -138,6 +146,18 @@ namespace AscendantDao.Game
             return false;
         }
 
+        /// <summary>In a house, or at one's door (FollowCamera.cs). A shop's front is open and high.</summary>
+        public static bool By(Vector3 at)
+        {
+            foreach (var d in All)
+            {
+                if (d.plan == null) continue; if (d.Occupied) return true; if ((d.transform.position - at).sqrMagnitude > 3600f) continue;
+                if (d.Great) { foreach (var w in d.ways) if ((w.at.position - at).sqrMagnitude < 9f) return true; }
+                else if (d.kind != Kind.Shop && (d.DoorAt - at).sqrMagnitude < 9f) return true;
+            }
+            return false;
+        }
+
         /// <summary>How far off a great inside is: from its nearest door, or for a joined one from its walls. In it: 0.</summary>
         float Off(Vector3 you)
         {
@@ -171,7 +191,7 @@ namespace AscendantDao.Game
                 swung[k] = bare ? open ? 1f : 0f : Mathf.MoveTowards(swung[k], open ? 1f : 0f, Time.deltaTime * 1.6f);
                 float swing = Mathf.SmoothStep(0f, 84f, swung[k]);
                 for (int i = 0; i < w.leaves.Length; i++) w.leaves[i].localRotation = hung[k][i] * Quaternion.Euler(0, i == 0 ? -swing : swing, 0);
-                if (w.shut != null) w.shut.enabled = swung[k] < 0.45f;
+                if (w.shut != null) w.shut.enabled = swung[k] < 0.45f || Theirs;
                 Ajar = Mathf.Max(Ajar, swung[k]);
                 glimpsed |= swung[k] > 0f && (eye == null || Vector3.Dot(eye.transform.position - w.at.position, w.Out) > -0.6f);
             }
@@ -196,7 +216,7 @@ namespace AscendantDao.Game
             if (Time.time >= next)
             {
                 next = Time.time + 0.2f;
-                bool was = Occupied; Occupied = Inside(you);
+                bool was = Occupied; Occupied = Inside(you); if (In) wasIn = Time.time;
                 // A house squeezed onto a narrow plot has a steeper stair than the hillsides one may walk up.
                 if (was != Occupied && Great) { if (Occupied) Hall = this; else if (Hall == this) { Hall = null; foreach (var d in house) if (d != null && d.Occupied) Hall = d; } } // back out of where two overlap: still in the other
                 if (was != Occupied && !(Great && !Occupied && Hall != null)) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) { if (hills <= 0f) hills = body.slopeLimit; body.slopeLimit = Occupied ? 50f : hills; } }
@@ -221,7 +241,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < leaves.Length; i++) leaves[i].localRotation = closed[i] * Quaternion.Euler(0, i == 0 ? -swing : swing, 0);
             if (boards != null) boards.enabled = !(Trading || Occupied);
             // Nobody walks through a leaf that is still shut, and the door never closes on anybody in it.
-            if (shut != null) shut.enabled = kind == Kind.Shop ? !open : Ajar < 0.45f;
+            if (shut != null) shut.enabled = kind == Kind.Shop ? !open : Ajar < 0.45f || Theirs;
             if (plan != null)
             {
                 // Seen from in there, or from before the front: from behind or beside, the walls hide it.

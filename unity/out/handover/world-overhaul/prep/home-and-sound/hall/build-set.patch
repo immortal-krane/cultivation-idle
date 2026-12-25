@@ -1,0 +1,12 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index f892eb7..0beebcd 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -64,6 +64,7 @@ SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
+ SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
+ SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
+ SETS['court'] = ()  # the buried court (court.py)
++SETS['abode'] = ()  # the player's own hall (abode.py)
+ SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
+ LATER = {r: s for s, regions in SETS.items() for r in regions}
+ 

@@ -1,0 +1,30 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+index 2a17378..d9b18a2 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -176,8 +176,8 @@
+     {"id": "divers", "at": [8690, -2486.5], "facing": 0, "to": "isleDivers", "where": "Pearlhaven", "over": [9205, -2136]},
+     {"id": "isleCove", "at": [8764, -2000], "facing": 90, "to": "cove", "where": "the Pirate Cove", "over": [8522, -2600]},
+     {"id": "cove", "at": [8520, -2600], "facing": 270, "to": "isleCove", "where": "Netmend", "over": [8764, -2000]},
+-    {"id": "goldRing", "at": [9690, -2140], "facing": 330, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
+-    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9690, -2140]}
++    {"id": "goldRing", "at": [9710.4, -2151.8], "facing": 300, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
++    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9710, -2152]}
+   ],
+   "afloat": [
+     {"model": "junkReefed", "at": [9144.4, -2165.9], "facing": 317},
+diff --git a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json b/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
+index 12cedc6..04f1c28 100644
+--- a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
++++ b/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
+@@ -176,8 +176,8 @@
+     {"id": "divers", "at": [8690, -2486.5], "facing": 0, "to": "isleDivers", "where": "Pearlhaven", "over": [9205, -2136]},
+     {"id": "isleCove", "at": [8764, -2000], "facing": 90, "to": "cove", "where": "the Pirate Cove", "over": [8522, -2600]},
+     {"id": "cove", "at": [8520, -2600], "facing": 270, "to": "isleCove", "where": "Netmend", "over": [8764, -2000]},
+-    {"id": "goldRing", "at": [9690, -2140], "facing": 330, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
+-    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9690, -2140]}
++    {"id": "goldRing", "at": [9710.4, -2151.8], "facing": 300, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
++    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9710, -2152]}
+   ],
+   "afloat": [
+     {"model": "junkReefed", "at": [9144.4, -2165.9], "facing": 317},

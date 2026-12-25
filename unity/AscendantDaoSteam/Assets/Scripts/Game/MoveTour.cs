@@ -37,7 +37,7 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Mends();
             End(file);
         }
 

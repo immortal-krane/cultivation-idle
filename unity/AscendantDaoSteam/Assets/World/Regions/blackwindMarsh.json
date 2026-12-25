@@ -3,6 +3,7 @@
   "wayside": true,
   "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
   "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
+  "riceBanks": "mud",
   "edgeKeep": 96,
   "afoot": 1,
   "look": {

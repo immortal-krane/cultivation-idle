@@ -43,8 +43,10 @@ namespace AscendantDao.Game
                 var at = t.position; float dt = Mathf.Clamp(Time.deltaTime, 0.001f, 0.1f);
                 if (known) { float by = Flat(at, was); if (by > 0.2f + 6f * dt) { jumps++; worst = "person " + i + " by " + by.ToString("0.0") + " m at " + SaveCheck.At(at); } if (Time.deltaTime < 0.1f && crowd.Runs(i)) fastest = Mathf.Max(fastest, by / dt); }
                 last[i] = at;
-                // On the ground, or on the shelter's floor: the ray starts under the roof.
-                RaycastHit hit; if (Time.frameCount % 10 == i % 10 && Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !crowd.OnBench(i) && Mathf.Abs(hit.point.y - at.y) > 0.25f) { sunk++; worst = "person " + i + " " + (at.y - hit.point.y).ToString("0.00") + " m over the ground at " + SaveCheck.At(at); }
+                // On the ground, or on the shelter's floor: the ray starts under the roof. At the bench the floor's own height counts, for somebody getting up is still inside the solid seat.
+                if (Time.frameCount % 10 != i % 10) continue; RaycastHit hit; float ground; bool seat = crowd.AtSeat(i, at, out ground);
+                if (!seat) { if (!Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue; ground = hit.point.y; }
+                if (Mathf.Abs(ground - at.y) > 0.25f) { sunk++; worst = "person " + i + " " + (at.y - ground).ToString("0.00") + " m over the " + (seat ? "floor by the bench" : "ground") + " at " + SaveCheck.At(at); }
             }
         }
         void Watch() { last.Clear(); frames.Clear(); jumps = gone = sunk = 0; fastest = 0f; worst = ""; watching = true; }

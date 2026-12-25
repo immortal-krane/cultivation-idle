@@ -72,8 +72,28 @@ namespace AscendantDao.Game
             Apply(evening);
         }
 
+        Material openSea;
+
+        /// <summary>
+        /// The open sea belongs to no land, so none brings its evening colours in (Land.cs), and it shone like noon beside the lands' own water
+        /// all night. It is given the same here, on a material of its own, so the one in the project is never written to.
+        /// </summary>
+        void Start()
+        {
+            var at = GameObject.Find("Sea"); var r = at != null ? at.GetComponent<MeshRenderer>() : null;
+            if (r == null || r.sharedMaterial == null || r.sharedMaterial.shader.name != "AscendantDao/Water") return;
+            openSea = r.material; Color a = openSea.GetColor("_Shallow"), b = openSea.GetColor("_Deep"); // the evening's as in FoothillsLight.cs WaterSwatches
+            Take(new[]
+            {
+                new Swatch { material = openSea, property = "_Shallow", day = a, evening = new Color(a.r * 0.28f, a.g * 0.3f, a.b * 0.42f, a.a) },
+                new Swatch { material = openSea, property = "_Deep", day = b, evening = new Color(b.r * 0.28f, b.g * 0.3f, b.b * 0.42f, b.a) },
+                new Swatch { material = openSea, property = "_Sky", day = openSea.GetColor("_Sky"), evening = new Color(0.34f, 0.33f, 0.44f) }
+            });
+        }
+
         void OnDestroy()
         {
+            if (openSea != null) Destroy(openSea);
 #if UNITY_EDITOR
             Shader.SetGlobalVector(NightId, Vector4.zero);
             if (shown > 0f) Apply(0f); // leave the project's own materials as they were
@@ -142,7 +162,7 @@ namespace AscendantDao.Game
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
             RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
-            Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep)));
+            Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep))); Shader.SetGlobalFloat(WaterHourId, Mathf.Max(t, deep));
             Mist(now, haze);
             if (sky != null)
             {
@@ -169,6 +189,8 @@ namespace AscendantDao.Game
         /// beasts were black shapes before bright snow. This much is added to them alone (Shaders/Shade.hlsl), already linear.
         /// </summary>
         static readonly int NightId = Shader.PropertyToID("_Night");
+        /// <summary>How far the water has turned to its evening colours, for the water painted on the far land (Shaders/FarLand.shader).</summary>
+        static readonly int WaterHourId = Shader.PropertyToID("_WaterHour");
         static readonly Vector4 NightEye = new Vector4(0.045f, 0.055f, 0.085f, 0f);
         /// <summary>0 while the shade is as light as by day, 1 in the dead of night.</summary>
         internal static float Dark(Look now) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.19f, Bright(now.wallShade))); }

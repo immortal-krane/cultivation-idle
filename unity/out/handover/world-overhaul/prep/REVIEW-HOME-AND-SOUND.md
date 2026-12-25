@@ -89,3 +89,30 @@ By `cleanup-1-4`: `sound-2-actions`, `sound-3-monsters`, `sound-4-folk`, `sound-
 - Walls are now asked of the buildings themselves (`Doorway.Inside`), which is better than what I proposed: it holds at any distance, and eaves and awnings no longer count.
 - **Not needed first:** a shop's front stands open by day, yet its keeper would sound as if behind a wall from the street. No wall for a `Kind.Shop` that is `Trading` would put that right.
 - **Order on the day:** put `sound-2-actions` on **before** `sounds/Assets` is copied in. The rule that keeps the 25 Park Service cuts out of git is in that patch.
+
+# The home, cut again after the doors (`52503285`), 2026-12-24
+
+By `cleanup-1-4`, by reading: `home-1b-button`, what is new in `home-2-unity`, and the hall's script. Nothing was compiled, tested, built or seen by me. The owner has not said yes to the home.
+
+**Verdict: `home-1b-button` is cleared. `home-2-unity` is NOT cleared yet: mend 1 and 2, both small. The hall's script may go to Blender on the owner's yes.**
+
+## To mend first
+1. **The doors' check goes blind.** In `DoorTour.cs` the new remark `// going home is AbodeHome's own check` stands in the middle of the line, so all behind it is a remark too: the press one deeper, its "Fits" and its picture. It compiles, and says nothing. It is lost for all eleven own pages, not for the home alone. *Way out:* the remark on a line of its own above, or at the very end.
+2. **It does not go on together with `faults/doors-mend-A`** (Folk and DoorTour, the same lines, in either order). That one mends something already in the pack, so it goes first and `home-2-unity` is cut again on it. **Do not only move the line:** in `Folk.Answer` the way home must ask the new `Listens` too, `if (!Listens) return;` where `if (busy) return;` stands now. "Go home" is the first button of its page, so a quick second press on "Your home" would otherwise carry one off unread. In `DoorTour` keep both: `yield return Read();` and the name left out.
+
+## Small, not needed first
+- **In a mask the page says "you cannot come home", with a working "Go home" under it.** The website has the same two side by side. Kinder: another line under the button while masked, such as "You may look in and arrange it". The rule stays as it is.
+
+## Read and right
+- The press is caught in both ways to the page (`go`, `home>go`), and by nothing else. To an engine without the home it says so. "You are at home" comes before everything else, and work, a story's question, air, mount, boat, fight and cave each refuse with their reason, asked again until the hall is in.
+- `AbodeHall.cs`: the kit's hall comes in at (0, 3.8) and is left at 7.7, where the website has its door once the room is turned about, so the test for it passes. Furniture stands under the turned `Room`; it is still turned half round before it is measured.
+- The hall is walked on as drawn (its rock is its floor and walls, as in the other caverns), so the porch needs no boxes of its own. It drips nowhere: `abodeHall` is not named as a cave.
+- Picture sizes: the names match what `sync-models.mjs` writes (`cushion-tex0.jpg`). The models are ignored by git.
+- All that asks for `Underground.Now` today (map, save, mount, hunts, birds, weather) treats home as it treats a cave.
+- `abode.py`: `--set abode` finds it by its name, as `court.py`; the back wall is solid right across, so nobody and no camera goes through the window; the lanterns hang from beams that are there.
+
+**Only the game or Blender can say:** how it looks and is lit, the frame in which it comes in, the camera in the corners, a controller, the pack's size.
+
+## The home's two mends (`472c395b`), 2026-12-24, 23:10
+**Both mends are right, and `home-1b-button` with its new line for a masked cultivator is cleared again.** By reading.
+**`home-2-unity` must be cut once more, for one line only:** `faults/use-key-in-the-dark`, cleared for tonight's pack, changes the same line of `Rig.cs` (the use key). In the joined line both stay: `else if (!AbodeHome.Press() && !Ferry.Sailing && !Curtain.Closing && !Hunts.Press() ...`. Put `!Curtain.Closing` before `!AbodeHome.Press()`, so that the key does nothing at home either while the picture goes dark. Cut it when C2b is in main; nothing else of it clashes with tonight's sixteen.

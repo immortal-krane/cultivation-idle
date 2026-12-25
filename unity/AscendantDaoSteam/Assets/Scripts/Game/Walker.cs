@@ -133,6 +133,8 @@ namespace AscendantDao.Game
 
         public void ToggleSword()
         {
+            // Struck just now: the hand does it as soon as the flinch is over, and the key need not be pressed again.
+            if (Flinching && !(handsFull && !Drawn)) { wish = true; wishDrawn = !Drawn; return; }
             if (figure != null && figure.Busy || handsFull && !Drawn) return; // put away for the work, and not drawn till it is laid down
             if (figure == null || hand == null || hip == null || sword == null) return;
             string clip = Drawn ? "SwordSheathe" : "SwordDraw";
@@ -140,7 +142,16 @@ namespace AscendantDao.Game
             else Sheath(Drawn);
         }
 
-        void OnDisable() { pace = 0f; }
+        void OnDisable() { pace = 0f; wish = false; }
+
+        bool wish, wishDrawn;
+        bool Flinching { get { return figure != null && figure.Busy && figure.TargetClip == "Flinch"; } }
+        /// <summary>The sword asked for in a flinch. Anything else begun since then has taken its place.</summary>
+        void Wished()
+        {
+            if (!wish || Flinching) return;
+            wish = false; if (Drawn != wishDrawn && (figure == null || !figure.Busy)) ToggleSword();
+        }
 
         // Evaluate after animation. Contact occurs at different phases for
         // each rig. A skipped frame must still complete the handoff.
@@ -202,6 +213,8 @@ namespace AscendantDao.Game
         /// </summary>
         public bool Fly()
         {
+            // Asked again while the sword is still coming, and they still stand: they stay where they are. A landing would be refused in water, and leave them flying on its bed.
+            if (Flying && gather > 0f && Physics.Raycast(transform.position + Vector3.up * 0.5f, Vector3.down, 0.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { Flying = Landing = false; gather = 0f; fallSpeed = 0f; falling = false; return true; }
             if (Flying) { Landing = !Landing; return true; }
             if (world == null || riding != null || Underground.Now != null) return false;
             Flying = true; Landing = Swimming = false; pace = 0f;
@@ -296,6 +309,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
+            Wished();
             Vector2 input = Vector2.zero;
             bool run = false;
             float rise = 0;
@@ -415,6 +429,7 @@ namespace AscendantDao.Game
             if (step.sqrMagnitude < 1e-10f) return true;
             var from = transform.position; var to = from + step.normalized * 0.45f; RaycastHit hit;
             if (Physics.Raycast(to + Vector3.up * 0.9f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) to.y = hit.point.y; else to.y -= 5f;
+            from.y += GroundOffset; // the body hangs a hair over the bed, and `to` is on it
             if (!Waters.TooDeep(from, to, riding != null ? Waters.Ride : Waters.Wade)) return true;
             if (riding != null || !School.Swims(to)) return false; Waters.Over(to, out bool hot); return !hot;
         }

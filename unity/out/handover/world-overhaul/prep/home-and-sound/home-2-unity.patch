@@ -1,11 +1,11 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
 new file mode 100644
-index 0000000..1616757
+index 0000000..bd5ac71
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
-@@ -0,0 +1,92 @@
-+// The cave abode's hall as a prefab the game brings in (Scripts/Game/AbodeHome.cs): the website's own room and doorway
-+// (shared/layout/abode.json), and one of every furniture kind at its real size. A kind with no model stands as a plain
+@@ -0,0 +1,82 @@
++// The cave abode's hall as a prefab the game brings in (Scripts/Game/AbodeHome.cs): the kit's hall (art/blender/steamkit/abode.py),
++// and in it one of every furniture kind at its real size (shared/layout/abode.json). A kind with no model stands as a plain
 +// block and is named in unity/out/abode-hall.txt. No land is built again for it.
 +using System.Collections.Generic;
 +using System.IO;
@@ -24,38 +24,26 @@ index 0000000..1616757
 +        public static void Make()
 +        {
 +            var report = new List<string>(); var shared = JsonValue.Parse(File.ReadAllText("Assets/StreamingAssets/shared/layout/abode.json"));
-+            float w = (float)shared["room"]["w"].Number, d = (float)shared["room"]["d"].Number, h = (float)shared["room"]["h"].Number, ez = (float)shared["room"]["entry"]["z"].Number;
++            float d = (float)shared["room"]["d"].Number, ez = (float)shared["room"]["entry"]["z"].Number;
 +            Directory.CreateDirectory(Home + "Resources/Rooms"); AssetDatabase.Refresh();
-+            Material plaster = Paint("abode-plaster", "#cfc6b4", 0.1f), wood = Paint("abode-wood", "#6b4428", 0.25f), dark = Paint("abode-dark", "#0c0b0a", 0f), plain = Paint("abode-no-model", "#8a7a66", 0.1f);
++            var plain = Paint("abode-no-model", "#8a7a66", 0.1f);
 +
-+            var root = new GameObject("abodeHall"); var solid = new GameObject("Solid"); solid.transform.SetParent(root.transform, false);
-+            // The website's door is in the wall at -z; a cavern is left towards +z (Underground.cs). So the room is turned about.
++            // The room is the kit's own (art/blender/steamkit/abode.py), as "Make the rooms again" left it. Nothing is made without it.
++            var hall = AssetDatabase.LoadAssetAtPath<GameObject>(FoothillsBuilder.RoomDir + "cavernAbode.prefab");
++            if (hall == null) { Tell("NOT MADE: there is no cavernAbode among the rooms. Build the kit with --set abode, then \"Make the rooms again\", then this."); return; }
++            var root = Object.Instantiate(hall); root.name = "abodeHall"; var plan = root.GetComponent<RoomPlan>();
++            // Its way in and out must be where the website has them, or furniture could be set across it.
++            Vector3 arrive = Vector3.zero, leave = Vector3.zero; foreach (var p in plan.places) { if (p.act == "arrive") arrive = p.at; else if (p.act == "leave") leave = p.at; }
++            if (Mathf.Abs(arrive.x) > 0.05f || Mathf.Abs(arrive.z + ez) > 0.05f || leave.z < d / 2) { Object.DestroyImmediate(root); Tell("NOT MADE: one comes in at " + arrive + " and leaves at " + leave + ", and the website's way in is at " + -ez); return; }
++            // The website's door is in the wall at -z; a cavern is left towards +z (Underground.cs). So its floor is turned about.
 +            var room = new GameObject("Room").transform; room.SetParent(root.transform, false); room.localRotation = Quaternion.Euler(0, 180f, 0);
-+            Wall(root.transform, solid, "Floor", new Vector3(0, -0.1f, 0), new Vector3(w + 0.6f, 0.2f, d + 3f), wood);
-+            Wall(root.transform, solid, "Ceiling", new Vector3(0, h + 0.1f, 0), new Vector3(w + 0.6f, 0.2f, d + 3f), wood);
-+            Wall(root.transform, solid, "Back wall", new Vector3(0, h / 2, -d / 2 - 0.15f), new Vector3(w + 0.6f, h, 0.3f), plaster);
-+            foreach (var s in new[] { -1f, 1f })
-+            {
-+                Wall(root.transform, solid, "Side wall", new Vector3(s * (w / 2 + 0.15f), h / 2, 0.75f), new Vector3(0.3f, h, d + 1.5f), plaster);
-+                Wall(root.transform, solid, "Door wall", new Vector3(s * (w / 4 + 0.5f), h / 2, d / 2 + 0.15f), new Vector3(w / 2 - 1f, h, 0.3f), plaster);
-+                for (int k = 0; k < 3; k++) Wall(root.transform, null, "Pillar", new Vector3(s * (w / 2 - 0.12f), h / 2, (k - 1) * d * 0.36f), new Vector3(0.24f, h, 0.24f), wood);
-+            }
-+            Wall(root.transform, solid, "Lintel", new Vector3(0, h - 0.7f, d / 2 + 0.15f), new Vector3(2f, 1.4f, 0.3f), wood);
-+            Wall(root.transform, solid, "Dark beyond", new Vector3(0, h / 2, d / 2 + 1.4f), new Vector3(3f, h, 0.1f), dark);
-+
-+            var lamps = new List<Light>();
-+            foreach (var x in new[] { -4f, 0f, 4f })
-+            {
-+                var l = new GameObject("Lamp").AddComponent<Light>(); l.transform.SetParent(root.transform, false); l.transform.localPosition = new Vector3(x, h - 0.9f, 0.5f);
-+                l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.8f, 0.55f); l.shadows = LightShadows.None; lamps.Add(l);
-+            }
 +
 +            var store = new GameObject("Furniture").transform; store.SetParent(room, false); var kinds = new List<string>(); var templates = new List<GameObject>();
 +            foreach (var kind in shared["furniture"].Keys)
 +            {
 +                var def = shared["furniture"][kind]; var size = new Vector3((float)def["w"].Number, (float)def["h"].Number, (float)def["d"].Number);
 +                var t = new GameObject(kind); t.transform.SetParent(store, false); var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (kind == "cauldron" ? "buildings/" : "furniture/") + kind + ".gltf");
-+                if (model == null) { Wall(t.transform, null, "No model yet", Vector3.up * size.y / 2, size, plain); report.Add("no model: " + kind); }
++                if (model == null) { Block(t.transform, Vector3.up * size.y / 2, size, plain); report.Add("no model: " + kind); }
 +                else
 +                {
 +                    // Fitted inside its footprint and height, on the floor, as the website fits it (RoomMode.tsx, loadModel): not by its height alone.
@@ -70,22 +58,24 @@ index 0000000..1616757
 +                t.SetActive(false); kinds.Add(kind); templates.Add(t);
 +            }
 +
-+            solid.SetActive(false); var plan = root.AddComponent<RoomPlan>(); plan.solid = solid; plan.lamps = lamps.ToArray();
-+            plan.places = new[]
-+            {
-+                new RoomPlan.Place { act = "arrive", at = new Vector3(0, 0, -ez), facing = Vector3.back, way = new Vector3[0] },
-+                new RoomPlan.Place { act = "leave", at = new Vector3(0, 0, d / 2 + 0.2f), facing = Vector3.forward, way = new Vector3[0] }
-+            };
 +            var abode = root.AddComponent<Abode>(); abode.room = room; abode.kinds = kinds.ToArray(); abode.templates = templates.ToArray();
 +            PrefabUtility.SaveAsPrefabAsset(root, Home + "Resources/Rooms/abodeHall.prefab"); Object.DestroyImmediate(root); AssetDatabase.SaveAssets();
 +            report.Insert(0, "The cave abode's hall: " + kinds.Count + " furniture kinds, " + report.Count + " with no model"); File.WriteAllLines("../out/abode-hall.txt", report); Debug.Log("[AbodeHall] " + report[0]);
 +        }
 +
-+        static void Wall(Transform parent, GameObject solid, string name, Vector3 at, Vector3 size, Material m)
++        static void Tell(string wrong) { File.WriteAllText("../out/abode-hall.txt", wrong + "\n"); Debug.LogError("[AbodeHall] " + wrong); }
++
++        /// <summary>Furniture under a metre and a half every way: seen small, so its picture is kept at 512 (ModelTextures.cs).</summary>
++        static readonly HashSet<string> little = new HashSet<string> { "stand", "teaPuppet", "guqin", "spiritPine", "starFragment", "willowVase", "magpieBridge", "lotusLantern", "jadeRabbit", "chrysanthemum", "cushion", "incense", "plant", "nest", "glyphStone" };
++        public static bool Little(string path)
 +        {
-+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name; go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localScale = size;
++            int at = path.IndexOf("/furniture/"); if (at < 0) return false; string name = Path.GetFileNameWithoutExtension(path.Substring(at + 11)); int end = name.IndexOfAny(new[] { '_', '-', '.' }); return little.Contains(end < 0 ? name : name.Substring(0, end));
++        }
++
++        static void Block(Transform parent, Vector3 at, Vector3 size, Material m)
++        {
++            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "No model yet"; go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localScale = size;
 +            go.GetComponent<MeshRenderer>().sharedMaterial = m; Object.DestroyImmediate(go.GetComponent<BoxCollider>());
-+            if (solid != null) { var c = solid.AddComponent<BoxCollider>(); c.center = at; c.size = size; }
 +        }
 +
 +        static Material Paint(string name, string hex, float smooth)
@@ -96,6 +86,21 @@ index 0000000..1616757
 +        }
 +    }
 +}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/ModelTextures.cs b/unity/AscendantDaoSteam/Assets/Editor/ModelTextures.cs
+index 05828a2..1a4d7bb 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/ModelTextures.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/ModelTextures.cs
+@@ -22,8 +22,8 @@ namespace AscendantDao.EditorTools
+             t.mipmapEnabled = true;
+             // Full size for what fills the screen (the cultivator, beasts, buildings); half for what is
+             // only ever seen small (furniture, townsfolk, trees and plants).
+-            bool small = assetPath.Contains("/furniture/") || assetPath.Contains("/townsfolk/") || assetPath.Contains("/people/") || assetPath.Contains("/trees/") || assetPath.Contains("/nature/") || assetPath.Contains("/monsters/") && !Monsters.Great(assetPath);
+-            t.maxTextureSize = small ? 1024 : 2048;
++            bool small = assetPath.Contains("/furniture/") || assetPath.Contains("/buildings/cauldron") || assetPath.Contains("/townsfolk/") || assetPath.Contains("/people/") || assetPath.Contains("/trees/") || assetPath.Contains("/nature/") || assetPath.Contains("/monsters/") && !Monsters.Great(assetPath);
++            t.maxTextureSize = AbodeHall.Little(assetPath) ? 512 : small ? 1024 : 2048;
+             t.textureCompression = TextureImporterCompression.CompressedHQ; // BC7 on PC
+             t.crunchedCompression = false;
+             t.alphaSource = TextureImporterAlphaSource.FromInput;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
 index a6edb55..e6d1f24 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
@@ -171,12 +176,12 @@ index a6edb55..e6d1f24 100644
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
 new file mode 100644
-index 0000000..4656079
+index 0000000..ddcdeea
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
-@@ -0,0 +1,227 @@
-+// The way home, and arranging it. Home is gone into from the cultivation card, from wherever they stand, as the website
-+// opens it from its own page: the hall lies far below their feet (Underground.cs does the going and the coming back, and a
+@@ -0,0 +1,229 @@
++// The way home, and arranging it. Home is gone into from its own page ("What is yours", "Your home", "Go home": Folk.cs), from
++// wherever they stand, as on the website: the hall lies far below their feet (Underground.cs does the going and the coming back, and a
 +// save made there is made where they left from). What stands in it, and whether a piece may stand somewhere, is asked of
 +// the website's engine every time (src/steam/abode.ts): no rule of it is written here, and nothing here writes a save.
 +//
@@ -227,12 +232,14 @@ index 0000000..4656079
 +        {
 +            var w = rig.walker;
 +            return Underground.Now != null ? "Come out from under the ground first." : rig.Holding || !w.enabled ? "Not yet: the ground is still coming in." : Ferry.Sailing ? "Not from a boat."
-+                : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
++                : Acts.Working ? "Finish what you are at first." : Stories.Speaking ? "Somebody is waiting for your answer." : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
 +        }
 +
 +        void Begin()
 +        {
 +            hud.CloseAll();
++            if (Inside) { hud.Toast("You are at home."); return; }
++            if (Engine == null || !Engine.Homes) { hud.Toast("Your cave abode could not be read."); return; }
 +            if (way != null || calling && Time.unscaledTime < begun + Patience) { hud.Toast("You are on your way."); return; }
 +            string no = Stopped(); if (no != null) { hud.Toast(no); return; }
 +            calling = true; float mine = begun = Time.unscaledTime;
@@ -435,23 +442,25 @@ index 0e1a220..8a73eaf 100644
              yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
              yield return new KeyValuePair<string, InputAction>("Map", Map);
              yield return new KeyValuePair<string, InputAction>("Settings", Settings);
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
-index ba8cd37..bd27b2c 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
-@@ -138,6 +138,7 @@ namespace AscendantDao.Game
-             herbBar = hud.Bar(menu, 0);
-             herbNext = hud.Aside(menu, "");
-             ring = hud.Line(menu, "");
-+            if (engine.Homes) hud.Button(menu, AbodeHome.Inside ? "You are at home" : "Go home to your cave abode", () => { if (AbodeHome.Inside) hud.Close(); else AbodeHome.Go(); });
-             hud.Button(menu, "Back to the world", () => hud.Close());
-             Refresh(engine.View);
-         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
+index 68d1ea0..9fcd6b7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
+@@ -185,7 +185,8 @@ namespace AscendantDao.Game
+                 things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { said.Add("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
+                 yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { said.Add("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
+                 yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
+-                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
++                // Not "Go home": the home has its own checks.
++                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
+                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+             }
+             yield return new WaitForSeconds(3f); Done(file, null);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
-index a32fa79..b62e59f 100644
+index 630e2d1..bd0bfc5 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
-@@ -125,6 +125,16 @@ namespace AscendantDao.Game
+@@ -131,6 +131,16 @@ namespace AscendantDao.Game
          public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
          public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
  
@@ -468,29 +477,49 @@ index a32fa79..b62e59f 100644
          /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
          public static void FindV8()
          {
-@@ -166,6 +176,7 @@ namespace AscendantDao.Game
+@@ -172,6 +182,7 @@ namespace AscendantDao.Game
                  v8 = Load(script, out api);
                  folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                  hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
 +                homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
                  maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
+                 words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                  places = !(api.GetProperty("place") is Undefined);
-                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 87803ec..c323312 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -424,9 +424,14 @@ namespace AscendantDao.Game
+             if (same != null) same.Select();
+         }
+ 
++        /// <summary>"Go home", on the page of the cultivator's home (doorHome.ts), come to by itself or through the list of what is theirs. The one press here that is a way to go and not a word to say (AbodeHome.cs).</summary>
++        static bool Homeward(Thing t, string button) { return t.kind == "self" && (t.id == "home" && button == "go" || t.id == "all" && button == "home>go"); }
++
+         void Answer(Thing t, string button)
+         {
+-            if (!Listens) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
++            if (!Listens) return; // the way home too: it is the first button of its page
++            if (Homeward(t, button)) { page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
++            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
+             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t, page == null || page != on); });
+         }
+     }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
-index 6a879d0..f67ff4e 100644
+index f4ad5fb..6d1ec3a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
-@@ -248,7 +248,7 @@ namespace AscendantDao.Game
+@@ -251,7 +251,7 @@ namespace AscendantDao.Game
                      firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
                  }
              }
--            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
-+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
++            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
              if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
                  && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
              {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
-index d445840..26f6453 100644
+index 827f10d..559310e 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
 @@ -184,7 +184,7 @@ namespace AscendantDao.Game
@@ -502,11 +531,24 @@ index d445840..26f6453 100644
              menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
              if (Engine != null && !engineStopped)
              {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs
+index aad62cf..2cbae79 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs
+@@ -45,7 +45,7 @@ namespace AscendantDao.Game
+             if (!below) foreach (var k in calls) if (k.where == "loop" && Within(hour, k.from, k.until)) Want(k.name, low * wall * (1f - 0.7f * street) * (1f - 0.7f * rain));
+             // A market's murmur: only where many are about by day, and never so near that a word could be made out.
+             if (!below && Within(hour, 6f, 20.5f)) Want("town.murmur", Over(0.45f, 1f, street) * (roofed ? 0.3f : 1f) * (1f - 0.6f * rain));
+-            if (below && (land == "leviathanCoast" || land == "thousandIsles")) Want("cave.sea", 1f);
++            if (below && !AbodeHome.Inside && (land == "leviathanCoast" || land == "thousandIsles")) Want("cave.sea", 1f);
+             if (below && LandSound.Drips(land, Underground.Now.room)) Want("cave.drip", 1f);
+ 
+             if (below || roofed || fight || over > 25f || Time.time < nextOf) return;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-index baa0036..e570dd1 100644
+index 9fc4b9f..bb1e690 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-@@ -106,6 +106,11 @@ namespace AscendantDao.Game
+@@ -169,6 +169,11 @@ namespace AscendantDao.Game
              moving = false;
          }
  
@@ -519,10 +561,10 @@ index baa0036..e570dd1 100644
          {
              RaycastHit h; if (Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out h, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;
 diff --git a/unity/tools/sync-models.mjs b/unity/tools/sync-models.mjs
-index 5b7ab28..3651725 100644
+index aa83b10..3c8180f 100644
 --- a/unity/tools/sync-models.mjs
 +++ b/unity/tools/sync-models.mjs
-@@ -50,6 +50,9 @@ for (const m of [
+@@ -51,6 +51,9 @@ for (const m of [
    // The marsh benchmark's foe.
    'monsters/marshToad',
  ]) want.add(m);

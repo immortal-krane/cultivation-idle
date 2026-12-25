@@ -56,7 +56,10 @@ namespace AscendantDao.Game
         {
             if (here.Count + Sheets.Count == 0) return false;
             float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f && !(Over(from, out bool was) - from.y > -0.05f && was && deep <= Over(from, out _) - from.y + 0.002f); // whoever fell in can wade out
-            return deep > most && deep > Over(from, out _) - from.y - 0.002f;
+            return Refused(deep, Over(from, out _) - from.y, most);
         }
+
+        /// <summary>Deeper than one may go, and than one is. Whoever got off a mount out there may also go on as deep as they are: on a flat bed no way is shallower, and they could not take a step. Not much further out, or a bed that sinks by a hair would lead them down.</summary>
+        public static bool Refused(float deep, float now, float most) { return deep > most && deep > now + (now < most + 0.4f ? 0.002f : -0.002f); }
     }
 }

@@ -1,0 +1,551 @@
+diff --git a/src/engine/systems/combat.ts b/src/engine/systems/combat.ts
+index 855a040..279773a 100644
+--- a/src/engine/systems/combat.ts
++++ b/src/engine/systems/combat.ts
+@@ -952,6 +952,12 @@ function undoHabit(g: GameContext, m: MonsterDef): boolean {
+   return true;
+ }
+ 
++/** What a soul backlash takes, weighed as a blow at you is: for a terror fought by hand too (steam/terror.ts). */
++export function backlashOf(g: GameContext, m: MonsterDef): number {
++  const s = g.state;
++  return Math.max(1, Math.round(m.attack * BACKLASH_SHARE * (1 - turned(playerCombatant(s, playerStats(s, g.mods())), 'soul'))));
++}
++
+ /** Soul backlash: an art cast too soon after the last one strikes back, softened by your soul defence. */
+ function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
+   const s = g.state;
+diff --git a/src/engine/systems/inventory.ts b/src/engine/systems/inventory.ts
+index a1b7ce7..10b2f4e 100644
+--- a/src/engine/systems/inventory.ts
++++ b/src/engine/systems/inventory.ts
+@@ -578,6 +578,9 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
+   return true;
+ }
+ 
++/** How often they have swallowed healing since they were opened: a fight by hand has no combat state to wash the venom out of (steam/terror.ts). Not saved. */
++export const healings = new WeakMap<GameState, number>();
++
+ /**
+  * Healing taken in a fight, once it has really been taken (an item with no copies changes nothing).
+  * Two rules, kept apart:
+@@ -585,6 +588,7 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
+  * - The Trial of Thrift (data/daoTrials.ts): "without a healing pill", as written. A dish is not a pill.
+  */
+ export function healedInFight(state: GameState, byPill: boolean): void {
++  healings.set(state, (healings.get(state) ?? 0) + 1);
+   const c = state.combat;
+   if (!c) return;
+   if (c.habit) c.habit.stacks = 0;
+diff --git a/src/steam/engine.ts b/src/steam/engine.ts
+index 4782667..2cf26ee 100644
+--- a/src/steam/engine.ts
++++ b/src/steam/engine.ts
+@@ -14,6 +14,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
+ import { byArray, byRoad, landPage, mapShort } from './travel';
+ import { mapWords as wordsOfMap } from './mapWords';
+ import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
++import { terrorHabit } from './terror';
+ import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+ import { came, type Came } from './page';
+ import { steamWords } from './words';
+@@ -389,6 +390,12 @@ export function struck(uid: string, monster: string): string {
+   return told ? JSON.stringify(told) : '';
+ }
+ 
++/** `sec` more seconds of a terror's fight: what its habit does now. Empty when there is none. */
++export function habit(uid: string, monster: string, sec: number): string {
++  const told = terrorHabit(need(), uid, monster, sec);
++  return told ? JSON.stringify(told) : '';
++}
++
+ /** An animal has gone home whole, or all of them have (empty). */
+ export const calm = (uid: string): void => calmFoe(uid);
+ 
+diff --git a/src/steam/hunts.ts b/src/steam/hunts.ts
+index 13a1afa..193869f 100644
+--- a/src/steam/hunts.ts
++++ b/src/steam/hunts.ts
+@@ -22,7 +22,7 @@ import { playerDuelStats } from '../engine/systems/rivals';
+ import { playerStats } from '../engine/stats';
+ import { powerTone } from '../ui/powerTone';
+ import { isTerror } from '../data/terrors';
+-import { atLair, calmTerror, castAtTerror, forgetTerror, isLair, lairGround, lairShort, leaveLair, strikeTerror, terrorLand, terrorStrikes, terrorTarget } from './terror';
++import { atLair, calmTerror, castAtTerror, forgetTerror, habitSaid, isLair, lairGround, lairShort, leaveLair, strikeTerror, terrorLand, terrorStrikes, terrorTarget } from './terror';
+ 
+ /** A blow may come this much before its time: the client's clock and this one are not read at the same moment. */
+ const SLACK_MS = 120;
+@@ -163,7 +163,7 @@ export function castAt(g: Game, slot: number, uid: string, monster: string): Tol
+   if (!done) return none(`${art.name}: nothing in reach.`);
+   artReady.set(art.id, now + artCooldown(s, art) * 1000);
+   const out = aimed && done.blows.length ? (terror ? terrorLand(g, uid, monster, done.blows, done.stunSec) : land(g, uid, monster, done.blows, done.stunSec)) : { ...none(''), part: -1 };
+-  out.lines = [`${art.name}${done.healed > 0 ? `: ${amount(Math.round(done.healed))} vitality back` : ''}`];
++  out.lines = [`${art.name}${done.healed > 0 ? `: ${amount(Math.round(done.healed))} vitality back` : ''}`, ...(terror ? habitSaid() : [])];
+   return out;
+ }
+ 
+diff --git a/src/steam/terror.test.ts b/src/steam/terror.test.ts
+index 11181bc..b288590 100644
+--- a/src/steam/terror.test.ts
++++ b/src/steam/terror.test.ts
+@@ -165,4 +165,126 @@ describe('a terror fought by hand in its lair', () => {
+     });
+     expect(ground('terror_willowmere').refused).toMatch(/^You have not made the journey to Willowmere Plains\. .*go into its lair\.$/);
+   });
++
++  // ---- What its page says it does (data/bossHabits.ts), it does in the fight by hand.
++
++  const SHELL = 'terror_redDust';
++  const SOUL = 'terror_mirageSands';
++  const LAST = 'terror_emberWastes';
++  const habit = (id: string, sec: number) => JSON.parse(steam.habit('1', id, sec) || 'null') as { on: boolean; word: string; quick: number; said: string[] } | null;
++  /** That many seconds of the fight, half a second at a time as the client tells them. */
++  function goOn(id: string, sec: number) {
++    let r = habit(id, 0);
++    for (let i = 0; i < sec * 2; i++) {
++      wait(500);
++      r = habit(id, 0.5);
++    }
++    return r!;
++  }
++  /** At the lair of another land, strong and whole. */
++  function at(id: string, more: (s: GameState) => void = () => {}) {
++    const land = id.slice('terror_'.length);
++    const change = (s: GameState) => {
++      mighty(0)(s);
++      s.wilds.terrors[land] = { tracks: TERROR_LAIR };
++      s.map.regionId = land;
++      more(s);
++    };
++    open(change);
++    ground(id);
++    const most = Number((JSON.parse(steam.view()) as { hunt: { hp: { text: string } } }).hunt.hp.text.split(' / ')[1].replace(/[^0-9.]/g, ''));
++    open((s) => {
++      change(s);
++      s.player.hp = most;
++    });
++    expect(ground(id).refused).toBe('');
++  }
++
++  it('venom tide: it rises every 8 s, drains, never kills alone, stands still under a page, and healing washes it out', () => {
++    whole((s) => {
++      mighty(TERROR_LAIR)(s);
++      s.bank.steamed_spirit_rice = 1;
++    });
++    ground(LAIR);
++    expect(goOn(LAIR, 7).on).toBe(false);
++    const before = state().player.hp;
++    expect(goOn(LAIR, 5)).toMatchObject({ on: true, word: expect.stringContaining('1 of 5') as string });
++    expect(state().player.hp).toBeLessThan(before);
++    // A page open for a minute: the client tells no seconds, and nothing is taken.
++    const kept = state().player.hp;
++    wait(60_000);
++    habit(LAIR, 0);
++    expect(state().player.hp).toBe(kept);
++    // Any healing swallowed washes it out: a dish here.
++    steam.use('steamed_spirit_rice');
++    expect(habit(LAIR, 0)!.on).toBe(false);
++    goOn(LAIR, 600);
++    expect(state().player.hp).toBeGreaterThanOrEqual(1);
++  });
++
++  it('venom before the first blow is a fight begun: under half their vitality they are not turned away', () => {
++    whole(mighty(TERROR_LAIR));
++    ground(LAIR);
++    goOn(LAIR, 60);
++    const hp = (JSON.parse(steam.view()) as { hunt: { hp: { part: number } } }).hunt.hp;
++    expect(hp.part).toBeLessThan(0.5);
++    expect(ground(LAIR).refused).toBe('');
++    expect(hunt()!.refused).toBe('');
++  });
++
++  it('stone shell: every 12 s for 4 s a blow does less', () => {
++    at(SHELL);
++    const hits = (n: number) => {
++      let sum = 0;
++      let landed = 0;
++      for (let i = 0; i < n; i++) {
++        wait(600);
++        const r = strike('1', SHELL);
++        if (r.hit) landed++;
++        sum += r.hit ? Number(r.amount.replace(/[^0-9.]/g, '')) : 0;
++      }
++      return sum / Math.max(1, landed);
++    };
++    expect(habit(SHELL, 0)!.on).toBe(false);
++    const soft = hits(12);
++    calmAll();
++    ground(SHELL);
++    expect(goOn(SHELL, 12.5)).toMatchObject({ on: true });
++    const hard = hits(12);
++    expect(hard).toBeLessThan(soft * 0.6);
++    expect(goOn(SHELL, 5).on).toBe(false);
++  });
++
++  it('last stand: under three tenths of its life it strikes half as fast again', () => {
++    at(LAST);
++    let r: Told | null = null;
++    expect(habit(LAST, 0.5)).toMatchObject({ on: false, quick: 1 });
++    for (let i = 0; i < 20000 && (!r || r.part >= 0.3); i++) {
++      wait(600);
++      r = strike('1', LAST);
++    }
++    expect(r!.fell).toBe(false);
++    expect(habit(LAST, 0.5)).toMatchObject({ on: true, quick: 1.5 });
++  });
++
++  it('soul backlash: a second art too soon strikes back, and one after a pause does not', () => {
++    at(SOUL);
++    const slots = (JSON.parse(steam.view()) as { hunt: { arts: { slot: number }[] } }).hunt.arts.map((a) => a.slot);
++    const cast = (slot: number) => JSON.parse(steam.cast(slot, '1', SOUL)) as Told;
++    goOn(SOUL, 1);
++    expect(cast(slots[0]).lines.join(' ')).not.toMatch(/strikes back/);
++    goOn(SOUL, 1);
++    // The same art again, its wait over but the fight's own clock only a second on.
++    wait(120_000);
++    const hp = state().player.hp;
++    const r = cast(slots[0]);
++    expect(r.refused).toBe('');
++    expect(r.lines.join(' ')).toMatch(/strikes back at you/);
++    expect(state().player.hp).toBeLessThan(hp);
++    goOn(SOUL, 4);
++    wait(120_000);
++    expect(cast(slots[0]).lines.join(' ')).not.toMatch(/strikes back/);
++  });
++
++  const calmAll = () => steam.calm('');
+ });
+diff --git a/src/steam/terror.ts b/src/steam/terror.ts
+index 43438ec..9c09b19 100644
+--- a/src/steam/terror.ts
++++ b/src/steam/terror.ts
+@@ -6,20 +6,23 @@
+ // systems/combat.ts, onTerrorSlain). A blow is rolled as the hunt on foot rolls one (systems/hunt.ts) and as the raid at the
+ // gate does for a foe that is no hunted animal (systems/raid.ts). What they were doing idle goes on, and is not changed by the
+ // kill. How much of it is left is kept here, so the kill is the engine's word. Nothing new in the save.
+-import { MONSTERS } from '../data/combat';
++import { BACKLASH_WINDOW_SEC, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS } from '../data/bossHabits';
++import { MONSTERS, PATHS } from '../data/combat';
+ import { BURST, FOE_REACH, FOE_WINDUP_SEC, GROUND_RADIUS, AGGRO_RADIUS, HERD_RETURN_SEC, STRIKE_REACH, STRIKE_SEC } from '../data/hunt';
+ import { ITEMS } from '../data/items';
+ import { REGION_MAP_BY_ID } from '../data/map';
+ import { realmStageName, realmTitle } from '../data/realms';
+ import { TERROR_BY_REGION, TERROR_MIN_HP, TERROR_STUDIED_HP, isTerror } from '../data/terrors';
+-import type { MonsterDef } from '../data/types';
++import type { DamageType, MonsterDef } from '../data/types';
+ import type { Game } from '../engine/game';
+ import { amount } from '../engine/numText';
+ import { addStat } from '../engine/state';
+ import { skinSoftens } from '../engine/systems/bodyRoad';
+-import { blowAt, blowFrom, killExperience, killSpoils } from '../engine/systems/combat';
++import { claimFamiliar } from '../engine/systems/carryRecords';
++import { backlashOf, blowAt, blowFrom, fightHabit, killExperience, killSpoils } from '../engine/systems/combat';
+ import { turnDefeatAside } from '../engine/systems/favours';
+-import { burstCost, castByHand, type HandArt, type HandBlow } from '../engine/systems/hunt';
++import { beltArt, burstCost, castByHand, type HandArt, type HandBlow } from '../engine/systems/hunt';
++import { healings } from '../engine/systems/inventory';
+ import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
+ import { duelPower, powerAgainst } from '../engine/systems/power';
+ import { monsterDuelStats } from '../engine/systems/quickFight';
+@@ -43,6 +46,13 @@ let lair: string | null = null;
+ let fight: { uid: string; hp: number } | null = null;
+ /** They went in whole enough: the website's rule of half their vitality is asked at the door, not in the middle of the fight. */
+ let engaged = false;
++/**
++ * Its habit (data/bossHabits.ts), as its page promises it and as the Combat page plays it, by the fight's own seconds, which
++ * the client tells (terrorHabit): they stand still while a page is open over the fight.
++ */
++interface Habit { clock: number; timer: number; stacks: number; shell: number; cracked: number; lastCast: number; undone: boolean; healed: number; at: number }
++let habit: Habit | null = null;
++let said: string[] = [];
+ let strikeAt = 0;
+ let burstAt = 0;
+ let skinAt: number | null = null;
+@@ -50,7 +60,7 @@ let skinAt: number | null = null;
+ /** Another cultivator is opened: nothing of the last one's lair is theirs. */
+ export function forgetTerror(): void {
+   lair = null;
+-  fight = null;
++  fight = habit = null;
+   engaged = false;
+   strikeAt = burstAt = 0;
+   skinAt = null;
+@@ -58,7 +68,7 @@ export function forgetTerror(): void {
+ 
+ export function leaveLair(): void {
+   lair = null;
+-  fight = null;
++  fight = habit = null;
+   engaged = false;
+ }
+ 
+@@ -99,7 +109,7 @@ export function lairGround(g: Game, id: string): object | null {
+   const m = MONSTERS[id];
+   if (!t || !m) return null;
+   if (lair !== land) {
+-    fight = null;
++    fight = habit = null;
+     engaged = false;
+   }
+   lair = land;
+@@ -171,7 +181,7 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
+     s.action = action;
+     s.combat = combat;
+   }
+-  fight = null;
++  fight = habit = null;
+   engaged = false;
+   g.invalidate();
+   g.emit();
+@@ -183,6 +193,78 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
+   return { got, lines: [`The roads into ${regionName(land_)} are quieter for the rest of this life.`] };
+ }
+ 
++const habitNow = (g: Game): Habit => (habit ??= { clock: 0, timer: 0, stacks: 0, shell: 0, cracked: 0, lastCast: -Infinity, undone: false, healed: healings.get(g.state) ?? 0, at: Date.now() });
++
++/** A Familiar Opponent: the first showing of its habit in this life comes to nothing. */
++function undo(g: Game, m: MonsterDef): boolean {
++  const h = habitNow(g);
++  if (h.undone || !claimFamiliar(g.state, m.id)) return false;
++  h.undone = true;
++  said.push('You have seen this before: its habit comes to nothing.');
++  return true;
++}
++
++/**
++ * `sec` more seconds of the fight have gone by, no page open over it. What its habit is doing now, for the screen: `on` while it
++ * shows, `word` what to do about it, `quick` how many times as fast it strikes. Null when there is no such fight, or no habit.
++ */
++export function terrorHabit(g: Game, uid: string, monster: string, sec: number): { on: boolean; word: string; quick: number; said: string[] } | null {
++  if (wrong(g, uid, monster)) return null;
++  const s = g.state;
++  const m = MONSTERS[monster];
++  const id = fightHabit(m, s);
++  if (!id) return null;
++  const h = habitNow(g);
++  const now = Date.now();
++  // The client's word for how long, and never more than has really gone by.
++  const dt = Math.max(0, Math.min(sec, (now - h.at) / 1000 + 0.1, 2));
++  h.at = now;
++  h.clock += dt;
++  let on = false;
++  let word = '';
++  let quick = 1;
++  if (id === 'venomTide') {
++    const healed = healings.get(s) ?? 0;
++    if (healed !== h.healed) h.stacks = 0;
++    h.healed = healed;
++    for (h.timer += dt; h.timer >= TIDE_EVERY_SEC; h.timer -= TIDE_EVERY_SEC) if (!undo(g, m) && h.stacks < TIDE_MAX_STACKS) h.stacks++;
++    if (h.stacks > 0) {
++      engaged = true; // its venom has taken something: that is the fight begun, though no blow has met anyone yet
++      const p = s.player;
++      p.hp = Math.max(Math.min(p.hp, 1), p.hp - playerStats(s, g.mods()).maxHp * (TIDE_DRAIN_PCT / 100) * h.stacks * dt);
++      g.emit();
++    }
++    on = h.stacks > 0;
++    word = `Its venom is in you, ${h.stacks} of ${TIDE_MAX_STACKS}. A healing pill or a dish washes it out.`;
++  } else if (id === 'stoneShell') {
++    h.shell = Math.max(0, h.shell - dt);
++    for (h.timer += dt; h.timer >= SHELL_EVERY_SEC; h.timer -= SHELL_EVERY_SEC) if (h.clock >= h.cracked && !undo(g, m)) h.shell = SHELL_SEC;
++    on = h.shell > 0;
++    word = 'Its shell has hardened. Wait it out, or crack it: a stun, or an art that breaks armour.';
++  } else if (id === 'soulBacklash') {
++    on = h.clock - h.lastCast < BACKLASH_WINDOW_SEC;
++    word = 'It is listening: another art now strikes back at you.';
++  } else if (fight && fight.hp > 0 && fight.hp < m.hp * LAST_STAND_BELOW && !h.undone && !undo(g, m)) {
++    on = true;
++    quick = LAST_STAND_SPEED;
++    word = 'Its last stand: it strikes faster. Finish it, or stun it.';
++  }
++  return { on, word: on ? word : '', quick, said: habitSaid() };
++}
++
++/** What its habit has just done, in words. Once. */
++export function habitSaid(): string[] {
++  const out = said;
++  said = [];
++  return out;
++}
++
++/** Through its shell, while it is hard: the share of a blow that the Combat page lets through. */
++function shelled(blows: HandBlow[], type: DamageType): HandBlow[] {
++  if (!habit || habit.shell <= 0) return blows;
++  return blows.map((b) => (b.hit ? { ...b, amount: Math.max(1, Math.round(b.amount * SHELL_TAKES[type])) } : b));
++}
++
+ /** The blade meets it. `burst`: the heavy blow, paid in qi. As systems/hunt.ts strikes, and systems/raid.ts for a raider. */
+ export function strikeTerror(g: Game, uid: string, monster: string, burst: boolean): Told {
+   const why = wrong(g, uid, monster);
+@@ -197,7 +279,7 @@ export function strikeTerror(g: Game, uid: string, monster: string, burst: boole
+     s.player.qi -= cost;
+   }
+   const mult = (STRIKE_SEC / Math.max(STRIKE_SEC, stats.attackIntervalSec)) * (burst ? BURST.mult : 1);
+-  const blow = blowAt(g, MONSTERS[monster], mult);
++  const [blow] = shelled([blowAt(g, MONSTERS[monster], mult)], PATHS[s.player.activePath].damageType);
+   strikeAt = now + STRIKE_SEC * 1000;
+   if (burst) burstAt = now + BURST.cooldownSec * 1000;
+   g.invalidate();
+@@ -212,7 +294,30 @@ export function terrorTarget(g: Game, uid: string, monster: string): MonsterDef
+ 
+ /** An art from the belt at it, paid and rolled as by hand at any foe (systems/hunt.ts, castByHand). */
+ export function castAtTerror(g: Game, slot: number, monster: string): HandArt | null {
+-  const r = castByHand(g, slot, MONSTERS[monster]);
++  const m = MONSTERS[monster];
++  const art = beltArt(g.state, slot);
++  const r = castByHand(g, slot, m);
++  if (r && art) {
++    const h = habitNow(g);
++    const id = fightHabit(m, g.state);
++    if (id === 'stoneShell') {
++      r.blows = shelled(r.blows, art.damageType ?? PATHS[art.path].damageType);
++      const breaks = r.blows.some((b) => b.hit) ? Math.max(r.stunSec, art.shred?.sec ?? 0) : 0;
++      if (breaks > 0) {
++        if (h.shell > 0) said.push('Its shell cracks.');
++        h.shell = 0;
++        h.cracked = Math.max(h.cracked, h.clock + breaks);
++      }
++    } else if (id === 'soulBacklash') {
++      if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC && !undo(g, m)) {
++        const took = backlashOf(g, m);
++        const p = g.state.player;
++        p.hp = Math.max(Math.min(p.hp, 1), p.hp - took);
++        said.push(`Your art strikes back at you for ${amount(took)}.`);
++      }
++      h.lastCast = h.clock;
++    }
++  }
+   g.invalidate();
+   g.emit();
+   return r;
+@@ -248,7 +353,7 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
+     s.player.hp = 1;
+     addStat(s, 'huntDefeats');
+     g.log(`${m.name} drives you out of its lair. You come to where you arrived, with nothing left in you.`, 'danger');
+-    fight = null;
++    fight = habit = null;
+     engaged = false;
+   }
+   g.invalidate();
+@@ -262,8 +367,8 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
+ 
+ /** It has gone back into its lair: whole again, and the fight over. Empty: whatever there was. */
+ export function calmTerror(uid: string): void {
+-  if (!uid || fight?.uid === uid) {
+-    fight = null;
++  if (!uid || !fight || fight.uid === uid) {
++    fight = habit = null;
+     engaged = false;
+   }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+index 630e2d1..717a046 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+@@ -117,6 +117,9 @@ namespace AscendantDao.Game
+         public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
+         public void Cast(int slot, string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("cast", slot, uid, monster), then); }
+         public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
++        volatile bool habits;
++        /// <summary>So many more seconds of a terror's fight: what its habit does now (src/steam/terror.ts). An engine packed before it says nothing.</summary>
++        public void Habit(string uid, string monster, float sec, Action<JsonValue> then) { if (habits) AskThen(() => Text("habit", uid, monster, (double)sec), then); }
+         public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
+ 
+         // ---- The people, landmarks and secrets of a land (folk.ts, Folk.cs). Answered on the main thread by Answer, as the hunts are.
+@@ -172,6 +175,7 @@ namespace AscendantDao.Game
+                 v8 = Load(script, out api);
+                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
+                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
++                habits = !(api.GetProperty("habit") is Undefined);
+                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
+                 words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
+                 places = !(api.GetProperty("place") is Undefined);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+index 612bd61..0a576f0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -32,6 +32,8 @@ namespace AscendantDao.Game
+         public FightWay way; public float winds = 0.55f, lands; public bool lane; public Vector3 laneFrom, laneWay; public float laneLong, laneHalf; public int blows;
+         /// <summary>On its way along that lane now.</summary>
+         public bool runs; internal bool told, stunned, thin; internal float ran, spent, owed, lookAt; internal int turns;
++        /// <summary>How many times as fast it strikes as its kind does: a terror's last stand.</summary>
++        public float hastes = 1f;
+         /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
+         public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
+         public Vector3 At { get { return beast.transform.position; } }
+@@ -332,7 +334,7 @@ namespace AscendantDao.Game
+ 
+         /// <summary>Everything goes home and heals: you were driven off, or left.</summary>
+         public void Calm() { foreach (var q in all) if (q.Alive && (q.Fights || q.part < 1f)) Homeward(q); }
+-        void Homeward(Quarry q) { Breaks(q); q.blows = 0; q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
++        void Homeward(Quarry q) { Breaks(q); q.blows = 0; q.hastes = 1f; q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
+ 
+         // ------------------------------------------------------------ a moment of it
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
+index a9d08af..655d4ff 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
+@@ -157,7 +157,7 @@ namespace AscendantDao.Game
+         /// <summary>What is left of its time until the next blow, less what waiting for its turn cost it.</summary>
+         void Rests(Quarry q)
+         {
+-            float rest = q.breed.every - q.spent, pays = Mathf.Clamp(rest - 0.3f, 0f, q.owed); q.owed -= pays; q.timer = Mathf.Max(0.3f, rest - pays);
++            float rest = q.breed.every / q.hastes - q.spent, pays = Mathf.Clamp(rest - 0.3f, 0f, q.owed); q.owed -= pays; q.timer = Mathf.Max(0.3f, rest - pays);
+         }
+ 
+         /// <summary>A stride along its lane. Whoever stands in it is struck once, as it gets to them.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+index 5bad74c..cf5c4b3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+@@ -80,6 +80,9 @@ namespace AscendantDao.Game
+ 
+         static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
+ 
++        /// <summary>What a terror's habit does now and what answers it, under its name. Empty when it does nothing.</summary>
++        internal string habit = "";
++
+         public void Show(JsonValue v, Quarry q, Herd herd, bool fight)
+         {
+             if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
+@@ -89,7 +92,7 @@ namespace AscendantDao.Game
+             if (want)
+             {
+                 if (last != q) { last = q; nextKind = 0f; shown = q.part; name_.text = "<b>" + q.breed.name + "</b>"; blow.text = ""; }
+-                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "."; } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
++                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "." + (habit.Length > 0 ? "\n" + habit : ""); } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
+                 if (now > blowAt + 1.6f) blow.text = "";
+             }
+             if (now > wordAt + 1.6f && word.text.Length > 0) word.text = "";
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 531b8e5..825496d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -70,12 +70,26 @@ namespace AscendantDao.Game
+             herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
+             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
+             if (there) Hand(you); else if (dodging >= 0f || swing != null) Loose();
+-            Greet(you); Tell(you);
++            Greet(you); Tell(you); Habit();
+             if (prey != null && (!prey.Alive && Time.time > preyUntil || prey.Alive && !prey.Fights && Time.time > preyUntil)) prey = null;
+             // With the sword out, what they come up to is told at the head of the screen instead of at its foot.
+             var at = prey ?? (there && walker.Drawn ? Near(you) : null); hud.Show(Engine.View?["hunt"], at, herd, Threatened || at != null);
+         }
+ 
++        /// <summary>What a terror's page says it does, it does here too (src/steam/terror.ts): told twice a second how long the fight has gone on, but for the time a page lay over it.</summary>
++        void Habit()
++        {
++            var q = ground != null && ground.kind == "lair" ? herd.all.Find(o => o.breed.king && o.Fights) : null;
++            if (q == null) { fought = 0f; hud.habit = ""; return; } if (herd.held) return;
++            fought += Time.deltaTime; if (fought < 0.5f) return; float sec = fought; fought = 0f;
++            Engine.Habit(q.uid, q.breed.id, sec, v =>
++            {
++                if (v == null || !q.Fights) return; q.hastes = Mathf.Max(1f, F(v, "quick")); var word = S(v, "word"); foreach (var l in v["said"].Items) hud.Word(l.AsString());
++                if (word != hud.habit && word.Length > 0 && Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.25f, 0.6f); hud.habit = word;
++            });
++        }
++        float fought;
++
+         // ------------------------------------------------------------ which ground
+ 
+         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }

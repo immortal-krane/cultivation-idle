@@ -251,7 +251,7 @@ namespace AscendantDao.Game
                     firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
                 }
             }
-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (OwnBoat.Press() || Flute.Out) { } else if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Rides.Press() && !Errand.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (OwnBoat.Press() || Flute.Out) { } else if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Curtain.Closing && !Hunts.Press() && !Rides.Press() && !Errand.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
             if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike() && !Errand.Strike()
                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
             {
@@ -301,8 +301,9 @@ namespace AscendantDao.Game
             if (mount == null || walker.Flying) return false;
             if (walker.riding != null) { walker.riding.Leave(); note = "dismounted"; return true; }
             string why;
-            // Refused where the rider would be set down again at once: here, or just ahead.
-            if (NoRideNear(walker.transform.position, 1.5f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; Tell("You cannot ride so close to " + why + "."); return false; }
+            // Refused where the rider would be set down again at once: here, or just ahead. "Here" is what the beast's own body needs
+            // (0.7 m, and a little): with more, nobody could mount in a village lane with doors on both sides.
+            if (NoRideNear(walker.transform.position, Walker.Plain ? 1.5f : 0.9f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; Tell("You cannot ride so close to " + why + "."); return false; }
             if (Vector3.Distance(mount.transform.position, walker.transform.position) > 4f)
             {
                 note = "the mount is too far away"; if (Walker.Plain) return false;

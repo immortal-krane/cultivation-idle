@@ -81,7 +81,7 @@ const LOST = 'Something went wrong there, and nothing of it was kept.';
  * Do what was asked. When it throws, what it had half done is undone, what went wrong is kept for the client's log
  * (takeSaid), and `otherwise` answers. `reads`: it only reads, so there is nothing to undo.
  */
-function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = false): T {
+function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = false, at = ''): T {
   const g = game;
   const before = g && !reads ? JSON.stringify(g.state) : '';
   const asked = wantsSave;
@@ -91,10 +91,11 @@ function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = f
     if (g && before) {
       g.state = JSON.parse(before) as GameState;
       g.invalidate();
+      forgetFolk();
       wantsSave = asked;
     }
-    const what = `${name}: ${e instanceof Error ? e.message : String(e)}`;
-    if (!failed.has(what)) console.error(`${name} failed`, e);
+    const what = `${name}${at && ` ${at}`}: ${e instanceof Error ? e.message : String(e)}`;
+    if (!failed.has(what)) console.error(`Exception: ${name} failed, and was undone${at && `: ${at}`}`, e); // "Exception" is the word the checks count in the client's log
     failed.add(what);
     return typeof otherwise === 'function' ? (otherwise as () => T)() : otherwise;
   }
@@ -522,7 +523,7 @@ export function speak(kind: string, id: string): string {
     const told = folkUse(need(), kind, id);
     if (kind === 'secret' || kind === 'traveller') wantsSave = true;
     return JSON.stringify(told);
-  });
+  }, false, `${kind} ${id}`);
 }
 
 /** A button of the page that came of it. */
@@ -534,7 +535,7 @@ export function answer(kind: string, id: string, pressed: string): string {
     const thinks = (told as { page?: { board?: { think?: string } } }).page?.board?.think;
     if (!thinks || !pressed.includes('>think:')) wantsSave = true;
     return JSON.stringify(told);
-  });
+  }, false, `${kind} ${id} ${pressed}`);
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

@@ -161,11 +161,19 @@ namespace AscendantDao.EditorTools
             return Mathf.Lerp(0.24f, -0.1f, (d - Crest * s) / (In * s));
         }
 
+        /// <summary>How far a spot `d` metres in from a terrace's outer edge, `W` wide, is on the face of a bank (0 to 1): the rise at its back, and the outermost of its own lip.</summary>
+        static float Riser(float d, float W)
+        {
+            float s = Mathf.Min(1f, W / 4.4f), up = W - 0.9f * s; // as in Tread
+            return Mathf.Max(Mathf.InverseLerp(up - 0.5f, up, d), Mathf.InverseLerp(0.8f, 0.3f, d));
+        }
+
         const float PaddyWater = 0.1f; // over the terrace's level
 
         /// <summary>Steps the hillside along its contours: level paddies, each with a raised lip at its outer edge, and two earth paths up through them.</summary>
         static void CarveTerraces()
         {
+            bool mud = land.plan["riceBanks"] != null && land.plan["riceBanks"].AsString() == "mud"; // each step's bank bare and dark, so the steps show from below, where the water does not
             foreach (var t in terraces)
             {
                 int R = Mathf.CeilToInt(t.rx * 1.2f + 4f), gx0 = Mathf.RoundToInt(t.c.x - X0) - R, gz0 = Mathf.RoundToInt(t.c.y - Z0) - R, N = R * 2 + 1;
@@ -185,6 +193,7 @@ namespace AscendantDao.EditorTools
                         greenAt[k] = true; used[k] = 3;
                         if (path < 1.3f) soilAt[k] = e < 1f ? 0.9f : 0.4f;
                         else if (e < 0.94f && path > 3.1f && tread < PaddyWater) { wet[j * N + i] = true; level[j * N + i] = L * t.step; }
+                        else if (mud && e < 0.97f && path > 3.1f) soilAt[k] = Mathf.Max(soilAt[k], 0.95f * Riser(lip, t.step / Mathf.Max(0.08f, here)));
                     }
                 // No water stands beside a drop: there the bank is made up to its full height first.
                 var made = new List<int>();

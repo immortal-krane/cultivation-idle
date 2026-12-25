@@ -63,7 +63,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             if (Bench.Active || FindAnyObjectByType<CharacterCheck>() != null) { enabled = false; return; }
-            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => Hud.Toast(words, 3f);
+            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
             Open();
         }
 

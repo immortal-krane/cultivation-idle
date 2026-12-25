@@ -117,6 +117,14 @@ namespace AscendantDao.Game
         /// <summary>Whose page is open ("kind|id"; "self|..." is the cultivator's own, from the menu), or "".</summary>
         public string PageOf { get { return page != null ? pageOf : ""; } }
         string pageOf = "";
+        /// <summary>
+        /// A page is not answered in its first moment. Every answer builds the page anew with a button already under the hand, and a
+        /// quick second press of the last one must not give up, sell or choose what nobody has read. Closing it is always heard.
+        /// </summary>
+        const float Unread = 0.35f;
+        float shown; bool fresh; // the moment is counted from the first picture after the page was made, however long that took
+        /// <summary>The open page takes an answer now.</summary>
+        public bool Listens { get { return page != null && !busy && !fresh && Time.unscaledTime >= shown + Unread; } }
         Transform speaker;
         /// <summary>Whoever is speaking with them just now, or null: the camera steps aside for these (FollowCamera).</summary>
         public Transform Speaker { get { return page != null || Time.unscaledTime < spokeUntil ? speaker : null; } }
@@ -138,6 +146,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; }
+            if (fresh) { fresh = false; shown = Time.unscaledTime; }
             if (!keeper.Living || !Engine.Folk) { if (land.Length > 0) { Empty(); land = ""; } busy = false; Hush(); return; }
             Engine.Answer();
             if (busy && Time.unscaledTime > busySince + 5f) busy = false; // the engine was changed for another under the question
@@ -297,16 +306,25 @@ namespace AscendantDao.Game
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
+            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
+            // At a counter there is nearly always a buyer who stands nearer than the seller: the one they face is the one they mean.
+            if (i >= 0 && crowd.people[i].act != Crowd.Act.Keep)
+            {
+                float met = Ahead(crowd.Where(i), you); int seller = crowd.Keeping(you, 2.2f);
+                if (seller >= 0 && Ahead(crowd.Where(seller), you) > Mathf.Max(0.7f, met)) i = seller; else if (look != null && Ahead(body.position, you) > Mathf.Max(0.7f, met)) i = -1;
+            }
             if (i >= 0 && crowd.Acting(i) == Crowd.Act.Keep && RoomThings.Stall(keeper, you)) i = -1; // the stall answers for whoever keeps it
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.Acting(i) == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
-            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
             if (look == null) return Room(you);
             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body, title = Doorway.Work(you, 6f, body, out _) }; return Quiet(keep) ? null : keep;
         }
 
         /// <summary>A piece of an ordinary room's furniture, when nobody is by.</summary>
         Thing Room(Vector3 you) { string id; Vector3 at; float yaw; if (!RoomThings.Beside(keeper, you, out id, out at, out yaw)) return null; Transform by; var t = new Thing { kind = "room", id = id, at = at, yaw = yaw, title = Doorway.Work(you, 4.5f, null, out by) }; t.body = by; return Quiet(t) ? null : t; }
+
+        /// <summary>How straight ahead of them a place lies: 1 before them, 0 at their side, -1 behind.</summary>
+        float Ahead(Vector3 at, Vector3 you) { var d = at - you; d.y = 0f; var f = walker.transform.forward; f.y = 0f; return Vector3.Dot(d.normalized, f.normalized); }
 
         static void Nearer(Person p, Vector3 you, ref Person who, ref float best)
         {
@@ -396,13 +414,13 @@ namespace AscendantDao.Game
         {
             string toast = S(v, "toast"), says = S(v, "says"); var p = v["page"]; bool more = !late && p != null && p.IsObject;
             // The engine could not do it (EngineHost.Tried has it in the log). It is said, and a page that is open stays, so that they can try something else or leave.
-            if (Wrong(v) && !more) { keeper.Hud.Toast(toast.Length > 0 ? toast : "That could not be done just now.", 5f); opened = Time.unscaledTime; return; }
+            if (Wrong(v) && !more) { keeper.Hud.Toast(toast.Length > 0 ? toast : "That could not be done just now.", 5f); shown = Time.unscaledTime; return; }
             // Somebody takes them along: the page goes, and what is said on the way is said there.
             var goes = v["goes"]; bool taken = t != null && goes != null && goes.IsObject; if (taken) more = false;
             if (toast.Length > 0 && !more && !taken) keeper.Hud.Toast(toast, Reading(toast));
             if (toast.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
             if (t == null) return; // found by walking up to it: whatever is open stays open
-            string held = t.Key == pageOf ? Held() : ""; if (page != null) { keeper.Hud.Close(); page = null; }
+            string held = !late && t.Key == pageOf ? Held() : ""; if (page != null && !late) { keeper.Hud.Close(); page = null; }
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
             if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
@@ -436,7 +454,7 @@ namespace AscendantDao.Game
         /// <summary>Long enough to be read twice over.</summary>
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); }
 
-        const float Unread = 0.35f; float opened; static readonly List<JsonValue> nothing = new List<JsonValue>();
+        static readonly List<JsonValue> nothing = new List<JsonValue>();
         static List<JsonValue> Items(JsonValue p, string list) { var v = p[list]; return v != null && v.IsArray ? v.Items : nothing; }
         static bool Wrong(JsonValue v) { var e = v["error"]; return e != null && (e.Kind == JsonKind.Bool ? e.Bool : e.Kind == JsonKind.String && e.AsString().Length > 0); }
         /// <summary>The button of the open page that has the focus, by its name, or "".</summary>
@@ -445,7 +463,7 @@ namespace AscendantDao.Game
         /// <summary>`held`: the button that had the focus on the page before this one. It keeps it if it is still there, so that who buys one thing after another stays on it.</summary>
         void Open(JsonValue p, Thing t, string came, string held)
         {
-            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; opened = Time.unscaledTime;
+            var hud = keeper.Hud; string sub = S(p, "sub"); if (t.title != null) sub = t.title + (sub.Length > 0 ? ". " + sub : ""); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key; fresh = true; Button same = null;
             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
             foreach (var l in Items(p, "text")) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
             foreach (var l in Items(p, "notes")) hud.Aside(sheet, l.AsString());
@@ -453,22 +471,23 @@ namespace AscendantDao.Game
             foreach (var b in Items(p, "buttons"))
             {
                 string id = S(b, "id"), under = S(b, "under"); if (id == "back") back = true; bool taste = id.StartsWith("give:");
-                var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can"); if (held.Length > 0 && id == held && go.interactable) go.Select();
+                var go = hud.Button(sheet, S(b, "label") + (taste && under.Length > 0 ? "   " + under : ""), () => Answer(t, id)); go.name = id; go.interactable = B(b, "can"); if (held.Length > 0 && id == held && go.interactable) same = go;
                 if (under.Length > 0 && !taste) hud.Aside(sheet, under);
             }
-            if (!back) { var leave = hud.Button(sheet, t.kind == "cast" || t.kind == "traveller" ? "Walk on" : "Close", () => { if (Time.unscaledTime < opened + Unread) return; page = null; hud.Close(); }); leave.name = "leave"; }
+            if (!back) { var leave = hud.Button(sheet, t.kind == "cast" || t.kind == "traveller" ? "Walk on" : "Close", () => { if (fresh || Time.unscaledTime < shown + Unread) return; page = null; hud.Close(); }); leave.name = "leave"; }
+            if (same != null) same.Select();
         }
 
         void Answer(Thing t, string button)
         {
             // The second of two quick presses was meant for the page before, and must not answer this one unread: that can give something up for good.
-            if (busy || Time.unscaledTime < opened + Unread) return;
+            if (!Listens) return;
             // Nobody is taken anywhere or sits down in a fight, and a fare must not be paid for it: so it is not asked at all.
             if ((t.kind == "spot" || t.kind == "room") && (button.StartsWith("work:", StringComparison.Ordinal) || button.StartsWith("do:", StringComparison.Ordinal)) && Hunts.Here != null && Hunts.Here.Threatened) { keeper.Hud.Toast("Not while something is after you."); return; }
-            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
             Engine.Reply(t.kind, t.id, button, v =>
             {
-                bool left = page == null; busy = false; if (v != null) Show(v, t, left); Errand.Soon(); if (v == null || page != null || v.Has("goes") || Wrong(v) || left && keeper.Hud.MenuOpen) return;
+                bool left = page == null || page != on; busy = false; if (v != null) Show(v, t, left); Errand.Soon(); if (v == null || page != null || v.Has("goes") || Wrong(v) || left && keeper.Hud.MenuOpen) return;
                 // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
                 if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes")); else if (B(v, "sits")) Acts.Sit(Seated(t));
                 // On a stool or a mat of an ordinary room the engine has them cultivating already, and says so.

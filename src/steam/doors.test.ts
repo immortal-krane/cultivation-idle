@@ -330,6 +330,7 @@ describe('the doors of the Steam world', () => {
   it('lets a disciple go only after asking, and shuts the gate behind them', () => {
     disciple(() => {});
     const leave = answer('elder', HEAD, 'leave').page!;
+    for (const cost of leavingCosts(state())) expect(leave.text.join(' ')).toContain(cost.replaceAll("'", '’'));
     expect(state().sect.id).toBe('azureCloud');
     const said = [...leave.text, ...leave.notes].join(' ');
     for (const cost of leavingCosts(state())) expect(said).toContain(cost.replaceAll("'", '’'));

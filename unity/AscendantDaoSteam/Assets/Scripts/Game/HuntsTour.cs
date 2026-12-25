@@ -135,6 +135,14 @@ namespace AscendantDao.Game
 
             // The heavy blow and an art, at whatever comes next.
             Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
+            // The sword asked for in the very moment of a blow: it comes once the flinch is over, with no second press.
+            if (w.Drawn) { yield return Until(() => !w.figure.Busy, 4f); yield return Tap(Key.Q, 0f); yield return Until(() => !w.Drawn && !w.figure.Busy, 5f); }
+            if (w.Drawn) Say(false, "(new) the sword can be put away after a fight");
+            else
+            {
+                var key = h.Says ? Key.E : Key.Q; w.figure.Once("Flinch", 0.06f); yield return null; bool struck = w.figure.Busy && w.figure.TargetClip == "Flinch"; yield return Tap(key, 0f); bool early = w.Drawn; yield return Until(() => w.Drawn && !w.figure.Busy, 4f);
+                Say(struck && !early && w.Drawn, "(new) " + (key == Key.E ? "the use key" : "the sword key") + " pressed in a flinch draws the sword when it is over: flinching " + struck + ", drawn " + w.Drawn);
+            }
             // A newborn cultivator comes out of a long first fight nearly spent; the next one would only drive them off. Stand back
             // at the edge of the ground and let the vitality come back, as a hunter would, before the heavy blow.
             System.Func<float> hp = () => { var v = k.Engine.View?["hunt"]?["hp"]; return v != null ? Hunts.F(v, "part") : 1f; };

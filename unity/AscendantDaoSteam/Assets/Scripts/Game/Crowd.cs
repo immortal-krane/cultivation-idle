@@ -78,6 +78,18 @@ namespace AscendantDao.Game
             return best;
         }
 
+        /// <summary>Whoever stands behind a counter within reach, or -1: they are never the nearest while somebody is buying (Folk.cs).</summary>
+        public int Keeping(Vector3 at, float within)
+        {
+            int best = -1; float most = within * within;
+            foreach (var l in live)
+            {
+                if (people[l.id].act != Act.Keep || Moving(l.id)) continue;
+                var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < most) { most = d.sqrMagnitude; best = l.id; }
+            }
+            return best;
+        }
+
         /// <summary>Those to be seen inside their own house just now (Household.cs): they go out to work only when they have walked to its door.</summary>
         [NonSerialized] public readonly HashSet<int> kept = new HashSet<int>();
         /// <summary>It is time for somebody at home to set out.</summary>
@@ -611,6 +623,22 @@ namespace AscendantDao.Game
             return person.scale * Mathf.Lerp(lift[a], lift[(a + 1) % lift.Length], k - (int)k);
         }
 
+        /// <summary>The waiting mount in their way: round it, on the side where less of it is, or the other if a wall is there. `you`: how far ahead the cultivator is, who comes first if nearer.</summary>
+        static float RoundBeast(Vector3 at, Vector3 fwd, Vector3 right, float side, float aside, float you)
+        {
+            var beast = Mount.Here; if (beast == null || beast.Ridden) return aside;
+            var d = beast.transform.position - at; if (Mathf.Abs(d.y) > 1.5f || d.sqrMagnitude > 36f) return aside;
+            float ahead = Vector3.Dot(d, fwd), turned = Mathf.Abs(Vector3.Dot(beast.transform.forward, fwd)), across = Mathf.Abs(Vector3.Dot(beast.transform.forward, right));
+            float deep = 1.3f * turned + 0.9f * across, broad = 1.3f * across + 0.9f * turned + 0.35f; // it is 2.6 m long, and near 2 over the wings
+            if (ahead < -deep - 0.3f || ahead > deep + 3f || aside != 0f && you > 0f && you < ahead) return aside;
+            float lane = Vector3.Dot(d, right) + side; if (Mathf.Abs(lane) >= broad) return aside;
+            float one = lane > 0f ? lane - broad : lane + broad, other = lane > 0f ? lane + broad : lane - broad; var middle = at - right * side + Vector3.up;
+            if (Walled(middle, right, one)) { if (Walled(middle, right, other)) return aside; one = other; }
+            return one;
+        }
+
+        static bool Walled(Vector3 from, Vector3 right, float to) { RaycastHit hit; return Physics.Raycast(from, right * Mathf.Sign(to), out hit, Mathf.Abs(to) + 0.35f, Ways, QueryTriggerInteraction.Ignore) && (Mount.Here == null || !hit.transform.IsChildOf(Mount.Here.transform)); }
+
         void Walk(Live l, Person p, Transform t, Vector3 toMe, float near, float dt)
         {
             int i = l.id; bool working = way[i].stage == Stage.Work, quick = Hurried(i);
@@ -657,6 +685,7 @@ namespace AscendantDao.Game
                 float lane = Vector3.Dot(toMe, right) + l.side;
                 if (Mathf.Abs(lane) < room) aside = lane > 0 ? lane - room : lane + room;
             }
+            aside = RoundBeast(t.position, fwd, right, l.side, aside, Vector3.Dot(toMe, fwd));
             for (int k = 0; k < live.Count && !held; k++)
             {
                 var o = live[k]; if (o == l) continue;

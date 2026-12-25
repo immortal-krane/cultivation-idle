@@ -1,0 +1,14 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index 3ed675a..278ef94 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -164,6 +164,9 @@ namespace AscendantDao.Game
+                     { var off0 = Quaternion.Euler(0, side * 90f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.Value + off0, 225f + side * 90f); if (Flat(w.transform.position - p.Value).magnitude < 12f) break; }
+                     yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
+                     var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null) { Say(false, p.Key + " is not at their place in " + l + " (underfoot: " + f.Land_ + ")"); yield return Shot(p.Key); continue; }
++                    // Nothing within an arm of them, at the height of their body: Du Zhanhun stood between the legs of a fish rack.
++                    var about = Physics.OverlapCapsule(who.at + Vector3.up * 0.8f, who.at + Vector3.up * 1.5f, 0.6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore).Where(c => !(c is TerrainCollider) && !(c is CharacterController) && !c.transform.IsChildOf(who.go.transform)).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name).ToArray();
++                    if (p.Key == "duZhanhun") Say(about.Length == 0, "(new) duZhanhun stands clear" + (about.Length > 0 ? ", but no: " + string.Join(", ", about) : "")); else if (about.Length > 0) said.Add("LOOK " + p.Key + " stands close to " + string.Join(", ", about));
+                     RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
+                     // Up to them on their own feet, as a player would: Folk speaks only to somebody within 2.7 m, and the check used to stand 3.1 m off and hear nothing.
+                     yield return Up(() => who.at, 1.7f, 8f); float gap = Flat(who.at - w.transform.position).magnitude; string line = f.Line, word = "";

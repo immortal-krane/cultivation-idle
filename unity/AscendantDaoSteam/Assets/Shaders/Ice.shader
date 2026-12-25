@@ -45,6 +45,10 @@ Shader "AscendantDao/Ice"
                 }
                 return float2(sqrt(b) - sqrt(a), id);
             }
+            // What hangs down a face, "many" to the metre across it and "along" down it. Taken along east and along north, and mixed by which of them
+            // the face runs along. Never measured along the face itself: this far from the world's middle the least turn of it would slide
+            // the pattern by metres, and rule it with fine lines.
+            float Hung(float3 p, float2 part, float many, float along) { return SnowNoise(float2(p.x * many, p.y * along)) * part.x + SnowNoise(float2(p.z * many + 17.3, p.y * along)) * part.y; }
             half4 Frag(V i) : SV_Target
             {
                 float3 p = i.ws, n = normalize(i.n), view = GetWorldSpaceNormalizeViewDir(p); float away = distance(p, _WorldSpaceCameraPos);
@@ -55,10 +59,10 @@ Shader "AscendantDao/Ice"
                 float3 c = lerp(_Clear.rgb, _Pale.rgb, saturate(0.12 + broad * 0.5 + (large.y - 0.5) * 0.3 + (mid - 0.5) * 0.2));
                 c = lerp(c, float3(0.82, 0.92, 0.95), max(crack, hair));
                 // An icefall: curtains hanging down it, bright on their ridges and blue between.
-                float2 across = float2(dot(p.xz, normalize(float2(n.z, -n.x) + 1e-4)), p.y); float hang = SnowNoise(float2(across.x * 0.9, across.y * 0.06)) * 0.6 + SnowNoise(float2(across.x * 3.1, across.y * 0.16)) * 0.4;
+                float2 part = pow(abs(n.zx) + 1e-3, 4); part /= part.x + part.y; float hang = Hung(p, part, 0.9, 0.06) * 0.6 + Hung(p, part, 3.1, 0.16) * 0.4;
                 c = lerp(c, lerp(_Clear.rgb * 1.15, float3(0.78, 0.91, 0.95), smoothstep(0.3, 0.68, hang)), steep);
                 float drift = smoothstep(0.56, 0.72, broad * 0.65 + SnowNoise(p.xz * float2(0.11, 0.3)) * 0.35) * (1 - steep);
-                drift = max(drift, steep * smoothstep(0.62, 0.8, SnowNoise(float2(across.x * 0.3, across.y * 0.5)))); c = lerp(c, SnowWhite, drift * 0.9);
+                drift = max(drift, steep * smoothstep(0.62, 0.8, Hung(p, part, 0.3, 0.5))); c = lerp(c, SnowWhite, drift * 0.9);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p)); float gloss = 1 - drift;
                 float fresnel = pow(1 - saturate(dot(n, view)), 4) * 0.7 * gloss, glint = pow(saturate(dot(n, normalize(sun.direction + view))), 140) * gloss * sun.shadowAttenuation;
                 float3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation + SampleSH(n));

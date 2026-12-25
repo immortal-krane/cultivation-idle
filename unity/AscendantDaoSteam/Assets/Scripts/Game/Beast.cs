@@ -28,7 +28,7 @@ namespace AscendantDao.Game
         Material own;
         Animator bones;
         float turn, going, faded, seed, speed;
-        float alert = -1f, wind = -1f, lunge = -1f, hit = -1f, dying = -1f, windFor = 0.55f, graze, grazing;
+        float alert = -1f, wind = -1f, lunge = -1f, hit = -1f, dying = -1f, windFor = 0.55f, graze, grazing, low, lower;
 
         /// <summary>1 for a beast as big as a person, more for a heavier one: how much slower it goes about things.</summary>
         public float Weight { get { return Mathf.Sqrt(Mathf.Clamp(Mathf.Max(tall, deep * 0.6f) / 1.6f, 0.6f, 5f)); } }
@@ -60,6 +60,9 @@ namespace AscendantDao.Game
 
         /// <summary>How fast it goes, in metres a second, and whether its head is down to the grass.</summary>
         public void Travel(float metres, bool feeds) { speed = metres; grazing = feeds ? 1f : 0f; }
+
+        /// <summary>How far it lets itself down: 1 lies on the ground asleep, less is crouched to creep up on something, 0 stands. It gets up in less time than it takes to turn on somebody.</summary>
+        public void Low(float much) { lower = much; }
 
         /// <summary>It has seen you: it stands up to it, and people and great beasts roar.</summary>
         public void Alert() { alert = 0f; if (figure != null) figure.Once("Roar", 0.2f, 1.4f); }
@@ -94,7 +97,7 @@ namespace AscendantDao.Game
             if (lunge >= 0f && (lunge += dt) > 0.35f) lunge = -1f;
             if (hit >= 0f && (hit += dt) > 0.4f) { hit = -1f; hard = 0f; }
             if (dying >= 0f) { dying += dt; if (dying > 5f) faded = Mathf.Clamp01(faded + dt / 1.6f); }
-            going = Mathf.MoveTowards(going, Mathf.Clamp01(speed / 4f), dt * 2.5f); graze = Mathf.MoveTowards(graze, grazing, dt * 1.2f);
+            going = Mathf.MoveTowards(going, Mathf.Clamp01(speed / 4f), dt * 2.5f); graze = Mathf.MoveTowards(graze, grazing, dt * 1.2f); low = Mathf.MoveTowards(low, lower, dt * (lower < low ? 2.5f : 0.7f));
             float w = Weight; turn += dt * Rate(going) / w;
             if (figure != null) { Bones(w); body.localPosition = Gives(w); if (faded > 0f) body.localPosition = Vector3.down * (faded * tall * 0.35f); return; }
             if (own == null || !Seen) return;
@@ -130,6 +133,8 @@ namespace AscendantDao.Game
             high += rest * 0.012f * (1f - going);
             // Nose to the grass: the whole body tips a little, which is as near as a beast without a neck bone comes.
             pitch += graze * (8f + 3f * Mathf.Sin(seed * 3f + Time.time * 2.1f / w));
+            // Let down between its legs, which fold under it: they go into the ground, where nobody sees that they do not bend. A long body only flattens.
+            if (low > 0f) { float a = Mathf.SmoothStep(0f, 1f, low); if (plan == Plan.Legs) { up -= 0.26f * tall * a; roll += 5f * a * a; } else high *= 1f - 0.12f * a; high += rest * 0.012f * a; }
             if (alert >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(alert / 0.9f) * Mathf.PI); tip -= 13f * a; up += 0.05f * tall * a; }
             if (wind >= 0f) { back = BeastManner.Wind(Kind, Mathf.SmoothStep(0f, 1f, wind / windFor), tall, reach); tip += back.pitch; fore += back.fore; up += back.up; high *= back.high; }
             else if (left > 0f) { float a = Mathf.SmoothStep(0f, 1f, left); tip += back.pitch * a; fore += back.fore * a; up += back.up * a; high *= Mathf.Lerp(1f, back.high, a); }

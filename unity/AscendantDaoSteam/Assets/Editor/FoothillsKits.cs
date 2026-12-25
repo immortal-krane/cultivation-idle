@@ -112,7 +112,7 @@ namespace AscendantDao.EditorTools
             }
             Tally("kit district: buildings from the kits", kitPicks.Count);
             Doorsteps();
-            TowersWalledIn(); RailsClear();
+            TowersWalledIn(); RailsClear(); GateLandings();
             MarketDress();
             StreetDress();
             Gardens();

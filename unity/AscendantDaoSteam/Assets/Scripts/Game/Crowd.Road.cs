@@ -52,6 +52,8 @@ namespace AscendantDao.Game
         /// <summary>Road, In, There or Out.</summary>
         public string OnRoad(int i) { return shed[i].part.ToString(); }
         public bool OnBench(int i) { return refuge[i] >= 0 && spot[i] == Bench && shed[i].part == Part.There; }
+        /// <summary>For the check: at their own seat, sitting down, seated or getting up, and how high the shelter's floor is there. The bench is solid, so a ray from above would meet it and not the floor.</summary>
+        public bool AtSeat(int i, Vector3 at, out float floor) { int r = refuge[i]; floor = 0f; if (r < 0 || spot[i] != Bench || refuges[r].state != 2 || Flat(at - Under(refuges[r], Places[Bench])) > 0.5f) return false; floor = refuges[r].floor.y; return true; }
 
         /// <summary>Adds those who walk by the shelters to the land's people, after all the others: everybody keeps their number.</summary>
         void Wayfarers()

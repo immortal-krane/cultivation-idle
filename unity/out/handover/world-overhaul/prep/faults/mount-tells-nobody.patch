@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index 827f10d..4d562bb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -63,7 +63,7 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             if (Bench.Active || FindAnyObjectByType<CharacterCheck>() != null) { enabled = false; return; }
+-            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => Hud.Toast(words, 3f);
++            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => { if (Hud != null) Hud.Toast(words, 3f); }; // without a save there is no screen to say it on
+             Open();
+         }
+ 

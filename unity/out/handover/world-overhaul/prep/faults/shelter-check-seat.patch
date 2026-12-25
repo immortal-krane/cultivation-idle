@@ -1,0 +1,30 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Road.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Road.cs
+index d3ac694..eea7ef4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Road.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Road.cs
+@@ -52,6 +52,8 @@ namespace AscendantDao.Game
+         /// <summary>Road, In, There or Out.</summary>
+         public string OnRoad(int i) { return shed[i].part.ToString(); }
+         public bool OnBench(int i) { return refuge[i] >= 0 && spot[i] == Bench && shed[i].part == Part.There; }
++        /// <summary>For the check: at their own seat, sitting down, seated or getting up, and how high the shelter's floor is there. The bench is solid, so a ray from above would meet it and not the floor.</summary>
++        public bool AtSeat(int i, Vector3 at, out float floor) { int r = refuge[i]; floor = 0f; if (r < 0 || spot[i] != Bench || refuges[r].state != 2 || Flat(at - Under(refuges[r], Places[Bench])) > 0.5f) return false; floor = refuges[r].floor.y; return true; }
+ 
+         /// <summary>Adds those who walk by the shelters to the land's people, after all the others: everybody keeps their number.</summary>
+         void Wayfarers()
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ShelterTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ShelterTour.cs
+index b9157e6..7479879 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ShelterTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ShelterTour.cs
+@@ -43,8 +43,10 @@ namespace AscendantDao.Game
+                 var at = t.position; float dt = Mathf.Clamp(Time.deltaTime, 0.001f, 0.1f);
+                 if (known) { float by = Flat(at, was); if (by > 0.2f + 6f * dt) { jumps++; worst = "person " + i + " by " + by.ToString("0.0") + " m at " + SaveCheck.At(at); } if (Time.deltaTime < 0.1f && crowd.Runs(i)) fastest = Mathf.Max(fastest, by / dt); }
+                 last[i] = at;
+-                // On the ground, or on the shelter's floor: the ray starts under the roof.
+-                RaycastHit hit; if (Time.frameCount % 10 == i % 10 && Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !crowd.OnBench(i) && Mathf.Abs(hit.point.y - at.y) > 0.25f) { sunk++; worst = "person " + i + " " + (at.y - hit.point.y).ToString("0.00") + " m over the ground at " + SaveCheck.At(at); }
++                // On the ground, or on the shelter's floor: the ray starts under the roof. At the bench the floor's own height counts, for somebody getting up is still inside the solid seat.
++                if (Time.frameCount % 10 != i % 10) continue; RaycastHit hit; float ground; bool seat = crowd.AtSeat(i, at, out ground);
++                if (!seat) { if (!Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue; ground = hit.point.y; }
++                if (Mathf.Abs(ground - at.y) > 0.25f) { sunk++; worst = "person " + i + " " + (at.y - ground).ToString("0.00") + " m over the " + (seat ? "floor by the bench" : "ground") + " at " + SaveCheck.At(at); }
+             }
+         }
+         void Watch() { last.Clear(); frames.Clear(); jumps = gone = sunk = 0; fastest = 0f; worst = ""; watching = true; }

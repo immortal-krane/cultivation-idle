@@ -1,0 +1,36 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Curtain.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Curtain.cs
+index 58af112..5ed0ef7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Curtain.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Curtain.cs
+@@ -9,6 +9,9 @@ namespace AscendantDao.Game
+     {
+         static CanvasGroup cloth; static int hand;
+ 
++        /// <summary>The picture goes dark or is dark: they are being taken somewhere, and the use key does nothing (Rig). Over as soon as it comes back.</summary>
++        public static bool Closing { get; private set; }
++
+         static CanvasGroup Cloth()
+         {
+             if (cloth != null) return cloth;
+@@ -22,7 +25,7 @@ namespace AscendantDao.Game
+ 
+         public static IEnumerator Draw(float to, float seconds)
+         {
+-            var c = Cloth(); int mine = ++hand;
++            var c = Cloth(); int mine = ++hand; Closing = to > 0.5f;
+             while (mine == hand && !Mathf.Approximately(c.alpha, to)) { c.alpha = Mathf.MoveTowards(c.alpha, to, Time.unscaledDeltaTime / seconds); yield return null; }
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index f4ad5fb..ab30a04 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -251,7 +251,7 @@ namespace AscendantDao.Game
+                     firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
+                 }
+             }
+-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
++            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Curtain.Closing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+             if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
+                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
+             {

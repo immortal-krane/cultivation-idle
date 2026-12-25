@@ -98,12 +98,15 @@ namespace AscendantDao.Game
             return s.x > 0.5f || s.z > 0.5f;
         }
 
+        /// <summary>What the hand asks of the view in this picture. A mouse says how far it has come since the last; a stick how far over it is held, which is worth more the longer the picture took: as much as ever at 60 a second.</summary>
+        public static Vector2 Held(Vector2 read, bool stick, float seconds) { return stick ? read * (60f * Mathf.Min(seconds, 0.05f)) : read; }
+
         void LateUpdate()
         {
             if (target == null) return;
             if (controls != null && controls.World.enabled && !handsOff)
             {
-                var hand = controls.Look.ReadValue<Vector2>(); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
+                var by = controls.Look.activeControl; var hand = Held(controls.Look.ReadValue<Vector2>(), by != null && by.device is UnityEngine.InputSystem.Gamepad, Time.unscaledDeltaTime); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - (Flute.Out ? 0f : controls.ZoomHold.ReadValue<float>()) * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
@@ -113,7 +116,7 @@ namespace AscendantDao.Game
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
-            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt);
+            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Mathf.Min(Stoop(focus, dist, tilt), Mathf.Max(0f, tilt - Lowest)); // what is left of a stoop never adds to a view that has come down by itself
             if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
             var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
@@ -123,6 +126,52 @@ namespace AscendantDao.Game
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
             Window(); DoorLeaves.Tick(transform.position, target.position);
+        }
+
+        // ------------------------------------------------------------ through a low door
+
+        /// <summary>Nearer than this the cultivator fills the picture, and a little nearer still they are not drawn.</summary>
+        const float TooNear = 1.3f, Lowest = -16f;
+        float low, lowTo, lowAgain, lowLook; Vector3 stoodAt; bool askedStoop, upright;
+        /// <summary>How far the view has come down to look in through a door, degrees (for the checks).</summary>
+        public float Stooped { get { return low; } }
+
+        /// <summary>
+        /// Looking down over the shoulder, the view meets the lintel of a low door, or a tent's own roof, while they go through under
+        /// it: it was pushed up against them, and they were not drawn. By a door and in a house it comes down as far as it must to
+        /// look through the opening, and a step before they are there. Where that does not help it stays as it was. `-upright` leaves it
+        /// out, for the check.
+        /// </summary>
+        float Stoop(Vector3 focus, float dist, float tilt)
+        {
+            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); }
+            float dt = Time.deltaTime; if (upright || dt <= 0f) return low;
+            if (Time.time >= lowLook)
+            {
+                float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
+                var on = (target.position - stoodAt) / since; stoodAt = target.position; on.y = 0f; on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
+                float want = 0f;
+                if ((flier == null || !flier.Flying) && Doorway.By(target.position))
+                {
+                    float best = Least(focus, on, tilt, dist), first = best;
+                    for (float t = tilt - 4f; best < TooNear; t -= 4f)
+                    {
+                        t = Mathf.Max(t, Lowest); float free = Least(focus, on, t, dist); if (free > best + 0.05f) { best = free; want = tilt - t; }
+                        if (t <= Lowest) break;
+                    }
+                    if (best < TooNear && best < first + 0.4f) want = 0f; // a wall at their back: no tilt helps
+                }
+                if (want >= lowTo) { lowTo = want; lowAgain = Time.time + 0.25f; } else if (Time.time >= lowAgain) lowTo = want;
+            }
+            low = lowTo > low ? Mathf.MoveTowards(low, lowTo, 70f * dt) : Mathf.Lerp(low, lowTo, 1f - Mathf.Exp(-3f * dt)); if (low < 0.01f && lowTo <= 0f) low = 0f;
+            return low;
+        }
+
+        /// <summary>The room for the view at that tilt, here and where they will be in a moment, whichever is less.</summary>
+        float Least(Vector3 focus, Vector3 on, float tilt, float dist)
+        {
+            var back = Quaternion.Euler(tilt, yaw, 0) * Vector3.back; float free = Clear(focus, back, dist, target);
+            return on == Vector3.zero || free < TooNear ? free : Mathf.Min(free, Clear(focus + on, back, dist, target));
         }
 
         // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
@@ -255,8 +304,8 @@ namespace AscendantDao.Game
         {
             if (on == hidden) return;
             hidden = on;
-            target.GetComponentsInChildren(true, skins);
-            foreach (var r in skins) r.forceRenderingOff = on;
+            if (on) target.GetComponentsInChildren(true, skins); // shown again are those that were hidden: a mount they have left since is no longer under them
+            foreach (var r in skins) if (r != null) r.forceRenderingOff = on;
         }
     }
 }

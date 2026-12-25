@@ -1,5 +1,12 @@
 # Session handover
 
+## Part C1 (2026-12-24, session lands-13-16, Claude Opus 5.6): how one moves. Packed; CHECKS NOT FINISHED, not pushed, not deployed
+Walking and camera, flying, the called mount, shelters in a storm, ore in the rock, the thin sword, far water. Pack of 14:29 in `unity/Builds/World`; the last good one before it is `World-b3b`. Checks so far: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape.
+**Do not apply again**: `5-walking-and-camera`, `6-flying`, `7-mount-called`, `living-world/5-shelter-from-the-storm`, the third ore draft, `cavern-time`, `blade-bare`, `land-mends` 6. The mend to the waiting mount's tail (`cff68223`) is in no patch file; it is measured for the 1.7 m mount, so measure again for a bigger or another one.
+**What is in main but not in this pack**: the doors (`steam-doors`, merged as `f2b8c1a6` right on top of C1's last commit `02123928`). From now on a pack from main has them, and needs `node unity/tools/sync-shared.mjs --fresh` first. So C1 cannot simply be packed again from main. **C1 is pushed only up to `02123928`**; the doors stay local until a pack with them is checked, unless the coordinator says otherwise.
+**How to go on**: `unity/out/overhaul/c1/beside.sh` plays the checks that are left, one at a time, and never while Fortnite is open (it stops our own game and plays that check again later). Frame times come last, in quiet, after the coordinator's word: C1 against `World-b3b`, by turns, the first run thrown away.
+**Next**: C2, by `prep/C2-LIST.md`.
+
 ## Parts B3b and B3c (2026-12-24, session lands-13-16, Claude Opus 5.6): the last lands and their insides, packed and checked. All 16 lands are done
 Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again for its far mountain. Pack of 08:54, kept as `unity/Builds/World-b3b`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. **Not deployed.**
 **The pack is not quite the code:** it still holds two drafts taken out again after it (`b1cd430f` the ore set into the rock, `3ca0fd80` the ink beside the sword's edge). So run caves (`-savecheck under -shots`) once on the next pack.

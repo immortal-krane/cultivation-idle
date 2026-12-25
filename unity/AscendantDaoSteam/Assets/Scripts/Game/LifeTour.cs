@@ -78,6 +78,26 @@ namespace AscendantDao.Game
         /// <summary>Cut after cut, so the danger never lets up.</summary>
         IEnumerator Cuts() { while (cutting) { yield return Cut(); yield return new WaitForSeconds(0.4f); } }
 
+        /// <summary>The mount left standing on somebody's way, well off from the cultivator so that it does not step out of it by itself: they go round it.</summary>
+        IEnumerator Beast()
+        {
+            var m = k.rig.mount; if (m == null) { said.Add("LOOK no mount here, so nobody had to go round one"); yield break; } var was = m.transform.position; var faced = m.transform.rotation; int tried = 0, through = 0; float least = 99f;
+            for (int i = 0; i < crowd.people.Length && tried < 3; i++)
+            {
+                var p = crowd.people[i]; if (p.act != Crowd.Act.Walk || p.path.Length < 12 || crowd.Shown(i) == null || crowd.Doing(i) != "Work") continue;
+                var at = crowd.Shown(i).position; int leg = 0; for (int n = 1; n < p.path.Length; n++) if ((p.path[n] - at).sqrMagnitude < (p.path[leg] - at).sqrMagnitude) leg = n;
+                Vector3 a = p.path[(leg + 3) % p.path.Length], b = p.path[(leg + 4) % p.path.Length], on = b - a; on.y = 0f; if (Flat(a, w.transform.position) < 7f || Flat(a, at) < 3.5f || on.sqrMagnitude < 0.5f) continue;
+                m.transform.SetPositionAndRotation(a, Quaternion.LookRotation(on)); yield return null; if (Flat(m.transform.position, a) > 0.3f) continue; float end = Time.time + 20f, close = 99f; bool past = false;
+                while (Time.time < end && !past && crowd.Shown(i) != null)
+                {
+                    var d = crowd.Shown(i).position - m.transform.position; d.y = 0f; float along = Vector3.Dot(d, m.transform.forward), beside = Mathf.Abs(Vector3.Dot(d, m.transform.right)); if (Mathf.Abs(along) < 1.2f) close = Mathf.Min(close, beside); past = along > 1.6f; yield return null;
+                }
+                if (!past) continue; tried++; if (close < 0.6f) through++; least = Mathf.Min(least, close);
+            }
+            m.transform.SetPositionAndRotation(was, faced);
+            if (tried == 0) said.Add("LOOK nobody walked past the mount, so that was not tried"); else Say(through == 0, "(new) " + tried + " walked past the waiting mount, " + through + " through it; the nearest passed " + least.ToString("0.0") + " m from its middle line");
+        }
+
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
@@ -101,6 +121,8 @@ namespace AscendantDao.Game
             yield return new WaitForSeconds(8f); k.rig.follow.yaw = Quaternion.LookRotation(Vector3.ProjectOnPlane(spot - w.transform.position, Vector3.up)).eulerAngles.y; yield return new WaitForSeconds(1f);
             said.Add("LOOK standing at " + SaveCheck.At(w.transform.position) + " among " + most + " who would go home, " + crowd.LiveCount + " drawn");
             Watch(); yield return new WaitForSeconds(5f); watching = false; float quiet = Median(), quietWorst = Slowest(); yield return Shot("1-before");
+
+            yield return Beast();
 
             // A sword drawn: heads turn, and that is all.
             if (w.Drawn) { w.ToggleSword(); yield return Until(() => !w.Drawn && !w.figure.Busy, 5f); }

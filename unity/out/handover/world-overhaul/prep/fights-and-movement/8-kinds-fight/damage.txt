@@ -1,0 +1,119 @@
+one alone, against somebody who stands and takes it
+kind                        way                         blows/min  now  then  damage/min  now  then  change  in blade's reach now, then  or one step in
+spiritRabbit                quick                           22.6      22.8         91         91     0.6%    100%   100%   100%
+greyWolf                    circle                          24.5      24.5        196        196     0.0%    100%   100%   100%
+greenSerpent                quick                           26.7      26.9        320        322     0.7%    100%   100%   100%
+ironbackBoar                charge                          21.1      21.2        421        424     0.6%    100%    20%   100%
+rogueCultivator             duel                            24.5      24.5        686        686     0.0%    100%   100%   100%
+moonshadowWolfKing          circle                          22.6      22.6      1,042      1,042     0.0%    100%   100%   100%
+marshToad                   snap                            22.6      22.8        679        684     0.6%    100%     0%   100%
+blackwindPython             quick                           21.1      21.2        842        847     0.6%    100%   100%   100%
+corpseSpider                circle                          24.5      24.5      1,714      1,714     0.0%    100%   100%   100%
+bloodMoonDisciple           duel                            26.7      26.7      2,267      2,267     0.0%    100%   100%   100%
+blackwaterCrocKing          snap                            19.7      19.8      2,361      2,374     0.5%    100%     0%   100%
+emberScorpion               snap                            24.5      24.7      2,327      2,342     0.7%    100%     0%   100%
+flameWisp                   pass                            29.3      29.8      3,512      3,571     1.7%    100%    25%   100%
+scorchGolem                 heavy                           18.5      18.6      2,400      2,412     0.5%    100%   100%   100%
+ashenCultivator             duel                            25.5      25.5      4,340      4,340     0.0%    100%   100%   100%
+salamanderKing              snap                            21.1      21.2      6,316      6,353     0.6%    100%     0%   100%
+frostWolf                   circle                          26.7      26.7      4,000      4,000     0.0%    100%   100%   100%
+thunderEagle                swoop                           26.7      27.1      6,933      7,042     1.6%    100%    23%   100%
+iceWraith                   pass                            24.5      24.8      6,857      6,954     1.4%    100%    22%   100%
+yetiElder                   heavy                           19.7      19.8      6,492      6,527     0.5%    100%   100%   100%
+frostWyrm                   snap                            19.7      19.8     10,230     10,286     0.5%    100%     0%   100%
+tideSerpent                 quick                           22.6      22.8      8,151      8,203     0.6%    100%   100%   100%
+demonicElder                duel                            24.5      24.5     12,735     12,735     0.0%    100%   100%   100%
+abyssalLeviathan            snap                            18.5      18.6     64,431     64,763     0.5%    100%     0%   100%
+wailingGhost                pass                            24.5      24.8        784        795     1.4%    100%    22%   100%
+soulMoth                    swoop                           29.3      29.8      1,171      1,191     1.7%    100%    21%   100%
+hollowArmor                 heavy                           19.7      19.8      1,574      1,582     0.5%    100%   100%   100%
+ghostKing                   pass                            22.6      22.9      2,943      2,982     1.3%     99%    99%   100%
+venomFrog                   snap                            25.5      25.7      2,298      2,314     0.7%    100%     0%   100%
+guCentipede                 quick                           26.7      26.9      2,933      2,955     0.7%    100%   100%   100%
+jungleShaman                duel                            24.5      24.5      3,673      3,673     0.0%    100%   100%   100%
+venomMother                 snap                            21.1      21.2      5,895      5,929     0.6%    100%     0%   100%
+revenantSoldier             heavy                           22.6      22.8      9,057      9,114     0.6%    100%   100%   100%
+godbloodWraith              pass                            24.5      24.8     11,265     11,425     1.4%    100%   100%   100%
+fallenGeneral               heavy                           19.7      19.8     53,941     54,237     0.5%    100%   100%   100%
+godCorpse                   heavy                           17.4      17.5     82,383     82,783     0.5%    100%   100%   100%
+paddyCrab                   circle                          22.6      22.6         91         91     0.0%    100%   100%   100%
+willowGoose                 circle                          24.5      24.5        220        220     0.0%    100%   100%   100%
+waterBuffalo                charge                          26.7      26.9        267        269     0.9%    100%    47%   100%
+walkingScarecrow            heavy                           21.1      21.2        463        466     0.6%    100%   100%   100%
+goldenCarpKing              snap                            22.6      22.8      1,042      1,048     0.6%    100%     0%   100%
+dustJackal                  circle                          22.6      22.6        725        725     0.0%    100%   100%   100%
+roadBandit                  duel                            24.5      24.5        661        661     0.0%    100%   100%   100%
+sandViper                   quick                           21.1      21.2        926        932     0.6%    100%   100%   100%
+counterfeitImmortal         duel                            24.5      24.5      1,886      1,886     0.0%    100%   100%   100%
+banditCaptain               duel                            26.7      26.7      2,267      2,267     0.0%    100%   100%   100%
+tollKing                    heavy                           19.7      19.8      2,361      2,374     0.5%     99%    99%    99%
+stonehornRam                charge                          24.5      24.7      2,204      2,222     0.8%    100%    48%   100%
+ruinSentinel                heavy                           18.5      18.6      2,400      2,412     0.5%    100%   100%   100%
+highlandVulture             swoop                           26.7      27.1      4,400      4,469     1.6%    100%    20%   100%
+unquietDisciple             duel                            25.5      25.5      4,570      4,570     0.0%    100%   100%   100%
+brokenSwordPatriarch        duel                            21.1      21.1      6,316      6,316     0.0%     99%    99%    99%
+glassScorpion               snap                            24.5      24.7      2,449      2,466     0.7%    100%     0%   100%
+mirageFox                   circle                          29.3      29.3      3,688      3,688     0.0%    100%   100%   100%
+duneWurm                    snap                            18.5      18.6      2,160      2,171     0.5%    100%     0%   100%
+tombGuardian                heavy                           25.5      25.9      3,906      3,963     1.4%    100%   100%   100%
+sandQueen                   duel                            21.1      21.1      5,895      5,895     0.0%     99%    99%    99%
+coralCrab                   circle                          26.7      26.7      5,893      5,893     0.0%    100%   100%   100%
+reefShark                   charge                          22.6      22.8      8,558      8,618     0.7%    100%    14%    99%
+pearlDiver                  duel                            24.5      24.5      6,857      6,857     0.0%    100%   100%   100%
+islePirate                  duel                            24.5      24.5     13,371     13,371     0.0%    100%   100%   100%
+isleTurtle                  snap                            19.7      19.8     10,230     10,286     0.5%    100%     0%   100%
+fenLight                    pass                            24.5      24.8      7,543      7,649     1.4%    100%    21%   100%
+mireLeech                   quick                           22.6      22.8      8,558      8,613     0.6%    100%   100%   100%
+bogCorpse                   heavy                           22.6      22.8      9,057      9,114     0.6%    100%   100%   100%
+paleBride                   duel                            24.5      24.5     11,265     11,265     0.0%    100%   100%   100%
+lanternKeeper               duel                            21.1      21.1      6,316      6,316     0.0%     99%    99%    99%
+cloudCrane                  swoop                           24.5      24.8     33,698     34,185     1.4%    100%    19%   100%
+snowLeopard                 circle                          24.5      24.5     32,229     32,229     0.0%    100%   100%   100%
+failedAscendant             duel                            24.5      24.5     32,229     32,229     0.0%    100%   100%   100%
+cliffApe                    heavy                           24.5      24.7     29,314     29,515     0.7%    100%   100%   100%
+stairGatekeeper             heavy                           19.7      19.8     53,941     54,237     0.5%     99%    99%    99%
+ancientTusker               charge                          24.5      24.7     29,314     29,546     0.8%    100%    47%    88%
+canopyWeaver                circle                          24.5      24.5     30,759     30,759     0.0%    100%   100%   100%
+shadowTiger                 circle                          24.5      24.5     33,698     33,698     0.0%    100%   100%   100%
+walkingElder                heavy                           24.5      24.7     26,376     26,556     0.7%    100%   100%   100%
+whiteStag                   charge                          18.5      18.6     64,431     64,803     0.6%    100%    19%   100%
+terror_azureFoothills       circle, every third charge      22.6      22.7      1,562      1,566     0.2%    100%    66%    98%
+terror_willowmere           snap, every third heavy         22.6      22.8      1,562      1,571     0.6%    100%    99%   100%
+terror_blackwindMarsh       snap, every third charge        19.7      19.8      3,541      3,560     0.5%    100%    68%    96%
+terror_redDust              heavy, every third quick        19.7      19.8      3,541      3,560     0.5%     99%    99%    99%
+terror_emberWastes          snap, every third heavy         21.1      21.2      9,474      9,525     0.5%    100%    99%   100%
+terror_frostpeak            snap, every third heavy         19.7      19.8     15,344     15,421     0.5%    100%    99%   100%
+terror_kunlun               duel, every third charge        21.1      21.1      9,474      9,487     0.1%     99%    67%    99%
+terror_mirageSands          duel, every third pass          21.1      21.1      8,842      8,856     0.2%     99%    99%    99%
+terror_leviathanCoast       snap, every third heavy         18.5      18.5     96,646     97,095     0.5%    100%    99%   100%
+terror_soulValley           pass, every third heavy         22.6      22.9      4,415      4,463     1.1%    100%    99%   100%
+terror_venomJungle          snap, every third quick         21.1      21.2      8,842      8,890     0.5%    100%    99%   100%
+terror_thousandIsles        snap, every third heavy         19.7      19.8     15,344     15,421     0.5%    100%    99%   100%
+terror_ghostlightFens       duel, every third pass          21.1      21.1      9,474      9,489     0.2%     99%    99%    99%
+terror_fallenBattlefield    heavy, every third charge       19.7      19.8     80,911     81,356     0.5%    100%    73%   100%
+terror_cloudpiercer         heavy, every third charge       19.7      19.8     80,911     81,356     0.5%    100%    73%   100%
+terror_southernWilds        charge, every third heavy       18.5      18.6     96,646     97,204     0.6%    100%    46%   100%
+
+four together, as a ground has them (the ground's first kind four times, and a mix)
+the furthest from today 1.6% at weepingHollow; at most 2 drew back at once
+
+time left over after getting out, seconds: seen after 0.25, then out of the shape at a walk (2.4 m/s) or a run (6.2 m/s); the broadest beast of each way, and the narrowest
+plain    drawn back 0.55 s   at a walk -0.01   at a run  0.18   narrowest: at a walk -0.01
+charge   drawn back 0.65 s   at a walk  0.03   at a run  0.36   narrowest: at a walk  0.18
+circle   drawn back 0.55 s   at a walk -0.01   at a run  0.18   narrowest: at a walk -0.01
+quick    drawn back 0.42 s   at a walk  0.02   at a run  0.11   narrowest: at a walk  0.02
+snap     drawn back 0.70 s   at a walk -0.09   at a run  0.24   narrowest: at a walk  0.04
+heavy    drawn back 0.85 s   at a walk  0.04   at a run  0.38   narrowest: at a walk  0.04
+pass     drawn back 0.65 s   at a walk -0.02   at a run  0.29   narrowest: at a walk  0.12
+swoop    drawn back 0.60 s   at a walk  0.02   at a run  0.29   narrowest: at a walk  0.07
+duel     drawn back 0.55 s   at a walk -0.01   at a run  0.18   narrowest: at a walk -0.01
+
+PASS one alone takes as much in a minute as today: furthest off 1.7% (soulMoth)
+PASS so do four together: furthest off 1.6% (weepingHollow)
+PASS every way can be run out of, with 0.1 s to spare or more: least 0.11
+PASS none is out of reach of a blade with its step in (3.5 m) for more than 15% of the time: ancientTusker 12%
+PASS every kind that lives in the 16 lands is in the table: 93
+PASS one who stands close still meets about half or more of the blows that should come along a line: least 50% of those due (waterBuffalo)
+PASS (new) the kinds fight in different ways: 8
+PASS (new) no more than two of a herd draw back at once: 2
+PASS
