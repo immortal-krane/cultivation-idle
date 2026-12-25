@@ -83,6 +83,35 @@ namespace AscendantDao.Game
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
 
+        /// <summary>Wait for a terror, looking at its place; after 25 s, looking away from it. Where there is no way in for it, it comes only behind their back (Herd.King).</summary>
+        internal static IEnumerator Await(SaveKeeper k, Func<bool> there, float seconds)
+        {
+            float began = Time.realtimeSinceStartup; bool turned = false;
+            while (!there() && Time.realtimeSinceStartup - began < seconds) { if (!turned && Time.realtimeSinceStartup - began > 25f) { turned = true; k.rig.follow.yaw += 180f; } yield return null; }
+        }
+
+        /// <summary>Whether any of a body, or of its shadow, is in the picture: by points all through what is drawn, not by those the game itself asked (Herd.Glimpsed). What is in it, or null.</summary>
+        static string InPicture(Beast b)
+        {
+            var cam = Camera.main; if (cam == null) return null; int solid = FollowCamera.Solid & ~(1 << 2); var day = FindAnyObjectByType<DayLight>(); var light = day != null ? day.sun : null;
+            bool shines = light != null && light.isActiveAndEnabled && light.intensity >= 0.02f && light.shadowStrength >= 0.02f;
+            Func<Vector3, bool> seen = p => { var v = cam.WorldToViewportPoint(p); return v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && !Physics.Linecast(cam.transform.position, p, solid, QueryTriggerInteraction.Ignore); };
+            foreach (var r in b.GetComponentsInChildren<Renderer>())
+            {
+                var skin = r as SkinnedMeshRenderer; if (!r.enabled || skin == null && !(r is MeshRenderer)) continue;
+                var box = r.localBounds; var turn = skin != null && skin.rootBone != null ? skin.rootBone.localToWorldMatrix : r.localToWorldMatrix; // a skin's box is its root bone's
+                int up = 0; for (int i = 1; i < 3; i++) if (Mathf.Abs(((Vector3)turn.GetColumn(i)).normalized.y) > Mathf.Abs(((Vector3)turn.GetColumn(up)).normalized.y)) up = i; // which of the box's own ways stands upright: a bone may lie on its side
+                for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) for (int l = 0; l < 5; l++)
+                {
+                    float x = i * 0.5f - 1f, z = l * 0.5f - 1f; if (x * x + z * z > 1.001f) continue; // the box's corners are empty: no body fills them
+                    var at = Vector3.zero; at[up] = j - 1f; at[(up + 1) % 3] = x; at[(up + 2) % 3] = z; var p = turn.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, at));
+                    if (seen(p)) return r.name; RaycastHit hit;
+                    if (shines && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off && Physics.Raycast(p, light.transform.forward, out hit, 200f, solid, QueryTriggerInteraction.Ignore) && seen(hit.point + hit.normal * 0.1f)) return "the shadow of " + r.name;
+                }
+            }
+            return null;
+        }
+
         /// <summary>Somewhere near a place one can stand: the ground itself, a step to each side if it is taken.</summary>
         static Vector3 Beside(Vector3 at, Vector3 from, float far) { var d = Flat(from - at); if (d.sqrMagnitude < 1f) d = Vector3.forward; return at + d.normalized * far; }
 
@@ -293,10 +322,17 @@ namespace AscendantDao.Game
             // On their feet at the lair, it wakes; and its terror, never seen to appear, walks home.
             foreach (var off in new[] { -fwd, fwd, Quaternion.Euler(0, 90f, 0) * fwd, Quaternion.Euler(0, -90f, 0) * fwd })
             { yield return Put(den.stand + off * 14f, Yaw(-off)); float d = Flat(w.transform.position - den.stand).magnitude; if (d > 8f && d < 19.5f) break; }
-            Quarry terror = null; float till = now() + 45f;
-            while (terror == null && now() < till) { if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); yield return null; }
+            // Looked at for 25 s, then with their back to it: read in the very frame it comes, before the picture moves on. -noroad: as if it had no way in, so that this can be tried at any lair.
+            Quarry terror = null; float till = now() + 60f, turn = now() + 25f; bool turned = false, placed = false; string shown = null;
+            while (terror == null && now() < till)
+            {
+                if (!turned && now() > turn) { turned = true; k.rig.follow.yaw += 180f; }
+                if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); if (terror != null) { placed = terror.mode != Quarry.Mode.Home; shown = InPicture(terror.beast); break; } yield return null;
+            }
+            if (placed) Say(shown == null, "(new) " + terror.breed.name + " is at its place, " + Flat(terror.At - w.transform.position).magnitude.ToString("0") + " m from them, and when it came " + (shown == null ? "nothing of it or its shadow was in the picture" : shown + " was in the picture"));
+            if (terror != null && Route.Flag("-noroad")) { if (!placed) Say(false, "(new) with no way in, it came on its feet all the same"); else if (turned) Say(true, "(new) with no way in, it came once their back was to its place"); else said.Add("LOOK with no way in, it came before they turned their back: something hides its place from where they stood"); }
             Say(h.Herd != null, "on their feet " + Flat(w.transform.position - den.stand).magnitude.ToString("0") + " m from the lair, it wakes");
-            if (terror == null) { Done(file, "FAIL no terror came to the lair in 45 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield break; }
+            if (terror == null) { Done(file, "FAIL no terror came to the lair in 60 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "") + (h.Herd != null ? "; " + h.Herd.Sought : "")); yield break; }
             var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); }; StartCoroutine(WatchRings(terror));
             {
                 bool home = terror.mode == Quarry.Mode.Home; float first = Flat(terror.At - den.stand).magnitude, you = Flat(terror.At - w.transform.position).magnitude, jump = 0f, walked = 0f, next = 0f, t0 = now(); var last = terror.At; int n = 0;
@@ -408,7 +444,7 @@ namespace AscendantDao.Game
             if (near != null) yield return Until(() => hunter() != null, 60f); var one = near != null ? hunter() : null; if (near == null) said.Add("LOOK only the terror here: the hunter on a block is the Foothills' own check"); else if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
             var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
             yield return Put(den.stand - Quaternion.Euler(0, den.yaw, 0) * Vector3.forward * 14f, den.yaw); System.Func<Quarry> terror = () => h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.mode != Quarry.Mode.Home);
-            yield return Until(() => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
+            yield return Await(k, () => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
             Done(file, null);
         }
 
@@ -472,7 +508,7 @@ namespace AscendantDao.Game
             yield return Put(gate, gateYaw); yield return Until(() => h.Herd == null, 20f); Say(h.Herd == null, "nothing hunts them while the bodies are looked at"); yield return Kinds(lands, windup);
             // Against the terror, which stands over two hundred blows: the terraces' beasts fall to this cultivator in one or two, and too few followed on each other to judge by.
             if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
-            yield return Put(den.stand + Quaternion.Euler(0, den.yaw, 0) * Vector3.back * 14f, den.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Any(q => q.breed.king && q.Alive && q.mode != Quarry.Mode.Home), 60f);
+            yield return Put(den.stand + Quaternion.Euler(0, den.yaw, 0) * Vector3.back * 14f, den.yaw); yield return Await(k, () => h.Herd != null && h.Herd.all.Any(q => q.breed.king && q.Alive && q.mode != Quarry.Mode.Home), 60f);
             if (h.Herd == null || !h.Herd.all.Any(q => q.breed.king)) { Done(file, "FAIL the terror did not come"); yield break; }
 
             var bare = new List<float>(); var felt = new List<float>(); float stood = 0f, stop = 0f, push = 0f; int bites = h.Bites;

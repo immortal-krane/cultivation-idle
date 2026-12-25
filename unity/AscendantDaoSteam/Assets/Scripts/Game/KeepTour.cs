@@ -104,8 +104,8 @@ namespace AscendantDao.Game
                 Say(h.Herd == null || !h.Herd.all.Exists(q => q.breed.king), "it does not come back" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break;
             }
 
-            yield return Until(() => Terror() != null && Terror().mode != Quarry.Mode.Home, 120f); var terror = Terror();
-            if (terror == null) { Say(false, "no terror at its lair in two minutes" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break; }
+            yield return HuntsTour.Await(k, () => Terror() != null && Terror().mode != Quarry.Mode.Home, 120f); var terror = Terror();
+            if (terror == null) { Say(false, "no terror at its lair in two minutes" + (h.Refused.Length > 0 ? ": " + h.Refused : "") + (h.Herd != null ? "; " + h.Herd.Sought : "")); yield return Close(false); yield break; }
             if (step == "again")
             {
                 Say(h.DrivenOff == 0, "and nobody was driven off by the closing");
