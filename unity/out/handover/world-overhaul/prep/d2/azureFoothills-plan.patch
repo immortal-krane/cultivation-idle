@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
-index cb9e6ad..b1e63ca 100644
+index cb9e6ad..e19eff9 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
-@@ -1,6 +1,150 @@
+@@ -1,6 +1,153 @@
  {
    "land": "azureFoothills",
    "spots": ["all"],
@@ -48,8 +48,11 @@ index cb9e6ad..b1e63ca 100644
 +      {"what":"stallM","at":[62.5,-25],"face":89,"late":true},
 +      {"what":"stallN","at":[38.5,-65.5],"face":357,"late":true}
 +    ] },
++    { "set": "the cave behind the fall", "why": "L1551", "things": [
++      {"what":"fallMouth","at":[709,664],"face":90,"cut":0.25,"up":0}
++    ] },
 +    { "set": "auction porch", "why": "L1515", "things": [
-+      {"what":"noticeBoard","at":[-19.5,46.6],"face":180,"paved":true},
++      {"what":"lotsBoard","at":[-19.5,46.6],"face":180,"paved":true},
 +      {"what":"goodsCartSacks","at":[-45.5,45.5],"face":150,"paved":true},
 +      {"what":"goodsCartPots","at":[-14,44.5],"face":215,"paved":true},
 +      {"what":"goodsCrates","at":[-38.5,47.4],"face":180,"paved":true},

@@ -1,0 +1,50 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+index c90b095..5c5e4f6 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+@@ -283,6 +283,7 @@ namespace AscendantDao.EditorTools
+                 if (!InTile(new Vector2(d.at.x, d.at.z), a, b)) continue;
+                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
+                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
++                Cavern(go.transform, d); // a mouth or a hatch: FoothillsPlaces.cs
+                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
+                 if (d.v.name.StartsWith("find_"))
+                 {
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index d4a79fc..72d045f 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -174,9 +174,32 @@ namespace AscendantDao.EditorTools
+         static readonly Dictionary<string, KeyValuePair<string, Vector2>> Behind = new Dictionary<string, KeyValuePair<string, Vector2>>
+         {
+             { "mineMouth", new KeyValuePair<string, Vector2>("cavernMine", new Vector2(-1.7f, 1.6f)) }, { "caveSpring", new KeyValuePair<string, Vector2>("cavernSpring", new Vector2(-4.9f, -2.2f)) },
+-            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) }
++            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) },
++            // The rooms of sets hollows.py and delves.py: read off the models, to be measured in Unity. Their mouths are things, not buildings: DressTile sets them down.
++            { "fallMouth", new KeyValuePair<string, Vector2>("cavernFall", new Vector2(-2.4f, 0.6f)) }, { "millTrap", new KeyValuePair<string, Vector2>("cavernMillCellar", new Vector2(0f, 1.1f)) },
++            { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
++            { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) }
+         };
+ 
++        /// <summary>What the game calls each of those rooms.</summary>
++        static readonly Dictionary<string, string> RoomTitles = new Dictionary<string, string>
++        {
++            { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
++            { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" }
++        };
++
++        /// <summary>The same for a mouth that is a thing among the others (a "stands" or an "about" of the plan). A hatch in a floor takes in only who stands on it, and nobody on the floor above. A "wet" thing opens no room: hang such a door on its wreck, in its "about", with "up".</summary>
++        static void Cavern(Transform mouth, DressPick d)
++        {
++            KeyValuePair<string, Vector2> to; if (!Leads(d.v.name, out to)) return; string at = " at " + (-d.at.x).ToString("0") + " E, " + (-d.at.z).ToString("0") + " N";
++            if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + d.v.name + at + " (run art/blender/steamkit/build.py)"); return; }
++            bool hatch = d.v.name == "millTrap" || d.v.name == "hatchCustoms"; var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(d.at.x * 13f + d.at.z * 7f));
++            if (!RoomTitles.TryGetValue(d.v.name, out u.title)) u.title = d.v.name;
++            u.entry = hatch ? new Bounds(new Vector3(0, 0.9f, to.Value.x), new Vector3(1f, 1.8f, 1f)) : new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(d.v.name == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
++            u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - d.at.y - 30f, to.Value.x);
++            report.Add("  " + to.Key + " lies behind " + u.title + at + ", " + (-u.below.y).ToString("0") + " m down");
++        }
++
+         /// <summary>A mouth opens on its cavern, which lies clear below the lowest ground and water there is (Underground.cs).</summary>
+         static void Cavern(Transform mouth, KitPick p)
+         {

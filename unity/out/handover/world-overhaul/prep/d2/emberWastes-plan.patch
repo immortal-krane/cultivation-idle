@@ -1,10 +1,11 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
-index 1184288..2a58dba 100644
+index 1184288..f9a1d3b 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
-@@ -1,6 +1,151 @@
+@@ -1,6 +1,152 @@
  {
    "land": "emberWastes",
++  "spots": ["all"],
    "town": {"name": "Cinderforge City", "at": [6075, -505], "reach": 170, "arrive": [6075, -635], "facing": 0},
 +  "stands": [
 +    { "set": "coal by the smelters", "why": "L1871", "things": [
@@ -154,7 +155,13 @@ index 1184288..2a58dba 100644
    "about": "Ember Wastes (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a city on a black rock in the middle of a crater, with a palace that is also its furnace, and lava all round it under red arched bridges. It falls in down the crater's sides and out over the broken lip to the south. Outside are ash plains, with scorched woods, glass and vents.",
    "edgeKeep": 96,
    "afoot": 1,
-@@ -148,11 +293,11 @@
+@@ -143,16 +289,16 @@
+     {"id": "needles16", "name": "the black needles", "model": "needlesB", "size": [14, 14, 19], "near": [7200, -900], "to": 140, "rise": 14, "on": "any", "clear": 1},
+     {"id": "needles17", "name": "the black needles", "model": "needlesB", "size": [14, 14, 19], "near": [7420, -380], "to": 140, "rise": 14, "on": "any", "clear": 1},
+     {"id": "needles18", "name": "the black needles", "model": "needlesA", "size": [20, 20, 30], "near": [4960, -380], "to": 140, "rise": 14, "on": "any", "clear": 1},
+-    {"id": "ashColossus", "name": "the Ash Colossus", "model": "ashColossus", "size": [24, 20, 26], "near": [6200, -850], "to": 90, "rise": 7, "on": "hill", "facing": 330, "keeps": "ashColossus", "clear": 14, "stand": 14, "path": 400, "about": [{"what": "landStake", "at": [-6, 12.2]}, {"what": "landStake", "at": [-3, 12.6]}, {"what": "landStake", "at": [0, 12.8]}, {"what": "landStake", "at": [3, 12.6]}, {"what": "landStake", "at": [6, 12.2]}, {"what": "waystone", "at": [9.5, 12]}, {"what": "stoneBench", "at": [-10.5, 11.5]}, {"what": "stoneLantern", "at": [13.4, 6]}, {"what": "nature/rock2", "at": [-14, 2], "size": 1.3}, {"what": "nature/rock1", "at": [14.5, -4], "size": 1.1}]},
++    {"id": "ashColossus", "name": "the Ash Colossus", "model": "ashColossus", "size": [24, 20, 26], "near": [6200, -850], "to": 90, "rise": 7, "on": "hill", "facing": 330, "keeps": "ashColossus", "clear": 14, "stand": 14, "path": 400, "about": [{"what": "landStake", "at": [-6, 12.2]}, {"what": "landStake", "at": [-3, 12.6]}, {"what": "mouthFurnace", "at": [0, 11.1], "up": 0}, {"what": "landStake", "at": [2, 13.8]}, {"what": "landStake", "at": [3, 12.6]}, {"what": "landStake", "at": [6, 12.2]}, {"what": "waystone", "at": [9.5, 12]}, {"what": "stoneBench", "at": [-10.5, 11.5]}, {"what": "stoneLantern", "at": [13.4, 6]}, {"what": "nature/rock2", "at": [-14, 2], "size": 1.3}, {"what": "nature/rock1", "at": [14.5, -4], "size": 1.1}]},
+     {"id": "firstFurnace", "name": "the Furnace of the First Pill", "model": "firstFurnace", "size": [24, 27, 20], "near": [6190, 60], "to": 150, "rise": 5, "on": "hill", "facing": 200, "keeps": "firstFurnace", "clear": 12, "stand": 16.5, "path": 350, "about": [{"what": "stoneLantern", "at": [-7.5, 15.5]}, {"what": "stoneLantern", "at": [7.5, 15.5]}, {"what": "stoneBench", "at": [-13.6, 9], "turn": 90}, {"what": "potClay", "at": [13.4, 10]}, {"what": "potClay", "at": [14.2, 8.2]}, {"what": "waterVat", "at": [13.8, 3]}, {"what": "trees/deadTree", "at": [-15, -6], "height": 6}, {"what": "nature/rock2", "at": [15, -8], "size": 1.2}]},
      {"id": "glassCrater", "name": "the Glass Crater", "model": "glassCrater", "size": [46, 46, 12], "near": [7290, -720], "to": 150, "rise": 5, "on": "level", "keeps": "glassCrater", "clear": 6, "path": 300, "about": [{"what": "waystone", "at": [6.5, 27]}, {"what": "stoneBench", "at": [-8, 27.5]}, {"what": "trees/deadTree", "at": [-27, 10], "height": 6}, {"what": "trees/deadTree", "at": [26, -13], "height": 5}, {"what": "nature/rock2", "at": [27, 9], "size": 1.4}, {"what": "nature/rock1", "at": [-26.5, -12], "size": 1.2}, {"what": "nature/rock3", "at": [-12, -27], "size": 0.9}, {"what": "nature/rock2", "at": [13, -27.5], "size": 1.1}]},
      {"id": "glassField", "name": "the Glass Field", "model": "glassField", "size": [24, 24, 5], "near": [5420, -1790], "to": 260, "rise": 3.5, "on": "level", "keeps": "hpGlassField", "clear": 8, "path": 900, "about": [{"what": "nature/rock2", "at": [15.5, 6], "size": 1.2}, {"what": "nature/rock1", "at": [-15.5, -5], "size": 1}, {"what": "trees/deadTree", "at": [-16, 9], "height": 5}, {"what": "nature/rock3", "at": [9, -15.5], "size": 0.8}]},
      {"id": "widowCrater", "name": "the crater where the earth-fire breaks the surface", "model": "widowCrater", "size": [25, 25, 6], "near": [6960, -1640], "to": 220, "rise": 4, "on": "level", "keeps": "terror_emberWastes", "clear": 12, "path": 600, "about": [{"what": "trees/deadTree", "at": [-17, 4], "height": 7}, {"what": "trees/deadTree", "at": [18, -3], "height": 6}, {"what": "trees/deadTree", "at": [-9, -18], "height": 5}, {"what": "nature/rock3", "at": [16.5, 8], "size": 1.3}, {"what": "nature/rock2", "at": [-18.5, -5], "size": 1.5}, {"what": "nature/rock3", "at": [8, -18], "size": 1.4}, {"what": "nature/rock1", "at": [-15, 11], "size": 1.2}, {"what": "nature/rock2", "at": [14, 13.5], "size": 1}, {"what": "nature/rock1", "at": [-2, -19], "size": 1.3}]},

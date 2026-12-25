@@ -279,10 +279,10 @@ index c305856..bead32f 100644
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
 new file mode 100644
-index 0000000..d82739e
+index 0000000..d841351
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
-@@ -0,0 +1,258 @@
+@@ -0,0 +1,278 @@
 +// What a land's plan puts down exactly, after everything the builder finds places for. None of it throws the builder's dice, so nothing that stands
 +// moves; without these keys a land is built as before.
 +//
@@ -300,6 +300,7 @@ index 0000000..d82739e
 +//   a walk's   "swap" [{ at, as }]: the length of a boardwalk nearest to `at` is this piece (boardwalkOpen where a bay hangs on, boardwalkGap where boards are gone);
 +//              "with": a piece of "stands" in the water within 8 m of it, without which the board is left as it was (the bay brings the rail)
 +//   a place's  "waystone": the stone where its path leaves the road stands only on the left as one goes to the place (1), only on the right (-1), or not at all (0)
++//   things of "stands" with "cut" (and "up": 0): a mouth in a rock wall by water. The ground is cut away under its hole, down to that many metres over the water beside it
 +//   "floor"    0 to 1: how thickly twigs, leaves, stumps, mushrooms and young trees are sown in the woods
 +using System.Collections.Generic;
 +using System.Linq;
@@ -353,7 +354,7 @@ index 0000000..d82739e
 +        /// <summary>The ground made level under them, last of all the pads and never within a metre of another's house: `fixedY` keeps the other pads and streets from minding them, so nothing that stood before moves.</summary>
 +        static void StandPads()
 +        {
-+            if (standPads.Count == 0) return; float most = 0f; var of = Vector2.zero;
++            MouthCuts(); if (standPads.Count == 0) return; float most = 0f; var of = Vector2.zero;
 +            foreach (var f in standPads)
 +            {
 +                var ex = Ax(f.yaw); var ez = Az(f.yaw); float sum = 0, lo = float.MaxValue, hi = float.MinValue; int n = 0;
@@ -367,6 +368,25 @@ index 0000000..d82739e
 +                    }
 +            }
 +            report.Add("  levelled under " + standPads.Count + " of them; the ground differed most, by " + most.ToString("0.0") + " m, at " + (-of.x).ToString("0") + " E, " + (-of.y).ToString("0") + " N");
++        }
++
++        /// <summary>The ground has no holes, so a mouth set into a cliff gets a cleft as wide as its hole and 3.6 m deep; its own rocks roof it. Water and what lies to either side stay as they are.</summary>
++        static void MouthCuts()
++        {
++            if (land.plan["stands"] == null) return;
++            foreach (var s in StandList())
++            {
++                var t = s.Value; if (t["cut"] == null || AnyVariant(t["what"].AsString()) == null) continue; var c = U(EN(t["at"])); var front = LooksTo(t); var side = new Vector2(front.y, -front.x); float level = float.NaN, near = 8f, deep = 0f; int cells = 0;
++                for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) { var o = new Vector2(x, z); float w = waterAt[Cell(c.x + x, c.y + z)]; if (float.IsNaN(w) || o.magnitude >= near || Vector2.Dot(o, front) < 0f) continue; near = o.magnitude; level = w; }
++                if (float.IsNaN(level)) { report.Add("  " + ToldAt(s.Key, t) + ": NO WATER before it, so nothing is cut"); continue; }
++                float sill = level + Num(t, "cut", 0.25f);
++                for (float x = Mathf.Floor(c.x - 6f); x <= c.x + 6f; x++) for (float z = Mathf.Floor(c.y - 6f); z <= c.y + 6f; z++)
++                    {
++                        var o = new Vector2(x, z) - c; float ahead = Vector2.Dot(o, front); int k = Cell(x, z); if (!float.IsNaN(waterAt[k]) || Mathf.Abs(Vector2.Dot(o, side)) > 1.2f || ahead < -3.6f || ahead > 4f) continue;
++                        float y = ahead < 0.6f ? sill : Mathf.Lerp(sill, level + 0.05f, (ahead - 0.6f) / 2.4f); deep = Mathf.Max(deep, field[k] - y); field[k] = y; used[k] = 1; soilAt[k] = Mathf.Max(soilAt[k], 0.6f); cells++;
++                    }
++                report.Add("  " + ToldAt(s.Key, t) + ": " + cells + " m2 cut out for it, " + deep.ToString("0.0") + " m at the deepest, its sill " + (sill - level).ToString("0.00") + " m over the water");
++            }
 +        }
 +
 +        /// <summary>The rest, when everything else has been put out: each looks a stride along its own front for room before it is given up.</summary>

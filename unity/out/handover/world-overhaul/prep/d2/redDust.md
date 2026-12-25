@@ -4,21 +4,21 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Missing kit pieces, for structures
 
-The patch already names the first three. A piece that is not in the kit is reported as "NOT IN THE KIT" and left out; nothing else breaks.
+**All are built now, on main, but for the mine mouths.** The patch names the rest. A piece that is not in the kit is reported as "NOT IN THE KIT" and left out; nothing else breaks.
 
 | Name | What it is | Size, metres |
 | --- | --- | --- |
 | `oreHeapRed` | The ore heap, in cinnabar red. It also replaces every common ore heap in this land | As `oreHeap` |
 | `oreCartRed` | The ore cart with red ore, used the same way | As `oreCart` |
 | `brickStack` | Fired bricks in a stack | 2.4 x 1.4 |
-| `lotsBoard` | A board with the auction's lots. Until it is there the patch sets a `noticeBoard`; Azure's auction wants it too | 2.6 x 0.6 |
-| `loadingRamp` | A ramp for the stores (L1785). Not in the patch, it needs a place against a wall | 4 x 2.4 |
-| The passage under the customs house | About 30 m, from a hatch to a door in the outer wall (L1813.2), and a barred door to the counting room that opens only from below (L1813.3). Not in the patch | About 30 long |
+| `lotsBoard` | A board with the auction's lots, where the `noticeBoard` was | 2.9 x 1 |
+| `loadingRamp` | A plank ramp up to a dock (L1785) | 4 x 2.4 |
+| `hatchCustoms`, room `cavernCustoms` | A passage of 27 m from a hatch to a fall of rock, half way the counting room, its door open (L1813.2, L1813.3) | 1.3 x 2 |
 | The mine mouths | In red rock instead of grey. Not in the patch | As now |
 
-**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [redDust-plan.patch](redDust-plan.patch). Every piece with its place and turn is in the second patch.
+**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [rooms.patch](rooms.patch) (the ways into the new rooms, once for all lands), then [redDust-plan.patch](redDust-plan.patch). Every piece with its place and turn is in the plan patch.
 
-**Whoever builds this land also adds `"spots": ["all"]` to its plan, just before the build.** On `steam-lore` only Azure and Willowmere have it. Without it none of the expansion's places are built here, and no patch of mine sets it.
+**The patch sets `"spots": ["all"]`**, without which none of the expansion's places are built here. If the expansion has set it by then, leave that line out.
 
 ## Rows it closes, best first
 
@@ -30,7 +30,8 @@ The patch already names the first three. A piece that is not in the kit is repor
 | L1796 | A night bazaar of seven stalls, open until 22:00 | The west avenue, 2190 to 2246 E, 1073 to 1112 S |
 | L1788 | Two money changers with scales and a barred window | 2133 E 1036 S and 2472 E 1056 S |
 | L1801 | A board, a crate and two loaded carts before the auction house | Round 2371 E 1080 S |
-| L1785 | Goods, barrels and a clerk's table before the western stores | Round 2115 E 1058 S and 2114 E 1249 S |
+| L1785 | Goods, barrels and a clerk's table before the western stores, and a loading ramp against each store's side | Round 2115 E 1058 S and 2114 E 1249 S; ramps 2121 E 1055 S and 2120 E 1257 S |
+| L1813.2, L1813.3 | A hatch in the old customs house, and the passage with the counting room | In the ruined counting house, behind the counter's end |
 | L5388 | No lotus in the desert river | `"lotus": 0` |
 | L5394 | No pink blossom inside the walls | `woods.city` |
 | L5375 | Fallen stones under both ends of the Kunlun bridge hide the wedge | Four heaps, at 3821 E 364 S and 3788 E 380 S |
@@ -55,7 +56,10 @@ The expansion never moves. By its places as written, nothing of mine stands with
 4. The cloths hang over the lane and stop nobody, on foot or riding.
 5. The bridge's two ends from the river bank. **Rubble may not hide the whole wedge**; then the bridge's own end needs a mend.
 6. The bazaar at 21:00, and the same avenue at noon: it must not look shut up.
-7. Doors, ways and villages: no more faults than before. Some townspeople stand elsewhere, since the stalls bring keepers.
-8. Frame time on the west avenue, against the last build.
+7. The hatch: go down and up again, and no rubble lies on it. The ramps: their dock touches the store's wall, and a cart could come up from the open end.
+8. Doors, ways and villages: no more faults than before. Some townspeople stand elsewhere, since the stalls bring keepers.
+9. Frame time on the west avenue, against the last build.
 
-**Still open, no answer on paper:** where the passage under the customs house comes out. Decide it with its kit piece.
+**A question for the coordinator:** the expansion lets one search any cave. By the code, the new rooms count as caves too, so each may offer one more thing to find. If nobody wants that, it needs a line of code.
+
+**Partly closed:** L1813.2 asked for a way out through the outer wall, and L1813.3 for a door that opens only from below. The passage as built ends at a fall of rock, and its door stands open.

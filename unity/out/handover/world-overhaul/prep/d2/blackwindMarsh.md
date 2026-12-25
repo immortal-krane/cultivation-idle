@@ -4,7 +4,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Missing kit pieces, for structures
 
-The patch already names the first three. A piece that is not in the kit is reported as "NOT IN THE KIT" and left out; nothing else breaks. Without `walkBay` the Long Boardwalk keeps its rails: the builder leaves those two lengths as they were.
+**All three are built now, on main.** The patch names them. A piece that is not in the kit is reported as "NOT IN THE KIT" and left out; nothing else breaks. Without `walkBay` the Long Boardwalk keeps its rails: the builder leaves those two lengths as they were.
 
 | Name | What it is | Size, metres |
 | --- | --- | --- |
@@ -12,9 +12,9 @@ The patch already names the first three. A piece that is not in the kit is repor
 | `ruinStairSunk` | Old stone stair going down, with a piece of broken wall. Height 0 is half a metre above the water | 4 x 5, from +0.6 to -2 |
 | `stockPen` | A stake pen for beasts, empty, its gate standing open | 7 x 6 |
 
-**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [blackwindMarsh-plan.patch](blackwindMarsh-plan.patch). Every piece with its place and turn is in the second patch.
+**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [blackwindMarsh-plan.patch](blackwindMarsh-plan.patch). Every piece with its place and turn is in the plan patch.
 
-**Whoever builds this land also adds `"spots": ["all"]` to its plan, just before the build.** On `steam-lore` only Azure and Willowmere have it. Without it none of the expansion's places are built here, and no patch of mine sets it.
+**The patch sets `"spots": ["all"]`**, without which none of the expansion's places are built here. If the expansion has set it by then, leave that line out.
 
 ## Rows it closes, best first
 
