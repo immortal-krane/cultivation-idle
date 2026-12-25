@@ -45,3 +45,23 @@ Where two want the same file, the one named for it writes, the other sends the l
 4. The two lines in each of 14 lands once its terror is dead.
 
 The rooms behind Whitefang's den and the noon tomb go with the rebuild of Frostpeak and Mirage (D2).
+
+## The usage must last the week (owner, 25 December, 7:25)
+
+Their words: "theres still a week left so manage the usage responsibly." The weekly limit starts again on 1 January at 2:00. 10% was gone at 7:27 on the 25th, most of it in one busy night.
+
+| At 2:00 on | Not more than |
+| --- | --- |
+| 26 Dec | 20% |
+| 27 Dec | 33% |
+| 28 Dec | 46% |
+| 29 Dec | 59% |
+| 30 Dec | 72% |
+| 31 Dec | 85% |
+| 1 Jan | what is left is for the last checks and for the owner |
+
+- The coordinator looks at the usage before starting or waking a session. Over the line: only what is already running goes on, nothing new begins.
+- At most three sessions think at once: one with Unity, one with the packed game, one on paper or in Blender. Builds and checks cost nothing while they run, so end the turn and wait for the notice; do not look in between.
+- The D2 land plans go one or two sessions at a time, not four, and in the order in which the lands are built.
+- Sonnet does the small jobs. Pictures small and on one sheet first, full size only where something is in doubt.
+- No normal check is left out to save usage.
