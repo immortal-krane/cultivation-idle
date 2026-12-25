@@ -1,6 +1,6 @@
 # D1: what the checks send back
 
-By lands-13-16, 25 December 2026, from the packed game D1 (06:06, `92cd65bc`). Logs and pictures: `unity/out/overhaul/d1/`. The usual round is still running, and costs are not measured yet. "Read" means from code and logs by a Sonnet helper; "by me" means I looked at the lines or the picture myself. Mends go into the pack after D1.
+By lands-13-16, 25 December 2026, from the packed game D1 (06:06, `92cd65bc`). Logs and pictures: `unity/out/overhaul/d1/`. The usual round and the costs are done (at the end). "Read" means from code and logs by a Sonnet helper; "by me" means I looked at the lines or the picture myself. Mends go into the pack after D1.
 
 ## The game is wrong
 | Draft | What the player sees | Cause | Mend | Sure? |
@@ -58,3 +58,16 @@ Versions, 4 mortal and 16 qi stories, doors-folk, shelter, gaits, sites, rooms, 
 4. **The far lantern:** where the check stands in the Foothills and Red Dust the highest ground in reach is 3.4 and 1.3 m over the eye, 14 are asked. Frostpeak has places enough and is refused later, not known why. Mend: a line that counts each refusal, and a standing place with heights in reach.
 
 **Played again on D1 with the mended save (12:01, `d1/keep2.txt.log`): 0 wrong of 16.** Greymane falls, the wound is in the save when the game is closed in the middle, the bounty is paid once and it stays dead. So cause 1 is proven for the Foothills. The lairs are played again on E1 with the same save.
+
+## The costs (12:36 to 16:23, in quiet): all hold, nothing comes out
+| Draft | Limit | Measured |
+| --- | --- | --- |
+| All of D1 against C2b, 29 places | | +0.09 ms (99 of 100: +0.19) |
+| `ground-paint` at the forest edge | 0.1 ms | 0.0 |
+| `woods-kept` at the forest edge | | 0.0, flying too |
+| `pool-mirror` | about 2 ms | 1.1, at the pool only |
+| `cloud-banks` | 0.3 ms | not to be told from none |
+| `sand-drift`, storm too | | 0.0 |
+| small ones on a hunting ground | | 0.0 |
+
+The two hours: passed. Numbers in `TEST-RESULTS.md`.

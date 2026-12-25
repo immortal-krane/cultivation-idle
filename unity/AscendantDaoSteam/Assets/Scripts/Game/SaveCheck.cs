@@ -224,6 +224,7 @@ namespace AscendantDao.Game
             var file = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode) + ".txt");
             var k = FindAnyObjectByType<SaveKeeper>();
             if (mode == "proof" && !ProofTour.Fresh()) { if (k != null) k.enabled = false; File.WriteAllText(file, "failed  it runs only on a new folder made by proof/proof-check.py\n"); Application.Quit(1); yield break; }
+            if (mode == "home" && !HomeTour.Mine()) { if (k != null) k.enabled = false; File.WriteAllText(file, "FAIL it runs only on the save home-save.cjs makes, in a folder named with -account\n"); Application.Quit(1); yield break; }
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
             // A check steers the camera itself: a mouse moved in another window must not turn what the pictures show.
             if (k.rig.follow != null) k.rig.follow.handsOff = true;
@@ -239,6 +240,7 @@ namespace AscendantDao.Game
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
             if (mode == "keep") { yield return gameObject.AddComponent<KeepTour>().Run(k, file); yield break; }
+            if (mode == "home") { yield return gameObject.AddComponent<HomeTour>().Run(k, file); yield break; }
             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }

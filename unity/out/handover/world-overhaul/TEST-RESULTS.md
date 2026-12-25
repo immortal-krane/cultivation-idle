@@ -2,6 +2,15 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-25, part D1, the big round of small changes, pack of 06:06 (Claude Opus 5.6)
+Packed from `92cd65bc`: 4,362 MB, 0 errors, whole. Pushed up to `de50611d`, not deployed. Kept as `Builds/World-d1`. Results in `unity/out/overhaul/d1/`; what each draft showed and what went back is in `prep/D1-LIST.md`, not repeated here.
+- **The usual round** (07:50 to 11:28) and hunts, keep once more: no exception. Two stories fail as known (`generalStands/laid`, `stairBreaker/after`). Doors with townspeople: one FAIL, Shang Yinniang stays 4.5 m off. Rooms: the camera too near in 6 houses, all among C2b's 8. Sites 1 wrong of 1,094. Lairs 1 wrong of 54, and the terrors' fights in 15 lands were not proven by it, because the check's save opened a page; with the mended save `keep` has 0 wrong of 16.
+- **Two hours** (14:01 to 16:01, nothing beside it): 89 stays in 16 lands, nothing thrown, +31 MB an hour in the middle land, a picture takes 1.02 times as long at the end (worst Venom Jungle, 1.64). 5 stays did not reach their cave. No houses, fights or talk in it.
+- **Frame times** (`d1/ft-table.txt`; the same 29 places, by turns, three runs each, a cold one thrown away, nobody at the PC): 4.63 ms against C2b's 4.54; 99 of 100 pictures under 5.68 against 5.49. 0.4 to 0.5 ms slower by the middle run at the Soul Valley arrival, Mirage's lamp, the Battlefield's rest and the Wilds' watch, most of it gone in the third turn. One picture of 59 ms at the Soul Valley arrival, in one run of three.
+- **Forest edge** (`d1/e-*`, in the woods and flying over them, three runs each): the same as C2b to 0.1 ms, with and without the ground paint, with and without the new way of finding trees. A third place, `edge-run`, ended inside a house and shows nothing about woods.
+- **Each costly draft:** the mirror pool 1.1 ms, at the pool only (limit about 2). Drifting sand 0.0 over 15 places. Boats, gulls, funeral lights, falling stars, cloud banks, pool lights 0.1 or less. Lamps and heat: the two timings with them differ as much as with and without. A hunting ground with and without its small ones: the same. Benches have no switch, so only the comparison with C2b counts for them.
+- **Not checked:** sounds; anything by hand; what D1-LIST names as "proves nothing yet".
+
 ## 2026-12-25, parts C1, the doors, C2 and the twenty mends together, pack C2b of 00:49 (Claude Opus 5.6)
 How one moves; the doors (trade, requests, teahouse, sects); three lands built again; shelters, animals, water; twenty mends (`407d7868` to `5d45cde7`) and the Keeper of Legacies (`b95fbb35`). Packed from `c912a064`: 4,361 MB, 0 errors, 3,164 joined meshes, none torn. Not deployed. Results in `unity/out/overhaul/c2b/` (a run is `<name>.txt.log`); what C2 itself showed is in `unity/out/overhaul/c2/`. No other game ran beside any check, and no exception stood in any run's log.
 **This settles C1's unfinished list below**, but for the parts named under "Not checked".
