@@ -71,13 +71,16 @@ namespace AscendantDao.Game
             yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => Land.Of(region) != null, 60f); yield return new WaitForSeconds(2f); var land = Land.Of(region); if (land == null || land.sites == null) { Say(false, region + " did not come in"); End(file); yield break; }
 
             // Every ground of the land: its four, and where they can drink.
-            Sites.Site wet = null, hunted = null; bool Creeper(Quarry q) => q.Alive && !q.breed.king && q.beast.way == Beast.Way.Prowls && q.beast.plan != Beast.Plan.Bones && q.beast.hover <= 0f; bool Grazer(Quarry q) => q.Alive && q.beast.way == Beast.Way.Grazes && q.beast.hover <= 0f;
+            Sites.Site wet = null, hunted = null; int unlooked = 0; bool Creeper(Quarry q) => q.Alive && !q.breed.king && q.beast.way == Beast.Way.Prowls && q.beast.plan != Beast.Plan.Bones && q.beast.hover <= 0f; bool Grazer(Quarry q) => q.Alive && q.beast.way == Beast.Way.Grazes && q.beast.hover <= 0f;
             foreach (var s in land.sites.sites.Where(s => s.kind == "hunt"))
             {
                 yield return By(s); if (h.Herd == null || h.Herd.ground.id != s.id) { Say(false, s.name + " did not wake"); continue; }
+                if (!h.Herd.Looked) unlooked++;
                 said.Add("LOOK " + s.name + ": " + string.Join(", ", h.Herd.all.Select(q => q.breed.id)) + "; " + h.Herd.Banks + " places to drink"); if (wet == null && h.Herd.Banks > 0) wet = s;
                 if (hunted == null && h.Herd.breeds.Exists(b => b.Made != null && !b.king && b.Made.way == Beast.Way.Prowls && b.Made.plan != Beast.Plan.Bones && b.Made.hover <= 0f) && h.Herd.breeds.Exists(b => b.Made != null && b.Made.way == Beast.Way.Grazes && b.Made.hover <= 0f)) hunted = s;
             }
+
+            Say(unlooked == 0, "(new) every ground that woke has looked for water, with its land in" + (unlooked > 0 ? ": " + unlooked + " never did" : ""));
 
             // A hunter and what it is after. Which four come is chance: away and back until both kinds are among them.
             if (hunted == null) said.Add("LOOK no ground here has both a hunter and a grazer: creeping up not tried");

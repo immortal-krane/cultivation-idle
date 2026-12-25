@@ -35,7 +35,8 @@ namespace AscendantDao.Game
         /// <summary>One way out from the middle of the ground at a time: where it first comes to water, there is a bank to drink from.</summary>
         void LookForWater()
         {
-            if (looked >= Rays || Dull) return; var way = Quaternion.Euler(0f, 360f / Rays * looked++, 0f) * Vector3.forward; bool dry = false; var bank = ground.at; float y = ground.at.y;
+            if (looked >= Rays || Dull) return; var world = TileStreamer.World; if (world != null && !world.ReadyRound(ground.at, rules.radius)) return; // it can wake before its land is in: a look then would meet nothing, and each is taken once
+            var way = Quaternion.Euler(0f, 360f / Rays * looked++, 0f) * Vector3.forward; bool dry = false; var bank = ground.at; float y = ground.at.y;
             for (float r = 6f; r <= rules.radius - 1f; r += 1f)
             {
                 RaycastHit hit; var p = ground.at + way * r; p.y = y; if (!Physics.Raycast(p + Vector3.up * 6f, Vector3.down, out hit, 14f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) { dry = false; continue; }
