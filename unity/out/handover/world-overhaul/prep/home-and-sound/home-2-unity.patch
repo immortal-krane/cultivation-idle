@@ -176,10 +176,10 @@ index a6edb55..e6d1f24 100644
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
 new file mode 100644
-index 0000000..ddcdeea
+index 0000000..8a61710
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,231 @@
 +// The way home, and arranging it. Home is gone into from its own page ("What is yours", "Your home", "Go home": Folk.cs), from
 +// wherever they stand, as on the website: the hall lies far below their feet (Underground.cs does the going and the coming back, and a
 +// save made there is made where they left from). What stands in it, and whether a piece may stand somewhere, is asked of
@@ -203,6 +203,8 @@ index 0000000..ddcdeea
 +        static AbodeHome here;
 +        /// <summary>They are at home: the use key is this room's.</summary>
 +        public static bool Inside { get { return here != null && here.room != null; } }
++        /// <summary>The words over the use key are this room's: nobody else wipes them (SaveKeeper.cs).</summary>
++        public static bool Says { get { return here != null && here.shown; } }
 +        /// <summary>A piece is in hand: Esc lets go of it and opens nothing.</summary>
 +        public static bool InHand { get { return Inside && here.held != null; } }
 +
@@ -232,7 +234,7 @@ index 0000000..ddcdeea
 +        {
 +            var w = rig.walker;
 +            return Underground.Now != null ? "Come out from under the ground first." : rig.Holding || !w.enabled ? "Not yet: the ground is still coming in." : Ferry.Sailing ? "Not from a boat."
-+                : Acts.Working ? "Finish what you are at first." : Stories.Speaking ? "Somebody is waiting for your answer." : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
++                : Acts.Working ? "Finish what you are at first." : Stories.Speaking ? "Somebody is waiting for your answer." : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Rest.Seated ? "Get up first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
 +        }
 +
 +        void Begin()
@@ -443,19 +445,32 @@ index 0e1a220..8a73eaf 100644
              yield return new KeyValuePair<string, InputAction>("Map", Map);
              yield return new KeyValuePair<string, InputAction>("Settings", Settings);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
-index 68d1ea0..9fcd6b7 100644
+index d81fa71..bf1e48c 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
-@@ -185,7 +185,8 @@ namespace AscendantDao.Game
-                 things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { said.Add("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
-                 yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { said.Add("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
-                 yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
--                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
-+                // Not "Go home": the home has its own checks.
-+                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
-                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
-             }
-             yield return new WaitForSeconds(3f); Done(file, null);
+@@ -244,7 +244,8 @@ namespace AscendantDao.Game
+             things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { Note("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
+             yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { Note("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
+             yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
+-            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave");
++            // Not "Go home": the home has its own checks.
++            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go");
+             if (on != null) { string deep = on.name; on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + deep + ")"); yield return Shot("own-" + name + "-deeper"); }
+             k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
+index 474e4b1..cdd53d1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
+@@ -43,7 +43,7 @@ namespace AscendantDao.Game
+         void Look()
+         {
+             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null || rig.walker == null) { rig = null; return; } }
+-            bool below = Underground.Now != null; want = 0f; if (!below && Doorway.Hall == null) return;
++            bool below = Underground.Now != null; want = 0f; if (!below && Doorway.Hall == null) return; if (AbodeHome.Inside) below = false; // their own hall is boards and plaster, not bare rock
+             if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; }
+             // From the body and not from the ear: the camera stands with its back to a wall as often as not.
+             var from = rig.walker.transform.position + Vector3.up * 1.5f; float sum = Way(from, Vector3.up); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; sum += Way(from, new Vector3(Mathf.Sin(a), 0.12f, Mathf.Cos(a))); }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
 index 630e2d1..bd0bfc5 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
@@ -486,10 +501,10 @@ index 630e2d1..bd0bfc5 100644
                  words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                  places = !(api.GetProperty("place") is Undefined);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
-index 87803ec..c323312 100644
+index 2fbc642..578fcce 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
-@@ -424,9 +424,14 @@ namespace AscendantDao.Game
+@@ -433,9 +433,14 @@ namespace AscendantDao.Game
              if (same != null) same.Select();
          }
  
@@ -505,24 +520,37 @@ index 87803ec..c323312 100644
              Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t, page == null || page != on); });
          }
      }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rest.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rest.cs
+index 64ab3c1..2bcc9d5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rest.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rest.cs
+@@ -158,7 +158,7 @@ namespace AscendantDao.Game
+         bool Free()
+         {
+             var acts = Acts.Here; var hunts = Hunts.Here; var folk = Folk.Here;
+-            return Able && !keeper.Hud.MenuOpen && Ferry.Near == null && !Stories.Speaking && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says)
++            return Able && !AbodeHome.Inside && !keeper.Hud.MenuOpen && Ferry.Near == null && !Stories.Speaking && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says)
+                 && (Wonders.Here == null || Wonders.Here.Offered.Length == 0);
+         }
+ 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
-index f4ad5fb..6d1ec3a 100644
+index 99a1861..8a38e5b 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 @@ -251,7 +251,7 @@ namespace AscendantDao.Game
                      firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
                  }
              }
--            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
-+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Curtain.Closing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press() && !Rest.Press()) ToggleMount(); }
++            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Curtain.Closing && !AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press() && !Rest.Press()) ToggleMount(); }
              if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
                  && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
              {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
-index 827f10d..559310e 100644
+index d642102..c59e5a6 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
-@@ -184,7 +184,7 @@ namespace AscendantDao.Game
+@@ -185,7 +185,7 @@ namespace AscendantDao.Game
              if (Hud.controls == null) Hud.controls = rig.controls;
              // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
              var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
@@ -531,6 +559,15 @@ index 827f10d..559310e 100644
              menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
              if (Engine != null && !engineStopped)
              {
+@@ -210,7 +210,7 @@ namespace AscendantDao.Game
+             if (note != null) Hud.Toast(note, 10f);
+             Card();
+             Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
+-            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
++            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
+             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+         }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs
 index aad62cf..2cbae79 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundPlaces.cs
@@ -545,10 +582,10 @@ index aad62cf..2cbae79 100644
  
              if (below || roofed || fight || over > 25f || Time.time < nextOf) return;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-index 9fc4b9f..bb1e690 100644
+index a5cf1f4..c3088b9 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-@@ -169,6 +169,11 @@ namespace AscendantDao.Game
+@@ -174,6 +174,11 @@ namespace AscendantDao.Game
              moving = false;
          }
  

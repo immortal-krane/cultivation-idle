@@ -1,9 +1,9 @@
 diff --git a/src/steam/abode.test.ts b/src/steam/abode.test.ts
 new file mode 100644
-index 0000000..7d47dd2
+index 0000000..050af32
 --- /dev/null
 +++ b/src/steam/abode.test.ts
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,123 @@
 +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 +import { DECOR_BY_KIND, ROOM_LAYOUT } from '../data/abodeRooms';
 +import { deserialize } from '../engine/save';
@@ -106,6 +106,20 @@ index 0000000..7d47dd2
 +    expect(state().abode.placed?.hall).toBeUndefined();
 +  });
 +
++  it('an error in arranging is undone and said, and the engine goes on', () => {
++    open();
++    const loud = vi.spyOn(console, 'error').mockImplementation(() => {});
++    const before = state().abode;
++    const told = JSON.parse(steam.arrange('{"room":', true)) as Told;
++    expect(told.done).toBe(false);
++    expect(told.why).toContain('nothing was changed');
++    expect(loud).toHaveBeenCalledOnce();
++    loud.mockRestore();
++    expect(state().abode).toEqual(before);
++    expect(steam.takeWantsSave()).toBe(false);
++    expect(home().pieces.length).toBeGreaterThan(0);
++  });
++
 +  it('a room arranged on the website opens here as it was left', () => {
 +    const left = ROOM_LAYOUT.hall.map((p) => ({ ...p }));
 +    left.push({ kind: 'guqin', x: 2.25, z: -2, rot: Math.PI, own: true });
@@ -203,7 +217,7 @@ index 0000000..7cd00a2
 +  return { why: '', ...at, done: commit && g.moveFurniture(room, a.index!, at.x, at.z, at.rot, a.me) };
 +}
 diff --git a/src/steam/engine.ts b/src/steam/engine.ts
-index ce15639..52261d6 100644
+index 1446e27..63be8dc 100644
 --- a/src/steam/engine.ts
 +++ b/src/steam/engine.ts
 @@ -8,6 +8,7 @@
@@ -214,9 +228,9 @@ index ce15639..52261d6 100644
  import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
  import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
  import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
-@@ -415,6 +416,21 @@ export function answer(kind: string, id: string, button: string): string {
-   return JSON.stringify(told);
- }
+@@ -441,6 +442,35 @@ export const speak = (kind: string, id: string): string => pressed((g) => folkUs
+ /** A button of the page that came of it. */
+ export const answer = (kind: string, id: string, button: string): string => pressed((g) => folkPress(g, kind, id, button), true, kind, id, button);
  
 +// ---- The player's home (abode.ts).
 +
@@ -226,11 +240,25 @@ index ce15639..52261d6 100644
 +  return told ? JSON.stringify(told) : '';
 +}
 +
-+/** Move, turn, set down or put away a piece (an Arranging, as text). Without `commit`: only whether it may be. */
++/**
++ * Move, turn, set down or put away a piece (an Arranging, as text). Without `commit`: only whether it may be, asked many times a
++ * second, so only the press itself keeps what was before it. An error is undone and said, as in `pressed`.
++ */
 +export function arrange(what: string, commit: boolean): string {
-+  const told = arrangeHome(need(), JSON.parse(what) as Arranging, commit);
-+  if (told.done) wantsSave = true;
-+  return JSON.stringify(told);
++  const g = need();
++  const before = commit ? JSON.stringify(g.state) : '';
++  try {
++    const told = arrangeHome(g, JSON.parse(what) as Arranging, commit);
++    if (told.done) wantsSave = true;
++    return JSON.stringify(told);
++  } catch (e) {
++    if (before) {
++      g.state = JSON.parse(before) as GameState;
++      g.invalidate();
++    }
++    console.error(`Exception in arranging the home, which was undone: ${what}`, e);
++    return JSON.stringify({ why: FELL, x: 0, z: 0, rot: 0, done: false });
++  }
 +}
 +
  // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

@@ -200,3 +200,63 @@ Every land: take the pieces only with its own rebuild. First the kit is synced t
 | `vineHangA`, `vineHangB` | from an edge or branch, zero is the top |
 | Litter, stumps, `mushroomsFloor` | sow them: one line each in the list in `FoothillsWilds.cs` |
 | Damp and bleached houses | in place of a standing house, on the same plot |
+
+## Two rooms underground: Whitefang's cave and the noon tomb
+
+**A plan. Nothing is written or built; it waits for the coordinator's reading.** The owner's yes: `ledger/QUESTIONS.md`, part 2 ("Rooms in Whitefang's cave and behind the noon tomb"). Rows L2157.2 and the ice cave in BRIEF-CHECK.
+
+Both mouths stand in the game with nothing behind them. The older plan said such rooms "need fighting underground". They do not, if the terror stays outside, as at the Wolf's Den: it is met before the mouth, nobody can go in while it fights them, and the room is where it lives. So **no new hunting rule**, and nothing below makes anyone stronger: no ore, no chest, no reward. One goes in to see and to read.
+
+One new set, `lairs` (`lairs.py`, its own sheet), two models. Aims:
+
+| Model | Way through | Triangles, aim | Lamps |
+| --- | --- | --- | --- |
+| `cavernIceDen` | about 45 m | 14,000 (the Wolf's Den has 14,054) | 6 |
+| `cavernNoonTomb` | about 38 m | 14,000 (the Buried Court has 22,399) | 7 |
+
+### Whitefang's cave (Frostpeak, behind `iceDen`)
+
+From the terror's own tale: a wyrm that sleeps under the pass all winter and wakes hungry the day the snow first thaws.
+
+1. **The run,** 14 m, 3.4 m wide, 2.6 m high, one bend so that the end is not seen from the mouth. The rock is rubbed smooth on both sides at the height of a wyrm's flank. Spears of ice hang where it does not pass.
+2. **The sleeping hall,** 17 by 14 m, 7 m high. In the floor a ring worn into the ice, 9 m across and 0.4 m deep, the shape of something that lies curled there every winter. Blue daylight comes down one shaft through the ice. A shed skin lies half round the ring.
+3. **A side hollow,** 5 m across: what climbers left. A pack, two staffs, a coil of rope, a lamp gone out, and a small cairn. No bodies.
+4. **The frozen fall** at the far end, 5 m high, with a dark shape of old ice inside it.
+
+To read, four things: the rubbed wall, the ring, the skin, the climbers' cairn. The cairn answers the story "Where the Cairns End" and the row L2005.
+
+### The noon tomb (Mirage Sands, behind `tombMouth`)
+
+From its tale: caravans find their water skins dry each morning, and footprints round the camp that are not theirs. It must not look like the Buried Court, so there are no guards, no seat and no robbers' tunnel.
+
+1. **The way down,** 3 m wide, 9 m long, falling 1.8 m in low steps, with sand lying in its corners.
+2. **The hall of jars,** 11 by 8 m, 4.2 m high. Water jars in rows along both sides, about forty, every one dry and on its side or open. Drained water skins hang on a line across the end wall.
+3. **The noon room,** eight-sided, 11 m across, 6 m high. A narrow shaft in its roof lets one beam down onto a stone basin. The basin is dry. A path is worn into the floor round it, by one pair of feet.
+4. **The cell** behind, 4 by 5 m: a stone bed with its lid pushed off from the inside.
+
+To read, four things: the jars, the skins, the worn path, the lid.
+
+**When it is open:** the sand is down from 11:30 to 13:00, and only then can one go in (`NoonTomb.Open`). One can always come out: the sand already sinks away from somebody in the doorway. The beam is the sky's own light, so it is there because one came at noon.
+
+### What it needs in the game
+
+| Where | What |
+| --- | --- |
+| `Editor/FoothillsPlaces.cs`, the list `Behind` | two lines. Reckoned from the models, to be measured: `iceDen` in at -2.6 and out at 0.4; `tombMouth` in at -0.2 and out at 2.4 |
+| `Underground.cs`, where it lets one in | one condition: at `tombMouth` only while the sand is down |
+| `Stories.Below.cs`, the list `Caves` | eight short lines. The coordinator reads them; none adds to the story of the world beyond the two tales above |
+| The lands | the way in is laid when a land is built: **Frostpeak and Mirage must be built again.** They need that for other pieces too |
+
+### Checks
+
+- On paper before Blender: both are walked end to end, nothing to see out of, every lamp and every thing to read can be reached (`walk.py` and the caverns' own check).
+- *Check the caverns* in Unity, then in the game: refused while the terror fights, let in after; the tomb at 11:00, 12:00 and 13:30, and coming out after 13:00.
+- `every-lair` still finds both terrors where they stood.
+
+### What could go wrong
+
+- The dark at `iceDen` is a painted cup, not a hole. The fade must begin before one sees that it is round; if not, the mouth needs a small mend, and that is an old model.
+- The door in `tombMouth` is a black wall 0.8 m behind the pillars. One is taken in just before it, so the way in is short. If it feels like walking into a wall, the entry goes 0.4 m further out.
+- Sand in the doorway has no body. Before noon one can walk through it to the wall, as today, and nothing happens there.
+
+**Order:** your reading, then the script and the paper check, then Blender, pictures, and the two lands' rebuilds.

@@ -126,7 +126,7 @@ def window(c):
         (a, b), (d, e) = ring[k], ring[j]
         c.m.add([(a, y0, EYE + b), (d, y0, EYE + e), (d, y1, EYE + e), (a, y1, EYE + b)], [(0, 1, 2, 3)], plaster, smooth=False, hint=(-(a + d), 0, -(b + e)))
     for y in (y0, y1):
-        c.m.tube([((ROUND * math.cos(a), y, EYE + ROUND * math.sin(a)), 0.055) for a in (2 * math.pi * k / n for k in range(n + 1))], red, n=6, side_ref=(0, 1, 0))
+        c.m.tube([((ROUND * math.cos(a), y, EYE + ROUND * math.sin(a)), 0.055) for a in (2 * math.pi * k / n for k in range(n + 2))], red, n=6, side_ref=(0, 1, 0))
     for s in (-1, 1):  # the wood that frames the square
         x0, x1 = sorted((s * 1.44, s * 1.5))
         c.m.box((x0, D + 0.03, SILL), (x1, D + OUT, z1), P.timber(P.WOOD_DARK)['Z'])
@@ -137,12 +137,16 @@ def window(c):
 
 
 def pine(c, x, y, z):
-    """An old pine kept small: a bent trunk, and its needles in flat clouds."""
-    bark, green = P.timber(P.WOOD_DARK)['Z'], [P.flat('#3f5a3a'), P.flat('#4d6b42')]
+    """An old pine kept small: a bent trunk, and its needles in flat clouds, each of a few tufts, the light ones on top."""
+    bark, green = P.timber(P.WOOD_DARK)['Z'], [P.flat('#3f5a3a'), P.flat('#54733f'), P.flat('#6d8c4c')]
     way = [((x, y, z - 0.1), 0.17), ((x + 0.12, y, z + 0.5), 0.14), ((x + 0.42, y - 0.1, z + 1.0), 0.11), ((x + 0.3, y - 0.2, z + 1.55), 0.085), ((x - 0.1, y - 0.2, z + 2.05), 0.06), ((x - 0.15, y - 0.2, z + 2.5), 0.03)]
     c.m.tube(way, bark, n=7)
     for k, (dx, dy, dz, r) in enumerate(((0.95, -0.35, 1.15, 0.52), (-0.7, -0.15, 1.55, 0.55), (0.75, 0.1, 1.85, 0.42), (-0.75, -0.45, 2.2, 0.4), (-0.12, -0.2, 2.6, 0.5))):
-        P.ball(c.m, (x + dx, y + dy, z + dz), r, green[k % 2], n=9, squash=(1.0, 0.8, 0.3), rings=5)
+        P.ball(c.m, (x + dx, y + dy, z + dz), r * 0.9, green[0], n=9, squash=(1.0, 0.8, 0.2), rings=4)
+        for t in range(6):
+            a, far = 2.4 * t + k, r * (0.0 if t == 0 else 0.62)
+            q = r * c.rnd.uniform(0.36, 0.5)
+            P.ball(c.m, (x + dx + far * math.cos(a), y + dy + far * 0.8 * math.sin(a), z + dz + 0.05 + 0.25 * (r - far) * 0.6), q, green[1 + t % 2], n=7, squash=(1.0, 0.9, 0.42), rings=4)
         near = min(way, key=lambda q: abs(q[0][2] - z - dz + 0.25))[0]
         c.m.tube([(near, 0.05), ((x + dx * 0.8, y + dy * 0.8, z + dz - 0.06), 0.025)], bark, n=5)
 
@@ -153,6 +157,10 @@ def well(c):
     rock = C._rockmat()
     for x, y, s in ((-1.9, 8.6, 0.75), (-1.15, 9.1, 0.42), (2.5, 9.0, 0.5), (0.5, 6.9, 0.2), (-2.7, 7.2, 0.3)):
         C._rock(c.m, c.rnd, (x, y, z + s * 0.3), (s, s * 0.8, s * 0.85), rock)
+    # Moss in low cushions, and pale gravel before them.
+    for x, y, r, m in ((0.8, 8.5, 1.0, '#54733f'), (-1.5, 8.7, 0.95, '#4a6638'), (2.3, 8.3, 0.7, '#4a6638'), (-2.5, 7.4, 0.6, '#54733f'), (-0.75, 7.75, 0.55, '#4a6638'), (1.7, 7.2, 0.5, '#54733f')):
+        P.ball(c.m, (x, y, z), r, P.flat(m), n=11, squash=(1.0, 0.75, 0.16), rings=4)
+    c.m.add([(-3.3, y0 + 0.02, z + 0.012), (3.3, y0 + 0.02, z + 0.012), (3.3, 10.1, z + 0.012), (-3.3, 10.1, z + 0.012)], [(0, 1, 2, 3)], P.flat('#b9b29f'), smooth=False, hint=(0, 0, 1))
     pine(c, 0.75, 8.5, z)
     # The lantern: a foot, a post, a box for the flame, a hat.
     stone, M = P.flat('#8e877a'), Matrix.Translation((-0.75, 7.6, z))
@@ -160,7 +168,7 @@ def well(c):
     c.m.lathe([(0.13, 0.74), (0.13, 0.98)], kit.painted('lanternPaperffcf7a', '#ffcf7a', scale=7, depth=0.05), n=6, M=M, smooth=False, hint=lambda q: Vector((q.x + 0.75, q.y - 7.6, 0)))
     c.m.lathe([(0.32, 0.98), (0.3, 1.05), (0.08, 1.2), (0.06, 1.3), (0, 1.34)], stone, n=6, M=M, smooth=False)
     c.m.add([(-2.4, y0, 8.8), (2.4, y0, 8.8), (2.4, 9.4, 8.8), (-2.4, 9.4, 8.8)], [(0, 1, 2, 3)], P.flat('#cfdbe0', name=caverns.SKY), smooth=False, hint=(0, 0, -1))
-    c.light(0.0, 7.4, 3.6, 11.0, day=True)
+    c.light(0.0, 6.9, 3.7, 11.0, day=True)  # near the window, so that what is seen through it is lit from this side
 
 
 def porch(c):
