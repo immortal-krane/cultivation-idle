@@ -233,6 +233,10 @@ namespace AscendantDao.Game
                 yield return new WaitForSeconds(2.5f); bool closed = home.shut.enabled;
                 yield return Go(home.DoorAt - home.transform.forward * 1.6f, 4f);
                 Say(went && left && closed && !there, "at 23:00 at " + home.title + ": out from inside " + left + ", shut behind " + closed + ", kept out " + !there);
+                // Its people come home late: the door opens for them, and for nobody else.
+                yield return Go(Street(home, 1.9f)); home.Expect(9f); float wide = 0f; yield return new WaitForSeconds(1.5f); wide = home.Ajar;
+                yield return Go(home.DoorAt - home.transform.forward * 1.6f, 4f); bool slipped = there || home.Occupied;
+                Say(wide > 0.9f && !slipped, "(new) and nobody slips in behind its people: the door " + N(wide) + " open for them, one gets in " + slipped);
                 k.clock.hour = 10f;
             }
             if (teahouse != null) yield return To(teahouse, o => tea = o);
