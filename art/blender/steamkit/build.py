@@ -336,6 +336,14 @@ if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'k
         moved = [n for n, m in here.items() if list(slots[m]) != last[n]]
         slots = {here[n]: tuple(v) for n, v in last.items() if n in here}
         print('SHEET kept as it was;', len(moved), 'colours would have moved,', len(last) - len(slots), 'no longer used')
+# A set's sheet too, when it is asked to stay (--keep-sheet): one model of a set is mended, and the others go on wearing the sheet they have.
+if SET and '--keep-sheet' in sys.argv:
+    with open(os.path.join(ROOT, 'art', 'models', 'steam', 'kit', 'sets', SET + '.json')) as f:
+        last = json.load(f)
+    if {m.name for m in slots} != set(last['materials']) or last['size'] != atlas.SIZE:
+        raise RuntimeError('the sheet cannot stay: the set has other colours now')
+    slots = {m: tuple(last['materials'][m.name]) for m in slots}
+    print('SHEET kept as it was')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
 stand_in = {}
 for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in objs.values() for m in o.data.materials} - set(slots):

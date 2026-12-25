@@ -1545,9 +1545,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 11194,
-    "LOD1": 3958,
-    "LOD2": 442
+    "LOD0": 11626,
+    "LOD1": 4078,
+    "LOD2": 470
    },
    "sockets": {
     "doors": [],
@@ -1609,7 +1609,7 @@
     "mm_darkTimber_6e5236": 104,
     "mm_darkTimber_8a6238": 990
    },
-   "bytes": 846084
+   "bytes": 887860
   },
   {
    "name": "whiskerCase",
