@@ -66,6 +66,7 @@ SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
 SETS['court'] = ()  # the buried court (court.py)
 SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
 SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
+SETS['abode'] = ()  # the player's own hall (abode.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

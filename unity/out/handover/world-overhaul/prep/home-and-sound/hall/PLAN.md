@@ -1,6 +1,6 @@
 # The home hall: it has its yes
 
-By structures, 24 December, brought up to date on the 25th. **The owner's yes:** "for the questions you can just use your recommendation" (`ledger/QUESTIONS.md`, part 2: the hall first, and a picture of it before it goes into a pack). **The picture: `hall.jpg`.** Tried: the hall in Blender, in a copy; its check on paper; the patches on today's main; the engine's three test files in a copy, 37 of 37. **Not tried:** the game. The model is not in the kit yet: it goes in after the owner has seen the picture.
+By structures, 24 December, brought up to date on the 25th. **The owner's yes:** "for the questions you can just use your recommendation" (`ledger/QUESTIONS.md`, part 2: the hall first, and a picture of it before it goes into a pack). **The picture: `hall.jpg`.** Tried: the hall in Blender, in a copy; its check on paper; the patches on today's main; the engine's three test files in a copy, 37 of 37. **Not tried:** the game. **In the kit since 25 December**, after the owner's "Yes, use it" to `hall.jpg`. Not synced into Unity: whoever makes E1 does that, once D1's checks are through.
 
 ## For the owner
 
@@ -123,8 +123,8 @@ What changed in `home-2-unity`:
 
 ## Now that the yes is there
 
-1. Copy `hall/abode.py` to `art/blender/steamkit/`, apply `build-set.patch`. Not while Unity is building.
-2. Blender, on lands-13-16's turn: `build.py -- --set abode`. The kit's notes say about half a minute a set. Pictures of it for the owner, who looks before anything goes on.
+1. Done: `abode.py` and its line are in `art/blender/steamkit/`.
+2. Done: `build.py -- --set abode`. No other piece changed. `kit.json` was put back in its old order.
 3. The patches are read and cleared (see "The patches"). Apply 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
 4. *Make the rooms again*, *Check the caverns*, *Make the cave abode*. No land is built.
 5. Pack, then the checks below, on a test account and never the owner's save.
