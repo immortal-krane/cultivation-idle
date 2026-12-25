@@ -10,13 +10,13 @@ namespace AscendantDao.Game
     sealed class RoomDress : MonoBehaviour
     {
         internal Doorway door; internal RoomPlan plan;
-        static SaveKeeper keeper; Renderer[] parts; bool shown = true; float next;
+        static SaveKeeper keeper; internal static SaveKeeper Keeper { get { if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); return keeper; } } Renderer[] parts; bool shown = true; float next;
 
         void Update()
         {
             if (parts != null) { if (plan == null) { enabled = false; return; } if (shown != plan.Shown) { shown = plan.Shown; foreach (var r in parts) if (r != null) r.enabled = shown; } return; }
             if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.25f; if (door == null || plan == null) { enabled = false; return; }
-            if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper == null) return;
+            if (Keeper == null) return;
             bool sure; string word = RoomThings.Word(keeper, door, out sure); if (word == null) { if (sure) enabled = false; return; }
             var made = new List<Renderer>(); bool mirrored = plan.transform.lossyScale.x < 0f;
             foreach (var f in RoomThings.Things(door, plan, word, door.within))

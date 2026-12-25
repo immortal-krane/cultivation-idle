@@ -7,7 +7,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Dustwheel's rail is 10 m too deep (record 83's neighbours, two ways out).
 - `shared/world/places.json` promises no auction in Red Dust City, the second layer has a counter there.
 - Red Dust: some marks of a course stand at other places (Bittersweet Vale, melon, letters). Does the layout allow it?
-- `RoomThings.cs` needs rows for the arena, the new kinds of house and the new things in them; the client does not use the new words of a house yet (slip, offer, wants, uses, lands, own, heal).
+- Houses: the client is written (HOUSES.md); ten model sets wait to be joined into `kit.json`; whoever works in a converted house looks like family and has no title.
 - Books in houses that teach a land's topic must ship with that land.
 - `doorRoom.test.ts`, "opens the town's own market": after the shops are done.
 - `ghostlightFens:craneFlats.cranes` is taught and used nowhere.
@@ -31,4 +31,3 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Not goods in the game yet: driftwood, salt, shore weeds, amber, eels, goose eggs, flour.
 - Beds: 38 have no way from the door only because `bed(...)` in the room scripts lacks `way=`; PEOPLE.md has file, line and steps for 31, the 7 upstairs want their stair. Then the rooms are exported again.
 - People: each sect's shares of the day (`SectDay.cs`) are a reading of `sects.ts`, for the owner to look at; no loom out of doors and no movement for work on a boat.
-- `HouseKinds.cs`, `HouseTrades.cs` and the houses' check are still being written.

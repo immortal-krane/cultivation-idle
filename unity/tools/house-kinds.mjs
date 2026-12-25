@@ -57,13 +57,17 @@ for (const p of asked.proposed) {
 }
 for (const id of asked.approved) if (!ids.has(id)) wrong.push(`approved, and nobody proposed it: ${id}`);
 
+// The figures there are, and those of them a household can have (Household.cs)
+for (const m of text('unity/AscendantDaoSteam/Assets/Editor/Cast.cs').matchAll(/\{ "(\w+)", 1\.\d+f \}/g)) put('figure', m[1]);
+put('stay', ...[...text('unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs').match(/string\[\] Stay = \{(.*?)\}/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]));
+
 // ---- The rules, with the compiler that comes with Unity
 const hub = 'C:/Program Files/Unity/Hub/Editor', first = (dir, begins = '') => { const f = existsSync(dir) ? readdirSync(dir).filter((x) => x.startsWith(begins)).sort().pop() : null; return f ? join(dir, f) : null; };
 const sdk = readdirSync(hub).map((v) => join(hub, v, 'Editor/Data/DotNetSdk')).filter((d) => first(join(d, 'shared/Microsoft.NETCore.App'), '8.')).pop(), run = join(sdk, 'dotnet.exe'), csc = join(first(join(sdk, 'sdk')), 'Roslyn/bincore/csc.dll'), lib = first(join(sdk, 'shared/Microsoft.NETCore.App'), '8.'), out = mkdtempSync(join(tmpdir(), 'house-kinds-'));
 let end = 0;
 try {
   const core = at('unity/AscendantDaoSteam/Assets/Scripts/Core');
-  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), join(core, 'HouseTrades.cs')], { stdio: 'inherit' });
+  execFileSync(run, ['exec', csc, '-nologo', '-nostdlib', '-noconfig', '-langversion:9.0', `-out:${join(out, 'check.dll')}`, ...['System.Runtime', 'System.Collections', 'System.Linq', 'System.Console', 'System.Private.CoreLib', 'System.Runtime.Extensions'].map((n) => `-r:${join(lib, `${n}.dll`)}`), at('unity/tools/HouseKindsCheck.cs'), join(core, 'HouseKinds.cs'), ...['HouseTrades.cs', 'HouseWork.cs', 'DayPlan.cs', 'SectDay.cs'].map((f) => join(core, f))], { stdio: 'inherit' });
   writeFileSync(join(out, 'check.runtimeconfig.json'), JSON.stringify({ runtimeOptions: { tfm: 'net8.0', framework: { name: 'Microsoft.NETCore.App', version: lib.split(/[\\/]/).pop() } } })); writeFileSync(join(out, 'kinds.txt'), lines.join('\n'));
   execFileSync(run, ['exec', join(out, 'check.dll'), join(out, 'kinds.txt'), ...process.argv.slice(2)], { stdio: 'inherit' });
 } catch { end = 1; } finally { rmSync(out, { recursive: true, force: true }); }

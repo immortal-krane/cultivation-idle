@@ -20,11 +20,26 @@ static class PeopleTests
 
     public static void Run(Action<string, string, string> with, string kit = null)
     {
-        check = with; Days(); Sects(); Rooms(); Clock(); Ways(); Notice(); if (kit != null && File.Exists(kit)) Kit(kit);
+        check = with; Days(); Sects(); Houses(); Rooms(); Clock(); Ways(); Notice(); if (kit != null && File.Exists(kit)) Kit(kit);
     }
 
     static Day Pupil(string sect, uint seed, float from, float until, bool plain, Does counts, float rounds = 0f, DayKind kind = DayKind.Ordinary)
     { var d = new Day(); var r = SectDay.Rule(sect); r.rounds = rounds; d.n = DayPlan.Make(new DayOf { trade = Trade.Disciple, seed = seed, from = from, until = until, plain = plain, lunches = true, keeps = plain, rule = r, counts = counts }, kind, d.o, 3); return d; }
+
+    /// <summary>Somebody who does the work of a house that has become something else: at it by day, in bed by night (Core/HouseWork.cs, Household.cs).</summary>
+    static void Houses()
+    {
+        string day = "", night = "", bench = ""; int all = 0;
+        foreach (var kind in HouseWork.Kinds) foreach (var r in HouseWork.For(kind)) for (uint s = 0; s < 60; s++)
+        {
+            all++; var d = new Day(); float phase = DayPlan.Dice(s, 40), from = r.from + 0.4f * phase, until = r.until - 0.4f * phase; bool feast = s % 4 == 3;
+            d.n = DayPlan.Make(new DayOf { trade = r.trade, seed = s * 7919u + 5u, from = from, until = until, keeps = true, plain = r.trade != Trade.Librarian, cooks = s % 3 == 0 }, feast ? DayKind.Festival : DayKind.Ordinary, d.o, 3); string who = r.name + " " + s + ": " + d + "; ";
+            for (float h = from + 0.05f; h < until - (s % 3 == 0 ? 0.75f : 0.05f); h += 0.25f) // who lives alone goes to put the rice on before the door shuts { var does = d.At(h); if (does != Does.Work && !(r.trade == Trade.Librarian && does == Does.Study)) { day += who; break; } }
+            if (d.At(3f) != Does.Sleep || Hours(d, Does.Sleep) < 5.5f) night += who; if (Posts.Wants(r.trade, Does.Work).Length == 0 || Posts.Wants(r.trade, Does.Sleep)[0] != PostKind.Bed) bench += who;
+        }
+        Is("houses: the doctor, the cook and the rest are at work for all of their hours (" + all + " days)", day, ""); Is("houses: and asleep at night", night, ""); Is("houses: they know what to look for if their own place is taken", bench, "");
+        var clinic = HouseWork.For("doctor"); Is("houses: a clinic has a doctor", clinic.Length > 0 && clinic[0].name == "doctor", true); Is("houses: an old man does it before a washerwoman", HouseWork.Who(clinic[0], new[] { "washerwoman", null, "oldMan" }), 2); Is("houses: nobody comes where nobody lives", HouseWork.Who(clinic[0], new string[0]), -1);
+    }
 
     /// <summary>A disciple's day, by their sect.</summary>
     static void Sects()

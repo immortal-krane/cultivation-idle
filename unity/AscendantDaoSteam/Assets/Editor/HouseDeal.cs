@@ -1,7 +1,8 @@
 // Which house is which, for the engine (Core/HouseTrades.cs, Core/HouseKinds.cs): deals every shop and workshop of a town its trade by the wares
 // on its shelves, makes of an existing house what the owner has approved (shared/world/house-kinds.json: a bathhouse, a clinic), makes the
 // pieces that a trade's room is dressed with (Scripts/Game/RoomDress.cs) and writes down the stalls, wells and fields a tile has
-// (Scripts/Game/StreetThings.cs). It moves nothing, and changes neither a door's hours nor who is behind it.
+// (Scripts/Game/StreetThings.cs). It moves nothing and changes no door's hours. Who lives in
+// a house that has become something else stays; one of them does its work (Core/HouseWork.cs).
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -15,11 +16,13 @@ namespace AscendantDao.EditorTools
     public static partial class FoothillsBuilder
     {
         const string PieceDir = SharedDir + "Resources/Pieces/", HouseKindsFile = "../../shared/world/house-kinds.json";
-        static readonly Dictionary<KitPick, string> dealt = new Dictionary<KitPick, string>(); static readonly Dictionary<KitPick, int> dealtInside = new Dictionary<KitPick, int>();
+        static readonly Dictionary<KitPick, string> dealt = new Dictionary<KitPick, string>(); static readonly Dictionary<KitPick, int> dealtInside = new Dictionary<KitPick, int>(); static readonly Dictionary<KitPick, string> became = new Dictionary<KitPick, string>();
 
         static int SeedOf(KitPick p) { return Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17); }
         /// <summary>What a house was dealt, for its Doorway: "" where nobody dealt it anything. Of a great building one inside alone is it.</summary>
         static string DealOf(KitPick p, int inside = 0) { string w; int i; if (!dealt.TryGetValue(p, out w)) return ""; dealtInside.TryGetValue(p, out i); return i == inside ? w : ""; }
+        /// <summary>What the owner has made of it, or "".</summary>
+        static string BecameOf(KitPick p, int inside = 0) { string w; int i; dealtInside.TryGetValue(p, out i); return i == inside && became.TryGetValue(p, out w) ? w : ""; }
 
         // ------------------------------------------------------------------ the trades
 
@@ -33,7 +36,7 @@ namespace AscendantDao.EditorTools
 
         static void DealHouses()
         {
-            dealt.Clear(); dealtInside.Clear(); if (land == null || kitPicks.Count == 0) return;
+            dealt.Clear(); dealtInside.Clear(); became.Clear(); if (land == null || kitPicks.Count == 0) return;
             var towns = new SortedDictionary<string, List<HouseTrades.House>>(System.StringComparer.Ordinal); var sorts = new Dictionary<string, string>(); var of = new Dictionary<HouseTrades.House, KitPick>();
             foreach (var p in kitPicks)
             {
@@ -78,7 +81,7 @@ namespace AscendantDao.EditorTools
                     } }
                 }
                 if (got == null) { report.Add("  houses: " + id + ": " + why + "; nothing is changed"); continue; }
-                used.Add(got); string was; dealt.TryGetValue(got, out was); dealt[got] = string.IsNullOrEmpty(was) ? word : word + " " + was; if (j["inside"] != null) dealtInside[got] = (int)j["inside"].Number;
+                used.Add(got); string was; dealt.TryGetValue(got, out was); dealt[got] = string.IsNullOrEmpty(was) ? word : word + " " + was; became[got] = word; if (j["inside"] != null) dealtInside[got] = (int)j["inside"].Number;
                 report.Add("  houses: " + id + " is the " + OpenOf(got).name.Replace("Open", "") + " at " + (-got.f.c.x).ToString("0") + " E, " + (-got.f.c.y).ToString("0") + " N"); Fits(got, word);
             }
             if (waits > 0) report.Add("  houses: " + waits + " more are proposed for this land and wait for the owner (docs/world-plan/improve/HOUSES.md)");

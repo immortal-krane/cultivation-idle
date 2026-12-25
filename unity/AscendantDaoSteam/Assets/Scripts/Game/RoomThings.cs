@@ -60,13 +60,18 @@ namespace AscendantDao.Game
         internal static List<HouseKinds.Found> Things(Component house, RoomPlan plan, string word, Bounds within)
         {
             List<HouseKinds.Found> all; if (known.TryGetValue(house, out all)) return all; if (known.Count > 200) known.Clear();
+            Vector3 lo = within.min, hi = within.max; return known[house] = HouseKinds.Find(word, Boxes(plan), Marks(plan), Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf);
+        }
+        /// <summary>The places of a room as Core knows them, each with its own number.</summary>
+        internal static HouseKinds.Mark[] Marks(RoomPlan plan)
+        {
             var marks = new HouseKinds.Mark[plan.places.Length];
             for (int i = 0; i < marks.Length; i++)
             {
                 var q = plan.places[i]; int n = q.way != null ? q.way.Length : 0; var way = new float[n * 2]; for (int k = 0; k < n; k++) { way[k * 2] = q.way[k].x; way[k * 2 + 1] = q.way[k].z; }
                 marks[i] = new HouseKinds.Mark { act = q.act, look = q.look, x = q.at.x, y = q.at.y, z = q.at.z, way = way };
             }
-            Vector3 lo = within.min, hi = within.max; return known[house] = HouseKinds.Find(word, Boxes(plan), marks, Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf);
+            return marks;
         }
         /// <summary>What of a room stops one, in the room's own frame, mirrored or not.</summary>
         static HouseKinds.Box[] Boxes(RoomPlan plan)
@@ -75,7 +80,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < o.Length; i++) { var c = Vector3.Scale(from[i].center, by) + off; var s = from[i].size * 0.5f; o[i] = new HouseKinds.Box { x0 = c.x - s.x, y0 = c.y - s.y, z0 = c.z - s.z, x1 = c.x + s.x, y1 = c.y + s.y, z1 = c.z + s.z }; }
             return o;
         }
-        static float Floor(RoomPlan plan) { float y = float.MaxValue; foreach (var q in plan.places) if (q.act != "use") y = Mathf.Min(y, q.act == "sleep" ? q.at.y - 0.5f : q.at.y); return y == float.MaxValue ? 0f : y; }
+        internal static float Floor(RoomPlan plan) { float y = float.MaxValue; foreach (var q in plan.places) if (q.act != "use") y = Mathf.Min(y, q.act == "sleep" ? q.at.y - 0.5f : q.at.y); return y == float.MaxValue ? 0f : y; }
 
         // ------------------------------------------------------------------ what is before them
 

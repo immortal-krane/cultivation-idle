@@ -293,6 +293,7 @@ namespace AscendantDao.Game
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
+            if (i >= 0 && crowd.Acting(i) == Crowd.Act.Keep && RoomThings.Stall(keeper, you)) i = -1; // the stall answers for whoever keeps it
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.Acting(i) == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
             Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);

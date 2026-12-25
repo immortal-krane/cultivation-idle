@@ -10,7 +10,8 @@ Nothing changes in the game until kinds of house are let in (`APPROVED_ROOMS`, `
 - A market stall answers by what lies on it.
 - A house has its trade's piece in it: an anvil at the smith's, a whetstone at the weapon seller's. One to four pieces, against a free bit of wall.
 - Wells, troughs, scarecrows, beds of greens, field edges and rings answer too.
-- Doors, hours, beds and the people in a house are as they were.
+- A stall answers with its keeper behind it too, in place of the town's market.
+- Doors, hours and beds are as they were, and so are the people. In a house that has become something else (the table below) one of the family does its work: a doctor in the clinic, a cook and a waiter in the eatery, a master in the academy. By day they are at their post, at night in their own bed.
 
 ## How it works
 
@@ -18,6 +19,8 @@ Nothing changes in the game until kinds of house are let in (`APPROVED_ROOMS`, `
 | --- | --- |
 | `Scripts/Core/HouseTrades.cs` | The word for every house, and the rule that deals a town its trades |
 | `Scripts/Core/HouseKinds.cs` | One row for each thing of each kind: which furniture or mark of the room it is, or which model is put there |
+| `Scripts/Core/HouseWork.cs` | One row for each kind: who works there, from when to when, at which thing, and who of a household fits |
+| `Scripts/Game/Household.cs` (`Employ`) | Gives the work to somebody of the family, once the engine knows the house |
 | `Scripts/Game/RoomThings.cs` | Asks the engine for a house's words in order and takes the first it knows |
 | `Scripts/Game/RoomDress.cs` | Puts the pieces into a room, only once the engine knows the house |
 | `Scripts/Game/StreetThings.cs` | Stalls and what stands outside |
@@ -25,20 +28,15 @@ Nothing changes in the game until kinds of house are let in (`APPROVED_ROOMS`, `
 | `unity/tools/house-kinds.mjs` | The check. `--rooms` and `--models` say more |
 
 - **The deal.** Plans know only "shop" and "craft". The wares in the room limit the choice: jars mean a potter, a wine seller, a dealer in old things. Of those, each house gets what its town is shortest of, weighed by land and sort of town, never two alike side by side if it can be helped. No dice: the same plan gives the same town.
+- **Who does the work.** Nobody new comes. It is one of those who stay at home by day; a neighbour with a living of their own keeps it. In a shop it is the keeper. Somebody else of the family then cooks. In a hall whose people have places of their own they stay there.
 - **A word nobody knows** falls back: `weapons`, then `mixed`. A word whose kind is not let in does the same.
 - **Where a shop's counter answers by itself, its keeper no longer opens the town's market.** Most counters have the market behind them. At the tailor, the bank, the courier and the shipyard it is at another thing in the same room (the cloth, the board, the map, the drawings).
 
 ## Still open
 
-1. **Stalls with somebody behind them** need one line in `Folk.cs` (another helper's file), in `Find`, right after `int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;`. It was compiled in a copy:
-
-   ```csharp
-   if (i >= 0 && crowd.Acting(i) == Crowd.Act.Keep && RoomThings.Stall(keeper, you)) i = -1; // the stall answers for whoever keeps it
-   ```
-
-   Without it a stall answers only while nobody stands at it.
-2. **Villages without a workshop.** Most plans outside the Foothills keep every plot as a home or a shop, so there is no smith to deal. The table below gives a few of them one.
-3. **People.** A house made into a clinic or a bathhouse keeps the family it has. Nobody in it looks like a doctor.
+1. **Villages without a workshop.** Most plans outside the Foothills keep every plot as a home or a shop, so there is no smith to deal. The table below gives a few of them one.
+2. **Nobody looks the part.** The doctor is somebody of the family and dressed like it. What they are is only in their object's name (`Inside: oldMan, the doctor`), not on the screen.
+3. **A house with no bed has no family**, so nobody works in it, unless it is a hall with people of its own by day.
 4. **Sound** still goes by the old words (`SoundRooms.cs`).
 
 ## Which houses become something new
@@ -256,5 +254,5 @@ To approve: put the id into `approved`. Its kind must also be let into the engin
 6. A stall with and without its keeper, by day and after hours.
 7. A well, a scarecrow and a field's edge. Do they speak up too often while one only walks by? If so, shorten `reach` in `HouseDeal.StreetTile`.
 8. Let in the trades (`alchemist`, `weaponShop`, `tailor`, `clinic` and the rest) and walk one street of Cloudrest from end to end. Do the trades feel like a street?
-9. Approve two proposals, `azureFoothills:bath` and `azureFoothills:bountyOffice`, and look whether the house it took is a good one.
+9. Approve two proposals, `azureFoothills:bath` and `azureFoothills:bountyOffice`, and look whether the house it took is a good one. Go in at noon and at midnight: does the bath keeper stand by the towels, facing the right way, and lie in bed at night? Is the rest of the family still there?
 10. Time the walk up to a house: the pieces are looked for as its room comes in (0.1 ms on average, 10 ms in the largest hall, measured on .NET, not in Unity).

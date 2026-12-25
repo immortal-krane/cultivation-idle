@@ -29,6 +29,8 @@ namespace AscendantDao.Game
         public string trade = "";
         /// <summary>The trade the world builder dealt this house, best word first ("weapons mixed"), or "" (HouseTrades.cs). Who is in it and when it is open go by `use`, `trade` and `kind`, not by this.</summary>
         public string deal = "";
+        /// <summary>The word of what the owner has made of this house (shared/world/house-kinds.json), or "": then somebody of the household does its work (Core/HouseWork.cs), once the engine knows such a house.</summary>
+        public string became = "";
         /// <summary>The hours it is open.</summary>
         public float from = 6.5f, until = 20.5f;
         /// <summary>In the building's own frame: the middle of the opening at the floor, and the inside of the walls.</summary>

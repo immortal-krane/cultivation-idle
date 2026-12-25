@@ -55,7 +55,7 @@ namespace AscendantDao.EditorTools
             {
                 var s = insides[i]; var inner = new GameObject("Inside " + i).transform; inner.SetParent(go.transform, false);
                 var door = all[i] = inner.gameObject.AddComponent<Doorway>(); var entry = EntryOf(s);
-                door.seed = Mathf.Abs(seed + i * 7919); door.room = "Rooms/" + of + "Room" + s.room; door.use = !string.IsNullOrEmpty(s.use) ? s.use : roomsOf[of][s.room]; door.deal = DealOf(p, i);
+                door.seed = Mathf.Abs(seed + i * 7919); door.room = "Rooms/" + of + "Room" + s.room; door.use = !string.IsNullOrEmpty(s.use) ? s.use : roomsOf[of][s.room]; door.deal = DealOf(p, i); door.became = BecameOf(p, i);
                 door.kind = s.kind == "inn" ? Doorway.Kind.Inn : Doorway.Kind.Home;
                 door.title = title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N" + (insides.Length > 1 ? ", inside " + i : "");
                 door.from = s.from; door.until = s.until; // the same hour twice, or none: always open
