@@ -6,6 +6,7 @@ tour() { local n=$1; shift; run $n $Q tour overhaul/e1/$n -savecheck "$@"; }
 keep() { mkdir -p $X/$1; cp out/$2/*.png $X/$1/ 2>/dev/null; }
 V="$P/out/handover/world-overhaul/prep/views/e1-mends.txt"
 if [ "$1" != round ]; then
+run home $Q run $X/home.py home-e1
 run map $Q run $H/map/map-check.py -shots; keep map-pics mapcheck
 tour stir stir -shots
 tour stir-coast stir -only leviathanCoast -shots
