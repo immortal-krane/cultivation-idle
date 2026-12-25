@@ -2,6 +2,13 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part C1 (2026-12-24, run c1, pack of 14:29; its checks still run, this list grows)
+**Open:**
+- **Far water is only half mended** (land mend 6 is in; better than before). Two spots are left, both from about 200 m up or more: a step in Willowmere's western lake (2833 W, 1335 S, looking west), and one long diagonal line in the sea off the north coast (10900 E, 3420 N) and off the Leviathan Coast (10462 E, 1565 N). From low down lakes and sea look right, and so do the Fens from 110 m. The cure is drafted for C2, not seen in the game: `prep/land-mends/8-far-water-edges.patch`. In C2 look at the same spots from the same heights, at noon and at dusk.
+- The open sea outside the built lands does not take on evening colours, while each land's water does; a step may show at dusk from high up (read in the code, not seen).
+- The shelter check says somebody is 0.93 m under the ground as they walk on. That is the check: its ray meets the bench's back rail while the sitter gets up. Nobody sinks.
+- Pressing the use key at the very moment a beast hits does nothing: the flinch blocks drawing the sword, so one must press again. It was so before C1. It made the fight check fail one line on this pack (a second wolf struck just then); the check is to be repeated.
+
 ## Parts B3b and B3c (2026-12-24, run b3b, pack of 08:54)
 **Closed by this pack:** one can enter the houses, halls, tents and huts of the last lands; an open door leaf no longer hides the player; Frostpeak's far mountain is a range and not parallel folds; the Fens' water village has boards to every house, the hall and the two far walks; the divers' drying house in the Isles was walked.
 **Open:**

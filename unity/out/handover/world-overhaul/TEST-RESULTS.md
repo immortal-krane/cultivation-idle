@@ -2,6 +2,22 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-24, part C1, how one moves, run c1, pack of 14:29 (Claude Opus 5.6). NOT FINISHED
+Walking and camera, flying, the called mount, shelters, ore, the thin sword, far water. 0 errors, 3,154 joined meshes, whole. Not pushed, not deployed. The doors are not in this pack. Results in `unity/out/overhaul/c1/`.
+- **Movement** 35 pass, 0 fail. With the new movement off (`-plainmoves`) every new line fails, as it must. Not tried: sliding along a bank (none within 230 m of the start), slowing low over a full street.
+- **Flying** (`fly`) writes values, not PASS or FAIL, and takes no pictures; judged by me: up to 142.7 m, no drift while hovering, 468 m along, landed on its feet, rides afterwards, nothing in the log.
+- **Shelters** in the Foothills and Red Dust: 14 pass and one FAIL each, "0.93 m under the ground". A fault of the new check, not of the game: the sitter is set 0.04 m under the floor, the solid bench and rail reach 0.89 m over it, and the check stops leaving a sitter out as soon as they begin to get up. No picture of that moment. With the shelters off (`-stayout`) every new line fails, as it must.
+- **Mines and caves** 30 pass; the shared mine is set up in 56 ms, the others in 0.2 to 28 ms (210 to 290 in the first ore draft). **Gaits** 16 of 16. **Older saves** 9 of 9.
+- **Fights** 27 pass, one FAIL: "the use key draws the sword beside an animal". A second wolf struck at that moment, and a flinch blocks the key, as before C1. To be played again. The terror's lair 10, its perch 17, the feel of the blows 13, all pass.
+- **Town life** 10, **weather** 17, **people** 136, all pass. **Crafts** 25 of 26, the same stove as since B2.
+- **Rooms:** 291 pass, none failed, in and around Cloudrest, by the alphabet from the auction house to `resCommonE`. I stopped that run myself: it had been started through all 967 doors. One door of every kind, and the later lands' houses, are still to be walked.
+- **Stories:** 13 lands, 225 lines, none wrong. The Battlefield 20 and Cloudpiercer 14 pass, one FAIL each (`generalStands/laid`, `stairBreaker/after`), the lines that wait for a slain terror, as in B3b. To be played again with it slain.
+- **Far water,** 17 pictures seen by me: right from low down and over the Fens from 110 m, two spots still wrong from 200 m up; see `KNOWN-ISSUES.md`.
+- **Seen by me:** movement, shelters, ore, sword and water, on sheets, the doubtful ones at full size. The waiting mount's tail lies on the ground; where it joins the body somebody stood before it.
+- **Still to do:** the Wilds' stories, the two lines with the terror slain, border and town walks of four lands, the rooms above, two view runs, the fight again, frame times, a sub-agent's look at the pictures.
+- **No other game ran beside any check so far.** The run was cut at 17:38, before the owner's game.
+- **Not checked:** sounds. Nothing played by hand.
+
 ## 2026-12-24, parts B3b and B3c, the last lands, run b3b, pack of 08:54 (Claude Opus 5.6)
 Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again, with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3b/`, notes in its `to-record.md`.
 **This pack still holds two drafts that are out of the code again:** the ore set into the rock and the ink beside the sword's edge. Its caves and sword pictures are not those of the code in main.
