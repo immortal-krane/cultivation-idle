@@ -43,6 +43,9 @@ Answer:
 **11. A hidden round room under the Inward Circle in Soul Valley,** which opens once all thirteen stones have been found? It is drafted and held back. (Advice: yes, it rewards a search that now ends with nothing to enter.)
 Answer:
 
+**12. Should Willowmere's five villages get houses in a water-town style of their own?** Today they have the same white houses as other lands. The expansion had built them that way, but it laid the five villages out anew, and nobody had asked you; it is switched off now, and today's villages stay. The town itself would not change. It can be put back village by village. (Advice: yes, after you have seen pictures of one village before and after.)
+Answer:
+
 ## Part 2. Decided by our advice
 
 You said on 25 December: "for the questions you can just use your recommendation". Change any of them here or in chat.

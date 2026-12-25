@@ -24,7 +24,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 Partly: the words of **L1651** are for the owner and the pack.
 
-**Comes with the expansion, so not planned again:** village houses in the river style, the wider lake seat, the wheel dipping in the water (the owner's wish of 22 December), the track round Low Water, the first bowl off the Rice Mother's path.
+**Comes with the expansion, so not planned again:** the wider lake seat, the wheel dipping in the water (the owner's wish of 22 December), the track round Low Water, the first bowl off the Rice Mother's path. **Not any more (25 December):** village houses in the river style; they wait for the owner (`ledger/QUESTIONS.md`, 12).
 
 ## Kit pieces that must be there first
 
