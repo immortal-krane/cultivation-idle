@@ -150,7 +150,7 @@ export const MORE: More[] = [
         ],
       },
       peng: { lines: [{ when: [did(`${LOW}.table`), days('peng', 3)], says: 'You know the street now. If I should forget one, you will say it, will you not? I thought that between us we might get to the end of it for some time yet.' }] },
-      yinMother: { offers: [`${REED}.sill`] },
+      yinMother: { offers: [`${REED}.sill`], works: [{ is: 'ride', line: `${REED}.oilBoat`, label: 'Ask whether there is room in the boat' }] },
     },
     newPeople: [{
       id: 'watchman', by: 'windows', name: 'The new night watchman', who: 'He used to sit in an alder for some people. This is steadier.', look: 'porter', hours: [19, 5], seen: [did(`${THORN}.tall`)],

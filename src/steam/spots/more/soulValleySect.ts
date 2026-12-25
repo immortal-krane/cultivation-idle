@@ -311,7 +311,7 @@ export const MORE: More[] = [
         works: [{ is: 'gift', likes: ['forge_ash', 'honey_cake', 'lotus_seed_cake', 'rice_vinegar', 'pale_honey'], says: 'She puts it into her apron with the clippings. Later on you see a bush that is holding it for her.' }],
       },
       qin: {
-        asks: [{ id: 'learn', ask: 'What have you worked out?', says: 'It is shy, and it is curious, and those two take turns. If you stand still, it comes to have a look at you. That is when there is a way through. I used to run at it. I was in the same corner for the whole of April.', when: [{ met: 'qin', days: 1 }] }],
+        asks: [{ id: 'learn', ask: 'What have you worked out?', says: 'It is shy, and it is curious, and those two take turns. If you stand still, it comes to have a look at you. That is when there is a way through. I used to run at it. I was in the same corner for the whole of one spring.', when: [{ met: 'qin', days: 1 }] }],
         works: [{ is: 'gift', likes: ['spirit_rice', 'steamed_spirit_rice', 'bamboo_writing_brush', 'xuan_sheet', 'roast_beast_meat'], says: '“Oh, from OUTSIDE,” says Qin Zhengxing. He asks whether it is still there.' }],
       },
     },
@@ -503,7 +503,7 @@ export const MORE: More[] = [
         'The walk. A lamp that is to be carried ought to be hung from the hand that made it, once, for a hundred paces. Then you know where it knocks against the knee. All of our walkers, of wood and otherwise, limp a little to the left. It is not a fault. It is so that the lamp has room.',
       ], study: { hours: 6, gives: { skill: 'enchanting' }, says: 'You read with one finger on the line, and find that it is the finger. You had burnt it on somebody’s stove, years ago, and had forgotten. You try to think which sort of lamp you have been making.' } },
       { id: `${S}Library.hedges`, place: `${S}Library`, title: 'The Habits of Hedges', by: 'Lü Ruoshui, gardener', kind: 'herbs', pages: [
-        'In the spring they are silly. They put out more than they can hold, and lean on one another, and one of them always grows straight up to see what is there. I leave that one until June. By then it has seen.',
+        'In the spring they are silly. They put out more than they can hold, and lean on one another, and one of them always grows straight up to see what is there. I leave that one until the first hot week. By then it has seen.',
         'In the summer they sleep at midday. If you have to go through, go then, but take off your boots. In the autumn they are at their cleverest, and nobody should go in who is in love, or has had bad news, because they will want to know all about it and you will be there until the tenth.',
         'In the winter they stand quite still. People think that it is the cold. I think that they are remembering where they have been. I go in with a flask and sit with them. Nobody has ever asked me what I do in there in winter, and I am putting it down here so that it is known: nothing. It is very nice.',
       ] },
@@ -1094,6 +1094,7 @@ export const MORE: More[] = [
         asks: [
           { id: 'who', ask: 'What did the baker do in there?', says: '“He asked it whether it had had any breakfast,” says Warden Jing Heng. “They stood there. I do not know what it said. He came out, and said that he had thought as much, and that he must be off, the oven was on.”', when: [{ met: 'heng', days: 1 }] },
           { id: 'you', ask: 'Have you been in yourself?', says: 'Once a year. She has got grey, too. The first years we went at each other until they had to mop. Now we mostly walk up and down. Last time she had my blanket.', when: [{ rung: `${P}Mirror.floor`, of: 4 }] },
+          { id: 'foxes', ask: 'Tell her how one tells two foxes apart', says: '“Offer something to the one that is not,” says Warden Jing Heng, “and see who swallows.” She thinks it over. Then she goes in, with a bun. She is not gone for long. “I held it out to her,” she says, “and I swallowed.” She sits down on the bench among the blankets, and eats it. “I had always wondered,” she says, “which of us it was that came out.”', when: [{ knows: 'mirageSands:courtOfSmallFoxes.two' }] },
         ],
         lines: [{ says: 'There were only two of you in there, and I counted four at one point. You come out better than you go in, though. I do not say that to many people.', when: [{ rung: `${P}Mirror.floor`, of: 5 }] }],
       },

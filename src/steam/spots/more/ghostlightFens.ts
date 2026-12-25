@@ -827,7 +827,7 @@ export const MORE: More[] = [
   // ---- 286. The Paper Procession: forty paces further, since somebody tied up a rag
   {
     id: PAPER,
-    things: { ditch: { text: [{ says: ['The ditch is empty. In the mud at the bottom are two rows of very light footprints, one going in and one going out, and beside the second the round mark of a lantern, set down to rest.'], when: [did(`${PAPER}.arrive`)] }] } },
+    things: { ditch: { text: [{ says: ['The ditch is empty. In the mud at the bottom are two rows of very light footprints, one going in and one going out, and beside the second the round mark of a lantern, set down to rest.'], when: [did(`${PAPER}.arrive`)] }, { says: ['In the ditch lies a cushion of white paper, plumped up, with a stone on it against the wind. It is out of the chair. So they have understood that it was not the chair that you had anything against. You only wished to sit here.'], when: [{ did: `${PAPER}.chair` }, { knows: 'mirageSands:nineChainKiln.no' }] }] }, row: { offers: [`${PAPER}.chair`] } },
     newThings: [{ id: 'further', by: 'row', name: 'The marks beyond the rag', use: 'See how far they go', hidden: { until: [{ used: `${EEL}.wedding` }], hint: 'Here the marks in the sand leave off, every night at the same reed.' }, offers: [`${PAPER}.arrive`], text: [{ says: ['Forty paces, very close together. Then the sand is smooth, and beyond it begins the path to the Bride’s shrine, with its lanterns. They have stopped just where one would stop to straighten one’s coat.'] }, { says: ['The marks go on now as far as the first step of the shrine. There, on the lowest stone, is a round place without dew, as if every night somebody set down something heavy, and it was empty when they took it up again.'], when: [did(`${PAPER}.arrive`)] }] }],
     changed: [{ id: 'marksToTheRag', when: [{ used: `${EEL}.wedding` }], model: 'paperFootmarks', by: 'row' }, { id: 'chairAtTheShrine', when: [did(`${PAPER}.arrive`)], model: 'emptyChair', by: 'further' }],
     tasks: [{
@@ -841,7 +841,12 @@ export const MORE: More[] = [
         ] },
       ],
       end: 'On the way back they do not walk in a row. They go in twos and threes, like people after a wedding, and one of them is carrying its shoes.',
-    }],
+    }, {
+        id: `${PAPER}.chair`, title: 'They have dusted it', land: L, sub: 'Lanterns on the shore', gives: { karma: 1 }, when: { hours: [21, 3], done: ['mirageSands:nineChainKiln.nothing', `${PAPER}.walk`] },
+        asks: ['The lanterns are on the shore again, and this time they do not go by. The four with the chair have put it down beside you. They have dusted it. The seat is as wide as you are, to the finger. It is very kindly meant, all forty of them mean it, and nobody has ever told them how far it is to come back on foot.'],
+        parts: [{ is: 'solve', says: 'What does one say to forty people who mean it well?', right: ['bow', 'kind', 'no', 'sit'], wrong: 'Forty lanterns nod. One of them is already holding your coat. You take it back, and begin again, and this time without the word “perhaps”.', turns: [{ id: 'thanks', label: '“Thank you, only for a moment”' }, { id: 'no', label: '“And no”' }, { id: 'sit', label: 'Sit down again by the road, on the ground' }, { id: 'where', label: '“Where does it go?”' }, { id: 'kind', label: '“It is kind of you”' }, { id: 'bow', label: 'Stand up, and bow to the chair' }] }],
+        end: 'They are not offended. They talk it over, and it rustles. Then the one in front takes the strip of red paper off the back of the chair, and ties it round your wrist, as one does for somebody who is staying at home. They pick up the chair. It is a little lighter for them, one would say.',
+      }],
   },
 
   // ---- 287. Lampwick: how a lamp is made ready, and the thirty-first

@@ -43,11 +43,12 @@ export const MORE: More[] = [
       field: { text: [{ says: ['They are all flat and all the same size, and nothing is written on any of them.', 'Somewhere in here now lies a man who belonged to neither side. You look along the stones for him. There is nothing to be seen, and it is a great relief.'], when: [did(`${C}.missing`)] }] },
     },
     newPeople: [{
-      id: 'shen', by: 'bell', name: 'Bearer Shen Mo', who: 'She sits up with those who will not lie down.', look: 'oldWoman', hours: [18, 6], offers: [`${O}.up`],
+      id: 'shen', by: 'bell', name: 'Bearer Shen Mo', who: 'She sits up with those who will not lie down.', look: 'oldWoman', hours: [18, 6], offers: [`${O}.up`, `${O}.stitch`],
       lines: [
         { says: 'Good evening. If somebody goes by behind me, just nod to him. He has been going by since the spring.' },
         { says: 'You have good hands for it. You keep them where he can see them. Most people hold them out, as if he were a dog.', when: [did(`${O}.up`)] },
         { says: 'It is quiet. I do not like to say so. I have knitted a whole sleeve.', when: [did(`${O}.up`), { eye: `${O}.eye`, of: 2 }] },
+        { says: 'I have kept the rest of that thread, here in the basket. It is quite slack. I look at it when I am about to pull something tight.', when: [{ did: `${O}.stitch` }, { knows: 'soulValley:lampNeedles.thread' }] },
       ],
       asks: [
         { id: 'fight', ask: 'Ask whether one ever has to fight them', says: '“They know how to fight,” says Shen Mo. “It is the only thing that they are sure of. If you begin with that, you will be there all night, and in the end he is broken, and it says ‘broken’ in the book. I have been here for thirty-one years. It says it twice.”' },
@@ -198,6 +199,12 @@ export const MORE: More[] = [
         ], spoilt: { down: 'The broom has gone over, with a crack like a gate. Forty people look round. Not one of them minds. You take it up, and begin again at the head.' } }],
         end: 'All along the field they are standing. A child asks how long, and is told: until you think of something else, and then a little longer.',
         later: { ends: ['The woman who sweeps the wrong row has done four this year. A man on the far side has done five of hers.', 'Somebody has brought a flute, and has had the sense not to play it.'] },
+      },
+      {
+        id: `${O}.stitch`, title: 'Where he was pulled', land: L, sub: 'Bearer Shen Mo', gives: { karma: 1 }, when: { hours: [18, 6], done: ['soulValley:lampNeedles.ear', `${O}.up`] },
+        asks: ['“This one I cannot do,” says Shen Mo. “I have looked at his hands since the spring, and they are quite still.” She has put down her knitting. He goes by behind her again, and nods, and you see that he goes a little crooked, over to the left, like somebody who has got hold of a strap. You have sat beside a needle, up in the valley, where it was about an ear, and then it was not.'],
+        parts: [{ is: 'solve', says: 'What does one do for him, and in what order?', right: ['day', 'held', 'stitch', 'hand'], wrong: 'He limps. You had not known that one could, without any weight. Shen Mo undoes it again and does not say a word, and you begin from the beginning.', turns: [{ id: 'hurts', label: 'Ask him where it hurts' }, { id: 'stitch', label: 'One stitch there, with a little slack' }, { id: 'day', label: 'Ask him about the day' }, { id: 'tight', label: 'Pull it tight, so that it holds' }, { id: 'hand', label: 'Take your hand away' }, { id: 'held', label: 'Ask what he was holding on to' }] }],
+        end: '“The mule,” he says. It is the first thing that he has said. She had gone down the bank, and he had the strap round his left hand, and did not let go. “She swam,” says Shen Mo. “It is in the book. She got across, and was a great nuisance to everybody.” He stands there for a while. Then he opens his hand.',
       },
     ],
   },
@@ -953,8 +960,9 @@ export const MORE: More[] = [
       jia: {
         offers: [`${C}.missing`],
         lines: [{ says: 'We had it framed as well. We have had to put up a wall. It is quite a small wall.', when: [did(`${C}.missing`)] }],
+        asks: [{ id: 'own', ask: 'Tell her how one finds one’s own', says: '“One does not look,” says Jia Ting. “One says one’s name, and waits for somebody to say ‘here’. Ten thousand of them, on a cliff, and it works.” She screws the lid on her ink. “I have been a scholar for forty years,” she says. “I have been looking.”', when: [{ knows: 'thousandIsles:tenThousandWings.own' }] }],
       },
-      yi: { works: [{ is: 'gift', likes: ['honey_salve', 'clear_honey', 'steamed_spirit_rice', 'wolf_pelt'], says: '“For me?” says Yi Bing. He looks round, to see whether there is another one with his name. “I am sorry,” he says. “It is a habit. Thank you. For me.”' }] },
+      yi: { works: [{ is: 'gift', likes: ['honey_salve', 'clear_honey', 'steamed_spirit_rice', 'wolf_pelt'], says: '“For me?” says Yi Bing. He looks round, to see whether there is another one with his name. “I am sorry,” he says. “It is a habit. Thank you. For me.”' }], offers: [`${C}.own`] },
       dingmo: {
         offers: [`${C}.tonight`],
         asks: [
@@ -1005,6 +1013,14 @@ export const MORE: More[] = [
           ] },
         ],
         end: 'At dusk you sit with the three of them. Wei the Fifth. Zuo, cook. Then there is a short pause, as when somebody turns over a page, and the wind goes on.',
+      },
+      {
+        id: `${C}.own`, title: 'What if it is looking for somebody?', land: L, sub: 'Yi Bing', gives: { karma: 1 }, when: { hours: [16, 20], done: ['thousandIsles:tenThousandWings.whose', `${C}.names`] },
+        asks: ['You have told them about the birds, and Yi Bing has let his tea go cold. “We write down whom it calls,” he says. “It has never once struck us that it might be looking for them. That it goes along ten thousand people, and says a name, and WAITS.” He looks up the slope. “And we sit here every evening, and it goes over us, and none of us has ever said who we are.”'],
+        parts: [{ is: 'choose', says: 'The grass has begun to move, right at the top. What does one say to it?', options: [
+          { id: 'mine', label: 'Say your own name, once', says: 'You say it into the grass, not loudly. The wind goes over you, and on, and stops. You would not have thought that it could stop. It comes back, and lays one blade flat beside your knee, and then it goes on with the list. “Oh,” says Yi Bing. “It likes to know.”' },
+          { id: 'theirs', label: 'Let the three of them say theirs', says: '“Jia Ting.” “Yi Bing.” “Ding Mo. Sorry.” They have never said it, up here. There is a pause after each of them, and it is quite a short one, as between people who are all in the same room. Ding Mo has got his pencil up, and forgets to write it down.' },
+        ] }],
       },
     ],
   },
@@ -1094,7 +1110,7 @@ export const MORE: More[] = [
         offers: [`${B}.blue`],
         works: [{ is: 'gift', likes: ['spirit_rice', 'spring_silt', 'beast_manure', 'spirit_grass'], says: 'She weighs it in her hand, and you can see her doing the sum. Then she does not finish it. “We shall just have it,” says Chun Niang. “For no reason.”' }],
       },
-      erdou: { lines: [{ says: 'I was awake. I saw all of it. He took off his hat to the beans! I have been practising it.', when: [did(`${B}.night`)] }] },
+      erdou: { lines: [{ says: 'I was awake. I saw all of it. He took off his hat to the beans! I have been practising it.', when: [did(`${B}.night`)] }, { says: 'I say good evening to him every day. He does not say it. But he stops, down there by the string. I can hear him stopping.', when: [{ did: `${B}.greet` }, { knows: 'soulValley:lampCraft.walker' }] }], offers: [`${B}.greet`] },
     },
     things: {
       scarecrow: { offers: [`${B}.night`] },
@@ -1141,6 +1157,12 @@ export const MORE: More[] = [
           { is: 'marks', nextDay: true, says: 'Tell it to the five of them.', marks: [at('kitchen', '“So it came as packing,” says Chun Niang. “Somebody packed plates, to take to a war. Well. Then it has come through it too.”')] },
         ],
         end: 'In the evening there are plates on the table, not bowls. They were her grandmother’s. They came packed in something blue.',
+      },
+      {
+        id: `${B}.greet`, title: 'He goes away when I come', land: L, sub: 'Tian Erdou', gives: { karma: 1 }, when: { hours: [17, 20], done: ['soulValley:lampCraft.dark', `${B}.night`] },
+        asks: ['“I want to say good evening to him,” says Tian Erdou. “I have tried it. I was VERY quiet, and I held the lamp up here, so that he could see who it was, and I ran.” He pushes back the helmet. “He went through the fence. Not over it. What did I do wrong?” You once went back along the way of somebody who walks about in the dark with a lamp, and saw how that is done.'],
+        parts: [{ is: 'solve', says: 'There he is, between the rows. What does one do?', right: ['walk', 'low', 'stop', 'wait'], wrong: '“That is what I did!” says Tian Erdou. “Only without you.” There is nobody between the rows. You both go in and have some beans.', turns: [{ id: 'creep', label: 'Creep up, and make no noise' }, { id: 'stop', label: 'Stop a little way off' }, { id: 'low', label: 'Hold the lamp down by your feet' }, { id: 'face', label: 'Hold the lamp up to your face' }, { id: 'wait', label: 'Let him come the rest of the way' }, { id: 'walk', label: 'Walk as you always do, so that he hears it' }] }],
+        end: 'He comes down the row as far as the string. He looks at the helmet for a long time. Then he puts out a hand and sets it straight, the way that it is worn, with the buckle at the back. “Oh,” says Tian Erdou, so that one can hardly hear it. “It goes THAT way round.”',
       },
     ],
   },
@@ -1473,12 +1495,13 @@ export const MORE: More[] = [
     id: WELL,
     people: {
       kui: {
-        offers: [`${WELL}.source`, `${WELL}.sieve`, `${WELL}.cover`, `${WELL}.round`],
+        offers: [`${WELL}.source`, `${WELL}.sieve`, `${WELL}.cover`, `${WELL}.round`, `${WELL}.ring`],
         works: [{ is: 'gift', likes: ['spirit_spring_water', 'twisted_rope', 'lotus_seed_cake', 'hemp_robe'], says: '“Does it want water?” asks Well Keeper Kui Liu, and holds it at arm’s length. When it is clear that it wants nothing he does not know what to do. In the end he gives you some water.' }],
         lines: [{ says: 'Two buckets! One for each stair. I pull with the left, and then I pull with the right. Nobody has had to wait since you were here, and they do not know what to do with themselves.', when: [did(`${WELL}.source`)] }],
         asks: [
           { id: 'wind', ask: 'Tell him that the reeds lean first', says: '“We have no reeds,” says Well Keeper Kui Liu. He goes out, and sticks a row of dry stalks along the wall, to the north. He sits and looks at them for a whole afternoon. “They lean!” he shouts, and has the lid on before there is any wind at all. He has never in his life been early before.', when: [{ knows: 'blackwindMarsh:whereTheWindIsBlack.blackWind' }] },
           { id: 'never', ask: 'Ask why they never fought over it', says: '“It was in both their orders,” he says. “I have seen them. They hang in the record house, side by side. ‘The well is not to be mentioned.’ So nobody mentioned it. They drank, and said nothing. It is the longest peace that there has ever been in this land, and it was a matter of embarrassment.”' },
+          { id: 'crack', ask: 'Tell him how a cistern goes dry', says: '“As wide as a finger,” says Well Keeper Kui Liu. He looks at his own, on both sides. “And a whole town.” He goes down the steps, and is gone for a good while, and when he comes up one of his ears is wet. “Right at the bottom,” he says. “All the way round. I shall do that whenever the moon is new.”', when: [{ knows: 'cloudpiercer:oldCloudsaddle.drying' }] },
         ],
       },
     },
@@ -1542,6 +1565,12 @@ export const MORE: More[] = [
         parts: [{ is: 'marks', inOrder: true, holding: 'yoke', marks: [{ id: 'steps' }, at('stone', 'You put it down at the milestone. A dog comes, and looks, and you give him some out of your hand.'), at('wall', 'Captain Meng has them all come by, one at a time. She drinks last, and after that she says nothing about character.')], spoilt: { spilt: 'One jar has gone over, and the road has drunk it. It is red ground, and it did not leave so much as a spot. You go back to the steps.' } }],
         end: 'On the way home the empty jars hum in the wind, one a little lower than the other. By the time that you are back at the well you know the tune.',
         later: { asks: ['The yoke is ready, and the bows are tied. “They have sent back the jars,” says Well Keeper Kui Liu, “washed. With what, I ask you?”'], ends: ['The foreman has listened to a jar, before he drank. “Rain,” he said. “A long time ago.”', 'One of the straw men has been given a cup as well. It is in case anybody is counting.', 'They have put up a shelf for the jars. Over it stands: WATER, NOT TO BE MENTIONED.'] },
+      },
+      {
+        id: `${WELL}.ring`, title: 'A ring a little lower', land: L, sub: 'Well Keeper Kui Liu', gives: { karma: 1 }, when: { hours: [5, 20], done: ['cloudpiercer:oldCloudsaddle.jars', `${WELL}.source`] },
+        asks: ['“I am not a man who worries,” says Well Keeper Kui Liu. He has been up all night with a lamp. The jar by his own door has a ring in it, and the ring is a little lower than one would have thought. He has told nobody. You have stood in a town where that was how it began, and looked into four jars, one after another.'],
+        parts: [{ is: 'solve', says: 'What does one do about it, and in what order?', right: ['mark', 'ear', 'finger', 'clay'], wrong: 'Kui Liu nods. He would nod if you told him to paint it. “I dare say that is what they said up there, too,” he says. Begin again, before anybody touches a bucket.', turns: [{ id: 'ear', label: 'Put an ear to the wall, at the very bottom' }, { id: 'deeper', label: 'Dig it deeper' }, { id: 'clay', label: 'Stop it with clay and hemp' }, { id: 'mark', label: 'Draw nothing, and mark the water' }, { id: 'year', label: 'Say that it is a dry year' }, { id: 'finger', label: 'Feel for a crack as wide as a finger' }] }],
+        end: 'It was right at the bottom, where nobody thinks of putting an ear. It had been whistling, very softly, for nobody knows how long. Now it says nothing. In the evening Kui Liu goes round to every house in the village, and tells them that nothing has happened.',
       },
     ],
   },

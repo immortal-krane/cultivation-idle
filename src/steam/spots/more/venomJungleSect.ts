@@ -248,7 +248,7 @@ export const MORE: More[] = [
           { id: 'heat', ask: 'What heat do you keep the hall at?', says: 'As warm as a hand that has been in a sleeve. The stove people have a name for it, and a number. I should like to know the number. But the hand is there already.', when: [{ did: `${JARS}.listen` }] },
         ],
       },
-      suhua: { asks: [{ id: 'fear', ask: 'Do you teach what a poison is afraid of?', says: 'I was not allowed to. It is not in the syllabus. The third one, the thin one, that runs from the light? I have had it in this ankle every washing day for nine years, and have been sitting in the shade. Come and help me move the chair.', when: [{ knows: `${L}:oldHundredPoisonsHut.antidotes` }] }] },
+      suhua: { asks: [{ id: 'fear', ask: 'Do you teach what a poison is afraid of?', says: 'I was not allowed to. It is not in the syllabus. The third one, the thin one, that runs from the light? I have had it in this ankle every washing day for nine years, and have been sitting in the shade. Come and help me move the chair.', when: [{ knows: `${L}:oldHundredPoisonsHut.antidotes` }] }], works: [{ is: 'judge', eye: `${JARS}.tails`, label: 'Look into the box from the sand', when: [{ knows: 'emberWastes:townEmberhook.claws' }] }] },
     },
     newThings: [
       { id: 'coldJar', by: 'hatch', name: 'The jar at the end of the shelf', use: 'Lay your hand on it', works: [{ is: 'care', beast: `${JARS}.late`, label: 'See to the late one', when: [{ did: `${JARS}.listen` }] }], text: [
@@ -275,6 +275,21 @@ export const MORE: More[] = [
       parts: [{ is: 'marks', inOrder: true, holding: 'wool', marks: [{ id: 'damper', says: 'The stove draws a breath. All along the shelf there is a tick, tick, as the clay eases.' }, { id: 'nearRow', after: 15, says: 'As warm as a hand from a sleeve. You go along the near row, and tuck them in.' }, { id: 'farRow', after: 10, says: 'The far row takes longer. In one of them somebody turns over, and pulls at the wool from inside.' }, { id: 'shut', after: 10 }], spoilt: { draught: 'The door has blown open, and a draught goes along the shelf like a finger along a comb. Four hundred small sounds of displeasure. You shut it, and beg everybody’s pardon, and go back to the damper.' } }],
       end: 'Yan Mo goes along behind you with the back of his hand, jar by jar. He nods at each of them, and not at you. It is the way it is done here. You are nodded at by the stove.',
       later: { asks: ['It is getting dark. The felt shoes are standing ready, side by side, with the toes pointing in. “The damper first,” says Yan Mo.'], ends: ['All warm. One of them has pushed its lid up by a hair, to see who does it so nicely.', 'You have forgotten one. It tells you: three small raps, quite civil.', 'When you come out it is night, and you go on walking on the sides of your feet for half the way home.'] },
+    }],
+    eyes: [{
+      id: `${JARS}.tails`, place: JARS, name: 'What may sit on the desk', skill: 'beastTaming',
+      says: '“I am only ever bitten by somebody I know,” says Teacher Qiu Suhua. “This box is from the desert, for the second years, and I do not know anybody in it. You have had one on your knee, I am told. So you may look in first.” She has put on another pair of stockings.',
+      answers: [{ id: 'desk', label: 'It may sit on the desk' }, { id: 'back', label: 'Put the lid on, and go out backwards' }, { id: 'none', label: 'It cannot sting at all' }],
+      lots: [
+        { id: 'brown', says: 'It is brown and lumpy. It has claws like a crab’s, and behind, as if they had run out of scorpion, a tail like a bit of string.', right: 'desk', why: 'Large claws, small sting. It will pinch you, and then you will both feel foolish.' },
+        { id: 'straw', says: 'It is small, and as yellow as straw, with hardly any claws to speak of. The tail is as thick as your finger. It has not troubled to lift it.', right: 'back', why: 'Whoever has no need of claws is the one. She writes “backwards” on the board, and underlines it.' },
+        { id: 'noise', says: 'It is black and shining, as long as your hand, and is making a great to-do on the wood with two enormous claws.', right: 'desk', why: 'It is telling you all about itself. The other sort lets you find out.' },
+        { id: 'skin', says: 'It has quite small claws and a thick tail, and is lying on its back. You can see the bottom of the box through it.', right: 'none', why: 'That is only the skin. But now you know who else is in the box, and you do not put your hand in.' },
+        { id: 'hair', says: 'It has claws and eight legs, and where the tail ought to be there is a thing like a hair, and it waves it. It smells of vinegar.', right: 'none', why: 'There is no sting on it anywhere. It has vinegar. The second years will talk of nothing else.' },
+        { id: 'mother', says: 'It is covered all over with little white ones, and holds two broad claws out in front of them, like a pair of doors.', right: 'desk', why: 'Claws like that are for holding on to things. Give her a stone to sit under, and do not count the children aloud.' },
+        { id: 'corner', says: 'You see nobody. In the corner under the straw there are only two thin pincers, no thicker than tweezers, and they are quite still.', right: 'back', why: 'Look at the pincers, and then think of what has got to be at the other end.' },
+      ],
+      ranks: ['Counts the legs', 'Looks at the claws', 'Looks past the claws'], gives: [undefined, { skill: 'beastTaming' }],
     }],
   },
   // ==== 225. The Houses in the Trees
@@ -615,7 +630,8 @@ export const MORE: More[] = [
     id: SALT,
     people: { vine: {
       works: [{ is: 'grow', as: 'bed', crops: ['spiritRice', 'dewLotus', 'bloodvine'], label: 'Take a strip of the third terrace', when: [{ did: `${SALT}.gates` }] }],
-      asks: [{ id: 'finger', ask: 'Tell him that a gate lifts with a finger', says: '“With a FINGER?” he says. He looks at his back, as far as one can. Forty years he has lifted the third gate with his back. “If there is the same water on both sides,” he says after you, slowly. Then he goes off along the wall, and you hear him laugh, by himself, down there, for quite a time.', when: [{ knows: 'willowmere:sluiceUnderTheDyke.locks' }] }],
+      asks: [{ id: 'finger', ask: 'Tell him that a gate lifts with a finger', says: '“With a FINGER?” he says. He looks at his back, as far as one can. Forty years he has lifted the third gate with his back. “If there is the same water on both sides,” he says after you, slowly. Then he goes off along the wall, and you hear him laugh, by himself, down there, for quite a time.', when: [{ knows: 'willowmere:sluiceUnderTheDyke.locks' }] }, { id: 'sweet', ask: 'Tell him that the sweet lies on the salt', says: '“On TOP?” says Terrace Father Nong. He puts a finger into the water, and licks it. Then he puts in his whole arm, down to the mud, and licks that. He looks at the arm for some time. “Forty years,” he says. “And I have only ever tasted it with the one finger.”', when: [{ knows: 'leviathanCoast:townDewfield.sweet' }] }],
+      offers: [`${SALT}.layers`],
     } },
     things: { terraces: { offers: [`${SALT}.gates`], text: [{ says: ['The terraces go down like the steps of a very wide house. The sky is lying on all of them now, on the lowest too, where there used to be cracked mud and a disappointed heron.', 'He stands in it up to the knees. From time to time he looks up, along all five of them, to see who has done that.'], when: [{ did: `${SALT}.gates` }] }] } },
     newPeople: [{
@@ -659,6 +675,11 @@ export const MORE: More[] = [
         ] },
       ],
       end: 'It comes down over the wall in one long thin sheet, and feels its way across the cracks, and shuts them, one after another. The heron takes a step back, and then a step forward. “Well, I never shut that one,” says Terrace Father Nong. “I thought, she should be able to get out if she wanted to.”',
-    }],
+    }, {
+        id: `${SALT}.layers`, title: 'All that she has wept', land: L, sub: 'Terrace Father Nong', gives: { skill: 'farming' }, when: { hours: [5, 19], done: ['leviathanCoast:townDewfield.gate', `${SALT}.gates`] },
+        asks: ['“It has all run down there,” says Terrace Father Nong. “Everything that she has wept this year.” On the lowest terrace the rice is standing in salt up to the knees, and making a face. The heron has moved up by one. “I could let it out. But then there is nothing in it at all, until something has come down over five walls.” You have seen somebody do this for a lotus.'],
+        parts: [{ is: 'solve', says: 'How does one change the water, so that the rice does not notice?', right: ['still', 'sweet', 'lie', 'foot'], wrong: 'It goes brown from one wall to the other. “That is soup,” says Terrace Father Nong. You sit down on the wall with him, and wait until it has left off being soup.', turns: [{ id: 'foot', label: 'Draw the lowest stone, for a little while' }, { id: 'stir', label: 'Stir it well with the rake' }, { id: 'sweet', label: 'Let in the sweet above, a finger wide' }, { id: 'gates', label: 'Open all five gates at once' }, { id: 'lie', label: 'Leave it until it has lain down' }, { id: 'still', label: 'Wait for the wind to drop' }] }],
+        end: 'It runs out underneath, thick and white and in no hurry, and the sky on top of it does not so much as tremble. Terrace Father Nong lies on his stomach, and tastes it from both ends. “She will not even have noticed,” he says, and looks round at the vine. She has noticed.',
+      }],
   },
 ];

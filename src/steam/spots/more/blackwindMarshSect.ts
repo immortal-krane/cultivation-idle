@@ -363,7 +363,7 @@ export const MORE: More[] = [
       baibu: { lines: [{ says: 'It is you again. With your elbow. I have a drawer that is only for your elbow. No, that is not a compliment. Well, it is a very neat drawer.', when: [{ rung: `${DUEL}.stage`, of: 3 }] }] },
     },
     things: { stand: {
-      works: [{ is: 'contest', contest: `${DUEL}.gong` }],
+      works: [{ is: 'contest', contest: `${DUEL}.gong` }, { is: 'judge', eye: `${DUEL}.sand`, label: 'Say who moves first', when: [{ knows: 'azureFoothills:azureTrial.sand' }] }],
       text: [
         { says: ['There are people in it today, on every bench. They have brought cushions, and seeds to chew. When you go by the talking stops for a moment, and then starts again, rather lower, and you hear the word “elbow”.'], when: [{ rung: `${DUEL}.stage`, of: 3 }] },
         { says: ['Right at the top, in the corner where nobody else sits, there is a man with beautiful hands. He does not clap. When you have won he takes a small white cloth out of his sleeve, looks at it, and puts it away again. Two rows round Xue Wuhen are free.'], when: [{ rung: `${DUEL}.stage`, of: 6 }] },
@@ -412,6 +412,21 @@ export const MORE: More[] = [
       won: 'You sit in the chair. It is really very uncomfortable. People come by and nod to you, one after another, some of whom you have had by the collar today. From the top row somebody looks down for a while, and then the place there is empty.',
       placed: 'You have a bruise in the shape of the handle, and somebody has bought you seeds. Old Mo Dao writes your name on the board, in chalk, under the winner’s. “Next time do not breathe in first,” he says. “One can hear it from the gong.”',
       last: 'You were out in the first round. Nurse Bai Bu sees to you first, as she always does with those who have lost, and while she is about it lets the winner wait. It takes her a pleasantly long time.',
+    }],
+    eyes: [{
+      id: `${DUEL}.sand`, place: DUEL, name: 'Who moves first?',
+      says: 'The gong has not gone yet. Two people are standing out there, one in a red sash and one in a black, and all along the bench they are putting down melon seeds on it. Everybody is looking at the faces. You look at the sand under the feet.',
+      answers: [{ id: 'red', label: 'The red sash' }, { id: 'black', label: 'The black sash' }, { id: 'nobody', label: 'Neither of them' }],
+      lots: [
+        { id: 'flat', says: 'Red has been out there since the noon rice, and the sand is trodden as flat as a plate. Black has only just come, and is standing in quite fresh sand, a little forward.', right: 'black', why: 'Whoever has stood on one spot for a long time is waiting for the gong. The other one is not.' },
+        { id: 'steps', says: 'Behind Red there are four places where Red has stood, each of them half a foot nearer. Black goes from one foot to the other and back, always on the one spot.', right: 'red', why: 'Red has been on the way since before you sat down. The gong only says that it is allowed.' },
+        { id: 'trays', says: 'Two flat places, as round as two trays. Neither of them has moved for as long as it takes to eat a bag of seeds.', right: 'nobody', why: 'Two who wait. In the end Old Mo Dao coughs, and they both jump.' },
+        { id: 'heel', says: 'In front of Black the sand is smooth. Behind the heel there is a small heap of it, quite fresh, and the top is still running down.', right: 'black', why: 'The heel has dug itself in. Black has already gone, and is only waiting for the rest to come along.' },
+        { id: 'show', says: 'Red bounces, and rolls both shoulders, and breathes so that one hears it in the top row, and it is all on the one spot. Black has put one foot down, and has not looked at it since.', right: 'black', why: 'The bouncing is for the stand. Under it the sand is as hard as a road.' },
+        { id: 'coat', says: 'Red keeps going back to hang up a coat, and it keeps falling down. Each time Red comes back to the ring by a little less. Black has worn out two hollows.', right: 'red', why: 'It is a very good coat, and has nothing to do with it.' },
+        { id: 'cousins', says: 'They are cousins. They have both been there since breakfast, and each has dug a hole up to the ankle, and they are looking at one another’s shoes.', right: 'nobody', why: 'They have the same cobbler. When the gong goes they shake hands, and go and talk about him.' },
+      ],
+      ranks: ['Watches the faces', 'Watches the feet', 'Watches the sand'], gives: [undefined, { karma: 1 }],
     }],
   },
 

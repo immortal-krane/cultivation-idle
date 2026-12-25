@@ -329,7 +329,7 @@ export const MORE: More[] = [
   {
     id: FLATS,
     things: {
-      lick: { works: [{ is: 'care', beast: `${FLATS}.mare`, label: 'Wait for the grey mare', when: [{ did: `${FLATS}.salt` }] }] },
+      lick: { works: [{ is: 'care', beast: `${FLATS}.mare`, label: 'Wait for the grey mare', when: [{ did: `${FLATS}.salt` }] }, { is: 'water', label: 'Fill your cup where she looks', when: [{ did: `${FLATS}.salt` }, { knows: 'mirageSands:redAwningPeople.lip' }] }], text: [{ says: ['She is here. Her lower lip goes first, all by itself, like somebody who has remembered something. Then she looks at her own feet, as if they had spoken. You have only ever seen a camel do that.', 'So you look at her feet as well, and dig there with one hand, and at the depth of a wrist it is wet. It is sweet, with a little salt round the rim. She lets you go first. She has had hers.'], when: [{ did: `${FLATS}.salt` }, { knows: 'mirageSands:redAwningPeople.lip' }] }] },
       windbreak: { offers: [`${FLATS}.round`], text: [{ says: ['The four panels have been mended with fresh stakes. Nobody has said anything about it. Three strips of cloth are tied to the last one now, the blue one, yours, and a plaited one of long grey hair.', 'No person could have reached up there and plaited it so loosely. You do not say that aloud.'], when: [{ bond: `${FLATS}.mare`, of: 4 }] }] },
     },
     newThings: [{
@@ -628,6 +628,7 @@ export const MORE: More[] = [
     things: {
       throne: { text: [{ says: ['One tree holds up everything that is left. You have been told how such trees pass things on, slowly, and nothing much but thirst. So you put your hand on the root behind the throne, and wait.', 'It is not thirsty. It is the only thing that comes up out of there. Somebody watered it, every day, for a long time, and it has never got over it.'], when: [{ knows: 'southernWilds:rootSagesTree.roots' }] }] },
       records: { works: [{ is: 'library', library: `${COURT}.shelves`, label: 'See what the beetles have left', when: [{ did: `${COURT}.records` }] }] },
+      washHouse: { text: [{ says: ['Four basins in a row, and a very low fifth. In the third there is still a cake of soap, as hard as a bone. After all this time it smells of something nice, and you do not know of what. A fly comes along the rim as far as the third basin, goes round it, and walks on.', 'So that is what the fifth was for. Somebody had put a small one down here, a little apart, with a step to it, and seen to it that he washed nowhere else. He was allowed to scratch a boat on the rim.'], when: [{ knows: 'emberWastes:pillTesting.fly' }] }] },
     },
     newThings: [
       { id: 'gateTower', by: 'queueHall', name: 'The west gate tower', use: 'Go up as far as it goes', text: [{ says: ['Nineteen steps, and then sky. A watchman stood here, and has scratched down what he saw, a stroke for each person that came in, and below it a stroke for each that went out. For three reigns the upper row is longer. In the last it is all lower row. The last stroke of all is very short, and very low down on the wall.'] }] },
@@ -738,6 +739,8 @@ export const MORE: More[] = [
         asks: [{ id: 'paid', ask: 'Did the quiet one ever pay?', says: 'He did. All of it, in small coins, in a stocking, with a note, to say that it was a very good stove. I had him down for a thief or a spy. He mends clocks. He has just never got used to there being anybody in the room.', when: [{ met: 'quiet', days: 3 }] }],
       },
       scales: { works: [{ is: 'order', maker: `${DRY}.wax`, label: 'Have something made that keeps the wet out' }] },
+      fu: { offers: [`${DRY}.bundle`] },
+      driver: { asks: [{ id: 'last', ask: 'Ask him what goes into the bag last', says: '“Water,” says Sadik, before you have finished asking. Then he looks at the trees, and at what is coming down out of them. “Here as well?” he says. He takes the water skin off the top of his bag, and stands there with it. It has been on top since he was six years old. In the end he gives it to the camel, to look after.', when: [{ knows: 'mirageSands:townNinewells.packing' }] }] },
     },
     newPeople: [{
       id: 'quiet', by: 'rui', name: 'The quiet one by the stove', who: 'He pays in the end.', look: 'townsman', comes: { oneIn: 4 }, hours: [17, 24],
@@ -804,7 +807,12 @@ export const MORE: More[] = [
       ],
       end: '“Then it will be porridge,” says Rui Sanniang, “and I had better hide the good spoons, or put them out.” She does not say which goes with whom.',
       later: { asks: ['“The sixth has gone up again,” says Rui Sanniang, “and I had my hands in the dough.” She holds the lamp over the floor for you.'], ends: ['She sets out a bowl, looks at it, and changes it for a larger one.', '“I thought as much,” she says. She had not. She puts another egg on.', 'In the morning the room is empty and the bed is made. Under the cup lies a coin from a country that neither of you has heard of.'] },
-    }],
+    }, {
+        id: `${DRY}.bundle`, title: 'Packed for the other end', land: L, sub: 'Fu Tiao', gives: { karma: 1 }, when: { done: ['mirageSands:townNinewells.pack', `${DRY}.yard`] },
+        asks: ['Fu Tiao has picked up your bag, and turned it over. “This has been packed by somebody who knew what he was doing,” he says. “For sand. Water on top, where the hand goes. Quite right, over there.” He shakes it. “In here you will have all the water that you want, and you will have it from above. What you will want is one dry thing, at night.”'],
+        parts: [{ is: 'solve', says: '“What may stand in a puddle goes in first,” he says. “And what you want when it begins goes in last. It will begin.”', right: ['pot', 'food', 'blanket', 'cloth'], wrong: 'He carries the bag out into the yard, and sets it down in the rain, and you both watch it. “There,” says Fu Tiao after a while. “That was the blanket.”', turns: [{ id: 'cloth', label: 'The oilcloth, over all of it' }, { id: 'water', label: 'The skin of water' }, { id: 'blanket', label: 'The blanket, rolled up small' }, { id: 'pot', label: 'The pot' }, { id: 'parasol', label: 'The parasol' }, { id: 'food', label: 'The food, in its tin' }] }],
+        end: 'He puts it out in the yard, right under the gutter, and goes in and has a bowl of noodles. Then he puts in his arm, up to the shoulder, and is quiet. “Warm,” says Fu Tiao. He calls over the four porters, one after another, and each of them is allowed to put in an arm.',
+      }],
   },
   // ==== 207. The Loom Trees
   {
@@ -1096,6 +1104,7 @@ export const MORE: More[] = [
       parts: [{ is: 'marks', inOrder: true, marks: marks('ripple1', 'smooth1', 'blackMoss', 'ripple2', 'smooth2', 'petals', 'smooth3', 'ripple3', 'farPost'), spoilt: { loud: 'A twig. It is the loudest thing for eighty years. The dust gets up all round you, very slowly, like people in a theatre. You are out between the posts before it has reached your knees.' } }],
       course: { by: 'marks', tiers: [{ name: 'Has read the first post', marks: 3 }, { name: 'Breathes where one may', marks: 6 }, { name: 'The dust did not notice', marks: 9, gives: { insight: 'oblivion' } }] },
     }],
+    things: { tree: { text: [{ says: ['You knock on it, once, with one knuckle, and quite softly, because noise lifts the dust. It does not say “come in”. It does not say anything. The knock goes down, and goes on going down.', 'One takes off one’s hat to a tree like that, they say at Pinewatch. You have not got one on. You do it all the same. One petal comes loose, out of turn, and settles where the hat would have been.'], when: [{ knows: 'frostpeak:townPinewatch.wood' }] }] } },
   },
   // ==== 213 and 233. High Loosetop, and the night of the bridges
   {
@@ -1411,11 +1420,12 @@ export const MORE: More[] = [
   {
     id: CART,
     people: {
-      pedlar: { serves: ['doctor'], works: [{ is: 'ride', line: `${CART}.seat`, label: 'Get up beside the boy', when: [{ did: `${CART}.walk` }] }, { is: 'order', maker: `${CART}.swap`, label: 'Swap herbs with her' }, { is: 'supply', house: `${CART}.empty`, label: 'Fill an empty drawer' }] },
+      pedlar: { serves: ['doctor'], works: [{ is: 'ride', line: `${CART}.seat`, label: 'Get up beside the boy', when: [{ did: `${CART}.walk` }] }, { is: 'order', maker: `${CART}.swap`, label: 'Swap herbs with her' }, { is: 'supply', house: `${CART}.empty`, label: 'Fill an empty drawer' }], offers: [`${CART}.first`] },
       grandson: { asks: [
         { id: 'saltvine', ask: 'Where are we now?', says: 'Under Saltvine, by the last terrace. She says that we are here for the salt cough, and for the eggs. She did not say eggs. I am saying eggs. Tomorrow it is the temple.', when: [{ stop: `${CART}.round`, at: 'saltvine' }] },
         { id: 'temple', ask: 'Where are we going next?', says: 'This is the temple landing. Nine monks and one nose. After that it is Ropewater, and she has to go right to the back of the boat with the cart, and she shuts her eyes. She says that she does not. I have my eyes open.', when: [{ stop: `${CART}.round`, at: 'temple' }] },
         { id: 'ropewater', ask: 'How long do you stay here?', says: 'At Ropewater? As long as it takes to do forty-five people, and one of them is Lei Dashou, and she has never had anything wrong with her throat, and she always asks. Then it is down to Saltvine again, and round.', when: [{ stop: `${CART}.round`, at: 'ropewater' }] },
+        { id: 'quiet', ask: 'Tell them how one sees who is worst off', says: '“Whoever makes a noise has the breath to make it with,” you say. The pedlar has stopped, with two fingers on a drawer. “She says that she has been telling me that since I was three,” says the boy. He thinks about it. “I thought that she meant me.”', when: [{ knows: 'emberWastes:pillSick.bench' }] },
       ] },
     },
     roams: [{ id: `${CART}.round`, place: CART, name: 'The Walking Medicine Cart', days: 2, stops: [
@@ -1460,6 +1470,18 @@ export const MORE: More[] = [
         'Nobody stops you for an hour. The two hundred drawers tick quietly to one another. The boy has gone to sleep against your arm, and she has seen it, and drives round the stones.',
       ],
     }],
+    tasks: [{
+        id: `${CART}.first`, title: 'Who comes first', land: L, sub: 'Xiao Shuo', again: true, pay: { itemId: 'spirit_grass' }, when: { hours: [6, 19], done: ['emberWastes:pillSick.bed', `${CART}.walk`] },
+        asks: ['There is a line in front of the cart, and she has only two hands. “She says that you have stood in a ward, and that one sees it by your sleeves,” says the boy. “She says, go along the line, and bring her whoever ought to be first. She says that every one of them will tell you that it is him.”'],
+        parts: [{ is: 'guess', says: 'You go along the line, from the back to the front. Whom do you bring?', tries: 1, wrong: 'She looks at whom you have brought, and then past you, down the line, and goes there herself. “She says that this one has breath to talk with,” says the boy.', among: [
+          { id: 'porter', label: 'The porter', tell: 'A child is roaring, with a bean up its nose. A woman is telling everybody about her knee. A porter had been groaning ever since the last bend, and has left off, and says that he may just as well come back tomorrow.' },
+          { id: 'child', label: 'The child', tell: 'Two porters are arguing about which of them has the worse back, at the tops of their voices. A man shouts that he is dying, as he did last time. A child on her mother’s arm is looking at nothing, and has let go of her wooden duck.' },
+          { id: 'hat', label: 'The old man', tell: 'A child yells. A porter yells that the child should not yell. On a root sits an old man with his hat on his knees, who lets everybody go in front of him, and smiles, and is grey round the mouth.' },
+          { id: 'ankle', label: 'The woman with the basket', tell: 'A man has a cough like a cart, and is proud of it. A child has a splinter, and an audience. A woman with a basket has two small holes in her ankle, and says that it does not hurt in the least, and is that not odd.' },
+        ] }],
+        end: 'The pedlar has her hand on the drawer before they have sat down. The rest of the line has a good deal to say about it, and the breath to say it with.',
+        later: { asks: ['The pedlar points at the line, and then at you, and then at her own two hands. “She says that you know how it goes,” says the boy.'], ends: ['She looks up, once, over somebody’s head, and shuts one eye. “I do not have to say what that was,” says the boy.', 'It takes no time at all. Afterwards they sit on the step of the cart and eat an egg.'] },
+      }],
   },
   // ==== 219. The Glowing Rain
   {

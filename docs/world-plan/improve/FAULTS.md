@@ -6,27 +6,11 @@ Everything that is written can be reached by somebody: with all lands and all ho
 
 ## 1. Topics that are learned and used nowhere
 
-33 topics. What would mend each: one line, question, text, depth or floor somewhere with `when: [{ knows: '<id>' }]`, best in another land. Test: `reach.test.ts`, "every topic that is learned is of use somewhere".
-
-- **azureFoothills** (1): `azureTrial.sand` (What a fight looks like before it)
-- **cloudpiercer** (2): `oldCloudsaddle.drying` (How a cistern goes dry), `sunkenStream.echo` (How wide a dark room is)
-- **emberWastes** (4): `throat.standing` (How to stand beside something large), `pillSick.bench` (Who is worst off), `pillTesting.fly` (How a poison is told by looking), `townEmberhook.claws` (Which sting to fear)
-- **fallenBattlefield** (1): `orderOfTheLevelGrave.quiet` (Why they get up)
-- **frostpeak** (2): `nineHundredthStep.weight` (How a weight is carried), `townPinewatch.wood` (What a tree says when one knocks)
-- **leviathanCoast** (4): `weighingHouse.sea` (How the sea ages a thing), `townDewfield.sweet` (Sweet water on salt), `townStoneshelf.dry` (What a stone is when it is dry), `townGullwatch.last` (Why a look-out writes down the gulls)
-- **mirageSands** (9): `nineChainKiln.no` (How one says no to a kind voice), `redAwningPeople.lip` (How a camel says that there is water), `courtOfSmallFoxes.two` (Which of two foxes is there), `waterUnderTheSand.knocks` (What the two keepers say on the pipe), `diggersCamp.fakes` (How an old pot is told from a new one), `diggersCamp.reading` (Where writing in a ring begins), `townNinewells.packing` (What goes into the bag last), `townNinewells.taste` (What each of the nine wells tastes of), `townGlasswind.sorts` (What sand will be)
-- **soulValley** (3): `lampInner.dreaming` (How to know a dream from inside), `lampCraft.walker` (How not to frighten somebody in the dark), `lampNeedles.thread` (Where a soul comes loose)
-- **southernWilds** (2): `herdersCount.years` (How to read a year from its stone), `hallOfSharedBreath.speech` (What a beast says first)
-- **thousandIsles** (4): `unlitSteps.dark` (How one steers without a light), `lampNobodyLit.lights` (How ships’ lights are read), `tenThousandWings.own` (One’s own among ten thousand), `townPearlhaven.pearls` (How a pearl is told from a pretty thing)
-- **willowmere** (1): `ninePaddleLanding.marks` (What a crate says from outside)
+Mended on 24 December 2026: each of the 33 has a use, in another land than its own, and no two in the same place. Test: `reach.test.ts`, "every topic that is learned is of use somewhere".
 
 ## 2. Names of our own months
 
-What would mend each: a season, or a count of days or weeks. Test: `wording.test.ts`, "every word as it is written".
-
-- a book of the houses, `rooms/drafts/learningBooks.ts` line 62: "how the bush will be in June"
-- `soulValley:starGarden`: April
-- `soulValley:starLibrary.hedges`: June
+Mended on 24 December 2026, all three. Test: `wording.test.ts`, "every word as it is written".
 
 ## 3. One land in the game and the rest not
 

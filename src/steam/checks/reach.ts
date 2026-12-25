@@ -26,6 +26,7 @@ import { FOR_SHOWN, FOR_TASK, TALK_MOST } from '../works/bonds';
 import { isMore } from '../works/registry';
 import type { Defs } from '../works/types';
 
+export interface Giver { spot: Spot; who?: SpotPerson; ways: Way[] }
 export interface Graph { spots: Spot[]; tasks: Map<string, Task>; /** In the game whatever the places offer. */ given: Set<string>; defs: Defs; rooms: RoomKind[]; events: LivingEvent[]; hearsay: Set<string> }
 
 /** The answers something takes, by the task. */
@@ -54,6 +55,13 @@ const NOWHERE: Spot = { id: '', people: [], things: [] };
 
 export class Reach {
   readonly facts = new Map<string, Way[]>();
+  /** Who or what brings each of them, by its whole id; what stands in a house as "room.<kind>.<thing>". */
+  readonly from = new Map<string, Set<string>>();
+  /** Who offers each task, of those who can be met. */
+  givers = new Map<string, Giver[]>();
+  private src = '';
+  /** The definition through which it comes, when there is one. */
+  private def = '';
   private readonly events: Map<string, LivingEvent>;
   private readonly roams: Map<string, RoamDef>;
   private readonly days = new Map<string, boolean>();
@@ -69,6 +77,7 @@ export class Reach {
 
   private add(fact: string, ways: Way[]): void {
     if (!ways.length) return;
+    for (const src of [this.src, this.def]) if (src) { const by = this.from.get(fact); if (by) by.add(src); else this.from.set(fact, new Set([src])); }
     const had = this.facts.get(fact) ?? [], now = least([...had, ...ways]);
     if (now.length === had.length && now.every((w) => had.some((o) => within(o, w) && within(w, o)))) return;
     this.facts.set(fact, now);
@@ -81,17 +90,17 @@ export class Reach {
     const it = Object.hasOwn(ITEMS, id) ? ITEMS[id] : undefined;
     return !it ? [] : !it.steam && itemSources(it.baseId ?? id).length ? FREE : this.ways(`item ${id}`);
   }
-  private goods(all: { itemId: string }[]): Way[] { return join(all.map((x) => this.item(x.itemId))); }
-  private pairs(all: [string, number][]): Way[] { return join(all.map(([id]) => this.item(id))); }
+  goods(all: { itemId: string }[]): Way[] { return join(all.map((x) => this.item(x.itemId))); }
+  pairs(all: [string, number][]): Way[] { return join(all.map(([id]) => this.item(id))); }
 
   /** The rank in a craft that can ever be reached: three different pieces each. */
-  private rank(craft: string, rank: number): Way[] {
+  rank(craft: string, rank: number): Way[] {
     if (rank <= 0) return FREE;
     const begun = this.ways(`craft ${craft}`), made = PIECES.filter((p) => p.craft === craft && this.facts.has(`made ${p.id}`)).length;
     return 1 + Math.floor(made / PIECES_A_RANK) >= rank ? begun : [];
   }
   /** How close somebody of the place can come. As works/bonds.ts counts it. */
-  private bond(spot: Spot, who: string, of: number): Way[] {
+  bond(spot: Spot, who: string, of: number): Way[] {
     const p = spot.people.find((x) => x.id === who);
     if (!p) return this.ways(`care ${who}`);
     let n = TALK_MOST, way = this.ways(`person ${spot.id}.${who}`)[0];
@@ -125,6 +134,7 @@ export class Reach {
     if ('studied' in a) return this.ways(`studied ${a.studied}`);
     if ('won' in a) return this.ways(`won ${a.won}`);
     if ('supplied' in a) return this.ways(`supplied ${a.supplied}`);
+    if ('board' in a) return a.who ? this.ways(`board ${a.board} ${a.who}`) : (this.g.defs.boards.find((d) => d.id === a.board)?.players ?? []).filter((p) => this.facts.has(`board ${a.board} ${p.id}`)).length >= a.of ? this.ways(`use ${a.board}`) : [];
     if ('event' in a) return this.events.has(a.event) || this.g.hearsay.has(a.event) ? FREE : [];
     if ('stop' in a) return this.roams.get(a.stop)?.stops.some((x) => x.id === a.at) ? FREE : [];
     return FREE; // a realm, a sense, a sect, a season: these come to whoever goes on
@@ -182,7 +192,7 @@ export class Reach {
   }
 
   /** What a task waits for besides whoever offers it. */
-  taskWhy(t: Task, givers: { spot: Spot; who?: SpotPerson; ways: Way[] }[]): { why: string; ways: Way[] } {
+  taskWhy(t: Task, givers: Giver[]): { why: string; ways: Way[] } {
     const w = t.when ?? {}, need: Way[][] = [];
     for (const id of w.done ?? []) { const x = this.ways(`did ${id}`); if (!x.length) return { why: `waits for "${id}", which can never be done`, ways: [] }; need.push(x); }
     if (w.craft) { const x = this.rank(w.craft.is, w.craft.rank); if (!x.length) return { why: `waits for rank ${w.craft.rank} in ${w.craft.is}, which nobody can reach`, ways: [] }; need.push(x); }
@@ -203,17 +213,21 @@ export class Reach {
 
   private round(): void {
     const { spots, tasks, rooms } = this.g;
-    const givers = new Map<string, { spot: Spot; who?: SpotPerson; ways: Way[] }[]>();
-    const offer = (ids: string[] | undefined, x: { spot: Spot; who?: SpotPerson; ways: Way[] }) => { for (const id of ids ?? []) givers.set(id, [...(givers.get(id) ?? []), x]); };
+    const givers = new Map<string, Giver[]>();
+    this.givers = givers;
+    const offer = (ids: string[] | undefined, x: Giver) => { for (const id of ids ?? []) givers.set(id, [...(givers.get(id) ?? []), x]); };
     for (const spot of spots) {
+      this.src = spot.id;
       (spot.standing ?? []).reduce<Way[]>((had, asks, i) => { const now = join([had, this.can({ at: '', when: asks, spot })]); this.add(`standing ${spot.id} ${i + 1}`, now); return now; }, FREE);
       for (const who of spot.people) {
+        this.src = `${spot.id}.${who.id}`;
         const here = this.can({ at: '', when: [], spot, who });
         this.add(`person ${spot.id}.${who.id}`, here);
         if (here.length) offer(who.offers, { spot, who, ways: here });
         (who.works ?? []).forEach((w, i) => { const x = this.can({ at: '', when: w.when ?? [], spot, who }); if (x.length) { this.add(`work ${spot.id}.${who.id} works[${i}]`, x); this.work(w, x, spot); } });
       }
       for (const x of spot.things) {
+        this.src = `${spot.id}.${x.id}`;
         const here = this.can({ at: '', when: x.hidden?.until ?? [], spot });
         this.add(`thing ${spot.id}.${x.id}`, here);
         if (here.length) offer(x.offers, { spot, ways: here });
@@ -221,11 +235,13 @@ export class Reach {
       }
     }
     for (const k of rooms) for (const x of k.things) for (const a of x.does ?? []) {
+      this.src = `room.${k.id}.${x.id}`;
       if (a.is === 'use') this.work(a.work, FREE, NOWHERE);
       if (a.is === 'water') this.add(`item ${CUP.full}`, this.item(CUP.empty));
       if (a.is === 'offer') this.gain(a.gives, this.pairs(a.goods));
     }
     for (const t of tasks.values()) {
+      this.src = t.id;
       if (!this.g.given.has(t.id)) this.add(`did ${t.id}`, this.taskWhy(t, givers.get(t.id) ?? []).ways);
       const done = this.ways(`did ${t.id}`);
       if (!done.length) continue;
@@ -239,11 +255,13 @@ export class Reach {
         this.add(`used ${t.id}`, u.is === 'show' ? join([kept, this.ways(`person ${u.to}`)]) : u.is === 'opens' ? join([kept, this.ways(`thing ${u.at}`)]) : u.is === 'shelf' || u.is === 'map' ? kept : []);
       }
     }
-    // A bench makes what its craft and its goods allow.
+    // A bench makes what its craft and its goods allow. Whose bench it was is written down with the piece.
+    this.src = '';
     for (const p of PIECES) {
       const made = this.ways(`made ${p.id}`);
-      if (p.makes && made.length) this.add(`item ${p.makes[0]}`, made);
+      if (p.makes && made.length) for (const by of this.from.get(`made ${p.id}`) ?? ['']) { this.src = by; this.add(`item ${p.makes[0]}`, made); }
     }
+    this.src = '';
   }
 
   /** What a piece takes: its craft, its rank, a teacher where it wants one, and its goods. */
@@ -251,7 +269,8 @@ export class Reach {
     const p = PIECE_BY_ID[id];
     return join([p.craft ? this.rank(p.craft, p.rank) : FREE, p.taught ? this.ways(`recipe ${id}`) : FREE, this.pairs(p.uses ?? [])]);
   }
-  private work(w: Work, x: Way[], spot: Spot): void {
+  private work(w: Work, x: Way[], spot: Spot): void { this.through(w, x, spot); this.def = ''; }
+  private through(w: Work, x: Way[], spot: Spot): void {
     const { defs } = this.g, find = <T extends { id: string }>(all: T[], id: string) => all.find((d) => d.id === id);
     const mk = (fact: string, ...need: Way[][]) => { this.add(fact, join([x, ...need])); return this.ways(fact); };
     if (!isMore(w)) {
@@ -266,7 +285,11 @@ export class Reach {
       else if (w.is === 'leave' && w.kind === 'kiln') for (const p of PIECES) if (p.from === 'kiln' && (!w.what || w.what.includes(p.id))) mk(`made ${p.id}`, this.piece(p.id));
       return;
     }
+    const used = 'ladder' in w ? w.ladder : 'eye' in w ? w.eye : 'beast' in w ? w.beast : 'lender' in w ? w.lender : 'house' in w ? w.house : 'maker' in w ? w.maker : 'ground' in w ? w.ground : 'contest' in w ? w.contest : 'library' in w ? w.library : 'line' in w ? w.line : 'inn' in w ? w.inn : 'pool' in w ? w.pool : 'board' in w ? w.board : '';
+    this.def = used;
+    if (used) mk(`use ${used}`);
     if (w.is === 'spar') { const d = find(defs.ladders, w.ladder); if (d) { const got = mk(`ladder ${d.id}`); for (const r of d.rungs) this.gain(r.gives, got); } }
+    if (w.is === 'board') { const d = find(defs.boards, w.board); for (const p of d?.players ?? []) this.gain(p.first, mk(`board ${d!.id} ${p.id}`, this.can({ at: '', when: p.when ?? [], spot }), p.person ? this.ways(`person ${spot.id}.${p.person}`) : FREE)); if (d?.day && this.events.has(d.day.event)) this.gain(d.day.first, x); }
     if (w.is === 'judge') { const d = find(defs.eyes, w.eye); if (d) { const got = mk(`eye ${d.id}`); for (const g of d.gives ?? []) this.gain(g, got); } }
     if (w.is === 'care') { const d = find(defs.beasts, w.beast); if (d) { const got = mk(`care ${d.id}`, least(d.eats.flatMap((i) => this.item(i)))); for (const y of d.gives ?? []) this.gain(y.gain, got); } }
     if (w.is === 'borrow') for (const t of find(defs.lenders, w.lender)?.things ?? []) mk(`lent ${t.id}`);
@@ -322,6 +345,7 @@ export class Reach {
     for (const d of defs.rides) d.stops.forEach((f, i) => def(d, `stops[${i}]`, f.when));
     for (const d of defs.inns) d.rooms.forEach((f) => def(d, `rooms.${f.id}`, f.when));
     for (const d of defs.pools) d.pools.forEach((f) => def(d, `pools.${f.id}`, f.when));
+    for (const d of defs.boards) d.players.forEach((p) => def(d, `players.${p.id}`, p.when));
     return out;
   }
   /** Everything that can never be, with why. */
@@ -337,6 +361,8 @@ export class Reach {
     for (const d of defs.topics) if (!had(`topic ${d.id}`)) say(d.id, 'is a topic that nobody can ever learn');
     for (const d of defs.ladders) if (!had(`ladder ${d.id}`)) say(d.id, 'is a ladder that nobody can stand on');
     for (const d of defs.eyes) if (!had(`eye ${d.id}`)) say(d.id, 'is an eye that nobody can train');
+    for (const d of defs.boards) if (!had(`use ${d.id}`)) say(d.id, 'is a board that nobody can sit at');
+    for (const d of defs.rides) if (!had(`use ${d.id}`)) say(d.id, 'is a ride that nobody can take');
     for (const d of defs.beasts) if (!had(`care ${d.id}`)) say(d.id, 'is an animal that nobody can look after');
     for (const d of defs.grounds) if (!had(`depth ${d.id} 1`)) say(d.id, 'is a ground that nobody can sit at');
     for (const d of defs.contests) if (!had(`won ${d.id}`)) say(d.id, this.contestWhy(d) || 'is a contest that nobody can enter');

@@ -410,7 +410,7 @@ export const MORE: More[] = [
     },
     newThings: [
       {
-        id: 'stores', by: 'names', name: 'The oil room', use: 'Look at the shelf', hidden: { until: [did(`${LAMP}.keeper`)] }, works: [{ is: 'supply', house: `${LAMP}.oil2`, label: 'Bring something out for the lamp' }],
+        id: 'stores', by: 'names', name: 'The oil room', use: 'Look at the shelf', hidden: { until: [did(`${LAMP}.keeper`)] }, works: [{ is: 'supply', house: `${LAMP}.oil2`, label: 'Bring something out for the lamp' }, { is: 'raw', raw: 'glassSand', label: 'Sieve what has blown in at the door', when: [{ knows: 'mirageSands:townGlasswind.sorts' }] }],
         text: [
           { says: ['Six barrels, and room for sixty. There is a hook with a coat on it, and somebody has written up on the door how much went in and how much was burned. The one can stands by itself on the upper shelf. It is empty. It has been polished.'] },
           { when: [{ supplied: `${LAMP}.oil2`, of: 3 }], says: ['It is full right up to the door. The keeper has had to put the ladder outside. On the last barrel there is a letter from the Board: they are informed that the lamp is being burned every night, whether there is a ship or not. They enclose a clean cloth.'] },
@@ -469,6 +469,7 @@ export const MORE: More[] = [
       ranks: ['Somebody who was passing', 'Is looked out for', 'Half the oil boat'],
       thanks: ['It is taken up at once, a hundred and eight steps, and you hear it being put down, and somebody being pleased by himself up there.', 'There is a cup on the landing with your name on it. It has a lid, because of the gulls.', 'The light stops as you put off, just for a breath, on you. Then it hurries to catch up with itself.'],
     }],
+    people: { keeper: { asks: [{ id: 'sand', ask: 'Ask him what the lens is made of', says: '“Of glass,” he says. “Of sand that makes no sound,” you say, and tell him how they grade it in Glasswind. The keeper has sat down on the stairs again. “It blows in at the oil room door,” he says. “I sweep it out every morning. I had thought that I was getting deaf.” He gives you the shovel. “There is a heap,” he says.', when: [{ knows: 'mirageSands:townGlasswind.sorts' }] }] } },
   },
 
   // ---- 441. The Lashed Market
@@ -476,7 +477,7 @@ export const MORE: More[] = [
     id: MARKET,
     people: {
       qiong: { offers: [`${MARKET}.planks`], asks: [{ id: 'whose', when: [did(`${MARKET}.across`)], ask: 'Ask whose boat is on the end tonight', says: '“Go and look,” says Sister Qiong. “They tie up behind the goats, whoever comes last, and nobody comes last twice running. I do not know their names. One smells of seeds. One smells of iron. And one of them you had better not smell until you have eaten.”' }] },
-      mi: { offers: [`${MARKET}.faces`] },
+      mi: { offers: [`${MARKET}.faces`], asks: [{ id: 'chest', ask: 'Look at one of his chests from all sides', says: '“This one is worn on the one side,” you say, “where it lay. That one is old all round. Somebody has made it so, on a table.” Auctioneer Mi shuts his mouth. He walks round it himself, twice. “I have said to them for twenty years that I do not know what is in it,” he says. “And now I know.” He pushes it under the bench with his foot. “I shall sell the table,” he says.', when: [{ knows: 'leviathanCoast:weighingHouse.sea' }] }] },
       cook: { works: [{ is: 'bench', craft: 'cuisine', label: 'Lend a hand in the cook boat', when: [did(`${MARKET}.across`)] }] },
       coral: {
         asks: [{ id: 'pearl', when: [{ eye: `${PEARL}.grade`, of: 1 }], ask: 'Tell her which of the pearls are scale', says: 'You point at two of them. Granny Coral does not go red. She has never been able to. “Three,” she says. “The large one as well.” She takes the three out, and puts them in her mouth, and then you do not know where they are. “You can come and stand behind the counter,” she says, a little indistinctly.' }],
@@ -739,6 +740,7 @@ export const MORE: More[] = [
         { name: 'Two breaths', minutes: 4, hint: 'Sit down. You will be out of step with it at first. That is not your fault.', says: 'It breathes, and you breathe. You try to keep up with it, and get giddy. Then you leave off trying, and begin to yawn, and in the middle of the yawn you notice that it is yawning as well.' },
         { name: 'One, with a gap in it', minutes: 9, when: [did(`${LUNG}.fifth`)], hint: 'There is still something at the bottom of the wall that you have not looked at.', says: 'There is a moment when it is all out, and has not begun to come in. It is not long. You had always hurried across there, as one does by a dark door. Now you look in. There is nothing in there. It is very friendly.' },
         { name: 'A day’s sail long', minutes: 18, when: [{ realm: 4 }, knows(`${POSTS}.moon`)], hint: 'Something moves it, and it is not in here. Out at the posts there is a man who shouts, and who knows what it is, and does not like to say.', says: 'It is not this cave that breathes. It is all of it, from here as far as the island that is never in the same place, and out beyond that, and it goes round after the moon like a child after a cart. You are breathing with something that has never once been in a hurry. When you stand up you are hungry, and it is the tenth day.' },
+        { name: 'Yours as well', minutes: 25, when: [{ realm: 5 }, { knows: 'emberWastes:throat.standing' }], hint: 'It carries you off with it every time, and you are glad to go. You have yet to learn how one stands beside something large, and be stronger than you are.', says: 'You have been breathing with it, as one falls into step with a crowd. Now you leave off. It goes in, and you go out, at your own pace, short and a little crooked, and you do not hold it, and do not hide it. It had not noticed until then that there was anybody. For half a breath the sea waits, as one does when somebody has spoken. Then it goes on, and so do you, beside it.' },
       ],
     }],
     topics: [{ id: `${LUNG}.breath`, place: LUNG, name: 'Out first', says: 'Everybody begins at the wrong end. Breathe out, to the bottom, and wait. It comes in by itself.' }],
@@ -1047,6 +1049,7 @@ export const MORE: More[] = [
       text: [
         { says: ['It is dusk. In Pearlhaven they are ringing. You count, without meaning to. It is one less than it used to be, and after the last stroke there is a small gap, and everybody in the isles knows what it is that is not in it.', 'Nothing is here. You had thought that you would be sorry. You row on home, a little faster, because they will have kept your supper.'] },
         { when: [did(`${LAMP}.night`)], says: ['The light comes across the water, lies on you for a moment, and goes on. Where they lay for sixty years there is a bit of sea like any other, and it glitters. A real ferry is going by, quite late, with a full deck. They are singing the song to the wrong tune. Somebody waves.'] },
+        { says: ['It is only raining. You have taken to writing it down all the same, as the look-out does at Gullwatch. “Dusk. Rain. One gull, sitting.” “Dusk. Rain. A boat, far out, going home.”', 'Somebody will have done that for them, too. “Ferry, full, all lanterns lit, somebody waving an umbrella,” it will have said, and whoever wrote it went in to supper. It is one line among all the others. One does not know beforehand which of them will have been the last.'], when: [{ knows: 'leviathanCoast:townGullwatch.last' }] },
       ],
     }],
   },

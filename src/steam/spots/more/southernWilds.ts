@@ -337,7 +337,7 @@ export const MORE: More[] = [
     rides: [{
       id: `${COVE}.ship`, place: COVE, name: 'Round the cape with Captain Mei', by: 'ship', fare: 2, sky: ['clear', 'mist', 'rain', 'dust', 'ash', 'motes', 'snow'],
       says: '“I am going out anyway,” says Captain Mei, “to not hit something.” She does not sail in a storm. That is not fear. It is that in a storm nobody would notice how well she does it.',
-      stops: [{ place: DRUM, name: 'To the holes in the cliff' }, { place: OYSTER, name: 'To the oyster sisters, round the north' }, { place: MERE, name: 'To Reedmere, by daylight, waving', when: [did(`${COVE}.cells`)], shut: '“To Reedmere? With what face?” says Captain Mei. “There are two people of theirs in our cellar. One cannot go and buy reeds.”' }],
+      stops: [{ place: DRUM, name: 'To the holes in the cliff' }, { place: OYSTER, name: 'To the oyster sisters, round the north' }, { place: MERE, name: 'To Reedmere, by daylight, waving', when: [did(`${COVE}.cells`)], shut: '“To Reedmere? With what face?” says Captain Mei. “There are two people of theirs in our cellar. One cannot go and buy reeds.”' }, { place: SHELL, name: 'To where there is nothing, without a lamp', when: [{ knows: 'thousandIsles:unlitSteps.dark' }], shut: '“There is nothing there,” says Captain Mei, rather quickly. “And if there were, one could only go in by ear, with every lamp out. There are seven rocks. Come back when you know what a rock sounds like.”' }],
       talk: [
         '“There,” says Captain Mei. You look. There is nothing there. “Precisely,” she says.',
         'She steers with one hip. With both hands she is peeling an egg.',
@@ -1125,6 +1125,7 @@ export const MORE: More[] = [
         { name: 'Blind', hint: 'Blow it out, and sit still.', minutes: 4, says: 'It is quite black. You are sure that something has turned its head. It is only that you now know where everything is.' },
         { name: 'With the fingers', when: [{ eye: `${HAND}.lamp`, of: 1 }], hint: 'You only know them with the light on. Learn first what each of them is about to do.', minutes: 8, says: 'You go over the wall with one hand. There the rock swells, and that is a shoulder. It was there before the painter. She had only seen it, and helped it out with a little brown.' },
         { name: 'From inside', when: [did(`${HAND}.whose`)], hint: 'There were people sitting here. You have not yet found out who they were, and how many.', minutes: 12, says: 'You are sitting where they sat. Somebody holds up the lamp, and moves it. The children scream, because she charges, and she stops, and they scream “Again!” It was never for the hunting. Or only a little.' },
+        { name: 'How large it is', when: [{ realm: 5 }, { knows: 'cloudpiercer:sunkenStream.echo' }], hint: 'You think that you know how far back it goes. You have never asked it. One would have to know what to say to a dark room, and be a little stronger, to hear what comes home.', minutes: 20, says: 'You say one word, and wait. From the walls it comes back at once, and small, with all the beasts in it. From the back of the middle room it does not come back at all. So it goes on there, further than anybody has ever held a lamp. You do not take another step. You sit with your face that way for a long time, as one sits at a window. The word had been “plum”.' },
       ],
     }],
     tasks: [{
@@ -1225,7 +1226,7 @@ export const MORE: More[] = [
         { says: 'Slowly. If it gets warm it smells, and if it gets hot it is gone. You are rubbing at a forest.' },
         { says: 'Sit down on that side. That is my far eye. I can see you when you have gone home.', when: [days('aju', 2)] },
       ],
-      asks: [{ id: 'gnat', ask: 'Ask how one polishes it without harm', says: '“You find out first where he is looking,” says Second Uncle Aju. “Then you put the window there. All my life I have made windows for gnats.” He holds one out to you. It is true. It is looking straight at you, and is very much surprised.' }],
+      asks: [{ id: 'gnat', ask: 'Ask how one polishes it without harm', says: '“You find out first where he is looking,” says Second Uncle Aju. “Then you put the window there. All my life I have made windows for gnats.” He holds one out to you. It is true. It is looking straight at you, and is very much surprised.' }, { id: 'wet', ask: 'Tell him what a stone is when it is dry', says: '“Wet, everything is jade?” Second Uncle Aju puts down his cloth. “Here it is all honey, for as long as the stream has got it.” He calls it out of the window to the four of them: first into the wind with it, and then shout. It has become a good deal quieter down there. “Now they only shout when it is true,” he says, after a day of that. He misses it a little.', when: [{ knows: 'leviathanCoast:townStoneshelf.dry' }] }],
     }],
     newThings: [{
       id: 'warmOne', by: 'tin', name: 'The jar in the warm sand', use: 'See how it is getting on', hidden: { until: [chose(`${AMBER}.warm`, 'keep')] },
@@ -1352,6 +1353,7 @@ export const MORE: More[] = [
         text: [{ says: ['It is finished, and the end has been knotted. But the loom has been strung again, with plain thread, and the bench has been pushed in by just as much as your legs are longer than hers.', 'On the breast beam lies a scrap with your row on it, and beside that another row, in green. It is an answer.'], when: [did(`${BRIDE}.bed`)] }],
       },
       cups: { offers: [`${BRIDE}.white`] },
+      window: { text: [{ says: ['Roots, and dark earth, and somebody behind it who cannot lie still. One does not ask what he wants. One looks at what his hands are doing. So you sit down on the stool, and look.', 'One thin root goes up and down beside the pane, and up, and down, and at the end of every stroke it makes a small loop. It is some time before you see it. That is how one holds a needle. The thimble on the sill has been moved over to that side.'], when: [{ knows: 'fallenBattlefield:orderOfTheLevelGrave.quiet' }] }] },
     },
     newThings: [
       {
@@ -1462,7 +1464,7 @@ export const MORE: More[] = [
     id: OYSTER,
     people: {
       haoyi: {
-        offers: [`${OYSTER}.rattle`], works: [{ is: 'supply', house: `${OYSTER}.netmend` }],
+        offers: [`${OYSTER}.rattle`], works: [{ is: 'supply', house: `${OYSTER}.netmend` }, { is: 'judge', eye: `${OYSTER}.dish`, label: 'Go through this year’s with her', when: [{ knows: 'thousandIsles:townPearlhaven.pearls' }] }],
         lines: [
           { says: 'A button. All those years, and it was a button. I have written to him. I have only asked whether he is short of one.', when: [chose(`${OYSTER}.rattle`, 'saw')] },
           { says: 'We tell each other everything now. It is dreadful. I knew nothing about the vinegar. I had been so happy about the vinegar.', when: [chose(`${OYSTER}.rattle`, 'tell')] },
@@ -1541,6 +1543,20 @@ export const MORE: More[] = [
         later: { asks: ['“Again,” whispers Hao Er. “They have fought over the last one, he writes. It was a tie.”'], ends: ['Captain Ban has a page for them, under ‘Medicine’.', '“HAVE YOU EATEN?” asks the parrot. It has pepper on its beak.', '“Tell her that they are too good,” says Fat Quan. “I have had to set a guard.” The guard is chewing.'] },
       },
     ],
+    eyes: [{
+      id: `${OYSTER}.dish`, place: OYSTER, name: 'What she has made of it',
+      says: '“Into the window, or back to her,” says Hao Yi. She has got this year’s in a dish. “I open them, and I am so pleased that I cannot see straight. You have been in Pearlhaven. You have had them between your teeth.” She pushes the dish across. “I would sooner not do that,” she says. “I know where they have been.”',
+      answers: [{ id: 'window', label: 'Into the window with it' }, { id: 'back', label: 'Back to her, she is not done' }, { id: 'never', label: 'That was never a pearl' }],
+      lots: [
+        { id: 'straight', says: 'You set it down on the tray. It goes straight across, and stops at the edge, and is still cold when you pick it up.', right: 'window', why: 'It runs straight, so it is round. It is cold, so it is thick. Hao Yi has got out the cotton wool already.' },
+        { id: 'bow', says: 'It runs in a bow, and comes back to you, like a dog. It is no bigger than a lentil, and flat underneath.', right: 'back', why: 'She had only just begun. One does not take the pot off while somebody is still stirring.' },
+        { id: 'warm', says: 'It runs quite straight, and shines like an eye, and it was warm almost before you had touched it.', right: 'never', why: 'That is glass. It came out of San’s sleeve. She had wanted to see whether you could do it.' },
+        { id: 'yellow', says: 'It is yellow, and rather plain, and nobody would turn round for it. Between the teeth it is like very fine sand.', right: 'window', why: 'What colour she makes it is her own affair. The sand is how one knows her hand.' },
+        { id: 'tooth', says: 'It is as white as anything can be. It slides along your teeth without a sound.', right: 'never', why: 'That is because it is one. Nobody in the shed will say whose.' },
+        { id: 'husk', says: 'It is round, and very pretty, and as light as a husk. If you hold it to the lamp you can see the bit of shell in the middle.', right: 'back', why: 'That is one coat, and it wants forty. Hao Yi puts it back, and says to her that she is sorry.' },
+      ],
+      ranks: ['Has bitten one', 'Rolls it first', 'Asks her how long it took'], gives: [undefined, { karma: 1 }],
+    }],
   },
 
   // ---- 355. Redcord Watch
@@ -1661,7 +1677,7 @@ export const MORE: More[] = [
           { says: 'Berth three has a keel in it! They hammer until it gets dark. I have had to issue a regulation about hammering. It says that it is allowed.', when: [chose(`${SAW}.planks`, 'keel')] },
           { says: 'I sit on the edge in the evenings, with my feet over. It is quite against the regulations. They all are, all along the quay, and I have counted them, and put it under ‘Passengers waiting’.', when: [chose(`${SAW}.planks`, 'jetty')] },
         ],
-        asks: [{ id: 'light', ask: 'Ask what the lighthouse is for', says: '“For the ones out there,” says Harbour Master Tuo. “It is over the hill, but they can see the glow. Somebody has been paying for the oil for years. I do not know who. I believe that it is the government.” He straightens his cap. “A light is a light,” he says. “One does not have to be able to get to it.”', when: [did(`${COVE}.run`)] }],
+        asks: [{ id: 'light', ask: 'Ask what the lighthouse is for', says: '“For the ones out there,” says Harbour Master Tuo. “It is over the hill, but they can see the glow. Somebody has been paying for the oil for years. I do not know who. I believe that it is the government.” He straightens his cap. “A light is a light,” he says. “One does not have to be able to get to it.”', when: [did(`${COVE}.run`)] }, { id: 'arm', ask: 'Tell him what the light out there is', says: '“Not in time with the sea,” repeats Harbour Master Tuo, “so there is an arm on it.” He sits down on a bollard. “Then somebody has been waving,” he says. “Every night. And I have entered it as weather.” He sends for the baker’s sons, and for his good cap. When it gets dark he goes up into the lighthouse, and puts his own arm in front of the lamp, and takes it away again.', when: [{ knows: 'thousandIsles:lampNobodyLit.lights' }] }],
       },
     },
     things: {
@@ -1756,6 +1772,7 @@ export const MORE: More[] = [
       stops: [
         { place: SAW, name: 'Coastwise, to the Silent Sawyard' }, { place: WATCH, name: 'Up country, to Redcord Watch' },
         { place: SHELL, name: 'To the place where there is nothing', when: [did(`${SHELL}.secret`)], shut: '“There is nothing there,” say both of the baker’s sons, in the same words.' },
+        { place: COVE, name: 'To whoever is swinging that lantern', when: [{ knows: 'thousandIsles:lampNobodyLit.lights' }], shut: '“There is a light out there at night that does not keep time with the sea,” says the elder of the baker’s sons. “We have put it down as a star. We do not sail to stars.”' },
       ],
       talk: [
         '“Land!” shouts the younger one. It is true. It has been on every side since you cast off.',

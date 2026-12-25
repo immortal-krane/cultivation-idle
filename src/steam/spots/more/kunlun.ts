@@ -321,7 +321,7 @@ export const MORE: More[] = [
         lines: [{ says: 'I had them all in my head as holes. You have put a string round them, and now it is a drawing. It is a drawing of a RIVER. I have been digging along the edge of it for thirty years, like a man who is looking for the door.', when: [did(`${WELLS}.nine`)] }],
         asks: [{ id: 'spring', when: [did(`${BRINE}.bench`)], ask: 'Tell him about the spring that wanders', says: '“It moves?” says Well digger Ma. He sits down on the rim of the seventh. “It gets UP, and goes somewhere else?” He thinks about this for a long time, and about all nine. “Then I may have been right,” he says. “Every time. I may only have been late.”' }],
       },
-      hou: { works: [{ is: 'gift', likes: ['furn_clayCups', 'honey_cake', 'wine_plum_season'], says: '“For me?” says Hou Xiulan, and looks round, to see whether she is standing in front of somebody. “I shall have it on the other chair,” she says.' }] },
+      hou: { works: [{ is: 'gift', likes: ['furn_clayCups', 'honey_cake', 'wine_plum_season'], says: '“For me?” says Hou Xiulan, and looks round, to see whether she is standing in front of somebody. “I shall have it on the other chair,” she says.' }], offers: [`${WELLS}.cups`], asks: [{ id: 'seventh', ask: 'Tell her of the seventh well at Ninewells', says: '“One does not make a face?” says Hou Xiulan. “Because it is a small town, and they see it?” She looks across the yard, at nine dry ones. “I made a face at the fourth,” she says. “He was looking up just then.” She wipes her hands, and goes over to the edge, and calls down that that time it had been the sun.', when: [{ knows: 'mirageSands:townNinewells.taste' }] }] },
     },
     things: { holes: { offers: [`${WELLS}.under`] } },
     topics: [{ id: `${WELLS}.wells`, place: WELLS, name: 'Where a well will be', says: 'Where the frost goes first and the goats lie down last. Water keeps one side of the house a little warmer in winter and a little cooler in summer.' }],
@@ -351,6 +351,17 @@ export const MORE: More[] = [
         ] }],
         end: 'At the depth of a man it is damp. At the depth of two it says “plip”. Ma takes off his hat, and holds it in front of him with both hands, as one does when somebody comes into the room.',
         later: { asks: ['“Another one,” says Well digger Ma. He has bought a second hat, for the wet ones.'], ends: ['The farmer’s wife asks him how he does it. “Nine of them,” says Ma. “One needs nine first.”', 'It is a poor little spring. Ma tells it that it will get better. He knows how that is.', 'They want to call it after him. He says that they should call it after the dog.'] },
+      },
+      {
+        id: `${WELLS}.cups`, title: 'Whose water is this?', land: L, sub: 'Hou Xiulan', gives: { karma: 1 }, when: { hours: [6, 20], done: ['mirageSands:townNinewells.wells', `${WELLS}.tenth`] },
+        asks: ['“Water is water, he says,” says Hou Xiulan. “He digs for it, and he cannot tell one from another. I carried it for thirty years. I should know it in the dark.” There are cups on the washing stone, and she has got a cloth for your eyes. “You have drunk your way round Ninewells, all nine, and they say there that it is like a family. So you tell him.”'],
+        parts: [{ is: 'guess', says: 'You drink it slowly, and you do not make a face, whatever it is.', tries: 1, wrong: '“No!” says Hou Xiulan. She is delighted. “He said that, too.” She gives you a biscuit, against the taste, and pours out another.', among: [
+          { id: 'tenth', label: 'The tenth well', tell: 'It is cold, and quite plain, with a little iron right at the back. It tastes young. It is the kind of water that has not been told anything yet.' },
+          { id: 'pavilion', label: 'The pavilion, two hours off', tell: 'It is soft, and a little warm, as things are that have been carried. There is wood in it, from a yoke, and under that a long way on foot.' },
+          { id: 'butt', label: 'The rain butt', tell: 'It tastes of a roof. After that it tastes of a bird who had an opinion of the roof.' },
+          { id: 'mule', label: 'The mule’s trough', tell: 'It is by far the best of them, sweet and cool, and there is a hair in it. You know that from somewhere. The best one always belongs to somebody with four legs.' },
+        ] }],
+        end: '“There!” says Hou Xiulan, and takes off the cloth. “One can so tell.” She says it in the direction of the yard. It takes a moment. Then it comes up out of the ground, rather hollow: “It is all WATER!”',
       },
     ],
   },
@@ -585,7 +596,7 @@ export const MORE: More[] = [
       fang: { lines: [{ says: 'I went down in the crate. By myself. With my eyes open, for a bit of it. There is a fish down there who looks just like my uncle. Now I push from the edge. Not with my toes over it. But from the edge.', when: [did(`${WINCH}.edge`)] }], offers: [`${WINCH}.edge`] },
     },
     changed: [{ id: 'tenthBowl', when: [did(`${WINCH}.tenth`)], model: 'teaTable', by: 'winch' }],
-    rides: [{ id: `${WINCH}.crate`, place: WINCH, name: 'The night crate', by: 'lift', fare: 0, hours: [21, 4], says: '“Two nails out of four, or three?” asks Boss Nie. He asks everybody now. “With three it is safer. With two you get out more quickly.” Little Fang says the long prayer.', stops: [{ place: SEA, name: 'Seafoot, by the cold stream' }, { place: FALLS, name: 'Underfall, on the boat with the blankets' }], talk: ['Somebody is fishing in the pitch dark. “Good evening,” he says. “Good evening,” says the crate.', 'Halfway down it stops, and turns a little. You hear nine people above you discussing whose turn it is. Then it goes on.', 'There is an apple under the straw. It has a note on it: “For the way.” It is Gou San’s writing, and there is some soup on it.'] }],
+    rides: [{ id: `${WINCH}.crate`, place: WINCH, name: 'The night crate', by: 'lift', fare: 0, hours: [21, 4], says: '“Two nails out of four, or three?” asks Boss Nie. He asks everybody now. “With three it is safer. With two you get out more quickly.” Little Fang says the long prayer.', stops: [{ place: SEA, name: 'Seafoot, by the cold stream' }, { place: FALLS, name: 'Underfall, on the boat with the blankets' }, { place: BOOKS, name: 'In the “Candles”, which are not candles', when: [{ knows: 'willowmere:ninePaddleLanding.marks' }], shut: 'There is one more crate, and the paper on it says “Candles”. Nobody says anything about it. Little Fang looks at it, and then very hard at the sky.' }], talk: ['Somebody is fishing in the pitch dark. “Good evening,” he says. “Good evening,” says the crate.', 'Halfway down it stops, and turns a little. You hear nine people above you discussing whose turn it is. Then it goes on.', 'There is an apple under the straw. It has a note on it: “For the way.” It is Gou San’s writing, and there is some soup on it.'] }],
     tasks: [
       {
         id: `${WINCH}.shift`, title: 'A night at the crank', land: L, sub: 'Boss Nie', again: true, pay: { stones: 8 }, when: { realm: 2, hours: [21, 4], done: [`${WINCH}.edge`] },

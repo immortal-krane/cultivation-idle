@@ -245,7 +245,7 @@ export const MORE: More[] = [
     id: BELLS,
     people: {
       zhong: {
-        offers: [`${BELLS}.clay`],
+        offers: [`${BELLS}.clay`, `${BELLS}.lip`],
         works: [
           { is: 'craft', craft: 'bells', teaches: true, when: [{ did: `${BELLS}.spoon` }], says: '“Any fool can do the bronze,” says Mistress Jin Zhongmei. “You and I are here for the hole in the middle. Pass me the tongs.” You pass her the tongs. That seems to have been all the ceremony that there is.' },
           { is: 'judge', eye: `${BELLS}.ring` },
@@ -254,7 +254,7 @@ export const MORE: More[] = [
       },
       yinhe: {
         offers: [`${BELLS}.round`],
-        asks: [{ id: 'low', ask: 'Which of the bells is the oldest?', says: 'The one that you do not hear. It hangs at the back, and it is so low that one only feels it, in the bench. When we ring it, all the cats in the monastery sit down. It has a crack in it now, and we ring it on one day in the year, and very politely.' }],
+        asks: [{ id: 'low', ask: 'Which of the bells is the oldest?', says: 'The one that you do not hear. It hangs at the back, and it is so low that one only feels it, in the bench. When we ring it, all the cats in the monastery sit down. It has a crack in it now, and we ring it on one day in the year, and very politely.' }, { id: 'lip', ask: 'Ask who has read the oldest bell', says: '“Everybody,” says Brother Yinhe, “and everybody begins wherever he happens to be standing.” You tell him about the gap where the thumb was. He goes and looks, and he is a long time gone. “I had always thought of that bell as something that had simply occurred,” he says. “And there is a THUMB in it.”', when: [{ knows: 'mirageSands:diggersCamp.reading' }] }],
       },
     },
     things: { mould: { works: [{ is: 'leave', kind: 'kiln', as: 'pit', what: ['bells.bronze', 'bells.small', 'bells.copper', 'bells.furnace', 'bells.wok', 'bells.incense'], label: 'See to the casting pit', when: [{ craft: 'bells', rank: 1 }] }] } },
@@ -298,6 +298,12 @@ export const MORE: More[] = [
           { id: 'melt', label: 'Melt out the fat' }, { id: 'fat', label: 'Lay on the fat' }, { id: 'pour', label: 'Pour it at once' }, { id: 'core', label: 'Build the core' }, { id: 'coat', label: 'Put the coat over it' }, { id: 'dry', label: 'Dry it through' },
         ] }],
         end: 'You both look into it with a candle. There is nothing there at all. It is a very good shape. “Pretty,” says Mistress Jin Zhongmei. “It is a pity that one has to go and put bronze in it.”',
+      },
+      {
+        id: `${BELLS}.lip`, title: 'Round the lip of the oldest one', land: L, sub: 'Mistress Jin Zhongmei', gives: { skill: 'forging' }, when: { hours: [6, 19], done: ['mirageSands:diggersCamp.tablet', `${BELLS}.spoon`] },
+        asks: ['Mistress Jin Zhongmei is lying on her back under the oldest bell, with a lamp on her chest. “It goes round,” she says. Inside the lip there is writing, in a ring. “Three abbots have read it to me, and each of them began where he was standing. It is either a blessing or a recipe.” You lie down beside her. You have learned what to look for: a gap, as wide as a thumb.'],
+        parts: [{ is: 'solve', says: 'There are five pieces of it, and one gap.', right: ['thumb', 'whom', 'what', 'from'], wrong: '“Then it is a recipe,” says Mistress Jin Zhongmei, “and it is for dumplings.” She blows the dust out of her eyes. “Again. Where did he have his thumb?”', turns: [{ id: 'what', label: '“pull once, and listen to the end of it”' }, { id: 'from', label: '“from the one who only made the hole”' }, { id: 'thunder', label: '“or there will be ten years of thunder”' }, { id: 'thumb', label: 'Begin at the gap' }, { id: 'whom', label: '“for whoever has to pull the rope”' }] }],
+        end: '“For whoever has to pull the rope,” reads Mistress Jin Zhongmei. “Pull once, and listen to the end of it. From the one who only made the hole.” For a while she does not say anything. “I have been telling them that for thirty years,” she says to the bell. “I had thought that it was mine.”',
       },
     ],
   },
@@ -663,7 +669,8 @@ export const MORE: More[] = [
         { says: 'Your towel is on the hook. I have written “reserved” over it. Somebody asked whom it was reserved for, and I said that that was exactly what “reserved” meant.', when: [{ bond: 'bo', of: 2 }] },
         { says: 'Today there is no water in it. Look well: that is what you have all been sitting in. When it fills again, whoever has scrubbed goes in first. That is the only rule that my father wrote down.', when: [{ event: 'scrubDay' }] },
       ],
-      asks: [{ id: 'herbs', ask: 'What do you put in the medicine pool?', says: 'Whatever you bring. Dew lotus, if one has been thinking too much. Bloodvine, if one has been hit. Spirit grass, if one has only read about being hit. You throw it in yourself, and you go in after it, and you stay until the colour has gone out of the water. It has gone into you then.' }],
+      asks: [{ id: 'herbs', ask: 'What do you put in the medicine pool?', says: 'Whatever you bring. Dew lotus, if one has been thinking too much. Bloodvine, if one has been hit. Spirit grass, if one has only read about being hit. You throw it in yourself, and you go in after it, and you stay until the colour has gone out of the water. It has gone into you then.' }, { id: 'pipe', ask: 'Tell him what a pipe can say', says: '“One is ‘I am here’,” says Bath Father Bo, and writes it on the wall, over the towels. “Two is ‘look out’. And a pause is ‘please’?” He stands before that one for some time. “So whenever I lay there with my ear on it, and it was quiet,” he says, “that was them being polite.”', when: [{ knows: 'mirageSands:waterUnderTheSand.knocks' }] }],
+      offers: [`${WARM}.pipe`],
     } },
     things: { pool: { works: [{ is: 'pool', pool: `${WARM}.five`, label: 'See which pool' }] } },
     newThings: [
@@ -687,6 +694,12 @@ export const MORE: More[] = [
       ],
     }],
     changed: [{ id: 'poolDrained', when: [{ event: 'scrubDay' }], model: 'emptyBasin', by: 'pool' }, { id: 'boTowel', when: [{ bond: 'bo', of: 2 }], model: 'towelRail', by: 'book' }],
+    tasks: [{
+        id: `${WARM}.pipe`, title: 'It is not air', land: L, sub: 'Bath Father Bo', gives: { karma: 1 }, when: { done: ['mirageSands:waterUnderTheSand.words', `${WARM}.source`] },
+        asks: ['“It knocks,” says Bath Father Bo. “From below, ever since it is running again. I thought that it was air. But air does not say the same thing twice.” You lie down on the warm bench, with your ear on the stone. One knock. A pause. One knock. You have heard that before, under a great deal of sand. “They make tea of it, down there,” he says. “And tonight the Hus go in.”'],
+        parts: [{ is: 'solve', says: 'What do you knock, so that nobody down there puts a kettle on tonight?', right: ['one', 'two', 'pause'], wrong: 'It is quiet. Then something comes back that is quite long, and goes up at the end. “I believe that they have asked for a towel,” says Bath Father Bo.', turns: [{ id: 'nine', label: 'Nine knocks, quick' }, { id: 'two', label: 'Two knocks' }, { id: 'scrape', label: 'One long scrape' }, { id: 'pause', label: 'A pause' }, { id: 'one', label: 'One knock' }] }],
+        end: 'For a time there is nothing. Then it comes up from below, quite small: one. They are there, you say. They have understood. Bath Father Bo looks at the pipe. “I have been sending them my bath water for forty years,” he says, “and nobody has ever told me that they had MANNERS.”',
+      }],
   },
 
   // ---- 164 Snowmelt

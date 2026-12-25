@@ -663,6 +663,7 @@ export const MORE: More[] = [
       keeper: { works: [{ is: 'care', beast: id('apesWinery', 'oldHands'), label: 'Sit down with the vat keeper' }] },
       vats: { offers: [id('apesWinery', 'baskets')], works: [{ is: 'spar', ladder: id('apesWinery', 'log'), when: [{ did: id('apesWinery', 'fruit') }], label: 'Go out on the log' }] },
       ninth: { works: [{ is: 'order', maker: id('apesWinery', 'ninthVat'), when: [{ bond: id('apesWinery', 'oldHands'), of: 2 }], label: 'Hang a jar in the ninth vat' }, { is: 'leave', kind: 'jar', as: 'ledge', what: ['plum', 'pine'], label: 'The cool ledge behind it' }] },
+      swing: { text: [{ says: ['There is a very small ape in it, and he screams at you. Most people would go away now, or scream. But he has only said where he is, and that there is room. You have read that one answers those two in the right order.', 'So you say first where you are. Then you sit down. It goes out over the first vat with both of you in it, and you find out which of the two it was. It was the whole idea.'], when: [{ knows: 'southernWilds:hallOfSharedBreath.speech' }] }] },
     },
     newThings: [{ id: 'plumTree', by: 'swing', name: 'The plum that leans over', use: 'Reach up', works: [{ is: 'raw', raw: 'mountainPlum', label: 'Pick what is yours to pick' }], text: [{ says: ['It leans out over the hollow, and is nobody’s. The apes have divided it up all the same. The lower branches are for short people. You are being shown, with a good deal of pointing, which those are.'] }] }],
     changed: [{ id: 'tenthCup', when: [{ bond: id('apesWinery', 'oldHands'), of: 3 }], model: 'stoneCupLarge', by: 'ninth' }],
@@ -991,6 +992,7 @@ export const MORE: More[] = [
         { name: 'On the way to nowhere', minutes: 10, when: [{ did: id('stairThatGoesDown', 'count') }], hint: 'There are forty steps down and forty-one up. As long as you have not found the other one, you are only somebody who is resting.', says: 'All stairs have a landing, so that one can stop being on the stairs. This is the only one you have met that seems to be here for that and nothing else.' },
         { name: 'What was left out', minutes: 20, when: [{ realm: 5 }, { did: id('stairThatGoesDown', 'tablet') }], hint: 'You sit in something that nineteen people have made, and do not feel yet what they left out. Read what they wrote. Then grow a little.', says: 'They took away the stone that was not stair. That is all they did. What you are sitting in is what is not there any more, and it bears you.' },
         { name: 'The clean side', minutes: 30, when: [{ realm: 6 }, { sense: 270 }], hint: 'You have the feeling that you are being listened to. When you listen for it, it is only polite silence. Your senses do not reach through the door.', says: 'On the other side of the door it is quite clean. Somebody is sitting there with their back to the wall. They have been sitting there for as long as you have. When you get up, so do they.' },
+        { name: 'Where it is cold', minutes: 30, when: [{ realm: 6 }, { knows: 'soulValley:lampInner.dreaming' }], hint: 'It is very quiet, and you are not sure for how long you have been awake. They know a way of finding that out, in a room with one mat in it, in the valley without weather.', says: 'You look for the draught. There is none under the stone door. It is a beautiful door, and it has everything but that. Then something cold goes down the back of your neck, from above, and it smells of three brooms and a wet stair. So that is the way that you came. It is still there. You need not go yet. You had not known how much of you had been holding on to the edge of the stone.' },
       ],
     }],
     things: {
@@ -1042,6 +1044,7 @@ export const MORE: More[] = [
       works: [
         { is: 'bench', craft: 'cuisine', label: 'Cook on his back while he walks' },
         { is: 'gift', likes: ['pine_resin', 'cloud_pine', 'spirit_wood', 'honey_cake'], says: 'He reaches over his shoulder with it, without looking. There is a crackle. “It says thank you,” he says. “It is not a thing that says it to everybody.”' },
+        { is: 'borrow', lender: id('porterWithTheStove', 'small'), label: 'Take the small stove for a stretch', when: [{ knows: 'frostpeak:nineHundredthStep.weight' }] },
       ],
       asks: [
         { id: 'silver', ask: 'Ask why he stands with his back to it', says: '“They cannot do with light in there. One spark, and they are all blind for an hour. So I face the other way and walk past sideways. There is a lad who comes out behind the third curtain and warms his hands on my back. We have never seen each other’s faces.”', when: [{ stop: id('porterWithTheStove', 'road'), at: 'silver' }] },
@@ -1049,6 +1052,7 @@ export const MORE: More[] = [
         { id: 'way', ask: 'What is above here, and what is below?', says: '“Nothing is above and nothing is below. It is flat. That is what is so mean about it. You see the pavilion the whole time, and it does not get any larger, and then all at once you are leaning on it. If you want up, that is Cloudsaddle, and the stair. If you want down, there is the lift, at the far end of the east. Or you slip.”' },
         { id: 'mother', ask: 'Ask what his mother cooked on it', says: '“Turnips. It was always turnips.” He walks on for a while. “She said ‘what would you like?’ every day, and we said what we would like, and then there were turnips. I have cooked everything on this that there is. It still smells a little of turnip. I would not have that got out for anything.”', when: [{ bond: 'kuan', of: 3 }] },
       ],
+      lines: [{ says: 'It suits you. You lean forward, the same as I do. Do not look at the pavilion. That is all the advice that I have got.', when: [{ lent: id('porterWithTheStove', 'little') }] }],
     } },
     tasks: [{
       id: id('porterWithTheStove', 'ember'), title: 'A light for somebody', land: LAND, again: true, pay: { stones: 8 }, when: { sky: ['snow'] },
@@ -1061,6 +1065,12 @@ export const MORE: More[] = [
       ], spoilt: { out: 'You ran, and it went out. There is nothing in the cup but a black thing, and it is cold. Go back. Kuan has the lid open already.', down: 'You set it down for a moment, and it has melted its way out of sight. You can see it glowing down there, going away. Fetch another.' } }],
       end: 'He sits with his back against the stove, and by and by he has a face again. “I had thought that you were a star,” he says to it.',
       later: { asks: ['It is snowing, and there is that bell again, off the road. Kuan lifts the lid, and reaches for the clay cup.'], ends: ['It was a mule, by herself. She was not lost at all. She had been waiting for somebody to come along who was.', 'Two pilgrims, back to back. Each had stayed sitting for the sake of the other.', 'It is the same pedlar. “I know,” he says. “I know.” He has brought his own cup this time.'] },
+    }],
+    lenders: [{
+      id: id('porterWithTheStove', 'small'), place: id('porterWithTheStove'), who: 'kuan', name: 'The small stove',
+      says: '“Everybody asks how heavy it is,” says Kuan. “You did not. You only looked where the straps go. Where did you learn that? On a stair?” He unhooks something from the side of the big one. “I have never lent it to anybody who would have counted.”',
+      late: '“It is not about the stove,” says Kuan. “I only ask myself whether it has been getting anything to eat.”',
+      things: [{ id: id('porterWithTheStove', 'little'), name: 'The small stove, lit', says: 'It is as big as a bucket, and has a light in it from the big one. He has hung it on your back before you could say anything. “Do not say it,” says Kuan. “It only gets heavy when somebody says it.”', days: 5, back: 'He lifts the lid, and smells. “It has been about,” he says. “That is somebody else’s soup.” He tips the coal back to the others. You stand there, and are so light all at once that you have to hold on to him.' }],
     }],
   },
 
