@@ -193239,6 +193239,1107 @@
    "materials": {},
    "bytes": 7344,
    "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "cliffTemple",
+   "kit": "land",
+   "w": 17.6,
+   "d": 11.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8372,
+    "LOD1": 6072,
+    "LOD2": 4644
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.072
+   },
+   "materials": {
+    "glow_e8d9b4": 160,
+    "mm_darkTimber": 966,
+    "mm_darkTimber_96673a": 90,
+    "mm_doorsShutters": 10,
+    "mm_plaster": 60,
+    "mm_redLacquer": 1216,
+    "mm_roofTiles": 1602
+   },
+   "bytes": 1216072,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "lesserHallB",
+   "kit": "land",
+   "w": 16.6,
+   "d": 17.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 924,
+    "LOD1": 832,
+    "LOD2": 414
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.5
+   },
+   "materials": {
+    "mm_darkTimber_5d4a3a": 48,
+    "mm_stoneFoundation_98958c": 205,
+    "mm_stoneFoundation_dedbd1": 40
+   },
+   "bytes": 187556,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "gateStairBroken",
+   "kit": "land",
+   "w": 13.4,
+   "d": 10.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 718,
+    "LOD1": 614,
+    "LOD2": 566
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.9
+   },
+   "materials": {
+    "mm_stoneFoundation_98958c": 15
+   },
+   "bytes": 221712,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "cragCut",
+   "kit": "land",
+   "w": 11.8,
+   "d": 7.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 400,
+    "LOD1": 400,
+    "LOD2": 88
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.9
+   },
+   "materials": {},
+   "bytes": 62988,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "cliffWalk",
+   "kit": "land",
+   "w": 12.2,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1112,
+    "LOD1": 888,
+    "LOD2": 216
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.1
+   },
+   "materials": {
+    "mm_darkTimber_5b4a3a": 102,
+    "mm_darkTimber_75614a": 144
+   },
+   "bytes": 138916,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "ribSands",
+   "kit": "land",
+   "w": 66.0,
+   "d": 32.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2024,
+    "LOD1": 1206,
+    "LOD2": 342
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.5
+   },
+   "materials": {},
+   "bytes": 233284,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "yardWalk",
+   "kit": "land",
+   "w": 7.0,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 766,
+    "LOD1": 558,
+    "LOD2": 184
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.2
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_8a6a4a": 99,
+    "mm_stoneFoundation_b99c74": 30
+   },
+   "bytes": 101440,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "campTentBlue",
+   "kit": "land",
+   "w": 6.4,
+   "d": 6.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 332,
+    "LOD1": 332,
+    "LOD2": 72
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 4.5
+   },
+   "materials": {
+    "mm_canopyFabric_3f6486": 20,
+    "mm_canopyFabric_d8c7a3": 11,
+    "mm_darkTimber_8a7a58": 48
+   },
+   "bytes": 62016,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "boulderSplit",
+   "kit": "prop",
+   "w": 5.4,
+   "d": 4.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 432
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 32280,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "nameNiches",
+   "kit": "prop",
+   "w": 6.3,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 590
+   },
+   "sockets": null,
+   "materials": {
+    "mm_stoneFoundation_98958c": 46
+   },
+   "bytes": 44180,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "nameStone",
+   "kit": "prop",
+   "w": 1.4,
+   "d": 1.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 158
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 12256,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "boneBench",
+   "kit": "prop",
+   "w": 3.0,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 482
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6f5b48": 72
+   },
+   "bytes": 35944,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "bonesSunkA",
+   "kit": "prop",
+   "w": 6.4,
+   "d": 4.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 402
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 27964,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "bonesSunkB",
+   "kit": "prop",
+   "w": 5.8,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 494
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 32652,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "sailFrame",
+   "kit": "prop",
+   "w": 7.0,
+   "d": 3.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 962
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_75614a": 173
+   },
+   "bytes": 68704,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "salvageRaft",
+   "kit": "prop",
+   "w": 6.8,
+   "d": 4.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1106
+   },
+   "sockets": null,
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_7a654c": 204
+   },
+   "bytes": 73900,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "bridleInSand",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 346
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 24780,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "judgeSeat",
+   "kit": "prop",
+   "w": 5.0,
+   "d": 3.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 708
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_33262a": 170,
+    "mm_stoneFoundation_5f6468": 5
+   },
+   "bytes": 56168,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "kneelStone",
+   "kit": "prop",
+   "w": 0.9,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 26
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 3580,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "candleRack",
+   "kit": "prop",
+   "w": 2.3,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1023
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_5d5142": 90
+   },
+   "bytes": 84952,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "orchidMask",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 398
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 26912,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "orchidSpider",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 470
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 22420,
+   "sheet": "steamKit_steeps"
+  },
+  {
+   "name": "mouthFurnace",
+   "kit": "prop",
+   "w": 7.4,
+   "d": 9.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 834
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 65668,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "mouthJaw",
+   "kit": "prop",
+   "w": 7.4,
+   "d": 9.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 834
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 65676,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "hatchCustoms",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 2.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 150
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 44,
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 14732,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "hullDoor",
+   "kit": "prop",
+   "w": 3.6,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 362
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_50361f": 16,
+    "mm_darkTimber_6a4a2e": 124
+   },
+   "bytes": 28448,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "cavernColdFurnace",
+   "kit": "cavern",
+   "w": 10.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3491
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -2.3,
+      "y0": -0.6,
+      "z0": -0.5,
+      "x1": 2.3,
+      "y1": 0.4,
+      "z1": 4.5
+     },
+     {
+      "x0": -2.45,
+      "y0": 17.45,
+      "z0": -1.0,
+      "x1": 0.65,
+      "y1": 20.55,
+      "z1": 1.7999999999999998
+     },
+     {
+      "x0": -1.8,
+      "y0": 16.95,
+      "z0": -1.0,
+      "x1": 0.0,
+      "y1": 17.5,
+      "z1": 0.30000000000000004
+     },
+     {
+      "x0": 1.559,
+      "y0": 18.215,
+      "z0": -1.0,
+      "x1": 3.217,
+      "y1": 20.141,
+      "z1": -0.15
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": 4.2,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": 1.7,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     }
+    ],
+    "lights": [
+     {
+      "x": 0,
+      "y": 1.6,
+      "z": 1.375,
+      "reach": 7.5,
+      "day": true
+     },
+     {
+      "x": -0.9,
+      "y": 15.3,
+      "z": -0.45,
+      "reach": 7.5,
+      "day": false
+     }
+    ],
+    "use": "coldFurnace"
+   },
+   "materials": {
+    "mm_darkTimber": 20,
+    "mm_stoneFoundation_6b4a40": 86,
+    "own_caveFloor_4a4139": 693,
+    "own_caveRock_57504e": 2067,
+    "own_caveRock_625a56": 90,
+    "own_caveSky": 1,
+    "own_coals": 5
+   },
+   "bytes": 512460,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "cavernCustoms",
+   "kit": "cavern",
+   "w": 10.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4065
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -0.7,
+      "y0": -0.3,
+      "z0": -0.3,
+      "x1": 0.7,
+      "y1": 0.42,
+      "z1": 2.5
+     },
+     {
+      "x0": -0.7,
+      "y0": 16.05,
+      "z0": -2.0,
+      "x1": 1.1,
+      "y1": 16.7,
+      "z1": -1.15
+     },
+     {
+      "x0": 1.8,
+      "y0": 16.2,
+      "z0": -2.0,
+      "x1": 2.2,
+      "y1": 16.599999999999998,
+      "z1": -1.475
+     },
+     {
+      "x0": 2.4,
+      "y0": 16.18,
+      "z0": -2.0,
+      "x1": 2.8400000000000003,
+      "y1": 16.619999999999997,
+      "z1": -1.4224999999999999
+     },
+     {
+      "x0": 3.04,
+      "y0": 16.2,
+      "z0": -2.0,
+      "x1": 3.4400000000000004,
+      "y1": 16.599999999999998,
+      "z1": -1.475
+     },
+     {
+      "x0": 3.6399999999999997,
+      "y0": 16.18,
+      "z0": -2.0,
+      "x1": 4.08,
+      "y1": 16.619999999999997,
+      "z1": -1.4224999999999999
+     },
+     {
+      "x0": 1.147,
+      "y0": 9.956,
+      "z0": -2.0,
+      "x1": 2.059,
+      "y1": 10.504,
+      "z1": -0.1
+     },
+     {
+      "x0": 3.1,
+      "y0": 8.05,
+      "z0": -2.0,
+      "x1": 3.9,
+      "y1": 9.75,
+      "z1": -1.1199999999999999
+     },
+     {
+      "x0": 4.05,
+      "y0": 7.390000000000001,
+      "z0": -2.0,
+      "x1": 4.6,
+      "y1": 7.91,
+      "z1": -1.5
+     },
+     {
+      "x0": 4.05,
+      "y0": 9.74,
+      "z0": -2.0,
+      "x1": 4.6,
+      "y1": 10.26,
+      "z1": -1.5
+     },
+     {
+      "x0": 4.05,
+      "y0": 10.34,
+      "z0": -2.0,
+      "x1": 4.6,
+      "y1": 10.86,
+      "z1": -1.5
+     },
+     {
+      "x0": 4.9,
+      "y0": 24.75,
+      "z0": -2.0,
+      "x1": 6.6,
+      "y1": 25.4,
+      "z1": -1.4
+     },
+     {
+      "x0": 4.9,
+      "y0": 25.2,
+      "z0": -2.0,
+      "x1": 6.6,
+      "y1": 27.0,
+      "z1": 0.20000000000000018
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": 1.6,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": 0.85,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     }
+    ],
+    "lights": [
+     {
+      "x": 0,
+      "y": 0.95,
+      "z": 1.7,
+      "reach": 5.5,
+      "day": true
+     },
+     {
+      "x": -0.6,
+      "y": 7.4,
+      "z": -1.14,
+      "reach": 6.5,
+      "day": false
+     },
+     {
+      "x": 3.6,
+      "y": 15.3,
+      "z": -1.14,
+      "reach": 7.0,
+      "day": false
+     },
+     {
+      "x": 5.1,
+      "y": 22.8,
+      "z": -1.14,
+      "reach": 6.5,
+      "day": false
+     },
+     {
+      "x": 3.72,
+      "y": 8.8,
+      "z": -0.72,
+      "reach": 6.5,
+      "day": false
+     }
+    ],
+    "use": "customs"
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_darkTimber": 125,
+    "mm_darkTimber_5b4a3a": 32,
+    "mm_darkTimber_6a5038": 48,
+    "mm_darkTimber_7d6446": 38,
+    "mm_darkTimber_96673a": 87,
+    "own_caveFloor_6b3a28": 34,
+    "own_caveRock_8a4430": 241,
+    "own_caveSky": 1
+   },
+   "bytes": 267148,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "cavernWreckHold",
+   "kit": "cavern",
+   "w": 10.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3596
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -1.2,
+      "y0": -0.6,
+      "z0": -0.5,
+      "x1": 1.2,
+      "y1": 0.1,
+      "z1": 2.6
+     },
+     {
+      "x0": -2.212,
+      "y0": 6.288,
+      "z0": 0.0,
+      "x1": -1.288,
+      "y1": 7.212,
+      "z1": 0.84
+     },
+     {
+      "x0": -1.407,
+      "y0": 6.493,
+      "z0": 0.0,
+      "x1": -0.593,
+      "y1": 7.307,
+      "z1": 0.72
+     },
+     {
+      "x0": -1.912,
+      "y0": 6.388,
+      "z0": 0.84,
+      "x1": -1.088,
+      "y1": 7.212,
+      "z1": 1.52
+     },
+     {
+      "x0": 0.922,
+      "y0": 12.572,
+      "z0": -0.24,
+      "x1": 1.978,
+      "y1": 13.628,
+      "z1": 0.66
+     },
+     {
+      "x0": 1.5499999999999998,
+      "y0": 1.2000000000000002,
+      "z0": 0,
+      "x1": 2.35,
+      "y1": 2.0,
+      "z1": 0.9
+     },
+     {
+      "x0": 1.5499999999999998,
+      "y0": 2.0500000000000003,
+      "z0": 0,
+      "x1": 2.35,
+      "y1": 2.85,
+      "z1": 0.9
+     },
+     {
+      "x0": 1.1,
+      "y0": 6.199999999999999,
+      "z0": 0,
+      "x1": 1.9,
+      "y1": 7.0,
+      "z1": 0.9
+     },
+     {
+      "x0": -2.1,
+      "y0": 8.7,
+      "z0": -0.24,
+      "x1": -1.45,
+      "y1": 10.0,
+      "z1": 0.5
+     },
+     {
+      "x0": -2.15,
+      "y0": 2.9,
+      "z0": 0.0,
+      "x1": -1.55,
+      "y1": 3.9,
+      "z1": 0.55
+     },
+     {
+      "x0": 1.45,
+      "y0": 9.4,
+      "z0": 0.6,
+      "x1": 2.0,
+      "y1": 11.3,
+      "z1": 1.3
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": 2.6,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": 1.0,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     }
+    ],
+    "lights": [
+     {
+      "x": 0,
+      "y": 1.2,
+      "z": 1.4,
+      "reach": 7,
+      "day": true
+     },
+     {
+      "x": 0.9,
+      "y": 4.8,
+      "z": 2.2,
+      "reach": 7.5,
+      "day": true
+     },
+     {
+      "x": 2.0,
+      "y": 2.41,
+      "z": 1.55,
+      "reach": 4.0,
+      "day": true
+     },
+     {
+      "x": -2.0,
+      "y": 5.79,
+      "z": 1.25,
+      "reach": 4.0,
+      "day": true
+     },
+     {
+      "x": 1.7,
+      "y": 9.743,
+      "z": 1.31,
+      "reach": 4.0,
+      "day": true
+     },
+     {
+      "x": -1.7,
+      "y": 13.289,
+      "z": 1.01,
+      "reach": 4.0,
+      "day": true
+     }
+    ],
+    "use": "wreckHold"
+   },
+   "materials": {
+    "mm_darkTimber_50361f": 502,
+    "mm_darkTimber_6a4a2e": 190,
+    "mm_darkTimber_7a5836": 341,
+    "own_caveSky": 13,
+    "own_pondWater": 1
+   },
+   "bytes": 226308,
+   "sheet": "steamKit_delves"
+  },
+  {
+   "name": "cavernJaw",
+   "kit": "cavern",
+   "w": 10.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3468
+   },
+   "sockets": {
+    "boxes": [
+     {
+      "x0": -2.15,
+      "y0": -0.6,
+      "z0": -0.5,
+      "x1": 2.15,
+      "y1": 0.4,
+      "z1": 4.45
+     },
+     {
+      "x0": -2.75,
+      "y0": 15.25,
+      "z0": -1.9,
+      "x1": -2.05,
+      "y1": 15.95,
+      "z1": 0.30000000000000027
+     },
+     {
+      "x0": 0.21499999999999997,
+      "y0": 19.615,
+      "z0": -1.9,
+      "x1": 0.985,
+      "y1": 20.385,
+      "z1": 0.30000000000000027
+     }
+    ],
+    "spots": [
+     {
+      "act": "arrive",
+      "look": "",
+      "x": 0.0,
+      "y": 4.2,
+      "z": 0.0,
+      "face": 180.0,
+      "way": []
+     },
+     {
+      "act": "leave",
+      "look": "",
+      "x": 0.0,
+      "y": 1.7,
+      "z": 0.0,
+      "face": 0.0,
+      "way": []
+     },
+     {
+      "act": "meditate",
+      "look": "",
+      "x": -1.65,
+      "y": 16.95,
+      "z": -1.85,
+      "face": -90.0,
+      "way": []
+     }
+    ],
+    "lights": [
+     {
+      "x": 0,
+      "y": 1.6,
+      "z": 1.348,
+      "reach": 7.5,
+      "day": true
+     },
+     {
+      "x": -0.5,
+      "y": 18.6,
+      "z": 3.175,
+      "reach": 11,
+      "day": true
+     },
+     {
+      "x": -1.4,
+      "y": 16.4,
+      "z": -0.4,
+      "reach": 6.5,
+      "day": true
+     },
+     {
+      "x": -0.6,
+      "y": 8.0,
+      "z": -0.2,
+      "reach": 5.0,
+      "day": true
+     }
+    ],
+    "use": "jawCave"
+   },
+   "materials": {
+    "own_caveFloor_4a4139": 600,
+    "own_caveRock_57504e": 2004,
+    "own_caveRock_625a56": 72,
+    "own_caveSky": 2,
+    "own_pondWater": 1
+   },
+   "bytes": 503556,
+   "sheet": "steamKit_delves"
   }
  ],
  "mmMaterials": [
@@ -193581,7 +194682,21 @@
   "own_glass_648f80",
   "own_glass_7fa9c0",
   "own_glass_8fae9f",
-  "own_glass_b4d0de"
+  "own_glass_b4d0de",
+  "mm_canopyFabric_3f6486",
+  "mm_darkTimber_33262a",
+  "mm_darkTimber_50361f",
+  "mm_darkTimber_5b4a3a",
+  "mm_darkTimber_5d5142",
+  "mm_darkTimber_6a4a2e",
+  "mm_darkTimber_6f5b48",
+  "mm_darkTimber_75614a",
+  "mm_darkTimber_7a5836",
+  "mm_darkTimber_7a654c",
+  "mm_darkTimber_7d6446",
+  "mm_darkTimber_8a6a4a",
+  "mm_stoneFoundation_5f6468",
+  "mm_stoneFoundation_6b4a40"
  ],
  "seconds": {
   "build": 181.7,
@@ -193752,6 +194867,16 @@
   {
    "name": "steamKit_yonder",
    "file": "steamKit_yonder.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_steeps",
+   "file": "steamKit_steeps.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_delves",
+   "file": "steamKit_delves.png",
    "size": 2048
   }
  ]

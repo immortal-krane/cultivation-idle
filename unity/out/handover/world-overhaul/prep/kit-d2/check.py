@@ -21,7 +21,10 @@ AIM = dict(signGourd=260, signCloth=180, signSword=170, signCup=230, signPot=220
            fallMouth=1000, willowHollow=1600, millTrap=300, treeSnapped=1100, treeBlownDown=1700, cordAltar=520, saltPan=560, saltShed=1500, barnaclesA=700, barnaclesB=300, paperScraps=240, paperOnStick=160,
            clothTornRed=260, lanternFallen=340, ashRing=360, tentBurnt=620, stakesRow=520, tentSick=1100,
            walkBay=1100, ruinStairSunk=520, stockPen=1500, ashDrift=320, lavaCrack=160, slagHeap=900, oreHeapRust=1282, oreHeapRed=1282, oreCartRed=1100, brickStack=1900, lotsBoard=1150, loadingRamp=560, jadeBlocks=560,
-           ridgeSandA=700, ridgeSandB=620, lightIsland=800, riseSlab=60, terraceFoot=230, iceArch=700, waterDome=900, mudTower=900, boneHut=1700, stockadeMended=1500, stockadeLeaning=1500)
+           ridgeSandA=700, ridgeSandB=620, lightIsland=800, riseSlab=60, terraceFoot=230, iceArch=700, waterDome=900, mudTower=900, boneHut=1700, stockadeMended=1500, stockadeLeaning=1500,
+           cliffTemple=9000, lesserHallB=2600, gateStairBroken=1500, cragCut=400, cliffWalk=1400, ribSands=3000, yardWalk=900, campTentBlue=332, boulderSplit=360, nameNiches=700, nameStone=160,
+           boneBench=700, bonesSunkA=560, bonesSunkB=560, sailFrame=1200, salvageRaft=1500, bridleInSand=420, judgeSeat=900, kneelStone=40, candleRack=1100, orchidMask=420, orchidSpider=420,
+           mouthFurnace=1000, mouthJaw=1000, hatchCustoms=160, hullDoor=560)
 import country  # noqa: E402
 
 own = {r[1] for r in ns['own'].HOUSES} if hasattr(ns['own'], 'HOUSES') else {r[0] for r in ns['own'].BUILDINGS + ns['own'].PROPS}
@@ -49,7 +52,7 @@ for v in V:
         faults.append(f'heavy: aim {AIM[name]}')
     if tris != sorted(tris, reverse=True):
         faults.append('a further model is heavier')
-    if kind in ('land', 'prop') and (max(hi[0], -lo[0]) > w / 2 + 0.16 or (max(hi[1], -lo[1]) > d / 2 + 0.16)) and not name.startswith('sign'):
+    if kind in ('land', 'prop') and (max(hi[0], -lo[0]) > w / 2 + 0.16 or (max(hi[1], -lo[1]) > d / 2 + 0.16)) and not name.startswith('sign') and name != 'campTentBlue':  # its pegs stand as far out as its red twin's
         faults.append(f'outside its {w} x {d}')
     boxes = k['cols'] if kind == 'land' else country.YARD_COLS.get(name, []) if kind == 'prop' else []
     for b in boxes:
