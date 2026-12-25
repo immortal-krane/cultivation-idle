@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
-index cee0cdb..0306396 100644
+index cee0cdb..d4dc5ad 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
 @@ -334,6 +334,15 @@ namespace AscendantDao.Game
@@ -13,7 +13,7 @@ index cee0cdb..0306396 100644
 +                new Beat { name = "girl", site = "wreckPool", within = 24f, after = "told", needs = "landmark|wreckPool", unless = "secret|isleChest", line = "She lies where the map says, looking up. That is two." },
 +                // The rock the harbour bell stands on. The chest is on the shore east of the Wreck Pool.
 +                new Beat { name = "bell", point = true, en = new Vector2(9288f, -2264f), within = 20f, after = "girl", unless = "secret|isleChest", line = "Bare rock under the bell. Nobody ever buried anything here. So he stayed by the girl, and walked along the shore, toward the sunrise." },
-+                new Beat { name = "end", found = "isleChest", line = "Two true marks and one lie. He was afraid somebody would read it.", note = End },
++                new Beat { name = "end", found = "isleChest", line = "Whoever buried this drew a map to it, and put one lie in the map. He was afraid somebody would read it.", note = End },
 +            } },
  
              // ================================================================ Ghostlight Fens

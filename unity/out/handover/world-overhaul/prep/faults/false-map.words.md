@@ -7,4 +7,4 @@ A small side story for the pirate's chest that is there already. The game alread
 - At the Lighthouse Stele: "The stone stands where the map says. That is one."
 - At the Wreck Pool: "She lies where the map says, looking up. That is two."
 - Under the harbour bell: "Bare rock under the bell. Nobody ever buried anything here. So he stayed by the girl, and walked along the shore, toward the sunrise."
-- When the chest is found: "Two true marks and one lie. He was afraid somebody would read it."
+- When the chest is found: "Whoever buried this drew a map to it, and put one lie in the map. He was afraid somebody would read it."
