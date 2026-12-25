@@ -1,7 +1,7 @@
 # Five checks that did not exist (D1, by prep-6-8, 25 December)
 
-**None has run in the game yet.** Each applies alone to `774926a3` and compiles outside Unity, alone and all five together, in either
-order. They change no play, no save shape and no words on the screen, and cost nothing in play: they wake only with `-savecheck`.
+**None has run in the game yet.** `closed-in-the-middle` is number 39 and `every-lair` number 40 in `../REVIEW-D1.md`, both cleared. `one-journey`,
+`two-hours` and `shadow-cost` are cut on 1 to 40, go on in any order after them, and compile there outside Unity, alone and all three together. They change no play, no save shape and no words on the screen, and cost nothing in play: they wake only with `-savecheck`.
 All run on throwaway saves they make themselves. Unity makes the `.meta` files of the three new scripts at its next opening.
 
 | Patch | What it proves | How to run, from the repo root | Time (guess) | Rows |
@@ -25,6 +25,6 @@ and paid once; opened after that, the terror is gone. All 16 array prices agree 
 ## What to know when reading the results
 
 - Half a fight is **not** kept: the terror is whole again after a restart. That is what the engine does today; the check only holds it to that.
-- `two-hours` calls it a leak when the middle land holds 200 MB more in its last round than in its second, or draws 1.2 times slower. Both limits are mine.
+- `two-hours` fails when the middle land holds over 100 MB more for each hour between its second stay and its last, or draws 1.2 times slower. One land that has grown by over 200 MB is a LOOK with its name. Stays under 24 minutes apart are not compared; if too few lands get a third stay, give it `-minutes 160`.
 - `two-hours` goes into caves, not into houses, fights or talk. `one-journey` sets no limit to a wait: it only measures.
 - A line LOOK means the check could not bring the thing about. It is not a pass.

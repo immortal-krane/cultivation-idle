@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LongTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LongTour.cs
 new file mode 100644
-index 00000000..2ae10983
+index 00000000..3d434610
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LongTour.cs
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,125 @@
 +// Two hours of play without closing the game, and whether it grows heavier or slower, in the packaged game:
 +//
 +//   AscendantDao.exe -savecheck long [-minutes 120] -account <dir> -out <dir>
@@ -27,9 +27,12 @@ index 00000000..2ae10983
 +{
 +    public sealed class LongTour : MonoBehaviour
 +    {
-+        /// <summary>What a land may hold more, in its last stay than in its second, before it is called a leak: megabytes, and the share of a picture's time.</summary>
-+        const float MostGrown = 200f, MostSlower = 1.2f;
-+        sealed class Stay { public string land; public int round; public float held, managed, picture; public long things; }
++        /// <summary>
++        /// What is called a leak: the middle land holding so many megabytes more for every hour between its second stay and its last.
++        /// One land alone that has grown by OneGrown is named, not failed. Under Between hours the two stays are too near to judge by.
++        /// </summary>
++        const float MostAnHour = 100f, OneGrown = 200f, Between = 0.4f, MostSlower = 1.2f;
++        sealed class Stay { public string land; public int round; public float held, managed, picture, hour; public long things; }
 +
 +        SaveKeeper k; Walker w; string file; readonly List<string> said = new List<string>(); readonly List<Stay> stays = new List<Stay>(); readonly List<float> pictures = new List<float>(60000);
 +        ProfilerRecorder memory, managed, things; float began, nextMinute; int thrown, caves, noCave; string firstThrown = ""; bool timing;
@@ -90,7 +93,7 @@ index 00000000..2ae10983
 +            // Back at the town, everything come in, ten seconds to read by.
 +            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = land.at, facing = land.facing } }); yield return null; yield return Until(() => !k.rig.Holding, 120f); w.enabled = true; yield return Until(() => !k.rig.streamer.Busy, 60f); yield return new WaitForSecondsRealtime(4f);
 +            pictures.Clear(); timing = true; yield return new WaitForSecondsRealtime(10f); timing = false; pictures.Sort();
-+            var s = new Stay { land = land.region, round = round, held = MB(memory), managed = MB(managed), things = things.Valid ? things.LastValue : -1, picture = pictures.Count > 0 ? pictures[pictures.Count / 2] : 0f }; stays.Add(s);
++            var s = new Stay { land = land.region, round = round, hour = (Time.realtimeSinceStartup - began) / 3600f, held = MB(memory), managed = MB(managed), things = things.Valid ? things.LastValue : -1, picture = pictures.Count > 0 ? pictures[pictures.Count / 2] : 0f }; stays.Add(s);
 +            Note("STAY round " + round + ", " + s.land + ": holds " + N(s.held, "0") + " MB, managed " + N(s.managed, "0") + ", things " + s.things + ", a picture " + N(s.picture, "0.00") + " ms");
 +        }
 +
@@ -108,14 +111,15 @@ index 00000000..2ae10983
 +
 +        void Judge()
 +        {
-+            var grown = new List<KeyValuePair<string, float>>(); var slower = new List<KeyValuePair<string, float>>(); int rounds = 0;
-+            foreach (var g in stays.Where(s => s.round >= 2).GroupBy(s => s.land)) { var first = g.First(); var last = g.Last(); if (first == last) continue; rounds = Mathf.Max(rounds, last.round); grown.Add(new KeyValuePair<string, float>(g.Key, last.held - first.held)); slower.Add(new KeyValuePair<string, float>(g.Key, first.picture > 0f ? last.picture / first.picture : 1f)); }
++            var grown = new List<KeyValuePair<string, float>>(); var slower = new List<KeyValuePair<string, float>>(); var anHour = new List<float>(); int rounds = 0; float hours = 99f;
++            foreach (var g in stays.Where(s => s.round >= 2).GroupBy(s => s.land)) { var first = g.First(); var last = g.Last(); if (first == last || last.hour - first.hour < Between) continue; hours = Mathf.Min(hours, last.hour - first.hour); anHour.Add((last.held - first.held) / (last.hour - first.hour)); rounds = Mathf.Max(rounds, last.round); grown.Add(new KeyValuePair<string, float>(g.Key, last.held - first.held)); slower.Add(new KeyValuePair<string, float>(g.Key, first.picture > 0f ? last.picture / first.picture : 1f)); }
 +            if (memory.Valid == false) Say(false, "this build does not say how much memory it holds");
-+            if (grown.Count == 0) Say(false, "too short to judge: no land was seen in a second round and again");
++            if (grown.Count == 0) Say(false, "too short to judge: no land was seen in a second round and again " + N(Between * 60f, "0") + " minutes later");
 +            else
 +            {
-+                grown.Sort((a, b) => a.Value.CompareTo(b.Value)); slower.Sort((a, b) => a.Value.CompareTo(b.Value)); var g = grown[grown.Count / 2]; var s = slower[slower.Count / 2];
-+                Say(g.Value < MostGrown, "from the second round to the last (" + rounds + "), " + grown.Count + " lands: the middle one holds " + N(g.Value, "+0;-0") + " MB, the most " + grown[grown.Count - 1].Key + " " + N(grown[grown.Count - 1].Value, "+0;-0") + " MB");
++                grown.Sort((a, b) => a.Value.CompareTo(b.Value)); slower.Sort((a, b) => a.Value.CompareTo(b.Value)); anHour.Sort(); float rate = anHour[anHour.Count / 2]; var s = slower[slower.Count / 2];
++                Say(rate <= MostAnHour, "from the second round to the last (" + rounds + "), " + grown.Count + " lands, " + N(hours * 60f, "0") + " minutes and more apart: the middle one holds " + N(rate, "+0;-0;0") + " MB more an hour");
++                foreach (var one in grown) if (one.Value > OneGrown) Note("LOOK " + one.Key + " alone holds " + N(one.Value, "+0;-0;0") + " MB more than in its second stay");
 +                Say(s.Value < MostSlower, "a picture takes " + N(s.Value, "0.00") + " times as long in the middle one, in the worst " + slower[slower.Count - 1].Key + " " + N(slower[slower.Count - 1].Value, "0.00") + " times");
 +            }
 +            Note("NOTE " + stays.Count + " stays; " + caves + " times below, " + noCave + " times the cave's mouth was not reached. Rooms of houses, fights and talk are not in this run");
@@ -126,17 +130,17 @@ index 00000000..2ae10983
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-index d4aec724..7acaf723 100644
+index 88ff3d86..8fee0213 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-@@ -257,6 +257,7 @@ namespace AscendantDao.Game
-             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+@@ -263,6 +263,7 @@ namespace AscendantDao.Game
+             if (mode == "lastlands") { yield return gameObject.AddComponent<LastLandsTour>().Run(k, file); yield break; }
              if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
              if (mode == "dao") { yield return Dao(k, file); yield break; }
 +            if (mode == "long") { yield return gameObject.AddComponent<LongTour>().Run(k, file); yield break; }
              if (mode == "through") { yield return Through(k, file); yield break; }
              if (mode == "frames") { yield return Frames(k, file); yield break; }
-             if (mode == "moves") { yield return gameObject.AddComponent<MoveTour>().Run(k, file); yield break; }
+             if (mode == "sway") { yield return gameObject.AddComponent<SwayTour>().Run(k, file); yield break; }
 diff --git a/unity/out/handover/journey/long-check.py b/unity/out/handover/journey/long-check.py
 new file mode 100644
 index 00000000..6587a206

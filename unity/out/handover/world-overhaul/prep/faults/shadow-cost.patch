@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
-index 1fb555d6..02d77a60 100644
+index 1edd7005..c96c7928 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
 @@ -9,6 +9,7 @@
@@ -37,13 +37,13 @@ index 1fb555d6..02d77a60 100644
              said.Add("screen " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + SystemInfo.graphicsDeviceName);
              foreach (var line in File.ReadAllLines(list))
              {
-@@ -69,9 +84,11 @@ namespace AscendantDao.Game
+@@ -70,9 +85,11 @@ namespace AscendantDao.Game
                      string shot = t[0] + (burst > 1 ? "-" + i.ToString("00") : "") + ".png"; float next = Time.realtimeSinceStartup + every; ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot)); yield return null; yield return null;
                      while (Time.realtimeSinceStartup < next) yield return null;
                  }
 +                if (shade && (how == "stand" || how == "eye")) yield return Shadows(t[0], said, costs);
                  yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
-                 said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said());
+                 said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
              }
 +            if (costs.Count > 0) { costs.Sort(); said.Add(string.Format(CultureInfo.InvariantCulture, "shadows over {0} views: the middle one {1:0.00} ms, the dearest {2:0.00} ms", costs.Count, costs[costs.Count / 2], costs[costs.Count - 1])); }
              File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();

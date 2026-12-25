@@ -133,17 +133,17 @@ index 00000000..516a5401
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-index d4aec724..b16f6e25 100644
+index 88ff3d86..3598e534 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-@@ -250,6 +250,7 @@ namespace AscendantDao.Game
-             if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
+@@ -254,6 +254,7 @@ namespace AscendantDao.Game
              if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
+             if (mode == "heat") { yield return gameObject.AddComponent<HeatTour>().Run(k, file); yield break; }
              if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
 +            if (mode == "journey") { yield return gameObject.AddComponent<JourneyTour>().Run(k, file); yield break; }
              if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
              if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
-             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
+             if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
 diff --git a/unity/out/handover/journey/journey-check.py b/unity/out/handover/journey/journey-check.py
 new file mode 100644
 index 00000000..e1b7d484
