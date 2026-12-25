@@ -8,7 +8,7 @@ const c = vm.createContext({ Date: Clock }); vm.runInContext(fs.readFileSync(fro
 e.beginBirth(''); const b = JSON.parse(e.birthView()); const no = e.createCultivator(JSON.stringify({ name: 'Check', gender: 'female', manual: b.manuals[0].id, path: 'jian', race: 'human' })); if (no) throw new Error(no);
 const made = JSON.parse(e.row('')); for (const k of ['csum', 'sum', 'steam']) delete made[k];
 const most = (t) => { const n = t.split(' / ')[1]; return parseFloat(n.replace(/,/g, '')) * ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[n.slice(-1)] ?? 1); }, terror = 'terror_' + land, HAND = 0.55; // seconds between two blows by hand, the walking after it counted in
-const at = (realm, stage, regionId, more) => { const d = JSON.parse(JSON.stringify(made)); d.wilds.terrors[land] = { tracks: 40 }; d.action = { type: 'meditate' }; d.map.regionId = regionId; d.map.visited = [...new Set([...d.map.visited, land, regionId])]; Object.assign(d.player, { realm, stage }, more); return d; };
+const at = (realm, stage, regionId, more) => { const d = JSON.parse(JSON.stringify(made)); d.wilds.terrors[land] = { tracks: 40 }; d.stats.cycles = 50; d.action = { type: 'meditate' }; d.map.regionId = regionId; d.map.visited = [...new Set([...d.map.visited, land, regionId])]; Object.assign(d.player, { realm, stage }, more); return d; };
 let best = null;
 // From the strongest down: only a terror that never touches the strong (Red Ledger) is met by somebody nearer its equal.
 for (let realm = 13; realm >= 0; realm--) for (let stage = 9; stage >= 1; stage--) {
