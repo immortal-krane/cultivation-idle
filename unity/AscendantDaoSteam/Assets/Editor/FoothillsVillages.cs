@@ -379,6 +379,7 @@ namespace AscendantDao.EditorTools
         static void Grow(string model, Vector2 p, float height, System.Random rnd, float lift = 0f)
         {
             if (SwapTree(ref model)) { Rand(rnd, 0, 360); return; } // the same dice, nothing planted
+            if (InSnow(model, p)) { Rand(rnd, 0, 360); return; } // LandLook.cs
             if (noBlossom && model == "trees/blossom") model = "trees/twisted"; else if (noBlossom && model == "trees/plumBlossom") model = "trees/willow"; // the same places and heights, a tree of this land's
             plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = Rand(rnd, 0, 360), height = height });
             Tally(model.StartsWith("trees/") ? "country: trees" : "country: shrubs and flowers");

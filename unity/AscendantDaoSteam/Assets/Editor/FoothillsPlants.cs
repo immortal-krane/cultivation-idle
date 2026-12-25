@@ -158,6 +158,7 @@ namespace AscendantDao.EditorTools
             }
             foreach (var g in gardenPaths) foreach (var p in g.pts) MaskBox(p, new Vector2(0, 1), g.half, -g.half, g.half);
             foreach (var d in dress) MaskBox(new Vector2(d.at.x, d.at.z), FwdOf(d.yaw), d.v.w * 0.42f, -d.v.d * 0.42f, d.v.d * 0.42f);
+            DugMask(); // LandDug.cs
         }
 
         static void MaskFoot(Foot f, float grow) { MaskBox(f.c, Az(f.yaw), f.d * 0.5f + grow, -f.w * 0.5f - grow, f.w * 0.5f + grow); }

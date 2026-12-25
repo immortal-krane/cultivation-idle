@@ -54,5 +54,6 @@ static class HandTests
         var b = new HandGame(HandKind.Breath); b.Begin(0, 8, 1f, 5); for (int i = 0; i < 60; i++) b.Step(Dt, false, false, 0f); b.Step(Dt, true, true, 0f); for (int i = 0; i < 60; i++) b.Step(Dt, false, true, 0f); check("hand: let go too soon is giving in", b.Step(Dt, false, false, 0f).ToString(), "GaveIn");
         b.Begin(0, 8, 1f, 5); for (int i = 0; i < 60; i++) b.Step(Dt, false, false, 0f); b.Step(Dt, true, true, 0f); var last = HandCame.Nothing; for (int i = 0; i < 600 && last == HandCame.Nothing; i++) last = b.Step(Dt, false, true, 0f); check("hand: held too long is a miss", last.ToString(), "Missed");
         b.Begin(0, 8, 1f, 5); for (int i = 0; i < 60; i++) b.Step(Dt, false, false, 0f); b.Step(Dt, true, true, 0f); for (int i = 0; i < 60; i++) b.Step(Dt, false, true, 0f); b.Again(); check("hand: held up, the round begins afresh", (b.At == 0f && b.Waits).ToString(), "True");
+        WatchTests.Run(check);
     }
 }

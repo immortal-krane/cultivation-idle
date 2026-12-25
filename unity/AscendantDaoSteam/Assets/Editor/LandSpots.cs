@@ -43,7 +43,7 @@ namespace AscendantDao.EditorTools
                 {
                     var twice = e["places"] == null ? null : e["places"].Items.Find(j => seen.Contains(j["id"].AsString())); if (twice != null) { said.Items.Add(JsonValue.Of(key + ": left out, the land has a place called " + twice["id"].AsString())); continue; }
                     if (e["places"] != null) foreach (var j in e["places"].Items) seen.Add(j["id"].AsString());
-                    Waiting(key, p, e); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings", "trunks" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
+                    Waiting(key, p, e); SetAdrift(p, e, plan); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings", "trunks", "climbs", "hollows" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
                     if (e["roads"] != null) foreach (var r in e["roads"].Items) { var kinds = plan["roads"]["kinds"]; if (kinds[r["kind"].AsString()] == null) said.Items.Add(JsonValue.Of(key + ": no road of kind " + r["kind"].AsString() + " here")); else plan["roads"]["list"].Items.Add(r); }
                 }
                 joined.Items.Add(p);
@@ -88,6 +88,7 @@ namespace AscendantDao.EditorTools
         static void Waiting(string key, JsonValue p, JsonValue e)
         {
             foreach (var what in new[] { "places", "posts", "afloat" }) if (e[what] != null) e[what].Items.RemoveAll(j => { if (j["model"] == null || Made(j["model"].AsString())) return false; Unmade(j["model"].AsString()); return true; });
+            if (e["climbs"] != null) foreach (var c in e["climbs"].Items) foreach (var s in c["steps"].Items) if (!Made(s["model"].AsString())) Unmade(s["model"].AsString());
             if (e["waiting"] == null) return; int n = 0; string name = p["name"] != null ? p["name"].AsString() : key;
             foreach (var j in e["waiting"].Items)
             {
@@ -133,7 +134,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The Foothills' lone places are built by hand (Places), so the houses of new places there are put down after them. Everywhere else they are in the plan's own list.</summary>
         static void SpotsAfterPlaces()
         {
-            if (!HasSpots) return; OnPosts(); Boardwalks();
+            if (!HasSpots) return; OnPosts(); Boardwalks(); WalkSteps();
             if (land.plan["places"] != null) foreach (var j in land.plan["places"].Items) if (j["exact"] != null) Exactly(j);
         }
 
@@ -205,9 +206,15 @@ namespace AscendantDao.EditorTools
                 if (name == null) { Place best = null; foreach (var p in places) if (best == null || (p.c - new Vector2(at.x, at.z)).sqrMagnitude < (best.c - new Vector2(at.x, at.z)).sqrMagnitude) best = p; name = best != null ? "the landing by " + best.name : land.title; }
                 list.Add(new Land.Landing { id = id, name = name, at = at, facing = Num(j, "facing", 0) + 180f });
             }
-            if (land.plan["landings"] != null) foreach (var j in land.plan["landings"].Items) { if (list.Exists(l => l.id == j["id"].AsString())) { report.Add("  a landing told twice, kept once: " + j["id"].AsString()); continue; } var c = U(EN(j["at"])); list.Add(new Land.Landing { id = j["id"].AsString(), name = j["name"].AsString(), at = OnGround(c, 0.05f), facing = Num(j, "facing", 0) + 180f }); }
+            if (land.plan["landings"] != null) foreach (var j in land.plan["landings"].Items) { if (list.Exists(l => l.id == j["id"].AsString())) { report.Add("  a landing told twice, kept once: " + j["id"].AsString()); continue; } var c = U(EN(j["at"])); list.Add(new Land.Landing { id = j["id"].AsString(), name = j["name"].AsString(), at = OnGround(c, 0.05f), facing = Num(j, "facing", 0) + 180f }); if (j["hidden"] != null && j["hidden"].Bool) Hide(list[list.Count - 1]); }
             foreach (var same in list.GroupBy(l => l.name).Where(g => g.Count() > 1).ToList()) report.Add("  two landings of one name: " + same.Key);
             return list.ToArray();
+        }
+
+        /// <summary>A landing nobody is told of until they have been there. The field is the client's (Land.cs, OwnBoat.Choose): until it has one, the report says that the landing shows.</summary>
+        static void Hide(Land.Landing l)
+        {
+            var f = typeof(Land.Landing).GetField("hidden"); if (f != null) f.SetValue(l, true); else report.Add("  " + l.id + " is to be a secret, and OwnBoat LISTS IT: Land.Landing has no `hidden` yet");
         }
 
         /// <summary>The nameless people of the new places, after everybody else and with their own dice, so that nobody who already stands in the land moves for them.</summary>
@@ -243,10 +250,11 @@ namespace AscendantDao.EditorTools
             {
                 foreach (var j in ComesAndGoes(run))
                 {
-                    if (j["inside"] != null) continue; /* Below */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
+                    if (j["inside"] != null) continue; /* Below */ if (j["moves"] != null) continue; /* DriftTile */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
                     var v = AnyPiece(j); bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
-                    var root = new GameObject("Changed " + id); root.transform.position = new Vector3(c.x, y, c.y);
+                    var stands = new Vector3(c.x, y, c.y); Vector3 opening; if (made && kind.StartsWith("smoke") && SmokeFrom(j, c, out opening)) stands = opening; // LandSmoke.cs
+                    var root = new GameObject("Changed " + id); root.transform.position = stands;
                     if (made) { root.transform.rotation = Quaternion.Euler(0, Num(j, "facing", 0f) + 180f, 0); var by = root.AddComponent<Changed>(); by.place = run["spot"].AsString(); by.id = j["id"].AsString(); by.kind = kind; by.up = Num(j, "up", 0f); continue; }
                     var go = Come(root, v, Num(j, "facing", 0f) + 180f, run["spot"].AsString(), j["id"].AsString()); // it comes and goes
                     if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings

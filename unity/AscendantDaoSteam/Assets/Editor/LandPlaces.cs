@@ -36,7 +36,7 @@ namespace AscendantDao.EditorTools
 
         static void PlannedPlaces(System.Random rnd)
         {
-            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
+            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
             foreach (var j in list.Items)
             {
                 if (j["exact"] != null) { Exactly(j); continue; }
@@ -226,10 +226,11 @@ namespace AscendantDao.EditorTools
         {
             var j = PlanOf(p.id); if (j == null) return;
             var t = j["tree"]; if (t != null) Grow("trees/" + t["kind"].AsString(), p.c, Num(t, "height", 12), rnd, 0.35f);
-            var about = j["about"]; if (about == null) return; // { what, at [to its right, in front], turn }
+            var about = j["about"]; if (about == null) return; // { what, at [to its right, in front], turn, up }
             foreach (var a in about.Items)
             {
                 var at = a["at"].Items; var q = p.c + side * (float)at[0].Number + p.front * (float)at[1].Number; string what = a["what"].AsString();
+                if (a["up"] != null && p.foot != null) { Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0), p.foot.y + p.foot.lift + Num(a, "up", 0)); continue; } // up on it: the glass on the Sand Reader's star deck, the ring on its stand
                 if (!float.IsNaN(waterAt[Cell(q.x, q.y)]) || roadAt[Cell(q.x, q.y)] > 0.05f || Blocked(q, 0.3f, p.foot)) continue; // never in water, on a way or in a wall
                 if (what.StartsWith("trees/")) Grow(what, q, Num(a, "height", 7), rnd); else if (what.StartsWith("nature/")) Grow(what, q, Num(a, "size", 1), rnd, -0.05f); else Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0));
             }

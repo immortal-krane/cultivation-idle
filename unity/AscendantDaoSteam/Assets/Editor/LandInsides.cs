@@ -42,7 +42,7 @@ namespace AscendantDao.EditorTools
             var all = run["events"]; if (all == null || !all.IsObject) return;
             foreach (string day in all.Keys)
             {
-                var d = all[day];
+                var d = all[day]; Crowded(run, d);
                 foreach (string what in new[] { "people", "changed" }) if (d[what] != null)
                     {
                         if (run[what] == null) run[what] = JsonValue.NewArray(); foreach (var j in d[what].Items) if (!run[what].Items.Exists(o => o["id"] != null && o["id"].AsString() == j["id"].AsString())) run[what].Items.Add(j);
@@ -50,6 +50,15 @@ namespace AscendantDao.EditorTools
                 foreach (string what in new[] { "things", "marks" }) if (d[what] != null) { if (run[what] == null) run[what] = JsonValue.NewObject(); foreach (string k in d[what].Keys) if (run[what][k] == null) run[what][k] = d[what][k]; }
             }
             run.Remove("events");
+        }
+
+        /// <summary>People come to look on such a day: a ring of them round its first thing (`gather`, Scripts/Game/School.Beasts.cs), at the hours its own people keep. Not where that is in a cavern, nor where the plan has said who gathers.</summary>
+        static void Crowded(JsonValue run, JsonValue d)
+        {
+            var first = d["changed"] != null ? d["changed"].Items.FirstOrDefault() : null; if (first == null || first["at"] == null || first["id"] == null) return;
+            if (run["gather"] == null) run["gather"] = JsonValue.NewArray(); string after = first["id"].AsString(); if (run["gather"].Items.Exists(o => o["after"] != null && o["after"].AsString() == after)) return;
+            var g = JsonValue.NewObject(); g["after"] = first["id"]; g["at"] = first["at"]; if (first["up"] != null) g["up"] = first["up"];
+            var turn = d["people"] == null ? null : d["people"].Items.Where(p => p["day"] != null && p["day"].IsArray).SelectMany(p => p["day"].Items).FirstOrDefault(t => t["hours"] != null); if (turn != null) g["hours"] = turn["hours"]; run["gather"].Items.Add(g);
         }
 
         /// <summary>Its nameless people who are inside belong to the cavern's own spots, not to the land's crowd.</summary>
@@ -64,7 +73,7 @@ namespace AscendantDao.EditorTools
             downs.Clear(); foreach (var p in land.plan[Joined].Items)
             {
                 var run = p["run"]; if (run == null) continue; string id = run["spot"].AsString(); if (!HasCavern(id)) { if (run.Stringify().Contains("\"inside\":")) report.Add("  " + id + ": somebody or something is INSIDE, and there is no cavern_" + Short(id) + " (run art/blender/steamkit/build.py)"); continue; }
-                var stand = kitPicks.Where(k => k.v != null && SpotAt(k.f) == id).ToList(); if (stand.Exists(k => Leads(k.v.name))) continue; // Cavern() opens it
+                var stand = kitPicks.Where(k => k.v != null && SpotAt(k.f) == id).ToList(); if (stand.Exists(k => Leads(k.v.name)) || DoorAdrift(id)) continue; // Cavern() opens it, or Hatchway()
                 var w = new WayDown { place = id, title = p["name"] != null ? p["name"].AsString() : Short(id), hatch = true, z = 0.9f, step = 3f }; var c = U(EN(p["at"]));
                 var said = run["down"]; var stump = run["changed"] != null ? run["changed"].Items.Find(j => j["model"] != null && j["model"].AsString() == "towerStumpOpen" && j["at"] != null) : null; var mouth = stand.Find(k => k.v.name == "tombMouth" || k.v.name == "iceDen");
                 if (said != null && said["at"] != null) { w.at = OnGround(U(EN(said["at"]))); w.yaw = Num(said, "facing", 0f) + 180f; }
@@ -136,10 +145,36 @@ namespace AscendantDao.EditorTools
             FindParts(); var run = SpotRuns().FirstOrDefault(r => r["spot"].AsString() == u.place); var room = AssetDatabase.LoadAssetAtPath<GameObject>(RoomDir + u.room.Substring(6) + ".prefab"); if (run == null || run["changed"] == null || room == null) return; var plan = room.GetComponent<RoomPlan>();
             foreach (var j in run["changed"].Items)
             {
-                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = AnyPiece(j); int k = plan.Named(id); if (k < 0 && j["by"] != null) k = plan.Named(j["by"].AsString()); if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
+                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = AnyPiece(j); int k = plan.Named(id); bool beside = false; if (k < 0 && j["by"] != null) { string by = j["by"].AsString(); k = plan.Named(RoomSide.Root(by, n => StandsBy(run, n), n => plan.Named(n) >= 0)); beside = k >= 0 && !(OnWall.Contains(j["model"] != null ? j["model"].AsString() : "") && plan.Named(by) == k); } if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
                 var q = plan.places[k]; var root = new GameObject("Changed " + u.place + " " + id); root.transform.SetParent(u.transform, false); root.transform.localPosition = u.below + q.at; root.transform.localRotation = Quaternion.LookRotation(q.facing);
+                if (beside) SetBeside(root.transform, u, room, plan, q, v, id);
                 Come(root, v, root.transform.eulerAngles.y, u.place, id);
             }
+        }
+
+        /// <summary>What hangs on the wall or closes the way it is named for goes there itself, and not beside it.</summary>
+        static readonly HashSet<string> OnWall = new HashSet<string> { "tombDoorAjar", "levelSluiceGate", "coolWallPlug", "clayHands", "markBand", "lampNicheLit" };
+
+        /// <summary>By whom or what somebody or something of a place's plan stands, or null.</summary>
+        static string StandsBy(JsonValue run, string name)
+        {
+            foreach (string what in run.Keys) if (run[what] != null && run[what].IsArray) foreach (var j in run[what].Items) if (j.IsObject && j["by"] != null && (j["id"] != null && j["id"].AsString() == name || j["id"] == null && j["name"] != null && j["name"].AsString() == name)) return j["by"].AsString(); return null;
+        }
+
+        /// <summary>1.2 m from the one it belongs to, on the floor, its back to the nearest wall (Core/RoomSide.cs).</summary>
+        static void SetBeside(Transform it, Underground u, GameObject room, RoomPlan plan, RoomPlan.Place q, KitStreet.Variant v, string id)
+        {
+            var tris = new List<float>(); System.Action<Vector3> put = p => { tris.Add(p.x); tris.Add(p.y); tris.Add(p.z); };
+            foreach (var m in plan.solid.GetComponents<MeshCollider>()) if (m.sharedMesh != null) { var at = m.sharedMesh.vertices; foreach (int i in m.sharedMesh.triangles) put(at[i]); }
+            foreach (var b in plan.solid.GetComponents<BoxCollider>())
+            {
+                Vector3 c = b.center, h = b.size * 0.5f; for (int axis = 0; axis < 3; axis++) for (int s = -1; s <= 1; s += 2)
+                    { var n = Vector3.zero; n[axis] = s * h[axis]; Vector3 e = Vector3.zero, f = Vector3.zero; e[(axis + 1) % 3] = h[(axis + 1) % 3]; f[(axis + 2) % 3] = h[(axis + 2) % 3]; var o = c + n; put(o - e - f); put(o + e - f); put(o + e + f); put(o - e - f); put(o + e + f); put(o - e + f); }
+            }
+            var keep = new List<float>(); foreach (var p in plan.places) if (Mathf.Abs(p.at.y - q.at.y) < 2f) { keep.Add(p.at.x); keep.Add(p.at.z); }
+            foreach (Transform o in u.transform) if (o != it && o.name.StartsWith("Changed ")) { keep.Add(o.localPosition.x - u.below.x); keep.Add(o.localPosition.z - u.below.z); }
+            var got = RoomSide.Seek(tris, q.at.x, q.at.y, q.at.z, Mathf.Clamp(v.d * 0.5f, 0.05f, 1f), keep); if (!got.any) { report.Add("    " + u.place + " " + id + ": no room beside " + q.id + ", it stands on that spot"); return; }
+            it.localPosition = u.below + new Vector3(got.x, got.y, got.z); it.localRotation = Quaternion.Euler(0, got.turn, 0);
         }
 
         /// <summary>The kit's piece for a thing that comes and goes: any, not only the small ones.</summary>

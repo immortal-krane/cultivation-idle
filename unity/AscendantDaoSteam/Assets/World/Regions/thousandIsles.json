@@ -51,7 +51,8 @@
       {"id": "north", "name": "the north shore road", "kind": "country", "points": [[9020, -1636], [9058, -1706], [9100, -1718], [9140, -1698], [9180, -1674], [9220, -1636], [9260, -1604], [9340, -1590], [9420, -1600], [9460, -1632], [9500, -1672], [9540, -1716], [9580, -1756], [9612, -1800], [9630, -1850], [9660, -1905], [9700, -1945], [9716, -1960]]},
       {"id": "cove", "name": "the path in the cove", "kind": "lane", "points": [[8496, -2602], [8474, -2640], [8450, -2688], [8400, -2712]]},
       {"id": "ringRoad", "name": "the ring road", "kind": "lane", "points": [[9790, -3110], [9730, -3150], [9660, -3160], [9575, -3150], [9572, -3106], [9566, -3074]]},
-      {"id": "palaceWay", "name": "the palace forecourt", "kind": "lane", "points": [[9200, -1863], [9200, -1858], [9200, -1853]], "why": "from the stair to the palace steps: a tree grew in the middle of it"}
+      {"id": "palaceWay", "name": "the palace forecourt", "kind": "lane", "points": [[9200, -1863], [9200, -1858], [9200, -1853]], "why": "from the stair to the palace steps: a tree grew in the middle of it"},
+      {"id": "goldPierLane", "name": "the lane to the ring boat's pier", "kind": "lane", "points": [[9708, -2088], [9733, -2094]], "why": "from the back street of Goldsteps to its pier"}
     ]
   },
   "stairs": [
@@ -93,6 +94,7 @@
     {"id": "netmendPier", "name": "the cove boat's pier", "model": "pier", "at": [8762, -2000], "facing": 90, "pool": 10},
     {"id": "covePier", "name": "the pier in the cove", "model": "pier", "at": [8522, -2600], "facing": 270, "pool": 10},
     {"id": "ringPier", "name": "the ring island's pier", "model": "pier", "at": [9806, -3110], "facing": 270, "pool": 10},
+    {"id": "goldPier", "name": "the ring boat's pier", "model": "pier", "at": [9750, -2094], "facing": 270, "pool": 10},
     {"id": "diversHouse", "name": "the pearl divers' house", "model": "diversHouse", "at": [8690, -2480], "facing": 180, "pool": 16},
     {"id": "diversHouse2", "name": "the divers' drying house", "model": "diversHouse", "at": [8705, -2580], "facing": 270, "pool": 16},
     {"id": "diversHouse3", "name": "the divers' boat house", "model": "diversHouse", "at": [8648, -2516], "facing": 90, "pool": 16},
@@ -164,6 +166,7 @@
     {"id": "netmendPierLanding", "name": "the way onto the cove boat's pier", "points": [[8778.0, -2000.0], [8769.5, -2000.0]], "deck": 1.18, "wide": 2.6},
     {"id": "covePierLanding", "name": "the way onto the pier in the cove", "points": [[8506.0, -2600.0], [8514.5, -2600.0]], "deck": 1.18, "wide": 2.6},
     {"id": "ringPierLanding", "name": "the way onto the ring island's pier", "points": [[9789.0, -3110.0], [9798.5, -3110.0]], "deck": 1.18, "wide": 2.6},
+    {"id": "goldPierLanding", "name": "the way onto the ring boat's pier", "points": [[9733.0, -2094.0], [9742.5, -2094.0]], "deck": 1.18, "wide": 2.6},
     {"id": "bellWalk", "name": "the bell walk", "points": [[9266.4, -2133.5], [9284, -2176], [9291, -2212], [9289, -2251]], "deck": 1.7, "wide": 3.4, "red": true},
     {"id": "bellEast", "name": "the walk under the headland", "points": [[9300, -2266], [9322, -2276], [9350, -2281]], "deck": 1.7, "red": true},
     {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
@@ -176,8 +179,8 @@
     {"id": "divers", "at": [8690, -2486.5], "facing": 0, "to": "isleDivers", "where": "Pearlhaven", "over": [9205, -2136]},
     {"id": "isleCove", "at": [8764, -2000], "facing": 90, "to": "cove", "where": "the Pirate Cove", "over": [8522, -2600]},
     {"id": "cove", "at": [8520, -2600], "facing": 270, "to": "isleCove", "where": "Netmend", "over": [8764, -2000]},
-    {"id": "goldRing", "at": [9690, -2140], "facing": 330, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
-    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9690, -2140]}
+    {"id": "goldRing", "at": [9748, -2094], "facing": 270, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
+    {"id": "ringGold", "at": [9804, -3110], "facing": 270, "to": "goldRing", "where": "Goldsteps", "over": [9748, -2094]}
   ],
   "afloat": [
     {"model": "junkReefed", "at": [9144.4, -2165.9], "facing": 317},

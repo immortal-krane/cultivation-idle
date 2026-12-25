@@ -173,12 +173,14 @@ namespace AscendantDao.EditorTools
             Cliffs(); // LandCliffs.cs
             Mounds();
             Water(fh["water"], keep, fh);
+            DigHoles(); // LandDug.cs: what the new places want dug
 
             // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
             Layout(fh);
             AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
             EvenWays(); // once more: the ground before each door has been levelled since, and a path may pass it (LandWays.cs)
             MeetGround(); // the neighbours' edges (LandPlaces.cs)
+            StepsAgain(); // LandDug.cs
             Pits(); // LandInsides.cs
 
             lo = float.MaxValue; hi = float.MinValue;

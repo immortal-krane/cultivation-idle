@@ -99,6 +99,7 @@ namespace AscendantDao.EditorTools
             MeetRoads(); // the neighbours' halves of them (LandPlaces.cs)
             GrandStair(lay["stair"], sectData);
             Climbs(); // stairs and bridges up among the peaks (LandClimb.cs)
+            StepWays(); // the steps up to the new places (LandDug.cs)
             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
             foreach (var r in roads)
                 if (!r.id.StartsWith("city") && !r.id.Contains("Street"))

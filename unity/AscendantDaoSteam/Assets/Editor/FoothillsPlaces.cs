@@ -615,7 +615,7 @@ namespace AscendantDao.EditorTools
             int lit = 0;
             foreach (var b in bridgeLog)
             {
-                var r = RoadBy(b.road); if (r == null || r.kind == "trail" || b.road.StartsWith("place")) continue;
+                var r = RoadBy(b.road); if (r == null || r.kind == "trail" || b.road.StartsWith("place") || Unmarked(land.plan, b.road)) continue;
                 var d = (b.b - b.a).normalized; var sd = new Vector2(-d.y, d.x);
                 foreach (int e in new[] { -1, 1 }) { var end = e < 0 ? b.a - d * 2.5f : b.b + d * 2.5f; if (InCity(end)) continue; var q = end + sd * e * (b.width * 0.5f + 1.3f); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && !Blocked(q, 0.4f) && Rise(q, 1.2f) < 0.9f) { Stand("postLanternRed", q, ArmYaw(-sd * e)); lit++; } }
             }
@@ -627,7 +627,7 @@ namespace AscendantDao.EditorTools
                 var wr = new System.Random(9173); int wayside = 0; bool dryWay = !Foothills && land.plan["wayside"].String == "dry"; var seen = new List<string>(); // a few, with the road point beside them, for a picture from the road
                 foreach (var r in roads)
                 {
-                    if (r.id == null || r.kind == "trail" || r.kind == "street" || r.id.StartsWith("place") || r.id.StartsWith("city") || r.id.StartsWith("sect") || r.pts.Count < 30) continue;
+                    if (r.id == null || r.kind == "trail" || r.kind == "street" || r.id.StartsWith("place") || r.id.StartsWith("city") || r.id.StartsWith("sect") || r.pts.Count < 30 || Unmarked(land.plan, r.id)) continue;
                     for (int i = 12 + wr.Next(10); i < r.pts.Count - 6; i += 18 + wr.Next(10))
                     {
                         var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var sd = new Vector2(-d.y, d.x) * (wr.NextDouble() < 0.5 ? 1f : -1f); double pick = wr.NextDouble();

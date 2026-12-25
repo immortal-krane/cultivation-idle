@@ -800,6 +800,7 @@ namespace AscendantDao.EditorTools
                 Cavern(go.transform, p);
                 if (p.v.name == "turtleIsle") Breathes(go);
             }
+            if (root != null) SignTile(root.transform, a, b); // LandSigns.cs
             if (root != null) CutNeighbours(root.transform, a, b);
         }
     }

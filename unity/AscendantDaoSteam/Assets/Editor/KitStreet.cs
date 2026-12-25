@@ -151,14 +151,14 @@ namespace AscendantDao.EditorTools
         /// <summary>`at`: the thing itself; `stand`: where the feet go; `face`: the way one looks then, as a spot's.</summary>
         [System.Serializable] internal sealed class KitThing { public string id, verb; public float[] at, stand; public float face; }
         static Dictionary<string, JsonValue> nested; static System.DateTime nestedOf;
-        /// <summary>A model's `rods` (the tips of its iron rods: x, y, z) or `perches` (x, y, z and how large a beast it is for): rows in a list, which Unity's own reader passes over. Empty where it has none.</summary>
+        /// <summary>A model's `rods` (the tips of its iron rods: x, y, z) or `perches` (x, y, z and how large a beast it is for) or `smoke` (its chimneys: x, y, z): rows in a list, which Unity's own reader passes over. Empty where it has none.</summary>
         internal static List<float[]> Rows(string model, string what)
         {
             var list = new List<float[]>(); string path = Models + "kit.json"; if (!File.Exists(path)) return list;
             if (nested == null || nestedOf != File.GetLastWriteTimeUtc(path))
             {
                 nested = new Dictionary<string, JsonValue>(); nestedOf = File.GetLastWriteTimeUtc(path);
-                foreach (var v in JsonValue.Parse(File.ReadAllText(path))["variants"].Items) { var s = v["sockets"]; if (s != null && s.IsObject && (s.Has("rods") || s.Has("perches"))) nested[v["name"].AsString()] = s; }
+                foreach (var v in JsonValue.Parse(File.ReadAllText(path))["variants"].Items) { var s = v["sockets"]; if (s != null && s.IsObject && (s.Has("rods") || s.Has("perches") || s.Has("smoke"))) nested[v["name"].AsString()] = s; }
             }
             JsonValue of; if (nested.TryGetValue(model, out of) && of.Has(what)) foreach (var row in of[what].Items) list.Add(row.Items.ConvertAll(n => (float)n.Number).ToArray());
             return list;

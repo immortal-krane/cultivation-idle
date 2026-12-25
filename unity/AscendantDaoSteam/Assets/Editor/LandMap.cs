@@ -49,7 +49,7 @@ namespace AscendantDao.EditorTools
                     if (plan != null && plan["town"] != null) { var at = EN(plan["town"]["at"]); marks.Add(new MapMark { id = SaveKeeper.Arrival, region = id, title = plan["town"]["name"].AsString(), kind = MarkKind.Town, east = at.x, north = at.y }); }
                     continue;
                 }
-                var file = "../out/" + id + "-roads.txt"; if (File.Exists(file)) MapData.Roads(d, File.ReadAllLines(file), r); else report.Add("map: no " + file + ", so " + id + " has the rough world's roads");
+                var file = "../out/" + id + "-roads.txt"; if (File.Exists(file)) MapData.Roads(d, File.ReadAllLines(file).Where(l => !Unmarked(plan, l.Substring(0, Mathf.Max(0, l.IndexOf('|'))))).ToArray(), r); else report.Add("map: no " + file + ", so " + id + " has the rough world's roads");
                 marks.AddRange(MapData.Sort(land.places.Select(p => new MapMark { id = p.id, region = id, title = p.title, kind = p.underground ? MarkKind.Under : MarkKind.Place, east = -p.centre.x, north = -p.centre.z }).ToList(), plan));
             }
             d.Draw(n);
@@ -65,6 +65,13 @@ namespace AscendantDao.EditorTools
             sheet.names = names; sheet.marks = marks.ToArray(); sheet.spots = NewPlaces(plans, lands); sheet.whose = d.lands; sheet.whoseW = d.W; sheet.whoseH = d.H;
             AssetDatabase.CreateAsset(sheet, MapDir + MapSheet.Path + ".asset");
             report.Add("The map: " + marks.Count + " marks, " + marks.Count(m => m.secret) + " of them kept quiet until found; drawn in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s");
+        }
+
+        /// <summary>A way to a place that is a secret ("unmarked"): one can find it and walk it, but no map shows it, and no waystone, bench or lantern stands on it to give it away.</summary>
+        static bool Unmarked(JsonValue plan, string road)
+        {
+            var list = plan != null && plan["roads"] != null ? plan["roads"]["list"] : null; if (list == null || string.IsNullOrEmpty(road)) return false;
+            var j = list.Items.Find(o => o["id"] != null && o["id"].AsString() == road); return j != null && j["unmarked"] != null && j["unmarked"].Bool;
         }
 
         /// <summary>Where every new place lies that is switched on in a built land, for what the player has only heard of them (MapScreen.Places.cs).</summary>

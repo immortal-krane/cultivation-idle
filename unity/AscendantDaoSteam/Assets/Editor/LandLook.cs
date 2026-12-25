@@ -136,6 +136,13 @@ namespace AscendantDao.EditorTools
         /// <summary>A plan's "woods" with "swap": [[kind, kind], ...]: every planted tree of the first kind (village, yard, orchard and wayside ones; not
         /// the wild woods, which go by "mix") is one of the second in the same place at the same height; "" plants nothing there. Throws no dice.</summary>
         static readonly Dictionary<string, string> treeSwap = new Dictionary<string, string>();
+        /// <summary>Flowers, ferns and lotus do not stand in snow: above the land's own snow line a yard, a pot or a roadside has none.</summary>
+        static bool InSnow(string model, Vector2 p)
+        {
+            if (model != "nature/flowers" && model != "nature/flowersTall" && model != "nature/bushFlowers" && model != "nature/fern" && model != "nature/plant" && model != "nature/lotusPatch") return false;
+            var look = land.plan == null ? null : land.plan["look"]; return look != null && look["snow"] != null && Hat(p.x, p.y) > (float)look["snow"].Number;
+        }
+
         /// <summary>Changes the model to this land's; true where nothing is to be planted.</summary>
         static bool SwapTree(ref string model) { string to; if (!treeSwap.TryGetValue(model, out to)) return false; if (to == "") return true; model = to; return false; }
 
