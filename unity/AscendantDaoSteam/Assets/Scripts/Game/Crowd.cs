@@ -233,7 +233,7 @@ namespace AscendantDao.Game
             if (focus == null) return;
             if (eye == null) eye = Camera.main;
             me = focus.position;
-            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); }
+            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); Change(); }
             Bring(Time.time - began < 4f ? 6 : 1);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);
@@ -400,7 +400,7 @@ namespace AscendantDao.Game
                 wanted.RemoveAt(k--); atOnce--;
                 var p = people[i];
                 var b = pool[p.look].Count > 0 ? pool[p.look].Pop() : Make(p.look);
-                var l = new Live { id = i, body = b, yaw = p.yaw };
+                var l = new Live { id = i, body = b, yaw = people[PostOf(i)].yaw };
                 var coats = looks[p.look].coats;
                 if (coats.Length > 0) foreach (var r in b.skins) r.sharedMaterial = coats[p.coat % coats.Length];
                 b.go.transform.localScale = Vector3.one * p.scale;
@@ -425,7 +425,7 @@ namespace AscendantDao.Game
 
         void Away(Live l)
         {
-            See(l, true);
+            See(l, true); PutDown(l);
             l.body.go.SetActive(false);
             pool[people[l.id].look].Push(l.body);
             liveOf[l.id] = null;
@@ -453,7 +453,7 @@ namespace AscendantDao.Game
         Vector3 Place(int i)
         {
             Vector3 along; if (Off(i)) return OffRoad(i, out along);
-            if (!Moving(i)) return people[i].path[0];
+            if (!Moving(i)) return people[PostOf(i)].path[0];
             return Vector3.MoveTowards(Point(i, way[i].leg), Point(i, way[i].leg + 1), way[i].along);
         }
 
@@ -525,15 +525,15 @@ namespace AscendantDao.Game
             if (way[i].stage == Stage.Home) return; // the next look round takes them away
             var p = people[i]; var t = l.body.go.transform;
             bool moving = Moving(i);
-            if (l.body.solid.enabled == moving) l.body.solid.enabled = !moving; // you walk round those who stand; those who walk step round you
+            bool marching = Marches(i) && !moving, passes = moving || marching && !Waits(l, Flat(me - t.position)); if (l.body.solid.enabled == passes) l.body.solid.enabled = !passes; // you walk round those who stand; those who walk step round you
             if (eye != null) See(l, (eye.transform.position - t.position - Vector3.up * 1.2f).sqrMagnitude > 0.9f); // never the inside of a head
             var at = t.position; var toMe = me - at; toMe.y = 0; float near = toMe.magnitude;
             if (Off(i)) { toMe.y = me.y - at.y; MoveOff(l, p, t, toMe, near, dt); return; }
-            if (moving) { Walk(l, p, t, toMe, near, dt); return; }
+            if (moving) { PutDown(l); Walk(l, p, t, toMe, near, dt); return; }
 
-            l.side = 0f;
-            t.position = Vector3.MoveTowards(at, p.path[0], dt);
-            float want = p.yaw;
+            l.side = 0f; if (marching) { March(l, t, near, dt); return; }
+            var post = people[PostOf(i)]; t.position = Vector3.MoveTowards(at, post.path[0], dt);
+            float want = post.yaw;
             if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, "Stand"); }
             // Whoever minds a stall or a door turns to you when you come up.
             else if ((p.act == Act.Keep || p.act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
@@ -542,7 +542,7 @@ namespace AscendantDao.Game
                 if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
                 if (p.act == Act.Drill || p.act == Act.Spar) Practise(l, p);
                 else if (p.with >= 0 && way[p.with].stage == Stage.Work && !Rounds(people[p.with])) Together(l, p);
-                else
+                else if (!Busy(l, p, ref want))
                 {
                     Do(l, p.act == Act.SitTalk ? "Sit" : Resting(i));
                     if ((p.act == Act.Keep || p.act == Act.Lift) && Time.time > l.until)
@@ -571,13 +571,34 @@ namespace AscendantDao.Game
         static readonly string[] Form = { "SwordCut1", "SwordCut2", "SwordCut3", "SwordCut4", "SwordThrust", "SwordCut1", "SwordCut3", null };
         static readonly string[] Recover = { "SwordRecover1", "SwordRecover2", "SwordRecover3", "SwordRecover4", null, "SwordRecover1", "SwordRecover3", null };
 
+        /// <summary>How far the one who learns in every class has come, 0 to 1: with the hours that have been played, twenty of them for all of it.</summary>
+        public static float Learned { get; private set; }
+        float learnedAt = -99f; SaveKeeper keeper;
+        const float Hours = 20f;
+
+        void Learn()
+        {
+            if (Time.unscaledTime < learnedAt + 30f) return; learnedAt = Time.unscaledTime; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>();
+            var h = keeper != null && keeper.Session != null ? keeper.Session.Hero : null; if (h != null) Learned = Mathf.Clamp01((float)(h.PlaySec / 3600.0) / Hours);
+        }
+
+        /// <summary>The third of a class is the one who learns.</summary>
+        public static bool Learns(Person p, int id) { return p.act == Act.Drill && p.with >= 0 && id == p.with + 2; }
+        /// <summary>At one beat of theirs: 0 done right, 1 the wrong cut, 2 they lose count and stand. How often goes down with what they have learned, to nothing. They lose count at the fourth cut of the form or not at all: three cuts lie between that and the breath at its end, so they never look frozen.</summary>
+        public static int Slip(int beat, float learned) { float by = Mathf.Repeat(Mathf.Sin(beat * 12.9898f) * 43758.55f, 1f), bad = 1f - learned; return beat % Form.Length == 3 && by < 0.5f * bad ? 2 : by < 0.5f * bad ? 1 : 0; }
+        /// <summary>Whether that beat of the form is the breath at its end.</summary>
+        public static bool Breath(int beat) { return Form[beat % Form.Length] == null; }
+        /// <summary>And how long behind the others, seconds.</summary>
+        public static float Behind(float learned) { return 0.55f * (1f - learned); }
+
         /// <summary>A class goes through its form on one count, a cut a beat and a breath at the end; two in a bout cut and parry by turns.</summary>
         void Practise(Live l, Person p)
         {
             Do(l, "SwordReady", 0.2f);
             bool bout = p.act == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
-            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); int n = Mathf.FloorToInt(time); float into = (time - n) * beat;
+            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); bool learns = Learns(p, l.id); if (learns) { Learn(); time -= Behind(Learned) / beat; } int n = Mathf.FloorToInt(time); if (n < 0) return; float into = (time - n) * beat;
             bool strikes = !bout || n / 2 % 2 == 0 == (l.id == first), alone = bout && way[p.with].stage != Stage.Work; int k = bout ? (n % 7 == 6 ? 7 : (n * 3 + n / 4) % 4) : n % Form.Length;
+            if (learns && Form[k] != null) { int slip = Slip(n, Learned); if (slip == 2) return; if (slip == 1) k = (k + 1) % 5; }
             if (Form[k] == null || alone) return;
             int part = into < (strikes ? 0.02f : 0.12f) ? 0 : strikes && Recover[k] != null && into > 0.52f ? 2 : 1, turn = n * 3 + part;
             if (part == 0 || turn == l.turn) return;

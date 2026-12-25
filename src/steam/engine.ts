@@ -42,6 +42,8 @@ import { canPerform, effectiveInterval, isSkillCapped, nextLevelEta, skillLevel 
 import { isUnlocked } from '../engine/systems/tutorial';
 import { xpForLevel } from '../engine/xp';
 import { calendar } from '../engine/systems/time';
+import { festivalNow } from '../engine/systems/festivals';
+import { wallClock } from '../engine/clock';
 import { fateSummary, wandererWords } from '../ui/fate';
 import { LAND } from '../world3d/regions';
 import { weatherAt } from '../world3d/sky';
@@ -323,13 +325,14 @@ const WALK_DAY_SEC = 1440;
 
 /**
  * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
- * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
+ * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's. `feast` is the
+ * festival on today, or nothing: the night sky of the walk shows the great moon of Mid-Autumn.
  */
 export function sky(regionId: string, hour: number): string {
   const s = need().state;
   const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
   const { season } = calendar(s);
-  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season, feast: festivalNow(wallClock())?.def.id ?? '' });
 }
 
 // ---- The map (travel.ts).

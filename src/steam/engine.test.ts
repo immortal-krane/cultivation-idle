@@ -72,6 +72,16 @@ describe('the Steam client and the engine', () => {
     expect(sky('frostpeak', 14)).toEqual(now);
   });
 
+  it('the sky says which festival is on: the great moon of Mid-Autumn has its day, and most days have none', () => {
+    newCultivator();
+    const feast = (at: string) => {
+      vi.setSystemTime(Date.parse(at));
+      return (JSON.parse(steam.sky('azureFoothills', 23)) as { feast: string }).feast;
+    };
+    expect(feast('2027-09-15T12:00:00Z')).toBe('midAutumn');
+    expect(feast('2027-11-10T12:00:00Z')).toBe('');
+  });
+
   it('closing and coming back goes on with the same work, at most a day of it', () => {
     newCultivator();
     steam.cultivate();

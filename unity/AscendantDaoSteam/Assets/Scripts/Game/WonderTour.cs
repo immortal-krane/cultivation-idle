@@ -1,12 +1,15 @@
 // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
 //
-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats] [-shots]
+//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return|sky] [-shots]
 //
 // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
 //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
 //   road  the lights on the funeral road: lit by night, out beside the cultivator and lit again behind them, none by day or in another land
 //   gulls  the small gulls: over open water at the Coast and the Isles by day, in clear air, gone by night, in rain and inland
 //   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
+//   return  a place found before has a few stones beside it when they come back, and has none on the visit it is found
+//           Throwaway account only: it finds secrets for good.
+//   sky  the great moon of Mid-Autumn and the falling stars: by night only, none by day, and the moon wider than on other nights
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,6 +27,22 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "wonder-" + what + ".png")); yield return new WaitForSecondsRealtime(0.6f); }
         IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1f); }
         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
+        /// <summary>Somebody with a lantern on a height, far off (FarLantern.cs): none by day, there at dusk in more than one land, gone when one comes near.</summary>
+        IEnumerator Far()
+        {
+            var far = FarLantern.Here; if (far == null) { Say(false, "somebody far off: there is nobody to look for them"); yield break; } k.clock.hour = 12f; far.Soon(); yield return new WaitForSeconds(4f); Say(!far.Stands, "far off, by day, nobody stands with a lantern");
+            int seen = 0; string where = "", others = ""; var follow = k.rig.follow; k.clock.hour = 20f;
+            foreach (var land in new[] { "azureFoothills", "frostpeak", "redDust" })
+            {
+                var to = Array.Find(k.places, q => q.region == land); if (to == null) continue; yield return Put(to.at, to.facing); far.Soon(); yield return Until(() => far.Stands && far.Lit > 0.99f, 60f); if (!far.Stands) { others += " none in " + land + " after a minute;"; continue; }
+                if (FarLantern.Hidden(w.transform.position + Vector3.up * 1.7f, far.At)) { others += " behind trees in " + land + ";"; continue; }
+                seen++; float off = Vector3.Distance(far.At, w.transform.position), up = far.At.y - w.transform.position.y; where += " " + land + " " + off.ToString("0") + " m off and " + up.ToString("0") + " m up;"; follow.enabled = false; follow.transform.rotation = Quaternion.LookRotation(far.At + Vector3.up - follow.transform.position); yield return Shot("far-" + land);
+                var at = far.At; follow.transform.SetPositionAndRotation(at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f, Quaternion.LookRotation(at + Vector3.up * 1.2f - (at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f))); yield return Shot("far-" + land + "-close"); follow.enabled = true;
+                if (seen > 1) continue; yield return Put(at + (w.transform.position - at).normalized * 40f, 0f); yield return new WaitForSeconds(3f); Say(!far.Stands && far.Lit <= 0f, "one comes nearer, and the light is out and nobody there");
+            }
+            Say(seen >= 2, "somebody with a lantern on a height at dusk, in " + seen + " of 3 lands:" + where + others); k.clock.hour = 10f;
+        }
+
         /// <summary>A kept place of a land, once that land and the ground there are in.</summary>
         IEnumerator Go(string land, string id, Action<Sites.Site> found)
         {
@@ -36,11 +55,57 @@ namespace AscendantDao.Game
         {
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Route.Flag("-shots"); string only = Route.Arg("-only");
             k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+            if (only == null || only == "far") yield return Far();
             if (only == null || only == "pool") yield return Pool();
             if (only == null || only == "road") yield return Road();
             if (only == null || only == "gulls") yield return SmallGulls();
             if (only == null || only == "boats") yield return Boats();
+            if (only == null || only == "return") yield return ComeBack();
+            if (only == null || only == "sky") yield return Sky();
             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+        }
+
+        // ---------------------------------------------------------------- the night sky
+
+        /// <summary>How many points of the picture are as bright as the moon.</summary>
+        IEnumerator Lit(Action<int> many)
+        {
+            yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); int n = 0; foreach (var c in t.GetPixels32()) if (c.r + c.g + c.b > 420) n++; Destroy(t); many(n);
+        }
+
+        IEnumerator Sky()
+        {
+            var e = Heavens.Here; Say(e != null, "the night sky is awake"); var gate = Array.Find(k.places, q => q.region == "azureFoothills"); if (gate == null) yield break; yield return Put(gate.at, gate.facing);
+            var told = k.Engine.SkyOver(Weather.Here.region); Say(told != null && told["feast"] != null, "the engine says which festival it is today: " + (told != null && told["feast"] != null ? "\"" + told["feast"].AsString() + "\"" : "it does not say"));
+            k.clock.hour = 23f; var follow = k.rig.follow; follow.enabled = false; var moon = Quaternion.Euler(52f, 120f, 0f) * Vector3.back; // where DayHours has it by night
+            follow.transform.SetPositionAndRotation(w.transform.position + Vector3.up * 40f, Quaternion.LookRotation(moon)); yield return new WaitForSeconds(3f); int plain = 0, great = 0; yield return Lit(n => plain = n); yield return Shot("sky-1-moon-as-ever");
+            Heavens.wishMoon = true; yield return new WaitForSeconds(1f); yield return Lit(n => great = n); yield return Shot("sky-2-great-moon"); Say(plain > 0 && great > plain * 2, "the great moon is wider: " + great + " bright points, " + plain + " on another night");
+            Heavens.wishMoon = false; Heavens.wishShower = true; follow.transform.rotation = Quaternion.Euler(-38f, 300f, 0f); yield return new WaitForSeconds(1f); Say(e != null && e.Shower > 0.99f, "stars fall at eleven at night"); yield return Frames(); float with = middle;
+            for (int i = 0; i < 12; i++) yield return Shot("sky-3-falling-" + i.ToString("00")); said.Add("LOOK a falling star has to be seen in one of the twelve pictures sky-3-falling");
+            Heavens.wishShower = false; yield return new WaitForSeconds(0.5f); yield return Frames(); said.Add("TIME under the falling stars: middle frame " + with.ToString("0.00") + " ms, " + middle.ToString("0.00") + " ms without");
+            Heavens.wishMoon = Heavens.wishShower = true; k.clock.hour = 12f; yield return new WaitForSeconds(1f); Say(e != null && e.Shower == 0f && e.Moon == 0f, "neither by day"); Heavens.wishMoon = Heavens.wishShower = false; k.clock.hour = 10f; follow.enabled = true; yield return null;
+        }
+
+        // ---------------------------------------------------------------- a place found before
+
+        IEnumerator Known(Sites.Site s, Action<bool> said_) { bool back = false, done = false; k.Engine.Beside(s.kind, s.id, a => { back = true; done = a != null && Hunts.B(a, "done"); }); yield return Until(() => back, 5f); said_(done); }
+
+        IEnumerator ComeBack()
+        {
+            var gate = Array.Find(k.places, q => q.region == "azureFoothills"); if (gate == null) { Say(false, "there is a way into the Foothills"); yield break; } yield return Put(gate.at, gate.facing);
+            yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == "azureFoothills", 30f); if (Sites.Here == null) { Say(false, "the Foothills have their places"); yield break; }
+            int tried = 0;
+            foreach (var s in Sites.Here.sites)
+            {
+                if (s.kind != "hidden" && s.kind != "secret") continue; bool before = false, after = false; yield return Known(s, d => before = d);
+                yield return Put(s.stand, s.yaw); yield return Until(() => Returns.Here != null && Returns.Here.Near(s.id), 5f); yield return new WaitForSeconds(3f);
+                if (!before && s.kind == "secret") for (int i = 0; i < 4 && !after; i++) { yield return Until(() => Folk.Here.Says && Folk.Here.Near_ == "secret|" + s.id, 3f); if (Folk.Here.Near_ == "secret|" + s.id && !Stories.Before()) Folk.Press(); yield return new WaitForSeconds(1.5f); yield return Known(s, d => after = d); }
+                yield return Known(s, d => after = d); k.Hud.CloseAll(); bool stones = Returns.Here != null && Returns.Here.Stones(s.id) != null;
+                if (!before) Say(!stones, s.id + (after ? " is found now, and has no stones yet" : " is not found, and has no stones")); if (!after) continue;
+                tried++; if (!before) { var away = Array.Find(k.places, q => q.region == gate.region && !q.underground && Vector3.Distance(q.at, s.stand) > 200f); if (away == null) { Say(false, "there is somewhere to go from " + s.id); continue; } yield return Put(away.at, away.facing); yield return Until(() => Returns.Here == null || !Returns.Here.Near(s.id), 5f); yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(5f); stones = Returns.Here != null && Returns.Here.Stones(s.id) != null; }
+                Say(stones, s.id + " was found before, and has its stones" + (stones ? ", " + Vector3.Distance(Returns.Here.Stones(s.id).transform.position, s.stand).ToString("0.0") + " m from where one stands" : "")); yield return Shot("return-" + s.id);
+            }
+            if (tried == 0) Say(false, "one place of the Foothills could be found and come back to");
         }
 
         // ---------------------------------------------------------------- the Pool Without a Reflection

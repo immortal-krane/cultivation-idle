@@ -56,7 +56,7 @@ namespace AscendantDao.Game
         {
             if (Dull || q.breed.king || q.wary || q.beast.plan == Beast.Plan.Bones || q.beast.way == Beast.Way.Keeps) return false;
             float r = Random.value; bool grazes = q.beast.way == Beast.Way.Grazes, lies = LiesDown(q.beast);
-            if (lies && Night && (wish == Doing.Sleeps || r < (grazes ? 0.6f : 0.2f))) { Take(q, Doing.Sleeps, 50f + 80f * Random.value); return true; }
+            if (lies && Abed(q) && (wish == Doing.Sleeps || wish == Doing.Nothing && r < (grazes || Nightly(q) ? 0.6f : 0.2f))) { Take(q, Doing.Sleeps, 50f + 80f * Random.value); return true; }
             if (lies && banks.Count > 0 && (wish == Doing.Drinks || Time.time > nextDrink && r < (Thirsty ? 0.5f : 0.15f)))
             {
                 // One bank at a time: finding a way there takes many looks at the ground. The next is for whoever wants to drink next.
@@ -107,17 +107,17 @@ namespace AscendantDao.Game
                     if (q.timer <= 0f) { Idle(q, 0f); return true; }
                     Face(q, q.from, dt); return true;
                 case Doing.Sleeps:
-                    if (q.timer <= 0f) { if (Night && Random.value < 0.85f) q.timer = 50f + 80f * Random.value; else { Idle(q, 1.5f); return true; } }
+                    if (q.timer <= 0f) { if (Abed(q) && Random.value < 0.85f) q.timer = 50f + 80f * Random.value; else { Idle(q, 1.5f); return true; } }
                     q.beast.Low(1f); q.beast.Travel(0f, false); return true;
             }
             return false;
         }
 
         /// <summary>Away from a place as fast as it goes, and never off its ground: the same run as from you.</summary>
-        void Away(Quarry q, Vector3 from, float dt)
+        void Away(Quarry q, Vector3 from, float dt, float pace = Flee)
         {
             var off = q.At - from; off.y = 0f; if (off.sqrMagnitude < 0.0001f) off = q.beast.transform.forward; var to = q.At + off.normalized * 3f; var out_ = to - q.home; out_.y = 0f; float far = out_.magnitude, most = rules.radius + 6f;
-            if (far > most) to = q.home + out_ * (most / far); to.y = q.At.y; Step(q, to, Flee, dt);
+            if (far > most) to = q.home + out_ * (most / far); to.y = q.At.y; Step(q, to, pace, dt);
         }
 
         static void Bolt(Quarry q, Vector3 from, float time) { Rouse(q); q.from = from; Take(q, Doing.Bolts, time); }

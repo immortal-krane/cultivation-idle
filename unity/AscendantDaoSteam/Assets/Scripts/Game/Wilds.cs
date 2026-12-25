@@ -171,6 +171,28 @@ namespace AscendantDao.Game
             return false;
         }
 
+        /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks).</summary>
+        public static bool Grown(Vector3 a, Vector3 b, float room)
+        {
+            foreach (var l in Land.All) if (l != null && l.wilds != null && l.wilds.Stands(a, b, room)) return true;
+            return false;
+        }
+
+        bool Stands(Vector3 a, Vector3 b, float room)
+        {
+            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; var mid = (a + b) * 0.5f; var way = b - a; way.y = 0f; float along = way.sqrMagnitude, r = Mathf.Sqrt(along) * 0.5f + room + 6f; // 6: the widest stone
+            for (int k = Mathf.FloorToInt((mid.z - r - z0) / cell); k <= Mathf.FloorToInt((mid.z + r - z0) / cell); k++)
+            {
+                int s, last; if (!Row(k, mid.x, r, out s, out last)) continue;
+                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
+                {
+                    var it = items[i]; float wide = kinds[it.kind].trunk * it.height; if (wide <= 0f || Mathf.Abs(it.at.y - mid.y) > 6f) continue;
+                    var to = it.at - a; to.y = 0f; float t = along > 0f ? Mathf.Clamp01(Vector3.Dot(to, way) / along) : 0f; if ((to - way * t).magnitude < wide + room) return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>The squares of one row that lie round a point, first and last.</summary>
         bool Row(int b, float x, float r, out int from, out int to)
         {

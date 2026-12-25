@@ -30,6 +30,27 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
 
+        /// <summary>The named people through a day: by day at their own place; at five in the afternoon they walk a few steps on, in reach and on the ground, and at ten they are back.</summary>
+        IEnumerator Days()
+        {
+            int went = 0, asked = 0; float was = k.clock.hour;
+            foreach (var l in Folk.Lands.Where(l => k.Spot(l, SaveKeeper.Arrival) != null))
+                foreach (var p in Folk.Places(l).ToArray())
+                {
+                    k.clock.hour = 10f; yield return Put(p.Value + new Vector3(6f, 0.3f, 6f), 225f); yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
+                    var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null || who.kind != "cast") continue; asked++; float off = Flat(who.at - p.Value).magnitude;
+                    if (Folk.PlacesOf(who) < 2) { said.Add("LOOK " + p.Key + " has no other place to go to in " + l); continue; }
+                    if (off > 6f) { Say(false, p.Key + " is not at their own place at ten"); continue; }
+                    if (Flat(w.transform.position - who.at).magnitude < 5f) yield return Put(who.at + new Vector3(-6f, 0.3f, 6f), 135f);
+                    var own = Folk.OwnPlace(who); bool legs = false; float end = Time.realtimeSinceStartup + 25f; k.clock.hour = 8f; yield return null; yield return null; bool early = Folk.Walks(who) || Flat(who.at - own).magnitude > 2f; if (!early) k.clock.hour = 17f; yield return null;
+                    while (Time.realtimeSinceStartup < end) { yield return null; if (Folk.Walks(who) && who.go.GetComponentInChildren<Figure>().TargetClip == "Walk") legs = true; if (!Folk.Walks(who) && Flat(who.at - own).magnitude > 1.5f) break; }
+                    float far = Flat(who.at - own).magnitude; RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; yield return Shot("day-" + p.Key);
+                    k.clock.hour = 10f; yield return null; yield return Until(() => !Folk.Walks(who), 25f); float back = Flat(who.at - own).magnitude; bool good = far > 1.5f && far < 6f && on && back < 0.3f; if (good) went++;
+                    Say(good, p.Key + " in " + l + " goes " + far.ToString("0.0") + " m from their own place" + (legs ? " on foot" : " unseen") + (on ? "" : ", not on the ground") + ", and by ten is " + back.ToString("0.0") + " m from it");
+                }
+            k.clock.hour = was; if (asked > 0) Say(went * 2 >= asked, "at least half of the named people have a day: " + went + " of " + asked);
+        }
+
         /// <summary>The picture, and whether leaves or a wall hide the player in it. What a page covers does not count.</summary>
         IEnumerator Shows(string what)
         {
@@ -178,6 +199,7 @@ namespace AscendantDao.Game
                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
                     if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
                 }
+            yield return Days();
             if (Route.Flag("-pages")) Say(elderPages > 0, "with a cultivator the sects will hear, elders open a page: " + elderPages); // else this run proves no more than the mortal's
             if (handTried || elderPages == 0) Say(handTried, "a slow hand on the mouse was tried while the view went round"); else said.Add("LOOK every elder in reach opened a page, so the slow hand on the mouse was not tried: the mortal's run does it");
             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.

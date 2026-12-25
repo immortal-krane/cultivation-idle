@@ -1,7 +1,8 @@
 // How a ground's animals live while nobody hunts them, in the packaged game (Herd.Life.cs):
 //
 //   AscendantDao.exe -savecheck herdlife -testcultivator -account <dir> -out <dir> [-land willowmere] [-shots]
-//   the same with -dullherd: they only wander and graze. Then the lines marked (new) must say FAIL, or this check sees nothing.
+//   the same with -plainherd: no small ones, none about by night alone, none gives way. The lines marked (young), (night) and (way) must say FAIL.
+//   The same with -dullherd: they only wander and graze. Then the lines marked (new) must say FAIL, or this check sees nothing.
 //
 // Eight to fifteen minutes. savecheck-herdlife.txt: PASS, FAIL, LOOK (it could not be tried here, or a picture has to judge) or TIME. A hunter creeps up, rushes and gives up,
 // and nothing is wounded by it; they drink where there is water; some sleep, and wake to you from as far off as by day;
@@ -60,6 +61,54 @@ namespace AscendantDao.Game
             Vector3 to = s.at + Vector3.forward * 34f; float best = float.MaxValue; // where the ground is most nearly level with it
             for (int a = 0; a < 360; a += 30) { var p = s.at + Quaternion.Euler(0, a, 0) * Vector3.forward * 34f; RaycastHit hit; bool hot; if (!Physics.Raycast(p + Vector3.up * 25f, Vector3.down, out hit, 50f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || Waters.Over(hit.point, out hot) > hit.point.y) continue; float off = Mathf.Abs(hit.point.y - s.at.y); if (off < best) { best = off; to = hit.point; } }
             yield return Put(to, s.at); yield return Until(() => h.Herd != null && h.Herd.ground.id == s.id && h.Herd.all.Count(q => !q.breed.king) >= 4 && h.Herd.Looked, 40f); yield return new WaitForSeconds(1f);
+        }
+
+        /// <summary>The small one, those about by night, and those that give way (Herd.Young.cs). Southern Wilds has all three on one ground: -land southernWilds.</summary>
+        IEnumerator Newer(Land land, NamedPlace gate)
+        {
+            Sites.Site mother = null, late = null, any = null; string[] bears = { "ironbackBoar", "stonehornRam", "ancientTusker" }, nights = { "dustJackal", "mirageFox", "corpseSpider", "canopyWeaver", "shadowTiger", "guCentipede", "sandViper", "emberScorpion", "glassScorpion" };
+            foreach (var s in land.sites.sites.Where(s => s.kind == "hunt")) { yield return By(s); if (h.Herd == null) continue; if (h.Herd.breeds.Exists(b => !b.king && bears.Contains(b.id))) mother = s; if (h.Herd.breeds.Exists(b => !b.king && nights.Contains(b.id))) late = s; if (h.Herd.breeds.Exists(b => !b.king && b.Made != null && b.Made.plan != Beast.Plan.Bones && b.Made.way != Beast.Way.Keeps)) any = s; }
+            bool may = h.Refused.Length == 0;
+
+            if (mother == null) said.Add("LOOK (young) no kind of this land has small ones: try -land southernWilds");
+            else
+            {
+                Herd.wishYoung = true; for (int i = 0; i < 8; i++) { yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(mother); if (h.Herd != null && (h.Herd.Young != null || Route.Flag("-plainherd") && h.Herd.all.Exists(q => bears.Contains(q.breed.id)))) break; }
+                Herd.wishYoung = false; var y = h.Herd != null ? h.Herd.Young : null; var g = y != null ? h.Herd.Grown : null; Say(y != null, "(young) " + mother.name + ": " + (y != null ? "a " + g.breed.id + " has a small one" : "no small one came"));
+                if (y != null)
+                {
+                    Say(!h.Herd.all.Contains(y) && h.Herd.all.Count(q => q.Alive && !q.breed.king) == 4, "it is not one of the four that are hunted"); Watch(); yield return new WaitForSeconds(40f); Say(y.beast != null && Flat(y.At, g.At) < 12f, "after forty seconds it is " + (y.beast != null ? Flat(y.At, g.At).ToString("0.0") + " m from the grown one" : "gone")); Told("with a small one");
+                    if (!may) said.Add("LOOK (young) this cultivator may not hunt here: what it does before you was not tried");
+                    else
+                    {
+                        float edge = h.Herd.rules.aggro - Herd.Bodies + 3f, end = Time.realtimeSinceStartup + 60f; while (Time.realtimeSinceStartup < end && g.Alive && g.mode == Quarry.Mode.Roam && g.Edge(w.transform.position) > edge) { w.steerTo = g.At; w.steerRun = false; yield return null; } w.steerTo = null; yield return new WaitForSeconds(5f);
+                        var a = w.transform.position - g.At; var b = y.At - g.At; a.y = b.y = 0f; float turn = Vector3.Angle(a, b); k.rig.follow.yaw = Mathf.Atan2(-a.x, -a.z) * Mathf.Rad2Deg; yield return Shot("5-between");
+                        if (g.mode != Quarry.Mode.Roam) said.Add("LOOK (young) another matter came between: the grown one is at " + g.mode); else Say(turn > 120f && Vector3.Angle(g.beast.transform.forward, a) < 40f, "(young) it stands between: the small one is " + turn.ToString("0") + " degrees round from you");
+                        g.part = 0f; h.Herd.Fell(g); yield return new WaitForSeconds(2f); k.rig.follow.yaw += 180f; yield return Until(() => h.Herd == null || h.Herd.Young == null, 40f); Say(h.Herd == null || h.Herd.Young == null, "the grown one down, the small one runs off and is gone once out of sight");
+                    }
+                }
+            }
+
+            if (late == null) said.Add("LOOK (night) no kind of this land is about by night alone: try -land southernWilds or redDust");
+            else
+            {
+                k.clock.hour = 12f; for (int i = 0; i < 8; i++) { yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(late); if (h.Herd != null && h.Herd.all.Exists(q => nights.Contains(q.breed.id))) break; }
+                bool One(Quarry q) => Lying(q) && nights.Contains(q.breed.id); Herd.wish = Herd.Doing.Sleeps; yield return Until(() => h.Herd != null && h.Herd.all.Exists(One), 120f); var one = h.Herd != null ? h.Herd.all.Find(One) : null; Say(one != null, "(night) at noon " + (one != null ? "a " + one.breed.id + " lies asleep" : "none of the night kinds lies down"));
+                if (one != null) { var d = one.At - w.transform.position; k.rig.follow.yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; yield return new WaitForSeconds(3f); yield return Shot("6-asleep-at-noon"); }
+                k.clock.hour = 23f; yield return new WaitForSeconds(140f); Say(h.Herd != null && !h.Herd.all.Exists(One), "(night) at eleven at night none of the night kinds lies down"); Herd.wish = Herd.Doing.Nothing; k.clock.hour = 12f;
+            }
+
+            if (any == null || !may) said.Add("LOOK (way) nobody here to give way, or this cultivator may not hunt here");
+            else
+            {
+                yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(any); Quarry it = null; if (h.Herd != null) it = h.Herd.all.Where(q => q.Alive && !q.breed.king && q != h.Herd.Grown && q.beast.plan != Beast.Plan.Bones && q.beast.way != Beast.Way.Keeps && q.doing != Herd.Doing.Sleeps).OrderBy(q => Flat(q.At, w.transform.position)).FirstOrDefault();
+                if (it == null) said.Add("LOOK (way) none of the four at " + any.name + " is a kind that gives way");
+                else
+                {
+                    float gave = 0f, met = -1f, end = Time.realtimeSinceStartup + 60f, limit = it.breed.shy ? 7f : h.Herd.rules.aggro; while (Time.realtimeSinceStartup < end && it.Alive && met < 0f) { it.breed.strength = Herd.FarWeaker; if (Time.time < it.givesTill) gave += Time.deltaTime; if (it.mode != Quarry.Mode.Roam) met = it.Edge(w.transform.position) + Herd.Bodies; w.steerTo = it.At; w.steerRun = false; yield return null; }
+                    w.steerTo = null; Say(gave > 0.5f, "(way) a " + it.breed.id + " far weaker than you walked out of your way for " + gave.ToString("0.0") + " s"); Say(met > limit - 0.8f && met < limit + 0.3f, "walked after, it minded you at " + met.ToString("0.0") + " m, as ever (" + limit.ToString("0.0") + ")");
+                }
+            }
         }
 
         public IEnumerator Run(SaveKeeper keeper, string file)
@@ -122,6 +171,8 @@ namespace AscendantDao.Game
             }
             else if (asleep != null) said.Add("LOOK this cultivator may not hunt here: waking not tried");
             Herd.wish = Herd.Doing.Nothing; k.clock.hour = 12f;
+
+            yield return Newer(land, gate);
 
             // One struck: the others start. The wound is only told to the herd here; whether a blow lands is the hunts check's to prove.
             yield return Put(gate.at, gate.at + Vector3.forward); yield return Until(() => h.Herd == null, 5f); yield return By(ground);

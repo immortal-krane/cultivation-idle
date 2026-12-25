@@ -27,7 +27,7 @@ namespace AscendantDao.Game
         public float Baffled { get { return lost; } }
         public bool LetsBe { get { return wary; } }
         internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
-        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill; // what it is at while nobody hunts it (Herd.Life.cs)
+        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill, givesTill, givesNext; // what it is at while nobody hunts it (Herd.Life.cs)
         /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
         public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
         public Vector3 At { get { return beast.transform.position; } }
@@ -78,7 +78,7 @@ namespace AscendantDao.Game
             foreach (var b in breeds) b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id);
         }
 
-        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
+        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); Lose(); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
@@ -255,7 +255,7 @@ namespace AscendantDao.Game
             }
             var q = new Quarry { uid = (next++).ToString(), breed = b, home = middle, room = room, yaw = UnityEngine.Random.value * 360f, goal = at, timer = UnityEngine.Random.value * 2f };
             q.beast = UnityEngine.Object.Instantiate(made, at, Quaternion.Euler(0, q.yaw, 0), root); if (q.beast.hover <= 0f) Breeze.Walks(q.beast.transform, q.beast.half + 0.3f);
-            all.Add(q); return q;
+            all.Add(q); Bear(q); return q;
         }
 
         /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
@@ -360,6 +360,7 @@ namespace AscendantDao.Game
                 }
                 One(q, dt, you);
             }
+            if (!held) Follow(dt, you); else if (young != null && young.beast != null) young.beast.Travel(0f, false);
         }
 
         void One(Quarry q, float dt, Vector3? you)
@@ -374,6 +375,7 @@ namespace AscendantDao.Game
                 case Quarry.Mode.Roam:
                     if (hunts && !q.wary && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; Fresh(q); q.timer = Alert; q.beast.Alert(); break; }
                     if (!hunts && toYou < 7f) { q.mode = Quarry.Mode.Flee; break; }
+                    if (you.HasValue && Minded(q, yours, toYou, dt)) break;
                     if (q.doing != Doing.Nothing && Lives(q, dt)) break;
                     if (q.timer > 0f) { q.beast.Travel(0f, q.feeds); break; }
                     // There, or no way there, or long enough about it.

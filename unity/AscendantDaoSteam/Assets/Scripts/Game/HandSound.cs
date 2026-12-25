@@ -26,7 +26,7 @@ namespace AscendantDao.Game
         /// <summary>Made before it is wanted, as the work is begun, so that no stroke waits for it.</summary>
         public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); Clip(o); } }
 
-        static AudioClip Clip(Of what)
+        internal static AudioClip Clip(Of what)
         {
             AudioClip c; if (kept.TryGetValue(what, out c) && c != null) return c;
             var d = Make(what); c = AudioClip.Create("hand-" + what, d.Length, 1, Rate, false); c.SetData(d, 0); return kept[what] = c;
