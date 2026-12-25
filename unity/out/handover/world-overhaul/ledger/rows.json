@@ -2936,7 +2936,7 @@
 {"id":"L3740","line":3740,"part":"B brief","state":"partial","next":"Far lands and towns are drawn coarse; steps as a town comes in not judged","files":"FoothillsFar.cs"},
 {"id":"L3741","line":3741,"part":"B brief","state":"unverified","next":"No record says whether hidden houses are left out in the big towns. Measure a street first","files":"Bench.Villages.cs"},
 {"id":"L3742","line":3742,"part":"B brief","state":"partial","next":"Tiles by distance, lanterns and plants by reach; no list of what could still go","files":"TileStreamer.cs; LanternSet.cs"},
-{"id":"L3743","line":3743,"part":"B brief","state":"partial","next":"packed with D1 (woods-kept), then the moves check and the forest views with and without -wildseach","files":"prep/faults/woods-kept.patch"},
+{"id":"L3743","line":3743,"part":"B brief","state":"partial","next":"packed with D1 (woods-kept), then the moves check and the forest views with and without -wildseach; while flying the longest picture too, not only the middle one","files":"prep/faults/woods-kept.patch"},
 {"id":"L3744","line":3744,"part":"B brief","state":"partial","next":"Joined scenery, 3,154 meshes in C1"},
 {"id":"L3745","line":3745,"part":"B brief","state":"partial","next":"No second tile drafted: whether it would gain anything is not known. First measure on C2b how long tiles wait for each other in a long flight (bench stream), no build. The search for near lands goes once over the tiles in draft woods-kept","files":"TileStreamer.cs; Bench.Stream.cs"},
 {"id":"L3746","line":3746,"part":"B brief","state":"partial","next":"Light, sound and dust are pooled; people come and go with their tile"},
