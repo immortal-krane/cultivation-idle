@@ -1,12 +1,12 @@
 # D2: every kit piece the finish checklist asks for, once
 
-By the structures session, 25 December 2026. **On paper: nothing here is built, and Blender has not been run.** The first twenty are written as code (last part). Sizes and triangles in the tables are what I aim at.
+By the structures session, 25 December 2026. **The first twenty are built in Blender: 60 of their 61 models stand in `art/models/steam/kit`** (last part). They are not in Unity yet. The rest is on paper, and sizes and triangles in the tables are what I aimed at.
 
 Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece, a model or a build, and the land rows that want one), the kit's list on main (1,489 models) and the expansion's (2,335, branch `steam-lore`, with MODELS.md and COVERS.md). 462 open rows had no `next=` when I read it, most of them the F-rows prep-6-8 is filling in; what they add comes in when they are done.
 
 ## In short
 
-- **57 pieces in 133 models.** The first twenty are 61 models, about 37,190 triangles near by in all; the rest 72 models, about 53,440.
+- **57 pieces in 133 models.** The first twenty were planned as 61 models (60 built), about 37,190 triangles near by in all; the rest 72 models, about 53,440.
 - **32 rows need no new model:** the kit or the expansion has one (third table).
 - **38 rows are mends of models that stand** (second list). Each means building an older set again, so they go with their land's rebuild.
 - **44 rows are caves, insides or things the owner has to say yes to** and are left out.
@@ -153,19 +153,50 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 
 ## The code of the first twenty
 
-In [kit-d2/](kit-d2/), nothing of it under `art/` yet:
+In [kit-d2/](kit-d2/), and the first three rows now also in `art/blender/steamkit/`:
 
 | File | What |
 | --- | --- |
-| `wayside.py` | 56 pieces: numbers 1 to 8 and 10 to 20 |
+| `wayside.py` | 55 pieces: numbers 1 to 8 and 10 to 20, without `weedRock` |
 | `weathered.py` | the five houses, number 9 |
-| `build-sets.patch` | what `build.py` needs: the two set names, one line that lets a set hold whole houses, two that tint the plaster. It applies to main today |
-| `try.sh`, `check.py` | builds all 61 with stand-ins for Blender, checks them, and with `look` draws them |
+| `build-sets.patch` | what `build.py` needs: the two set names, one line that lets a set hold whole houses, two that tint the plaster. It is in `build.py` now |
+| `try.sh`, `check.py` | builds all 60 with stand-ins for Blender, checks them, and with `look` draws them |
 
-1. **Checked on paper:** all 61 build at every distance, none has a point out of place, a box outside itself or a far model heavier than its near one, and none is more than a quarter over its aim (a house: over the standing house it is made from). `wayside` is 20,392 triangles near by in all, `weathered` 22,393. **Not checked:** Blender itself, the texture sheets, the look in the game.
+1. **Checked on paper:** all 60 build at every distance, none has a point out of place, a box outside itself or a far model heavier than its near one, and none is more than a quarter over its aim (a house: over the standing house it is made from). `wayside` is 20,404 triangles near by in all, `weathered` 22,393. **Built and looked at in Blender** (next part). **Not checked:** the look in the game.
 2. **The houses are heavier than I first wrote** (2,070 to 8,780 triangles, not 1,900 to 2,600). I had guessed too low: each weighs about what the standing house it is made from weighs, or less, and stands on the same plot.
 3. **For the lands:** signs hang from zero at the wall. The ditch lies in a trench 0.7 m deep and 2 m wide at the top, which the land must dig. The fires stand at the face of the old board, at its foot. `rootRingA` goes round a trunk of about 0.45 m radius, `rootRingB` 0.9 m. `trunkBridge` lies level with both banks and is walked on, 0.68 m wide. Paving, pools, roots, snowdrifts and litter stop nobody.
 4. **The limit of 32 sown plants is only an old remark.** It stands in `Assets/Editor/FoothillsWilds.cs`, line 23 ("At most 32"). What the game holds is 64: `Assets/Scripts/Game/Wilds.cs`, lines 143 and 144, and `Assets/Shaders/WildFar.shader`, line 26. So the remark becomes 64 and each new kind is one line in the list below it. The running code and the shader stay.
    - **Memory:** none for these. 31 kinds and the 7 new ones (three litter, two stumps, two mushrooms) make 38, and the two sheets of far pictures already have room for 40. The 41st kind would double both sheets, worked out at about 21 MB more each, 43 MB in all, in every land built after that.
    - **Time:** a kind costs something only near the player, one more drawing call for each of its materials. I have not measured it. Building a land bakes 24 more pictures for each kind.
    - The list wants a kind's true height. The litter is 3 to 5 cm high.
+
+## Built and looked at, 25 December
+
+All 60 in one picture: [kit-d2/built.jpg](kit-d2/built.jpg). I looked at each from two sides, at its far versions, and beside a standing house or barrels and a person's height. Colours in these pictures follow Unity's tint rule, but the light is Blender's.
+
+- **Nothing old changed.** Of all files under `art/models/steam` and `art/blender`, only `build.py` (5 new lines) and `kit.json` differ, and all 1,489 old entries of `kit.json` are the same and in the same order. 60 new entries stand at the end. The 60 models are 3.8 MB.
+- **The next set build puts `kit.json` in the builder's own order again.** That moves old entries about without changing them. I put the old order back by hand.
+- **Good:** the six signs, stumps, twigs and leaves, both mushrooms, rubble, wall stumps, paving, gate post, all pillars, fallen and half-sunk statue, driftwood, tide pool, vines, snow, both fires, ditches, sluice, smithy, the three carts, short trunk and trunk bridge, bow and stern of the wreck, root rings, and the five houses.
+- **Good enough, plain when seen close:** `statueFeet` (the toes are two lumps), `trunkLong` (few torn-up roots), `wreckRibs` (thin, reads best in a group with bow or stern), `litterBark`, `tideLine` (small), `bladesInGround`, `bladeRackRusted` (its timber is a little blue).
+- **Left out:** `weedRock`. After two mends the weed still looked like a cap with straps on it. L2224 and L2225 have `weedLine` and `tidePool`.
+
+### What each land must do
+
+Every land: take the pieces only with its own rebuild. First the kit is synced to Unity, then the land loads the sheet `wayside` (and `weathered` for the houses). Which lands want which piece stands in the first table.
+
+| Piece | What the land does |
+| --- | --- |
+| Signs | hang them on a wall, zero is the wall |
+| `mouthFire`, `mouthFireLow` | at the foot of the old forge board, against its face |
+| `ditchLength`, `ditchBend`, `ditchEnd` | dig a trench 0.7 m deep and 2 m wide at the top |
+| `fieldSluice` | stand it across the ditch |
+| `snowDriftA`, `snowDriftB` | back against a wall, as the back is open |
+| `snowDriftCorner` | in a corner with walls on its +X and +Y sides, as both are open |
+| `rootRingA`, `rootRingB` | round a trunk of about 0.45 m and 0.9 m radius, never alone |
+| `mushroomsLog` | against a trunk or log, never alone |
+| `trunkBridge` | level with both banks; it is walked on, 0.68 m wide |
+| `cartHalfSunk` | on sand only, as it brings its own sand |
+| `statueHalfSunk` | sink its foot into the ground |
+| `vineHangA`, `vineHangB` | from an edge or branch, zero is the top |
+| Litter, stumps, `mushroomsFloor` | sow them: one line each in the list in `FoothillsWilds.cs` |
+| Damp and bleached houses | in place of a standing house, on the same plot |

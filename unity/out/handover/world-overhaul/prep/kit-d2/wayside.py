@@ -152,7 +152,7 @@ def sign_coin(m, rnd):  # money: a coin with its square hole, a small one under 
 
 def _cart(m, M, wheels=(True, True), boards=6, side=True, spokes=6):
     """A two-wheeled cart in its own frame: its bed 0.7 m up, its shafts to -X; `boards` of its six floor boards are left."""
-    wood, r = P.timber('#6f5a42'), 0.55
+    wood, r = P.timber('#6a4a32'), 0.55
     for k in range(boards):
         y = -0.5 + k * 0.17
         m.box((-0.85, y, 0.68), (0.85, y + 0.155, 0.72), wood['X'], M=M)
@@ -173,7 +173,7 @@ def _cart(m, M, wheels=(True, True), boards=6, side=True, spokes=6):
 def cart_broken(m, rnd):
     """One wheel off: the bed down on that corner, the wheel lying by it, a sack spilt."""
     _cart(m, T(0.35, 0, -0.03) @ turn(24, 'X') @ T(0, 0.15, -0.05), wheels=(False, True), boards=5)
-    P.wheel(m, T(0.95, -1.05, 0.07) @ turn(5, 'X'), 0.55, P.timber('#6f5a42')['X'], spokes=5, t=0.08, rim=0.08, hub=0.09)
+    P.wheel(m, T(0.95, -1.05, 0.07) @ turn(5, 'X'), 0.55, P.timber('#6a4a32')['X'], spokes=5, t=0.08, rim=0.08, hub=0.09)
     P.sack(m, paint('Sack', '#a8966c'), w=0.5, h=0.6, M=T(-0.45, -0.85, 0.2) @ turn(80, 'Y'))
 
 
@@ -226,8 +226,8 @@ def stump_old(m, rnd):
     deep = [Vector((p.x * 0.5, p.y * 0.5, 0.2)) for p in rim]
     m.add([*top, *rim, *inner, *deep], [(a * 14 + k, a * 14 + (k + 1) % 14, (a + 1) * 14 + (k + 1) % 14, (a + 1) * 14 + k) for a in range(3) for k in range(14)] + [tuple(range(42, 56))], bark('#5d5145'), smooth=False,
           hint=lambda c: Vector((c.x, c.y, 0.3)) if c.length > 0.5 and c.z > 0.4 else Vector((-c.x, -c.y, 1)))
-    for a in (0.5, 1.4, 3.9):
-        lump(m, rnd, (0.36 * math.cos(a), 0.36 * math.sin(a), 0.36), (0.13, 0.13, 0.1), paint('Moss', MOSS), n=5, rings=2)
+    for a in (0.55, 1.8, 4.3):
+        lump(m, rnd, (0.5 * math.cos(a), 0.5 * math.sin(a), 0.1), (0.2, 0.17, 0.05), paint('Moss', MOSS), n=5, rings=2)
     for x, y, s in ((0.5, -0.24, 1.0), (0.58, -0.1, 0.7)):
         _mushroom(m, (x, y, 0), 0.11 * s, 0.05 * s, '#b08a5a')
 
@@ -291,7 +291,8 @@ def trunk(spec, lod=0):
                 a = 2 * math.pi * k / (7 if lod == 0 else 4) + 0.3
                 b = Vector((-2.95, 0, 0.42))
                 d = Vector((-0.25, math.cos(a), math.sin(a)))
-                m.tube([(b, 0.2), (b + d * 0.55, 0.11), (b + d * rnd.uniform(0.75, 0.95) + Vector((-0.12, 0, 0)), 0.02)], bark('#5d4a38'), n=5, side_ref=(1, 0, 0))
+                m.tube([(b, 0.22), (b + d * 0.6, 0.12), (b + d * rnd.uniform(0.85, 1.15) + Vector((rnd.uniform(-0.3, 0.05), -d.z, d.y)) * rnd.choice((-1, 1)) * rnd.uniform(0.25, 0.5), 0.02)], bark('#5d4a38'), n=5, side_ref=(1, 0, 0))
+            lump(m, rnd, (-3.02, 0, 0.35), (0.2, 0.62, 0.55), paint('Earth', '#7a6a50', True), n=8 if lod == 0 else 5, rings=2)  # the earth it took with it
         if lod == 0:
             _stubs(m, rnd, line, ((0.45, 50, 0.4), (0.6, 150, 0.5), (0.85, 80, 0.3)), bark())
         cols = [((-3.1, -0.45, -0.2), (0, 0.55, 0.85)), ((0, -0.3, -0.2), (3.1, 0.5, 0.68))]
@@ -328,19 +329,23 @@ def litter_twigs(m, rnd):
 
 
 def litter_leaves(m, rnd):
+    """Blown together in three loose drifts, thick in their middle, a few strays between."""
     tones = [paint('Fall', c) for c in ('#a8763a', '#8a5a2e', '#b8923f', '#6b5a34')]
+    heaps = ((-0.2, 0.12, 0.27), (0.2, -0.1, 0.24), (0.12, 0.3, 0.16), (0, 0, 0.5))
     for k in range(64):
-        a, r = 2.4 * k, 0.54 * math.sqrt((k + 0.5) / 64)
-        b = rnd.uniform(0, 6.28)
-        leafy(m, (r * math.cos(a) * 0.92, r * math.sin(a) * 0.92, rnd.uniform(0.008, 0.035)), (math.cos(b), math.sin(b), rnd.uniform(-0.12, 0.2)), 0.05, 0.085, tones[k % 4], both=False)
+        x, y, r = heaps[(0, 1, 0, 1, 2, 0, 1, 3)[k % 8]]
+        a, q = rnd.uniform(0, 6.28), r * rnd.random() ** 0.8
+        b, size = rnd.uniform(0, 6.28), rnd.uniform(0.85, 1.5)
+        leafy(m, (x + q * math.cos(a), y + q * math.sin(a), 0.006 + 0.035 * max(0, 1 - q / r) * rnd.random()), (math.cos(b), math.sin(b), rnd.uniform(-0.05, 0.25)), 0.05 * size, 0.085 * size, tones[(k * 7 + k // 5) % 4], both=False)
 
 
 def litter_bark(m, rnd):
-    for k in range(8):
-        a, long_, w = 0.8 * k, rnd.uniform(0.12, 0.3), rnd.uniform(0.03, 0.06)
-        M = T(0.27 * math.cos(a) * rnd.uniform(0.4, 1), 0.27 * math.sin(a) * rnd.uniform(0.4, 1), 0.005) @ turn(rnd.uniform(0, 180))
-        v = [M @ Vector((x, y, z)) for x in (-long_ / 2, long_ / 2) for y, z in ((-w, 0), (-w * 0.5, 0.03), (w * 0.5, 0.03), (w, 0))]
-        m.add(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6)], bark(('#6b5743', '#8a7358')[k % 2]), smooth=False, hint=(0, 0, 1))
+    """Curled strips of bark, torn to a point at one end."""
+    for k in range(9):
+        a, long_, w = 0.7 * k, rnd.uniform(0.14, 0.34), rnd.uniform(0.022, 0.045)
+        M = T(0.27 * math.cos(a) * rnd.uniform(0.25, 1), 0.27 * math.sin(a) * rnd.uniform(0.25, 1), 0.003) @ turn(rnd.uniform(0, 180))
+        v = [M @ Vector((x * long_ + rnd.uniform(-0.015, 0.015), y * w * q, z * w * q)) for x, q in ((-0.5, 0.75), (0.1, 1), (0.5, 0.25)) for y, z in ((-1, 0), (0, 0.5), (1, 0.06))]
+        m.add(v, [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3) for i in range(2) for j in range(2)], bark(('#6b5743', '#8a7358', '#57473a')[k % 3]), smooth=False, hint=(0, 0, 1))
 
 
 # -- 6. mushrooms ------------------------------------------------------------------------------------------------------------
@@ -385,7 +390,7 @@ def _block(m, rnd, at, size, mat, tip=25):
 
 def rubble_heap(m, rnd):
     st, raw = old_stone(), paint('Rock', ROCK, True)
-    lump(m, rnd, (0, 0, -0.05), (1.1, 0.95, 0.5), raw, n=9, rings=3)
+    lump(m, rnd, (0, 0, -0.05), (0.92, 0.78, 0.5), raw, n=9, rings=3)
     for k in range(20):
         a, r = 2.4 * k, 1.05 * math.sqrt((k + 0.5) / 20)
         s = rnd.uniform(0.75, 1.15)
@@ -452,7 +457,7 @@ def gate_post_stump(m, rnd):
 def pillar(spec, lod=0):
     m, rnd, cols = kit.Model(L._name(spec, lod)), random.Random(spec['seed']), []
     kind, n = spec['kind'], (12, 8, 6)[lod]
-    st, dressed = P.stone(1.1, 0.5, hexcol=STONE), paint('Slab', '#99948a', True)
+    st, dressed = paint('Shaft', '#8f8a7d', True), paint('Slab', '#99948a', True)
 
     def snapped(r, z0, z1, at=(0, 0)):
         """A shaft broken off aslant."""
@@ -463,6 +468,8 @@ def pillar(spec, lod=0):
         m.box((-0.78, -0.78, -0.8), (0.78, 0.78, 0.35), dressed, skip=('bottom',))
         m.lathe([(0.68, 0.35), (0.7, 0.45), (0.55, 0.62)], dressed, n=n, smooth=False)
         snapped(0.52, 0.6, 3.0)
+        for z in (1.35, 2.1) if lod < 2 else ():  # where its drums meet
+            m.lathe([(0.523, z), (0.523, z + 0.025)], paint('Dark', '#2f2b27'), n=n, smooth=False)
         if lod == 0:
             for a in (0.4, 2.2, 4.4):
                 _block(m, rnd, (0.68 * math.cos(a), 0.68 * math.sin(a), 0.42), (0.26, 0.2, 0.16), st, 15)
@@ -492,11 +499,7 @@ def pillar(spec, lod=0):
         m.lathe([(1.95, 0.7), (2.0, 0.85), (1.9, 1.0), (1.6, 1.08), (1.5, 1.2)], dressed, n=n * 2, smooth=False)
         snapped(1.45, 1.1, 1.38)
         cols.append(((-1.45, -1.45, 0.7), (1.45, 1.45, 1.3)))
-        if lod == 0:  # lotus leaves cut round it, one in three worn off
-            for k in range(16):
-                if k % 3 != 2:
-                    M = turn(22.5 * k) @ T(0, -1.93, 0.72)
-                    m.add([(-0.3, -0.03, 0), (0.3, -0.03, 0), (0.24, -0.05, 0.2), (0, 0.02, 0.32), (-0.24, -0.05, 0.2)], [(0, 1, 2, 3, 4)], st, smooth=False, M=M, hint=(0, -1, 0.2))
+        if lod == 0:
             for k in range(6):
                 _block(m, rnd, (rnd.uniform(-1.7, 1.7), rnd.choice((-1, 1)) * 1.8, 0.8), (0.4, 0.3, 0.22), st, 14)
         top = 1.8
@@ -543,8 +546,6 @@ def statue(spec, lod=0):
         cols, top = [((-2.3, -0.5, -0.3), (1.35, 0.6, 0.7)), ((1.5, -0.7, -0.1), (2.0, -0.2, 0.42))], 0.95
     elif kind == 'sunk':  # up to its sleeves in the ground, leaning
         _figure(m, T(0, 0.08, -0.72) @ turn(13, 'X') @ turn(-7, 'Y'), lod, 0.25, 3.0)
-        if lod < 2:
-            grid(m, 8 if lod == 0 else 5, 6 if lod == 0 else 4, lambda u, v: (-1 + 2 * u, -0.98 + 1.96 * v, -0.05 + 0.3 * (math.sin(math.pi * u) * math.sin(math.pi * v)) ** 1.4), paint('Earth', '#7a6a50', True))
         cols, top = [((-0.52, -0.6, -0.3), (0.52, 0.35, 2.2))], 2.35
     else:  # only the feet are left on the stone they stood on
         m.box((-1.1, -0.9, -0.7), (1.1, 0.9, 0.5), old_stone(0.9, 0.4), skip=('bottom',))
@@ -553,7 +554,7 @@ def statue(spec, lod=0):
         if lod < 2:
             n = 12 if lod == 0 else 8
             v = [(0.5 * math.cos(2 * math.pi * k / n), 0.1 + 0.42 * math.sin(2 * math.pi * k / n), z) for z in (0.9, 1.25) for k in range(n)]
-            v = v[:n] + [(x * 0.95, y, z + rnd.uniform(-0.18, 0.28)) for x, y, z in v[n:]] + [(0, 0.1, 1.15)]
+            v = v[:n] + [(x * 0.95, y, z - 0.1 + 0.28 * x + rnd.uniform(-0.05, 0.05)) for x, y, z in v[n:]] + [(0, 0.1, 1.12)]
             m.add(v, [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)] + [(n + k, n + (k + 1) % n, 2 * n) for k in range(n)], st, smooth=False, hint=lambda c: Vector((c.x, c.y - 0.1, 0.3)))
             for s in (-1, 1):
                 lump(m, rnd, (s * 0.2, -0.48, 0.66), (0.15, 0.22, 0.17), st, n=7, rings=3)
@@ -643,13 +644,14 @@ def smithy(spec, lod=0):
 
 def _blade(m, M, long_, wide=0.055):
     rust, wrap = paint('Rust', '#7a4a32'), P.flat('#3a2a22')
-    m.add([(-wide / 2, 0, 0), (0, -0.008, 0), (wide / 2, 0, 0), (0, 0.008, 0), (0, 0, -long_)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], rust, smooth=False, M=M)
+    v = [(x, y, z) for z, w in ((0, wide), (-long_ * 0.82, wide * 0.8)) for x, y in ((-w / 2, 0), (0, -0.008), (w / 2, 0), (0, 0.008))] + [(0, 0, -long_)]
+    m.add(v, [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(4 + k, 4 + (k + 1) % 4, 8) for k in range(4)], rust, smooth=False, M=M)
     m.box((-wide * 1.3, -0.02, 0), (wide * 1.3, 0.02, 0.03), rust, M=M)
     m.box((-0.014, -0.012, 0.03), (0.014, 0.012, 0.2), wrap, M=M, skip=('bottom',))
 
 
 def blade_rack(m, rnd):
-    wood = P.timber('#5d5145')
+    wood = P.timber('#5a4230')
     for x in (-1, 1):
         m.box((x - 0.05, -0.06, -0.1), (x + 0.05, 0.06, 1.5), wood['Z'], skip=('bottom',))
         m.box((x - 0.05, -0.28, 0), (x + 0.05, 0.28, 0.09), wood['Y'], skip=('bottom',))
@@ -676,8 +678,8 @@ def blades_ground(m, rnd):
 def hull(spec, lod=0):
     """An old hull broken in two. Bow and stern lie apart and heeled over, their broken ends to -X and +X; the ribs alone stand out of sand."""
     m, rnd, cols, kind = kit.Model(L._name(spec, lod)), random.Random(spec['seed']), [], spec['kind']
-    plank, dark = paint('Hull', '#5a4d40', True), P.timber('#4a4036')
-    long_, half, deep = {'bow': (5.6, 1.6, 2.3), 'stern': (6.0, 1.7, 2.6), 'ribs': (6.6, 1.5, 1.5)}[kind]
+    plank, dark = paint('Hull', '#5a4d40', True), P.timber('#4a2f22')
+    long_, half, deep = {'bow': (5.6, 1.6, 2.3), 'stern': (6.0, 1.7, 2.6), 'ribs': (6.6, 1.6, 2.1)}[kind]
     M = {'bow': T(0, 0.1, -0.25) @ turn(14, 'X'), 'stern': T(0, -0.1, -0.3) @ turn(-11, 'X'), 'ribs': T(0, 0, -0.35)}[kind]
 
     def at(u, v, out=0.0):
@@ -710,11 +712,11 @@ def hull(spec, lod=0):
                     if lod < 2:
                         m.add([p - n.normalized() * 0.05 for p in q], [(0, 1, 2, 3)], plank, smooth=False, hint=tuple(-n))
     if lod < 2 or kind == 'ribs':
-        for k in range((7 if kind == 'ribs' else 5) if lod == 0 else 4):
-            u = (k + 0.5) / ((7 if kind == 'ribs' else 5) if lod == 0 else 4) * (0.95 if kind == 'ribs' else 0.8)
+        for k in range((9 if kind == 'ribs' else 5) if lod == 0 else 5 if kind == 'ribs' else 4):
+            u = (k + 0.5) / ((9 if kind == 'ribs' else 5) if lod == 0 else 5 if kind == 'ribs' else 4) * (0.95 if kind == 'ribs' else 0.8)
             for s in (-1, 1):
-                top = rnd.uniform(0.65, 1.0) if kind == 'ribs' else 1.0
-                pts = [(at(u, s * top * t, -0.09), 0.075 - 0.02 * t) for t in ((0.02, 0.35, 0.7, 1.0) if lod == 0 else (0.02, 0.5, 1.0))]
+                top = rnd.uniform(0.72, 1.0) if kind == 'ribs' else 1.0
+                pts = [(at(u, s * top * t, -0.09), (0.1 if kind == 'ribs' else 0.075) - 0.025 * t) for t in ((0.02, 0.35, 0.7, 1.0) if lod == 0 else (0.02, 0.5, 1.0))]
                 m.tube(pts, dark['Z'], n=4 if lod < 2 else 3, cap_end=lod < 2, side_ref=(1, 0, 0))
         ks = (6, 3, 1)[lod]
         m.tube([(at(k / ks, 0, 0.06), 0.11) for k in range(ks + 1)], dark['X'], n=(5, 5, 3)[lod], cap_start=True, cap_end=True, side_ref=(0, 1, 0))
@@ -739,13 +741,13 @@ def hull(spec, lod=0):
             c = at(rnd.uniform(0.2, 0.8), rnd.choice((-1, 1)) * rnd.uniform(0.35, 0.6), 0.03) if kind != 'ribs' else Vector((-2.6 + 1.2 * k, 0.4 * (-1) ** k, 0))
             lump(m, rnd, tuple(c), (0.14, 0.1, 0.09), paint('Weed', WEED), n=5, rings=2)
     if kind == 'ribs':
-        cols = [((-long_ / 2, s * 1.2 - 0.25, -0.3), (long_ / 2, s * 1.2 + 0.25, 1.0)) for s in (-1, 1)]
+        cols = [((-long_ / 2, s * 1.35 - 0.25, -0.3), (long_ / 2, s * 1.35 + 0.25, 1.4)) for s in (-1, 1)]
     else:
         t = 1 if kind == 'bow' else -1
         cols = [((-long_ / 2, y0, -0.3), (long_ / 2, y1, z)) for y0, y1, z in ((-1.7, -1.05, 2.0), (1.05, 1.7, 2.0), (-1.05, 1.05, 0.12))]
         x = sorted((t * long_ / 2, t * (long_ / 2 - 1.3)))
         cols.append(((x[0], -1.05, 0.12), (x[1], 1.05, 2.2)))
-    return L._out(m, cols, {'bow': 3.6, 'stern': 3.4, 'ribs': 1.5}[kind])
+    return L._out(m, cols, {'bow': 3.6, 'stern': 3.4, 'ribs': 1.9}[kind])
 
 
 # -- 14. what the tide leaves, 15. weed and pools ---------------------------------------------------------------------------------------
@@ -783,10 +785,10 @@ def tide_line(m, rnd):
         x = -2.3 + 4.6 * k / 25
         y = 0.22 * math.sin(1.7 * x) + rnd.uniform(-0.18, 0.18)
         a = rnd.uniform(-0.8, 0.8)
-        d = Vector((math.cos(a), math.sin(a), 0)) * rnd.uniform(0.12, 0.2)
-        s = Vector((-d.y, d.x, 0)).normalized() * rnd.uniform(0.03, 0.06)
-        c = Vector((x, y, 0.015))
-        m.add([c - d, c - s, c + d, c + s, c + UP * rnd.uniform(0.03, 0.07)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], weed[k % 2], smooth=False, hint=(0, 0, 1))
+        d = Vector((math.cos(a), math.sin(a), 0)) * rnd.uniform(0.16, 0.3)
+        s = Vector((-d.y, d.x, 0)).normalized() * rnd.uniform(0.04, 0.08)
+        c = Vector((x, y, 0.012))
+        m.add([c - d, c - s, c + d, c + s, c + UP * rnd.uniform(0.025, 0.05)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], weed[k % 2], smooth=False, hint=(0, 0, 1))
     for k in range(18):
         x = rnd.uniform(-2.3, 2.3)
         _shell(m, (x, 0.22 * math.sin(1.7 * x) + rnd.uniform(-0.35, 0.35), 0.0), rnd.uniform(0.025, 0.05), ('#e0d2b8', '#c9a08a', '#f0e8da')[k % 3], 40 * k)
@@ -799,24 +801,16 @@ def _fronds(m, rnd, at, out, count, long_, mat):
     out = Vector(out).normalized()
     s = Vector((-out.y, out.x, 0))
     for k in range(count):
-        p = Vector(at) + s * (k - (count - 1) / 2) * 0.1 + out * 0.02
-        l, w = long_ * rnd.uniform(0.6, 1), rnd.uniform(0.03, 0.05)
-        v = [p - s * w, p + s * w, p + s * w * 0.9 - UP * l * 0.6 + out * 0.09, p - UP * l + out * 0.07, p - s * w * 0.9 - UP * l * 0.6 + out * 0.09]
+        p = Vector(at) + s * (k - (count - 1) / 2) * 0.09 + s * rnd.uniform(-0.03, 0.03) + out * 0.02
+        l, w, q = long_ * rnd.uniform(0.45, 1), rnd.uniform(0.022, 0.06), s * rnd.uniform(-0.07, 0.07)
+        v = [p - s * w * 0.6, p + s * w * 0.6, p + q + s * w - UP * l * 0.6 + out * 0.05, p + q * 1.6 + s * w * 0.3 - UP * l + out * 0.03, p + q * 0.7 - s * w - UP * l * 0.7 + out * 0.05]
         m.add(v, [(0, 1, 2, 3, 4)], mat, smooth=False, hint=tuple(out))
         m.add([q - out * 0.006 for q in v], [(0, 1, 2, 3, 4)], mat, smooth=False, hint=tuple(-out))
 
 
-def weed_rock(m, rnd):
-    lump(m, rnd, (0, 0, 0), (0.7, 0.6, 0.6), paint('Rock', '#6f6e66', True), n=9, rings=4)
-    lump(m, rnd, (0.02, 0, 0.42), (0.46, 0.4, 0.22), paint('Weed', WEED), n=8, rings=2)
-    for k in range(7):
-        a = 0.9 * k
-        _fronds(m, rnd, (0.52 * math.cos(a), 0.45 * math.sin(a), 0.48), (math.cos(a), math.sin(a), 0), 4, 0.42, paint('Weed', (WEED, '#6b5a34')[k % 2]))
-
-
 def weed_line(m, rnd):
     """Weed hung to dry between two posts."""
-    wood = P.timber('#6f5a42')
+    wood = P.timber('#6a4a32')
     for x in (-1.6, 1.6):
         P.pole(m, (x, 0, -0.2), (x, 0, 1.6), 0.045, wood['Z'], n=6)
         m.strut((x, 0.28, 0), (x, 0.02, 0.8), 0.04, 0.04, wood['Z'])
@@ -831,16 +825,18 @@ def tide_pool(m, rnd):
     rock = paint('Rock', '#6f6e66', True)
     m.lathe([(1.45, 0.03), (0.9, -0.1), (0, -0.16)], paint('Floor', '#8a8468'), n=12, smooth=False, hint=(0, 0, 1), M=Matrix.Diagonal((1, 0.82, 1, 1)))
     m.lathe([(1.4, 0.13), (0, 0.13)], kit.painted('pondWater', '#3f6266', scale=2, depth=0.1), n=14, M=Matrix.Diagonal((1, 0.82, 1, 1)), hint=(0, 0, 1))
-    for k in range(13):
-        a = 2 * math.pi * k / 13 + rnd.uniform(-0.1, 0.1)
-        lump(m, rnd, (1.4 * math.cos(a), 1.15 * math.sin(a), -0.02), (0.36, 0.3, rnd.uniform(0.24, 0.46)), rock, n=6, rings=2)
-    for a in (0.7, 2.6, 4.4):
-        _fronds(m, rnd, (1.12 * math.cos(a), 0.92 * math.sin(a), 0.3), (-math.cos(a), -math.sin(a), 0), 3, 0.2, paint('Weed', WEED))
-    for k in range(7):
-        a = 0.9 * k
-        _shell(m, (1.5 * math.cos(a), 1.2 * math.sin(a), 0.33), 0.04, '#e0d2b8', 50 * k)
+    a, k = 0.0, 0
+    while a < 6.1:  # great and small, no two alike, some doubled
+        s = (1.35, 0.7, 1.0, 0.6, 1.2, 0.85)[k % 6] * rnd.uniform(0.9, 1.1)
+        q = rnd.uniform(0.97, 1.08)
+        lump(m, rnd, (1.4 * q * math.cos(a), 1.15 * q * math.sin(a), -0.02), (0.38 * s, 0.3 * s, 0.3 * s ** 1.3), rock, n=7 if s > 1 else 5, rings=2)
+        a, k = a + 0.42 * s + 0.06, k + 1
+    for a in (0.7, 2.1, 2.9, 4.4, 5.3):
+        lump(m, rnd, (1.08 * math.cos(a), 0.88 * math.sin(a), 0.11), (0.2, 0.13, 0.06), paint('Weed', (WEED, '#5f6b3a')[int(a) % 2]), n=6, rings=2)
+    for k in range(6):
+        _shell(m, (1.74 * math.cos(1.05 * k + 0.3), 1.44 * math.sin(1.05 * k + 0.3), 0.0), 0.045, '#e0d2b8', 50 * k)
     v = [(0, 0, 0.05)] + [((0.12 if k % 2 == 0 else 0.045) * math.cos(math.pi * k / 5), (0.12 if k % 2 == 0 else 0.045) * math.sin(math.pi * k / 5), 0) for k in range(10)]
-    m.add(v, [(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)], paint('Red', '#a03a2e'), smooth=False, M=T(1.32, -0.55, 0.36), hint=(0, 0, 1))
+    m.add(v, [(0, 1 + k, 1 + (k + 1) % 10) for k in range(10)], paint('Red', '#a03a2e'), smooth=False, M=T(0.72, -0.3, 0.135), hint=(0, 0, 1))
 
 
 # -- 16. roots round a big tree, 17. vines over an edge ----------------------------------------------------------------------------------------
@@ -884,7 +880,7 @@ def _vine_fall(m, rnd, wide, drop, count):
         z, j = 0.0, k
         while z < l:
             s = 1 if j % 2 else -1
-            leafy(m, (x + 0.05 * math.sin(3 * z + k), -0.12, -z), (s * 0.8, -0.45, -0.55), 0.13, 0.17, leaves[j % 3])
+            leafy(m, (x + 0.05 * math.sin(3 * z + k), -0.12, -z), (s * rnd.uniform(0.5, 0.9), -0.35, -0.9), rnd.uniform(0.2, 0.27), rnd.uniform(0.27, 0.36), leaves[j % 3])
             z, j = z + rnd.uniform(0.17, 0.25), j + 1
 
 
@@ -922,8 +918,10 @@ def drift_b(m, rnd):
 def drift_corner(m, rnd):
     """For the corner of two walls, at +X and +Y."""
     def at(u, v):
-        d = (u ** 2.4 + v ** 2.4) / 2 + 0.5 * u * v
-        return (-1.3 + 2.6 * u, -1.3 + 2.6 * v, 1.1 * min(1, d) ** 0.9 * (1 + 0.05 * math.sin(6 * u + 4 * v)) * 0.95 - 0.05 if u + v else -0.05)
+        fade = lambda t: math.sin(math.pi / 2 * min(1, t / 0.75)) if t > 0 else 0  # noqa: E731
+        a, b = v ** 1.8 * fade(u), u ** 1.8 * fade(v)
+        z = (a + b - a * b) * (1 + 0.06 * math.sin(6 * u + 4 * v))
+        return (-1.3 + 2.6 * u, -1.3 + 2.6 * v, 1.1 * min(1, z) - 0.05)
     grid(m, 9, 9, at, snow())
 
 
@@ -950,7 +948,7 @@ def _mouth(m, wide, high, seed):
     m.box((-h - 0.03, -0.47, 0), (h + 0.03, -0.15, 0.09), fe)
     k = h * 0.39
     for j, x in enumerate((-k, k) if wide > 1.1 else (0,)):
-        H.flames(m, (x, -0.31, 0.1), 0.115, high * (0.62 - 0.06 * j), lod=1, seed=seed + j)
+        H.flames(m, (x, -0.31, 0.1), 0.15, high * (0.62 - 0.06 * j), lod=1, seed=seed + j)
     for s in (-1, 1):
         m.box((s * h * 0.36 - 0.015, -0.455, 0.09), (s * h * 0.36 + 0.015, -0.425, high - 0.09), fe, skip=('top', 'bottom'))
 
@@ -1016,7 +1014,7 @@ def ditch_end(m, rnd):
 
 def field_sluice(m, rnd):
     """A gate of boards in a stone frame across a ditch (the water runs along Y): drawn up a hand, held by a peg."""
-    st, wood = P.stone(0.6, 0.3, hexcol='#8a857a'), P.timber('#6f5a42')
+    st, wood = P.stone(0.6, 0.3, hexcol='#8a857a'), P.timber('#6a4a32')
     for s in (-1, 1):
         a, b = sorted((s * 0.5, s * 0.86))
         m.box((a, -0.24, -0.75), (b, 0.24, 0.62), st, skip=('bottom',))
@@ -1040,11 +1038,11 @@ def field_sluice(m, rnd):
 
 L.RECIPES.update({'wayTrunk': trunk, 'wayPillar': pillar, 'wayStatue': statue, 'waySmithy': smithy, 'wayHull': hull})
 BUILDINGS = [
-    ('trunkShort', 3.2, 1.0, {'land': 'wayTrunk', 'kind': 'short'}), ('trunkLong', 6.9, 2.0, {'land': 'wayTrunk', 'kind': 'long'}), ('trunkBridge', 14.4, 2.4, {'land': 'wayTrunk', 'kind': 'bridge'}),
+    ('trunkShort', 3.2, 1.0, {'land': 'wayTrunk', 'kind': 'short'}), ('trunkLong', 6.9, 2.6, {'land': 'wayTrunk', 'kind': 'long'}), ('trunkBridge', 14.4, 2.4, {'land': 'wayTrunk', 'kind': 'bridge'}),
     ('pillarBroken', 1.8, 1.8, {'land': 'wayPillar', 'kind': 'broken'}), ('pillarDrums', 9.0, 2.4, {'land': 'wayPillar', 'kind': 'drums'}), ('pillarBaseGiant', 5.0, 5.0, {'land': 'wayPillar', 'kind': 'base'}),
     ('statueFallen', 4.6, 1.8, {'land': 'wayStatue', 'kind': 'fallen'}), ('statueHalfSunk', 2.2, 2.0, {'land': 'wayStatue', 'kind': 'sunk'}), ('statueFeet', 2.4, 2.0, {'land': 'wayStatue', 'kind': 'feet'}),
     ('smithyFront', 6.4, 4.8, {'land': 'waySmithy'}),
-    ('wreckBow', 6.4, 4.0, {'land': 'wayHull', 'kind': 'bow'}), ('wreckStern', 7.4, 4.2, {'land': 'wayHull', 'kind': 'stern'}), ('wreckRibs', 7.0, 3.6, {'land': 'wayHull', 'kind': 'ribs'}),
+    ('wreckBow', 6.4, 4.0, {'land': 'wayHull', 'kind': 'bow'}), ('wreckStern', 7.4, 4.2, {'land': 'wayHull', 'kind': 'stern'}), ('wreckRibs', 7.0, 3.8, {'land': 'wayHull', 'kind': 'ribs'}),
 ]
 _OPEN = ()  # nobody bumps into it
 # name, its recipe, w, d, what stops one
@@ -1061,7 +1059,7 @@ _SMALL = [
     ('gatePostStump', gate_post_stump, 1.1, 1.1, [((-0.5, -0.5, 0), (0.5, 0.5, 0.3)), ((-0.4, -0.4, 0.3), (0.4, 0.4, 1.8))]),
     ('bladeRackRusted', blade_rack, 2.3, 1.2, [((-1.08, -0.15, 0), (1.08, 0.1, 1.45))]), ('bladesInGround', blades_ground, 2.4, 1.8, _OPEN),
     ('driftwoodA', driftwood_a, 2.9, 1.2, [((-1.25, -0.14, 0), (0.6, 0.2, 0.25))]), ('driftwoodB', driftwood_b, 1.7, 0.9, _OPEN), ('tideLine', tide_line, 5.2, 1.4, _OPEN),
-    ('weedRock', weed_rock, 1.7, 1.5, [((-0.55, -0.45, 0), (0.55, 0.45, 0.55))]), ('weedLine', weed_line, 3.5, 0.7, [((-1.66, -0.06, 0), (-1.54, 0.06, 1.6)), ((1.54, -0.06, 0), (1.66, 0.06, 1.6))]),
+    ('weedLine', weed_line, 3.5, 0.7, [((-1.66, -0.06, 0), (-1.54, 0.06, 1.6)), ((1.54, -0.06, 0), (1.66, 0.06, 1.6))]),
     ('tidePool', tide_pool, 3.9, 3.3, _OPEN),
     ('rootRingA', root_ring_a, 3.6, 3.6, _OPEN), ('rootRingB', root_ring_b, 5.4, 5.4, _OPEN), ('vineHangA', vine_a, 2.8, 0.7, _OPEN), ('vineHangB', vine_b, 1.5, 0.7, _OPEN),
     ('snowDriftA', drift_a, 5.0, 1.8, _OPEN), ('snowDriftB', drift_b, 3.0, 1.2, _OPEN), ('snowDriftCorner', drift_corner, 2.6, 2.6, _OPEN),

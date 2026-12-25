@@ -20,11 +20,11 @@ def worn(hexcol):
 DAMP, STAIN, BLEACHED, EARTH = '#cfc8b4', '#8f8a76', '#efe6d0', '#b39268'
 kits.WALLS.update(damp=lambda: worn(DAMP), bleached=lambda: worn(BLEACHED))
 HOUSES = [
-    ('res', 'wtDampHouse', 8.4, 9.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a4136'}, 'wear': 'damp'}),
-    ('res', 'wtDampCottage', 9.4, 5.8, 1, 0, {'roof': 'gable', 'porch': True, 'style': {'wall': 'damp', 'tile': '#3d434b', 'frame': '#4a4136'}, 'wear': 'damp'}),
-    ('shop', 'wtDampShop', 6.0, 11.0, 1, 1, {'roof': None, 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a4136'}, 'wear': 'damp'}),
-    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a7a64'}, 'wear': 'sun'}),
-    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a7a64'}, 'wear': 'sun'}),
+    ('res', 'wtDampHouse', 8.4, 9.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+    ('res', 'wtDampCottage', 9.4, 5.8, 1, 0, {'roof': 'gable', 'porch': True, 'style': {'wall': 'damp', 'tile': '#3d434b', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+    ('shop', 'wtDampShop', 6.0, 11.0, 1, 1, {'roof': None, 'style': {'wall': 'damp', 'tile': '#45484a', 'frame': '#4a2f22'}, 'wear': 'damp'}),
+    ('res', 'wtBleachedHouse', 10.0, 6.0, 1, 1, {'roof': 'hip', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
+    ('res', 'wtBleachedCottage', 7.0, 5.0, 1, 1, {'roof': 'gable', 'style': {'wall': 'bleached', 'tile': '#8a7f6e', 'frame': '#8a6238'}, 'wear': 'sun'}),
 ]
 
 
