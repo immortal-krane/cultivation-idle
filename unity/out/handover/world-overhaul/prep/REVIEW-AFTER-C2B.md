@@ -10,6 +10,8 @@ By `cleanup-1-4`, by reading. Nothing was compiled, run or seen by me. All five 
 | `mount-driven-off` | **cleared**; its last hole is mended in `mount-clear-of-things` (1 below) |
 | `planted-swords` | **cleared** |
 
+**`doors-check-guard`** (a check only, from lands-13-16): the cause it names is right, but **turning alone is not enough on open ground**. The camera hangs 6.5 m behind the player and they stand 3.2 m before the guard, so he is then 3.3 m before the lens and still in the picture. It passed in the try most likely because something behind him holds the camera close. Asked for: set down about 5.5 m before him with the camera at 2.5 m, and its distance put back afterwards.
+
 ## To mend (all four done in `25b4c831`)
 **`mount-clear-of-things`**
 1. `Rig.cs`, both places: where `Park` finds nothing, the old fallback sets the mount down without ending the walk of getting off, so there it still slides back to where they got off. `mount.ReturnTo(side, ...)` instead of `SetPositionAndRotation` ends it.
