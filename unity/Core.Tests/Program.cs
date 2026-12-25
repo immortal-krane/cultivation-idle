@@ -45,6 +45,7 @@ static class Program
 
         HandTests.Run(Check); // the small games of a course done by hand
         PeopleTests.Run(Check, args.Length > 1 ? args[1] : null); // the townspeople's days, posts and ways; with the kit's kit.json every room in it too
+        UpperTests.Run(Check, args.Length > 1 ? args[1] : null); // what stands on the upper floors, in every room of the kit
         GroundTests.Run(Check, shared); // the ground dug for the new places, their steps, and the barrow that moves
 
         foreach (var v in Read(vectors, "numbers.json").Items)

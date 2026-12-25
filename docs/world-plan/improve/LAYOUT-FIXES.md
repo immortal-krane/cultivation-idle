@@ -127,6 +127,25 @@ Ready to paste (positions from the shipped layout, not seen):
 
 **Order 13. The ten lasting changes.** The rows are in `LASTING.md`, "What the client can do now".
 
+**Order 14. Water to swim in, tides, flags and heavy ways** (client: `School.Waters.cs`, `Errand.Slips.cs`, sums in `Core/Bargain.cs`). Same rules; `waters` belongs in the list of keys in order 11.
+
+```jsonc
+"waters": [
+  { "at": [..], "r": 40, "swim": true },                                       // one may swim in the water that is there, inside this circle and nowhere else
+  { "at": [..], "r": 45, "low": -0.3, "up": 0.6, "high": [5, 17], "swim": false }, // a tide: metres against the water (or the dry ground) at `at` now; high water at these hours, low half way between
+  { "at": [..], "r": 12, "low": -0.1, "up": 0.8, "after": "sluice" }           // no hours: it fills once the change has come true, 12 cm a second
+],
+"marks": { "step600": { ..., "heavy": 0.6, "flag": true } }                    // `heavy` 0 to 1: the strength it has taken by then; `flag`: on a course by marks, whoever slips is set down here again, twice
+```
+
+The outer quarter of a tide's circle slopes away, so `r` wants to be a third more than what is to be covered. Keep `up` under 1.1 where one must still wade. A course by time needs no `flag`: all its marks are.
+
+Ready to paste (positions from the shipped layout, depth and hours not seen):
+- `leviathanCoast:standingWater`: `"waters": [ { "at": [10775, 2110], "r": 40, "swim": true } ]`, for "Swim out with a brush". All its posts lie on **one spot** in the layout (`post1` to `post12` at 10771, 2119): they want to go out in a row, each deeper than the last.
+- `leviathanCoast:townSaltgrass`: `"waters": [ { "at": [10403, 1525], "r": 60, "low": -0.3, "up": 0.5, "high": [6, 18] } ]`. Its stakes task may be asked for from 6 to 17: above 0.75 m a mark might count as gone under.
+- `southernWilds:oysterRacks`: `"waters": [ { "at": [8545, -3420], "r": 45, "low": -0.3, "up": 0.6, "high": [0, 12] } ]`. Its stake says twice a day and gives no hours; these leave the racks dry at six in the morning and in the evening.
+- `frostpeak:nineHundredthStep`: `"heavy"` 0.1 at `step100`, 0.1 more at each, 0.9 at `step900`. No `flag`: the words want it done in one.
+
 ## 3. How the ways are found, and what counts as found
 
 The whole land is walked from all of its roads at once, 4 m at a time, then the way a metre at a time. Where the ground is steeper than one can walk, flights are laid with a landing at every turn:

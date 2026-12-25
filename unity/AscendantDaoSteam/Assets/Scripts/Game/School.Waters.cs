@@ -1,0 +1,67 @@
+// The waters a place has of its own ("waters" in its plan): where one may swim, and what rises and falls. The land's rivers and its sea are
+// built and stand still; this is one more sheet of water that lies at its place, comes up out of them or out of the ground at the hours the
+// words speak of, and goes down again so slowly that one sees it only by where the stones have gone. It counts for whoever wades like any
+// other water (Waters.cs). Where the plan says "swim", it carries them once it is over their chest (Walker.cs); nobody can dive.
+//
+// Compiled, and its sums tested, outside Unity; not seen there yet (docs/world-plan/improve/CLIENT.md).
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed partial class School
+    {
+        /// <summary>`low` and `up`: how far under or over the water or the ground of that spot it stands at its least and its most. Both nothing: only a place to swim in the water that is there.</summary>
+        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known; public Waters.Sheet sheet; public Transform go; }
+
+        static void Pools(Place p, JsonValue v)
+        {
+            if (!v.Has("waters")) return; foreach (var j in v["waters"].Items)
+            {
+                var w = new Pool { when = WhenOf(j), at = EN(j["at"]), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f;
+                if (j.Has("high")) { var all = j["high"].Items; w.high = new float[all.Count]; for (int i = 0; i < all.Count; i++) w.high[i] = (float)all[i].Number; } p.pools.Add(w);
+            }
+        }
+
+        static Pool pool; // the one to swim in that they are at, or null
+        /// <summary>Whether one may swim there. Nothing is looked for: only the water they are at is asked.</summary>
+        internal static bool Swims(Vector3 at) { return pool != null && Underground.Now == null && Flat(pool.at, at) < pool.r; }
+
+        static void Dry(Pool w) { if (w.sheet != null) Waters.Sheets.Remove(w.sheet); w.sheet = null; if (w.go != null) Destroy(w.go.gameObject); w.go = null; }
+        void Dry() { pool = null; foreach (var p in places) foreach (var w in p.pools) Dry(w); }
+
+        void Wet(Vector3 you, float h)
+        {
+            pool = null; if (Underground.Now != null) return; float dt = Time.deltaTime;
+            for (int i = 0; i < places.Count; i++) for (int k = 0; k < places[i].pools.Count; k++)
+                {
+                    var p = places[i]; var w = p.pools[k]; float d = Flat(w.at, you); if (!p.awake || d > w.r + 170f) { if (w.sheet != null) Dry(w); continue; }
+                    if (w.swim && d < w.r + 3f) pool = w; if (!w.moves) continue;
+                    if (!w.known) { if (Time.time < w.tried) continue; w.tried = Time.time + 0.7f; Vector3 on; bool hot; if (!Level(w.at, 0f, out on)) continue; float has = Waters.Over(on, out hot); if (hot) continue; w.at.y = Mathf.Max(has, on.y); w.known = true; w.now = float.NaN; }
+                    float want = w.when.Now(p, h) ? Tide.Level(h, w.high, w.low, w.up) : w.low; w.now = float.IsNaN(w.now) || Mathf.Abs(want - w.now) > 3f ? want : Mathf.MoveTowards(w.now, want, 0.12f * dt); // a sluice that is opened is seen to fill
+                    if (w.now <= 0.03f) { if (w.sheet != null) Dry(w); continue; } // it lies under what is there already
+                    if (w.sheet == null) { w.sheet = new Waters.Sheet { at = w.at, r = w.r }; Waters.Sheets.Add(w.sheet); w.go = Pooled(); }
+                    w.sheet.level = w.at.y + w.now; w.sheet.drop = w.now + 0.12f; if (w.go != null) { w.go.position = new Vector3(w.at.x, w.sheet.level, w.at.z); w.go.localScale = new Vector3(w.r, w.sheet.drop, w.r); }
+                }
+        }
+
+        static Mesh round; static Material wetness;
+        /// <summary>The sheet: a disc of one metre, level to near its edge and a metre lower there, drawn as all the land's water is.</summary>
+        static Transform Pooled()
+        {
+            if (wetness == null) { var s = Shader.Find("AscendantDao/Water"); if (s == null) return null; wetness = new Material(s) { name = "Water of a place" }; }
+            if (round == null)
+            {
+                const int Rings = 5, Round = 48; float[] far = { 0.24f, 0.48f, Tide.Flat, 0.86f, 1f }; var v = new Vector3[1 + Rings * Round]; var up = new Vector3[v.Length]; var t = new int[Round * 3 + (Rings - 1) * Round * 6]; int n = 0; up[0] = Vector3.up;
+                for (int k = 0; k < Rings; k++) for (int i = 0; i < Round; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / Round; int at = 1 + k * Round + i, next = 1 + k * Round + (i + 1) % Round; v[at] = new Vector3(Mathf.Sin(a) * far[k], Tide.Edge(far[k]) - 1f, Mathf.Cos(a) * far[k]); up[at] = Vector3.up;
+                        if (k == 0) { t[n++] = 0; t[n++] = at; t[n++] = next; } else { t[n++] = at - Round; t[n++] = at; t[n++] = next; t[n++] = at - Round; t[n++] = next; t[n++] = next - Round; } // seen from above
+                    }
+                round = new Mesh { name = "Water of a place", vertices = v, normals = up, uv = new Vector2[v.Length], triangles = t }; round.RecalculateBounds();
+            }
+            var go = new GameObject("Water that rises"); go.AddComponent<MeshFilter>().sharedMesh = round; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = wetness; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; return go.transform;
+        }
+    }
+}

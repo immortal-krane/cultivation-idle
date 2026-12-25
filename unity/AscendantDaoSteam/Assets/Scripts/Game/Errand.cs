@@ -50,7 +50,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (rig == null) { rig = keeper.rig; walker = rig.walker; hud = keeper.Hud; }
+            if (rig == null) { rig = keeper.rig; walker = rig.walker; hud = keeper.Hud; } walker.burden = Burdened(walker.transform.position);
             if (!keeper.Living || !Engine.Hands) { if (id.Length > 0) Take(null); Quiet(); Written(); Rings(); return; }
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + (id.Length > 0 ? 0.7f : 2f); Engine.InHand(Take); }
             if (id.Length == 0) { Quiet(); Written(); Rings(); return; }

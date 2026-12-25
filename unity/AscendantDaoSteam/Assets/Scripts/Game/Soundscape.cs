@@ -157,7 +157,7 @@ namespace AscendantDao.Game
 
         void Step(Walker w, float loud, float pitch)
         {
-            bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
+            if (w.burden < 0.99f && w.riding == null) { loud *= 1f + 0.8f * (1f - w.burden); pitch *= 1f - 0.3f * (1f - w.burden); } bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
             if (deep > 0.06f && !hot && SoundBook.Play("act.wade", loud * 2f * Mathf.Lerp(0.6f, 1f, deep / 0.6f), pitch)) return;
             Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
         }

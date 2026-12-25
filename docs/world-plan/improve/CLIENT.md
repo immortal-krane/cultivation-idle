@@ -38,6 +38,12 @@ Left out: beds, animals and orders in ordinary houses. All inns of a town are on
 | A boat with no oars | `Rides.cs` | `kind: "boat"`: one sits in it and it goes, from bank to bank. |
 | Things that are gone, moved or mended | `Changed.cs` | `not:x`, `a+b`, and seven small shapes made in code. A patch of roof finds its roof. |
 | Who somebody is | `Folk.cs`, `Household.cs` | "The doctor" over the talk in a house that has become something else. |
+| Customers | `Crowd.Stall.cs`, `Core/Bargain.cs` | People of the street who stop at a market stall now ask the price. The keeper answers, and they pay, walk off, or are called back. No body is added. **No stall in the game belongs to the player**, so there is none to serve at. |
+| Flags as checkpoints | `Errand.Slips.cs` | On a course by time, whoever falls, strays or stands too long is set down at the last flag, up to three times, and the clock goes on. On a course by marks only where a mark has `flag`, and twice. |
+| Swimming | `School.Waters.cs`, `Walker.cs` | Only inside a place's `waters` with `swim`: past chest depth the water carries them, at about half their pace, the sword put away. Upright, with the walking movement: there is no stroke, and no diving. Nowhere else has the depth one can wade to changed. |
+| Tides | `School.Waters.cs`, `Waters.cs` | A sheet of water of its own rises and falls at a place by the hour, or fills once a change has come true. It counts for wading, boats and lamps. The sea itself stands still. |
+| Heavy steps | `Errand.Slips.cs`, `Core/Bargain.cs` | A stone, sack or crate leaves 72 percent of one's pace, a basket or jar 86, and the steps sound heavier. Never against the clock, in the saddle or in a fight. A mark's `heavy` makes the way to it slower and slower. |
+| Beside whom they belong to, secret landings | `School.Inside.cs`, `OwnBoat.cs` | In an inside, whoever has no spot of their own stands 1.2 m from the one named by `by`. A landing with `hidden` is offered only once one has been there. |
 | The compass, the map | `Compass.cs`, `MapScreen.Places.cs` | Above and below; a moving place is marked at today's stop. The filters stand in one to three lines and never run off the sheet. |
 | Pages that open and change | `Folk.cs`, `Hud.cs` | Presses in the first 0.35 s of a page count for nothing, and the light stays on the button it was on. An answer that comes after the page was left opens none. Tab closes "What is yours". |
 | When the engine fails | `EngineHost.cs`, `Folk.cs` | "That could not be done just now." The page stays open, the engine's clock goes on, each fault is in the log once. |
@@ -98,7 +104,7 @@ All of these are optional and go in a place's `run` (`shared/world/spots/<land>.
 }
 ```
 
-`eyes`, `beasts`, `gather`, `gives`, `drifts`, `sky` and the boat have their form in `LAYOUT-FIXES.md`, orders 11 and 12.
+`eyes`, `beasts`, `gather`, `gives`, `drifts`, `sky` and the boat have their form in `LAYOUT-FIXES.md`, orders 11 and 12; `waters`, `flag` and `heavy` in order 14.
 
 Marks of a course: `ring: true` for one to go through (`up` over 2.5 m: to fly through), `up` for the top of a post, `wrong: "<word>"` for what must not be touched.
 
@@ -135,7 +141,13 @@ A moving place's houses stand where they were built: what moves with it is what 
 17. The doctor's house: "The doctor" over the talk, from the person and from the table. The right one, with two at work in one room?
 18. The compass on a mountain: a mark straight above says ", above", and it is not taken off until one is up there.
 19. Text at 160 percent: the map's filters, with the card open and without.
-20. Frame times in a town with a kept animal and with a course in hand. A course looks for its mark 16 times a second, everything else here twice.
+20. Frame times in a town with a kept animal and with a course in hand. A course looks for its mark 16 times a second, most of the rest here twice a second or less.
+21. A market street by day, for five minutes: does somebody stop, ask, get an answer and go? Do they face the table and the keeper them? Does one who is called back turn round without a jerk?
+22. `ghostlightFens:reedWalkersLine.run`: go into the water after the third flag. One should stand at the third flag, the clock still running. The fourth time in one run it is over.
+23. Once the layout has `waters`: wade out until one is lifted, swim round, come ashore. Head and shoulders out, no bobbing between standing and swimming, no way out past the edge of the circle. Does the walking movement look tolerable under water, or does it want a clip?
+24. A tide at its edge: does the slope go under the land without a hard line, and does the new water flicker against the old? Stand in it while it rises.
+25. Carry the sack or the stone of any task: slower, but not tiresome?
+26. The Cold Row and the street behind the gate: whoever is `by` somebody stands beside them, not in a wall and not in each other.
 
 ## The tour
 
@@ -154,7 +166,9 @@ if (mode == "places") { yield return gameObject.AddComponent<PlacesTour>().Run(k
 
 - There is no separate room in an inn: the bed that is theirs is one of the beds in the house, and other guests still sleep in the others.
 - If a town has several inns, each keeps a bed for them.
-- What the records still leave to the client and nobody has written, by what the player would get from it: water that rises and falls (six places); swimming under water; riding outside a course; customers at one's own stall; the heavy steps of the Nine Hundredth Step;
-  walls that stop somebody; a run taken up again at the last flag (Reed Walkers' Line); reflections (the Other Lampwick, the Last Cool Well); lights that lean at the Moon Tower; canes that stand still while the rest sway. Each is a piece of work of its own.
-- Boats that go out, lamps that float off, devils, stakes and storms are written, and show only where the layout names them.
+- What the records still leave to the client and nobody has written, by what the player would get from it: swimming under water; walls that stop somebody; reflections (the Other Lampwick, the Last Cool Well); lights that lean at the Moon Tower; canes that stand still while the rest sway. Each is a piece of work of its own.
+- Boats that go out, lamps that float off, devils, stakes, storms, tides, water to swim in and the heavy steps of the Nine Hundredth Step are written, and show only where the layout names them.
+- Tides and swimming are for the open air. The caverns with water in them (the Tide-Lock Tomb, the Third-Tide Cave, the street behind the gate) are as they were.
+- One's own mount can be ridden everywhere outside already. A horse that belongs to a place cannot: there is no body for a horse.
+- What was measured of the cost: the sums asked each frame allocate nothing (`WatchTests.Free`, a hundred thousand rounds). The rest was read, not measured: no search of the scene while playing, nothing built each frame, waters and posts and drifting things gone or asleep past 90 to 260 m.
 - Words that spoil a task and that no body has a way for ("enough", "yellow", "lit", "nice") are told only where the layout lays something with that `wrong` word. Without it the task cannot be spoilt that way.

@@ -37,7 +37,7 @@ namespace AscendantDao.Game
         {
             if (p.want == p.stop) return false; foreach (var q in p.people) if (q.body != null) return true; foreach (var w in p.wilds) if (w.go != null) { Gone(w); w.now = null; } Clear(p);
             p.stop = p.want; if (p.text == null) return false;
-            p.people.Clear(); p.things.Clear(); p.rooms.Clear(); p.marks.Clear(); p.rides.Clear(); p.outs.Clear(); p.wilds.Clear(); p.posts.Clear(); p.drifts.Clear(); p.skies.Clear();
+            p.people.Clear(); p.things.Clear(); p.rooms.Clear(); p.marks.Clear(); p.rides.Clear(); p.outs.Clear(); p.wilds.Clear(); p.posts.Clear(); p.drifts.Clear(); p.skies.Clear(); foreach (var w in p.pools) Dry(w); p.pools.Clear();
             try { Read(p, JsonValue.Parse(p.text)); Shift(p); } catch (System.Exception e) { Debug.LogError("[School] " + p.name + " cannot be set up at " + p.stop + ": " + e.Message); }
             Tell(p); return false;
         }

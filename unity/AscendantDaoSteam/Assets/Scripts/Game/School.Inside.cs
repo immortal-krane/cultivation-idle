@@ -24,11 +24,33 @@ namespace AscendantDao.Game
         static bool Spot(string name, out Vector3 at, out float yaw, out string act)
         {
             at = Vector3.zero; yaw = 0f; act = "stand"; var u = Underground.Now; if (u == null || u.Plan == null) return false;
-            int k = u.Plan.Named(name); if (k < 0) { if (missed.Add(u.place + "." + name)) Debug.LogWarning("[School] the inside of " + u.place + " has no spot called " + name); k = u.Plan.Any(name); if (k < 0) return false; }
+            int k = u.Plan.Named(name); if (k < 0 && Beside(u, name, out at, out yaw)) return true; if (k < 0) { if (missed.Add(u.place + "." + name)) Debug.LogWarning("[School] the inside of " + u.place + " has no spot called " + name); k = u.Plan.Any(name); if (k < 0) return false; }
             var q = u.Plan.places[k]; var f = u.Plan.transform; at = f.TransformPoint(q.at); act = q.act;
             var d = f.TransformDirection(Vector3.Scale(q.facing, new Vector3(Mathf.Sign(f.lossyScale.x), 1, 1))); yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; // a mirrored mouth has a mirrored inside
             RaycastHit h; if (act != "sit" && act != "sleep" && Physics.Raycast(at + Vector3.up * 0.9f, Vector3.down, out h, 2.2f, Solid, QueryTriggerInteraction.Ignore)) at.y = h.point.y;
             return true;
+        }
+
+        // Whoever or whatever has no spot of its own in there, and belongs to somebody or something that has ("by" in the plan): beside them. Found once for each visit.
+        sealed class Side { public Vector3 at; public float yaw; public bool any; }
+        static readonly Dictionary<string, Side> sides = new Dictionary<string, Side>(); static Underground sidesOf;
+        static bool Beside(Underground u, string name, out Vector3 at, out float yaw)
+        {
+            if (sidesOf != u) { sides.Clear(); sidesOf = u; } Side s; if (!sides.TryGetValue(name, out s)) sides[name] = s = Sought(u, name); at = s.at; yaw = s.yaw; return s.any;
+        }
+        static Side Sought(Underground u, string name)
+        {
+            var s = new Side(); Place p = null; if (Here != null) foreach (var x in Here.places) if (x.name == u.place) p = x; string to; if (p == null || !p.by.TryGetValue(name, out to)) return s;
+            to = AscendantDao.Game.RoomSide.Root(to, n => { string b; return p.by.TryGetValue(n, out b) ? b : ""; }, n => u.Plan.Named(n) >= 0); if (to.Length == 0) return s;
+            Vector3 mid; string act; if (!Spot(to, out mid, out s.yaw, out act)) return s; s.any = true; s.at = mid; int from = 0; foreach (char c in name) from = (from * 31 + c) & 0xffff; RaycastHit h;
+            for (int i = 0; i < 8; i++)
+            {
+                var way = Quaternion.Euler(0f, s.yaw + ((from + i) % 8) * 45f, 0f) * Vector3.forward; var q = mid + way * 1.2f;
+                if (Physics.SphereCast(mid + Vector3.up * 0.9f, 0.2f, way, out h, 1.4f, Solid, QueryTriggerInteraction.Ignore) || !Physics.Raycast(q + Vector3.up * 0.9f, Vector3.down, out h, 1.6f, Solid, QueryTriggerInteraction.Ignore) || h.normal.y < 0.7f) continue;
+                bool free = true; foreach (var o in u.Plan.places) if (o.kind != "crowd" && Flat(u.Plan.transform.TransformPoint(o.at), q) < 0.7f) free = false; foreach (var o in sides.Values) if (o.any && Flat(o.at, q) < 0.7f) free = false; if (!free) continue;
+                s.at = h.point; return s;
+            }
+            return s; // no room beside them: with them
         }
 
         /// <summary>Somebody whose hours are spent in there: there while the cultivator is, and gone behind the curtain with them.</summary>

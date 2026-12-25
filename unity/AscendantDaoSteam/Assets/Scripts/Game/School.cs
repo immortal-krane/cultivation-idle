@@ -38,7 +38,7 @@ namespace AscendantDao.Game
         /// the ground the top of it is. At the new places also: `ring`, a hoop to go through; `wrong`, the word for having taken this one, which is none of the
         /// right ones; `zone`, wrong as soon as it is come to; `wait`, the hour one can sleep or sit until here, or -1, and `waits` until when it can be done then.
         /// </summary>
-        public sealed class Mark { public string id; public Vector3 at; public float reach, leave, up, wait = -1f, waits = -1f, yaw = float.NaN; public string wrong = ""; public bool ring, zone; internal bool finds, floor, within; internal float tried; /* the new place whose inside it is in (School.Inside.cs), or "" */ internal string inside = ""; }
+        public sealed class Mark { public string id; public Vector3 at; public float reach, leave, up, wait = -1f, waits = -1f, yaw = float.NaN; public string wrong = ""; public bool ring, zone; /* one that fell is set down here again */ public bool flag; /* how much of one's strength the way to here takes, 0 to 1 */ public float heavy; internal bool finds, floor, within; internal float tried; /* the new place whose inside it is in (School.Inside.cs), or "" */ internal string inside = ""; }
 
         /// <summary>One place with people of its own.</summary>
         public sealed class Place
@@ -50,7 +50,7 @@ namespace AscendantDao.Game
             /// <summary>Where one finds oneself after being seen or going astray there, by the word for it ("" for any); empty: where one stands.</summary>
             internal readonly Dictionary<string, Vector3> outs = new Dictionary<string, Vector3>();
             internal string run; internal bool awake; internal JsonValue told; internal readonly HashSet<string> there = new HashSet<string>(), gone = new HashSet<string>();
-            internal readonly List<One> people = new List<One>(); internal readonly List<Thing> things = new List<Thing>(); internal readonly List<Room> rooms = new List<Room>(); internal readonly List<Wild> wilds = new List<Wild>(); internal readonly List<Post> posts = new List<Post>(); internal readonly List<Drift> drifts = new List<Drift>(); internal readonly List<Own> skies = new List<Own>();
+            internal readonly List<One> people = new List<One>(); internal readonly List<Thing> things = new List<Thing>(); internal readonly List<Room> rooms = new List<Room>(); internal readonly List<Wild> wilds = new List<Wild>(); internal readonly List<Post> posts = new List<Post>(); internal readonly List<Drift> drifts = new List<Drift>(); internal readonly List<Own> skies = new List<Own>(); internal readonly List<Pool> pools = new List<Pool>(); /* by whom or what somebody, something or a mark of it stands */ internal readonly Dictionary<string, string> by = new Dictionary<string, string>();
             internal readonly Dictionary<string, Mark> marks = new Dictionary<string, Mark>(); internal readonly List<Ride> rides = new List<Ride>();
             /// <summary>Of a place that moves (School.Roams.cs): which stop it is set up at, which it should be at, and what its plan has of them.</summary>
             internal string stop = "", want = "", text; internal Vector3 pivot, laidMiddle, laidAt; internal readonly Dictionary<string, Stop> stops = new Dictionary<string, Stop>(); internal readonly List<Rig.Footing> ways = new List<Rig.Footing>();
@@ -117,6 +117,7 @@ namespace AscendantDao.Game
         static void Read(Place p, JsonValue v)
         {
             if (p.kind == "school") { p.name = Hunts.S(v, "school"); p.task = Hunts.S(v, "land") + ":" + p.name + "."; }
+            foreach (string what in ByName) if (v.Has(what)) foreach (string k in v[what].Keys) { string b = Hunts.S(v[what][k], "by"); if (b.Length > 0) p.by[k] = b; } if (v.Has("people")) foreach (var j in v["people"].Items) { string b = Hunts.S(j, "by"), who = Hunts.S(j, "id"); if (b.Length > 0 && who.Length > 0) p.by[who] = b; }
             if (v.Has("rooms")) foreach (string k in v["rooms"].Keys) { var r = v["rooms"][k]; p.rooms.Add(new Room { id = k, of = p, at = EN(r.IsArray ? r : r["at"]) }); }
             if (v.Has("people")) foreach (var j in v["people"].Items)
             {
@@ -133,12 +134,14 @@ namespace AscendantDao.Game
             if (v.Has("marks")) foreach (string k in v["marks"].Keys)
             {
                 var j = v["marks"][k];
-                p.marks[k] = new Mark { id = k, inside = Whole(p, Hunts.S(j, "inside")), at = j.Has("at") ? EN(j["at"]) : p.middle, reach = F(j, "reach", p.Spot ? 2f : 0f), leave = Hunts.F(j, "leave"), up = Hunts.F(j, "up"), finds = j.Has("find"), floor = p.Spot, ring = Hunts.B(j, "ring"), zone = Hunts.B(j, "zone"), wrong = Hunts.S(j, "wrong"), wait = F(j, "wait", -1f), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN };
+                p.marks[k] = new Mark { id = k, inside = Whole(p, Hunts.S(j, "inside")), at = j.Has("at") ? EN(j["at"]) : p.middle, reach = F(j, "reach", p.Spot ? 2f : 0f), leave = Hunts.F(j, "leave"), up = Hunts.F(j, "up"), finds = j.Has("find"), floor = p.Spot, ring = Hunts.B(j, "ring"), zone = Hunts.B(j, "zone"), wrong = Hunts.S(j, "wrong"), flag = Hunts.B(j, "flag"), heavy = Hunts.F(j, "heavy"), wait = F(j, "wait", -1f), yaw = j.Has("facing") ? Hunts.F(j, "facing") + 180f : float.NaN };
             }
             if (v.Has("rides")) foreach (var j in v["rides"].Items) p.rides.Add(Ride.Of(j, p));
             if (v.Has("out")) { var o = v["out"]; if (o.IsArray) p.outs[""] = EN(o); else foreach (string k in o.Keys) p.outs[k] = EN(o[k]); }
-            if (p.Spot) { Creatures(p, v); Adrift(p, v); } float wide; if (!p.Spot) p.middle = Middle(v, out wide);
+            if (p.Spot) { Creatures(p, v); Adrift(p, v); Pools(p, v); } float wide; if (!p.Spot) p.middle = Middle(v, out wide);
         }
+
+        static readonly string[] ByName = { "marks", "things" }; // a thing's word is the later one, where a mark has its name
 
         static Turn TurnOf(JsonValue d)
         {
@@ -182,7 +185,7 @@ namespace AscendantDao.Game
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; }
             var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
-            if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); land = id; if (id.Length > 0) places = Of(here); }
+            if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }
             if (places.Count == 0 || Folk.Here == null) return;
             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
             for (int i = 0; i < places.Count; i++)
@@ -193,7 +196,7 @@ namespace AscendantDao.Game
                 if (place.wilds.Count > 0) any |= Wilds(place, you, h, !near); if (place.posts.Count + place.drifts.Count > 0) Adrift(place, you, h, !near);
                 place.awake = near || any;
             }
-            Skies(you, h); Eyes(you); Arrivals(you);
+            Skies(you, h); Wet(you, h); Eyes(you); Arrivals(you);
         }
 
         void Live(Place place, One p, Vector3 you, float h, bool far)

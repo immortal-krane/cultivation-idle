@@ -44,7 +44,7 @@ namespace AscendantDao.Game
         bool taking;
 
         /// <summary>Another thing in hand: nothing of the last is remembered.</summary>
-        void Fresh() { var p = School.PlaceOf(id); spot = p != null && p.Spot ? p : null; deaf.Clear(); notYet = spoke = soaked = false; dry = 0f; bait = null; runs = stops = waded = aside = unseen = 0f; }
+        void Fresh() { var p = School.PlaceOf(id); spot = p != null && p.Spot ? p : null; deaf.Clear(); notYet = spoke = soaked = false; backs = 0; dry = 0f; bait = null; runs = stops = waded = aside = unseen = 0f; }
         /// <summary>A place is known once its land is there, which may be long after the thing was taken in hand.</summary>
         void AtLast() { var p = School.PlaceOf(id); if (p == null || !p.Spot) return; spot = p; poll = 0f; } // asked again at once: the hours of its marks go with the place
 
@@ -71,14 +71,32 @@ namespace AscendantDao.Game
         }
         /// <summary>The plan has something lying about that this word is for: then it is that, and not how they walk.</summary>
         bool Laid(string word) { if (spot != null) foreach (var m in spot.marks.Values) if (m.wrong == word) return true; return false; }
-        bool Slipped(Way_ way) { var w = Word(way); return w != null && Tell(w, true); }
+        bool Slipped(Way_ way) { var w = Word(way); return w != null && (Again(way) || Tell(w, true)); }
+
+        // A flag is a place to go on from. Against the clock whoever falls, strays or stands too long is set down at the last one they
+        // reached, and the clock goes on: that is what it costs. Three times in a run; then the word is told, and it is over as before. On a
+        // course by marks, where how far one came is all that counts, only a mark that the plan calls a flag does it, and twice.
+        int backs; bool Again(Way_ way) { return Course && !ByMarks && did > 0 && (way == Way_.Falls || way == Way_.Keeps || way == Way_.Stops) && Back(3); }
+        bool Back(int most)
+        {
+            if (backs >= most || last == null || last.at.y == 0f || taking || !Afoot || walker.frozen || Acts.Working) return false;
+            backs++; runs = stops = waded = aside = 0f; Taken(last.at, last.up); hud.Toast(course == "time" ? "Back to the last flag. The clock goes on." : "Back to the last flag."); return true;
+        }
+
+        /// <summary>What a load, or a way that grows heavier, leaves of one's pace. Not against any clock: nobody is made late by it.</summary>
+        float Burdened(Vector3 you)
+        {
+            if (id.Length == 0) return 1f; if (ByMarks && goal != null && goal.heavy + (last != null ? last.heavy : 0f) > 0f) { float from = last != null ? Flat(you, last.at) : 0f, to = Flat(you, goal.at); return Burden.On(last != null ? last.heavy : 0f, goal.heavy, from + to > 0.1f ? from / (from + to) : 0f); }
+            if (Course || ends >= 0f || NotYetTaken) return 1f; if (!ReferenceEquals(holding, weighed)) { weighed = holding; weight = Burden.Of(holding); } return weight;
+        }
+        string weighed; float weight = 1f;
 
         /// <summary>What came of a word that was told. A slip that counted begins the part again, and may set them down elsewhere.</summary>
         void After(string word, string said, bool slips)
         {
             notYet = !slips && said.StartsWith("Not yet", StringComparison.Ordinal); if (!slips || id.Length == 0) return; // a course by marks is over by it, and that is its result: they stay where they are
             if (said.Length == 0) { deaf.Add(word); return; }
-            last = null; tried = ""; stood = false; runs = stops = waded = aside = 0f; Way_ way; Vector3 to;
+            last = null; tried = ""; stood = false; backs = 0; runs = stops = waded = aside = 0f; Way_ way; Vector3 to;
             if (spot == null || !Slips.TryGetValue(word, out way) || way != Way_.Seen && way != Way_.Keeps && way != Way_.Falls) return;
             if (spot.outs.TryGetValue(word, out to) || way != Way_.Falls && spot.outs.TryGetValue("", out to)) Taken(to);
         }
@@ -87,7 +105,7 @@ namespace AscendantDao.Game
         void Slipping(Vector3 you)
         {
             if (job != null || open.Count == 0 || Telling || rig.Holding || Ferry.Sailing || Underground.Now != null && !School.Below(spot) || !walker.enabled && walker.riding == null) return;
-            float dt = Time.deltaTime; bool begun = Begun, under = Underground.Now != null; // under the ground no water of the land is over them, and no way is straight
+            if (taking) { runs = stops = waded = aside = 0f; return; } float dt = Time.deltaTime; bool begun = Begun, under = Underground.Now != null; // under the ground no water of the land is over them, and no way is straight
             if (begun && spoke) { spoke = false; if (Slipped(Way_.Speaks)) return; }
             if (!begun) { runs = stops = waded = aside = 0f; return; }
             if (Down(you, dt, under)) return; bool raised = Course ? last != null && last.up > 0.3f && goal != null && goal.up > 0.3f : last != null && last.up > 1f && goal != null && goal.up > 1f; // the posts of a course may be low
@@ -103,7 +121,7 @@ namespace AscendantDao.Game
             // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something, or reading what was said at the last.
             stops = near == null && goal != null && !Early(goal) && !(last != null && Flat(last.at, you) <= last.reach + 1f) && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
             if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return; if (ByMarks) return; // what else ends such a course was looked at above
-            bool hot; waded = !under && !(Course && (Under(last) || Under(goal))) && Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = raised && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - (Course ? 0.3f : 0.7f) && near == null;
+            bool hot; waded = !under && !((Course || School.Swims(you)) && (Under(last) || Under(goal))) && Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = raised && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - (Course ? 0.3f : 0.7f) && near == null;
             if ((waded > 0.4f || below && walker.Speed < 6f) && Slipped(Way_.Falls)) { waded = 0f; return; }
             if (last == null || School.Away(last) || School.Away(goal) || under && !(goal != null && Flat(goal.at, last.at) < 8f)) { aside = 0f; return; }
             // Where they are to stay: as far as the plan says, or a few steps when what comes next is at the same place.
@@ -135,14 +153,14 @@ namespace AscendantDao.Game
         internal bool Caught() { if (!Slipped(Way_.Seen)) return false; unseen = Time.time + 15f; return true; } // time to get out of sight before it can happen again
 
         /// <summary>Out again, past the thorn or back to the edge of the wood: a blink, and they stand where the plan has it. Whatever stops it on the way, they are given back their legs.</summary>
-        void Taken(Vector3 to) { if (!taking && Afoot && !Acts.Working && !walker.frozen) rig.StartCoroutine(Take(to)); }
-        IEnumerator Take(Vector3 to)
+        void Taken(Vector3 to, float up = 0f) { if (!taking && Afoot && !Acts.Working && !walker.frozen) rig.StartCoroutine(Take(to, up)); }
+        IEnumerator Take(Vector3 to, float up)
         {
             taking = true; var w = walker; w.frozen = true; yield return Curtain.Draw(1f, 0.35f);
             // They may have gone somewhere by the map in that time: then they stay there.
             if (!rig.Holding && w.enabled)
             {
-                Vector3 on; if (!School.About(to, 0f, out on)) { on = to; on.y = rig.streamer != null ? rig.streamer.CoarseHeight(to.x, to.z) : w.transform.position.y; }
+                Vector3 on; if (!School.About(to, up, out on)) { on = to; on.y = rig.streamer != null ? rig.streamer.CoarseHeight(to.x, to.z) : w.transform.position.y; }
                 rig.Return(new List<Rig.Footing> { new Rig.Footing { at = on + Vector3.up * 0.05f, facing = w.transform.eulerAngles.y } }); while (rig.Holding) yield return null;
             }
             w.frozen = false; taking = false; yield return Curtain.Draw(0f, 0.5f);

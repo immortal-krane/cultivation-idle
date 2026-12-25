@@ -52,6 +52,11 @@ namespace AscendantDao.Game
         [System.NonSerialized] public string pose;
         /// <summary>At work with their hands: the sword stays where it is.</summary>
         [System.NonSerialized] public bool handsFull;
+        /// <summary>What is left of their pace under what they carry or climb with, 1 for all of it (Errand.Slips.cs).</summary>
+        [System.NonSerialized] public float burden = 1f;
+        /// <summary>The water carries them. Only where a place lets one swim (School.Waters.cs); they have no stroke of their own yet and go upright, head and shoulders out.</summary>
+        public bool Swimming { get; private set; }
+        float weighs = 1f, splash;
         CharacterController body;
         Transform hand, hip;
         Transform leftBoot, rightBoot, leftToe, rightToe, visual;
@@ -188,7 +193,7 @@ namespace AscendantDao.Game
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
             body.enabled = true;
             fallSpeed = 0; falling = false; pace = 0f;
-            Flying = Landing = false;
+            Flying = Landing = Swimming = false;
         }
 
         /// <summary>
@@ -199,7 +204,7 @@ namespace AscendantDao.Game
         {
             if (Flying) { Landing = !Landing; return true; }
             if (world == null || riding != null || Underground.Now != null) return false;
-            Flying = true; Landing = false; pace = 0f;
+            Flying = true; Landing = Swimming = false; pace = 0f;
             won = hush = 0f; gather = Plain ? 0f : Drawing;
             flight = gather > 0f ? Vector3.zero : Vector3.up * Lift; // clear of the ground at once
             return true;
@@ -319,14 +324,15 @@ namespace AscendantDao.Game
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
-            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)), speed = Gathered(want);
+            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)); float rises = Swims(); weighs = steerTo.HasValue ? 1f : Mathf.MoveTowards(weighs, burden, Time.deltaTime * 1.5f); // whoever is led, as in a fight, is as fast as ever
+            if (riding == null) want *= weighs * (Swimming ? Afloat.Pace : 1f); float speed = Gathered(want);
             if (want > 0.01f) heading = move.normalized;
             if (move.sqrMagnitude > 0.0004f)
             {
                 var face = Quaternion.LookRotation(move.normalized, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, face, 1 - Mathf.Exp(-12 * Time.deltaTime));
             }
-            fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
+            if (Swimming) { fallSpeed = rises; falling = false; } else fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
             var step = heading * speed * Time.deltaTime;
             step = Within(step, 2.5f, 6f); speed *= 1f - Turned; want *= 1f - Turned; if (speed > 0f) step = Ashore(step);
             body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
@@ -342,12 +348,21 @@ namespace AscendantDao.Game
                 else if (landed && !figure.Busy) figure.Settle("JumpLand", 0.08f, 0.35f, 1.5f);
                 // At the pace that keeps a planted foot where it was put: the clips are made for these speeds (unity/tools/player-gaits.mjs) at the model's own size.
                 float pace = speed / Mathf.Max(0.1f, figure.transform.lossyScale.y);
-                if (falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
+                if (Swimming) { figure.Loop(want > 0.1f ? "Walk" : "Idle", 0.35f, want > 0.1f ? 0.55f : 1f); if (want > 0.1f && (splash -= Time.deltaTime) < 0f) { splash = 0.85f; HandSound.Play(HandSound.Of.Plop, 0.14f, 0.8f); } }
+                else if (falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
                 else if (want > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
                 else if (want > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
                 else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
             }
+        }
+
+        /// <summary>Whether the water carries them now, and how fast it lifts or lets them down. It is only asked where there is such a water by them.</summary>
+        float Swims()
+        {
+            var p = transform.position; if (riding != null || !School.Swims(p)) { Swimming = false; return 0f; }
+            bool hot; float deep = Waters.Over(p, out hot) - p.y; bool now = !hot && Afloat.Lifts(deep, Waters.Wade, Swimming); if (now && !Swimming) { splash = 0f; if (Drawn) Sheath(true); HandSound.Play(HandSound.Of.Splash, 0.35f, 0.8f); }
+            Swimming = now; return now ? Afloat.Rise(deep) : 0f;
         }
 
         /// <summary>
@@ -400,7 +415,8 @@ namespace AscendantDao.Game
             if (step.sqrMagnitude < 1e-10f) return true;
             var from = transform.position; var to = from + step.normalized * 0.45f; RaycastHit hit;
             if (Physics.Raycast(to + Vector3.up * 0.9f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) to.y = hit.point.y; else to.y -= 5f;
-            return !Waters.TooDeep(from, to, riding != null ? Waters.Ride : Waters.Wade);
+            if (!Waters.TooDeep(from, to, riding != null ? Waters.Ride : Waters.Wade)) return true;
+            if (riding != null || !School.Swims(to)) return false; Waters.Over(to, out bool hot); return !hot;
         }
 
         public float Speed { get { return body.velocity.magnitude; } }

@@ -91,7 +91,7 @@ namespace AscendantDao.Game
         }
 
         sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
-        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; public float rate = 1f, heedFrom, heed, speaks, owed; public bool glides; public Vector3 from, to; public Quaternion fromTurn, toTurn; }
+        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen, asked; public string clip; public float rate = 1f, heedFrom, heed, speaks, owed; public bool glides; /* before a stall, or behind it (Crowd.Stall.cs) */ public float deal, lasts, serves; public Bargain.Ends ends; public Live keeper; public bool paid, answers; public Transform served; public Vector3 from, to; public Quaternion fromTurn, toTurn; }
         struct Way { public int leg; public float along; public Stage stage; }
 
         readonly List<Live> live = new List<Live>();
@@ -548,6 +548,7 @@ namespace AscendantDao.Game
             if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, Time.time < l.speaks ? "Talk" : "Stand"); }
             // Whoever minds a stall or a door turns to you when you come up.
             else if ((act == Act.Keep || act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
+            else if (act == Act.Keep && l.serves > 0f && Serves(l, at, ref want)) { }
             else
             {
                 if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
@@ -641,14 +642,14 @@ namespace AscendantDao.Game
                 // so the stalls are on the side away from where they will come back.
                 var back = p.path[(p.path.Length - 1 - way[i].leg + p.path.Length) % p.path.Length];
                 float out_ = Vector3.Dot(a - back, right) > 0 ? 1f : -1f;
-                bool there = Mathf.Approximately(l.side, out_ * 0.75f);
-                l.side = Mathf.MoveTowards(l.side, out_ * 0.75f, dt * 0.8f);
-                Do(l, there ? "Wait" : "Stroll", 0.3f);
-                l.yaw = Mathf.LerpAngle(l.yaw, Mathf.Atan2(right.x * out_, right.z * out_) * Mathf.Rad2Deg, 1f - Mathf.Exp(-4f * dt));
+                bool there = Mathf.Approximately(l.side, out_ * 0.75f), stays = true; if (there && !l.asked) { l.asked = true; Asks(l, t.position + right * out_ * 0.6f); } if (l.deal > 0f) stays = Haggles(l, there);
+                l.side = Mathf.MoveTowards(l.side, stays ? out_ * 0.75f : 0f, dt * 0.8f);
+                if (l.deal <= 0f || !there) Do(l, there ? "Wait" : "Stroll", 0.3f);
+                l.yaw = Mathf.LerpAngle(l.yaw, stays ? Mathf.Atan2(right.x * out_, right.z * out_) * Mathf.Rad2Deg : YawTo(a, b, l.yaw), 1f - Mathf.Exp(-4f * dt));
                 t.SetPositionAndRotation(Place(i) + right * l.side + Vector3.down * Lift(l), Quaternion.Euler(0, l.yaw, 0));
                 return;
             }
-            l.paused = false;
+            l.paused = l.asked = false; l.deal = 0f;
             // Step aside for you; wait for somebody slower right in front.
             float aside = 0f, room = rushing ? 1.35f : 0.95f; bool held = false; // sooner and wider for one who runs
             if (near < (rushing ? 7f : 3f) && Vector3.Dot(toMe, fwd) > -0.4f)

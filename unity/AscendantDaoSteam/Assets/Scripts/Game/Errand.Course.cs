@@ -43,7 +43,7 @@ namespace AscendantDao.Game
         /// <summary>Whether they are at the height of a mark. On a course the post itself counts, and not the ground beside it.</summary>
         bool AtHeight(School.Mark m, Vector3 you)
         {
-            float over = you.y - m.at.y; if (High(m)) return Mathf.Abs(over + 0.9f) < Mathf.Max(3f, m.reach); if (Course && !m.ring && m.up > 0.3f) return over > -0.3f && over < 1.7f; return Mathf.Abs(over) < (m.floor && m.up > 1f ? 1.7f : 3f);
+            if (walker.Swimming && Under(m)) return true; float over = you.y - m.at.y; if (High(m)) return Mathf.Abs(over + 0.9f) < Mathf.Max(3f, m.reach); if (Course && !m.ring && m.up > 0.3f) return over > -0.3f && over < 1.7f; return Mathf.Abs(over) < (m.floor && m.up > 1f ? 1.7f : 3f);
         }
         /// <summary>A ring to fly through, over the ground.</summary>
         static bool High(School.Mark m) { return m != null && m.ring && m.up > 2.5f; }
@@ -69,7 +69,7 @@ namespace AscendantDao.Game
             if (word == null && raised && last.at.y != 0f && goal.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - 0.3f && near == null) word = Ends(Way_.Falls);
             float off = under ? 0f : Beside(last.at, goal.at, you); aside = off > (raised ? 5f : Mathf.Max(3f, last.reach + 1f)) ? aside + dt : 0f; if (word == null && aside > 0.5f) word = Ends(Way_.Keeps);
             stops = near == null && Flat(last.at, you) > last.reach && walker.Speed < 0.3f ? stops + dt : 0f; if (word == null && stops > 3f) word = Ends(Way_.Stops);
-            if (word == null || !Tell(word, true)) return false; aside = stops = waded = 0f; HandSound.Play(HandSound.Of.Tap, 0.5f, 0.6f); return true;
+            if (word != null && last.flag && Back(2)) return true; if (word == null || !Tell(word, true)) return false; aside = stops = waded = 0f; HandSound.Play(HandSound.Of.Tap, 0.5f, 0.6f); return true;
         }
 
         /// <summary>A post to come to on a course: a pole with a band at the top, seen from farther off than a ring on the ground.</summary>

@@ -8,7 +8,7 @@ static class WatchTests
     static Action<string, string, string> check;
     static void Is(string what, object got, object want) { check("client: " + what, Convert.ToString(got, System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(want, System.Globalization.CultureInfo.InvariantCulture)); }
 
-    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); }
+    public static void Run(Action<string, string, string> with) { check = with; Eyes(); Doors(); Several(); Filters(); Posts(); Compass(); Blows(); Voices(); Bargains(); Tides(); Swims(); Loads(); Free(); }
 
     static void Eyes()
     {
@@ -69,6 +69,63 @@ static class WatchTests
     static void Compass()
     {
         Is("the compass: the next yard up is above, the one down below, a doorstep neither", MapHeight.Side(12f) + " " + MapHeight.Side(-30f) + " " + MapHeight.Side(2f), "1 -1 0");
+    }
+
+    static void Bargains()
+    {
+        int buys = 0, leaves = 0, back = 0; bool ordered = true, lasts = true;
+        for (int i = 0; i < 300; i++)
+        {
+            float c = i / 300f; var ends = Bargain.Of(c); if (ends == Bargain.Ends.Buys) buys++; else if (ends == Bargain.Ends.Leaves) leaves++; else back++; float all = Bargain.Lasts(c, ends); lasts &= all >= 9f && all <= 19f;
+            bool looked = false, asked = false, answered = false, paid = false, turned = false, after = false;
+            for (int k = 0; k <= 200; k++)
+            {
+                var now = Bargain.At(k / 200f, ends); if (now == Bargain.Now.Looks) { looked = true; ordered &= !asked; } if (now == Bargain.Now.Asks) { asked = true; ordered &= looked; } if (now == Bargain.Now.Answered) { answered = true; ordered &= asked; after |= turned; }
+                if (now == Bargain.Now.Pays) { paid = true; ordered &= answered; } if (now == Bargain.Now.Goes) turned = true;
+            }
+            ordered &= paid == (ends != Bargain.Ends.Leaves) && after == (ends == Bargain.Ends.CalledBack) && Bargain.At(1f, ends) == Bargain.Now.Goes;
+        }
+        Is("a customer looks, asks, is answered, and pays or walks off; whoever is called back had turned to go", ordered, true); Is("it takes between nine seconds and nineteen", lasts, true);
+        Is("about a third each buy, leave, and are called back", Math.Abs(buys - 100) < 6 && Math.Abs(leaves - 100) < 6 && Math.Abs(back - 100) < 6, true);
+    }
+
+    static void Tides()
+    {
+        var high = new[] { 17f, 5f }; Is("high water at its hour", Tide.Level(5f, high, -0.4f, 0.8f), 0.8f); Is("and low water between two", Math.Round(Tide.Level(11f, high, -0.4f, 0.8f), 3), -0.4); Is("over midnight too", Math.Round(Tide.Level(23f, high, -0.4f, 0.8f), 3), -0.4);
+        float most = 0f, was = Tide.Level(0f, high, -0.4f, 0.8f); bool within = true; for (int i = 1; i <= 2400; i++) { float now = Tide.Level(i / 100f, high, -0.4f, 0.8f); most = Math.Max(most, Math.Abs(now - was)); within &= now >= -0.401f && now <= 0.801f; was = now; }
+        Is("it never leaps (" + (most * 100f).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " m an hour at most)", most < 0.005f && within, true); // an hour is a minute here: under 1 cm a second
+        Is("one high water a day is low twelve hours later", Math.Round(Tide.Level(18f, new[] { 6f }, 0f, 1f), 3), 0); Is("without hours it stands", Tide.Level(3f, null, 0f, 1f), 1);
+        Is("the sheet is level in the middle and gone at its edge", Tide.Edge(0f) == 1f && Tide.Edge(0.7f) == 1f && Tide.Edge(1f) == 0f && Tide.Edge(0.86f) > 0.4f && Tide.Edge(0.86f) < 0.6f, true);
+    }
+
+    static void Swims()
+    {
+        const float wade = 1.15f, dt = 1f / 60f; float feet = -1.2f; bool on = false; int turns = 0; float level = 0f;
+        for (int i = 0; i < 1200; i++) { bool now = Afloat.Lifts(level - feet, wade, on); if (now != on) turns++; on = now; feet += on ? Afloat.Rise(level - feet) * dt : 0f; }
+        Is("out of their depth they are lifted once, and lie still with head and shoulders out", on && turns == 1 && Math.Abs(level - feet - Afloat.Sole) < 0.02f, true);
+        feet = -4f; for (int i = 0; i < 300; i++) feet += Afloat.Rise(-feet) * dt; Is("whoever went under comes up in five seconds", Math.Abs(-feet - Afloat.Sole) < 0.02f, true);
+        Is("and stands again where it is shallow", Afloat.Lifts(0.9f, wade, true), false);
+    }
+
+    static void Loads()
+    {
+        Is("a stone weighs, a basket weighs less, a letter nothing", Burden.Of("stone") < Burden.Of("basket") && Burden.Of("eelBasket") < 1f && Burden.Of("letter") == 1f && Burden.Of("") == 1f, true);
+        Is("words that only end like a heavy one", Burden.Of("box") + " " + Burden.Of("buttonBox") + " " + Burden.Of("queenBox") + " " + Burden.Of("lantern"), "1 1 1 1");
+        Is("the stair takes more with every hundred", Burden.On(0f, 0.2f, 0f) == 1f && Burden.On(0.2f, 0.4f, 0.5f) < Burden.On(0.2f, 0.4f, 0f) && Math.Abs(Burden.On(0.8f, 1f, 1f) - 0.4f) < 0.001f, true);
+        Is("and nobody is brought to a stand by it, which would count as resting", 2.4f * Burden.On(1f, 1f, 1f) > 0.9f, true);
+    }
+
+    /// <summary>What is asked each frame leaves nothing behind for the collector.</summary>
+    static void Free()
+    {
+        var high = new[] { 5f, 17f }; var post = new Giving { bears = 1.2f, away = 4f }; float sum = 0f; long before = 0;
+        for (int round = 0; round < 2; round++)
+        {
+            before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100000; i++) { float t = i / 100000f; sum += Tide.Level(t * 24f, high, 0f, 1f) + Tide.Edge(t) + (int)Bargain.At(t, Bargain.Ends.CalledBack) + Afloat.Rise(t) + Burden.On(0f, t, t) + Watch.Far(20f, t, 0f) + Watch.Side(t, 1f, 0f); post.Step(0.01f, i % 90 < 40, false); }
+            before = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Is("a hundred thousand frames of it allocate nothing", before, 0L); Is("and come to a number", float.IsNaN(sum), false);
     }
 
     static void Blows()

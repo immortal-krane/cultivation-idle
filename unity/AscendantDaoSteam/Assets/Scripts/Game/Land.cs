@@ -22,7 +22,7 @@ namespace AscendantDao.Game
         public Spot[] spots = new Spot[0];
         public bool HasPlaces { get { return !string.IsNullOrEmpty(school) || spots.Length > 0; } }
         /// <summary>The land's own landings, for whoever has a boat of their own (OwnBoat.cs).</summary>
-        [System.Serializable] public sealed class Landing { public string id = "", name = ""; public Vector3 at; public float facing; }
+        [System.Serializable] public sealed class Landing { public string id = "", name = ""; public Vector3 at; public float facing; /* nobody is told of it before they have been there */ public bool hidden; }
         public Landing[] landings = new Landing[0];
         /// <summary>What shines by its own colour here and nowhere else (its water), for DayLight.</summary>
         public DayLight.Swatch[] swatches = new DayLight.Swatch[0];

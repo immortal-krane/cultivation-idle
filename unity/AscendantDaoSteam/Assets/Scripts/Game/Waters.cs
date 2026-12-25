@@ -1,5 +1,5 @@
 // How high the water stands over the ground of one tile, for whoever walks there (Walker.cs): they wade as deep as the chest and no
-// deeper, and never set foot on molten rock. Written by the region builder beside the water it draws.
+// deeper except where a place lets one swim (School.Waters.cs), and never set foot on molten rock. Written by the region builder beside the water it draws.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +16,9 @@ namespace AscendantDao.Game
         public bool molten;
 
         static readonly List<Waters> here = new List<Waters>();
+        /// <summary>A water that a place has of its own and that rises and falls: its middle, how far out it goes, how high it stands now, and how far it slopes away at its edge.</summary>
+        internal sealed class Sheet { public Vector3 at; public float r, level, drop; }
+        internal static readonly List<Sheet> Sheets = new List<Sheet>();
         void OnEnable() { here.Add(this); }
         void OnDisable() { here.Remove(this); }
 
@@ -39,13 +42,18 @@ namespace AscendantDao.Game
                 if (share <= 0f || sum / share < best) continue;
                 best = sum / share; molten = w.molten;
             }
+            for (int k = 0; k < Sheets.Count; k++)
+            {
+                var s = Sheets[k]; float x = p.x - s.at.x, z = p.z - s.at.z, d = x * x + z * z; if (d >= s.r * s.r) continue;
+                float y = s.level - s.drop * (1f - Tide.Edge(Mathf.Sqrt(d) / s.r)); if (y > best) { best = y; molten = false; }
+            }
             return best;
         }
 
         /// <summary>Whether a step from one place to another, both on the ground, goes in too deep. Stepping out always may.</summary>
         public static bool TooDeep(Vector3 from, Vector3 to, float most)
         {
-            if (here.Count == 0) return false;
+            if (here.Count + Sheets.Count == 0) return false;
             float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f && !(Over(from, out bool was) - from.y > -0.05f && was && deep <= Over(from, out _) - from.y + 0.002f); // whoever fell in can wade out
             return deep > most && deep > Over(from, out _) - from.y - 0.002f;
         }
