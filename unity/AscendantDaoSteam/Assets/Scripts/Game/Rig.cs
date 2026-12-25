@@ -171,7 +171,7 @@ namespace AscendantDao.Game
             if (good && beast != null)
             {
                 Vector3 side;
-                if (!mount.Beside(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
+                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
             }
             if (beast != null) beast.SetActive(true);
             capsule.enabled = true;
@@ -261,8 +261,8 @@ namespace AscendantDao.Game
             if (flew && !walker.Flying && mount != null && !mount.Ridden)
             {
                 Vector3 side;
-                if (!mount.Beside(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
-                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
+                if (!mount.Park(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
+                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
             }
             flew = walker.Flying;
             string why;

@@ -99,7 +99,7 @@ namespace AscendantDao.Game
         }
 
         sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
-        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; public float rate = 1f, heedFrom, heed; }
+        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; public float rate = 1f, heedFrom, heed; public int round; public Vector3 right; /* the side by which they go round the mount, 0 none; and which way was right a moment ago */ }
         struct Way { public int leg; public float along; public Stage stage; }
 
         readonly List<Live> live = new List<Live>();
@@ -592,18 +592,27 @@ namespace AscendantDao.Game
             return person.scale * Mathf.Lerp(lift[a], lift[(a + 1) % lift.Length], k - (int)k);
         }
 
-        /// <summary>The waiting mount in their way: round it, on the side where less of it is, or the other if a wall is there. `you`: how far ahead the cultivator is, who comes first if nearer.</summary>
-        static float RoundBeast(Vector3 at, Vector3 fwd, Vector3 right, float side, float aside, float you)
+        /// <summary>
+        /// The waiting mount in their way: round it, by the side they are on already, else by the one they turn to next, or the other if a wall is
+        /// there. The side is kept until they are past: chosen anew each moment it went to and fro when the beast stood right on their line, and
+        /// they walked through it. `line`: where their round has them now; `you`: how far ahead the cultivator is, who comes first if nearer.
+        /// </summary>
+        float RoundBeast(Live l, Vector3 at, Vector3 line, Vector3 fwd, Vector3 right, float aside, float you)
         {
+            int was = l.round; bool corner = Vector3.Dot(l.right, right) < 0.7f; l.round = 0; l.right = right;
             var beast = Mount.Here; if (beast == null || beast.Ridden) return aside;
             var d = beast.transform.position - at; if (Mathf.Abs(d.y) > 1.5f || d.sqrMagnitude > 36f) return aside;
             float ahead = Vector3.Dot(d, fwd), turned = Mathf.Abs(Vector3.Dot(beast.transform.forward, fwd)), across = Mathf.Abs(Vector3.Dot(beast.transform.forward, right));
             float deep = 1.3f * turned + 0.9f * across, broad = 1.3f * across + 0.9f * turned + 0.35f; // it is 2.6 m long, and near 2 over the wings
             if (ahead < -deep - 0.3f || ahead > deep + 3f || aside != 0f && you > 0f && you < ahead) return aside;
-            float lane = Vector3.Dot(d, right) + side; if (Mathf.Abs(lane) >= broad) return aside;
-            float one = lane > 0f ? lane - broad : lane + broad, other = lane > 0f ? lane + broad : lane - broad; var middle = at - right * side + Vector3.up;
-            if (Walled(middle, right, one)) { if (Walled(middle, right, other)) return aside; one = other; }
-            return one;
+            float lane = Vector3.Dot(beast.transform.position - line, right); if (Mathf.Abs(lane) >= broad) return aside;
+            float mine = -Vector3.Dot(d, right), turn = 0f; // how far to the right of it they are, and to which side they turn at the next corner
+            if (was == 0) for (int k = 1; k < 5 && Mathf.Abs(turn) <= 0.3f; k++) { var leg = Point(l.id, way[l.id].leg + k + 1) - Point(l.id, way[l.id].leg + k); leg.y = 0f; turn = Vector3.Dot(leg.normalized, right); }
+            int by = Mathf.Abs(mine) > 0.4f ? (mine < 0f ? -1 : 1) : was != 0 ? was : Mathf.Abs(turn) > 0.3f ? (turn < 0f ? -1 : 1) : mine < 0f ? -1 : 1;
+            var middle = line + Vector3.up;
+            if (Walled(middle, right, lane + by * broad)) { if (Walled(middle, right, lane - by * broad)) return aside; by = -by; }
+            l.round = by; if (corner && was != 0 && by * l.side < 0f) l.side = -l.side; // turned about beside it: what was their right is their left now
+            return lane + by * broad;
         }
 
         static bool Walled(Vector3 from, Vector3 right, float to) { RaycastHit hit; return Physics.Raycast(from, right * Mathf.Sign(to), out hit, Mathf.Abs(to) + 0.35f, Ways, QueryTriggerInteraction.Ignore) && (Mount.Here == null || !hit.transform.IsChildOf(Mount.Here.transform)); }
@@ -654,7 +663,8 @@ namespace AscendantDao.Game
                 float lane = Vector3.Dot(toMe, right) + l.side;
                 if (Mathf.Abs(lane) < 0.95f) aside = lane > 0 ? lane - 0.95f : lane + 0.95f;
             }
-            aside = RoundBeast(t.position, fwd, right, l.side, aside, Vector3.Dot(toMe, fwd));
+            var line = Place(i);
+            aside = RoundBeast(l, t.position, line, fwd, right, aside, Vector3.Dot(toMe, fwd));
             for (int k = 0; k < live.Count && !held; k++)
             {
                 var o = live[k]; if (o == l) continue;
@@ -669,7 +679,9 @@ namespace AscendantDao.Game
             }
             l.side = Mathf.MoveTowards(l.side, aside, dt * (quick ? 2.2f : 1.1f));
             bool ended = false;
-            bool passed = !held && Advance(i, Speed(i) * dt, out ended);
+            // Round a corner with the beast in it they finish stepping round before they go on.
+            var lag = line + right * l.side - t.position; lag.y = 0f; bool behind = l.round != 0 && lag.sqrMagnitude > 0.16f;
+            bool passed = !held && !behind && Advance(i, Speed(i) * dt, out ended);
             if (ended) { Arrive(i); return; }
             if (quick && !p.slow) Do(l, "Run", 0.25f, Speed(i) / stride[p.look]); else Do(l, held ? "Wait" : Resting(i), 0.25f);
             if (passed && working && !quick && p.act != Act.Play && (Point(i, way[i].leg + 1) - Point(i, way[i].leg)).sqrMagnitude > 0.5f) // not on a stair or halfway round a post

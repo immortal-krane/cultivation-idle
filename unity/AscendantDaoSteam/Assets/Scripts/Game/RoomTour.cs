@@ -197,6 +197,8 @@ namespace AscendantDao.Game
                     // Evening while one stands there: nobody walks into the cultivator, nor two of them into each other.
                     k.clock.hour = 20f; float near = 99f, pair = 99f, since = Time.time; while (Time.time < since + 4f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
                     if (near < 99f || pair < 99f) Say(near > 0.8f && pair > 0.4f, "(new) " + d.title + " at 20:00: " + (near < 99f ? "the nearest came " + N(near) + " m from the cultivator" : "nobody came nearer") + (pair < 99f ? ", two on foot " + N(pair) + " m from each other" : "")); else said.Add("LOOK " + d.title + " at 20:00: nobody moved");
+                    // And no lantern by the door burns its wall white.
+                    var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most");
                     k.clock.hour = 10f; yield return new WaitForSeconds(0.5f);
                 }
                 if (fault == null && ramp != null)

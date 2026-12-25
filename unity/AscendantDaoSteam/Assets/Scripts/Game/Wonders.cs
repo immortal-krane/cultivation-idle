@@ -94,7 +94,7 @@ namespace AscendantDao.Game
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
             { "hpHermitsCave", () => new HermitsTea() },
             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
-            { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
+            { "swordCliff", () => new PlantedSwords() }, { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
 
         /// <summary>Things that are not kept places: the land they stand in and where (east and north as the plans write them, metres up).</summary>
@@ -311,6 +311,31 @@ namespace AscendantDao.Game
                 if (last >= 0f) foreach (var h in Hours) if (last < h && hour >= h && hour - last < 1f) { left = 3; strike = Time.time; }
                 last = hour;
                 if (left > 0 && Time.time >= strike) { left--; strike = Time.time + 6.5f; voice.PlayOneShot(voice.clip, 1f); }
+            }
+        }
+
+        // ================================================================ the Sword-Planted Cliff (Kunlun)
+
+        /// <summary>One may take hold of a sword at the cliff's foot and pull. It does not come out: a few words, a note of steel, and nothing else. Nothing is kept.</summary>
+        sealed class PlantedSwords : Wonder
+        {
+            /// <summary>The nine that stand at its foot: this far before its middle, and as far to both sides (art/blender/steamkit/highland.py, sword_cliff).</summary>
+            const float From = 4.4f, To = 7.4f, Wide = 10.5f, Wait = 3.5f;
+            static readonly string[] Lines = { "It does not come out.", "It hums under the hand, and stays where it is.", "It does not give. Whoever left it meant it to stay." };
+            AudioSource voice; float pulled = -100f; int pulls;
+
+            public override void Begin() { voice = Voice(Tone.Bell("planted-sword", 3.2f, 311f, 1f), 2f, 28f, false); }
+            public override void Tick(float dt, float near, float hour) { }
+            public override string Ask(Vector3 feet)
+            {
+                var out_ = Fore(); var d = feet - at; if (Mathf.Abs(d.y) > 4f) return null; d.y = 0f; float ahead = Vector3.Dot(d, out_);
+                return ahead > From && ahead < To && Mathf.Abs(Vector3.Dot(d, new Vector3(out_.z, 0, -out_.x))) < Wide ? "Pull at a sword" : null;
+            }
+            public override bool Ready { get { return Time.time - pulled >= Wait; } }
+            public override void Struck(Vector3 feet)
+            {
+                pulled = Time.time; voice.PlayOneShot(voice.clip, 0.45f);
+                var folk = Folk.Here; if (folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[Mathf.Min(pulls, Lines.Length - 1)], Wait); pulls++;
             }
         }
 

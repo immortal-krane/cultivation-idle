@@ -211,6 +211,10 @@ namespace AscendantDao.Game
                 yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits"); yield return new WaitForSeconds(5f); yield return new WaitForEndOfFrame(); float later = low();
                 Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f && Mathf.Abs(later - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were, and " + N(later - up) + " five seconds on");
             }
+            // Driven off while riding (Rig.Return): it is set down with them, and is not drawn back to where they got off.
+            yield return Stand(); m.transform.SetPositionAndRotation(from + Quaternion.Euler(0, yaw, 0) * Vector3.right * 2f + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(0.3f); yield return Use(); yield return new WaitForSeconds(0.8f); bool rode = w.riding == m;
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = from + way * 14f + Vector3.up * 0.05f, facing = yaw } }); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(1.2f);
+            if (!rode) Look("could not mount (" + k.rig.note + "), so being driven off while riding was not tried"); else Say(Flat(m.transform.position - w.transform.position) < 5f, "(new) driven off while riding, the mount is " + N(Flat(m.transform.position - w.transform.position), "0.0") + " m from them");
             k.rig.tell = before; yield return Stand();
         }
 

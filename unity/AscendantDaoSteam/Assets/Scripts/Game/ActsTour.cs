@@ -130,6 +130,7 @@ namespace AscendantDao.Game
                 InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); int shown = -1, shot = 0; float end = Time.realtimeSinceStartup + 40f;
                 while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end) { if (hands.Landed != shown && shot < 4) { shown = hands.Landed; yield return Shot("field-" + i + "-hand" + shot++); } yield return null; }
                 InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); if (hands.LetGo == 0) bad += " nothing came of holding the key;"; var got = Place("got");
+                yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f); if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands on a bed, in them or in something;";
                 yield return Until(() => acts.At == null, 6f); if (acts.At != null) bad += " does not get up when it is done;"; yield return new WaitForSeconds(1f); yield return Shot("field-" + i + "-done");
                 if (k.Engine.View["cultivating"].Bool != was) bad += " took the place of what they were doing;"; if ((i == 0) != (got.Length > 0)) bad += " tells of " + got + ";";
                 said.Add((bad == "" ? "PASS " : "FAIL ") + "field bed " + i + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
@@ -210,6 +211,9 @@ namespace AscendantDao.Game
                 }
                 if (Place("got").Length == 0) bad += " nothing came of it;";
             }
+            // Somebody may be passing, or it on its way aside: three seconds to be clear.
+            yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f);
+            if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands in them or in something, " + Flat(k.rig.mount.transform.position, w.transform.position).ToString("0.0") + " m off;";
             var got = Place("got") + how; yield return Shot(s.id + "-work");
             if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
 

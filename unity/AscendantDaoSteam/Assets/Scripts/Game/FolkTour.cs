@@ -132,7 +132,7 @@ namespace AscendantDao.Game
             yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); var crowd = land.crowd; int by = -1; float most = 400f;
             for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
             if (by < 0) said.Add("LOOK nobody of the crowd stood still by the gate");
-            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); if (near) { Say(f.Spoke.Length > 4 || f.PageOpen, "a word or a page from somebody of the town: " + (f.PageOpen ? "a page" : f.Spoke)); yield return Shot("town"); if (f.PageOpen) { k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
+            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); /* a land's first talk can wait on the engine */ if (near) { Say(f.Spoke.Length > 4 || f.PageOpen, "a word or a page from somebody of the town: " + (f.PageOpen ? "a page" : f.Spoke)); yield return Shot("town"); if (f.PageOpen) { k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
 
             // A wanderer: met, then a line of their own.
             var hua = f.People.FirstOrDefault(p => p.id == "huaLian");
@@ -164,6 +164,9 @@ namespace AscendantDao.Game
                     { var off0 = Quaternion.Euler(0, side * 90f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.Value + off0, 225f + side * 90f); if (Flat(w.transform.position - p.Value).magnitude < 12f) break; }
                     yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
                     var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null) { Say(false, p.Key + " is not at their place in " + l + " (underfoot: " + f.Land_ + ")"); yield return Shot(p.Key); continue; }
+                    // Nothing within an arm of them, at the height of their body: Du Zhanhun stood between the legs of a fish rack.
+                    var about = Physics.OverlapCapsule(who.at + Vector3.up * 0.8f, who.at + Vector3.up * 1.5f, 0.6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore).Where(c => !(c is TerrainCollider) && !(c is CharacterController) && !c.transform.IsChildOf(who.go.transform)).Select(c => (c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name).ToArray();
+                    if (p.Key == "duZhanhun") Say(about.Length == 0, "(new) duZhanhun stands clear" + (about.Length > 0 ? ", but no: " + string.Join(", ", about) : "")); else if (about.Length > 0) said.Add("LOOK " + p.Key + " stands close to " + string.Join(", ", about));
                     RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
                     // Up to them on their own feet, as a player would: Folk speaks only to somebody within 2.7 m, and the check used to stand 3.1 m off and hear nothing.
                     yield return Up(() => who.at, 1.7f, 8f); float gap = Flat(who.at - w.transform.position).magnitude; string line = f.Line, word = "";
@@ -184,6 +187,14 @@ namespace AscendantDao.Game
                 bool offered = Wonders.Here.Offered.Length > 0; int was = Wonders.Here.Strikes; yield return Tap(Key.E, 0.5f); int one = Wonders.Here.Strikes - was; yield return Tap(Key.E, 0.5f); int two = Wonders.Here.Strikes - was;
                 Say(offered && one == 1 && two == 1 && w.riding == null, "the Bell of Frostpeak: " + (offered ? "offered" : "not offered, " + (w.transform.position - under).magnitude.ToString("0.0") + " m off") + ", " + one + " stroke for a press, " + (two - one) + " more for a second one at once");
                 yield return Shot("frostpeak-bell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 9f); Say(Wonders.Here.Offered.Length > 0, "the bell is offered again when its note has gone");
+            }
+            // The Sword-Planted Cliff: a sword can be pulled at, one pull a press, and it pays nothing.
+            if (k.Spot("kunlun", SaveKeeper.Arrival) != null)
+            {
+                var foot = new Vector3(-7650.4f, 194.6f, -1016.6f); k.clock.hour = 10f; yield return Put(foot, 180f); yield return Until(() => Wonders.Here != null && Wonders.Here.Offered == "Pull at a sword", 60f);
+                bool offered = Wonders.Here.Offered == "Pull at a sword"; int was = Wonders.Here.Strikes; yield return Tap(Key.E, 0.5f); int one = Wonders.Here.Strikes - was; yield return Tap(Key.E, 0.5f); int two = Wonders.Here.Strikes - was;
+                Say(offered && one == 1 && two == 1 && w.riding == null && !k.Hud.MenuOpen, "a sword of the cliff: " + (offered ? "offered" : "not offered, " + (w.transform.position - foot).magnitude.ToString("0.0") + " m off, " + (f.Says ? "the words are " + f.Near_ : "no words")) + ", " + one + " pull for a press, " + (two - one) + " more for a second one at once");
+                yield return Shot("kunlun-sword");
             }
             var view = k.rig.follow; Say(view.talks > 0 && view.hid == 0, "whoever speaks is not hidden behind the player: " + view.talks + " words had, " + view.hid + " behind their back, " + view.noRoom + " with no room to step aside");
             yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
