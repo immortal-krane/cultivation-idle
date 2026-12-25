@@ -197,7 +197,7 @@ Read on paper, on the ground of the trials of 24 December (`x-b3b` for the Coast
 ### Venom Jungle: cleared
 - **The lane to the tomb:** about 430 m, steepest 22%. Deepest cut 1.7 m, highest bank 2.2 m, both in the gully near 3480, 4632 S. No water, no building and no kept place on it. It ends 47 m from the middle of the tomb's floor.
 - The page says 55 to 63 m up; the gully goes down to 51 m.
-- **The vines** hang from the rim of the deck (5.75 m out, the deck is 5.8) and are clear of the stair, which is at the front. The longer kind is 4.9 m and hangs from 4.5 m, so its tip reaches the ground.
+- **The vines** hang from the rim of the deck (5.75 m out, the deck is 5.8) and hang at its two sides, clear of the stair at its end. The longer kind is 4.9 m and hangs from 4.5 m, so its tip reaches the ground.
 
 ### For whoever builds
 - Isles: dry run, stair piece in Blender, then the build. Read the report for a stair shown as plain beams.
