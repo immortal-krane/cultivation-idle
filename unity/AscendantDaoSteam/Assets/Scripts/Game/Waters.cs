@@ -45,7 +45,7 @@ namespace AscendantDao.Game
         /// <summary>Whether a step from one place to another, both on the ground, goes in too deep. Stepping out always may.</summary>
         public static bool TooDeep(Vector3 from, Vector3 to, float most)
         {
-            if (here.Count == 0) return false;
+            if (here.Count == 0 || Underground.Now != null) return false; // a cave or the hall at home may lie under a sea: the rock keeps it out
             float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f && !(Over(from, out bool was) - from.y > -0.05f && was && deep <= Over(from, out _) - from.y + 0.002f); // whoever fell in can wade out
             return Refused(deep, Over(from, out _) - from.y, most);
         }
