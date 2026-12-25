@@ -1,39 +1,76 @@
-# Questions for the owner, best first
+# Questions for the owner
 
-One list for the overhaul. Written 25 December 2026, 03:55. "Rec." is what the sessions recommend. Nothing here is started without an answer.
+One list for everything: the overhaul, the world expansion and what was open before. Brought up to date 25 December 2026, about 08:10.
+Write after **Answer:**, a word is enough. An empty one means: not answered yet, nobody starts it.
 
-1. Different beasts and the terrors fight in their own ways (drafted; same damage a minute). Rec. yes. The fights of the Bride, the General and Antler-Crown wait on it, and bursting vents at the Widow's crater.
-2. The home hall you can furnish. Rec. yes, the hall first. 17 rows wait on it.
-3. The two lines people say in each of 14 lands once its terror has fallen. Rec. read them, change what you like.
-4. Listen to the sounds once (`unity/out/sounds/listen.html`), the 25 park recordings among them. No sound row can be done without your ear.
-5. Do you like the first three new caves? If yes, next an ice-blue shaft at Cloudpiercer and lava tubes at Ember.
-6. May Whitefang's ice cave and the noon tomb get rooms? You said not yet on 22 December; your finish list asks for them. Rec. yes.
-7. May geese and buffalo that are hunted elsewhere live calmly in villages and paddies? Rec. yes, no new model.
-8. May the Hanging Garden go up into the tree, and the Wreck Pool be reached by a small boat? You put both off. Rec. yes to both.
-9. Soft, rare lightning and thunder in storms, with a switch against flashes? Rec. yes.
-10. Ask a disciple for a practice bout, without reward? Rec. yes.
-11. On some nights the Bridge of Lanterns leads on to a small island? Rec. yes.
-12. Hide "Music volume" until there is music? Rec. yes.
-13. When is flying earned? Rec. at a realm, switched on just before release.
-14. The Valley asks for Core Formation on the map, its hunts are lower. Rec. lower what the map asks, after a balance check.
-15. Winter clothes for Frostpeak's people? Rec. yes, after the character models.
-16. Motion clips from you: sweeping first, then a seated flute. Swimming and climbing: rec. not now.
-17. New hidden places: a hamlet of retired cultivators first. Rec. yes, the others only with a land's rebuild.
-18. More house styles for Willowmere. The sessions differ: one set after the first ten things, or not now.
-19. Side tales that could touch the main story: the day the god fell, a failed immortal's diary. Rec. hold both. Names for the two duellists of the Glass Field: rec. two plain names.
-20. A gambling room: rec. no. Two sessions say there is an owner's rule against it; none is written down. Meetings on the road that give or cost: rec. looks and words only.
-21. The speed test once on the laptop, and the benchmark journey played once by you, on the next pack.
-22. The mill's words "turns without water", now that the wheel stands in water: rec. still water, it turns all the same, on Steam only.
-23. A moving tide: rec. no, only the sea drawing back for the terror. A standing with each land: rec. not now.
+## Part 1. Only you can answer these
 
-From the world expansion:
+**1. Name the realm at which one learns to fly.** It stays free for all until just before release (decided). Advice: Foundation, so that the first lands are walked.
+Answer:
 
-24. Windmane Flats' herd needs a body for a horse. One Meshy model (your credits; the cost is said before anything is made), or no herd. Rec. yes, after the character models.
-25. Willow Staff Hall's short description waits for your okay.
+**2. The horse.** One Meshy model for the herd, riders, wagons and caravans of the expansion. Yes in general? The cost is told and asked once more before any credit is spent.
+Answer:
 
-Words and tales to read (each file is short; nothing of new lore goes in before your yes):
+**3. The three new mines** (Kunlun's quarry, the war tunnels, the jade cleft): do you like them? If yes, next an ice-blue shaft at Cloudpiercer and lava tubes at Ember, then the other four.
+Answer:
 
-26. Three tales wait for a yes: `prep/faults/false-map.words.md` (the false treasure map), the Watcher's book, the sect's last day (`prep/faults/lands-6-8.words.md`).
-27. Ten side stories of lands 1 to 5: `prep/faults/stories-1-5.words.md`.
-28. Short lines that go into the next pack and are easily changed or dropped: `cave-sights`, `sit-anywhere`, `keys-and-card`, `planted-swords`, `lands-6-8` (all `prep/faults/<name>.words.md`), and the line at the summit.
-29. A frog made by code like the small birds: rec. yes. Far figures on swords: look at the first picture.
+**4. Listen to the sounds,** about half an hour: `unity/out/sounds/listen.html`. New in the pack since: echoes in caves and halls.
+Answer:
+
+**5. The 25 recordings of the US Park Service:** may they go into the project's public GitHub?
+Answer:
+
+**6. Five short tales, new lore. Which ones may go in?** All in `unity/out/handover/world-overhaul/prep/faults/`.
+- `false-map.words.md`, the false treasure map (advice: yes). Answer:
+- `watchers-book.words.md`, pages one can turn (advice: yes). Answer:
+- `lantern.words.md`, the shy lamplighter (advice: yes). Answer:
+- `lands-6-8.words.md`, the sect's last day at Kunlun (advice: hold it beside your main story first). Answer:
+- `stories-1-5.words.md`, ten side stories of lands 1 to 5 (say which numbers). Answer:
+
+**7. Motions for townspeople.** You pick them, no credits: `unity/out/models/motions.html`. Sweeping, hammering and a seated flute are missed most.
+Answer:
+
+**8. Winter clothes for Frostpeak's people:** will you make them, after the character models?
+Answer:
+
+**9. On the next pack:** play the benchmark journey once yourself (about 30 minutes), and let the speed test run once on the laptop.
+Answer:
+
+**10. Already in the game, you can still say no:** flying is a little slower low over busy towns; the use key calls the mount when nothing else is there to take; walkers wait out storms by shelters; shy animals run when one near them is struck; townspeople's far figures on swords at Cloudpiercer.
+Answer:
+
+## Part 2. Decided by our advice
+
+You said on 25 December: "for the questions you can just use your recommendation". Change any of them here or in chat.
+
+| What | Decided |
+| --- | --- |
+| Beasts and terrors fight in their own ways | Yes, a few kinds first, the same damage a minute; then the terrors as their pages say, and vents at the Widow's crater |
+| The home you can furnish | Yes, the hall first. A picture of it comes to you |
+| Two lines in each of 14 lands once its terror is dead | They go in. Read them when you like: `prep/fights-and-movement/words-terrors.md` |
+| Rooms in Whitefang's cave and behind the noon tomb | Yes |
+| Geese and buffalo living calmly in villages and paddies | Yes |
+| The Hanging Garden up in the tree; a small boat to the Wreck Pool | Yes to both, the garden after the expansion's tree village |
+| Soft, rare lightning and thunder | Yes, with a switch against flashes |
+| A practice bout with a disciple | Yes, no reward |
+| The Bridge of Lanterns leads to a small island on some nights | Yes |
+| "Music volume" | Hidden until there is music |
+| Soul Valley | The map asks for Foundation at the edge and Core Formation at its heart; the hunts stay |
+| A hamlet of retired cultivators, hidden | Yes. Other new hidden places only with a land's rebuild |
+| Names for the two duellists of the Glass Field | Two plain names |
+| A frog made by code | Yes |
+| The mill | "A mill whose wheel turns in still water", on Steam only |
+| Feng Xiao's far banner | It stands, and the words say so |
+| Willow Staff Hall's short description | Goes in |
+| Willowmere's new things | Open in three or four parts |
+| The umbrella man | Three snowy days, not seven |
+| Lantern Rest | The four lines speak of the pond |
+| The eighteen small orders | Get a pin and a short line each |
+| Lands that are paid for | More to see and do, nothing that makes one stronger |
+| Left as they are | Shen Gui's "We have not finished asking"; Gong's boat; the pay in later lands |
+| Not now | More houses for Willowmere, a moving tide, a standing with each land, swimming and climbing, a gambling room, more Meshy animals, bought ground |
+| Held, as they touch your main story | The day the god fell, a failed immortal's diary |
+| Meetings on the road | Looks and words only, no gain and no cost |
+
+Short new lines that are in the newest pack (caves, wells, seats, keys, the summit, the swords in the cliff) can be read there or in `prep/faults/*.words.md`.
+Multiplayer has five questions of its own; they can wait until the overhaul is done.
