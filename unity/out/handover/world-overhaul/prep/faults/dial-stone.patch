@@ -1,0 +1,68 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index 9cb8dba..11e4b7f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -13,6 +13,8 @@ namespace AscendantDao.Game
+     public sealed partial class Stories
+     {
+         const string End = "A tale of this land";
++        /// <summary>The loose stone in the floor of the Dead King's Sundial: 7.2 m out from its middle (7060, -2560), where the dial's own shadow lies at noon (DayHours.cs, the sun of the day).</summary>
++        static readonly Vector2 DialStoneAt = new Vector2(7056.4f, -2553.8f);
+ 
+         internal static readonly Story[] Book =
+         {
+@@ -186,6 +188,7 @@ namespace AscendantDao.Game
+             new Story { id = "noonTomb", land = "mirageSands", title = "Noon at the Tomb", beats = new[]
+             {
+                 new Beat { name = "noon", site = "deadKingsDial", within = 12f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", line = "Noon. The ring goes quiet. Something in it pulls at you, west and a little south, toward nothing you can see." },
++                new Beat { name = "stone", point = true, en = DialStoneAt, within = 2.4f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", verb = "look", ask = "Lift the stone in the shadow", line = "It comes up easily. Three marks are cut underneath: a sun, a road going west and a little south, and a door." },
+                 new Beat { name = "midnight", site = "deadKingsDial", within = 12f, from = 23.75f, until = 0.5f, needs = "landmark|deadKingsDial", line = "No sun, and still the stones throw shadows. Tonight they point somewhere else." },
+                 new Beat { name = "tomb", site = "terror_mirageSands", within = 30f, from = 11.5f, until = 13f, after = "noon", line = "This is where noon was pulling. A tomb mouth, open in the sand. In an hour, they say, you would not find it.", note = End },
+             } },
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 1736aca..a7f8bc1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -283,7 +283,7 @@ namespace AscendantDao.Game
+         /// <summary>By the id of the kept place, as Wonders.ByPlace: made when the player is within its reach, let go when away.</summary>
+         static readonly Dictionary<string, Func<Wonders.Wonder>> SightBy = new Dictionary<string, Func<Wonders.Wonder>>
+         {
+-            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() },
++            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() }, { "deadKingsDial", () => new DialStone() },
+         };
+ 
+         readonly Dictionary<string, Wonders.Wonder> sights = new Dictionary<string, Wonders.Wonder>();
+@@ -322,6 +322,33 @@ namespace AscendantDao.Game
+             return p;
+         }
+ 
++        // ---- The stone in the shadow (Mirage Sands): one slab of the sundial's floor is loose. Lifted at noon it stands open, with three marks under it, until one has gone away.
++        sealed class DialStone : Wonders.Wonder
++        {
++            Transform slab; Quaternion flat; float up;
++            public override float Reach { get { return 90f; } }
++            public override void Begin()
++            {
++                if (TileStreamer.World == null || !TileStreamer.World.ReadyRound(at, 20f)) throw new Exception("its ground is not in"); // asked again in a moment
++                var p = Unity(DialStoneAt); p.y = at.y; p.y = Floor(p, 2.5f); var inward = new Vector3(at.x - p.x, 0f, at.z - p.z).normalized; flat = Quaternion.LookRotation(inward);
++                slab = Thing("loose stone", HandMesh.Get("story-dial-stone", h => h.Box(new Vector3(0f, 0.08f, 0.45f), new Vector3(1.2f, 0.08f, 0.9f), HandMesh.Ink("#cbb78f"))), p - inward * 0.45f, new Color(0f, 0f, 0f)); slab.rotation = flat;
++                Thing("under the stone", HandMesh.Get("story-dial-marks", Marks), p - inward * 0.45f, new Color(0f, 0f, 0f)).rotation = flat;
++            }
++            static void Marks(HandMesh h)
++            {
++                var gold = HandMesh.Ink("#c9973f"); h.Box(new Vector3(0f, 0.025f, 0.45f), new Vector3(1.06f, 0.02f, 0.76f), HandMesh.Ink("#4a3f33"));
++                h.Turned(new Vector3(-0.34f, 0.034f, 0.45f), gold, 12, new Vector2(0.09f, 0f), new Vector2(0.09f, 0.006f), new Vector2(0f, 0.006f));
++                h.Box(new Vector3(0f, 0.037f, 0.45f), new Vector3(0.36f, 0.006f, 0.03f), gold);
++                foreach (float x in new[] { 0.27f, 0.41f }) h.Box(new Vector3(x, 0.037f, 0.45f), new Vector3(0.03f, 0.006f, 0.24f), gold);
++                h.Box(new Vector3(0.34f, 0.037f, 0.56f), new Vector3(0.17f, 0.006f, 0.03f), gold);
++            }
++            public override void Tick(float dt, float near, float hour)
++            {
++                bool open = Here != null && Here.shown.Contains("noonTomb/stone"); if (up == (open ? 1f : 0f)) return;
++                up = Mathf.MoveTowards(up, open ? 1f : 0f, dt * 0.8f); slab.rotation = flat * Quaternion.Euler(-68f * Mathf.SmoothStep(0f, 1f, up), 0f, 0f);
++            }
++        }
++
+         // ---- The first bowl (Willowmere): at first light a bowl of rice at the Rice Mother's feet; before and after, none.
+         sealed class RiceBowl : Wonders.Wonder
+         {
