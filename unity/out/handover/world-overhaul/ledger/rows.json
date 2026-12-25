@@ -1135,7 +1135,7 @@
 {"id":"L1254","line":1254,"part":"B brief","state":"present","evidence":"JOURNEY-AUDIT.md case 1, proven by a walk over a border"},
 {"id":"L1255","line":1255,"part":"B brief","state":"present","evidence":"JOURNEY-AUDIT.md case 2; map 16 of 16 on C2b"},
 {"id":"L1256","line":1256,"part":"B brief","state":"unverified","evidence":"ProofTour.cs line 310 still leaves this to be done by hand","next":"packed with D1, then keep-check.py --lands all (closed-in-the-middle)"},
-{"id":"L1257","line":1257,"part":"B brief","state":"partial","evidence":"The engine charges once (src/steam/travel.test.ts); the game check never compares the stones","next":"packed with D1, then journey-check.py: each array paid once (one-journey)"},
+{"id":"L1257","line":1257,"part":"B brief","state":"partial","evidence":"The engine charges once (src/steam/travel.test.ts); the game check never compares the stones","next":"Array: packed with D1, then journey-check.py (one-journey). Road: compare stones before and after in unity/out/handover/map/map-check.py, still to write; check script only, no pack"},
 {"id":"L1258","line":1258,"part":"B brief","state":"partial","evidence":"Hunting after a journey is proven; gathering is not","next":"Gather one herb after a journey in the map check. Check code only, needs a pack"},
 {"id":"L1259","line":1259,"part":"B brief","state":"done","build":"C1","evidence":"den: a page held open 3.5 s over Greymane's blow; it waits and falls 0.57 s after the page shuts","seen":"den check, log read"},
 {"id":"L1260","line":1260,"part":"B brief","state":"present","evidence":"FaultTour passes: a burst without the qi takes nothing and says why"},
