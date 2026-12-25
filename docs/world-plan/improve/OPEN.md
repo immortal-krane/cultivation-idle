@@ -33,3 +33,13 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 ## Found on 25 December
 
 - **The eighteen small orders have their spots now** (`shared/world/order-spots.json`, 25 Dec), with every step of their 15 errands, and so have the Returning Lamp’s people; on paper, not seen in Unity. They are not on the map, since a mark there needs words. Smaller than `sects.md` wished: White Reed 6 houses of 10, Winter Seal 3 of 11, Broken Oar 6 of 12, the others in LAYOUT-FIXES.md. Two Scales’ parcel “to the next land” ends at the last stretch of the road, because the game looks for an errand’s steps only in the land one is in. Stone Ox’s high farms are not built: the load goes from a barn in Hornfold. The Weeping Stele’s text (`lamp.stele`) has no place near it, and the sect’s history (`lamp.history`) has nobody who tells it, since Shen Gui stands there with other words.
+
+## Found in Unity, first turn (25 December: Azure Foothills and Willowmere built and played)
+
+- Azure: 37 buildings of the sect's districts found no room (azureGuestHouse, sectDorm, sectHall, sectHallSide, scriptureTower and others). Look at the shelves, then ask for fewer or for more ground.
+- Azure, insides with a place nobody can reach: farmHouseC (-105/-680, a bed), inn (102/13, a stool), shopCommonA (-8/-55, seats), shopPoorB (131/75, standing places).
+- Willowmere: Hoofmarsh Stud's returned calves and the Rain Cup Spring's polite disciples name no model, so nothing is put down. Low roofs under the lake (`roofsBelow`): no dry ground to come in by.
+- Willowmere, `ninePaddleLanding`: Qian Shan and the race board have no spot in sight from the way in.
+- The two orders in Willowmere have houses, beds and people in the land; the play-through says the engine tells nothing of them as places. Expected (an order is no place), so the check should skip them.
+- The map draws rough roads for Azure when `unity/out/azureFoothills-roads.txt` is missing.
+- Mended, and to watch in every land after these: a wild grove before a new place's door (`OpenSpots`), and a place that is a road or a meadow and lies in a wood (`openGround` in the land's plan).

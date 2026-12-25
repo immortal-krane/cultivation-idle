@@ -9,7 +9,7 @@
 // people down (School.WaysInto), so that this is tried with it. A page is opened by the engine's own answer, not by walking up to everybody: whether
 // one can walk up to them is the folk check's matter.
 //
-// Never run yet: written without Unity, compiled only.
+// It runs in the editor too (first on 25 December 2026): start Unity with the same words behind its own, and press play in the joined world.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -56,6 +56,8 @@ namespace AscendantDao.Game
                 var gate = Array.Find(k.places, q => q.region == id && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, id + " has no way in: is it in this build?"); continue; }
                 if (TileStreamer.HereId != id || Land.Of(id) == null) { k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return Until(() => !k.rig.Holding && TileStreamer.HereId == id && Land.Of(id) != null, 180f); w.enabled = true; }
                 yield return Until(() => School.Here != null && School.Here.Land_ == id, 30f); var land = Land.Of(id); if (land == null || School.Here == null || School.Here.Land_ != id) { Say(false, id + " did not come in"); continue; }
+                // Set down is not travelled: the game itself has to know that they made the journey, or everybody only greets them. By array, because the road takes hours.
+                k.Engine.TakeTravelled(); k.Engine.Travel(id, false); string why = null; yield return Until(() => (why = k.Engine.TakeTravelled()) != null, 15f); if (!string.IsNullOrEmpty(why)) Look(id + ": the journey there by array: " + Short(why));
                 foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) yield return Visit(s.id);
                 if (asked != null) foreach (string a in asked) if (a.StartsWith(id + ":", StringComparison.Ordinal) && !land.spots.Any(s => s.id == a)) Say(false, a + " is not in this build of " + id);
             }
@@ -73,8 +75,8 @@ namespace AscendantDao.Game
             foreach (string who in all.Where(q => !string.IsNullOrEmpty(q)))
             {
                 Vector3 at; float yaw; bool thing, within; if (!School.Stood(place, who, w.transform.position.y, out at, out yaw, out thing, out within) && !within) Look(id + "." + who + ": the engine has it, and it has no spot to stand at that is in sight");
-                JsonValue page = null; got = false; k.Engine.Speak("spot", id + "." + who + "@" + School.Hour, v => { page = v != null ? v["page"] : null; if (v != null && page == null) said.Add("LOOK " + id + "." + who + " only says: " + Short(Hunts.S(v, "says") + Hunts.S(v, "toast"))); got = true; }); yield return Until(() => got, 15f);
-                if (!got) { Say(false, id + "." + who + ": no answer"); continue; } if (page == null || !page.IsObject) continue;
+                JsonValue page = null; got = false; k.Engine.Speak("spot", id + "." + who + "@" + School.Hour, v => { page = v != null && v["page"] != null && v["page"].IsObject ? v["page"] : null; if (v != null && page == null) said.Add("LOOK " + id + "." + who + " only says: " + Short(Hunts.S(v, "says") + Hunts.S(v, "toast"))); got = true; }); yield return Until(() => got, 15f);
+                if (!got) { Say(false, id + "." + who + ": no answer"); continue; } if (page == null) continue;
                 yield return Press(id, id + "." + who, page, 0);
             }
             k.Hud.CloseAll(); yield return null;
