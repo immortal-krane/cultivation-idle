@@ -41,6 +41,7 @@ namespace AscendantDao.Game
         Text daoWhat;
         bool partsShown, wasReady, trying;
         float opening; // a page asked for from the world is on its way: no menu is open yet
+        bool ownWas; // one of their own pages ("What is yours", Folk.cs) was open on the picture before
 
         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
         {
@@ -89,7 +90,10 @@ namespace AscendantDao.Game
                 if (pageKind != wanted || page == null || Key(told) != pageKey) Draw(told);
                 Live(told);
             }
-            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
+            // The key that leads to "What is yours" closes it too, and every page reached from there. Not on the picture it came up on: that press was for the menu before it.
+            bool own = Folk.Here != null && Folk.Here.PageOf.StartsWith("self|", StringComparison.Ordinal);
+            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null || own && ownWas) hud.CloseAll(); }
+            ownWas = own;
             if (menu != null) Refresh(v);
         }
 
