@@ -208,3 +208,9 @@ Read on paper, on the ground of the trials of 24 December (`x-b3b` for the Coast
 ### For whoever builds
 - Isles: dry run, stair piece in Blender, then the build. Read the report for a stair shown as plain beams.
 - Soul: compare the hunt and the king's clearing at the armoury with 1084 W, 2563 and 1052 W, 2598.
+
+### Read again, `34fb85aa`: all four cleared on paper
+- **Isles:** the page puts the stair's own piece first, and its foot is now at 9.6 m. The last bit of the lane is 20 degrees instead of 34. The stair climbs 14.4 m over 36 m of steps. The house beside it keeps its ground to within 0.6 m.
+- **Coast:** the lane is named for where it runs, and the driftwood by the fishing place is gone. **Venom:** the page has the gully's height. Nothing else in the four plans changed.
+
+With this, the plans for lands 1 to 16 are all cleared on paper. The lists for whoever builds, in sections 7 to 10, still hold.
