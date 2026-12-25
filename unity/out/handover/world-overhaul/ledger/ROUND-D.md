@@ -36,3 +36,12 @@ C2b is packed and being checked; nothing here goes into it.
 | structures | D2: one list of all kit pieces the rows ask for, merged with what the expansion has built, with sizes, lands and order; then the kit code, unrun | kit code of new pieces |
 
 Where two want the same file, the one named for it writes, the other sends the lines.
+
+## The pack after D1 (called E1, no land is built again)
+
+1. What D1's checks send back, mended.
+2. The home hall (the owner's yes, 25 December): the hall into the kit, the three home patches, the engine packed anew, "Make the cave abode".
+3. Beasts fight in their own ways, then the terrors as their pages say (`fights-6` drafts), with the damage of a minute measured before and after.
+4. The two lines in each of 14 lands once its terror is dead.
+
+The rooms behind Whitefang's den and the noon tomb go with the rebuild of Frostpeak and Mirage (D2).
