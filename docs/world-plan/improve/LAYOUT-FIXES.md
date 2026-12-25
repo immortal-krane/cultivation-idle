@@ -83,6 +83,50 @@ the other kilns have `roofTop` only.
 
 **Order 10. The words' `up`.** `about[].up` is not read by `LandPlaces`, and an `about` piece in water or on a road is left out. The tool writes no such piece now; keep it so.
 
+**Order 11. Beasts that keep watch, and beasts that do not** (client: `School.Beasts.cs`, sums in `Core/Watch.cs`). All of it goes into a place's `run`, all of it is optional.
+
+```jsonc
+"eyes": [ {                              // being seen by one of these counts as being seen by a person: `seen` comes true
+  "id": "oldEye", "beast": "blackwaterCrocKing", // a creature of the game (Beasts), not a kit piece
+  "long": 8.5,                           // or "tall": metres; left out, the creature's own size
+  "at": [-3437.8, -3475.8], "facing": 149, "up": 0,
+  "sees": 18, "wide": 130, "looks": 70,  // how far (m), how wide (degrees), and where to against `facing` (70: to its right)
+  "hours": [23, 5], "does": "lies",      // lies, stands, grazes, walks, looks, sleeps, flies (with `up`), clings (to a wall)
+  "walk": [[..],[..]], "pace": 0.6,      // there and back
+  "doors": [ { "at": [..], "facing": 90 } ], "stays": 0.75, "behind": 2.5, // one of several doors: hours at each, and how far behind it is unseen
+  "after": "x", "before": "y",           // only once this `changed` id of the place is true, only until it is
+  "day": [ { "hours": [..], ... } ]      // several turns with the same keys, instead of one
+} ],
+"beasts": [ { ..., "n": [6, 7], "how": "row|ring|about", "apart": 1.6 } ], // the same without watching, and more than one of them
+"gather": [ { "after": "festival", "at": [..], "n": 14, "around": 7, "looks": ["townsman", "townswoman"], "hours": [8, 20], "does": "looks" } ] // a crowd that is only there then
+```
+
+It turns its head first (from a third of the way to being sure) and makes its warning sound once, softly. It takes 0.8 s to be sure. By night it sees three quarters as far; whoever stands still is seen from
+nearest, running steps are heard behind its back within 5 m. `after` and `before` may stand on people's turns and on things too. A `changed` id may be `not:x` (there until x) and joined: `a+not:b`.
+
+- By hand, written now: `blackwindMarsh.json` `baskingBanks.eyes` (sees to his right only) and `cloudpiercer.json` `leopardsThreeDoors.eyes` (three doors, 45 minutes at each).
+- **Not in the shipped layout yet.** `scripts/spots-layout.py` passes over keys it does not know. Beside `if self.days: run['events'] = self.days` (about line 1781) it wants:
+  `for k in ('eyes', 'beasts', 'gather', 'gives', 'drifts', 'sky'):` / `    if self.spec.get(k): run[k] = self.spec[k]`, and its note "nobody keeps watch here" has to count `eyes`. Then the tool has to be run for those two lands.
+- `bloodMoonOutpost` (`round`, `sacks`) still has nobody to see one: two of its people want `does: "watches"`.
+- **Crowds on the 47 event days**: in `Editor/LandInsides.cs`, `Days(run)`, before `run.Remove("events")`, one `gather` for each day: `after` its first `changed` id, `at` its own `at`.
+
+**Order 12. What gives, what drifts, a sky of its own, and boats** (client: `School.Adrift.cs`, `Rides.cs`). Same rules.
+
+```jsonc
+"gives":  [ { "at": [..], "up": 1.2, "kind": "post|board", "bears": 1.2, "away": 4, "wide": 0.42 } ], // trembles, goes down under one, comes up again when they are off it
+"drifts": [ { "kind": "lamp|boat|devil", "n": 12, "line": [[..],[..]], "pace": 0.4, "back": false, "hours": [18, 23], "after": "x" } ], // lamps and boats are seen on water only
+"sky":    [ { "after": "x", "kind": "storm", "below": 60, "strength": 1, "wide": 260 } ], // `below`: it lies that far under the place, as a sea does; without it, it is the weather there
+"rides":  [ { "id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [bank, water, ..., water, bank], "seconds": 40, "back": true } ] // no oars, no rope
+```
+
+Ready to paste (positions from the shipped layout, not seen):
+- `redDust:dustDevilsParliament`: `"drifts": [ { "kind": "devil", "n": 5, "pace": 1.6, "line": [[2981.7,-2345.7],[2956.3,-2279.7],[3022.3,-2254.3],[3047.7,-2320.3],[2981.7,-2345.7]] } ]`
+- `cloudpiercer:stillrainMonastery`: `"sky": [ { "after": "stormMats", "kind": "storm", "below": 60, "strength": 1 } ]`
+- `blackwindMarsh:stakeField`: `gives` on the way between its marks. The marks themselves (`stake1`, `stake40`, ...) must not give: a task ends there.
+- Lamps and boats want a line on the river: `willowmere:shrineOfTheJoiningWaters` (lamps), `willowmere:ninePaddleLanding`, `ghostlightFens:townLastLight` (boats, `back: true`), the Water Lamps day. `blackwindMarsh:boatWithNoOars` wants its two banks.
+
+**Order 13. The ten lasting changes.** The rows are in `LASTING.md`, "What the client can do now".
+
 ## 3. How the ways are found, and what counts as found
 
 The whole land is walked from all of its roads at once, 4 m at a time, then the way a metre at a time. Where the ground is steeper than one can walk, flights are laid with a landing at every turn:
@@ -108,6 +152,6 @@ What was laid out before does not move. The wishes in the records' `layout` rows
 - Reach in `places.json` is too small for four: `courtOfSmallFoxes` 21 to 23, `oysterRacks` 82 to 83, `isleWithNoName` 13 to 16, `gooseDroverAtNight` 12 to 14. The layout has it as `needsReach`.
 - Moved, as no steps held where they were: `manOnTheLastStep` (47 m), `eldersLarder` (278 m, to a ledge at 307 m), `isleWithNoName` (41 m, from the top of its rock to the strand). `places.json` has the old spots still.
 - The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and six pieces found no room beside what they belong to. Each is named in `unity` of its place.
-- Three places of the second layer have a task that is lost by being seen, and nobody there to see: `baskingBanks` (oldEye), `bloodMoonOutpost` (round, sacks), `leopardsThreeDoors` (across). The words have to say who watches, or lose it another way.
+- Three places of the second layer have a task that is lost by being seen, and nobody there to see in the shipped layout: `baskingBanks` (oldEye), `bloodMoonOutpost` (round, sacks), `leopardsThreeDoors` (across). The first and the last have their watcher by hand now, see order 11.
 - Opening hours: every task was held against the hours of whoever offers it, and none was wrong. The hours of the shops the client deals out itself were not looked at.
 - The dry runs of the Azure Foothills, the Blackwind Marsh and the Leviathan Coast are newer than those the first count was made on.

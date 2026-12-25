@@ -44,7 +44,7 @@ namespace AscendantDao.Game
                 if (mark == null)
                 {
                     string at = depth == "guessed" ? id + "?" : id; if (!extras.TryGetValue(at, out mark)) { string title = name.Length > 0 ? name : spot.title; extras[at] = mark = new MapMark { id = key, region = region, title = title, kind = MarkKind.Place, east = spot.east, north = spot.north, wide = title.Length * 10.5f }; }
-                    mark.east = spot.east; mark.north = spot.north; known.Add(mark);
+                    mark.east = spot.east; mark.north = spot.north; Vector3 now; if (region == here && depth != "guessed" && School.Moved(id, out now)) { mark.east = -now.x; mark.north = -now.z; } known.Add(mark); // one that moves is marked where it stands today
                 }
                 mark.state = depth == "known" || mark.state == MarkState.Found ? MarkState.Found : MarkState.Heard; placesTold[mark] = v; mark.signed = S(v, "sign") != ""; if (pin != null) Wear(mark, pin, own != null); if (!mine.Contains(mark)) mine.Add(mark);
             }
@@ -89,7 +89,7 @@ namespace AscendantDao.Game
         void PressPlace(string button)
         {
             var m = chosen; var t = PlaceTold(m); if (t == null || placeBusy) return; placeBusy = true;
-            keeper.Engine.Reply("place", S(t, "id"), button, v => { Turned(m, v); if (button.StartsWith("sign:", StringComparison.Ordinal) && keeper.Living) keeper.Engine.AskMapWords(); });
+            keeper.Engine.Reply("place", S(t, "id"), button, v => { Turned(m, v); if (v?["error"] != null) hud.Toast(S(v, "toast").Length > 0 ? S(v, "toast") : "That could not be done just now."); if (button.StartsWith("sign:", StringComparison.Ordinal) && keeper.Living) keeper.Engine.AskMapWords(); });
         }
         /// <summary>The list of signs is open.</summary>
         bool Signing { get { return placePage != null && placePage["buttons"] != null && placePage["buttons"].Items.Count > 1; } }

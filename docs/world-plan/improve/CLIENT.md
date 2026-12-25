@@ -31,6 +31,16 @@ Left out: beds, animals and orders in ordinary houses. All inns of a town are on
 | Beds, animals, orders | `Kept.cs` | Within about 110 m: the crop as high as it is far on, the animal beside its keeper (it looks round at them, sooner the better it knows them), a tied parcel at the maker. |
 | A rented room | `Kept.cs`, `Household.cs` | One bed is theirs: no guest lies in it, a lantern stands by it, and the inn's door opens at any hour. |
 | Things that come and go | `Changed.cs`, `LandSpots.cs` | The second layer's `changed` objects, what stands at one stop only, and the kit's pieces for kept things. |
+| Beasts that watch, beasts that live there, crowds of a day | `School.Beasts.cs`, `Core/Watch.cs` | `eyes`, `beasts` and `gather` of the layout. The head turns before it is sure. |
+| What gives and comes back | `School.Adrift.cs`, `Core/Giving.cs` | `gives`: a post trembles, goes down under one, and comes up when they are off it. |
+| Lamps, boats and dust devils that go by themselves | `School.Adrift.cs` | `drifts`: along a line, only within 160 m, lamps and boats only where there is water. |
+| A sky of its own | `School.Adrift.cs`, `Weather.cs`, `SkyClouds.cs` | `sky`: other weather at a place on its day, or a storm that lies below it, lit from within now and then, the thunder as late as it is far. |
+| A boat with no oars | `Rides.cs` | `kind: "boat"`: one sits in it and it goes, from bank to bank. |
+| Things that are gone, moved or mended | `Changed.cs` | `not:x`, `a+b`, and seven small shapes made in code. A patch of roof finds its roof. |
+| Who somebody is | `Folk.cs`, `Household.cs` | "The doctor" over the talk in a house that has become something else. |
+| The compass, the map | `Compass.cs`, `MapScreen.Places.cs` | Above and below; a moving place is marked at today's stop. The filters stand in one to three lines and never run off the sheet. |
+| Pages that open and change | `Folk.cs`, `Hud.cs` | Presses in the first 0.35 s of a page count for nothing, and the light stays on the button it was on. An answer that comes after the page was left opens none. Tab closes "What is yours". |
+| When the engine fails | `EngineHost.cs`, `Folk.cs` | "That could not be done just now." The page stays open, the engine's clock goes on, each fault is in the log once. |
 | Long pages | `Folk.cs` | A page with much to read is made wider (900, 1200 or 1500), never wider than the screen. A refused button shows its `under`. |
 | The tour | `PlacesTour.cs` | Goes to a list of places and presses each work once. See below. |
 
@@ -88,6 +98,8 @@ All of these are optional and go in a place's `run` (`shared/world/spots/<land>.
 }
 ```
 
+`eyes`, `beasts`, `gather`, `gives`, `drifts`, `sky` and the boat have their form in `LAYOUT-FIXES.md`, orders 11 and 12.
+
 Marks of a course: `ring: true` for one to go through (`up` over 2.5 m: to fly through), `up` for the top of a post, `wrong: "<word>"` for what must not be touched.
 
 The marks of a course by marks that is run on foot have to lie apart, at least 4 m, or they are all reached at once. A course with `hand` needs a spot for its **first** mark only: its marks are rounds.
@@ -115,7 +127,15 @@ A moving place's houses stand where they were built: what moves with it is what 
 9. A kept animal: size, feet on the ground, the animations at that size. A bed with a crop half grown and ripe. A finished order: on the bench, not in it.
 10. A paid room in an inn: which bed has the lantern, does the door open at night, does the guest stay out of it, and are the door's hours back the day after?
 11. A moving place with `stops` in its layout: change the day while standing in it (nobody may vanish before your eyes), then far from it.
-12. Frame times in a town with a kept animal and with a course in hand. A course looks for its mark 16 times a second, everything else here twice.
+12. A page with something that cannot be taken back (giving up a request, the bloodline): press twice as fast as you can. The second press must do nothing. Press Esc while an answer is on its way: no page may come back. Tab opens and closes "What is yours".
+13. The Basking Banks at midnight, once the layout has its `eyes`: Old Sunken-Eye lies on the bank, right size, belly on the ground. Come from his left: nothing. From his right: he raises his head first, then one is seen. The Three Doors by day: she is in one door, 45 minutes later in another, and never changes while one looks.
+14. Stubborn Hollow after the roof is mended: the new patch lies on the roof, as steep as it is, and not on a tree or a wall.
+15. The storm under Stillrain on guest day: does it lie below the terraces and hide the valley, does it look like cloud and not like plates, is the flicker soft? How much does it cost a frame (up to 210 puffs more)?
+16. A stake that gives: is the trembling seen in time, does one fall cleanly, does it come up again beside one and never through one? Lamps and boats on a river: on the water, not in it. The dust devils: thick enough to be seen, loose enough to see through.
+17. The doctor's house: "The doctor" over the talk, from the person and from the table. The right one, with two at work in one room?
+18. The compass on a mountain: a mark straight above says ", above", and it is not taken off until one is up there.
+19. Text at 160 percent: the map's filters, with the card open and without.
+20. Frame times in a town with a kept animal and with a course in hand. A course looks for its mark 16 times a second, everything else here twice.
 
 ## The tour
 
@@ -134,5 +154,7 @@ if (mode == "places") { yield return gameObject.AddComponent<PlacesTour>().Run(k
 
 - There is no separate room in an inn: the bed that is theirs is one of the beds in the house, and other guests still sleep in the others.
 - If a town has several inns, each keeps a bed for them.
-- A moving place's marks on the map are the map's own matter: it can read `roams` from the same answer.
+- What the records still leave to the client and nobody has written, by what the player would get from it: water that rises and falls (six places); swimming under water; riding outside a course; customers at one's own stall; the heavy steps of the Nine Hundredth Step;
+  walls that stop somebody; a run taken up again at the last flag (Reed Walkers' Line); reflections (the Other Lampwick, the Last Cool Well); lights that lean at the Moon Tower; canes that stand still while the rest sway. Each is a piece of work of its own.
+- Boats that go out, lamps that float off, devils, stakes and storms are written, and show only where the layout names them.
 - Words that spoil a task and that no body has a way for ("enough", "yellow", "lit", "nice") are told only where the layout lays something with that `wrong` word. Without it the task cannot be spoilt that way.

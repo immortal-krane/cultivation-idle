@@ -159,9 +159,12 @@ namespace AscendantDao.Game
             controls.MenuOpen(true);
             if (onMenu != null) onMenu(true);
             Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
+            Cursor.visible = true; locks = false;
             return panel;
         }
+        /// <summary>The last menu is closed. The mouse is taken back only when the frame is over: a page that opens the next one leaves the pointer where it was.</summary>
+        bool locks;
+        void LateUpdate() { if (!locks) return; locks = false; if (MenuOpen || WholeOpen) return; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
 
         public void Close()
         {
@@ -171,8 +174,7 @@ namespace AscendantDao.Game
             controls.MenuOpen(false);
             if (onMenu != null) onMenu(false);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
+            locks = true;
         }
 
         /// <summary>A menu taller than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>

@@ -74,6 +74,15 @@ The code that makes them (`Wonders.cs`, `BlowRings.cs`) is unchanged. `SoundLand
 | Missing sounds of professions | The kitchen; every house of a trade | See above. A loom, a saw, a potter's wheel and a brush have no recording |
 | Sounds in the wrong place | Hammer, frogs, gulls, cattle | See above |
 
+### Added later on 24 December: compiled, its sums tested, nothing of it heard
+
+- **The Music slider is gone**, for there is no music. In its place "Wind, water and birds" (`Settings.Around`): everything that goes on by itself, rain, rivers, insects, a street's murmur, a stove. "Effects volume" is called "Volume of everything", which is what it always was.
+- **A beast growls first.** Its cry comes about half the wind-up later (0.3 to 0.7 s, always before the blow), and not at all if it is stopped (`SoundRules.Breath`, `SoundBeasts`). For every beast, not only wolves.
+- **The 40 people with names** (`Core/VoicePace.cs`): their heights in `book.txt` went from 0.5 to 1.24, which at the lower end is a giant's voice. They are brought within 0.62 and 1.18, in the same order, and each has a pace of
+  their own from 0.88 to 1.14, neighbours on one recording far apart. The recording is made shorter or longer at its own height, once, as one comes near. Measured: the three women's sets lie at about 290 to 500 Hz as recorded, high for a grown woman,
+  the men's at 170 to 330 Hz. No figure can make seven recordings into forty people: new ones would.
+- **There already**, and looked at again: the hammer only at a forge with somebody at work, no take twice running, 12 voices at most, walls and doors, insects and birds by the hour, loops without a gap.
+
 ## Recordings with something odd in them (not replaced)
 
 - `nps-mud` has one plop 17 dB over the rest, `nps-dawn` one bird 12 dB over.
@@ -85,8 +94,9 @@ The code that makes them (`Wonders.cs`, `BlowRings.cs`) is unchanged. `SoundLand
 
 ## Not done, and why
 
-- **Volume.** The Effects slider covers every sound here. The Music slider moves nothing: there is no music.
-- **A wolf's warning and its attack voice** begin at the same moment, two sounds on one blow. Left as it is until somebody has heard it.
+- **Unlike paces need one line in the editor.** Unity gives out the samples of a recording only when it lies unpacked in memory. In `Editor/SoundImport.cs`, instead of `s.loadType = AudioClipLoadType.CompressedInMemory`:
+  `s.loadType = System.Text.RegularExpressions.Regex.IsMatch(System.IO.Path.GetFileName(assetPath), "^(fv-|lau-|c1-(ooh|misc_09|weird_01|troll_01|grunt_02)|c2-misc_15)") ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory`,
+  and those files imported again. Until then only the heights are mended.
 - Eight sounds in `Wonders.cs` and the shrine bells in `Stories.cs` beyond the landmarks are not dulled by walls.
 - New files have no `.meta` yet: Unity makes them when it is next opened.
 
@@ -98,11 +108,13 @@ The code that makes them (`Wonders.cs`, `BlowRings.cs`) is unchanged. `SoundLand
 4. **The forge on the artifact peak**, 7 to 16 o'clock: hammer with the smith there, silence without. Then a craftsman's house in Cinderforge.
 5. **A home at noon**: stove, pots, creaking floor. Too much for so small a room?
 6. **The eight landmarks**: section 6 of `docs/STEAM-PLAY-GUIDE-1-5.md`. For the two bells also from inside a house.
-7. **A wolf that strikes**: warning and attack voice together. One of them too many?
+7. **A wolf that strikes**: growl, a breath, the cry, the bite. Is the breath long enough to tell them apart, and does the cry not come too late to be of use?
 8. **A busy street for five minutes.** Do people still repeat each other? Do the new laughs and greetings fit them?
 9. **Cook one dish, then make one pill.** Do they differ, and is each right?
 10. **Cultivate for two minutes.** Is the soft sound each ten seconds welcome, or tiresome?
 11. **Walk over a land's border** by day and by night. Do ten seconds feel right?
+12. **Greet Luo Qingtian, Tuoba Ye, Kong Jue and Gao Bai** one after another (one recording). Four men, or one? Then the same after the line in `SoundImport.cs`.
+13. **"Wind, water and birds" to nothing**: silence in a wood, and footsteps and voices as before?
 12. **Water:** frogs in Willowmere, gulls and creaking boats on the Leviathan Coast. Do they come from the water?
 13. **A technique of lightning, wind, darkness and light** each (Rolling Thunder Carve, Nine Winds Fan, Abyssal Shadow Fan, First Light Pierces Chaos).
 14. **The surf, chains and creaks**, now a little softer than before.

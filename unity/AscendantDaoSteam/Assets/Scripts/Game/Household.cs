@@ -17,7 +17,7 @@ namespace AscendantDao.Game
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
             public int own = -1; // the one place in here that is theirs
-            public string work; public bool hired; public int post = -1; // of a house that has become something else: what they are there, and the place they do it at (Employ)
+            public string work, title; public bool hired; public int post = -1; // of a house that has become something else: what they are there, and the place they do it at (Employ)
             public int claim = -1; // of a new place's people, in an ordinary house: where they are now (Claim)
             public int at = -1, going = -1, leg; public bool leaving; public float phase;
             public Trade trade; public bool idle = true, cooks, plans, young, duties; public DayTurn[] day; public int turns, made; public readonly List<Vector3> route = new List<Vector3>(); public float stroke; // their day (Plan)
@@ -151,7 +151,7 @@ namespace AscendantDao.Game
             // Whoever is at work has no time to cook for the house, if there is somebody else.
             var busy = people.Find(p => p.hired && p.cooks); var other = people.Find(p => p.id < 0 && p.who == null && p.plans && p.idle && !p.young); if (busy != null && other != null) { busy.cooks = false; other.cooks = true; other.day = null; }
         }
-        void Call(Person p, string work) { p.work = work; if (p.go != null) p.go.name = Named(p); }
+        void Call(Person p, string work) { p.work = work; p.title = "The " + work; if (p.go != null) p.go.name = Named(p); }
         string Named(Person p) { return "Inside: " + crowd.looks[p.look].name + (p.work != null ? ", the " + p.work : ""); }
         /// <summary>Their own place of work is theirs now: they are at work, and nobody with a name has it.</summary>
         bool AtPost(Person p) { return p.post >= 0 && Does_(p) == Game.Does.Work && !posts.Barred(p.post) && !people.Exists(q => q.who != null && q.claim == p.post); }
@@ -271,6 +271,14 @@ namespace AscendantDao.Game
                 if (d.sqrMagnitude < within * within) { who = p.go.transform; string look = crowd.looks[p.look].name; return door.kind != Doorway.Kind.Teahouse || look == "teaMaster" ? look : "host"; }
             }
             return null;
+        }
+
+        /// <summary>Whoever does the work of the house and is nearest, for the words over their talk: "The doctor", or null. `of`: only that one.</summary>
+        public string Work(Vector3 you, float within, Transform of, out Transform who)
+        {
+            who = null; string title = null; float best = within * within;
+            foreach (var p in people) { if (p.title == null || p.go == null || !p.go.activeSelf || p.leaving || of != null && p.go.transform != of) continue; var d = p.go.transform.position - you; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < best) { best = d.sqrMagnitude; who = p.go.transform; title = p.title; } }
+            return title;
         }
 
         /// <summary>The room is going: whoever was held in it may go out to work again.</summary>

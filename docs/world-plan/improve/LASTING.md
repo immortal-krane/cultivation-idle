@@ -230,6 +230,24 @@ When they have put their own hand beside the painter’s. Under the ground, so t
 Still to do: the first hand belongs to the wall of the cavern, and so `clayHands` has to lie over it. `grassOnWall`, the other answer, is the same
 kind of thing and is not on the list of twelve: seven strokes of red, for the same spot.
 
+## What the client can do now, and the rows for it
+
+Written on 24 December, compiled and not seen. A `changed` id may be turned round (`not:x`: there until x) and joined with `+`. People's turns, things and beasts take `after` and `before`. New kinds that
+need no model: `thatch`, `roof`, `gong`, `hand`, `grass`, `mask`, `shirt`. The client has everything these ten need. **None of them shows until its rows are in the layout** (`scripts/spots-layout/<land>.json`, order 13):
+
+| Place | Rows |
+| --- | --- |
+| Ember Vents | `changed`: `{"id":"not:boothFourEmpty","kind":"light","at":[5085.44,-192.16],"up":1.6}`. Wen's turns as they are with `"before":"boothFourEmpty"`; then the same hours again with `"after":"boothFourEmpty"` and a spot outside the booth's door |
+| Ashen Wanderers' Fire | `changed`: `{"id":"not:maskGone","kind":"mask","at":[4231.03,431.03],"up":1.7}` |
+| False Light Shore | `changed`: `{"id":"not:emptyStore","model":"goodsCrates","at":[7593.92,-1440.4]}` in the store; `{"id":"not:emptyStore","kind":"shirt","at":[7590.17,-1464.58],"up":1.3}` on the figurehead: both are gone with the bales |
+| Shed Skins | `beasts`: `{"id":"small","beast":"greenSerpent","long":2.6,"at":[9808.55,1264.44],"does":"lies","before":"outerEmpty"}` |
+| Green Ear | `changed`: `{"id":"not:jarTaken","model":"potBlue","inside":"...","by":"innerDoor"}` with the inside's own name |
+| Dogs of the Left Wing | `beasts`, all `greyWolf`, `"long":1.15,"n":[6,7]`: `{"id":"ease","after":"dogsAtEase","how":"about","at":[3478.3,-2730.14],"does":"lies"}`, `{"id":"watch","after":"dogsOnWatch","how":"row","at":[3472.98,-2746.62],"facing":301,"does":"stands"}`, `{"id":"you","after":"dogsByYou","how":"ring","at":[3481.73,-2747.43],"does":"lies"}` |
+| Rain Cup Spring | nothing: its two disciples stand there already |
+| Stubborn Hollow | nothing: the `roofMended` row that is there has `kind: "roof"`, and the client looks for the nearest roof by itself, up to 9 m off. `roofNew` wants `"kind":"roof"` instead of `small` |
+| Lotus Steps | `changed`: `{"id":"not:gongMoved","kind":"gong","at":[4641.87,2536.24]}`; `gongAtDoor`: `"kind":"gong"` instead of `door` |
+| Gallery of Hands | `changed`: `handOnWall` gets `"kind":"hand"`, `grassOnWall` `"kind":"grass"`; both are `inside` (order 9) |
+
 ## Ten more that have no place to stand
 
 They are not among the twelve. Their model is there, and the layout gives them neither `at` nor `inside`, so they are not put down

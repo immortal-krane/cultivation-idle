@@ -228,13 +228,19 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The filters' row above the keys, as they left them. Made again when another device is taken up: each says what to press for it.</summary>
+        // In one line at the foot of the sheet, or in two or three where the letters are large or the card is up: never under it, and never off the edge.
+        const float FilterEdge = 40f, FilterHigh = 60f; RectTransform filterRows; int filterAcross; float filterWide;
+        float FilterRoom { get { return MapRow.Room(hud.Size.x, FilterEdge, card != null, 520f); } }
+        int FilterAcross(float room) { return MapRow.Across(room, Filters.Length, pads ? 290f : 236f, 10f); }
         void Buttons()
         {
-            if (filterButtons != null) { var old = filterButtons[0].transform.parent.gameObject; old.SetActive(false); Destroy(old); }
-            var row = (RectTransform)hud.Row(root); Corner(row, Vector2.zero, new Vector2(40, 88)); row.sizeDelta = new Vector2(1300, 54);
+            if (filterRows != null) { filterRows.gameObject.SetActive(false); Destroy(filterRows.gameObject); }
+            filterWide = FilterRoom; filterAcross = FilterAcross(filterWide); int rows = MapRow.Rows(Filters.Length, filterAcross); Transform row = null; float each = Mathf.Min(pads ? 320f : 260f, (filterWide + 10f) / filterAcross);
+            filterRows = new GameObject("Filters", typeof(RectTransform)).GetComponent<RectTransform>(); filterRows.SetParent(root, false); Corner(filterRows, Vector2.zero, new Vector2(FilterEdge, 88)); filterRows.sizeDelta = new Vector2(filterWide, rows * FilterHigh);
             filterButtons = new UnityEngine.UI.Button[Filters.Length];
             for (int i = 0; i < Filters.Length; i++)
             {
+                if (i % filterAcross == 0) { row = hud.Row(filterRows); int n = Mathf.Min(filterAcross, Filters.Length - i); Corner((RectTransform)row, Vector2.zero, new Vector2(0f, (rows - 1 - i / filterAcross) * FilterHigh)); ((RectTransform)row).sizeDelta = new Vector2(each * n - 10f, 54); }
                 int which = i; filterButtons[i] = hud.Button(row, hud.controls.Label(filterKeys[i]) + "   " + Filters[i].says, () => { byKeys = false; Toggle(which); });
                 Hud.Chosen(filterButtons[i], filters[i]);
             }
@@ -383,6 +389,7 @@ namespace AscendantDao.Game
         void Look()
         {
             if (pads != Controls.UsingGamepad) { Foot(); if (filterButtons != null) Buttons(); cardSays = null; }
+            if (filterButtons != null) { float room = FilterRoom; if (Mathf.Abs(room - filterWide) > 1f && (FilterAcross(room) != filterAcross || room < filterAcross * 236f)) Buttons(); }
             Learn(); Point(); if (footZoom != plan.Zoom) Foot();
             if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); Rises(); if (e != youE || n != youN || t != youTurn) dirty = true; }
             if (land < 0) return;
@@ -470,7 +477,7 @@ namespace AscendantDao.Game
             if (!Extra(chosen) && !Signing) Ways(l, page, a, r, aloft); if (chosen != null) PlaceButtons();
             if (chosen != null && l.built && Settings.Compass && !chosen.vague && !Vague(chosen) && (PlaceTold(chosen) == null || chosen.state == MarkState.Found))
             {
-                var m = chosen; bool on = Pinned; third = () => { compass.Mark(on ? null : m); cardSays = null; if (Filtering) Sift(); };
+                var m = chosen; bool on = Pinned; third = () => { float up; compass.Mark(on ? null : m, !on && Over(m, out up) ? Standing(rig).y + up : float.NaN); cardSays = null; if (Filtering) Sift(); };
                 Button(mark, on ? "Take it off the compass" : "Show it on the compass", third);
             }
         }

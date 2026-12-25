@@ -35,9 +35,9 @@ namespace AscendantDao.Game
         /// <summary>It should be somewhere else than it is. True until nobody of it is to be seen any more, and then it is there.</summary>
         static bool Going(Place p)
         {
-            if (p.want == p.stop) return false; foreach (var q in p.people) if (q.body != null) return true;
+            if (p.want == p.stop) return false; foreach (var q in p.people) if (q.body != null) return true; foreach (var w in p.wilds) if (w.go != null) { Gone(w); w.now = null; } Clear(p);
             p.stop = p.want; if (p.text == null) return false;
-            p.people.Clear(); p.things.Clear(); p.rooms.Clear(); p.marks.Clear(); p.rides.Clear(); p.outs.Clear();
+            p.people.Clear(); p.things.Clear(); p.rooms.Clear(); p.marks.Clear(); p.rides.Clear(); p.outs.Clear(); p.wilds.Clear(); p.posts.Clear(); p.drifts.Clear(); p.skies.Clear();
             try { Read(p, JsonValue.Parse(p.text)); Shift(p); } catch (System.Exception e) { Debug.LogError("[School] " + p.name + " cannot be set up at " + p.stop + ": " + e.Message); }
             Tell(p); return false;
         }
@@ -49,15 +49,17 @@ namespace AscendantDao.Game
         {
             Stop s; p.middle = p.laidMiddle; p.at = p.laidAt; if (!p.stops.TryGetValue(p.stop, out s)) return;
             p.middle = To(p, s, p.laidMiddle); p.at = To(p, s, p.laidAt); p.at.y = p.laidAt.y;
-            foreach (var one in p.people) foreach (var t in one.day)
-                {
-                    if (t.room.Length > 0 || t.inside.Length > 0) continue; t.yaw += s.turn; if (t.walk == null) { t.at = To(p, s, t.at); continue; }
-                    for (int i = 0; i < t.walk.Length; i++) t.walk[i] = To(p, s, t.walk[i]); t.at = t.walk[0];
-                }
+            foreach (var one in p.people) foreach (var t in one.day) Shift(p, s, t); foreach (var w in p.wilds) foreach (var t in w.day) Shift(p, s, t); foreach (var q in p.posts) q.at = To(p, s, q.at); foreach (var d in p.drifts) for (int i = 0; i < d.line.Length; i++) d.line[i] = To(p, s, d.line[i]);
             foreach (var t in p.things) if (t.room.Length == 0 && t.inside.Length == 0) { t.at = To(p, s, t.at); t.yaw += s.turn; } // a facing that is not given is NaN, and stays so
             foreach (var m in p.marks.Values) if (m.inside.Length == 0) { m.at = To(p, s, m.at); m.yaw += s.turn; }
             foreach (var r in p.rides) for (int i = 0; i < r.line.Length; i++) r.line[i] = To(p, s, r.line[i]);
             foreach (string k in new List<string>(p.outs.Keys)) p.outs[k] = To(p, s, p.outs[k]);
+        }
+
+        static void Shift(Place p, Stop s, Turn t)
+        {
+            if (t.room.Length > 0 || t.inside.Length > 0) return; t.yaw += s.turn; if (t.doors != null) for (int i = 0; i < t.doors.Length; i++) { t.doors[i] = To(p, s, t.doors[i]); t.faces[i] += s.turn; }
+            if (t.walk == null) { t.at = To(p, s, t.at); return; } for (int i = 0; i < t.walk.Length; i++) t.walk[i] = To(p, s, t.walk[i]); t.at = t.walk[0];
         }
 
         /// <summary>Whether what stands at a stop is there now ("stop:ford"): 1, 0, or -1 while nobody has said (Changed.cs).</summary>
@@ -89,6 +91,9 @@ namespace AscendantDao.Game
         internal static bool Off(string place, Vector3 you) { if (Here != null) foreach (var p in Here.places) if (p.Spot && p.name == place) return Flat(p.at, you) > Mathf.Max(p.reach, p.wide) + 80f && Flat(p.middle, you) > p.wide + 80f; return false; }
 
         // ------------------------------------------------------------ what stands beside somebody
+
+        /// <summary>Where a place that moves stands today, for its mark on the map; false for one that does not move, or whose stop nobody has laid out.</summary>
+        internal static bool Moved(string place, out Vector3 at) { at = Vector3.zero; var p = Named(place); Stop s; if (p == null || p.want.Length == 0 || !p.stops.TryGetValue(p.want, out s)) return false; at = To(p, s, p.laidAt); return true; }
 
         /// <summary>A place of this land by its id, or null.</summary>
         internal static Place Named(string place) { if (Here != null) foreach (var p in Here.places) if (p.Spot && p.name == place) return p; return null; }

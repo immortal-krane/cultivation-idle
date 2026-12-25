@@ -66,7 +66,7 @@ namespace AscendantDao.Game
         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
 
-        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
+        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held, own; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
 
         void Awake() { Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
 
@@ -113,6 +113,8 @@ namespace AscendantDao.Game
             // The streamer sees the new land in the frame after the jump, or the one after that.
             if (here != null && here != region) { region = here; if (rig != null && rig.walker != null && Time.frameCount - rig.walker.Jumped <= 3) arrived = true; }
             if (keeper == null) { keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper == null) return; }
+            // A place has a weather of its own while something is on there (School.Adrift.cs). When it is over the engine's word counts again.
+            float strong; string now = School.SkyHere(out strong); if (now != null) { if (now != own) { own = now; Now = Looks(now, strong, false, 0); told = null; } return; } if (own != null) { own = null; told = null; }
             var engine = keeper.Engine; if (engine == null) return;
             engine.Under(region, DayClock.Now != null ? DayClock.Now.hour : 12f);
             var sky = engine.SkyOver(region); if (sky == null || sky == told) return;

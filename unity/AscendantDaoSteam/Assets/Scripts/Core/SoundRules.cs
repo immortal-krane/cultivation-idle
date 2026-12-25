@@ -83,6 +83,9 @@ namespace AscendantDao.Crossplay
         /// <summary>What is left of a sound at a distance: all of it to `near`, none at `reach`, evenly between, as Unity's straight line has it.</summary>
         public static double Carries(double far, double near, double reach) { return far <= near ? 1.0 : far >= reach || reach <= near ? 0.0 : 1.0 - (far - near) / (reach - near); }
 
+        /// <summary>How long after a beast has begun to draw back its own cry comes, in seconds: a breath after the growl that warns, and still before the blow.</summary>
+        public static double Breath(double windup) { return Math.Min(windup * 0.8, Math.Min(0.7, Math.Max(0.3, windup * 0.55))); }
+
         // ------------------------------------------------------------ loops
 
         /// <summary>So much of a recording's two ends is never heard: many begin and end in silence.</summary>

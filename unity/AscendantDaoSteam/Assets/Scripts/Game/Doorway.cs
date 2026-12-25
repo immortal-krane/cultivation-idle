@@ -95,6 +95,13 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>What somebody is who works in a house that has become something else: "The doctor", and their body; null for nobody near (Household.cs, Employ).</summary>
+        internal static string Work(Vector3 you, float within, Transform of, out Transform who)
+        {
+            who = null; foreach (var d in All) { if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue; string title = d.family.Work(you, within, of, out who); if (title != null) return title; }
+            return null;
+        }
+
         ResourceRequest coming;
         RoomPlan plan;
         Household family;

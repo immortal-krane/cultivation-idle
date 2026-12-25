@@ -1,4 +1,4 @@
-// The PC settings: text size, look sensitivity, music and effects volume, window mode, drawing preset.
+// The PC settings: text size, look sensitivity, how loud everything and how loud wind and water are, window mode, drawing preset.
 // Kept on this PC (PlayerPrefs), never in the cultivator's save: they belong to the machine, not the
 // character, and two PCs may want them different.
 using AscendantDao.Crossplay;
@@ -20,7 +20,8 @@ namespace AscendantDao.Game
         public static bool WorkByItself { get { return PlayerPrefs.GetInt("workByItself", 0) == 1; } set { PlayerPrefs.SetInt("workByItself", value ? 1 : 0); } }
         /// <summary>The small dial in the corner (Compass.cs).</summary>
         public static bool Compass { get { return PlayerPrefs.GetInt("compass", 1) == 1; } set { PlayerPrefs.SetInt("compass", value ? 1 : 0); } }
-        public static float Music { get { return PlayerPrefs.GetFloat("music", 0.7f); } set { PlayerPrefs.SetFloat("music", Mathf.Clamp01(value)); } }
+        /// <summary>How loud what goes on by itself is: wind, rain, rivers, birds, a street's murmur. There was a slider for music here; there is no music.</summary>
+        public static float Around { get { return PlayerPrefs.GetFloat("around", 1f); } set { PlayerPrefs.SetFloat("around", Mathf.Clamp01(value)); SoundLoop.All = Around; } }
         public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
         public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }
         /// <summary>0: fuller drawing, 1: lighter (QualitySettings levels "High" and "Lighter").</summary>

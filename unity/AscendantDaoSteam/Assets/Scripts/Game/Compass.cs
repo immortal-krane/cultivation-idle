@@ -1,5 +1,6 @@
 // A small dial in the corner: where north is, and which way a place marked on the map lies and how far. Nothing else; it can be
-// put away in the settings. It sits on a canvas of its own, so its turning redraws only itself, and it is only touched when it has turned.
+// put away in the settings. Where the height of the place is known it says whether it lies above or below, for on a mountain "300 m" may be the next yard down. It sits on a canvas of its own, so its turning redraws only itself, and it is only touched when it has turned.
+using AscendantDao.Crossplay;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,9 +13,10 @@ namespace AscendantDao.Game
         public MapMark Goal { get; private set; }
 
         GameObject all; RectTransform dial, pin; GameObject pinShown; Text words;
-        float turned = -999f, pointed = -999f, nextLook; int told = -1;
+        float turned = -999f, pointed = -999f, nextLook, high = float.NaN; int told = -1, side; bool wrongLevel;
 
-        public void Mark(MapMark m) { Goal = m; told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
+        /// <summary>`at`: how high the place lies, if anybody knows (MapScreen.Marks.cs); else that of the place itself, once found.</summary>
+        public void Mark(MapMark m, float at = float.NaN) { Goal = m; high = at; side = 0; wrongLevel = false; if (m != null && float.IsNaN(high)) { var p = keeper.Spot(m.region, m.id); if (p != null && !p.underground && keeper.Found(p)) high = p.at.y; } told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
 
         void Build()
         {
@@ -50,8 +52,10 @@ namespace AscendantDao.Game
             var at = MapScreen.Standing(keeper.rig); float east = Goal.east + at.x, north = Goal.north + at.z, far = Mathf.Sqrt(east * east + north * north);
             float way = Mathf.Atan2(east, north) * Mathf.Rad2Deg; if (Mathf.Abs(Mathf.DeltaAngle(way, pointed)) > 0.5f) { pointed = way; pin.localEulerAngles = new Vector3(0, 0, -way); }
             int tens = far < 1000f ? Mathf.RoundToInt(far / 10f) * 10 : Mathf.RoundToInt(far / 100f) * 100;
-            if (tens == told) return;
-            told = tens; words.text = Goal.title + "  " + (tens < 1000 ? tens + " m" : (tens / 1000f).ToString("0.0") + " km");
+            int lies = float.IsNaN(high) || Goal.region != TileStreamer.HereId ? 0 : MapHeight.Side(high - at.y);
+            if (tens == told && lies == side) return;
+            told = tens; side = lies; words.text = Goal.title + "  " + (tens < 1000 ? tens + " m" : (tens / 1000f).ToString("0.0") + " km") + (lies > 0 ? ", above" : lies < 0 ? ", below" : "");
+            if (far < 25f && lies != 0) { if (!wrongLevel) hud.Toast(Goal.title + " lies " + (lies > 0 ? "above" : "below") + " you here."); wrongLevel = true; return; } // over it or under it is not there
             if (far < 25f) { hud.Toast("You have come to " + Goal.title + "."); Mark(null); }
         }
     }

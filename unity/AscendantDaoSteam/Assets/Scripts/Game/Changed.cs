@@ -2,7 +2,11 @@
 // builder puts it down (Editor/LandSpots.cs); whether it is there is the engine's to say (School.Shows). Until it has said, it is not.
 //
 // Some are no thing of the kit at all (`kind`): smoke over a roof, or smoke that stops (smokeOff), a light, a door that stands open a hand's
-// breadth, water that has come back, and ground that has been raked.
+// breadth, water that has come back, and ground that has been raked. And small things the kit has no piece for: a patch of new thatch,
+// a gong in its frame, a painted hand and seven strokes of grass on a wall, a mask on a string, and a shirt that something wears.
+//
+// What goes away by what was done is told the other way round: `id` "not:maskGone" is there until that has come true. Several can
+// be joined with +, and then all of them must hold: "loftOpen+not:gongMoved".
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -10,15 +14,16 @@ namespace AscendantDao.Game
     public sealed class Changed : MonoBehaviour
     {
         /// <summary>`kind`: "" for a piece of the kit, or one of these.</summary>
-        public static readonly string[] Kinds = { "smoke", "smokeOff", "light", "door", "water", "ground" };
+        public static readonly string[] Kinds = { "smoke", "smokeOff", "light", "door", "water", "ground", "thatch", "roof", "gong", "hand", "grass", "mask", "shirt" };
         /// <summary>How far over the ground it is.</summary>
         public float up;
-        public string place, id, kind = ""; /* a hole that goes down where the ground has none: it is dark inside */ public bool dark; Renderer[] skins; Collider[] solids; Light[] lamps; float next; bool shown = true, smokes;
+        public string place, id, kind = ""; /* a hole that goes down where the ground has none: it is dark inside */ public bool dark; Renderer[] skins; Collider[] solids; Light[] lamps; float next; bool shown = true, smokes, laid; string[] ids;
 
         void Awake()
         {
             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
-            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { Make("changed water", Pool, false).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
+            else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { Make("changed water", Pool, false).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
+            if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
             skins = GetComponentsInChildren<Renderer>(true); solids = GetComponentsInChildren<Collider>(true); lamps = GetComponentsInChildren<Light>(true); Show(false);
         }
 
@@ -42,11 +47,75 @@ namespace AscendantDao.Game
             foreach (float y in new[] { 0.35f, 1.75f }) h.Box(hinge + turn * new Vector3(0.52f, y, 0.045f), new Vector3(0.96f, 0.12f, 0.04f), edge, turn);
         }
 
+        // ------------------------------------------------------------ the small things. Each looks along +Z, as it stands or hangs.
+
+        /// <summary>New reed on an old roof, as large as a table and a shade lighter: a bundle beside a bundle, flat, along the way the rain runs. It lies as the roof lies (Lay).</summary>
+        static void Thatch(HandMesh h)
+        {
+            for (int i = 0; i < 11; i++) h.Box(new Vector3((i - 5) * 0.145f, 0.05f, (i * 7 % 5 - 2) * 0.03f), new Vector3(0.15f, 0.09f, 1.35f + (i * 3 % 4) * 0.05f), HandMesh.Ink(i % 3 == 0 ? "#d6bd7d" : i % 3 == 1 ? "#ccb06c" : "#dcc68c"), Quaternion.identity, 0.7f, 0.98f);
+            foreach (float z in new[] { -0.42f, 0.42f }) h.Box(new Vector3(0f, 0.1f, z), new Vector3(1.62f, 0.03f, 0.04f), HandMesh.Ink("#8f7440"));
+        }
+        /// <summary>No larger than a tray, in a frame of two posts, with its stick on a hook.</summary>
+        static void Gong(HandMesh h)
+        {
+            Color wood = HandMesh.Ink("#5a3d29"), bronze = HandMesh.Ink("#a9803c"), light = HandMesh.Ink("#c79c52"), cord = HandMesh.Ink("#7d2f22");
+            foreach (float x in new[] { -0.36f, 0.36f }) h.Box(new Vector3(x, 0.55f, 0f), new Vector3(0.06f, 1.1f, 0.06f), wood).Box(new Vector3(x, 0.03f, 0f), new Vector3(0.08f, 0.06f, 0.42f), wood); h.Box(new Vector3(0f, 1.1f, 0f), new Vector3(0.9f, 0.06f, 0.07f), wood);
+            h.Rod(new Vector3(0f, 0.72f, -0.02f), new Vector3(0f, 0.72f, 0.03f), 0.23f, 0.21f, bronze, bronze, 18).Rod(new Vector3(0f, 0.72f, 0.03f), new Vector3(0f, 0.72f, 0.05f), 0.08f, 0.05f, light, light, 12);
+            foreach (float x in new[] { -0.12f, 0.12f }) h.Rod(new Vector3(x, 0.9f, 0f), new Vector3(x * 1.2f, 1.08f, 0f), 0.008f, 0.008f, cord); h.Rod(new Vector3(0.42f, 0.62f, 0.05f), new Vector3(0.42f, 0.92f, 0.05f), 0.012f, 0.012f, wood).Lump(new Vector3(0.42f, 0.6f, 0.05f), new Vector3(0.07f, 0.08f, 0.07f), cord, 2);
+        }
+        /// <summary>A hand laid in red clay on a wall and taken away again: the palm, four fingers and a thumb, a finger's breadth thick at most.</summary>
+        static void Hand(HandMesh h)
+        {
+            Color clay = HandMesh.Ink("#9c4a32"); h.Lump(new Vector3(0f, 0f, 0.004f), new Vector3(0.09f, 0.1f, 0.012f), clay, 5); float[] tall = { 0.075f, 0.088f, 0.082f, 0.062f };
+            for (int i = 0; i < 4; i++) { float x = (i - 1.5f) * 0.024f; h.Box(new Vector3(x + (i - 1.5f) * 0.005f, 0.045f + tall[i] * 0.5f, 0.004f), new Vector3(0.018f, tall[i], 0.008f), clay, Quaternion.Euler(0f, 0f, (1.5f - i) * 6f), 0.8f, 1f); } h.Box(new Vector3(-0.062f, 0.005f, 0.004f), new Vector3(0.02f, 0.07f, 0.008f), clay, Quaternion.Euler(0f, 0f, 48f), 0.8f, 1f);
+        }
+        /// <summary>Seven strokes of red, for grass.</summary>
+        static void Grass(HandMesh h) { for (int i = 0; i < 7; i++) { float tall = 0.13f + (i * 5 % 4) * 0.028f; h.Box(new Vector3((i - 3) * 0.045f, tall * 0.5f, 0.003f), new Vector3(0.013f, tall, 0.006f), HandMesh.Ink("#a0432c"), Quaternion.Euler(0f, 0f, (3 - i) * 5f + (i % 2) * 4f), 0.35f, 1f); } }
+        /// <summary>A face of ash wood on a cord: two holes to look through, and a crack.</summary>
+        static void Mask(HandMesh h)
+        {
+            Color wood = HandMesh.Ink("#b3a893"), dark = HandMesh.Ink("#14110f"), cord = HandMesh.Ink("#6d5b45"); h.Lump(Vector3.zero, new Vector3(0.19f, 0.26f, 0.07f), wood, 9); foreach (float x in new[] { -0.045f, 0.045f }) h.Box(new Vector3(x, 0.03f, 0.036f), new Vector3(0.042f, 0.016f, 0.014f), dark, Quaternion.Euler(0f, 0f, x * 220f));
+            h.Box(new Vector3(0f, -0.065f, 0.033f), new Vector3(0.05f, 0.01f, 0.012f), dark).Box(new Vector3(0.022f, 0.085f, 0.033f), new Vector3(0.005f, 0.09f, 0.01f), dark, Quaternion.Euler(0f, 0f, 14f)).Rod(new Vector3(0f, 0.12f, 0f), new Vector3(0f, 0.34f, -0.01f), 0.004f, 0.004f, cord, cord, 4);
+        }
+        /// <summary>A linen shirt over something that has shoulders and no arms.</summary>
+        static void Shirt(HandMesh h)
+        {
+            Color linen = HandMesh.Ink("#cfc4ab"), fold = HandMesh.Ink("#b9ad92"); h.Box(new Vector3(0f, 0f, 0f), new Vector3(0.62f, 0.78f, 0.4f), linen, Quaternion.identity, 0.78f, 0.8f).Box(new Vector3(0f, -0.3f, 0.02f), new Vector3(0.67f, 0.2f, 0.43f), fold, Quaternion.identity, 0.95f, 0.95f);
+            foreach (float x in new[] { -1f, 1f }) h.Box(new Vector3(x * 0.36f, 0.02f, 0f), new Vector3(0.15f, 0.62f, 0.2f), fold, Quaternion.Euler(0f, 0f, x * 9f), 0.9f, 0.9f);
+        }
+
+        bool Roofs { get { return kind == "thatch" || kind == "roof"; } }
+        /// <summary>Down on to the roof, or whatever is there, and tilted as it is. Once, and only when it is in. What is a patch of roof ("roof") was often laid out beside its house: it looks round for the nearest slope over a man's height, a ring further with each try, and until it has one it is not to be seen.</summary>
+        void Lay()
+        {
+            RaycastHit on = default(RaycastHit); bool got = false; int solid = FollowCamera.Solid & ~(1 << 2);
+            if (kind == "thatch") got = Physics.Raycast(transform.position + Vector3.up * 2.5f, Vector3.down, out on, 6f, solid, QueryTriggerInteraction.Ignore) && !(on.collider is TerrainCollider) && on.normal.y >= 0.25f;
+            else
+            {
+                int ring = tries % 8, all = ring == 0 ? 1 : 4 + ring * 2; float foot = transform.position.y - up; for (int i = 0; i < all && !got; i++)
+                { float a = i * Mathf.PI * 2f / all; got = Physics.Raycast(transform.position + new Vector3(Mathf.Sin(a) * ring * 1.3f, 14f, Mathf.Cos(a) * ring * 1.3f), Vector3.down, out on, 16f, solid, QueryTriggerInteraction.Ignore) && !(on.collider is TerrainCollider) && on.point.y > foot + 1.9f && on.normal.y > 0.35f && on.normal.y < 0.97f; }
+                if (++tries % 8 == 0) next = Time.time + 5f; // all round once and nothing: the house may not be in yet
+            }
+            if (!got) return; laid = true; transform.SetPositionAndRotation(on.point, Quaternion.FromToRotation(Vector3.up, on.normal) * Quaternion.Euler(0f, Mathf.Atan2(on.normal.x, on.normal.z) * Mathf.Rad2Deg, 0f));
+        }
+
+        /// <summary>Whether it is there now: 1, 0, or -1 while nobody has said.</summary>
+        int Now()
+        {
+            if (ids == null) return School.Shows(place, id); for (int i = 0; i < ids.Length; i++)
+            {
+                bool not = ids[i].StartsWith("not:", System.StringComparison.Ordinal); if (not && bare == null) { bare = new string[ids.Length]; for (int k = 0; k < ids.Length; k++) bare[k] = ids[k].StartsWith("not:", System.StringComparison.Ordinal) ? ids[k].Substring(4) : ids[k]; }
+                int s = School.Shows(place, not ? bare[i] : ids[i]); if (s < 0) return -1; if (s == (not ? 1 : 0)) return 0;
+            }
+            return 1;
+        }
+        string[] bare; int tries;
+
         void OnEnable() { next = 0f; }
         void OnDisable() { if (smokes) smokes = !Hearths.Smoke(transform, false); }
         void Update()
         {
-            if (Time.time < next) return; next = Time.time + 0.5f; int now = School.Shows(place, id); if (now >= 0) Show(now > 0);
+            if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && (!Roofs || laid));
             bool burns = kind == "smoke" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns)) smokes = burns;
             if (shown) foreach (var l in lamps) l.intensity = kind == "light" ? 2.6f * (DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f) : 2f;
         }

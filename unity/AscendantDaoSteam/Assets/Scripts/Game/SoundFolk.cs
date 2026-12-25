@@ -4,6 +4,7 @@
 // recording, so nobody says of their own accord what somebody was just heard to say; one who is spoken to always answers.
 // It only looks at the crowd and at Folk.cs, and changes nothing of either.
 using System.Collections.Generic;
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -110,10 +111,27 @@ namespace AscendantDao.Game
             int own = 17; foreach (char c in name) own = (own * 31 + c) & 0xffff; if (SoundBook.At("folk." + Voice(look) + ".greet", body.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, 1.25f, Own(own), body)) next = Time.time + 6f;
         }
 
+        /// <summary>How one with a name speaks: how high, against the list's own figure, and how fast. The same for as long as the list is (VoicePace.cs).</summary>
+        sealed class Manner { public float greet = 1f, laugh = 1f, greetLong = 1f, laughLong = 1f; public bool ready; }
+        static Dictionary<string, Manner> manners;
+        static Manner Of(string id)
+        {
+            if (manners == null)
+            {
+                manners = new Dictionary<string, Manner>(); var share = new Dictionary<string, int>();
+                foreach (var e in SoundBook.Under("cast.")) if (e.name.EndsWith(".greet", System.StringComparison.Ordinal))
+                    {
+                        string who = e.name.Substring(5, e.name.Length - 11); int k; share.TryGetValue(e.takes[0], out k); share[e.takes[0]] = k + 1; var m = new Manner(); manners[who] = m; float pace = VoicePace.Pace(k), high = VoicePace.Height(e.pitch); m.greet = high / e.pitch; m.greetLong = VoicePace.Longer(high, pace);
+                        var l = SoundBook.Line("cast." + who + ".laugh"); if (l != null) { high = VoicePace.Height(l.pitch); m.laugh = high / l.pitch; m.laughLong = VoicePace.Longer(high, pace); }
+                    }
+            }
+            Manner found; return manners.TryGetValue(id, out found) ? found : null;
+        }
+
         void Cast(Folk.Person p, string what, float loud)
         {
             if (p.go == null) return; met[p.id] = Time.time; next = Time.time + 7f; string name = "cast." + p.id + "." + what; var at = p.go.transform.position + Vector3.up * 1.55f;
-            if (SoundBook.Has(name)) SoundBook.At(name, at, SoundBook.Rank.Folk, loud, 1f, p.go.transform); else SoundBook.At("folk." + Voice(p.look) + "." + what, at, SoundBook.Rank.Folk, loud, 1f, p.go.transform);
+            var m = Of(p.id); bool laughs = what == "laugh"; if (SoundBook.Has(name)) SoundBook.At(name, at, SoundBook.Rank.Folk, loud, m == null ? 1f : laughs ? m.laugh : m.greet, p.go.transform, false, true, m == null ? 1f : laughs ? m.laughLong : m.greetLong, 0.012f); else SoundBook.At("folk." + Voice(p.look) + "." + what, at, SoundBook.Rank.Folk, loud, 1f, p.go.transform);
         }
 
         /// <summary>Coming up to somebody with a name: a greeting, or now and then a laugh. Not again until they have been left, nor within two minutes.</summary>
@@ -124,6 +142,7 @@ namespace AscendantDao.Game
             {
                 if (p.go == null) { beside.Remove(p.id); continue; } float d = (p.go.transform.position - you).sqrMagnitude;
                 if (d < 900f && !met.ContainsKey(p.id)) { met[p.id] = -1000f; SoundBook.Ready("cast." + p.id + ".greet", "cast." + p.id + ".laugh"); }
+                if (d < 900f) { var m = Of(p.id); if (m != null && !m.ready) m.ready = SoundBook.ReadyAt("cast." + p.id + ".greet", m.greetLong) && SoundBook.ReadyAt("cast." + p.id + ".laugh", m.laughLong); }
                 if (d > Parts * Parts) beside.Remove(p.id); else if (d < Meets * Meets && beside.Add(p.id)) { float last; if (!met.TryGetValue(p.id, out last) || Time.time > last + 120f) Cast(p, Random.value < 0.75f ? "greet" : "laugh", 1f); }
             }
         }

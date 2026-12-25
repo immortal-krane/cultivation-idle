@@ -51,8 +51,8 @@ namespace AscendantDao.Game
             hud.Button(m, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
-            hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
-            hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
+            hud.Slider(m, "Volume of everything", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
+            hud.Slider(m, "Wind, water and birds", 0, 1, Settings.Around, v => Settings.Around = v);
             hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });

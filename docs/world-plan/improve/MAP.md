@@ -82,14 +82,13 @@ forgotten on closing; the travel card; the compass; names that looked for room i
 9. Put a sign on a place with something on that day: flag and lantern side by side.
 10. Point twice at a mark with a number: it should come closer until the marks part.
 11. Choose a shop door in a found town: its hours, no travel buttons.
-12. With a controller: the five filters, the two shoulder keys, the card's buttons.
+12. The filters with the letters at 160 percent, with the card open and without: two or three lines, nothing off the sheet. Then with a controller: the five filters, the two shoulder keys, the card's buttons.
 
 ## Not done, or in doubt
 
-- **Moving places** stay at their own spot, since the layout has no position for each stop. The words say where they are. When the
-  layout gives a stop's id a spot, the mark goes there without any change here.
+- **Moving places**: the mark goes to today's stop where the layout has `stops` for the place (`School.Moved`), in the land one is in. In other lands, and without `stops`, it stays at the place's own spot and the words say where they are.
 - **Hidden ways up cliffs** are not told: no data says where they are.
 - **Shops of ordinary towns** are only known for the part of the world that is loaded, so they appear near the cultivator only.
 - **Heights** compare the layout's metres with the client's. They should be the same measure; step 7 shows it.
-- **The compass** still gives distance only, not above or below. `Compass.cs` was not part of this.
+- **The compass** says ", above" or ", below" from 8 m on, where the height of the place is known, and does not take one for arrived who stands under it or over it. Compiled, not seen.
 - **Ropeways and rides** are drawn only between stops they have been to. Few exist in what ships today.

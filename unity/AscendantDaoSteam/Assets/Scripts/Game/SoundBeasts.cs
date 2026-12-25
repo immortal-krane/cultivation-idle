@@ -2,6 +2,7 @@
 // falls; and each land's terror with a voice nobody else has. It only looks at the herd (Herd.cs): when a sound is played, or is
 // not, no beast moves, strikes or falls any differently.
 using System.Collections.Generic;
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -11,7 +12,7 @@ namespace AscendantDao.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Application.isBatchMode || SoundBook.Under("monster.").Count == 0) return; var go = new GameObject("Sounds of beasts"); DontDestroyOnLoad(go); go.AddComponent<SoundBeasts>(); }
 
-        sealed class One { public Quarry.Mode mode; public float part, idle, hurt, own; }
+        sealed class One { public Quarry.Mode mode; public float part, idle, hurt, own; /* the cry that goes with the blow: when its own clock is down to this */ public float cries = -1f; }
         readonly Dictionary<Quarry, One> known = new Dictionary<Quarry, One>(); readonly List<Quarry> gone = new List<Quarry>(); Herd herd; float idleNext;
 
         void LateUpdate()
@@ -26,8 +27,9 @@ namespace AscendantDao.Game
                 var was = o.mode; o.mode = q.mode; float before = o.part; o.part = q.part;
                 if (q.mode == Quarry.Mode.Dead) { if (was != Quarry.Mode.Dead) Say(q, o, "die", SoundBook.Rank.Fight); continue; }
                 if (q.part < before - 0.0001f && Time.time >= o.hurt) { o.hurt = Time.time + 0.7f; Say(q, o, "hurt", SoundBook.Rank.Beast); }
+                if (o.cries >= 0f) { if (q.mode != Quarry.Mode.Wind) o.cries = -1f; else if (q.timer <= o.cries) { o.cries = -1f; Say(q, o, "attack", SoundBook.Rank.Fight); } }
                 if (q.mode == was) { if (q.mode == Quarry.Mode.Roam && Time.time >= o.idle) { o.idle = Time.time + Random.Range(9f, 28f); if (Time.time >= idleNext && Say(q, o, "idle", SoundBook.Rank.Beast)) idleNext = Time.time + 2.5f; } continue; }
-                if (q.mode == Quarry.Mode.Wind) Say(q, o, "attack", SoundBook.Rank.Fight);
+                if (q.mode == Quarry.Mode.Wind) o.cries = q.timer - (float)SoundRules.Breath(q.timer); // it growls first (BlowRings.cs), and a breath later it cries out
                 else if (q.mode == Quarry.Mode.Chase && (was == Quarry.Mode.Roam || was == Quarry.Mode.Home)) { Say(q, o, "warn", SoundBook.Rank.Fight); if (q.beast.plan == Beast.Plan.Wings && q.beast.Weight > 0.9f) SoundBook.At("wings.beat", q.At, SoundBook.Rank.Beast, 1f, 1f, q.beast.transform); }
                 else if (q.mode == Quarry.Mode.Flee) Say(q, o, "warn", SoundBook.Rank.Beast);
             }

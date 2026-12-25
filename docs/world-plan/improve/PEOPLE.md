@@ -173,4 +173,6 @@ The festival, siege and knowing need an engine packed from the new `folk.ts`; wi
 15. Somebody of a new place with a name, at the end of their day: do they walk to a door, does it open, are they gone behind it?
 16. After a land is built: the lines "Posts out of doors" and "At the dyers' vats" in its report.
 
+Whoever works in a house that has become something else is named over their talk: "The doctor", "The cook", "The master" (`Doorway.Work`, `Household.Work`). Where the talk belongs to a thing of the room, it is whoever works within 4.5 m of it.
+
 Still not done: a bow or a wave (the townspeople have no such movement), one recording for greeting and thanks alike, and work on boats.

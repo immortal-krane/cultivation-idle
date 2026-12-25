@@ -45,6 +45,15 @@ namespace AscendantDao.Crossplay
         public int With;
     }
 
+    public static class MapRow
+    {
+        /// <summary>How many of `count` buttons go side by side in `room` when each needs `least`: as many as fit, and never none.</summary>
+        public static int Across(float room, int count, float least, float gap) { return Math.Max(1, Math.Min(count, (int)((room + gap) / (least + gap)))); }
+        public static int Rows(int count, int across) { return (count + across - 1) / across; }
+        /// <summary>The room at the foot of the map: from its left edge to the right one, or to the card while that is up.</summary>
+        public static float Room(float screen, float edge, bool card, float cardWide) { return screen - edge - (card ? cardWide + edge : 0f) - edge; }
+    }
+
     public static class MapGather
     {
         /// <summary>

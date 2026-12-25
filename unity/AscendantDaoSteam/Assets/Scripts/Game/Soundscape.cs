@@ -33,7 +33,7 @@ namespace AscendantDao.Game
 
         void Awake()
         {
-            Here = this; if (Application.isBatchMode) { enabled = false; return; }
+            Here = this; SoundLoop.All = Settings.Around; if (Application.isBatchMode) { enabled = false; return; }
             foreach (var c in clips) if (c != null) named[c.name] = c;
             once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false; once.spatialBlend = 0f;
             lands = new LandSound(transform, n => { AudioClip c; return named.TryGetValue(n, out c) ? c : null; });

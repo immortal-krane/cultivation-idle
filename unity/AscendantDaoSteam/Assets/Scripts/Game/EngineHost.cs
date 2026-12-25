@@ -6,6 +6,7 @@
 // view and leaves requests; nothing here knows a rule of the game.
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using AscendantDao.Crossplay;
@@ -94,11 +95,11 @@ namespace AscendantDao.Game
         public bool Maps { get { return maps; } }
         /// <summary>What was last told of a land (engine.ts, region). Its "id" says which: it may still be the one before.</summary>
         public JsonValue LandPage { get { return landPage; } }
-        public void AskLand(string id) { if (maps) Ask(() => { var s = Text("region", id); landPage = s.Length > 0 ? JsonValue.Parse(s) : null; }); }
+        public void AskLand(string id) { if (maps) Ask(() => { var s = Tried(() => Text("region", id)); landPage = !string.IsNullOrEmpty(s) ? JsonValue.Parse(s) : null; }); }
         volatile bool words; volatile JsonValue mapWords;
         /// <summary>What every place on the map offers them (engine.ts, mapWords), or null: not come yet, or an engine packed before it was written.</summary>
         public JsonValue MapWords { get { return mapWords; } }
-        public void AskMapWords() { if (words) Ask(() => mapWords = JsonValue.Parse(Text("mapWords"))); }
+        public void AskMapWords() { if (words) Ask(() => { var s = Tried(() => Text("mapWords")); if (!string.IsNullOrEmpty(s)) mapWords = JsonValue.Parse(s); }); }
         /// <summary>Go there, by the road or by the array. What came of it is left for <see cref="TakeTravelled"/>.</summary>
         public void Travel(string id, bool road) { travelled = null; if (maps) Ask(() => { var why = Text(road ? "road" : "array", id); view = JsonValue.Parse(Text("view")); travelled = why; }); }
         /// <summary>Why they could not go, empty when they did; null until it is known. Once.</summary>
@@ -111,7 +112,18 @@ namespace AscendantDao.Game
         public bool Hunts { get { return hunts; } }
         /// <summary>Hands out what the engine has answered since last time. Main thread.</summary>
         public void Answer() { Action a; while (answers.TryDequeue(out a)) a(); }
-        void AskThen(Func<string> ask, Action<JsonValue> then) { if (hunts) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+        void AskThen(Func<string> ask, Action<JsonValue> then) { if (hunts) Ask(() => { var s = Tried(ask); if (s == null) return; var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+
+        // ---- What goes wrong in one page is that page's matter: it is written down, said in plain words, and the clock goes on.
+
+        readonly HashSet<string> wrongs = new HashSet<string>();
+        /// <summary>What the engine answers, or null when its own code threw on it. The log has each such fault once, whole: it is a fault to mend, and the press may be half done. An engine that is itself broken ends as before.</summary>
+        string Tried(Func<string> ask)
+        {
+            try { return ask(); }
+            catch (ScriptEngineException e) { if (e.IsFatal) throw; if (wrongs.Add(e.Message)) Debug.LogError("[Engine] an answer went wrong, and the rest goes on: " + e.ErrorDetails); return null; }
+        }
+        static JsonValue Sorry() { return JsonValue.Parse("{\"error\":true,\"toast\":\"That could not be done just now.\"}"); }
         public void Ground(string id, Action<JsonValue> then) { AskThen(() => Text("ground", id), then); }
         public void LeaveGround() { if (hunts) Ask(() => api.InvokeMethod("ungrounded")); }
         public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
@@ -124,12 +136,13 @@ namespace AscendantDao.Game
         volatile bool folk;
         /// <summary>This engine knows them. One packed before cannot, and the world stays as quiet as it was.</summary>
         public bool Folk { get { return folk; } }
-        void FolkThen(Func<string> ask, Action<JsonValue> then) { if (folk) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+        /// <summary>`pressed`: somebody waits for the answer, so a fault is answered as well. What is only asked now and then is asked again anyway.</summary>
+        void FolkThen(Func<string> ask, Action<JsonValue> then, bool pressed = false) { if (folk) Ask(() => { var s = Tried(ask); if (s == null && !pressed) return; var v = s == null ? Sorry() : s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
         public void FolkIn(string land, Action<JsonValue> then) { FolkThen(() => Text("folk", land), then); }
         public void Beside(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("beside", kind, id), then); }
         public void Reach(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("reach", kind, id), then); }
-        public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
-        public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
+        public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then, true); }
+        public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then, true); }
 
         volatile bool hands;
         /// <summary>This engine knows of schools and of what is in hand out in the world (doorSchool.ts, doorTask.ts). One packed before does not.</summary>
@@ -232,7 +245,7 @@ namespace AscendantDao.Game
             finally { if (v8 != null) v8.Dispose(); }
         }
 
-        JsonValue Panelled() { var s = Text("panel", wanted); return s.Length > 0 ? JsonValue.Parse(s) : null; }
+        JsonValue Panelled() { var s = Tried(() => Text("panel", wanted)); return !string.IsNullOrEmpty(s) ? JsonValue.Parse(s) : null; }
 
         void Complain()
         {

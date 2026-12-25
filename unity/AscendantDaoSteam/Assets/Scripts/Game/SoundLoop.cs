@@ -11,6 +11,8 @@ namespace AscendantDao.Game
     {
         /// <summary>How loud it should be, how fast it gets there (parts of the whole in a second), how high, and what a wall leaves of it (Hz).</summary>
         public float want, pace = 0.45f, pitch = 1f, cut = 22000f;
+        /// <summary>The player's own say over all that goes on by itself: wind, rain, rivers, insects, a street's murmur (Settings.Around).</summary>
+        public static float All = 1f;
         /// <summary>How loud it is now.</summary>
         public float Loud { get; private set; }
         public bool Silent { get { return Loud <= 0.001f && want <= 0f; } }
@@ -47,7 +49,7 @@ namespace AscendantDao.Game
             {
                 if (!on[i]) continue; var s = two[i]; double at = s.time;
                 if (!s.isPlaying || at >= until[i]) { s.Stop(); s.volume = 0f; on[i] = false; if (!on[1 - i]) next = 1 - i; continue; } // a long picture can run past the end: the other begins now
-                s.volume = Loud * (float)SoundRules.Hearing(at, from[i], until[i], overlap); s.pitch = Mathf.Lerp(s.pitch, own * pitch, bend); dull[i].cutoffFrequency = Mathf.Lerp(dull[i].cutoffFrequency, cut, bend);
+                s.volume = Loud * All * (float)SoundRules.Hearing(at, from[i], until[i], overlap); s.pitch = Mathf.Lerp(s.pitch, own * pitch, bend); dull[i].cutoffFrequency = Mathf.Lerp(dull[i].cutoffFrequency, cut, bend);
                 if (at >= until[i] - overlap && !on[1 - i]) next = 1 - i;
             }
             if (next >= 0) { Begin(next); Joins++; }

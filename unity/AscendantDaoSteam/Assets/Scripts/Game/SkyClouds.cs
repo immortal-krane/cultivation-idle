@@ -20,6 +20,13 @@ namespace AscendantDao.Game
 
         /// <summary>How deep in one of them the eye is, 0 to 1, as the air is to show it.</summary>
         public static float Inside { get; private set; }
+        // A storm that lies under one, as a sea does: below a monastery on a peak, when its guests have come up to look down on it (School.Adrift.cs, "sky").
+        static Vector3 lies; static float liesWide, liesWant, liesNow; float flash = -1f, flashNext, thunder = -1f, thunderLoud; Vector3 flashAt;
+        /// <summary>`at`: its middle and its top; `wide`: how far out it goes.</summary>
+        internal static void Lie(Vector3 at, float wide, float strength) { lies = at; liesWide = wide; liesWant = Mathf.Clamp01(strength); }
+        /// <summary>It thins, and is gone.</summary>
+        internal static void Lift() { liesWant = 0f; }
+
         /// <summary>For the checks: how many clouds, and puffs in all, the last picture had.</summary>
         public int Clouds { get; private set; }
         public int Puffs { get; private set; }
@@ -82,6 +89,7 @@ namespace AscendantDao.Game
             if (!calm && deep > 0.03f && open > 0f) Past(eye, light ? Wisps / 2 : Wisps);
             Hush(cam, deep * open);
 
+            if (liesWant > 0f || liesNow > 0f) Sea(eye, reach, dt, light);
             Puffs = seen; if (seen == 0) return;
             Array.Sort(far, puffs, 0, seen); buffer.SetData(puffs, 0, 0, seen); paint.SetBuffer(PuffsId, buffer); paint.SetFloat(StormyId, stormy); paint.SetVector(AboveId, RenderSettings.ambientSkyColor.linear); paint.SetVector(BelowId, RenderSettings.ambientEquatorColor.linear);
             var p = new RenderParams(paint) { camera = cam, worldBounds = new Bounds(eye, Vector3.one * reach * 2.5f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
@@ -109,6 +117,22 @@ namespace AscendantDao.Game
             {
                 var m = made[kind, each == Full ? i : i * Full / each]; float x = m.x * wide, z = m.z * wide * flat, size = m.w * 78f * big * (each == Full ? 1f : 1.2f);
                 Add(new Vector3(c.x + x * cos - z * sin, c.y + m.y * tall, c.z + x * sin + z * cos), size, thick, Mathf.InverseLerp(-0.45f, 0.7f, m.y), Own(a, b, 20 + i), 0f, eye);
+            }
+        }
+
+        /// <summary>
+        /// The storm below: broad puffs side by side at one height, drifting round slowly. Now and then some of them light up from within and
+        /// fade again over half a second, softly and never the whole picture, and the thunder comes after it as late as it is far.
+        /// </summary>
+        void Sea(Vector3 eye, float reach, float dt, bool light)
+        {
+            liesNow = Mathf.MoveTowards(liesNow, liesWant, dt / 12f); if (thunder >= 0f && (thunder -= dt) < 0f && Soundscape.Here != null) Soundscape.Here.Play("heavy", thunderLoud, 0.36f); if (liesNow <= 0f) return;
+            int many = light ? 110 : 210; float now = Time.time; if (flash >= 0f && (flash += dt) > 0.6f) flash = -1f;
+            if (now > flashNext) { flashNext = now + UnityEngine.Random.Range(5f, 14f); if (liesNow > 0.6f) { flash = 0f; float a = UnityEngine.Random.value * 6.28f, r = Mathf.Sqrt(UnityEngine.Random.value) * liesWide * 0.8f; flashAt = lies + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); float far = Vector3.Distance(flashAt, eye); thunder = Mathf.Max(0.1f, far / 340f); thunderLoud = Mathf.Lerp(0.7f, 0.2f, far / 900f); } }
+            for (int i = 0; i < many && seen < Room; i++)
+            {
+                float r = Mathf.Sqrt((i + 0.5f) / many) * liesWide, a = i * 2.39996f + now * 0.004f * (1.2f - r / liesWide), own = Own(i, 3, 1); var p = lies + new Vector3(Mathf.Cos(a) * r, (own - 0.7f) * 22f, Mathf.Sin(a) * r); if ((p - eye).sqrMagnitude > reach * reach) continue;
+                float edge = 1f - Ease(0.72f, 1f, r / liesWide), lit = flash < 0f ? 0f : Mathf.Sin(Mathf.Clamp01(flash / 0.6f) * Mathf.PI) * (1f - Ease(0f, 150f, (p - flashAt).magnitude)); Add(p, liesWide / Mathf.Sqrt(many) * Mathf.Lerp(1.9f, 2.5f, own), 0.72f * liesNow * edge, 0.05f + 0.3f * own + lit, own, 0f, eye);
             }
         }
 

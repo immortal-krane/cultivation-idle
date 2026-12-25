@@ -32,13 +32,14 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, ResourceRequest> coming = new Dictionary<string, ResourceRequest>();
         static readonly HashSet<string> missing = new HashSet<string>();
         static readonly List<string> arrived = new List<string>(); static readonly SoundRules.Memory lately = new SoundRules.Memory(); static readonly Func<int, int> dice = n => UnityEngine.Random.Range(0, n);
+        static readonly Dictionary<string, AudioClip> paced = new Dictionary<string, AudioClip>(); static readonly Queue<string> pacedOrder = new Queue<string>(); const int Paced = 48;
         static SoundBook here;
         readonly List<Mouth> mouths = new List<Mouth>(); readonly List<SoundRules.Voice> voices = new List<SoundRules.Voice>(); AudioSource[] own; int turn; Transform ear;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            lines.Clear(); arts.Clear(); kept.Clear(); coming.Clear(); missing.Clear(); lately.Clear(); here = null;
+            lines.Clear(); arts.Clear(); kept.Clear(); coming.Clear(); missing.Clear(); lately.Clear(); paced.Clear(); pacedOrder.Clear(); here = null;
             if (Application.isBatchMode) return;
             var text = Resources.Load<TextAsset>("Sounds/book"); if (text == null) return;
             Read(text.text); var art = Resources.Load<TextAsset>("Sounds/arts"); if (art != null) ReadArts(art.text);
@@ -86,6 +87,21 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>
+        /// The same recording drawn out or drawn together, at its own height (VoicePace.cs): made once and kept, the oldest given up. Unity lets go of the
+        /// samples only of a recording that lies unpacked in memory (Editor/SoundImport.cs, DecompressOnLoad); of any other it is played as it is.
+        /// </summary>
+        static AudioClip Said(string take, AudioClip c, float longer)
+        {
+            if (Mathf.Abs(longer - 1f) < 0.03f || c.loadType != AudioClipLoadType.DecompressOnLoad || c.channels != 1 || c.length > 3f) return c;
+            string key = take + "|" + Mathf.RoundToInt(longer * 100f); AudioClip p; if (paced.TryGetValue(key, out p) && p != null) return p;
+            var x = new float[c.samples]; if (!c.GetData(x, 0)) return c; var y = VoicePace.Stretch(x, c.frequency, longer); p = AudioClip.Create(key, y.Length, 1, c.frequency, false); p.SetData(y, 0);
+            if (pacedOrder.Count >= Paced) { string old = pacedOrder.Dequeue(); AudioClip o; if (paced.TryGetValue(old, out o)) { paced.Remove(old); if (o != null) Destroy(o); } }
+            paced[key] = p; pacedOrder.Enqueue(key); return p;
+        }
+        /// <summary>One more of a line's takes made ready at this length, before anybody speaks; true when all that can be are.</summary>
+        public static bool ReadyAt(string name, float longer) { var e = Line(name); if (e == null) return true; foreach (var t in e.takes) { var c = Clip(t); if (c == null) { if (!missing.Contains(t)) return false; continue; } if (paced.ContainsKey(t + "|" + Mathf.RoundToInt(longer * 100f))) continue; if (Said(t, c, longer) != c) return false; } return true; }
+
         void Update()
         {
             if (coming.Count > 0)
@@ -129,17 +145,17 @@ namespace AscendantDao.Game
             return craft;
         }
 
-        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). `again`: better one heard just now than none. False when it was not played.</summary>
-        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false, bool again = true)
+        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). `again`: better one heard just now than none. `longer`: how much it is drawn out; `waver`: how far its height goes up and down by chance. False when it was not played.</summary>
+        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false, bool again = true, float longer = 1f, float waver = 0.04f)
         {
             var e = Line(name); if (e == null || here == null || e.reach <= 0f) return false;
             var ear = here.Ear(); if (ear == null || (ear.position - at).sqrMagnitude > e.reach * e.reach) return false;
             string take; var c = Pick(e, Rests[(int)rank], !again, out take); if (c == null) return false; bool wall = !open && Behind(at); float near = Mathf.Max(1.5f, e.reach * 0.12f), full = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
             var m = here.Free(rank, full * (float)SoundRules.Carries((ear.position - at).magnitude, near, e.reach)); if (m == null) return false; lately.Heard(take, Time.unscaledTimeAsDouble);
             var s = m.source; s.Stop(); s.priority = 128 - 25 * (int)rank; m.rank = rank; m.follow = follow; m.follows = follow != null; s.transform.position = at;
-            s.minDistance = near; s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(0.96f, 1.04f);
+            s.minDistance = near; s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(1f - waver, 1f + waver);
             m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = full;
-            s.clip = c; s.Play(); return true;
+            s.clip = Said(take, c, longer); s.Play(); return true;
         }
 
         /// <summary>The cultivator is in a building the sound is not in, or the other way round. Asked of the buildings, not of the

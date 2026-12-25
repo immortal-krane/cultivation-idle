@@ -89,7 +89,7 @@ namespace AscendantDao.Game
                 if (pageKind != wanted || page == null || Key(told) != pageKey) Draw(told);
                 Live(told);
             }
-            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
+            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null || Folk.Here != null && Folk.Here.PageOf.StartsWith("self|", StringComparison.Ordinal)) hud.CloseAll(); } // "What is yours" is a page of Folk's
             if (menu != null) Refresh(v);
         }
 

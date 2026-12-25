@@ -195,6 +195,6 @@ namespace AscendantDao.Game
         /// <summary>The first thing to do is to fetch what will be carried: until then the hands are empty.</summary>
         bool NotYetTaken { get { return spot != null && did == 0 && open.Count > 0 && holding.StartsWith(open[0], StringComparison.OrdinalIgnoreCase); } }
 
-        string Telltale() { float h = School.Heed; return h > 0.12f ? "\n" + (h > 0.6f ? "Somebody has turned round." : "Somebody is looking this way.") : notYet && near != null ? "\nStay a while." : ""; }
+        string Telltale() { float h = School.Heed; return h > 0.12f ? "\n" + (School.HeedsBeast ? h > 0.6f ? "It has turned its head this way." : "It has gone quite still." : h > 0.6f ? "Somebody has turned round." : "Somebody is looking this way.") : notYet && near != null ? "\nStay a while." : ""; }
     }
 }
