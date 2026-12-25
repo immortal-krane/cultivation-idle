@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
-index cee0cdb..1f7e795 100644
+index cee0cdb0..1f7e7957 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
 @@ -437,7 +437,11 @@ namespace AscendantDao.Game
@@ -16,15 +16,15 @@ index cee0cdb..1f7e795 100644
              new Story { id = "tamerSouth", land = "southernWilds", title = "The Tamer Who Came South", beats = new[]
              {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
-index 1736aca..3ca74e1 100644
+index 3615f233..7f7e19fe 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
-@@ -264,7 +264,7 @@ namespace AscendantDao.Game
+@@ -268,7 +268,7 @@ namespace AscendantDao.Game
          bool Use()
          {
              var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
 -            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
-+            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { if (telling.beat.story != b.story) cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
++            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { if (telling.beat.story != b.story || telling.beat.verb.Length == 0) cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
              if (!folk.Says) return false;
              string near = folk.Near_;
              foreach (var b in here)
