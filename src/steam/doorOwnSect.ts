@@ -904,7 +904,7 @@ function sectPage(g: Game, x: SectDef): Page {
     title: x.name, sub: `${r.pact === 'ally' ? 'Allied. ' : r.pact === 'war' ? 'At war. ' : ''}${regardLabel(r.regard)} (${Math.round(r.regard)})`, text: r.suing ? ['Beaten, they sue for peace. Name your terms.'] : [],
     notes: [
       ...(r.pact === 'war' ? [`${r.wins} of ${count(WINS_FOR_PEACE, 'strike')} won. Then they sue for peace.`] : [`Their regard settles at ${regardBase(s, x.id)}.`]),
-      ...(under ? [`They have submitted to your sect. They pay ${stones(submittedTribute(s))} a month, teach yours something of what they know (${gives(x.modifiers.map((m) => ({ key: m.key, value: m.value * SUBMITTED_SHARE })))}), and their founder’s trial, library and gear are open to you.`] : []),
+      ...(under ? [`They have submitted to your sect. They pay ${stones(submittedTribute(s))} a month, teach yours something of what they know (${gives(x.modifiers.map((m) => ({ key: m.key, value: m.value * SUBMITTED_SHARE })))}), and their library and gear are open to you.`] : []),
     ],
     buttons: [
       ...(r.suing ? TERMS.map((t) => button(`term:${x.id}:${t}`, LABEL[t], termsBlocker(s, x.id, t) ?? '', !termsBlocker(s, x.id, t))) : r.pact === 'war' ? [
@@ -943,7 +943,7 @@ function termPage(g: Game, x: SectDef, term: PeaceTerm): Page {
     tribute: `They pay ${stones(peaceTribute(s))}, once.`,
     disciples: `Up to ${TERMS_DISCIPLES} of their disciples come over to your sect, as many as it has room for. They will not be glad of it at first.`,
     vein: vein ? `They give up ${vein.name}. It pays ${stones(vein.stonesPerDay)} a day while you hold it.` : '',
-    submit: `They submit to your sect: ${stones(submittedTribute(s))} a month, something of what they know, an elite disciple to call each month, and their founder’s trial, library and gear.`,
+    submit: `They submit to your sect: ${stones(submittedTribute(s))} a month, something of what they know, an elite disciple to call each month, and their library and gear.`,
   };
   return { title: 'Name this term?', sub: x.name, text: [TEXT[term]], notes: ['One term, and the war is over. The others are gone.'], buttons: [back(`sect:${x.id}`, 'Think on it'), button(`named:${x.id}:${term}`, 'Name it')] };
 }

@@ -15,6 +15,7 @@ import { itemName } from '../data/itemNames';
 import { MANUAL_LIST, MANUALS } from '../data/manuals';
 import { REALMS, realmTitle } from '../data/realms';
 import { ELEMENT_INFO } from '../data/roots';
+import { SUPREME_ARTS } from '../data/supremeArts';
 import { ROLE_ORDER, ROLES, roleOf, type TechniqueRole } from '../data/techniqueFamilies';
 import { howToAwaken } from '../data/techniqueSources';
 import type { CultivationManualDef, PathId, TechniqueDef } from '../data/types';
@@ -47,6 +48,9 @@ import { button, came, chronicled, LONG, plain, type Button, type Came, type Pag
 
 const open = (s: GameState): boolean => isUnlocked(s, 'techniques');
 
+/** The realm the first inheritance art opens at. Their trials are on the website's page and have none here yet. */
+const HEIR_REALM = Math.min(...SUPREME_ARTS.map((a) => a.realm));
+
 export function artsHome(g: Game): Page {
   const s = g.state;
   const page: Page = { title: 'Your manual and your arts', sub: '', text: [], notes: [], buttons: [] };
@@ -60,6 +64,7 @@ export function artsHome(g: Game): Page {
   const wrong = weaponMismatch(s);
   page.sub = `${path.name}, level ${pathLevel(s, path.id)} of ${REALMS[s.player.realm].skillCap}`;
   if (wrong) page.notes.push(`You are holding ${wrong.held}. ${wrong.pathName} is fought with ${wrong.wants}. Until you change weapon, the path’s bonuses fall to ${pct(MISMATCH_POTENCY)} of their strength.`);
+  if (s.player.realm >= HEIR_REALM) page.notes.push('Inheritance arts cannot be learned here yet.');
   page.buttons.push(
     button('manual', `Manual: ${MANUALS[s.player.manual]?.name ?? 'none'}`, MANUALS[s.player.manual] ? suits(s, s.player.manual) : ''),
     ...Array.from({ length: beltSize(s) }, (_, i) => {

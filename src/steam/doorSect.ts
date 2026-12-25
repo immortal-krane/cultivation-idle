@@ -3,13 +3,15 @@
 // (ui/pages/SectPage.tsx), as pages. Every rule, reward and price is the engine's (engine/systems/sect.ts).
 import { compareItems, itemName } from '../data/itemNames';
 import { ITEMS } from '../data/items';
-import { ALIGNMENT_INFO, entranceRank, LEAVE_SECT_KARMA, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
+import { ALIGNMENT_INFO, entranceRank, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
 import { ELDER_BY_ID } from '../data/sectElders';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import type { GameState, MissionState } from '../engine/state';
+import { leavingCosts } from '../engine/systems/foundationsClanSect';
 import { tideContributionMult } from '../engine/systems/heavensWill';
 import { itemCount } from '../engine/systems/inventory';
+import { deedOutlookLine } from '../engine/systems/natures';
 import {
   awaitingAcceptance, currentSect, joinRequirements, leavesWithBlessing, missionLocked, missionProgress, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, promotionGains, promotionRequirements,
   RANK_TRIAL_SHARE, rankTrialBlocker, rankTrialJudge, rerollKeeps, sectModifierSource, shopCost, shopRank, stipendAmount, treasuryEntries,
@@ -126,12 +128,11 @@ const examPage = (door: SectDoor): Page => ({
 
 function leavePage(g: Game, door: SectDoor): Page {
   const blessed = leavesWithBlessing(g.state);
+  const minds = blessed ? null : deedOutlookLine(g.state, 'betray');
   return {
     title: 'Leave the sect', sub: door.sect.name,
-    text: [blessed
-      ? `Leave the ${door.sect.name} with its blessing? You lose your contribution here, and cannot come back to it.`
-      : `Leave the ${door.sect.name}? You lose all contribution, ${-LEAVE_SECT_KARMA} karma, and can never return.`],
-    notes: [contribution(g.state)], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
+    text: [`Leave the ${door.sect.name}${blessed ? ' with its blessing' : ''}?`, `Leaving costs ${leavingCosts(g.state).join('; ')}.`],
+    notes: minds ? [minds] : [], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
   };
 }
 

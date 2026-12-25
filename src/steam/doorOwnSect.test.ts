@@ -404,6 +404,16 @@ describe('the old sects', () => {
     nothing(`named:${A}:tribute`);
   });
 
+  it('promises no founder’s trial for a sect’s submission, while there is no page for one', () => {
+    lead((s) => void (s.ownSect.relations[A] = stands({ suing: true, regard: -20 })));
+    const term = words(answer(`term:${A}:submit`).page!);
+    lead((s) => void (s.ownSect.submitted = [A]));
+    for (const said of [term, words(answer(`sect:${A}`).page!)]) {
+      expect(said).toContain('library and gear');
+      expect(said).not.toContain('trial');
+    }
+  });
+
   it('calls one elite a month from a sect that submitted, and only the one shown', () => {
     lead((s) => void (s.ownSect.submitted = [A]));
     const who = eliteCandidates(state(), A)[1];

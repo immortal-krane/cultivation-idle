@@ -103,6 +103,14 @@ describe('the manual and the arts in the Steam world', () => {
     expect(speak().notes).toEqual([`${UNLOCK_BY_KEY.combat.requirement} before you choose your own arts.`]);
   });
 
+  it('says inheritance arts cannot be learned here yet, from the realm the first opens at', () => {
+    const line = 'Inheritance arts cannot be learned here yet.';
+    open((s) => void (s.player.realm = 4));
+    expect(speak().notes).not.toContain(line);
+    open((s) => void (s.player.realm = 5));
+    expect(speak().notes).toContain(line);
+  });
+
   it('changes the manual only after asking, for the tenth of the stage the website takes, once', () => {
     const next = MANUAL_LIST.find((m) => m.element === 'water')!.id;
     open((s) => {

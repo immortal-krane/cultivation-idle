@@ -10,6 +10,7 @@ import { doctorFee } from '../data/aroundFights';
 import { UNLOCKS } from '../data/unlocks';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
+import { leavingCosts } from '../engine/systems/foundationsClanSect';
 import { boardFor } from '../engine/systems/wilds';
 
 // The doors of the Steam world: a counter, a kitchen, a teahouse, the request board and a sect's hall, pressed as the client
@@ -293,6 +294,7 @@ describe('the doors of the Steam world', () => {
   it('lets a disciple go only after asking, and shuts the gate behind them', () => {
     disciple(() => {});
     const leave = answer('elder', HEAD, 'leave').page!;
+    for (const cost of leavingCosts(state())) expect(leave.text.join(' ')).toContain(cost);
     expect(state().sect.id).toBe('azureCloud');
     const gone = answer('elder', HEAD, press(leave, 'gone').id);
     expect(state().sect.id).toBeNull();
