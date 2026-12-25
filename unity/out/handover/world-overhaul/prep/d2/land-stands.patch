@@ -57,7 +57,7 @@ index d00934b..232d8b1 100644
              foreach (var r in roads)
                  if (!r.id.StartsWith("city") && !r.id.Contains("Street"))
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
-index d4a79fc..9e3a2bb 100644
+index d4a79fc..007fb6c 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
 @@ -119,7 +119,7 @@ namespace AscendantDao.EditorTools
@@ -78,6 +78,17 @@ index d4a79fc..9e3a2bb 100644
              // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
              var drum = feet.Find(o => o.model == "kit:drumTowerBase");
              if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
+@@ -658,8 +658,8 @@ namespace AscendantDao.EditorTools
+                 int marks = 0; var asked = land.plan == null ? null : land.plan["places"];
+                 if (asked != null) foreach (var j in asked.Items)
+                 {
+-                    var r = j["id"] == null ? null : RoadBy("place" + j["id"].AsString()); if (r == null || r.pts.Count < 16) continue; bool stood = false;
+-                    for (int i = 2; i < 8 && !stood; i++) foreach (int s in new[] { 1, -1 })
++                    var r = j["id"] == null ? null : RoadBy("place" + j["id"].AsString()); if (r == null || r.pts.Count < 16) continue; bool stood = false; var sides = j["waystone"] == null ? new[] { 1, -1 } : new[] { (int)Num(j, "waystone", 0) }; if (sides[0] == 0) continue; /* the place says which side, or none: LandStands.cs */
++                    for (int i = 2; i < 8 && !stood; i++) foreach (int s in sides)
+                     {
+                         var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var q = r.pts[i] + new Vector2(-d.y, d.x) * s * (r.width * 0.5f + 1.4f); int c = Cell(q.x, q.y);
+                         if (InCity(q) || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || used[c] != 0 || Blocked(q, 1.2f) || Rise(q, 1.2f) > 0.8f || !Clear(q, 0.9f, null, false) || NearBridge(q, 6f)) continue;
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
 index a138bf2..c8bed91 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
@@ -239,10 +250,10 @@ index c305856..bead32f 100644
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
 new file mode 100644
-index 0000000..239f186
+index 0000000..d82739e
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
-@@ -0,0 +1,257 @@
+@@ -0,0 +1,258 @@
 +// What a land's plan puts down exactly, after everything the builder finds places for. None of it throws the builder's dice, so nothing that stands
 +// moves; without these keys a land is built as before.
 +//
@@ -259,6 +270,7 @@ index 0000000..239f186
 +//   "lotus"    0: none grows wild here.   "woods": { "city": [kinds] }: these are swapped inside a walled city too
 +//   a walk's   "swap" [{ at, as }]: the length of a boardwalk nearest to `at` is this piece (boardwalkOpen where a bay hangs on, boardwalkGap where boards are gone);
 +//              "with": a piece of "stands" in the water within 8 m of it, without which the board is left as it was (the bay brings the rail)
++//   a place's  "waystone": the stone where its path leaves the road stands only on the left as one goes to the place (1), only on the right (-1), or not at all (0)
 +//   "floor"    0 to 1: how thickly twigs, leaves, stumps, mushrooms and young trees are sown in the woods
 +using System.Collections.Generic;
 +using System.Linq;
