@@ -35,6 +35,101 @@ def quad(c, pts, m, look):
     c.m.add(pts, [tuple(range(len(pts)))], m, smooth=False, hint=look)
 
 
+def sides(hollows):
+    """Every flat side of the halls that `hew` cuts, in oblongs: (axis it looks along, 1 when it looks up that axis, where, (from, to) along each
+    other axis). For what is laid on them: layers of earth, boards."""
+    ax = [sorted({round(b[2 * k + i], 4) for b in hollows for i in (0, 1)}) for k in range(3)]
+    mid = [[(p + q) / 2 for p, q in zip(a, a[1:])] for a in ax]
+    void = {(i, j, k) for i, x in enumerate(mid[0]) for j, y in enumerate(mid[1]) for k, z in enumerate(mid[2])
+            if any(b[0] < x < b[1] and b[2] < y < b[3] and b[4] < z < b[5] for b in hollows)}
+    out = []
+    for k in range(3):
+        a, b = [q for q in range(3) if q != k]
+        for step in (1, -1):
+            for i in range(len(ax[k])):
+                def bare(p, q):
+                    cell = [0, 0, 0]
+                    cell[k], cell[a], cell[b] = (i if step > 0 else i - 1), p, q
+                    past = list(cell)
+                    past[k] -= step
+                    return tuple(cell) in void and tuple(past) not in void
+                left = {(p, q) for p in range(len(mid[a])) for q in range(len(mid[b])) if bare(p, q)}
+                while left:
+                    p, q = min(left)
+                    e = p
+                    while (e, q) in left:
+                        e += 1
+                    d = q
+                    while all((w, d) in left for w in range(p, e)):
+                        d += 1
+                    left -= {(w, h) for w in range(p, e) for h in range(q, d)}
+                    out.append((k, step, ax[k][i], (ax[a][p], ax[a][e]), (ax[b][q], ax[b][d])))
+    return out
+
+
+def on(side, u, v, off):
+    """A point on one of the sides, `off` metres out from it."""
+    p = [u, v]
+    p.insert(side[0], side[2] + side[1] * off)
+    return tuple(p)
+
+
+def lay(c, side, uv, off, m):
+    look = [0, 0, 0]
+    look[side[0]] = side[1]
+    c.m.add([on(side, u, v, off) for u, v in uv], [tuple(range(len(uv)))], m, smooth=False, hint=tuple(look))
+
+
+def earth(c, hall, bands, mark):
+    """Packed earth: `bands` = (height, thickness, colour) lie through the whole passage, dipping a little, the same on both walls and round every
+    corner; and over them the strokes of the tool it was dug with."""
+    dip = lambda x, y, h: h + 0.07 * math.sin(0.55 * y + 0.8 * x + 1.7 * h) + 0.025 * math.sin(2.3 * y - 1.9 * x + 5 * h)
+    for side in sides(hall):
+        k, step, where, (u0, u1), (v0, v1) = side
+        if k == 2:
+            if step < 0:  # the roof: strokes across it
+                for _ in range(int((u1 - u0) * (v1 - v0) * 1.6)):
+                    x, y, long, a = c.rnd.uniform(u0 + 0.1, u1 - 0.1), c.rnd.uniform(v0 + 0.1, v1 - 0.1), c.rnd.uniform(0.12, 0.24), c.rnd.uniform(-0.5, 0.5)
+                    dx, dy = long * math.cos(a), long * math.sin(a)
+                    if u0 < x + dx < u1 and v0 < y + dy < v1:
+                        lay(c, side, [(x, y), (x + dx * 0.5, y + dy * 0.5 - 0.022), (x + dx, y + dy), (x + dx * 0.5, y + dy * 0.5 + 0.022)], 0.011, mark)
+            continue
+        n = max(1, round((u1 - u0) / 0.7))
+        us = [u0 + (u1 - u0) * i / n for i in range(n + 1)]
+        at = lambda u, h: dip(*((where, u) if k == 0 else (u, where)), h)
+        for h, thick, m in bands:
+            for a, b in zip(us, us[1:]):
+                q = [min(max(z, v0), v1) for z in (at(a, h), at(b, h), at(b, h + thick), at(a, h + thick))]
+                if q[3] - q[0] > 0.015 or q[2] - q[1] > 0.015:
+                    if q[3] - q[0] <= 0.001:
+                        lay(c, side, [(a, q[0]), (b, q[1]), (b, q[2])], 0.006, m)
+                    elif q[2] - q[1] <= 0.001:
+                        lay(c, side, [(a, q[0]), (b, q[1]), (a, q[3])], 0.006, m)
+                    else:
+                        lay(c, side, [(a, q[0]), (b, q[1]), (b, q[2]), (a, q[3])], 0.006, m)
+        if v1 - v0 > 1.2 and u1 - u0 > 0.5:
+            for _ in range(int((u1 - u0) * (v1 - v0) * 1.5)):
+                u, v, long = c.rnd.uniform(u0 + 0.06, u1 - 0.2), c.rnd.uniform(v0 + 0.35, v1 - 0.06), c.rnd.uniform(0.14, 0.27)
+                lay(c, side, [(u, v), (u + 0.055, v - long * 0.5), (u + 0.12, v - long), (u + 0.02, v - long * 0.55)], 0.011, mark)
+
+
+def boards(c, hall, tones, wide=0.31):
+    """The inside of a hull: every side boarded along its length, three shades close together, the joints the dark behind them."""
+    for side in sides(hall):
+        k, step, where, (u0, u1), (v0, v1) = side
+        along = 1 if k == 2 else 0  # on floor and roof they run with y, on walls level
+        (a0, a1), (b0, b1) = ((v0, v1), (u0, u1)) if along else ((u0, u1), (v0, v1))
+        if a1 - a0 < 0.12 or b1 - b0 < 0.05:
+            continue
+        n = max(1, round((b1 - b0) / wide))
+        w = (b1 - b0) / n
+        for i in range(n):
+            ends = [a0] + [e for e in (a0 + (i * 1.37) % 2.9 + 2.9 * j for j in range(5)) if a0 + 0.3 < e < a1 - 0.3] + [a1]
+            for j, (p, q) in enumerate(zip(ends, ends[1:])):
+                r = [(p + 0.003, b0 + i * w + 0.005), (q - 0.003, b0 + i * w + 0.005), (q - 0.003, b0 + (i + 1) * w - 0.005), (p + 0.003, b0 + (i + 1) * w - 0.005)]
+                lay(c, side, [(t, s) for s, t in r] if along else r, 0.006 if k < 2 else 0.003, tones[(2 * i + j + i // 3) % 3])
+
+
 def ladder(c, half):
     """The way up at the head of a stair: an open hatch overhead with the day in it, and a ladder to it. The hall there is 2.35 m high."""
     wood, brown = P.timber(P.WOOD_DARK), P.timber(P.WOOD)
@@ -103,7 +198,10 @@ def customs(c):
     down, y = flight('y', 1.9, 1, (-0.7, 0.7), 0.0, LOW, 2.3, run=0.32)
     hall = [(-0.7, 0.7, 0.0, 1.9, 0.0, 2.35), *down, (-0.8, 0.8, y, 15.0, LOW, LOW + 2.2), (0.8, 1.15, 9.0, 10.0, LOW, LOW + 2.0), (1.15, 4.6, 7.2, 11.0, LOW, LOW + 2.4),
             (-0.8, 6.6, 15.0, 16.7, LOW, LOW + 2.2), (4.9, 6.6, 16.7, 27.0, LOW, LOW + 2.2)]
-    hew(c, hall, [], P.flat('#6b3a28', name='caveRedFloor'), rockwall('caveRed', '#8a4430', 0.24))
+    soil = lambda h: P.flat(h, name='wornWall' + h.lstrip('#'))  # the game's own earth texture in each layer's colour
+    hew(c, hall, [], P.flat('#57503f', name='caveFloor'), soil('#664a3b'))
+    earth(c, hall, [(LOW - 0.1, 0.42, soil('#533c31')), (LOW + 0.62, 0.09, soil('#80695a')), (LOW + 0.95, 0.34, soil('#745444')), (LOW + 1.5, 0.05, soil('#80695a')),
+                    (LOW + 1.62, 0.3, soil('#5a4236')), (LOW + 2.3, 0.3, soil('#745444')), (LOW + 2.75, 0.06, soil('#80695a')), (LOW + 3.0, 0.4, soil('#533c31')), (LOW + 3.7, 0.4, soil('#745444'))], paint('Stroke', '#46332a'))
     wood, brown = P.timber(P.WOOD_DARK), P.timber(P.WOOD)
     ladder(c, 0.7)
     for k, (x, py) in enumerate(((0, 6.4), (0, 8.4), (0, 10.9), (0, 13.2), (5.75, 18.6), (5.75, 21.4), (5.75, 24.2))):  # props: two posts and a cap, no two of the same wood
@@ -160,7 +258,7 @@ def customs(c):
         c.cols.append([4.05, by - 0.26, LOW, 4.6, by + 0.26, LOW + 0.5])
     for k in range(5):
         c.m.lathe([(0.03, 0), (0.03, 0.008), (0, 0.008)], brass, n=7, smooth=False, M=T(3.86 - 0.06 * k, 10.2 + 0.11 * (k % 3), LOW + 0.004))
-    red_ = paint('Fall', '#8a4a35', True), paint('Fall', '#74402f', True)  # the far end has come down; nobody has dug it out
+    red_ = paint('Fall', '#6b4a3b', True), paint('Fall', '#593e32', True)  # the far end has come down; nobody has dug it out
     n = 0
     for y0, z0, k in ((24.75, 0.12, 4), (25.2, 0.2, 3), (25.35, 0.75, 4), (25.75, 1.2, 3), (25.95, 1.75, 4), (26.4, 2.05, 3)):
         for q in range(k):
@@ -178,7 +276,9 @@ def wreck_hold(c):
     water to the ankle."""
     plank, deck, w, wet = P.timber('#6a4a2e'), P.timber('#7a5836'), P.timber('#50361f'), paint('Tide', '#3f4a3c', True)
     hall = [(-1.1, 1.1, 0.0, 0.6, 0.0, 2.3), (-2.5, 2.5, 0.6, 7.6, 0.0, 2.5), (0.3, 1.5, 4.2, 5.4, 2.5, 3.3), (-0.65, 0.65, 7.6, 7.85, 0.0, 2.1), (-2.2, 2.2, 7.85, 14.0, -0.24, 2.3)]
-    hew(c, hall, [], deck['Y'], plank['Y'])
+    dim, salt = paint('Joint', '#2c211a'), paint('Salt', '#8d897b')
+    hew(c, hall, [], dim, dim)
+    boards(c, hall, [kit.painted(f'deStrake{h}', '#' + h, scale=2.2, depth=0.06, grain='Y') for h in ('594433', '604a38', '523e2f')])
     quad(c, [(-1.1, 0.03, 0), (1.1, 0.03, 0), (1.1, 0.03, 2.3), (-1.1, 0.03, 2.3)], sky(), (0, 1, 0))
     c.cols.append([-1.2, -0.6, -0.5, 1.2, 0.1, 2.6])
     c.light(0, 1.2, 1.4, 7, day=True)
@@ -217,6 +317,20 @@ def wreck_hold(c):
                         seams.append((s * (half - 0.5), y + b / 2, zz))
     for x, y, zz in seams[1::3]:
         c.light(x, y, zz, 4.0, day=True)
+    for x, y, zz in seams:  # salt: where the seams let the spray in, and along the foot of the walls, nowhere else
+        s = 1 if x > 0 else -1
+        half = (2.5 if y < 7.7 else 2.2) - 0.009
+        for _ in range(4):
+            u, long, w_ = y + c.rnd.uniform(-0.3, 0.3), c.rnd.uniform(0.12, 0.42), c.rnd.uniform(0.012, 0.03)
+            quad(c, [(s * half, u - w_, zz), (s * half, u + w_, zz), (s * half, u + w_ * 0.3, zz - long)], salt, (-s, 0, 0))
+    for half, y0, y1, zz in ((2.5, 0.62, 7.58, 0.0), (2.2, 7.87, 13.98, 0.40)):
+        for s in (-1, 1):
+            u = y0
+            while u < y1 - 0.2:
+                e = min(y1, u + c.rnd.uniform(0.3, 0.8))
+                x = s * (half - 0.0145)
+                quad(c, [(x, u, zz), (x, e, zz), (x, e - 0.08, zz + c.rnd.uniform(0.02, 0.05)), (x, (u + e) / 2, zz + c.rnd.uniform(0.04, 0.09)), (x, u + 0.08, zz + c.rnd.uniform(0.02, 0.05))], salt, (-s, 0, 0))
+                u = e + c.rnd.uniform(0.0, 0.35)
     quad(c, [(-2.2, 7.85, -0.13), (2.2, 7.85, -0.13), (2.2, 14.0, -0.13), (-2.2, 14.0, -0.13)], mat('pondWater'), (0, 0, 1))
     for s in (-1, 1):  # how high the water comes at high tide
         x = s * 2.188

@@ -193874,7 +193874,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4065
+    "LOD0": 6154
    },
    "sockets": {
     "boxes": [
@@ -194049,11 +194049,15 @@
     "mm_darkTimber_6a5038": 48,
     "mm_darkTimber_7d6446": 38,
     "mm_darkTimber_96673a": 87,
-    "own_caveFloor_6b3a28": 34,
-    "own_caveRock_8a4430": 241,
+    "mm_plaster_533c31": 149,
+    "mm_plaster_5a4236": 125,
+    "mm_plaster_664a3b": 241,
+    "mm_plaster_745444": 206,
+    "mm_plaster_80695a": 248,
+    "own_caveFloor_57503f": 34,
     "own_caveSky": 1
    },
-   "bytes": 267148,
+   "bytes": 417340,
    "sheet": "steamKit_delves"
   },
   {
@@ -194064,7 +194068,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3596
+    "LOD0": 4652
    },
    "sockets": {
     "boxes": [
@@ -194225,12 +194229,12 @@
    },
    "materials": {
     "mm_darkTimber_50361f": 502,
-    "mm_darkTimber_6a4a2e": 190,
-    "mm_darkTimber_7a5836": 341,
+    "mm_darkTimber_6a4a2e": 96,
+    "mm_darkTimber_7a5836": 326,
     "own_caveSky": 13,
     "own_pondWater": 1
    },
-   "bytes": 226308,
+   "bytes": 303856,
    "sheet": "steamKit_delves"
   },
   {
@@ -194338,8 +194342,246 @@
     "own_caveSky": 2,
     "own_pondWater": 1
    },
-   "bytes": 503556,
+   "bytes": 503588,
    "sheet": "steamKit_delves"
+  },
+  {
+   "name": "frostDressA",
+   "kit": "land",
+   "w": 10.6,
+   "d": 9.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2743,
+    "LOD1": 588,
+    "LOD2": 141
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.73
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 120,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 274292,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "frostDressB",
+   "kit": "land",
+   "w": 12.2,
+   "d": 9.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2856,
+    "LOD1": 572,
+    "LOD2": 147
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.93
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 44,
+    "mm_darkTimber_6a4a36": 44
+   },
+   "bytes": 285092,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "frostDressD",
+   "kit": "land",
+   "w": 8.6,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2224,
+    "LOD1": 466,
+    "LOD2": 96
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.52
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 96,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 221632,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "frostDressLong",
+   "kit": "land",
+   "w": 14.0,
+   "d": 10.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3418,
+    "LOD1": 784,
+    "LOD2": 159
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.31
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 120,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 344516,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "iceDenFront",
+   "kit": "land",
+   "w": 22.6,
+   "d": 18.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2505,
+    "LOD1": 1667,
+    "LOD2": 889
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.5
+   },
+   "materials": {},
+   "bytes": 394968,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "hollowTreeCrown",
+   "kit": "land",
+   "w": 46.4,
+   "d": 47.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5300,
+    "LOD1": 2036,
+    "LOD2": 1755
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 43
+   },
+   "materials": {},
+   "bytes": 643216,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "godKnee",
+   "kit": "land",
+   "w": 82.0,
+   "d": 36.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5156,
+    "LOD1": 2252,
+    "LOD2": 674
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 52
+   },
+   "materials": {},
+   "bytes": 594688,
+   "sheet": "steamKit_crests"
+  },
+  {
+   "name": "seaFort",
+   "kit": "land",
+   "w": 26.6,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8380,
+    "LOD1": 5622,
+    "LOD2": 1876
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11
+   },
+   "materials": {
+    "glow_efe2c0": 80,
+    "mm_darkTimber": 280,
+    "mm_darkTimber_4d3829": 563,
+    "mm_darkTimber_7a5a3c": 542,
+    "mm_plaster": 6,
+    "mm_redLacquer": 40,
+    "mm_roofTiles": 1283,
+    "mm_stoneFoundation_8f8a7c": 302,
+    "mm_stoneFoundation_a59f90": 156
+   },
+   "bytes": 1123172,
+   "sheet": "steamKit_crests"
   }
  ],
  "mmMaterials": [
@@ -194696,7 +194938,16 @@
   "mm_darkTimber_7d6446",
   "mm_darkTimber_8a6a4a",
   "mm_stoneFoundation_5f6468",
-  "mm_stoneFoundation_6b4a40"
+  "mm_stoneFoundation_6b4a40",
+  "mm_darkTimber_4d3829",
+  "mm_darkTimber_6a4a36",
+  "mm_plaster_533c31",
+  "mm_plaster_5a4236",
+  "mm_plaster_664a3b",
+  "mm_plaster_745444",
+  "mm_plaster_80695a",
+  "mm_stoneFoundation_8f8a7c",
+  "mm_stoneFoundation_a59f90"
  ],
  "seconds": {
   "build": 181.7,
@@ -194877,6 +195128,11 @@
   {
    "name": "steamKit_delves",
    "file": "steamKit_delves.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_crests",
+   "file": "steamKit_crests.png",
    "size": 2048
   }
  ]

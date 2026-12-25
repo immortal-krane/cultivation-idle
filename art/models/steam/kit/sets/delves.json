@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_delves.png",
- "atlasSlots": 65,
+ "atlasSlots": 73,
  "materialMakerOverrides": [],
  "materials": {
   "deAsh625a56": [
@@ -13,7 +13,7 @@
    0,
    512
   ],
-  "caveRed": [
+  "deJoint2c211a": [
    1024,
    0,
    512
@@ -23,149 +23,179 @@
    0,
    512
   ],
-  "caveRedFloor": [
+  "deStrake594433": [
    0,
+   512,
+   512
+  ],
+  "deStrake523e2f": [
+   512,
+   512,
+   512
+  ],
+  "deStrake604a38": [
+   1024,
+   512,
+   512
+  ],
+  "caveFloor": [
+   1536,
    512,
    512
   ],
   "deBonecfc4a6": [
-   512,
-   512,
-   512
-  ],
-  "deFall8a4a35": [
+   0,
    1024,
-   512,
    512
   ],
   "dePit1d1916": [
-   1536,
    512,
+   1024,
    512
   ],
-  "timber6a4a2eY": [
-   0,
+  "wornWall664a3b": [
+   1024,
    1024,
    256
   ],
   "timber50361fZ": [
-   256,
-   1024,
-   256
-  ],
-  "timber7a5836Y": [
-   512,
+   1280,
    1024,
    256
   ],
   "caveSky": [
-   768,
+   1536,
    1024,
    256
   ],
   "stone6b4a40_0.42_0.16_0": [
-   1024,
+   1792,
    1024,
    256
   ],
   "pondWater": [
-   1280,
    1024,
+   1280,
+   256
+  ],
+  "wornWall745444": [
+   1280,
+   1280,
    256
   ],
   "timber50361fX": [
    1536,
-   1024,
+   1280,
+   256
+  ],
+  "wornWall533c31": [
+   1792,
+   1280,
+   256
+  ],
+  "wornWall5a4236": [
+   0,
+   1536,
    256
   ],
   "timber6a4a2eX": [
-   1792,
-   1024,
+   256,
+   1536,
+   256
+  ],
+  "deFall593e32": [
+   512,
+   1536,
    256
   ],
   "deAshFloor4a4139": [
-   0,
-   1280,
-   256
-  ],
-  "deFall74402f": [
-   256,
-   1280,
-   256
+   768,
+   1536,
+   128
   ],
   "deAshDark4a4340": [
-   512,
-   1280,
-   256
+   896,
+   1536,
+   128
+  ],
+  "deFall6b4a3b": [
+   1024,
+   1536,
+   128
   ],
   "caveDark3": [
-   768,
-   1280,
-   256
+   1152,
+   1536,
+   128
   ],
   "timber7a5836X": [
-   1024,
    1280,
-   256
+   1536,
+   128
   ],
   "timber6f4827Y": [
-   1280,
-   1280,
-   256
+   1408,
+   1536,
+   128
+  ],
+  "wornWall80695a": [
+   1536,
+   1536,
+   128
   ],
   "caveDark1": [
+   1664,
    1536,
-   1280,
-   256
+   128
   ],
   "caveDark2": [
-   1792,
-   1280,
-   256
-  ],
-  "hoopIron": [
-   0,
-   1536,
-   256
-  ],
-  "deTide3f4a3c": [
-   256,
-   1536,
-   256
-  ],
-  "timber7a5836Z": [
-   512,
-   1536,
-   256
-  ],
-  "timber6a5038Z": [
-   768,
-   1536,
-   256
-  ],
-  "timber96673aZ": [
-   1024,
-   1536,
-   256
-  ],
-  "timber7d6446Z": [
-   1280,
-   1536,
-   256
-  ],
-  "caveAshLoose": [
-   1536,
-   1536,
-   256
-  ],
-  "timber5b4a3aZ": [
    1792,
    1536,
    128
   ],
-  "timber6f4827X": [
+  "hoopIron": [
    1920,
    1536,
+   128
+  ],
+  "deTide3f4a3c": [
+   768,
+   1664,
+   128
+  ],
+  "timber7a5836Z": [
+   896,
+   1664,
+   128
+  ],
+  "timber6a5038Z": [
+   1024,
+   1664,
+   128
+  ],
+  "timber96673aZ": [
+   1152,
+   1664,
+   128
+  ],
+  "timber7d6446Z": [
+   1280,
+   1664,
+   128
+  ],
+  "caveAshLoose": [
+   1408,
+   1664,
+   128
+  ],
+  "timber5b4a3aZ": [
+   1536,
+   1664,
+   128
+  ],
+  "timber6f4827X": [
+   1664,
+   1664,
    128
   ],
   "flatb59a6a": [
@@ -273,58 +303,68 @@
    1920,
    128
   ],
-  "lanternPaperCoalse0561c": [
+  "deStroke46332a": [
    384,
    1920,
    128
   ],
-  "flatc2a27a": [
+  "deSalt8d897b": [
    512,
    1920,
    128
   ],
-  "deInk3a332c": [
+  "lanternPaperCoalse0561c": [
    640,
    1920,
    128
   ],
-  "dePaperddd0ae": [
+  "flatc2a27a": [
    768,
    1920,
    128
   ],
-  "deCover3c4f5e": [
+  "deInk3a332c": [
    896,
    1920,
    128
   ],
-  "deCover6e3a30": [
+  "dePaperddd0ae": [
    1024,
    1920,
    128
   ],
-  "lanternPaperffcf7a": [
+  "deCover3c4f5e": [
    1152,
    1920,
    128
   ],
-  "deShelld9cbb0": [
+  "deCover6e3a30": [
    1280,
    1920,
    128
   ],
-  "deShellc9a994": [
+  "lanternPaperffcf7a": [
    1408,
    1920,
    128
   ],
-  "deShellb8b2a4": [
+  "deShelld9cbb0": [
    1536,
    1920,
    128
   ],
-  "deBrassb08a3c": [
+  "deShellc9a994": [
    1664,
+   1920,
+   128
+  ],
+  "deShellb8b2a4": [
+   1792,
+   1920,
+   128
+  ],
+  "deBrassb08a3c": [
+   1920,
    1920,
    128
   ]
@@ -511,7 +551,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4065
+    "LOD0": 6154
    },
    "sockets": {
     "boxes": [
@@ -686,11 +726,15 @@
     "mm_darkTimber_6a5038": 48,
     "mm_darkTimber_7d6446": 38,
     "mm_darkTimber_96673a": 87,
-    "own_caveFloor_6b3a28": 34,
-    "own_caveRock_8a4430": 241,
+    "mm_plaster_533c31": 149,
+    "mm_plaster_5a4236": 125,
+    "mm_plaster_664a3b": 241,
+    "mm_plaster_745444": 206,
+    "mm_plaster_80695a": 248,
+    "own_caveFloor_57503f": 34,
     "own_caveSky": 1
    },
-   "bytes": 267148
+   "bytes": 417340
   },
   {
    "name": "cavernWreckHold",
@@ -700,7 +744,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3596
+    "LOD0": 4652
    },
    "sockets": {
     "boxes": [
@@ -861,12 +905,12 @@
    },
    "materials": {
     "mm_darkTimber_50361f": 502,
-    "mm_darkTimber_6a4a2e": 190,
-    "mm_darkTimber_7a5836": 341,
+    "mm_darkTimber_6a4a2e": 96,
+    "mm_darkTimber_7a5836": 326,
     "own_caveSky": 13,
     "own_pondWater": 1
    },
-   "bytes": 226308
+   "bytes": 303856
   },
   {
    "name": "cavernJaw",
@@ -973,7 +1017,7 @@
     "own_caveSky": 2,
     "own_pondWater": 1
    },
-   "bytes": 503556
+   "bytes": 503588
   }
  ],
  "mmMaterials": [
@@ -986,19 +1030,23 @@
   "mm_darkTimber_7a5836",
   "mm_darkTimber_7d6446",
   "mm_darkTimber_96673a",
+  "mm_plaster_533c31",
+  "mm_plaster_5a4236",
+  "mm_plaster_664a3b",
+  "mm_plaster_745444",
+  "mm_plaster_80695a",
   "mm_stoneFoundation_6b4a40",
   "own_caveFloor_4a4139",
-  "own_caveFloor_6b3a28",
+  "own_caveFloor_57503f",
   "own_caveRock_57504e",
   "own_caveRock_625a56",
-  "own_caveRock_8a4430",
   "own_caveSky",
   "own_coals",
   "own_pondWater"
  ],
  "seconds": {
-  "build": 0.7,
-  "atlasBake": 3.9,
+  "build": 1.0,
+  "atlasBake": 3.8,
   "export": 0.6
  },
  "sheet": "steamKit_delves",

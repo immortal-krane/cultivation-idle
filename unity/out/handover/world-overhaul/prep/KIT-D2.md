@@ -74,7 +74,7 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | 49 | **Built.** Bone carver's bench, sail frame, salvage raft, whalebone hut | `boneBench` 2.4 x 1 x 1.2, 620; `sailFrame` 7 x 3 x 4.6, 700; `salvageRaft` 7 x 5 x 3.6, 1400; `boneHut` 6 x 5 x 3, 1200 | 1: Coast | L2212, L2216, L2213, L2221 | None. Four pieces, one work with the ribs of L2206 |
 | 50 | **Built.** Judge's court where the magistrate rises | `judgeSeat` 5 x 3 x 3, 900; `kneelStone` 0.8 x 0.6 x 0.3, 60 | 1: Soul Valley | L2335 | Gate and drums exist (`soulGate`, `drumStand`) |
 | 51 | **Built.** Two orchids of odd shape | `orchidMask` 0.4 x 0.3 x 0.5, 260; `orchidSpider` 0.4 x 0.3 x 0.5, 260 | 1: Venom | L2384 | Gathered orchids look like garden ones |
-| 52 | Small sea fort | `seaFort` 26 x 20 x 11, 7000 | 1: Isles | L2471 | Walls and towers of coast.py in the isles' stone; dear, one place |
+| 52 | Small sea fort | `seaFort` 26 x 20 x 11, 7000 | 1: Isles | L2471 | Walls and towers of coast.py in the isles' stone; dear, one place. **Built in the sixth set, 8,380 triangles** |
 | 53 | **Built.** Candle racks | `candleRack` 2.2 x 0.8 x 1.7, 700 | 1: Fens | L2557 | `vatRow` (expansion) for the vats |
 | 54 | **Built.** Pale slabs that rise, and their island | `riseSlab` 1.6 x 1.4 x 0.3, 80; `lightIsland` 12 x 10 x 2.4, 700 | 1: Fens | L2577 | None. Owner's question 11 is about this island: draw it after the yes |
 | 55 | **Built.** Temple on posts against a cliff | `cliffTemple` 16 x 9 x 14, 6500 | 1: Cloudpiercer | L2734 | `cliffHermitage` is small; dear, one place |
@@ -91,7 +91,7 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | L1438 | Arch stones down to the ground | kits.py `gate_base` | Azure |
 | L1441, L5595, L5617 | campPavilion: the awning out of the wall; line of light on the red tent | fallen.py | Battlefield |
 | L1491 | Two roof colours a ward | styles as in watertown.py, new copies | Azure |
-| L1964, L1969, L1976 | Frostpeak houses: icicles, frosted panes, wood under the eaves, porches, shutters | landhomes, set homesFrost | Frostpeak |
+| L1964, L1969, L1976 | Frostpeak houses: icicles, frosted panes, wood under the eaves, porches, shutters. **Done in the sixth set as four pieces that stand with the houses (`frostDress…`); the houses are unchanged** | landhomes, set homesFrost | Frostpeak |
 | L2007 | Whitefang: ice and rougher rock outside only | frost.py `iceDen` | Frostpeak |
 | L2048 | Broken steps with a line up | highland.py `fallenGate` | Kunlun |
 | L2130 | Pillared walk in the yard | dunes.py `caravanserai` | Mirage |
@@ -301,7 +301,7 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 - The customs passage ends at a fall of rock. If its other end is planned one day, the rock goes and a way out takes its place.
 - Nothing in the rooms can be taken, and nothing in them tells a story of the world. Their finds have no words yet.
 
-**Every line that is still missing, by land** (sets three, four and five; the coordinator hands them out):
+**Every line that is still missing, by land** (sets three to six; the coordinator hands them out):
 
 | Land | Pieces without a line |
 | --- | --- |
@@ -309,21 +309,37 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 | Willowmere | `willowHollow`, `millTrap` |
 | Red Dust | `lotsBoard`, `loadingRamp`, `hatchCustoms` |
 | Ember | `mouthFurnace` |
-| Frostpeak | `terraceFoot`, `iceArch`, `jadeBlocks`, `treeSnapped`, `treeBlownDown` |
+| Frostpeak | `terraceFoot`, `iceArch`, `jadeBlocks`, `treeSnapped`, `treeBlownDown`, `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong`, `iceDenFront` |
 | Kunlun | `lesserHallB`, `gateStairBroken`, `boulderSplit`, `cragCut`, `nameNiches`, `nameStone`, `cliffWalk` |
 | Mirage | `waterDome`, `mudTower`, `ridgeSandA`, `ridgeSandB`, `saltPan`, `saltShed`, `yardWalk`, `bridleInSand` |
 | Coast | `boneHut`, `barnaclesA`, `barnaclesB`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `mouthJaw` |
 | Soul Valley | `judgeSeat`, `kneelStone` |
-| Venom | `orchidMask`, `orchidSpider` |
-| Isles | `barnaclesA`, `barnaclesB`, `hullDoor` |
+| Venom | `orchidMask`, `orchidSpider`, `hollowTreeCrown` |
+| Isles | `barnaclesA`, `barnaclesB`, `hullDoor`, `seaFort` |
 | Fens | `lightIsland`, `riseSlab`, `candleRack` |
-| Battlefield | `campTentBlue` |
+| Battlefield | `campTentBlue`, `godKnee` |
 | Wilds | `stockadeMended`, `stockadeLeaning` |
 | Cloudpiercer | `treeSnapped`, `treeBlownDown`, `cliffTemple`, `nameStone` |
 
 **Old models that would stand nowhere after their land's rebuild:** none so far. Every new piece stands beside its old one or joins it.
 
-**Next:** new models beside the old ones (a few Frostpeak houses with icicles, porches and shutters; Whitefang's outer ice, L2007; the hollow tree's crown, L2368; something of the Fallen God that stands high, L2653), the sea fort, the pirates' village (L2499, a job of its own), then rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
+### The sixth set: what is seen from far off, and a fort, 25 December
+
+`crests.py`, its own sheet, 8 pieces, 32,582 triangles. In the real kit; no older piece changed but the two rooms below. Pictures: `kit-d2/sixth/built.jpg` and `rooms.jpg`. Nothing seen in Unity yet.
+
+| Piece | Where it stands | Land |
+| --- | --- | --- |
+| `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong` | same spot and same turn as `hmFrostHouseA`, `hmFrostHouseB`, `hmFrostHouseD`, `hmFrostLongHouse`: snow on the thatch, icicles, split wood under the gable; on all but B a storm porch and shutters. The door stays free, so the open house and its room go on working. Only these four fit; the hipped houses have another roof (L1964, L1969, L1976) | Frostpeak |
+| `iceDenFront` | same spot and same turn as `iceDen`; 22.6 x 18 m, so the ground must be free 11 m to each side. The mouth and the way to it stay open (L2007) | Frostpeak |
+| `hollowTreeCrown` | same spot and same turn as `hollowTree`; its limbs begin 5.4 m up, its top is at 42 m (L2368, L2421). It reaches 24 m each way: no other tall thing under it | Venom |
+| `godKnee` | on its own ground at the end of the god's body: his length runs along X with the head at -X, so the knee's middle is **88 m along his +X, same turn**. 50 m high, 76 m long. Under the knee one can walk through (L2653) | Battlefield |
+| `seaFort` | zero is the yard, the gate looks to -Y, the sea lies at +Y; its foot goes 4 m down. One can walk up and once round the walls (L2471) | Isles |
+
+- **The two mended rooms:** `cavernCustoms` is packed earth in layers with the strokes of the tool, darker, on a grey-brown floor. `cavernWreckHold` has calm boards in three near shades; salt only under the open seams and at the foot of the walls. Their size, way and finds are as before.
+- **Walked on paper:** `kit-d2/sixth/round.py` walks over a piece by its solid boxes: the fort's walls are reached and there is a way back from every fall.
+- **The fort is heavier than its row** (8,380 against 7,000 planned): the walk and its rails.
+
+**Next:** the pirates' village (L2499) as a set of its own, then rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
 
 ### What each land must do
 
