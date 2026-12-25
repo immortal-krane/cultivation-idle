@@ -30,6 +30,6 @@ node unity/out/handover/world-overhaul/ledger/ledger.mjs check
 | 1922-2170, 4823-4907 | lands 6 to 8 | lands-6-8 |
 | 2171-2513, 4908-5034 | lands 9 to 12 | prep-9-12 |
 | 2514-2857, 5035-5152 | lands 13 to 16 | prep-13-16 |
-| 2858-3300 | discoveries, caves, insides, life, activities | living-world |
-| 3300-3800 | quests, small details, fights, movement, map, sound, speed, beyond | prep-code |
-| 3800-4591 | process, records, rules, the old general brief | prep-6-8 |
+| 2858-3299 | discoveries, caves, insides, life, activities | living-world |
+| 3300-3799 | quests, small details, fights, movement, map, sound, speed, beyond | prep-code |
+| 3800-4633 | process, records, rules, the old general brief | prep-6-8 |
