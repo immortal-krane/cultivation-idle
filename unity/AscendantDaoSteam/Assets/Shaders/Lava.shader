@@ -53,6 +53,10 @@ Shader "AscendantDao/Lava"
                 return b - a;
             }
 
+            // A rope of it down a face, "many" to the metre across, running at "run". Taken along east and along north, and mixed by which of them the
+            // face runs along: measured along the face itself, this far from the world's middle, the least turn of it slides the ropes by metres.
+            float Rope(float3 at, float2 part, float many, float along, float run) { float y = at.y * along + run; return Noise(float2(at.x * many, y)) * part.x + Noise(float2(at.z * many + 17.3, y)) * part.y; }
+
             half4 Frag(Varyings v) : SV_Target
             {
                 float t = _Time.y; float3 n = normalize(v.n); float fall = smoothstep(0.95, 0.75, n.y);
@@ -63,8 +67,8 @@ Shader "AscendantDao/Lava"
                 float heat = 1 - smoothstep(wide * 0.35, wide, gap); heat = max(heat, (1 - smoothstep(0.0, 0.12, fine)) * 0.55 * smoothstep(0.25, 0.7, broad + (id - 0.5) * 0.4));
                 heat = max(heat, smoothstep(0.80, 0.97, id + broad * 0.22) * 0.75);      // a plate or two just gone under
                 // Down a fall it has no crust left to speak of: ropes of it, drawn out by their own weight.
-                float2 across = float2(dot(v.at.xz, normalize(float2(n.z, -n.x) + 1e-4)), v.at.y);
-                float rope = Noise(float2(across.x * 1.7, across.y * 0.10 + t * 0.55)) * 0.6 + Noise(float2(across.x * 5.1, across.y * 0.22 + t * 0.9)) * 0.4;
+                float2 part = pow(abs(n.zx) + 1e-3, 4); part /= part.x + part.y;
+                float rope = Rope(v.at, part, 1.7, 0.10, t * 0.55) * 0.6 + Rope(v.at, part, 5.1, 0.22, t * 0.9) * 0.4;
                 heat = lerp(heat, smoothstep(0.22, 0.75, rope), fall);
                 Light sun = GetMainLight(); float grain = Noise(p * 3.3) * 0.5 + Noise(p * 9.1) * 0.5;
                 half3 crust = _Crust.rgb * (0.65 + 0.8 * grain) * (0.5 + sun.color * saturate(dot(n, sun.direction)) * 1.2);
