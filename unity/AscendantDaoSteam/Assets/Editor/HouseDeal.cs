@@ -107,9 +107,10 @@ namespace AscendantDao.EditorTools
         static void Pieces()
         {
             Directory.CreateDirectory(PieceDir); var done = new HashSet<string>(); var lacks = new SortedDictionary<string, string>(System.StringComparer.Ordinal); int made = 0;
-            foreach (var kind in HouseKinds.Kinds) foreach (var row in HouseKinds.RowsOf(kind)) for (int i = 0; i < row.models.Length; i++)
+            var rows = new List<KeyValuePair<string, HouseKinds.Row>>(); foreach (var kind in HouseKinds.Kinds) foreach (var row in HouseKinds.RowsOf(kind)) rows.Add(new KeyValuePair<string, HouseKinds.Row>(kind, row)); foreach (var m in UpperFloors.Models) rows.Add(new KeyValuePair<string, HouseKinds.Row>("upstairs", new HouseKinds.Row { thing = m, models = new[] { m } }));
+            foreach (var r0 in rows) for (int i = 0; i < r0.Value.models.Length; i++)
             {
-                string n = row.models[i]; var v = kitVars.Find(q => q.name == n);
+                string kind = r0.Key; var row = r0.Value; string n = row.models[i]; var v = kitVars.Find(q => q.name == n);
                 if (v == null) { string stands = null; for (int k = i + 1; k < row.models.Length && stands == null; k++) if (kitVars.Exists(q => q.name == row.models[k])) stands = row.models[k]; string of; lacks.TryGetValue(n, out of); lacks[n] = (of == null ? "" : of + "; ") + kind + "/" + row.thing + ": " + (stands ?? "nothing is put there, a piece of the room answers"); continue; }
                 if (!done.Add(n)) continue; var go = new GameObject(n); var asset = (GameObject)PrefabUtility.InstantiatePrefab(v.asset); PrefabUtility.UnpackPrefabInstance(asset, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); asset.transform.SetParent(go.transform, false);
                 foreach (var f in go.GetComponentsInChildren<MeshFilter>(true)) if (f.name.StartsWith("COL_") || f.name.Contains("_LOD") && !f.name.EndsWith("_LOD0")) Object.DestroyImmediate(f.gameObject);

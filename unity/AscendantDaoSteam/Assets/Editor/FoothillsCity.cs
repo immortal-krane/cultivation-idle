@@ -1067,7 +1067,7 @@ namespace AscendantDao.EditorTools
             AssetDatabase.CreateAsset(mesh, Out + "Tiles/Layout " + a + "_" + b + ".asset");
             var go = new GameObject("Layout (temporary)", typeof(MeshFilter), typeof(MeshRenderer));
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var ms = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) ms[i] = (mats[i] == "stone" ? KitMaterial("mm_stoneFoundation") : null) ?? layoutMats[mats[i]]; // footings and steps in the houses' own stone
+            var ms = new Material[mats.Count]; for (int i = 0; i < mats.Count; i++) ms[i] = (mats[i] == "stone" ? KitMaterial("mm_stoneFoundation") : mats[i].StartsWith("mm_") ? KitMaterial(mats[i]) : null) ?? layoutMats[layoutMats.ContainsKey(mats[i]) ? mats[i] : "stone"]; // footings and steps in the houses' own stone
             go.GetComponent<MeshRenderer>().sharedMaterials = ms;
             go.isStatic = true;
             ForCamera(go.transform, mesh); // roofs, gatehouses and wall caps

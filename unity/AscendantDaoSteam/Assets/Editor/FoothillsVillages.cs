@@ -7,6 +7,7 @@
 // people. All of it has random streams of its own, so nothing here moves anything in the city or the sect.
 using System.Collections.Generic;
 using AscendantDao.Crossplay;
+using AscendantDao.Game;
 using UnityEngine;
 
 namespace AscendantDao.EditorTools
@@ -47,7 +48,7 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<Foot, Vector3> townStyle = new Dictionary<Foot, Vector3>();
         /// <summary>The style each styled town asked for, by its middle and radius: "waterTown", or "marshVillage" (reeds, racks and willows on its open ground, no kitchen fields round it).</summary>
         static readonly Dictionary<Vector3, string> styleName = new Dictionary<Vector3, string>();
-        /// <summary>How much of a styled town's lawn is mud ("mud", 0 to 1), and the towns that keep their market ("keep": "market"): their cottages alone take the style, the town houses, shops and stalls stay.</summary>
+        /// <summary>How much of a styled town's lawn is mud ("mud", 0 to 1), and the towns that keep their market ("keep": "market"): their stalls stay, and a part of their shops, inns and rich houses is of tile (HouseLook.cs OwnShare); the dwellings are the land's own.</summary>
         static readonly Dictionary<Vector3, float> townMud = new Dictionary<Vector3, float>();
         static readonly HashSet<Vector3> keepsMarket = new HashSet<Vector3>();
         /// <summary>How far out of its town a styled house stands: 0 at the middle, 1 at the radius.</summary>
@@ -59,9 +60,7 @@ namespace AscendantDao.EditorTools
             { string set = townStyle.TryGetValue(f, out mid) ? HomesAt(mid) : null; if (set != null) return OfHomes(f, model, set); } // every one of them, as in a dust village
             if (townStyle.TryGetValue(f, out mid) && styleName.TryGetValue(mid, out sn) && sn == "marshVillage")
             {
-                // A marsh village: four houses in five are boards and reed thatch (watertown.py wtMarshHouse*), each the size of the farmhouse it replaces.
-                float m = Hash01(f.c, 61); if (m > 0.8f) return model;
-                switch (model) { case "farmHouseA": return "wtMarshHouseA"; case "farmHouseB": return "wtMarshHouseB"; case "farmHouseD": return "wtMarshHouseD"; case "farmHouseE": return m < 0.5f ? "wtReedCottage" : "wtEarthCottage"; default: return model; }
+                return OfMarsh(f, model);
             }
             if (townStyle.TryGetValue(f, out mid) && styleName.TryGetValue(mid, out sn) && sn == "dustVillage")
             {
@@ -70,6 +69,12 @@ namespace AscendantDao.EditorTools
             if (model != "farmHouseE" || !townStyle.ContainsKey(f)) return model;
             float h = Hash01(f.c, 61), far = OutOfTown(f) > 0.6f ? 1f : 0f;
             return h < 0.22f + 0.2f * far ? "wtReedCottage" : h < 0.62f + 0.2f * far ? "wtEarthCottage" : model;
+        }
+        /// <summary>A marsh village: four houses in five are boards and reed thatch (watertown.py wtMarshHouse*), each the size of the farmhouse it replaces.</summary>
+        static string OfMarsh(Foot f, string model)
+        {
+            float m = Hash01(f.c, 61); if (m > 0.8f) return model;
+            switch (model) { case "farmHouseA": return "wtMarshHouseA"; case "farmHouseB": return "wtMarshHouseB"; case "farmHouseD": return "wtMarshHouseD"; case "farmHouseE": return m < 0.5f ? "wtReedCottage" : "wtEarthCottage"; default: return model; }
         }
         /// <summary>
         /// A country house as a dry land has it: rammed earth under a flat roof or ochre tile (watertown.py wtDust*), each the size of the house it
@@ -87,9 +92,10 @@ namespace AscendantDao.EditorTools
                 default: return model;
             }
         }
-        /// <summary>The houses out in a land's country, away from its towns: its plan's "layout" with "farmsteads": "dust" builds them as its dust villages are.</summary>
-        static bool DustCountry() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay != null && lay["farmsteads"] != null && lay["farmsteads"].AsString() == "dust"; }
-        static string OfCountry(Foot f, string model) { string set = HomesCountry(); return set != null ? OfHomes(f, model, set) : DustCountry() ? OfDust(f, model) : model; }
+        /// <summary>The houses out in a land's country, away from its towns: its plan's "layout" with "farmsteads": "dust" builds them as its dust villages are, "marsh" as its marsh villages.</summary>
+        static bool DustCountry() { return CountryOf() == "dust"; }
+        static string CountryOf() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay == null || lay["farmsteads"] == null ? "" : lay["farmsteads"].AsString(); }
+        static string OfCountry(Foot f, string model) { string set = HomesCountry(); return set != null ? OfHomes(f, model, set) : DustCountry() ? OfDust(f, model) : CountryOf() == "marsh" ? OfMarsh(f, model) : model; }
         /// <summary>A town whose streets are all its own houses: a dust village, or one in its land's own set.</summary>
         static bool DustTown(Village v) { foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return true; return false; }
         static bool Rural(string kitName) { return RuralSize.ContainsKey(kitName); }
@@ -100,7 +106,7 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
+            villages.Clear(); steads.Clear(); ruralAt.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
             used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
@@ -239,8 +245,8 @@ namespace AscendantDao.EditorTools
                 foreach (var f in v.homes)
                     if (rnd.NextDouble() < poor)
                     {
-                        string m = OfTown(f, Choose(rnd, kinds, f.w)); if (dust && v.kind == "mining" && fronts < 1 && ShopPlot(f)) { fronts++; f.cat = "shop"; Rand(rnd, 0, 1); Rand(rnd, 0, 1); continue; } // the dice a house would have thrown
-                        Rustic(f, m, rnd);
+                        string m = Unlike(f, Choose(rnd, kinds, f.w), kinds, OfTown); if (dust && v.kind == "mining" && fronts < 1 && ShopPlot(f)) { fronts++; f.cat = "shop"; Rand(rnd, 0, 1); Rand(rnd, 0, 1); continue; } // the dice a house would have thrown
+                        Rustic(f, m, rnd); ruralAt.Add(new KeyValuePair<Vector2, string>(f.c, m));
                     }
                     else if (dust && fronts < 4 && ShopPlot(f)) { fronts++; f.cat = "shop"; } // the deep narrow plots of a dust town's streets trade: a shop front on them (FoothillsKits.cs Fit)
                 if (dust) report.Add("  " + v.name + ": " + fronts + " shop fronts on its streets");
@@ -248,7 +254,7 @@ namespace AscendantDao.EditorTools
             for (int i = countryFrom; i < feet.Count; i++)
             {
                 var f = feet[i]; if (f.cat != "farm") continue;
-                if (f.path) { Rustic(f, OfCountry(f, Choose(rnd, FarmHouses, f.w)), rnd); steads.Add(f); continue; }
+                if (f.path) { string m = Unlike(f, Choose(rnd, FarmHouses, f.w), FarmHouses, OfCountry); Rustic(f, m, rnd); ruralAt.Add(new KeyValuePair<Vector2, string>(f.c, m)); steads.Add(f); continue; }
                 var home = steads.Count > 0 ? steads[steads.Count - 1] : f; // its house was added just before it
                 f.w = Mathf.Min(f.w, 9f); f.d = 6.2f; f.height = 3.4f; Named(f, OfHomesFarm(f.w > 8f ? "countryBarn" : "countryShed", HomesCountry()), U((home.c - f.c).normalized));
                 if (f.w <= 8f) { f.w = 4.6f; f.d = 3f; }
@@ -347,6 +353,7 @@ namespace AscendantDao.EditorTools
                         // Most of the extra width is on one side: that is the way in.
                         float w = h.w + extra, d = h.d - 0.4f + deep; var c = h.c + inw * (deep * 0.5f + 0.2f) + al * s * (extra * 0.5f - 0.5f);
                         if (!ClearBox(c, al, inw, w, d, 0.5f, far ? 2.8f : 2.4f, h)) continue;
+                        float less = Foothills ? 0f : 1.5f * HouseLook.YardFrom(3, far ? 1 : 0, -h.c.x, -h.c.y), yard = Mathf.Max(5f, deep - less); if (yard < deep) { d = h.d - 0.4f + yard; c = h.c + inw * (yard * 0.5f + 0.2f) + al * s * (extra * 0.5f - 0.5f); } // not every yard is as deep as there is room for
                         var y = new Plot { house = h, kind = kind, c = c, al = al, inw = inw, w = w, d = d }; plots.Add(y); Take(c, al, inw, w, d, 1);
                         float fr = -d * 0.5f, bk = d * 0.5f, side = w * 0.5f; float ha = Vector2.Dot(h.c - c, al), hb = Vector2.Dot(h.c - c, inw); // the house, in the yard's own measure
                         System.Func<float, float, Vector2> at = (a, b) => c + al * a + inw * b;

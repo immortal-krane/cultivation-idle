@@ -252,7 +252,7 @@ namespace AscendantDao.EditorTools
                 if (y > was)
                 {
                     raised++;
-                    beams.Add(new Beam { c = new Vector3(k.f.c.x, (was - 0.4f + y) * 0.5f + 0.01f, k.f.c.y), rot = Quaternion.Euler(0, k.yaw, 0), size = new Vector3(hw * 2f + 0.1f, y - was + 0.4f, hd * 2f + 0.1f), mat = "stone" });
+                    Underpin(k, was, y, hw, hd); // HouseWear.cs
                 }
                 var mid = front + n * (walk * 0.5f + 1.1f); float deep = walk * 0.5f + 1.5f;
                 for (int gz = Mathf.FloorToInt(mid.y - Z0) - 8; gz <= Mathf.CeilToInt(mid.y - Z0) + 8; gz++)
@@ -430,10 +430,18 @@ namespace AscendantDao.EditorTools
         /// </summary>
         static KitPick Fit(Foot f, bool stall, string[] pools, List<KitStreet.Variant> vars, int wealth, int storeys, float least = 0.8f, float most = 1.25f)
         {
+            // In a dry land's walled city most build of its rammed earth, and only where none of those houses fits does tile stand after all (HouseLook.cs).
+            if (!stall && !Office(f) && DustCountry() && !townStyle.ContainsKey(f) && HouseLook.Share(-f.c.x, -f.c.y, 73u) < HouseLook.EarthShare(wealth)) { var earth = Fitting(f, false, pools, vars, wealth, storeys, least, most, true); if (earth != null) return earth; }
+            return Fitting(f, stall, pools, vars, wealth, storeys, least, most, false);
+        }
+
+        static KitPick Fitting(Foot f, bool stall, string[] pools, List<KitStreet.Variant> vars, int wealth, int storeys, float least, float most, bool earthen)
+        {
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
-            Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
-            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; string set = HomesOf(styleHere); if (dusty || set != null) ownHere = true; // a dust village's streets are all its own earth houses
+            Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && (!keepsMarket.Contains(town_) || !stall && !Office(f) && HouseLook.Share(-f.c.x, -f.c.y, 71u) < HouseLook.OwnShare(pools[0] == "res", wealth)), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
+            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; string set = HomesOf(styleHere); if (earthen) dusty = styled = true; if (dusty || set != null) ownHere = true; // a dust village's streets are all its own earth houses
+            var offers = new List<HouseLook.Offer>(); var offered = new List<KitStreet.Variant>();
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)
@@ -458,8 +466,14 @@ namespace AscendantDao.EditorTools
                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));
                     score += jitter * (stall ? 0.8f : 0.08f); // stalls of a size are all alike, so pick among them freely
                     if (score < bestScore) { bestScore = score; best = v; bsx = sx; bsz = sz; }
+                    offers.Add(new HouseLook.Offer { name = v.name, score = score }); offered.Add(v);
                 }
-            if (best == null) return null;
+            if (best == null) return null; bool held = stall || Held(f); KitPick twin = null;
+            if (!held)
+            {
+                // Of those that fit about as well, the one that does not stand next door already.
+                var near = Neighbours(f); int c = Office(f) ? offered.IndexOf(best) : HouseLook.Choose(offers, near); best = offered[c]; bsx = W / best.w; bsz = D / best.d; twin = Twin(f, best.name);
+            }
             if (stall)
             {
                 // Stalls of a size are all alike to the street, so every stall model that fits takes an even share,
@@ -472,7 +486,7 @@ namespace AscendantDao.EditorTools
             int h = Mathf.Abs(Mathf.RoundToInt(f.c.x * 7.3f + f.c.y * 3.7f));
             return new KitPick
             {
-                f = f, v = best, sx = bsx, sz = bsz, mirror = h % 2 == 0,
+                f = f, v = best, sx = bsx, sz = bsz, mirror = twin != null ? !twin.mirror : h % 2 == 0, // two alike side by side are at least each other's mirror
                 at = new Vector3(f.c.x, f.y + f.lift, f.c.y),
                 yaw = Mathf.Atan2(bestN.x, bestN.y) * Mathf.Rad2Deg, // the kit's front is its +z
             };
@@ -495,7 +509,7 @@ namespace AscendantDao.EditorTools
 
         static void LoadMaterials()
         {
-            mmMats.Clear();
+            mmMats.Clear(); wornOf.Clear();
             var plain = new Dictionary<string, Color> {
                 { "plaster", new Color(0.89f, 0.86f, 0.79f) }, { "darkTimber", new Color(0.27f, 0.19f, 0.12f) }, { "roofTiles", new Color(0.28f, 0.3f, 0.33f) },
                 { "redLacquer", new Color(0.55f, 0.2f, 0.16f) }, { "stoneFoundation", new Color(0.55f, 0.53f, 0.49f) }, { "avenuePaving", new Color(0.6f, 0.58f, 0.54f) },
@@ -796,7 +810,7 @@ namespace AscendantDao.EditorTools
                 go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
                 var g = go.GetComponent<LODGroup>();
                 if (g != null) g.RecalculateBounds();
-                CameraShape(go.transform, p.v);
+                CameraShape(go.transform, p.v); Weathered(go, p); // HouseWear.cs
                 Cavern(go.transform, p);
                 if (p.v.name == "turtleIsle") Breathes(go);
             }

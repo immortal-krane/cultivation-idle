@@ -28,8 +28,8 @@ namespace AscendantDao.Game
             "wine: vatRow goodsJars goodsBarrels beanJar", "valuables: strongCage goldScales sutraChest cupShelf", "fish: mooringRopes goodsBarrels fishWall goodsBaskets", "smith: toolWall goodsCrates boxBellows goodsBarrels", "wood: timberStack planingBench toolWall", "old: lostShelf goodsCrates northTable sutraChest", "arrays: sandTray drawingBoard noviceShelf",
             "guests: sleeveRack towelRack sutraChest", "tea: goodsJars cupShelf goodsBaskets", "kitchen: goodsJars beanJar goodsBaskets", "bids: goodsRackCool northTable strongCage", "grain: goodsBaskets beanJar sheaves",
             // the floors of towers, pagodas, gates and palaces
-            "quarters: sleeveRack towelRack sutraChest", "armoury: woodenArmsRack armourStand swordStand goodsCrates", "stores: goodsCrates goodsBarrels goodsJars", "lookout: spyglassPost gongStand stickRack", "bells: gongStand toolWall mooringRopes", "sutras: noviceShelf sutraChest robeMenderBench lostShelf",
-            "meditation: seatCushion~ seatCushion~ seatCushion~ lampIncenseRack", "copying: robeMenderBench paperRopes sutraChest", "council: teaTable~ roadMap cupShelf", "maps: roadMap drawingBoard townModel", "stars: nightSundial~ spyglassPost drawingBoard", "names: nameBoards lampIncenseRack sutraChest", "mending: robeMenderBench toolWall goodsBaskets");
+            "quarters: sleeveRack towelRack sutraChest", "armoury: woodenArmsRack armourStand swordStand goodsCrates", "stores: goodsCrates goodsBarrels goodsJars", "lookout: spyglassPost gongStand stickRack seatCushion~", "bells: gongStand toolWall mooringRopes seatCushion~", "sutras: noviceShelf sutraChest robeMenderBench lostShelf",
+            "meditation: seatCushion~ seatCushion~ seatCushion~ lampIncenseRack", "copying: robeMenderBench paperRopes sutraChest", "council: teaTable~ roadMap cupShelf seatCushion~", "maps: roadMap drawingBoard townModel", "stars: nightSundial~ spyglassPost drawingBoard", "names: nameBoards lampIncenseRack sutraChest", "mending: robeMenderBench toolWall goodsBaskets");
 
         // The engine's words for a house (HouseTrades.Words, HouseKinds) and what is upstairs there.
         static readonly Dictionary<string, string> words = Turn("weaver: weaver", "scholar: scholar", "rich: residence", "farmer: farmer farm", "soldier: guard", "family: family house res home",
@@ -73,7 +73,7 @@ namespace AscendantDao.Game
             {
                 float lo = float.MaxValue, hi = float.MinValue; var b = new HouseKinds.Box { x0 = lo, y0 = lo, z0 = lo, x1 = hi, y1 = hi, z1 = hi };
                 for (int i = 0; i + 2 < r.Length; i += 3) { b.x0 = Math.Min(b.x0, r[i]); b.x1 = Math.Max(b.x1, r[i]); b.y0 = Math.Min(b.y0, r[i + 1]); b.y1 = Math.Max(b.y1, r[i + 1]); b.z0 = Math.Min(b.z0, r[i + 2]); b.z1 = Math.Max(b.z1, r[i + 2]); }
-                if (b.y1 - b.y0 < 0.6f) continue; bool ends = Math.Abs(b.y1 - floor) < 0.35f, begins = !ends && Math.Abs(b.y0 - floor) < 0.35f; if (!ends && !begins) continue;
+                if (b.y1 - b.y0 < 0.3f) continue; /* a winding stair is of many short flights */ bool ends = Math.Abs(b.y1 - floor) < 0.35f, begins = !ends && Math.Abs(b.y0 - floor) < 0.35f; if (!ends && !begins) continue;
                 // Which way it climbs: from the middle of all its points to the middle of the highest.
                 float tx = 0f, tz = 0f; int n = 0; for (int i = 0; i + 2 < r.Length; i += 3) if (r[i + 1] > b.y1 - 0.08f) { tx += r[i]; tz += r[i + 2]; n++; } tx /= n; tz /= n; float cx = (b.x0 + b.x1) * 0.5f, cz = (b.z0 + b.z1) * 0.5f, dx = tx - cx, dz = tz - cz; bool along = Math.Abs(dx) > Math.Abs(dz); float way = along ? Math.Sign(dx) : Math.Sign(dz), half = (along ? b.x1 - b.x0 : b.z1 - b.z0) * 0.5f, off = (ends ? 1f : -1f) * way * (half + 0.35f);
                 (ends ? from : up).Add(new Head { x = along ? cx + off : cx, z = along ? cz : cz + off });
@@ -88,7 +88,7 @@ namespace AscendantDao.Game
             const float Cell = 0.1f, Step = 0.32f, Tall = 1.45f, Over = 0.06f, Back = 0.04f, Stair = 0.95f, Lost = 0.5f;
             static readonly float[] Wide = { 0.22f, 0.34f }; // half of a body, and half of a way two could pass on
 
-            readonly HouseKinds.Box[] all; readonly float floor, x0, z0; readonly int w, h; readonly bool[] ground; readonly bool[][] shut; readonly int[] queue; readonly bool[] seen; readonly List<HouseKinds.Box> put = new List<HouseKinds.Box>();
+            readonly HouseKinds.Box[] all, walls; /* what reaches into this floor, and what of it a thing may have its back to */ readonly float floor, x0, z0; readonly int w, h; readonly bool[] ground; readonly bool[][] shut; readonly int[] queue; readonly bool[] seen; readonly List<HouseKinds.Box> put = new List<HouseKinds.Box>();
             readonly List<Head> heads; readonly List<HouseKinds.Mark> marks = new List<HouseKinds.Mark>(); readonly List<HouseKinds.Box> windows; readonly List<int>[] needs = new List<int>[2]; readonly int[] had = new int[2];
             /// <summary>Square metres one can walk about on, and square metres of furniture there was.</summary>
             public readonly float Walked, Furnished;
@@ -97,7 +97,7 @@ namespace AscendantDao.Game
             /// <summary>`boxes`: the room's furniture and inner walls with the building's own walls and floors. `lies`: how many of them, from the first, are the room's. `within`: x0, z0, x1, z1.</summary>
             public Storey(HouseKinds.Box[] boxes, int lies, HouseKinds.Mark[] places, List<Head> stairs, List<HouseKinds.Box> windows, float floor, float[] within)
             {
-                all = boxes; this.floor = floor; this.windows = windows ?? new List<HouseKinds.Box>(); x0 = within[0]; z0 = within[1]; w = Math.Max(1, (int)Math.Round((within[2] - x0) / Cell)); h = Math.Max(1, (int)Math.Round((within[3] - z0) / Cell));
+                all = Array.FindAll(boxes, b => b.y1 > floor + Over && b.y0 < floor + 3f); walls = Array.FindAll(all, b => b.y1 >= floor + 2f && b.y0 <= floor + 0.4f); this.floor = floor; this.windows = windows ?? new List<HouseKinds.Box>(); x0 = within[0]; z0 = within[1]; w = Math.Max(1, (int)Math.Round((within[2] - x0) / Cell)); h = Math.Max(1, (int)Math.Round((within[3] - z0) / Cell));
                 ground = new bool[w * h]; shut = new[] { new bool[w * h], new bool[w * h] }; queue = new int[w * h]; seen = new bool[w * h]; heads = stairs;
                 for (int i = 0; i < boxes.Length; i++)
                 {
@@ -154,8 +154,9 @@ namespace AscendantDao.Game
                     if (open && turn > 0) break; float hx = (turn % 2 == 0 ? s.w : s.d) * 0.5f, hz = (turn % 2 == 0 ? s.d : s.w) * 0.5f; int fx = turn == 1 ? 1 : turn == 3 ? -1 : 0, fz = turn == 0 ? 1 : turn == 2 ? -1 : 0;
                     for (int j = 0; j <= h; j++) for (int i = 0; i <= w; i++)
                     {
-                        float x = x0 + i * Cell, z = z0 + j * Cell; if (x - hx < x0 || x + hx > x0 + w * Cell || z - hz < z0 || z + hz > z0 + h * Cell) continue; if (!Stood(x - hx, z - hz, x + hx, z + hz)) continue; float wall = 0f;
+                        float x = x0 + i * Cell, z = z0 + j * Cell; if (x - hx < x0 || x + hx > x0 + w * Cell || z - hz < z0 || z + hz > z0 + h * Cell) continue; float wall = 0f;
                         if (!open) { wall = Behind(x, z, hx, hz, fx, fz); if (float.IsNaN(wall)) continue; x -= fx * (wall - Back); z -= fz * (wall - Back); }
+                        if (!Stood(x - hx, z - hz, x + hx, z + hz)) continue;
                         if (!Clear(x - hx, z - hz, x + hx, z + hz, s.h) || AtStair(x, z, hx, hz) || AtMark(x, z, hx, hz) || tall && AtWindow(x, z, hx, hz)) continue;
                         spots.Add(new Spot { x = x, z = z, turn = turn, score = open ? Lonely(x, z, hx, hz) : Corner(x, z, hx, hz, fx, fz) });
                     }
@@ -163,7 +164,7 @@ namespace AscendantDao.Game
                 spots.Sort((a, b) => { int c = b.score.CompareTo(a.score); if (c == 0) c = a.turn.CompareTo(b.turn); if (c == 0) c = a.z.CompareTo(b.z); return c != 0 ? c : a.x.CompareTo(b.x); }); int tried = 0; float lx = float.NaN, lz = 0f;
                 foreach (var p in spots)
                 {
-                    if (!float.IsNaN(lx) && Math.Abs(p.x - lx) + Math.Abs(p.z - lz) < 0.25f) continue; if (++tried > 60) break; lx = p.x; lz = p.z; float hx = (p.turn % 2 == 0 ? s.w : s.d) * 0.5f, hz = (p.turn % 2 == 0 ? s.d : s.w) * 0.5f;
+                    if (!float.IsNaN(lx) && Math.Abs(p.x - lx) + Math.Abs(p.z - lz) < 0.25f) continue; if (++tried > 40) break; lx = p.x; lz = p.z; float hx = (p.turn % 2 == 0 ? s.w : s.d) * 0.5f, hz = (p.turn % 2 == 0 ? s.d : s.w) * 0.5f;
                     var b = new HouseKinds.Box { x0 = p.x - hx, x1 = p.x + hx, z0 = p.z - hz, z1 = p.z + hz, y0 = floor, y1 = floor + s.h }; if (!Keeps(b, p.turn, hx, hz, open)) continue;
                     put.Add(b); got.x = p.x; got.y = floor; got.z = p.z; got.yaw = p.turn * 90f; got.hx = hx; got.hz = hz; return true;
                 }
@@ -193,9 +194,9 @@ namespace AscendantDao.Game
                 float far = float.NaN; for (int k = -1; k <= 1; k++)
                 {
                     float px = fx == 0 ? x + k * hx * 0.85f : x - fx * hx, pz = fz == 0 ? z + k * hz * 0.85f : z - fz * hz, best = float.NaN;
-                    foreach (var b in all)
+                    foreach (var b in walls)
                     {
-                        if (b.y1 < floor + 2f || b.y0 > floor + 0.4f) continue; float d; if (fx != 0) { if (pz < b.z0 || pz > b.z1) continue; d = fx > 0 ? px - b.x1 : b.x0 - px; } else { if (px < b.x0 || px > b.x1) continue; d = fz > 0 ? pz - b.z1 : b.z0 - pz; }
+                        float d; if (fx != 0) { if (pz < b.z0 || pz > b.z1) continue; d = fx > 0 ? px - b.x1 : b.x0 - px; } else { if (px < b.x0 || px > b.x1) continue; d = fz > 0 ? pz - b.z1 : b.z0 - pz; }
                         if (d > -0.001f && d < Cell + Back && (float.IsNaN(best) || d < best)) best = d;
                     }
                     if (float.IsNaN(best) || k > -1 && Math.Abs(best - far) > 0.02f) return float.NaN; far = best;

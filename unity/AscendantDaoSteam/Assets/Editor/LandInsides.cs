@@ -14,7 +14,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        sealed class WayDown { public string place, title, when = ""; public Vector3 at; public float yaw, z, step; public bool hatch, stone, second; }
+        sealed class WayDown { public string place, title, when = ""; public Vector3 at; public float yaw, z, step; public bool hatch, stone, second, level; /* on a floor, not on the ground */ }
         static readonly List<WayDown> downs = new List<WayDown>(); static readonly Dictionary<string, string> spotOf = new Dictionary<string, string>(); static LandPlan spotsOf;
 
         /// <summary>A mouth that nobody has built has one of the kit's own in its stead.</summary>
@@ -79,6 +79,7 @@ namespace AscendantDao.EditorTools
                 if (said != null && said["at"] != null) { w.at = OnGround(U(EN(said["at"]))); w.yaw = Num(said, "facing", 0f) + 180f; }
                 else if (mouth != null) { bool tomb = mouth.v.name == "tombMouth"; w.hatch = false; w.at = mouth.at; w.yaw = mouth.yaw; w.z = (tomb ? -0.2f : -2.2f) * mouth.sz; w.step = (tomb ? 3.4f : 2.2f) * mouth.sz; }
                 else if (stump != null) { w.hatch = false; w.when = stump["id"].AsString(); w.at = OnGround(U(EN(stump["at"]))); w.yaw = Num(stump, "facing", 0f) + 180f; w.z = 1.9f; w.step = 3.7f; }
+                else if (InTower(stand, w)) { }
                 else if (!BySide(stand, w) && !Firm(c, w)) { report.Add("  " + id + ": NO WAY DOWN to its cavern: no firm ground within " + FirmFar.ToString("0") + " m"); continue; }
                 downs.Add(w); Second(run, w); report.Add("  the way down to " + id + ": " + (w.when.Length > 0 ? "at " + w.when : w.hatch ? (w.stone ? "a stone stair" : "cellar doors") : "in at " + mouth.v.name) + ", " + (-w.at.x).ToString("0") + " E, " + (-w.at.z).ToString("0") + " N, " + Vector2.Distance(new Vector2(w.at.x, w.at.z), c).ToString("0") + " m from its middle");
             }
@@ -90,6 +91,13 @@ namespace AscendantDao.EditorTools
             var j = run["downBest"]; if (j == null || j["at"] == null) return; var c = U(EN(j["at"])); float skip, best = 6f; var at = OnFloor(c, Num(j, "up", 0f));
             foreach (var p in kitPicks) { var q = p.v != null ? PointOf(p.v, "moor") : null; float d = Vector2.Distance(p.f.c, c); if (q != null && d < best) { best = d; at.y = PointAt(p, q, out skip, true).y; } }
             downs.Add(new WayDown { place = first.place, title = first.title, at = at, yaw = Num(j, "facing", 0f) + 180f, z = 0f, step = 1.7f, hatch = true, stone = true, second = true }); report.Add("  and another way into " + first.place + " at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N, " + at.y.ToString("0.0") + " m up");
+        }
+
+        /// <summary>In a burnt-out tower one walks in at its door, and the stair down is at the back of it, on its floor (redland.py, salt_tower: the floor 1.62 m up, 6 m from wall to wall).</summary>
+        static bool InTower(List<KitPick> stand, WayDown w)
+        {
+            var p = stand.Find(k => k.v.name == "saltTower"); if (p == null) return false;
+            w.at = p.at + Quaternion.Euler(0, p.yaw, 0) * new Vector3((p.mirror ? -0.9f : 0.9f) * p.sx, 1.62f * HeightOf(p), -2.45f * p.sz); w.yaw = p.yaw; w.stone = w.level = true; w.step = 2.7f; return true;
         }
 
         /// <summary>Beside a house: at a side wall or behind it, never before its door. The well, where that is all there is.</summary>
@@ -135,7 +143,7 @@ namespace AscendantDao.EditorTools
             {
                 if (!inside(w.at)) continue; var go = new GameObject("Way down " + w.place); go.transform.SetPositionAndRotation(w.at, Quaternion.Euler(0, w.yaw, 0)); var u = go.AddComponent<Underground>(); var foot = go.transform.TransformPoint(new Vector3(0, 0, w.step));
                 u.room = "Rooms/cavern_" + Short(w.place); u.place = w.place; u.title = w.title; u.when = w.when; u.second = w.second; u.hatch = w.hatch; u.stone = w.stone; u.seed = Mathf.Abs(Mathf.RoundToInt(w.at.x * 13f + w.at.z * 7f));
-                u.entry = new Bounds(new Vector3(0, 1.5f, w.z), new Vector3(w.hatch ? 2f : 3.2f, 3f, 1.3f)); u.outside = new Vector3(0, w.second ? 0.1f : Hat(foot.x, foot.z) - w.at.y + 0.1f, w.step); u.below = new Vector3(0, lo - w.at.y - 30f, w.z); Below(u);
+                u.entry = new Bounds(new Vector3(0, 1.5f, w.z), new Vector3(w.hatch ? 2f : 3.2f, 3f, 1.3f)); u.outside = new Vector3(0, w.second || w.level ? 0.1f : Hat(foot.x, foot.z) - w.at.y + 0.1f, w.step); u.below = new Vector3(0, lo - w.at.y - 30f, w.z); Below(u);
             }
         }
 

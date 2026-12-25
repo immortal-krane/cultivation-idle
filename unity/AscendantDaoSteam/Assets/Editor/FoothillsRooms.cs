@@ -40,9 +40,9 @@ namespace AscendantDao.EditorTools
         /// <summary>Every room model as a prefab: its furniture, what stops you, where its people may be and its lamps.</summary>
         static void Rooms()
         {
-            roomsOf.Clear(); caverns.Clear(); opened = 0;
+            roomsOf.Clear(); caverns.Clear(); opened = 0; upDressed = upFloors = 0; pieceSize.Clear();
             System.IO.Directory.CreateDirectory(RoomDir);
-            AssetDatabase.Refresh();
+            AssetDatabase.Refresh(); Pieces(); // HouseDeal.cs: the upper floors are measured for them
             foreach (var v in kitVars)
             {
                 int at = v.name.IndexOf("Room");
@@ -87,6 +87,7 @@ namespace AscendantDao.EditorTools
                     lamp.type = LightType.Point; lamp.range = l.reach; lamp.color = new Color(1f, 0.8f, 0.55f); lamp.shadows = LightShadows.None; (l.day ? sky : lamps).Add(lamp);
                 }
                 plan.places = places.ToArray(); plan.lamps = lamps.ToArray(); plan.skylights = sky.ToArray();
+                if (!cavern) DressUpstairs(go, v, v.name.Substring(0, at)); // UpperRooms.cs
                 PrefabUtility.SaveAsPrefabAsset(go, RoomDir + v.name + ".prefab");
                 Object.DestroyImmediate(go); if (cavern) { caverns.Add(v.name); continue; }
                 string of = v.name.Substring(0, at); List<string> rooms; if (!roomsOf.TryGetValue(of, out rooms)) roomsOf[of] = rooms = new List<string>();
@@ -118,7 +119,8 @@ namespace AscendantDao.EditorTools
             foreach (var kv in towns) { var not = new System.Text.StringBuilder(); foreach (var o in kept[kv.Key]) not.Append(" " + o.Key + " " + o.Value); report.Add("  insides: " + kv.Key + ": " + kv.Value[0] + " of " + kv.Value[1] + " buildings can be gone into" + (not.Length > 0 ? "; scenery:" + not : "")); }
             int halls = 0, open = 0; foreach (var p in kitPicks) if (p.f.use != null && InSect(p.f.c)) { halls++; if (OpenOf(p) != null) open++; }
             report.Add("  insides: the sect: " + open + " of " + halls + " halls, dormitories and towers can be gone into");
-            Pieces(); DealHouses(); // HouseDeal.cs
+            DealHouses(); // HouseDeal.cs
+            report.Add("  upstairs: " + upDressed + " of " + upFloors + " upper floors of the rooms get something of their own");
             report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }
 
@@ -154,7 +156,7 @@ namespace AscendantDao.EditorTools
             else if (eat) go.transform.localScale = Vector3.one * (p.sx * 9.1f / 14f); // eatery.py K
             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
             go.GetComponent<LODGroup>().RecalculateBounds();
-            CameraShape(go.transform, v);
+            CameraShape(go.transform, v); Weathered(go, p); // HouseWear.cs
 
             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
             var door = go.AddComponent<Doorway>();

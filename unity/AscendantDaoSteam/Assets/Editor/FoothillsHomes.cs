@@ -3,7 +3,7 @@
 //   a town:       "layout": { "towns": [ { ..., "style": "homesFrost" } ] }   the set's own name: its models are hmFrost*
 //   the country:  "layout": { "farmsteads": "homesFrost" }                    the farmhouses, barns and sheds away from the towns
 // A town's own "things" and "trees" (lists of kit pieces and of trees/) say what stands on its open ground; "dust" or "mud" (0 to 1)
-// bares that ground as in the other styles, and "keep": "market" leaves its town houses and shops as they are.
+// bares that ground as in the other styles, and "keep": "market" leaves its stalls and about half its shops and rich houses as they are.
 // No land but the one that asks draws a piece of a set, and nothing here throws a die that another land would have thrown.
 using System.Collections.Generic;
 using System.IO;

@@ -64,30 +64,33 @@ static class UpperTests
     {
         string dir = Path.GetDirectoryName(path); var sizes = new Dictionary<string, HouseKinds.Size?>(); string lacks = ""; foreach (var m in UpperFloors.Models) if ((sizes[m] = SizeOf(Path.Combine(dir, m + ".glb"))) == null) lacks += m + " "; Is("the kit has every model put upstairs", lacks, "");
         var all = JsonValue.Parse(File.ReadAllText(path))["variants"].Items; var by = new Dictionary<string, JsonValue>(); foreach (var v in all) by[v["name"].AsString()] = v; Func<JsonValue, string, float> f = (j, k) => (float)j[k].Number;
-        int floors = 0, dressed = 0, made = 0, hems = 0; var bare = new List<string>(); var wrong = new List<string>(); var clock = System.Diagnostics.Stopwatch.StartNew();
+        var tried = new Dictionary<string, string>(); int twins = 0, floors = 0, dressed = 0, made = 0, hems = 0; var bare = new List<string>(); var empty = new List<string>(); var wrong = new List<string>(); var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var v in all)
         {
             string name = v["name"].AsString(); int at = name.LastIndexOf("Room", StringComparison.Ordinal); if (at < 0 || v["kit"].AsString() != "room") continue; string of = name.Substring(0, at); JsonValue open; if (!by.TryGetValue(of + "Open", out open) || !open["sockets"].IsObject || !open["sockets"].Has("storeys")) continue; var st = open["sockets"]["storeys"].Items; if (st.Count < 2) continue;
             var s = v["sockets"]; Func<JsonValue, HouseKinds.Box> box = b => B(-Math.Max(f(b, "x0"), f(b, "x1")), -Math.Min(f(b, "x0"), f(b, "x1")), f(b, "z0"), f(b, "z1"), -Math.Max(f(b, "y0"), f(b, "y1")), -Math.Min(f(b, "y0"), f(b, "y1")));
             var boxes = s["boxes"].Items.Select(box).ToList(); int lies = boxes.Count; var ramps = new List<float[]>(); Shell(Path.Combine(dir, of + "Open.glb"), boxes, ramps);
+            // The lands' own houses are of one size under different roofs: a room that is the same to the centimetre comes out the same.
+            string alike = string.Join(";", boxes.Select(b => (b.x0 + "," + b.x1 + "," + b.y0 + "," + b.y1 + "," + b.z0 + "," + b.z1))) + string.Join(";", ramps.Select(r => string.Join(",", r))) + string.Join(";", s["spots"].Items.Select(q => q["act"].AsString() + f(q, "x") + "," + f(q, "y"))); if (UpperFloors.Tower(of, 1) == null) { if (tried.ContainsKey(alike)) { twins++; continue; } tried[alike] = name; }
             var marks = s["spots"].Items.Select(q => new HouseKinds.Mark { act = q["act"].AsString(), x = -f(q, "x"), y = f(q, "z"), z = -f(q, "y") }).ToArray(); var windows = open["sockets"].Has("windows") ? open["sockets"]["windows"].Items.Select(q => { var a = q.Items.Select(n => (float)n.Number).ToArray(); bool side = Math.Abs(a[5]) == 90f; float hw = a[3] * 0.5f; return B(-a[0] - (side ? 0.5f : hw), -a[0] + (side ? 0.5f : hw), a[2] - a[4] * 0.5f, a[2] + a[4] * 0.5f, -a[1] - (side ? hw : 0.5f), -a[1] + (side ? hw : 0.5f)); }).ToList() : null;
             var inside = open["sockets"].Has("insides") ? open["sockets"]["insides"].Items.FirstOrDefault(i => (int)i["room"].Number == int.Parse(name.Substring(at + 4))) : null;
             for (int k = 1; k < st.Count; k++)
             {
                 float y = (float)st[k].Number; var within = new[] { -f(v, "w") * 0.5f, -f(v, "d") * 0.5f, f(v, "w") * 0.5f, f(v, "d") * 0.5f };
                 if (inside != null) { var here = inside["within"].Items.Select(box).Where(b => Math.Abs(b.y0 - y) < 0.12f).ToArray(); if (here.Length == 0) continue; within = new[] { here.Min(b => b.x0) - 0.2f, here.Min(b => b.z0) - 0.2f, here.Max(b => b.x1) + 0.2f, here.Max(b => b.z1) + 0.2f }; }
-                string tower = UpperFloors.Tower(of, k); floors++; bool any = false; if (tower == "") { bare.Add(name + " floor " + k + " (left)"); continue; } string told = "";
+                string tower = UpperFloors.Tower(of, k); floors++; bool any = false; float walk = 0f, has = 0f; if (tower == "") { bare.Add(name + " floor " + k + " (left)"); continue; } string told = "";
                 foreach (var purpose in tower != null ? new[] { tower } : UpperFloors.Houses) for (int variant = 0; variant < 2; variant++)
                 {
-                    var solid = new List<HouseKinds.Box>(boxes); var heads = UpperFloors.Stairs(ramps, y, solid); var storey = new UpperFloors.Storey(solid.ToArray(), lies, marks, heads, windows, y, within); var put = storey.Dress(purpose, variant, m => sizes[m]); made++;
+                    var solid = new List<HouseKinds.Box>(boxes); var heads = UpperFloors.Stairs(ramps, y, solid); var storey = new UpperFloors.Storey(solid.ToArray(), lies, marks, heads, windows, y, within); var put = storey.Dress(purpose, variant, m => sizes[m]); made++; walk = storey.Walked; has = storey.Furnished;
                     if (put.Count == 0) { told = heads.Count == 0 ? "no stair" : !storey.Any ? "nowhere to stand at the stair's head" : "no room for " + purpose + " on " + storey.Walked.ToString("0.0") + " sq m"; hems++; continue; } any = true; if (!storey.Whole()) wrong.Add(name + " " + purpose + ": something is shut in");
                     foreach (var p in put) foreach (var b in solid) if (b.y1 > y + 0.07f && b.y0 < y + sizes[p.model].Value.h && p.x - p.hx < b.x1 - 0.01f && p.x + p.hx > b.x0 + 0.01f && p.z - p.hz < b.z1 - 0.01f && p.z + p.hz > b.z0 + 0.01f) { wrong.Add(name + " " + purpose + ": " + p.model + " stands in something"); break; }
                     if (tower != null && variant == 0) Console.WriteLine("upstairs:   " + name + " floor " + k + ", " + purpose + " (" + storey.Walked.ToString("0") + " sq m to walk on, " + storey.Furnished.ToString("0.0") + " of furniture): " + string.Join(", ", put.Select(p => p.model)));
                 }
-                if (any) { dressed++; if (told != "") bare.Add(name + " floor " + k + " (in part: " + told + ")"); } else bare.Add(name + " floor " + k + " (" + told + ")");
+                if (any) { dressed++; if (told != "") bare.Add(name + " floor " + k + " (in part: " + told + ")"); } else { bare.Add(name + " floor " + k + " (" + told + "; " + has.ToString("0.0") + " sq m of its own furniture)"); if (walk > 4f && has < 0.5f) empty.Add(name + " floor " + k); }
             }
         }
+        Is("no floor one can walk about on is empty", string.Join(", ", empty), "");
         Is("nothing upstairs stands in a wall or shuts anything in", string.Join("; ", wrong.Take(8)), "");
-        Console.WriteLine("upstairs: " + dressed + " of " + floors + " upper floors get something of their own, " + made + " ways of dressing tried in " + clock.ElapsedMilliseconds + " ms, " + hems + " with no room"); foreach (var b in bare) Console.WriteLine("upstairs:   bare: " + b);
+        Console.WriteLine("upstairs: " + dressed + " of " + floors + " upper floors get something of their own, " + made + " ways of dressing tried (" + twins + " more rooms are the same as one of these) in " + clock.ElapsedMilliseconds + " ms, " + hems + " with no room"); foreach (var b in bare) Console.WriteLine("upstairs:   bare: " + b);
     }
 }

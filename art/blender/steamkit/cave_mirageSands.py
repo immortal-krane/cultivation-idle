@@ -3,6 +3,7 @@
 `cavern_yongsha`: the first stage of the buried city. Down a wind tower's stair to where the lamp keepers live, along the First Street to its
 gate, then down to the Second Street, which one walks in the dark by a rail, and back up by the mint's stair. The city goes on behind its doors.
 `cavern_coolCellar`: twenty steps down to the room of the two tables, and nine rooms to sleep the noon away in.
+`cavern_sandReadersTower`: three floors of the tower, one under the other: the map floor, the library, the cellar.
 `cavern_waterUnderTheSand`: 150 m of the two kilometres of water tunnel, as a round: the shaft, the shrine, the fall of roof and the gauge room.
 """
 import math
@@ -470,6 +471,142 @@ def qanat(c):
     view(c, -5, 30, -0.15, 0)
 
 
+# -- the Sand Reader's Tower ---------------------------------------------------------------------------------------------------
+
+def reader(c):
+    """Three of the tower's four floors, one under the other below its doorway: the map floor, the library, the cellar. The stair turns back on
+    itself behind them. The fourth is the star deck, and that is outside."""
+    L1, L2 = -4.0, -8.0
+    stone, wood = P.flat('#cdbb98', name='underLime', scale=1.4, depth=0.14), P.timber('#6b4f38')
+    maps, lib, cell = (-4.4, 4.4, 1.5, 10.6, 0.0, 3.4), (-3.4, 5.7, 2.4, 10.6, L1, L1 + 2.9), (-5.2, 2.4, 3.6, 10.6, L2, L2 + 2.6)
+    a1, y1 = flight('y', 10.7, 1, (2.6, 3.9), 0.0, -2.0, 2.6)
+    a2, _ = flight('y', y1, -1, (4.4, 5.7), -2.0, L1, 2.6)
+    b1, y2 = flight('y', 10.7, 1, (-3.4, -2.1), L1, -6.0, 2.6)
+    b2, _ = flight('y', y2, -1, (-5.2, -3.9), -6.0, L2, 2.4)
+    hollows = [(-0.9, 0.9, 0.0, 1.6, 0.0, 2.5), maps, (2.6, 3.9, 10.5, 10.72, 0.0, 2.6), *a1, (2.6, 5.7, y1 - 0.02, y1 + 1.5, -2.0, 0.6), *a2, (4.4, 5.7, 10.5, 10.72, L1, L1 + 2.6), lib,
+               (-3.4, -2.1, 10.5, 10.72, L1, L1 + 2.6), *b1, (-5.2, -2.1, y2 - 0.02, y2 + 1.5, -6.0, -3.4), *b2, (-5.2, -3.9, 10.5, 10.72, L2, L2 + 2.4), cell]
+    hew(c, hollows, [], sand()[0], stone)
+    door_in(c, 1.5, 2.2, wood='#6b4f38', light=False)
+    for x, y, z, w, h in ((3.25, 10.6, 0.0, 1.3, 2.6), (5.05, 10.6, L1, 1.3, 2.6), (-2.75, 10.6, L1, 1.3, 2.6), (-4.55, 10.6, L2, 1.3, 2.4)):
+        frame(c, x, y, z, 0, w, h, wood['Z'], t=0.12, d=0.3)
+    for x0, x1, y0, y1_, top in ((maps[0], maps[1], maps[2], maps[3], 3.4), (lib[0], lib[1], lib[2], lib[3], L1 + 2.9), (cell[0], cell[1], cell[2], cell[3], L2 + 2.6)):
+        n = max(2, round((y1_ - y0) / 1.6))
+        for k in range(n):  # the beams of the floor above
+            y = y0 + (y1_ - y0) * (k + 0.5) / n
+            c.m.box((x0, y - 0.09, top - 0.2), (x1, y + 0.09, top), wood['X'])
+
+    # .. the map floor: the sands in grey and yellow stone, 6.4 by 6 m, north to the back wall
+    X, Y, W, D = -3.7, 3.0, 6.2, 6.0
+    grey, pale, dark, brown = (P.flat(h, name=n, scale=1.2, depth=0.08) for h, n in (('#8f887a', 'underDressed'), ('#d2b67c', 'underMapPale'), ('#4f4a42', 'underMapDark'), ('#8a6a48', 'underMapBrown')))
+    up = (0, 0, 1)
+
+    def flat(pts, m, z=0.024):
+        c.m.add([(X + W * u, Y + D * v, z) for u, v in pts], [tuple(range(len(pts)))], m, smooth=False, hint=up)
+
+    def dune(u, v, r, turn, m, z=0.03):
+        """A new moon lying on its back, its horns the way the wind goes."""
+        t, out = math.radians(turn), []
+        for k in range(9):
+            a = math.pi * k / 8
+            for q in ((r * math.cos(a), r * math.sin(a)), (r * math.cos(a), r * 0.42 * math.sin(a))):
+                out.append((X + W * u + q[0] * math.cos(t) - q[1] * math.sin(t), Y + D * v + q[0] * math.sin(t) + q[1] * math.cos(t), z))
+        c.m.add(out, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(8)], m, smooth=False, hint=up)
+
+    c.m.box((X - 0.12, Y - 0.12, 0), (X + W + 0.12, Y + D + 0.12, 0.02), grey, skip=('bottom',))
+    nx, ny = 10, 10
+    for i in range(nx):  # laid in slabs, two yellows and a grey, a finger apart
+        for j in range(ny):
+            m = (pale, grey, pale, P.flat('#bf9d6c', name='underMapSand', scale=1.2, depth=0.08))[(i * 7 + j * 5 + (i * j) % 3) % 4]
+            flat([((i + 0.02) / nx, (j + 0.02) / ny), ((i + 0.98) / nx, (j + 0.02) / ny), ((i + 0.98) / nx, (j + 0.98) / ny), ((i + 0.02) / nx, (j + 0.98) / ny)], m)
+    for k in range(17):  # the dunes where they were on the day it was laid
+        u, v = 0.36 + 0.58 * ((k * 0.618) % 1.0), 0.06 + 0.86 * ((k * 0.381 + 0.07) % 1.0)
+        dune(u, v, 0.17 + 0.05 * (k % 4), -30 + 11 * (k % 5), (dark, brown)[k % 3 == 0])
+    for i in range(3):  # and in the north-west, where he had never been: all of one size, like buns on a tray
+        for j in range(4):
+            dune(0.055 + 0.095 * i, 0.60 + 0.105 * j, 0.15, 0, dark)
+    for k in range(9):  # Ninewells
+        flat([(0.62 + 0.03 * (k % 3) + 0.008 * math.cos(math.tau * e / 6), 0.42 + 0.03 * (k // 3) + 0.008 * math.sin(math.tau * e / 6)) for e in range(6)], dark, 0.034)
+    kx, ky = X + W * 0.80, Y + D * 0.24  # the kiln, worn where people have pointed at it
+    c.m.lathe([(0, 0.05), (0.09, 0.045), (0.15, 0.03), (0.17, 0.024)], brown, n=10, M=Matrix.Translation((kx, ky, 0)))
+    for k in range(12):  # twelve little camels
+        x, y = X + W * (0.46 + 0.022 * k), Y + D * (0.70 + 0.012 * math.sin(k * 0.9))
+        for lo, hi in (((-0.03, -0.02), (0.03, 0.02)), ((-0.012, 0.02), (0.012, 0.04)), ((0.03, 0.01), (0.045, 0.05)), ((-0.028, -0.05), (-0.018, -0.02)), ((0.018, -0.05), (0.028, -0.02))):
+            c.m.add([(x + lo[0], y + lo[1], 0.034), (x + hi[0], y + lo[1], 0.034), (x + hi[0], y + hi[1], 0.034), (x + lo[0], y + hi[1], 0.034)], [(0, 1, 2, 3)], mat('flat2b2826'), smooth=False, hint=up)
+    thing(c, 'floor', 0.0, 4.6, 0, 180)
+    mark(c, 'kiln', kx - 0.55, ky, 0, 90)
+    mark(c, 'camels', X + W * 0.56, Y + D * 0.60, 0, 180)
+    mark(c, 'even', X + W * 0.37, Y + D * 0.74, 0, -90)
+    # .. shoes by the door: one walks on it in one's stockings
+    S, tops = shelf(c, -2.1, 1.72, 0, 180, w=1.5, h=0.75, d=0.34, levels=3)
+    for k in range(3):
+        q = S @ Vector((-0.5 + 0.42 * k, 0.0, tops[k % 2]))
+        for e in (-0.045, 0.045):
+            c.m.box((e - 0.035, -0.12, 0), (e + 0.035, 0.12, 0.05), mat(('flat3a342c', 'kitCloth7a3b34', 'straw')[k]), M=Matrix.Translation(q))
+    # .. her wall, where she draws the stars, and her table under the lamp
+    for name, y in (('wall1', 4.2), ('wall2', 7.4)):
+        c.m.box((4.33, y - 1.2, 0.9), (4.4, y + 1.2, 2.5), mat('flatd8cdb2'), skip=())
+        for k in range(26):  # a sky, in pencil: dots and the lines that join a few
+            v, w = y - 1.1 + 2.2 * ((k * 0.618) % 1.0), 1.0 + 1.4 * ((k * 0.414 + (0.2 if name == 'wall2' else 0)) % 1.0)
+            r = 0.014 + 0.008 * (k % 3)
+            c.m.box((4.318, v - r, w - r), (4.332, v + r, w + r), mat('flat3a342c'))
+            if k % 4 == 0:
+                v2, w2 = y - 1.1 + 2.2 * (((k + 5) * 0.618) % 1.0), 1.0 + 1.4 * (((k + 5) * 0.414 + (0.2 if name == 'wall2' else 0)) % 1.0)
+                c.m.strut((4.324, v, w), (4.324, v2, w2), 0.008, 0.008, mat('flat3a342c'))
+        mark(c, name, 3.4, y, 0, 90)
+    T = c.at(2.95, 2.55, 0, 0)
+    table(c, T, w=1.5, d=0.8, only=(1,))
+    for k in range(4):
+        q = T @ Vector((-0.45 + 0.28 * k, 0.05 * (-1) ** k, 0.765))
+        sheet(c, q.x, q.y, q.z, turn=12 * k - 20)
+    q = T @ Vector((0.58, 0.2, 0.76))
+    oil_lamp(c, q.x, q.y, q.z)
+    crowd(c, [(-3.4, 2.4, 0, 180), (3.7, 9.6, 0, -90), (3.6, 9.2, L1, 180), (-4.0, 5.0, L2, 180)])
+    thing(c, 'stairs', 2.1, 10.0, 0, 90)
+    mark(c, 'down', 5.05, 9.9, L1, 0)
+
+    # .. the library: eleven books and a kettle
+    S, tops = shelf(c, 5.48, 6.6, L1, -90, w=2.2, h=1.9, d=0.36, levels=4)
+    tones = ('flat3f5563', 'flat7a3b34', 'flat5a4a38', 'flat4f6a4a')
+    for k in range(11):
+        q = S @ Vector(((-0.75, -0.2, 0.6)[k // 4], 0.0, tops[2] + 0.055 * (k % 4)))
+        book(c, q.x, q.y, q.z, turn=-90 + 7 * (k % 3), m=tones[k % 4])  # she lays them down, in three piles
+    for x in (-1.9, -0.2):  # and shelves that wait for more
+        shelf(c, x, 2.62, L1, 180, w=1.5, h=1.9, d=0.36, levels=4)
+    T = c.at(1.2, 7.2, L1, 0)
+    table(c, T, w=1.4, d=0.8, only=(0,))
+    tea_things(c, T, cups=1)
+    q = T @ Vector((-0.4, 0.1, 0.765))
+    sheet(c, q.x, q.y, q.z, turn=15)
+    c.m.lathe([(0.0, 0.0), (0.2, 0.0), (0.24, 0.1), (0.24, 0.42), (0.19, 0.42), (0.19, 0.12), (0, 0.12)], mat('jar8a5a3c'), n=12, M=c.at(-1.4, 9.6, L1))  # a clay stove, the kettle on it
+    c.m.lathe([(0.0, 0.44), (0.13, 0.44), (0.18, 0.52), (0.15, 0.64), (0.05, 0.68), (0.03, 0.72), (0, 0.72)], mat('hoopIron'), n=12, M=c.at(-1.4, 9.6, L1))
+    c.m.strut((-1.26, 9.6, L1 + 0.56), (-1.1, 9.6, L1 + 0.68), 0.035, 0.035, mat('hoopIron'))
+    c.cols.append([-1.65, 9.35, L1, -1.15, 9.85, L1 + 0.7])
+    bench(c, -3.05, 6.2, L1, 90, 1.8)
+    thing(c, 'kettle', -1.4, 8.7, L1, 180)
+    thing(c, 'books', 4.4, 6.6, L1, 90)
+
+    # .. the cellar: for sleeping, in theory. It has been swept
+    pallet(c, 1.4, 9.0, L2, 0, 'kitCloth3f5873')
+    mark(c, 'bed', 0.4, 9.0, L2, 90)
+    jars(c, [(1.9, 4.2), (1.15, 4.15), (1.85, 4.95)], L2, 0.9)
+    chest(c, c.at(-2.0, 3.95, L2, 180))
+    for k in range(4):  # a shelf of candles, for a cloudy night
+        c.m.lathe([(0, 0), (0.03, 0), (0.028, 0.16), (0, 0.17)], mat('candle'), n=7, M=c.at(-0.3 + 0.14 * k, 3.78, L2 + 1.36))
+    c.m.box((-0.5, 3.6, L2 + 1.28), (0.4, 3.92, L2 + 1.34), wood['X'])
+    pole(c, (2.25, 6.5, L2 + 0.05), (2.36, 6.5, L2 + 1.35), 0.018, wood['Z'])  # the broom, against the wall
+    c.m.box((2.12, 6.36, L2), (2.3, 6.64, L2 + 0.3), mat('straw'))
+
+    # .. light
+    for x, y, z, r in ((-1.8, 6.0, 0, 9), (1.9, 6.0, 0, 9), (1.2, 7.2, L1, 9), (-1.8, 5.2, L1, 8), (-1.2, 7.0, L2, 8)):
+        hang(c, x, y, z, r)
+    for x, y, z in ((4.15, y1 + 1.25, -2.0), (-3.65, y2 + 1.25, -6.0)):  # a saucer on each landing
+        oil_lamp(c, x, y, z)
+        c.light(x, y - 0.4, z + 1.2, 5.5)
+    view(c, 0.0, 2.6, 0, 180)
+    view(c, 4.6, 3.4, L1, 150)
+
+
 PLANS = {'yongsha': (rubbly('Sand', 'a88a5e')(yongsha), 'cavern_yongsha', 0.1),
+         'sandReadersTower': (rubbly('Sand', 'a88a5e')(reader), 'cavern_sandReadersTower', 0.1),
          'coolCellar': (rubbly('Sand', 'a88a5e')(cool), 'cavern_coolCellar', 0.1),
          'waterUnderTheSand': (rubbly('Sand', 'a88a5e')(qanat), 'cavern_waterUnderTheSand', 0.12)}

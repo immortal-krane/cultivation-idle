@@ -31,7 +31,7 @@ It has the deepest hole, steps and swamp. In this order:
 | Land | Look at |
 | --- | --- |
 | Ghostlight Fens | The barrow (`Drift.cs`) at each of its moorings: it lies on the water, one can board it, go in by the hatch and come out. It must not move while one is on it, in it or within 60 m. Its people, marks and rudder go with it. Save on it and load. Smoke of the long kilns at Whitepan comes out of their chimneys |
-| Mirage Sands | The three pits at the diggers' camp and the lift over the deep one. The Sand Reader's Tower: the star deck 1.4 m up, the far glass on it, the floor in the tower. **Its three rooms want a cavern (`cavern_sandReadersTower`) from the kit; not begun** |
+| Mirage Sands | The three pits at the diggers' camp and the lift over the deep one. The Sand Reader's Tower: the star deck 1.4 m up, the far glass on it, the floor in the tower. Its map floor, library and cellar are a cavern now (`cavern_sandReadersTower`), written and not yet built: see *The Sand Reader's Tower* below |
 | Thousand Isles | The new pier at Goldsteps, its lane, and the boat to the ring island both ways. The two secret landings |
 | Willowmere | The buffaloes' wallow at the stud |
 | Blackwind Marsh | Both walks reach the blood tower's openings. The smoke that starts and stops at Three Chimneys and Stubborn Hollow |
@@ -53,8 +53,81 @@ Mended here, by reading:
 Not mended, to be seen in Unity:
 - `resCommonG`'s bed upstairs (`art/blender/steamkit/rooms.py:521`; judged in `Editor/RoomCheck.cs:77`). Out of reach only where the house was stretched. The spot has to be stretched, not the 1.6 m.
 - Cloudrest's house at 109 E, 69 S, and the five Azure doors: `main` has the hillside and Riverside houses at their street already (`LandStreets.cs`). Build Azure from the merge, then *Check the insides*. `cloudrest-five.patch` may still be wanted.
-- Empty upper floors: what stands there is the kit's (`rooms.py`), not the builder's. Look at a two-storeyed house in each land.
+- Empty upper floors: dressed by the builder now, see below.
 - Floating lanterns: those of the piers, the jungle and the Mother Tree are mended in `main`. Left: `galleryLine` at the mining hamlet is a hanging lantern with no `up`, so it lies on the ground
   (`shared/world/spots/azureFoothills.json`, by the layout tool: `up: 2.5` under the gallery's beam). `pegBough` (Southern Wilds) and `garlands` (Venom Jungle) hang at 2.5 m: is there a wall or a bough behind them?
 - Oversized lanterns: none is made larger by the builder. If one looks so, it is the model.
 - In walled Cinderforge and the Red Dust's city, gardens keep Azure's trees on purpose (`FoothillsGarden.cs`, `AddPlant`). Is that wanted?
+
+## The Sand Reader's Tower
+
+1. Build the caverns, when nobody else uses Blender: `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set undergrounds`. The script is `reader` in `cave_mirageSands.py`.
+   Its places were tried without Blender: all 15 can be walked to from the door. How it looks nobody has seen.
+2. In `scripts/spots_pieces.py` (the layout's file, not changed here): add `'sandReadersTower': 'floor stairs wall1 wall2 kiln camels even',` to `IN` (line 111), and take `floor`, `wall1` and `wall2` out of the tower's line 175. Lay the spots out again.
+3. Build the Mirage Sands. The way down is a stone stair inside the tower, at the back of its floor. Does it stand on the floor, clear of the crate? Does the stair turn back on itself twice without a bump?
+
+## Upper floors
+
+57 of 62 get something that belongs there by the house's kind; every bed, seat and stair is still got to (`unity/Core.Tests/UpperTests.cs`). Look at a cloth shop, a scholar's house, the scripture tower and the red gate.
+Bare on purpose: the top of the two great gates and of the lake pagoda, which have no stair, and what has no room to spare beside its own furniture.
+Sect towers that get rooms from the kit later are dressed by themselves; their floors are in `Core/UpperFloors.cs` already.
+
+## Fewer houses alike
+
+The dealing is in `Core/HouseLook.cs`, tested in `LookTests.cs`. It goes by where a house stands, so a land built twice is the same.
+- Of the houses that fit a plot about equally well, the one that does not stand next door is taken. Two alike side by side are each other's mirror. On a plot that only one model fits, only mirror, height and wear differ.
+- The land's own houses: Red Dust City and Cinderforge build partly of rammed earth (they had 300 houses of two grey tiled models). In the market towns of Frostpeak, Soul Valley, Leviathan Coast, Cloudpiercer and Blackwind the dwellings
+  are the land's own, and about half the shops. Willowmere's five villages have water-town houses. Blackwind's farms are of boards and reed.
+- Roof, plaster and timber come as built, bleached or darkened, by wealth and by climate.
+- A house lifted to its street stands on stone, on rammed earth (dry lands), on posts (wet) or on stepped stone (cold). Yards come in three depths.
+
+**After building:** *Check the insides* in every land, since other houses have other doors. Then lay the spots out again: in the villages plots and yards have moved a little.
+The Foothills' villages, and the corners of Cloudrest that were eased by hand, stay as they were. Look at a street in Red Dust City, at Willowmere, and at a marsh house on posts. Is the wear too strong, or does it change as one walks up to a house? The numbers are in `Tint`.
+
+## For the owner to read: the words on the shop boards
+
+They stand on boards that were blank. A place's own name goes first; gates and government halls carry their town's. The Foothills' mountain gate says *Azure Cloud Sect*. A plain workshop stays bare. Upright boards carry one word of up to nine letters.
+Change them in `unity/AscendantDaoSteam/Assets/Scripts/Core/BoardNames.cs`.
+
+| The house | Its board |
+| --- | --- |
+| cloth | Cloth |
+| tailorShop | Tailor |
+| pharmacy | Herbs |
+| doctor | Physician |
+| pillShop | Pills |
+| beastSeller | Beasts |
+| pottery | Pottery |
+| wineShop | Wine |
+| antiqueShop | Antiques |
+| furnitureShop | Furniture |
+| mixed | Dry Goods |
+| paperMaker | Paper |
+| weapons | Weapons |
+| talismanSeller | Talismans |
+| moneychanger | Silver Changed |
+| jewellery | Jewellery |
+| fishmonger | Fish |
+| pawnshop | Pledges |
+| appraisal | Appraisals |
+| arrayShop | Formations |
+| artifacts | Artifacts |
+| swordShop | Swords |
+| storage | Storage |
+| forge | Smith |
+| joiner | Joiner |
+| carpenter | Carpenter |
+| potteryWorkshop | Kilns |
+| dyer | Dyer |
+| lanternMaker | Lanterns |
+| armourShop | Armour |
+| paperMill | Paper Mill |
+| artifactWorkshop | Artifacts |
+| netShop | Nets |
+| bath | Baths |
+| books | Books |
+| teahouse | Teahouse |
+| inn | Inn |
+| restaurant | Eatery |
+| auctionHouse | Auction House |
+| drumTower | Drum Tower |
