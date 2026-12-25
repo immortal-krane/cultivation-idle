@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
-index 085078e..1ee1c14 100644
+index 085078e..96a76f0 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 @@ -118,7 +118,8 @@ namespace AscendantDao.Game
@@ -12,14 +12,14 @@ index 085078e..1ee1c14 100644
              for (int i = 0; i < 2; i++)
              {
                  var s = Fields.Sites[i]; var bad = ""; var was = k.Engine.View["cultivating"].Bool; yield return Put(s.stand, s.yaw); yield return Until(() => acts.Says && acts.Beside != null && acts.Beside.id == s.id, 5f);
-@@ -208,6 +209,7 @@ namespace AscendantDao.Game
+@@ -203,6 +204,7 @@ namespace AscendantDao.Game
+                         if (hands.ByItself) { bad += " took no notice of the key;"; break; }
+                     }
+                     if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
++                    var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
+                     // Left alone: it goes on and comes to as much.
+                     int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
                      if (hands.LetGo <= gone) bad += " does not go on by itself;"; else if (!hands.ByItself) bad += " went on before it was left alone;"; how += ", " + (hands.Landed - struck) + " by itself";
-                     if (hands.Owed > 3) bad += " falls behind (" + hands.Owed + " owed);";
-                 }
-+                var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
-                 if (Place("got").Length == 0) bad += " nothing came of it;";
-             }
-             var got = Place("got") + how; yield return Shot(s.id + "-work");
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Fields.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Fields.cs
 index a0e8047..28f5380 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Fields.cs
