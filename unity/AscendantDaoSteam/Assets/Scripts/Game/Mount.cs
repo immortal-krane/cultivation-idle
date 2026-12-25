@@ -25,6 +25,10 @@ namespace AscendantDao.Game
         Vector3 oldCentre;
 
         public bool Ridden { get { return rider != null; } }
+        /// <summary>The cultivator's own, or null: people walk round it as it stands there (Crowd.cs).</summary>
+        public static Mount Here { get; private set; }
+        void OnEnable() { Here = this; }
+        void OnDisable() { if (Here == this) Here = null; }
 
         public void Ride(Walker w)
         {
