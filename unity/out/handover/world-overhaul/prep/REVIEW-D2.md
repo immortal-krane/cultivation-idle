@@ -94,3 +94,33 @@ A land without the new keys builds as before, dice included, as far as reading s
 - The Marsh: if the report says "the walk there KEEPS ITS RAILS", the bay is missing. Walk both gaps, and fall in on purpose.
 - Willowmere: the new hill and ditches may move seats, hunts or herb spots again. Keep the list from before to compare. **Question 20 is still open.**
 - The far pictures hold 37 kinds of 40. Four more in any other patch double both sheets.
+
+## 8. The plans for lands 6 to 8 (`prep/d2/`, `9a60c4fd`)
+
+**Kunlun and Mirage Sands: cleared on paper. Frostpeak: back, for the bell's lane.** All three go on `land-stands`, and on today's main, where the D1 patches that touch Mirage's plan already are. Measured on the ground of the last trial builds (`x-b3b`, `x-b2`, `x-b3a`), with the new mounds laid over it by my own script. Nothing compiled or run in Unity by me.
+
+### Frostpeak: must be mended
+1. **The bell temple will very likely move, and the bell will not.** `Raise` picks among 260 throws within 5 m and prefers what is nearer a road. The new end of the lane changes that: in my copy of the choice the temple moved with all 400 sets of dice I tried, by 5 m on average. My copy does not hit the real dice, so this says that it moves, not where to. But `ring-the-bell` hangs the bell at 4150.3, 2959.9 (`Wonders.cs:103`, and its check in `FolkTour.cs:208`), and the page does not name that. Mend: `"near": [4150.34, 2959.93], "to": 0`. It throws as many dice, so no later place moves for it. Not `exact`, which throws none.
+2. **The lane goes past the corner, up to its old end and back again.** The built lane already passes 0.3 m from 4174, 2934, 28 m before its end at 4185, 2948. The new points start at that old end and return to 4174, 2934. Mend: take 4185, 2948 out, and set the two lanterns (4187, 2943 and 4180, 2952) beside the lane where it then comes out. One of them stands on ground that differs by 2 m today.
+
+With the temple held, the lane's middle passes 3.3 m from its wall, not about 5 m, and stays on the flat top. Without it, some of the places within reach lie on the lane.
+
+**Right:** the wider knoll is flat to 38 m, and its foot ends short of the town's houses. The way into Whitefang's den is clear: the nearest piece is 37 m off.
+
+### Kunlun: cleared, one small thing
+- **The hunting ground, the king's clearing and the meeting place should stay.** The new pieces do not count as "built" when these are looked for, the ground stays level, and no dice are thrown for them. No solid piece stands on their ways.
+- **Small:** the wall stump at 8092, 1024 stands 0.4 m from the middle of the way to the king's clearing (it runs along 1026 north). Move it to about 1020 north.
+- `sect-last-day` names the court at 7984.7, 1009.3 and the hall of the first vows at 7926, 1042.2. The page tells one to read the court and the Broken Hall again: the second should be the **west lesser hall**.
+
+### Mirage Sands: cleared
+- **The shut valley can be walked both ways.** From its floor to the second way stone there is a way with nothing over 32 degrees (about 360 m), and 270 m at 36. A walker holds to 40. The walls are 55 to 70 degrees all round but for the gap.
+- **Small:** the third stone stands in the trough behind a ridge 20 m higher, so it is not seen from the second. A stone on the crest, near 4784, 2874 S, would lead one on.
+- **The dunes:** in step with the low ones. At 4400, 3400 S they lie on top of the old ones, so a few lee sides may just pass 40 degrees. One can go round them.
+- **The dry bed** falls evenly from 23 to 13 m, holds no water and touches no road.
+- **The noon tomb:** the nearest piece is 93 m from the mouth.
+- **The nine wells:** `nine-wells` already has the places of `x-b3a`, the trial with the expansion. The sundial is `exact` and cannot move, so `dial-stone` stays right. Read the wells again all the same.
+
+### For whoever builds
+- Frostpeak: compare the temple's line in the report with 4150, 2960. If it differs, the bell in `Wonders.cs` and `FolkTour.cs` must follow.
+- Kunlun: compare 8012, 995; 8116, 1033; 7946, 984; the court; the west lesser hall.
+- Mirage: compare the nine wells. Look at the seats and meeting places too: new dunes may move one.
