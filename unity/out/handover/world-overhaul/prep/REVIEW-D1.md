@@ -106,6 +106,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 ## Gone back to the author
 - **`named-days`** (living-world). `Open()` cannot see the trees. A named person comes in up to 110 m off, but trunks and stones of the wilds are solid only within 14 m of the cultivator (`Wilds.Trunks`). So a morning place, or the way to it, may lie in a trunk. It has to ask `Wilds` itself. The rest reads right.
+- **`second-visit`** (living-world): stones beside a found place on the next visit. Goes on after 40 and compiles with them, 0 errors. The timing is right: what is found on this visit gets none. Two mends: the same blindness for trees as `named-days` (the stones are laid at up to 90 m), and an engine that gives no answer the first time is not asked again on that visit.
 - **`one-journey`** (prep-6-8). Reads right; does not go on after 30 (`SaveCheck.cs`). To be cut again on 40.
 - **`two-hours`** (prep-6-8). Does not go on after 9 (`SaveCheck.cs`). To be cut again on 40, with its limit by the hour: in two hours there may be only one round between the two it compares, and 200 MB in some 40 minutes is too much to pass.
 - **`shadow-cost`** (prep-6-8). Reads right; does not go on after 20 (`ViewTour.cs`). To be cut again on 40.
