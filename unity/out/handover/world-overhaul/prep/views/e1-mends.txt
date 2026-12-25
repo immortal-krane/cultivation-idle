@@ -1,0 +1,7 @@
+# E1: new places for views that proved nothing in D1 (D1-LIST.md, second table). For the shore lines run it with "-ground test": each must say PASS.
+# Picked from the built ground's heights: one stands 0.4 to 0.7 m over the water, which is 0.7 to 3 m deep within 18 to 40 m ahead.
+# name how east north up compass pitch far more
+shore-towerBeach stand 10795 917 0 60 10 5 hour=10
+shore-coastBones stand 10783 969 0 75 10 5 hour=10
+# steam at evening from the warm spring's own place (steam-warm was clear there; steam-low stood in a pine)
+steam-low        stand 5013.6 2829.8 0 153 6 6 hour=20 steam=5
