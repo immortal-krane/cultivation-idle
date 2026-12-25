@@ -32,7 +32,7 @@ None of these is in the patch, so the land can be built without them. Best first
 
 ## The stone before the idol
 
-The stone slab that hides the idol in the picture is most likely the waystone the builder sets where the path to every planned place leaves its road (`FoothillsPlaces.cs`, "A stone where the path to a planned place leaves the road"). This is read from the code, not proven. The plan cannot move it. Asked of second-look-1-5: for `placebeastIdol`, set it on the other side of the path or leave it out. Until then the view is open but for that stone.
+The stone slab that hides the idol in the picture is most likely the waystone the builder sets where the path to every planned place leaves its road (`FoothillsPlaces.cs`, "A stone where the path to a planned place leaves the road"). This is read from the code, not proven. The patch now leaves it out: `"waystone": 0` on the idol's place, a key that `land-stands.patch` has since `97f1b83b`. If the slab still stands there after the build, it is something else.
 
 ## Who gives way
 
