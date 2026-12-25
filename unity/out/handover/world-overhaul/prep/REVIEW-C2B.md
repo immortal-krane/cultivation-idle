@@ -5,8 +5,9 @@ By `cleanup-1-4`, by reading. Nothing was compiled, tested or seen by me. On a t
 **Cleared (all in `faults/`), in this order:** `doors-mend-A`, `doors-mend-B`, `founder-trial`, `door-at-night`, `sword-key-in-flinch`, `mount-in-a-lane`, `round-the-mount`, `ice-and-lava-lines`, `drink-when-land-is-in`, `stick-by-time`, `mount-seen-again`, `mount-tells-nobody`, `sword-called-off`, `use-key-in-the-dark`, `out-of-the-water`, `movement-checks`.
 
 **Not cleared**
-- `low-doors`: its stoop is kept a moment after the view has come down by itself, so the view can dive to -24 on the way out of a house, and to about -40 when pulled down by hand at a door. One clamp mends it (sent to the author). If it is not back in time it stays out; the rest does not need it.
-- `room-for-you` and `house-folk-wait`: two drafts for one thing, on the same lines. Not read to the end. At most one goes in.
+- `low-doors`: **cleared later, 23:13**, with its clamp made. It goes in last, after `movement-checks`.
+- `room-for-you` (`house-folk-wait` is withdrawn): read, **not cleared**, two mends asked. Two people can wait for each other for good, since whoever waits does not turn (32 of 827 runs of a small script over the built rooms; none with the turn made first). And people leaving together pass through each other (under 0.4 m in 85 of 355 rooms; none if one gets up at a time).
+- `doors-mend-A`: **back with its author.** In the C2 pack `DoorTour` broke off: it reads `on.name` after the page was built anew (`DoorTour.cs:164`). My reading missed it. To be read again.
 - `land-mends/9-goldsteps-boat`: the Isles must be built again, so not tonight. The landing still has to be looked at for a tree or stone.
 
 **What was looked at hardest**
