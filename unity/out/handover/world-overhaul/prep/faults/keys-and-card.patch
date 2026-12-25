@@ -72,7 +72,7 @@ index 261dc9e..7d5419a 100644
              if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
              Cursor.lockState = CursorLockMode.Locked;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
-index d381ded..2dd4406 100644
+index a7a6dd0..a07a310 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 @@ -37,7 +37,7 @@ namespace AscendantDao.Game
@@ -110,7 +110,7 @@ index d381ded..2dd4406 100644
          {
              yield return Stand(); if (eye.indoors) { Look("there is a roof over the level way: beam and roof not tried"); yield break; }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
-index fa36fd7..9640de6 100644
+index ee3257f..99a1861 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 @@ -295,6 +295,18 @@ namespace AscendantDao.Game
@@ -122,7 +122,7 @@ index fa36fd7..9640de6 100644
 +        {
 +            get
 +            {
-+                if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off";
++                if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off"; if (Rest.Seated) return "get up";
 +                if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
 +                if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
 +                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
@@ -133,19 +133,19 @@ index fa36fd7..9640de6 100644
          public bool ToggleMount()
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
-index 4d562bb..96d8cce 100644
+index aae2add..d642102 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
-@@ -208,7 +208,7 @@ namespace AscendantDao.Game
+@@ -209,7 +209,7 @@ namespace AscendantDao.Game
              var note = Session.TakeNote();
              if (note != null) Hud.Toast(note, 10f);
              Card();
 -            Hud.HelpWorld(Living, rig.walker.Flying);
 +            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
-             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says)) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
              if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
              else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
-@@ -293,7 +293,7 @@ namespace AscendantDao.Game
+@@ -294,7 +294,7 @@ namespace AscendantDao.Game
              var place = standing ? In(firm) : null;
              var where = place != null ? place.title : regionName;
              if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
