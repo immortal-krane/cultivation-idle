@@ -131,7 +131,6 @@ SHOWN = dict(smokeFifth='smoke', smokeSixth='smoke', smokeSeventh='smoke', roofM
 RIDES = {'lowcloudLanding': ('lift', 'Step into the rope lift', 'cliffLiftHead', 'cliffLiftFoot', 'cliffLiftCar'), 'undercliff': ('cable', 'Stand on the goods rope’s board', 'goodsStation', 'goodsStation', 'goodsRopeCar'), 'ropeBasketLibrary': ('lift', 'Step into the basket', 'basketLiftHead', 'basketBell', 'basketLiftBasket'),
     'nightWinch': ('lift', 'Stand on the winch’s board', None, None, None), 'sledOfLittleBells': ('sled', 'Sit on the sled', None, None, 'bellSled'), 'twinRopes': ('cable', 'Step onto the rope ferry', 'twinFerryPost', 'twinFerryPost', 'twinFerryEast'),
     'ferrymensRopeShrine': ('cable', 'Step onto the rope ferry', 'ropeFerryPost', 'ropeFerryPost', 'ropeFerryDeck'), 'ropewater': ('cable', 'Step onto the rope ferry', 'ropeFerryTower', 'ropeFerryTower', 'ropeFerryDeck')}
-RIDES_LATER = {'diggersCamp': 'its winch wants a pit to go down into'}
 
 # Places on the water or in the trees where all stands on boards. (kind, how high the boards are over the water or the ground, how wide)
 BOARDS = {'poisonEatersRaft': 'poisonRaft', 'barrowThatFloats': 'floatingBarrow'}
@@ -165,10 +164,11 @@ BANKS = {'twinRopes', 'quarrelsEndFord', 'ropewater', 'fordkeepersRest'}
 # Where the words say more of a spot than its name does. For people, things and marks alike:
 #   on <piece>[#2] <its point, or ^ its top> [reach]     by <who or what> <metres> [turned]     line <from> <which> <metres apart> <how many> [rim]
 #   bank east | bank west     mid <how far along the crossing, 0 to 1>     ride a | ride b     wade <which>     strand     who <a person>     lane <metres beyond the last house>
+#   on <piece>[#2] ~<right>,<back>,<up>  the same by metres from its middle, where the piece names no spot: up on a floor that has none
 #   sit <look> <which>        somebody of the place sits there, and it is theirs
 AT = {
     'ashCraneRookery': dict(holeLeft='by hide 2.2 -60', holeEdge='by hide 2.2 -25', holeMiddle='by hide 2.2 10', holeLow='by hide 2.2 45', holeEast='by hide 2.2 80'),
-    'sandReadersTower': dict(star1='by deck 0', star2='by deck 1.2 40'), 'nightWinch': dict(post1='line hao 1 9 4 rim', post2='line hao 2 9 4 rim', post3='line hao 3 9 4 rim', look='line hao 4 9 4 rim'),
+    'sandReadersTower': dict(deck='on starTerrace ~7.4,2.2,1.4', dawn='on starTerrace ~8.6,-1.2,1.4', star1='on starTerrace ~-6.8,4.6,1.4', star2='on starTerrace ~-4.6,-6.4,1.4', tube='on starTerrace ~3.6,6.9,1.4', ma='on starTerrace ~5.4,-4.4,1.4', floor='on saltTower ~0,0.2,1.62', wall1='on saltTower ~2.3,-1.3,1.62', wall2='on saltTower ~-2.3,-0.6,1.62'), 'nightWinch': dict(post1='line hao 1 9 4 rim', post2='line hao 2 9 4 rim', post3='line hao 3 9 4 rim', look='line hao 4 9 4 rim'),
     'ropewater': dict(walkHead='line row 1 5 4', stake1='line row 2 5 4', stake2='line row 3 5 4', stake3='line row 4 5 4', tower='ride a', pull1='mid .3', pull2='mid .5', pull3='mid .7', farTower='ride b'),
     'lastWarmRoom': dict(lampPost='lane 5', snowRoad='lane 17'), 'moonPiles': dict(book='sit childGirl 1', hat='sit townsman 2', cup='sit childBoy 3', stove='sit oldMan 4'),
     'townReedmoor': dict(warm='line door 2 8 2'), 'townSlagfoot': dict(mould1='line moulds 0 3 2', mould2='line moulds 1 3 2', mould3='line moulds 2 3 2'), 'townRedDustCity': {'table%d' % k: 'line tables %d 3.2 4' % (k - 1) for k in range(1, 6)}, 'quarrelsEndFord': dict(east='who gou', west='who ke', middle='mid .5', back='bank east'), 'twinRopes': dict(east='bank east', west='bank west', raft='mid .5', rock='mid .4', post='bank west', maker='bank west'),
@@ -189,3 +189,38 @@ LANDING = {'roofsBelow': None, 'streetBehindTheGate': None, 'pearlStair': None, 
 BRINK = {'lampChainHead', 'cliffLiftHead', 'kiteRamp', 'needleLookout'}
 # Halls and roofs that rise out of the water: nothing is heaped up under them, and one goes from one to the next by boat.
 OPENWATER = {'roofsBelow', 'hallOfLevelWater', 'womanWhoFishesWithoutALine'}
+
+# How one comes to a place, where places.json's `access` alone does not say it: boat, flight, knowledge, realm or path, and why.
+REACH = {
+    'manOnTheLastStep': ('path', 'on foot, by the whole of the Long Stair: he sits at its head'),
+    'ropeBasketLibrary': ('flight', 'by sword, or on calm days in the basket on its rope'),
+    'unlitSteps': ('boat', 'an isle of its own; the way up between two rocks is seen only at low light'),
+    'keelrest': ('boat', 'a village on its own isle: everybody there came by water'),
+    'tideLockTomb': ('boat', 'an isle of its own, and then low tide and the stone key'),
+    'tenThousandWings': ('boat', 'an isle of its own; swords are kept away for the birds'),
+    'lung': ('boat', 'an islet; its opening shows at low water'),
+    'schoolOfNineSails': ('boat', 'a school of sailors on its own isle'),
+    'shrineOfTheWhisker': ('boat', 'by boat; on foot along the shore only when the lake is low'),
+    'roofsBelow': ('boat', 'roofs in the lake, seen from the pagoda on a clear day'),
+    'poisonEatersRaft': ('boat', 'a raft on open water, for whoever can find it'),
+}
+# What a land's steps are made of (art/blender/steamkit/waysin.py). Where they stand high off the ground they are timber everywhere.
+STEPS_OF = {'venomJungle': 'Log', 'willowmere': 'Log', 'southernWilds': 'Log', 'blackwindMarsh': 'Log', 'ghostlightFens': 'Log', 'soulValley': 'Stone', 'thousandIsles': 'Log'}
+# Pieces the second layer adds that hang on a wall or under eaves, and how high.
+ON_WALL = {'framedLetter': 1.55, 'hangLanternRed': 2.5, 'hangLanternCream': 2.5, 'wallPegs': 1.6, 'ribbonBlue': 1.7, 'paperMask': 1.6, 'grassBunch': 1.9, 'swordOnWall': 1.7}
+
+# Ground to be dug before a place is laid out, and by the land's plan from `entries.hollows`: metres from the place's `at`, east and north; `rings`: how far from
+# the middle, and how high over the sea there, straight from one to the next, and never higher than the ground that was there. `side`: another shape toward one
+# bearing, whole within `half` degrees and gone `soft` degrees further. `water`: its level. `lift`: what one goes down on.
+DIG = {
+    'greenEye': [dict(id='greenEyeHole', at=(0, 0), rings=[(0, 24.), (14, 25.5), (22.5, 33.4), (26, 36.), (31, 46.), (38, 57.), (45, 62.)], water=33., walls='rock',
+        side=dict(bearing=125, half=34, soft=22, rings=[(0, 24.), (9, 25.5), (15, 32.7), (17, 33.4), (27, 38.4), (31, 38.5), (46, 46.5), (52, 50.)]), stairs=[(17, 33.4, 1., 5, .5), (31, 38.5, 2., 4, .75)],
+        why='the roof that fell in: a hole ninety metres over with a round lake at the bottom, and one side gentle enough for a stair')],
+    'diggersCamp': [dict(id='diggersPit1', at=(23, -12), rings=[(0, 18.4), (2.5, 18.5), (3.1, 25.5)], walls='earth', why='the deep pit, with the winch over it', lift=dict(name='Stand in the winch’s basket', head='basketLiftHead', car='basketLiftBasket', reach=2.3, bearing=270, step=335)),
+        dict(id='diggersPit2', at=(23, 3), rings=[(0, 22.9), (3, 23.), (6.5, 25.5)], walls='earth', why='the second pit: to the chest, and dug with spoons'),
+        dict(id='diggersPit3', at=(16, -25), rings=[(0, 22.3), (2.6, 22.4), (6.5, 25.2)], walls='earth', why='the third pit')],
+    'hoofmarshStud': [dict(id='hoofmarshWallow', at=(-30, 30), rings=[(0, 5.95), (5, 6.), (9, 6.35), (14, 7.5)], water=6.78, walls='earth', why='the wet pasture: the pool the buffalo go through')],
+}
+
+# What stands up on something, by metres from that one's middle (right, back, up) and how it is turned against it.
+SET = {'sandReadersTower': [('farGlass', 'starTerrace', 4.4, 7.6, 1.4, 180.)]}

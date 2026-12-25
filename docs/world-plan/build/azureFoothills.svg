@@ -217,6 +217,7 @@
 <polygon points="294.7,278.2 296.4,276.6 297.8,278.0 296.2,279.7" fill="#999" stroke="#222" stroke-width=".5"/>
 <polygon points="328.0,292.5 328.0,290.1 330.0,290.1 330.0,292.5" fill="#999" stroke="#222" stroke-width=".5"/>
 <polygon points="328.0,308.7 328.0,306.3 330.0,306.3 330.0,308.7" fill="#999" stroke="#222" stroke-width=".5"/>
+<polygon points="144.3,214.6 139.1,212.2 139.7,210.8 144.9,213.2" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="202.6" cy="202.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="192.6" cy="221.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="158.4" cy="197.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -252,6 +253,16 @@
 <circle cx="153.9" cy="182.7" r="2.4" fill="#e59a90"/>
 <circle cx="230.8" cy="215.0" r="2.4" fill="#c0392b"/>
 <circle cx="132.5" cy="202.9" r="2.4" fill="#c0392b"/>
+<circle cx="158.4" cy="194.5" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="101.9" cy="335.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="11.1" cy="218.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="10.4" cy="139.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="49.2" cy="91.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="99.5" cy="41.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="246.7" cy="59.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="286.5" cy="147.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="287.2" cy="216.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="198.1" cy="324.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="12" y="329" font-size="11" font-weight="bold">The Eighth Peak's Footing</text>
 <text x="12" y="341" font-size="8.5" fill="#1d7a3a">clean, ruin, forbidden ground, 75 m across</text>
 <text x="12" y="352" font-size="7.5"></text>
@@ -333,6 +344,16 @@
 <circle cx="440.5" cy="223.4" r="2.4" fill="#e59a90"/>
 <circle cx="355.4" cy="179.9" r="2.4" fill="#c0392b"/>
 <circle cx="366.0" cy="187.3" r="2.4" fill="#c0392b"/>
+<circle cx="442.6" cy="207.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="355.4" cy="173.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="410.0" cy="168.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="282" y="329" font-size="11" font-weight="bold">Cold Pine Hollow</text>
 <text x="282" y="341" font-size="8.5" fill="#1d7a3a">clean, ring, spirit spring, 39 m across</text>
 <text x="282" y="352" font-size="7.5"></text>
@@ -435,6 +456,11 @@
 <polygon points="709.9,172.8 714.2,177.9 711.3,180.3 707.1,175.2" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="636.9,236.0 638.4,229.5 642.1,230.3 640.6,236.8" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="683.8,127.2 686.6,126.4 687.2,128.4 684.4,129.2" fill="#a08a70" stroke="#222" stroke-width=".5"/>
+<polygon points="687.1,219.8 681.2,231.8 672.2,227.4 678.1,215.4" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="658.7,204.9 663.0,203.4 664.3,207.3 660.0,208.8" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="667.3,199.7 677.0,204.4 675.0,208.5 665.3,203.8" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="666.6,232.8 661.6,232.5 661.8,228.3 666.8,228.6" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="647.8,190.7 650.0,186.2 653.7,188.0 651.5,192.5" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="598.4" cy="154.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="665.1" cy="216.5" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="660.8" cy="194.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -492,6 +518,11 @@
 <circle cx="690.6" cy="166.7" r="2.4" fill="#2b4c9b"/>
 <circle cx="700.8" cy="133.9" r="2.4" fill="#2b4c9b"/>
 <circle cx="684.7" cy="274.2" r="2.4" fill="#2b4c9b"/>
+<circle cx="665.1" cy="210.3" r="2.4" fill="#c0392b"/>
+<circle cx="669.5" cy="212.1" r="2.4" fill="#c0392b"/>
+<circle cx="671.3" cy="216.5" r="2.4" fill="#c0392b"/>
+<circle cx="669.5" cy="220.9" r="2.4" fill="#c0392b"/>
+<circle cx="667.2" cy="190.0" r="2.4" fill="#c0392b"/>
 </g><text x="552" y="329" font-size="11" font-weight="bold">The Halfway Kettle</text>
 <text x="552" y="341" font-size="8.5" fill="#1d7a3a">clean, yard, merchant outpost or inn, 61 m across</text>
 <text x="552" y="352" font-size="7.5"></text>
@@ -574,6 +605,8 @@
 <polygon points="935.9,204.7 941.6,204.7 941.6,205.9 935.9,205.9" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="910.1,189.2 909.8,183.5 910.9,183.4 911.3,189.2" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="965.0,189.9 963.8,194.9 962.7,194.7 963.8,189.6" fill="#a08a70" stroke="#222" stroke-width=".5"/>
+<polygon points="942.8,178.0 948.1,183.3 942.8,188.5 937.6,183.3" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="905.1,186.9 901.8,179.0 904.0,178.1 907.2,186.1" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="935.2" cy="188.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="960.8" cy="177.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="949.0" cy="202.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -605,6 +638,13 @@
 <circle cx="937.3" cy="195.8" r="2.4" fill="#d86ab0"/>
 <circle cx="920.2" cy="201.4" r="2.4" fill="#d86ab0"/>
 <circle cx="934.6" cy="200.8" r="2.4" fill="#d86ab0"/>
+<circle cx="928.2" cy="206.6" r="2.4" fill="#c0392b"/>
+<circle cx="935.2" cy="185.1" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="938.1" cy="188.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="926.2" cy="204.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="976.0" cy="180.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="924.0" cy="193.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="924.0" cy="193.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="822" y="329" font-size="11" font-weight="bold">The Blue Bowl Kiln</text>
 <text x="822" y="341" font-size="8.5" fill="#1d7a3a">clean, yard, homestead, 89 m across</text>
 <text x="822" y="352" font-size="7.5"></text>
@@ -687,6 +727,14 @@
 <circle cx="1248.3" cy="153.4" r="2.4" fill="#c0392b"/>
 <circle cx="1248.3" cy="153.4" r="2.4" fill="#2b4c9b"/>
 <circle cx="1210.6" cy="178.6" r="2.4" fill="#2b4c9b"/>
+<circle cx="1206.7" cy="158.7" r="2.4" fill="#c0392b"/>
+<circle cx="1209.7" cy="221.4" r="2.4" fill="#c0392b"/>
+<circle cx="1218.1" cy="176.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1223.6" cy="225.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1213.2" cy="247.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1220.0" cy="178.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1268.6" cy="162.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1268.6" cy="162.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1092" y="329" font-size="11" font-weight="bold">The Withered Bone Gate</text>
 <text x="1092" y="341" font-size="8.5" fill="#1d7a3a">clean, lone, secret realm, 40 m across</text>
 <text x="1092" y="352" font-size="7.5"></text>
@@ -703,6 +751,7 @@
 <polygon points="1467.1,203.7 1453.4,192.2 1456.1,189.0 1469.7,200.6" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="1503.4,229.5 1500.6,235.2 1495.6,232.8 1498.5,227.0" fill="#a08a70" stroke="#222" stroke-width=".5"/>
 <polygon points="1479.9,236.2 1480.6,227.6 1483.3,227.8 1482.6,236.4" fill="#a08a70" stroke="#222" stroke-width=".5"/>
+<polygon points="1491.6,150.6 1500.7,147.6 1503.8,156.7 1494.6,159.8" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="1500.6" cy="166.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="1496.7" cy="210.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="1469.7" cy="176.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -734,6 +783,11 @@
 <circle cx="1505.5" cy="194.9" r="2.4" fill="#c0392b"/>
 <circle cx="1471.7" cy="206.3" r="2.4" fill="#c0392b"/>
 <circle cx="1471.7" cy="206.3" r="2.4" fill="#c0392b"/>
+<circle cx="1500.6" cy="162.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1547.7" cy="199.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1479.0" cy="245.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1449.8" cy="169.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1508.9" cy="147.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1362" y="329" font-size="11" font-weight="bold">Yu's Bee Cliff</text>
 <text x="1362" y="341" font-size="8.5" fill="#1d7a3a">clean, yard, homestead, 55 m across</text>
 <text x="1362" y="352" font-size="7.5"></text>
@@ -1370,6 +1424,7 @@
 <circle cx="140.3" cy="507.3" r="2.4" fill="#c0392b"/>
 <circle cx="149.7" cy="500.4" r="2.4" fill="#e59a90"/>
 <circle cx="214.1" cy="499.4" r="2.4" fill="#c0392b"/>
+<circle cx="166.0" cy="398.7" r="2.4" fill="#c0392b"/>
 </g><text x="12" y="641" font-size="11" font-weight="bold">The Foot of the Stair</text>
 <text x="12" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 130 m across</text>
 <text x="12" y="664" font-size="7.5"></text>
@@ -1554,8 +1609,7 @@
 <rect x="280.3" y="587.9" width="3.5" height="3.8" fill="#d6dcba"/>
 <rect x="294.2" y="587.9" width="10.5" height="3.8" fill="#d6dcba"/>
 <rect x="304.7" y="587.9" width="17.5" height="3.8" fill="#d8c39a"/>
-<rect x="322.1" y="587.9" width="3.5" height="3.8" fill="#d6dcba"/>
-<rect x="325.6" y="587.9" width="3.5" height="3.8" fill="#c9b7b0"/>
+<rect x="322.1" y="587.9" width="7.0" height="3.8" fill="#c9b7b0"/>
 <rect x="329.1" y="587.9" width="7.0" height="3.8" fill="#d6dcba"/>
 <rect x="336.1" y="587.9" width="14.0" height="3.8" fill="#c9b7b0"/>
 <rect x="350.1" y="587.9" width="3.5" height="3.8" fill="#d6dcba"/>
@@ -2493,6 +2547,10 @@
 <circle cx="367.0" cy="428.2" r="2.4" fill="#e59a90"/>
 <circle cx="451.6" cy="411.1" r="2.4" fill="#c0392b"/>
 <circle cx="425.2" cy="419.6" r="2.4" fill="#c0392b"/>
+<circle cx="438.7" cy="497.4" r="2.4" fill="#c0392b"/>
+<circle cx="436.7" cy="585.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="322.2" cy="480.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="471.1" cy="433.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="282" y="641" font-size="11" font-weight="bold">The Three Shelves</text>
 <text x="282" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 220 m across</text>
 <text x="282" y="664" font-size="7.5"></text>
@@ -3523,6 +3581,7 @@
 <circle cx="744.0" cy="581.8" r="2.4" fill="#c0392b"/>
 <circle cx="687.5" cy="629.0" r="2.4" fill="#e59a90"/>
 <circle cx="646.5" cy="561.8" r="2.4" fill="#c0392b"/>
+<circle cx="719.1" cy="547.2" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 </g><text x="552" y="641" font-size="11" font-weight="bold">The Inner Court</text>
 <text x="552" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 170 m across</text>
 <text x="552" y="664" font-size="7.5"></text>
@@ -6324,6 +6383,13 @@
 <circle cx="936.1" cy="486.2" r="2.4" fill="#c0392b"/>
 <circle cx="953.0" cy="508.4" r="2.4" fill="#e59a90"/>
 <circle cx="953.8" cy="493.1" r="2.4" fill="#c0392b"/>
+<circle cx="953.8" cy="491.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="898.3" cy="453.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="822" y="641" font-size="11" font-weight="bold">Sword Peak</text>
 <text x="822" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 120 m across</text>
 <text x="822" y="664" font-size="7.5"></text>
@@ -8923,6 +8989,13 @@
 <circle cx="1218.9" cy="492.2" r="2.4" fill="#e59a90"/>
 <circle cx="1294.5" cy="557.5" r="2.4" fill="#c0392b"/>
 <circle cx="1197.7" cy="576.3" r="2.4" fill="#c0392b"/>
+<circle cx="1243.7" cy="534.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1287.7" cy="517.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1163.2" cy="552.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1201.0" cy="432.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1217.3" cy="565.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1217.3" cy="565.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1217.3" cy="565.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1092" y="641" font-size="11" font-weight="bold">Artifact Peak and Its Bridges</text>
 <text x="1092" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 120 m across</text>
 <text x="1092" y="664" font-size="7.5"></text>
@@ -10865,12 +10938,26 @@
 <rect x="1616.8" y="370.8" width="2.3" height="2.6" fill="#d6dcba"/>
 <circle cx="1490.0" cy="529.1" r="116.4" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polyline points="" fill="none" stroke="#b9975b" stroke-width="5.8"/>
+<polygon points="1536.8,556.9 1534.7,562.1 1531.0,560.6 1533.1,555.4" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="1520.5" cy="555.5" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="1456.6" cy="478.3" r="2.4" fill="#e59a90"/>
 <circle cx="1551.1" cy="546.8" r="2.4" fill="#c0392b"/>
 <circle cx="1526.4" cy="463.2" r="2.4" fill="#e59a90"/>
 <circle cx="1435.0" cy="575.7" r="2.4" fill="#c0392b"/>
 <circle cx="1489.6" cy="491.4" r="2.4" fill="#c0392b"/>
+<circle cx="1522.1" cy="553.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1576.4" cy="463.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1581.6" cy="520.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1554.7" cy="561.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1498.4" cy="593.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1434.3" cy="575.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1403.6" cy="536.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1398.4" cy="479.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1429.8" cy="430.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1483.1" cy="414.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1538.2" cy="424.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1540.5" cy="547.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1439.5" cy="452.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1362" y="641" font-size="11" font-weight="bold">Trial Peak</text>
 <text x="1362" y="653" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 110 m across</text>
 <text x="1362" y="664" font-size="7.5"></text>
@@ -12411,6 +12498,13 @@
 <circle cx="34.1" cy="794.9" r="2.4" fill="#c0392b"/>
 <circle cx="133.1" cy="758.5" r="2.4" fill="#e59a90"/>
 <circle cx="100.2" cy="747.0" r="2.4" fill="#c0392b"/>
+<circle cx="102.7" cy="836.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="140.0" cy="812.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="161.1" cy="880.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="161.1" cy="880.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="68.8" cy="806.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="182.8" cy="754.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="168.4" cy="877.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="12" y="953" font-size="11" font-weight="bold">Supreme Peak</text>
 <text x="12" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 170 m across</text>
 <text x="12" y="976" font-size="7.5"></text>
@@ -13914,6 +14008,9 @@
 <rect x="495.8" y="682.7" width="25.6" height="2.9" fill="#d6dcba"/>
 <circle cx="410.0" cy="821.6" r="115.2" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polyline points="207.8,1011.7 202.6,1006.6 197.5,1001.4 192.4,996.3 187.3,991.2 210.3,1016.8 215.4,1021.9 218.0,1024.5 235.9,1039.8 225.7,1032.2" fill="none" stroke="#b9975b" stroke-width="6.4"/>
+<polygon points="488.9,830.0 491.2,840.0 485.2,841.4 482.9,831.4" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="439.1,783.2 443.0,776.9 445.0,778.1 441.0,784.4" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="446.6,779.7 447.4,779.9 447.0,782.1 446.3,782.0" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="446.4" cy="783.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="480.0" cy="837.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="407.0" cy="817.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -13921,6 +14018,16 @@
 <circle cx="337.1" cy="754.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="467.8" cy="739.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="482.9" cy="869.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="480.0" cy="833.5" r="2.4" fill="#c0392b"/>
+<circle cx="407.0" cy="815.1" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="401.1" cy="885.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="355.6" cy="770.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="473.3" cy="785.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="476.3" cy="829.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="476.3" cy="829.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="457.1" cy="869.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="347.0" cy="838.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="418.2" cy="743.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="282" y="953" font-size="11" font-weight="bold">The Abandoned Spur</text>
 <text x="282" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 100 m across</text>
 <text x="282" y="976" font-size="7.5"></text>
@@ -14575,6 +14682,8 @@
 <rect x="681.2" y="682.8" width="14.0" height="2.6" fill="#d6dcba"/>
 <rect x="713.7" y="682.8" width="23.3" height="2.6" fill="#d6dcba"/>
 <circle cx="642.2" cy="820.6" r="116.4" fill="none" stroke="#777" stroke-dasharray="4 3"/>
+<polyline points="572.4,948.6 572.4,957.9 572.4,967.2 581.7,976.6 591.0,985.9 600.3,995.2 609.6,1004.5 609.6,1013.8 609.6,1023.1 618.9,1032.4 628.2,1041.7 637.5,1051.0 646.8,1060.3 656.1,1069.6 656.1,1079.0 656.1,1088.3 656.1,1097.6 656.1,1106.9 656.1,1116.2 656.1,1125.5 656.1,1134.8 646.8,1144.1 637.5,1153.4 637.5,1162.7 637.5,1172.0 637.5,1181.4 637.5,1190.7 637.5,1200.0 628.2,1209.3 618.9,1218.6 618.9,1227.9 618.9,1237.2 609.6,1246.5 609.6,1255.8 609.6,1265.1 609.6,1274.4 600.3,1283.8 591.0,1293.1 581.7,1302.4 572.4,1311.7 563.1,1311.7 553.7,1311.7 544.4,1311.7 535.1,1311.7 525.8,1311.7 516.5,1311.7 507.2,1311.7 497.9,1311.7 488.6,1311.7 479.3,1311.7 470.0,1311.7 460.7,1311.7 451.3,1302.4 442.0,1302.4 432.7,1302.4 423.4,1311.7 414.1,1321.0 404.8,1330.3 395.5,1339.6 386.2,1348.9 376.9,1358.2 376.9,1367.5 367.6,1376.8 358.3,1386.2 348.9,1395.5 339.6,1404.8 330.3,1414.1 330.3,1423.4 321.0,1432.7 321.0,1442.0 321.0,1451.3 321.0,1460.6 311.7,1469.9 302.4,1479.2 293.1,1488.6 283.8,1497.9 283.8,1507.2 283.8,1516.5 283.8,1525.8 283.8,1535.1 283.8,1544.4 283.8,1553.7 274.5,1563.0 265.2,1572.3 255.9,1581.6 246.5,1591.0 237.2,1600.3 227.9,1600.3 218.6,1600.3 209.3,1600.3 200.0,1600.3 190.7,1600.3 181.4,1600.3 172.1,1600.3 162.8,1600.3 153.5,1609.6 144.1,1618.9 134.8,1628.2 125.5,1637.5 116.2,1646.8 106.9,1656.1 97.6,1665.4 88.3,1674.7 79.0,1684.0 69.7,1693.4 60.4,1702.7 51.1,1702.7 41.7,1712.0 32.4,1721.3 23.1,1730.6 13.8,1739.9 4.5,1749.2 -4.8,1758.5 -14.1,1767.8 -23.4,1777.1 -32.7,1786.4 -42.0,1786.4 -51.3,1795.8 -60.7,1805.1 -70.0,1805.1 -79.3,1805.1 -88.6,1805.1 -97.9,1805.1 -107.2,1814.4 -116.5,1823.7 -125.8,1833.0 -135.1,1842.3 -144.4,1851.6 -153.7,1860.9 -163.1,1870.2 -172.4,1879.5 -181.7,1888.8 -191.0,1898.2 -200.3,1907.5 -209.6,1916.8 -218.9,1926.1 -228.2,1935.4 -237.5,1944.7 -246.8,1954.0 -256.1,1963.3 -265.5,1972.6 -274.8,1972.6 -284.1,1972.6 -293.4,1972.6 -302.7,1972.6 -312.0,1972.6 -321.3,1972.6 -330.6,1972.6 -339.9,1981.9" fill="none" stroke="#b9975b" stroke-width="5.8"/>
+<polygon points="654.1,809.5 654.1,809.0 654.5,809.0 654.5,809.5" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="655.8" cy="811.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="698.0" cy="795.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="667.0" cy="718.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
@@ -14585,9 +14694,18 @@
 <circle cx="592.9" cy="776.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="687.1" cy="819.4" r="2.4" fill="#e59a90"/>
 <circle cx="679.8" cy="803.4" r="2.4" fill="#c0392b"/>
+<circle cx="698.0" cy="793.4" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="655.8" cy="809.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="622.6" cy="850.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="675.1" cy="742.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="736.4" cy="842.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="610.8" cy="814.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="712.2" cy="750.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="712.2" cy="750.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="610.8" cy="807.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="552" y="953" font-size="11" font-weight="bold">The Seclusion Terrace</text>
-<text x="552" y="965" font-size="8.5" fill="#9a6a00">flagged, yard, part of a great sect, 110 m across</text>
-<text x="552" y="976" font-size="7.5">its way in is cut off by steep ground or water: it wants steps, </text>
+<text x="552" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, part of a great sect, 110 m across</text>
+<text x="552" y="976" font-size="7.5"></text>
 <clipPath id="c15"><rect x="822" y="684" width="256" height="256"/></clipPath><g clip-path="url(#c15)"><rect x="822" y="684" width="256" height="256" fill="#e4e8cf"/>
 <rect x="820.3" y="938.3" width="24.4" height="3.8" fill="#c9b7b0"/>
 <rect x="844.7" y="938.3" width="73.3" height="3.8" fill="#d8c39a"/>
@@ -14631,6 +14749,7 @@
 <rect x="991.3" y="924.3" width="52.4" height="3.8" fill="#c9b7b0"/>
 <rect x="1043.7" y="924.3" width="3.5" height="3.8" fill="#d8c39a"/>
 <rect x="1047.2" y="924.3" width="17.5" height="3.8" fill="#c9b7b0"/>
+<rect x="1068.1" y="924.3" width="11.6" height="3.8" fill="#d6dcba"/>
 <rect x="820.3" y="920.8" width="27.9" height="3.8" fill="#c9b7b0"/>
 <rect x="848.2" y="920.8" width="3.5" height="3.8" fill="#d8c39a"/>
 <rect x="858.7" y="920.8" width="20.9" height="3.8" fill="#c9b7b0"/>
@@ -14642,6 +14761,7 @@
 <rect x="991.3" y="920.8" width="52.4" height="3.8" fill="#c9b7b0"/>
 <rect x="1043.7" y="920.8" width="3.5" height="3.8" fill="#d8c39a"/>
 <rect x="1047.2" y="920.8" width="17.5" height="3.8" fill="#c9b7b0"/>
+<rect x="1064.6" y="920.8" width="3.5" height="3.8" fill="#d6dcba"/>
 <rect x="1068.1" y="920.8" width="11.6" height="3.8" fill="#c9b7b0"/>
 <rect x="820.3" y="917.3" width="27.9" height="3.8" fill="#c9b7b0"/>
 <rect x="848.2" y="917.3" width="3.5" height="3.8" fill="#d8c39a"/>
@@ -14731,7 +14851,6 @@
 <rect x="911.0" y="896.4" width="10.5" height="3.8" fill="#c9b7b0"/>
 <rect x="925.0" y="896.4" width="10.5" height="3.8" fill="#c9b7b0"/>
 <rect x="966.9" y="896.4" width="7.0" height="3.8" fill="#d8c39a"/>
-<rect x="973.9" y="896.4" width="3.5" height="3.8" fill="#d6dcba"/>
 <rect x="980.8" y="896.4" width="14.0" height="3.8" fill="#c9b7b0"/>
 <rect x="1001.8" y="896.4" width="14.0" height="3.8" fill="#c9b7b0"/>
 <rect x="1015.7" y="896.4" width="3.5" height="3.8" fill="#d8c39a"/>
@@ -15667,6 +15786,16 @@
 <circle cx="893.1" cy="775.6" r="2.4" fill="#d86ab0"/>
 <circle cx="875.4" cy="811.2" r="2.4" fill="#d86ab0"/>
 <circle cx="899.0" cy="775.5" r="2.4" fill="#d86ab0"/>
+<circle cx="894.6" cy="775.8" r="2.4" fill="#c0392b"/>
+<circle cx="874.9" cy="812.7" r="2.4" fill="#c0392b"/>
+<circle cx="897.5" cy="775.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="875.7" cy="813.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="874.7" cy="776.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="875.7" cy="815.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1071.4" cy="798.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="965.0" cy="933.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="828.6" cy="825.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="934.8" cy="688.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="822" y="953" font-size="11" font-weight="bold">Cloudrest City</text>
 <text x="822" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, town, 220 m across</text>
 <text x="822" y="976" font-size="7.5"></text>
@@ -15987,7 +16116,6 @@
 <rect x="1101.6" y="849.8" width="42.2" height="4.1" fill="#a9c9d8"/>
 <rect x="1143.8" y="849.8" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1147.7" y="849.8" width="7.7" height="4.1" fill="#d8c39a"/>
-<rect x="1159.2" y="849.8" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1163.0" y="849.8" width="19.2" height="4.1" fill="#c9b7b0"/>
 <rect x="1182.2" y="849.8" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1216.8" y="849.8" width="11.5" height="4.1" fill="#c9b7b0"/>
@@ -16012,7 +16140,7 @@
 <rect x="1101.6" y="842.1" width="42.2" height="4.1" fill="#a9c9d8"/>
 <rect x="1143.8" y="842.1" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1147.7" y="842.1" width="7.7" height="4.1" fill="#d8c39a"/>
-<rect x="1159.2" y="842.1" width="11.5" height="4.1" fill="#d6dcba"/>
+<rect x="1159.2" y="842.1" width="15.4" height="4.1" fill="#d6dcba"/>
 <rect x="1174.6" y="842.1" width="7.7" height="4.1" fill="#c9b7b0"/>
 <rect x="1182.2" y="842.1" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1193.8" y="842.1" width="7.7" height="4.1" fill="#c9b7b0"/>
@@ -16047,7 +16175,7 @@
 <rect x="1101.6" y="830.6" width="42.2" height="4.1" fill="#a9c9d8"/>
 <rect x="1143.8" y="830.6" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1147.7" y="830.6" width="7.7" height="4.1" fill="#d8c39a"/>
-<rect x="1163.0" y="830.6" width="3.8" height="4.1" fill="#d6dcba"/>
+<rect x="1163.0" y="830.6" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1178.4" y="830.6" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1189.9" y="830.6" width="11.5" height="4.1" fill="#c9b7b0"/>
 <rect x="1209.1" y="830.6" width="11.5" height="4.1" fill="#c9b7b0"/>
@@ -16058,7 +16186,7 @@
 <rect x="1097.8" y="826.7" width="46.1" height="4.1" fill="#a9c9d8"/>
 <rect x="1143.8" y="826.7" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1147.7" y="826.7" width="7.7" height="4.1" fill="#d8c39a"/>
-<rect x="1163.0" y="826.7" width="3.8" height="4.1" fill="#d6dcba"/>
+<rect x="1166.9" y="826.7" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1174.6" y="826.7" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1197.6" y="826.7" width="3.8" height="4.1" fill="#c9b7b0"/>
 <rect x="1270.6" y="826.7" width="15.4" height="4.1" fill="#c9b7b0"/>
@@ -16091,7 +16219,7 @@
 <rect x="1140.0" y="815.2" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1147.7" y="815.2" width="7.7" height="4.1" fill="#d8c39a"/>
 <rect x="1159.2" y="815.2" width="3.8" height="4.1" fill="#c9b7b0"/>
-<rect x="1163.0" y="815.2" width="7.7" height="4.1" fill="#d6dcba"/>
+<rect x="1166.9" y="815.2" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1170.7" y="815.2" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1201.4" y="815.2" width="3.8" height="4.1" fill="#d8c39a"/>
 <rect x="1205.3" y="815.2" width="11.5" height="4.1" fill="#c9b7b0"/>
@@ -16324,6 +16452,7 @@
 <rect x="1170.7" y="742.2" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1182.2" y="742.2" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1186.1" y="742.2" width="7.7" height="4.1" fill="#d8c39a"/>
+<rect x="1193.8" y="742.2" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1197.6" y="742.2" width="7.7" height="4.1" fill="#c9b7b0"/>
 <rect x="1205.3" y="742.2" width="15.4" height="4.1" fill="#d8c39a"/>
 <rect x="1220.6" y="742.2" width="23.0" height="4.1" fill="#c9b7b0"/>
@@ -16340,6 +16469,7 @@
 <rect x="1170.7" y="738.4" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1182.2" y="738.4" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1186.1" y="738.4" width="7.7" height="4.1" fill="#d8c39a"/>
+<rect x="1193.8" y="738.4" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1197.6" y="738.4" width="7.7" height="4.1" fill="#c9b7b0"/>
 <rect x="1209.1" y="738.4" width="19.2" height="4.1" fill="#d8c39a"/>
 <rect x="1228.3" y="738.4" width="15.4" height="4.1" fill="#c9b7b0"/>
@@ -16440,7 +16570,7 @@
 <rect x="1117.0" y="711.5" width="49.9" height="4.1" fill="#a9c9d8"/>
 <rect x="1166.9" y="711.5" width="15.4" height="4.1" fill="#d6dcba"/>
 <rect x="1182.2" y="711.5" width="15.4" height="4.1" fill="#d8c39a"/>
-<rect x="1197.6" y="711.5" width="7.7" height="4.1" fill="#d6dcba"/>
+<rect x="1201.4" y="711.5" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1216.8" y="711.5" width="11.5" height="4.1" fill="#c9b7b0"/>
 <rect x="1236.0" y="711.5" width="19.2" height="4.1" fill="#c9b7b0"/>
 <rect x="1259.0" y="711.5" width="65.3" height="4.1" fill="#d8c39a"/>
@@ -16452,7 +16582,7 @@
 <rect x="1174.6" y="707.7" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1182.2" y="707.7" width="7.7" height="4.1" fill="#d8c39a"/>
 <rect x="1197.6" y="707.7" width="3.8" height="4.1" fill="#d8c39a"/>
-<rect x="1201.4" y="707.7" width="3.8" height="4.1" fill="#d6dcba"/>
+<rect x="1209.1" y="707.7" width="7.7" height="4.1" fill="#d6dcba"/>
 <rect x="1236.0" y="707.7" width="15.4" height="4.1" fill="#c9b7b0"/>
 <rect x="1255.2" y="707.7" width="7.7" height="4.1" fill="#d8c39a"/>
 <rect x="1266.7" y="707.7" width="49.9" height="4.1" fill="#d8c39a"/>
@@ -16465,6 +16595,7 @@
 <rect x="1186.1" y="703.8" width="7.7" height="4.1" fill="#d8c39a"/>
 <rect x="1201.4" y="703.8" width="7.7" height="4.1" fill="#d8c39a"/>
 <rect x="1209.1" y="703.8" width="7.7" height="4.1" fill="#c9b7b0"/>
+<rect x="1216.8" y="703.8" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1232.2" y="703.8" width="3.8" height="4.1" fill="#d8c39a"/>
 <rect x="1243.7" y="703.8" width="7.7" height="4.1" fill="#c9b7b0"/>
 <rect x="1255.2" y="703.8" width="3.8" height="4.1" fill="#d8c39a"/>
@@ -16479,6 +16610,7 @@
 <rect x="1186.1" y="700.0" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1201.4" y="700.0" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1205.3" y="700.0" width="15.4" height="4.1" fill="#c9b7b0"/>
+<rect x="1220.6" y="700.0" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1224.5" y="700.0" width="11.5" height="4.1" fill="#c9b7b0"/>
 <rect x="1243.7" y="700.0" width="3.8" height="4.1" fill="#c9b7b0"/>
 <rect x="1255.2" y="700.0" width="3.8" height="4.1" fill="#d8c39a"/>
@@ -16492,6 +16624,7 @@
 <rect x="1186.1" y="696.2" width="11.5" height="4.1" fill="#d8c39a"/>
 <rect x="1201.4" y="696.2" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1205.3" y="696.2" width="11.5" height="4.1" fill="#c9b7b0"/>
+<rect x="1216.8" y="696.2" width="3.8" height="4.1" fill="#d6dcba"/>
 <rect x="1224.5" y="696.2" width="30.7" height="4.1" fill="#c9b7b0"/>
 <rect x="1259.0" y="696.2" width="19.2" height="4.1" fill="#c9b7b0"/>
 <rect x="1285.9" y="696.2" width="15.4" height="4.1" fill="#c9b7b0"/>
@@ -16558,6 +16691,7 @@
 <circle cx="1224.2" cy="809.9" r="2.4" fill="#c0392b"/>
 <circle cx="1162.5" cy="828.5" r="2.4" fill="#e59a90"/>
 <circle cx="1230.1" cy="787.4" r="2.4" fill="#c0392b"/>
+<circle cx="1205.3" cy="791.7" r="2.4" fill="#c0392b"/>
 </g><text x="1092" y="953" font-size="11" font-weight="bold">Riverside town</text>
 <text x="1092" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, town, 200 m across</text>
 <text x="1092" y="976" font-size="7.5"></text>
@@ -17240,6 +17374,13 @@
 <circle cx="1568.6" cy="822.4" r="2.4" fill="#d86ab0"/>
 <circle cx="1566.1" cy="824.6" r="2.4" fill="#d86ab0"/>
 <circle cx="1564.0" cy="823.7" r="2.4" fill="#d86ab0"/>
+<circle cx="1537.7" cy="788.8" r="2.4" fill="#c0392b"/>
+<circle cx="1539.0" cy="789.4" r="2.4" fill="#c0392b"/>
+<circle cx="1566.7" cy="819.7" r="2.4" fill="#c0392b"/>
+<circle cx="1565.3" cy="819.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="1500.1" cy="883.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1422.9" cy="785.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="1547.0" cy="762.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1362" y="953" font-size="11" font-weight="bold">Merchant town</text>
 <text x="1362" y="965" font-size="8.5" fill="#1d7a3a">clean, yard, town, 200 m across</text>
 <text x="1362" y="976" font-size="7.5"></text>
@@ -18159,6 +18300,12 @@
 <circle cx="116.7" cy="1176.9" r="2.4" fill="#c0392b"/>
 <circle cx="138.8" cy="1172.1" r="2.4" fill="#e59a90"/>
 <circle cx="112.1" cy="1084.7" r="2.4" fill="#c0392b"/>
+<circle cx="87.9" cy="1158.8" r="2.4" fill="#c0392b"/>
+<circle cx="73.2" cy="1112.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="143.4" cy="1051.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="143.4" cy="1051.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="202.7" cy="1088.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="202.7" cy="1088.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="12" y="1265" font-size="11" font-weight="bold">Farming village</text>
 <text x="12" y="1277" font-size="8.5" fill="#1d7a3a">clean, yard, town, 180 m across</text>
 <text x="12" y="1288" font-size="7.5"></text>
@@ -18591,6 +18738,11 @@
 <circle cx="407.9" cy="1034.9" r="2.4" fill="#c0392b"/>
 <circle cx="461.9" cy="1017.8" r="2.4" fill="#e59a90"/>
 <circle cx="430.2" cy="1012.9" r="2.4" fill="#c0392b"/>
+<circle cx="388.6" cy="1082.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="446.3" cy="1080.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="353.4" cy="1081.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="480.4" cy="1094.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="398.6" cy="1194.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="282" y="1265" font-size="11" font-weight="bold">Hunter village</text>
 <text x="282" y="1277" font-size="8.5" fill="#1d7a3a">clean, yard, town, 150 m across</text>
 <text x="282" y="1288" font-size="7.5"></text>
@@ -19372,6 +19524,15 @@
 <circle cx="600.3" cy="1101.3" r="2.4" fill="#c0392b"/>
 <circle cx="689.2" cy="1125.5" r="2.4" fill="#e59a90"/>
 <circle cx="594.9" cy="1157.0" r="2.4" fill="#c0392b"/>
+<circle cx="631.8" cy="1149.8" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="630.6" cy="1152.7" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="654.7" cy="1135.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="588.6" cy="1149.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="610.2" cy="1057.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="700.7" cy="1036.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="748.6" cy="1105.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="740.9" cy="1185.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="657.2" cy="1217.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="552" y="1265" font-size="11" font-weight="bold">Mountain village</text>
 <text x="552" y="1277" font-size="8.5" fill="#1d7a3a">clean, yard, town, 150 m across</text>
 <text x="552" y="1288" font-size="7.5"></text>
@@ -19672,6 +19833,8 @@
 <rect x="951.1" y="994.9" width="19.2" height="2.4" fill="#c9b7b0"/>
 <circle cx="938.5" cy="1139.8" r="117.3" fill="none" stroke="#777" stroke-dasharray="4 3"/>
 <polyline points="" fill="none" stroke="#b9975b" stroke-width="5.3"/>
+<polygon points="942.2,1176.3 941.4,1179.8 940.5,1179.6 941.3,1176.1" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
+<polygon points="937.6,1179.2 936.9,1178.7 937.4,1178.0 938.1,1178.5" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="924.6" cy="1137.9" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="938.5" cy="1175.2" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="979.3" cy="1187.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
@@ -19693,6 +19856,13 @@
 <circle cx="908.9" cy="1216.7" r="2.4" fill="#e59a90"/>
 <circle cx="954.4" cy="1117.4" r="2.4" fill="#c0392b"/>
 <circle cx="950.0" cy="1124.0" r="2.4" fill="#c0392b"/>
+<circle cx="924.6" cy="1134.7" r="2.4" fill="#c0392b"/>
+<circle cx="938.5" cy="1177.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="987.3" cy="1183.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="880.2" cy="1126.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="982.5" cy="1062.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="948.0" cy="1055.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="948.0" cy="1055.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="822" y="1265" font-size="11" font-weight="bold">Mining hamlet</text>
 <text x="822" y="1277" font-size="8.5" fill="#1d7a3a">clean, yard, town, 120 m across</text>
 <text x="822" y="1288" font-size="7.5"></text>

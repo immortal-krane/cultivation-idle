@@ -32,9 +32,9 @@ ${Object.entries(facts).map(([id, f]) => `  ${JSON.stringify(id)}: ${JSON.string
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const vite = await createServer({ root: ROOT, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
   try {
-    const [{ factsOf }, { SHIPPED_SPOTS }, { SHIPPED_RUMOURS }, { SCHOOLS }] = await Promise.all(['src/steam/mapFacts.ts', 'src/steam/spots/shipped.ts', 'src/steam/living/shipped.ts', 'src/steam/schools/list.ts'].map((f) => vite.ssrLoadModule(`/${f}`)));
+    const [{ factsOf, namedIn }, { SHIPPED_SPOTS }, { SHIPPED_RUMOURS }, { SCHOOLS }] = await Promise.all(['src/steam/mapFacts.ts', 'src/steam/spots/shipped.ts', 'src/steam/living/shipped.ts', 'src/steam/schools/list.ts'].map((f) => vite.ssrLoadModule(`/${f}`)));
     const ids = [...SHIPPED_SPOTS.map((x) => x.id), ...SHIPPED_RUMOURS.map((r) => r.of), ...SCHOOLS.map((x) => `${x.land}:${x.id}`)];
-    const facts = factsOf(readMap(), ids);
+    const facts = factsOf(readMap(), ids, namedIn(SHIPPED_SPOTS));
     writeFileSync(join(ROOT, OUT), text(facts));
     console.log(`${OUT}: ${Object.keys(facts).length} places`);
   } finally { await vite.close(); }

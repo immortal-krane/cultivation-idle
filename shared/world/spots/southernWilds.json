@@ -16,8 +16,7 @@
    "near": "walkingGrove 380 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
-    "marks with no thing to be at, set by the script: camp, newCamp, wind"
+    "marks with no thing to be at, set by the script: camp, colts, dogs, grey, gully, newCamp, rise, spur, wind"
    ],
    "wrong": [],
    "entries": {
@@ -465,6 +464,71 @@
        }
       ]
      }
+    ],
+    "roads": [
+     {
+      "id": "tentsOfLongGrassLane",
+      "name": "the lane to The Tents of Long Grass",
+      "kind": "lane",
+      "points": [
+       [8158.0, -6539.0],
+       [8158.0, -6554.0],
+       [8106.0, -6606.0],
+       [8062.0, -6606.0],
+       [8058.0, -6610.0],
+       [7994.0, -6610.0],
+       [7990.0, -6606.0],
+       [7986.0, -6610.0],
+       [7978.0, -6610.0],
+       [7974.0, -6614.0],
+       [7954.0, -6614.0],
+       [7950.0, -6618.0],
+       [7930.0, -6618.0],
+       [7926.0, -6622.0],
+       [7886.0, -6622.0],
+       [7882.0, -6626.0],
+       [7878.0, -6626.0],
+       [7870.0, -6634.0],
+       [7830.0, -6634.0],
+       [7826.0, -6638.0],
+       [7814.0, -6638.0],
+       [7806.0, -6630.0],
+       [7802.0, -6630.0],
+       [7786.0, -6646.0],
+       [7782.0, -6646.0],
+       [7774.0, -6654.0],
+       [7746.0, -6654.0],
+       [7738.0, -6662.0],
+       [7738.0, -6666.0],
+       [7722.0, -6682.0],
+       [7718.0, -6682.0],
+       [7714.0, -6686.0],
+       [7710.0, -6698.0],
+       [7702.0, -6706.0],
+       [7702.0, -6710.0],
+       [7690.0, -6722.0],
+       [7662.0, -6722.0],
+       [7658.0, -6726.0],
+       [7626.0, -6726.0],
+       [7622.0, -6730.0],
+       [7614.0, -6730.0],
+       [7490.0, -6854.0],
+       [7486.0, -6854.0],
+       [7478.0, -6862.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "tentsOfLongGrassLane1",
+      "name": "the lane to The Tents of Long Grass",
+      "kind": "lane",
+      "points": [
+       [8170.0, -6520.0],
+       [8172.0, -6522.0],
+       [8158.0, -6539.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
     ]
    },
    "run": {
@@ -549,6 +613,24 @@
         "does": "sleeps"
        }
       ]
+     },
+     {
+      "id": "taya",
+      "name": "Taya of the felt",
+      "look": "stallholder",
+      "day": [
+       {
+        "hours": [7, 20],
+        "at": [7407.11, -6934.89],
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [20, 7],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -567,6 +649,10 @@
       "reach": 2.2,
       "on": "seatCushion#1",
       "facing": 359
+     },
+     "ring": {
+      "at": [7439.35, -6941.53],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -586,6 +672,35 @@
      "newCamp": {
       "at": [7393.86, -6952.84],
       "reach": 1.8
+     },
+     "spur": {
+      "at": [7382.28, -6937.83],
+      "reach": 1.8
+     },
+     "grey": {
+      "at": [7382.49, -6912.54],
+      "reach": 1.8
+     },
+     "gully": {
+      "at": [7401.69, -6881.41],
+      "reach": 1.8
+     },
+     "colts": {
+      "at": [7457.68, -6903.61],
+      "reach": 1.8
+     },
+     "rise": {
+      "at": [7458.73, -6933.78],
+      "reach": 1.8
+     },
+     "dogs": {
+      "at": [7437.09, -6958.42],
+      "reach": 1.8
+     },
+     "pen": {
+      "at": [7438.35, -6941.53],
+      "reach": 2.2,
+      "on": "beastPen#1"
      }
     },
     "crowd": [
@@ -807,6 +922,12 @@
       "model": "campTentA",
       "at": [7437.1, -6954.96],
       "facing": 324
+     },
+     {
+      "id": "yourPeg",
+      "model": "bannerOchre",
+      "at": [7422.03, -6948.52],
+      "facing": 87
      }
     ],
     "events": {
@@ -854,6 +975,12 @@
       }
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "dry": 868,
+    "m": 864
    }
   },
   "herdersCount": {
@@ -870,7 +997,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: gap (The gap in the ring), edge (The outside of the seventh ring)",
-    "marks with no thing to be at, set by the script: after, before, eji, space",
+    "marks with no thing to be at, set by the script: after, before, eji, inner, seaward, space, uphill",
     "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -1633,6 +1760,14 @@
       "reach": 2.2,
       "on": "seatStone#1",
       "facing": 122
+     },
+     "notches": {
+      "at": [7998.54, -6879.98],
+      "reach": 2.2
+     },
+     "limping": {
+      "at": [7996.35, -6871.29],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -1669,6 +1804,22 @@
       "reach": 1.8,
       "leave": 6,
       "facing": 180
+     },
+     "west": {
+      "at": [7991.34, -6876.75],
+      "reach": 1.8
+     },
+     "inner": {
+      "at": [8002.68, -6881.31],
+      "reach": 1.8
+     },
+     "uphill": {
+      "at": [7993.57, -6881.31],
+      "reach": 1.8
+     },
+     "seaward": {
+      "at": [7993.57, -6871.7],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -1692,6 +1843,11 @@
       "facing": 354
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 610
    }
   },
   "brokenOathCove": {
@@ -1709,7 +1865,7 @@
    "unity": [
     "pirateHulk#1 stands in the water and is reached by boat",
     "things with nothing at their spot to be seen: sign (The sign at the head of the path), oath (A plank from a ship)",
-    "marks with no thing to be at, set by the script: cell1, cell2, keys, pathOut"
+    "marks with no thing to be at, set by the script: anchor, cell1, cell2, chart, gulls, keeper, keys, pathOut, wreck"
    ],
    "wrong": [],
    "entries": {
@@ -2268,6 +2424,24 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "needle",
+      "name": "Sail Mistress Needle",
+      "look": "washerwoman",
+      "day": [
+       {
+        "hours": [8, 21],
+        "at": [8433.81, -6762.08],
+        "facing": 225,
+        "does": "stands"
+       },
+       {
+        "hours": [21, 8],
+        "room": "house5",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -2285,6 +2459,14 @@
       "reach": 2.2,
       "on": "watchTower#1",
       "facing": 275
+     },
+     "stack": {
+      "at": [8416.45, -6751.84],
+      "reach": 2.2
+     },
+     "rockThing": {
+      "at": [8433.37, -6761.02],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2317,6 +2499,30 @@
      },
      "pathOut": {
       "at": [8434.41, -6713.78],
+      "reach": 1.8
+     },
+     "chart": {
+      "at": [8350.24, -6705.51],
+      "reach": 1.8
+     },
+     "gulls": {
+      "at": [8423.49, -6699.74],
+      "reach": 1.8
+     },
+     "wreck": {
+      "at": [8428.2, -6769.42],
+      "reach": 1.8
+     },
+     "anchor": {
+      "at": [8374.51, -6776.26],
+      "reach": 1.8
+     },
+     "path": {
+      "at": [8419.19, -6689.68],
+      "reach": 4
+     },
+     "keeper": {
+      "at": [8408.36, -6705.34],
       "reach": 1.8
      }
     },
@@ -2470,6 +2676,11 @@
     "out": {
      "seen": [8420.75, -6687.0]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open if you walk in with empty hands",
+    "m": 335
    }
   },
   "drumHoles": {
@@ -2487,7 +2698,9 @@
     "all water here: an islet of 24 m is heaped up for it"
    ],
    "unity": [
-    "water on every side, further than a boardwalk goes"
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: four, one, three, two",
+    "water on every side, further than a boardwalk goes",
+    "marks with no thing to be at, set by the script: knock"
    ],
    "wrong": [],
    "entries": {
@@ -2534,6 +2747,30 @@
      },
      "ledge": {
       "inside": "drumHoles"
+     },
+     "cave1": {
+      "at": [9519.03, -6425.36],
+      "reach": 2.2
+     },
+     "cave2": {
+      "at": [9520.03, -6426.36],
+      "reach": 2.2
+     },
+     "cave3": {
+      "inside": "drumHoles",
+      "by": "hoard"
+     },
+     "cave4": {
+      "inside": "drumHoles",
+      "by": "hands"
+     },
+     "cave5": {
+      "inside": "drumHoles",
+      "by": "ledge"
+     },
+     "sixth": {
+      "inside": "drumHoles",
+      "by": "ledge"
      }
     },
     "marks": {
@@ -2552,9 +2789,88 @@
      },
      "hole5": {
       "inside": "drumHoles"
+     },
+     "knock": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8
+     },
+     "pool": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "sand": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "step": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "hum": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "narrow": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "answer": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "mouth": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "stair": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "quiet": {
+      "at": [9524.19, -6429.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 184
+     },
+     "one": {
+      "inside": "drumHoles",
+      "by": "cave5"
+     },
+     "two": {
+      "inside": "drumHoles",
+      "by": "cave5"
+     },
+     "three": {
+      "inside": "drumHoles",
+      "by": "cave5"
+     },
+     "four": {
+      "inside": "drumHoles",
+      "by": "cave5"
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: low water, from the path round the cape",
+    "m": 159
    }
   },
   "shellbackStrand": {
@@ -2570,9 +2886,8 @@
    "near": "barrowOfTheWoodsBride 404 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: ledge (The watcher’s ledge), nests (A patch of sand with a dip in it), tracks (Tracks down to the water), plate (A shed plate of shell)",
-    "marks with no thing to be at, set by the script: nest1, nest2, nest3, nest4, nest5, water",
+    "marks with no thing to be at, set by the script: baker, child, nest1, nest2, nest3, nest4, nest5, nestA, nestB, nestC, nestD, over, plank, tuo, water, wedge",
     "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -2607,6 +2922,39 @@
        }
       ]
      }
+    ],
+    "roads": [
+     {
+      "id": "shellbackStrandLane",
+      "name": "the track to Shellback Strand",
+      "kind": "lane",
+      "points": [
+       [9622.0, -6166.0],
+       [9626.0, -6170.0],
+       [9634.0, -6170.0],
+       [9638.0, -6174.0],
+       [9762.0, -6174.0],
+       [9766.0, -6178.0],
+       [9798.0, -6178.0],
+       [9810.0, -6190.0],
+       [9846.0, -6190.0],
+       [9850.0, -6186.0],
+       [9858.0, -6186.0],
+       [9886.0, -6158.0],
+       [9898.0, -6158.0],
+       [10246.0, -5810.0],
+       [10246.0, -5806.0],
+       [10250.0, -5802.0],
+       [10250.0, -5790.0],
+       [10262.0, -5778.0],
+       [10262.0, -5762.0],
+       [10266.0, -5758.0],
+       [10266.0, -5754.0],
+       [10278.0, -5742.0]
+      ],
+      "why": "on foot, by the ground as it lies",
+      "unmarked": true
+     }
     ]
    },
    "run": {
@@ -2630,6 +2978,14 @@
      },
      "plate": {
       "at": [10289.36, -5727.0],
+      "reach": 2.2
+     },
+     "oldOne": {
+      "at": [10289.36, -5726.0],
+      "reach": 2.2
+     },
+     "scratch": {
+      "at": [10293.48, -5725.63],
       "reach": 2.2
      }
     },
@@ -2679,9 +3035,69 @@
      "water": {
       "at": [10276.0, -5703.77],
       "reach": 2.2
+     },
+     "plank": {
+      "at": [10259.0, -5773.2],
+      "reach": 2.2
+     },
+     "wedge": {
+      "at": [10263.1, -5669.4],
+      "reach": 2.2
+     },
+     "wave": {
+      "at": [10263.1, -5669.4],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 152
+     },
+     "over": {
+      "at": [10259.0, -5767.2],
+      "reach": 2.2
+     },
+     "nestA": {
+      "at": [10231.4, -5729.5],
+      "reach": 2.2
+     },
+     "nestB": {
+      "at": [10284.1, -5662.9],
+      "reach": 2.2
+     },
+     "nestC": {
+      "at": [10350.6, -5715.5],
+      "reach": 2.2
+     },
+     "nestD": {
+      "at": [10298.0, -5782.1],
+      "reach": 2.2
+     },
+     "baker": {
+      "at": [10239.4, -5753.1],
+      "reach": 2.2
+     },
+     "child": {
+      "at": [10290.4, -5662.5],
+      "reach": 2.2
+     },
+     "tuo": {
+      "at": [10343.3, -5751.9],
+      "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "reedRing",
+      "model": "fenceBamboo",
+      "at": [10284.97, -5720.78],
+      "facing": 104
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: a goat path from the cape",
+    "dry": 873,
+    "m": 873
    }
   },
   "hallOfSharedBreath": {
@@ -3264,6 +3680,10 @@
       "at": [8743.94, -5853.89],
       "reach": 2.2,
       "facing": 186
+     },
+     "books": {
+      "at": [8760.43, -5900.5],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -3288,6 +3708,18 @@
      "tusker": {
       "at": [8771.06, -5888.62],
       "reach": 1.8
+     },
+     "gate": {
+      "at": [8743.8, -5819.42],
+      "reach": 2.2,
+      "on": "vineGate#1"
+     },
+     "steps": {
+      "at": [8743.8, -5819.42],
+      "reach": 2.2,
+      "on": "vineGate#1",
+      "leave": 6,
+      "facing": 182
      }
     },
     "crowd": [
@@ -3548,7 +3980,20 @@
       ],
       "does": "walks"
      }
+    ],
+    "changed": [
+     {
+      "id": "speakersStool",
+      "model": "stoneBench",
+      "at": [8745.32, -5853.93],
+      "facing": 272
+     }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 605
    }
   },
   "rootSagesTree": {
@@ -3567,7 +4012,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: edge (The edge of the noise), bark (The door of bark), root (A root at the right height)",
-    "marks with no thing to be at, set by the script: sit, tree"
+    "marks with no thing to be at, set by the script: beam, flows, gully, oak, pull, sit, tree"
    ],
    "wrong": [],
    "entries": {
@@ -3633,6 +4078,10 @@
       "at": [9528.62, -4618.81],
       "reach": 2.2,
       "facing": 32
+     },
+     "cup": {
+      "at": [9528.62, -4617.81],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -3673,9 +4122,47 @@
       "reach": 1.8,
       "leave": 6,
       "facing": 32
+     },
+     "oak": {
+      "at": [9521.29, -4617.13],
+      "reach": 1.8
+     },
+     "gully": {
+      "at": [9529.93, -4617.32],
+      "reach": 1.8
+     },
+     "beam": {
+      "at": [9526.47, -4618.2],
+      "reach": 1.8
+     },
+     "pull": {
+      "at": [9524.51, -4615.74],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 32
+     },
+     "flows": {
+      "at": [9522.07, -4613.72],
+      "reach": 1.8
+     },
+     "sage": {
+      "at": [9521.96, -4616.88],
+      "reach": 2.4,
+      "who": "sage"
+     },
+     "given": {
+      "at": [9518.48, -4614.93],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 32
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: the one tree with no birds in it",
+    "m": 613
    }
   },
   "silentSawyard": {
@@ -3692,7 +4179,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: cart (A cart with a tree through it), gutter (The gutter of the saw house), bench (The bench outside the bunk house)",
-    "marks with no thing to be at, set by the script: saw, seedling, table"
+    "marks with no thing to be at, set by the script: letter, load, saw, seedling, table, tuo, year1, year11, year6"
    ],
    "wrong": [],
    "entries": {
@@ -3973,6 +4460,35 @@
       "at": [10017.23, -5006.23],
       "reach": 2.2,
       "facing": 313
+     },
+     "bunk": {
+      "at": [10017.94, -5005.52],
+      "reach": 2.2
+     },
+     "smithy": {
+      "at": [10004.51, -5004.12],
+      "reach": 2.2
+     },
+     "stable": {
+      "at": [10005.51, -5005.12],
+      "reach": 2.2
+     },
+     "foreman": {
+      "at": [10010.27, -4991.41],
+      "reach": 2.2
+     },
+     "drying": {
+      "at": [10012.28, -4988.53],
+      "reach": 2.2
+     },
+     "nursery": {
+      "at": [10013.28, -4989.53],
+      "reach": 2.2
+     },
+     "shelter": {
+      "at": [10017.94, -5006.94],
+      "reach": 2.2,
+      "facing": 315
      }
     },
     "marks": {
@@ -3990,6 +4506,34 @@
      },
      "seedling": {
       "at": [10024.67, -5003.96],
+      "reach": 1.8
+     },
+     "year1": {
+      "at": [10025.53, -4993.64],
+      "reach": 1.8
+     },
+     "year6": {
+      "at": [10006.79, -5012.39],
+      "reach": 1.8
+     },
+     "year11": {
+      "at": [9999.56, -4989.64],
+      "reach": 1.8
+     },
+     "letter": {
+      "at": [10025.28, -4989.13],
+      "reach": 1.8
+     },
+     "load": {
+      "at": [10017.6, -5012.54],
+      "reach": 1.8
+     },
+     "road": {
+      "at": [10011.86, -4976.18],
+      "reach": 4
+     },
+     "tuo": {
+      "at": [10024.34, -4984.83],
       "reach": 1.8
      }
     },
@@ -4012,8 +4556,25 @@
       "model": "chopBlock",
       "at": [10008.11, -4986.13],
       "facing": 195
+     },
+     {
+      "id": "nurseryPots",
+      "model": "goodsCartPots",
+      "at": [10014.73, -4991.03],
+      "facing": 316
+     },
+     {
+      "id": "shelterFire",
+      "model": "campFire",
+      "at": [10019.02, -5008.06],
+      "facing": 316
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 36
    }
   },
   "upperleaf": {
@@ -4029,6 +4590,7 @@
    "near": "hallOfSharedBreath 562 m",
    "flags": [],
    "unity": [
+    "marks with no thing to be at, set by the script: beans, bridge2, bridge3, bridge5, bridge6, bridge8, clinic, end, kitchen, lettuce, mother, onions, potter, tree1, twins",
     "to be shown by Unity on what stands there: hangBasketBeans*3 hangBasketLettuce*3 hangBasketOnions*2 on basket0 to basket7 of upperTreeGarden; leafLiftStone against the cage",
     "up in the trees: `y` is the floor of each piece over the sea"
    ],
@@ -4440,6 +5002,48 @@
         "up": 9.9
        }
       ]
+     },
+     {
+      "id": "qing",
+      "name": "Gardener Bai Qing",
+      "look": "farmer",
+      "day": [
+       {
+        "hours": [5, 20],
+        "at": [8534.37, -5341.13],
+        "facing": 90,
+        "does": "stands",
+        "up": 9.9
+       }
+      ]
+     },
+     {
+      "id": "suyi",
+      "name": "Doctor Ling Suyi",
+      "look": "staffFemale",
+      "day": [
+       {
+        "hours": [8, 20],
+        "at": [8529.57, -5424.69],
+        "facing": 150,
+        "does": "stands",
+        "up": 17.5
+       }
+      ]
+     },
+     {
+      "id": "zhou",
+      "name": "Zhou of the string post",
+      "look": "youthFemale",
+      "day": [
+       {
+        "hours": [7, 18],
+        "at": [8531.77, -5428.89],
+        "facing": 270,
+        "does": "stands",
+        "up": 10.1
+       }
+      ]
      }
     ],
     "things": {
@@ -4458,6 +5062,21 @@
       "reach": 2.4,
       "at": [8529.16, -5344.0],
       "facing": 0,
+      "up": 25.5
+     },
+     "postString": {
+      "at": [8529.76, -5344.0],
+      "reach": 2.2,
+      "up": 25.5
+     },
+     "school": {
+      "at": [8533.92, -5341.91],
+      "reach": 2.2,
+      "up": 10.0
+     },
+     "moonLamps": {
+      "at": [8529.76, -5344.0],
+      "reach": 2.2,
       "up": 25.5
      }
     },
@@ -4535,6 +5154,88 @@
       "up": 25.5
      },
      "last": {
+      "reach": 2.4,
+      "at": [8529.16, -5344.0],
+      "leave": 6,
+      "facing": 222,
+      "up": 25.5
+     },
+     "tree1": {
+      "at": [8498.4, -5330.8],
+      "reach": 2.2,
+      "up": 12.3
+     },
+     "bridge2": {
+      "at": [8549.2, -5330.5],
+      "reach": 2.2,
+      "up": 7.8
+     },
+     "bridge3": {
+      "at": [8555.6, -5365.9],
+      "reach": 2.2,
+      "up": 11.6
+     },
+     "bridge5": {
+      "at": [8513.8, -5404.0],
+      "reach": 2.2,
+      "up": 10.8
+     },
+     "bridge6": {
+      "at": [8485.1, -5397.8],
+      "reach": 2.2,
+      "up": 18.9
+     },
+     "bridge8": {
+      "at": [8473.0, -5342.6],
+      "reach": 2.2,
+      "up": 9.1
+     },
+     "beans": {
+      "at": [8555.2, -5329.2],
+      "reach": 2.2,
+      "up": 7.5
+     },
+     "onions": {
+      "at": [8535.4, -5400.2],
+      "reach": 2.2,
+      "up": 9.0
+     },
+     "lettuce": {
+      "at": [8474.8, -5386.4],
+      "reach": 2.2,
+      "up": 24.1
+     },
+     "end": {
+      "at": [8486.0, -5327.3],
+      "reach": 2.2,
+      "up": 10.5
+     },
+     "clinic": {
+      "at": [8479.1, -5371.6],
+      "reach": 2.2,
+      "up": 11.3
+     },
+     "kitchen": {
+      "at": [8546.4, -5385.8],
+      "reach": 2.2,
+      "up": 9.5
+     },
+     "potter": {
+      "at": [8477.8, -5390.6],
+      "reach": 2.2,
+      "up": 23.3
+     },
+     "twins": {
+      "at": [8510.4, -5316.5],
+      "reach": 2.2,
+      "up": 12.6
+     },
+     "mother": {
+      "at": [8547.9, -5375.8],
+      "reach": 2.2,
+      "up": 10.0
+     },
+     "rises": {
       "reach": 2.4,
       "at": [8529.16, -5344.0],
       "leave": 6,
@@ -4868,6 +5569,11 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 724
    }
   },
   "cordsEnd": {
@@ -4884,7 +5590,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: tree (The red tree), skull (An extremely big skull), bench (The bench in the yard)",
-    "marks with no thing to be at, set by the script: bark, fern, mud, ridge, table"
+    "marks with no thing to be at, set by the script: bark, eji, fern, mud, needle, rang, ridge, table"
    ],
    "wrong": [],
    "entries": {
@@ -5212,6 +5918,14 @@
       "at": [8469.72, -3936.58],
       "reach": 2.2,
       "facing": 319
+     },
+     "vat": {
+      "at": [8467.73, -3942.28],
+      "reach": 2.2
+     },
+     "lowBough": {
+      "at": [8457.83, -3935.17],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -5233,6 +5947,18 @@
      },
      "table": {
       "at": [8446.85, -3931.2],
+      "reach": 1.8
+     },
+     "eji": {
+      "at": [8475.99, -3920.27],
+      "reach": 1.8
+     },
+     "rang": {
+      "at": [8462.45, -3946.12],
+      "reach": 1.8
+     },
+     "needle": {
+      "at": [8447.2, -3919.73],
       "reach": 1.8
      }
     },
@@ -5285,6 +6011,14 @@
     ],
     "changed": [
      {
+      "id": "pegBough",
+      "model": "hangLanternRed",
+      "up": 2.5,
+      "facing": 135,
+      "of": "hmWildsLongHouse",
+      "at": [8454.42, -3922.54]
+     },
+     {
       "id": "cordLow",
       "model": "redCordTied",
       "at": [8457.83, -3936.17],
@@ -5302,6 +6036,11 @@
     "out": {
      "strayed": [8485.96, -3937.89]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 119
    }
   },
   "galleryOfHands": {
@@ -5319,7 +6058,8 @@
    "unity": [
     "handOnWall has no spot of its name in its cavern: give it one",
     "grassOnWall has no spot of its name in its cavern: give it one",
-    "things with nothing at their spot to be seen: boulder (A boulder with a hand on it)"
+    "things with nothing at their spot to be seen: boulder (A boulder with a hand on it)",
+    "marks with no thing to be at, set by the script: crooked, eleventh, smudge, thumb"
    ],
    "wrong": [],
    "entries": {
@@ -5372,6 +6112,22 @@
      },
      "floor": {
       "inside": "galleryOfHands"
+     },
+     "eleven": {
+      "at": [9237.96, -5789.09],
+      "reach": 2.2
+     },
+     "bones": {
+      "inside": "galleryOfHands",
+      "by": "floor"
+     },
+     "low": {
+      "inside": "galleryOfHands",
+      "by": "fawn"
+     },
+     "secondHand": {
+      "inside": "galleryOfHands",
+      "by": "fawn"
      }
     },
     "marks": {
@@ -5383,6 +6139,22 @@
      },
      "room3": {
       "inside": "galleryOfHands"
+     },
+     "crooked": {
+      "at": [9230.05, -5790.22],
+      "reach": 1.8
+     },
+     "thumb": {
+      "at": [9236.19, -5778.38],
+      "reach": 1.8
+     },
+     "smudge": {
+      "at": [9248.14, -5787.19],
+      "reach": 1.8
+     },
+     "eleventh": {
+      "at": [9240.83, -5799.15],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -5396,8 +6168,19 @@
       "id": "grassOnWall",
       "model": "grassBunch",
       "inside": "galleryOfHands"
+     },
+     {
+      "id": "handsOnWall",
+      "model": "clayHands",
+      "inside": "galleryOfHands",
+      "by": "fawn"
      }
     ]
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: a hand print on a boulder by the trail",
+    "m": 11
    }
   },
   "swallowingGreen": {
@@ -5413,9 +6196,8 @@
    "near": "hallOfSharedBreath 489 m, shelter_southernWilds_2 232 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: pole (The first pole), space (A space between two poles), lost (What the Green gave back), clover (A firm place in the clover)",
-    "marks with no thing to be at, set by the script: far, gap1, gap2, gateAgain, step1, step2, step3, step4, step5",
+    "marks with no thing to be at, set by the script: bank, far, first, five, gap1, gap2, gateAgain, heron, late, lily, lou, needle, step1, step2, step3, step4, step5, three, tussock, two, wag",
     "its chief thing is a prop (greenFirstPole) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -5465,6 +6247,40 @@
        }
       ]
      }
+    ],
+    "roads": [
+     {
+      "id": "swallowingGreenLane",
+      "name": "the lane to The Swallowing Green",
+      "kind": "lane",
+      "points": [
+       [8218.0, -5998.0],
+       [8258.0, -5998.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "swallowingGreenLane1",
+      "name": "the lane to The Swallowing Green",
+      "kind": "lane",
+      "points": [
+       [8034.0, -6006.0],
+       [8202.0, -6006.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "walks": [
+     {
+      "id": "swallowingGreenWay1",
+      "name": "the boardwalk",
+      "points": [
+       [8202.0, -6006.0],
+       [8218.0, -5998.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
+     }
     ]
    },
    "run": {
@@ -5489,6 +6305,14 @@
       "at": [8268.73, -5985.23],
       "reach": 2.2,
       "facing": 56
+     },
+     "rail": {
+      "at": [8271.67, -5985.95],
+      "reach": 2.2
+     },
+     "under": {
+      "at": [8269.55, -5978.89],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -5531,6 +6355,60 @@
      "gap2": {
       "at": [8226.8, -5943.6],
       "reach": 2.2
+     },
+     "first": {
+      "at": [8242.3, -6035.2],
+      "reach": 2.2
+     },
+     "two": {
+      "at": [8217.4, -6001.8],
+      "reach": 2.2
+     },
+     "three": {
+      "at": [8213.2, -5970.9],
+      "reach": 2.2
+     },
+     "five": {
+      "at": [8236.8, -5941.7],
+      "reach": 2.2
+     },
+     "wag": {
+      "at": [8265.3, -5923.4],
+      "reach": 2.2
+     },
+     "tussock": {
+      "at": [8301.7, -5930.8],
+      "reach": 2.2
+     },
+     "still": {
+      "at": [8301.7, -5930.8],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 210
+     },
+     "heron": {
+      "at": [8330.8, -5995.1],
+      "reach": 2.2
+     },
+     "lily": {
+      "at": [8312.4, -6024.3],
+      "reach": 2.2
+     },
+     "late": {
+      "at": [8278.7, -6042.6],
+      "reach": 2.2
+     },
+     "bank": {
+      "at": [8242.3, -6029.2],
+      "reach": 2.2
+     },
+     "needle": {
+      "at": [8243.1, -6000.9],
+      "reach": 2.2
+     },
+     "lou": {
+      "at": [8300.9, -5965.1],
+      "reach": 2.2
      }
     },
     "crowd": [],
@@ -5542,6 +6420,13 @@
       "facing": 345
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open and dangerous",
+    "dry": 208,
+    "boards": 18,
+    "m": 227
    }
   },
   "honeyglassBank": {
@@ -5557,7 +6442,8 @@
    "near": "honeyHunters 307 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: bank (The cut in the bank), tin (The good tin)"
+    "things with nothing at their spot to be seen: bank (The cut in the bank), tin (The good tin)",
+    "marks with no thing to be at, set by the script: light, sage, stone, water"
    ],
    "wrong": [],
    "entries": {
@@ -5643,6 +6529,19 @@
         "does": "walks"
        }
       ]
+     },
+     {
+      "id": "aju",
+      "name": "Second Uncle Aju",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [8, 18],
+        "at": [8925.35, -4230.55],
+        "facing": 45,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -5653,9 +6552,30 @@
      "tin": {
       "at": [8930.87, -4236.42],
       "reach": 2.2
+     },
+     "warmOne": {
+      "at": [8930.87, -4235.42],
+      "reach": 2.2
      }
     },
-    "marks": {},
+    "marks": {
+     "light": {
+      "at": [8926.2, -4232.34],
+      "reach": 1.8
+     },
+     "water": {
+      "at": [8937.47, -4235.22],
+      "reach": 1.8
+     },
+     "stone": {
+      "at": [8929.34, -4243.54],
+      "reach": 1.8
+     },
+     "sage": {
+      "at": [8932.48, -4242.46],
+      "reach": 1.8
+     }
+    },
     "crowd": [
      {
       "look": "childBoy",
@@ -5681,6 +6601,11 @@
       "does": "stands"
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 18
    }
   },
   "walkingGrove": {
@@ -5698,9 +6623,8 @@
     "steep: the ground falls 6 m under the walk tree a, so it is cut deep into the hill"
    ],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: grove (A small wood), patch (A patch of black earth)",
-    "marks with no thing to be at, set by the script: empty, found, lie, tree"
+    "marks with no thing to be at, set by the script: carry, clover, daisy, dig, empty, found, lie, soft, thistle, tree"
    ],
    "wrong": [],
    "entries": {
@@ -5907,6 +6831,32 @@
       "exact": true,
       "facing": 251.5
      }
+    ],
+    "roads": [
+     {
+      "id": "walkingGroveLane",
+      "name": "the lane to The Walking Grove",
+      "kind": "lane",
+      "points": [
+       [8070.0, -6438.0],
+       [8066.0, -6434.0],
+       [8046.0, -6434.0],
+       [8042.0, -6430.0],
+       [8030.0, -6430.0],
+       [8026.0, -6426.0],
+       [7934.0, -6426.0],
+       [7930.0, -6430.0],
+       [7882.0, -6430.0],
+       [7878.0, -6434.0],
+       [7722.0, -6434.0],
+       [7682.0, -6474.0],
+       [7678.0, -6474.0],
+       [7674.0, -6478.0],
+       [7662.0, -6478.0],
+       [7658.0, -6482.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
     ]
    },
    "run": {
@@ -5927,6 +6877,10 @@
      },
      "patch": {
       "at": [7580.66, -6555.6],
+      "reach": 2.2
+     },
+     "fifteen": {
+      "at": [7583.27, -6560.6],
       "reach": 2.2
      }
     },
@@ -5960,6 +6914,38 @@
       "reach": 4,
       "wait": 5,
       "facing": 108
+     },
+     "thistle": {
+      "at": [7576.97, -6569.33],
+      "reach": 1.8
+     },
+     "clover": {
+      "at": [7569.42, -6558.22],
+      "reach": 1.8
+     },
+     "daisy": {
+      "at": [7580.53, -6550.67],
+      "reach": 1.8
+     },
+     "soft": {
+      "at": [7588.58, -6561.78],
+      "reach": 1.8
+     },
+     "dig": {
+      "at": [7581.43, -6553.54],
+      "reach": 1.8
+     },
+     "carry": {
+      "at": [7585.17, -6564.31],
+      "reach": 1.8
+     },
+     "grove": {
+      "at": [7583.27, -6561.6],
+      "reach": 2.2
+     },
+     "middle": {
+      "at": [7578.75, -6560.0],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -5969,8 +6955,20 @@
       "model": "walkRibbon",
       "at": [7584.17, -6552.5],
       "facing": 184
+     },
+     {
+      "id": "littleTree",
+      "kind": "light",
+      "up": 1.4,
+      "at": [7583.27, -6560.6]
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open; its place changes",
+    "dry": 440,
+    "m": 440
    }
   },
   "barrowOfTheWoodsBride": {
@@ -5987,6 +6985,7 @@
    "flags": [],
    "unity": [
     "innerDoorOpen has no spot of its name in its cavern: give it one",
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: beech, border, cloth, moss, old, path",
     "marks with no thing to be at, set by the script: gold, green, red, white"
    ],
    "wrong": [],
@@ -6032,6 +7031,18 @@
      },
      "cups": {
       "inside": "barrowOfTheWoodsBride"
+     },
+     "leaves": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "window"
+     },
+     "larder": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "cups"
+     },
+     "paperChair": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "shoes"
      }
     },
     "marks": {
@@ -6062,6 +7073,33 @@
      },
      "learn": {
       "inside": "barrowOfTheWoodsBride"
+     },
+     "border": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "cups"
+     },
+     "cups": {
+      "inside": "barrowOfTheWoodsBride"
+     },
+     "path": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "cups"
+     },
+     "old": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "leaves"
+     },
+     "beech": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "leaves"
+     },
+     "moss": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "leaves"
+     },
+     "cloth": {
+      "inside": "barrowOfTheWoodsBride",
+      "by": "leaves"
      }
     },
     "crowd": [],
@@ -6070,12 +7108,23 @@
       "id": "innerDoorOpen",
       "model": "brideRootDoor",
       "inside": "barrowOfTheWoodsBride"
+     },
+     {
+      "id": "paperChairLeft",
+      "model": "emptyChair",
+      "inside": "barrowOfTheWoodsBride",
+      "by": "paperChair"
      }
     ],
     "down": {
      "at": [9986.64, -5494.11],
      "facing": 225
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "gated: four threads from four places in the land",
+    "m": 557
    }
   },
   "honeyHunters": {
@@ -6092,7 +7141,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: edge (The edge of the gorge), groove (A groove in the rock)",
-    "marks with no thing to be at, set by the script: brace, cut, over, smoke, thank, tree, up"
+    "marks with no thing to be at, set by the script: brace, comb1, comb2, comb3, comb4, comb5, cut, kitchen, ledge, over, smoke, swing, thank, tree, up"
    ],
    "wrong": [],
    "entries": {
@@ -6167,6 +7216,10 @@
      "groove": {
       "at": [8720.83, -4449.43],
       "reach": 2.2
+     },
+     "share": {
+      "at": [8720.83, -4448.43],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -6221,6 +7274,42 @@
       "reach": 1.8,
       "leave": 6,
       "facing": 273
+     },
+     "edge": {
+      "at": [8723.65, -4457.91],
+      "reach": 2.2
+     },
+     "comb1": {
+      "at": [8722.8, -4461.0],
+      "reach": 1.8
+     },
+     "comb2": {
+      "at": [8718.66, -4456.0],
+      "reach": 1.8
+     },
+     "swing": {
+      "at": [8717.04, -4451.77],
+      "reach": 1.8
+     },
+     "comb3": {
+      "at": [8719.2, -4449.6],
+      "reach": 1.8
+     },
+     "comb4": {
+      "at": [8724.87, -4446.93],
+      "reach": 1.8
+     },
+     "comb5": {
+      "at": [8728.51, -4447.84],
+      "reach": 1.8
+     },
+     "ledge": {
+      "at": [8729.73, -4452.75],
+      "reach": 1.8
+     },
+     "kitchen": {
+      "at": [8731.57, -4450.2],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -6242,6 +7331,11 @@
     "out": {
      "lost": [8723.86, -4456.09]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open: dry mornings, along the gorge",
+    "m": 322
    }
   },
   "oysterRacks": {
@@ -6250,18 +7344,18 @@
    "shape": "yard",
    "at": [8540, -3422],
    "reach": 82,
-   "needsReach": 82,
+   "needsReach": 83,
    "slope": 0.04,
    "falls": 5.4,
    "wayIn": 181,
    "near": "cordsEnd 513 m, spot_southernWilds_2 106 m",
    "flags": [
     "steep: the ground falls 5 m under the long house, so it is cut deep into the hill",
-    "no water near enough for fishPens, so it lies ashore: the nearest is 4 m off, bearing 0"
+    "reach must be 83 (it is 82)"
    ],
    "unity": [
     "things with nothing at their spot to be seen: racks (Sixty racks in brown water), drawer (The bandage drawer), landing (The end of the landing)",
-    "marks with no thing to be at, set by the script: open, oyster1, oyster2, oyster3, oyster4, oyster5, oyster6, oyster7, oyster8, rack",
+    "marks with no thing to be at, set by the script: channel, ladder, open, oyster1, oyster2, oyster3, oyster4, oyster5, oyster6, oyster7, oyster8, plank, quan, rack, rack14, rack22, rack27, rack3, rack30, rack9",
     "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
@@ -6358,19 +7452,6 @@
       "on": "level",
       "exact": true,
       "facing": 103.7
-     },
-     {
-      "id": "oysterRacks4",
-      "name": "the fish pens",
-      "of": "oysterRacks",
-      "model": "fishPens",
-      "size": [15.0, 19.0, 1.3],
-      "near": [8510.64, -3394.35],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 342.9
      }
     ],
     "posts": [
@@ -6396,36 +7477,41 @@
      },
      {
       "model": "fishPens",
-      "at": [8609.96, -3430.6],
-      "facing": 350.0
+      "at": [8558.0, -3380.0],
+      "facing": 70
+     },
+     {
+      "model": "fishPens",
+      "at": [8611.69, -3427.29],
+      "facing": 268.2
      },
      {
       "model": "landingStage",
-      "at": [8526.54, -3417.0],
+      "at": [8527.29, -3416.1],
       "facing": 112.8,
       "prop": true
      },
      {
       "model": "oysterRack",
-      "at": [8577.2, -3413.05],
+      "at": [8580.7, -3412.58],
       "facing": 202.8,
       "prop": true
      },
      {
       "model": "oysterRack",
-      "at": [8536.0, -3408.35],
+      "at": [8537.77, -3407.86],
       "facing": 202.8,
       "prop": true
      },
      {
       "model": "oysterRack",
-      "at": [8582.64, -3410.94],
+      "at": [8584.41, -3410.46],
       "facing": 202.8,
       "prop": true
      },
      {
       "model": "oysterRack",
-      "at": [8528.96, -3370.64],
+      "at": [8534.87, -3415.68],
       "facing": 202.8,
       "prop": true
      }
@@ -6435,15 +7521,8 @@
       "id": "oysterRacksWalk1",
       "name": "the boardwalk",
       "points": [
-       [8560.0, -3415.0],
-       [8565.0, -3415.0],
-       [8573.0, -3407.0],
-       [8584.0, -3407.0],
-       [8588.0, -3411.0],
-       [8585.0, -3415.0],
-       [8582.0, -3415.0],
-       [8580.0, -3417.0],
-       [8576.5, -3414.7]
+       [8533.0, -3409.0],
+       [8537.1, -3409.5]
       ],
       "deck": 1.0,
       "of": "oysterRacks"
@@ -6452,21 +7531,12 @@
       "id": "oysterRacksWalk2",
       "name": "the boardwalk",
       "points": [
-       [8582.0, -3415.0],
-       [8581.9, -3412.6]
-      ],
-      "deck": 1.0,
-      "of": "oysterRacks"
-     },
-     {
-      "id": "oysterRacksWalk3",
-      "name": "the boardwalk",
-      "points": [
-       [8520.0, -3390.0],
-       [8520.0, -3378.0],
-       [8522.0, -3376.0],
-       [8524.0, -3376.0],
-       [8528.3, -3372.3]
+       [8560.0, -3415.0],
+       [8565.0, -3415.0],
+       [8570.0, -3410.0],
+       [8572.0, -3410.0],
+       [8577.0, -3415.0],
+       [8580.0, -3414.2]
       ],
       "deck": 1.0,
       "of": "oysterRacks"
@@ -6476,8 +7546,8 @@
      {
       "id": "oysterRacksLanding",
       "name": "The Oyster Racks",
-      "at": [8528.31, -3418.77],
-      "facing": 315
+      "at": [8527.29, -3418.6],
+      "facing": 0
      }
     ]
    },
@@ -6522,7 +7592,7 @@
         "hours": [6, 20],
         "walk": [
          [8534.07, -3404.85],
-         [8525.07, -3412.85],
+         [8524.07, -3422.35],
          [8526.57, -3426.85],
          [8529.57, -3429.85],
          [8532.07, -3430.35],
@@ -6534,7 +7604,7 @@
          [8532.07, -3430.35],
          [8529.57, -3429.85],
          [8526.57, -3426.85],
-         [8525.07, -3412.85]
+         [8524.07, -3422.35]
         ],
         "does": "walks"
        },
@@ -6585,47 +7655,95 @@
       "at": [8544.52, -3426.41],
       "reach": 2.2,
       "facing": 23
+     },
+     "stake": {
+      "at": [8544.52, -3425.41],
+      "reach": 2.2
      }
     },
     "marks": {
      "oyster1": {
-      "at": [8542.48, -3403.39],
+      "at": [8540.44, -3404.06],
       "reach": 1.8
      },
      "oyster2": {
-      "at": [8558.01, -3415.37],
+      "at": [8557.41, -3415.6],
       "reach": 1.8
      },
      "oyster3": {
-      "at": [8559.82, -3428.06],
+      "at": [8559.35, -3427.94],
       "reach": 1.8
      },
      "oyster4": {
-      "at": [8552.56, -3431.09],
+      "at": [8552.32, -3431.28],
       "reach": 1.8
      },
      "oyster5": {
-      "at": [8543.38, -3433.17],
+      "at": [8543.02, -3433.2],
       "reach": 1.8
      },
      "oyster6": {
-      "at": [8535.91, -3428.14],
+      "at": [8536.59, -3427.99],
       "reach": 1.8
      },
      "oyster7": {
-      "at": [8534.03, -3419.66],
+      "at": [8534.22, -3419.75],
       "reach": 1.8
      },
      "oyster8": {
-      "at": [8533.16, -3409.29],
+      "at": [8537.45, -3410.14],
       "reach": 1.8
      },
      "rack": {
-      "at": [8527.88, -3422.51],
+      "at": [8561.48, -3414.79],
       "reach": 1.8
      },
      "open": {
-      "at": [8545.9, -3437.66],
+      "at": [8543.25, -3401.73],
+      "reach": 1.8
+     },
+     "ladder": {
+      "at": [8521.75, -3423.29],
+      "reach": 1.8
+     },
+     "rack3": {
+      "at": [8525.32, -3407.61],
+      "reach": 1.8
+     },
+     "rack9": {
+      "at": [8538.13, -3396.39],
+      "reach": 1.8
+     },
+     "rack14": {
+      "at": [8544.21, -3398.06],
+      "reach": 1.8
+     },
+     "channel": {
+      "at": [8567.89, -3410.23],
+      "reach": 1.8
+     },
+     "rack22": {
+      "at": [8572.2, -3431.79],
+      "reach": 1.8
+     },
+     "rack27": {
+      "at": [8559.28, -3439.09],
+      "reach": 1.8
+     },
+     "rack30": {
+      "at": [8543.91, -3443.83],
+      "reach": 1.8
+     },
+     "plank": {
+      "at": [8529.09, -3437.59],
+      "reach": 1.8
+     },
+     "landing": {
+      "at": [8544.52, -3426.41],
+      "reach": 2.2
+     },
+     "quan": {
+      "at": [8540.82, -3399.4],
       "reach": 1.8
      }
     },
@@ -6633,8 +7751,8 @@
      {
       "look": "townswoman",
       "hours": [5.5, 17.5],
-      "at": [8576.57, -3408.07],
-      "facing": 173,
+      "at": [8580.06, -3414.1],
+      "facing": 23,
       "does": "works"
      },
      {
@@ -6642,7 +7760,7 @@
       "hours": [6.0, 18.3],
       "walk": [
        [8534.07, -3404.85],
-       [8525.07, -3412.85],
+       [8524.07, -3422.35],
        [8526.57, -3426.85],
        [8529.57, -3429.85],
        [8532.07, -3430.35],
@@ -6654,11 +7772,16 @@
        [8532.07, -3430.35],
        [8529.57, -3429.85],
        [8526.57, -3426.85],
-       [8525.07, -3412.85]
+       [8524.07, -3422.35]
       ],
       "does": "walks"
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 540
    }
   },
   "townRedcordWatch": {
@@ -6674,7 +7797,7 @@
    "near": "honeyHunters 556 m, hmWildsHouseD 10 m",
    "flags": [],
    "unity": [
-    "marks with no thing to be at, set by the script: gone, heap, kitchen, other, post",
+    "marks with no thing to be at, set by the script: gone, heap, kitchen, other, post, post11, post3, post6, post9",
     "its chief thing is a prop (cordSpool) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -6737,6 +7860,19 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "gu",
+      "name": "Forest guide Gu Yunxi",
+      "look": "drillFemale",
+      "day": [
+       {
+        "hours": [5, 19],
+        "at": [9053.45, -4901.49],
+        "facing": 90,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -6744,6 +7880,10 @@
       "at": [9051.95, -4901.49],
       "reach": 2.2,
       "on": "cordSpool#1"
+     },
+     "signs": {
+      "at": [9052.66, -4902.2],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -6768,9 +7908,33 @@
      "kitchen": {
       "at": [9110.72, -4931.81],
       "reach": 1.8
+     },
+     "post3": {
+      "at": [9133.19, -4938.7],
+      "reach": 1.8
+     },
+     "post6": {
+      "at": [9017.43, -4987.47],
+      "reach": 1.8
+     },
+     "post9": {
+      "at": [8968.66, -4871.71],
+      "reach": 1.8
+     },
+     "post11": {
+      "at": [9084.42, -4822.93],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "out": {
+     "strayed": [9133.19, -4938.7]
+    }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 15
    }
   },
   "townCordhaven": {
@@ -6787,7 +7951,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: quay (A quay in the grass)",
-    "marks with no thing to be at, set by the script: ashore, berth, buoy, cart, meadow"
+    "marks with no thing to be at, set by the script: ashore, berth, buoy, cart, castOff, cove, cow, fast, load, meadow, point, poles, pumpkin, swell"
    ],
    "wrong": [],
    "entries": {},
@@ -6814,11 +7978,28 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "baker",
+      "name": "Captain Dough",
+      "look": "host",
+      "day": [
+       {
+        "hours": [5, 20],
+        "at": [10561.76, -4821.02],
+        "facing": 45,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "quay": {
       "at": [10560.7, -4822.08],
+      "reach": 2.2
+     },
+     "roadstead": {
+      "at": [10560.7, -4821.08],
       "reach": 2.2
      }
     },
@@ -6842,9 +8023,59 @@
      "ashore": {
       "at": [10568.92, -4804.68],
       "reach": 1.8
+     },
+     "castOff": {
+      "at": [10528.87, -4833.92],
+      "reach": 1.8
+     },
+     "point": {
+      "at": [10549.01, -4808.98],
+      "reach": 1.8
+     },
+     "swell": {
+      "at": [10579.83, -4806.66],
+      "reach": 1.8
+     },
+     "pumpkin": {
+      "at": [10603.26, -4826.8],
+      "reach": 1.8
+     },
+     "poles": {
+      "at": [10601.79, -4856.38],
+      "reach": 1.8
+     },
+     "cow": {
+      "at": [10581.79, -4874.5],
+      "reach": 1.8
+     },
+     "fast": {
+      "at": [10531.2, -4863.23],
+      "reach": 1.8
+     },
+     "load": {
+      "at": [10545.53, -4865.37],
+      "reach": 1.8
+     },
+     "cove": {
+      "at": [10588.93, -4824.66],
+      "reach": 1.8
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "fleet",
+      "model": "goodsCartSacks",
+      "at": [10557.55, -4819.32],
+      "facing": 131
+     },
+     {
+      "id": "keelLaid",
+      "kind": "small",
+      "up": 1.4,
+      "at": [10560.7, -4822.08]
+     }
+    ],
     "events": {
      "harbourDay": {
       "changed": [
@@ -6884,6 +8115,11 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 16
    }
   },
   "townReedmere": {
@@ -6900,7 +8136,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: mere (The mere)",
-    "marks with no thing to be at, set by the script: post, reeds1, reeds2, reeds3"
+    "marks with no thing to be at, set by the script: bowl, post, reeds1, reeds2, reeds3"
    ],
    "wrong": [],
    "entries": {},
@@ -6927,11 +8163,28 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "sangwife",
+      "name": "Mrs Sang",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [8183.44, -6441.73],
+        "facing": 315,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "mere": {
       "at": [8203.12, -6448.85],
+      "reach": 2.2
+     },
+     "plots": {
+      "at": [8203.12, -6447.85],
       "reach": 2.2
      }
     },
@@ -6953,9 +8206,36 @@
       "reach": 1.8,
       "leave": 12,
       "facing": 231
+     },
+     "bowl": {
+      "at": [8235.24, -6485.39],
+      "reach": 1.8
+     },
+     "hush": {
+      "at": [8235.24, -6485.39],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 274
+     },
+     "taken": {
+      "at": [8235.24, -6485.39],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 274
+     },
+     "far": {
+      "at": [8235.24, -6485.39],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 274
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 38
    }
   }
  }

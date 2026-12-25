@@ -16,8 +16,9 @@
    "near": "willowStaffHall 553 m, farmHouseA 47 m",
    "flags": [],
    "unity": [
+    "second layer: riverLamps wants the piece paperLampRow, which the kit has not got",
     "things with nothing at their spot to be seen: shelf (The shelf by the gate), desk (The writing desk)",
-    "marks with no thing to be at, set by the script: fisher, grandmother, ladle, lastDoor, letter, rang, redDoor, shoe, smallDoor, steps, twinDoor, wife",
+    "marks with no thing to be at, set by the script: candle, fisher, fold, grandmother, ladle, lastDoor, letGo, letter, paste, rang, redDoor, shoe, smallDoor, steps, stones, twinDoor, wife",
     "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
@@ -406,6 +407,24 @@
         "does": "sleeps"
        }
       ]
+     },
+     {
+      "id": "claimant",
+      "name": "Somebody who has lost something",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [7, 18],
+        "at": [-405.45, -1077.53],
+        "facing": 90,
+        "does": "stands"
+       },
+       {
+        "hours": [18, 7],
+        "room": "house7",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -430,6 +449,14 @@
       "reach": 1.8,
       "at": [-419.0, -1086.5],
       "facing": 321
+     },
+     "lampBench": {
+      "at": [-410.0, -1082.5],
+      "reach": 2.2
+     },
+     "lastLamp": {
+      "at": [-410.71, -1084.21],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -527,6 +554,26 @@
      "rang": {
       "at": [-425.64, -1103.47],
       "reach": 1.8
+     },
+     "fold": {
+      "at": [-414.26, -1082.54],
+      "reach": 1.8
+     },
+     "paste": {
+      "at": [-383.58, -1076.27],
+      "reach": 1.8
+     },
+     "candle": {
+      "at": [-408.89, -1111.64],
+      "reach": 1.8
+     },
+     "stones": {
+      "at": [-389.69, -1068.17],
+      "reach": 1.8
+     },
+     "letGo": {
+      "at": [-422.81, -1104.83],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -565,6 +612,13 @@
       "model": "oddShoeShelf",
       "at": [-387.49, -1089.38],
       "facing": 219
+     },
+     {
+      "id": "riverLamps",
+      "kind": "light",
+      "up": 1.4,
+      "wants": "paperLampRow",
+      "at": [-410.0, -1083.5]
      }
     ],
     "events": {
@@ -624,6 +678,11 @@
       }
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 36
    }
   },
   "twoLanternCrossing": {
@@ -639,9 +698,8 @@
    "near": "gooseDroverAtNight 519 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: rope (The ferry rope)",
-    "marks with no thing to be at, set by the script: heard, push, wall"
+    "marks with no thing to be at, set by the script: eddy, heard, push, wall"
    ],
    "wrong": [],
    "entries": {
@@ -805,6 +863,47 @@
       "name": "The Two Lantern Crossing",
       "at": [-2619.09, 157.74],
       "facing": 90
+     }
+    ],
+    "roads": [
+     {
+      "id": "twoLanternCrossingLane",
+      "name": "the lane to The Two Lantern Crossing",
+      "kind": "lane",
+      "points": [
+       [-2610.0, 166.0],
+       [-2618.0, 166.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "twoLanternCrossingLane1",
+      "name": "the lane to The Two Lantern Crossing",
+      "kind": "lane",
+      "points": [
+       [-2186.0, 182.0],
+       [-2530.0, 182.0],
+       [-2570.0, 142.0],
+       [-2574.0, 142.0],
+       [-2582.0, 134.0],
+       [-2586.0, 134.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "walks": [
+     {
+      "id": "twoLanternCrossingWay1",
+      "name": "the boardwalk",
+      "points": [
+       [-2586.0, 134.0],
+       [-2590.0, 134.0],
+       [-2598.0, 142.0],
+       [-2598.0, 154.0],
+       [-2610.0, 166.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
      }
     ]
    },
@@ -1024,6 +1123,10 @@
       "at": [-2617.28, 183.0],
       "reach": 4,
       "find": "the water’s edge"
+     },
+     "eddy": {
+      "at": [-2674.66, 219.17],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -1052,8 +1155,21 @@
       "model": "ropeLength",
       "at": [-2648.97, 184.4],
       "facing": 49
+     },
+     {
+      "id": "bothLanterns",
+      "model": "crossingLanternLit",
+      "at": [-2660.38, 191.09],
+      "facing": 49
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "dry": 428,
+    "boards": 44,
+    "m": 472
    }
   },
   "heronwatch": {
@@ -1069,9 +1185,10 @@
    "near": "camphorThatRemembers 414 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "second layer: no room near slipway for feastBoats (paddleBoatRed)",
+    "second layer: no room near boatDress for feastSkiff (paddleBoatGreen)",
     "things with nothing at their spot to be seen: slipway (The slipway), reeds (The reed beds), jetty (The end of the long jetty)",
-    "marks with no thing to be at, set by the script: aboard, bellPost, drownedRoad, emptyBoat, garden, ladder, launch, net1, net2, net3, plank1, plank2, plank3, plank4, reedIsland, rib1, rib2, rib3, rib4, seam1, seam2, seam3, seam4, seam5, seam6, sixthRoof, square, stillCircle, tear1, tear2, tear3, tear4, tear5, wall",
+    "marks with no thing to be at, set by the script: aboard, bellPost, cloth, dish, drownedRoad, emptyBoat, eyes, face, garden, ladder, launch, leaves, mark1, mark2, mark3, mark4, mark5, mark6, mark7, net1, net2, net3, plank1, plank2, plank3, plank4, reedIsland, rib1, rib2, rib3, rib4, seam1, seam2, seam3, seam4, seam5, seam6, sixthRoof, square, stillCircle, tear1, tear2, tear3, tear4, tear5, wall",
     "to be shown by Unity on what stands there: lakeBoatSail, lakeBoatTank, lakeBoatLantern and lakeBoatOars on lakeBoat; lakeBellPost at the end of the long jetty",
     "props over the water are given as posts, which only buildings have been"
    ],
@@ -1738,6 +1855,19 @@
       "at": [-3454.49, -156.23],
       "facing": 180
      }
+    ],
+    "roads": [
+     {
+      "id": "heronwatchLane",
+      "name": "the lane to Heronwatch",
+      "kind": "lane",
+      "points": [
+       [-2930.0, -30.0],
+       [-3362.0, -30.0],
+       [-3406.0, -74.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
     ]
    },
    "run": {
@@ -1935,6 +2065,24 @@
         "does": "sleeps"
        }
       ]
+     },
+     {
+      "id": "smoker",
+      "name": "Smoke Aunt Mei",
+      "look": "washerwoman",
+      "day": [
+       {
+        "hours": [7, 20],
+        "at": [-3431.38, -144.13],
+        "facing": 180,
+        "does": "stands"
+       },
+       {
+        "hours": [20, 7],
+        "room": "house8",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -1960,6 +2108,22 @@
       "at": [-3460.71, -153.53],
       "reach": 2.2,
       "on": "netRack#1"
+     },
+     "workJetty": {
+      "at": [-3469.53, -144.31],
+      "reach": 2.2
+     },
+     "farReeds": {
+      "at": [-3473.67, -137.79],
+      "reach": 2.2
+     },
+     "boatDress": {
+      "at": [-3468.47, -144.37],
+      "reach": 2.2
+     },
+     "underRice": {
+      "at": [-3470.65, -145.04],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2136,6 +2300,54 @@
      },
      "launch": {
       "at": [-3449.84, -166.19],
+      "reach": 1.8
+     },
+     "mark1": {
+      "at": [-3514.03, -142.9],
+      "reach": 1.8
+     },
+     "mark2": {
+      "at": [-3511.27, -118.38],
+      "reach": 1.8
+     },
+     "mark3": {
+      "at": [-3486.0, -98.53],
+      "reach": 1.8
+     },
+     "mark4": {
+      "at": [-3450.07, -102.75],
+      "reach": 1.8
+     },
+     "mark5": {
+      "at": [-3430.14, -130.16],
+      "reach": 1.8
+     },
+     "mark6": {
+      "at": [-3431.32, -164.15],
+      "reach": 1.8
+     },
+     "mark7": {
+      "at": [-3471.81, -166.17],
+      "reach": 1.8
+     },
+     "face": {
+      "at": [-3476.53, -174.65],
+      "reach": 1.8
+     },
+     "cloth": {
+      "at": [-3507.18, -109.23],
+      "reach": 1.8
+     },
+     "leaves": {
+      "at": [-3440.23, -109.82],
+      "reach": 1.8
+     },
+     "eyes": {
+      "at": [-3432.91, -175.52],
+      "reach": 1.8
+     },
+     "dish": {
+      "at": [-3504.01, -146.42],
       "reach": 1.8
      }
     },
@@ -2330,6 +2542,30 @@
       "at": [-3453.6, -167.49],
       "facing": 300,
       "on": "water"
+     },
+     {
+      "id": "feastBanners",
+      "model": "bannerRed",
+      "at": [-3470.88, -146.97],
+      "facing": 14
+     },
+     {
+      "id": "feastLamps",
+      "model": "postLanternRed",
+      "at": [-3433.01, -145.23],
+      "facing": 104
+     },
+     {
+      "id": "feastBoats",
+      "model": "paddleBoatRed",
+      "facing": 351,
+      "at": [-3469.53, -143.31]
+     },
+     {
+      "id": "feastSkiff",
+      "model": "paddleBoatGreen",
+      "facing": 351,
+      "at": [-3468.47, -144.37]
      }
     ],
     "events": {
@@ -2357,6 +2593,13 @@
       }
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open, by a new shore road from Dyke End or by boat",
+    "meets": "camphorThatRemembers",
+    "dry": 494,
+    "m": 494
    }
   },
   "shrineOfTheWhisker": {
@@ -2374,7 +2617,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: case (The whisker in its case), steps (The steps into the lake), point (The end of the point), groove (Something under the point)",
-    "marks with no thing to be at, set by the script: beacon, coldBay, drawing, feather, float, oil, reed, sit, smell, stoneHead, string",
+    "marks with no thing to be at, set by the script: beacon, coldBay, crossing, drawing, feather, float, oil, reed, sit, smell, stoneHead, string",
     "to be shown by Unity on what stands there: whiskerGlass over whiskerCase, once there is clear glass"
    ],
    "wrong": [],
@@ -2440,6 +2683,14 @@
       "on": "level",
       "exact": true,
       "facing": 318.6
+     }
+    ],
+    "landings": [
+     {
+      "id": "shrineOfTheWhiskerLanding",
+      "name": "Shrine of the Whisker",
+      "at": [-4074.27, -34.73],
+      "facing": 180
      }
     ]
    },
@@ -2580,9 +2831,25 @@
       "reach": 1.8,
       "leave": 6,
       "facing": 164
+     },
+     "heronwatch": {
+      "at": [-3474.0, -143.0],
+      "reach": 8
+     },
+     "crossing": {
+      "at": [-4075.45, -20.86],
+      "reach": 1.8
+     },
+     "reedLanding": {
+      "at": [-2690.0, -1374.5],
+      "reach": 8
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "by boat; on foot along the shore only when the lake is low"
    }
   },
   "roofsBelow": {
@@ -2598,6 +2865,7 @@
    "near": "heronwatch 757 m",
    "flags": [],
    "unity": [
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: farHouse, square",
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "water on every side, further than a boardwalk goes"
    ],
@@ -2686,6 +2954,10 @@
      },
      "breathingWall": {
       "inside": "roofsBelow"
+     },
+     "table": {
+      "inside": "roofsBelow",
+      "by": "dryRoom"
      }
     },
     "marks": {
@@ -2813,9 +3085,25 @@
      },
      "lowerDoor": {
       "inside": "roofsBelow"
+     },
+     "square": {
+      "inside": "roofsBelow",
+      "by": "waterStair"
+     },
+     "farHouse": {
+      "inside": "roofsBelow",
+      "by": "waterStair"
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "guideRope",
+      "model": "guideRopePost",
+      "inside": "roofsBelow",
+      "by": "waterStair"
+     }
+    ],
     "down": {
      "at": [-3089.88, -489.88],
      "facing": 225
@@ -2825,6 +3113,10 @@
      "facing": 95,
      "up": 9.0
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "roofs in the lake, seen from the pagoda on a clear day"
    }
   },
   "ninePaddleLanding": {
@@ -2840,7 +3132,7 @@
    "near": "whistlingCanes 550 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "second layer: no room near raceBoard for raceCrowdStand (raceStand)",
     "things with nothing at their spot to be seen: scales (The great scales), raceBoard (The race board), office (The harbour office)",
     "marks with no thing to be at, set by the script: called, crate1, crate2, crate3, crate4, crate5, crate6, list, post, quay, signed, tags, thornapple"
    ],
@@ -3308,6 +3600,61 @@
       "at": [-3644.59, -2162.62],
       "facing": 0
      }
+    ],
+    "roads": [
+     {
+      "id": "ninePaddleLandingLane",
+      "name": "the lane to Nine Paddle Landing",
+      "kind": "lane",
+      "points": [
+       [-2774.0, -1445.0],
+       [-2782.0, -1454.0],
+       [-2782.0, -1466.0],
+       [-2786.0, -1470.0],
+       [-2786.0, -1494.0],
+       [-2878.0, -1586.0],
+       [-2878.0, -1594.0],
+       [-2886.0, -1602.0],
+       [-2886.0, -1610.0],
+       [-2902.0, -1630.0],
+       [-2902.0, -1634.0],
+       [-2918.0, -1650.0],
+       [-2918.0, -1658.0],
+       [-2938.0, -1678.0],
+       [-2942.0, -1678.0],
+       [-3086.0, -1822.0],
+       [-3090.0, -1822.0],
+       [-3098.0, -1830.0],
+       [-3106.0, -1830.0],
+       [-3294.0, -2018.0],
+       [-3298.0, -2018.0],
+       [-3306.0, -2026.0],
+       [-3330.0, -2026.0],
+       [-3374.0, -2070.0],
+       [-3406.0, -2070.0],
+       [-3434.0, -2098.0],
+       [-3438.0, -2098.0],
+       [-3442.0, -2102.0],
+       [-3458.0, -2102.0],
+       [-3470.0, -2114.0],
+       [-3474.0, -2114.0],
+       [-3478.0, -2118.0],
+       [-3510.0, -2118.0],
+       [-3518.0, -2126.0],
+       [-3530.0, -2130.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "ninePaddleLandingLane1",
+      "name": "the lane to Nine Paddle Landing",
+      "kind": "lane",
+      "points": [
+       [-2771.0, -1429.0],
+       [-2774.0, -1445.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
     ]
    },
    "run": {
@@ -3505,6 +3852,24 @@
         "does": "sleeps"
        }
       ]
+     },
+     {
+      "id": "upriver",
+      "name": "A cloth trader from the hills",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [8, 17],
+        "at": [-3643.82, -2175.51],
+        "facing": 135,
+        "does": "stands"
+       },
+       {
+        "hours": [17, 8],
+        "room": "house8",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -3518,6 +3883,10 @@
      },
      "office": {
       "at": [-3636.37, -2172.51],
+      "reach": 2.2
+     },
+     "warehouse": {
+      "at": [-3635.66, -2171.8],
       "reach": 2.2
      }
     },
@@ -3871,6 +4240,24 @@
       "model": "bannerOchre",
       "at": [-3665.38, -2198.73],
       "facing": 338
+     },
+     {
+      "id": "raceRails",
+      "model": "raceRail",
+      "at": [-3648.91, -2173.46],
+      "facing": 104
+     },
+     {
+      "id": "winnersPennant",
+      "model": "racePennantGreen",
+      "at": [-3612.27, -2162.45],
+      "facing": 59
+     },
+     {
+      "id": "raceCrowdStand",
+      "model": "raceStand",
+      "facing": 126,
+      "at": [-3641.21, -2163.49]
      }
     ],
     "events": {
@@ -3928,6 +4315,12 @@
     "out": {
      "wet": [-3626.72, -2178.54]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "dry": 1097,
+    "m": 1097
    }
   },
   "whistlingCanes": {
@@ -3943,7 +4336,6 @@
    "near": "rainCupSpring 520 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: grove (The grove), jar (The jar of beans), house (The last house in the row)",
     "marks with no thing to be at, set by the script: asked, beans, block, bridge, child, chink, cut, elder, footing, holes, note1, note2, note3, note4, note5, oldMan, top, upright1, upright2, upright3, upright4, weaver"
    ],
@@ -4299,6 +4691,20 @@
       "facing": 204.6,
       "room": "house2"
      }
+    ],
+    "roads": [
+     {
+      "id": "whistlingCanesLane",
+      "name": "the track to Whistling Canes",
+      "kind": "lane",
+      "points": [
+       [-2454.0, -1750.0],
+       [-2454.0, -1754.0],
+       [-3042.0, -2342.0]
+      ],
+      "why": "on foot, by the ground as it lies",
+      "unmarked": true
+     }
     ]
    },
    "run": {
@@ -4446,6 +4852,10 @@
       "at": [-3135.4, -2436.66],
       "reach": 2.2,
       "on": "fenceBamboo#1"
+     },
+     "stillCane": {
+      "at": [-3134.7, -2437.37],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -4733,6 +5143,12 @@
      "lost": [-3133.92, -2429.68],
      "strayed": [-3060.58, -2408.98]
     }
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: follow the true note; a flute from Willowmere town helps",
+    "dry": 836,
+    "m": 836
    }
   },
   "camphorThatRemembers": {
@@ -4748,7 +5164,6 @@
    "near": "heronwatch 414 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: roots (The steps of its roots), crown (Under the crown), further (Something behind the first scene)",
     "marks with no thing to be at, set by the script: belt, branch, branch1, branch2, branch3, branch4, chimney, door, fork, grass, hand, lowBranch, pot, wheel"
    ],
@@ -4766,6 +5181,55 @@
       "on": "level",
       "exact": true,
       "facing": 260.5
+     }
+    ],
+    "roads": [
+     {
+      "id": "camphorThatRemembersLane",
+      "name": "the lane to The Camphor That Remembers",
+      "kind": "lane",
+      "points": [
+       [-2702.0, 22.0],
+       [-2714.0, 22.0],
+       [-2718.0, 18.0],
+       [-2734.0, 18.0],
+       [-2746.0, 10.0],
+       [-2754.0, 10.0],
+       [-2758.0, 6.0],
+       [-2766.0, 6.0],
+       [-2770.0, 2.0],
+       [-2782.0, 2.0],
+       [-2814.0, -30.0],
+       [-2930.0, -30.0],
+       [-3038.0, -138.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "camphorThatRemembersLane1",
+      "name": "the lane to The Camphor That Remembers",
+      "kind": "lane",
+      "points": [
+       [-2158.0, 10.0],
+       [-2662.0, 10.0],
+       [-2670.0, 2.0],
+       [-2674.0, 2.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "walks": [
+     {
+      "id": "camphorThatRemembersWay1",
+      "name": "the boardwalk",
+      "points": [
+       [-2674.0, 2.0],
+       [-2678.0, 2.0],
+       [-2698.0, 22.0],
+       [-2702.0, 22.0]
+      ],
+      "deck": 1.0,
+      "of": "boardwalk"
      }
     ]
    },
@@ -4809,6 +5273,14 @@
      },
      "further": {
       "at": [-3056.82, -152.91],
+      "reach": 2.2
+     },
+     "tin": {
+      "at": [-3053.93, -167.24],
+      "reach": 2.2
+     },
+     "secondLook": {
+      "at": [-3056.82, -151.91],
       "reach": 2.2
      }
     },
@@ -4934,6 +5406,13 @@
     "out": {
      "fell": [-3050.66, -166.51]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "dry": 922,
+    "boards": 36,
+    "m": 958
    }
   },
   "hoofmarshStud": {
@@ -4945,15 +5424,31 @@
    "needsReach": 50,
    "slope": 0.01,
    "falls": 0.8,
-   "wayIn": 323,
+   "wayIn": 331,
    "near": "thornappleHideout 534 m, spot_willowmere_19 96 m",
    "flags": [],
    "unity": [
+    "second layer: returnedCalves wants the piece buffaloCalfGroup, which the kit has not got",
     "things with nothing at their spot to be seen: ownBuffalo (Your buffalo), hay (The hay loft)",
-    "marks with no thing to be at, set by the script: biter, calf, careful, deep, fed, fencePost1, fencePost2, fencePost3, fencePost4, fencePost5, fencePost6, ford, grey, loud, mount, oldStall, paddies, pulled, quiet, shy, sit, sluiceMouth, walked, washed"
+    "marks with no thing to be at, set by the script: biter, calf, careful, farFence, fed, fencePost1, fencePost2, fencePost3, fencePost4, fencePost5, fencePost6, grey, loud, mount, nearGate, oldStall, paddies, pulled, quiet, reeds, shy, sit, sluiceMouth, walked, washed"
    ],
    "wrong": [],
    "entries": {
+    "hollows": [
+     {
+      "id": "hoofmarshWallow",
+      "at": [-360.0, -1770.0],
+      "rings": [
+       [0, 5.95],
+       [5, 6.0],
+       [9, 6.35],
+       [14, 7.5]
+      ],
+      "water": 6.78,
+      "walls": "earth",
+      "why": "the wet pasture: the pool the buffalo go through"
+     }
+    ],
     "roads": [
      {
       "id": "hoofmarshStudLane",
@@ -4961,9 +5456,9 @@
       "kind": "lane",
       "points": [
        [-678, -1444],
-       [-362, -1760]
+       [-358, -1756]
       ],
-      "why": "on foot from the nearest road, 500 m"
+      "why": "on foot from the nearest road, 504 m"
      }
     ],
     "places": [
@@ -4972,12 +5467,12 @@
       "name": "Hoofmarsh Stud",
       "model": "wtBoardHouse",
       "size": [12.0, 6.5, 6.1],
-      "near": [-318.01, -1815.98],
+      "near": [-320.3, -1817.46],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 323.1,
+      "facing": 330.9,
       "room": "main",
       "about": [
        {
@@ -4987,7 +5482,7 @@
        },
        {
         "what": "hitchRail",
-        "at": [-7.45, 9.36],
+        "at": [-7.15, 9.25],
         "turn": 270.0
        },
        {
@@ -5003,12 +5498,12 @@
       "of": "hoofmarshStud",
       "model": "beastPen",
       "size": [34.0, 26.0, 4.0],
-      "near": [-313.94, -1783.24],
+      "near": [-311.81, -1785.58],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 233.1
+      "facing": 240.9
      },
      {
       "id": "hoofmarshStud2",
@@ -5016,12 +5511,12 @@
       "of": "hoofmarshStud",
       "model": "beastYard",
       "size": [18.0, 13.0, 4.3],
-      "near": [-340.58, -1813.22],
+      "near": [-342.28, -1811.66],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 53.1
+      "facing": 60.9
      },
      {
       "id": "hoofmarshStud3",
@@ -5029,16 +5524,16 @@
       "of": "hoofmarshStud",
       "model": "countryBarn",
       "size": [9.0, 6.2, 5.5],
-      "near": [-336.32, -1769.9],
+      "near": [-332.17, -1769.32],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 233.1,
+      "facing": 240.9,
       "about": [
        {
         "what": "waterTrough",
-        "at": [-3.49, 5.51],
+        "at": [-3.44, 5.41],
         "turn": 0.0
        }
       ]
@@ -5049,16 +5544,16 @@
       "of": "hoofmarshStud",
       "model": "countryBarn",
       "size": [9.0, 6.2, 5.5],
-      "near": [-347.52, -1798.3],
+      "near": [-347.13, -1795.93],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 53.1,
+      "facing": 60.9,
       "about": [
        {
         "what": "hitchRail",
-        "at": [4.56, 7.27],
+        "at": [4.88, 7.2],
         "turn": 0.0
        }
       ]
@@ -5069,12 +5564,12 @@
       "of": "hoofmarshStud",
       "model": "wtLoftHouse",
       "size": [6.5, 8.2, 9.7],
-      "near": [-341.73, -1761.02],
+      "near": [-336.32, -1759.79],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 233.1,
+      "facing": 240.9,
       "room": "house2",
       "about": [
        {
@@ -5090,17 +5585,17 @@
       "of": "hoofmarshStud",
       "model": "wtLoftHouse",
       "size": [6.5, 8.2, 9.7],
-      "near": [-354.53, -1790.62],
+      "near": [-353.03, -1787.37],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 53.1,
+      "facing": 60.9,
       "room": "house3",
       "about": [
        {
         "what": "hitchRail",
-        "at": [-4.55, 5.98],
+        "at": [-4.52, 6.2],
         "turn": 0.0
        }
       ]
@@ -5111,9 +5606,9 @@
     "spot": "willowmere:hoofmarshStud",
     "land": "willowmere",
     "rooms": {
-     "main": [-318.01, -1815.98],
-     "house2": [-341.73, -1761.02],
-     "house3": [-354.53, -1790.62]
+     "main": [-320.3, -1817.46],
+     "house2": [-336.32, -1759.79],
+     "house3": [-353.03, -1787.37]
     },
     "people": [
      {
@@ -5123,14 +5618,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [-318.51, -1804.65],
-        "facing": 53,
+        "at": [-319.46, -1806.42],
+        "facing": 61,
         "does": "works"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [-327.65, -1802.86],
-        "facing": 321,
+        "at": [-328.06, -1803.15],
+        "facing": 328,
         "does": "stands"
        },
        {
@@ -5148,14 +5643,14 @@
        {
         "hours": [5, 19],
         "walk": [
-         [-344.0, -1795.5],
-         [-344.0, -1792.0],
-         [-345.0, -1791.0],
-         [-346.0, -1789.5],
-         [-346.5, -1764.5],
-         [-346.0, -1789.5],
-         [-345.0, -1791.0],
-         [-344.0, -1792.0]
+         [-343.0, -1793.5],
+         [-343.0, -1790.0],
+         [-344.0, -1788.5],
+         [-344.5, -1787.0],
+         [-341.5, -1762.5],
+         [-344.5, -1787.0],
+         [-344.0, -1788.5],
+         [-343.0, -1790.0]
         ],
         "does": "walks"
        },
@@ -5174,8 +5669,8 @@
        {
         "hours": [6.5, 21.5],
         "walk": [
-         [-321.0, -1812.0],
-         [-353.5, -1768.5]
+         [-322.5, -1813.0],
+         [-349.0, -1764.0]
         ],
         "does": "walks"
        },
@@ -5193,8 +5688,8 @@
       "day": [
        {
         "hours": [9, 17],
-        "at": [-334.36, -1799.38],
-        "facing": 98,
+        "at": [-334.23, -1798.79],
+        "facing": 106,
         "does": "stands"
        },
        {
@@ -5211,14 +5706,14 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [-344.28, -1795.87],
-        "facing": 53,
+        "at": [-343.59, -1793.97],
+        "facing": 61,
         "does": "stands"
        },
        {
         "hours": [15.4, 19],
-        "at": [-343.6, -1789.66],
-        "facing": 233,
+        "at": [-342.29, -1787.66],
+        "facing": 241,
         "does": "works"
        },
        {
@@ -5235,14 +5730,14 @@
       "day": [
        {
         "hours": [19, 2.9],
-        "at": [-344.16, -1788.41],
-        "facing": 188,
+        "at": [-342.74, -1786.34],
+        "facing": 194,
         "does": "works"
        },
        {
         "hours": [2.9, 6],
-        "at": [-325.92, -1797.21],
-        "facing": 236,
+        "at": [-325.58, -1797.79],
+        "facing": 243,
         "does": "stands"
        },
        {
@@ -5255,32 +5750,52 @@
     ],
     "things": {
      "wallow": {
-      "at": [-362.53, -1763.76],
+      "at": [-371.77, -1774.96],
       "reach": 2.2,
       "on": "changed eleventhPost"
      },
      "book": {
-      "at": [-327.68, -1814.42],
+      "at": [-329.67, -1814.6],
       "reach": 2.2,
       "on": "openBook#1"
      },
      "ownBuffalo": {
-      "at": [-334.47, -1793.09],
+      "at": [-333.49, -1792.54],
       "reach": 2.2
      },
      "hay": {
-      "at": [-322.02, -1802.01],
+      "at": [-322.37, -1803.08],
       "reach": 2.2,
-      "facing": 284
+      "facing": 292
+     },
+     "greyStall": {
+      "at": [-343.0, -1792.5],
+      "reach": 2.2
+     },
+     "horses": {
+      "at": [-322.37, -1802.08],
+      "reach": 2.2
+     },
+     "saddle": {
+      "at": [-322.37, -1801.08],
+      "reach": 2.2
+     },
+     "backHome": {
+      "at": [-371.77, -1773.96],
+      "reach": 2.2
+     },
+     "calf": {
+      "at": [-334.23, -1797.79],
+      "reach": 2.2
      }
     },
     "marks": {
      "fencePost1": {
-      "at": [-350.28, -1767.15],
+      "at": [-349.22, -1768.21],
       "reach": 1.8
      },
      "fencePost2": {
-      "at": [-310.63, -1764.95],
+      "at": [-312.05, -1765.66],
       "reach": 1.8
      },
      "fencePost3": {
@@ -5300,16 +5815,16 @@
       "reach": 1.8
      },
      "sit": {
-      "at": [-307.18, -1770.1],
+      "at": [-320.23, -1770.18],
       "reach": 1.8,
       "leave": 12,
-      "facing": 217
+      "facing": 198
      },
      "talked": {
-      "at": [-307.18, -1770.1],
+      "at": [-320.23, -1770.18],
       "reach": 1.8,
       "leave": 6,
-      "facing": 217
+      "facing": 198
      },
      "pulled": {
       "at": [-341.87, -1825.85],
@@ -5334,65 +5849,65 @@
       "facing": 37
      },
      "wallow": {
-      "at": [-362.53, -1763.76],
+      "at": [-371.77, -1774.96],
       "reach": 2.2,
       "on": "changed eleventhPost"
      },
      "eyes": {
-      "at": [-362.53, -1763.76],
+      "at": [-371.77, -1774.96],
       "reach": 2.2,
       "on": "changed eleventhPost",
       "leave": 6,
-      "facing": 138
+      "facing": 121
      },
      "mount": {
       "at": [-367.56, -1808.95],
       "reach": 1.8
      },
      "ford": {
-      "at": [-338.24, -1763.15],
-      "reach": 1.8
+      "at": [-360.0, -1779.5],
+      "reach": 3
      },
      "deep": {
-      "at": [-292.44, -1791.05],
-      "reach": 1.8
+      "at": [-360.0, -1770.0],
+      "reach": 3
      },
      "yard": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8,
       "leave": 6,
-      "facing": 183
+      "facing": 185
      },
      "paddies": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8
      },
      "turned": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8,
       "leave": 6,
-      "facing": 183
+      "facing": 185
      },
      "dykePath": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8,
       "leave": 6,
-      "facing": 183
+      "facing": 185
      },
      "dyke": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8,
       "leave": 6,
-      "facing": 183
+      "facing": 185
      },
      "sluiceMouth": {
-      "at": [-328.54, -1771.59],
+      "at": [-327.47, -1772.65],
       "reach": 1.8,
       "leave": 6,
-      "facing": 183
+      "facing": 185
      },
      "shy": {
-      "at": [-325.89, -1770.12],
+      "at": [-323.57, -1772.18],
       "reach": 1.8
      },
      "grey": {
@@ -5408,7 +5923,7 @@
       "reach": 1.8
      },
      "fed": {
-      "at": [-323.64, -1768.04],
+      "at": [-323.61, -1769.17],
       "reach": 1.8
      },
      "washed": {
@@ -5422,17 +5937,17 @@
       "facing": 18
      },
      "born": {
-      "at": [-307.18, -1770.1],
+      "at": [-320.23, -1770.18],
       "reach": 1.8,
       "leave": 6,
-      "facing": 217
+      "facing": 198
      },
      "calf": {
       "at": [-323.4, -1827.67],
       "reach": 1.8
      },
      "loud": {
-      "at": [-328.19, -1768.11],
+      "at": [-328.19, -1769.61],
       "reach": 1.8
      },
      "quiet": {
@@ -5442,6 +5957,22 @@
      "careful": {
       "at": [-355.49, -1812.62],
       "reach": 1.8
+     },
+     "nearGate": {
+      "at": [-315.28, -1764.31],
+      "reach": 1.8
+     },
+     "reeds": {
+      "at": [-306.45, -1830.6],
+      "reach": 1.8
+     },
+     "farFence": {
+      "at": [-344.72, -1835.69],
+      "reach": 1.8
+     },
+     "home": {
+      "at": [-322.46, -1813.57],
+      "reach": 3
      }
     },
     "crowd": [
@@ -5449,8 +5980,8 @@
       "look": "youthMale",
       "hours": [5.5, 17.5],
       "walk": [
-       [-325.5, -1792.0],
-       [-353.5, -1768.5]
+       [-324.5, -1792.5],
+       [-349.0, -1764.0]
       ],
       "does": "walks"
      }
@@ -5459,10 +5990,31 @@
      {
       "id": "eleventhPost",
       "model": "fenceBamboo",
-      "at": [-361.9, -1764.46],
-      "facing": 318
+      "at": [-370.95, -1775.44],
+      "facing": 301
+     },
+     {
+      "id": "sacksDown",
+      "model": "strawMat",
+      "at": [-339.26, -1792.07],
+      "facing": 263
+     },
+     {
+      "id": "returnedCalves",
+      "kind": "small",
+      "up": 1.4,
+      "wants": "buffaloCalfGroup",
+      "at": [-371.77, -1773.96]
      }
-    ]
+    ],
+    "out": {
+     "fell": [-327.47, -1772.65]
+    }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 505
    }
   },
   "thornappleHideout": {
@@ -5478,7 +6030,6 @@
    "near": "hoofmarshStud 534 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: cutFence (A trail of small hooves), pens (Three pens), drain (The mouth of a drain), kiln (The old lime kiln)",
     "marks with no thing to be at, set by the script: ditch, hut, pen1, pen2, pen3, print1, print2, print3, thorns",
     "to be shown by Unity on what stands there: kilnFire and limeKilnDoor on limeKilnOld"
@@ -5734,6 +6285,27 @@
       "exact": true,
       "facing": 150.3
      }
+    ],
+    "roads": [
+     {
+      "id": "thornappleHideoutLane",
+      "name": "the track to Thornapple Hideout",
+      "kind": "lane",
+      "points": [
+       [-822.0, -1642.0],
+       [-822.0, -1662.0],
+       [-826.0, -1666.0],
+       [-826.0, -1702.0],
+       [-822.0, -1706.0],
+       [-822.0, -1862.0],
+       [-818.0, -1866.0],
+       [-818.0, -1986.0],
+       [-702.0, -2102.0],
+       [-702.0, -2182.0]
+      ],
+      "why": "on foot, by the ground as it lies",
+      "unmarked": true
+     }
     ]
    },
    "run": {
@@ -5818,6 +6390,24 @@
        {
         "hours": [8, 18],
         "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "pole",
+      "name": "Gao with the pole",
+      "look": "guard",
+      "day": [
+       {
+        "hours": [6, 22],
+        "at": [-665.03, -2227.66],
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [22, 6],
+        "room": "house4",
         "does": "sleeps"
        }
       ]
@@ -5968,12 +6558,24 @@
       "model": "plantingBed",
       "at": [-644.54, -2203.66],
       "facing": 215
+     },
+     {
+      "id": "sticksInRack",
+      "model": "stickRack",
+      "at": [-666.49, -2227.85],
+      "facing": 83
      }
     ],
     "out": {
      "lost": [-634.44, -2251.38],
      "seen": [-639.44, -2252.98]
     }
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: hoof prints from the stud's broken fence",
+    "dry": 593,
+    "m": 593
    }
   },
   "tipsyHeron": {
@@ -6338,6 +6940,10 @@
      "plumTree": {
       "at": [-1514.01, -395.98],
       "reach": 2.2
+     },
+     "cellarBook": {
+      "inside": "tipsyHeron",
+      "by": "cellar"
      }
     },
     "marks": {
@@ -6476,6 +7082,11 @@
      "at": [-1521.39, -383.2],
      "facing": 45
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 224
    }
   },
   "lowWater": {
@@ -6731,6 +7342,10 @@
       "at": [-2567.38, -1928.5],
       "reach": 2.2,
       "facing": 229
+     },
+     "streetTable": {
+      "at": [-2593.3, -1945.12],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -6831,11 +7446,28 @@
       "model": "raiseHouse3",
       "at": [-2572.55, -1965.4],
       "facing": 300
+     },
+     {
+      "id": "streetTable",
+      "model": "longTable",
+      "at": [-2600.64, -1941.67],
+      "facing": 113
+     },
+     {
+      "id": "washingOut",
+      "model": "washHooks",
+      "at": [-2566.5, -1945.5],
+      "facing": 315
      }
     ],
     "out": {
      "fell": [-2554.58, -1936.77]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 226
    }
   },
   "rainCupSpring": {
@@ -6851,6 +7483,7 @@
    "near": "whistlingCanes 520 m",
    "flags": [],
    "unity": [
+    "second layer: runningWater wants the piece springRunnel, which the kit has not got",
     "things with nothing at their spot to be seen: cup (The cup on a chain), outlet (The outlet), roof (The leaning roof)",
     "marks with no thing to be at, set by the script: camphorRoot, drunk, frozenWell, lakePagoda, lowWell, reeds, silt"
    ],
@@ -6918,6 +7551,32 @@
         "does": "walks"
        }
       ]
+     },
+     {
+      "id": "politeLeft",
+      "name": "The disciple on the left",
+      "look": "youthMale",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "at": [-3128.59, -1883.01],
+        "facing": 45,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "politeRight",
+      "name": "The disciple on the right",
+      "look": "discipleFemale",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "at": [-3123.04, -1877.47],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -6938,6 +7597,10 @@
       "at": [-3130.08, -1869.99],
       "reach": 2.2,
       "on": "stillPool#1"
+     },
+     "herbs": {
+      "at": [-3128.65, -1884.07],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -7007,6 +7670,19 @@
     "crowd": [],
     "changed": [
      {
+      "id": "politeTable",
+      "model": "teaTable",
+      "at": [-3121.42, -1879.99],
+      "facing": 302
+     },
+     {
+      "id": "runningWater",
+      "kind": "water",
+      "up": 0.0,
+      "wants": "springRunnel",
+      "at": [-3129.65, -1884.07]
+     },
+     {
       "id": "politeDisciples",
       "kind": "people",
       "at": [-3130.4, -1870.5],
@@ -7015,6 +7691,11 @@
       "of": "stillPool"
      }
     ]
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: a path of flat stones under the water's edge",
+    "m": 604
    }
   },
   "sluiceUnderTheDyke": {
@@ -7030,7 +7711,7 @@
    "near": "lowWater 522 m",
    "flags": [],
    "unity": [
-    "marks with no thing to be at, set by the script: baker, lip, page1, page2, page3, teacher"
+    "marks with no thing to be at, set by the script: baker, level, lip, office, page1, page2, page3, teacher"
    ],
    "wrong": [],
    "entries": {
@@ -7133,6 +7814,14 @@
      },
      "lakeGate": {
       "inside": "sluiceUnderTheDyke"
+     },
+     "gauge": {
+      "at": [-2484.73, -2450.89],
+      "reach": 2.2
+     },
+     "crabs": {
+      "at": [-2484.02, -2452.6],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -7204,10 +7893,30 @@
      "page3": {
       "at": [-2488.8, -2405.9],
       "reach": 2.2
+     },
+     "level": {
+      "at": [-2509.0, -2483.5],
+      "reach": 2.2
+     },
+     "office": {
+      "at": [-2520.2, -2429.8],
+      "reach": 2.2
      }
     },
     "crowd": [],
     "changed": [
+     {
+      "id": "dryStairs",
+      "model": "markBand",
+      "at": [-2484.7, -2448.7],
+      "facing": 181
+     },
+     {
+      "id": "straightGate",
+      "model": "levelSluiceGate",
+      "inside": "sluiceUnderTheDyke",
+      "by": "lakeGate"
+     },
      {
       "id": "bootsOnStep",
       "model": "bootPair",
@@ -7217,23 +7926,30 @@
       "of": "wtReedCottage"
      }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "gated: the warden's key, or a wheel mended",
+    "m": 560
    }
   },
   "gooseDroverAtNight": {
    "name": "The Goose Drover at Night",
-   "status": "clean",
+   "status": "flagged",
    "shape": "lone",
    "at": [-2400, -250],
    "reach": 12,
-   "needsReach": 12,
+   "needsReach": 14,
    "slope": 0.02,
    "falls": 0.3,
    "wayIn": 72,
    "near": "townDykeEnd 400 m",
-   "flags": [],
+   "flags": [
+    "reach must be 14 (it is 12)"
+   ],
    "unity": [
     "things with nothing at their spot to be seen: road (The meadow road), white (A white feather on the gate)",
-    "marks with no thing to be at, set by the script: bridge, feather, meadow, stone, willows"
+    "marks with no thing to be at, set by the script: bridge, feather, first, meadow, second, stone, third, willows"
    ],
    "wrong": [],
    "entries": {},
@@ -7263,6 +7979,10 @@
      },
      "white": {
       "at": [-2406.35, -252.15],
+      "reach": 2.2
+     },
+     "cart": {
+      "at": [-2400.01, -258.37],
       "reach": 2.2
      }
     },
@@ -7320,12 +8040,37 @@
      "stone": {
       "at": [-2396.92, -256.15],
       "reach": 1.8
+     },
+     "first": {
+      "at": [-2402.02, -254.32],
+      "reach": 1.8
+     },
+     "second": {
+      "at": [-2398.22, -249.97],
+      "reach": 1.8
+     },
+     "third": {
+      "at": [-2403.58, -259.09],
+      "reach": 1.8
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "gooseCart",
+      "model": "gooseCart",
+      "at": [-2400.01, -261.28],
+      "facing": 342
+     }
+    ],
     "out": {
      "road": [-2405.02, -253.67]
     }
+   },
+   "reachBy": {
+    "is": "knowledge",
+    "why": "hidden: clear nights only",
+    "m": 351
    }
   },
   "gooseBlueClayPits": {
@@ -7342,7 +8087,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: pit (The blue seam), shed (The shed)",
-    "marks with no thing to be at, set by the script: basket1, basket2, basket3, basket4, black, blue, blueBowlKiln, boat, bottom, carp, dog, hill, mud, ox, pits, shells, silt, toy, trough"
+    "marks with no thing to be at, set by the script: basket1, basket2, basket3, basket4, black, blue, blueBowlKiln, boat, bottom, carp, dog, hill, mud, nail, ox, pits, roots, ruts, shells, silt, stir, toy, trough"
    ],
    "wrong": [],
    "entries": {
@@ -7560,6 +8305,10 @@
       "at": [-1176.02, -1266.78],
       "reach": 2.2,
       "facing": 160
+     },
+     "trough": {
+      "at": [-1176.02, -1265.78],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -7670,6 +8419,34 @@
      "toy": {
       "at": [-1172.04, -1276.51],
       "reach": 1.8
+     },
+     "stir": {
+      "at": [-1168.53, -1275.99],
+      "reach": 1.8
+     },
+     "sand": {
+      "at": [-1168.53, -1275.99],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 309
+     },
+     "roots": {
+      "at": [-1171.64, -1268.69],
+      "reach": 1.8
+     },
+     "cloth": {
+      "at": [-1171.64, -1268.69],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 226
+     },
+     "ruts": {
+      "at": [-1175.29, -1289.07],
+      "reach": 1.8
+     },
+     "nail": {
+      "at": [-1177.35, -1272.73],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -7726,7 +8503,20 @@
       "facing": 147,
       "does": "works"
      }
+    ],
+    "changed": [
+     {
+      "id": "openTrench",
+      "model": "turnedEarth",
+      "at": [-1168.9, -1280.47],
+      "facing": 153
+     }
     ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 72
    }
   },
   "townWillowmere": {
@@ -7742,8 +8532,9 @@
    "near": "townMillrace 489 m, shop 14 m",
    "flags": [],
    "unity": [
+    "second layer: newGateBeam wants the piece lockGateBeam, which the kit has not got",
     "things with nothing at their spot to be seen: bridge (The bridge that is haunted), hall (The reading room of the elders’ hall)",
-    "marks with no thing to be at, set by the script: duck, home, letter, lotus, rope, sheet1, sheet2, sheet3, step, step2, tang, tea, thread, under"
+    "marks with no thing to be at, set by the script: duck, home, letter, lotus, plank, rope, school, sheet1, sheet2, sheet3, step, step2, tang, tea, thread, under"
    ],
    "wrong": [],
    "entries": {},
@@ -7913,6 +8704,10 @@
      "hall": {
       "at": [-1832.53, -1227.78],
       "reach": 2.2
+     },
+     "wetBeam": {
+      "at": [-1832.53, -1226.78],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -7989,12 +8784,56 @@
      "home": {
       "at": [-1793.64, -1313.3],
       "reach": 1.8
+     },
+     "school": {
+      "at": [-1922.79, -1233.51],
+      "reach": 1.8
+     },
+     "gate": {
+      "at": [-1805.34, -1386.08],
+      "reach": 4
+     },
+     "plank": {
+      "at": [-1883.17, -1361.49],
+      "reach": 1.8
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "schoolBenches",
+      "model": "stoneBench",
+      "at": [-1836.61, -1295.5],
+      "facing": 59
+     },
+     {
+      "id": "palePlank",
+      "model": "marshPlank",
+      "at": [-1865.79, -1231.51],
+      "facing": 59
+     },
+     {
+      "id": "elevenDoors",
+      "model": "framedLetter",
+      "at": [-1833.22, -1226.89],
+      "facing": 81
+     },
+     {
+      "id": "newGateBeam",
+      "kind": "door",
+      "up": 0.0,
+      "wants": "lockGateBeam",
+      "at": [-1868.09, -1282.98]
+     }
+    ],
     "out": {
      "fell": [-1794.82, -1363.19]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 11
    }
   },
   "townReedLanding": {
@@ -8011,7 +8850,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: windows (The windows on the lake side), yours (The seventh window), reeds (The reed beds)",
-    "marks with no thing to be at, set by the script: basket, boat, door, elbow, landing, lit, lit2, lit3, nets, out, roofs, turn, wrist"
+    "marks with no thing to be at, set by the script: basket, boat, chin, door, doorpost, ear, elbow, fingers, floor, landing, lit, lit2, lit3, nets, out, roofs, shoulder, sill, turn, wrist"
    ],
    "wrong": [],
    "entries": {},
@@ -8076,6 +8915,19 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "watchman",
+      "name": "The new night watchman",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [19, 5],
+        "at": [-2693.63, -1393.73],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -8089,6 +8941,10 @@
      },
      "reeds": {
       "at": [-2673.15, -1411.6],
+      "reach": 2.2
+     },
+     "netHouse": {
+      "at": [-2689.36, -1417.51],
       "reach": 2.2
      }
     },
@@ -8170,9 +9026,50 @@
      "door": {
       "at": [-2643.04, -1393.28],
       "reach": 1.8
+     },
+     "fingers": {
+      "at": [-2755.54, -1396.73],
+      "reach": 1.8
+     },
+     "shoulder": {
+      "at": [-2625.64, -1350.65],
+      "reach": 1.8
+     },
+     "ear": {
+      "at": [-2637.16, -1418.31],
+      "reach": 1.8
+     },
+     "chin": {
+      "at": [-2701.52, -1442.16],
+      "reach": 1.8
+     },
+     "sill": {
+      "at": [-2690.41, -1323.93],
+      "reach": 1.8
+     },
+     "doorpost": {
+      "at": [-2646.0, -1399.44],
+      "reach": 1.8
+     },
+     "floor": {
+      "at": [-2733.59, -1400.14],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "seventhLamp",
+      "model": "postLanternCream",
+      "at": [-2691.61, -1418.62],
+      "facing": 48
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 23
    }
   },
   "townPaddyford": {
@@ -8189,7 +9086,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: ford (The ford), yourFurrow (A furrow with a rope round it)",
-    "marks with no thing to be at, set by the script: bank, begin, far, frog, look, loose1, loose5, stone, third, thirtyfirst"
+    "marks with no thing to be at, set by the script: bank, begin, crack, far, frog, leaves, look, loose1, loose5, stone, third, thirtyfirst, weeds"
    ],
    "wrong": [],
    "entries": {},
@@ -8248,6 +9145,19 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "pupil",
+      "name": "A pupil on the night watch",
+      "look": "youthMale",
+      "day": [
+       {
+        "hours": [19, 6],
+        "at": [-1054.95, -1762.66],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -8257,6 +9167,10 @@
      },
      "yourFurrow": {
       "at": [-1042.17, -1798.13],
+      "reach": 2.2
+     },
+     "cart": {
+      "at": [-1071.29, -1773.18],
       "reach": 2.2
      }
     },
@@ -8300,12 +9214,47 @@
      "far": {
       "at": [-1009.51, -1767.34],
       "reach": 1.8
+     },
+     "leaves": {
+      "at": [-1062.46, -1701.81],
+      "reach": 1.8
+     },
+     "mud": {
+      "at": [-1062.46, -1701.81],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 160
+     },
+     "crack": {
+      "at": [-1062.46, -1698.81],
+      "reach": 1.8
+     },
+     "weeds": {
+      "at": [-1035.2, -1797.89],
+      "reach": 1.8
+     },
+     "gate": {
+      "at": [-1058.79, -1695.35],
+      "reach": 4
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "harvestCart",
+      "model": "goodsCartSacks",
+      "at": [-1069.25, -1772.76],
+      "facing": 258
+     }
+    ],
     "out": {
      "wet": [-1052.2, -1817.65]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 19
    }
   },
   "townDykeEnd": {
@@ -8397,6 +9346,10 @@
      "spade": {
       "at": [-2013.45, -237.14],
       "reach": 2.2
+     },
+     "newShelf": {
+      "at": [-2013.45, -236.14],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -8455,7 +9408,20 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "fullShed",
+      "model": "woodPile",
+      "at": [-2011.93, -235.53],
+      "facing": 248
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 26
    }
   },
   "townMillrace": {
@@ -8472,7 +9438,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: mill (The first mill), third (The third mill)",
-    "marks with no thing to be at, set by the script: chute, home, hopper, lean, sack, second, secondSide, top, topSide"
+    "marks with no thing to be at, set by the script: beam, chute, ditch, firstWheel, hair1, hair2, hair3, hair4, hair5, hair6, hair7, home, hopper, lean, race, sack, second, secondSide, silentWheel, top, topSide"
    ],
    "wrong": [],
    "entries": {},
@@ -8527,6 +9493,10 @@
      },
      "third": {
       "at": [-1441.7, -970.59],
+      "reach": 2.2
+     },
+     "sacks": {
+      "at": [-1440.41, -943.12],
       "reach": 2.2
      }
     },
@@ -8590,12 +9560,73 @@
      "sack": {
       "at": [-1396.78, -979.26],
       "reach": 1.8
+     },
+     "hair1": {
+      "at": [-1427.0, -998.46],
+      "reach": 1.8
+     },
+     "hair2": {
+      "at": [-1464.37, -966.69],
+      "reach": 1.8
+     },
+     "hair3": {
+      "at": [-1462.84, -917.66],
+      "reach": 1.8
+     },
+     "hair4": {
+      "at": [-1423.55, -885.29],
+      "reach": 1.8
+     },
+     "hair5": {
+      "at": [-1383.64, -909.37],
+      "reach": 1.8
+     },
+     "hair6": {
+      "at": [-1370.65, -944.28],
+      "reach": 1.8
+     },
+     "hair7": {
+      "at": [-1380.1, -985.24],
+      "reach": 1.8
+     },
+     "beam": {
+      "at": [-1424.32, -983.77],
+      "reach": 1.8
+     },
+     "firstWheel": {
+      "at": [-1441.53, -913.71],
+      "reach": 1.8
+     },
+     "race": {
+      "at": [-1372.26, -933.83],
+      "reach": 1.8
+     },
+     "silentWheel": {
+      "at": [-1383.19, -973.16],
+      "reach": 1.8
+     },
+     "ditch": {
+      "at": [-1442.21, -916.88],
+      "reach": 1.8
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "fullSacks",
+      "model": "goodsCartSacks",
+      "at": [-1439.28, -941.36],
+      "facing": 213
+     }
+    ],
     "out": {
      "fell": [-1424.03, -888.39]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 19
    }
   },
   "townGoosewater": {
@@ -8611,8 +9642,9 @@
    "near": "lowWater 538 m, farmHouseD 9 m",
    "flags": [],
    "unity": [
+    "second layer: bowlOnStep wants the piece supperBowl, which the kit has not got",
     "things with nothing at their spot to be seen: white (The white goose behind the inn), gate (The meadow gate), wall (A low wall in the sun)",
-    "marks with no thing to be at, set by the script: aunt, cloud, general, meadow, other"
+    "marks with no thing to be at, set by the script: aunt, bank, cloud, general, meadow, nettles, other, step, trough"
    ],
    "wrong": [],
    "entries": {},
@@ -8692,6 +9724,10 @@
       "at": [-2031.86, -2030.88],
       "reach": 2.2,
       "facing": 193
+     },
+     "washing": {
+      "at": [-2031.86, -2029.88],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -8730,9 +9766,51 @@
      "gate": {
       "at": [-2067.56, -2050.27],
       "reach": 2.2
+     },
+     "bank": {
+      "at": [-2089.06, -2050.58],
+      "reach": 1.8
+     },
+     "step": {
+      "at": [-2010.93, -2026.23],
+      "reach": 1.8
+     },
+     "trough": {
+      "at": [-1988.25, -2065.72],
+      "reach": 1.8
+     },
+     "nettles": {
+      "at": [-2011.68, -2102.06],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "stickByGate",
+      "model": "walkingSticks",
+      "at": [-2068.13, -2049.54],
+      "facing": 142
+     },
+     {
+      "id": "candleInWindow",
+      "model": "lampStand",
+      "at": [-2021.04, -2070.94],
+      "facing": 344
+     },
+     {
+      "id": "bowlOnStep",
+      "kind": "small",
+      "up": 1.4,
+      "wants": "supperBowl",
+      "at": [-2023.37, -2062.64]
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 15
    }
   }
  }

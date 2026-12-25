@@ -8,7 +8,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 - Built on: 472
 - Was there already: 0
 - Later, with the reason: 0
-- With something left to do: 357
+- With something left to do: 360
 - Seen in Unity: 0
 - Seen in the packed game: 0
 
@@ -18,300 +18,300 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 5 people, 5 things, 8 activities |
-| Improvements | There already in the first layer: own jars in six places, four wines, five ages, the choice of what goes in, collecting and drinking; the approved activities are untouched. Three rooms and a guest book (tipsyHeron.rooms). Telling ten wines apart with Ying Qiu (tipsyHeron.palate). The kitchen as a bench for cooking, after the evening of helping. The cellar book, whose page follows the wines made. Gifts for Mistress Ying and the storyteller; the storyteller has something to say on the roofs in the lake once their wall is read |
-| Code | rooms, judge, bench, gift, made, bond, knows |
-| Content | 1 eyes to train, 1 inns, 1 new things |
+| Existing | 1 people, 2 things, 1 activities |
+| Improvements | A way there: 725 m of lane |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 grounds to sit at, 1 inns, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | first words: yes; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Approval | first words: waiting; new: waiting |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 2. The Goose Drover at Night
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 4 activities |
-| Improvements | The cart, free, on clear nights after the four walks (gooseDroverAtNight.cart). He asks after the other four on the road, each once they have been helped. One activity teaches how one nods, which is answered at the ferry, on the dyke and among the lamps. There already: the goose feather shows all the faint ones, and he remembers what was said at the gate |
-| Code | ride, topic, knows, changed |
-| Content | 1 activities, 1 things to know, 1 rides, 1 new things, 1 lasting changes |
+| Existing | 3 people, 2 things, 3 activities |
+| Improvements | A way there: 215 m of lane, steps that climb 26 m in 23 pieces |
+| Code | shared/world/spots |
+| Content | 3 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | first words: yes; new: waiting |
-| Remaining work | How the cart looks while it moves is the client’s |
+| Approval | first words: waiting; new: waiting |
+| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill |
 
 ### 3. Shrine of the Joining Waters
 
 | | |
 | --- | --- |
-| Existing | 6 people, 5 things, 9 activities |
-| Improvements | There already: the blessing cord works for one journey, purification on the ninth day, the bell, the monks’ own questions. Sitting between the waters, three depths (shrineOfTheJoiningWaters.between). One shelf of three books, one to study. Somebody comes on some days for what they lost, and is matched with it by how they look (shrineOfTheJoiningWaters.claim). The monks answer to the hall of small names |
-| Code | dwell, library, studied, knows, comes, gift |
-| Content | 2 activities, 1 libraries, 3 books, 1 grounds to sit at, 1 new people, 2 new things, 1 lasting changes |
+| Existing | 1 people, 2 things, 3 activities |
+| Improvements | A way there: 825 m of lane |
+| Code | shared/world/spots |
+| Content | 1 things to know, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Offerings beyond the bell, the cord and the lamps: not added, so that the shrine does not become a shop |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 4. The Two Lantern Crossing
 
 | | |
 | --- | --- |
-| Existing | 6 people, 3 things, 6 activities |
-| Improvements | Day boat with Cen Da and night boat with Cen Yue, each with its own weather and its own talk (twoLanternCrossing.day, .night). Lighting the lanterns opens the night boat and the far stops, and the far lamp stays lit. Poling across against the clock, three tiers (twoLanternCrossing.stroke) |
-| Code | ride, course, changed, knows |
-| Content | 1 activities, 2 rides, 1 lasting changes |
+| Existing | 1 people, 2 things, 0 activities |
+| Improvements | A way there: 92 m of lane, steps that climb 13 m in 11 pieces |
+| Code | shared/world/spots |
+| Content | 4 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | From bank to bank inside the place itself: a ride only goes to another place, so this short crossing is the client’s |
+| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill |
 
 ### 5. Heronwatch
 
 | | |
 | --- | --- |
-| Existing | 7 people, 5 things, 8 activities |
-| Improvements | There already: the boat is used for the pots, the crossing and the crafts. Orders with Yan Popo: rope, net, crab pot (heronwatch.netYard). The boat shed lends a glass-bottomed box and a long rod. Reading the water with the herons, ten cases, a topic (heronwatch.water). Diving by marks, four tiers (heronwatch.down). The otter as a kept animal. The old turtle on the drowned road, seen only with the lent box. The three jetties have three uses; Smoke Aunt Mei is new, and says who lives in the houses |
-| Code | order, borrow, judge, course, care, lent, knows, newPeople |
-| Content | 2 activities, 1 makers to order, 1 things to know, 1 kept animals, 1 eyes to train, 1 lenders, 1 new people, 4 new things, 4 lasting changes |
-| Models | needs An otter; A very old turtle |
-| Layout | clean |
+| Existing | 3 people, 3 things, 3 activities |
+| Improvements | A way there: 513 m of lane, steps that climb 21 m in 20 pieces |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 things to know, 3 new things, 4 lasting changes |
+| Models | none missing |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Boat upkeep that wears out: it would be a chore, so there is none. Of 26 houses only a few have people of their own; the rest are told of |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 6. Shrine of the Whisker
 
 | | |
 | --- | --- |
-| Existing | 1 people, 4 things, 8 activities |
-| Improvements | There already: the fishing blessing. The end of the point, three depths (shrineOfTheWhisker.edge). Three witnesses and what one tells the priest (shrineOfTheWhisker.sightings). A fishing contest every tenth day, five rivals (shrineOfTheWhisker.longLine). The whisker has new ways of lying, by what was found. What it comes from is not said |
-| Code | dwell, contest, topic, knows, won |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 contests |
+| Existing | 0 people, 2 things, 2 activities |
+| Improvements | A way there: 244 m of lane, steps that climb 57.5 m in 50 pieces |
+| Code | shared/world/spots |
+| Content | 3 activities, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The whisker turning in its case is told, not shown |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 7. The Roofs Below
 
 | | |
 | --- | --- |
-| Existing | 1 people, 7 things, 10 activities |
-| Improvements | There already: the four rooms, the door, the breathing, the water that falls every sixth day, the seven leaves. How far on one breath, eight marks, four tiers (roofsBelow.depths). The seven leaves as a book that is read page by page and studied (roofsBelow.leaves), which teaches the shared topic roofsBelow.seven. A rope with knots that stays |
-| Code | course, library, studied, topic, changed |
-| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 1 new things, 1 lasting changes |
+| Existing | 0 people, 2 things, 2 activities |
+| Improvements | A way there: a landing stone, since one flies there |
+| Code | shared/world/spots |
+| Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Safe swimming under water is the client’s |
+| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill |
 
 ### 8. Nine Paddle Landing
 
 | | |
 | --- | --- |
-| Existing | 7 people, 3 things, 11 activities |
-| Improvements | Lake boats to four places (ninePaddleLanding.packet). Reading crates from outside, ten cases (ninePaddleLanding.crates), whose second rank opens the warehouse. Stacking the middle row, by what may stand on what. The hold of the lake packet, a house to supply, inside the land’s three requests a week. A trader from the hills on some days |
-| Code | ride, judge, supply, eye, newPeople, knows |
-| Content | 2 activities, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 1 houses to supply, 1 new people, 1 new things, 3 lasting changes |
+| Existing | 0 people, 3 things, 2 activities |
+| Improvements | A way there: a landing stone, since one flies there |
+| Code | shared/world/spots |
+| Content | 1 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Carrying passengers and freight in one’s own boat: passengers are there already, freight would pay, and Willowmere pays no more |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 9. Whistling Canes
 
 | | |
 | --- | --- |
-| Existing | 5 people, 4 things, 10 activities |
-| Improvements | There already: the house, weaving, the flute and what it opens, and the road’s three outcomes in the village. Orders with Zhu Lan (whistlingCanes.loom). Zhu Qing speaks differently for each of the three outcomes. The way in by sight: the true canes stand still, the first wears a white thread, and Sprout explains it |
-| Code | order, chose, newThings |
-| Content | 1 makers to order, 1 new things |
+| Existing | 1 people, 2 things, 1 activities |
+| Improvements | A way there: 195 m of lane, steps that climb 76 m in 70 pieces |
+| Code | shared/world/spots |
+| Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The true canes really standing still while the rest sway: the client’s, and needed for whoever cannot hear. A bed of one’s own before the house: a bed gives goods, and Willowmere gives no more |
+| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it |
 
 ### 10. The Camphor That Remembers
 
 | | |
 | --- | --- |
-| Existing | 1 people, 4 things, 14 activities |
-| Improvements | There already: the seven scenes; the camphor chest works in the player’s house. The painter’s sketchbook, a written record of all seven, to study (camphorThatRemembers.sketches). The shade, four depths, the third with what is learned in the Southern Wilds, the fourth much later (camphorThatRemembers.shade). At a higher sense the sixth scene shows more. A topic on how the plain lay, told in three other places |
-| Code | library, studied, dwell, sense, topic, knows |
-| Content | 1 libraries, 1 books, 1 things to know, 1 grounds to sit at, 2 new things |
+| Existing | 1 people, 2 things, 1 activities |
+| Improvements | Moved 47 m, to the head of the Long Stair, one step under the summit; the old spot was in a cliff. It stands on streets that are there; nothing was wanting but a better look for them |
+| Code | shared/world/spots |
+| Content | 1 grounds to sit at, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Drawn pages: pictures are the owner’s |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 11. Hoofmarsh Stud
 
 | | |
 | --- | --- |
-| Existing | 6 people, 4 things, 14 activities |
-| Improvements | The grey buffalo and the brown horse as kept animals; the grey one’s stall changes for good. The brown horse is ridden once he trusts, four tiers, the second teaches hoofmarshStud.gaits. The calf knows the player, in three stages. The calves that came back are there to be counted. There already: the own buffalo and its ride |
-| Code | care, bond, course, topic, changed |
-| Content | 1 activities, 1 things to know, 2 kept animals, 5 new things, 2 lasting changes |
-| Models | needs Buffalo, calves, two young horses; buffaloCalfGroup |
-| Layout | clean |
+| Existing | 0 people, 4 things, 3 activities |
+| Improvements | A way there: 369 m of lane, 12 m of boards, steps that climb 1.5 m in 4 pieces |
+| Code | shared/world/spots |
+| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 2 new things, 1 lasting changes |
+| Models | none missing |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Geese at the stud: they belong to Goosewater, and are there. Riding outside this round is the client’s |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 12. Thornapple Hideout
 
 | | |
 | --- | --- |
-| Existing | 3 people, 5 things, 8 activities |
-| Improvements | In by the front: four friendly bouts, each won another way (thornappleHideout.yard). Gao with the pole, who tells later what became of all eight. Doctor Kuo makes the antidote from one’s own things. There already: the stealthy way, the recipe, the garden; the calves are now seen at the stud, the watchman at Reed Landing |
-| Code | spar, rung, order, newPeople, changed |
-| Content | 1 ladders of opponents, 1 makers to order, 1 new people, 1 lasting changes |
+| Existing | 3 people, 2 things, 3 activities |
+| Improvements | A way there: 379 m of lane, steps that climb 13.5 m in 15 pieces |
+| Code | shared/world/spots |
+| Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 13. Low Water
 
 | | |
 | --- | --- |
-| Existing | 2 people, 3 things, 5 activities |
-| Improvements | There already: the roof, the supper, and nothing here that can be repeated for gain. One invitation in three evenings, once only (lowWater.table), at Paddyford, Reed Landing and Goosewater. The street table and the washing stay. The families speak of the dyke and of the older street |
-| Code | did, topic, knows, changed |
-| Content | 1 activities, 1 things to know, 1 new things, 2 lasting changes |
+| Existing | 2 people, 2 things, 2 activities |
+| Improvements | A way there: 163 m of lane |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Karma: left as it is, so that a mourning is not worked for points |
+| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill |
 
 ### 14. Rain Cup Spring
 
 | | |
 | --- | --- |
-| Existing | 1 people, 4 things, 6 activities |
-| Improvements | There already: the stone cup is filled and drunk, and heals a little. The cup tastes of five more things that were done, by season. The pool, three depths, the second only once the outlet runs (rainCupSpring.pool). Which water is for what, told to three healers. What grows below the outlet |
-| Code | dwell, topic, knows, season, changed |
-| Content | 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
-| Models | needs springRunnel, water running from the pool |
-| Layout | clean |
+| Existing | 1 people, 2 things, 3 activities |
+| Improvements | A way there: 557 m of lane, steps that climb 16.5 m in 14 pieces |
+| Code | shared/world/spots |
+| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
+| Models | none missing |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 15. The Sluice Under the Dyke
 
 | | |
 | --- | --- |
-| Existing | 2 people, 4 things, 8 activities |
-| Improvements | There already: the three gates in their order, the tunnels, the ledger. The warden’s round, four tiers, the second teaches sluiceUnderTheDyke.locks. A gauge that follows what was done with the lake gate. The crabs, to look at. The ledger decision is heard in Willowmere and Dyke End |
-| Code | course, topic, records, chose, changed |
-| Content | 1 activities, 1 things to know, 2 new things, 2 lasting changes |
-| Models | needs Crabs, one as wide as a table |
-| Layout | clean |
+| Existing | 2 people, 1 things, 2 activities |
+| Improvements | It stands on streets that are there; nothing was wanting but a better look for them |
+| Code | shared/world/spots |
+| Content | 4 activities, 2 things to know, 1 lenders, 1 inns, 3 new people, 2 new things |
+| Models | none missing |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Water that really rises and falls in the tunnels is the client’s |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 16. The Goose-Blue Clay Pits
 
 | | |
 | --- | --- |
-| Existing | 4 people, 3 things, 7 activities |
-| Improvements | There already: clay as a material, a rarer clay, the cart to the kiln. Washing in three basins. Sorting lumps, nine cases, a topic (gooseBlueClayPits.grading). Orders by cart to the Blue Bowl Kiln (gooseBlueClayPits.kilnCart). The old road, dug out over two days (gooseBlueClayPits.trench). The badge on the shelf, known by what the Fallen Battlefield teaches |
-| Code | judge, order, topic, knows, bond |
-| Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
+| Existing | 0 people, 3 things, 3 activities |
+| Improvements | Being seen could never happen, as nobody lives there: the raid is lost by waking the heap now (woke). Moved 278 m to a ledge that can be reached; cliffs ringed the old one. A way there: 417 m of lane, steps that climb 109.5 m in 110 pieces |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 17. Willowmere
 
 | | |
 | --- | --- |
-| Existing | 8 people, 2 things, 4 activities |
-| Improvements | The land’s one full library: customs and travel, and the back string after the papers. The dyke book, damaged, to mend and study. What the box is for: three uses, each seen afterwards in the town. The line on the beam, and the elder’s words, follow the ledger. There already: the market, the requests, the haunted bridge |
-| Code | library, studied, chose, changed, knows |
-| Content | 1 activities, 1 libraries, 3 books, 1 new things, 4 lasting changes |
-| Models | needs lockGateBeam, a new beam on the lock gate |
-| Layout | clean |
+| Existing | 0 people, 3 things, 3 activities |
+| Improvements | Being seen could never happen: the task is lost by running now (ran) |
+| Code | src/steam/tasks/lands/leviathanCoast.ts |
+| Content | 1 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
+| Models | none missing |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -324,48 +324,66 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 3 people, 3 things, 3 activities |
-| Improvements | How far in one reaches, by marks (townReedLanding.oldOne). Eel Woman Bian lends basket and sleeve, and has a kitchen to cook in. The house behind the seventh window, looked into over two days, with a topic on the lamps. A place in Shu Yin’s boat. The night watchman who used to be a poacher |
-| Code | course, borrow, bench, topic, ride, newPeople |
-| Content | 2 activities, 1 things to know, 1 lenders, 1 rides, 1 new people, 1 new things, 1 lasting changes |
+| Existing | 1 people, 2 things, 3 activities |
+| Improvements | The hole with its lake, a ledge and two flights of steps (entries.hollows, entries.climbs); every mark lies by real water |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | A dish of eel: no such food exists in the game, so the kitchen cooks what there is |
+| Remaining work | The digging is code: LAYOUT-FIXES.md, orders 1 and 2 |
 
 ### 19. Paddyford
 
 | | |
 | --- | --- |
-| Existing | 3 people, 2 things, 3 activities |
-| Improvements | Watering the rice, taught over three days, with a topic (townPaddyford.water). One’s own strip, every third day, for skill and not for rice. The ploughing contest (townPaddyford.ploughDay), with buffalo lent by the stud. Planting and harvest are heard and seen in their season. A pupil of the Staff Hall on the night watch |
-| Code | contest, topic, season, newPeople, changed |
-| Content | 2 activities, 1 things to know, 1 contests, 1 new people, 1 new things, 1 lasting changes |
+| Existing | 4 people, 2 things, 3 activities |
+| Improvements | Three pits, and a lift down the deep one, from pieces the kit has |
+| Code | shared/world/spots |
+| Content | 3 activities, 1 makers to order, 2 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | A bed that yields rice: Willowmere gives no more goods |
+| Remaining work | The digging: order 2 |
 
 ### 20. Dyke End
 
 | | |
 | --- | --- |
-| Existing | 3 people, 2 things, 3 activities |
-| Improvements | Walking the dyke, nine cases to judge (townDykeEnd.walk), with a topic. The shed for the night, a house to supply. Aunt Duo and Old Kang answer to the ledger, the sluice and the eleven names. The local records are in the dyke book at Willowmere. There already: the water marks and laying sods |
-| Code | judge, supply, supplied, knows, chose |
-| Content | 1 things to know, 1 eyes to train, 1 houses to supply, 1 new things, 1 lasting changes |
+| Existing | 6 people, 4 things, 14 activities |
+| Improvements | The wet pasture the ride goes through: a pool 0.8 m deep |
+| Code | shared/world/spots |
+| Content | 1 activities, 1 things to know, 2 kept animals, 5 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
+| Interactions | on its pages, outside Unity |
+| Tests | more.test / houses.test |
+| Unity | not opened |
+| Visual check | not seen |
+| Packed build | not packed |
+| Approval | first words: waiting; new: waiting |
+| Remaining work | The digging: order 2 |
+
+### 21. Millrace
+
+| | |
+| --- | --- |
+| Existing | 3 people, 3 things, 2 activities |
+| Improvements | The raft that lay ashore is out on the water |
+| Code | shared/world/spots |
+| Content | 2 activities, 1 eyes to train, 1 rides, 1 houses to supply, 1 new things |
+| Models | none missing |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; reach must be 83 (it is 82)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -374,49 +392,31 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Approval | first words: waiting; new: waiting |
 | Remaining work | Unity, seeing it, the packed game |
 
-### 21. Millrace
-
-| | |
-| --- | --- |
-| Existing | 2 people, 2 things, 4 activities |
-| Improvements | Lowering the stone by a hair, four tiers (townMillrace.hair). Miller Hao grinds one’s own rice: bait dough, feed, yeast. What the third mill keeps time to: followed from the bees to the wheel on the shore (townMillrace.count), which turns when the lake draws back, so it has water after all. There already: the first mill is started by the player and runs with water |
-| Code | course, order, topic, chose |
-| Content | 2 activities, 1 makers to order, 1 things to know, 1 new things, 1 lasting changes |
-| Models | none missing |
-| Layout | clean |
-| Interactions | on its pages, outside Unity |
-| Tests | more.test / houses.test |
-| Unity | not opened |
-| Visual check | not seen |
-| Packed build | not packed |
-| Approval | first words: waiting; new: waiting |
-| Remaining work | Flour as a thing to carry: there is no such item. src/data/hiddenPlaces.ts still says of the Miller’s Silent Wheel that it “turns without water”: not my file, and the web game shows it |
-
 ### 22. Goosewater
 
 | | |
 | --- | --- |
-| Existing | 3 people, 3 things, 2 activities |
-| Improvements | The white goose as a kept animal. Gathering feathers with Douzi, for skill and no goods. The daughter speaks and lives differently by what was said at the gate. The washing place by the river. Supper at the inn, spoken of |
-| Code | care, gift, bond, chose, changed |
-| Content | 1 activities, 1 kept animals, 1 new things, 3 lasting changes |
-| Models | needs Geese, one very old and white; supperBowl |
-| Layout | clean |
+| Existing | 1 people, 2 things, 2 activities |
+| Improvements | The sea stack that stood ashore stands in the sea |
+| Code | shared/world/spots |
+| Content | 3 activities, 1 things to know, 1 kept animals, 1 new things |
+| Models | none missing |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 21 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | A dish of the house: no goose-egg food exists in the game |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 23. Race day at Nine Paddle Landing
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A contest on race day by one’s best at the pace, rivals who come back, stand and rails (ninePaddleLanding.raceDay). Practice on other days is the same course. Practice on any day against the clock, four tiers (ninePaddleLanding.pace). The race itself on race day, four crews, three decisions, won by how one practised (ninePaddleLanding.raceDay). Stand and rails on the day, a pennant and a line in gold after a win. A slate with the player’s own best times |
-| Code | spots/more/willowmere.ts, course, contest, records, event, won |
+| Improvements | A contest on race day by one’s best at the pace, rivals who come back, stand and rails (ninePaddleLanding.raceDay). Practice on other days is the same course. The star deck, the glass and Ma Suyin are up on the star terrace; the map floor and the walls are inside the tower; the sundial marks lie at the sundial. Practice on any day against the clock, four tiers (ninePaddleLanding.pace). The race itself on race day, four crews, three decisions, won by how one practised (ninePaddleLanding.raceDay). Stand and rails on the day, a pennant and a line in gold after a win. A slate with the player’s own best times |
+| Code | spots/more/willowmere.ts, shared/world/spots, course, contest, records, event, won |
 | Content | - |
 | Models | needs A crowd in the stand |
 | Layout | Marks: start, buoy1, buoy2, farBuoy, buoy3, finish; a place for the stand and the rails |
@@ -426,15 +426,15 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Rival boats really on the water are the client’s |
+| Remaining work | Map floor, library and cellar as rooms: order 4. Rival boats really on the water are the client’s |
 
 ### 24. Rice for the river at Heronwatch
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | Boats to dress, banners, lamps and a boat of one’s own, the fire out for once, and what is under the rice (heronwatch.dress). Boats, banners and red lamps on the day. Dressing the old skiff, which then goes first (heronwatch.dress). What comes for the rice, seen by whoever can dive. Four people speak of the day. There already: the packets |
-| Code | spots/more/willowmere.ts, event, changed, course, newThings |
+| Improvements | Boats to dress, banners, lamps and a boat of one’s own, the fire out for once, and what is under the rice (heronwatch.dress). Three moorings of its own; two of them were the same spot. Boats, banners and red lamps on the day. Dressing the old skiff, which then goes first (heronwatch.dress). What comes for the rice, seen by whoever can dive. Four people speak of the day. There already: the packets |
+| Code | spots/more/willowmere.ts, shared/world/spots, event, changed, course, newThings |
 | Content | - |
 | Models | none missing |
 | Layout | A spot for the dressed boats at the slipway; A spot for banner and lamps |
@@ -444,15 +444,15 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | The boats pushed out together are told, not shown |
+| Remaining work | Moving it: order 3. The boats pushed out together are told, not shown |
 
 ### 25. Lamps on the water at Shrine of the Joining Waters
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A bench to make a lamp of one’s own, a light behind the others for whoever has the senses, a row of lamps on the river afterwards. A lamp of one’s own: folded, given to somebody, and let go (shrineOfTheJoiningWaters.whose). One lamp too many, for whoever has the sense, and it answers a nod. A row of lamps on the river afterwards. There already: helping with the lamps, and the mother |
-| Code | spots/more/willowmere.ts, event, sense, chose, knows, changed |
+| Improvements | A bench to make a lamp of one’s own, a light behind the others for whoever has the senses, a row of lamps on the river afterwards. A lane and boards to the Long Boardwalk. A lamp of one’s own: folded, given to somebody, and let go (shrineOfTheJoiningWaters.whose). One lamp too many, for whoever has the sense, and it answers a nod. A row of lamps on the river afterwards. There already: helping with the lamps, and the mother |
+| Code | spots/more/willowmere.ts, shared/world/spots, event, sense, chose, knows, changed |
 | Content | - |
 | Models | needs paperLampRow, paper lamps on the water |
 | Layout | A spot for the bench with paper; A line of water downstream for the lamps |
@@ -462,7 +462,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | The lamps really floating off are the client’s. Lamps that drift with the current are the client’s |
+| Remaining work | The lamps really floating off are the client’s. The gap at the blood tower at -2404, -3466: order 5. Lamps that drift with the current are the client’s |
 
 ### 26. Willowmere rumours
 
@@ -493,7 +493,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, dwell, topic, gift, bond |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -511,7 +511,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, judge, order, course, dwell, changed |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs greenVein: a thin line of green light, finger-wide and about 6 m long, lying along stone under dark water |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -529,7 +529,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, bench, supply, ride, roam, trade, gift |
 | Content | 1 rides, 1 inns, 1 houses to supply, 1 moving places, 5 new people, 5 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -547,7 +547,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, judge, supply, order, topic, hidden, changed |
 | Content | 2 activities, 2 makers to order, 1 things to know, 1 eyes to train, 1 contests, 1 houses to supply, 1 new people, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -565,7 +565,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, borrow, marks, choose, dwell, topic, trade |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 lenders, 2 new people, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -583,7 +583,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | again task, care, bench, dwell, gift, changed |
 | Content | 1 activities, 1 things to know, 1 kept animals, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -601,7 +601,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, sect, sectRank, ride, gift |
 | Content | 1 activities, 1 rides, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -619,7 +619,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, rooms, supply, borrow, marks, gift |
 | Content | 1 activities, 1 libraries, 9 books, 1 lenders, 1 inns, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -637,7 +637,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, contest, dwell, gift, sectRank, topic |
 | Content | 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -655,7 +655,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, dwell, course, records, sectRank |
 | Content | 1 activities, 1 ladders of opponents, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -673,7 +673,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, choose, give, order, bench, changed |
 | Content | 2 activities, 1 makers to order, 1 new things, 1 lasting changes |
 | Models | needs bridgeCramp: an iron staple half a metre long across a crack between two paving stones |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -691,7 +691,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, choose, contest, topic |
 | Content | 2 activities, 1 things to know, 1 contests, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -709,7 +709,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, dwell, hidden, sectRank, changed |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -727,7 +727,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, give, choose, grow, library, changed |
 | Content | 2 activities, 1 things to know, 1 new people, 1 new things, 4 lasting changes |
 | Models | needs roofMended: a patch of newer clay tiles, laid on an old roof |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -745,7 +745,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, give, changed, choose, rooms, dwell |
 | Content | 2 activities, 1 grounds to sit at, 1 inns, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -763,7 +763,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, bench, supply, marks, choose, changed, gift |
 | Content | 4 activities, 2 makers to order, 1 houses to supply, 2 new people, 4 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -781,7 +781,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, guess, ride, rooms, bench, gift |
 | Content | 1 activities, 1 makers to order, 1 rides, 1 inns, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -799,7 +799,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, supply, judge, trade |
 | Content | 2 activities, 1 makers to order, 1 eyes to train, 1 contests, 1 houses to supply, 3 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -817,7 +817,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, order, solve, marks, care, topic, trade, bench |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 kept animals, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -835,7 +835,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, choose, order, bench, topic, hidden |
 | Content | 1 activities, 2 makers to order, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs trackSand: a raked strip of sand 6 by 2 m on which prints can be laid |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -853,7 +853,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, supply, borrow, course, care, topic, ride, hidden |
 | Content | 1 activities, 1 things to know, 1 kept animals, 1 lenders, 1 rides, 1 inns, 1 houses to supply, 3 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -871,7 +871,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, judge, marks, choose, hidden, dwell, order, trade, changed |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -963,7 +963,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, grow, order, supply, topic, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | needs A white cloth with one plant on it (small, for the eye) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -981,7 +981,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, dwell, bench, knows, realm, sense |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | needs A hand compass whose needle trembles |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -999,7 +999,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | choose, guess, give, gift, bond, bench, changed, hidden |
 | Content | 3 activities, 1 new things, 3 lasting changes |
 | Models | needs A curtain of grey sashes |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1017,7 +1017,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, supply, water, did, knows, stop, changed |
 | Content | 2 activities, 1 inns, 1 houses to supply, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1035,7 +1035,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, bench, ride, chose, seen, changed |
 | Content | 2 activities, 1 makers to order, 1 contests, 1 rides, 3 new people, 4 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1053,7 +1053,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, spar, borrow, show, guess, topic, studied, standing |
 | Content | 4 activities, 1 ladders of opponents, 1 libraries, 5 books, 1 things to know, 1 lenders, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1071,7 +1071,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, show, season, order, bench |
 | Content | 1 activities, 1 makers to order, 1 new things, 1 lasting changes |
 | Models | needs The jar with a chalk name on its shoulder (goodsJars for now) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1089,7 +1089,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, borrow, lent, supply, hidden |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 lenders, 1 houses to supply, 1 new people, 1 new things, 1 lasting changes |
 | Models | needs A snow leopard with a torn ear, sitting; A tray of wet sand |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1107,7 +1107,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, order, choose, changed |
 | Content | 2 activities, 1 makers to order, 2 new things, 1 lasting changes |
 | Models | needs A crooked tree with an old shaft grown into it, and the same with two red leaves (upperTreeGarden for now); A bell as large as a walnut |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1125,7 +1125,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, solve, hidden, changed, depth |
 | Content | 1 activities, 1 grounds to sit at, 2 new things, 2 lasting changes |
 | Models | needs Red strips at the mouths, which lift and lie flat (racePennantRed for now) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1143,7 +1143,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, choose, chose, did, changed |
 | Content | 3 activities, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1161,7 +1161,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, lent, hidden, solve, grow, topic, knows, changed |
 | Content | 1 activities, 1 things to know, 1 lenders, 1 new people, 3 new things, 3 lasting changes |
 | Models | needs Hands in red clay on a wall; A clay model of the aqueduct, as long as a man |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1179,7 +1179,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, show, used, changed |
 | Content | 5 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1197,7 +1197,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, knows, guess, map, borrow, lent |
 | Content | 3 activities, 1 things to know, 1 lenders, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1215,7 +1215,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, solve, hidden, dwell, show, changed |
 | Content | 1 activities, 1 grounds to sit at, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1233,7 +1233,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, care, knows |
 | Content | 3 activities, 1 kept animals, 1 contests, 1 new people, 1 new things, 1 lasting changes |
 | Models | needs A cart wheel that rolls beside the runner |
-| Layout | flagged (steep: the ground falls 10 m under the race rail, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the race rail, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1251,7 +1251,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, grow, choose, hours, changed |
 | Content | 3 activities, 1 new things, 1 lasting changes |
 | Models | needs A melon with corners; A badger, seen from behind |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1269,7 +1269,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, course, lent, dwell, realm, records |
 | Content | 3 activities, 1 grounds to sit at, 2 new things |
 | Models | needs Twelve dust devils that go round the pan at noon: the thing itself, not a model |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1287,7 +1287,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, ride, season, knows, comes, changed |
 | Content | 3 activities, 1 rides, 2 new people, 1 new things, 1 lasting changes |
 | Models | needs A string with knots, and three pictures on a post |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1305,7 +1305,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, choose, show, gift, bond, trade, knows |
 | Content | 1 activities, 1 eyes to train, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1323,7 +1323,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, lent, hidden, ride, stop, knows |
 | Content | 3 activities, 1 rides, 4 new people, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1341,7 +1341,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, solve, choose, topic, knows, changed |
 | Content | 2 activities, 1 baths, 1 new people, 4 new things, 2 lasting changes |
 | Models | needs Seven well kerbs, each stained differently |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1359,7 +1359,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, solve, show, used, season, changed |
 | Content | 2 activities, 1 makers to order, 1 new people, 1 new things, 1 lasting changes |
 | Models | needs Lengths of cloth on a line |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1377,7 +1377,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, order, craft, leave, hours, choose, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 new things, 2 lasting changes |
 | Models | needs A wall of named bricks |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1395,7 +1395,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, solve, hidden, bench, changed |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 2 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1413,7 +1413,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, choose, guess, lent, hidden, stop |
 | Content | 2 activities, 1 eyes to train, 2 new people, 2 new things, 1 lasting changes |
 | Models | needs Four heaps of salt, white, grey, pink and black |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1431,7 +1431,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, guess, choose, ride, roams, stop, knows, changed |
 | Content | 2 activities, 1 kept animals, 1 rides, 1 moving places, 1 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1523,7 +1523,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, judge, care, gift, bond |
 | Content | 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
 | Models | needs a small fox cub, if the grown fox cannot simply be made smaller |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1541,7 +1541,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, judge, changed, gift, bond |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 new people, 6 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1559,7 +1559,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, judge |
 | Content | 1 grounds to sit at, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1577,7 +1577,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, care, bench, grow, gift, bond |
 | Content | 1 activities, 1 things to know, 1 kept animals, 4 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1595,7 +1595,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, judge, changed, course |
 | Content | 2 activities, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1613,7 +1613,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, bench, grow, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1631,7 +1631,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, judge, supply, craft, bench, gift, bond, course |
 | Content | 4 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1649,7 +1649,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, judge, bench |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 3 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1667,7 +1667,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, dwell, judge, raw, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1685,7 +1685,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, gift |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under the official plinth empty, so it is cut deep into the hill; steep: the ground falls 13 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the official plinth empty, so it is cut deep into the hill; steep: the ground falls 13 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1703,7 +1703,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, bench, gift, bond, course |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1721,7 +1721,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, changed |
 | Content | 2 activities, 1 grounds to sit at, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1739,7 +1739,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, dwell, gift |
 | Content | 1 ladders of opponents, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1757,7 +1757,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, gift, bond |
 | Content | 1 inns, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1775,7 +1775,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, contest, gift, course |
 | Content | 3 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill; its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1793,7 +1793,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, judge, gift, bond |
 | Content | 1 things to know, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1811,7 +1811,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, changed |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1829,7 +1829,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, contest, craft, raw, bench, gift, bond, course |
 | Content | 4 activities, 2 makers to order, 1 things to know, 1 contests, 1 new people, 5 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1847,7 +1847,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, borrow, changed, bond |
 | Content | 1 activities, 1 lenders, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1865,7 +1865,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, rooms, bench, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 inns, 3 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1883,7 +1883,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, gift |
 | Content | 2 activities, 2 new things |
 | Models | needs stakesTable: a small table with three stakes, string and a snail |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1901,7 +1901,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, judge, bench, gift |
 | Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 2 new things |
 | Models | needs tinLidSeat: a round tin lid nailed to boards, with a cushion |
-| Layout | flagged (steep: the ground falls 13 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1919,7 +1919,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, rooms, bench, gift, bond |
 | Content | 1 activities, 1 inns, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1937,7 +1937,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, grow, gift, course |
 | Content | 1 activities, 1 grounds to sit at, 3 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1955,7 +1955,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, judge, supply, bench, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under the star test ground, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the star test ground, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1973,7 +1973,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, library, writings, knows, gift |
 | Content | 1 activities, 1 libraries, 11 books, 2 things to know, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1991,7 +1991,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, gift, bond |
 | Content | 4 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill; its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2009,7 +2009,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, rooms, gift |
 | Content | 2 activities, 1 inns, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 14 m under a cottage, so it is cut deep into the hill; steep: the ground falls 7 m under the barn, so it is cut deep into the hill; steep: the ground falls 14 m under the ward shrine, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 14 m under a cottage, so it is cut deep into the hill; steep: the ground falls 7 m under the barn, so it is cut deep into the hill; steep: the ground falls 14 m under the ward shrine, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2027,7 +2027,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, bench, gift, course |
 | Content | 1 activities, 1 grounds to sit at, 4 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2045,7 +2045,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, judge, gift, bond |
 | Content | 2 activities, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 13 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 16 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 5 m under the needle bell, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 14 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 10 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 13 m under the lamp gallery b, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 16 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 5 m under the needle bell, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 14 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 10 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 13 m under the lamp gallery b, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2063,7 +2063,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, gift, course |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2081,7 +2081,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, craft, bench, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 new people, 2 new things |
 | Models | needs walkerLegs: a pair of wooden legs, as far as the hip, on a trestle |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2099,7 +2099,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, bench, grow, gift |
 | Content | 2 activities, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2117,7 +2117,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, gift |
 | Content | 1 ladders of opponents, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2135,7 +2135,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, judge, gift, course |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2153,7 +2153,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, gift |
 | Content | 3 activities, 1 grounds to sit at, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the founder shrine, so it is cut deep into the hill; steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 33 m under the lamp council, so it is cut deep into the hill; steep: one in 1.2 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the founder shrine, so it is cut deep into the hill; steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 33 m under the lamp council, so it is cut deep into the hill; steep: one in 1.2 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2171,7 +2171,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, supply, gift |
 | Content | 2 activities, 1 houses to supply, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 7 m under the ward tower, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the ward tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2189,7 +2189,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, judge, changed |
 | Content | 2 activities, 1 eyes to train, 3 new things, 1 lasting changes |
 | Models | needs plumJarRow: eleven sealed jars and a gap on a shelf |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2207,7 +2207,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, contest, gift, bond |
 | Content | 3 activities, 1 contests, 2 new people, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2225,7 +2225,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, ride, gift, bond, course |
 | Content | 2 activities, 1 rides, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2243,7 +2243,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, dwell, raw, bench, gift |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2261,7 +2261,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, judge, care, bench, gift |
 | Content | 1 activities, 1 makers to order, 1 kept animals, 1 eyes to train, 1 new people, 2 new things |
 | Models | needs a bell on a collar for the hound |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2353,7 +2353,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks course, records, hidden, changed, topic, gift |
 | Content | 2 activities, 1 things to know, 3 new things, 4 lasting changes |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2371,7 +2371,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, marks, choose, hidden, topic |
 | Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 4 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under the swords, so it is cut deep into the hill; steep: the ground falls 15 m under the swords, so it is cut deep into the hill; steep: the ground falls 7 m under the swords, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the swords, so it is cut deep into the hill; steep: the ground falls 15 m under the swords, so it is cut deep into the hill; steep: the ground falls 7 m under the swords, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2389,7 +2389,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, marks course, topic, after |
 | Content | 2 activities, 1 ladders of opponents, 1 things to know |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the res common a, so it is cut deep into the hill; steep: one in 1.7 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the res common a, so it is cut deep into the hill; steep: one in 1.7 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2407,7 +2407,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | time course, contest, order, care, bond, standing, choose |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 contests, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2425,7 +2425,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | met days, choose, sky |
 | Content | 1 activities |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2443,7 +2443,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, solve, ride, season, standing, changed |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 2 new things, 2 lasting changes |
 | Models | needs iceHole: a black square cut in white ice, about two metres, with a saw beside it |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2461,7 +2461,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, borrow, pool, season, comes, gift |
 | Content | 1 lenders, 1 inns, 1 baths, 3 new people, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2479,7 +2479,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | season, supply, guess, gift |
 | Content | 1 activities, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2497,7 +2497,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, guess, choose, keep, topic |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2515,7 +2515,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, marks course, season, seat |
 | Content | 1 activities, 1 baths, 1 new things |
 | Models | needs A sitting snow monkey in five sizes and poses (the grey one, the torn ear, the mother with the baby, the twins, the fat one), each with a cap of snow |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2533,7 +2533,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, care, bond, hidden |
 | Content | 2 activities, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2549,9 +2549,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 3 people, 2 things, 3 activities |
 | Improvements | Their own corner of the terraces: snow lotus, frost orchid, dew lotus. How a lotus is taken, in the right order, before the sun (knife). Brother Mu’s other pot: salve, dumplings, a pill and the soup. The drying loft: eight bundles to judge; it teaches what the cold leaves alone |
 | Code | grow, solve, order, judge, topic |
-| Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train |
+| Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2569,7 +2569,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, guess, marks, topic, new things |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 3 new things |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 59 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 59 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2587,7 +2587,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | sky snow, solve, judge, order, season, topic |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2605,7 +2605,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, give, choose, changed, seen, rooms |
 | Content | 3 activities, 1 inns, 2 new people, 2 new things, 5 lasting changes |
 | Models | needs wellHouse: a small shingled roof on four posts over a well, with a bench beneath |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2623,7 +2623,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | time course, after, solve, topic, changed |
 | Content | 3 activities, 1 things to know, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2641,7 +2641,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | give, marks course, guess, lent, changed, hidden, season |
 | Content | 3 activities, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2659,7 +2659,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | time course, guess, marks, choose, season |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill; its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2677,7 +2677,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks course, solve, met days, gift |
 | Content | 3 activities, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2695,7 +2695,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks course, judge, contest, records, season |
 | Content | 1 activities, 1 eyes to train, 1 contests, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 8 m under the kite mark, so it is cut deep into the hill; steep: one in 2.5 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 8 m under the kite mark, so it is cut deep into the hill; steep: one in 2.5 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2713,7 +2713,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, topic, solve, choose, serves |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 15 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 15 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2731,7 +2731,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, realm, topic, seat |
 | Content | 1 activities, 1 new things, 1 lasting changes |
 | Models | needs iceSeal: fine blue threads hanging loose from two gate posts |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2749,7 +2749,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, ride, care, judge, order, season, gift |
 | Content | 1 activities, 1 kept animals, 1 eyes to train, 1 rides, 1 moving places |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2767,7 +2767,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, time course, guess, ride, records |
 | Content | 3 activities, 1 things to know, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2785,7 +2785,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, judge, contest, supply, topic |
 | Content | 2 activities, 1 libraries, 5 books, 1 eyes to train, 1 contests, 1 houses to supply, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 11 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under the thunder silent cells, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 11 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under the thunder silent cells, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2803,7 +2803,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, marks course, pool, records |
 | Content | 1 activities, 1 ladders of opponents, 1 baths, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under a shed, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the thunder cold pool, so it is cut deep into the hill; steep: the ground falls 9 m under the thunder roofed yard, so it is cut deep into the hill; steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under a shed, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the thunder cold pool, so it is cut deep into the hill; steep: the ground falls 9 m under the thunder roofed yard, so it is cut deep into the hill; steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2821,7 +2821,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, leave kiln, raw, judge, marks, guess, solve |
 | Content | 2 activities, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 20 m under the hall, so it is cut deep into the hill; steep: the ground falls 23 m under the hall, so it is cut deep into the hill; steep: the ground falls 38 m under the thunder bell foundry, so it is cut deep into the hill; steep: the ground falls 31 m under the hall, so it is cut deep into the hill; steep: the ground falls 20 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 20 m under the hall, so it is cut deep into the hill; steep: the ground falls 23 m under the hall, so it is cut deep into the hill; steep: the ground falls 38 m under the thunder bell foundry, so it is cut deep into the hill; steep: the ground falls 31 m under the hall, so it is cut deep into the hill; steep: the ground falls 20 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2839,7 +2839,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, marks course, grow, season |
 | Content | 1 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 8 m under the book tower, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 8 m under the book tower, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2857,7 +2857,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | seen, choose, sect, sect rank, after |
 | Content | 3 activities, 1 new people |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2875,7 +2875,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | time course, marks, solve, guess, topic, sect rank |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; its way in is cut off by steep ground or water: it wants steps, or another side to come from; steep: one in 2.1 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2893,7 +2893,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | doctor, order, rooms, borrow, solve, order of marks |
 | Content | 2 activities, 1 makers to order, 1 lenders, 1 inns, 3 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2911,7 +2911,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, guess, marks, choose, season, topic |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2929,7 +2929,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, bench, marks in time, changed |
 | Content | 1 activities, 1 makers to order, 1 new people, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2947,7 +2947,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, bond, gift, seat, changed |
 | Content | 1 baths, 3 new things, 2 lasting changes |
 | Models | needs towelRail: a wooden rail with four hooks and one towel |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2965,7 +2965,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, marks, solve, season |
 | Content | 1 activities, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3057,7 +3057,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, judge, topic, knows |
 | Content | 1 things to know, 1 eyes to train, 1 rides, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 9 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 9 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3075,7 +3075,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, dwell, ride, marks, guess, knows, hidden |
 | Content | 2 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 2 rides, 1 new people, 4 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3093,7 +3093,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, solve, topic, order, bond, choose, give |
 | Content | 3 activities, 1 makers to order, 1 things to know, 1 new people, 2 new things, 1 lasting changes |
 | Models | needs silkReel: a light wheel with nine arms, a skein on it, on a low stand |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3111,7 +3111,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, ride, sense, course |
 | Content | 1 grounds to sit at, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3129,7 +3129,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, guess, course, records, bench, knows, stop |
 | Content | 4 activities, 1 contests, 1 inns, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3147,7 +3147,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, topic, order, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 things to know |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3165,7 +3165,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, topic, keepsake, hidden, comes |
 | Content | 1 activities, 1 things to know, 1 new people, 4 new things, 1 lasting changes |
 | Models | needs doorNoNails: one of the sealed doors, standing open, the nail holes empty |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3183,7 +3183,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, knows, marks, course |
 | Content | 2 activities, 2 kept animals, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3201,7 +3201,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, guess, care, order, leave, raw |
 | Content | 1 activities, 1 ladders of opponents, 1 makers to order, 1 kept animals, 1 new things, 1 lasting changes |
 | Models | needs stoneCupLarge: a cup hollowed out of a stone, purple inside |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3219,7 +3219,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, course, choose, changed |
 | Content | 2 activities, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3237,7 +3237,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, topic, records, contest |
 | Content | 3 activities, 1 things to know, 1 contests, 1 lasting changes |
 | Models | needs ribbonBlue: a blue ribbon on a flag pole, moving |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3255,7 +3255,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, solve, topic, dwell, hidden, sense, ride |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 rides, 3 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 13 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3273,7 +3273,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, knows, marks, choose, changed |
 | Content | 2 activities, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3291,7 +3291,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, topic, changed, comes, gift |
 | Content | 1 activities, 1 things to know, 1 new people, 4 new things, 1 lasting changes |
 | Models | needs poleSlips: four paper slips tied to robe poles |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3309,7 +3309,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, dwell |
 | Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3327,7 +3327,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, goods, bench, gift, marks, stop |
 | Content | 1 activities, 1 moving places |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3345,7 +3345,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, judge, borrow, order |
 | Content | 4 activities, 1 eyes to train, 1 lenders, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3363,7 +3363,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, course, solve, topic, hidden, lent, knows |
 | Content | 3 activities, 1 things to know, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3381,7 +3381,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, rooms, pool, library, marks, choose, ride |
 | Content | 2 activities, 1 libraries, 2 books, 2 rides, 1 inns, 1 baths, 5 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3399,7 +3399,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, order, supply, goods, bench, raw |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | needs wallPegs: a short board with pegs, one of them new |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3417,7 +3417,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, marks, give, choose, changed |
 | Content | 1 activities, 5 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3435,7 +3435,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, guess, course, order, borrow, lent |
 | Content | 2 activities, 1 makers to order, 1 lenders, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3453,7 +3453,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, choose, ride, comes |
 | Content | 2 activities, 1 rides, 2 new people, 1 new things, 1 lasting changes |
 | Models | needs spyglassPost: a brass tube on a post with two pegs |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3545,7 +3545,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, solve, knows, lent |
 | Content | 2 activities, 1 things to know, 1 new things |
 | Models | needs nine pole tops one can stand on; a tall sample glass on a string |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3563,7 +3563,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, dwell, hidden |
 | Content | 1 activities, 1 grounds to sit at, 4 new things |
 | Models | needs a sand table with pins; a stone bed with a lid, boots |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3581,7 +3581,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, judge, dwell, knows |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new things |
 | Models | needs bright metal flakes on the sand |
-| Layout | flagged (steep: the ground falls 16 m under the haft, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 16 m under the haft, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3599,7 +3599,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, judge, guess, supply, gift, bond |
 | Content | 3 activities, 1 kept animals, 1 eyes to train, 1 contests, 1 houses to supply, 2 new things |
 | Models | needs a goat kid at three sizes; a rail with goats tied to it |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3617,7 +3617,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, judge, care, course |
 | Content | 1 activities, 1 kept animals, 1 eyes to train, 1 moving places, 1 new things |
 | Models | needs a herd of horses that moves |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3635,7 +3635,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, studied, judge, care, knows |
 | Content | 1 libraries, 5 books, 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
 | Models | needs a jar with glass in its side; a wide toad jar |
-| Layout | flagged (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3653,7 +3653,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, order, judge |
 | Content | 2 activities, 1 makers to order, 1 eyes to train, 1 rides, 1 new things, 3 lasting changes |
 | Models | needs a net of charcoal to carry |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3671,7 +3671,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, course, judge, bench, gift, knows |
 | Content | 2 activities, 1 things to know, 1 eyes to train |
 | Models | needs nine cups in a row |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3689,7 +3689,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, library, knows |
 | Content | 1 activities, 1 libraries, 3 books, 1 things to know, 5 new things |
 | Models | needs a banked hearth; a wall of six blind doors |
-| Layout | flagged (steep: the ground falls 13 m under a fallen hall, so it is cut deep into the hill; steep: the ground falls 11 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under a fallen hall, so it is cut deep into the hill; steep: the ground falls 11 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3707,7 +3707,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, within, keep, bench, season |
 | Content | 2 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | flagged (no water near enough for landingStage, so it lies ashore: none within 400 m) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3725,7 +3725,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, borrow, guess, order, comes |
 | Content | 1 activities, 1 makers to order, 1 lenders, 1 inns, 1 new people, 1 new things |
 | Models | needs a row of hooks with a coat, a staff and glasses |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3743,7 +3743,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, order, knows |
 | Content | 2 activities, 1 makers to order, 1 new things |
 | Models | needs white moths that fly at dusk |
-| Layout | flagged (steep: the ground falls 12 m under the loom tree a, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 12 m under the loom tree a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3761,7 +3761,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, bench, pool, choose |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 baths, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3777,9 +3777,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 0 people, 4 things, 3 activities |
 | Improvements | A ledge behind all nine falls, in mist (greenEar.nine). The patriarch’s book on patience, read and studied; the Ninth Jar House and the Hundred Drips answer to it. The last jar’s lid, which depends on what one did with the jar. What was learned at the Green Eye and at the falling water in Frostpeak shows here |
 | Code | course, library, studied, knows, chose |
-| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 1 new things |
+| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3797,7 +3797,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, after, order, bench |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new things |
 | Models | needs a washing trough with a gate board |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3815,7 +3815,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, supply, care, knows |
 | Content | 1 things to know, 1 kept animals, 1 grounds to sit at, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | needs eleven snakes on a wall; a grey cat |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3833,7 +3833,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, sense, changed |
 | Content | 1 activities, 2 new things, 1 lasting changes |
 | Models | needs dust that lies rippled or smooth |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3851,7 +3851,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, solve, choose, changed, order |
 | Content | 4 activities, 1 makers to order, 2 new things, 5 lasting changes |
 | Models | needs a rain gutter in the trees |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3869,7 +3869,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, course, after, order, supply |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 houses to supply, 1 new things |
 | Models | needs a salt frog; a washing tub with a stool |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3887,7 +3887,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, course, guess, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3905,7 +3905,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, grow, hidden, knows |
 | Content | 2 activities, 1 things to know, 2 new things |
 | Models | needs a guard who can let his arm sink |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3923,7 +3923,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, solve, guess, comes, season, knows |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new people, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3941,7 +3941,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, judge, order, supply, doctor |
 | Content | 1 makers to order, 1 eyes to train, 1 houses to supply, 1 moving places |
 | Models | needs the cart with its mule, standing at each of three stops |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3959,7 +3959,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, sky, course, lent, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 new things |
 | Models | needs caps that light one after another |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3977,7 +3977,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, choose, trade, bench, knows |
 | Content | 1 activities, 1 eyes to train, 1 new people, 1 new things |
 | Models | needs a round of raked sand with a bench |
-| Layout | flagged (steep: the ground falls 8 m under the beast mountain gate, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the beast mountain gate, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3995,7 +3995,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, supply, bench, bed |
 | Content | 2 activities, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill; its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4013,7 +4013,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, judge, after, order |
 | Content | 1 activities, 1 makers to order, 1 kept animals, 1 eyes to train, 2 new things |
 | Models | needs a kneading trough; a young hound and an old one |
-| Layout | flagged (steep: the ground falls 6 m under the barn, so it is cut deep into the hill; steep: the ground falls 10 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast bird loft, so it is cut deep into the hill; steep: the ground falls 12 m under the yard, so it is cut deep into the hill; steep: the ground falls 8 m under the yard, so it is cut deep into the hill; steep: the ground falls 6 m under the beast aviary, so it is cut deep into the hill; steep: the ground falls 13 m under the pen, so it is cut deep into the hill; steep: the ground falls 8 m under the pen, so it is cut deep into the hill; steep: the ground falls 11 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the barn, so it is cut deep into the hill; steep: the ground falls 10 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast bird loft, so it is cut deep into the hill; steep: the ground falls 12 m under the yard, so it is cut deep into the hill; steep: the ground falls 8 m under the yard, so it is cut deep into the hill; steep: the ground falls 6 m under the beast aviary, so it is cut deep into the hill; steep: the ground falls 13 m under the pen, so it is cut deep into the hill; steep: the ground falls 8 m under the pen, so it is cut deep into the hill; steep: the ground falls 11 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4031,7 +4031,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, contest, records, care |
 | Content | 1 activities, 1 kept animals, 1 contests, 2 new things |
 | Models | needs seven hanging rings |
-| Layout | flagged (steep: the ground falls 6 m under the beast track stand, so it is cut deep into the hill; steep: the ground falls 13 m under the beast infirmary, so it is cut deep into the hill; steep: the ground falls 12 m under the beast trial pen, so it is cut deep into the hill; steep: the ground falls 6 m under the beast taming ring, so it is cut deep into the hill; steep: the ground falls 19 m under the pen, so it is cut deep into the hill; steep: the ground falls 6 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the beast track stand, so it is cut deep into the hill; steep: the ground falls 13 m under the beast infirmary, so it is cut deep into the hill; steep: the ground falls 12 m under the beast trial pen, so it is cut deep into the hill; steep: the ground falls 6 m under the beast taming ring, so it is cut deep into the hill; steep: the ground falls 19 m under the pen, so it is cut deep into the hill; steep: the ground falls 6 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4049,7 +4049,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, after, knows, bench |
 | Content | 1 activities, 1 kept animals, 1 new things |
 | Models | needs a jar with a lid that opens |
-| Layout | flagged (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4067,7 +4067,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, course, order, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 inns, 2 new things |
 | Models | needs a crane with a contract |
-| Layout | flagged (steep: the ground falls 9 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 15 m under the mother tree, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 9 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 15 m under the mother tree, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4085,7 +4085,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, sectRank, borrow, lent, craft |
 | Content | 1 activities, 1 ladders of opponents, 1 lenders |
 | Models | needs a very old small beast with a ring on its foot |
-| Layout | flagged (steep: the ground falls 11 m under the beast idol, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill; steep: the ground falls 12 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under the beast idol, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill; steep: the ground falls 12 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4103,7 +4103,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, library, dwell, knows |
 | Content | 1 activities, 1 libraries, 2 books, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | needs a platform eighty paces across, with a stone bowl and four lanterns |
-| Layout | flagged (steep: the ground falls 6 m under the beast perch watch, so it is cut deep into the hill; steep: the ground falls 5 m under the perch b, so it is cut deep into the hill; steep: the ground falls 7 m under the perch a, so it is cut deep into the hill; steep: the ground falls 11 m under the beast dragon nest, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the beast perch watch, so it is cut deep into the hill; steep: the ground falls 5 m under the perch b, so it is cut deep into the hill; steep: the ground falls 7 m under the perch a, so it is cut deep into the hill; steep: the ground falls 11 m under the beast dragon nest, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4121,7 +4121,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, order, knows |
 | Content | 1 activities, 2 makers to order, 1 eyes to train |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4139,7 +4139,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, guess, care, bench |
 | Content | 1 activities, 1 kept animals, 1 rides, 2 new things |
 | Models | needs a water snake in a coil |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4157,7 +4157,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, care, library, studied, knows |
 | Content | 1 libraries, 2 books, 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
 | Models | needs nine clouds of breath in the mist |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4175,7 +4175,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, changed, grow, order, supply, knows |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 lasting changes |
 | Models | needs the lowest terrace dry, and full |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4267,7 +4267,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, task |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things |
 | Models | needs lotusBasins: three wide bowls on a plank, one flower in each, a stone on the rim; paleLotusBed: seven very pale lotus flowers, or a pale tint of shadeLotus9 |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4285,7 +4285,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, course, task |
 | Content | 2 activities, 1 eyes to train, 2 new things |
 | Models | needs mudPrints: a flat patch of mud with several trails across it |
-| Layout | flagged (all water here: an islet of 24 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 24 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4303,7 +4303,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | task, gift, bond, changed |
 | Content | 3 activities, 1 new people, 2 new things, 2 lasting changes |
 | Models | needs doorpostsNine: nine old doorposts leaning together under sacking, marks up each; atticRoofHatch: a hatch with a handle under a drowned ridge, or an opening in drownedAttic |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4319,9 +4319,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 5 people, 2 things, 5 activities |
 | Improvements | Each of the eight empty houses told apart (row). Putting one of them right over two days, and choosing which it is; the room, the seat and the talk differ by the choice (house). A bed in it for one stone, a book of who left and who came, and a bed of earth behind it (bed, behind) |
 | Code | rooms, task, grow, changed |
-| Content | 1 activities, 1 inns, 2 new things, 3 lasting changes |
+| Content | 1 activities, 1 inns, 3 new things, 4 lasting changes |
 | Models | needs houseMended: one house of the row with a new reed roof and an open door, next to its empty state |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4339,7 +4339,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, course, task, bench, bond |
 | Content | 3 activities, 1 kept animals, 1 new things |
 | Models | needs rainBarrelOpen: a rain barrel with a board and a stone on it (waterBarrel would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4357,7 +4357,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, task |
 | Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 83 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 83 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4375,7 +4375,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, task |
 | Content | 3 activities, 1 new people |
 | Models | needs supplyBoatSacks: a flat boat with twelve sacks, one standing (ferryBoat and goodsCartSacks would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4393,7 +4393,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, topic, task, course, trade, knows, lent, stop |
 | Content | 2 activities, 1 things to know, 1 moving places, 2 new people |
 | Models | needs eelMarketBoatShop: a narrow boat with goods hung on a line; eelMarketBoatSoup: a boat the size of a door with a fire at one end |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4411,7 +4411,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, topic, task, knows |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | needs serpentSkinLong: a cast skin as long as a boat, laid down some stairs |
-| Layout | flagged (all water here: an islet of 45 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 45 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4429,7 +4429,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, judge, topic, task, gift, bench, knows, bond, changed |
 | Content | 3 activities, 1 makers to order, 1 things to know, 1 eyes to train, 4 new things, 1 lasting changes |
 | Models | needs bogDriftMouth: a low propped opening in a peat bank, four pairs of props, a lamp and a stool; two states, begun and finished; bloomeryClay: a clay chimney as high as a man (smelter would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4447,7 +4447,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, rooms, task, stop |
 | Content | 2 activities, 1 lenders, 1 inns, 2 new things |
 | Models | needs dryingStoveGreat: a broad stove with nine lines and a boot rail over it |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4465,7 +4465,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, judge, task, water, lent |
 | Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 1 new things |
 | Models | needs tenthStone: a flat stone, worn in the middle, seen through clear water |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4483,7 +4483,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, task, gift, grow, bench, knows, bond |
 | Content | 1 activities, 1 makers to order, 2 new things |
 | Models | needs clayStoveTwoPots: a small stove with two pots (goodsStove would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4501,7 +4501,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, gift, records, knows, won, event |
 | Content | 3 activities, 1 contests, 1 new people, 1 new things |
 | Models | needs chalkBoardLow: a slate on two stakes at a child’s height (noticeBoard would do) |
-| Layout | flagged (all water here: an islet of 32 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 32 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4519,7 +4519,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, task, event |
 | Content | 4 activities, 1 rides, 3 new things |
 | Models | needs ferrymenBowl: a wooden bowl on a post with small things in it (oldCoinBowl would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4537,7 +4537,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, course, task, changed |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs signalMastFlags: a boat’s mast on a hilltop with four flags, one flying; grassHollows: one and then two hollows in the grass |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4555,7 +4555,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, task, gift, knows, bond |
 | Content | 1 activities, 1 makers to order, 1 new things |
 | Models | needs saidCloth: a long grey cloth with a stepped weave, hung in folds |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4573,7 +4573,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, task |
 | Content | 1 activities, 1 rides, 1 new things |
 | Models | needs boatNoOarsBow: the empty half of the boat, a second cushion once it is theirs |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4591,7 +4591,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, task, gift, knows, changed |
 | Content | 2 activities, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | needs caveDoorLatch: a latch on the inside of the nine cave doors |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4609,7 +4609,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, task, knows |
 | Content | 2 activities, 1 eyes to train, 1 new things |
 | Models | needs otherShoreFigure: a dark figure on the far shore, a post when looked at straight |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4627,7 +4627,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, task, knows |
 | Content | 1 activities, 1 rides |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 64 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 64 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4645,7 +4645,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | task, changed |
 | Content | 1 activities, 3 new things, 1 lasting changes |
 | Models | needs waterStairDoor: nine dry steps and twelve wet ones down to a door that opens inwards; underHallRoom: a low dry room with shelves of bundled oaths and one thick window |
-| Layout | flagged (all water here: an islet of 63 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 63 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4663,7 +4663,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, supply, course, task, gift, bond |
 | Content | 2 activities, 1 inns, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs bunkRowLocked: a wall of bunks, two high, a small lock on each pillow |
-| Layout | flagged (all water here: an islet of 82 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 82 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4681,7 +4681,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, task |
 | Content | 1 activities, 1 baths, 1 new things |
 | Models | needs poolHouseBaths: five basins in a row, each a little redder, with a board by each |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4699,7 +4699,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, task, knows, changed |
 | Content | 2 activities, 1 libraries, 8 books, 1 things to know, 1 new things, 1 lasting changes |
 | Models | needs lanternRings: four clean rings in the dust of a shelf; lanternRegister: a thick book on a stand (openBook would do) |
-| Layout | flagged (all water here: an islet of 57 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 57 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4717,7 +4717,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, contest |
 | Content | 1 ladders of opponents, 1 contests |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4735,7 +4735,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, judge, task |
 | Content | 2 activities, 1 grounds to sit at, 1 eyes to train, 2 new things |
 | Models | needs doorElevenLocks: a door with eleven locks on the outside, and the same with them on the sill |
-| Layout | flagged (all water here: an islet of 97 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 97 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4753,7 +4753,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, task |
 | Content | 3 activities, 1 grounds to sit at, 1 new things |
 | Models | needs petitionTable: a low table under the eaves with a lamp and three piles of paper |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4771,7 +4771,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, task, gift, trade, records, knows, event |
 | Content | 2 activities, 1 contests, 1 rides, 3 new people, 3 new things |
 | Models | needs fogBell: a bell on a post at the landing’s end (ferryBellPost would do) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4789,7 +4789,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, course, task, order delivery, raw, craft |
 | Content | 2 activities, 1 makers to order, 2 new things |
 | Models | needs rushBeds: rows of tall rushes, each with a coloured rag |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4807,7 +4807,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, task, order delivery, trade, knows, supplied |
 | Content | 2 activities, 1 houses to supply, 2 new things |
 | Models | needs tollBoxesTwo: a box on each bank, or one on the middle stone, or two with onions in them; scalesNineWeights: a pair of scales with nine weights and one empty hole |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4825,7 +4825,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, ride, task, bench, gift |
 | Content | 3 activities, 1 makers to order, 1 rides, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4917,7 +4917,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, solve, dwell, topic, hidden |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4935,7 +4935,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | choose, order, judge, borrow, knows, gift |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 lenders, 2 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4953,7 +4953,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, leave, raw, guess, course, order, ride |
 | Content | 2 activities, 1 makers to order, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4971,7 +4971,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, order, serves, changed, gift, knows |
 | Content | 3 activities, 1 makers to order, 2 new things, 3 lasting changes |
 | Models | needs eelLockOpen: an eel lock with its gate drawn up |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4989,7 +4989,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, guess, choose, grow, gift, topic, knows |
 | Content | 2 activities, 1 libraries, 7 books, 1 things to know, 1 new things, 1 lasting changes |
 | Models | needs paperStrip: one narrow strip of paper with writing, pinned low |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5007,7 +5007,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, bench, marks, solve, topic, gift |
 | Content | 3 activities, 1 things to know, 1 baths, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5025,7 +5025,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, course, ride, changed |
 | Content | 1 activities, 1 rides, 1 moving places, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5043,7 +5043,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, borrow, judge, course, ride, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lenders, 1 rides, 1 inns |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 49 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 49 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5061,7 +5061,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, marks, solve, borrow, dwell, grow, hidden |
 | Content | 3 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 20 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 20 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5079,7 +5079,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, course, marks, topic, season, gift |
 | Content | 2 activities, 1 things to know, 1 kept animals, 2 new things, 1 lasting changes |
 | Models | needs craneStanding: one crane, standing, one toe crooked |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5097,7 +5097,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, guess, hidden, order, faint, knows |
 | Content | 1 activities, 2 makers to order, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 30 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 30 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5115,7 +5115,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, contest, order, knows, marks |
 | Content | 3 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5133,7 +5133,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, judge, order, gift, knows |
 | Content | 1 activities, 1 kept animals, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | needs redRibbon: a ribbon round a cow’s neck |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5151,7 +5151,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, choose, dwell, gift, topic |
 | Content | 1 activities, 1 libraries, 4 books, 2 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 12 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 12 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5169,7 +5169,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | used, marks, choose, changed |
 | Content | 1 activities, 1 new things, 2 lasting changes |
 | Models | needs paperFootmarks: a double row of very light footprints in sand |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5187,7 +5187,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, course, choose, hidden, gift |
 | Content | 3 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5205,7 +5205,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, spar, ride, borrow, knows |
 | Content | 1 activities, 1 ladders of opponents, 1 rides, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5223,7 +5223,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, order, marks |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5241,7 +5241,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, choose, faint, changed, order, knows, gift |
 | Content | 2 activities, 1 makers to order, 2 new people, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5315,7 +5315,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, order, borrow, marks, choose, gift |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 lenders, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5333,7 +5333,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, spar, judge, topic, gift, knows |
 | Content | 1 ladders of opponents, 1 things to know, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5351,7 +5351,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, judge, topic, order, ride, care, choose |
 | Content | 2 activities, 1 libraries, 12 books, 1 things to know, 1 kept animals, 1 eyes to train, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5369,7 +5369,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, marks, solve, choose, comes |
 | Content | 1 activities, 1 makers to order, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5387,7 +5387,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, guess, topic, gift, knows |
 | Content | 3 activities, 1 things to know, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5405,7 +5405,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, knows, solve |
 | Content | 2 activities, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 8 m under the sword court, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the sword court, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5423,7 +5423,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, marks, raw, knows |
 | Content | 3 activities, 1 contests, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5441,7 +5441,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, dwell, hidden, knows, borrow |
 | Content | 1 activities, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5459,7 +5459,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, dwell, knows, gift |
 | Content | 2 activities, 1 grounds to sit at, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5477,7 +5477,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, topic, hidden, library, study, dwell, knows |
 | Content | 2 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5495,7 +5495,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, choose, karma, ride, gift |
 | Content | 2 activities, 1 rides, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5513,7 +5513,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, marks, choose, knows |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5531,7 +5531,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, supply, stop, supplied |
 | Content | 1 houses to supply, 1 moving places, 2 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5549,7 +5549,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, solve, order, season, knows |
 | Content | 1 activities, 1 makers to order, 1 baths, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5567,7 +5567,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, guess, solve, order, ride, knows, gift |
 | Content | 5 activities, 1 makers to order, 1 rides, 2 new people, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5585,7 +5585,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, grow, order, gift |
 | Content | 2 activities, 1 makers to order, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5603,7 +5603,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, bench, order, rooms, water |
 | Content | 1 activities, 1 makers to order, 1 inns, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5621,7 +5621,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, changed, ride, serves, knows, gift |
 | Content | 1 activities, 1 rides, 1 new people, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5713,7 +5713,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, judge, guess, dwell, knows, bench |
 | Content | 2 activities, 1 libraries, 5 books, 2 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5731,7 +5731,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, dwell, again, knows |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 5 new things |
 | Models | needs small drum sticks on a grave; a plank set in like a keel; spoons on a grave |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5749,7 +5749,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | choose, rooms, ride, supply, gift, changed |
 | Content | 3 activities, 1 rides, 1 inns, 1 houses to supply, 2 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5767,7 +5767,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, course, records, knows |
 | Content | 2 activities, 1 ladders of opponents, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5785,7 +5785,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, marks, choose, knows |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5803,7 +5803,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, course, records, solve, dwell, ride, knows, bench |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 1 rides, 8 new things |
 | Models | needs bunk bed, three high; low oven; two-handled pump; truck on wooden rails; tunnel prop |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5821,7 +5821,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, show, knows |
 | Content | 1 activities, 1 new things |
 | Models | needs a shallow boat-shaped hollow |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5839,7 +5839,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, contest, records |
 | Content | 1 activities, 1 contests |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5857,7 +5857,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, again, marks |
 | Content | 2 activities |
 | Models | needs a shirt on a hook that lifts its arms |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5875,7 +5875,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | give, marks, rooms, bench, changed |
 | Content | 4 activities, 1 inns, 4 new things, 2 lasting changes |
 | Models | needs a bell with two ropes |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5893,7 +5893,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, show, knows, gift |
 | Content | 2 activities, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5911,7 +5911,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, ride, order, gift, stop |
 | Content | 3 activities, 1 rides, 1 moving places |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5929,7 +5929,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, marks, choose, show, season, bench, gift, changed |
 | Content | 2 activities, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5945,9 +5945,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 0 people, 3 things, 2 activities |
 | Improvements | following the pack, eleven signs (follow). friendship with the grey one (grey). the forgotten lookout and the sentry’s last report (lookout, post). the buried bones (bones) |
 | Code | course, records, care, marks, knows, bond |
-| Content | 2 activities, 1 kept animals, 2 new things |
+| Content | 2 activities, 1 kept animals, 3 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5965,7 +5965,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, guess, order, dwell, gift |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5983,7 +5983,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, supply, order, marks, solve, knows |
 | Content | 1 activities, 1 makers to order, 1 lenders, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs a wall map sewn from tablecloths |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6001,7 +6001,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, order, supply, bench, knows |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 new things |
 | Models | needs a clay furnace as high as a man |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6019,7 +6019,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, give, order, knows, gift, changed |
 | Content | 4 activities, 2 new things, 3 lasting changes |
 | Models | needs six shields lying as a lid (shieldLid) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6111,7 +6111,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, course, spar, rooms, order, ride, care, stop, knows |
 | Content | 1 activities, 1 ladders of opponents, 1 makers to order, 1 kept animals, 1 contests, 1 rides, 1 inns, 1 moving places, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6129,7 +6129,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, solve, dwell, knows |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6147,7 +6147,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, solve, order, supply, rooms, ride, care, gift, craft |
 | Content | 3 activities, 1 makers to order, 1 kept animals, 1 rides, 1 inns, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs a rock that shows at low water |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6165,7 +6165,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, solve, guess, dwell, depth, knows |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 6 new things |
 | Models | needs a slab with sand figures; a pool with rings; thin stone straws |
-| Layout | flagged (all water here: an islet of 24 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 24 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6183,7 +6183,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, give, care, choose, dwell, season, changed |
 | Content | 3 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | needs a very large sea turtle, and one on her back |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6201,7 +6201,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, guess, care, supply, dwell, craft, knows, standing |
 | Content | 2 activities, 1 libraries, 5 books, 1 things to know, 1 kept animals, 1 grounds to sit at, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 7 m under the vine gate, so it is cut deep into the hill; steep: the ground falls 5 m under the pen, so it is cut deep into the hill; steep: the ground falls 14 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the vine gate, so it is cut deep into the hill; steep: the ground falls 5 m under the pen, so it is cut deep into the hill; steep: the ground falls 14 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6219,7 +6219,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, nextDay, choose, dwell, knows, season |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 8 m under the hollow tree, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the hollow tree, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6237,7 +6237,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, grow, bench, seat, changed |
 | Content | 3 activities, 7 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6255,7 +6255,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, ride, rooms, order, grow, gift, dwell, knows |
 | Content | 5 activities, 1 makers to order, 1 grounds to sit at, 1 rides, 1 inns, 3 new people, 3 new things |
 | Models | needs a small basket hanging on a string line |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6273,7 +6273,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, order, craft, judge, marks, choose, gift |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6289,9 +6289,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 0 people, 4 things, 2 activities |
 | Improvements | what the painted beast will do next (lamp). eleven large hands and nine small ones, two caves (whose). a picture one must lie down for (low). the shelf of bones (bones). with the lamp out, three depths (dark) |
 | Code | judge, marks, solve, dwell, knows |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 3 new things |
+| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 4 new things, 1 lasting changes |
 | Models | needs eleven painted hands; a row of dotted bones |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6309,7 +6309,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, choose, dwell, season |
 | Content | 2 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6327,7 +6327,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, nextDay, choose, order, bench, gift, season |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6345,7 +6345,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, marks, solve, dwell, stop, knows |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 moving places, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the walk tree a, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the walk tree a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6363,7 +6363,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, choose, craft, knows, changed |
 | Content | 2 activities, 1 eyes to train, 3 new things, 1 lasting changes |
 | Models | needs forty paper cups; a slate |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6381,7 +6381,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, course, records, order, craft, gift, season |
 | Content | 3 activities, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6399,7 +6399,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, order, supply, ride, gift, season, knows |
 | Content | 2 activities, 1 eyes to train, 1 rides, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; no water near enough for fishPens, so it lies ashore: the nearest is 4 m off, bearing 0) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; reach must be 83 (it is 82)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6417,7 +6417,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, borrow, supply, order, ride, knows, season |
 | Content | 2 activities, 1 makers to order, 1 lenders, 1 rides, 1 houses to supply, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6435,7 +6435,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, choose, ride, supply, order, trade, gift |
 | Content | 2 activities, 1 makers to order, 1 contests, 1 rides, 1 houses to supply, 1 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6453,7 +6453,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, guess, marks, choose, order, craft, supply, ride, season |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 rides, 1 houses to supply, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6545,7 +6545,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, bench, order, course, records, gift, contest |
 | Content | 2 activities, 1 makers to order, 1 libraries, 4 books, 1 things to know, 1 contests, 2 new people |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under the sleeping hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the sleeping hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6561,9 +6561,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 4 people, 3 things, 3 activities |
 | Improvements | Telling what a vent will do (emberVents.which), which teaches the sign of it. Sitting between two vents, four depths; the third asks for that sign, the last for the Throat. Taking the crust off the lips between two breaths, paid with a refining stone. An empty booth with an earth fire, a bench for alchemy. A flag stands at the vent that will spit, once the eye is good |
 | Code | judge, dwell, bench, topic, changed |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new things, 1 lasting changes |
+| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the furnace, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the furnace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6581,7 +6581,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, course, dwell, records |
 | Content | 3 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 3 new things |
 | Models | needs salamanderNest: a black salamander as long as a boat, red in its cracks, with nine eggs behind a step |
-| Layout | flagged (steep: the ground falls 8 m under the cinder gate old, so it is cut deep into the hill; steep: the ground falls 15 m under the ember gate top, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the cinder gate old, so it is cut deep into the hill; steep: the ground falls 15 m under the ember gate top, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6599,7 +6599,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, season |
 | Content | 2 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6617,7 +6617,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, delivery, changed text |
 | Content | 3 activities, 1 makers to order, 1 eyes to train |
 | Models | needs wallBoys: a white wall with two small charcoal boys in the middle and a sea begun round them |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6635,7 +6635,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, dwell, topic, changed |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6653,7 +6653,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, rooms, gift, bond |
 | Content | 2 grounds to sit at, 1 inns, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: one in 2.2 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: one in 2.2 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6671,7 +6671,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, season, knows, changed |
 | Content | 2 activities, 1 kept animals, 1 new things, 3 lasting changes |
 | Models | needs craneChicks: three grey ash crane chicks in a nest of slag and twigs; cranesFlying: a long line of ash cranes going up |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6689,7 +6689,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, pool, knows |
 | Content | 2 activities, 1 baths, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6705,9 +6705,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 5 people, 2 things, 3 activities |
 | Improvements | The camp moves between three places every five days (ashenWanderersFire.camp), with people met at only one of them. Four opponents by the log, who practise stopping somebody (ashenWanderersFire.log). The fire as a bench for cooking; gifts for Gan. The eight names; reading tracks from the ridge. The drums of the Southern Wilds |
 | Code | roams, spar, bench, gift, knows, stop |
-| Content | 2 activities, 1 ladders of opponents, 1 moving places, 2 new people |
+| Content | 2 activities, 1 ladders of opponents, 1 moving places, 2 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6725,7 +6725,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, dwell, rooms |
 | Content | 1 activities, 1 grounds to sit at, 1 inns, 1 baths |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under a hot pool, so it is cut deep into the hill; steep: the ground falls 8 m under a hot pool, so it is cut deep into the hill; steep: one in 2.6 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a hot pool, so it is cut deep into the hill; steep: the ground falls 8 m under a hot pool, so it is cut deep into the hill; steep: one in 2.6 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6743,7 +6743,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, order, supply |
 | Content | 3 activities, 2 makers to order, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6759,9 +6759,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 4 people, 2 things, 2 activities |
 | Improvements | Eight lights at sea, and which of them lies (falseLightShore.lights). The lamp is moved to where the channel is, in the right order; it stays there. Fetching people out of the surf |
 | Code | judge, changed |
-| Content | 2 activities, 1 eyes to train, 2 lasting changes |
+| Content | 2 activities, 1 eyes to train, 1 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 63 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 63 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6779,7 +6779,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, supply, supplied |
 | Content | 1 eyes to train, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6797,7 +6797,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, topic |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6815,7 +6815,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, contest, rooms, gift |
 | Content | 2 activities, 1 contests, 1 inns, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6833,7 +6833,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, borrow, lent, order, dwell, judge |
 | Content | 1 makers to order, 1 grounds to sit at, 1 eyes to train, 1 lenders, 1 new people |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 13 m under the pill furnace tower, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the pill furnace tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6851,7 +6851,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, hidden, changed |
 | Content | 2 activities, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 9 m under a house, so it is cut deep into the hill; steep: the ground falls 7 m under the pill terrace a, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 9 m under a house, so it is cut deep into the hill; steep: the ground falls 7 m under the pill terrace a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6869,7 +6869,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6887,7 +6887,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, dwell, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6905,7 +6905,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, course, records, knows, sectRank |
 | Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 5 m under a cottage, so it is cut deep into the hill; steep: the ground falls 11 m under the pill flame vault, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under a cottage, so it is cut deep into the hill; steep: the ground falls 11 m under the pill flame vault, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6923,7 +6923,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | contest, order, bench, ride, rooms, supply, course, records |
 | Content | 3 activities, 1 makers to order, 1 contests, 1 rides, 1 inns, 1 houses to supply, 4 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6941,7 +6941,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, bench, order, knows |
 | Content | 1 activities, 1 makers to order, 1 eyes to train |
 | Models | needs slagHeapWall: a small wall of blue slag round two leeks |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6959,7 +6959,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, borrow, delivery, water |
 | Content | 2 activities, 1 lenders, 1 baths |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6977,7 +6977,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, lent, judge, order, topic |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 lenders |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6995,7 +6995,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, supply, changed |
 | Content | 3 activities, 1 houses to supply, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7087,7 +7087,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, leave, changed |
 | Content | 3 activities, 3 new things, 1 lasting changes |
 | Models | needs slatGate: a gap in a stone wall hung with eleven black wooden slats on pins, four shut and seven loose; and the same with all shut (slatsWhole) |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7105,7 +7105,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, craft, bench, order, supply, supplied, changed |
 | Content | 2 activities, 1 makers to order, 1 eyes to train, 1 houses to supply, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7123,7 +7123,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, library, dwell, topic, knows, gift |
 | Content | 3 activities, 1 libraries, 2 books, 1 things to know, 1 grounds to sit at, 1 inns, 4 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7141,7 +7141,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, blessing |
 | Content | 1 activities, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7159,7 +7159,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, borrow, bench, gift, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lenders |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7177,7 +7177,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, gift, seen |
 | Content | 1 activities, 1 libraries, 3 books, 1 new people |
 | Models | needs turfRoof: a low roof of growing turf for the six houses |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7193,9 +7193,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 0 people, 3 things, 3 activities |
 | Improvements | Reading a skin: five kinds of year (shedSkins.read). The small serpent can be fed and sat with, and puts in a word with the great ones (shedSkins.lanyard). Sitting by a sleeper, three depths. What the monks of the jungle say of polite serpents |
 | Code | care, dwell, bond, knows |
-| Content | 1 activities, 1 kept animals, 1 grounds to sit at, 1 new things |
+| Content | 1 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7213,7 +7213,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, knows, every third day |
 | Content | 1 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7231,7 +7231,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, library, topic, knows |
 | Content | 3 activities, 1 libraries, 2 books, 1 things to know, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7249,7 +7249,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, spar, topic, dwell |
 | Content | 2 activities, 1 ladders of opponents, 1 things to know, 1 grounds to sit at, 1 eyes to train |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7267,7 +7267,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, topic, changed |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 lasting changes |
 | Models | needs blueFlames: small blue lights on the tips of the pines, in a storm |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7285,7 +7285,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, craft, knows, gift |
 | Content | 1 activities, 1 rides |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7303,7 +7303,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, bench, rooms, order, supply, trade, knows |
 | Content | 1 activities, 2 makers to order, 1 contests, 1 rides, 1 inns, 1 houses to supply, 5 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7321,7 +7321,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, order, delivery, dwell |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 2 new things |
 | Models | needs streetBoard: a small board, “Grandmother Street” |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7339,7 +7339,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, order, delivery, topic |
 | Content | 3 activities, 1 makers to order, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7357,7 +7357,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, bench, order, knows |
 | Content | 2 activities, 1 makers to order, 1 eyes to train, 1 new people |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7375,7 +7375,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, judge, supply, topic, knows |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7393,7 +7393,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, changed, topic, knows |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7485,7 +7485,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, judge, topic, course, hidden, gift, bond, changed |
 | Content | 5 activities, 1 libraries, 6 books, 2 things to know, 1 eyes to train, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7503,7 +7503,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, sense, hidden, dwell, grow, gift, bond |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7521,7 +7521,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, bench, chose, knows |
 | Content | 3 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 8 m under the nine chain kiln, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the nine chain kiln, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7539,7 +7539,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, care, supply, topic, gift, bond, knows, changed |
 | Content | 3 activities, 2 things to know, 1 kept animals, 1 rides, 1 houses to supply, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7557,7 +7557,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, leave, order, dwell, topic, eye |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 12 m under the glass field, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 12 m under the glass field, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7575,7 +7575,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, dwell, bench, gift, bond, knows, changed |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7593,7 +7593,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, contest, weather, knows |
 | Content | 2 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7611,7 +7611,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, leave, gift, bond, contest, judge |
 | Content | 3 activities, 1 eyes to train, 1 contests, 1 inns, 1 new things |
 | Models | none missing |
-| Layout | flagged (steep: the ground falls 10 m under the caravanserai, so it is cut deep into the hill) |
+| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the caravanserai, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7629,7 +7629,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, bond, hidden, topic, knows, changed |
 | Content | 2 activities, 1 things to know, 1 kept animals, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (reach must be 23 (it is 21)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7647,7 +7647,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, records, topic, hidden, water, chose, knows, changed |
 | Content | 4 activities, 1 things to know, 1 rides, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7665,7 +7665,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, topic, bond, knows, changed |
 | Content | 3 activities, 1 makers to order, 2 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7683,7 +7683,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | newPeople, borrow, rooms, trade, topic, chose |
 | Content | 4 activities, 2 things to know, 1 lenders, 1 inns, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged (its way in is cut off by steep ground or water: it wants steps, or another side to come from) |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7701,7 +7701,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, newPeople, knows, changed |
 | Content | 2 activities, 1 rides, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7719,7 +7719,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, leave, supply, task order, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7737,7 +7737,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | raw, judge, topic, task order, made |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7755,7 +7755,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, records, season, lent, knows |
 | Content | 1 activities, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7773,7 +7773,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | chose, changed, grow, hidden |
 | Content | 2 activities, 2 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7865,7 +7865,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, topic, ride, supply, gift, lent, knows |
 | Content | 2 activities, 1 things to know, 1 rides, 1 houses to supply |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7883,7 +7883,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, supply, trade, rooms, newPeople, owns, knows, changed |
 | Content | 5 activities, 1 makers to order, 1 inns, 1 houses to supply, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 94 m is heaped up for it) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 94 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7901,7 +7901,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, course, borrow, ride, gift, bond, hidden |
 | Content | 3 activities, 1 things to know, 1 lenders, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7919,7 +7919,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | hidden, knows, library, keep |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7937,7 +7937,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, gift, bond, days, hidden |
 | Content | 2 activities, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | flagged, reached by [object Object] (reach must be 16 (it is 13)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7955,7 +7955,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, topic, supply, hidden, did |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7973,7 +7973,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, stop, trade, newPeople, bench |
 | Content | 2 activities, 1 moving places, 3 new people, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7991,7 +7991,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, topic, weather, gift, lent, knows |
 | Content | 3 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8009,7 +8009,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, topic, season, chose, lent |
 | Content | 3 activities, 1 things to know, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | flagged (all water here: an islet of 21 m is heaped up for it; no water near enough for seaStackA, so it lies ashore: the nearest is 8 m off, bearing 252) |
+| Layout | flagged, reached by [object Object] (all water here: an islet of 21 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8027,7 +8027,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, dwell, hidden, knows |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8045,7 +8045,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, hidden, dwell, knows, keep, changed |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8063,7 +8063,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, judge, course, records, library, topic, bench, gift, days, knows |
 | Content | 5 activities, 1 ladders of opponents, 1 libraries, 6 books, 1 things to know, 1 eyes to train, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8081,7 +8081,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | used, hidden, newPeople, seat |
 | Content | 1 new things |
 | Models | none missing |
-| Layout | flagged (a boat on open water 26 m deep: whoever is here stands in the boat, and one comes by boat) |
+| Layout | flagged, reached by [object Object] (a boat on open water 26 m deep: whoever is here stands in the boat, and one comes by boat) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8099,7 +8099,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | newPeople, judge, order, supply, ride, topic, bench |
 | Content | 4 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 1 houses to supply, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8117,7 +8117,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | boat, task order, chose, changed, grow, supply |
 | Content | 2 activities, 1 houses to supply, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8135,7 +8135,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, judge, trade, did |
 | Content | 2 activities, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8153,7 +8153,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, grow, dwell, gift, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 rides |
 | Models | none missing |
-| Layout | clean |
+| Layout | clean, reached by [object Object] |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |

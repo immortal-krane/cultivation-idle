@@ -19,7 +19,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: pen (The pen), horns (The hall of horns)",
-    "marks with no thing to be at, set by the script: back, dyer, hook, horn, left, needle, right"
+    "marks with no thing to be at, set by the script: back, dyer, first, hook, horn, last, left, needle, right, second, third"
    ],
    "wrong": [],
    "entries": {
@@ -514,6 +514,14 @@
       "reach": 2.2,
       "on": "dyeVatRed#1",
       "facing": 284
+     },
+     "messenger": {
+      "at": [5817.29, 1286.2],
+      "reach": 2.2
+     },
+     "bales": {
+      "at": [5818.29, 1285.2],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -564,6 +572,22 @@
      "horn": {
       "at": [5821.55, 1315.64],
       "reach": 1.8
+     },
+     "first": {
+      "at": [5806.98, 1259.06],
+      "reach": 1.8
+     },
+     "second": {
+      "at": [5799.97, 1299.34],
+      "reach": 1.8
+     },
+     "third": {
+      "at": [5835.08, 1312.16],
+      "reach": 1.8
+     },
+     "last": {
+      "at": [5847.58, 1271.56],
+      "reach": 1.8
      }
     },
     "crowd": [
@@ -589,6 +613,14 @@
       "at": [5809.41, 1285.77],
       "facing": 61,
       "does": "stands"
+     }
+    ],
+    "changed": [
+     {
+      "id": "ramAtTheTable",
+      "model": "strawMat",
+      "at": [5839.09, 1266.02],
+      "facing": 252
      }
     ],
     "events": {
@@ -624,6 +656,11 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 1497
    }
   },
   "unswornHouse": {
@@ -639,7 +676,6 @@
    "near": "shrineToWhoeverIsNext 344 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: errand (The Book of the Errand), list (A planting list), jar (The fortieth jar), hall (The swept hall)",
     "marks with no thing to be at, set by the script: daybook, go, order, receipt, store, students"
    ],
@@ -752,6 +788,501 @@
       "on": "level",
       "exact": true,
       "facing": 170.0
+     }
+    ],
+    "roads": [
+     {
+      "id": "unswornHouseLane",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8851.0, 1122.0],
+       [8866.0, 1122.0],
+       [8866.0, 1126.0],
+       [8894.0, 1126.0],
+       [8918.0, 1150.0],
+       [8926.0, 1150.0],
+       [8930.0, 1154.0],
+       [8934.0, 1154.0],
+       [8958.0, 1178.0],
+       [9014.0, 1178.0],
+       [9018.0, 1182.0],
+       [9030.0, 1182.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane1",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8832.0, 1112.0],
+       [8839.0, 1123.0],
+       [8851.0, 1122.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane2",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8819.0, 1087.0],
+       [8830.0, 1098.0],
+       [8831.0, 1111.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane3",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8815.0, 1081.0],
+       [8814.0, 1083.0],
+       [8819.0, 1087.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane4",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8756.0, 1090.0],
+       [8765.0, 1091.0],
+       [8768.0, 1087.0],
+       [8768.0, 1082.0],
+       [8770.6, 1081.2]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane5",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8723.0, 1069.0],
+       [8736.0, 1067.0],
+       [8746.0, 1077.0],
+       [8748.8, 1077.3]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "unswornHouseLane6",
+      "name": "the lane to Unsworn House",
+      "kind": "lane",
+      "points": [
+       [8274.0, 974.0],
+       [8326.0, 974.0],
+       [8330.0, 978.0],
+       [8334.0, 978.0],
+       [8346.0, 990.0],
+       [8358.0, 990.0],
+       [8362.0, 994.0],
+       [8526.0, 994.0],
+       [8530.0, 990.0],
+       [8546.0, 990.0],
+       [8566.0, 978.0],
+       [8634.0, 978.0],
+       [8650.0, 994.0],
+       [8650.0, 1002.0],
+       [8662.0, 1006.0],
+       [8678.0, 1022.0],
+       [8678.0, 1026.0],
+       [8686.0, 1034.0],
+       [8694.0, 1034.0],
+       [8702.0, 1042.0],
+       [8702.0, 1050.0],
+       [8706.0, 1046.0],
+       [8706.0, 1050.0],
+       [8714.0, 1058.0],
+       [8714.0, 1066.0],
+       [8718.0, 1070.0],
+       [8722.0, 1070.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "climbs": [
+     {
+      "id": "unswornHouseSteps1",
+      "name": "the steps to Unsworn House",
+      "of": "unswornHouse",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [8815.0, 1081.0],
+        "y": 170.5,
+        "facing": 67.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8812.09, 1079.79],
+        "y": 167.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8809.18, 1078.59],
+        "y": 167.5,
+        "facing": 67.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8806.27, 1077.38],
+        "y": 164.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8803.36, 1076.18],
+        "y": 164.5,
+        "facing": 67.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8801.13, 1078.41],
+        "y": 161.5,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8798.9, 1080.63],
+        "y": 161.5,
+        "facing": 135.0
+       }
+      ],
+      "bed": [
+       {
+        "from": [8815.83, 1081.34, 170.5],
+        "to": [8814.17, 1080.66, 170.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8810.01, 1078.93, 167.5],
+        "to": [8814.17, 1080.66, 170.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8810.01, 1078.93, 167.5],
+        "to": [8808.35, 1078.24, 167.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8804.19, 1076.52, 164.5],
+        "to": [8808.35, 1078.24, 167.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8804.19, 1076.52, 164.5],
+        "to": [8802.53, 1075.83, 164.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8799.54, 1080.0, 161.5],
+        "to": [8802.72, 1076.81, 164.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8799.54, 1080.0, 161.5],
+        "to": [8798.27, 1081.27, 161.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "unswornHouseSteps2",
+      "name": "the steps to Unsworn House",
+      "of": "unswornHouse",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsCliffPad",
+        "at": [8799.0, 1084.0],
+        "y": 161.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [8799.0, 1087.15],
+        "y": 158.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8799.0, 1090.3],
+        "y": 158.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsCliff20",
+        "at": [8796.6, 1090.3],
+        "y": 156.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8794.2, 1090.3],
+        "y": 156.0,
+        "facing": 90.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [8791.97, 1088.07],
+        "y": 153.0,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8789.75, 1085.85],
+        "y": 153.0,
+        "facing": 45.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [8787.52, 1083.62],
+        "y": 150.0,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8785.29, 1081.39],
+        "y": 150.0,
+        "facing": 45.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [8783.06, 1079.16],
+        "y": 147.0,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8780.84, 1076.94],
+        "y": 147.0,
+        "facing": 45.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [8777.93, 1078.14],
+        "y": 144.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8775.02, 1079.35],
+        "y": 144.0,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliff20",
+        "at": [8772.8, 1080.27],
+        "y": 142.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [8770.58, 1081.18],
+        "y": 142.0,
+        "facing": 112.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [8799.0, 1083.1, 161.0],
+        "to": [8799.0, 1084.9, 161.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8799.0, 1089.4, 158.0],
+        "to": [8799.0, 1084.9, 161.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8799.0, 1089.4, 158.0],
+        "to": [8799.0, 1091.2, 158.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8795.1, 1090.3, 156.0],
+        "to": [8798.1, 1090.3, 158.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8795.1, 1090.3, 156.0],
+        "to": [8793.3, 1090.3, 156.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8790.38, 1086.48, 153.0],
+        "to": [8793.56, 1089.66, 156.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8790.38, 1086.48, 153.0],
+        "to": [8789.11, 1085.21, 153.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8785.93, 1082.03, 150.0],
+        "to": [8789.11, 1085.21, 153.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8785.93, 1082.03, 150.0],
+        "to": [8784.65, 1080.75, 150.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8781.47, 1077.57, 147.0],
+        "to": [8784.65, 1080.75, 150.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8781.47, 1077.57, 147.0],
+        "to": [8780.2, 1076.3, 147.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8775.85, 1079.0, 144.0],
+        "to": [8780.0, 1077.28, 147.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8775.85, 1079.0, 144.0],
+        "to": [8774.18, 1079.69, 144.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8771.41, 1080.84, 142.0],
+        "to": [8774.18, 1079.69, 144.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8771.41, 1080.84, 142.0],
+        "to": [8769.75, 1081.53, 142.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "unswornHouseSteps3",
+      "name": "the steps to Unsworn House",
+      "of": "unswornHouse",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [8757.0, 1087.0],
+        "y": 149.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8757.0, 1083.85],
+        "y": 149.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8757.0, 1080.7],
+        "y": 152.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8755.79, 1077.79],
+        "y": 152.0,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8754.59, 1074.88],
+        "y": 155.0,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [8751.68, 1076.09],
+        "y": 155.0,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [8748.77, 1077.29],
+        "y": 158.0,
+        "facing": 112.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [8757.0, 1087.9, 149.0],
+        "to": [8757.0, 1086.1, 149.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8757.0, 1086.1, 149.0],
+        "to": [8757.0, 1081.6, 152.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8757.0, 1081.6, 152.0],
+        "to": [8757.0, 1079.8, 152.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8756.66, 1079.87, 152.0],
+        "to": [8754.93, 1075.71, 155.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8754.93, 1075.71, 155.0],
+        "to": [8754.24, 1074.05, 155.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8753.76, 1075.22, 155.0],
+        "to": [8749.6, 1076.95, 158.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [8749.6, 1076.95, 158.0],
+        "to": [8747.94, 1077.63, 158.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
      }
     ]
    },
@@ -928,6 +1459,10 @@
       "at": [9078.37, 1229.15],
       "reach": 2.2,
       "facing": 221
+     },
+     "anvil": {
+      "at": [9062.35, 1221.83],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -1012,6 +1547,13 @@
     "out": {
      "strayed": [9090.28, 1215.36]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "dry": 857,
+    "steps": 37.0,
+    "m": 958
    }
   },
   "ropeBasketLibrary": {
@@ -1027,9 +1569,8 @@
    "near": "townRamstone 784 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: goat (The goat), bees (On Keeping Bees Where There Are None), roads (A Short Way Round Kunlun), seat (The window seat)",
-    "marks with no thing to be at, set by the script: page1, rock, shelf1, shelf2, shelf3, shelf4"
+    "marks with no thing to be at, set by the script: first, loudDoor, page1, rock, shelf1, shelf2, shelf3, shelf4, sprayPath, winchFoot"
    ],
    "wrong": [],
    "entries": {
@@ -1122,6 +1663,20 @@
       "on": "level",
       "exact": true,
       "facing": 225.0
+     },
+     {
+      "id": "ropeBasketLibraryAlight",
+      "of": "ropeBasketLibrary",
+      "name": "the landing stone",
+      "model": "alightStone",
+      "size": [5.0, 5.0, 0.3],
+      "near": [7418.0, 1609.0],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 113,
+      "y": 122.21
      }
     ]
    },
@@ -1175,6 +1730,10 @@
       "at": [7410.59, 1612.56],
       "reach": 2.2,
       "facing": 265
+     },
+     "desk": {
+      "at": [7410.59, 1613.56],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -1233,10 +1792,44 @@
      "shelf4": {
       "at": [7432.4, 1613.73],
       "reach": 1.8
+     },
+     "winchFoot": {
+      "at": [7419.47, 1627.67],
+      "reach": 1.8
+     },
+     "sprayPath": {
+      "at": [7425.43, 1605.49],
+      "reach": 1.8
+     },
+     "loudDoor": {
+      "at": [7404.47, 1611.28],
+      "reach": 1.8
+     },
+     "first": {
+      "at": [7427.2, 1609.54],
+      "reach": 1.8
+     },
+     "middle": {
+      "at": [7427.2, 1609.54],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 265
+     },
+     "last": {
+      "at": [7427.2, 1609.54],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 265
      }
     },
     "crowd": [],
     "changed": [
+     {
+      "id": "fourthInkwell",
+      "model": "openBook",
+      "at": [7410.96, 1614.42],
+      "facing": 203
+     },
      {
       "id": "leftWithUs",
       "model": "leftGift",
@@ -1261,7 +1854,15 @@
       "seconds": 13.3,
       "back": true
      }
-    ]
+    ],
+    "out": {
+     "wet": [7419.47, 1627.67]
+    }
+   },
+   "reachBy": {
+    "is": "flight",
+    "why": "by sword, or on calm days in the basket on its rope",
+    "alight": [7418.0, 1609.0]
    }
   },
   "shrineToWhoeverIsNext": {
@@ -1278,7 +1879,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: rack (The rack of sticks)",
-    "marks with no thing to be at, set by the script: leaf"
+    "marks with no thing to be at, set by the script: dust, leaf, mirror, string"
    ],
    "wrong": [],
    "entries": {
@@ -1328,7 +1929,21 @@
     "spot": "kunlun:shrineToWhoeverIsNext",
     "land": "kunlun",
     "rooms": {},
-    "people": [],
+    "people": [
+     {
+      "id": "clerk",
+      "name": "Tax Clerk Bao",
+      "look": "scholar",
+      "day": [
+       {
+        "hours": [6, 20],
+        "at": [9205.16, 890.55],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
     "things": {
      "box": {
       "at": [9201.23, 896.1],
@@ -1390,9 +2005,38 @@
       "on": "stoneBench#1",
       "leave": 6,
       "facing": 308
+     },
+     "mirror": {
+      "at": [9195.05, 890.24],
+      "reach": 1.8,
+      "wait": 5,
+      "facing": 308
+     },
+     "string": {
+      "at": [9204.32, 895.67],
+      "reach": 1.8
+     },
+     "dust": {
+      "at": [9201.88, 884.92],
+      "reach": 1.8,
+      "wait": 15,
+      "facing": 308
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "cushionOnTheBench",
+      "model": "seatCushion",
+      "at": [9205.85, 889.66],
+      "facing": 229
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 1160
    }
   },
   "wellDiggersHouse": {
@@ -1409,7 +2053,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: mule (The mule), yard (The step by the back door)",
-    "marks with no thing to be at, set by the script: clay, cup, dark, first, grey, heap, rim, second, third"
+    "marks with no thing to be at, set by the script: clay, crack, cup, dark, fifth, first, grey, heap, ninth, rim, second, seventh, third, voice"
    ],
    "wrong": [],
    "entries": {
@@ -1724,6 +2368,36 @@
      "rim": {
       "at": [7341.81, 207.75],
       "reach": 1.8
+     },
+     "fifth": {
+      "at": [7326.89, 182.21],
+      "reach": 1.8
+     },
+     "seventh": {
+      "at": [7334.21, 209.11],
+      "reach": 1.8
+     },
+     "ninth": {
+      "at": [7361.11, 201.79],
+      "reach": 1.8
+     },
+     "crack": {
+      "at": [7354.24, 183.69],
+      "reach": 1.8
+     },
+     "hall": {
+      "at": [7344.42, 188.49],
+      "reach": 3
+     },
+     "mark": {
+      "at": [7344.42, 188.49],
+      "reach": 3,
+      "leave": 6,
+      "facing": 101
+     },
+     "voice": {
+      "at": [7360.64, 186.43],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -1733,12 +2407,23 @@
       "model": "wardWell",
       "at": [7349.94, 189.45],
       "facing": 135
+     },
+     {
+      "id": "stringOverNine",
+      "model": "guideRopePost",
+      "at": [7351.93, 186.5],
+      "facing": 45
      }
     ],
     "down": {
      "at": [7339.99, 178.05],
      "facing": 225
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 484
    }
   },
   "backPracticeCourt": {
@@ -1757,7 +2442,7 @@
    ],
    "unity": [
     "things with nothing at their spot to be seen: sentinels (The two sentinels)",
-    "marks with no thing to be at, set by the script: back, bow, bowOut, high, last, low, master, over, pei, reach, rules, rush, strike, turn, under"
+    "marks with no thing to be at, set by the script: back, bow, bowOut, eight, five, four, high, last, low, master, nine, one, over, pei, reach, rules, rush, seven, six, strike, ten, three, turn, two, under"
    ],
    "wrong": [],
    "entries": {
@@ -1842,6 +2527,10 @@
       "reach": 2.2,
       "on": "seatCushion#1",
       "facing": 158
+     },
+     "feet": {
+      "at": [8635.42, 1222.6],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -1906,12 +2595,57 @@
      "strike": {
       "at": [8612.35, 1235.12],
       "reach": 1.8
+     },
+     "one": {
+      "at": [8619.57, 1257.37],
+      "reach": 1.8
+     },
+     "two": {
+      "at": [8637.85, 1260.46],
+      "reach": 1.8
+     },
+     "three": {
+      "at": [8660.87, 1246.85],
+      "reach": 1.8
+     },
+     "four": {
+      "at": [8664.7, 1222.8],
+      "reach": 1.8
+     },
+     "five": {
+      "at": [8657.47, 1202.32],
+      "reach": 1.8
+     },
+     "six": {
+      "at": [8639.58, 1192.5],
+      "reach": 1.8
+     },
+     "seven": {
+      "at": [8621.53, 1197.1],
+      "reach": 1.8
+     },
+     "eight": {
+      "at": [8607.32, 1209.78],
+      "reach": 1.8
+     },
+     "nine": {
+      "at": [8600.82, 1225.84],
+      "reach": 1.8
+     },
+     "ten": {
+      "at": [8602.93, 1242.89],
+      "reach": 1.8
      }
     },
     "crowd": [],
     "out": {
      "fell": [8656.52, 1202.14]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 470
    }
   },
   "woodThatLiesDown": {
@@ -1927,8 +2661,9 @@
    "near": "townHornfold 307 m, spot_kunlun_3 170 m",
    "flags": [],
    "unity": [
+    "second layer: nobody keeps watch here, so being seen never comes true: under",
     "things with nothing at their spot to be seen: trunk (The longest trunk), tree (The upright pine)",
-    "marks with no thing to be at, set by the script: bent, foot, fork, gap, roots, tips, top, twins",
+    "marks with no thing to be at, set by the script: bent, foot, fork, gap, hole, out, room, roots, tips, top, twins",
     "to be shown by Unity on what stands there: pineSwing at swing of swingPine"
    ],
    "wrong": [],
@@ -2134,12 +2869,18 @@
      "tree": {
       "at": [6068.15, 1007.83],
       "reach": 2.2
+     },
+     "bell": {
+      "at": [6069.15, 1007.83],
+      "reach": 2.2
      }
     },
     "marks": {
      "roots": {
-      "at": [6050.95, 976.04],
-      "reach": 2.2
+      "at": [6099.7, 1043.0],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 226
      },
      "fork": {
       "at": [6029.83, 1003.31],
@@ -2172,9 +2913,29 @@
      "top": {
       "at": [6019.7, 1031.2],
       "reach": 2.2
+     },
+     "hole": {
+      "at": [6015.8, 1021.4],
+      "reach": 2.2
+     },
+     "room": {
+      "at": [6099.7, 1043.0],
+      "reach": 2.2
+     },
+     "out": {
+      "at": [6015.8, 1027.4],
+      "reach": 2.2
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "mantousCushion",
+      "model": "seatCushion",
+      "at": [6060.12, 1008.0],
+      "facing": 270
+     }
+    ],
     "events": {
      "trunkRun": {
       "changed": [
@@ -2243,8 +3004,14 @@
      }
     },
     "out": {
-     "fell": [6045.1, 961.7]
+     "fell": [6045.1, 961.7],
+     "heard": [6064.0, 968.55]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 542
    }
   },
   "westDoor": {
@@ -2261,7 +3028,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: ring (The ring of posts), note (A note under a stone), middle (Between the posts)",
-    "marks with no thing to be at, set by the script: chalk, halls, rams, wood"
+    "marks with no thing to be at, set by the script: chalk, halls, rams, shut, wood"
    ],
    "wrong": [],
    "entries": {
@@ -2322,6 +3089,10 @@
       "at": [4795.07, 828.79],
       "reach": 2.2,
       "facing": 312
+     },
+     "hats": {
+      "at": [4789.96, 828.22],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2356,10 +3127,10 @@
       "facing": 312
      },
      "bells": {
-      "at": [4795.07, 828.79],
+      "at": [4823.9, 842.2],
       "reach": 2.2,
       "leave": 6,
-      "facing": 312
+      "facing": 253
      },
      "out": {
       "at": [4795.07, 828.79],
@@ -2372,15 +3143,57 @@
       "reach": 2.2
      },
      "rams": {
-      "at": [4787.2, 869.3],
-      "reach": 2.2
+      "at": [4823.9, 842.2],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 253
      },
      "halls": {
       "at": [4825.9, 817.1],
       "reach": 2.2
+     },
+     "shut": {
+      "at": [4823.9, 842.2],
+      "reach": 2.2
+     },
+     "still": {
+      "at": [4823.9, 842.2],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 253
+     },
+     "sea": {
+      "at": [4823.9, 842.2],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 253
+     },
+     "voice": {
+      "at": [4823.9, 842.2],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 253
+     },
+     "own": {
+      "at": [4823.9, 842.2],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 253
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "hatsInRows",
+      "model": "goodsMat",
+      "at": [4791.53, 827.78],
+      "facing": 285
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "flight",
+    "why": "open; no road, a climb or flight"
    }
   },
   "struckTable": {
@@ -2396,9 +3209,8 @@
    "near": "westDoor 389 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: glass (The glass), robes (A row of folded robes)",
-    "marks with no thing to be at, set by the script: box, first, fourth, last, ninth, rock, seventh, stall, stand",
+    "marks with no thing to be at, set by the script: box, first, fold, fourth, last, ninth, rock, seventh, stall, stand",
     "to be shown by Unity on what stands there: foldedRobe, fourteen on the table"
    ],
    "wrong": [],
@@ -2437,6 +3249,562 @@
        }
       ]
      }
+    ],
+    "roads": [
+     {
+      "id": "struckTableLane",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5174.0, 1069.0],
+       [5174.0, 1086.0],
+       [5170.0, 1090.0],
+       [5166.0, 1090.0],
+       [5158.0, 1098.0],
+       [5158.0, 1106.0],
+       [5154.0, 1110.0],
+       [5154.0, 1114.0],
+       [5138.0, 1130.0],
+       [5138.0, 1134.0],
+       [5114.0, 1158.0],
+       [5114.0, 1166.0],
+       [5106.0, 1174.0],
+       [5098.0, 1174.0],
+       [5090.0, 1182.0],
+       [4966.0, 1182.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane1",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5182.0, 1058.0],
+       [5174.0, 1069.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane2",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5213.0, 1027.0],
+       [5199.8, 1040.2]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane3",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5220.0, 1028.0],
+       [5218.0, 1026.0],
+       [5214.0, 1030.0],
+       [5214.0, 1026.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane4",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5221.0, 1020.0],
+       [5225.0, 1024.0],
+       [5220.0, 1028.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane5",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5219.0, 995.0],
+       [5216.0, 997.0],
+       [5218.0, 999.0],
+       [5214.0, 1002.0],
+       [5216.2, 1002.1]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane6",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5278.0, 930.0],
+       [5274.0, 930.0],
+       [5254.0, 950.0],
+       [5254.0, 954.0],
+       [5238.0, 970.0],
+       [5238.0, 990.0],
+       [5230.0, 990.0],
+       [5226.0, 994.0],
+       [5220.0, 994.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane7",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5307.0, 915.0],
+       [5296.0, 923.0],
+       [5292.0, 929.0],
+       [5278.0, 930.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane8",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5350.0, 890.0],
+       [5342.0, 890.0],
+       [5326.0, 906.0],
+       [5318.0, 906.0],
+       [5318.0, 910.0],
+       [5308.0, 914.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane9",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5394.0, 878.0],
+       [5361.0, 883.0],
+       [5357.0, 888.0],
+       [5350.0, 890.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane10",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5509.0, 882.0],
+       [5486.0, 882.0],
+       [5482.0, 886.0],
+       [5466.0, 886.0],
+       [5454.0, 874.0],
+       [5446.0, 874.0],
+       [5442.0, 870.0],
+       [5434.0, 870.0],
+       [5430.0, 866.0],
+       [5414.0, 866.0],
+       [5402.0, 878.0],
+       [5395.0, 878.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane11",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5522.0, 882.0],
+       [5509.0, 882.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane12",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5561.0, 878.0],
+       [5526.8, 882.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane13",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5614.0, 862.0],
+       [5602.0, 874.0],
+       [5586.0, 874.0],
+       [5578.0, 882.0],
+       [5570.0, 882.0],
+       [5566.0, 878.0],
+       [5562.0, 878.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane14",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5623.0, 861.0],
+       [5614.0, 862.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane15",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5638.0, 846.0],
+       [5637.0, 854.0],
+       [5626.7, 859.5]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane16",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5653.0, 808.0],
+       [5650.0, 830.0],
+       [5641.0, 843.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "struckTableLane17",
+      "name": "the lane to The Struck Table",
+      "kind": "lane",
+      "points": [
+       [5670.0, 758.0],
+       [5670.0, 782.0],
+       [5666.0, 786.0],
+       [5666.0, 790.0],
+       [5654.0, 802.0],
+       [5654.0, 807.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "climbs": [
+     {
+      "id": "struckTableSteps1",
+      "name": "the steps to The Struck Table",
+      "of": "struckTable",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5182.0, 1058.0],
+        "y": 190.0,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5184.23, 1055.77],
+        "y": 187.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5186.45, 1053.55],
+        "y": 187.0,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5188.68, 1051.32],
+        "y": 184.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5190.91, 1049.09],
+        "y": 184.0,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5193.14, 1046.86],
+        "y": 181.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5195.36, 1044.64],
+        "y": 181.0,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5197.59, 1042.41],
+        "y": 178.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5199.82, 1040.18],
+        "y": 178.0,
+        "facing": 315.0
+       }
+      ],
+      "bed": [
+       {
+        "from": [5181.36, 1058.64, 190.0],
+        "to": [5182.64, 1057.36, 190.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5185.82, 1054.18, 187.0],
+        "to": [5182.64, 1057.36, 190.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5185.82, 1054.18, 187.0],
+        "to": [5187.09, 1052.91, 187.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5190.27, 1049.73, 184.0],
+        "to": [5187.09, 1052.91, 187.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5190.27, 1049.73, 184.0],
+        "to": [5191.55, 1048.45, 184.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5194.73, 1045.27, 181.0],
+        "to": [5191.55, 1048.45, 184.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5194.73, 1045.27, 181.0],
+        "to": [5196.0, 1044.0, 181.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5199.18, 1040.82, 178.0],
+        "to": [5196.0, 1044.0, 181.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5199.18, 1040.82, 178.0],
+        "to": [5200.46, 1039.54, 178.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "struckTableSteps2",
+      "name": "the steps to The Struck Table",
+      "of": "struckTable",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5221.0, 1020.0],
+        "y": 165.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5221.0, 1016.85],
+        "y": 162.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5221.0, 1013.7],
+        "y": 162.0,
+        "facing": 0.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5219.79, 1010.79],
+        "y": 159.0,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5218.59, 1007.88],
+        "y": 159.0,
+        "facing": 22.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [5217.38, 1004.97],
+        "y": 156.0,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5216.18, 1002.06],
+        "y": 156.0,
+        "facing": 22.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [5221.0, 1020.9, 165.0],
+        "to": [5221.0, 1019.1, 165.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5221.0, 1014.6, 162.0],
+        "to": [5221.0, 1019.1, 165.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5221.0, 1014.6, 162.0],
+        "to": [5221.0, 1012.8, 162.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5218.93, 1008.71, 159.0],
+        "to": [5220.66, 1012.87, 162.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5218.93, 1008.71, 159.0],
+        "to": [5218.24, 1007.05, 159.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5216.52, 1002.89, 156.0],
+        "to": [5218.24, 1007.05, 159.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5216.52, 1002.89, 156.0],
+        "to": [5215.83, 1001.23, 156.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "struckTableSteps3",
+      "name": "the steps to The Struck Table",
+      "of": "struckTable",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5522.0, 882.0],
+        "y": 145.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsStone20",
+        "at": [5524.4, 882.0],
+        "y": 145.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5526.8, 882.0],
+        "y": 147.0,
+        "facing": 270.0
+       }
+      ],
+      "bed": [
+       {
+        "from": [5521.1, 882.0, 145.0],
+        "to": [5522.9, 882.0, 145.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5522.9, 882.0, 145.0],
+        "to": [5525.9, 882.0, 147.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5525.9, 882.0, 147.0],
+        "to": [5527.7, 882.0, 147.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     },
+     {
+      "id": "struckTableSteps4",
+      "name": "the steps to The Struck Table",
+      "of": "struckTable",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [5623.0, 861.0],
+        "y": 149.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsStone10",
+        "at": [5624.52, 860.37],
+        "y": 149.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsStone05",
+        "at": [5625.56, 859.94],
+        "y": 150.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [5626.74, 859.45],
+        "y": 150.5,
+        "facing": 292.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [5622.17, 861.34, 149.0],
+        "to": [5623.83, 860.66, 149.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5623.83, 860.66, 149.0],
+        "to": [5625.22, 860.08, 150.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5625.22, 860.08, 150.0],
+        "to": [5625.91, 859.79, 150.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [5625.91, 859.79, 150.5],
+        "to": [5627.57, 859.11, 150.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     }
     ]
    },
    "run": {
@@ -2456,6 +3824,19 @@
          [4905.75, 1185.29]
         ],
         "does": "walks"
+       }
+      ]
+     },
+     {
+      "id": "grandchild",
+      "name": "Ru Ping",
+      "look": "youthFemale",
+      "day": [
+       {
+        "hours": [7, 18],
+        "at": [4938.89, 1192.47],
+        "facing": 90,
+        "does": "stands"
        }
       ]
      }
@@ -2524,9 +3905,33 @@
      "path": {
       "at": [4904.16, 1184.15],
       "reach": 4
+     },
+     "stone": {
+      "at": [4939.84, 1191.43],
+      "reach": 2.2,
+      "on": "seatStone#1"
+     },
+     "fold": {
+      "at": [4911.77, 1189.46],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "gapInTheRow",
+      "model": "handBoulder",
+      "at": [4937.52, 1190.68],
+      "facing": 356
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open, but only sense keeps people off it",
+    "dry": 966,
+    "steps": 24.5,
+    "m": 1048
    }
   },
   "sealedAbode": {
@@ -2543,7 +3948,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: court (The court)",
-    "marks with no thing to be at, set by the script: kettle"
+    "marks with no thing to be at, set by the script: dawn, dusk, kettle, midnight, noon, weather"
    ],
    "wrong": [],
    "entries": {
@@ -2623,6 +4028,15 @@
       "reach": 2.2,
       "on": "seatCushion#1",
       "facing": 142
+     },
+     "jamb": {
+      "at": [4378.91, 871.2],
+      "reach": 2.2
+     },
+     "room": {
+      "at": [4378.91, 872.2],
+      "reach": 2.2,
+      "facing": 180
      }
     },
     "marks": {
@@ -2651,6 +4065,42 @@
       "on": "teaTable#1",
       "leave": 6,
       "facing": 10
+     },
+     "dawn": {
+      "at": [4382.55, 837.75],
+      "reach": 1.8,
+      "wait": 4,
+      "facing": 9
+     },
+     "noon": {
+      "at": [4356.46, 873.6],
+      "reach": 1.8,
+      "wait": 11,
+      "facing": 99
+     },
+     "dusk": {
+      "at": [4392.31, 897.69],
+      "reach": 1.8,
+      "wait": 17,
+      "facing": 190
+     },
+     "midnight": {
+      "at": [4418.4, 863.84],
+      "reach": 1.8,
+      "wait": 23,
+      "facing": 279
+     },
+     "weather": {
+      "at": [4377.71, 889.67],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 155
+     },
+     "seam": {
+      "at": [4377.71, 889.67],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 155
      }
     },
     "crowd": [],
@@ -2660,8 +4110,18 @@
       "model": "brideCups",
       "at": [4382.69, 876.16],
       "facing": 101
+     },
+     {
+      "id": "stool",
+      "model": "seatCushion",
+      "at": [4379.42, 872.97],
+      "facing": 213
      }
     ]
+   },
+   "reachBy": {
+    "is": "flight",
+    "why": "gated: climb or flight, and the realm's own opening"
    }
   },
   "nightWinch": {
@@ -2678,7 +4138,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: crate (A crate with its lid half on), winch (The winch)",
-    "marks with no thing to be at, set by the script: lid"
+    "marks with no thing to be at, set by the script: lid, mark, names, plank2"
    ],
    "wrong": [],
    "entries": {
@@ -2975,6 +4435,36 @@
      "look": {
       "at": [6628.69, 1446.84],
       "reach": 1.8
+     },
+     "names": {
+      "at": [6611.84, 1491.45],
+      "reach": 1.8
+     },
+     "mark": {
+      "at": [6631.66, 1484.22],
+      "reach": 1.8
+     },
+     "plank2": {
+      "at": [6607.34, 1486.59],
+      "reach": 1.8
+     },
+     "plank3": {
+      "at": [6607.34, 1486.59],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 112
+     },
+     "plank4": {
+      "at": [6607.34, 1486.59],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 112
+     },
+     "edge": {
+      "at": [6607.34, 1486.59],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 112
      }
     },
     "crowd": [
@@ -3019,6 +4509,14 @@
       "does": "walks"
      }
     ],
+    "changed": [
+     {
+      "id": "tenthBowl",
+      "model": "teaTable",
+      "at": [6623.15, 1489.64],
+      "facing": 240
+     }
+    ],
     "rides": [
      {
       "id": "lift",
@@ -3038,6 +4536,11 @@
      "strayed": [6621.7, 1472.92],
      "seen": [6629.36, 1464.52]
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 779
    }
   },
   "boneShelf": {
@@ -3054,7 +4557,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: edge (The edge of the shelf)",
-    "marks with no thing to be at, set by the script: ledge, rise, shelf, up",
+    "marks with no thing to be at, set by the script: chimney, ledge, rise, shelf, step, up",
     "its chief thing is a prop (secretBones) standing as a place of its own: no plan does that yet"
    ],
    "wrong": [],
@@ -3174,8 +4677,10 @@
       "reach": 2.2
      },
      "ledge": {
-      "at": [5366.5, 1445.1],
-      "reach": 2.2
+      "at": [5422.3, 1437.8],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 237
      },
      "heap": {
       "at": [5396.46, 1419.06],
@@ -3185,9 +4690,30 @@
      "hornfold": {
       "at": [5861.9, 786.82],
       "reach": 8
+     },
+     "step": {
+      "at": [5365.2, 1400.9],
+      "reach": 2.2
+     },
+     "chimney": {
+      "at": [5422.3, 1437.8],
+      "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "oneMoreRow",
+      "model": "handBoulder",
+      "at": [5395.11, 1417.88],
+      "facing": 49
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 1466
    }
   },
   "ramWithTheMedicineBag": {
@@ -3228,7 +4754,34 @@
     "spot": "kunlun:ramWithTheMedicineBag",
     "land": "kunlun",
     "rooms": {},
-    "people": [],
+    "people": [
+     {
+      "id": "hand",
+      "name": "Somebody in a hut like a rock",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [7, 18],
+        "at": [6280.57, 587.12],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "foot",
+      "name": "Carter Duan Si",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [7, 18],
+        "at": [6281.63, 586.68],
+        "facing": 45,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
     "things": {
      "ram": {
       "at": [6280.57, 585.62],
@@ -3270,6 +4823,11 @@
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open; at the same hour each day",
+    "m": 371
    }
   },
   "brineSpring": {
@@ -3431,7 +4989,20 @@
       "facing": 358
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "saltPan",
+      "model": "waxPan",
+      "at": [9461.74, 911.84],
+      "facing": 143
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "open",
+    "m": 571
    }
   },
   "townRamstone": {
@@ -3448,7 +5019,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: block (The stone that nobody fetched)",
-    "marks with no thing to be at, set by the script: away, listen, water, wedges"
+    "marks with no thing to be at, set by the script: away, chapelBend, hammer, listen, loading, newDoor, paste, secondBend, top, water, wedges"
    ],
    "wrong": [],
    "entries": {},
@@ -3494,11 +5065,45 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "tally",
+      "name": "Zhuo Dayou, tallyman",
+      "look": "scholar",
+      "day": [
+       {
+        "hours": [6, 20],
+        "at": [7097.34, 883.0],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "name": "Mo Shitou",
+      "look": "youthMale",
+      "day": [
+       {
+        "hours": [6, 19],
+        "at": [7097.34, 880.0],
+        "facing": 180,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "block": {
       "at": [7097.34, 881.5],
+      "reach": 2.2
+     },
+     "banker": {
+      "at": [7096.63, 880.8],
+      "reach": 2.2
+     },
+     "paper": {
+      "at": [7096.63, 882.21],
       "reach": 2.2
      }
     },
@@ -3526,9 +5131,71 @@
       "reach": 1.8,
       "leave": 6,
       "facing": 241
+     },
+     "loading": {
+      "at": [7052.43, 844.26],
+      "reach": 1.8
+     },
+     "secondBend": {
+      "at": [7029.32, 933.59],
+      "reach": 1.8
+     },
+     "chapelBend": {
+      "at": [7110.38, 981.28],
+      "reach": 1.8
+     },
+     "newDoor": {
+      "at": [7149.21, 883.44],
+      "reach": 1.8
+     },
+     "paste": {
+      "at": [7058.53, 863.13],
+      "reach": 1.8
+     },
+     "hammer": {
+      "at": [7103.93, 962.76],
+      "reach": 1.8
+     },
+     "breath": {
+      "at": [7103.93, 962.76],
+      "reach": 1.8,
+      "leave": 3,
+      "facing": 204
+     },
+     "strike": {
+      "at": [7103.93, 962.76],
+      "reach": 1.8,
+      "leave": 3,
+      "facing": 204
+     },
+     "east": {
+      "at": [7159.43, 912.94],
+      "reach": 1.8
+     },
+     "north": {
+      "at": [7085.58, 978.37],
+      "reach": 1.8
+     },
+     "top": {
+      "at": [7042.06, 874.7],
+      "reach": 1.8
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "redBlock",
+      "model": "bannerRed",
+      "at": [7095.71, 881.18],
+      "facing": 79
+     },
+     {
+      "id": "evenDressedStones",
+      "model": "cutBlocks",
+      "at": [7098.1, 873.28],
+      "facing": 349
+     }
+    ],
     "events": {
      "redPaper": {
       "changed": [
@@ -3547,6 +5214,11 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 15
    }
   },
   "townHornfold": {
@@ -3562,7 +5234,8 @@
    "near": "woodThatLiesDown 307 m, hmKunlunHouseB 10 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: horns (A gatepost with horns on it)"
+    "things with nothing at their spot to be seen: horns (A gatepost with horns on it)",
+    "marks with no thing to be at, set by the script: behindLast, bulge, cope, foot, narrow, topField"
    ],
    "wrong": [],
    "entries": {},
@@ -3589,16 +5262,75 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "weaver",
+      "name": "Suo Yue",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [5880.68, 783.26],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "horns": {
       "at": [5880.68, 781.76],
       "reach": 2.2
+     },
+     "terrace": {
+      "at": [5881.39, 782.46],
+      "reach": 2.2
      }
     },
-    "marks": {},
-    "crowd": []
+    "marks": {
+     "topField": {
+      "at": [5834.73, 813.06],
+      "reach": 1.8
+     },
+     "behindLast": {
+      "at": [5892.6, 820.02],
+      "reach": 1.8
+     },
+     "narrow": {
+      "at": [5895.1, 756.12],
+      "reach": 1.8
+     },
+     "gate": {
+      "at": [5839.35, 739.48],
+      "reach": 4
+     },
+     "cope": {
+      "at": [5890.85, 771.81],
+      "reach": 1.8
+     },
+     "bulge": {
+      "at": [5830.78, 772.59],
+      "reach": 1.8
+     },
+     "foot": {
+      "at": [5861.72, 820.14],
+      "reach": 1.8
+     }
+    },
+    "crowd": [],
+    "changed": [
+     {
+      "id": "fourthWall",
+      "model": "cutStoneShelf",
+      "at": [5882.44, 781.36],
+      "facing": 316
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 10
    }
   },
   "townUnderfall": {
@@ -3642,6 +5374,19 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "cook",
+      "name": "The cook at the falls",
+      "look": "host",
+      "day": [
+       {
+        "hours": [6, 21],
+        "at": [5650.48, 1702.09],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -3649,6 +5394,10 @@
       "at": [5650.48, 1700.59],
       "reach": 2.2,
       "facing": 226
+     },
+     "spout": {
+      "at": [5650.48, 1699.59],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -3670,6 +5419,11 @@
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 16
    }
   },
   "townSeafoot": {
@@ -3686,7 +5440,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: brake (A brake log, worn to a stick)",
-    "marks with no thing to be at, set by the script: bend1, bend2, bend3, bend4, ford"
+    "marks with no thing to be at, set by the script: barley, bend1, bend2, bend3, bend4, drain1, drain2, drain3, ford, lay1, lay2, lay3"
    ],
    "wrong": [],
    "entries": {},
@@ -3739,6 +5493,19 @@
         "does": "walks"
        }
       ]
+     },
+     {
+      "id": "salt",
+      "name": "Mistress Yan of the salt loft",
+      "look": "stallholder",
+      "day": [
+       {
+        "hours": [6, 20],
+        "at": [9040.77, 621.96],
+        "facing": 135,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
@@ -3767,9 +5534,56 @@
      "ford": {
       "at": [9045.92, 657.42],
       "reach": 1.8
+     },
+     "drain1": {
+      "at": [9033.77, 642.9],
+      "reach": 1.8
+     },
+     "drain2": {
+      "at": [9076.01, 625.09],
+      "reach": 1.8
+     },
+     "drain3": {
+      "at": [9038.47, 595.68],
+      "reach": 1.8
+     },
+     "lay1": {
+      "at": [9059.15, 646.8],
+      "reach": 1.8
+     },
+     "lay2": {
+      "at": [9067.76, 599.68],
+      "reach": 1.8
+     },
+     "lay3": {
+      "at": [9023.09, 615.53],
+      "reach": 1.8
+     },
+     "barley": {
+      "at": [9041.77, 594.92],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "mendedRoad",
+      "model": "cutBlocks",
+      "at": [9035.41, 619.49],
+      "facing": 51
+     },
+     {
+      "id": "wayMark",
+      "model": "wayMark",
+      "at": [9039.26, 622.17],
+      "facing": 28
+     }
+    ]
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 8
    }
   }
  }

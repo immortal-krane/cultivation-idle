@@ -26,8 +26,10 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Lasting changes: laid into the lands; what each must still hide or move is in LASTING.md, for the client. Models `gongStand`, `serpentSkinSmall`, `clayHands`.
 - Too much of one kind: eyes to judge by (Venom Jungle 15, Ember Wastes 9, Soul Valley 8, Azure 7, Coast 7). Compare them and thin out those that ask the same thing.
 - Compare the days with the lands' own: `classRace` and `pearlMorning` against the School of Nine Sails and the towns of the Isles.
-- Isles and Sands, for the layout: 425's blocked approach, 443's water, 449's boat by the waterside, the tower's floors, 429's street level. Ember: steps to the Throat from the Cinderforge side, Dewfield's lotus in the pond. Soul Valley: many places have no way on foot.
 - For the owner: 433 has no board with pieces to move (positions to judge, and opponents); 453's race is decided by skill and choices, not steered; no pearl exists as an item; Shen Gui at the Great Lamp says "We have not finished asking".
 - Not goods in the game yet: driftwood, salt, shore weeds, amber, eels, goose eggs, flour.
 - Beds: 38 have no way from the door only because `bed(...)` in the room scripts lacks `way=`; PEOPLE.md has file, line and steps for 31, the 7 upstairs want their stair. Then the rooms are exported again.
 - People: each sect's shares of the day (`SectDay.cs`) are a reading of `sects.ts`, for the owner to look at; no loom out of doors and no movement for work on a boat.
+- From the layouts (LAYOUT-FIXES.md has the ten orders for the client): steps up steep ground, three hollows to dig (Green Eye, the Diggers' Camp, Hoofmarsh), the barrow's moorings, the Sand Reader's three rooms, two walks in Blackwind, the Goldsteps pier, names on blank boards.
+- Lost by being seen, and nobody there to see: Basking Banks `oldEye` (a crocodile), Leopard's Three Doors `across` (the leopard), Blood Moon Outpost `round` and `sacks` (the guards on the stakes). A beast must be able to keep watch, and the Outpost needs its fifth man.
+- Six pieces of the second layer found no room, 25 of its models are not in the kit: `unity` of each place in `shared/world/spots`.

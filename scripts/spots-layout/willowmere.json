@@ -1,4 +1,5 @@
 {
  "why": "The three spots of the groove under the point can be waded at (looked at on the ground: 0.6 to 0.9 m of water).",
- "shrineOfTheWhisker": { "marks": {"step": {"at": [20, -20], "reach": 1.8, "wade": true}, "ring": {"at": [36, -20], "reach": 1.8, "wade": true}, "groove": {"at": [-4, -32], "reach": 1.8, "wade": true}} }
+ "shrineOfTheWhisker": {"marks": {"step": {"at": [20, -20], "reach": 1.8, "wade": true}, "ring": {"at": [36, -20], "reach": 1.8, "wade": true}, "groove": {"at": [-4, -32], "reach": 1.8, "wade": true}}},
+ "hoofmarshStud": {"marks": {"ride.ford": {"at": [-30, 20.5], "reach": 3}, "ride.deep": {"at": [-30, 30], "reach": 3, "wade": true}}}
 }

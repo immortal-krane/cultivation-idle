@@ -12,7 +12,7 @@ import { WALK_DAY_SEC } from '../data/time';
 import * as steam from './engine';
 import type { Depth } from './living/run';
 import { EVENT_BY_ID, RUMOUR_OF } from './living/run';
-import { factOf, factsOf, PIN_KINDS, type PlaceFact, SAILS, STAIRS } from './mapFacts';
+import { factOf, factsOf, namedIn, PIN_KINDS, type PlaceFact, SAILS, STAIRS } from './mapFacts';
 import { FACTS, type Guide, type Pin, pinOf, thereabouts, WIDE } from './mapMarks';
 import { SHIPPED_FACTS } from './mapShipped';
 import { BOATS } from './mapWords';
@@ -111,9 +111,10 @@ describe('where the places are', () => {
   it('what ships is what shared/world says of the places that ship. After a new yes run `node scripts/ship-map.mjs`', () => {
     const ids = [...SHIPPED_SPOTS.map((x) => x.id), ...RUMOUR_OF.keys()];
     expect(ids.filter((id) => !SHIPPED_FACTS[id])).toEqual([]);
-    expect(SHIPPED_FACTS).toEqual(JSON.parse(JSON.stringify(factsOf(world, Object.keys(SHIPPED_FACTS)))));
+    expect(SHIPPED_FACTS).toEqual(JSON.parse(JSON.stringify(factsOf(world, Object.keys(SHIPPED_FACTS), namedIn(SHIPPED_SPOTS)))));
     expect(readFileSync('src/steam/mapShipped.ts', 'utf8').replaceAll('\r\n', '\n')).toBe(text(SHIPPED_FACTS));
-    // Nothing of a place without a yes, not even where it is.
+    // Nobody and nothing that has no words yet, though it is laid out already, nor a place without a yes, not even where it is.
+    for (const x of SHIPPED_SPOTS) for (const id of Object.keys(SHIPPED_FACTS[x.id].who ?? {})) expect(namedIn(SHIPPED_SPOTS)[x.id], `${x.id}.${id}`).toContain(id);
     expect(Object.keys(SHIPPED_FACTS).filter((id) => !ids.includes(id))).toEqual(['willowmere:willowStaffHall']);
   });
 

@@ -1,0 +1,113 @@
+# Layout fixes: what the layouts say now, and what the land's code has to do with it
+
+For the C# helper. Everything here is data in `shared/world/spots/<land>.json`, written by `scripts/spots-layout.py`. Nothing here has been
+seen in Unity. The heights come from the last dry run of each land: if a land is shaped anew, run the tool again for it before building.
+
+Heights are absolute, in metres. Points are `[east, north]`. `facing` is the way a piece's front (its -Y in Blender) looks, in degrees from north.
+
+## 1. New in each place
+
+| Field | What it is | What reads it |
+| --- | --- | --- |
+| `reachBy` | `is`: `path`, `boat`, `flight`, `knowledge` or `realm`, and `why`. For what is walked: `m` in all, `dry`, `boards`, `steps` (metres climbed). `meets`: it joins the way of that place. `found`: no way was found, and where it stops | The map's word on how one comes there |
+| `at` | A place that was moved has another `at` than `places.json`. **The layout's counts**, for the map mark and for arriving | Map, travel |
+| `entries.roads` | Ways of kind `lane`, as before. New: `unmarked: true` on a way to a place that is a secret: cut the path, but show it on no map and no signpost | `LandSpots` joins them already; `unmarked` is new |
+| `entries.walks` | Boardwalks `<key>Way1`..., as before | Joined already |
+| `entries.climbs` | Flights of steps, piece by piece. New, order 1 | Nothing yet |
+| `entries.hollows` | Ground to be dug. New, order 2 | Nothing yet |
+| `entries.places` with `alightStone` | The landing stone of a place one flies to. It has `y`, so `Exactly(j)` sets it. `womanWhoFishesWithoutALine` has none: one comes down on her rock in the sea (`posts`). `thunderTerrace`, `westDoor` and `sealedAbode` had a way on foot already | Joined already |
+| `entries.landings` | Each boat place has one on dry ground by the water, but two: `lateBoat` is met on open water, and `roofsBelow` is dived to from the shore (`down`). New: `hidden: true`, keep it out of the list in `OwnBoat.Choose` until the player has been there | Joined already; `hidden` is new |
+| `changed` with `model`, `up` | What the second layer adds, beside whom or what its writer named | As the others |
+| `inside` with `by` | A person, a thing or a mark inside, with no spot of its own in the cavern: put it 1.2 m from the one named in `by` | Order 9 |
+
+## 2. Orders
+
+**Order 1. `entries.climbs`: stairs up steep ground.** Each is
+`{ id, name, of, wide, steps: [{ model, at, y, facing }], bed: [{ from: [e, n, y], to: [e, n, y], half, bank }] }`.
+- `steps`: place each model exactly at `at`, its origin at height `y`. The models are `steps<Stone|Log|Cliff><05|10|20|30>` (they climb 0.5, 1, 2
+  and 3 m, 1.5 m forward for each metre) and `steps<...>Pad` (a landing). The origin is the middle of the plan at the height of the **lower** end;
+  a landing's top is at its origin. They have ramps to walk on and footings 3.2 m down, so do not lift or tilt them.
+- `bed`: the ground under them. Along the line from `from` to `to`, within `half` metres to either side: `ground = min(ground, line - 0.05)`.
+  Beside it the bank rises `bank` metres for each metre outward (3: a cut in rock) until it meets the hill. **Only ever lower the ground**, never heap it up.
+  `FoothillsSect.StairBed` does nearly this. Do it after the lanes are cut, and keep trees, rocks and grass off it by 1 m.
+- Join `climbs` in `JoinSpots` like `walks`, and let the walking check go over them.
+
+**Order 2. `entries.hollows`: ground to be dug.** Each is `{ id, at, rings: [[r, y]...], side?: { bearing, half, soft, rings }, water?, walls, why }`.
+- At distance `r` from `at` the height is read off `rings`, straight from one ring to the next. Beyond the last ring nothing is dug.
+- `side` is another profile toward one bearing: whole within `half` degrees of it, gone `soft` degrees further, mixed smoothly between.
+- `ground = min(ground, that)`. Then, where `water` is given, water stands at that level wherever the ground is lower, within the last ring.
+- `walls`: `rock` or `earth`, the ground's look on the steep parts. No grass below the rim.
+- Dig before the lanes, the climbs and the houses. The tool has laid the place out on the dug ground.
+- The Green Eye (`greenEye`): the hole with its lake at 33 m, a ledge at 38.5 m, two flights of steps (also in `climbs`).
+- The Diggers' Camp: three pits. A `lift` in `rides` goes down the first (`basketLiftHead`, `basketLiftBasket`, 8 seconds). Whoever falls in must be able to
+  come out by it: call it from below as well.
+- Hoofmarsh Stud (`hoofmarshWallow`): the wet pasture, 0.8 m deep in the middle.
+
+**Order 3. The floating barrow.** `run.changed` of `barrowThatFloats` has three moorings, `mooredLastLight`, `mooredEelward` and `mooredOpen`, each with
+`moves: "floatingBarrow"`, `at` and `facing`. (`mooredOpen` had the same spot as `mooredLastLight`; it has its own now.)
+- One barrow only. When a mooring comes true, move the whole of it: the barrow, its door, the people, the things and the marks whose `on` or `up` belong to it,
+  all by the same shift from the first `at`. The last mooring that came true counts.
+- Never while the player is on it, inside it or within 60 m: wait until they have left, or until the land is loaded again.
+- The plank and the shore post at the old bank stay.
+
+**Order 4. The Sand Reader's Tower.** The star deck is the top of `starTerrace`, 1.4 m up; `deck`, `first`, `second`, `dawn`, `star1`, `star2`, `tube` and Ma Suyin
+have their spots up there now (`up: 1.4`), and `farGlass` stands there. `floor`, `wall1` and `wall2` are on the floor inside `saltTower` (`up: 1.62`).
+The marks at the Dead King's Sundial go by `away: "kingsDial"`: that one is a landmark of the land's plan, not one of the 392 places.
+- To build: `saltTower` is a burnt shell with one floor. The words have a map floor, a library and a cellar. Either a cavern `cavern_sandReadersTower` with those three rooms
+  (its door in the tower's doorway), or the words stay about one room. Until then the spots are right for the shell.
+
+**Order 5. The Blood Moon's walks** (`Regions/blackwindMarsh.json`). The blood tower at `[-2404, -3466]` faces 45, so its openings look along the diagonals,
+4.4 m from its middle, and both walks stop at 7 m. Change the last point of `shrineWalk` from `[-2409, -3461]` to `[-2407.2, -3462.8]`, and the first of `shrineWalk2`
+from `[-2399, -3471]` to `[-2400.8, -3469.2]`. The Moon Tower itself has its own lane and boards to `longWalk` now (`moonTowerLane`, `moonTowerWay1`).
+
+**Order 6. The Goldsteps boat** (`Regions/thousandIsles.json`). It is offered at `[9690, -2140]`, in a field 45 m from the sea.
+- `posts`: add `{"id": "goldPier", "name": "the ring boat's pier", "model": "pier", "at": [9750, -2094], "facing": 270, "pool": 10}`. The shore there is at 9735 east, and the water
+  under the pier's head 3 m deep.
+- `goldRing`: `at` becomes `[9748, -2094]`, `facing` 270. `ringGold`: `over` becomes `[9748, -2094]`.
+- A lane from the pier's foot `[9733, -2094]` to the nearest street of Goldsteps.
+
+**Order 7. Smoke.** `smoke` and `smokeOff` rise from a kiln, a chimney, a smoke house or a kitchen now where the place has one, from the piece's own point `smoke` where it has that
+(`up` is then the height of the opening). For Kilnrow, whose smoke rises beside its chimney: take the point `smoke` of `longKilnA` and `longKilnB` (0, 9.5, 8.14) and not the middle of the model;
+the other kilns have `roofTop` only.
+
+**Order 8. What only the client or a kit build can mend.**
+- Blank boards: town gates, the Pearl Palace, the jungle sect's hall, shops, mine mouths. The boards are part of the models. Write the place's name on them in the client, on a plane 1 cm before the
+  board (the `sign` of the inside pieces does it already). Where a board has no name to carry, leave it off.
+- `resCommonG` (`art/blender/steamkit/rooms.py` line 521, 8.2 by 9 m, two floors): one bed upstairs that nobody can reach, in every land that has it. What is known is in
+  `unity/out/handover/world-overhaul/prep/faults/faults.md`, lines 861 to 881: in houses that were stretched to fit, the bed ends up just past the fixed 1.6 m the check allows, and a mend of the recipe that was
+  tried on paper did not help this type. So the spot where one stands at that bed has to be stretched with the house. Do not make the 1.6 m longer. It needs the rooms' own check to be seen, which was not mine to run.
+- The house in Cloudrest at `[109, -69]`: two of its four spots cannot be reached. Five houses in Azure have a door nobody can come to. Both are found by `PeopleReport.Beds` and `RoomCheck`; the houses
+  are dealt out in Unity, so their numbers are only known there. Turn the door to the street, or leave the house out.
+
+**Order 9. Inside.** What the second layer puts inside a cavern has `inside` and `by`. A model named in `changed` with `inside` goes on the floor beside `by`, against the nearest wall.
+
+**Order 10. The words' `up`.** `about[].up` is not read by `LandPlaces`, and an `about` piece in water or on a road is left out. The tool writes no such piece now; keep it so.
+
+## 3. How the ways are found, and what counts as found
+
+The whole land is walked from all of its roads at once, 4 m at a time, then the way a metre at a time. Where the ground is steeper than one can walk, flights are laid with a landing at every turn:
+no cut deeper than 3 m, no foot longer than 3 m, no flight over another, clear of all houses. Then it is walked again from the road to the door, half a metre at a time,
+over the steps' real heights and the ground between them, with a stricter limit than the layout's own (0.8 m up in a metre). Only then does the flag go.
+Trees and rocks are not known to it. Water that boards can stand in is crossed on boards, up to 6 m deep.
+
+Which way a place is reached is taken from `access` in `places.json`; where the place itself says something else, `REACH` in `scripts/spots_pieces.py` has it with the reason.
+
+By hand, in `scripts/spots-layout/<land>.json`: `put: [e, n]` with `why` moves a place; `wide` lets the walk look further round it; `marks`, `things`, `people` and `items` as before.
+In `scripts/spots_pieces.py`: `DIG` (the hollows), `SET` (what stands up on something), `ON_WALL` (second-layer pieces that hang), and in `AT` the new form `on <piece> ~<right>,<back>,<up>`.
+
+## 4. The second layer
+
+`src/steam/spots/more/*.ts` is read with the rest. A new person or thing stands beside whom or what `by` names; the marks of its tasks are found as all others are;
+a `changed` with a `model` stands there with room round it, or hangs on the wall, or lies up on the deck; one without a model is smoke, light, door, water or something small by its name.
+What was laid out before does not move. The wishes in the records' `layout` rows ("three hives of the third row") are **not** read: each wants a line in `AT`.
+
+## 5. Where it stands
+
+- Before: 392 places, 308 clean, 84 flagged. After: 316 clean, 76 flagged, none impossible. No flag about a way in is left. What is left is steep ground cut into a hill, islets heaped up, one boat on open water, and reach.
+- `reachBy`: 323 by path, 39 by knowledge, 16 by boat, 8 by flight, 6 by realm.
+- Reach in `places.json` is too small for four: `courtOfSmallFoxes` 21 to 23, `oysterRacks` 82 to 83, `isleWithNoName` 13 to 16, `gooseDroverAtNight` 12 to 14. The layout has it as `needsReach`.
+- Moved, as no steps held where they were: `manOnTheLastStep` (47 m), `eldersLarder` (278 m, to a ledge at 307 m), `isleWithNoName` (41 m, from the top of its rock to the strand). `places.json` has the old spots still.
+- The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and six pieces found no room beside what they belong to. Each is named in `unity` of its place.
+- Three places of the second layer have a task that is lost by being seen, and nobody there to see: `baskingBanks` (oldEye), `bloodMoonOutpost` (round, sacks), `leopardsThreeDoors` (across). The words have to say who watches, or lose it another way.
+- Opening hours: every task was held against the hours of whoever offers it, and none was wrong. The hours of the shops the client deals out itself were not looked at.
+- The dry runs of the Azure Foothills, the Blackwind Marsh and the Leviathan Coast are newer than those the first count was made on.

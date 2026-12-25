@@ -16,6 +16,7 @@
    "near": "tenThousandWings 382 m",
    "flags": [],
    "unity": [
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: echo, gurgle, sand, snore, still, warm, weed",
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "marks with no thing to be at, set by the script: beach, rock",
     "props over the water are given as posts, which only buildings have been"
@@ -211,6 +212,34 @@
      "keelrest": {
       "at": [7883.12, -1043.44],
       "reach": 8
+     },
+     "weed": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "gurgle": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "snore": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "warm": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "echo": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "sand": {
+      "inside": "unlitSteps",
+      "by": "hei"
+     },
+     "still": {
+      "inside": "unlitSteps",
+      "by": "hei"
      }
     },
     "crowd": [
@@ -263,6 +292,10 @@
       "does": "walks"
      }
     ]
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "an isle of its own; the way up between two rocks is seen only at low light"
    }
   },
   "keelrest": {
@@ -283,7 +316,7 @@
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "water on every side, further than a boardwalk goes",
     "things with nothing at their spot to be seen: slip (The slip), mooring (A mooring)",
-    "marks with no thing to be at, set by the script: bow, bowLeft, bowRight, keel, midLeft, midRight, port, starboard, stern, sternLeft, sternRight"
+    "marks with no thing to be at, set by the script: beside, bow, bowLeft, bowRight, keel, listen, low, midLeft, midRight, mouth, off, open, port, slides, starboard, stern, sternLeft, sternRight, stir, top, wedges"
    ],
    "wrong": [],
    "entries": {
@@ -871,6 +904,24 @@
         "does": "sleeps"
        }
       ]
+     },
+     {
+      "id": "mo",
+      "name": "Sailmaker Mo",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [7, 19],
+        "at": [7890.71, -1056.19],
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [19, 7],
+        "room": "house6",
+        "does": "sleeps"
+       }
+      ]
      }
     ],
     "things": {
@@ -886,6 +937,18 @@
      },
      "mooring": {
       "at": [7884.91, -1056.23],
+      "reach": 2.2
+     },
+     "book": {
+      "at": [7891.41, -1058.4],
+      "reach": 2.2
+     },
+     "ahead": {
+      "at": [7884.91, -1055.23],
+      "reach": 2.2
+     },
+     "ways": {
+      "at": [7890.0, -1058.4],
       "reach": 2.2
      }
     },
@@ -932,6 +995,71 @@
      },
      "sternLeft": {
       "at": [7934.13, -1062.87],
+      "reach": 1.8
+     },
+     "stir": {
+      "at": [7880.12, -1050.56],
+      "reach": 1.8
+     },
+     "thin": {
+      "at": [7880.12, -1050.56],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 147
+     },
+     "shine": {
+      "at": [7880.12, -1050.56],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 147
+     },
+     "off": {
+      "at": [7913.13, -1099.32],
+      "reach": 1.8
+     },
+     "listen": {
+      "at": [7910.79, -1049.6],
+      "reach": 1.8
+     },
+     "wedges": {
+      "at": [7910.43, -1100.94],
+      "reach": 1.8
+     },
+     "slides": {
+      "at": [7867.6, -1075.34],
+      "reach": 1.8
+     },
+     "top": {
+      "at": [7866.5, -1098.83],
+      "reach": 1.8
+     },
+     "middle": {
+      "at": [7887.03, -1060.07],
+      "reach": 1.8
+     },
+     "low": {
+      "at": [7926.75, -1049.55],
+      "reach": 1.8
+     },
+     "water": {
+      "at": [7904.22, -1122.8],
+      "reach": 4,
+      "find": "the water’s edge"
+     },
+     "mooring": {
+      "at": [7884.91, -1056.23],
+      "reach": 2.2
+     },
+     "beside": {
+      "at": [7925.25, -1104.5],
+      "reach": 1.8
+     },
+     "mouth": {
+      "at": [7870.18, -1106.5],
+      "reach": 1.8
+     },
+     "open": {
+      "at": [7868.0, -1045.37],
       "reach": 1.8
      }
     },
@@ -1168,6 +1296,12 @@
       "model": "waterVat",
       "at": [7877.5, -1084.59],
       "facing": 5
+     },
+     {
+      "id": "fleetBottles",
+      "model": "paperBoat",
+      "at": [7885.47, -1055.87],
+      "facing": 237
      }
     ],
     "events": {
@@ -1203,6 +1337,10 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "a village on its own isle: everybody there came by water"
    }
   },
   "houseOfTheQuietOar": {
@@ -1220,7 +1358,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: net (An old man’s net, in Netmend), gap (A strip of felt)",
-    "marks with no thing to be at, set by the script: harbour, landing, pan, rope, shutter, supper",
+    "marks with no thing to be at, set by the script: cup1, cup2, cup3, cup4, cup5, cup6, cup7, cup8, harbour, landing, pan, rope, shutter, supper",
     "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
@@ -1583,6 +1721,10 @@
       "reach": 2.2,
       "on": "landingStage#1",
       "facing": 269
+     },
+     "peg": {
+      "at": [8222.98, -1539.1],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -1620,6 +1762,38 @@
      },
      "pan": {
       "at": [8237.54, -1567.67],
+      "reach": 1.8
+     },
+     "cup1": {
+      "at": [8222.58, -1523.22],
+      "reach": 1.8
+     },
+     "cup2": {
+      "at": [8244.68, -1521.63],
+      "reach": 1.8
+     },
+     "cup3": {
+      "at": [8259.85, -1535.72],
+      "reach": 1.8
+     },
+     "cup4": {
+      "at": [8262.37, -1558.18],
+      "reach": 1.8
+     },
+     "cup5": {
+      "at": [8248.28, -1575.85],
+      "reach": 1.8
+     },
+     "cup6": {
+      "at": [8227.07, -1576.21],
+      "reach": 1.8
+     },
+     "cup7": {
+      "at": [8222.6, -1565.54],
+      "reach": 1.8
+     },
+     "cup8": {
+      "at": [8221.54, -1537.44],
       "reach": 1.8
      }
     },
@@ -1705,6 +1879,10 @@
     "out": {
      "heard": [8262.27, -1570.19]
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "gated: a boat with wrapped oars, after three favours in Netmend"
    }
   },
   "tideLockTomb": {
@@ -1720,7 +1898,7 @@
    "near": "townLotusRing 705 m",
    "flags": [],
    "unity": [
-    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: ledge, low, mid, out, top",
     "things with nothing at their spot to be seen: door (A sea door)",
     "its chief thing is a prop (tideDoorFrame) standing as a place of its own: no plan does that yet"
    ],
@@ -1738,6 +1916,102 @@
       "on": "level",
       "exact": true,
       "facing": 0.0
+     }
+    ],
+    "roads": [
+     {
+      "id": "tideLockTombLane",
+      "name": "the lane to The Tide-Lock Tomb",
+      "kind": "lane",
+      "points": [
+       [10240.0, -3447.0],
+       [10244.0, -3452.0],
+       [10244.0, -3459.0],
+       [10247.0, -3462.0],
+       [10261.0, -3466.0],
+       [10272.1, -3476.7]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "climbs": [
+     {
+      "id": "tideLockTombSteps1",
+      "name": "the steps to The Tide-Lock Tomb",
+      "of": "tideLockTomb",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsLogPad",
+        "at": [10279.0, -3487.0],
+        "y": 19.5,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsLog30",
+        "at": [10276.77, -3484.77],
+        "y": 16.5,
+        "facing": 315.0
+       },
+       {
+        "model": "stepsLogPad",
+        "at": [10274.55, -3482.55],
+        "y": 16.5,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsLog30",
+        "at": [10273.34, -3479.64],
+        "y": 13.5,
+        "facing": 337.5
+       },
+       {
+        "model": "stepsLogPad",
+        "at": [10272.13, -3476.72],
+        "y": 13.5,
+        "facing": 157.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [10279.64, -3487.64, 19.5],
+        "to": [10278.36, -3486.36, 19.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [10275.18, -3483.18, 16.5],
+        "to": [10278.36, -3486.36, 19.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [10275.18, -3483.18, 16.5],
+        "to": [10273.91, -3481.91, 16.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [10272.48, -3477.56, 13.5],
+        "to": [10274.2, -3481.71, 16.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [10272.48, -3477.56, 13.5],
+        "to": [10271.79, -3475.89, 13.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     }
+    ],
+    "landings": [
+     {
+      "id": "tideLockTombLanding",
+      "name": "The Tide-Lock Tomb",
+      "at": [10238.0, -3446.0],
+      "facing": 315
      }
     ]
    },
@@ -1759,9 +2033,38 @@
      },
      "boat": {
       "inside": "tideLockTomb"
+     },
+     "painted": {
+      "inside": "tideLockTomb",
+      "by": "hall"
+     },
+     "locker": {
+      "inside": "tideLockTomb",
+      "by": "boat"
      }
     },
-    "marks": {},
+    "marks": {
+     "ledge": {
+      "inside": "tideLockTomb",
+      "by": "lock"
+     },
+     "low": {
+      "inside": "tideLockTomb",
+      "by": "lock"
+     },
+     "mid": {
+      "inside": "tideLockTomb",
+      "by": "lock"
+     },
+     "top": {
+      "inside": "tideLockTomb",
+      "by": "lock"
+     },
+     "out": {
+      "inside": "tideLockTomb",
+      "by": "lock"
+     }
+    },
     "crowd": [],
     "changed": [
      {
@@ -1775,33 +2078,42 @@
      "at": [10278.0, -3500.92],
      "facing": 0
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "an isle of its own, and then low tide and the stone key",
+    "dry": 53,
+    "steps": 6.0
    }
   },
   "isleWithNoName": {
    "name": "The Isle with No Name",
-   "status": "clean",
+   "status": "flagged",
    "shape": "yard",
-   "at": [11357, -2703],
+   "at": [11396, -2692],
    "reach": 13,
-   "needsReach": 13,
-   "slope": 0.29,
-   "falls": 6.0,
-   "wayIn": 166,
-   "near": "ninePosts 719 m",
-   "flags": [],
+   "needsReach": 16,
+   "slope": 0.01,
+   "falls": 0.7,
+   "wayIn": 221,
+   "near": "ninePosts 754 m",
+   "flags": [
+    "reach must be 16 (it is 13)"
+   ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: step (The step of a small house)",
-    "marks with no thing to be at, set by the script: basin, chair, cup1, cup2, shelf"
+    "marks with no thing to be at, set by the script: basin, chair, cup1, cup2, hold, shelf",
+    "it lies 40 m from where places.json has it: on the strand on the east side of its isle: the top is 30 m up with cliffs all round, and no steps hold there"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [11354.05, -2695.46],
+      "at": [11398.27, -2697.04],
       "radius": 6.8,
-      "level": 33.2,
-      "ease": 11.4,
+      "level": 0.8,
+      "ease": 3.6,
       "why": "a level floor at The Isle with No Name"
      }
     ],
@@ -1811,20 +2123,29 @@
       "name": "The Isle with No Name",
       "model": "hmIslesCottage",
       "size": [9.4, 5.8, 5.6],
-      "near": [11354.05, -2695.46],
+      "near": [11398.27, -2697.04],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 166.4,
+      "facing": 220.6,
       "room": "main",
       "about": [
        {
         "what": "teaTable",
-        "at": [-4.4, 5.6],
+        "at": [-3.61, 5.7],
         "turn": 0.0
        }
       ]
+     }
+    ],
+    "landings": [
+     {
+      "id": "isleWithNoNameLanding",
+      "name": "The Isle with No Name",
+      "at": [11376.17, -2672.0],
+      "facing": 45,
+      "hidden": true
      }
     ]
    },
@@ -1832,7 +2153,7 @@
     "spot": "thousandIsles:isleWithNoName",
     "land": "thousandIsles",
     "rooms": {
-     "main": [11354.05, -2695.46]
+     "main": [11398.27, -2697.04]
     },
     "people": [
      {
@@ -1842,14 +2163,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [11356.86, -2698.56],
-        "facing": 164,
+        "at": [11400.45, -2684.59],
+        "facing": 218,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [11361.64, -2704.41],
-        "facing": 301,
+        "at": [11398.5, -2691.89],
+        "facing": 356,
         "does": "stands"
        },
        {
@@ -1862,60 +2183,90 @@
     ],
     "things": {
      "step": {
-      "at": [11352.88, -2703.33],
+      "at": [11394.26, -2684.14],
       "reach": 2.2,
-      "facing": 48
+      "facing": 131
+     },
+     "sill": {
+      "at": [11394.26, -2683.14],
+      "reach": 2.2
      }
     },
     "marks": {
      "chair": {
-      "at": [11362.84, -2697.17],
+      "at": [11403.12, -2682.55],
       "reach": 1.8,
       "leave": 12,
-      "facing": 48
+      "facing": 225
      },
      "kettle": {
-      "at": [11362.84, -2697.17],
+      "at": [11403.12, -2682.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 48
+      "facing": 225
      },
      "boil": {
-      "at": [11362.84, -2697.17],
+      "at": [11403.12, -2682.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 48
+      "facing": 225
      },
      "pour": {
-      "at": [11362.84, -2697.17],
+      "at": [11403.12, -2682.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 48
+      "facing": 225
      },
      "second": {
-      "at": [11362.84, -2697.17],
+      "at": [11403.12, -2682.55],
       "reach": 1.8,
       "leave": 6,
-      "facing": 48
+      "facing": 225
      },
      "basin": {
-      "at": [11349.13, -2695.99],
+      "at": [11390.91, -2681.37],
       "reach": 1.8
      },
      "cup1": {
-      "at": [11364.01, -2694.36],
+      "at": [11404.3, -2679.74],
       "reach": 1.8
      },
      "cup2": {
-      "at": [11365.14, -2708.25],
+      "at": [11405.43, -2693.62],
       "reach": 1.8
      },
      "shelf": {
-      "at": [11352.82, -2708.31],
+      "at": [11392.04, -2694.75],
       "reach": 1.8
+     },
+     "hold": {
+      "at": [11394.64, -2681.45],
+      "reach": 1.8
+     },
+     "left": {
+      "at": [11394.64, -2681.45],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 150
+     },
+     "right": {
+      "at": [11394.64, -2681.45],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 150
+     },
+     "end": {
+      "at": [11394.64, -2681.45],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 150
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "hidden: not on the map until you land"
    }
   },
   "lampNobodyLit": {
@@ -1933,7 +2284,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: lens (The great lens)",
-    "marks with no thing to be at, set by the script: landing, oilRoom, page1, page2, page3, page4, stair"
+    "marks with no thing to be at, set by the script: bell1, bell2, bell3, bell4, bell5, bell6, landing, oilRoom, page1, page2, page3, page4, stair"
    ],
    "wrong": [],
    "entries": {
@@ -1969,6 +2320,14 @@
       "model": "reefLightTall",
       "at": [10473.13, -1061.94],
       "facing": 106.9
+     }
+    ],
+    "landings": [
+     {
+      "id": "lampNobodyLitLanding",
+      "name": "The Lamp Nobody Lit",
+      "at": [10460.0, -1095.5],
+      "facing": 270
      }
     ]
    },
@@ -2058,6 +2417,14 @@
       "at": [10482.29, -1078.15],
       "reach": 2.2,
       "facing": 346
+     },
+     "stores": {
+      "at": [10473.84, -1081.72],
+      "reach": 2.2
+     },
+     "fromHere": {
+      "at": [10483.29, -1078.15],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2092,6 +2459,30 @@
      "lampRoom": {
       "at": [10471.61, -1078.67],
       "reach": 1.8
+     },
+     "bell1": {
+      "at": [10473.83, -1072.47],
+      "reach": 1.8
+     },
+     "bell2": {
+      "at": [10483.3, -1070.12],
+      "reach": 1.8
+     },
+     "bell3": {
+      "at": [10487.48, -1078.65],
+      "reach": 1.8
+     },
+     "bell4": {
+      "at": [10482.17, -1089.53],
+      "reach": 1.8
+     },
+     "bell5": {
+      "at": [10470.2, -1088.88],
+      "reach": 1.8
+     },
+     "bell6": {
+      "at": [10471.12, -1081.85],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -2115,6 +2506,10 @@
       "facing": 189
      }
     ]
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "open by boat"
    }
   },
   "lashedMarket": {
@@ -2133,7 +2528,7 @@
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: water (A light under the water)",
     "the boardwalk wants 41 pieces; places.json has 20",
-    "marks with no thing to be at, set by the script: cookBoat, goats, lanterns, lookout, raft, silk"
+    "marks with no thing to be at, set by the script: cookBoat, first, goats, lanterns, last, lookout, raft, silk"
    ],
    "wrong": [],
    "entries": {
@@ -2279,6 +2674,15 @@
       "deck": 1.0,
       "of": "lashedMarket"
      }
+    ],
+    "landings": [
+     {
+      "id": "lashedMarketLanding",
+      "name": "The Lashed Market",
+      "at": [10180.0, -2529.0],
+      "facing": 225,
+      "hidden": true
+     }
     ]
    },
    "run": {
@@ -2355,11 +2759,54 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "seeds",
+      "name": "Seed Boat Miao",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [20, 5],
+        "at": [10194.66, -2513.81],
+        "facing": 210,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "iron",
+      "name": "Rust Boat Old Pang",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [20, 5],
+        "at": [10191.24, -2517.22],
+        "facing": 60,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "pickle",
+      "name": "Pickle Boat Sun",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [20, 5],
+        "at": [10194.65, -2512.17],
+        "facing": 198,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "water": {
       "at": [10192.18, -2518.09],
+      "reach": 2.2
+     },
+     "chalk": {
+      "at": [10191.12, -2519.15],
       "reach": 2.2
      }
     },
@@ -2386,6 +2833,19 @@
      },
      "raft": {
       "at": [10199.79, -2525.69],
+      "reach": 1.8
+     },
+     "first": {
+      "at": [10188.31, -2520.09],
+      "reach": 1.8
+     },
+     "cook": {
+      "at": [10189.85, -2519.01],
+      "reach": 2.4,
+      "who": "cook"
+     },
+     "last": {
+      "at": [10191.5, -2518.74],
       "reach": 1.8
      }
     },
@@ -2519,6 +2979,10 @@
     "out": {
      "wet": [10196.88, -2507.85]
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "hidden: one night in five; a lamp shown under water marks it"
    }
   },
   "ninePosts": {
@@ -2536,7 +3000,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: shelter (The shelter)",
-    "marks with no thing to be at, set by the script: post1, post3, post5, post7, post9"
+    "marks with no thing to be at, set by the script: p1, p2, p3, p4, p5, p6, p7, p8, p9, post1, post3, post5, post7, post9, shells, w1, w2, w3, w4, w5, w6, w7, w8, w9, weedLine"
    ],
    "wrong": [],
    "entries": {
@@ -2677,6 +3141,14 @@
       "at": [10649.22, -2490.11],
       "facing": 150.3
      }
+    ],
+    "landings": [
+     {
+      "id": "ninePostsLanding",
+      "name": "The Nine Posts",
+      "at": [10648.0, -2497.5],
+      "facing": 315
+     }
     ]
    },
    "run": {
@@ -2711,6 +3183,10 @@
       "at": [10653.53, -2500.85],
       "reach": 2.2,
       "on": "tideBell#1"
+     },
+     "marks": {
+      "at": [10654.53, -2500.85],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2733,12 +3209,102 @@
      "post9": {
       "at": [10664.98, -2531.72],
       "reach": 1.8
+     },
+     "p1": {
+      "at": [10648.92, -2528.41],
+      "reach": 1.8
+     },
+     "p2": {
+      "at": [10638.74, -2515.54],
+      "reach": 1.8
+     },
+     "p3": {
+      "at": [10647.12, -2500.4],
+      "reach": 1.8
+     },
+     "p4": {
+      "at": [10653.6, -2486.58],
+      "reach": 1.8
+     },
+     "p5": {
+      "at": [10662.34, -2484.52],
+      "reach": 1.8
+     },
+     "p6": {
+      "at": [10677.07, -2490.78],
+      "reach": 1.8
+     },
+     "p7": {
+      "at": [10685.46, -2503.19],
+      "reach": 1.8
+     },
+     "p8": {
+      "at": [10680.12, -2523.23],
+      "reach": 1.8
+     },
+     "p9": {
+      "at": [10664.98, -2528.72],
+      "reach": 1.8
+     },
+     "w1": {
+      "at": [10639.73, -2523.63],
+      "reach": 1.8
+     },
+     "w2": {
+      "at": [10634.7, -2505.57],
+      "reach": 1.8
+     },
+     "w3": {
+      "at": [10650.21, -2496.0],
+      "reach": 1.8
+     },
+     "w4": {
+      "at": [10659.07, -2484.07],
+      "reach": 1.8
+     },
+     "w5": {
+      "at": [10674.79, -2488.75],
+      "reach": 1.8
+     },
+     "w6": {
+      "at": [10684.82, -2499.94],
+      "reach": 1.8
+     },
+     "w7": {
+      "at": [10682.94, -2518.73],
+      "reach": 1.8
+     },
+     "w8": {
+      "at": [10671.03, -2530.0],
+      "reach": 1.8
+     },
+     "w9": {
+      "at": [10652.49, -2529.73],
+      "reach": 1.8
+     },
+     "weedLine": {
+      "at": [10665.31, -2491.32],
+      "reach": 1.8
+     },
+     "shells": {
+      "at": [10658.4, -2524.89],
+      "reach": 1.8
+     },
+     "moonRise": {
+      "at": [10658.4, -2524.89],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 333
      }
     },
     "crowd": [],
     "out": {
      "fell": [10640.02, -2518.64]
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "open by boat"
    }
   },
   "tenThousandWings": {
@@ -2753,14 +3319,13 @@
    "wayIn": 344,
    "near": "unlitSteps 382 m",
    "flags": [
-    "all water here: an islet of 21 m is heaped up for it",
-    "no water near enough for seaStackA, so it lies ashore: the nearest is 8 m off, bearing 252"
+    "all water here: an islet of 21 m is heaped up for it"
    ],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "water on every side, further than a boardwalk goes",
     "things with nothing at their spot to be seen: ledge (A grassy ledge), nail (A nail by the door of the hut)",
-    "marks with no thing to be at, set by the script: hut, left, letter, right, stack1"
+    "marks with no thing to be at, set by the script: foot, hut, left, letter, nests, pick, right, stack1"
    ],
    "wrong": [],
    "entries": {
@@ -2805,8 +3370,16 @@
      },
      {
       "model": "seaStackA",
-      "at": [8622.03, -1135.31],
-      "facing": 294.8
+      "at": [8580.0, -1153.0],
+      "facing": 40
+     }
+    ],
+    "landings": [
+     {
+      "id": "tenThousandWingsLanding",
+      "name": "Ten Thousand Wings",
+      "at": [8600.0, -1123.5],
+      "facing": 315
      }
     ]
    },
@@ -2844,19 +3417,24 @@
      "nail": {
       "at": [8599.54, -1137.12],
       "reach": 2.2
+     },
+     "screen": {
+      "at": [8606.61, -1130.66],
+      "reach": 2.2,
+      "facing": 180
      }
     },
     "marks": {
      "hut": {
-      "at": [8610.85, -1133.95],
+      "at": [8610.82, -1134.06],
       "reach": 1.8
      },
      "stack1": {
-      "at": [8600.05, -1141.85],
+      "at": [8599.94, -1141.82],
       "reach": 1.8
      },
      "stare": {
-      "at": [8600.05, -1141.85],
+      "at": [8599.94, -1141.82],
       "reach": 1.8,
       "leave": 3,
       "facing": 346
@@ -2870,19 +3448,59 @@
       "reach": 3
      },
      "left": {
-      "at": [8595.33, -1132.81],
+      "at": [8599.06, -1138.5],
       "reach": 1.8
      },
      "right": {
-      "at": [8605.51, -1127.32],
+      "at": [8598.27, -1127.46],
       "reach": 1.8
      },
      "letter": {
-      "at": [8605.17, -1138.88],
+      "at": [8609.84, -1130.93],
       "reach": 1.8
+     },
+     "foot": {
+      "at": [8606.17, -1137.67],
+      "reach": 1.8
+     },
+     "half": {
+      "at": [8606.17, -1137.67],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 346
+     },
+     "nests": {
+      "at": [8604.52, -1134.44],
+      "reach": 1.8
+     },
+     "pick": {
+      "at": [8595.33, -1132.81],
+      "reach": 1.8
+     },
+     "call": {
+      "at": [8595.33, -1132.81],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 346
+     },
+     "answer": {
+      "at": [8595.33, -1132.81],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 346
+     },
+     "again": {
+      "at": [8595.33, -1132.81],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 346
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "an isle of its own; swords are kept away for the birds"
    }
   },
   "lung": {
@@ -2898,6 +3516,7 @@
    "near": "schoolOfNineSails 401 m",
    "flags": [],
    "unity": [
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: in1, long, out1",
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better"
    ],
    "wrong": [],
@@ -2915,6 +3534,14 @@
       "exact": true,
       "facing": 2.7
      }
+    ],
+    "landings": [
+     {
+      "id": "lungLanding",
+      "name": "The Lung",
+      "at": [9844.37, -1054.6],
+      "facing": 45
+     }
     ]
    },
    "run": {
@@ -2930,6 +3557,10 @@
      },
      "wall": {
       "inside": "lung"
+     },
+     "side": {
+      "at": [9846.27, -1071.69],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -2958,12 +3589,28 @@
      },
      "line4": {
       "inside": "lung"
+     },
+     "out1": {
+      "inside": "lung",
+      "by": "wall"
+     },
+     "in1": {
+      "inside": "lung",
+      "by": "wall"
+     },
+     "long": {
+      "inside": "lung",
+      "by": "wall"
      }
     },
     "crowd": [],
     "out": {
      "wet": [9846.27, -1072.69]
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "an islet; its opening shows at low water"
    }
   },
   "pearlStair": {
@@ -2979,6 +3626,7 @@
    "near": "lateBoat 253 m, spot_thousandIsles_2 66 m",
    "flags": [],
    "unity": [
+    "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: air, back, knife, mirrors, nursery",
     "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
@@ -3031,6 +3679,18 @@
      },
      "garden": {
       "inside": "pearlStair"
+     },
+     "signs": {
+      "inside": "pearlStair",
+      "by": "hall"
+     },
+     "deep": {
+      "inside": "pearlStair",
+      "by": "garden"
+     },
+     "records": {
+      "inside": "pearlStair",
+      "by": "hall"
      }
     },
     "marks": {
@@ -3061,13 +3721,46 @@
      },
      "third": {
       "inside": "pearlStair"
+     },
+     "mirrors": {
+      "inside": "pearlStair",
+      "by": "deep"
+     },
+     "air": {
+      "inside": "pearlStair",
+      "by": "deep"
+     },
+     "nursery": {
+      "inside": "pearlStair",
+      "by": "deep"
+     },
+     "knife": {
+      "inside": "pearlStair",
+      "by": "deep"
+     },
+     "back": {
+      "inside": "pearlStair",
+      "by": "deep"
      }
     },
     "crowd": [],
+    "changed": [
+     {
+      "id": "handOnWall",
+      "model": "markBand",
+      "inside": "pearlStair",
+      "by": "signs"
+     }
+    ],
     "down": {
      "at": [9709.33, -2859.5],
      "facing": 0
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "gated: the lowest tide of the month, map room of the tomb",
+    "m": 268
    }
   },
   "schoolOfNineSails": {
@@ -3085,7 +3778,7 @@
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: charts (The chart hall), deck (The ship on dry land)",
-    "marks with no thing to be at, set by the script: jetty, rock1, rock2, rock3, soup"
+    "marks with no thing to be at, set by the script: jetty, k1, k2, k3, k4, k5, k6, k7, k8, k9, posts, reef, rock1, rock2, rock3, soup"
    ],
    "wrong": [],
    "entries": {
@@ -3425,6 +4118,14 @@
       "at": [10024.32, -1373.16],
       "facing": 44.8
      }
+    ],
+    "landings": [
+     {
+      "id": "schoolOfNineSailsLanding",
+      "name": "The School of Nine Sails",
+      "at": [10043.78, -1389.07],
+      "facing": 315
+     }
     ]
    },
    "run": {
@@ -3595,6 +4296,10 @@
       "reach": 2.2,
       "on": "junk#1",
       "facing": 315
+     },
+     "board": {
+      "at": [10033.79, -1401.69],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -3620,6 +4325,54 @@
      },
      "soup": {
       "at": [10055.38, -1363.85],
+      "reach": 1.8
+     },
+     "k1": {
+      "at": [10017.55, -1417.57],
+      "reach": 1.8
+     },
+     "k2": {
+      "at": [10026.22, -1387.67],
+      "reach": 1.8
+     },
+     "k3": {
+      "at": [10050.9, -1367.35],
+      "reach": 1.8
+     },
+     "k4": {
+      "at": [10060.75, -1351.58],
+      "reach": 1.8
+     },
+     "k5": {
+      "at": [10085.47, -1373.16],
+      "reach": 1.8
+     },
+     "k6": {
+      "at": [10090.21, -1405.96],
+      "reach": 1.8
+     },
+     "k7": {
+      "at": [10072.75, -1434.13],
+      "reach": 1.8
+     },
+     "k8": {
+      "at": [10041.27, -1444.5],
+      "reach": 1.8
+     },
+     "k9": {
+      "at": [10013.73, -1434.55],
+      "reach": 1.8
+     },
+     "ring": {
+      "at": [10042.78, -1396.07],
+      "reach": 1.8
+     },
+     "reef": {
+      "at": [10038.71, -1397.88],
+      "reach": 1.8
+     },
+     "posts": {
+      "at": [10068.45, -1354.98],
       "reach": 1.8
      }
     },
@@ -3810,6 +4563,10 @@
     "out": {
      "lost": [10051.85, -1363.46]
     }
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "a school of sailors on its own isle"
    }
   },
   "lateBoat": {
@@ -3830,7 +4587,8 @@
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "water on every side, further than a boardwalk goes",
     "things with nothing at their spot to be seen: box (A cake box)",
-    "marks with no thing to be at, set by the script: bar, boy, quay, reef, ringer, woman"
+    "marks with no thing to be at, set by the script: bar, boy, quay, reef, ringer, woman",
+    "no dry ground beside water for a landing: one comes alongside"
    ],
    "wrong": [],
    "entries": {
@@ -3856,6 +4614,11 @@
      "box": {
       "at": [9704.57, -2597.32],
       "reach": 2.2
+     },
+     "water": {
+      "at": [9705.41, -2600.34],
+      "reach": 2.2,
+      "facing": 0
      }
     },
     "marks": {
@@ -3895,6 +4658,11 @@
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "boat",
+    "why": "open at dusk, in mist",
+    "alongside": true
    }
   },
   "townPearlhaven": {
@@ -3911,7 +4679,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: quay (Pearl Quay)",
-    "marks with no thing to be at, set by the script: one, out, planks, shine, ten, thirty"
+    "marks with no thing to be at, set by the script: close, down, foot, half, lay, lift, one, out, planks, row1, row2, row3, row4, row5, s1, s10, s2, s3, s4, s5, s6, s7, s8, s9, shine, ten, thirty"
    ],
    "wrong": [],
    "entries": {},
@@ -3957,11 +4725,58 @@
         "does": "stands"
        }
       ]
+     },
+     {
+      "id": "grader",
+      "name": "Grader Fu",
+      "look": "merchant",
+      "day": [
+       {
+        "hours": [8, 18],
+        "at": [9207.09, -1990.71],
+        "facing": 0,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "farmer",
+      "name": "Rope Wife Hai",
+      "look": "washerwoman",
+      "day": [
+       {
+        "hours": [6, 16],
+        "at": [9208.15, -1991.15],
+        "facing": 45,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "ringer",
+      "name": "The bell ringer",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [15, 21],
+        "at": [9208.59, -1992.21],
+        "facing": 90,
+        "does": "stands"
+       }
+      ]
      }
     ],
     "things": {
      "quay": {
       "at": [9207.09, -1992.21],
+      "reach": 2.2
+     },
+     "ropes": {
+      "at": [9206.09, -1992.21],
+      "reach": 2.2
+     },
+     "cloth": {
+      "at": [9206.03, -1991.15],
       "reach": 2.2
      }
     },
@@ -4001,6 +4816,94 @@
      "planks": {
       "at": [9109.12, -2050.68],
       "reach": 1.8
+     },
+     "row1": {
+      "at": [9180.92, -1927.98],
+      "reach": 1.8
+     },
+     "row2": {
+      "at": [9246.88, -2006.47],
+      "reach": 1.8
+     },
+     "row3": {
+      "at": [9192.61, -2090.95],
+      "reach": 1.8
+     },
+     "row4": {
+      "at": [9109.9, -2058.79],
+      "reach": 1.8
+     },
+     "row5": {
+      "at": [9100.34, -1967.72],
+      "reach": 1.8
+     },
+     "lift": {
+      "at": [9184.88, -1953.41],
+      "reach": 1.8
+     },
+     "lay": {
+      "at": [9198.65, -2063.86],
+      "reach": 1.8
+     },
+     "close": {
+      "at": [9096.12, -2020.57],
+      "reach": 1.8
+     },
+     "s1": {
+      "at": [9196.15, -1933.3],
+      "reach": 1.8
+     },
+     "s2": {
+      "at": [9236.46, -1972.7],
+      "reach": 1.8
+     },
+     "s3": {
+      "at": [9249.02, -2022.59],
+      "reach": 1.8
+     },
+     "s4": {
+      "at": [9224.11, -2071.61],
+      "reach": 1.8
+     },
+     "s5": {
+      "at": [9177.16, -2098.09],
+      "reach": 1.8
+     },
+     "s6": {
+      "at": [9133.25, -2085.64],
+      "reach": 1.8
+     },
+     "s7": {
+      "at": [9106.82, -2053.27],
+      "reach": 1.8
+     },
+     "s8": {
+      "at": [9094.47, -1999.18],
+      "reach": 1.8
+     },
+     "s9": {
+      "at": [9105.48, -1955.49],
+      "reach": 1.8
+     },
+     "s10": {
+      "at": [9142.6, -1927.13],
+      "reach": 1.8
+     },
+     "foot": {
+      "at": [9111.65, -1944.56],
+      "reach": 1.8
+     },
+     "half": {
+      "at": [9231.79, -1961.14],
+      "reach": 1.8
+     },
+     "gate": {
+      "at": [9150.98, -2097.58],
+      "reach": 4
+     },
+     "down": {
+      "at": [9108.36, -2056.09],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -4037,6 +4940,11 @@
       ]
      }
     }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 20
    }
   },
   "townGoldsteps": {
@@ -4053,7 +4961,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: terraces (The golden steps)",
-    "marks with no thing to be at, set by the script: gap, last"
+    "marks with no thing to be at, set by the script: gap, kitchen, last, reef, stow"
    ],
    "wrong": [],
    "entries": {},
@@ -4086,6 +4994,14 @@
      "terraces": {
       "at": [9659.67, -2105.25],
       "reach": 2.2
+     },
+     "pier": {
+      "at": [9642.82, -2098.97],
+      "reach": 2.2
+     },
+     "tally": {
+      "at": [9643.82, -2099.97],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -4114,9 +5030,37 @@
      "last": {
       "at": [9642.74, -2119.24],
       "reach": 1.8
+     },
+     "stow": {
+      "at": [9645.89, -2105.14],
+      "reach": 1.8
+     },
+     "reef": {
+      "at": [9686.56, -2097.36],
+      "reach": 1.8
+     },
+     "kitchen": {
+      "at": [9671.96, -2139.94],
+      "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "usualSacks",
+      "model": "goodsCrates",
+      "at": [9643.75, -2098.09],
+      "facing": 227
+     }
+    ],
+    "out": {
+     "wet": [9645.89, -2105.14]
+    }
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 14
    }
   },
   "townNetmend": {
@@ -4133,7 +5077,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: nets (Nets, hung up to dry)",
-    "marks with no thing to be at, set by the script: knot1, knot2, knot3, knot4"
+    "marks with no thing to be at, set by the script: knot1, knot2, knot3, knot4, mesh, nail, wet"
    ],
    "wrong": [],
    "entries": {},
@@ -4166,6 +5110,10 @@
      "nets": {
       "at": [8831.48, -2014.05],
       "reach": 2.2
+     },
+     "wall": {
+      "at": [8832.19, -2013.35],
+      "reach": 2.2
      }
     },
     "marks": {
@@ -4184,9 +5132,38 @@
      "knot4": {
       "at": [8822.85, -2032.07],
       "reach": 1.8
+     },
+     "nail": {
+      "at": [8859.5, -1992.66],
+      "reach": 1.8
+     },
+     "mesh": {
+      "at": [8838.98, -2028.41],
+      "reach": 1.8
+     },
+     "row": {
+      "at": [8838.98, -2028.41],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 0
+     },
+     "edge": {
+      "at": [8838.98, -2028.41],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 0
+     },
+     "wet": {
+      "at": [8838.98, -2025.41],
+      "reach": 1.8
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 21
    }
   },
   "townLotusRing": {
@@ -4203,7 +5180,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: middle (The middle of the ring)",
-    "marks with no thing to be at, set by the script: jetty"
+    "marks with no thing to be at, set by the script: eighteen, jetty, nine, twentySeven"
    ],
    "wrong": [],
    "entries": {},
@@ -4264,9 +5241,26 @@
      "jetty": {
       "at": [9659.86, -3122.72],
       "reach": 1.8
+     },
+     "nine": {
+      "at": [9634.06, -3157.23],
+      "reach": 1.8
+     },
+     "eighteen": {
+      "at": [9646.04, -3123.18],
+      "reach": 1.8
+     },
+     "twentySeven": {
+      "at": [9684.88, -3130.0],
+      "reach": 1.8
      }
     },
     "crowd": []
+   },
+   "reachBy": {
+    "is": "path",
+    "why": "it stands among the streets that are there",
+    "m": 8
    }
   }
  }

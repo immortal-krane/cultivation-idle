@@ -124,10 +124,20 @@ export function factOf(raw: RawPlace, laid: LaidPlace = {}): PlaceFact {
 }
 
 export interface RawWorld { places: RawPlace[]; laid: Record<string, LaidPlace> }
-/** The facts of these places, or of all there are. One that shared/world does not know is left out. */
-export function factsOf(world: RawWorld, ids?: Iterable<string>): Record<string, PlaceFact> {
+/** Whom and what each of these places has words for. What is laid out beyond that has not had its yes. */
+export const namedIn = (spots: { id: string; people?: { id: string }[]; things?: { id: string }[] }[]): Record<string, string[]> =>
+  Object.fromEntries(spots.map((x) => [x.id, [...(x.people ?? []), ...(x.things ?? [])].map((y) => y.id)]));
+
+const only = (f: PlaceFact, named?: string[]): PlaceFact => {
+  if (!named || !f.who) return f;
+  const { who, ...rest } = f, left = Object.entries(who).filter(([id]) => named.includes(id));
+  return { ...rest, ...(left.length && { who: Object.fromEntries(left) }) };
+};
+
+/** The facts of these places, or of all there are. One that shared/world does not know is left out. With `named`, a place there tells of nobody and nothing else. */
+export function factsOf(world: RawWorld, ids?: Iterable<string>, named?: Record<string, string[]>): Record<string, PlaceFact> {
   const wanted = ids && new Set(ids);
-  return Object.fromEntries(world.places.filter((p) => !wanted || wanted.has(p.id)).sort((a, b) => a.id.localeCompare(b.id)).map((p) => [p.id, factOf(p, world.laid[p.id])]));
+  return Object.fromEntries(world.places.filter((p) => !wanted || wanted.has(p.id)).sort((a, b) => a.id.localeCompare(b.id)).map((p) => [p.id, only(factOf(p, world.laid[p.id]), named?.[p.id])]));
 }
 
 // ---- What stands in the world already
