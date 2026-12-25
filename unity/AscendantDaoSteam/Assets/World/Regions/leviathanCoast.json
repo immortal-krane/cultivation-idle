@@ -2,6 +2,7 @@
   "land": "leviathanCoast",
   "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9928, 267], "facing": 108},
   "about": "Leviathan Coast (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black cliffs and black sand, a deep blue sea that breaks white on stacks of basalt, and on the beach the bones of something that came out of it. Tidewatch lies round a sheltered basin with a gate across its mouth.",
+  "atStreet": [{"at": [9900, 335], "radius": 150}],
   "edgeKeep": 96,
   "afoot": 1,
   "wayside": "dry",
