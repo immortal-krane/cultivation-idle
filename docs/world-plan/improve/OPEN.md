@@ -27,3 +27,5 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Windmane Flats: the herd that comes and goes wants client code.
 - Every price in a door page now stands under the name of the goods. Seen by tests only.
 - When a town is built again many houses and doors move: run the insides’ check and the layouts once more (BUILD-ORDER.md).
+- Asked for and left out with a reason ("On purpose:" in the records), the larger ones for the owner to know: fights inside houses and halls, sharp or serious bouts at places (only friendly ones), several houses of one's own, a mentor by name in halls, freight in one's own boat, steering a race, pearls, water, salt and flour as goods, blessings with a bonus for a time, shops with a stock of their own.
+- The records' `left` lines now begin with "Unity:" (look), "Code:" (missing), "Layout:" (a row) or "Owner:" (theirs).

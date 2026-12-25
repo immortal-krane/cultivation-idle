@@ -56,7 +56,7 @@ export const MORE: More[] = [
           'The ninth has gone up himself, with a measuring stick, and written down each pavilion. “First: draughty. Second: good. Third: apes. Fourth: draughty. Fifth: one is surprised to be here. Above that I did not measure any more. I had the stick with me the whole way. I found that I was leaning on it.”',
           'The last entry is Brother Wuyin’s. “Soup for two hundred and six. Two hundred and four came down again. One is still sitting up there, and is quite well. One has gone on.” He has drawn a small bowl beside each of the two.',
         ],
-        study: { hours: 6, gives: { karma: 1 }, says: 'You add up the bowls. It takes up most of the evening. It comes to rather more than three million, and none of them was ever paid for.' },
+        study: { hours: 6, gives: { skill: 'cuisine' }, says: 'You add up the bowls. It takes up most of the evening. It comes to rather more than three million, and none of them was ever paid for.' },
       },
       {
         id: `${SADDLE}.guests`, place: SADDLE, title: 'Volume Forty-One, With Feet', by: 'whoever came by', kind: 'letters', chained: true,

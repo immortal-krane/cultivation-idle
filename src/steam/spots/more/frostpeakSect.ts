@@ -52,7 +52,7 @@ export const MORE: More[] = [
             at('gate', '“No,” says Porter Ma Liang. “Out of the question. What would people say.” He has sat down in it, to show you how absurd it would look.'),
             at('first', '“In for two,” he says behind you, facing the wrong way. “Out for three. You are leaning. I never lean.” Then he does not say anything for ninety steps, and you suppose that he is looking at where he has been.', 8),
             at('bench', 'You turn round, and let him down in front of it. He stands there. He takes off his hat to it.', 10),
-          ], spoilt: { tipped: 'He leaned out to look at something. You both sit on the step. “I have told people about that for thirty years,” says Porter Ma Liang. “I did not know that it was so interesting.” From the gate, once more.' } },
+          ], spoilt: { tipped: 'He leaned out to look at something. You both sit on the step. “I tell everybody about that,” says Porter Ma Liang. “I did not know that it was so interesting.” From the gate, once more.' } },
           { is: 'choose', says: 'He sits. It creaks a little, on one side. The whole valley is in front of him, and he has carried nine thousand people past it.', options: [
             { id: 'quiet', label: 'Sit down beside him, and say nothing', says: 'You sit. The bench has been worn into two shapes by six hundred years of people, no, by thirty: he only put it there when he was young. “That one is higher,” he says, about a mountain. He had always thought it was the other.' },
             { id: 'pilgrim', label: 'Tell him that he may talk now', says: '“They always do stop talking, by here,” he says. “I thought that it was the breath.” He looks for a while longer. “It is not the breath,” he says.' },
@@ -303,7 +303,7 @@ export const MORE: More[] = [
         id: `${BELLS}.lip`, title: 'Round the lip of the oldest one', land: L, sub: 'Mistress Jin Zhongmei', gives: { skill: 'forging' }, when: { hours: [6, 19], done: ['mirageSands:diggersCamp.tablet', `${BELLS}.spoon`] },
         asks: ['Mistress Jin Zhongmei is lying on her back under the oldest bell, with a lamp on her chest. “It goes round,” she says. Inside the lip there is writing, in a ring. “Three abbots have read it to me, and each of them began where he was standing. It is either a blessing or a recipe.” You lie down beside her. You have learned what to look for: a gap, as wide as a thumb.'],
         parts: [{ is: 'solve', says: 'There are five pieces of it, and one gap.', right: ['thumb', 'whom', 'what', 'from'], wrong: '“Then it is a recipe,” says Mistress Jin Zhongmei, “and it is for dumplings.” She blows the dust out of her eyes. “Again. Where did he have his thumb?”', turns: [{ id: 'what', label: '“pull once, and listen to the end of it”' }, { id: 'from', label: '“from the one who only made the hole”' }, { id: 'thunder', label: '“or there will be ten years of thunder”' }, { id: 'thumb', label: 'Begin at the gap' }, { id: 'whom', label: '“for whoever has to pull the rope”' }] }],
-        end: '“For whoever has to pull the rope,” reads Mistress Jin Zhongmei. “Pull once, and listen to the end of it. From the one who only made the hole.” For a while she does not say anything. “I have been telling them that for thirty years,” she says to the bell. “I had thought that it was mine.”',
+        end: '“For whoever has to pull the rope,” reads Mistress Jin Zhongmei. “Pull once, and listen to the end of it. From the one who only made the hole.” For a while she does not say anything. “I have been telling every novice that,” she says to the bell. “I had thought that it was mine.”',
       },
     ],
   },
@@ -451,7 +451,7 @@ export const MORE: More[] = [
         parts: [{ is: 'guess', tries: 1, says: 'It is all white for a moment. Which of the nine was it?', wrong: '“Was it?” says Brother Chen Mo. He goes and puts his hand on it. “Cold,” he says. “But I like to think of it.”', among: [
           { id: 'r2', label: 'The second', tell: 'When you can see again there is a green stripe across everything, and it is thickest close beside the shelter.' }, { id: 'r5', label: 'The fifth', tell: 'It is snowing everywhere, except round the middle one. There it is raining.' }, { id: 'r7', label: 'The seventh', tell: 'They are all humming, and it is a chord, and there is a note missing, high up, third from the end.' }, { id: 'r9', label: 'The ninth', tell: 'The blob on top of the ninth is glowing, dark red, like the end of a pipe.' },
         ] }],
-        end: '“And what did it LOOK like?” he says. You tell him. He listens with his mouth open. He has stood under it for thirty years. “Did it really?” he says. “Did it really?”',
+        end: '“And what did it LOOK like?” he says. You tell him. He listens with his mouth open. He stands under it every day. “Did it really?” he says. “Did it really?”',
         later: { ends: ['You tell him. “I shall say that to the next one who asks,” he says. “It is so much better than mine.”', 'The kettle has been struck. That makes twelve.', 'His hair stands up. You both look at it. It lies down again. “That was nothing,” he says. “That was only passing.”'] },
       },
       {
@@ -606,7 +606,7 @@ export const MORE: More[] = [
       },
       {
         id: `${PINE}.nobody`, title: 'Where it stands', land: L, when: { hours: [7, 17], done: [`${PINE}.fell`] },
-        asks: ['“There is one up there that I do not knock on,” says Forester Shan. “My father did not either. He only said, ‘You will see.’ I have been seeing it for forty years. I should like it if somebody would go and see it who has not been told anything.”'],
+        asks: ['“There is one up there that I do not knock on,” says Forester Shan. “My father did not either. He only said, ‘You will see.’ I have been seeing it ever since. I should like it if somebody would go and see it who has not been told anything.”'],
         parts: [
           { is: 'marks', inOrder: true, marks: [at('cones', 'There are no cones under it. Everywhere else they lie as thick as gravel.'), at('birds', 'It is full of birds, of all kinds, side by side. Nobody is eating anybody.'), at('axe', 'And at the height of your chest there is an axe in it. It is very old. It has not been struck deep. It has been held on to.'), at('handle', 'There are letters in the handle, worn nearly smooth. “Sorry. I did not know. Shan the Elder.”')], spoilt: { called: 'You called out something, and it was too loud. All the birds have gone up. Now it is only a tree. Go away again, and come back more quietly.' } },
           { is: 'choose', says: 'You tell him what is written there. He has never dared to look so closely. “So he did knock,” says Forester Shan. “With the axe.” He turns his hat round in his hands. “And what did it say?”', options: [
@@ -695,7 +695,7 @@ export const MORE: More[] = [
     }],
     changed: [{ id: 'poolDrained', when: [{ event: 'scrubDay' }], model: 'emptyBasin', by: 'pool' }, { id: 'boTowel', when: [{ bond: 'bo', of: 2 }], model: 'towelRail', by: 'book' }],
     tasks: [{
-        id: `${WARM}.pipe`, title: 'It is not air', land: L, sub: 'Bath Father Bo', gives: { karma: 1 }, when: { done: ['mirageSands:waterUnderTheSand.words', `${WARM}.source`] },
+        id: `${WARM}.pipe`, title: 'It is not air', land: L, sub: 'Bath Father Bo', gives: { insight: 'water' }, when: { done: ['mirageSands:waterUnderTheSand.words', `${WARM}.source`] },
         asks: ['“It knocks,” says Bath Father Bo. “From below, ever since it is running again. I thought that it was air. But air does not say the same thing twice.” You lie down on the warm bench, with your ear on the stone. One knock. A pause. One knock. You have heard that before, under a great deal of sand. “They make tea of it, down there,” he says. “And tonight the Hus go in.”'],
         parts: [{ is: 'solve', says: 'What do you knock, so that nobody down there puts a kettle on tonight?', right: ['one', 'two', 'pause'], wrong: 'It is quiet. Then something comes back that is quite long, and goes up at the end. “I believe that they have asked for a towel,” says Bath Father Bo.', turns: [{ id: 'nine', label: 'Nine knocks, quick' }, { id: 'two', label: 'Two knocks' }, { id: 'scrape', label: 'One long scrape' }, { id: 'pause', label: 'A pause' }, { id: 'one', label: 'One knock' }] }],
         end: 'For a time there is nothing. Then it comes up from below, quite small: one. They are there, you say. They have understood. Bath Father Bo looks at the pipe. “I have been sending them my bath water for forty years,” he says, “and nobody has ever told me that they had MANNERS.”',

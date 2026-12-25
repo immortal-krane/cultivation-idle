@@ -260,7 +260,7 @@ export const MORE: More[] = [
     people: {
       geng: {
         offers: [`${HOLLOW}.house`],
-        lines: [{ says: 'Fifth house from the dyke. I still say “the empty one”, and then I have to stop, and go back, and say it again. I do not mind. I have been wanting to have that trouble for thirty years.', when: [{ did: `${HOLLOW}.house` }] }],
+        lines: [{ says: 'Fifth house from the dyke. I still say “the empty one”, and then I have to stop, and go back, and say it again. I do not mind. I have been wanting to have that trouble ever since they went.', when: [{ did: `${HOLLOW}.house` }] }],
         asks: [{ id: 'eight', ask: 'Ask about the eight empty houses', says: 'They are not eight empty houses. They are the potter’s, the one with the goose, the one that sings, the schoolmaster’s, the two sisters’, the long one, the one we do not mention, and Uncle Fu’s. You see. As soon as one asks, they stop being empty.' }],
       },
       qiu: { lines: [{ says: 'I do not sweep that one any more. I walked in with the broom out of habit, and there was a cup on the table. I went home and sat down.', when: [{ did: `${HOLLOW}.house` }] }, { says: 'Twelve. Twelve bowls, and the bench from the road stays in for good. She eats like a clerk, very straight, and she has asked me for the recipe. There is no recipe. It is whatever has not run away.', when: [{ did: `${HOLLOW}.lin` }] }] },
@@ -393,7 +393,7 @@ export const MORE: More[] = [
       },
       {
         id: `${STILTS}.lesson`, title: 'A lesson that is not in the course', land: L, pay: { itemId: 'honey_salve' }, when: { hours: [8, 18] },
-        asks: ['The lesson is called “On Blood, the First Hour”. The elder has been giving it for thirty years. Today a boy in the front row holds up his hand, which he has cut on his bowl, and asks what one does when it is one’s own. The elder looks for the page.'],
+        asks: ['The lesson is called “On Blood, the First Hour”. The elder knows it by heart. Today a boy in the front row holds up his hand, which he has cut on his bowl, and asks what one does when it is one’s own. The elder looks for the page.'],
         parts: [{ is: 'solve', says: '“It is not in the book,” says the elder at last. Forty faces turn round and look at you.', right: ['wash', 'press', 'raise', 'bind'], wrong: 'The boy looks at his hand, and then at you. He has only been here for a month, but he knows that it ought not to drip like that.', turns: [
           { id: 'press', label: 'Press a clean cloth on it' }, { id: 'bind', label: 'Bind it, not too tight' }, { id: 'pray', label: 'Say something over it' }, { id: 'wash', label: 'Wash it' }, { id: 'raise', label: 'Hold it up high' }, { id: 'collect', label: 'Collect it in a bowl' },
         ] }],
@@ -1252,7 +1252,7 @@ export const MORE: More[] = [
       qi: {
         offers: [`${COLD}.wages`],
         lines: [{ says: 'There is a column for it now. “Went home before the time: 1. Reason: enough.” I ruled the line for it myself. I have left room under it. I did not use to leave room.', when: [{ did: `${COLD}.wages` }] }],
-        asks: [{ id: 'ice', ask: 'Tell her how they read ice in Lowthaw', says: 'By the voice of it? White ice holds, and black ice talks first? Then I have been keeping nine people for thirty years behind doors that talk, and I thought that it was the hinges. Master Hai will want to know. We shall go along the row this evening, and listen, and move the two who are lying behind black ones.', when: [{ knows: 'frostpeak:lowthaw.ice' }] }],
+        asks: [{ id: 'ice', ask: 'Tell her how they read ice in Lowthaw', says: 'By the voice of it? White ice holds, and black ice talks first? Then I have been keeping nine people behind doors that talk, and I thought that it was the hinges. Master Hai will want to know. We shall go along the row this evening, and listen, and move the two who are lying behind black ones.', when: [{ knows: 'frostpeak:lowthaw.ice' }] }],
       },
       bo: { works: [{ is: 'gift', likes: ['steamed_spirit_rice', 'lotus_root_congee', 'furn_waxCandle'], says: '“That is not for them,” says Auntie Mi. “They do not eat.” She holds it in both hands. “For me? Well, well. Then I must sit down. One does not do that standing up.”' }] },
       hai: { lines: [{ says: 'You found her name. I had looked in the books. It did not occur to me that somebody might have scratched it on the inside of the door. One does not like to think of why it was on the inside.', when: [{ did: `${COLD}.stone` }] }] },

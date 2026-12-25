@@ -7,7 +7,9 @@
    "The lift is a ride: Stillrain, the Empty Robes and the Cloudfall, each named as above you; the stair that goes down from Nascent Soul on; six things that happen among the passengers",
    "A bell at the foot of the lift, at the height of a hand and of a child’s, so that it can be called without finding Gao",
    "How a load hangs: ten loads, each to be told by the way it sits on the rope, three ranks; it teaches what Undercliff uses, and is open from the first day",
-   "Gao says what is above and what is below"
+   "Gao says what is above and what is below",
+   "The rope lift is seen to go up and down with one on it (rides, Rides.cs)",
+   "On purpose: the way on to another place is a page, a fade and the talk (Crossing.cs)"
   ],
   "how": [
    "ride",
@@ -20,9 +22,7 @@
    "Flagged and still open: the ground falls 10 m under one house and 9 m under the hall. They want a terrace, or to be moved to the quay",
    "callBell and scale beside cliffLiftFoot"
   ],
-  "left": [
-   "The basket is not drawn going up: a ride is a page and an arrival"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -34,7 +34,8 @@
    "Meditation at the rail in four depths; the third needs what the cloud book teaches, the fourth the upper cell",
    "Snow swept into the cistern, only while it really snows; and something on a long string that is let down into a storm, once, with one of three things on it (bang)",
    "The head of the lift, and a soup basket to the Star Needle by night",
-   "A line that ends a joke begun in Kunlun’s library on the rope"
+   "A line that ends a joke begun in Kunlun’s library on the rope",
+   "On purpose: the rain is always below, as the place has it, and nothing waits for rain up here"
   ],
   "how": [
    "library",
@@ -51,9 +52,7 @@
    "liftHead, soupRope, shelves, mats; marks board, lowRoof, longRoof, bigRoof, steps",
    "Marks string and pull at the rail; a spot for longString"
   ],
-  "left": [
-   "Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -66,7 +65,8 @@
    "Qu Min shows how silk is reeled, and gets her hands back by it; the topic opens a line about the grey bride’s hair",
    "Weaving to order: silk, a sail, a cushion, a robe, the last two for friends",
    "A border chosen by you for your scarf: moon, street or plain",
-   "A bolt carried to the tailor in Cloudsaddle"
+   "A bolt carried to the tailor in Cloudsaddle",
+   "On purpose: clothes change nothing about how one looks; the border is a keepsake on the shelf"
   ],
   "how": [
    "craft",
@@ -85,9 +85,7 @@
    "fifthLoom and reel in the loom hall; Qu Dou by the platform; marks take, needle, road",
    "A mark for the tailor at Cloudsaddle"
   ],
-  "left": [
-   "Clothing changes nothing about how you look yet: the border is a keepsake on your shelf"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -97,7 +95,8 @@
   "did": [
    "Sitting one step below him and saying nothing, in four depths up to Soul realm and a high sense",
    "One answer to that, and he gives it without a word about it",
-   "A way there: the tea basket from Cloudsaddle, for whoever has climbed the whole stair"
+   "A way there: the tea basket from Cloudsaddle, for whoever has climbed the whole stair",
+   "He sits at the head of the Long Stair now, where a path comes to him (put, scripts/spots-layout/cloudpiercer.json)"
   ],
   "how": [
    "dwell",
@@ -110,9 +109,7 @@
    "His way in is cut off by steep ground: it wants steps up from the last landing of the Long Stair, or the stair course cannot reach him",
    "teaBasket by the cushion"
   ],
-  "left": [
-   "The walking way itself is layout work"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -143,7 +140,7 @@
    "A spot for puStick at the top of the little stair; the goats’ marks are hay, thorn, thistle, lip, kid, crack"
   ],
   "left": [
-   "Nothing here has been seen in Unity"
+   "Unity: the Second Cup: the ninth fire, the window seat, and the marks of the guests’ things"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -155,7 +152,8 @@
    "A whole night with Yunniang: dusk, midnight, the bell, dawn, each at its hour; it teaches that dew stays the hour it was caught",
    "That is used by Old Ge for tea, by Infirmarian Sheng for medicine, and by Yunniang for the cup she never drank from",
    "Yunniang’s still: spring water, extract, lotus ink",
-   "A bed under the last net"
+   "A bed under the last net",
+   "On purpose: dew is no item; it is what the still and the tea are made of"
   ],
   "how": [
    "marks",
@@ -169,9 +167,7 @@
   "layout": [
    "marks dusk, midnight, fourth, dawn under the nets; row under the last net"
   ],
-  "left": [
-   "Dew itself is not an item; it is what the still and the tea are made of"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -182,7 +178,8 @@
    "Four houses to look into, each with a water jar and its rings",
    "Working out from the rings who left first; it teaches how a cistern goes dry, and that saves Saddlefields later",
    "Half a recipe, which Kitchen Sister Lao knows",
-   "The room behind the sixteenth door, and one of the nine children, grown old, for whoever settled the door by the sum"
+   "The room behind the sixteenth door, and one of the nine children, grown old, for whoever settled the door by the sum",
+   "Its sixteen houses are of the land’s own set, each of which has rooms (FoothillsHomes.cs, FoothillsRooms.cs)"
   ],
   "how": [
    "marks",
@@ -199,7 +196,7 @@
    "Insides for four of the houses: secondHouse, ninthHouse, loomHouse, teacherHouse, and marks house2, house5, house9, house16"
   ],
   "left": [
-   "The insides are not built"
+   "Unity: Old Cloudsaddle: do its doors open, and do the rooms look left behind and not lived in?"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -211,7 +208,8 @@
    "The lookout, who gets used to you in five steps, down to falling asleep on your watch",
    "A second crane that was shot once: she lets near only whoever has learned to listen in Frostpeak",
    "Moss, grass and down laid out for the old nest",
-   "Flying the ring of six needles behind the young ones, against the glass"
+   "Flying the ring of six needles behind the young ones, against the glass",
+   "On purpose: no ride on a crane, they are nobody’s mounts"
   ],
   "how": [
    "care",
@@ -223,9 +221,7 @@
   "layout": [
    "needle1 to needle6 as a ring in the air; moss, grass, down, stone below the ledge"
   ],
-  "left": [
-   "Flying is what the player can do already; a ride on a crane is not offered, they are nobody’s mounts"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -253,7 +249,7 @@
    "ledge behind the ninth vat; plumTree by the swing; the log over the first vat"
   ],
   "left": [
-   "Nothing here has been seen in Unity"
+   "Unity: the winery: the log over the first vat and the ledge behind the ninth"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -265,7 +261,8 @@
    "Telling how old a sign is: ten signs, three ranks; the second shows you her own lookout",
    "Crossing the field unseen, by marks",
    "Which way the sheep should go past her; Seaward tells you how it turned out, and its cart takes the road afterwards",
-   "The den itself is found by the first layer’s three doors, a different one each time"
+   "The den itself is found by the first layer’s three doors, a different one each time",
+   "On purpose: this leopard is not to be killed; the hunt stays at the Cloud-Sea Ledges"
   ],
   "how": [
    "judge",
@@ -277,9 +274,7 @@
   "layout": [
    "thorn, stone1 to stone6, hollow; lookoutRock above them"
   ],
-  "left": [
-   "Fighting stays where it is, the hunt for snow leopards at the Cloud-Sea Ledges: this one is not to be killed"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -320,7 +315,8 @@
    "The seven a pilot steers by and the one that only looks like them; the topic is used on the roof and at Starsilver",
    "The roof in four depths",
    "Sixty years of her charts laid side by side: what the missing star did to two people who drew it",
-   "The soup basket, up from Stillrain and back"
+   "The soup basket, up from Stillrain and back",
+   "On purpose: no way on foot, basket or flight only"
   ],
   "how": [
    "bench",
@@ -336,9 +332,7 @@
    "Flagged and still open: the ground falls 13 m under the house. It wants a terrace on the needle",
    "ring, oldCharts, soupHook; marks first, twenty, forty, teacher on the roof"
   ],
-  "left": [
-   "There is no way on foot, on purpose: basket or flight"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -419,7 +413,8 @@
   "did": [
    "He moves on every second day between four places, and people there know it",
    "Hot food to buy, and his stove to cook on",
-   "A live coal carried to somebody in the snow, only while it snows"
+   "A live coal carried to somebody in the snow, only while it snows",
+   "On purpose: a place that moves is never seen to go (School.Roams.cs); he is at one of four stops"
   ],
   "how": [
    "roam",
@@ -433,9 +428,7 @@
   "layout": [
    "Four stopping places: by the Second Cup, the Dew Garden, Starsilver’s wall, the last pavilion"
   ],
-  "left": [
-   "He stands at his stops and is not seen walking between them"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -446,7 +439,9 @@
    "The small rope to the Peaks as a ride: the Nine Gaps, Pinegate, and the old town once its line is spliced",
    "What a rope will tell you: ten lengths, three ranks",
    "Nan Ying lends a hook and gloves; the hook opens a sill in the Sunken Stream",
-   "A crate for Ramstone, over the border"
+   "A crate for Ramstone, over the border",
+   "On purpose: no ride leaves its land; the great rope to Ramstone is told",
+   "Its houses are of the Kunlun set, each of which has rooms, and are dealt their trades (FoothillsRooms.cs, HouseDeal.cs)"
   ],
   "how": [
    "ride",
@@ -459,10 +454,7 @@
    "A mark ramstone in Kunlun’s layout",
    "smallStation by the goods pylon; marks off, roofs, bees, line, crack, wheel and hands are gone"
   ],
-  "left": [
-   "A ride may not leave its land, so the great rope to Ramstone is told and not ridden",
-   "What is inside the 26 houses is the room helpers’ work"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -490,7 +482,7 @@
    "chain1 to chain7, airRoom with nail, bench, wall, water, highSill"
   ],
   "left": [
-   "Swimming under the sill is told, not swum"
+   "Code: swimming inside a cavern (`waters` are for the open air): going under the sill is a course held with steady hands, and told"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -634,7 +626,8 @@
   "decision": "build",
   "did": [
    "On the day, a contest over the little stair: three choices, five others, a cup at the bench and one at the turn",
-   "The best climb of the day kept on the board; the goats’ side is no longer a race"
+   "The best climb of the day kept on the board; the goats’ side is no longer a race",
+   "The day is highNinth in living/drafts/events.ts"
   ],
   "how": [
    "contest",
@@ -645,9 +638,7 @@
   "layout": [
    "As 173"
   ],
-  "left": [
-   "The day itself is src/steam/living/drafts, another helper’s"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -657,7 +648,8 @@
   "did": [
    "Mats and a glass screen put out for guests, and a roofer among them, on the day only",
    "Counting how far down each bang is",
-   "The ground at the rail, whose second depth needs a storm sat through"
+   "The ground at the rail, whose second depth needs a storm sat through",
+   "The storm lies 60 m below the terraces on its day (sky, School.Adrift.cs)"
   ],
   "how": [
    "event",
@@ -670,7 +662,7 @@
    "mats along the rail"
   ],
   "left": [
-   "The storm is below the monastery on its day whatever the sky says, since the land’s weather has none. Somebody has to draw it there"
+   "Unity: the storm under Stillrain: cloud or plates, does it hide the valley, what does it cost? (CLIENT.md, step 15)"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -680,7 +672,8 @@
   "decision": "build",
   "did": [
    "Six lengths of the great rope, one after another, each with something to be noticed",
-   "The old town’s line spliced and hung: the ride there opens by it, a pylon stands, and the schoolboy counts more baskets"
+   "The old town’s line spliced and hung: the ride there opens by it, a pylon stands, and the schoolboy counts more baskets",
+   "On purpose: the rides go on while the rope is looked at; it is the spare one that lies in the yard"
   ],
   "how": [
    "marks",
@@ -693,9 +686,7 @@
   "layout": [
    "wheelEnd, windPart, oldSplice, beeLength, flatPart, basketEnd along the rope let down in the yard; stone, basket, oldTown"
   ],
-  "left": [
-   "The rides do not stop while the rope is being looked at"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
  {
@@ -704,14 +695,13 @@
   "decision": "later",
   "did": [
    "For whoever writes them: somebody at most of the places now says what is above, below and on the level, every ride names its stops so, and Cloudsaddle has a post for it",
-   "Worth a rumour: the soup basket, the tea basket, the small rope, the seven chains, the eleven pegs"
+   "Worth a rumour: the soup basket, the tea basket, the small rope, the seven chains, the eleven pegs",
+   "living/drafts/rumours.ts and hearsay.ts have the land’s rumours"
   ],
   "how": [],
   "needsModel": [],
   "layout": [],
-  "left": [
-   "the rumours helper"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  }
 ]

@@ -801,7 +801,7 @@ export const MORE: More[] = [
         ], spoilt: { lost: 'You were looking at the stars, and counted ten. Out there somebody has put down a pencil. The man beside you takes the string and gets it back into step.' } }],
         end: 'Nobody needs you any more. You go up the beach, and your lips are still moving.',
         later: { asks: ['He moves over, and the blanket is warm on that side. He is at six. You wait until he has got to three, and take the string.'], ends: ['Somebody out there has raised a lamp and lowered it, once. He says that it is not in the rules. He is very pleased.', 'You find that you have walked to the huts in step, nine and three, and that he has done so as well.'] },
-        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Until the kettle boiled', marks: 3 }, { name: 'Until the tide turned', marks: 6, gives: { karma: 1 } }, { name: 'Until it was light', marks: 9 }] },
+        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Until the kettle boiled', marks: 3 }, { name: 'Until the tide turned', marks: 6, gives: { insight: 'light' } }, { name: 'Until it was light', marks: 9 }] },
       },
       {
         id: `${LIGHT}.swimmer`, title: 'Something in the surf', land: L, sub: 'The one on watch', again: true, pay: { stones: 8 }, when: { hours: [19, 6], done: [`${LIGHT}.lamp`] },
@@ -1031,7 +1031,7 @@ export const MORE: More[] = [
         lot('wet', 'lost', 'It is one grey cake, and hard. It has been under water.', 'They put it out. It takes courage to do that in time. She will have had none left over for being proud of it.'),
         lot('many', 'plain', 'There are four layers, grey, black, grey, black, like a cake.', 'He opened the fire, and shut it, and opened it. He does not trust her. She did it in spite of him.'),
       ],
-      gives: [{ skill: 'alchemy' }],
+      gives: [{ insight: 'fire' }],
     }],
   },
   // ---- 379. The Herb Terraces

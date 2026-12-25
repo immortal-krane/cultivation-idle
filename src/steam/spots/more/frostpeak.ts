@@ -1178,7 +1178,7 @@ export const MORE: More[] = [
           ] },
           { is: 'choose', says: 'Now there is only Gu Baoshan. He has put down his pencil. For the length of a breath you can see why there were no robbers left on this road.', options: [
             { id: 'wait', label: 'Wait for him to come', says: 'He does not come. You look at each other. The snow has settled on both your hats. “No,” he says finally, in quite another voice, “that would have been that,” and he takes one step back, and is a man with a pencil again.' },
-            { id: 'down', label: 'Get down first', says: 'You get down, and hold out your hand to him. He looks at it for some time. “I have been hoping for forty years that somebody would do that,” says Gu Baoshan. “It never once occurred to them.”' },
+            { id: 'down', label: 'Get down first', says: 'You get down, and hold out your hand to him. He looks at it for some time. “I have been hoping every winter that somebody would do that,” says Gu Baoshan. “It never once occurred to them.”' },
             { id: 'go', label: 'Go at him', says: 'You are in the snow, on your back. You do not know how. He is already bending over you, with his hat off, asking whether you are hurt. “It was the wind,” he says. “It will have been the wind.”' },
           ] },
         ],

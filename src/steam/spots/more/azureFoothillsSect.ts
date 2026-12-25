@@ -133,7 +133,7 @@ export const MORE: More[] = [
         '“Dear Father, I have been here for a month and I am the best in my row.” Crossed out: “the best”. Above it: “in my row”. That is where it stops.',
         '“Dear Mother, please do not send any more hats. I have nine. I have given them to the others, and now the whole of row four looks as if you had made it. Yesterday Instructor Tie asked who was in command of us. Send one more. There is a new boy.”',
         '“To whom it may concern. I am leaving in the night. It is nobody’s fault. I have left my blanket for bed twelve, and the broom is behind the water butt.” Below, on the same sheet: “It rained. I shall go tomorrow.” There are nine of these sheets. On the last it says only: “Bed twelve has asked me how one holds the broom.”',
-      ], study: { hours: 2, gives: { karma: 1 }, says: 'You put them back in their order. Somebody has laid a clean handkerchief in at the back, for the next one.' } },
+      ], study: { hours: 2, gives: { insight: 'calligraphy' }, says: 'You put them back in their order. Somebody has laid a clean handkerchief in at the back, for the next one.' } },
       { id: `${SHELVES}.children`, place: SHELVES, title: 'The Book of the Children’s House', by: 'whoever was on duty', kind: 'records', chained: true, pages: [
         '“Bed four has a tooth. Bed nine has a tooth. Bed nine’s is bed four’s. Returned.” “It has snowed. All present. All wet.” “Bed twenty wishes it to be put on record that there was a tiger. It is put on record.”',
         '“The water comes up brown, and an arm’s length lower than last week. We have told them that it is tea.” “Elder came to look into the well. He looked for a long time. He has bought thirty-one pairs of boots out of his own pocket, and does not wish it to be known.”',
@@ -856,7 +856,7 @@ export const MORE: More[] = [
       ],
     }],
     tasks: [{
-      id: `${RIVER}.chicken`, title: 'Twice a day, there and back', land: L, sub: 'Ferrywoman Gao', gives: { karma: 1 }, when: { realm: 2, hours: [6, 15], done: [`${RIVER}.stool`] },
+      id: `${RIVER}.chicken`, title: 'Twice a day, there and back', land: L, sub: 'Ferrywoman Gao', gives: { skill: 'beastTaming' }, when: { realm: 2, hours: [6, 15], done: [`${RIVER}.stool`] },
       asks: ['“It gets in at seven, and gets out over there,” says Ferrywoman Gao. “At four it is standing on the other bank. I cannot leave the boat. You have good legs, and you are getting to the point where one can walk behind a hen without its noticing. That takes a certain realm. I should only like to know.”'],
       parts: [
         { is: 'marks', says: 'Go after it. It must not think that it is being followed.', inOrder: true, marks: [
@@ -966,7 +966,7 @@ export const MORE: More[] = [
           { is: 'marks', says: 'Find three who will say so.', marks: [
             at('cookfire', 'The man at the cook fire looks at you. “They put a log on,” he says. “I have seen it.” That is one.'),
             at('stable', '“I do not know them,” says the stable girl, “but the grey one does, and she bites.” The grey one has laid her head on your shoulder. That is two.'),
-            at('stairs', 'Below the stairs there is a gap in the dust, where a crate stood for thirty years. The book-keeper sits next to it. “I look at that every day,” she says, “and I am glad every day.” That is three.'),
+            at('stairs', 'Below the stairs there is a gap in the dust, where a crate always used to stand. The book-keeper sits next to it. “I look at that every day,” she says, “and I am glad every day.” That is three.'),
           ] },
           { is: 'choose', says: '“And what do I write?” asks Weigher Qiao. “Under ‘deals in’.”', options: [
             { id: 'everything', label: '“This and that.”', says: '“That is what the honest ones say,” he says, “and the others.” He writes it down, and beside it something small, in pencil.' },
@@ -1043,7 +1043,7 @@ export const MORE: More[] = [
       { says: 'You sat with it until it moved? My mother did that. The neighbours fetched the priest. Take two, and the second is for nothing.', when: [knows(`${FARM}.sprout`)] },
     ] }],
     newThings: [{ id: 'bed', by: 'gu', name: 'A bed by the pear wall', use: 'Work in it', works: [{ is: 'grow', as: 'pearBed', crops: ['spiritGrass', 'spiritRice', 'dewLotus'] }], text: [
-      { says: ['It is six paces long, and gets the sun until four. Two households have each left it to the other for thirty years. So it has become the best earth in the village.'] },
+      { says: ['It is six paces long, and gets the sun until four. Two households have each left it to the other every spring. So it has become the best earth in the village.'] },
       { says: ['Somebody has weeded it. From the left up to the middle it has been done one way, and from the right up to the middle another. They have met exactly at the pear.'], when: [did(`${FARM}.wall`)] },
     ] }],
     topics: [{ id: `${FARM}.sprout`, place: FARM, name: 'What a seed is waiting for', says: 'Not for water. It is waiting until it has been quiet for long enough to be sure.' }],
@@ -1088,11 +1088,11 @@ export const MORE: More[] = [
         offers: [`${HUNT}.snare`], works: [{ is: 'judge', eye: `${HUNT}.ground`, label: 'Read the tracks behind the racks' }],
         lines: [{ says: 'I have left you the strip by the stream. I have not looked at it myself. That is not true. I have looked at it, but I have not said anything to anybody, and it cost me something.', when: [{ eye: `${HUNT}.ground`, of: 2 }] }],
       },
-      tie: { works: [{ is: 'gift', likes: ['roast_beast_meat', 'bloodvine_jerky', 'wine_pine_season', 'honeyed_rice'], says: '“That reminds me,” says Uncle Dun. You wait. He bites into it. It is the first time that anybody has seen him stop there.' }] },
+      tie: { works: [{ is: 'gift', likes: ['roast_beast_meat', 'bloodvine_jerky', 'wine_pine_season', 'honeyed_rice'], says: '“That reminds me,” says Uncle Dun. You wait. He bites into it. Nobody has ever seen him stop there before.' }] },
     },
     newThings: [
       { id: 'bench', by: 'racks', name: 'The scraping bench', use: 'Take up the scraper', works: [{ is: 'bench', craft: 'beastTaming', label: 'Work with the dogs' }, { is: 'order', maker: `${HUNT}.hides`, label: 'Have hides worked up' }], text: [
-        { says: ['A board, worn hollow, at the right height for somebody who has bent over it for forty years. “Flesh side up,” says a slip of wood. “Do not talk about supper.” Under it lie three dogs, each of whom has a very good reason for lying just there.'] },
+        { says: ['A board, worn hollow, at the right height for somebody who has bent over it all her life. “Flesh side up,” says a slip of wood. “Do not talk about supper.” Under it lie three dogs, each of whom has a very good reason for lying just there.'] },
       ] },
       { id: 'snarePath', by: 'clearing', name: 'Your place on the hare path', use: 'Look whether anything has come by', hidden: { until: [did(`${HUNT}.snare`)] }, text: [
         { says: ['The loop hangs where you hung it. There is hair on it, grey. Somebody has gone through it, and stopped, and has thought about it, and gone on.'] },
@@ -1130,7 +1130,7 @@ export const MORE: More[] = [
           { id: 'wide', label: 'So wide that it only touches them', says: 'She looks at it for a long time. “That will not catch anything,” she says. “It will only tell you that somebody has been by.” She thinks. “I used to hang them like that,” she says. “My mother never said a word. She knew.”' },
         ] },
       ],
-      end: 'In the morning there is a bit of grey fur waiting for you on the racks, with a thread round it. It is the first time that there has been a thread of your colour.',
+      end: 'In the morning there is a bit of grey fur waiting for you on the racks, with a thread round it. It is in your colour, and you had not known that you had one.',
     }],
     makers: [
       { id: `${HUNT}.arrows`, place: HUNT, who: 'yao', name: 'Yao Lin’s arrows', says: '“I do them by feel,” says Yao Lin. She has always done them by feel, she says. It is only now that it is true. “Straight is not what it looks like. It is what it does between your fingers.”', makes: [

@@ -314,7 +314,7 @@ export const MORE: More[] = [
           'From somebody who gives it. That weighs as much as he does, and one carries him until one has given him something back. From somebody who has not been asked. I had a scale made in order to weigh that. I sat on the one side, and it did not move. I put on the pool, the hall and the tower, and it did not move. Then I understood that I had been sitting on the wrong side.',
           'I am teaching all eleven, because the house wishes it. I teach the last one as one shows somebody a well in the dark: so that they know where it is.',
         ],
-        study: { hours: 6, gives: { karma: 1 }, says: 'You have read it twice, once as a pupil and once as whoever sits on the other side of the scale. The second time takes longer. Afterwards you go down, and look for somebody to whom you owe a bowl of soup.' },
+        study: { hours: 6, gives: { insight: 'balance' }, says: 'You have read it twice, once as a pupil and once as whoever sits on the other side of the scale. The second time takes longer. Afterwards you go down, and look for somebody to whom you owe a bowl of soup.' },
       },
       {
         id: `${TOWER}.novel`, place: TOWER, title: 'The Ferryman’s Second Wife', by: 'a lady of Reedmoor', kind: 'stories',
@@ -357,7 +357,7 @@ export const MORE: More[] = [
         asks: [{ id: 'kinds', ask: 'Ask what kinds of fight there are', says: 'Three. One gong: blunt, until somebody laughs or sits down. That is what I put people down for. Two gongs: to the sleeve, for a quarrel. Whoever has a cut sleeve pays for the wine. Three gongs: sharp. For that both of them have to come to me beforehand, and say to my face what it is about. In thirty years there have been a great many who could not say it.' }],
         lines: [
           { says: 'You have been up there with four of them. I grind your blunt one separately now. It is just as blunt. But it has your grip on it.', when: [{ rung: `${DUEL}.stage`, of: 4 }] },
-          { says: 'All seven. The west stand got up. I have been keeping the swords for thirty years, and I have had to look at that stand for all of that time, and I did not know that it had knees.', when: [{ rung: `${DUEL}.stage`, of: 7 }] },
+          { says: 'All seven. The west stand got up. I have had to look at that stand for as long as I have kept the swords, and I did not know that it had knees.', when: [{ rung: `${DUEL}.stage`, of: 7 }] },
         ],
       },
       baibu: { lines: [{ says: 'It is you again. With your elbow. I have a drawer that is only for your elbow. No, that is not a compliment. Well, it is a very neat drawer.', when: [{ rung: `${DUEL}.stage`, of: 3 }] }] },
@@ -426,7 +426,7 @@ export const MORE: More[] = [
         { id: 'coat', says: 'Red keeps going back to hang up a coat, and it keeps falling down. Each time Red comes back to the ring by a little less. Black has worn out two hollows.', right: 'red', why: 'It is a very good coat, and has nothing to do with it.' },
         { id: 'cousins', says: 'They are cousins. They have both been there since breakfast, and each has dug a hole up to the ankle, and they are looking at one another’s shoes.', right: 'nobody', why: 'They have the same cobbler. When the gong goes they shake hands, and go and talk about him.' },
       ],
-      ranks: ['Watches the faces', 'Watches the feet', 'Watches the sand'], gives: [undefined, { karma: 1 }],
+      ranks: ['Watches the faces', 'Watches the feet', 'Watches the sand'], gives: [undefined, { insight: 'fist' }],
     }],
   },
 
@@ -754,7 +754,7 @@ export const MORE: More[] = [
         parts: [
           { is: 'marks', marks: [at('hearWan', '“My grandfather laid the stones,” says Factor Wan. “All nine.”'), at('hearOther', '“My grandfather laid the stones,” says the man on the other bank. “From this side.”'), at('stoneFive', 'You look at the stone in the middle. On the bottom, where one only finds it with one’s fingers, there are two names on it, and one heart.')] },
           { is: 'choose', says: '“Well?” they both shout. The goose shouts too.', options: [
-            { id: 'middle', label: 'One box, on the middle stone', says: 'They carry it out together, because neither of them will leave it to the other. They have to hold on to each other in the current. It is the first time in forty years, and the goose has got across meanwhile.' },
+            { id: 'middle', label: 'One box, on the middle stone', says: 'They carry it out together, because neither of them will leave it to the other. They have to hold on to each other in the current. They have not stood so near each other since they were boys, and the goose has got across meanwhile.' },
             { id: 'onions', label: 'No toll at all', says: 'It is quiet for so long that one hears the rain stop. “But what would one do with the boxes?” says Factor Wan. The old woman has a bag of onion sets in her basket. She sells them to both of them, for one stone each.' },
             { id: 'goose', label: 'Whoever has a goose goes free', says: 'It was meant as a joke. It is now the law. There is a man at the ford who hires out geese, and he makes more by it than either of the boxes ever took. There is only one goose. He whistles, and it comes back.' },
           ] },

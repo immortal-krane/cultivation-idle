@@ -10,7 +10,8 @@
    "A lesson with the instructor, and the striking posts, each in three depths",
    "Iron sleeves, a belt of sand and a cloth for the eyes, lent from the rack; each opens a depth that is shut without it",
    "The board shows how they stand and their own record",
-   "New kind: martial academy (floor, line of five pupils, shelf, a hand lent)"
+   "New kind: martial academy (floor, line of five pupils, shelf, a hand lent)",
+   "On purpose: the ring asks how to meet somebody, and has no fight of its own"
   ],
   "how": [
    "spar",
@@ -35,8 +36,7 @@
    "The client calls no room academy yet"
   ],
   "left": [
-   "Practising one’s own techniques: the ring asks how to meet somebody, and has no fight of its own",
-   "Nobody is seen fighting in Unity"
+   "Code: a bout that is seen: at every ring and ladder it is a page"
   ],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
@@ -51,7 +51,9 @@
    "Listening to the bell in three depths",
    "A chest with three books, one of them of the real shrines of the lands",
    "The kitchen that feeds pilgrims takes in goods",
-   "Incense on the feast days, kneeling and facing the wall were there already"
+   "Incense on the feast days, kneeling and facing the wall were there already",
+   "On purpose: no blessing, nothing here gives a bonus for a time",
+   "On purpose: no ceremony beyond the game’s own feast days"
   ],
   "how": [
    "offer",
@@ -71,10 +73,7 @@
    "bell: gateBell",
    "RoomThings.cs has no row in Means/Goes for shrine: figure, sutras, kitchen"
   ],
-  "left": [
-   "No blessing: nothing here gives a bonus for a time",
-   "No ceremony beyond the game’s own feast days"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
  {
@@ -90,7 +89,8 @@
    "A scripture tower has the sect’s own shelf as well, with two ranks",
    "New kinds: Dao pavilion (a question in four depths, cards), examination hall (written paper, stone, a day of examination)",
    "A book that teaches a technique of the first realm: the gate keeper’s staff (gateStaff, middle floor)",
-   "A book that teaches how an antidote is made (untilHerbalist, ground floor)"
+   "A book that teaches how an antidote is made (untilHerbalist, ground floor)",
+   "What waits for another place is held back by itself and comes when that one ships (spots/close.ts)"
   ],
   "how": [
    "library",
@@ -111,9 +111,7 @@
    "RoomThings.cs has no row in Means/Goes for pavilion (post, benches, table) and exam (papers, stone, list)",
    "The client calls no room pavilion or exam yet"
   ],
-  "left": [
-   "Five books teach something that places of the lands define: those places have to ship with the library, or their definitions with it"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
  {
@@ -127,7 +125,10 @@
    "Guest beds: a mat in the row, a cell, a room for Inner Disciples of any sect",
    "Scriptures on three shelves by rank",
    "What a guest may not do is shown, and says why",
-   "New kinds: cultivation chamber (four notches, rooms for the shut door), discipline hall (small cases, the reasons of the rules, a cell with an open door), clan hall (name boards, the book of the name, the long table)"
+   "New kinds: cultivation chamber (four notches, rooms for the shut door), discipline hall (small cases, the reasons of the rules, a cell with an open door), clan hall (name boards, the book of the name, the long table)",
+   "On purpose: joining, missions, treasury, rank and allowance stay the game’s own sect page",
+   "On purpose: a sect has halls only in the land it holds",
+   "On purpose: no mentor by name, they belong to the towns"
   ],
   "how": [
    "dwell",
@@ -154,11 +155,7 @@
    "RoomThings.cs has no row in Means/Goes for chamber (mat, lever, desk), discipline (rules, bench, cell), clanhall (boards, book, table)",
    "chamber: seclusionHouse or quietCell"
   ],
-  "left": [
-   "Joining, missions, treasury, rank and allowance stay the game’s own sect page: they were there",
-   "A sect has halls only in the land it holds: elsewhere the member’s things are not shown",
-   "No mentor by name: they belong to the towns"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
  {
@@ -171,7 +168,9 @@
    "A corner of the garden of one’s own",
    "The bed by the stove for a night, for whoever is known well",
    "Shut to strangers, and it says so; the chest stays shut",
-   "New kind: bathhouse (four pools, two of them by realm, a hand for the stoker)"
+   "New kind: bathhouse (four pools, two of them by realm, a hand for the stoker)",
+   "What they put on the shelf is on “Your shelf” in their own home (doorHome.ts, doorKeeps.ts)",
+   "On purpose: one family of a town stands for all of them"
   ],
   "how": [
    "supply",
@@ -190,8 +189,7 @@
    "RoomThings.cs has no row in Means/Goes for bathhouse: pools, bench, stove, towels"
   ],
   "left": [
-   "Showing keepsakes in one’s own home: the abode is another page",
-   "One family of a town stands for all of them: the save counts days by town"
+   "Code: the shelf’s things as things in the room at home (Abode.cs)"
   ],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
@@ -206,7 +204,8 @@
    "What the farm is short of, in four requests",
    "The weighing of the gourds, one day in thirty, by farming",
    "Well, a hand lent in the field and the table were there",
-   "New kind: herb garden and glasshouse (a bed, a bench in five depths, a shed that lends an umbrella and a dew cloth, seedlings)"
+   "New kind: herb garden and glasshouse (a bed, a bench in five depths, a shed that lends an umbrella and a dew cloth, seedlings)",
+   "On purpose: nothing is watered by hand but in one’s own strip"
   ],
   "how": [
    "grow",
@@ -228,9 +227,7 @@
    "RoomThings.cs has no row in Means/Goes for farm: gate, well, trough, scarecrow, field, plot",
    "RoomThings.cs has no row in Means/Goes for garden: beds (herbTrays), bench, shed"
   ],
-  "left": [
-   "Nothing is watered by hand but in one’s own strip"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
  {
@@ -243,7 +240,8 @@
    "The granary takes in goods",
    "The loft can be sat in, and has a cat",
    "A block to mend things at",
-   "New kinds: stable (a horse nobody fetched, the loft’s stores, a buckle) and beast nursery with infirmary (a foundling, saying what ails a beast, nine bowls, eggs to turn)"
+   "New kinds: stable (a horse nobody fetched, the loft’s stores, a buckle) and beast nursery with infirmary (a foundling, saying what ails a beast, nine bowls, eggs to turn)",
+   "On purpose: no flour: it would want an item and a dish of its own"
   ],
   "how": [
    "order",
@@ -267,9 +265,7 @@
    "RoomThings.cs has no row in Means/Goes for barn: tools",
    "RoomThings.cs has no row in Means/Goes for stable (box, loft, tack) and nursery (pen, table, larder, eggs)"
   ],
-  "left": [
-   "No flour: the game has no such item and no dish made of it. It wants an item and a recipe of its own, and that is the game’s, not a house’s"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  },
  {
@@ -280,7 +276,10 @@
    "They differ by what the client calls them: a mine has the rock face and no writing, a den has the heap in the corner, a hermit’s cave, tomb or ruin has the wall",
    "The rock behind the mat, the spring that is only heard, old writing that shows somebody getting well, and the cut lines with a dry room behind them, which asks for what an array field teaches",
    "Saying what a stone is (mining) and whose den it was (beasts), each in three ranks",
-   "Water, sitting and the wall were there"
+   "Water, sitting and the wall were there",
+   "On purpose: no retreat of one’s own, it would want a place in the save",
+   "On purpose: rare ore stays with the game’s own mining",
+   "On purpose: the beast is never at home, a fight there belongs to the hunt"
   ],
   "how": [
    "dwell",
@@ -298,11 +297,7 @@
    "ore: oreCart beside it",
    "RoomThings.cs has no row in Means/Goes for cavern: spring, marks, lair"
   ],
-  "left": [
-   "A retreat of one’s own: it wants a place in the save",
-   "Rare ore stays with the game’s own mining",
-   "The beast is never at home: a fight there belongs to the hunt"
-  ],
+  "left": [],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."
  }
 ]

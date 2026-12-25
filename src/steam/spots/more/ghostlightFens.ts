@@ -374,7 +374,7 @@ export const MORE: More[] = [
         'A sweet bell tells you that something is over. Ours only tells you that it is evening.\nI was sent here at nineteen, because I could not sit still. I sat down under that bell, and it went “donk”, and I waited for the rest.',
         'I waited for about eleven years. One may cultivate that way, it is not forbidden, but one gets a stiff neck.\nThen one evening it went “donk”, and I heard that this was all of it, and that it was complete.',
         'I am asked for teachings, and I tell people to weed. They think that I am being deep. I have a great many weeds.\nHowever: when one pulls up a weed, one hears a very small “donk”. I leave you with that.',
-      ], study: { hours: 8, gives: { karma: 1 }, says: 'Outside, One rings for the evening. You wait for the rest of it for a moment, out of habit, and then you go in to supper.' } },
+      ], study: { hours: 8, gives: { insight: 'music' }, says: 'Outside, One rings for the evening. You wait for the rest of it for a moment, out of habit, and then you go in to supper.' } },
     ],
   },
 

@@ -122,7 +122,7 @@ export const MORE: More[] = [
           'On the last leaf the black ink stands alone. “I have nobody to disagree with. I find that I now think he was short with the boy.” Under this there is a third hand, very fine and old, in the ink of the text itself. “I was,” it says. “It was a wet day, and my feet hurt.”',
         ],
         damaged: { pages: [2, 3], mend: [['pressed_paper', 1], ['pine_resin', 2]], says: 'The last leaves have been wet, in a house where nothing is ever wet, and have stuck together. They could be backed with new paper, if somebody had some, and a little resin.' },
-        study: { hours: 10, gives: { karma: 1 }, says: 'You find that you have taken sides, and then that you have changed them. When you put it back you stand it a little further out than the other books, where somebody will fall over it.' },
+        study: { hours: 10, gives: { insight: 'wisdom' }, says: 'You find that you have taken sides, and then that you have changed them. When you put it back you stand it a little further out than the other books, where somebody will fall over it.' },
       },
     ],
     grounds: [{
