@@ -4,7 +4,7 @@
 // What an eye, a contest or a book of a house gives is had again in every town that has such a house, so it is never more than a
 // day's lesson in a profession (rooms/houses.test.ts). Whatever is made to order takes what the craft itself takes for it (data/skills.ts,
 // data/steamCrafts.ts); the price of the work is the engine's (world/commission.ts).
-import type { EyeDef, Goods, InnDef, MadeDef, MakerDef, SupplyDef } from '../../../data/steamWorks';
+import type { BeastDef, EyeDef, Goods, GroundDef, InnDef, LenderDef, LibraryDef, MadeDef, MakerDef, SupplyDef, WritingDef } from '../../../data/steamWorks';
 import type { SkillId } from '../../../data/types';
 import type { Ask } from '../../spots/types';
 import type { Defs } from '../../works/types';
@@ -21,6 +21,34 @@ const eye = (id: string, name: string, skill: SkillId | null, says: string, answ
 });
 
 const makers: MakerDef[] = [
+  // ---- What is only offered to whoever this town’s families have opened to (the `later` of tradeKinds.ts)
+  maker('backMedicine', 'The second cupboard', 'It stands behind the first one, and has no labels. “I know what is in it,” they say, “and now you do.” These are the things that take somebody a whole evening.', 'It comes in a cup without a handle, which you are to bring back. Nobody brings them back.', [
+    made('eye_drops', 2, 2, ['glass_vial', 1], ['dew_lotus', 1], ['spirit_grass', 1]), made('honey_salve', 2, 2, ['clear_honey', 1], ['spirit_grass', 1], ['medicine_jar', 1]), made('toad_breath_pill', 1, 6, ['toad_venom', 1], ['spirit_grass', 3]), made('ginseng_extract', 1, 10, ['jade_ginseng', 4]), made('silk_step_pill', 1, 12, ['spider_silk', 2], ['dew_lotus', 2]),
+  ]),
+  maker('backIron', 'What does not hang on the wall', 'They take down a roll of leather, and untie it, and look round once to see who is in the shop. “That we make for people,” they say. “The wall is for customers.”', 'It is wrapped in a rag that has been washed for it.', [
+    made('iron_knife', 1, 4, ['iron_ore', 3], ['spirit_wood', 1]), made('iron_leash', 1, 5, ['iron_ore', 5], ['spirit_wood', 2]), made('iron_banded_staff', 1, 24, ['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]), made('coiled_iron_whip', 1, 24, ['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]), made('iron_ribbed_fan', 1, 24, ['iron_ore', 8], ['spirit_jade', 3], ['ironwood', 2], ['beast_core_1', 1]),
+  ]),
+  maker('backStone', 'The drawer with the glyphs', 'It is a flat drawer with a felt bottom, and it squeaks, so that one always hears when somebody is at it. “These I cut on evenings that I have not got,” she says.', 'She breathes on it, and holds it to the lamp, and then lets you have it, one finger at a time.', [
+    made('seal_stone', 1, 1, ['shelf_stone', 1]), made('cutters_lens', 1, 4, ['clear_pane', 1]), made('glyph_iron_1', 1, 6, ['copper_ore', 2], ['spirit_grass', 2]), made('glyph_clear_1', 1, 6, ['copper_ore', 2], ['spirit_grass', 2]), made('glyph_fortune_1', 1, 8, ['copper_ore', 2], ['spirit_grass', 2]),
+  ]),
+  maker('backCloth', 'What is sewn after closing', 'When the shutters are up the good scissors come out. “That is for the family, really,” you are told, “and for the other family,” and somebody pushes a stool towards you with a foot.', 'There is a very small stitch in another colour on the inside. It says whose evening it was.', [
+    made('silk_cord', 1, 1, ['cloud_thread', 1]), made('silk_sieve', 1, 3, ['cloud_skein', 1], ['wooden_parts', 1]), made('wish_ribbon', 1, 3, ['cloud_skein', 1], ['spirit_ink', 1]), made('picking_apron', 1, 5, ['cloud_skein', 2]),
+  ]),
+  maker('backWood', 'Made from what was left', 'Behind the good timber lie the ends of it, sorted by length. “Every one of them would like to be something,” the joiner says. “It is only a question of who asks.”', 'He runs his thumb along it, and then takes a splinter out of the thumb, and is satisfied.', [
+    made('wooden_parts', 10, 2, ['spirit_wood', 1], ['copper_ore', 1]), made('bamboo_flute', 1, 2, ['thin_cane', 1]), made('hemp_puppet_threads', 1, 6, ['spirit_wood', 2], ['spirit_thread', 4]), made('puppet_woodenGatherer', 1, 30, ['puppet_joint', 8], ['spirit_wood', 10], ['spirit_thread', 4]),
+  ]),
+  maker('backPaper', 'What is written in the back room', 'There is a second desk in the back, with a better lamp. What is written there is not hung on the string. “In front they buy with their eyes,” it is explained to you.', 'It has dried under a stone, and has been left there a day longer than it need have been.', [
+    made('paper_charm', 1, 1, ['talisman_paper', 1], ['spirit_ink', 1]), made('spirit_inkstick', 10, 4, ['spirit_ink', 1], ['ironwood', 1]), made('small_almanac', 1, 8, ['talisman_paper', 3], ['spirit_ink', 1], ['seal_stone', 1]), made('night_charm', 1, 10, ['waxed_paper', 2], ['spirit_ink', 2], ['silk_cord', 1]), made('disc_lesserGathering', 1, 12, ['array_flag', 4], ['spirit_grass', 5]),
+  ]),
+  maker('backKitchen', 'What the cook eats', 'It is not on the slate. It stands at the back of the stove with a plate on it, and it is what everybody who works here has when the guests have gone. “Sit there,” says the cook. “Not there. There.”', '“That is how it ought to taste,” says the cook. “In front I have to think of people who do not like onions.”', [
+    made('smoked_perch', 1, 2, ['willow_perch', 1]), made('honey_cake', 2, 2, ['pale_honey', 1], ['spirit_rice', 1]), made('bone_broth', 2, 8, ['boar_tusk', 1], ['spirit_rice', 4]), made('dish_stream', 2, 4, ['stream_minnow', 3], ['jade_carp', 1]), made('gilded_lotus_candy', 2, 6, ['copper_ore', 1], ['dew_lotus', 3]),
+  ]),
+  maker('backCellar', 'The barrel behind the barrels', 'One has to move three others to get at it. It has a number on it, and the number has been crossed out so often that nobody drinks it for the number.', 'He pours it slowly, and stops before it is full, and looks at you. Then he fills it.', [
+    made('honeyed_rice', 1, 2, ['pale_honey', 1], ['spirit_rice', 2]), made('lotus_tincture', 1, 6, ['glass_vial', 1], ['dew_lotus', 2]), made('moonshadow_wine', 1, 40, ['moonshadow_grass', 1], ['spirit_rice', 5]),
+  ]),
+  maker('backLamps', 'For the way home', 'These do not stand with the others. They are for those who have stayed too long talking, and have to go home in the dark, and that is by now quite often you.', '“Bring back the handle,” you are told. The rest belongs to you.', [
+    made('water_lamp', 1, 1, ['lamp_wick', 1], ['talisman_paper', 1]), made('tallow_dip', 1, 1, ['lamp_wick', 1], ['beast_meat', 1]), made('paper_lantern', 1, 3, ['lamp_wick', 1], ['waxed_paper', 1], ['wooden_parts', 1]), made('diggers_lamp', 1, 5, ['lamp_wick', 1], ['copper_ore', 3], ['beeswax', 1]), made('spirit_clay_jar', 1, 24, ['spirit_clay', 2], ['blue_clay', 1]),
+  ]),
   // ---- Medicine and pills
   maker('remedies', 'Medicine made up', '“Bring me the leaves and tell me where it hurts,” says the herbalist. “In that order. I can make it up while you talk.”', 'She has written on the paper when to take it, and under that, larger, that it is not a sweet.', [
     made('minor_healing_pill', 2, 1, ['spirit_grass', 2], ['dew_lotus', 1]), made('body_tempering_pill', 1, 3, ['bloodvine', 2], ['wolf_pelt', 1]), made('vitality_pill', 2, 4, ['bloodvine', 2], ['dew_lotus', 2]),
@@ -300,6 +328,18 @@ const eyes: EyeDef[] = [
       ['north', 'It hums, on two notes. He lays a finger on the north flag, and there is one note left, and it is the right one.', 'Only what is loose rattles.'],
       ['south', 'The sand has crept a little way up three of the poles. Round the south one there is a small ditch.', 'Three are drawing, and the fourth is giving it all away again.'],
     ]),
+  eye('backDrawer', 'What came in by the back door', 'enchanting', 'They wait until the shop is empty, and then pull out the drawer, and lay it before you on the velvet. “We do not put a word to it,” they say. “You do.”',
+    ['true|It is what it says', 'mended|It is true, and has been mended', 'later|It was made to look older', 'lost|Somebody is looking for it'], ['Has seen the drawer', 'Is asked before the lamp is lit', 'Has a hook for a coat in the back'], [
+      ['true', 'A plain bronze cup. It has been polished in one place only, where a thumb goes.', 'Nobody forges a thumb. It takes sixty years.'],
+      ['later', 'A cup, very green, and just as green on the bottom, where it stood.', 'It never stood anywhere. It lay in vinegar.'],
+      ['mended', 'A jade hairpin. In the light a line goes through it, as thin as a hair, and on both sides of the line it is the same stone.', 'Somebody dropped it, and somebody else sat up with it. It is worth less, and one would rather have it.'],
+      ['lost', 'A ring with nothing on the outside. On the inside stands: “Back by the first snow.”', 'One does not sell that. One puts up a notice.'],
+      ['true', 'A seal with one corner gone. The same corner is missing on every paper that it ever stamped.', 'It was dropped in the first week. They can be told by it.'],
+      ['later', 'A painted fan, signed by a master. The folds go through the signature.', 'It was folded first, then painted, then signed. A master would have started with the paper flat.'],
+      ['mended', 'A sword guard, very old. One of the four clouds on it is a little happier than the others.', 'Three are by the one smith. The fourth had a good day, a hundred years later.'],
+      ['lost', 'A child’s silver bell, on a red string. The string has been cut, and not untied.', 'Whoever wears one does not cut it off. Ask at the well. Somebody will begin to cry, and then to laugh.'],
+      ['later', 'A coin of a very early reign. It says so on it: “Very early reign.”', 'They did not know it at the time.'],
+    ]),
   eye('practicePaper', 'A practice paper', null, 'The clerk has the old papers in a box, for anybody who would like to be frightened in good time. “Which of the crafts is meant?” it says at the top.',
     ['alchemy|Alchemy', 'forging|Forging', 'talismans|Talismans', 'formations|Formations', 'cuisine|Cuisine', 'puppetry|Puppetry'], ['Has sharpened the pencil', 'Has read the question', 'Could have set it'], [
       ['alchemy', '“Name three things that a candidate should tie back.”', 'Hair, sleeves, and the examiner’s beard.'],
@@ -371,6 +411,13 @@ const eyes: EyeDef[] = [
 
 const ask = (realm: number): Ask[] => [{ realm }];
 const inns: InnDef<Ask>[] = [
+  { id: 'house.emptyHouse', place: '', name: 'A house that stands empty', rooms: [
+    { id: 'front', name: 'The room on the street', price: 1, says: 'There is a mark on the wall for every picture that hung there. You lie and look at them, and hang up a few of your own.' },
+    { id: 'court', name: 'The room on the court', price: 3, quiet: true, says: 'A cricket has stayed on. It was not in the deed, says the agent, and he cannot let it go for less. It sings as if it paid the rent.' },
+    { id: 'roof', name: 'The whole of it, for one night', price: 8, quiet: true, when: [{ realm: 2 }], says: 'You have all the doors open. You go from the one end to the other, and hear how large it is. Towards morning you know which corner the bed ought to stand in.' },
+  ], book: [
+    '“The stairs creak on the fourth and the seventh. I should miss it.” They did not take it. They have been back twice, only to go up the stairs.', '“Too large for one,” writes somebody. Below that, a month later, in the same hand: “Is it still free? We should like to see it again.”', 'A child has drawn the house, with smoke, and with a dog that there is not. Underneath, in the agent’s hand: “Dog to be discussed.”', '“I only wanted to sleep somewhere where nobody knew where I was. It was very nice. My wife is standing outside.”',
+  ] },
   { id: 'house.innRooms', place: '', name: 'The rooms', rooms: [
     { id: 'loft', name: 'A place in the loft', price: 1, says: 'Six mattresses under the roof, and a beam to remember. The one by the chimney is warm. The one by the window has the moon.' },
     { id: 'back', name: 'The room at the back', price: 3, quiet: true, says: 'It looks out on a wall and a plum tree. The wall keeps the street out, and nobody has ever complained about the plum tree.' },
@@ -451,4 +498,51 @@ const contests: Defs['contests'] = [
   },
 ];
 
-export const DEFS: Partial<Defs> = { makers, supplies, eyes, inns, contests };
+// ---- Lent, taught and read, to whoever is known in the town
+const lenders: LenderDef[] = [
+  { id: 'house.officeRack', place: '', name: 'What the watch lends', says: 'The spears stay where they are. But there is a second row of hooks, lower down, for those whom the captain knows by their first name. “It is entered,” says the guard. “Everything is entered. The umbrella is entered.”', late: '“You have something of the town’s,” says the guard. He turns the book round. He has underlined it, and then gone over the line again.',
+    things: [
+      { id: 'house.watchLantern', name: 'The watchman’s lantern', days: 4, says: 'It has a shutter in front, so that one sees and is not seen. It squeaks. The whole town knows the squeak, and turns over, and sleeps on.', back: 'The guard opens the shutter, and shuts it, and listens. “You have oiled it,” he says, quite shaken. “Now nobody will know that we have been.”' },
+      { id: 'house.watchHorn', name: 'The horn of the night watch', days: 4, says: 'One note means fire, two mean water, and three mean that the captain’s mother has come to visit. There is a fourth, but it was only blown once, and nobody would say afterwards what it was for.', back: 'He looks down the horn from both ends. There is half a biscuit in it. It was in it when you took it, he says, and writes “complete”.' },
+    ] },
+];
+const lesson = (name: string, minutes: number, hint: string, says: string, when?: Ask[]): GroundDef<Ask>['depths'][number] => ({ name, minutes, hint, says, ...(when ? { when } : {}) });
+const grounds: GroundDef<Ask>[] = [
+  { id: 'house.nightRound', place: '', name: 'Once round with the watch', dao: 'darkness', kind: 'sense', says: 'One of the two has a cold, and so there is room for somebody. It is not patrolling, says the other. It is going round and looking whether it is all still there.', depths: [
+    lesson('Behind the one who knows the way', 5, 'You could go along behind him, and keep quiet.', 'He says good evening to a wall. When you are past it he tells you who lives behind it, and that she cannot sleep. You had seen a wall. He goes round every night, and what he sees is forty people lying down.'),
+    lesson('With the lantern in your own hand', 10, '“You go in front,” he says. “But for that you need the lantern, and it hangs on the hook in the hall, and somebody has to sign for it.”', 'You open the shutter by a finger’s breadth, and shut it again. After the third street you leave it shut. One sees less with it, and what one sees stands still. It is in the dark that things go on.', [{ lent: 'house.watchLantern' }]),
+    lesson('By yourself, with the horn', 15, 'The last round one goes alone, with the horn on its strap. He would lend you his, but he needs it for the biscuit. There is another on the hook.', 'You have the horn at your side the whole night, and the whole night you do not blow it. In the morning you see that this was the work. The baker’s light goes on. Nothing has happened, forty times, and you were there.', [{ lent: 'house.watchHorn' }, { realm: 1 }]),
+  ] },
+  { id: 'house.smithLesson', place: '', name: 'Beside the smith, on the left', dao: 'metal', kind: 'body', says: 'On the left stands whoever is being taught. There are two hollows in the floor there, and they were not made by the smith. “Do nothing,” says the smith. “Do it here.”', depths: [
+    lesson('Only listen', 5, 'You could begin by standing in the hollows, with your hands behind you.', 'Three strokes on the iron, and one on the anvil. You had thought that the fourth was a mistake. It is where he thinks. After an hour you know before he does when he is going to turn the piece over.'),
+    lesson('Strike where he points', 10, 'He holds out the small hammer to you, looks at your wrists, and takes it back. “When there is some qi in them,” says the smith.', 'He taps, and you strike where he has tapped. You try to do it well. “No,” he says. So you try to do it where he tapped. “Yes,” says the smith. It is not the same thing at all, and it has taken you half of the day to see it.', [{ realm: 1 }]),
+    lesson('Your own three strokes', 15, 'There is a piece of iron lying in the box that nobody wants. He says that you may have it, when your Foundation stands. Until then you would only be hitting it.', 'It becomes a hook. It is not quite straight, and it holds. He looks at it, and drives a nail into the beam beside the door, and hangs it on that, and his apron on the hook. He does not say anything. He has hung his apron on it.', [{ realm: 2 }]),
+  ] },
+  { id: 'house.hallLesson', place: '', name: 'The hour with the old examiner', dao: 'order', kind: 'dao', says: 'He has not examined anybody for eleven years. He sits at the end of the hall, by the stove, and teaches whoever the clerk sends over to him. It costs nothing. One has to bring in wood.', depths: [
+    lesson('What you already do', 5, 'He would like to see your hands first. “Pick something up,” he says. “Anything. Now put it down.”', 'He has you put down the same cup nineteen times. “You see,” he says, “you put it down as if somebody might take it from you.” You had come to learn something new. He seems to be of the opinion that you have a good deal to be getting on with.'),
+    lesson('What you leave out', 10, '“First refine your qi,” says the examiner, “and then we shall see what you do with it. It is like money. One learns a great deal about people.”', 'You work at the bench, and he looks at the ceiling. “There,” he says. “You have left something out.” You have been leaving it out for years. It went well all the same, and so nobody had told you. He tells you what it is. It is breathing out.', [{ realm: 1 }]),
+    lesson('What you would teach', 15, '“And now you tell me,” says the examiner. “But not before you have a Foundation under you. I am old. I do not want to have to hold up both of us.”', 'He sits down on your stool, and is a beginner. He does everything wrong, with great pleasure. You explain it to him three times, each time with fewer words. At the end you only move his elbow. “Yes,” says the examiner. “That was all that I was ever told, too.”', [{ realm: 2 }]),
+  ] },
+];
+const beasts: BeastDef[] = [
+  { id: 'house.shyOne', place: '', name: 'The one that nobody has bought', kind: 'beast', eats: ['beast_meat', 'spirit_rice', 'smoked_perch'], likes: 'smoked_perch',
+    does: { feed: 'It waits until you have looked away. Then there is a sound, and your hand is empty, and it is sitting where it sat before.', groom: 'It holds out one ear. After that it thinks for a time, and holds out the other.', sit: 'You sit down on the straw with your back to it. The straw moves, very little by very little.' },
+    says: [{ of: 0, says: 'At the back of the pen sits something that is mostly ears. The price on its leash has been crossed out four times. Now it says: “Ask.”' }, { of: 1, says: 'It has come forward by the length of one ear. It is looking past you, at something very interesting on the wall.' }, { of: 2, says: 'When you come in it stands up, and then does not know what comes next, and sits down again.' }, { of: 3, says: 'It is at the rail before you are. The seller has taken the price off the leash. He says that it fell off.' }, { of: 5, says: 'It has laid its chin on your shoe. “I have got used to it now,” says the seller. “I could not possibly sell it. But it asks after you, on the days in between.”' }],
+    gives: [{ of: 3, gain: { skill: 'beastTaming' } }] },
+];
+const writings: WritingDef[] = [
+  { id: 'house.oldHands', place: '', kind: 'travel', title: 'What the Old Hands Told the New Ones', by: 'by everybody who has carried anything', study: { hours: 4, says: 'You have repacked your bag before you noticed it. The heavy things are at the top now, near the shoulders. Who would have thought it?' }, pages: [
+    'Put the heavy things at the top, close to the shoulders, and not at the bottom. The bottom is where one would put them, and that is why there are so many people sitting beside the road and rubbing their backs. Oil on the outside, bread on the inside. If it is the other way round you will find out by noon.',
+    'Ask the way of somebody who is carrying something. Whoever stands about empty-handed will send you by the pretty road. Children know the short cuts, but they are as wide as a child. Never ask two people at the same time. You will still be standing there in the evening, and they will have made it up, and you will not have.',
+    'If a bridge has one new plank, step on the old ones. Somebody put in the new one because he had to, and he was in a hurry. If all the planks are new, take off your hat to it, and go over in the middle. If there is no plank at all, there will be a man near by who has a boat. He will not know anything about the planks.',
+    'A letter goes on the skin, money goes in the shoe, and the cheese goes on the outside, on a string, so that a dog has something to think about. When you come in at night say first that you are alone, and then that you are expected somewhere. Both should be true. If they are not, see to it, for that is no way to live.',
+  ] },
+];
+const libraries: LibraryDef<Ask>[] = [
+  { id: 'house.roadShelf', place: '', name: 'The shelf behind the door', says: 'It is only seen when the door is shut, and the door is only shut when all the customers have gone. What stands on it has been on the road more often than most people.', lends: true, floors: [
+    { name: 'For those who are setting out', books: ['house.oldHands', 'house.stairAndFerry'] },
+    { name: 'For those who have come back', books: ['house.pilgrimsRound', 'house.whereWells'], when: [{ studied: 'house.oldHands' }], shut: '“Have you read what the old hands say?” you are asked. “All of it? With the bit about the cheese? First that. Then these.”' },
+  ] },
+];
+
+export const DEFS: Partial<Defs> = { makers, supplies, eyes, inns, contests, lenders, grounds, writings, libraries, beasts };

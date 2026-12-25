@@ -479,10 +479,10 @@ export const MORE: More[] = [
     tasks: [
       {
         id: `${P}.form`, title: 'The whole drill, by yourself', land: L, again: true, when: { done: [`${P}.dawn`] },
-        asks: ['“In the line the others carry you,” says Pang Jinhua. “Now do it with nobody beside you. All of it, twice through. I shall beat time, and I shall not slow down.” She has a stick and an old shield. The first stroke counts.'],
-        course: { by: 'time', tiers: [{ name: 'Has two feet', within: 70 }, { name: 'In step', within: 45, gives: { body: true } }, { name: 'Ahead of the porridge', within: 32 }, { name: 'Half a pipe', within: 24, gives: { item: 'wine_plum_three' } }] },
-        parts: [{ is: 'marks', inOrder: true, holding: 'spear', marks: marks('stand1', 'forward1', 'kneel1', 'turn1', 'close1', 'back1', 'stand2', 'forward2', 'kneel2', 'turn2', 'close2', 'back2') }],
-        end: '“And stand,” says Pang Jinhua.',
+        asks: ['“In the line the others carry you,” says Pang Jinhua. “Now do it with nobody beside you. All of it, twice through. I shall beat time, and you move on the beat, and not before it and not after it.” She has a stick and an old shield. The first stroke counts.'],
+        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Has two feet', marks: 3 }, { name: 'In step', marks: 6, gives: { body: true } }, { name: 'Ahead of the porridge', marks: 9 }, { name: 'Both times through', marks: 12, gives: { item: 'wine_plum_three' } }] },
+        parts: [{ is: 'marks', inOrder: true, holding: 'spear', marks: marks('stand1', 'forward1', 'kneel1', 'turn1', 'close1', 'back1', 'stand2', 'forward2', 'kneel2', 'turn2', 'close2', 'back2'), spoilt: { beat: 'You were kneeling, and she was at “turn”. The stick stops. In the quiet a small voice says, with great satisfaction: “That is where I always go wrong, too.”' } }],
+        end: '“And stand,” says Pang Jinhua. She has been watching your feet, and not hers.',
       },
       {
         id: `${P}.hold`, title: 'Hold the left', land: L, again: true, when: { done: [`${P}.dawn`] },
@@ -557,7 +557,7 @@ export const MORE: More[] = [
       gives: [{ skill: 'forging' }, { item: 'copper_ingot' }],
     }],
     tasks: [{
-      id: `${R}.comb`, title: 'A comb with four teeth', land: L, when: { done: [`${R}.hands`, `${R}.mud`] }, givesBy: { well: { karma: 2 }, order: { karma: 1 }, sell: { karma: -1 } },
+      id: `${R}.comb`, title: 'A comb with four teeth', land: L, when: { done: [`${R}.hands`, `${R}.mud`] }, givesBy: { well: { karma: 1 }, sell: { karma: -1 } },
       asks: ['It has been on the shelf for a year. Mr Yan has offered twice for it. “It is nothing,” says Old Ren. “It has four teeth.” But on the back, where a thumb would lie, there is a carp, and it was cut by somebody who had seen one. “I should like to know who has the other half of the story,” she says.'],
       parts: [
         { is: 'marks', says: 'Ask those who would know.', marks: [
@@ -658,7 +658,7 @@ export const MORE: More[] = [
         end: 'You open the lamp in the chapel. It is a great deal too bright, and the two altars look as if you had woken them up.',
       },
       {
-        id: `${S}.maps`, title: 'Under the short leg', land: L, gives: { karma: 1 }, when: { done: [`${S}.pegs`] },
+        id: `${S}.maps`, title: 'Under the short leg', land: L, gives: { insight: 'earth' }, when: { done: [`${S}.pegs`] },
         asks: ['One of the two tables in the mess hall stands on three folded maps, so that it should not rock. You put a piece of wood there instead, and unfold them. Two are arrow maps, and one has boats on it. All three are of this place, and no two of them agree.'],
         parts: [
           { is: 'marks', says: 'Lay each of them against the walls that it shows.', marks: [
@@ -786,12 +786,12 @@ export const MORE: More[] = [
     id: W,
     people: {
       she: {
-        offers: [`${W}.find`, `${W}.owners`],
+        offers: [`${W}.find`, `${W}.owners`, `${W}.thirteen`],
         lines: [
           { says: 'You have brought me something of somebody’s. Good. Put it down there, and do not tell me where you had it from. The water will say.', when: [did(`${W}.find`)] },
           { says: 'You saw them, then. They are very punctual. I had thought that they would like a different day now and then, but no.', when: [did(`${W}.owners`)] },
         ],
-        asks: [{ id: 'both', ask: 'Ask whether she washes for both sides', says: '“It is water,” she says. “It goes over the one and then over the other, and then it goes away downhill. If you find out at which point it changes sides, come and tell me.”' }],
+        asks: [{ id: 'thirteen', ask: 'Tell her about Xu Ping', says: 'She does not stop rubbing. “So that is whose it is,” she says. “I have had it for a long time. It has no badge, and no pin holes, and I could not hang it with the one or with the other. I have been putting it back under the stone.” She wrings it out. “You might put up a hook,” says the washerwoman.', when: [did(`${C}.missing`)] }, { id: 'both', ask: 'Ask whether she washes for both sides', says: '“It is water,” she says. “It goes over the one and then over the other, and then it goes away downhill. If you find out at which point it changes sides, come and tell me.”' }],
       },
     },
     things: {
@@ -820,6 +820,19 @@ export const MORE: More[] = [
             'You hang it up, and she comes over and moves it by one hook. “He does not like to be next to the window,” she says. There is no window.',
           ],
         },
+      },
+      {
+        id: `${W}.thirteen`, title: 'A hook on neither side', land: L, when: { hours: [5, 20], done: [`${W}.owners`, `${C}.missing`] },
+        asks: ['Six hooks were put up by one hand, and six by another, and between them is a gap in the wall as wide as a hand, which both of them were careful to leave. The washerwoman has laid a wet shirt over her arm. It has no badge. On the inside of the collar, where a mother would put it, stands: “Xu P.”'],
+        parts: [
+          { is: 'marks', inOrder: true, holding: 'hammer', marks: [at('gapHook', 'It goes in as if there had always been a hole there. You try to make it look like the sixth, and it comes out like the seventh.'), { id: 'dryShirt', after: 20, says: 'It drips. It stops dripping. You both sit on the warm end of the stone, and look at the path, both ways.' }] },
+          { is: 'choose', says: 'Nobody comes for it. “He would not like to be a trouble,” says the washerwoman. “They told me that about him. He dried the cups.”', options: [
+            { id: 'cloth', label: 'Hang a dish cloth beside it', says: 'You hang it up, folded in three. In the morning the shirt has gone. The cloth is still there, and it is wet, and all the hooks have been wiped.' },
+            { id: 'call', label: 'Call his name down the path', says: 'You call it to the north, and then to the south, so that it should be fair. It comes back from both sides at once. When you turn round the hook is swinging a little.' },
+            { id: 'wait', label: 'Leave it, and say that there is no hurry', says: '“No,” says the washerwoman. “There is not.” It hangs there for eight days. On the ninth he comes last, after all the others, and he has to look for it. He had not expected one.' },
+          ] },
+        ],
+        end: '“Thirteen,” says the washerwoman. “I shall have to get up earlier.” She says it like somebody who has been given something.',
       },
       {
         id: `${W}.owners`, title: 'The ninth day’s', land: L, when: { hours: [17, 20], done: [`${W}.arrive`, `${W}.find`] }, keep: 'a wooden peg, worn quite smooth', use: { is: 'shelf', line: 'A wooden peg. On some mornings it is damp.' },
@@ -977,7 +990,7 @@ export const MORE: More[] = [
         },
       },
       {
-        id: `${C}.missing`, title: 'In no line of any book', land: L, when: { done: [`${C}.answer`, `${S}.pegs`] }, keep: 'a peg with nothing carved on it', gives: { karma: 2 },
+        id: `${C}.missing`, title: 'In no line of any book', land: L, when: { done: [`${C}.answer`, `${S}.pegs`] }, keep: 'a peg with nothing carved on it', gives: { karma: 1 },
         use: { is: 'show', to: `${O}.lu`, says: 'Lu Shuzhen has made a small box for the box. “It is the only thing in this house that belongs to nobody’s side,” she says. She lets you hold the peg again. Then she shows you the line. She has ruled it right across both columns.' },
         asks: ['You have answered for Xu Ping, and he is still in no book. “He has no family, and no grave, and neither army has him,” says Jia Ting. “So he is a mistake of the wind’s. Only the wind has never made one.” She bites her pencil. “Where would one look for somebody who was on neither side?”'],
         parts: [

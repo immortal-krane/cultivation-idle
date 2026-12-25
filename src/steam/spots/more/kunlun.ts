@@ -274,6 +274,7 @@ export const MORE: More[] = [
       box: { offers: [`${SHRINE}.shine`], works: [{ is: 'order', maker: `${SHRINE}.turn`, label: 'Leave one, and see what comes', when: [did(`${SHRINE}.box`)] }] },
       bench: { text: [{ says: ['It has two hollows worn in it. Somebody has put a third thing on it now, a small cushion, tied down with string so that it should not be thought to belong to anybody.'], when: [chose(`${SHRINE}.shine`, 'cushion')] }] },
     },
+    newThings: [{ id: 'gap', by: 'rack', name: 'A gap in the rack', use: 'Look at it', hidden: { until: [did(`${SHRINE}.rack`), { craft: 'bamboo', rank: 2 }], hint: 'Between the thorn stick and the half broom one place is empty. You would have to know something about cane to see what is missing there.' }, offers: [`${SHRINE}.stick`], text: [{ says: ['The sticks go down from the longest to the shortest like organ pipes, and here there is a step in it. Those who are neither tall nor short take one that is a little wrong for them, and are too polite to say so.'] }, { says: ['Your stick stands in its place, on every second day. On the others somebody is walking down to Seafoot with it. The loop is already quite dark from hands.'], when: [did(`${SHRINE}.stick`)] }] }],
     newPeople: [{ id: 'clerk', by: 'bench', name: 'Tax Clerk Bao', who: 'He is on his way to somebody who will not be pleased.', look: 'scholar', seen: [did(`${SHRINE}.shine`)], comes: { oneIn: 3 }, hours: [6, 20], lines: [
       { says: 'I was only sitting. I have nothing to do with this box. That is a perfectly ordinary duster, and I always have it with me.' },
       { says: 'They have a ram at Hornfold who does not let me through. I do not go round him. I should not like to hurt his feelings. I turn back, and write down that nobody was at home. It is a very good ram.', when: [days('clerk', 2)] },
@@ -286,6 +287,17 @@ export const MORE: More[] = [
       done: 'It is there, tied up with string, and with the note turned over. On the back of it, in a small round hand, stands: “Just what I had. Go carefully on the third bend.”',
     }],
     tasks: [{
+      id: `${SHRINE}.stick`, title: 'One for the middle-sized', land: L, sub: 'The rack of sticks', when: { done: [`${SHRINE}.rack`], craft: { is: 'bamboo', rank: 2 } },
+      asks: ['A stick of cane is light, and gives a little, and does not go cold in the hand. There is none in the rack. There is ash, and thorn, and a table leg. You could make one, and put it there, and never find out who has got it. That is how it is done here.'],
+      parts: [
+        { is: 'give', says: 'Cane for a stick, and something for the loop.', gives: [[{ itemId: 'thin_cane', qty: 3 }, { itemId: 'twisted_rope', qty: 1 }]] },
+        { is: 'choose', says: 'It is cut, and it fits in the gap. What do you put on it, for whoever is next?', options: [
+          { id: 'face', label: 'A face, for company', says: 'The shortest one has a face, and now yours has one too. It has turned out a little surprised. From then on people put them back so that they are looking at each other.' },
+          { id: 'notch', label: 'A notch at the height of the third bend', says: 'You cut it where the thumb goes when the road gets steep. Nobody will know what it is for. Then they come to the third bend, and know it.' },
+          { id: 'plain', label: 'Nothing. It is a stick', says: 'You rub it down with sand, and put it in. A carter takes it out again before you have got to the bench. He leans on it, twice, and looks round for somebody to whom he could say something, and there is only you, tying your shoe.' },
+        ] },
+      ],
+    }, {
       id: `${SHRINE}.shine`, title: 'Who polishes the mirror', land: L, sub: 'The shrine box', when: { done: [`${SHRINE}.box`, `${SHRINE}.rack`] },
       asks: ['The sticks look after themselves, that is settled. But tin goes dull in a week up here, and this mirror never has. It shows you every morning how you look, and that somebody has been. It is one person, then. You would only like to know whether they are warm enough.'],
       parts: [
@@ -567,14 +579,21 @@ export const MORE: More[] = [
   {
     id: WINCH,
     people: {
-      nie: { works: [{ is: 'ride', line: `${WINCH}.crate`, label: 'Ask for a place on the crate', when: [did(`${WINCH}.choose`)] }] },
+      nie: { offers: [`${WINCH}.shift`], lines: [{ says: 'You are on the list. Under Little Fang, above the cough. I did not ask you, I was, ah, I was going to ask you. It is only that you were there anyway.', when: [did(`${WINCH}.shift`)] }], works: [{ is: 'ride', line: `${WINCH}.crate`, label: 'Ask for a place on the crate', when: [did(`${WINCH}.choose`)] }] },
       zhuo: { offers: [`${WINCH}.tenth`], lines: [{ says: 'I still draw it up with ten lines. The tenth says “sundries”. My brother has seen it. He asked me how sundries was getting on. I said, her cough is better.', when: [chose(`${WINCH}.tenth`, 'sundries')] }] },
-      hao: { works: [{ is: 'gift', likes: ['furn_waxCandle', 'dew_lotus', 'boat_lantern'], says: 'He holds it right up to his nose, and then a little further off, and then right up again. “It is a present!” says Nearsighted Hao. “I thought that it was a bird.”' }] },
+      hao: { asks: [{ id: 'lens', ask: 'Hold your cutter’s lens before his eye', says: 'He is quite still for a while. “There are nine of us,” says Nearsighted Hao. “I had always counted ten. One of them is a post.” He looks at the stars for a very long time. Then he gives it back to you, with both hands. “If I had one I should see what is coming,” he says. “I think that I had better go on asking it to cough.”', when: [{ made: 'glass.lens' }] }], works: [{ is: 'gift', likes: ['furn_waxCandle', 'dew_lotus', 'boat_lantern'], says: 'He holds it right up to his nose, and then a little further off, and then right up again. “It is a present!” says Nearsighted Hao. “I thought that it was a bird.”' }] },
       fang: { lines: [{ says: 'I went down in the crate. By myself. With my eyes open, for a bit of it. There is a fish down there who looks just like my uncle. Now I push from the edge. Not with my toes over it. But from the edge.', when: [did(`${WINCH}.edge`)] }], offers: [`${WINCH}.edge`] },
     },
     changed: [{ id: 'tenthBowl', when: [did(`${WINCH}.tenth`)], model: 'teaTable', by: 'winch' }],
     rides: [{ id: `${WINCH}.crate`, place: WINCH, name: 'The night crate', by: 'lift', fare: 0, hours: [21, 4], says: '“Two nails out of four, or three?” asks Boss Nie. He asks everybody now. “With three it is safer. With two you get out more quickly.” Little Fang says the long prayer.', stops: [{ place: SEA, name: 'Seafoot, by the cold stream' }, { place: FALLS, name: 'Underfall, on the boat with the blankets' }], talk: ['Somebody is fishing in the pitch dark. “Good evening,” he says. “Good evening,” says the crate.', 'Halfway down it stops, and turns a little. You hear nine people above you discussing whose turn it is. Then it goes on.', 'There is an apple under the straw. It has a note on it: “For the way.” It is Gou San’s writing, and there is some soup on it.'] }],
     tasks: [
+      {
+        id: `${WINCH}.shift`, title: 'A night at the crank', land: L, sub: 'Boss Nie', again: true, pay: { stones: 8 }, when: { realm: 2, hours: [21, 4], done: [`${WINCH}.edge`] },
+        asks: ['“There are three loads tonight, and Old Meng’s place at the crank is, ah, it is free,” says Boss Nie. He turns his cap round in his hands. “It is paid. It is not paid well. Gou San puts the soup on at midnight. You need not say yes. I have already told them that you said yes.”'],
+        parts: [{ is: 'marks', says: 'Three loads, and between them you hold the crank and do not let go.', inOrder: true, holding: 'crank', marks: [{ id: 'load1', says: 'Ore. It goes down as if it were glad to be rid of the mountain.' }, { id: 'hold1', after: 10, says: 'Two notes from Hao. That means stop. Everybody stops. It was an owl.' }, { id: 'load2', says: 'Blankets, coming up. They are wet from the stream, and weigh as much as a person who does not want to come.' }, { id: 'hold2', after: 10, says: 'Somebody puts a bowl on the beam beside you, where you can get at it with your mouth.' }, { id: 'load3', says: 'The last one is for the widow at the lower huts. Little Fang pushes that one by himself.' }], spoilt: { slipped: 'The crank has gone round by itself, and nine people have jumped on the rope. Nobody has been hurt. They are all very nice about it. Begin again with the first load.' } }],
+        end: 'You are paid out of a tin, in very small coins, and Zhuo Xiaowu writes you down. “Name?” he says, and then he is ashamed, and writes it by himself.',
+        later: { asks: ['“Three loads,” says Boss Nie. “If you are, ah. If you happened to be going to be here.” Your gloves are lying ready on the beam.'], ends: ['There was one bean in your soup with a face on it. Gou San is looking the other way.', 'Going home you notice that you are walking in step with eight other people.'] },
+      },
       {
         id: `${WINCH}.tenth`, title: 'Nine men and ten wages', land: L, sub: 'Zhuo Xiaowu', when: { realm: 2, hours: [20, 4], done: [`${WINCH}.choose`] }, givesBy: { say: { karma: 1 }, sundries: { karma: 1 } },
         asks: ['“Would you go through it with me?” says Zhuo Xiaowu. “It comes out. That is just it. It comes out, and there is one wage too many in it, and I have only now seen it, because the sum was right.” There are nine at the winch. Ten wages have gone out, every month, for two years.'],

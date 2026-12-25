@@ -82,13 +82,15 @@
   "id": "house:library",
   "decision": "build",
   "did": [
-   "Twenty books of three to five pages on three floors, of all thirteen kinds, beside the game’s own shelves; twenty-seven in all houses together",
+   "Twenty-two books of three to five pages on three floors, of all thirteen kinds, beside the game’s own shelves; more in the other houses",
    "The middle floor asks for Qi Refining, the one under the roof for Core Formation; the rope says so, and lets them up when it is so",
    "Two damaged books that can be mended, one chained",
    "Books that teach something of use elsewhere, a few with insight or a craft",
    "Reading, a mark at the page, studying, copying, borrowing, looking by kind and asking the keeper are the library’s own pages",
    "A scripture tower has the sect’s own shelf as well, with two ranks",
-   "New kinds: Dao pavilion (a question in four depths, cards), examination hall (written paper, stone, a day of examination)"
+   "New kinds: Dao pavilion (a question in four depths, cards), examination hall (written paper, stone, a day of examination)",
+   "A book that teaches a technique of the first realm: the gate keeper’s staff (gateStaff, middle floor)",
+   "A book that teaches how an antidote is made (untilHerbalist, ground floor)"
   ],
   "how": [
    "library",
@@ -110,7 +112,6 @@
    "The client calls no room pavilion or exam yet"
   ],
   "left": [
-   "No book teaches a technique",
    "Five books teach something that places of the lands define: those places have to ship with the library, or their definitions with it"
   ],
   "approval": "A draft until the owner has read it and written the kind into APPROVED_ROOMS (src/steam/spots/list.ts)."

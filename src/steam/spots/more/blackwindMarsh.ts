@@ -24,12 +24,20 @@ export const MORE: More[] = [
       asks: [
         { id: 'basins', ask: 'Ask about her basins', says: 'I cut one of each shade in the morning and stand them in clean water, and by noon I can see what each of them has done to it. I have three out at a time. Tell me what they are. You need not smell them. Please do not smell them.' },
         { id: 'deeper', ask: 'Ask who may cut inside the stakes', says: 'Whoever can hold their breath while they think. That is what the immortals call Foundation, and what I call not being in a hurry. The thick beds first. Then there is one further in, and that one I leave alone. It has never been rude to me.', when: [{ did: `${LOTUS}.inner` }] },
+        { id: 'spring', ask: 'Ask what the season does to them', says: 'Now they are only leaves, all nine, and all the same green. It is the one time of the year when nobody can be wrong, and so I leave them alone. I sew gloves.', when: [{ season: 'spring' }] },
+        { id: 'summer', ask: 'Ask what the season does to them', says: 'They are at their loudest. The copper ones open before it is light, and the black ones not until the others have finished. Come early and you meet the red. Come late and you meet what has been waiting.', when: [{ season: 'summer' }] },
+        { id: 'autumn', ask: 'Ask what the season does to them', says: 'They drop it all in one night, and in the morning the water has nine colours, and none of them is where it was. I do not cut then. I sit in the punt and am very sorry for whoever has to learn it now.', when: [{ season: 'autumn' }] },
+        { id: 'winter', ask: 'Ask what the season does to them', says: 'Seed heads. Brown, all of them, and the water does not help you, it has gone to sleep. Eight kinds I leave standing. The ninth I plant. If you have an ear, take a basket and go and shake a few.', when: [{ season: 'winter' }] },
       ],
     } },
     newThings: [
       { id: 'basins', by: 'picker', name: 'Three basins of clean water', use: 'Look at what the lotus did', works: [{ is: 'judge', eye: `${LOTUS}.basins` }], text: [
         { says: ['Each has one flower in it, and a stone on the rim to say how long. “I put the stone there,” says Shuang Er. “The one without a stone is my soup.”'] },
         { says: ['Two basins and a bowl of soup. You find that you can tell them apart by now, and so can she.'], when: [{ eye: `${LOTUS}.basins`, of: 2 }] },
+      ] },
+      { id: 'heads', by: 'punt', name: 'Seed heads above the water', use: 'Shake one beside your ear', offers: [`${LOTUS}.seeds`], hidden: { until: [{ season: 'winter' }, { did: `${LOTUS}.pick` }], hint: 'This is where the seed heads stand in the winter, brown on brown stalks. They have not got so far yet, or you have not.' }, text: [
+        { says: ['A few hundred brown heads on brown stalks, each with its holes, like the spout of a watering can. Without the flowers there is nothing to choose between them. When the wind goes through, about half of them rattle.'] },
+        { says: ['One of the rows has a string round it now, and a wooden label in Shuang Er’s writing: “Dinner. Ask before you touch. I mean it kindly.”'], when: [{ did: `${LOTUS}.seeds` }] },
       ] },
       { id: 'pale', by: 'stakes', name: 'A bed of pale lotus', use: 'Hold the punt still', offers: [`${LOTUS}.pale`], hidden: { until: [{ did: `${LOTUS}.thick` }, { eye: `${LOTUS}.basins`, of: 2 }, { realm: 4 }], hint: 'Something pale, a long way in. From here you could not say what the water round it is doing.' }, text: [
         { says: ['Seven flowers, so pale that you keep losing count. The water round them does nothing at all. You have seen eight shades and what each does to water, and none of them did nothing.'] },
@@ -56,6 +64,21 @@ export const MORE: More[] = [
       gives: [undefined, { topic: `${LOTUS}.shades` }, undefined],
     }],
     tasks: [
+      {
+        id: `${LOTUS}.seeds`, title: 'What rattles in the winter', land: L, again: true, pay: { itemId: 'lotus_seed_cake' }, when: { hours: [8, 16], done: [`${LOTUS}.pick`] },
+        asks: ['“In the winter they have no colour, only seeds,” says Shuang Er. She has put on a third pair of gloves, on account of the cold. “One kind I plant, and next year that is somebody’s dinner. The other eight would be somebody’s last. It is no use looking at the water, it has gone to sleep. Look at who else has been here.”'],
+        parts: [
+          { is: 'guess', says: 'There are four sorts of head in this row. Which of them goes into the basket?', tries: 2, wrong: '“That one,” says Shuang Er, and she takes it out of your hand with the tongs, “I keep for the tax inspector. That is a joke. Put it back.”', among: [
+            { id: 'loose', label: 'The one that rattles', tell: 'A coot has been at one of the sorts, and has left what it did not want as loose as teeth. A coot is not clever. But it is the oldest coot on this water.' },
+            { id: 'stopped', label: 'The one that makes no sound', tell: 'In one of the sorts small spiders have moved in, and have stopped up every hole with grey wool. They would not bring up children next to a poison.' },
+            { id: 'heavy', label: 'The one that hangs its head', tell: 'One sort has bent its neck, it is so full. The poisonous ones throw their seeds at the first frost, to have it behind them.' },
+            { id: 'split', label: 'The one that has split', tell: 'From one of the sorts a green tip is already looking out. The poisonous ones wait until they are told.' },
+          ] },
+          { is: 'marks', holding: 'basket', marks: [at('headRow1'), at('headRow2', 'They come off with a small crack, like knuckles.'), at('headRow3', 'You leave every third one standing, for the coot.')] },
+        ],
+        end: 'She counts them into a wet cloth. “In the summer there will be sixty people sitting over that with ginger,” she says, “and not one of them will wonder about it. That is how one knows that it was the right one.”',
+        later: { asks: ['“Not the same one as last time,” says Shuang Er. “They take turns in the winter too. It is out of pure spite.”'], ends: ['The coot has followed you the whole way, at a distance, like a relation at a reading of the will.', '“Sixty dinners,” says Shuang Er. She has begun to say it before she counts.'] },
+      },
       {
         id: `${LOTUS}.thick`, title: 'One from the thick beds', land: L, pay: { itemId: 'dew_lotus' }, again: true, when: { realm: 2, done: [`${LOTUS}.inner`] },
         asks: ['“Reedmoor wants one from inside the stakes,” says Shuang Er. “There are four beds in there, and on any day three of them are awake. Go by the water. Cut under the surface, so that the stem does not notice. And do not thank it.”'],
@@ -129,13 +152,13 @@ export const MORE: More[] = [
     tasks: [
       {
         id: `${BANKS}.nearer`, title: 'How near is too near', land: L, again: true, when: { hours: [10, 16], done: [`${BANKS}.day`] },
-        course: { by: 'marks', tiers: [{ name: 'Near enough to smell them', marks: 2 }, { name: 'Near enough to count teeth', marks: 4 }, { name: 'In his shadow', marks: 6, gives: { karma: 1 } }] },
+        course: { by: 'marks', tiers: [{ name: 'Near enough to smell them', marks: 2 }, { name: 'Near enough to count teeth', marks: 4 }, { name: 'In his shadow', marks: 6, gives: { insight: 'beastTaming' } }] },
         asks: ['In the heat of the day they sleep, all but one, and the king’s eye opens whenever something small moves that should not. The strokes in the post are how far others got. You leave the hide on your elbows. How far is it, before he looks?'],
         parts: [{ is: 'marks', inOrder: true, marks: [
           at('pace40', 'Forty paces. It smells like a cellar in which somebody has forgotten a fish, and then another.'), at('pace30', 'Thirty. The small one on the end is snoring.'), at('pace20', 'Twenty. A bird is walking up and down on the king, picking his teeth. It looks at you as a servant looks at the wrong door.'),
           at('pace12', 'Twelve. You can count them now. You stop at forty, and he has not opened the other side.'), at('pace7', 'Seven. His breath goes in, and everything goes quiet, and then it comes out again, and it is warm.'), at('pace4', 'Four paces. You are lying in his shadow. There is an old spear point in his shoulder, and a flower growing beside it.'),
         ], spoilt: { looked: 'One gold eye is open. It is not angry. It is working something out. You go back as you came, and you do not breathe until you are in the hide.', splash: 'You put a knee in a puddle. Eleven of them turned their heads. That was far enough for today.' } }],
-        end: 'He knows. He has known since the hide. The eye opens, looks at you for as long as it takes to be sure, and shuts again. You are not food, and not worth getting up for. You have never been so pleased.',
+        end: 'He knows. He has known since the hide. The eye opens, looks at you until it is sure, and shuts again. You are not food, and not worth getting up for. You have never been so pleased.',
         later: { asks: ['They are asleep, and the king is not, quite. You lie down on your elbows.'], ends: ['The eye opens, and shuts. He seems to have got used to you. You hope that it is that.', 'The bird with the teeth has started to nod to you.'] },
       },
       {
@@ -240,17 +263,27 @@ export const MORE: More[] = [
         lines: [{ says: 'Fifth house from the dyke. I still say “the empty one”, and then I have to stop, and go back, and say it again. I do not mind. I have been wanting to have that trouble for thirty years.', when: [{ did: `${HOLLOW}.house` }] }],
         asks: [{ id: 'eight', ask: 'Ask about the eight empty houses', says: 'They are not eight empty houses. They are the potter’s, the one with the goose, the one that sings, the schoolmaster’s, the two sisters’, the long one, the one we do not mention, and Uncle Fu’s. You see. As soon as one asks, they stop being empty.' }],
       },
-      qiu: { lines: [{ says: 'I do not sweep that one any more. I walked in with the broom out of habit, and there was a cup on the table. I went home and sat down.', when: [{ did: `${HOLLOW}.house` }] }] },
+      qiu: { lines: [{ says: 'I do not sweep that one any more. I walked in with the broom out of habit, and there was a cup on the table. I went home and sat down.', when: [{ did: `${HOLLOW}.house` }] }, { says: 'Twelve. Twelve bowls, and the bench from the road stays in for good. She eats like a clerk, very straight, and she has asked me for the recipe. There is no recipe. It is whatever has not run away.', when: [{ did: `${HOLLOW}.lin` }] }] },
       xi: { asks: [{ id: 'sings', ask: 'Ask which house it is that sings', says: 'The third. There is a gap under the ridge, and the wind goes over it as you blow over a bottle. The others say that I imagine it. I have nothing else to do in the evening, but I do not imagine in tune.' }] },
     },
+    newPeople: [{
+      id: 'lin', by: 'row', name: 'Lin Shuwen', who: 'The schoolmaster’s second child. She is a clerk in Reedmoor, and was nine when they left.', look: 'youthFemale', hours: [8, 21], seen: [{ did: `${HOLLOW}.house` }, { standing: 4 }],
+      offers: [`${HOLLOW}.lin`],
+      lines: [
+        { says: 'They told me at the landing that there is a light in the empty row. I said that I was only going to look. I have brought a bed. It is a folding bed, it does not mean anything.' },
+        { says: 'I go to Reedmoor in the morning and come home in the evening, and it is two hours each way, and I have never been so punctual. My father writes that I am to shut the door. He does not ask which.', when: [{ did: `${HOLLOW}.lin` }] },
+      ],
+      asks: [{ id: 'left', ask: 'Ask why they went away', says: 'The water came into the school. My father taught on the table for a week, standing up, and we sat on the desks with our feet drawn in, and then there was nobody there but the four of us. He said that one cannot hold a roll-call with one’s own children. He still shut the door behind him.' }],
+    }],
     newThings: [
       { id: 'row', by: 'empty', name: 'The row of empty houses', use: 'Walk along it', text: [
         { says: ['The first has potsherds in the path, and the second a gate at the height of a goose. The third hums. In the fourth someone has written on the inside of the door: “Shut it.”', 'The fifth and sixth share a wall, with a hole in it for passing salt through. The seventh is long. The eighth has a chair outside, facing the road. Between them stands one that nobody mentions, and it turns out that it is where the dog was born.'] },
         { says: ['Seven empty houses and one that is not. It is strange how much further apart they stand, now that there is a light among them.'], when: [{ did: `${HOLLOW}.house` }] },
+        { says: ['Six empty houses. There are two lights in the row now, and in the evening they are the same yellow. On the other six somebody has cleaned the windows, on the outside, as one does before one has guests.'], when: [{ did: `${HOLLOW}.lin` }] },
       ] },
       { id: 'mended', by: 'row', name: 'The house that you put right', use: 'Go in', hidden: { until: [{ did: `${HOLLOW}.house` }] }, works: [{ is: 'rooms', inn: `${HOLLOW}.bed` }, { is: 'grow', as: 'behind', crops: ['spiritRice', 'spiritGrass', 'dewLotus'], label: 'The bed behind the house' }], text: [
         { says: ['A table, a bed, a stove, and a shelf with one cup. It smells of new reed. Somebody has put a second cup beside the first since you were last here.'] },
-        { says: ['It hums. You have stopped up the gap twice, and each time old Xi came by in the evening and asked, very politely, whether anything had happened to the house.'], when: [{ chose: `${HOLLOW}.house`, as: 'sings' }] },
+        { says: ['It hums. You have stopped up the gap twice, and each time Granny Xi came by in the evening and asked, very politely, whether anything had happened to the house.'], when: [{ chose: `${HOLLOW}.house`, as: 'sings' }] },
         { says: ['There are potsherds in the path, however often you sweep. You have found the half of a very good bowl. You suppose that the other half is under the floor.'], when: [{ chose: `${HOLLOW}.house`, as: 'potter' }] },
         { says: ['“Shut it,” says the door, when you go in. You shut it. One evening you find that you have said it aloud to the dog.'], when: [{ chose: `${HOLLOW}.house`, as: 'school' }] },
         { says: ['The Headman lies across the threshold when you come, and looks at you as if it were you who were visiting. Then he gets up and lets you by. It is, after all, where he was born.'], when: [{ chose: `${HOLLOW}.house`, as: 'dog' }] },
@@ -266,7 +299,7 @@ export const MORE: More[] = [
     inns: [{
       id: `${HOLLOW}.bed`, place: HOLLOW, name: 'The bed in the mended house', rooms: [{ id: 'bed', name: 'The bed by the stove', price: 1, quiet: true, says: 'One stone, for the dyke box. Granny Qiu says that the bed is yours and the dyke is everybody’s, and that this is the only way in which she can put it.' }],
       book: [
-        'It is not a guest book. It is the back page of the village’s book, and Headman Geng has ruled a line across it. Above the line are those who left, and the day. Below it he has written: “Came.”',
+        'It is not a guest book. It is the back page of the village’s book, and Old Geng has ruled a line across it. Above the line are those who left, and the day. Below it he has written: “Came.”',
         '“Fu the Elder. Gone to his daughter. Will be back for the chair.”',
         '“Schoolmaster Lin and four children. Gone to Reedmoor. He shut the door.”',
         '“The two sisters. Not on the same day.”',
@@ -278,19 +311,31 @@ export const MORE: More[] = [
       { id: 'roofNew', by: 'row', when: [{ did: `${HOLLOW}.house` }] },
       { id: 'smokeNew', by: 'mended', when: [{ did: `${HOLLOW}.house` }] },
       { id: 'bedBehind', by: 'mended', model: 'vegBed', when: [{ did: `${HOLLOW}.house` }] },
+      { id: 'smokeLin', by: 'row', when: [{ did: `${HOLLOW}.lin` }] },
       { id: 'leekPot', when: [{ did: 'blackwindMarsh:stubbornHollow.roof' }], model: 'potClay', by: 'bing' },
     ],
     tasks: [{
-      id: `${HOLLOW}.house`, title: 'One house fewer', land: L, sub: 'Headman Geng', when: { hours: [6, 21], done: [`${HOLLOW}.dyke`, `${HOLLOW}.roof`] },
-      asks: ['“You mended a roof here that was not yours,” says Geng. “And the dyke. My wife says that there is a word for people like that, and it is ‘neighbour’. We cannot give you a house. Nobody can, they are not ours. But one of them could do with being lived in, now and then. If you put it right.”'],
+      id: `${HOLLOW}.house`, title: 'One house fewer', land: L, sub: 'Old Geng', when: { hours: [6, 21], done: [`${HOLLOW}.dyke`, `${HOLLOW}.roof`] },
+      asks: ['“You mended a roof here that was not yours,” says Geng. “And the dyke. Granny Qiu says that there is a word for people like that, and it is ‘neighbour’. We cannot give you a house. Nobody can, they are not ours. But one of them could do with being lived in, now and then. If you put it right.”'],
       parts: [
-        { is: 'marks', inOrder: true, holding: 'reedBundle', marks: [at('reeds', 'You cut reed until noon. Old Bing cuts beside you. “YOU ARE HOLDING IT WRONG,” he says kindly.'), at('carry'), at('thatch', 'The last bundle goes on. Four people have come out to look, and each of them knows a better way, and they are four different ways.')], spoilt: { dropped: 'The bundle has come undone all over the road. The whole village helps you to pick it up, which is what you were afraid of. Begin again at the reeds.' } },
+        { is: 'marks', inOrder: true, holding: 'reedBundle', marks: [at('reeds', 'You cut reed until noon. Uncle Bing cuts beside you. “YOU ARE HOLDING IT WRONG,” he says kindly.'), at('carry'), at('thatch', 'The last bundle goes on. Four people have come out to look, and each of them knows a better way, and they are four different ways.')], spoilt: { dropped: 'The bundle has come undone all over the road. The whole village helps you to pick it up, which is what you were afraid of. Begin again at the reeds.' } },
         { is: 'marks', nextDay: true, says: 'It has kept the rain out for a night. Now the inside.', marks: [at('floor', 'You take up the floor, and lay it down again with the good side upwards. Under it are a marble, a needle and eleven years of dust.'), at('stove', 'You light the stove. The smoke thinks about it, looks into the room, and then goes up.'), at('hinge', 'The door has dropped. You lift it, and set the pin again, and it shuts like a word.')] },
         { is: 'choose', says: 'You have been calling it “the house”. It had a name before, and the village waits to hear whether you know which one it is.', options: [
-          { id: 'sings', label: 'The one that sings', says: '“You heard it?” says old Xi. He says nothing more for the whole of the evening, but he comes and sits on the step.' },
+          { id: 'sings', label: 'The one that sings', says: '“You heard it?” says Granny Xi. She says nothing more for the whole of the evening, but she comes and sits on the step.' },
           { id: 'potter', label: 'The potter’s', says: '“She broke more than she sold,” says Granny Qiu. “I have three of them. They all leak. I would not part with them.”' },
           { id: 'school', label: 'The schoolmaster’s', says: '“Then you must learn to shut the door,” says Geng. All four of them say “Shut it!” in one voice, and then look quite surprised at themselves.' },
           { id: 'dog', label: 'The one that nobody mentions', says: 'There is a pause. “He was the only one of the litter who stayed,” says Nian. The dog looks out over the dyke, as people do who have heard their own name.' },
+        ] },
+      ],
+    }, {
+      id: `${HOLLOW}.lin`, title: 'And another one fewer', land: L, sub: 'Lin Shuwen', when: { hours: [8, 21], done: [`${HOLLOW}.house`] },
+      asks: ['“I have only come to look,” says Lin Shuwen. She has a folding bed under one arm, and under the other a stove pipe. The village is standing along the dyke and is taking a great interest in the clouds. “They will not say anything,” she says, very low. “If I ask whether I may, then they have to say something. You are from here. How did you do it?”'],
+      parts: [
+        { is: 'marks', holding: 'stovePipe', marks: [at('linPipe', 'It fits. It is the old one. Her father had taken it with him, so that nobody should be tempted to stay.'), at('linStep', 'She sweeps the step. Granny Qiu, who swept it this morning, watches her do it and does not say a word.'), at('linSill', 'On the window sill are four marks, one for each child, to show how high the water stood. She lays her hand on the second.')] },
+        { is: 'choose', says: 'It is getting dark. In one house the table is being laid. Somebody has to say something, and it is not going to be the village.', options: [
+          { id: 'ask', label: 'Ask for her, out loud', says: '“May she stay?” you ask, across the dyke. “WHO?” shouts Uncle Bing. “SHE HAS BEEN HERE SINCE THIS MORNING.” After that there is nothing more to discuss.' },
+          { id: 'bowl', label: 'Fetch one bowl more', says: 'You go in, and take a bowl off the shelf, and put it down. Granny Qiu moves it by the width of a thumb. So that is how it is done, Lin Shuwen says to you later. She had thought that there would be a form.' },
+          { id: 'dog', label: 'Leave it to the Headman', says: 'The dog gets up, goes along the whole row, looks in at her door, and comes back wet. He lies down again. Old Geng takes off his hat to her. “That has been passed, then,” he says.' },
         ] },
       ],
     }],
@@ -303,7 +348,7 @@ export const MORE: More[] = [
       cook: {
         works: [{ is: 'bench', craft: 'cuisine', label: 'Cook at the second stove' }], offers: [`${STILTS}.bell`],
         asks: [{ id: 'eat', ask: 'Ask what the novices eat', says: 'What they are given, and then what they find. One day in seven I burn something on purpose. One boy cried at a burnt dumpling. He said that it was just like at home. I have burnt him one every time since.' }],
-        lines: [{ says: 'You had the deck done before the bell stopped. I put out an extra bowl, and Leng Jiu saw me do it, and looked at the ceiling. He has been looking at it a good deal, lately.', when: [{ course: `${STILTS}.bell`, tier: 2 }] }],
+        lines: [{ says: 'You had the deck done before the bell stopped. I put out an extra bowl, and Leng Jiu saw me do it, and looked at the ceiling. He has been looking at it a good deal, lately.', when: [{ did: `${STILTS}.bell` }] }],
       },
       ningQue: { offers: [`${STILTS}.fourth`], lines: [{ says: 'We do not talk about the fourth cell. I mean that there are forty of us, and all of us know, and we do not talk about it. You ought to hear how loud it is.', when: [{ did: `${STILTS}.fourth` }] }] },
       elder: {
@@ -333,11 +378,18 @@ export const MORE: More[] = [
     tasks: [
       {
         id: `${STILTS}.bell`, title: 'Before the bell stops', land: L, again: true, pay: { itemId: 'steamed_spirit_rice' }, when: { hours: [5, 9] },
-        course: { by: 'time', tiers: [{ name: 'Not the last', within: 95 }, { name: 'In time for the second bowl', within: 65 }, { name: 'Before Leng Jiu', within: 42 }] },
-        asks: ['Every novice has a chore, and all the chores have to be done before the bell stops, and the bell stops when Leng Jiu’s arm is tired. “I am one broom short,” says Aunt Pei, and holds it out to you. “First one back gets the second bowl. There is no second bowl for the second.”'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'broom', marks: [at('bellPost', 'The bell begins. Forty pairs of feet begin with it.'), at('sleepHall', 'Thirty-nine blankets are folded in squares. One is folded like a boat.'), at('drillDeck'), at('cellSteps', 'One sweeps the top three steps here. Nobody sweeps the fourth.'), at('kitchenDoor')], spoilt: { fell: 'There is a gap in the boards which everybody but you knows about. A hand comes down and pulls you out by the collar, and its owner is already gone. Begin again at the bell.' } }],
+        asks: ['Every novice has a chore, and they all have to be done before the bell stops, and the bell stops when Leng Jiu’s arm is tired. “I have one broom and nobody on the end of it,” says Aunt Pei, and holds it out to you. “Something has been left out again. It always has. They will not tell you what. They will only all look the other way, and you must see which way that is.”'],
+        parts: [
+          { is: 'guess', says: 'The bell is going. Forty pairs of feet run past you. What has been left out this morning?', tries: 2, wrong: 'That has been done. It has been done rather well. A small boy with a cloth in his hand looks at you, deeply hurt.', among: [
+            { id: 'deck', label: 'The drill deck', tell: 'They run round by the rail, all of them, though it is further. On the drill deck there are goose tracks, and a goose.' },
+            { id: 'hall', label: 'The sleeping hall', tell: 'Thirty-nine blankets are folded in squares. The door of the sleeping hall is being held shut by somebody who says that he is only leaning on it.' },
+            { id: 'steps', label: 'The steps to the cells', tell: 'Leng Jiu came up from the cells this morning on his toes, holding up the hem of his coat. Nobody asked him about it.' },
+            { id: 'pots', label: 'The pots', tell: 'Nobody has said anything about breakfast. They go up to the kitchen door, look in, and remember something that they have to do elsewhere.' },
+          ] },
+          { is: 'marks', holding: 'broom', says: 'You know what it is, and so do forty others. The rest of the round has to be done as well, in whatever order you like.', marks: [at('bellPost', 'Leng Jiu looks at you, and at the broom, and changes arms.'), at('sleepHall', 'One of the blankets is folded like a boat.'), at('drillDeck'), at('cellSteps', 'One sweeps the top three steps here. Nobody sweeps the fourth.'), at('kitchenDoor')], spoilt: { fell: 'There is a gap in the boards which everybody but you knows about. A hand comes down and pulls you out by the collar, and its owner is already gone. The broom has floated ahead.' } },
+        ],
         end: 'You put the broom down in the kitchen door. The bell goes on for a little, and stops. “Well, they have all eaten,” says Aunt Pei, looking into the pot, and she turns out to be mistaken about that.',
-        later: { asks: ['“You again,” says Aunt Pei. The broom is already in your hand.'], ends: ['Somebody has polished the boards where you turn. You suspect the boy with the boat.', 'Leng Jiu’s arm was tired rather late today. He is looking at the ceiling.'] },
+        later: { asks: ['“You again,” says Aunt Pei. The broom is already in your hand. “It is something else today. I can tell by how helpful they are.”'], ends: ['Somebody has folded your coat for you while you were sweeping. It is a boat.', 'Leng Jiu’s arm was tired rather late today. He is looking at the ceiling.'] },
       },
       {
         id: `${STILTS}.lesson`, title: 'A lesson that is not in the course', land: L, pay: { itemId: 'honey_salve' }, when: { hours: [8, 18] },
@@ -393,7 +445,7 @@ export const MORE: More[] = [
     }],
     tasks: [{
       id: `${POOL}.seventh`, title: 'The seventh step', land: L, when: { realm: 3, hours: [6, 22], done: [`${POOL}.stair`] },
-      givesBy: { down: { insight: 'blood', karma: -2 }, back: { karma: 1 } },
+      givesBy: { down: { insight: 'blood', karma: -2 }, back: { insight: 'soul' } },
       asks: ['“I have to say it out loud,” says Kang Shi, and he looks at the wall while he does so. “If you go down to the seventh, it will lie on your karma. More than the last time. You will understand something, and you will not be rid of it. If you turn round on the way, nobody will say anything. That is all. Mind the sixth, it is slippery.”'],
       parts: [
         { is: 'marks', inOrder: true, marks: [at('step5', 'It is as warm as a hand. You still could not say what it is. It has no smell at all, and you keep noticing that.'), at('step6', 'It comes up to your ribs. On the wall the lamp has burnt a clean place, in the shape of somebody who stood here for a long time.')], spoilt: { slipped: 'It is slippery. You sit down in it up to the neck, and get out much faster than you went in. Begin again at the fifth.' } },
@@ -410,6 +462,26 @@ export const MORE: More[] = [
     id: OUTPOST,
     things: { stake: { offers: [`${OUTPOST}.round`], text: [{ says: ['The rhyme has been gone over again. Beside the last line stands, in a hand which you know: “They have changed the round. It is still the same feet.”'], when: [{ course: `${OUTPOST}.round`, tier: 1 }] }] } },
     newPeople: [{
+      id: 'lantern', by: 'stake', name: 'The first man of the patrol', who: 'A guard. He carries the lantern, and so he is the only one of the five who cannot see anything.', look: 'guard', hours: [19, 5],
+      lines: [
+        { says: 'Halt. No, not you. That stump. It was not there yesterday.' },
+        { says: 'Everybody looks at the man with the lantern. It is what a lantern does. Nobody has ever asked him whether he likes being looked at.', when: [{ met: 'lantern', days: 1 }] },
+      ],
+    }, {
+      id: 'fifth', by: 'lantern', name: 'The fifth man', who: 'A guard. He goes last, looks behind him to the left, and has the coldest back in the marsh.', look: 'guard', hours: [19, 5],
+      lines: [
+        { says: 'Who is there? If it is a heron it only has to say so.' },
+        { says: 'Somebody has my belt. I go round now with one hand on my sword and one on my trousers, and nobody has thought of what is to happen if I need both.', when: [{ did: `${OUTPOST}.guard` }] },
+        { says: 'There used to be four in front of me and nobody behind. Now there is somebody behind, some nights. I have not reported it. It keeps the draught off.', when: [{ course: `${OUTPOST}.round`, tier: 2 }] },
+      ],
+      asks: [{ id: 'behind', ask: 'Ask what he looks for, behind him', says: 'Nothing. One looks behind one so that it stays nothing. My mother did the same with the stove.' }],
+    }, {
+      id: 'landing', by: 'bo', name: 'The man on the landing', who: 'A guard. He comes out in the morning to look at the weather, and stays for as long as there is any.', look: 'guard', hours: [5, 10],
+      lines: [
+        { says: 'Mist. That is the report. It was the report yesterday as well. I still have to go and look.' },
+        { says: 'Eleven sacks, and one. I counted them from up here, on account of the mud. The one sneezed. I have put it down under weather.', when: [{ did: `${OUTPOST}.sacks` }] },
+      ],
+    }, {
       id: 'bo', by: 'reeds', name: 'Quartermaster Bo', who: 'He feeds the Outpost, and counts the sacks, and has asked eight times to be sent home.', look: 'merchant', hours: [5, 10], seen: [{ did: `${OUTPOST}.guard` }],
       offers: [`${OUTPOST}.sacks`, `${OUTPOST}.word`],
       lines: [
@@ -447,7 +519,7 @@ export const MORE: More[] = [
         ],
       },
       {
-        id: `${OUTPOST}.word`, title: 'A word with the captain', land: L, gives: { karma: 1 }, when: { hours: [5, 10], realm: 1, done: [`${OUTPOST}.sacks`] },
+        id: `${OUTPOST}.word`, title: 'A word with the captain', land: L, when: { hours: [5, 10], realm: 1, done: [`${OUTPOST}.sacks`] },
         asks: ['“He comes out on to the step at sunrise, for his tooth,” says Quartermaster Bo. “Captain Shi. He is alone then. I am telling you this so that you can keep away, naturally. He could cut you in half. But he has been up with that tooth for four nights, and I think that he would sooner talk.”'],
         parts: [
           { is: 'marks', inOrder: true, marks: [at('stepFront', 'He is a large man, and he is holding his cheek. His other hand has gone to his sword. It stays there.'), at('handsShown', 'You show him your hands. He looks at them as one looks at a menu when one has a toothache.')], spoilt: { drew: 'You touched your own sword. His was out before you had finished. He looks at it, puts it back, and shuts the door. Come again tomorrow, without that hand.' } },
@@ -510,11 +582,10 @@ export const MORE: More[] = [
       },
       {
         id: `${EELS}.across`, title: 'Nine boats over', land: L, again: true, pay: { itemId: 'smoked_perch' }, when: { hours: [20, 5] },
-        course: { by: 'time', tiers: [{ name: 'Without a bath', within: 80 }, { name: 'While it is hot', within: 55 }, { name: 'Over before they look up', within: 38 }] },
-        asks: ['“That goes to Soup Yan, and it has to be there while he is still shouting for it,” says Old Mother Gang. There is no quay at the Eel Lantern Market. There are other people’s boats. One says “your boat, sir,” to each, and one steps in the middle.'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'basket', marks: [at('gangBoat'), at('oilBoat', '“Your boat, sir.” “It is not mine either,” says the man in it.'), at('dogBoat', 'Something licks your ankle. You had not said anything to it.'), at('sleepBoat', 'He is asleep. You step over him, and he says “Your boat, sir” by himself.'), at('soupBoat')], spoilt: { wet: 'The boats were closer together before you stood on both of them. Forty lanterns are held out over the edge, to see who it is. Begin again at Mother Gang’s.', tipped: 'You trod on the edge instead of in the middle. There is a great deal of crockery, and then a great deal of advice.' } }],
-        end: 'Soup Yan takes the basket with one hand, and with the other gives you something hot in a leaf, and is shouting for the next thing already.',
-        later: { asks: ['“Is that you?” says Old Mother Gang. “He is shouting. I have not even found out yet what it is that he wants.”'], ends: ['You did it so quickly that he shouted once more, out of habit.', '“Your boat, sir,” says somebody to you, on your way back, though it is his.'] },
+        asks: ['“Nobody here has two hands free,” says Old Mother Gang, “and nobody can let go of his boat.” There is no quay at the Eel Lantern Market. There are other people’s boats. One says “your boat, sir,” to each, and one steps in the middle. She hangs a basket on you with four things in it, and in it they are all lying the wrong way up.'],
+        parts: [{ is: 'marks', holding: 'basket', says: 'Four boats, in whatever order you can get to them.', marks: [at('oilBoat', 'A funnel. “Your boat, sir.” “It is not mine either,” says the man in it, and he looks through the funnel at you.'), at('dogBoat', 'A collar, in case one of them should ever do anything. The dogs try it on in turn.'), at('sleepBoat', 'A pillow. You lift his head, and put it under. “Your boat, sir,” he says, without waking.'), at('soupBoat', 'A ladle. The old one is in the soup, he says. He does not say how he knows.')], spoilt: { wet: 'The boats were closer together before you stood on both of them. Forty lanterns are held out over the edge, to see who it is. Mother Gang fishes the basket out with your oar. Begin again.', tipped: 'You trod on the edge instead of in the middle. There is a great deal of crockery, and then a great deal of advice. Begin again at Mother Gang’s.' } }],
+        end: 'Soup Yan hands you something hot in a leaf for the way back, and it goes over four boats before it gets to you, and there is still some of it left.',
+        later: { asks: ['“Is that you?” says Old Mother Gang. “Four again. The one with the dogs has written that it has got to be red.”'], ends: ['The funnel has come back. It was the wrong size, or he had looked at everybody.', '“Your boat, sir,” says somebody to you, on your way back, though it is his.'] },
       },
     ],
   },
@@ -527,9 +598,22 @@ export const MORE: More[] = [
       coil: { offers: [`${TOMB}.steps`], text: [{ says: ['The pythons lift their heads as you come, from the largest to the smallest, and lay them down again from the smallest to the largest. In Willowmere one would have said: “Oh, it is only you.”'], when: [{ did: `${TOMB}.steps` }, { depth: `${TOMB}.five`, of: 3 }] }] },
       rooms: { works: [{ is: 'dwell', ground: `${TOMB}.five`, when: [{ did: `${TOMB}.rooms` }] }] },
     },
-    newThings: [{
+    newThings: [
+      { id: 'waits', by: 'coil', name: 'A boat with no oars', use: 'Get in', hidden: { until: [{ chose: `${BOAT}.fourth`, as: 'bow' }], hint: 'On the south side of the islet something has lain on the grass. It was too narrow for a serpent, and too straight.' }, works: [{ is: 'ride', line: `${TOMB}.waits` }], text: [
+        { says: ['A python has laid her chin on the gunwale. The sleeper has one arm out of the blanket, and round it. Neither of them seems to mind.'] },
+      ] },
+    {
       id: 'skin', by: 'coil', name: 'A cast skin on the stairs', use: 'Look at it', hidden: { until: [{ knows: 'venomJungle:templeOfTheKindSerpent.serpents' }], hint: 'A skin as long as a boat, as thin as paper. You feel that it would mean more to somebody who had been told about serpents.' }, text: [
         { says: ['They told you about this at the temple. A serpent does not cast its skin because it has grown tired of it, but because it has grown. This one lies with its head towards the door. She did not leave it behind. She laid it out.', 'So these stairs are not guarded. They are a doorstep, and somebody has put down a mat.'] },
+      ],
+    }],
+    rides: [{
+      id: `${TOMB}.waits`, place: TOMB, name: 'The boat with no oars', by: 'boat', fare: 0, hours: [22, 6],
+      says: 'You sit down. Something large goes along under the boat, from the bow to the stern, and lifts it by the thickness of a finger, and puts it down again.',
+      stops: [{ place: BOAT, name: 'The pressed grass' }],
+      talk: [
+        'She swims with you as far as the last bend. There she stays lying on the water, with her head up, like somebody on a landing stage.',
+        '“No, stay,” says the sleeper, to somebody. “There is room.”',
       ],
     }],
     grounds: [{
@@ -546,7 +630,7 @@ export const MORE: More[] = [
       id: `${TOMB}.steps`, title: 'In the order of their size', land: L, when: { realm: 2, done: [`${TOMB}.rooms`] },
       asks: ['The pythons have lain down on the stairs, seven of them, and there is one step between each. They do not hiss. They would like to know how you mean to do it. In the Eelgrass houses they say that one must never step over a serpent, since it is rude, nor on it, since it is short.'],
       parts: [
-        { is: 'marks', inOrder: true, marks: [at('largest', 'You greet the largest first, and stand there until she has finished looking. It takes as long as it takes to boil an egg.'), { id: 'middlePy', after: 20, says: 'She moves by the width of a foot. It is exactly the width of your foot.' }, { id: 'smallest', after: 20, says: 'The smallest lies across the last step, wound up tight, to look like more. You bow to her lowest of all.' }], spoilt: { hurried: 'You went on before she had done looking at you. All seven have moved together, very slightly, and now there is no stair. Go up, and begin again with the largest.', stepped: 'You stepped over one of them. Nobody does anything to you. It is only that they all look somewhere else, and you feel that at some time or other you must have been badly brought up.' } },
+        { is: 'marks', inOrder: true, marks: [at('largest', 'You greet the largest first, and stand there until she has finished looking. An egg would be done by then.'), { id: 'middlePy', after: 20, says: 'She moves by the width of a foot. It is exactly the width of your foot.' }, { id: 'smallest', after: 20, says: 'The smallest lies across the last step, wound up tight, to look like more. You bow to her lowest of all.' }], spoilt: { hurried: 'You went on before she had done looking at you. All seven have moved together, very slightly, and now there is no stair. Go up, and begin again with the largest.', stepped: 'You stepped over one of them. Nobody does anything to you. It is only that they all look somewhere else, and you feel that at some time or other you must have been badly brought up.' } },
         { is: 'solve', says: 'At the bottom all seven have laid their heads in a row on the last step, and wait. There is something that one says here. The mason has cut it in the wall, but the pieces have fallen out of it.', right: ['may', 'or', 'not'], wrong: 'Seven heads sink by the width of a finger. That was something that people say to serpents. It was not something that people say to somebody.', turns: [
           { id: 'let', label: '“Let me through”' }, { id: 'may', label: '“May I come in”' }, { id: 'must', label: '“I must”' }, { id: 'or', label: '“or would you”' }, { id: 'not', label: '“rather not?”' },
         ] },
@@ -730,9 +814,22 @@ export const MORE: More[] = [
       eye: { works: [{ is: 'water', label: 'Fill your cup from the edge' }, { is: 'judge', eye: `${EYE}.sky` }] },
       stones: { offers: [`${EYE}.ninth`], works: [{ is: 'dwell', ground: `${EYE}.still`, when: [{ did: `${EYE}.sky` }] }] },
     },
-    newThings: [{
+    newThings: [
+      { id: 'waits', by: 'islet', name: 'A boat with no oars', use: 'Get in', hidden: { until: [{ did: `${BOAT}.second` }], hint: 'The reeds at the edge of the islet are pressed flat, as if something long lay here sometimes.' }, works: [{ is: 'ride', line: `${EYE}.waits` }], text: [
+        { says: ['It has come up without a sound on the side where there are no frogs. The sleeper has his hat on the other way round. That may be how he travels west.'] },
+      ] },
+    {
       id: 'under', by: 'stones', name: 'Something on the bottom', use: 'Look for as long as you can', hidden: { until: [{ depth: `${EYE}.still`, of: 3 }], hint: 'The water is clear to the bottom. You have the feeling that you are not.' }, text: [
         { says: ['There is a tenth stone down there. It is worn in the middle, like the others. Someone is not sitting on it.', 'You have looked at it from every side, and there is no better way to put it.'] },
+      ],
+    }],
+    rides: [{
+      id: `${EYE}.waits`, place: EYE, name: 'The boat with no oars', by: 'boat', fare: 0, hours: [22, 6],
+      says: 'It has waited. It lies a hand’s breadth from the islet, and there is still a dent on your side of the blanket.',
+      stops: [{ place: BOAT, name: 'The pressed grass' }],
+      talk: [
+        'The clear water stays behind, and for a while you still see a star in the wake, and there is none above it.',
+        '“Cold feet,” says the sleeper, with great certainty. He is right.',
       ],
     }],
     grounds: [{
@@ -822,7 +919,7 @@ export const MORE: More[] = [
     id: STAKES,
     people: {
       huang: {
-        offers: [`${STAKES}.count`, `${STAKES}.across`],
+        offers: [`${STAKES}.move`, `${STAKES}.across`],
         works: [{ is: 'gift', likes: ['wine_plum_season', 'smoked_perch', 'steamed_spirit_rice'], says: '“Tock,” says Huang the Stake, when he has bitten into it. It is the highest praise that he has.' }],
         lines: [
           { says: 'You came first. I had to cut a new piece of chalk. I have written your name as small as the others, so that there is room for whoever beats you.', when: [{ won: `${STAKES}.day` }] },
@@ -845,22 +942,21 @@ export const MORE: More[] = [
       ],
     }],
     newThings: [{
-      id: 'board', by: 'hut', name: 'The chalk board', use: 'Look for your name', offers: [`${STAKES}.cup`], works: [{ is: 'records', courses: [`${STAKES}.count`, `${STAKES}.across`, `${STAKES}.cup`] }, { is: 'contest', contest: `${STAKES}.day` }], text: [
-        { says: ['One column is for how far, one is for how fast, and one is for how full. In the last there is only one entry, and it reads: “Empty. But dry.”'] },
+      id: 'board', by: 'hut', name: 'The chalk board', use: 'Look for your name', offers: [`${STAKES}.cup`], works: [{ is: 'records', courses: [`${STAKES}.across`, `${STAKES}.cup`] }, { is: 'contest', contest: `${STAKES}.day` }], text: [
+        { says: ['One column is for how fast, and one is for how full. In the second there is only one entry, and it reads: “Empty. But dry.” Along the bottom somebody has written: “Who moves the stakes?” and four different hands have written: “Him.”'] },
         { says: ['Your name stands at the head of a column. Underneath, four small hands have written: “for now”.'], when: [{ course: `${STAKES}.across`, tier: 3 }] },
         { says: ['Today it has been wiped clean, down to the names at the top. On the edge stands a pot of chalk, and round it a crowd of people who are not going to run, and are explaining how it is done.'], when: [{ event: 'stakeRace' }] },
       ],
     }],
     tasks: [
       {
-        id: `${STAKES}.count`, title: 'How far did you get?', land: L, again: true, when: { done: [`${STAKES}.slow`] },
-        course: { by: 'marks', tiers: [{ name: 'Further than the chicken', marks: 3 }, { name: 'Past the rotten ones', marks: 5 }, { name: 'All the way over', marks: 7 }] },
-        asks: ['“There is no shame in it,” says Huang the Stake. “Everybody falls in. The only question is where. We write that down. A good one says tock, a rotten one says tuck, and I have moved six of them since yesterday. Go on. I shall be listening.”'],
-        parts: [{ is: 'marks', inOrder: true, marks: [
-          at('stake1', 'Tock.'), at('stake20', 'Tock. You have found a sort of rhythm. That is where the chicken went in.'), at('stake40', 'Tock. From here on nobody has cut the tops flat.'), at('stake65', 'Tuck. You stand on one leg and wait politely, until there is another one that says tock.'), at('stake90', 'Tock. On the bank four children have stopped shouting. You take it as respect. They have their mouths full of bun.'), at('stake120', 'They are as thin as a wrist here, and they give. One has to be gone already.'), at('far', 'Grass. You go on lifting your feet much too high for some time.'),
-        ], spoilt: { wet: 'You went in. It is warm, and up to your chest, and an eel says something to your knee. “Further than yesterday?” calls Huang the Stake. He knows exactly how far it was.' } }],
-        end: '“All of them,” says Huang the Stake, and writes it down, and blows on the chalk. “Now you have nothing left but to do it nicely.”',
-        later: { asks: ['“I have moved six of them,” says Huang the Stake. “Different ones. I do it in the night. It keeps me young.”'], ends: ['“That one said tuck,” says Huang, “and you stood on it all the same.” You had thought that he had not heard it.', 'Dry. The children are disappointed, and share out their buns.'] },
+        id: `${STAKES}.move`, title: 'Six of them, before it gets light', land: L, again: true, pay: { itemId: 'mud_eel' }, when: { hours: [21, 4], done: [`${STAKES}.night`] },
+        asks: ['“They know it by heart,” says Old Huang, very quietly, though there is nobody within half a li. “Once they know it by heart it is only walking. So I pull out six of an evening, and put them in again a foot to the left. My back is seventy years old. Yours is not. Any six. Do not tell me which, I have to look surprised as well.”'],
+        parts: [{ is: 'marks', need: 6, holding: 'stake', marks: [
+          at('stake1', 'The first. That is mean. You do it all the same.'), at('stake20'), at('stake40', 'It comes out with a sound like a boot, and you both hold your breath. No lamp goes on.'), at('stake65'), at('stake90', 'You put it where the postman likes to change legs.'), at('stake120', 'It is as thin as a wrist, and it leans. You lean it the other way.'), at('stake150'), at('far', 'The last one before the grass, where everybody is already pleased with themselves.'),
+        ], spoilt: { wet: 'You had pulled out the one that you were standing on. Old Huang looks at the sky until you have come up again. “It is what I did, the first time,” he says. Get hold of the stake, and begin again.' } }],
+        end: 'In the morning Sprat stands at the edge with one foot in the air, and does not put it down. “It is different,” he says. Four heads turn to Old Huang. He is mending a net. He is as surprised as a man can be.',
+        later: { asks: ['“Six,” says Old Huang. “Not the ones from last time. Big Tooth has begun to draw a map.”'], ends: ['Big Tooth has found the first of them with his whole face. He is drawing it in.', 'There is an eel on a string for you, behind the hut. The note says: “From nobody, for nothing.”'] },
       },
       {
         id: `${STAKES}.across`, title: 'Against the sand', land: L, again: true, when: { hours: [7, 20], done: [`${STAKES}.fast`] },
@@ -906,7 +1002,7 @@ export const MORE: More[] = [
         { name: 'Corporal Lu', strength: 41, says: 'He has come from the Dry Boot in his armour, to keep order, and somebody has told him that he would not dare.' },
         { name: 'Tadpole', strength: 66, says: 'He weighs nothing. The stakes do not notice that he has been there.' },
       ],
-      gives: { karma: 1 },
+      gives: { body: true },
       won: 'They lift you up, and it turns out that they do so in order to throw you in. All winners go in. It is where the chalk is mixed. Then Huang the Stake writes your name on the wall, wet, and small, and quite straight.',
       placed: 'You are dry, and out of breath, and somebody has pressed a bun into your hand. The postman wants to tell you about each single stake. You find that you want to hear it.',
       last: 'You are the last to come over, and they clap for you longer than for the first. It is a kind of joke, and then it is not one. Sprat takes you by the hand and shows you where the buns are.',
@@ -973,7 +1069,7 @@ export const MORE: More[] = [
       },
       {
         id: `${ROPE}.fare`, title: 'The midnight fare', land: L, when: { hours: [23, 4], done: [`${ROPE}.night`] },
-        asks: ['The bell on the far post has rung, once. Old Shen has got up, and has sat down again. It is his hands, he says. Would you? “You pull it over. You wait for as long as it takes to say good evening. Then you pull it back. You do not have to look round. It is not forbidden. It is only not usual.”'],
+        asks: ['The bell on the far post has rung, once. Old Shen has got up, and has sat down again. It is his hands, he says. Would you? “You pull it over. You say good evening, slowly. Then you pull it back. You do not have to look round. It is not forbidden. It is only not usual.”'],
         parts: [
           { is: 'marks', inOrder: true, marks: [at('pullOver', 'It comes easily. An empty raft wants to get there.'), { id: 'farPost', after: 15, says: 'There is nobody at the post. You say good evening. The raft dips, first at the front, and then once more. A little water comes over the edge, and runs off again.' }, at('middleRope', 'It is much heavier now. You put your back into it. The rope is wet behind your hands, and it is also wet in front of them.')], spoilt: { let: 'You let go of the rope. In the silence someone picks it up and pulls, twice, quite kindly, until you have taken it again. Begin again from this side.' } },
           { is: 'choose', says: 'The raft bumps against the step. Behind you there is a creak, as of somebody who has been sitting down and gets up.', options: [
@@ -1050,7 +1146,7 @@ export const MORE: More[] = [
         later: { asks: ['“It is a good evening for it,” says Hua Yuan. “That is to say, it is the only one that we have.”'], ends: ['There was frost on one wing and pollen on the other.', '“Did it say anything?” he asks. You say that it wanted to go further. “Yes,” he says. “They always do.”'] },
       },
       {
-        id: `${WIND}.mast`, title: 'What the flags mean', land: L, gives: { karma: 1 }, when: { hours: [15, 21], done: [`${WIND}.gust`] },
+        id: `${WIND}.mast`, title: 'What the flags mean', land: L, gives: { insight: 'wind' }, when: { hours: [15, 21], done: [`${WIND}.gust`] },
         asks: ['“I see it an hour before they do,” says Hua Yuan. “Then I shout. It is two miles.” He has four flags and a mast. The corporal at the Dry Boot has promised to look up here every evening, but he wants to know what he will be looking at, and he can only remember two things at a time.'],
         parts: [
           { is: 'solve', says: '“From the bottom to the top,” says Hua Yuan. “If one thing gets worse then it has to be worse on the mast as well. It should start with: go on as you are.”', right: ['yellow', 'blue', 'red', 'black'], wrong: 'Down on the road eleven people lie down in the ditch. After a while one of them gets up, and shakes his fist. Hua Yuan pulls it all down again.', turns: [{ id: 'red', label: 'Red: shut the shutters' }, { id: 'black', label: 'Black: lie down' }, { id: 'blue', label: 'Blue: bring in the washing' }, { id: 'yellow', label: 'Yellow: only weather' }] },
@@ -1163,6 +1259,9 @@ export const MORE: More[] = [
       ji: { offers: [`${COLD}.stone`] },
     },
     newThings: [
+      { id: 'waits', by: 'bench', name: 'A boat with no oars', use: 'Get in', hidden: { until: [{ chose: `${BOAT}.fourth`, as: 'stern' }], hint: 'Below the chapel there is a place by the water where the grass lies flat. Old Ji rakes it up in the morning, and in the evening it is flat.' }, works: [{ is: 'ride', line: `${COLD}.waits` }], text: [
+        { says: ['It has stopped where the path from the caves comes down to the water. It does not lie quite at the edge. It has kept a little way off, as one takes one’s hat off.'] },
+      ] },
       { id: 'threshold', by: 'bench', name: 'The step of the last cave', use: 'Sit down', works: [{ is: 'dwell', ground: `${COLD}.row`, when: [{ did: `${COLD}.contracts` }] }], text: [
         { says: ['Nine doors, and behind each of them is somebody who has work in the morning. It is not a sad row. It is cold, and swept, and it goes to bed early.'] },
       ], seat: 'The cold comes under the door, and lays itself over your feet like a cat. Somewhere in the row somebody is being told good night.' },
@@ -1171,6 +1270,15 @@ export const MORE: More[] = [
       ] },
     ],
     changed: [{ id: 'freshFlowers', by: 'graves', when: [{ did: `${COLD}.stone` }] }],
+    rides: [{
+      id: `${COLD}.waits`, place: COLD, name: 'The boat with no oars', by: 'boat', fare: 0, hours: [22, 6],
+      says: 'You sit down as quietly as you can. The boat sets off as quietly as it can. The nine lights go by, and none of them is put out.',
+      stops: [{ place: BOAT, name: 'The pressed grass' }],
+      talk: [
+        'The sleeper has moved right over to the side. There would be room for nine.',
+        'For the length of the row he does not snore.',
+      ],
+    }],
     grounds: [{
       id: `${COLD}.row`, place: COLD, name: 'The step of the last cave', dao: 'death', kind: 'soul', says: 'They signed for it themselves, while they were alive: seven years, for the rent, or for a daughter’s schooling, and then a stone with a name. It is quite legal. You sit on the step and try to find out what it is about it that you do not like, and whether it is what you thought.',
       depths: [
@@ -1221,12 +1329,25 @@ export const MORE: More[] = [
     things: { shore: { works: [{ is: 'judge', eye: `${OTHER}.windows` }], text: [
       { says: ['By now you know it as one knows the street where one grew up: the cooper’s stairs, the three chimneys, the line with the green dress. And there is always one thing that is not as it should be. You have stopped being afraid of it. You are a little afraid of the evening on which you do not find it.'], when: [{ eye: `${OTHER}.windows`, of: 2 }] },
     ] } },
-    newThings: [{
+    newThings: [
+      { id: 'waits', by: 'bench', name: 'A boat with no oars', use: 'Get in', hidden: { until: [{ did: `${BOAT}.third` }], hint: 'Between the bench and the water the grass lies flat. Wei says that it is from sitting. Nobody sits there.' }, works: [{ is: 'ride', line: `${OTHER}.waits` }], text: [
+        { says: ['It lies with its bow on this bank and its stern in the lights of the other. In the stern the blanket has been folded over as well, for somebody.'] },
+      ] },
+    {
       id: 'you', by: 'shore', name: 'Somebody on the other shore', use: 'Look for a long time', offers: [`${OTHER}.wave`], hidden: { until: [{ eye: `${OTHER}.windows`, of: 2 }, { sense: 135 }], hint: 'You think that there is somebody standing over there. If you look straight at it, it is a post.' }, text: [
         { says: ['Opposite Wei stands somebody. Opposite Huilan stands somebody. Opposite you, a little further to the left than it ought to be, stands somebody as well, with a hand held over their eyes, as one does when one is looking for something on the far side.'] },
         { says: ['There is nobody there tonight. On the stone, where they always stood, burns a small lamp. It is not one of yours, and it is not one of Wei’s.'], when: [{ chose: `${OTHER}.wave`, as: 'lamp' }] },
       ] },
     ],
+    rides: [{
+      id: `${OTHER}.waits`, place: OTHER, name: 'The boat with no oars', by: 'boat', fare: 0, hours: [22, 6],
+      says: 'You sit down. The bow looks over once more at the other shore, as one does before one shuts a door, and turns round.',
+      stops: [{ place: BOAT, name: 'The pressed grass' }],
+      talk: [
+        'Behind you somebody shuts a shutter. You had not heard it open.',
+        '“Tell her that I am on my way,” says the sleeper. You ask whom. He smiles, and is asleep. He was the whole time.',
+      ],
+    }],
     eyes: [{
       id: `${OTHER}.windows`, place: OTHER, name: 'What is different over there?', says: 'Huilan has brought a drawing of the real one, and holds it up beside the other, at arm’s length. It is the same town. “Look properly,” she says. “It is always only one thing.”',
       answers: [{ id: 'same', label: 'No. That is just as it is in Lampwick' }, { id: 'turned', label: 'It is the wrong way round, as in water' }, { id: 'gone', label: 'That is not in Lampwick any more' }, { id: 'never', label: 'That was never in Lampwick' }],

@@ -100,7 +100,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'Seven umbrellas, all open, because it is the only way to see the pattern. One has to go round them.', seasons: ['spring', 'summer'] },
         { says: 'They have brought the hand warmers down from the loft. There is still last winter’s ash in one of them.', seasons: ['autumn', 'winter'] },
       ] },
-      { id: 'backroom', name: 'The back room', use: 'Look in', does: [{ is: 'use', work: { is: 'supply', house: 'house.threadBox' }, label: 'Bring what the sewing table wants', uses: ['cloth'] }, { is: 'use', work: { is: 'supply', house: 'house.kilnWood' }, label: 'Bring what the kiln wants', uses: ['pottery'] }, { is: 'use', work: { is: 'supply', house: 'house.packers' }, label: 'Bring what the next load wants', uses: ['shop', 'mixed'] }], says: [
+      { id: 'backroom', name: 'The back room', use: 'Look in', does: [{ is: 'use', work: { is: 'supply', house: 'house.threadBox' }, label: 'Bring what the sewing table wants', uses: ['cloth'] }, { is: 'use', work: { is: 'order', maker: 'house.backCloth' }, label: 'Ask what is sewn after closing', uses: ['cloth'], wants: { known: STRANGER, not: 'After closing it is shut. It is shut a little less for those whom the neighbours know.' } }, { is: 'use', work: { is: 'order', maker: 'house.backLamps' }, label: 'Ask for a light to go home by', uses: ['shop', 'mixed', 'pottery'], wants: { known: STRANGER, not: 'That is for people who stay talking until it is dark. You have hardly said good day here yet.' } }, { is: 'use', work: { is: 'supply', house: 'house.kilnWood' }, label: 'Bring what the kiln wants', uses: ['pottery'] }, { is: 'use', work: { is: 'supply', house: 'house.packers' }, label: 'Bring what the next load wants', uses: ['shop', 'mixed'] }], says: [
         { says: 'Boxes, a bed for the afternoon, and a broom that has been hidden from somebody.' },
         { says: 'It is the same goods as in front, only with string round them.' },
         { says: 'A mousetrap, with cheese in it, and beside it a mouse, washing.' },
@@ -122,7 +122,7 @@ export const ROOM_KINDS: RoomKind[] = [
           { is: 'use', work: { is: 'order', maker: 'house.candles' }, label: 'Have a lantern made', uses: ['stallLanterns'] },
           { is: 'use', work: { is: 'order', maker: 'house.pots' }, label: 'Have a pot made', uses: ['stallPottery'] },
           { is: 'use', work: { is: 'order', maker: 'house.charms' }, label: 'Have one written', uses: ['stallTalismans'] },
-          { is: 'merchant', label: 'Ask who else is on the road' },
+          { is: 'merchant', label: 'Ask who else is on the road' }, { is: 'use', work: { is: 'order', maker: 'house.backLamps' }, label: 'Ask what is under the table', uses: ['stall', 'market', 'stallLanterns', 'stallPottery'], wants: { known: STRANGER, not: 'Under the table are the seller’s own feet, he says, and the things for people who come every market day.' } },
           { is: 'books', shelf: 'travel', book: 'road', label: 'Ask how the roads are' },
         ], says: [
         { says: 'It all fits into two baskets and is unpacked every morning in the same order, down to the last radish.', hours: [5, 12] },
@@ -170,7 +170,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'A bucket of nails, sold by the handful. It says on the bucket whose hand.' },
         { says: 'Somebody has brought back a pair of tongs. It is being discussed.', hours: [8, 19] },
       ] },
-      { id: 'anvil', name: 'The anvil', use: 'Work at it', does: [{ is: 'bench', craft: 'forging', label: 'Work at the anvil' }, { is: 'books', shelf: 'crafts', book: 'ores', label: 'Ask where which ore lies' }, { is: 'use', work: { is: 'judge', eye: 'house.oreEye' }, label: 'Look into the sack' }, { is: 'books', shelf: 'crafts', book: 'forge', label: 'Ask how it is done' }, { is: 'use', work: { is: 'supply', house: 'house.oreBin' }, label: 'Fill the bins' },
+      { id: 'anvil', name: 'The anvil', use: 'Work at it', does: [{ is: 'bench', craft: 'forging', label: 'Work at the anvil' }, { is: 'books', shelf: 'crafts', book: 'ores', label: 'Ask where which ore lies' }, { is: 'use', work: { is: 'judge', eye: 'house.oreEye' }, label: 'Look into the sack' }, { is: 'use', work: { is: 'dwell', ground: 'house.smithLesson' }, label: 'Stand beside the smith and learn', wants: { known: STRANGER, not: 'The smith looks at you, and at the two hollows in the floor beside him. “Whose are you?” he says. He would like to hear it from the neighbours.' } }, { is: 'books', shelf: 'crafts', book: 'forge', label: 'Ask how it is done' }, { is: 'use', work: { is: 'supply', house: 'house.oreBin' }, label: 'Fill the bins' },
           { is: 'work', label: 'Work the bellows', says: 'The boy has a stitch, and somebody has to give the fire its air. The smith holds up a hand, and does not say how much he wants.', wrong: 'The fire goes the wrong colour, and so does the smith. “Again,” he says.', end: 'The iron comes out yellow as butter. He does not say thank you, but he moves over a little at the trough, so that there is room for you to wash.', among: [
             { id: 'long', label: 'Long and slow', tell: 'There is a thick piece in the fire, and it has only just gone in.' },
             { id: 'short', label: 'Short and quick', tell: 'It is a thin piece, a blade perhaps, and he has the hammer in his hand already.' },
@@ -182,7 +182,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'A bun is lying on it to keep warm. It has a hammer mark in it.' },
         { says: 'It is still warm. A cup of water stands beside it, and the cup is warm as well.', hours: [16, 22] },
       ] },
-      { id: 'bench', name: 'The workbench', use: 'Look at the work', does: [{ is: 'bench', craft: 'enchanting', label: 'Work at the bench' }, { is: 'use', work: { is: 'order', maker: 'house.blades' }, label: 'Have a weapon made', uses: ['smithy', 'forge'] }, { is: 'own', page: 'bag', label: 'Lay out what you have with you' }], says: [
+      { id: 'bench', name: 'The workbench', use: 'Look at the work', does: [{ is: 'bench', craft: 'enchanting', label: 'Work at the bench' }, { is: 'use', work: { is: 'order', maker: 'house.blades' }, label: 'Have a weapon made', uses: ['smithy', 'forge'] }, { is: 'use', work: { is: 'order', maker: 'house.backIron' }, label: 'Ask what does not hang on the wall', uses: ['smithy', 'forge'], wants: { known: TEA, not: '“It all hangs on the wall,” says the smith. He is sitting on a leather roll. That would be for people with whom the town drinks tea.' } }, { is: 'own', page: 'bag', label: 'Lay out what you have with you' }], says: [
         { says: 'Every tool has its own outline painted on the wall behind it. One outline is empty, and beside it stands a name, and a sum.' },
         { says: 'A half-made thing lies in the vice, with a slip tied to it: “Not like this.”' },
         { says: 'Forty small wooden pegs, all alike, and the knife, and a cup. Whoever is making them has gone to look out of the door.' },
@@ -200,7 +200,7 @@ export const ROOM_KINDS: RoomKind[] = [
   {
     id: 'inn', name: 'Inn',
     things: [
-      { id: 'counter', name: 'The innkeeper’s counter', use: 'Ask for a meal or a bed', does: [{ is: 'restaurant' }, { is: 'bed' }, { is: 'use', work: { is: 'rooms', inn: 'house.innRooms' }, lands: INLAND }, { is: 'use', work: { is: 'rooms', inn: 'house.innCold' }, lands: COLD }, { is: 'use', work: { is: 'rooms', inn: 'house.innWater' }, lands: SHORE }, { is: 'use', work: { is: 'rooms', inn: 'house.innSand' }, lands: SAND }], says: [
+      { id: 'counter', name: 'The innkeeper’s counter', use: 'Ask for a meal or a bed', does: [{ is: 'restaurant' }, { is: 'bed' }, { is: 'use', work: { is: 'order', maker: 'house.backKitchen' }, label: 'Ask what the cook eats', wants: { known: STRANGER, not: '“That is not for guests,” says the innkeeper. A guest is somebody whom the neighbours do not greet yet.' } }, { is: 'use', work: { is: 'rooms', inn: 'house.innRooms' }, lands: INLAND }, { is: 'use', work: { is: 'rooms', inn: 'house.innCold' }, lands: COLD }, { is: 'use', work: { is: 'rooms', inn: 'house.innWater' }, lands: SHORE }, { is: 'use', work: { is: 'rooms', inn: 'house.innSand' }, lands: SAND }], says: [
         { says: 'A row of keys on a row of hooks. One hook has a paper flower on it instead. “The roof,” says the innkeeper.' },
         { says: 'The soup of the day is written on a slate. Somebody has added “again”.' },
         { says: 'A bell stands on the counter with a sign that asks you not to ring it. A child is standing in front of it, reading the sign for the fourth time.' },
@@ -261,7 +261,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'Somebody is playing the two-stringed fiddle, and somebody else is singing to a different tune. Both are being paid.', hours: [17, 24] },
         { says: 'The storyteller has stopped at the place where the door opens. He will go on tomorrow. Everybody knows who is behind the door, and everybody will come.', hours: [17, 24] },
       ] },
-      { id: 'counter', name: 'The tea master’s counter', use: 'Ask what there is', does: [{ is: 'teahouse', label: 'Ask what there is' }, { is: 'books', shelf: 'travel', book: 'rumours', label: 'Ask what the old maps say' }, { is: 'use', work: { is: 'order', maker: 'house.teaOrders' }, label: 'Have your own leaves brewed' }, { is: 'books', shelf: 'teaching', book: 'daos', label: 'Ask what the regulars argue about' }], says: [
+      { id: 'counter', name: 'The tea master’s counter', use: 'Ask what there is', does: [{ is: 'teahouse', label: 'Ask what there is' }, { is: 'bench', craft: 'cuisine', label: 'Go behind the counter and brew', wants: { known: STRANGER, not: 'Nobody goes behind the counter whom the regulars do not know. He would have to explain it to every one of them.' } }, { is: 'books', shelf: 'travel', book: 'rumours', label: 'Ask what the old maps say' }, { is: 'use', work: { is: 'order', maker: 'house.teaOrders' }, label: 'Have your own leaves brewed' }, { is: 'books', shelf: 'teaching', book: 'daos', label: 'Ask what the regulars argue about' }], says: [
         { says: 'A wall of tins, and he does not look at the labels. He holds one out to you to smell.' },
         { says: 'He pours the first water away. You look after it, and he does it again, more slowly.' },
         { says: 'The kettle is as black as a boot, and is older than he is. He has a new one. It is on the shelf.' },
@@ -283,7 +283,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: '“Lot nine: a box. Lot ten: the key to lot nine, sold separately.”' },
         { says: '“A vase, one of a pair. The other was in the last sale, and the buyer is asked to come forward.”' },
       ] },
-      { id: 'boxes', name: 'The viewing room', use: 'Walk round', does: [{ is: 'use', work: { is: 'judge', eye: 'house.lots' }, label: 'Look at a lot more closely' }, { is: 'use', work: { is: 'judge', eye: 'house.gemEye' }, label: 'Hold the jade to the light' }, { is: 'auction', opens: 'home', label: 'Ask what is in this sale' }], says: [
+      { id: 'boxes', name: 'The viewing room', use: 'Walk round', does: [{ is: 'use', work: { is: 'judge', eye: 'house.lots' }, label: 'Look at a lot more closely' }, { is: 'use', work: { is: 'judge', eye: 'house.gemEye' }, label: 'Hold the jade to the light' }, { is: 'use', work: { is: 'judge', eye: 'house.backDrawer' }, label: 'See what they have taken out of the sale', wants: { known: TEA, not: '“Nothing has been taken out,” says the porter, who is standing in front of it. They would only show that to somebody for whom the town would answer.' } }, { is: 'auction', opens: 'home', label: 'Ask what is in this sale' }], says: [
         { says: 'Each thing lies on its own piece of cloth, and has a number and a porter. You put your hands behind your back, and so does the porter.' },
         { says: 'A man has been standing in front of the smallest box since you came in. Three others have now come to stand beside him.' },
         { says: 'A woman lifts a bowl and looks at the under side of it. She puts it down quickly, and then goes and looks at something else, for quite long.' },
@@ -319,7 +319,7 @@ export const ROOM_KINDS: RoomKind[] = [
           { id: 'kitchen', label: 'In the kitchen', tell: 'There is a smell of roast goose, and it comes from rather high up.' },
           { id: 'smith', label: 'At the smith’s', tell: 'In the empty place on the rack hangs a slip with a sum on it, and a thumb print in soot.' },
         ] },
-        { is: 'books', shelf: 'crafts', book: 'forge', label: 'Ask the guard how they are made' },
+        { is: 'books', shelf: 'crafts', book: 'forge', label: 'Ask the guard how they are made' }, { is: 'use', work: { is: 'borrow', lender: 'house.officeRack' }, label: 'Ask what they would lend you', wants: { known: STRANGER, not: 'What hangs on the rack is the town’s. The guard lends from the lower hooks, but only to people whom the town knows.' } }, { is: 'use', work: { is: 'dwell', ground: 'house.nightRound' }, label: 'Go round with the watch', wants: { known: STRANGER, not: 'They would take you along, says the guard. But first the people on the round would have to know you, or else they will all get up.' } },
       ], says: [
         { says: 'Twelve spears, all of them polished. The guard follows your hands with his eyes.' },
         { says: 'A sign says how many there should be. You count, and there is one too many. You count again. The guard has begun to count as well.' },
@@ -342,7 +342,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'Each bench has the marks of its own craft: burns, cuts, ink. Under the third stands a bucket of sand.' },
         { says: 'A student is ruling lines. She is holding her breath, and so, after a moment, are you.', hours: [8, 18] },
       ] },
-      { id: 'exam', name: 'The examination table', use: 'Look at it', does: [{ is: 'union', label: 'Ask about the examination' }, { is: 'use', work: { is: 'judge', eye: 'house.practicePaper' }, label: 'Try a practice paper' }], says: [
+      { id: 'exam', name: 'The examination table', use: 'Look at it', does: [{ is: 'union', label: 'Ask about the examination' }, { is: 'use', work: { is: 'judge', eye: 'house.practicePaper' }, label: 'Try a practice paper' }, { is: 'use', work: { is: 'dwell', ground: 'house.hallLesson' }, label: 'Take a lesson with the old examiner', wants: { known: STRANGER, not: 'The clerk looks over at the stove. “He only takes those whom somebody sends,” he says. “And who would send you? Go and get to know a few people.”' } }], says: [
         { says: 'A bare table and a sandglass. On the underside somebody has scratched, very small: “It is nearly over.”' },
         { says: 'A young man is sitting at it with nothing in front of him. It is tomorrow, he says. He only wanted to see how the chair was.', hours: [8, 20] },
         { says: 'The sandglass has been laid on its side. Somebody must have gone out in the middle.' },

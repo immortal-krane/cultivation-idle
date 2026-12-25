@@ -119,22 +119,28 @@ export const DAYS: Record<string, MoreDay> = {
         ] },
         { is: 'marks', inOrder: true, says: 'Now you are in it. Keep her in it.', holding: 'oar', within: 75, marks: [at('post', 'Tou has stopped counting aloud. He is only breathing.'), at('turn', 'Round the buoy. The oars on one side are in the air, and somebody shouts “EAT!”, and nobody knows why it helps.'), at('line', 'You do not look to the side. It is quite quiet on the side.')], spoilt: { down: 'You have caught a crab, and it was a large one. Everybody sits in everybody’s lap. Once more from the start.' } },
       ],
-      end: 'It is a nose. One cannot tell whose nose. Cook Bing decides it by whom she serves first, and she takes her time, and then she sets down the bowl in front of Little Tou.',
+      end: 'Both boats touch the jetty, and it is one bump. Nobody can say whose. Cook Bing decides it by whom she serves first, and she takes her time, and then she sets down the bowl in front of Little Tou.',
     })],
     leaves: [{ id: 'noseBanner', model: 'bannerBlue', by: 'charts', when: [{ did: `${SCHOOL}.current` }] }],
   },
   pearlMorning: {
-    people: [{ id: 'pearlBuyer', by: 'quay', name: 'A buyer with a black cloth', who: 'She has come over from Deepmoor, and looks at things for a very long time.', look: 'scholar', hours: [8, 13], offers: [`${PEARLHAVEN}.cloth`], lines: [
-      { says: 'Do not hold it up against the sun. Anything looks well against the sun. Put it on the cloth, and be a little unkind to it.' },
+    people: [{ id: 'pearlBuyer', by: 'quay', name: 'A buyer from Deepmoor', who: 'She has nine pearls in her hand, and is counting them again.', look: 'scholar', hours: [8, 13], offers: [`${PEARLHAVEN}.cloth`], lines: [
+      { says: 'The grading I leave to Fu. He has the cloth, and the face for it. I only buy, and carry it home, and that is where it goes wrong.' },
       { says: 'I went home with only one last time. I have it here. I am not selling it. That is bad business, and I am very happy.', when: [{ met: 'pearlBuyer', days: 1 }] },
     ] }],
     tasks: [
-      task(`${PEARLHAVEN}.cloth`, 'How one looks at a pearl', [8, 13], {
-        asks: ['“There is an order to it,” says the buyer. “First the skin, for if that is bad you may stop there. Then the light in it. Then whether it rolls. And how big it is, that comes last. Whoever looks at the size first will always be poor.”'],
-        parts: [{ is: 'solve', right: ['skin', 'light', 'roll', 'size'], wrong: 'She takes it out of your hand, and gives it back. “Begin again,” she says. “It has not gone anywhere.”', turns: [
-          { id: 'size', label: 'Lay it on the ring for size' }, { id: 'roll', label: 'Let it roll' }, { id: 'skin', label: 'Go over the skin with your nail' }, { id: 'light', label: 'See how deep the light goes' },
-        ] }],
-        end: '“Good skin, a little sleepy, rolls to the left, small,” you say. “You have just described my husband,” says the buyer. She writes it down all the same.',
+      task(`${PEARLHAVEN}.cloth`, 'It has rolled off', [8, 13], {
+        asks: ['“Nobody move,” says the buyer. The whole quay stands still, just as it was, like geese in a frost. “There were ten. It is a round one, and that is the misfortune. The crooked ones stay where they are.” She looks at the planks. “It went that way. They all go that way. The quay slopes.”'],
+        parts: [
+          { is: 'marks', need: 3, says: 'Look where a round thing would go.', marks: [
+            at('rolledPlank', 'Between two planks something shines. It is a fish scale. It has been taken for a pearl before, and looks used to it.'),
+            at('rolledMat', 'Under the mat it is dry, and there are four buttons, and a child’s tooth. Those are from the last time.'),
+            at('rolledBucket', 'Behind the bucket sits a crab, and it has got hold of something. It is a cherry stone. It is not going to discuss it.'),
+            at('rolledRope', 'A coil of rope is a kind of nest. You put in your hand, and there is an egg in it, and somebody screams at you from the roof.'),
+          ] },
+          { is: 'marks', says: '“Then further down,” says the buyer. The planks slope towards the sun, and at the lowest point of the quay somebody is lying in it.', marks: [at('rolledCat', 'It is the cat. She is lying very still, and has an air of hatching something.')] },
+        ],
+        end: 'The cat gets up, because she had been meaning to. “Ten,” says the buyer, and the whole quay breathes out. She pays the cat, in fish. “That is the fourth time,” she says. “I believe that she waits for me.”',
       }),
     ],
     asks: [{ who: 'kids', id: 'oddShell', ask: 'What is the oddest thing you ever found?', says: 'A smaller one! And in that one there was a smaller one! And in that one there was a letter, and it was wet, and it said “no”.' }],
@@ -212,8 +218,8 @@ export const DAYS: Record<string, MoreDay> = {
       { says: 'I sell small fish to people who catch big ones. They laugh. And then they buy them, because a cat does not want a whole shark.' },
       { says: 'They have shown me their knot, and I have shown them mine. We have now got one between us that nobody can undo. It is holding my boat.', when: [{ met: 'eastBoat', days: 1 }] },
     ] }],
-    things: [{ id: 'nightCatch', by: 'pier', name: 'What the night brought in', use: 'Look it in the eye', offers: [`${TIDEWATCH}.fresh`], text: [
-      { says: ['It lies in four boxes. On other days it is something else. It is never what they went out for, says everybody, and they say it with some pride.'] },
+    things: [{ id: 'fourBoxes', by: 'pier', name: 'Four boxes, a little apart', use: 'Look them in the eye', offers: [`${TIDEWATCH}.fresh`], text: [
+      { says: ['They stand at the end of the long table, and the sellers stand behind them with folded arms. Three of the sellers look at you. The fourth looks at the sky, and says that it will stay fine.'] },
       { says: ['Next to the four boxes there is a fifth now, a small one, with a cushion in it and a saucer. In it sits the crab. There is a card: NOT FOR SALE. ASK HIM.'], when: [{ did: `${TIDEWATCH}.fresh` }] },
     ] }],
     tasks: [task(`${TIDEWATCH}.fresh`, 'Three from tonight, one from washing day', [4, 11], {

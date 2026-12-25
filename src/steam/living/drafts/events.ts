@@ -327,8 +327,8 @@ export const EVENTS: LivingEvent[] = [
   {
     id: 'classRace', place: `${I}:schoolOfNineSails`, name: 'Pupils against masters', on: { festival: 'dragonBoat' },
     says: [
-      { who: 'fan', hours: [9, 17], says: 'The masters row against the pupils. We win by knowing where the current is. We do not tell them. They have had a year to ask.' },
-      { who: 'tou', hours: [9, 17], says: 'We lost by a nose. Theirs has a longer nose. We are building a nose.' },
+      { who: 'fan', hours: [9, 17], says: 'First the small boats, once round the isle, and then the long ones. We win by knowing where the current is. We do not tell them. They have had a year to ask.' },
+      { who: 'tou', hours: [9, 17], says: 'In the long boats we lost by a nose, last year. Theirs has a longer nose. We have built one on.' },
       { who: 'bing', hours: [9, 17], says: 'Whoever is sick in my boat rows the next one too. Nobody has been sick since.' },
     ],
     put: [{ id: 'classFlagRed', model: 'bannerRed', by: 'deck' }, { id: 'classFlagGreen', model: 'bannerGreen', by: 'charts' }],

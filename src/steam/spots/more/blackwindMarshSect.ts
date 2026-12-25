@@ -91,7 +91,7 @@ export const MORE: More[] = [
       parts: [
         { is: 'marks', inOrder: true, within: 75, holding: 'shellLamp', marks: [at('step9', 'You take one breath, and it has to last. The water is as black as a shut eye.'), at('step15', 'There is a rail here. It is polished. A good many hands have gone down it.'), at('waterDoor', 'It opens inwards. You fall into a room, with a good deal of marsh.')], spoilt: { breath: 'You had too little breath, and had to turn round. The lamplighter hauls you out by the collar with his eyes shut. “Is there anyone?” he says. “Do not tell me.” Begin again at the ninth step.' } },
         { is: 'choose', says: 'In front of you sits Elder Zhao Yin, the terror of the Soul Tower, in his socks, with a novel and a plate of biscuits. For a moment nobody says anything. “I come down here,” he says at last, “because up there people knock.”', options: [
-          { id: 'quiet', label: 'Say that you were looking for the chimney', says: '“It draws,” says Zhao Yin slowly. He looks at you, over his spectacles, for as long as it takes to read a line. Then he moves the plate of biscuits by the width of a hand.' },
+          { id: 'quiet', label: 'Say that you were looking for the chimney', says: '“It draws,” says Zhao Yin slowly. He looks at you, over his spectacles, and reads you like a line that somebody has added. Then he moves the plate of biscuits by the width of a hand.' },
           { id: 'end', label: 'Ask whether the book ends well', says: '“I do not know,” says the elder. “I always stop before the last chapter, and go back. I have been doing so for eleven years.” You both look at the last chapter. It is quite thin.' },
           { id: 'lamp', label: 'Hang up a lamp outside for him', says: 'It is a red one, on the rail, under water, with its feet up. If it is burning, there is somebody in. Lamplighter Deng says good evening to it on his round, and it has gone out only once since, very briefly, as if it had nodded.' },
         ] },
@@ -105,7 +105,7 @@ export const MORE: More[] = [
     people: {
       jie: {
         offers: [`${PILES}.water`],
-        lines: [{ says: 'Fan Lu says that you cheated. I said, at carrying water? He said, yes, with your legs. I have never seen him so happy.', when: [{ course: `${PILES}.water`, tier: 2 }] }],
+        lines: [{ says: 'Fan Lu says that you cheated. I said, at carrying water? He said, yes, by stopping. He has not talked about anything else since. I have never seen him so happy.', when: [{ did: `${PILES}.water` }] }],
       },
       zhang: { offers: [`${PILES}.pills`], works: [{ is: 'supply', house: `${PILES}.kitchen` }], asks: [{ id: 'pay', ask: 'Ask how one pays off a bed', says: 'By contribution. One carries, one scrubs, one brings the kitchen what it lacks. I write it down on the one side, and on the other I write down the soap. I used to have to add up the soap twice. I have stopped doing that.', when: [{ did: `${PILES}.bill` }] }] },
     },
@@ -160,12 +160,17 @@ export const MORE: More[] = [
     }],
     tasks: [
       {
-        id: `${PILES}.water`, title: 'Four buckets, and Fan Lu', land: L, sub: 'Xiao Jie', again: true, pay: { stones: 4 }, when: { hours: [6, 22] },
-        course: { by: 'time', tiers: [{ name: 'Before it is cold', within: 90 }, { name: 'Before Fan Lu', within: 62 }, { name: 'Before Fan Lu has started', within: 44 }] },
+        id: `${PILES}.water`, title: 'Four buckets, and Fan Lu', land: L, sub: 'Xiao Jie', pay: { stones: 6 }, when: { hours: [6, 22] },
         asks: ['The washhouse wants hot water from the Crimson Pool, and whoever is there first with it gets the mark in the book. For two years that has been either Xiao Jie or Fan Lu. “I have a cough,” says Xiao Jie. He gives you the yoke. “It would be the first time that he had lost to somebody else. He would be furious. Please.”'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'yoke', marks: [at('poolTap'), at('redWalk', 'The boards are wet. From behind you comes a sound of feet, and of somebody who is trying not to breathe loudly.'), at('dyeRow', '“On the left!” shouts Fan Lu. It is a trick. There is no left here, there is only marsh.'), at('washhouse')], spoilt: { spilt: 'Half of it is on the boards. Fan Lu jumps over it, and over you, and laughs, and then he comes back and picks up your bucket. “Again,” he says. “That does not count.”' } }],
-        end: 'You put the yoke down. Behind you Fan Lu comes round the corner, scarlet, stops, and looks at the bucket and at you. “Who are you?” he says. It sounds almost like respect.',
-        later: { asks: ['“He has been practising,” says Xiao Jie. “At night. With empty buckets, so that nobody hears him. I heard him.”'], ends: ['“Best of a hundred,” says Fan Lu, holding on to the door.', 'Fan Lu has bought new shoes. He tells you that it has nothing to do with it.'] },
+        parts: [
+          { is: 'marks', inOrder: true, holding: 'yoke', marks: [at('poolTap'), at('redWalk', 'The boards are wet. From behind you comes a sound of feet, and of somebody who is trying not to breathe loudly.'), at('dyeRow', '“On the left!” shouts Fan Lu. It is a trick. There is no left here, there is only marsh. Then there is a crack.')], spoilt: { spilt: 'Half of it is on the boards. Fan Lu jumps over it, and over you, and laughs, and then he comes back and picks up your bucket. “Again,” he says. “That does not count.”' } },
+          { is: 'choose', says: 'He has one leg through the planks up to the hip. His four buckets are standing beside him, and not a drop has gone over. “Go on, then,” says Fan Lu. He looks straight ahead. “Do you want it in writing?”', options: [
+            { id: 'pull', label: 'Put the yoke down, and pull him out', says: 'He weighs hardly anything. You go the rest of the way side by side, and neither of you says that you are walking in step. At the door you both stop, in order to let the other one go first, and it takes quite a long time.' },
+            { id: 'both', label: 'Take his buckets as well', says: 'You go twice. You put his down first, and then your own. The laundress writes it in the book as it stood on the floor. “That is not possible,” says Fan Lu, when he gets there on one shoe, and reads it. He reads it four more times.' },
+            { id: 'win', label: 'Go past him. A race is a race', says: 'You are there first, and have the mark, and the water is hot. When you come back with a plank he is still sitting there. “Good,” he says. He means it. “Now the leg.” He tells people about it for weeks, and in his story it was a crocodile.' },
+          ] },
+        ],
+        end: '“Best of a hundred,” says Fan Lu. He is standing in the door of the washhouse, in one shoe, scarlet, and holding on to the post.',
       },
       {
         id: `${PILES}.pills`, title: 'Seven pills for sixty', land: L, sub: 'Clerk Qian Zhang', when: { hours: [8, 20], done: [`${PILES}.bill`] },
@@ -209,7 +214,7 @@ export const MORE: More[] = [
       ],
     }],
     tasks: [{
-      id: `${POOL}.second`, title: 'Somebody else’s', land: L, sub: 'Sister Yu Zhusha', when: { sect: 'bloodMoon', sectRank: 1, realm: 2, hours: [9, 20] }, givesBy: { ask: { body: true }, take: { body: true, karma: -2 }, not: { karma: 1 } },
+      id: `${POOL}.second`, title: 'Somebody else’s', land: L, sub: 'Sister Yu Zhusha', when: { sect: 'bloodMoon', sectRank: 1, realm: 2, hours: [9, 20] }, givesBy: { ask: { body: true }, take: { body: true, karma: -2 }, not: { insight: 'blood' } },
       asks: ['“This is the second lesson,” says Sister Yu Zhusha to the ceiling. “A drop that is not yours. I am going to say it slowly: if you take it, it will lie on your karma. If it is given to you, it will not. And if you leave it, you have passed too, and I like you best.” Behind the screen sits an old soldier with his sleeve rolled up. He does this for a bowl of soup.'],
       parts: [
         { is: 'marks', inOrder: true, holding: 'pin', marks: [at('screen', 'He is reading the bill of fare. “Take your time,” he says. “It is turnip.”'), at('sleeve', 'There are a great many small dots on his arm, in rows. Each of them is somebody who has passed.')], spoilt: { dropped: 'You have dropped the pin. Sister Yu Zhusha, who had heard it, has fainted as a precaution. Begin again at the screen.' } },
@@ -329,7 +334,7 @@ export const MORE: More[] = [
         later: { asks: ['“Good evening,” says Warder Ning Ande. You are not quite sure whether he means you. He holds out the cloth.'], ends: ['The one from the ship burnt up again. You had put your coat on, with the hood. Next time you will take it off.', '“They ask after you,” says the warder. “I mean that they get low at about this time.”'] },
       },
       {
-        id: `${TOWER}.forged`, title: 'The colour of milk', land: L, sub: 'Warder Ning Ande', when: { realm: 3, hours: [18, 23], done: [`${TOWER}.wicks`, `${GATE}.pass`] }, gives: { karma: 2 },
+        id: `${TOWER}.forged`, title: 'The colour of milk', land: L, sub: 'Warder Ning Ande', when: { realm: 3, hours: [18, 23], done: [`${TOWER}.wicks`, `${GATE}.pass`] }, gives: { karma: 1 },
         asks: ['“You have good hands, and you do not belong to anybody here,” says Warder Ning Ande. He has shut the door. “On the fourth shelf there is one that burns white. It flickers when I say good evening. I have been saying to myself for a year that it is the glass.” He puts the register down in front of you, and goes to stand by the window.'],
         parts: [
           { is: 'marks', marks: [at('white', 'It is the colour of milk. The label says: “QIAO LIU. Signed for ninety years.” You say good evening, and it cringes.'), at('line', 'In the register the name is written very firmly. On the line above it is as well, and on another page, and on another. It is four times the same hand.'), at('oldHand', 'An old wage list. There he signed with a fish in a circle. Qiao Liu could not write.')] },
@@ -414,34 +419,19 @@ export const MORE: More[] = [
   {
     id: INNER,
     people: { suo: {
-      offers: [`${INNER}.scripture`], works: [{ is: 'judge', eye: `${INNER}.locks` }],
-      lines: [{ says: 'You can read a door. That is not a small thing. Most people only read the sign on it. I am going to show you the one in the corner now. I would not show it to anybody who had asked me.', when: [{ eye: `${INNER}.locks`, of: 1 }] }],
+      offers: [`${INNER}.locks`, `${INNER}.scripture`],
+      lines: [{ says: 'You can read a door. That is not a small thing. Most people only read the sign on it. I am going to show you the one in the corner now. I would not show it to anybody who had asked me.', when: [{ did: `${INNER}.locks` }] }],
       asks: [{ id: 'who', ask: 'Ask who lives behind the doors', says: 'Six masters, two who sit in the cells and wish not to be spoken to, and one room that is always being aired. I do not give you any names. I give you the locks. Somebody who has a bell on a thread is afraid of something else than somebody who has flour on the floor. Look at them, and then tell me.' }],
     } },
     newThings: [
       { id: 'cell', by: 'doors', name: 'An empty cell in the inner court', use: 'Shut the door behind you', hidden: { until: ofMoon(2), hint: 'A plain door with no number. “Inner Disciples,” says a voice from the other side of the court, before you have even touched it.' }, works: [{ is: 'dwell', ground: `${INNER}.shut` }], text: [
         { says: ['Four walls, a mat, and a bolt on the inside. You have been given it for as long as you like. When you have pushed the bolt across you hear, all round the court, six people breathe out.'] },
       ], seat: 'The bolt is across. It is very quiet. It takes you some time to notice that you are still listening to the door.' },
-      { id: 'corner', by: 'doors', name: 'The door in the corner', use: 'Look at the lock', offers: [`${INNER}.fear`], hidden: { until: [{ eye: `${INNER}.locks`, of: 1 }, { did: `${INNER}.last` }], hint: 'There is a door in the corner of the court. You feel that there is something the matter with it, and could not say what.' }, text: [
+      { id: 'corner', by: 'doors', name: 'The door in the corner', use: 'Look at the lock', offers: [`${INNER}.fear`], hidden: { until: [{ did: `${INNER}.locks` }, { did: `${INNER}.last` }], hint: 'There is a door in the corner of the court. You feel that there is something the matter with it, and could not say what.' }, text: [
         { says: ['It has eleven locks, and all of them are on the outside.'] },
         { says: ['The locks are lying in a row on the sill, with their mouths open. Through the crack of the door comes a smell of toast.'], when: [{ did: `${INNER}.fear` }] },
       ] },
     ],
-    eyes: [{
-      id: `${INNER}.locks`, place: INNER, name: 'What is this door afraid of?', says: '“A lock does not tell you what is behind it,” says Suo Jiang. “It tells you what they think is in front of it. Well?” He holds the lamp a little higher, and looks politely at the ceiling.',
-      answers: [{ id: 'thief', label: 'Of thieves' }, { id: 'knife', label: 'Of being killed in their sleep' }, { id: 'visit', label: 'Of visitors' }, { id: 'self', label: 'Of whoever lives there' }, { id: 'none', label: 'Of nothing at all' }],
-      lots: [
-        { id: 'bars', right: 'thief', says: 'Three heavy locks and a bar as thick as an arm. But the hinges are on the outside, and one could lift them out with a spoon.', why: 'Show, for somebody with a sack. Whoever fears for their life begins with the hinges.' },
-        { id: 'shine', right: 'thief', says: 'All the locks are of brass, and polished, and on the largest there is a price.', why: 'It is there to be seen. They would like you to think of how much must be in there. It is spoons.' },
-        { id: 'flour', right: 'knife', says: 'Only two locks, but both quite new. Flour on the floor inside the threshold. The bed stands where the door cannot be seen from it, and the bed is not slept in.', why: 'Flour shows feet, and an empty bed takes the knife. She sleeps in the cupboard.' },
-        { id: 'seven', right: 'knife', says: 'Seven locks, each by a different smith, and one of them does not lock. It gives a click.', why: 'The click wakes somebody. The other six are only there to make the time pass while that somebody gets up.' },
-        { id: 'bell', right: 'visit', says: 'One small bolt. Inside a thread with a bell on it, a coat hanging ready, and a hat, and a window which opens on to the back.', why: 'He is not afraid of you. He wants to have gone out by the time that you come in.' },
-        { id: 'note', right: 'visit', says: 'A single lock, and a note on the door: “Am not in.” The ink is still wet.', why: 'Assassins do not read notes. That one is meant for his sister.' },
-        { id: 'inner', right: 'self', says: 'A good lock, and the key is in it, on the outside, on a red ribbon. From inside comes a voice which says: “Not before the morning, whatever I tell you.”', why: 'Bad dreams, and he walks. He asks for it every evening, and every morning he gets a cup of tea and his key.' },
-        { id: 'heather', right: 'none', says: 'There is no lock. In the hole where it was there is a bunch of dried heather, and it was changed not long ago.', why: 'You know that one. All the others lie awake because of it.' },
-      ],
-      ranks: ['somebody who looks at the hinges', 'a reader of doors', 'whom Suo Jiang asks about his own'],
-    }],
     grounds: [{
       id: `${INNER}.shut`, place: INNER, name: 'Behind one bolt', dao: 'soul', kind: 'pressure', says: 'Closed-door cultivation, they call it here, and it is the word “closed” that they like about it. You sit with your face to the door. Everybody does, at first.',
       depths: [
@@ -451,6 +441,23 @@ export const MORE: More[] = [
       ],
     }],
     tasks: [
+      {
+        id: `${INNER}.locks`, title: 'What is this door afraid of?', land: L, sub: 'Locksmith Suo Jiang', when: { hours: [18, 23], done: [`${INNER}.last`] },
+        asks: ['“A lock does not tell you what is behind it,” says Suo Jiang. “It tells you what they think is in front of it.” He goes round every evening and looks whether they all still hold. Tonight he has given you the lamp, and is walking behind you, and has nothing to say about the way.'],
+        parts: [
+          { is: 'marks', holding: 'lamp', marks: [
+            at('door1', 'Three heavy locks and a bar as thick as an arm, and hinges on the outside that one could lift out with a spoon. That is for thieves. Whoever fears for their life begins with the hinges.'),
+            at('door2', 'Only two locks, but both new, and flour on the floor behind the threshold. The bed is made. “She sleeps in the cupboard,” says Suo Jiang. “I did not tell you that. The flour did.”'),
+            at('door3', 'One small bolt, a coat hanging ready, and a window that opens on to the back. He is not afraid of you. He wants to have gone out by the time that you come in.'),
+            at('door4', 'A good lock, with the key in it, on the outside, on a red ribbon. “Not before the morning, whatever I tell you,” says a voice from inside. He walks in his sleep.'),
+          ] },
+          { is: 'choose', says: 'The fifth door has no lock at all, and it is his own. “Well?” says Suo Jiang. “And what is this one afraid of?”', options: [
+            { id: 'lock', label: 'Of having to ask somebody for a lock', says: 'He laughs, and then he stops. “Thirty years,” he says. “I could make myself one tonight. Then they would all ask me what I had heard.”' },
+            { id: 'nobody', label: 'Of nobody coming', says: 'He does not answer. He puts the kettle on. There are two cups on the shelf, and one of them still has the price on it.' },
+            { id: 'nothing', label: 'Of nothing at all', says: '“That is what I tell people,” says Suo Jiang. He pushes a chair out for you with his foot. It is standing so that one has the door in view from it. He takes the other one.' },
+          ] },
+        ],
+      },
       {
         id: `${INNER}.fear`, title: 'Locked from outside', land: L, sub: 'The door in the corner', when: { sect: 'bloodMoon', sectRank: 2, hours: [18, 23], done: [`${INNER}.last`] },
         asks: ['“Eleven locks,” says Suo Jiang, “and I put on every one of them myself. He asked me to. Master Leng Ye. He came home from a night on the river nine years ago, and said: whoever could do that ought not to be let out.” He lowers his voice. “I bring him his supper. He has not laid a hand on a fly. He opens the window for them.”'],
@@ -464,7 +471,7 @@ export const MORE: More[] = [
         ],
       },
       {
-        id: `${INNER}.scripture`, title: 'A book that asks to be put back', land: L, sub: 'Locksmith Suo Jiang', when: { sect: 'bloodMoon', sectRank: 2, realm: 3, hours: [9, 23], done: [`${INNER}.last`] }, givesBy: { back: { karma: 1 }, page: { karma: -1 }, burn: { karma: 2 } },
+        id: `${INNER}.scripture`, title: 'A book that asks to be put back', land: L, sub: 'Locksmith Suo Jiang', when: { sect: 'bloodMoon', sectRank: 2, realm: 3, hours: [9, 23], done: [`${INNER}.last`] }, givesBy: { back: { insight: 'soul' }, page: { karma: -1 } },
         asks: ['“The room that is always being aired,” says Suo Jiang, “is not empty. There is a book in it. The Art of the Eleventh Way. One is allowed to read it, if one is an Inner Disciple. Only that nobody has ever read it twice.” He scratches his ear. “The lock has come undone. By itself, and from inside. Would you put it back on for me?”'],
         parts: [
           { is: 'marks', inOrder: true, holding: 'padlock', marks: [at('aired', 'All of the windows are open. It smells of snow in here, and of someone who has just gone out.'), at('lectern', 'It lies open. You did not read it. You only saw a line of it: “It costs him nothing that he would notice.”')], spoilt: { read: 'You have read half a page, standing up. You notice it because your tea is cold, and you had not had any tea. You go out, and shut the door, and begin again.' } },
@@ -633,7 +640,7 @@ export const MORE: More[] = [
         later: { asks: ['One stroke, and then nothing, and then one. Watchman Lei is holding the lamp out to you before you have asked.'], ends: ['It was the same one as the last time. He says that he had gone back for the hat.', 'It was a calf. It has been given the blanket, and tea, and a name.'] },
       },
       {
-        id: `${REEDMOOR}.name`, title: 'The fourth name', land: L, sub: 'Guide Ma Luying', when: { hours: [6, 21], done: [`${REEDMOOR}.rope`] }, givesBy: { tell: { karma: 1 }, rub: { karma: 1 }, leave: { karma: 1 } },
+        id: `${REEDMOOR}.name`, title: 'The fourth name', land: L, sub: 'Guide Ma Luying', when: { hours: [6, 21], done: [`${REEDMOOR}.rope`] },
         asks: ['“Four names never come off that plank,” says Ma Luying. “Three of them I knew. The fourth is Hou Sanbao, and that was three years ago, and I was the one who looked for him. For nine days. I found his hat.” She turns the pole round in her hands. “And last night in Eelgrass I saw somebody who scratches his ear with the wrong hand.”'],
         parts: [
           { is: 'marks', marks: [at('plank', 'Hou Sanbao. It has been gone over with fresh ink three times. That is Ma Luying’s hand: she makes the same long tail to it on her own boat.'), at('grain', 'At the grain store in Eelgrass there is a man who carries sacks. When you say “Reedmoor” he puts his down, though it was already on the cart.'), at('steps', '“I had lost the boat,” he says. “It was not mine. I thought, I shall go back when I have the money for it. Then there was a mark on the plank. Every spring there was fresh ink on it. How does one come back from that?”')] },
@@ -656,7 +663,7 @@ export const MORE: More[] = [
         { id: 'aunt', ask: 'Ask who has a doorpost in her kitchen', says: 'Diandian’s aunt, she is from the drowned houses, she has a piece of one in her kitchen now, just the one post, it does not hold anything up and one keeps walking into it, and do you think that she will put it somewhere else? She measures her cat on it.', when: [{ chose: `${L}:threeChimneys.posts`, as: 'aunt' }] },
         { id: 'weave', ask: 'Ask who does the weaving here', says: 'All of us, in the winter, when it is too dark to see what we are doing, and it comes out better. Rushes want to be cut in the morning and laid out by noon, and then you wet them again. If you know cane then you know rush, it is the same thing with less of an opinion.' },
       ],
-      lines: [{ says: 'You cut them long, you laid them all the one way, and you left the ones with the nest in. I said to my husband, somebody has brought that child up. He said, that is not a child. I said, all the same.', when: [{ course: `${RUSH}.gather`, tier: 2 }] }],
+      lines: [{ says: 'You cut them long, you laid them all the one way, and you left the ones with the nest in. I said to my husband, somebody has brought that child up. He said, that is not a child. I said, all the same.', when: [{ did: `${RUSH}.gather` }] }],
     } },
     newThings: [
       { id: 'bed', by: 'rushes', name: 'The rush beds behind the village', use: 'Pull off your boots', works: [{ is: 'raw', raw: 'lakeReed', label: 'Cut an armful for yourself' }], text: [{ says: ['They stand as high as a house, and each family has its row, with a rag of its own colour on it. There is a row with no rag, for whoever is passing. It is the best one.'] }] },
@@ -675,11 +682,10 @@ export const MORE: More[] = [
     tasks: [
       {
         id: `${RUSH}.gather`, title: 'Long ones, by noon', land: L, sub: 'Rush Peeler Cai', again: true, pay: { itemId: 'lake_reed' }, when: { hours: [6, 13] },
-        course: { by: 'marks', tiers: [{ name: 'Enough for a wick', marks: 2 }, { name: 'Enough for a mat', marks: 4 }, { name: 'Enough for a winter', marks: 6 }] },
-        asks: ['“You go in barefoot and you feel with your toes, and where it is hard, that is the root, and you cut above it,” says Rush Peeler Cai. “And you carry what you have cut on your head. The further in, the longer they are. The further in, the deeper it is, too. I say it to everybody, and everybody goes on until it is up to their chin.”'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'rushBundle', marks: [at('row1', 'Up to the ankle. They are short here. The children have been at them.'), at('row2', 'Up to the knee. The bundle is still something that one carries. Later on it will be the other way round.'), at('row3', 'Up to the hip. A nest, with four eggs in it. You cut round it, as a barber does round an ear.'), at('row4', 'Up to the ribs. Out here they are as long as two men, and hiss when they are cut.'), at('row5', 'Up to the chest. An eel has a look at your toes, one after another.'), at('row6', 'Up to the chin. You have to look upwards. Over you there is nothing but green, and a small hole, and in it a swallow.')], spoilt: { sank: 'It was further down than you. The bundle swims, and you hold on to it, and so you both come back to the bank. “Up to the chin, I said,” says Rush Peeler Cai. “Whose chin was that?”', dropped: 'They have slid off, and are floating away from each other in all directions. What you had got until then the children fish out for you.' } }],
-        end: '“That is a winter,” says Rush Peeler Cai when she has walked round the heap. She does not say anything else for as long as it takes to draw a breath. In Rushlight they still talk about it.',
-        later: { asks: ['“They are standing well today,” says Rush Peeler Cai, “and the nest has hatched, so mind your toes, they are at the age when they bite.”'], ends: ['She lays aside the longest, for you, with a rag round it.', '“My husband went in up to his chin once,” she says. “He is not a tall man. We had quite a search.”'] },
+        asks: ['“You go in barefoot and you feel with your toes, and where it is hard, that is the root, and you cut above it,” says Rush Peeler Cai. “Four bundles, I do not mind from where, only not where somebody is living. You will hear them before you see them. One does not cut the wall off a house with children in it, does one?”'],
+        parts: [{ is: 'marks', need: 4, holding: 'rushBundle', marks: [at('row1', 'Up to the ankle. They are short here, but they burn well. The children have been at the best of them.'), at('row2', 'Up to the knee. The bundle is still something that one carries. Later on it will be the other way round.'), at('row3', 'Up to the hip. You part them first, and look, and then you cut.'), at('row4', 'Up to the ribs. Out here they are as long as two men, and hiss when they are cut.'), at('row5', 'Up to the chest. An eel has a look at your toes, one after another.'), at('row6', 'Up to the chin. Over you there is nothing but green, and a small hole, and in it a swallow.')], spoilt: { nest: 'There were four eggs in that one, and a bird as big as your thumb, who tells you what she thinks of you. You tie the stalks together again over her, and leave your bundle there as a wall. Begin again.', sank: 'It was further down than you. The bundle swims, and you hold on to it, and so you both come back to the bank. “Up to the chin, I said,” says Rush Peeler Cai. “Whose chin was that?”' } }],
+        end: '“All the one way,” says Rush Peeler Cai when she has walked round the heap. She does not say anything else for as long as it takes to draw a breath. In Rushlight they still talk about it.',
+        later: { asks: ['“They are standing well today,” says Rush Peeler Cai, “and the little ones have moved, so do not cut where you cut last time only because nobody was in then.”'], ends: ['She lays aside the longest, for you, with a rag round it.', '“My husband went in up to his chin once,” she says. “He is not a tall man. We had quite a search.”'] },
       },
       {
         id: `${RUSH}.mats`, title: 'Two mats for the mourners', land: L, sub: 'Rush Peeler Cai', when: { hours: [6, 22], done: [`${RUSH}.peel`] }, order: { wants: [{ itemId: 'furn_caneMat', qty: 2 }] },
