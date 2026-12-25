@@ -56,6 +56,7 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 48 | `herd-young` | living-world | `Herd.Life.cs`, `Herd.Young.cs`, `Herd.cs`, `HerdLifeTour.cs` | cleared, see below |
 | 49 | `one-who-learns` | prep-code | `Crowd.cs`, `LifeTour.cs` | cleared; stands on 8 |
 | 50 | `far-lantern` | prep-code | new `FarLantern.cs`; `WonderTour.cs` | cleared; stands on 47 |
+| 51 | `night-sky` | living-world | new `Heavens.cs`; `Sky.shader`, `WonderTour.cs`, `src/steam/engine.ts` and its test | cleared; stands on 47. **The engine's script has to be built anew with it** |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -68,6 +69,8 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 **1 to 45 together:** the same, 0 errors (25 December). With `far-lantern` and `one-who-learns` in it too: also 0 errors.
 
 **1 to 50 together:** the same, 0 errors (25 December); the three held stories still go on after them.
+
+**1 to 51 with `trades` on top:** 0 errors too (25 December). The change in `engine.ts` is not covered by that; its author ran its one test case.
 
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
@@ -125,9 +128,10 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **48:** the small one is not in `Herd.all`, so no blow finds it and it is worth nothing. The lines that make a beast come or run are asked first and are untouched. **What changes for a hunter:** a far weaker beast walks off at 1.2 m/s for 3.5 s, so up to 4 m further to go, once in 25 s.
 - **49:** the learner loses count only at the fourth cut of the form, so never stands for more than one beat; its check counts that. The old check of the sword class is untouched.
 - **50:** out of its hours it asks for the hour and no more. It asks the lists of trees along the whole line, but bare trunks and low bushes can still stand in the way: look at `wonder-far-*`. Nobody has shown beforehand that two of the three lands have a height that will do. Its light and one more figure are to be measured with `-nofarlantern`.
+- **51:** looks only. What kind of night it is, is settled once at dusk. With an old engine script there are falling stars but no great moon, and the check says so. The festival goes by the real calendar. To measure: the TIME line of `-savecheck wonders -only sky`.
 
 ## Gone back to the author
-Nothing at the moment.
+- **`trades`** (living-world): the smith at the anvil, keepers and their goods, guards who change places. One fault: in `Beat()` a comment ("measured on the clip") has swallowed the rest of its line, and with it the smith's turn and step to the anvil. It still compiles, and the check would still say PASS, for it only counts blows. The guards, the goods and the putting down of the hammer read right.
 
 ## Held for the owner
 **`watchers-book`** (prep-13-16): mended (`412f8e85`), goes on after 37. An earlier line of the tale comes back now. Its pages are new lore.
