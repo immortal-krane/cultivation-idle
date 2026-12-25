@@ -18,6 +18,22 @@ The owner paused the work at about 21:23 and let it go on at about 22:40, past 2
 3. Frame times (`c2/frames.sh`), 25 minutes, in quiet, after the coordinator's word.
 4. Pictures: seen by me so far on C1: stories, lighter, half of calm, 2 of 8 sheets of rooms. Then a sub-agent, records, and the push of C1, the doors and C2 together.
 
+**The mends are in (24 December, 23:29): twenty, one commit each, `407d7868` to `5d45cde7`, all cleared by cleanup-1-4 (`prep/REVIEW-C2B.md`). Do not apply them again.** Unity has them with 0 errors; the shared tests they touch pass (80). They come in one more pack, **C2b**; not packed or seen in the game yet. What follows is what they mend; "steps would go in" and "is asked to" below are done, except what `REVIEW-C2B.md` keeps back.
+- **Played on C2 itself** (`unity/Builds/World-c2`, kept): the doors check broke off half way, mended in the first commit; doors with townspeople 131 PASS, 1 FAIL to be repeated; map, four Qi Refining stories, animals and shelters without a fault.
+- **Where animals can drink:** the check tells one to try Willowmere, but no hunting ground there has water in reach. Use `-savecheck herdlife -land ghostlightFens` (or blackwindMarsh, leviathanCoast). Counted over all 32 grounds in `unity/out/overhaul/c2/water-probe.txt`: seven have water within 30 m.
+- **The one that needs the pack:** on a page of the doors a quick second press of A or Enter answers the next page unread, as each page puts the focus on its first button (`Folk.cs`, `Open`). It can give up a request, or choose the bloodline for the whole life. The doors' author is asked to write the mends as patches, with a double press in the doors check.
+- Three small ones and a risk beside it, same page (`prep/reviews/doors-unity.md`): the map's filters run off the screen at large text; a page closed just after a press opens again; Tab does not close "What is yours"; one error in any page stops cultivation for that visit.
+- **Animals:** a ground that wakes before its land is loaded can lose its drinking places until one goes 215 m off (`Herd.Life.cs`, `LookForWater`; one line, sketched in `prep/reviews/animals-and-lands.md`). In C2's animal checks a LOOK line about drinking is therefore read as a possible fault, not passed over.
+- Never start `-savecheck doors` without `-account`; `doors-check.py` gives its own.
+- The doors promise a "founder's trial" when an old sect submits, but Steam has no page for it (`src/steam/doorOwnSect.ts:907`, `:946`). Small mend: take the promise out of both lines and say on the arts page that inheritances are not here yet. A page for them is new work, for the owner to decide.
+- Leaving a sect tells less than the website of what it costs (`src/steam/doorSect.ts:127`, `leavePage`); the words are ready in the engine (`leavingCosts`).
+- Both found by reading, in `prep/reviews/doors-pages.md`; checked in the code by me, not seen in the game. No fault found there in saves, prices or double rewards.
+
+- **Movement**, seven small faults, found by reading (`prep/reviews/movement.md`, steps and sketched mends there) and checked in the code by me; none seen in the game, none tried. None holds back the push.
+  - Would go in, as each is a line or two that stands alone: 1, a controller turns the view by the frame rate (44 degrees a second at 20 frames, 132 at 60, 440 at 200; the one most worth mending); 2, the mount stays unseen after one gets off with the camera pressed close; 3, driven off while riding, the mount stays at the fight; 7, an error without the shared files.
+  - Would go in only with a look at what they touch: 4, stuck in water of 1.15 to 1.5 m on a flat bed after getting off (it changes where everybody may wade, so the moves check and the waters again); 5, E works while the picture is dark (`frozen` also holds during one's own swing); 6, F twice in shallow water (the moves check calls `Fly()` twice in the air).
+  - Play after the pack that carries them: the moves check and the gaits, and by hand the controller, which no check covers.
+
 **The pack:** made at 22:03, in `unity/Builds/World`. Succeeded, 4,361 MB in 40 minutes, 0 errors; 2,359 scenes, 3,164 joined meshes, torn: none. Made from `8e564762`. It has never been started.
 
 ## What went in (24 December, 19:50, before Unity was opened)
