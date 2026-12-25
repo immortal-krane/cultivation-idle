@@ -51,6 +51,10 @@ namespace AscendantDao.Game
         public float Wet { get; private set; }
         /// <summary>0 as it is, 1 nothing falls: only what is seen falling, the weather itself goes on.</summary>
         [NonSerialized] public float stilled;
+        /// <summary>A place may open the sky for a moment (the top of the Long Stair) or darken it (the old wood's anger): 0 as it is, 1 in full. Only what is seen and felt; the weather itself goes on.</summary>
+        [NonSerialized] public float opens, darkens;
+        public float SeenCloud { get { return Mathf.Max(Mathf.Lerp(Cloud, Mathf.Min(Cloud, 0.08f), Mathf.Clamp01(opens)), 0.95f * Mathf.Clamp01(darkens)); } }
+        public float FeltWind { get { return Mathf.Max(Wind * (1f - 0.6f * Mathf.Clamp01(opens)), 0.9f * Mathf.Clamp01(darkens)); } }
 
         /// <summary>What the engine last said it is, by the website's name; null before it has.</summary>
         public string Told { get { return told != null ? told["kind"].AsString() : null; } }
@@ -148,11 +152,11 @@ namespace AscendantDao.Game
         {
             float dt = Time.deltaTime; Ask(); Take(dt / Turn);
             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
-            if (light != null) { light.cloud = Cloud; light.mist = Mist; light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
+            if (light != null) { light.cloud = SeenCloud; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
             bool below = Underground.Now != null;
-            float falls = Falling * (1f - Mathf.Clamp01(stilled)); // a wonder may hold the fall back for a moment (Wonders.cs)
+            float falls = Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))); // a wonder may hold the fall back for a moment (Wonders.cs)
             var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) return;
             Survey(eye.transform.position);
             if (mesh == null) mesh = Build(Settings.Preset == 0 ? 24000 : 9000);

@@ -1,0 +1,55 @@
+// What was added to the Fens, the Battlefield, Cloudpiercer and the Wilds in the first building round, in the packaged game:
+//
+//   AscendantDao.exe -savecheck lastlands -account <dir> -out <dir> [-only clouds,lamps] [-shots]
+//
+// savecheck-lastlands.txt: PASS or FAIL a line, TIME for frames with and without a thing. Each thing has a part in a file of its own
+// (LastLandsTour.<Thing>.cs), so that one can be left out: a part that is not there is not asked for.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed partial class LastLandsTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; string dir; bool shots; float middle; readonly List<string> said = new List<string>();
+        sealed class Part { public string name; public Func<IEnumerator> run; }
+        readonly List<Part> parts = new List<Part>();
+
+        partial void Clouds(); partial void Summit(); partial void Lamps(); partial void Pool(); partial void Wood(); partial void Beasts(); partial void Book(); partial void Lantern(); partial void Flocks(); partial void Swords();
+        void Add(string name, Func<IEnumerator> run) { parts.Add(new Part { name = name, run = run }); }
+
+        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "lastlands-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => w.world == null || w.world.ReadyRound(at, 120f), 60f); yield return new WaitForSeconds(1.5f); }
+        /// <summary>A picture from a place of its own, east and north as the map says them, looking at another. Whoever plays stays where they are.</summary>
+        IEnumerator From(Vector3 eye, Vector3 to, string what)
+        {
+            if (!shots) yield break; var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f); yield return Shot(what); follow.enabled = true; yield return null;
+        }
+        static Vector3 EN(float east, float up, float north) { return new Vector3(-east, up, -north); }
+        IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
+        /// <summary>With, without, and with again: the machine's own drift shows in the third. The camera stays at `eye`, looking `to` the thing, for all three.</summary>
+        IEnumerator Cost(string what, Action<bool> without, Vector3 eye, Vector3 to)
+        {
+            var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f);
+            int sync = QualitySettings.vSyncCount, cap = Application.targetFrameRate; QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return new WaitForSeconds(1f);
+            yield return Frames(); float a = middle; without(true); yield return new WaitForSeconds(1.5f); yield return Frames(); float b = middle; without(false); yield return new WaitForSeconds(1.5f); yield return Frames();
+            said.Add("TIME " + what + ": middle frame " + a.ToString("0.00") + " ms with, " + b.ToString("0.00") + " ms without, " + middle.ToString("0.00") + " ms with again"); QualitySettings.vSyncCount = sync; Application.targetFrameRate = cap; follow.enabled = true; yield return null;
+        }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+            yield return Until(() => k.Living && !k.rig.Holding, 120f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false;
+            Clouds(); Summit(); Lamps(); Pool(); Wood(); Beasts(); Book(); Lantern(); Flocks(); Swords();
+            var only = Route.Arg("-only"); var wanted = only != null ? only.Split(',') : null; int ran = 0;
+            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+            if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
+            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+        }
+    }
+}

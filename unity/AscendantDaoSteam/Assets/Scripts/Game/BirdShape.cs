@@ -15,7 +15,7 @@ namespace AscendantDao.Game
         static int Add(Points p, Vector3 at, Vector3 folded, Vector3 up, int part, int colour) { p.at.Add(at); p.folded.Add(new Vector4(folded.x, folded.y, folded.z, colour)); p.up.Add(up); p.part.Add(part); return p.at.Count - 1; }
         static void Face(Points p, int a, int b, int c, int d) { p.tri.Add(a); p.tri.Add(b); p.tri.Add(c); p.tri.Add(a); p.tri.Add(c); p.tri.Add(d); }
 
-        static Points One()
+        static Points One(float span)
         {
             var p = new Points(); const int Sides = 8;
             // The body, ring by ring from the rump to the beak's tip: how far along, how high, how thick.
@@ -34,6 +34,7 @@ namespace AscendantDao.Game
                 // A wing: at the shoulder, at the bend and at the tip, the fore edge and the hind one.
                 Vector3[] open = { new Vector3(0.1f, 0.41f, 0.13f), new Vector3(0.1f, 0.41f, -0.12f), new Vector3(0.42f, 0.43f, 0.16f), new Vector3(0.42f, 0.42f, -0.14f), new Vector3(0.74f, 0.42f, -0.01f), new Vector3(0.7f, 0.42f, -0.12f) };
                 Vector3[] shut = { new Vector3(0.13f, 0.43f, 0.14f), new Vector3(0.135f, 0.3f, 0.07f), new Vector3(0.155f, 0.415f, -0.08f), new Vector3(0.15f, 0.28f, -0.1f), new Vector3(0.06f, 0.4f, -0.38f), new Vector3(0.07f, 0.355f, -0.36f) };
+                for (int i = 2; i < 6; i++) open[i].x = 0.1f + (open[i].x - 0.1f) * span;
                 int w = p.at.Count; for (int i = 0; i < 6; i++) Add(p, new Vector3(open[i].x * side, open[i].y, open[i].z), new Vector3(shut[i].x * side, shut[i].y, shut[i].z), Vector3.up, 1, 3);
                 Face(p, w, w + 1, w + 3, w + 2); Face(p, w + 2, w + 3, w + 5, w + 4);
                 for (int cross = 0; cross < 2; cross++)
@@ -45,10 +46,10 @@ namespace AscendantDao.Game
             return p;
         }
 
-        /// <summary>As many of them as can be awake, in one mesh: which one a point belongs to is in uv.x, its part in uv.y.</summary>
-        public static Mesh Many(int count)
+        /// <summary>As many of them as can be awake, in one mesh: which one a point belongs to is in uv.x, its part in uv.y. `span`: how long the wings are against a street bird's (Gulls.cs).</summary>
+        public static Mesh Many(int count, float span = 1f)
         {
-            var one = One(); int n = one.at.Count; var at = new List<Vector3>(n * count); var up = new List<Vector3>(n * count); var which = new List<Vector2>(n * count); var folded = new List<Vector4>(n * count); var tri = new List<int>(one.tri.Count * count);
+            var one = One(span); int n = one.at.Count; var at = new List<Vector3>(n * count); var up = new List<Vector3>(n * count); var which = new List<Vector2>(n * count); var folded = new List<Vector4>(n * count); var tri = new List<int>(one.tri.Count * count);
             for (int i = 0; i < count; i++)
             {
                 at.AddRange(one.at); up.AddRange(one.up); folded.AddRange(one.folded); foreach (float part in one.part) which.Add(new Vector2(i, part)); foreach (int t in one.tri) tri.Add(t + i * n);

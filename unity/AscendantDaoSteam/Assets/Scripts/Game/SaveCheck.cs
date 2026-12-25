@@ -242,6 +242,7 @@ namespace AscendantDao.Game
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
+            if (mode == "wonders") { yield return gameObject.AddComponent<WonderTour>().Run(k, file); yield break; }
             if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
@@ -255,6 +256,7 @@ namespace AscendantDao.Game
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+            if (mode == "lastlands") { yield return gameObject.AddComponent<LastLandsTour>().Run(k, file); yield break; }
             if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
             if (mode == "dao") { yield return Dao(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }

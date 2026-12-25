@@ -53,8 +53,8 @@ namespace AscendantDao.Game
                 thinner = Mathf.Max(w * flatOn, t * thicker * edgeOn) / both < Inked * point;
             }
             at *= Matrix4x4.Scale(flatIsX ? new Vector3(thicker, 1f, 1f) : new Vector3(1f, thicker, 1f));
-            Bare(thinner); if (!thinner) Lay(solid, at, middle);
-            Lay(after, at, middle);
+            Bare(thinner); if (!thinner) Lay(solid, at, middle, cam);
+            Lay(after, at, middle, cam);
         }
 
         /// <summary>Whether the sword's own steel, too, is drawn only after the ink, which then does not see it.</summary>
@@ -62,9 +62,9 @@ namespace AscendantDao.Game
 
         void OnDisable() { if (part != null && own != null) Bare(false); }
 
-        void Lay(Material paint, Matrix4x4 at, Vector3 middle)
+        void Lay(Material paint, Matrix4x4 at, Vector3 middle, Camera cam)
         {
-            var how = new RenderParams(paint) { layer = part.gameObject.layer, renderingLayerMask = part.renderingLayerMask, worldBounds = new Bounds(middle, Vector3.one * 6f), receiveShadows = part.receiveShadows, shadowCastingMode = ShadowCastingMode.Off, lightProbeUsage = part.lightProbeUsage, reflectionProbeUsage = part.reflectionProbeUsage };
+            var how = new RenderParams(paint) { camera = cam, layer = part.gameObject.layer, renderingLayerMask = part.renderingLayerMask, worldBounds = new Bounds(middle, Vector3.one * 6f), receiveShadows = part.receiveShadows, shadowCastingMode = ShadowCastingMode.Off, lightProbeUsage = part.lightProbeUsage, reflectionProbeUsage = part.reflectionProbeUsage };
             Graphics.RenderMesh(how, mesh, steel, at);
         }
 

@@ -2,6 +2,9 @@
 // sky and few over the dry lands, and they gather lower and thicker round high ground. Inside one the air whitens (DayLight.cs takes
 // `Inside`), a few wisps go by and what is heard is softer. One still sees some 250 m, or 430 m with the calm camera: never nothing.
 //
+// Where a land has a sea of cloud in its hollows (CloudSea.cs), banks of it climb and hang between the peaks that stand there, half way
+// up them: thickest about dawn and dusk and after rain, thinner at noon, never quite gone. -nobanks leaves those out.
+//
 // It starts itself; nothing is saved, nothing depends on it. The sky is a net of squares that moves with the wind, a cloud to a square at
 // the most, each made from its square's own number, so it is the same cloud wherever it is seen from. All are drawn in one draw
 // (Resources/SkyCloud.shader), far to near. -noclouds leaves them out.
@@ -15,7 +18,7 @@ namespace AscendantDao.Game
     {
         struct Puff { public Vector4 at, look; }
 
-        const float Net = 640f, WispBox = 90f; const int Kinds = 6, Full = 20, Light = 11, Wisps = 12, Room = 1400;
+        const float Net = 640f, WispBox = 90f; const int Kinds = 6, Full = 20, Light = 11, Wisps = 12, BankPuffs = 15, Room = 1400, MostBanks = 48;
         static readonly int PuffsId = Shader.PropertyToID("_Puffs"), StormyId = Shader.PropertyToID("_Stormy"), AboveId = Shader.PropertyToID("_FromAbove"), BelowId = Shader.PropertyToID("_FromBelow"), WindId = Shader.PropertyToID("_Breeze");
 
         /// <summary>How deep in one of them the eye is, 0 to 1, as the air is to show it.</summary>
@@ -23,11 +26,18 @@ namespace AscendantDao.Game
         /// <summary>For the checks: how many clouds, and puffs in all, the last picture had.</summary>
         public int Clouds { get; private set; }
         public int Puffs { get; private set; }
+        /// <summary>For the checks: how many banks hang between the peaks within reach, seen or not, and a way to have none.</summary>
+        public int Banks { get; private set; }
+        /// <summary>How far the banks have climbed out of the sea: 1 in full at dawn, at dusk and after rain, about half at noon.</summary>
+        public float Climbed { get { return climbed; } }
+        [NonSerialized] public bool noBanks;
+        readonly Vector3[] bankAt = new Vector3[MostBanks];
+        public Vector3 Bank(int i) { return bankAt[i]; }
         public static SkyClouds Here { get; private set; }
 
         readonly Vector4[,] made = new Vector4[Kinds, Full]; // a puff's place in its cloud (each way -1 to 1) and its width
         readonly Puff[] puffs = new Puff[Room]; readonly float[] far = new float[Room]; readonly Plane[] planes = new Plane[6];
-        GraphicsBuffer buffer; Material paint; Vector2 blown; float cover = -1f, stormy, deep, dry; int seen;
+        GraphicsBuffer buffer; Material paint; Vector2 blown; float cover = -1f, stormy, deep, dry, climbed = -1f, crept; int seen;
         AudioLowPassFilter dull; Rig rig; float look; int settled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -40,7 +50,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             var shader = Resources.Load<Shader>("SkyCloud"); if (shader == null || !shader.isSupported) { Debug.LogWarning("[SkyClouds] the shader cannot be used here"); enabled = false; return; }
-            paint = new Material(shader) { name = "Sky cloud" }; buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Room, 32);
+            noBanks = Route.Flag("-nobanks"); paint = new Material(shader) { name = "Sky cloud" }; buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Room, 32);
             var rnd = new System.Random(4177); Func<float> one = () => (float)rnd.NextDouble();
             for (int k = 0; k < Kinds; k++)
                 for (int i = 0; i < Full; i++)
@@ -68,7 +78,7 @@ namespace AscendantDao.Game
             // The sky as it is: more of them as it closes, few over sand and ash.
             var sky = Weather.Here; string land = TileStreamer.HereId; bool arid = land == "mirageSands" || land == "redDust" || land == "emberWastes";
             if (sky != null && sky.Settled != settled) { settled = sky.Settled; cover = -1f; } // another land's sky, all at once
-            float closed = sky != null ? sky.Cloud : 0.2f, want = Mathf.Lerp(0.3f, 0.85f, closed); bool first = cover < 0f; float slow = first ? 1f : dt / 20f;
+            float closed = sky != null ? sky.SeenCloud : 0.2f, want = Mathf.Lerp(0.3f, 0.85f, closed); bool first = cover < 0f; float slow = first ? 1f : dt / 20f;
             cover = Mathf.MoveTowards(first ? want : cover, want, slow); dry = Mathf.MoveTowards(dry, arid ? 1f : 0f, slow); stormy = Mathf.MoveTowards(stormy, Ease(0.55f, 1f, closed), slow);
             var wind = Shader.GetGlobalVector(WindId); var along = new Vector2(wind.x, wind.y); if (along.sqrMagnitude < 0.01f) along = new Vector2(0.8f, 0.6f);
             blown += along.normalized * (2.5f + 9f * wind.z) * dt;
@@ -76,6 +86,7 @@ namespace AscendantDao.Game
             var eye = cam.transform.position; GeometryUtility.CalculateFrustumPlanes(cam, planes); seen = 0; Clouds = 0; float most = 0f;
             int a0 = Mathf.FloorToInt((eye.x - reach - blown.x) / Net), a1 = Mathf.FloorToInt((eye.x + reach - blown.x) / Net), b0 = Mathf.FloorToInt((eye.z - reach - blown.y) / Net), b1 = Mathf.FloorToInt((eye.z + reach - blown.y) / Net);
             for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) One(world, eye, a, b, reach, each, ref most);
+            Climb(eye, reach, each, slow, dt, ref most);
             deep = Mathf.Lerp(deep, most, 1f - Mathf.Exp(-2.2f * dt));
             // In flight one goes into them; on foot, on a high road, they only thicken the air a little, and under a roof not at all.
             var w = rig != null ? rig.walker : null; float open = w == null ? 0f : w.Flying ? 1f : sky != null && sky.Sheltered(w.transform.position) ? 0f : 0.2f; Inside = deep * (calm ? 0.42f : 0.75f) * open; if (Inside < 0.004f) Inside = 0f;
@@ -99,12 +110,38 @@ namespace AscendantDao.Game
             float here = Ease(0f, 0.16f, chance - Own(a, b, 3)); if (here <= 0f) return; // it gathers and thins; it is never suddenly there
             float big = Mathf.Lerp(0.75f, 1.25f, Own(a, b, 4)) * Mathf.Lerp(0.7f, 1f, here), wide = 175f * big, tall = 62f * big;
             c.y = ground + Mathf.Lerp(Mathf.Lerp(215f, 330f, Own(a, b, 5)), 170f, peak * 0.7f);
-            float turn = Own(a, b, 6) * Mathf.PI * 2f, cos = Mathf.Cos(turn), sin = Mathf.Sin(turn), flat = Mathf.Lerp(0.62f, 0.95f, Own(a, b, 7)); // longer than it is broad
+            Heap(c, eye, gap, a, b, here, big, wide, tall, Own(a, b, 6) * Mathf.PI * 2f, Mathf.Lerp(0.62f, 0.95f, Own(a, b, 7)), 0.6f, reach, each, ref most); // longer than it is broad
+        }
 
+        /// <summary>The banks that have climbed out of a sea of cloud. Each goes slowly the length of its hollow and gathers again at the other end.</summary>
+        void Climb(Vector3 eye, float reach, int each, float slow, float dt, ref float most)
+        {
+            Banks = 0; var seas = CloudSea.Seas; if (noBanks || seas.Length == 0) return;
+            float hour = DayClock.Now != null ? DayClock.Now.hour : 12f, low = Mathf.Max(Ease(3f, 4.5f, hour) * Ease(9f, 6.5f, hour), Ease(16f, 18f, hour) * Ease(22f, 20f, hour)), wet = Weather.Here != null ? Weather.Here.Wet : 0f;
+            float want = Mathf.Lerp(0.55f, 1f, Mathf.Max(low, Mathf.Max(wet, stormy))); climbed = Mathf.MoveTowards(climbed < 0f ? want : climbed, want, slow); crept += 1.4f * dt;
+            for (int s = 0; s < seas.Length; s++)
+            {
+                var b = seas[s]; float longer = Mathf.Max(b.half.x, b.half.y), shorter = Mathf.Min(b.half.x, b.half.y); if (new Vector2(b.middle.x - eye.x, b.middle.y - eye.z).magnitude > reach + longer * 1.2f) continue;
+                bool wideX = b.half.x >= b.half.y; float a = b.turn * Mathf.Deg2Rad, cos = Mathf.Cos(a), sin = Mathf.Sin(a); int many = Mathf.Clamp(Mathf.RoundToInt(longer * shorter * Mathf.PI / 40000f), 3, 12);
+                for (int i = 0; i < many && Banks < MostBanks; i++)
+                {
+                    int id = 9000 + s; float t = Mathf.Repeat((i + 0.6f * Own(id, i, 1)) / many + crept / (2.24f * longer), 1f), here = climbed * Ease(0f, 0.14f, t) * Ease(1f, 0.86f, t); if (here <= 0.02f) continue;
+                    float x = (t * 2f - 1f) * 1.12f, y = (Own(id, i, 2) * 2f - 1f) * 0.95f * Mathf.Sqrt(1f - x * x / 1.3f), qx = (wideX ? x : y) * b.half.x, qy = (wideX ? y : x) * b.half.y;
+                    var c = new Vector3(b.middle.x + qx * cos - qy * sin, b.level + Mathf.Lerp(40f, 132f, Own(id, i, 3)), b.middle.y + qx * sin + qy * cos); float gap = new Vector2(c.x - eye.x, c.z - eye.z).magnitude; if (gap > reach) continue;
+                    float big = Mathf.Lerp(0.6f, 0.95f, Own(id, i, 4)); bankAt[Banks++] = c;
+                    Heap(c, eye, gap, id, i, here, big, 250f * big, 34f * big, a + (wideX ? 0f : Mathf.PI * 0.5f) + (Own(id, i, 6) - 0.5f) * 0.5f, 0.55f, 0.6f, reach, each == Full ? BankPuffs : Light, ref most);
+                }
+            }
+        }
+
+        /// <summary>One cloud: how deep in it the eye is, and its puffs, if any of it can be in the picture. `a` and `b` are the number it is made from.</summary>
+        void Heap(Vector3 c, Vector3 eye, float gap, int a, int b, float here, float big, float wide, float tall, float turn, float flat, float body, float reach, int each, ref float most)
+        {
+            float cos = Mathf.Cos(turn), sin = Mathf.Sin(turn);
             var d = eye - c; var q = new Vector3((d.x * cos + d.z * sin) / wide, d.y / (tall * 1.15f), (d.z * cos - d.x * sin) / (wide * flat));
             most = Mathf.Max(most, here * Ease(0f, 0.55f, 1.05f - q.magnitude));
             float round = wide * 1.5f; foreach (var pl in planes) if (pl.GetDistanceToPoint(c) < -round) return;
-            Clouds++; float thick = 0.6f * here * (1f - Ease(reach * 0.72f, reach, gap)); int kind = Mathf.Min(Kinds - 1, (int)(Own(a, b, 8) * Kinds));
+            Clouds++; float thick = body * here * (1f - Ease(reach * 0.72f, reach, gap)); int kind = Mathf.Min(Kinds - 1, (int)(Own(a, b, 8) * Kinds));
             for (int i = 0; i < each && seen < Room - Wisps; i++)
             {
                 var m = made[kind, each == Full ? i : i * Full / each]; float x = m.x * wide, z = m.z * wide * flat, size = m.w * 78f * big * (each == Full ? 1f : 1.2f);
@@ -137,6 +174,6 @@ namespace AscendantDao.Game
             dull.enabled = true; dull.cutoffFrequency = 22000f * Mathf.Pow(0.13f, by); // to about 2,900
         }
 
-        void Rest(float dt) { deep = 0f; Inside = 0f; seen = Puffs = Clouds = 0; if (dull != null) dull.enabled = false; }
+        void Rest(float dt) { deep = 0f; Inside = 0f; seen = Puffs = Clouds = Banks = 0; if (dull != null) dull.enabled = false; }
     }
 }

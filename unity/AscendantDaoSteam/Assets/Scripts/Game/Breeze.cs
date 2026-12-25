@@ -35,7 +35,7 @@ namespace AscendantDao.Game
 
         void Send()
         {
-            float dt = Application.isPlaying ? Time.deltaTime : 0f, wind = Weather.Here != null ? Weather.Here.Wind : 0f;
+            float dt = Application.isPlaying ? Time.deltaTime : 0f, wind = Weather.Here != null ? Weather.Here.FeltWind : 0f;
             strength = Mathf.Lerp(strength, Mathf.Lerp(least, full, wind), 1f - Mathf.Exp(-0.5f * dt)); travelled = Mathf.Repeat(travelled + (2.2f + 9f * strength) * dt, 20000f);
             float a = toward * Mathf.Deg2Rad; Shader.SetGlobalVector(WindId, new Vector4(Mathf.Sin(a), Mathf.Cos(a), strength, travelled));
             int n = 0; for (int i = 0; i < feet.Count && n < Most; i++) { var t = feet[i].at; if (t == null || !t.gameObject.activeInHierarchy) continue; var p = t.position; sent[n++] = new Vector4(p.x, p.y, p.z, feet[i].wide); }

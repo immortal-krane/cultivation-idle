@@ -16,6 +16,9 @@ namespace AscendantDao.Game
         public Texture2D map;
 
         static CloudSea now;
+        static readonly Basin[] None = new Basin[0];
+        /// <summary>The basins of the world that is open, for the banks that climb out of them (SkyClouds.cs).</summary>
+        public static Basin[] Seas { get { return now != null ? now.basins : None; } }
 
         void OnEnable() { now = this; if (map != null) Shader.SetGlobalTexture("_LandClouds", map); }
         void OnDisable() { if (now == this) { now = null; Shader.SetGlobalTexture("_LandClouds", Texture2D.blackTexture); } }
