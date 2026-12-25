@@ -274,7 +274,7 @@ export const MORE: More[] = [
         lot('crown', 'fake', 'It is a crown, all over barnacles. It is beautiful. The barnacles sit on the points, and between the points, and there is glue under two of them.', 'I have seen that crown four times. It is always his grandfather who found it. They are nice barnacles.'),
         lot('chain', 'use', 'Eleven links of iron, eaten thin, but the twelfth is as good as the day it was made, and has a mark on it.', 'Slagfoot, by the leek. That link will go into another chain. We throw away the rest, politely.'),
       ],
-      gives: [{ topic: `${WEIGH}.sea` }, { karma: 1 }],
+      gives: [{ topic: `${WEIGH}.sea` }],
     }],
     topics: [{ id: `${WEIGH}.sea`, place: WEIGH, name: 'How the sea ages a thing', says: 'It is worn on one side only. Whatever is old all round was made so on a table.' }],
     lenders: [{ id: `${WEIGH}.boxes`, place: WEIGH, who: 'tan', name: 'What Madam Tan lends', says: 'She does not lend the weights. Nobody has ever asked her a second time. But she has two or three things in the cupboard that are good for looking at something with, and she writes it down on a slip, and has you weigh the slip.', things: [

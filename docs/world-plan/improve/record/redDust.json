@@ -1,33 +1,909 @@
 [
-{"n":53,"id":"redDust:bittersweetVale","decision":"build","did":["Telling ten plants on a cloth apart with Yan (bittersweetVale.leaves)","Two beds on the ninth terrace, the second once one can sort a basket","Drying and drawing to order in the hall (drying)","The pharmacy wants goods week by week (pharmacy)","Healer Geng gets three of her four lost tastes back, and how is a topic that the Zhuo family can use (tastes)"],"how":["judge","grow","order","supply","topic","knows","changed"],"needsModel":["A white cloth with one plant on it (small, for the eye)"],"layout":["A spot for the two beds, by the old plum","Marks of bittersweetVale.tastes stand at three other places: vinegar at the Zhuo court, salt at the Last Cool Well, syrup at Mapleford"],"left":[],"approval":"words"},
-{"n":54,"id":"redDust:compassThatWillNotSettle","decision":"build","did":["Three readings of one needle, and the lines that cross in the middle (readings)","The topic of what pulls a compass aside","A ground of four depths on the floor (floor), dao of earth","The platform as a bench for formations"],"how":["topic","dwell","bench","knows","realm","sense"],"needsModel":["A hand compass whose needle trembles"],"layout":["Marks hare, ladder and well on the ring of stones"],"left":["The needle really turning in the hand is the client’s"],"approval":"words"},
-{"n":55,"id":"redDust:hollowReedCamp","decision":"build","did":["Who gets to say: three ways for the camp to go on, seen in the hall afterwards (council)","Finding who has been sent by the sect, again and again (asking)","What the cracked furnace costs, paid in ore and clay (furnace)","Friendship with Shu Ran opens the back of the boat","The rack as a bench for talismans","There already: smoke, the forged pass, three ways home for Xiao Jin"],"how":["choose","guess","give","gift","bond","bench","changed","hidden"],"needsModel":["A curtain of grey sashes"],"layout":["The hall needs an inside, or the stern a spot behind it"],"left":["Joining the camp or taking a side against the sect: no story of that kind was wanted"],"approval":"words"},
-{"n":56,"id":"redDust:lastCoolWell","decision":"build","did":["Three rooms and a guest book (inn); the room over the well house opens when the well is mended","What the ash road needs, week by week (road)","Measuring the well three times a day and finding why it sinks (arms)","Water for the stone cup","Digging the second well where the goats will not lie, for whoever knows the topic of Kunlun","The Long Caravan stops here"],"how":["rooms","supply","water","did","knows","stop","changed"],"needsModel":[],"layout":["Marks damp, crack and clear in the cool cellar","A place for the caravan’s tents behind the stable"],"left":[],"approval":"words"},
-{"n":57,"id":"redDust:twinRopes","decision":"build","did":["A smith on the east bank and a rope maker on the west, each with a trade (walk; bench for forging)","One pair of scales for two banks (scales)","The first wedding in thirty-eight years, once both earlier helps are done; the couple can be met afterwards (cups)","The freight raft down to Fordkeeper’s Rest (down)","Lamps, scales and a second seat on the rock appear with it","There already: ferries, freight, the old wedding rope, the bank one belongs to"],"how":["order","bench","ride","chose","seen","changed"],"needsModel":[],"layout":["Spots for the smithy on the east bank and the rope walk on the west","A spot for the common scales by the pulling post"],"left":["The place is still two banks of a few houses: more houses are layout, not words"],"approval":"words"},
-{"n":58,"id":"redDust:ironAbacusHall","decision":"build","did":["The one library of the land: five books on three floors, one torn, two chained (archive)","A ladder of five escorts (yard)","Three contracts that go to Frostpeak, the Mirage Sands and the Ember Wastes (kang, mirrors, booth)","Whose fault is this crate, again and again (disputes)","The Hall’s seal, lent for nine days, which opens the customs at the city and the book at Saltgate (seals)","The old merchants’ counting as a topic","The vault, to look at"],"how":["library","spar","borrow","show","guess","topic","studied","standing"],"needsModel":[],"layout":["A drill yard behind the stables","A spot for the vault grating by the scales"],"left":["Goods laid down safely for the player: a deposit is only told of, as there is no such system","Escort work with real wagons on the road"],"approval":"words"},
-{"n":59,"id":"redDust:zhuoFamilyVinegarCourt","decision":"build","did":["A jar of one’s own, from the grain to the wall it stands against; three walls, three vinegars, each wanted by another cook in another land (jar)","Its sound changes with the season","Aunt Yao takes gifts, and says more to a friend; the press for goods to order is gone, since the court is there for the jar","The yard as a bench for cooking"],"how":["solve","choose","show","season","bench","gift","bond"],"needsModel":["The jar with a chalk name on its shoulder (goodsJars for now)"],"layout":["A spot in the ninth row for the new jar"],"left":["Quality as a number on the goods: the item has none"],"approval":"words"},
-{"n":60,"id":"redDust:winterFursCamp","decision":"build","did":["Ten tracks to tell apart (tracks)","Hides made up by a tanner (hides)","A coat and ice irons, lent (pegs)","With the coat on, the high track and a snow leopard who is not hunted (leopard)","What the camp hunts for (hunt)","There already: the trader for the cold lands","With the lent ice irons, a frozen waterfall to climb, and who is told of what hangs in it (icefall); it makes the body stronger"],"how":["judge","order","borrow","lent","supply","hidden","choose"],"needsModel":["A snow leopard with a torn ear, sitting","A tray of wet sand","A frozen waterfall that can be climbed"],"layout":["A path up from the camp with marks ridge, ledge, turn","A spot for the tanner’s frames, downwind","A frozen fall near the lodge: a spot for icefall and fallBucket, marks foot, bulge, bucket one above another"],"left":["Climbing itself: the marks are gone to on foot until the client has it"],"approval":"words"},
-{"n":61,"id":"redDust:arrowOrchard","decision":"build","did":["Ten marks until one misses, three tiers, with a board (run)","Who did not shoot the last arrow, and what becomes of it (first)","Arrows and a bow made from what one brings (fletching)","There already: the bank, three shots, the volley at night"],"how":["course","records","order","choose","changed"],"needsModel":["A crooked tree with an old shaft grown into it, and the same with two red leaves (upperTreeGarden for now)","A bell as large as a walnut"],"layout":["Ten marks between the trees, each further off","A spot behind the bank for the lonely tree"],"left":[],"approval":"words"},
-{"n":62,"id":"redDust:redOrgan","decision":"build","did":["Smoke held to the mouths shows which breathe in and which out, and red strips show it for good (smoke)","The ox pipe as a ground of four depths, dao of wind (ox)","A cleft behind it, found by sitting","There already: plugs, the chord, the swifts"],"how":["dwell","solve","hidden","changed","depth"],"needsModel":["Red strips at the mouths, which lift and lie flat (racePennantRed for now)"],"layout":["Marks ox, goose, small, high at the foot of four pipes","Room behind the largest pipe for the cleft"],"left":["Playing the pipes with sound and moving strips is the client’s"],"approval":"words"},
-{"n":63,"id":"redDust:honestThieves","decision":"build","did":["Carrying a poor man’s coat back by night, past his mule, with waits (back)","Nine sacks and three doors: who gets the flour (sacks)","A trial on their own rock with Wan Ping, three outcomes seen in the court afterwards (trial)","The cook says that it is three doors and how it came to be told as villages; Saltgate shows the doors","From Core Formation on the court sits over Red Ledger’s collector, with the player on the bench; one of three ends leaves him at the camp (bench)"],"how":["choose","chose","did","changed","marks in time","realm","seen"],"needsModel":[],"layout":["A spot for the three doors in the lower street of Saltgate","Marks rock, ditch, mule, cart from the camp down to the road; a spot for the collector by the cook"],"left":["shared/world/places-words.json still says that the kitchen feeds three villages: not my file. It should say three doors in Saltgate"],"approval":"words"},
-{"n":64,"id":"redDust:dryAqueduct","decision":"build","did":["With the lamp that bats do not mind: a low door, three rooms, and the clay model that shows how the water ran (under)","The wall of hands, whose notches the old counting reads","A farmer and a strip of wet earth along the arches, once the water runs, with a bed for the player","How gently water runs, a topic for Ochre Wells","Farmer Cai knows that cranes will not cross hollow ground, once the rooms are found"],"how":["borrow","lent","hidden","solve","grow","topic","knows","changed"],"needsModel":["Hands in red clay on a wall","A clay model of the aqueduct, as long as a man"],"layout":["A stair and three rooms under the channel (cavern_dryAqueduct has none)","Wet ground along the foot of the arches"],"left":[],"approval":"words"},
-{"n":65,"id":"redDust:templeOfUndeliveredLetters","decision":"build","did":["Three letters found out and carried to Kunlun, the Mirage Sands and the Blackwind Marsh, each with an answer there (wool, dumpling, post)","A purse with a pin: read, follow or call out (purse)","The leaves of the wet year put in order (register)","There already: three with an address, the late one, the sealed one"],"how":["solve","choose","show","used","changed"],"needsModel":[],"layout":["Marks for the leaves on the floor of the hall","The mark kilnrow of templeOfUndeliveredLetters.purse stands at Kilnrow"],"left":["Writing letters of one’s own: there is no system for it"],"approval":"words"},
-{"n":66,"id":"redDust:mapMendersRoof","decision":"build","did":["The roof can be read in four parts, and says more to whoever knows how a mended map is read","That is a topic (browner)","What is under the stain, again and again (stain)","Where the tracks stop: one of three hidden places, drawn on a strip for the map (blank)","A measuring chain, lent, which opens the rings of the Dust Devils (chain)","From Nascent Soul on she paints the player on the roof, in one of three places (hat)"],"how":["topic","knows","guess","map","borrow","lent","realm","choose"],"needsModel":[],"layout":["Three spots about the house from which the sides of the roof are read","Marks gutterTiles, ridge, chimney up on the roof, with a way to climb there"],"left":["Buying regional maps for stones: she gives one line at a time instead, and says why","Correcting a wrong entry on the player’s own map: it has none"],"approval":"words"},
-{"n":67,"id":"redDust:tombOfTheTollSaint","decision":"build","did":["A fifth door that asks for a sum in the old counting, for whoever has learned it at the Abacus (fifth)","A sixth room with the two bowls: he took from who had, and gave to who had not","The swept floor as a ground of three depths, dao of karma (floor)","Half of a tally stick, whose other half hangs in the Abacus","There already: the four doors, the sweeping"],"how":["knows","solve","hidden","dwell","show","changed"],"needsModel":[],"layout":["A door in the side wall of the saints’ room and a sixth room behind it (cavern_tombOfTheTollSaint)"],"left":["The clay saints moving is told, not shown"],"approval":"words"},
-{"n":68,"id":"redDust:dustwheelCircle","decision":"build","did":["Learning to sit, from Feng Hong (seat)","Once round, mounted, against the clock, four tiers (round)","How far a cart wheel will go, three tiers (hoop)","The board with one’s own best","The mare Tomorrow as a kept animal","Two riders’ talk that opens with topics of Willowmere and the Mirage Sands"],"how":["course","records","care","knows"],"needsModel":["A cart wheel that rolls beside the runner"],"layout":["THE FLAG: the rail lies ten metres too deep in the hill. Move the ring to flatter ground, or cut a terrace with a bank of earth on the hill side; nothing here depends on which","Marks round the ring for a mount: gate, post1, bend1, waterRail, bend2, noodles, straight, line; three more for the wheel"],"left":["The times are guesses until somebody has ridden it: 75, 56, 46 and 38 seconds","A stable for one’s own mount"],"approval":"words"},
-{"n":69,"id":"redDust:widowGourdsMelonField","decision":"build","did":["Who has been at the leaves, again and again (eaten)","A bed of one’s own in the end row","The fourth visitor by night, who is a badger (fourth)","A melon with corners, sold at the races in one of three ways (square)","There already: the knock, a night’s guard, three things to say","In summer the harvest, four pairs of hands in time, and one melon to give away (harvest); it makes the body stronger"],"how":["guess","grow","choose","hours","changed","season","marks in time"],"needsModel":["A melon with corners","A badger, seen from behind"],"layout":["Mark stand of widowGourdsMelonField.square stands at Dustwheel’s noodle stand","A spot for melonCart by the hut; marks rowEnd, middle, thrown, cartEdge, 4 m apart"],"left":[],"approval":"words"},
-{"n":70,"id":"redDust:dustDevilsParliament","decision":"build","did":["Who has the floor today, at noon under a clear sky (speaker)","Twelve rings, each quicker, by how far one gets (pace)","With the map mender’s chain, the measure of the rings (rings)","The still middle as a ground of four depths, dao of wind, the last two for higher realms (still)"],"how":["guess","course","lent","dwell","realm","records"],"needsModel":["Twelve dust devils that go round the pan at noon: the thing itself, not a model"],"layout":["Marks ring1 to ring12 in a spiral","A spot for the stone on the south side"],"left":["That the devils are really seen is the client’s, and the place needs it more than any word"],"approval":"words"},
-{"n":71,"id":"redDust:fordkeepersRest","decision":"build","did":["The boat in one’s own hands, against the clock, three tiers (across)","Three people and one last crossing: who is taken, once, and it is remembered (waiting)","Six hours’ warning: the book of floods, a string and a bell (flood)","The river string to read, which changes with the season","Two travellers who come on some days","The boat up to Twin Ropes","The stuck gate, for whoever knows the topic of the sluice"],"how":["course","ride","season","knows","comes","changed","choose"],"needsModel":["A string with knots, and three pictures on a post"],"layout":["Marks across the river for the poles","A willow upstream with marks upWillow, heron, tieWillow","Marks smith, bride, old on the bank"],"left":["The times are guesses until somebody has poled it"],"approval":"words"},
-{"n":72,"id":"redDust:underArchMarket","decision":"build","did":["True, new, patched or something else: ten lots (false)","A thing that nobody knows, with three ends (box)","Madam Rou can be befriended without asking where it comes from; then a cousin behind the cloth sells","Notches inside the arch, for whoever has the old counting"],"how":["judge","choose","show","gift","bond","trade","knows"],"needsModel":[],"layout":["A spot behind Madam Rou’s table"],"left":[],"approval":"words"},
-{"n":73,"id":"redDust:townRedDustCity","decision":"build","did":["Eleven carts sent out and counted in (march)","The order of the lots, behind the auction (lots)","The back room of the customs, for whoever wears the Hall’s seal (seized)","A carter to Kilnrow, Mapleford, Saltgate and Ochre Wells (cart)","A window of maps, read with the topic of the map mender","The Long Caravan under the banners, with its own goods","There already: inn, teahouse and board"],"how":["solve","choose","lent","hidden","ride","stop","knows"],"needsModel":[],"layout":["Spots for the guild yard, the customs’ back room, the auction house and the map window: these are the four corners of the districts"],"left":["A stand at the auction house assumes one is there: places.json does not promise \"auction\" in the city","Running a caravan as a business of one’s own"],"approval":"words"},
-{"n":74,"id":"redDust:townOchreWells","decision":"build","did":["The sisters can be read one by one, and three of them bathed in (tubs)","What they leave in the kettle: three beds of ground (crust)","The seventh under her lid, open or left alone (seventh), which gives a fourth tub","A line for whoever knows how gently water runs","From Core Formation on, down through the seventh well to the one water that feeds them all (below); it gives insight into water"],"how":["pool","solve","choose","topic","knows","changed","realm"],"needsModel":["Seven well kerbs, each stained differently"],"layout":["Room for seven wells in a row, and for four tubs behind a wall of doors","A room under the seventh well: marks kerb, ledgeSix, poolBelow"],"left":["Water carried off as goods: there is no such item"],"approval":"words"},
-{"n":75,"id":"redDust:townMapleford","decision":"build","did":["Cloth and clothes woven to order (looms)","A basket of leaves from four trees, sorted for the vat (leaves)","A blue that nobody asked for, taken to the Quiet Loom House in the marsh (blue)","A line of cloth that changes with the season"],"how":["order","solve","show","used","season","changed"],"needsModel":["Lengths of cloth on a line"],"layout":["A spot for the looms and the line of cloth","Four maples with marks"],"left":["Weaving as a craft is taught at the Qu Silk Court alone, so it is not taught here"],"approval":"words"},
-{"n":76,"id":"redDust:townKilnrow","decision":"build","did":["Contracts for clay, ash, wood and pitch (contracts)","A whole firing, by night, and who gets the bricks (firing)","Potter Shan: a bench for clay, a warm corner of the kiln for one’s own pieces, jars and tiles to order (tiles)","The colour of a fire, for whoever has the topic of the Blue Bowl Kiln"],"how":["supply","order","craft","leave","hours","choose","knows","changed"],"needsModel":["A wall of named bricks"],"layout":["A spot for the potter behind the third kiln"],"left":["Clay is taught at the kiln in the Foothills; here is only a bench"],"approval":"words"},
-{"n":77,"id":"redDust:townCinnabarCut","decision":"build","did":["Ten stones out of the basket (stones)","Ink, inksticks and washed sheets ground under water (mill)","A draught for the lower gallery (air)","The upper gallery, after the hands are seen to, with a bench for mining","There already: the nurse, and the trough"],"how":["judge","order","solve","hidden","bench","changed"],"needsModel":[],"layout":["An inside for the upper gallery, as far as the second beam, with marks ladder, bend, face below"],"left":[],"approval":"words"},
-{"n":78,"id":"redDust:townSaltgate","decision":"build","did":["Who pays at the gate: ten people, to charge, let through, open up or give tea (carts)","A paper for a man with a drum (papers)","Washing chalk out of salt, in the right order and in time, for pay (salt)","The book of the gate, for whoever wears the Hall’s seal","The three doors that the thieves’ cook feeds","The Long Caravan before the gate"],"how":["judge","choose","lent","hidden","stop","marks in time"],"needsModel":["A brine tub and a flat pan"],"layout":["A spot for the salt merchant and for the three doors in the lower street","Marks tub, settle, pour, pan, skin beside the salt merchant"],"left":["Salt as goods: there is no such item"],"approval":"words"},
-{"n":79,"id":"redDust:townCaravanRest","decision":"build","did":["Last year’s camel as a kept animal (lastYear)","A lame animal, again and again: five things that it can be (hoof)","Choosing a driver by what each does with a bucket (crew)","Beasts that walk to the Last Cool Well, Dustwheel and Saltgate (camel)","The Long Caravan has its home here and moves through five places, three days at each (longCaravan)","Gan and the topic of the gaits","There already: loading, a bed"],"how":["care","guess","choose","ride","roams","stop","knows","changed"],"needsModel":[],"layout":["Room for the caravan’s tents at five places: behind the stable of the Last Cool Well, before the gate of Saltgate, under the banners of the city, outside the rail at Dustwheel, and here"],"left":["One’s own mount boarded here: the slate speaks of it, nothing does it"],"approval":"words"},
-{"n":80,"id":"redDust:dustwheelCircle","decision":"build","did":["Three heats on race day, five named rivals, three decisions, won by how one has ridden (dustwheelCircle.cup)","The name in red on the board afterwards, a pennant, and what Feng Hong says","One’s own best times on any day"],"how":["contest","course","records","event","won"],"needsModel":["Riders and spectators in motion"],"layout":["The stand and the starting line must be reachable once the ring has been moved (entry 68)"],"left":["Other riders really on the ring are the client’s"],"approval":"words"},
-{"n":81,"id":"redDust:twinRopes","decision":"build","did":["The pull itself, by the body: which bank, how one stands, when one pulls (twinRopes.tug)","The tally on the post after a win","No prize, so nothing to farm","There already: training, and the bank one belongs to"],"how":["contest","event","won"],"needsModel":["Two teams on a rope over the river"],"layout":["Room for sixty on each bank by the post"],"left":["The bank of the pull does not change the bank one has chosen before"],"approval":"words"},
-{"n":82,"id":"redDust:lastCoolWell","decision":"build","did":["A row of cups on the night: each fills the cup of the next (lastCoolWell.cups), and a cup for the shelf","With a keen sense one sees that the moon in the well does not shake","There already: the moon and its own activity from the calendar"],"how":["event","hours","sense","shelf"],"needsModel":["A row of small cups, each with a moon in it"],"layout":["A spot for the row of cups on the kerb"],"left":["The reflection itself is the client’s"],"approval":"words"},
-{"n":83,"id":"redDust:rumours","decision":"later","did":[],"how":[],"needsModel":[],"layout":[],"left":["the rumours helper"],"approval":"words"}
+ {
+  "n": 53,
+  "id": "redDust:bittersweetVale",
+  "decision": "build",
+  "did": [
+   "Telling ten plants on a cloth apart with Yan (bittersweetVale.leaves)",
+   "Two beds on the ninth terrace, the second once one can sort a basket",
+   "Drying and drawing to order in the hall (drying)",
+   "The pharmacy wants goods week by week (pharmacy)",
+   "Healer Geng gets three of her four lost tastes back, and how is a topic that the Zhuo family can use (tastes)"
+  ],
+  "how": [
+   "judge",
+   "grow",
+   "order",
+   "supply",
+   "topic",
+   "knows",
+   "changed"
+  ],
+  "needsModel": [
+   "A white cloth with one plant on it (small, for the eye)"
+  ],
+  "layout": [
+   "A spot for the two beds, by the old plum",
+   "Marks of bittersweetVale.tastes stand at three other places: vinegar at the Zhuo court, salt at the Last Cool Well, syrup at Mapleford"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 54,
+  "id": "redDust:compassThatWillNotSettle",
+  "decision": "build",
+  "did": [
+   "Three readings of one needle, and the lines that cross in the middle (readings)",
+   "The topic of what pulls a compass aside",
+   "A ground of four depths on the floor (floor), dao of earth",
+   "The platform as a bench for formations"
+  ],
+  "how": [
+   "topic",
+   "dwell",
+   "bench",
+   "knows",
+   "realm",
+   "sense"
+  ],
+  "needsModel": [
+   "A hand compass whose needle trembles"
+  ],
+  "layout": [
+   "Marks hare, ladder and well on the ring of stones"
+  ],
+  "left": [
+   "Code: a needle that turns in the hand"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 55,
+  "id": "redDust:hollowReedCamp",
+  "decision": "build",
+  "did": [
+   "Who gets to say: three ways for the camp to go on, seen in the hall afterwards (council)",
+   "Finding who has been sent by the sect, again and again (asking)",
+   "What the cracked furnace costs, paid in ore and clay (furnace)",
+   "Friendship with Shu Ran opens the back of the boat",
+   "The rack as a bench for talismans",
+   "There already: smoke, the forged pass, three ways home for Xiao Jin",
+   "On purpose: nobody joins the camp or takes a side against the sect"
+  ],
+  "how": [
+   "choose",
+   "guess",
+   "give",
+   "gift",
+   "bond",
+   "bench",
+   "changed",
+   "hidden"
+  ],
+  "needsModel": [
+   "A curtain of grey sashes"
+  ],
+  "layout": [
+   "The hall needs an inside, or the stern a spot behind it"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 56,
+  "id": "redDust:lastCoolWell",
+  "decision": "build",
+  "did": [
+   "Three rooms and a guest book (inn); the room over the well house opens when the well is mended",
+   "What the ash road needs, week by week (road)",
+   "Measuring the well three times a day and finding why it sinks (arms)",
+   "Water for the stone cup",
+   "Digging the second well where the goats will not lie, for whoever knows the topic of Kunlun",
+   "The Long Caravan stops here"
+  ],
+  "how": [
+   "rooms",
+   "supply",
+   "water",
+   "did",
+   "knows",
+   "stop",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Marks damp, crack and clear in the cool cellar",
+   "A place for the caravan’s tents behind the stable"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 57,
+  "id": "redDust:twinRopes",
+  "decision": "build",
+  "did": [
+   "A smith on the east bank and a rope maker on the west, each with a trade (walk; bench for forging)",
+   "One pair of scales for two banks (scales)",
+   "The first wedding in thirty-eight years, once both earlier helps are done; the couple can be met afterwards (cups)",
+   "The freight raft down to Fordkeeper’s Rest (down)",
+   "Lamps, scales and a second seat on the rock appear with it",
+   "There already: ferries, freight, the old wedding rope, the bank one belongs to",
+   "42 houses on the two banks in the layout (twinRopes)"
+  ],
+  "how": [
+   "order",
+   "bench",
+   "ride",
+   "chose",
+   "seen",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Spots for the smithy on the east bank and the rope walk on the west",
+   "A spot for the common scales by the pulling post"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 58,
+  "id": "redDust:ironAbacusHall",
+  "decision": "build",
+  "did": [
+   "The one library of the land: five books on three floors, one torn, two chained (archive)",
+   "A ladder of five escorts (yard)",
+   "Three contracts that go to Frostpeak, the Mirage Sands and the Ember Wastes (kang, mirrors, booth)",
+   "Whose fault is this crate, again and again (disputes)",
+   "The Hall’s seal, lent for nine days, which opens the customs at the city and the book at Saltgate (seals)",
+   "The old merchants’ counting as a topic",
+   "The vault, to look at",
+   "On purpose: nothing can be laid down for safe keeping: a deposit is only told of"
+  ],
+  "how": [
+   "library",
+   "spar",
+   "borrow",
+   "show",
+   "guess",
+   "topic",
+   "studied",
+   "standing"
+  ],
+  "needsModel": [],
+  "layout": [
+   "A drill yard behind the stables",
+   "A spot for the vault grating by the scales"
+  ],
+  "left": [
+   "Code: an escort beside real wagons: the contracts are errands"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 59,
+  "id": "redDust:zhuoFamilyVinegarCourt",
+  "decision": "build",
+  "did": [
+   "A jar of one’s own, from the grain to the wall it stands against; three walls, three vinegars, each wanted by another cook in another land (jar)",
+   "Its sound changes with the season",
+   "Aunt Yao takes gifts, and says more to a friend; the press for goods to order is gone, since the court is there for the jar",
+   "The yard as a bench for cooking",
+   "On purpose: quality is no number on the goods"
+  ],
+  "how": [
+   "solve",
+   "choose",
+   "show",
+   "season",
+   "bench",
+   "gift",
+   "bond"
+  ],
+  "needsModel": [
+   "The jar with a chalk name on its shoulder (goodsJars for now)"
+  ],
+  "layout": [
+   "A spot in the ninth row for the new jar"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 60,
+  "id": "redDust:winterFursCamp",
+  "decision": "build",
+  "did": [
+   "Ten tracks to tell apart (tracks)",
+   "Hides made up by a tanner (hides)",
+   "A coat and ice irons, lent (pegs)",
+   "With the coat on, the high track and a snow leopard who is not hunted (leopard)",
+   "What the camp hunts for (hunt)",
+   "There already: the trader for the cold lands",
+   "With the lent ice irons, a frozen waterfall to climb, and who is told of what hangs in it (icefall); it makes the body stronger"
+  ],
+  "how": [
+   "judge",
+   "order",
+   "borrow",
+   "lent",
+   "supply",
+   "hidden",
+   "choose"
+  ],
+  "needsModel": [
+   "A snow leopard with a torn ear, sitting",
+   "A tray of wet sand",
+   "A frozen waterfall that can be climbed"
+  ],
+  "layout": [
+   "A path up from the camp with marks ridge, ledge, turn",
+   "A spot for the tanner’s frames, downwind",
+   "A frozen fall near the lodge: a spot for icefall and fallBucket, marks foot, bulge, bucket one above another"
+  ],
+  "left": [
+   "Code: climbing: the marks of the high track and of the fall (iceFall) are gone to on foot"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 61,
+  "id": "redDust:arrowOrchard",
+  "decision": "build",
+  "did": [
+   "Ten marks until one misses, three tiers, with a board (run)",
+   "Who did not shoot the last arrow, and what becomes of it (first)",
+   "Arrows and a bow made from what one brings (fletching)",
+   "There already: the bank, three shots, the volley at night"
+  ],
+  "how": [
+   "course",
+   "records",
+   "order",
+   "choose",
+   "changed"
+  ],
+  "needsModel": [
+   "A crooked tree with an old shaft grown into it, and the same with two red leaves (upperTreeGarden for now)",
+   "A bell as large as a walnut"
+  ],
+  "layout": [
+   "Ten marks between the trees, each further off",
+   "A spot behind the bank for the lonely tree"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 62,
+  "id": "redDust:redOrgan",
+  "decision": "build",
+  "did": [
+   "Smoke held to the mouths shows which breathe in and which out, and red strips show it for good (smoke)",
+   "The ox pipe as a ground of four depths, dao of wind (ox)",
+   "A cleft behind it, found by sitting",
+   "There already: plugs, the chord, the swifts"
+  ],
+  "how": [
+   "dwell",
+   "solve",
+   "hidden",
+   "changed",
+   "depth"
+  ],
+  "needsModel": [
+   "Red strips at the mouths, which lift and lie flat (racePennantRed for now)"
+  ],
+  "layout": [
+   "Marks ox, goose, small, high at the foot of four pipes",
+   "Room behind the largest pipe for the cleft"
+  ],
+  "left": [
+   "Code: the sound of the pipes, and strips that lift with the wind (pipeRibbons hang still)"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 63,
+  "id": "redDust:honestThieves",
+  "decision": "build",
+  "did": [
+   "Carrying a poor man’s coat back by night, past his mule, with waits (back)",
+   "Nine sacks and three doors: who gets the flour (sacks)",
+   "A trial on their own rock with Wan Ping, three outcomes seen in the court afterwards (trial)",
+   "The cook says that it is three doors and how it came to be told as villages; Saltgate shows the doors",
+   "From Core Formation on the court sits over Red Ledger’s collector, with the player on the bench; one of three ends leaves him at the camp (bench)",
+   "Places-words.json says three doors in Saltgate now"
+  ],
+  "how": [
+   "choose",
+   "chose",
+   "did",
+   "changed",
+   "marks in time",
+   "realm",
+   "seen"
+  ],
+  "needsModel": [],
+  "layout": [
+   "A spot for the three doors in the lower street of Saltgate",
+   "Marks rock, ditch, mule, cart from the camp down to the road; a spot for the collector by the cook"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 64,
+  "id": "redDust:dryAqueduct",
+  "decision": "build",
+  "did": [
+   "With the lamp that bats do not mind: a low door, three rooms, and the clay model that shows how the water ran (under)",
+   "The wall of hands, whose notches the old counting reads",
+   "A farmer and a strip of wet earth along the arches, once the water runs, with a bed for the player",
+   "How gently water runs, a topic for Ochre Wells",
+   "Farmer Cai knows that cranes will not cross hollow ground, once the rooms are found"
+  ],
+  "how": [
+   "borrow",
+   "lent",
+   "hidden",
+   "solve",
+   "grow",
+   "topic",
+   "knows",
+   "changed"
+  ],
+  "needsModel": [
+   "Hands in red clay on a wall",
+   "A clay model of the aqueduct, as long as a man"
+  ],
+  "layout": [
+   "A stair and three rooms under the channel (cavern_dryAqueduct has none)",
+   "Wet ground along the foot of the arches"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 65,
+  "id": "redDust:templeOfUndeliveredLetters",
+  "decision": "build",
+  "did": [
+   "Three letters found out and carried to Kunlun, the Mirage Sands and the Blackwind Marsh, each with an answer there (wool, dumpling, post)",
+   "A purse with a pin: read, follow or call out (purse)",
+   "The leaves of the wet year put in order (register)",
+   "There already: three with an address, the late one, the sealed one",
+   "On purpose: one writes no letters of one’s own"
+  ],
+  "how": [
+   "solve",
+   "choose",
+   "show",
+   "used",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Marks for the leaves on the floor of the hall",
+   "The mark kilnrow of templeOfUndeliveredLetters.purse stands at Kilnrow"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 66,
+  "id": "redDust:mapMendersRoof",
+  "decision": "build",
+  "did": [
+   "The roof can be read in four parts, and says more to whoever knows how a mended map is read",
+   "That is a topic (browner)",
+   "What is under the stain, again and again (stain)",
+   "Where the tracks stop: one of three hidden places, drawn on a strip for the map (blank)",
+   "A measuring chain, lent, which opens the rings of the Dust Devils (chain)",
+   "From Nascent Soul on she paints the player on the roof, in one of three places (hat)",
+   "On purpose: she gives one line at a time and sells no maps, and says why",
+   "On purpose: the player’s own map has no wrong entry to correct"
+  ],
+  "how": [
+   "topic",
+   "knows",
+   "guess",
+   "map",
+   "borrow",
+   "lent",
+   "realm",
+   "choose"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Three spots about the house from which the sides of the roof are read",
+   "Marks gutterTiles, ridge, chimney up on the roof, with a way to climb there"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 67,
+  "id": "redDust:tombOfTheTollSaint",
+  "decision": "build",
+  "did": [
+   "A fifth door that asks for a sum in the old counting, for whoever has learned it at the Abacus (fifth)",
+   "A sixth room with the two bowls: he took from who had, and gave to who had not",
+   "The swept floor as a ground of three depths, dao of karma (floor)",
+   "Half of a tally stick, whose other half hangs in the Abacus",
+   "There already: the four doors, the sweeping"
+  ],
+  "how": [
+   "knows",
+   "solve",
+   "hidden",
+   "dwell",
+   "show",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "A door in the side wall of the saints’ room and a sixth room behind it (cavern_tombOfTheTollSaint)"
+  ],
+  "left": [
+   "Code: the clay saints move in the words only"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 68,
+  "id": "redDust:dustwheelCircle",
+  "decision": "build",
+  "did": [
+   "Learning to sit, from Feng Hong (seat)",
+   "Once round, mounted, against the clock, four tiers (round)",
+   "How far a cart wheel will go, three tiers (hoop)",
+   "The board with one’s own best",
+   "The mare Tomorrow as a kept animal",
+   "Two riders’ talk that opens with topics of Willowmere and the Mirage Sands",
+   "On purpose: no stable for one’s own mount"
+  ],
+  "how": [
+   "course",
+   "records",
+   "care",
+   "knows"
+  ],
+  "needsModel": [
+   "A cart wheel that rolls beside the runner"
+  ],
+  "layout": [
+   "THE FLAG: the rail lies ten metres too deep in the hill. Move the ring to flatter ground, or cut a terrace with a bank of earth on the hill side; nothing here depends on which",
+   "Marks round the ring for a mount: gate, post1, bend1, waterRail, bend2, noodles, straight, line; three more for the wheel"
+  ],
+  "left": [
+   "Unity: ride the ring and roll the hoop: are 75, 56, 46 and 38 seconds fair?"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 69,
+  "id": "redDust:widowGourdsMelonField",
+  "decision": "build",
+  "did": [
+   "Who has been at the leaves, again and again (eaten)",
+   "A bed of one’s own in the end row",
+   "The fourth visitor by night, who is a badger (fourth)",
+   "A melon with corners, sold at the races in one of three ways (square)",
+   "There already: the knock, a night’s guard, three things to say",
+   "In summer the harvest, four pairs of hands in time, and one melon to give away (harvest); it makes the body stronger"
+  ],
+  "how": [
+   "guess",
+   "grow",
+   "choose",
+   "hours",
+   "changed",
+   "season",
+   "marks in time"
+  ],
+  "needsModel": [
+   "A melon with corners",
+   "A badger, seen from behind"
+  ],
+  "layout": [
+   "Mark stand of widowGourdsMelonField.square stands at Dustwheel’s noodle stand",
+   "A spot for melonCart by the hut; marks rowEnd, middle, thrown, cartEdge, 4 m apart"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 70,
+  "id": "redDust:dustDevilsParliament",
+  "decision": "build",
+  "did": [
+   "Who has the floor today, at noon under a clear sky (speaker)",
+   "Twelve rings, each quicker, by how far one gets (pace)",
+   "With the map mender’s chain, the measure of the rings (rings)",
+   "The still middle as a ground of four depths, dao of wind, the last two for higher realms (still)"
+  ],
+  "how": [
+   "guess",
+   "course",
+   "lent",
+   "dwell",
+   "realm",
+   "records"
+  ],
+  "needsModel": [
+   "Twelve dust devils that go round the pan at noon: the thing itself, not a model"
+  ],
+  "layout": [
+   "Marks ring1 to ring12 in a spiral",
+   "A spot for the stone on the south side"
+  ],
+  "left": [
+   "Unity: the five dust devils at noon (School.Adrift.cs, `drifts`): thick enough to be seen, loose enough to see through?"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 71,
+  "id": "redDust:fordkeepersRest",
+  "decision": "build",
+  "did": [
+   "The boat in one’s own hands, against the clock, three tiers (across)",
+   "Three people and one last crossing: who is taken, once, and it is remembered (waiting)",
+   "Six hours’ warning: the book of floods, a string and a bell (flood)",
+   "The river string to read, which changes with the season",
+   "Two travellers who come on some days",
+   "The boat up to Twin Ropes",
+   "The stuck gate, for whoever knows the topic of the sluice"
+  ],
+  "how": [
+   "course",
+   "ride",
+   "season",
+   "knows",
+   "comes",
+   "changed",
+   "choose"
+  ],
+  "needsModel": [
+   "A string with knots, and three pictures on a post"
+  ],
+  "layout": [
+   "Marks across the river for the poles",
+   "A willow upstream with marks upWillow, heron, tieWillow",
+   "Marks smith, bride, old on the bank"
+  ],
+  "left": [
+   "Unity: pole the boat over: are 110, 80 and 60 seconds fair?"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 72,
+  "id": "redDust:underArchMarket",
+  "decision": "build",
+  "did": [
+   "True, new, patched or something else: ten lots (false)",
+   "A thing that nobody knows, with three ends (box)",
+   "Madam Rou can be befriended without asking where it comes from; then a cousin behind the cloth sells",
+   "Notches inside the arch, for whoever has the old counting"
+  ],
+  "how": [
+   "judge",
+   "choose",
+   "show",
+   "gift",
+   "bond",
+   "trade",
+   "knows"
+  ],
+  "needsModel": [],
+  "layout": [
+   "A spot behind Madam Rou’s table"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 73,
+  "id": "redDust:townRedDustCity",
+  "decision": "build",
+  "did": [
+   "Eleven carts sent out and counted in (march)",
+   "The order of the lots, behind the auction (lots)",
+   "The back room of the customs, for whoever wears the Hall’s seal (seized)",
+   "A carter to Kilnrow, Mapleford, Saltgate and Ochre Wells (cart)",
+   "A window of maps, read with the topic of the map mender",
+   "The Long Caravan under the banners, with its own goods",
+   "There already: inn, teahouse and board",
+   "The city has its auction house (settlements.ts, LandCity.cs)",
+   "On purpose: no caravan of one’s own"
+  ],
+  "how": [
+   "solve",
+   "choose",
+   "lent",
+   "hidden",
+   "ride",
+   "stop",
+   "knows"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Spots for the guild yard, the customs’ back room, the auction house and the map window: these are the four corners of the districts"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 74,
+  "id": "redDust:townOchreWells",
+  "decision": "build",
+  "did": [
+   "The sisters can be read one by one, and three of them bathed in (tubs)",
+   "What they leave in the kettle: three beds of ground (crust)",
+   "The seventh under her lid, open or left alone (seventh), which gives a fourth tub",
+   "A line for whoever knows how gently water runs",
+   "From Core Formation on, down through the seventh well to the one water that feeds them all (below); it gives insight into water",
+   "On purpose: water is no goods"
+  ],
+  "how": [
+   "pool",
+   "solve",
+   "choose",
+   "topic",
+   "knows",
+   "changed",
+   "realm"
+  ],
+  "needsModel": [
+   "Seven well kerbs, each stained differently"
+  ],
+  "layout": [
+   "Room for seven wells in a row, and for four tubs behind a wall of doors",
+   "A room under the seventh well: marks kerb, ledgeSix, poolBelow"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 75,
+  "id": "redDust:townMapleford",
+  "decision": "build",
+  "did": [
+   "Cloth and clothes woven to order (looms)",
+   "A basket of leaves from four trees, sorted for the vat (leaves)",
+   "A blue that nobody asked for, taken to the Quiet Loom House in the marsh (blue)",
+   "A line of cloth that changes with the season",
+   "On purpose: weaving is taught at the Qu Silk Court alone"
+  ],
+  "how": [
+   "order",
+   "solve",
+   "show",
+   "used",
+   "season",
+   "changed"
+  ],
+  "needsModel": [
+   "Lengths of cloth on a line"
+  ],
+  "layout": [
+   "A spot for the looms and the line of cloth",
+   "Four maples with marks"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 76,
+  "id": "redDust:townKilnrow",
+  "decision": "build",
+  "did": [
+   "Contracts for clay, ash, wood and pitch (contracts)",
+   "A whole firing, by night, and who gets the bricks (firing)",
+   "Potter Shan: a bench for clay, a warm corner of the kiln for one’s own pieces, jars and tiles to order (tiles)",
+   "The colour of a fire, for whoever has the topic of the Blue Bowl Kiln",
+   "On purpose: clay is taught at the kiln in the Foothills; here is only a bench"
+  ],
+  "how": [
+   "supply",
+   "order",
+   "craft",
+   "leave",
+   "hours",
+   "choose",
+   "knows",
+   "changed"
+  ],
+  "needsModel": [
+   "A wall of named bricks"
+  ],
+  "layout": [
+   "A spot for the potter behind the third kiln"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 77,
+  "id": "redDust:townCinnabarCut",
+  "decision": "build",
+  "did": [
+   "Ten stones out of the basket (stones)",
+   "Ink, inksticks and washed sheets ground under water (mill)",
+   "A draught for the lower gallery (air)",
+   "The upper gallery, after the hands are seen to, with a bench for mining",
+   "There already: the nurse, and the trough"
+  ],
+  "how": [
+   "judge",
+   "order",
+   "solve",
+   "hidden",
+   "bench",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "An inside for the upper gallery, as far as the second beam, with marks ladder, bend, face below"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 78,
+  "id": "redDust:townSaltgate",
+  "decision": "build",
+  "did": [
+   "Who pays at the gate: ten people, to charge, let through, open up or give tea (carts)",
+   "A paper for a man with a drum (papers)",
+   "Washing chalk out of salt, in the right order and in time, for pay (salt)",
+   "The book of the gate, for whoever wears the Hall’s seal",
+   "The three doors that the thieves’ cook feeds",
+   "The Long Caravan before the gate",
+   "On purpose: salt is no goods"
+  ],
+  "how": [
+   "judge",
+   "choose",
+   "lent",
+   "hidden",
+   "stop",
+   "marks in time"
+  ],
+  "needsModel": [
+   "A brine tub and a flat pan"
+  ],
+  "layout": [
+   "A spot for the salt merchant and for the three doors in the lower street",
+   "Marks tub, settle, pour, pan, skin beside the salt merchant"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 79,
+  "id": "redDust:townCaravanRest",
+  "decision": "build",
+  "did": [
+   "Last year’s camel as a kept animal (lastYear)",
+   "A lame animal, again and again: five things that it can be (hoof)",
+   "Choosing a driver by what each does with a bucket (crew)",
+   "Beasts that walk to the Last Cool Well, Dustwheel and Saltgate (camel)",
+   "The Long Caravan has its home here and moves through five places, three days at each (longCaravan)",
+   "Gan and the topic of the gaits",
+   "There already: loading, a bed",
+   "On purpose: one’s own mount is not boarded: only the slate speaks of it"
+  ],
+  "how": [
+   "care",
+   "guess",
+   "choose",
+   "ride",
+   "roams",
+   "stop",
+   "knows",
+   "changed"
+  ],
+  "needsModel": [],
+  "layout": [
+   "Room for the caravan’s tents at five places: behind the stable of the Last Cool Well, before the gate of Saltgate, under the banners of the city, outside the rail at Dustwheel, and here"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 80,
+  "id": "redDust:dustwheelCircle",
+  "decision": "build",
+  "did": [
+   "Three heats on race day, five named rivals, three decisions, won by how one has ridden (dustwheelCircle.cup)",
+   "The name in red on the board afterwards, a pennant, and what Feng Hong says",
+   "One’s own best times on any day"
+  ],
+  "how": [
+   "contest",
+   "course",
+   "records",
+   "event",
+   "won"
+  ],
+  "needsModel": [
+   "Riders and spectators in motion"
+  ],
+  "layout": [
+   "The stand and the starting line must be reachable once the ring has been moved (entry 68)"
+  ],
+  "left": [
+   "Code: other riders on the ring: there is no body for a horse"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 81,
+  "id": "redDust:twinRopes",
+  "decision": "build",
+  "did": [
+   "The pull itself, by the body: which bank, how one stands, when one pulls (twinRopes.tug)",
+   "The tally on the post after a win",
+   "No prize, so nothing to farm",
+   "There already: training, and the bank one belongs to",
+   "On purpose: the day of the pull leaves the bank as one chose it before"
+  ],
+  "how": [
+   "contest",
+   "event",
+   "won"
+  ],
+  "needsModel": [
+   "Two teams on a rope over the river"
+  ],
+  "layout": [
+   "Room for sixty on each bank by the post"
+  ],
+  "left": [],
+  "approval": "words"
+ },
+ {
+  "n": 82,
+  "id": "redDust:lastCoolWell",
+  "decision": "build",
+  "did": [
+   "A row of cups on the night: each fills the cup of the next (lastCoolWell.cups), and a cup for the shelf",
+   "With a keen sense one sees that the moon in the well does not shake",
+   "There already: the moon and its own activity from the calendar"
+  ],
+  "how": [
+   "event",
+   "hours",
+   "sense",
+   "shelf"
+  ],
+  "needsModel": [
+   "A row of small cups, each with a moon in it"
+  ],
+  "layout": [
+   "A spot for the row of cups on the kerb"
+  ],
+  "left": [
+   "Code: the moon’s reflection in the well"
+  ],
+  "approval": "words"
+ },
+ {
+  "n": 83,
+  "id": "redDust:rumours",
+  "decision": "there",
+  "did": [
+   "Written by the rumours helper: record/living.json, said:redDust"
+  ],
+  "how": [],
+  "needsModel": [],
+  "layout": [],
+  "left": [],
+  "approval": "See that row."
+ }
 ]

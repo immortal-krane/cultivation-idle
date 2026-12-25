@@ -936,7 +936,7 @@ export const MORE: More[] = [
     ],
     tasks: [
       {
-        id: `${THIEVES}.bench`, title: 'The court is sitting', land: L, sub: 'Hei Lian, who keeps the court', gives: { karma: 1 }, when: { realm: 3, done: [`${THIEVES}.trial`], hours: [8, 20] },
+        id: `${THIEVES}.bench`, title: 'The court is sitting', land: L, sub: 'Hei Lian, who keeps the court', when: { realm: 3, done: [`${THIEVES}.trial`], hours: [8, 20] },
         asks: ['Down in the gully stands a thin man with a satchel, alone, and calls up that he has come about a page. It is missing from his master’s book. “That is Red Ledger’s collector,” says Hei Mei, and has got two knives in her hand, and an onion in neither. Hei Lian puts on the wig. “Then he shall have it,” she says. “After the hearing.” They all look at you. It is your turn to be the bench.'],
         parts: [
           { is: 'choose', says: 'He sits on the stool, with his satchel on his knees. He has very clean hands. “I only collect,” he says. “I have never written a line of it.” What does the court want to know?', options: [
@@ -1108,7 +1108,7 @@ export const MORE: More[] = [
         end: 'He ties it up with his own string, the good one. It was the string from his last round. He had been keeping it for something.',
       },
       {
-        id: `${LETTERS}.purse`, title: 'There was something in it', land: L, sub: 'Brother Shouxin', gives: { karma: 1 }, when: { done: [`${LETTERS}.address`], hours: [6, 20] },
+        id: `${LETTERS}.purse`, title: 'There was something in it', land: L, sub: 'Brother Shouxin', when: { done: [`${LETTERS}.address`], hours: [6, 20] },
         asks: ['One of the letters clinks. It has been lying here for three years, and in the dark it has worn through at the corner. A silver hairpin has come out, and half of a line: “…so that you can come home with your head up.” There is no name on it. “The rest we would have to read,” says Brother Shouxin unhappily.'],
         parts: [
           { is: 'choose', says: 'He has turned his back to it. What do you do?', options: [
@@ -1601,7 +1601,7 @@ export const MORE: More[] = [
         course: { by: 'time', tiers: [{ name: 'Over, and dry', within: 110 }, { name: 'Without a zigzag', within: 80 }, { name: 'Like a fordkeeper', within: 60 }] },
       },
       {
-        id: `${FORD}.waiting`, title: 'Who has to go first', land: L, sub: 'Zhai Wu, the fordkeeper', gives: { karma: 1 }, when: { hours: [6, 18] },
+        id: `${FORD}.waiting`, title: 'Who has to go first', land: L, sub: 'Zhai Wu, the fordkeeper', when: { hours: [6, 18] },
         asks: ['There is room for one more in the boat, and three are standing there, and all of them say that it cannot wait. “It is always the one who does not say it,” says Zhai Wu. “But today they are all saying it.” The river is rising. There will be this boat, and then there will be the next one, and that is in the evening. “You look,” he says. “I am busy with the rope.”'],
         parts: [
           { is: 'marks', says: 'Go along the row, and look at them.', marks: [

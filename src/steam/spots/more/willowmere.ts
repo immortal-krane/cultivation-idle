@@ -676,7 +676,6 @@ export const MORE: More[] = [
         { name: 'The Third Boat', strength: 62, says: 'They have an aunt on the bank with a pot lid, and are more afraid of her than of the buoy.' },
         { name: 'The Boatmen’s Hall', strength: 82, says: 'They have won eight times in eleven years. They are very nice about it. That is what nobody can bear.' },
       ],
-      gives: { karma: 1 },
       won: 'You cross the line, and it is extremely quiet. Then Tong Dali stands up in the boat, which one must not do, and says, “Straight.” That is all he can say. You are all of you in the water before the shouting starts.',
       placed: 'Not first, and nobody went round. Tong Dali shakes your hand, and then Ox’s, and then the paddle’s. “The next time,” he says, and there is nobody on the quay who laughs.',
       last: 'Last. But there were four boats to be last after, and you could still see all of them. “We used to finish in the dark,” says Little Ox. He is very content.',

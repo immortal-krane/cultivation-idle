@@ -254,7 +254,6 @@ export const MORE: More[] = [
         { name: 'The General', strength: 20, says: 'She ate the bean. It is entered as a guess.' },
         { name: 'Miao Shu’s uncle', strength: 58, says: 'Nobody has ever seen him look at a goat. He looks at the gate, he says. It is much less trouble.' },
       ],
-      gives: { karma: 1 },
       won: 'Bai Cisu turns out the hat, and yours is the bean that fits. “Hm,” say thirty-four people. An old man shakes your hand, and holds it a little longer than he needs to. For a year now your opinion will be asked about things that you know nothing about.',
       placed: 'Yours was near. The bean that won belonged to somebody who is trying hard not to say so. By supper he has said so eleven times.',
       last: 'You are further off than the General, and she ate hers. They are very kind. Somebody explains to you what a goat is.',
@@ -546,7 +545,7 @@ export const MORE: More[] = [
           at('pace6', 'It pushes back now, everywhere the same. That is all that a rope can do, says Auntie Sui: be the same all the way along.'), { id: 'pace7' }, { id: 'pace8' },
           at('pace9', 'Your heel is against the wall. A hundred and twenty paces off she stops turning, and plucks it, and it hums, and goes on humming while she has a drink of water.'),
         ], spoilt: { slack: 'It has sagged, and jumped, and there is a kink in the middle like an elbow. “Beans,” says Auntie Sui. She cuts it off there, and measures what is good with her arms, and does not say that it is short.' } }],
-        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Good for the washing', marks: 3 }, { name: 'Good for a cow', marks: 6, gives: { item: 'lake_reed' } }, { name: 'Good for the ferry', marks: 9, gives: { karma: 1 } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Good for the washing', marks: 3 }, { name: 'Good for a cow', marks: 6, gives: { item: 'lake_reed' } }, { name: 'Good for the ferry', marks: 9 }] },
       },
       {
         id: `${ROPE}.cargo`, title: 'Charcoal for the Cut', land: L, again: true, order: {}, when: { hours: [6, 19] },
@@ -713,7 +712,7 @@ export const MORE: More[] = [
         id: `${EYE}.roots`, title: 'Down by the roots alone', land: L, again: true, when: { done: [`${EYE}.down`] },
         asks: ['There is a stair, and it is swept. The monkeys do not use it. They go from root to root and are at the bottom before one has found the first step. “I can hear which root it is,” says somebody from far below. “I shall keep the time, if you like.”'],
         parts: [{ is: 'marks', inOrder: true, marks: marks('lip', 'beardRoot', 'loop', 'longSwing', 'fernLedge', 'shore'), spoilt: { slipped: 'You are in the net of roots again, head down. A monkey comes and looks at how you have done it. Climb out, and begin at the lip.' } }],
-        course: { by: 'time', tiers: [{ name: 'He had time for his tea', within: 150 }, { name: 'He had only poured it', within: 95 }, { name: 'As the monkeys go', within: 60, gives: { karma: 1 } }] },
+        course: { by: 'time', tiers: [{ name: 'He had time for his tea', within: 150 }, { name: 'He had only poured it', within: 95 }, { name: 'As the monkeys go', within: 60 }] },
       },
       {
         id: `${EYE}.under`, title: 'Where the leaves go', land: L, gives: { topic: `${EYE}.north` }, when: { realm: 3, done: [`${EYE}.down`] },
@@ -1042,7 +1041,7 @@ export const MORE: More[] = [
         { of: 5, says: 'She is asleep in your lap. Abbot Hui’an comes by, stops, and looks at the horizon. “A fine evening,” he says. “There is nobody up here, I see.” He goes down again on the sides of his feet.' },
       ],
       does: { feed: 'It is gone. The stone is wet, in a small neat patch. Nobody has had any fish.', groom: 'You stroke the air above the stone. It is very soft air, and it bites you, not hard.', sit: 'You sit down beside nobody. After a time nobody begins to purr.' },
-      gives: [{ of: 3, gain: { karma: 1 } }],
+      gives: [{ of: 3, gain: { skill: 'beastTaming' } }],
     }],
     grounds: [{
       id: `${TEMPLE}.line`, place: TEMPLE, name: 'The line between the waters', dao: 'yin', kind: 'dao',
@@ -1234,7 +1233,7 @@ export const MORE: More[] = [
         id: `${FROG}.lids`, title: 'All twelve at once', land: L, again: true, when: { hours: [6, 20] },
         asks: ['“They have all got out,” says Xian Da. He says it like somebody reading from a list. “All twelve. They sit about. One must not chase them, then they think that it is a game. One walks behind them, and coughs.” Seven are close by. The other five, he says, will come by themselves if they see that it is boring.'],
         parts: [{ is: 'marks', inOrder: true, holding: 'lid', marks: marks('underBarrow', 'dryingRoof', 'saltShed', 'mothersChair', 'landing', 'hat', 'soupPot'), spoilt: { game: 'You ran after one. Now it is a game. Twelve frogs are sitting in a ring round you, waiting for you to be it. Look bored, and begin again at the barrow.' } }],
-        course: { by: 'time', tiers: [{ name: 'Before supper', within: 200 }, { name: 'Before Mother noticed', within: 130 }, { name: 'Before the frogs did', within: 85, gives: { karma: 1 } }] },
+        course: { by: 'time', tiers: [{ name: 'Before supper', within: 200 }, { name: 'Before Mother noticed', within: 130 }, { name: 'Before the frogs did', within: 85 }] },
       },
       {
         id: `${FROG}.wash`, title: 'You wash the frog, the frog is cross', land: L, again: true, pay: { stones: 6 }, when: { hours: [7, 18] },

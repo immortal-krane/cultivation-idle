@@ -1,48 +1,1318 @@
 [
-  {"n":84,"id":"soulValley:lanternVixenWood","decision":"build","did":["Whether a light is hers or a real one: ten lights to tell apart, the lights at the edge (lights)","The cub, to feed and to sit with; it trusts by stages (cub)","What she counts is learned here, and is of use at Lantern Rest and on the Lamp Road (vixen)","A lantern without a string, only for sharp senses, and the root she sleeps under"],"how":["knows","judge","care","gift","bond"],"needsModel":["a small fox cub, if the grown fox cannot simply be made smaller"],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: stringless (by shrine), root (by burrow)"],"left":["Her false lights ought to move and mislead: a behaviour for Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":85,"id":"soulValley:hallOfSmallNames","decision":"build","did":["A drawer of cards, sorted by what people remember: five shelves and a back, six cards of two or three pages to read, the last opened by finding the nameless servant (cards)","Four boards to read, each with a second side that opens later","The servant who is in nobody’s register gets a board and a name (unnamed)","The keeper’s own friend, and what to write on his board, by friendship","The convent’s round hand reads a board that he had taken for a drawing"],"how":["tasks","knows","changed","gift","bond","library","study"],"needsModel":[],"layout":["The lane exists; the drawer and the new boards have to be reachable from it","New, and each beside what is named: drawer (by shelves), boardHao (by shelves), boardLian (by shelves), boardTan (by bench), boardBlank (by bench)","unnamed: onHao, onBo, onTwins, onTan"],"left":["Two hundred boards one by one: four boards and six cards are written, the rest are a wall to look at","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":86,"id":"soulValley:fieldOfStoppedArrows","decision":"build","did":["The volley to sit under, in three depths, the last for keen senses (volley)","One’s own arrows sent between the hanging ones without touching any, eight gaps and three tiers (own); the second tier opens the third depth of the volley","A nest among the arrows, and new talk with the archer; who the water carrier was stays open"],"how":["dwell","course"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: nest (by arrows)","own: gapWide, gapLow, gapSlant, gapPair, gapFeather, gapHigh, gapNest, gapLast"],"left":["Arrows that really hang and stir in the air are for Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":87,"id":"soulValley:homesteadThatStayed","decision":"build","did":["Why this house stayed: found by going round it, not told (why)","The stove, the loft bed and a fourth terrace that can be used","A pair of goats to look after (pair)","Where the cold lies: of use at Plumbank"],"how":["tasks","knows","care","bench","grow","gift","bond"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: terrace (by qu), stove (by shulan), loft (by goats), hollow (by shed)","why: han, lane, well, hillFoot"],"left":["The household has no daily round of its own beyond its hours","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":88,"id":"soulValley:spadeCamp","decision":"build","did":["Three finds are carried home, two to a door and one back to its grave, and one decides about the button that has no address (home); the camp, the crate and a card in the Hall show it","Digging as a craft of the hand, by depth, without breaking anything (trench)","Finds go back; a wall with a lamp on it; the pit is closed and turfed when it is done (wall, pitTurfed)","A list of what went home to whom"],"how":["tasks","changed","course","choose"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: returns (by table)","wall: ladder, lampCut","trench: turf, ash, spoon, bowlRim, lid, beads","home: knifeDoor in Lampfold, purseDoor in Lantern Rest, combHill behind the camp; the post on the Lamp Road is only told"],"left":["The trench does not get visibly deeper","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":89,"id":"soulValley:moonOrchidCourt","decision":"build","did":["Two beds of one’s own (seventh, eighth)","Seed taken before the pods split, and the night picking (pods, night)","Medicines made from one’s own orchids, and a bench for alchemy (still)"],"how":["tasks","order","bench","grow","gift","bond"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: seventh (by shuyi)","pods: pod1, pod2, pod3, pod4, pod5, pod6, pod7","night: bedOne, bedThree, bedFive"],"left":["Flowers that open by night are for Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":90,"id":"soulValley:wickhouse","decision":"build","did":["Lamps as a craft: Deng Supei teaches it once the first lamp is made, and the long bench is the place for it","Lamps to order from the eldest sister (lamps); the yard to supply (yard)","Three lamps burnt until morning with wax, oil and resin, and then three orders to match (three); what it teaches is of use elsewhere","The loft walked by time, the evening round, thirty wicks for the Lamp, looking after one’s own lamp"],"how":["tasks","order","knows","supply","craft","bench","gift","bond","course","nextDay","solve"],"needsModel":[],"layout":["New, and each beside what is named: loftRail (by supei), lampBench (by sujuan)","loft: hookA, stairsA, wallA, hookB, stairsB, wallB","trim: glass, moth, trimmed","round: postOne, postTwo, postThree, postFour, postLast","thirty: gatepost, craftShed","three: waxLamp, oilLamp, resinLamp; waxLeft, oilLeft, resinLeft at the same three places"],"left":["The kiln shed that burns down is told, not shown","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":91,"id":"soulValley:nettleGlen","decision":"build","did":["Birds by their call, and each of them can also be told by what is seen, so that nobody needs the sound (calls)","The sitting place that teaches how she sat, of use at the Needle Court and the ward","The other tiles, with what the bird woman wrote; the soup pot; the docks"],"how":["tasks","knows","judge","bench"],"needsModel":[],"layout":["New, and each beside what is named: post (by river), docks (by seedlings), soupPot (by hut)","tiles: tileBird, tileWren, tileRobin, tileLast"],"left":["The calls themselves have to be recorded or made","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":92,"id":"soulValley:mothfall","decision":"build","did":["Shed silk as a raw thing, once the first basket has been sorted; it goes into lamps at Wickhouse","Reeling one unbroken thread from an empty cocoon, by rhythm, in three tiers (reel)","A weaver who works only with what has been left behind, and her loom (weaver, loom); long silk carried to Lampfold (hank)","The stone among the moths, a soul ground in four depths (white)"],"how":["tasks","order","knows","dwell","raw","gift","bond","course"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","The chief thing here is only a prop so far","New, and each beside what is named: weaver (by trees)","hank: hollowTree, ford, loom","reel: end, fifty, hundred, two, three, last, bare, all at the wheel under the first tree"],"left":["A swarm that settles on whoever sits still is an effect for Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":93,"id":"soulValley:doorOfTheGhostKing","decision":"build","did":["What stands on the sill changes and can be answered (sill)","The threshold, a pressure ground in four depths up to the ninth realm (threshold)","Who sits on the other side: a thing to know at the ward and at Gorgehead","A board of all the passwords that have been tried"],"how":["tasks","knows","dwell","gift"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: sill (by warden), boardOfWords (by warden)","sill: seen"],"left":["Moving guardians would need a behaviour","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":94,"id":"soulValley:ninefoldArrayField","decision":"build","did":["Nine rows by how far one gets, and the way to the middle by time (rows, quick)","The stone that is out of step, to be found and leaned right (lean)","The middle of the field, in four depths; the last asks for the Pavilion’s tables (middle)","Formations can be worked at his drawing"],"how":["tasks","knows","dwell","bench","gift","bond","course"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","The chief thing here is only a prop so far","New, and each beside what is named: chalk (by stones), knees (by geng)","lean: lean","rows: rowOne, rowTwo, rowThree, rowFour, rowFive, rowSix, rowSeven, rowEight, rowNine","quick: stone1, stone2, stone3, stone4, stone5, heart"],"left":["Rows that shift under one’s feet are told, not shown","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":95,"id":"soulValley:soulKilns","decision":"build","did":["Each chamber can be gone into: the first, the fourth, the flue","Sweeping, and the one that waited (ash, last); the yard changes afterwards","The embers, a soul ground in three depths (embers)"],"how":["tasks","dwell","changed"],"needsModel":[],"layout":["New, and each beside what is named: first (by yard), fourth (by yard), flue (by yard)","ash: sweep1, sweep2, sweep3, sweep4, sweep5"],"left":["Fire and ash that go out one kiln after another are for Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":96,"id":"soulValley:tombOfElevenSwords","decision":"build","did":["A ring of ten bouts, one for each sword, each beaten in its own way; the last teaches a movement (ring)","The ring of points, in four depths (points)","Nobody takes a sword away: what is inherited is how it was carried"],"how":["spar","dwell","gift"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved"],"left":["The bouts use the ordinary friendly bout; the swords’ own movements would need animation","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":97,"id":"soulValley:lastWarmRoom","decision":"build","did":["Four rooms and a guest book (house)","A counter with a few goods, and none of them a treasure","The thirteenth cup, the salt, and Aunt Fu with the sledge"],"how":["rooms","gift","bond"],"needsModel":[],"layout":["New, and each beside what is named: salt (by shoeShelf), sledwife (by lampPost), thirteenth (by shoeShelf)"],"left":["Food that runs out by the day has no system","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":98,"id":"soulValley:needleLadder","decision":"build","did":["Up by the rungs for time; by the rock, and in the dark, by how far one gets (rungs, rock, night). A fall ends in the straw","The hunters’ morning, a contest every twelve days (morning)"],"how":["tasks","contest","gift","course"],"needsModel":[],"layout":["On foot it is 524 m from the nearest road","Every ledge has to be reachable","New, and each beside what is named: straw (by cao)","rungs: ledge1, ledge2, ledge3, bell","rock: hold1, ledge1, hold2, hold3, ledge2, hold4, ledge3, bell","night: hold1, ledge1, hold3, ledge2, hold4, ledge3, bell"],"left":["Real climbing with holds and strength needs a movement of its own: here the ledges are marks to reach","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":99,"id":"soulValley:listenerOnTheNorthLip","decision":"build","did":["What is it saying? Voices to tell apart; a saucer of sand shows them to the eye, so that no perfect hearing is needed (wall)","What the wailing is, a thing to know, of use on the lip and at Gorgehead","The slate, and the listener’s cups"],"how":["knows","judge","gift","bond"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: sand (by cups), slate (by tan)"],"left":["The voices themselves have to be made","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":100,"id":"soulValley:lipWhereNamesComeBack","decision":"build","did":["One’s own name, a soul ground in five depths up to the ninth realm (echo)","Calling people from other places: the hall’s, the kilns’, and the servant whom nobody ever called (hall, kiln, bucket)","After the last of them a small lamp walks on the road below (bucketLight)"],"how":["tasks","knows","dwell","changed"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: light (by edge)","bucket: edge"],"left":["A real echo of the name that was typed is for Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":101,"id":"soulValley:palewater","decision":"build","did":["Paper as a craft: Shan Yulan teaches it after the first sheet, with the learners’ vat to work at and the near reeds to cut","Paper and ink to order (press, ink); a table for talismans","Seven sheets by time (lifting), a letter of one’s own (own), and the oil for the other window (oil)"],"how":["tasks","order","knows","contest","craft","raw","bench","gift","bond","course"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: reedBed (by jiang), smallVat (by rule), longTable (by yulan), writingTable (by qiao)","oil: seedOne, seedTwo, seedThree","own: write","lifting: liftA, liftB, liftC, liftD, liftE, liftF, liftG"],"left":["Thirteen houses are told of; their insides are the houses’ own task","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":102,"id":"soulValley:borrowersMarket","decision":"build","did":["Six things lent, each for its days, with what is said when they come back or come late (mats)","Forty years late: somebody’s loan taken home (late)","The empty stall, for whoever has the walker’s lamp with them"],"how":["tasks","borrow","changed","bond"],"needsModel":[],"layout":["The chief thing here is only a prop so far","New, and each beside what is named: steps (by rope), slip (by ledger)","late: askSuyin, askShen, askRope, askCorner, firstPage"],"left":["The unusual goods are lent, never sold","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":103,"id":"soulValley:houseOfDou","decision":"build","did":["A kitchen that cooks to order, and a counter (kitchen)","Guest rooms and the guest book (guests)","The kites, a bed by the canal, the family register"],"how":["tasks","order","rooms","bench","grow","gift","bond"],"needsModel":[],"layout":["No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved","New, and each beside what is named: guestDoor (by rules), canalBed (by tenant), register (by hall)","kites: mend, up"],"left":["The household has eleven people in words and fewer on their feet","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":104,"id":"soulValley:starGate","decision":"build","did":["What each of the four gates is for: in the gatekeeper’s words, and low down on each gate","A notice for visitors, for those who wish to join, and for those who wish to fight","A first formation, with three stakes and a snail, as often as one likes (lesson)","The envoy comes in to supper at last, without his letter (tea)","An inner disciple may set up a fifth gate, and says for whom (fifth); it stays in the row, and does what was said","The gatekeeper greets disciples and elders of the Pavilion differently"],"how":["tasks","gift","sectRank","choose"],"needsModel":["stakesTable: a small table with three stakes, string and a snail"],"layout":["New, and each beside what is named: post (by gates), stakes (by post)","tea: beanPatch","fifthGate by gates; fifth: stakeLeft, stakeRight, stakeFar"],"left":["Joining the sect is done as before, with an elder: nothing new was built for it","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":105,"id":"soulValley:starTerraces","decision":"build","did":["The reading of the tally, every thirteenth day: a foretelling that could never have been wrong counts for nothing (reading)","A foretelling about oneself; one has to come back the next day and say how it went (forecast)","Inside the rings, in four depths (sky); a table for divination","The outer court’s week with the grease pot, between two turnings of the rings (grease)"],"how":["tasks","dwell","bench","gift","contest","sectRank"],"needsModel":["tinLidSeat: a round tin lid nailed to boards, with a cushion"],"layout":["On foot it is a long way from the nearest road; the seat is on the roof","New, and each beside what is named: ringSeat (by guan), readingTable (by suyu)","forecast: lines","grease: bearingMoon, bearingSun, bearingLadle, bearingYear, bearingGreat; nameColumn by suyu"],"left":["The rings have to turn, and stop, in Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":106,"id":"soulValley:starCourt","decision":"build","did":["House number nought: three rooms and a guest book (nought)","The end of the refectory stove, and carrying eighty-two bowls (soup)","A storekeeper with compasses and paper; more of Bei Er and Chi Mei","A roster that turns, and names a duty for each rank: grease for the outer court, the beginners for the inner, what is folded in four for the Core (roster)","The inner court gives the beginners’ first lesson, one of three ways; one of the nine is met afterwards (class)"],"how":["tasks","rooms","bench","gift","bond","sectRank","choose"],"needsModel":[],"layout":["New, and each beside what is named: mowen (by sign), hatch (by beier), nought (by sign)","soup: pass, elders, crossing, door","roster by hatch, pupil by hatch; class: rowClever, rowCold, rowSmall"],"left":["The duties hang on a board and are done one by one; a page of the sect’s own, with a week that is kept, would be the client’s","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":107,"id":"soulValley:starGarden","decision":"build","did":["Nine turnings by how far one gets; a wrong turning costs only a rest on a bench (deep)","A dead end to sit in, in three depths, that explains the hedge (wrong)","A bed of one’s own beside the peas"],"how":["tasks","dwell","grow","gift","course"],"needsModel":[],"layout":["gateOne to gateNine: nine marks in the maze, not in a straight line","New, and each beside what is named: benches (by heart), peaBed (by qin), ribbons (by lu)","deep: gateOne, gateTwo, gateThree, gateFour, gateFive, gateSix, gateSeven, gateEight, gateNine"],"left":["Hedges that really move need a behaviour; until then the way is told at each turning","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":108,"id":"soulValley:starWorks","decision":"build","did":["Discs, flags and spare parts to order (foundry)","What has come back: ten faulty discs to judge (faults)","Benches for formations and puppets; the melting pot to supply (melt); the knee that will not bend (knee)"],"how":["tasks","order","judge","supply","bench","gift","bond"],"needsModel":[],"layout":["New, and each beside what is named: drawing (by panyi), wrongShelf (by panyi)"],"left":["Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":109,"id":"soulValley:starLibrary","decision":"build","did":["The land’s one full library: five floors, eleven books, each floor with its own reason to be shut (stacks)","Diagrams, celestial records, divination, soul records, and an archive of two books that may not leave it","The overdue book goes on: who had it before her (cards), which opens the archive","One damaged book to be mended; it is of use at the Old Ground"],"how":["tasks","library","writings","knows","gift"],"needsModel":[],"layout":["A desk where one can sit and read","New, and each beside what is named: readingDesk (by gap), slips (by cao)","cards: slipPig, slipSoup, slipShoes, slipBack"],"left":["No page says why the qi runs backwards here: nobody knows","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":110,"id":"soulValley:starMaster","decision":"build","did":["A question through the slot, answered the next day (question)","The tray, with the back turned (tray); what it is like out (weather); a formation left to somebody of the sect (folded)","An audience on the bottom step, in four depths: nobody sees her (audience)"],"how":["tasks","dwell","gift","bond"],"needsModel":[],"layout":["525 m on foot from the nearest road, 81 m from the terraces","The door has to stand open by a hand once the question is answered","New, and each beside what is named: stair (by slot)","question: ledge","tray: knock","weather: wall, tree, field"],"left":["Whether she is ever seen is the owner’s to say","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":111,"id":"soulValley:lampRoad","decision":"build","did":["The mourners go up at four, with a lamp in the middle (middle)","The shelf for what cannot be carried further (shelf)","Rooms and a guest book at the inn (house); a pilgrim now and then; an odd lamp at night that is somebody"],"how":["tasks","rooms","gift"],"needsModel":[],"layout":["gate, bendTwo, bridge, stepsTop: along the road up","New, and each beside what is named: pilgrim (by lamps), offerings (by lamps), oddLamp (by geng)","middle: gate, bendTwo, bridge, stepsTop"],"left":["Twenty people walking together need a crowd in Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":112,"id":"soulValley:lampOuter","decision":"build","did":["A visitors’ loft, the end of the stove, and twelve lamps against the bell (twelve)","The first week: a soul ground for beginners, in three depths (first)"],"how":["tasks","dwell","bench","gift","course"],"needsModel":[],"layout":["one to twelve: twelve lamps on a rack","New, and each beside what is named: guestLoft (by well), supperStove (by lian), wellBench (by well), lampRack (by chang)","twelve: one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve"],"left":["Registration: the Returning Lamp cannot be joined in the game yet. Bai Lian says how one comes to live there, and offers nothing","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":113,"id":"soulValley:lampNames","decision":"build","did":["Whose hand was it? Eleven finds to read by their wear (tray)","The pipe that was never lit, which leads to Lampfold and is answered there (pipe)","Reading out the names in the morning (read)"],"how":["tasks","judge","gift","bond"],"needsModel":[],"layout":["New, and each beside what is named: tray (by miao)","read: stepTop","pipe: bowl, stem, mark"],"left":["Only some of the finds lead to another place","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":114,"id":"soulValley:lampInner","decision":"build","did":["The deepest ground of the world: one mat, seven depths, from anybody to the ninth realm; it asks for what was learned in the library, at Mothfall, on the lip and in the hall (mat)","Eight doors to walk past, by how far one gets (doors); which thought is one’s own (whose)","The man who stayed in too long is up, and peels carrots"],"how":["tasks","knows","dwell","gift","course"],"needsModel":[],"layout":["New, and each beside what is named: hushan (by shuian), doorSlate (by shuian)","doors: doorCake, doorSea, doorRight, doorSword, doorLate, doorSorry, doorEmpty, doorPlain"],"left":["The dream is told, not shown: a room of its own would be for Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":115,"id":"soulValley:lampCraft","decision":"build","did":["The second lamp bench, with Kou Xiaoman; learning it is done at Wickhouse","Joints, threads and a wooden gatherer to order (walkers); a bench for puppets","A walker to mend, as often as it happens (mend), and the one that came home without its lamp (dark)"],"how":["tasks","order","knows","craft","bench","gift","bond"],"needsModel":["walkerLegs: a pair of wooden legs, as far as the hip, on a trestle"],"layout":["prints, stopped, low, sill: along the bad stretch as far as the last house","New, and each beside what is named: xiaoman (by sheds), secondBench (by xiaoman), walkerBench (by muqing)","dark: prints, stopped, low, sill"],"left":["The walker that goes about is the one that was there","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":116,"id":"soulValley:lampOrchids","decision":"build","did":["The end of the fifth row, for orchids of one’s own; a small still","Six cups for the ward, carried without a shake (tray)","Little Rain asks what other weather there is (snow). All that was settled about her stays: it never rains, and she has seen it once","Rain foretold for the steward’s eightieth birthday, by an elder who is right one time in three: from realm 4 (eighty)"],"how":["tasks","bench","grow","gift","choose"],"needsModel":[],"layout":["terraceStep, wall, wardDoor: the way from the terraces to the ward","New, and each beside what is named: ownRow (by bucket), stillHouse (by wife)","tray: terraceStep, wall, wardDoor","eighty: askSuyu and askLin on the Star Terraces"],"left":["What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":117,"id":"soulValley:lampMirror","decision":"build","did":["The second ladder of the land: eight bouts against oneself, each at another moment, each beaten another way (floor)","The bench outside, for those who have been in"],"how":["spar","gift"],"needsModel":[],"layout":["New, and each beside what is named: waitBench (by heng)"],"left":["The opponent ought to wear the player’s own figure and clothes","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":118,"id":"soulValley:lampNeedles","decision":"build","did":["One patient over two days, whose ear went out with the bang, and who mostly needs no needle (ear); she is met afterwards, listening on both sides","One needle, and take the hand away: Soul Needle is learned here (stitch)","The chain bridge, by how far one gets (bridge)","It treats souls in a story: nothing here is advice for real illness"],"how":["tasks","knows","gift","course","nextDay","choose"],"needsModel":[],"layout":["The bridge itself: plankThree to far","New, and each beside what is named: suzhen (by view), chainPost (by tiesuo)","stitch: rope","bridge: plankThree, plankFourteen, sway, middle, gap, far","lampwright by view; ear: morning, door, left at the stool; shed, lid, quietAfter in the lamp yard"],"left":["The bridge has to swing in Unity","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":119,"id":"soulValley:lampHead","decision":"build","did":["The jar, as far as the landing (landing), by staying quiet","Fourteen coats to brush, and the order in which they came home (coats); who did it is not said","The great lamp trimmed (wick), an evening with the head of the sect, and his gallery in three depths (flame)"],"how":["tasks","dwell","gift"],"needsModel":[],"layout":["turnOne, turnTwo, landing: on the stairs","The place is hard to reach on foot (flagged)","New, and each beside what is named: gui (by shrine), gallery (by yunfu)","landing: lift, turnOne, turnTwo, landing","coats: coatSalt, coatFever, coatBride, coatNew"],"left":["The Lamp Well is not built and not mentioned: it waits for the owner’s yes","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":120,"id":"soulValley:lampWard","decision":"build","did":["The third door: from a shut hatch to a bench in the sun, in steps that stay (third, window, pinghe)","The ward kitchen to supply (keys); a room for whoever is tired"],"how":["tasks","supply","gift"],"needsModel":[],"layout":["The third door needs three states: shut, a finger open, open","The place is hard to reach on foot (flagged)","New, and each beside what is named: pinghe (by hum), thirdDoor (by feng), restRoom (by hum)","third: sit","window: doorOpen, benchOut"],"left":["Healing the player’s own wounds stays with the doctors there are","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":121,"id":"soulValley:lampOld","decision":"build","did":["Seven pegs, and who came in to supper when (pegs)","A larder under the floor, with eleven jars that nobody opens (under)","The floors drawn out in chalk from corner to corner, with a gap for each door (chalk); then four rooms to walk into","Only traces. Nobody explains them, and nobody says who did it: that is not known","How the house was run: seven signs for seven duties, five tallies that went from hook to hook, and a day to be put in order (turns). Nothing is said of who they were or what became of them"],"how":["tasks","changed","solve"],"needsModel":["plumJarRow: eleven sealed jars and a gap on a shelf","chalkLines: a chalk line on old paving, with gaps","signHooks: a low wall with seven cut signs and holes under them"],"layout":["A slab that lifts, with four steps down","New, and each beside what is named: larder (by floor), swingTree (by step), gutter (by pump)","pegs: pegHigh, pegMid, pegCook, pegLow","under: slab, lift","chalkKitchen, chalkSchool, chalkSleep and chalkWork by gutter; chalk: hearthCorner, hearthDoor, schoolCorner, longWall, postCorner, waxCorner, lastGap; turns: tallyNicks, tallyShine, wallShine"],"left":["Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."},
-  {"n":122,"id":"soulValley:townLanternRest","decision":"build","did":["A lantern painter who sells and mends lanterns","Supper for number four, which finds the scholar at the stones (fourth)","The gentleman from number ten, on the night of all the lamps"],"how":["tasks","contest","gift","bond"],"needsModel":[],"layout":["New, and each beside what is named: painter (by lanterns)","fourth: street, bend"],"left":["Repairs are his talk only: the game has nothing that wears out","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":123,"id":"soulValley:townGorgeHead","decision":"build","did":["A basket ride to the foot of the Needle Ladder, to Palewater and under the north lip (basket)","Down six ledges by how far one gets (down); the rope that says nothing (slack)","An outfitter; the fortieth warden, before his own front door"],"how":["tasks","ride","gift","bond","course"],"needsModel":[],"layout":["ledgeOne to ledgeSix, overEdge, caught: on the face of the gorge","The three stops of the basket","New, and each beside what is named: uncle (by edge), gear (by shen), knots (by shen)","down: ledgeOne, ledgeTwo, ledgeThree, ledgeFour, ledgeFive, ledgeSix","slack: overEdge, caught"],"left":["Jade is not dug: the green is laid a hand on. Mining it would need a vein","Nothing here has been seen in Unity yet"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":124,"id":"soulValley:townPlumbank","decision":"build","did":["Plums to pick once she has shown how; jars to turn and to talk to (jars); something for a fever (fever)","Plum wine, vinegar and more to order (cellar); a stove","Under the trees at night, in three depths (bank)"],"how":["tasks","order","dwell","raw","bench","gift"],"needsModel":[],"layout":["New, and each beside what is named: plumStove (by hong), jarRow (by trees)","jars: jarDog, jarBoats, jarQuiet, jarCried","fever: gate"],"left":["Fruit that falls by itself is for Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":125,"id":"soulValley:townLampfold","decision":"build","did":["Following one boar by a low lamp, and what to do when it is behind one (boar); the hunter tells afterwards how the two get on","One lamp short: a search with the bell and the dog, as often as it happens (lost)","Ding, a dog with a bell, to look after (dog); arrows, lanterns and salve to order (shed); benches"],"how":["tasks","order","care","bench","gift","choose","changed"],"needsModel":["a bell on a collar for the hound"],"layout":["New, and each beside what is named: taotao (by pen), bellDog (by gou), huntBench (by pen)","lost: ring","boar: turf, foxLine, barkRub, dewStrip, wallow, up the hill; boarPlums by pen"],"left":["The boars are where they were","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":126,"id":"soulValley:townLanternRest","decision":"build","did":["On the night itself: one lantern for everybody who ever slept there (nails)","Paper lamps let go on the water (release)","A contest in hanging them (hang), and the gentleman from number ten outside for once"],"how":["event","tasks","contest"],"needsModel":[],"layout":["A bank by the water below the inn: edge, set, letGo","eaveOne to eaveThree along the street","New, and each beside what is named: tenth (by an), nailBox (by lanterns), bank (by lanterns)","nails: eaveOne, eaveTwo, eaveThree","release: edge"],"left":["The street full of lights, and the lamps on the water, have to be laid out for that night","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":127,"id":"soulValley:hallOfSmallNames","decision":"build","did":["A row of families on that day, to be taken to the right shelf by what they remember (families)","The sister from Riverside, who has brought two hundred buns","Washing four names was there already (four)"],"how":["event","tasks"],"needsModel":[],"layout":["washDay stands at the door on that day only","New, and each beside what is named: sister (by bench), washDay (by bench)","families: basinSet"],"left":["The boards do not become visibly clean","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":128,"id":"soulValley:palewater","decision":"build","did":["The big vat, on that day only: one of its four corners (big)","The lifting, a contest with the other houses (race)","A stationer with the red paper that they do not make here"],"how":["event","tasks","contest"],"needsModel":["longVat: a vat as long as a boat, which it once was, with a screen that four can hold"],"layout":["New, and each beside what is named: papersman (by wall), longVat (by rule)","big: lift, step1, step2, step3, hang"],"left":["Sixty metres of wet sheets, and people who hang them, are for Unity","What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity"],"approval":"A draft until the owner has read it and written the place into APPROVED_MORE."},
-  {"n":129,"id":"soulValley:rumours","decision":"there","did":["Written by the rumours helper: record/living.json, said:soulValley"],"how":[],"needsModel":[],"layout":[],"left":[],"approval":"See that row."}
+  {
+    "n": 84,
+    "id": "soulValley:lanternVixenWood",
+    "decision": "build",
+    "did": [
+      "Whether a light is hers or a real one: ten lights to tell apart, the lights at the edge (lights)",
+      "The cub, to feed and to sit with; it trusts by stages (cub)",
+      "What she counts is learned here, and is of use at Lantern Rest and on the Lamp Road (vixen)",
+      "A lantern without a string, only for sharp senses, and the root she sleeps under"
+    ],
+    "how": [
+      "knows",
+      "judge",
+      "care",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [
+      "a small fox cub, if the grown fox cannot simply be made smaller"
+    ],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: stringless (by shrine), root (by burrow)"
+    ],
+    "left": [
+      "Code: false lights that move and mislead: the lights stand still",
+      "Unity: the cub (Kept.cs): is it a fox, and small enough?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 85,
+    "id": "soulValley:hallOfSmallNames",
+    "decision": "build",
+    "did": [
+      "A drawer of cards, sorted by what people remember: five shelves and a back, six cards of two or three pages to read, the last opened by finding the nameless servant (cards)",
+      "Four boards to read, each with a second side that opens later",
+      "The servant who is in nobody’s register gets a board and a name (unnamed)",
+      "The keeper’s own friend, and what to write on his board, by friendship",
+      "The convent’s round hand reads a board that he had taken for a drawing",
+      "On purpose: four boards and six cards can be read, and the rest are a wall to look at"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "changed",
+      "gift",
+      "bond",
+      "library",
+      "study"
+    ],
+    "needsModel": [],
+    "layout": [
+      "The lane exists; the drawer and the new boards have to be reachable from it",
+      "New, and each beside what is named: drawer (by shelves), boardHao (by shelves), boardLian (by shelves), boardTan (by bench), boardBlank (by bench)",
+      "unnamed: onHao, onBo, onTwins, onTan"
+    ],
+    "left": [
+      "Unity: the wall of boards: does it look like two hundred?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 86,
+    "id": "soulValley:fieldOfStoppedArrows",
+    "decision": "build",
+    "did": [
+      "The volley to sit under, in three depths, the last for keen senses (volley)",
+      "One’s own arrows sent between the hanging ones without touching any, eight gaps and three tiers (own); the second tier opens the third depth of the volley",
+      "A nest among the arrows, and new talk with the archer; who the water carrier was stays open",
+      "The arrows hang in the air (arrowsInAir)"
+    ],
+    "how": [
+      "dwell",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: nest (by arrows)",
+      "own: gapWide, gapLow, gapSlant, gapPair, gapFeather, gapHigh, gapNest, gapLast"
+    ],
+    "left": [
+      "Unity: the arrows from below and among them: do they hang, and can one sit under them? Do they want to stir?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 87,
+    "id": "soulValley:homesteadThatStayed",
+    "decision": "build",
+    "did": [
+      "Why this house stayed: found by going round it, not told (why)",
+      "The stove, the loft bed and a fourth terrace that can be used",
+      "A pair of goats to look after (pair)",
+      "Where the cold lies: of use at Plumbank"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "care",
+      "bench",
+      "grow",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: terrace (by qu), stove (by shulan), loft (by goats), hollow (by shed)",
+      "why: han, lane, well, hillFoot"
+    ],
+    "left": [
+      "Unity: the two goats and the terrace: are they on the ground, and can the hollow be found?",
+      "Code: the household has its hours and no daily round"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 88,
+    "id": "soulValley:spadeCamp",
+    "decision": "build",
+    "did": [
+      "Three finds are carried home, two to a door and one back to its grave, and one decides about the button that has no address (home); the camp, the crate and a card in the Hall show it",
+      "Digging as a craft of the hand, by depth, without breaking anything (trench)",
+      "Finds go back; a wall with a lamp on it; the pit is closed and turfed when it is done (wall, pitTurfed)",
+      "A list of what went home to whom"
+    ],
+    "how": [
+      "tasks",
+      "changed",
+      "course",
+      "choose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: returns (by table)",
+      "wall: ladder, lampCut",
+      "trench: turf, ash, spoon, bowlRim, lid, beads",
+      "home: knifeDoor in Lampfold, purseDoor in Lantern Rest, combHill behind the camp; the post on the Lamp Road is only told"
+    ],
+    "left": [
+      "Unity: the pit under its boards, then turfed (pitTurfed): does one see that it is closed?",
+      "Code: the trench does not get deeper"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 89,
+    "id": "soulValley:moonOrchidCourt",
+    "decision": "build",
+    "did": [
+      "Two beds of one’s own (seventh, eighth)",
+      "Seed taken before the pods split, and the night picking (pods, night)",
+      "Medicines made from one’s own orchids, and a bench for alchemy (still)"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "bench",
+      "grow",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: seventh (by shuyi)",
+      "pods: pod1, pod2, pod3, pod4, pod5, pod6, pod7",
+      "night: bedOne, bedThree, bedFive"
+    ],
+    "left": [
+      "Code: flowers that open by night: the sixth bed flowers by day as well",
+      "Unity: the beds: do seedling and ripe orchid look different (Kept.cs)?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 90,
+    "id": "soulValley:wickhouse",
+    "decision": "build",
+    "did": [
+      "Lamps as a craft: Deng Supei teaches it once the first lamp is made, and the long bench is the place for it",
+      "Lamps to order from the eldest sister (lamps); the yard to supply (yard)",
+      "Three lamps burnt until morning with wax, oil and resin, and then three orders to match (three); what it teaches is of use elsewhere",
+      "The loft walked by time, the evening round, thirty wicks for the Lamp, looking after one’s own lamp"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "knows",
+      "supply",
+      "craft",
+      "bench",
+      "gift",
+      "bond",
+      "course",
+      "nextDay",
+      "solve"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: loftRail (by supei), lampBench (by sujuan)",
+      "loft: hookA, stairsA, wallA, hookB, stairsB, wallB",
+      "trim: glass, moth, trimmed",
+      "round: postOne, postTwo, postThree, postFour, postLast",
+      "thirty: gatepost, craftShed",
+      "three: waxLamp, oilLamp, resinLamp; waxLeft, oilLeft, resinLeft at the same three places"
+    ],
+    "left": [
+      "Unity: your lamp on the road (yourLampOnTheRoad) after dark: does one see it from the bend?",
+      "Code: the shed burns down in the words only"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 91,
+    "id": "soulValley:nettleGlen",
+    "decision": "build",
+    "did": [
+      "Birds by their call, and each of them can also be told by what is seen, so that nobody needs the sound (calls)",
+      "The sitting place that teaches how she sat, of use at the Needle Court and the ward",
+      "The other tiles, with what the bird woman wrote; the soup pot; the docks"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "judge",
+      "bench"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: post (by river), docks (by seedlings), soupPot (by hut)",
+      "tiles: tileBird, tileWren, tileRobin, tileLast"
+    ],
+    "left": [
+      "Code: the calls of the birds of the glen: no recordings. Each can be told by what is seen",
+      "Unity: sit down among the nettles: is the body on the mat, and not in the leaves?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 92,
+    "id": "soulValley:mothfall",
+    "decision": "build",
+    "did": [
+      "Shed silk as a raw thing, once the first basket has been sorted; it goes into lamps at Wickhouse",
+      "Reeling one unbroken thread from an empty cocoon, by rhythm, in three tiers (reel)",
+      "A weaver who works only with what has been left behind, and her loom (weaver, loom); long silk carried to Lampfold (hank)",
+      "The stone among the moths, a soul ground in four depths (white)"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "knows",
+      "dwell",
+      "raw",
+      "gift",
+      "bond",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "The chief thing here is only a prop so far",
+      "New, and each beside what is named: weaver (by trees)",
+      "hank: hollowTree, ford, loom",
+      "reel: end, fifty, hundred, two, three, last, bare, all at the wheel under the first tree"
+    ],
+    "left": [
+      "Code: a swarm that settles on whoever sits still",
+      "Unity: the loom and the cocoons after dusk: is there light enough to work by?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 93,
+    "id": "soulValley:doorOfTheGhostKing",
+    "decision": "build",
+    "did": [
+      "What stands on the sill changes and can be answered (sill)",
+      "The threshold, a pressure ground in four depths up to the ninth realm (threshold)",
+      "Who sits on the other side: a thing to know at the ward and at Gorgehead",
+      "A board of all the passwords that have been tried"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "dwell",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: sill (by warden), boardOfWords (by warden)",
+      "sill: seen"
+    ],
+    "left": [
+      "Unity: the door ajar (tombDoorAjar): is it dark behind it, and does one see the difference from the sill?",
+      "Code: the guardians stand still"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 94,
+    "id": "soulValley:ninefoldArrayField",
+    "decision": "build",
+    "did": [
+      "Nine rows by how far one gets, and the way to the middle by time (rows, quick)",
+      "The stone that is out of step, to be found and leaned right (lean)",
+      "The middle of the field, in four depths; the last asks for the Pavilion’s tables (middle)",
+      "Formations can be worked at his drawing"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "dwell",
+      "bench",
+      "gift",
+      "bond",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "The chief thing here is only a prop so far",
+      "New, and each beside what is named: chalk (by stones), knees (by geng)",
+      "lean: lean",
+      "rows: rowOne, rowTwo, rowThree, rowFour, rowFive, rowSix, rowSeven, rowEight, rowNine",
+      "quick: stone1, stone2, stone3, stone4, stone5, heart"
+    ],
+    "left": [
+      "Unity: walk all nine rows: can the marks be found, and the wrong way be told from the right?",
+      "Code: the rows shift in the words only"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 95,
+    "id": "soulValley:soulKilns",
+    "decision": "build",
+    "did": [
+      "Each chamber can be gone into: the first, the fourth, the flue",
+      "Sweeping, and the one that waited (ash, last); the yard changes afterwards",
+      "The embers, a soul ground in three depths (embers)",
+      "On purpose: the kilns go out all at once, not one after another (kilnsOut)"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "changed"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: first (by yard), fourth (by yard), flue (by yard)",
+      "ash: sweep1, sweep2, sweep3, sweep4, sweep5"
+    ],
+    "left": [
+      "Unity: the smoke that stops (kilnsOut) and the lamp in the cold kiln: does it look finished, and not broken?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 96,
+    "id": "soulValley:tombOfElevenSwords",
+    "decision": "build",
+    "did": [
+      "A ring of ten bouts, one for each sword, each beaten in its own way; the last teaches a movement (ring)",
+      "The ring of points, in four depths (points)",
+      "Nobody takes a sword away: what is inherited is how it was carried",
+      "On purpose: a bout with a sword is an ordinary friendly bout"
+    ],
+    "how": [
+      "spar",
+      "dwell",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved"
+    ],
+    "left": [
+      "Unity: ten bouts in the ring: is there room to give way between the graves?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 97,
+    "id": "soulValley:lastWarmRoom",
+    "decision": "build",
+    "did": [
+      "Four rooms and a guest book (house)",
+      "A counter with a few goods, and none of them a treasure",
+      "The thirteenth cup, the salt, and Aunt Fu with the sledge",
+      "On purpose: food does not run out: it would be a chore"
+    ],
+    "how": [
+      "rooms",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: salt (by shoeShelf), sledwife (by lampPost), thirteenth (by shoeShelf)"
+    ],
+    "left": [
+      "Unity: the four rooms: which bed has the lantern, and does the door open at night?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 98,
+    "id": "soulValley:needleLadder",
+    "decision": "build",
+    "did": [
+      "Up by the rungs for time; by the rock, and in the dark, by how far one gets (rungs, rock, night). A fall ends in the straw",
+      "The hunters’ morning, a contest every twelve days (morning)"
+    ],
+    "how": [
+      "tasks",
+      "contest",
+      "gift",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "On foot it is 524 m from the nearest road",
+      "Every ledge has to be reachable",
+      "New, and each beside what is named: straw (by cao)",
+      "rungs: ledge1, ledge2, ledge3, bell",
+      "rock: hold1, ledge1, hold2, hold3, ledge2, hold4, ledge3, bell",
+      "night: hold1, ledge1, hold3, ledge2, hold4, ledge3, bell"
+    ],
+    "left": [
+      "Code: climbing: the ledges of the rungs are marks to reach on foot. The rock and the night are done by hand (Errand.Hand.cs)",
+      "Unity: up by the rungs against the clock: is there a way on foot from mark to mark?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 99,
+    "id": "soulValley:listenerOnTheNorthLip",
+    "decision": "build",
+    "did": [
+      "What is it saying? Voices to tell apart; a saucer of sand shows them to the eye, so that no perfect hearing is needed (wall)",
+      "What the wailing is, a thing to know, of use on the lip and at Gorgehead",
+      "The slate, and the listener’s cups"
+    ],
+    "how": [
+      "knows",
+      "judge",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: sand (by cups), slate (by tan)"
+    ],
+    "left": [
+      "Code: the voices on the lip: no recordings. The saucer of sand shows them",
+      "Unity: the wall and the saucer at night: can one read the page there?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 100,
+    "id": "soulValley:lipWhereNamesComeBack",
+    "decision": "build",
+    "did": [
+      "One’s own name, a soul ground in five depths up to the ninth realm (echo)",
+      "Calling people from other places: the hall’s, the kilns’, and the servant whom nobody ever called (hall, kiln, bucket)",
+      "After the last of them a small lamp walks on the road below (bucketLight)"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "dwell",
+      "changed"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: light (by edge)",
+      "bucket: edge"
+    ],
+    "left": [
+      "Code: an echo of the name that was typed",
+      "Unity: the small lamp on the road below (bucketLight): is it seen from the lip?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 101,
+    "id": "soulValley:palewater",
+    "decision": "build",
+    "did": [
+      "Paper as a craft: Shan Yulan teaches it after the first sheet, with the learners’ vat to work at and the near reeds to cut",
+      "Paper and ink to order (press, ink); a table for talismans",
+      "Seven sheets by time (lifting), a letter of one’s own (own), and the oil for the other window (oil)",
+      "Houses have insides and uses of their own now (src/steam/rooms, HOUSES.md)"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "knows",
+      "contest",
+      "craft",
+      "raw",
+      "bench",
+      "gift",
+      "bond",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: reedBed (by jiang), smallVat (by rule), longTable (by yulan), writingTable (by qiao)",
+      "oil: seedOne, seedTwo, seedThree",
+      "own: write",
+      "lifting: liftA, liftB, liftC, liftD, liftE, liftF, liftG"
+    ],
+    "left": [
+      "Unity: the vat, the screen and the drying walls: do hands and paper meet?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 102,
+    "id": "soulValley:borrowersMarket",
+    "decision": "build",
+    "did": [
+      "Six things lent, each for its days, with what is said when they come back or come late (mats)",
+      "Forty years late: somebody’s loan taken home (late)",
+      "The empty stall, for whoever has the walker’s lamp with them",
+      "On purpose: the unusual goods are lent and never sold"
+    ],
+    "how": [
+      "tasks",
+      "borrow",
+      "changed",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "The chief thing here is only a prop so far",
+      "New, and each beside what is named: steps (by rope), slip (by ledger)",
+      "late: askSuyin, askShen, askRope, askCorner, firstPage"
+    ],
+    "left": [
+      "Unity: the market after dark: can one find each mat by its light?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 103,
+    "id": "soulValley:houseOfDou",
+    "decision": "build",
+    "did": [
+      "A kitchen that cooks to order, and a counter (kitchen)",
+      "Guest rooms and the guest book (guests)",
+      "The kites, a bed by the canal, the family register"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "rooms",
+      "bench",
+      "grow",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "No way on foot from any road within 460 m was found: it needs a path, or the place has to be moved",
+      "New, and each beside what is named: guestDoor (by rules), canalBed (by tenant), register (by hall)",
+      "kites: mend, up"
+    ],
+    "left": [
+      "Unity: the hall and the kitchen with all five in them: is there room to walk?",
+      "Code: the household has eleven people in the words and five on their feet"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 104,
+    "id": "soulValley:starGate",
+    "decision": "build",
+    "did": [
+      "What each of the four gates is for: in the gatekeeper’s words, and low down on each gate",
+      "A notice for visitors, for those who wish to join, and for those who wish to fight",
+      "A first formation, with three stakes and a snail, as often as one likes (lesson)",
+      "The envoy comes in to supper at last, without his letter (tea)",
+      "An inner disciple may set up a fifth gate, and says for whom (fifth); it stays in the row, and does what was said",
+      "The gatekeeper greets disciples and elders of the Pavilion differently",
+      "On purpose: one joins the sect with an elder, as before"
+    ],
+    "how": [
+      "tasks",
+      "gift",
+      "sectRank",
+      "choose"
+    ],
+    "needsModel": [
+      "stakesTable: a small table with three stakes, string and a snail"
+    ],
+    "layout": [
+      "New, and each beside what is named: post (by gates), stakes (by post)",
+      "tea: beanPatch",
+      "fifthGate by gates; fifth: stakeLeft, stakeRight, stakeFar"
+    ],
+    "left": [
+      "Unity: low down on each of the four gates: are the signs where the page says?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 105,
+    "id": "soulValley:starTerraces",
+    "decision": "build",
+    "did": [
+      "The reading of the tally, every thirteenth day: a foretelling that could never have been wrong counts for nothing (reading)",
+      "A foretelling about oneself; one has to come back the next day and say how it went (forecast)",
+      "Inside the rings, in four depths (sky); a table for divination",
+      "The outer court’s week with the grease pot, between two turnings of the rings (grease)"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "bench",
+      "gift",
+      "contest",
+      "sectRank"
+    ],
+    "needsModel": [
+      "tinLidSeat: a round tin lid nailed to boards, with a cushion"
+    ],
+    "layout": [
+      "On foot it is a long way from the nearest road; the seat is on the roof",
+      "New, and each beside what is named: ringSeat (by guan), readingTable (by suyu)",
+      "forecast: lines",
+      "grease: bearingMoon, bearingSun, bearingLadle, bearingYear, bearingGreat; nameColumn by suyu"
+    ],
+    "left": [
+      "Code: rings that turn, and stop for the grease: only the mills turn (Turning.cs)",
+      "Unity: the tin lid seat and the reading table: does one sit, and does one face the rings?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 106,
+    "id": "soulValley:starCourt",
+    "decision": "build",
+    "did": [
+      "House number nought: three rooms and a guest book (nought)",
+      "The end of the refectory stove, and carrying eighty-two bowls (soup)",
+      "A storekeeper with compasses and paper; more of Bei Er and Chi Mei",
+      "A roster that turns, and names a duty for each rank: grease for the outer court, the beginners for the inner, what is folded in four for the Core (roster)",
+      "The inner court gives the beginners’ first lesson, one of three ways; one of the nine is met afterwards (class)",
+      "On purpose: the duties hang on a board and are done one by one"
+    ],
+    "how": [
+      "tasks",
+      "rooms",
+      "bench",
+      "gift",
+      "bond",
+      "sectRank",
+      "choose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: mowen (by sign), hatch (by beier), nought (by sign)",
+      "soup: pass, elders, crossing, door",
+      "roster by hatch, pupil by hatch; class: rowClever, rowCold, rowSmall"
+    ],
+    "left": [
+      "Unity: eighty-two bowls carried through the refectory: is the way clear at supper?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 107,
+    "id": "soulValley:starGarden",
+    "decision": "build",
+    "did": [
+      "Nine turnings by how far one gets; a wrong turning costs only a rest on a bench (deep)",
+      "A dead end to sit in, in three depths, that explains the hedge (wrong)",
+      "A bed of one’s own beside the peas"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "grow",
+      "gift",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "gateOne to gateNine: nine marks in the maze, not in a straight line",
+      "New, and each beside what is named: benches (by heart), peaBed (by qin), ribbons (by lu)",
+      "deep: gateOne, gateTwo, gateThree, gateFour, gateFive, gateSix, gateSeven, gateEight, gateNine"
+    ],
+    "left": [
+      "Code: hedges that move. The way is told at each turning",
+      "Unity: the nine gates: can they be found in their order, with hedges that stand still?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 108,
+    "id": "soulValley:starWorks",
+    "decision": "build",
+    "did": [
+      "Discs, flags and spare parts to order (foundry)",
+      "What has come back: ten faulty discs to judge (faults)",
+      "Benches for formations and puppets; the melting pot to supply (melt); the knee that will not bend (knee)"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "judge",
+      "supply",
+      "bench",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: drawing (by panyi), wrongShelf (by panyi)"
+    ],
+    "left": [
+      "Unity: the works with people at the benches: does each face what they work at?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 109,
+    "id": "soulValley:starLibrary",
+    "decision": "build",
+    "did": [
+      "The land’s one full library: five floors, eleven books, each floor with its own reason to be shut (stacks)",
+      "Diagrams, celestial records, divination, soul records, and an archive of two books that may not leave it",
+      "The overdue book goes on: who had it before her (cards), which opens the archive",
+      "One damaged book to be mended; it is of use at the Old Ground",
+      "On purpose: nobody knows why the qi runs backwards here"
+    ],
+    "how": [
+      "tasks",
+      "library",
+      "writings",
+      "knows",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "A desk where one can sit and read",
+      "New, and each beside what is named: readingDesk (by gap), slips (by cao)",
+      "cards: slipPig, slipSoup, slipShoes, slipBack"
+    ],
+    "left": [
+      "Unity: the five floors: can one climb to each, and does a shut one look shut?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 110,
+    "id": "soulValley:starMaster",
+    "decision": "build",
+    "did": [
+      "A question through the slot, answered the next day (question)",
+      "The tray, with the back turned (tray); what it is like out (weather); a formation left to somebody of the sect (folded)",
+      "An audience on the bottom step, in four depths: nobody sees her (audience)",
+      "On purpose: whether she is ever seen is the owner’s to say"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "525 m on foot from the nearest road, 81 m from the terraces",
+      "The door has to stand open by a hand once the question is answered",
+      "New, and each beside what is named: stair (by slot)",
+      "question: ledge",
+      "tray: knock",
+      "weather: wall, tree, field"
+    ],
+    "left": [
+      "Unity: the slot and the tray: does the page open from the bottom step?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 111,
+    "id": "soulValley:lampRoad",
+    "decision": "build",
+    "did": [
+      "The mourners go up at four, with a lamp in the middle (middle)",
+      "The shelf for what cannot be carried further (shelf)",
+      "Rooms and a guest book at the inn (house); a pilgrim now and then; an odd lamp at night that is somebody"
+    ],
+    "how": [
+      "tasks",
+      "rooms",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "gate, bendTwo, bridge, stepsTop: along the road up",
+      "New, and each beside what is named: pilgrim (by lamps), offerings (by lamps), oddLamp (by geng)",
+      "middle: gate, bendTwo, bridge, stepsTop"
+    ],
+    "left": [
+      "Code: twenty people walking together: `gather` (School.Beasts.cs) lets a crowd stand, not go up a road",
+      "Unity: the odd lamp at night: is it seen on the road, and does somebody seem to carry it?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 112,
+    "id": "soulValley:lampOuter",
+    "decision": "build",
+    "did": [
+      "A visitors’ loft, the end of the stove, and twelve lamps against the bell (twelve)",
+      "The first week: a soul ground for beginners, in three depths (first)",
+      "On purpose: the Returning Lamp cannot be joined yet, and Bai Lian offers nothing"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "bench",
+      "gift",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "one to twelve: twelve lamps on a rack",
+      "New, and each beside what is named: guestLoft (by well), supperStove (by lian), wellBench (by well), lampRack (by chang)",
+      "twelve: one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve"
+    ],
+    "left": [
+      "Unity: twelve lamps against the bell: can they be reached in time at a run?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 113,
+    "id": "soulValley:lampNames",
+    "decision": "build",
+    "did": [
+      "Whose hand was it? Eleven finds to read by their wear (tray)",
+      "The pipe that was never lit, which leads to Lampfold and is answered there (pipe)",
+      "Reading out the names in the morning (read)",
+      "On purpose: only some of the finds lead to another place"
+    ],
+    "how": [
+      "tasks",
+      "judge",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: tray (by miao)",
+      "read: stepTop",
+      "pipe: bowl, stem, mark"
+    ],
+    "left": [
+      "Unity: the shelf of lamps and the tray of finds: is there something on them to look at?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 114,
+    "id": "soulValley:lampInner",
+    "decision": "build",
+    "did": [
+      "The deepest ground of the world: one mat, seven depths, from anybody to the ninth realm; it asks for what was learned in the library, at Mothfall, on the lip and in the hall (mat)",
+      "Eight doors to walk past, by how far one gets (doors); which thought is one’s own (whose)",
+      "The man who stayed in too long is up, and peels carrots",
+      "On purpose: the dream is told, and has no room of its own"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "dwell",
+      "gift",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: hushan (by shuian), doorSlate (by shuian)",
+      "doors: doorCake, doorSea, doorRight, doorSword, doorLate, doorSorry, doorEmpty, doorPlain"
+    ],
+    "left": [
+      "Unity: the mat and the eight doors: the doors are done by hand now (steady). Is leaning a good stand-in for walking past?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 115,
+    "id": "soulValley:lampCraft",
+    "decision": "build",
+    "did": [
+      "The second lamp bench, with Kou Xiaoman; learning it is done at Wickhouse",
+      "Joints, threads and a wooden gatherer to order (walkers); a bench for puppets",
+      "A walker to mend, as often as it happens (mend), and the one that came home without its lamp (dark)",
+      "On purpose: the walker that goes about is the one that was there"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "knows",
+      "craft",
+      "bench",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [
+      "walkerLegs: a pair of wooden legs, as far as the hip, on a trestle"
+    ],
+    "layout": [
+      "prints, stopped, low, sill: along the bad stretch as far as the last house",
+      "New, and each beside what is named: xiaoman (by sheds), secondBench (by xiaoman), walkerBench (by muqing)",
+      "dark: prints, stopped, low, sill"
+    ],
+    "left": [
+      "Unity: the legs on the trestle (walkerLegs): do they stand at the bench and not in it?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 116,
+    "id": "soulValley:lampOrchids",
+    "decision": "build",
+    "did": [
+      "The end of the fifth row, for orchids of one’s own; a small still",
+      "Six cups for the ward, carried without a shake (tray)",
+      "Little Rain asks what other weather there is (snow). All that was settled about her stays: it never rains, and she has seen it once",
+      "Rain foretold for the steward’s eightieth birthday, by an elder who is right one time in three: from realm 4 (eighty)"
+    ],
+    "how": [
+      "tasks",
+      "bench",
+      "grow",
+      "gift",
+      "choose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "terraceStep, wall, wardDoor: the way from the terraces to the ward",
+      "New, and each beside what is named: ownRow (by bucket), stillHouse (by wife)",
+      "tray: terraceStep, wall, wardDoor",
+      "eighty: askSuyu and askLin on the Star Terraces"
+    ],
+    "left": [
+      "Unity: six cups carried to the ward: do they sit in the hands, and is the way free of steps?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 117,
+    "id": "soulValley:lampMirror",
+    "decision": "build",
+    "did": [
+      "The second ladder of the land: eight bouts against oneself, each at another moment, each beaten another way (floor)",
+      "The bench outside, for those who have been in"
+    ],
+    "how": [
+      "spar",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: waitBench (by heng)"
+    ],
+    "left": [
+      "Code: an opponent with the player’s own figure and clothes: the bout is with a stranger",
+      "Unity: the bench outside: does one sit on it, and face the hall?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 118,
+    "id": "soulValley:lampNeedles",
+    "decision": "build",
+    "did": [
+      "One patient over two days, whose ear went out with the bang, and who mostly needs no needle (ear); she is met afterwards, listening on both sides",
+      "One needle, and take the hand away: Soul Needle is learned here (stitch)",
+      "The chain bridge, by how far one gets (bridge)",
+      "It treats souls in a story: nothing here is advice for real illness"
+    ],
+    "how": [
+      "tasks",
+      "knows",
+      "gift",
+      "course",
+      "nextDay",
+      "choose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "The bridge itself: plankThree to far",
+      "New, and each beside what is named: suzhen (by view), chainPost (by tiesuo)",
+      "stitch: rope",
+      "bridge: plankThree, plankFourteen, sway, middle, gap, far",
+      "lampwright by view; ear: morning, door, left at the stool; shed, lid, quietAfter in the lamp yard"
+    ],
+    "left": [
+      "Code: a bridge that swings",
+      "Unity: the chain bridge: is there a floor under every step, and a real gap at the missing plank?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 119,
+    "id": "soulValley:lampHead",
+    "decision": "build",
+    "did": [
+      "The jar, as far as the landing (landing), by staying quiet",
+      "Fourteen coats to brush, and the order in which they came home (coats); who did it is not said",
+      "The great lamp trimmed (wick), an evening with the head of the sect, and his gallery in three depths (flame)",
+      "On purpose: the Lamp Well is not built or mentioned: it waits for the owner’s yes"
+    ],
+    "how": [
+      "tasks",
+      "dwell",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "turnOne, turnTwo, landing: on the stairs",
+      "The place is hard to reach on foot (flagged)",
+      "New, and each beside what is named: gui (by shrine), gallery (by yunfu)",
+      "landing: lift, turnOne, turnTwo, landing",
+      "coats: coatSalt, coatFever, coatBride, coatNew"
+    ],
+    "left": [
+      "Unity: the great lamp trimmed (landing, wick): does the light change?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 120,
+    "id": "soulValley:lampWard",
+    "decision": "build",
+    "did": [
+      "The third door: from a shut hatch to a bench in the sun, in steps that stay (third, window, pinghe)",
+      "The ward kitchen to supply (keys); a room for whoever is tired",
+      "On purpose: the player’s own wounds stay with the doctors there are"
+    ],
+    "how": [
+      "tasks",
+      "supply",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "The third door needs three states: shut, a finger open, open",
+      "The place is hard to reach on foot (flagged)",
+      "New, and each beside what is named: pinghe (by hum), thirdDoor (by feng), restRoom (by hum)",
+      "third: sit",
+      "window: doorOpen, benchOut"
+    ],
+    "left": [
+      "Unity: the way from the third door to the bench: twelve steps, and nobody standing in it?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 121,
+    "id": "soulValley:lampOld",
+    "decision": "build",
+    "did": [
+      "Seven pegs, and who came in to supper when (pegs)",
+      "A larder under the floor, with eleven jars that nobody opens (under)",
+      "The floors drawn out in chalk from corner to corner, with a gap for each door (chalk); then four rooms to walk into",
+      "Only traces. Nobody explains them, and nobody says who did it: that is not known",
+      "How the house was run: seven signs for seven duties, five tallies that went from hook to hook, and a day to be put in order (turns). Nothing is said of who they were or what became of them"
+    ],
+    "how": [
+      "tasks",
+      "changed",
+      "solve"
+    ],
+    "needsModel": [
+      "plumJarRow: eleven sealed jars and a gap on a shelf",
+      "chalkLines: a chalk line on old paving, with gaps",
+      "signHooks: a low wall with seven cut signs and holes under them"
+    ],
+    "layout": [
+      "A slab that lifts, with four steps down",
+      "New, and each beside what is named: larder (by floor), swingTree (by step), gutter (by pump)",
+      "pegs: pegHigh, pegMid, pegCook, pegLow",
+      "under: slab, lift",
+      "chalkKitchen, chalkSchool, chalkSleep and chalkWork by gutter; chalk: hearthCorner, hearthDoor, schoolCorner, longWall, postCorner, waxCorner, lastGap; turns: tallyNicks, tallyShine, wallShine"
+    ],
+    "left": [
+      "Unity: the ground at a low sun: are the chalk lines (chalkLines), the seven signs (signHooks) and the steps to the larder where the page says?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
+  },
+  {
+    "n": 122,
+    "id": "soulValley:townLanternRest",
+    "decision": "build",
+    "did": [
+      "A lantern painter who sells and mends lanterns",
+      "Supper for number four, which finds the scholar at the stones (fourth)",
+      "The gentleman from number ten, on the night of all the lamps",
+      "On purpose: repairs are his talk only: nothing wears out"
+    ],
+    "how": [
+      "tasks",
+      "contest",
+      "gift",
+      "bond"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: painter (by lanterns)",
+      "fourth: street, bend"
+    ],
+    "left": [
+      "Unity: the painter’s lanterns: do they hang at the inn, and not in the air?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 123,
+    "id": "soulValley:townGorgeHead",
+    "decision": "build",
+    "did": [
+      "A basket ride to the foot of the Needle Ladder, to Palewater and under the north lip (basket)",
+      "Down six ledges by how far one gets (down); the rope that says nothing (slack)",
+      "An outfitter; the fortieth warden, before his own front door",
+      "On purpose: jade is not dug: one lays a hand on the green"
+    ],
+    "how": [
+      "tasks",
+      "ride",
+      "gift",
+      "bond",
+      "course"
+    ],
+    "needsModel": [],
+    "layout": [
+      "ledgeOne to ledgeSix, overEdge, caught: on the face of the gorge",
+      "The three stops of the basket",
+      "New, and each beside what is named: uncle (by edge), gear (by shen), knots (by shen)",
+      "down: ledgeOne, ledgeTwo, ledgeThree, ledgeFour, ledgeFive, ledgeSix",
+      "slack: overEdge, caught"
+    ],
+    "left": [
+      "Unity: the basket and the six ledges: is each a place to stand?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 124,
+    "id": "soulValley:townPlumbank",
+    "decision": "build",
+    "did": [
+      "Plums to pick once she has shown how; jars to turn and to talk to (jars); something for a fever (fever)",
+      "Plum wine, vinegar and more to order (cellar); a stove",
+      "Under the trees at night, in three depths (bank)",
+      "On purpose: fruit does not fall by itself"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "dwell",
+      "raw",
+      "bench",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "New, and each beside what is named: plumStove (by hong), jarRow (by trees)",
+      "jars: jarDog, jarBoats, jarQuiet, jarCried",
+      "fever: gate"
+    ],
+    "left": [
+      "Unity: the trees and the jars: does one see which trees are ripe?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 125,
+    "id": "soulValley:townLampfold",
+    "decision": "build",
+    "did": [
+      "Following one boar by a low lamp, and what to do when it is behind one (boar); the hunter tells afterwards how the two get on",
+      "One lamp short: a search with the bell and the dog, as often as it happens (lost)",
+      "Ding, a dog with a bell, to look after (dog); arrows, lanterns and salve to order (shed); benches",
+      "On purpose: the boars are where they were"
+    ],
+    "how": [
+      "tasks",
+      "order",
+      "care",
+      "bench",
+      "gift",
+      "choose",
+      "changed"
+    ],
+    "needsModel": [
+      "a bell on a collar for the hound"
+    ],
+    "layout": [
+      "New, and each beside what is named: taotao (by pen), bellDog (by gou), huntBench (by pen)",
+      "lost: ring",
+      "boar: turf, foxLine, barkRub, dewStrip, wallow, up the hill; boarPlums by pen"
+    ],
+    "left": [
+      "Unity: the dog with the bell (Kept.cs): is he a hound, and does the bell sit on his neck?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 126,
+    "id": "soulValley:townLanternRest",
+    "decision": "build",
+    "did": [
+      "On the night itself: one lantern for everybody who ever slept there (nails)",
+      "Paper lamps let go on the water (release)",
+      "A contest in hanging them (hang), and the gentleman from number ten outside for once",
+      "Three lamps more stand in the street on the night (layout, `events`)"
+    ],
+    "how": [
+      "event",
+      "tasks",
+      "contest"
+    ],
+    "needsModel": [],
+    "layout": [
+      "A bank by the water below the inn: edge, set, letGo",
+      "eaveOne to eaveThree along the street",
+      "New, and each beside what is named: tenth (by an), nailBox (by lanterns), bank (by lanterns)",
+      "nails: eaveOne, eaveTwo, eaveThree",
+      "release: edge"
+    ],
+    "left": [
+      "Code: lamps on the water that night: only a row is missing, `drifts` (School.Adrift.cs)"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 127,
+    "id": "soulValley:hallOfSmallNames",
+    "decision": "build",
+    "did": [
+      "A row of families on that day, to be taken to the right shelf by what they remember (families)",
+      "The sister from Riverside, who has brought two hundred buns",
+      "Washing four names was there already (four)"
+    ],
+    "how": [
+      "event",
+      "tasks"
+    ],
+    "needsModel": [],
+    "layout": [
+      "washDay stands at the door on that day only",
+      "New, and each beside what is named: sister (by bench), washDay (by bench)",
+      "families: basinSet"
+    ],
+    "left": [
+      "Unity: the four boards washed on the day: do hands and cloth touch them?",
+      "Code: the boards do not become visibly clean"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 128,
+    "id": "soulValley:palewater",
+    "decision": "build",
+    "did": [
+      "The big vat, on that day only: one of its four corners (big)",
+      "The lifting, a contest with the other houses (race)",
+      "A stationer with the red paper that they do not make here"
+    ],
+    "how": [
+      "event",
+      "tasks",
+      "contest"
+    ],
+    "needsModel": [
+      "longVat: a vat as long as a boat, which it once was, with a screen that four can hold"
+    ],
+    "layout": [
+      "New, and each beside what is named: papersman (by wall), longVat (by rule)",
+      "big: lift, step1, step2, step3, hang"
+    ],
+    "left": [
+      "Code: sixty metres of wet sheets and the people who hang them: two racks stand there on the day (sheetRackA, sheetRackB)",
+      "Unity: the big vat: are the four corners free to stand at?"
+    ],
+    "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
+  },
+  {
+    "n": 129,
+    "id": "soulValley:rumours",
+    "decision": "there",
+    "did": [
+      "Written by the rumours helper: record/living.json, said:soulValley"
+    ],
+    "how": [],
+    "needsModel": [],
+    "layout": [],
+    "left": [],
+    "approval": "See that row."
+  }
 ]

@@ -217,7 +217,7 @@ export const MORE: More[] = [
         { id: 'late', says: 'It stands a hand’s breadth out of the ring, on the outside. The earth under it is full of small stones, as if the ground had been as hard as iron.', right: 'white', why: 'They could not dig. It was late in the spring, and still frozen a foot deep.' },
       ],
       ranks: ['Can tell a stone from a year', 'Reads by the smooth side', 'Has been asked by the tents'],
-      gives: [{ topic: `${COUNT}.years` }, { karma: 1 }],
+      gives: [{ topic: `${COUNT}.years` }],
     }],
     grounds: [{
       id: `${COUNT}.middle`, place: COUNT, name: 'In the middle of all the years', dao: 'time', kind: 'dao',
@@ -497,7 +497,7 @@ export const MORE: More[] = [
         { of: 5, says: 'She goes out before it is light. At the edge she stops, and lies there with the water going round her, as people stand about in a doorway. You go in as far as your knees. Then she is not heavy any more, and is gone, like a thought that somebody has finished.' },
       ],
       does: { feed: 'Her mouth opens like an old drawer. She takes it, and shuts it, and that was supper.', groom: 'You scrape, and she leans into it. You have never been leaned on by so much.', sit: 'Wave. Wave. You have the same breath after a while, four to the hour.' },
-      gives: [{ of: 3, gain: { karma: 1 } }],
+      gives: [{ of: 3, gain: { skill: 'beastTaming' } }],
     }],
     grounds: [{
       id: `${SHELL}.dark`, place: SHELL, name: 'On the ledge, unlit', dao: 'moon', kind: 'sense',
@@ -646,7 +646,7 @@ export const MORE: More[] = [
         { of: 4, says: 'He has left the bucket. It stands there quite empty. He is on your foot, and has not noticed yet that he has come out, and nobody in the whole nursery says a word.' },
       ],
       does: { feed: 'A tongue comes out, as long as your arm and as thin as a string. It is gone again, and so is that.', groom: 'You go over his scales with a soft brush, all one way. He opens like a pinecone in front of a stove.', sit: 'You sit beside the bucket. Bo Lin tiptoes past, on the outside of her feet.' },
-      gives: [{ of: 4, gain: { karma: 1 } }],
+      gives: [{ of: 4, gain: { skill: 'beastTaming' } }],
     }],
     grounds: [{
       id: `${HALL}.breathing`, place: HALL, name: 'One breath in the hall', dao: 'beastTaming', kind: 'soul',
@@ -1050,7 +1050,7 @@ export const MORE: More[] = [
         end: 'You go down to the stream with it, and the whole stream runs red as far as the bend. Down there somebody shouts. “He does that every time,” says Mrs Jie, “and he is the one who lives there.”',
       },
       {
-        id: `${CORD}.nameless`, title: 'Whose is the knotted one?', land: L, givesBy: { tell: { karma: 1 }, leave: { karma: 1 } }, when: { done: [`${CORD}.dye`] },
+        id: `${CORD}.nameless`, title: 'Whose is the knotted one?', land: L, when: { done: [`${CORD}.dye`] },
         asks: ['One cord has been bothering Mrs Jie for years. There are three knots in it, one after another, as nobody ties them here, and it is red all the way through, though it must have been hanging for twenty years. “It is my red,” she says, “but not my cord. And every spring it has got one more thread round it. Somebody comes here at night and looks after it.”'],
         parts: [
           { is: 'marks', says: 'Ask those who know about knots.', marks: [
@@ -1129,7 +1129,7 @@ export const MORE: More[] = [
       ],
     }],
     tasks: [{
-      id: `${HAND}.whose`, title: 'Thumb by thumb', land: L, gives: { karma: 1 }, when: { done: [`${HAND}.light`, `${DRUM}.beat`] },
+      id: `${HAND}.whose`, title: 'Thumb by thumb', land: L, when: { done: [`${HAND}.light`, `${DRUM}.beat`] },
       asks: ['There are eleven large hands by the entrance here. In the cave by the sea there are nine small ones. It is the same red, and the painter had the same way of blowing it out of her mouth, with a little skip at the wrist. You draw round the eleven on a sheet of bark, and take it with you to the sea.'],
       parts: [
         { is: 'marks', says: 'Lay them against each other.', marks: [
@@ -1555,7 +1555,7 @@ export const MORE: More[] = [
         { id: 'tooth', says: 'It is as white as anything can be. It slides along your teeth without a sound.', right: 'never', why: 'That is because it is one. Nobody in the shed will say whose.' },
         { id: 'husk', says: 'It is round, and very pretty, and as light as a husk. If you hold it to the lamp you can see the bit of shell in the middle.', right: 'back', why: 'That is one coat, and it wants forty. Hao Yi puts it back, and says to her that she is sorry.' },
       ],
-      ranks: ['Has bitten one', 'Rolls it first', 'Asks her how long it took'], gives: [undefined, { karma: 1 }],
+      ranks: ['Has bitten one', 'Rolls it first', 'Asks her how long it took'],
     }],
   },
 
@@ -1813,7 +1813,7 @@ export const MORE: More[] = [
       reed: {
         works: [{ is: 'judge', eye: `${MERE}.frogs`, when: [did(`${MERE}.quiet`)] }],
         lines: [
-          { says: 'In the spring we do not cut. There is somebody at home in every tuft. I walk along the edge without my sickle, and excuse myself for being there at all.', when: [{ season: 'spring' }, did(`${MERE}.quiet`)] },
+          { says: 'In the spring we cut only along the edge, what last year has left over. Further in there is somebody at home in every tuft. I excuse myself for being there at all.', when: [{ season: 'spring' }, did(`${MERE}.quiet`)] },
           { says: 'Now is the time. When they are brown and rustle, they do not mind. The frogs have gone down. I say excuse me all the same. One gets out of the way of it so quickly.', when: [{ season: 'winter' }, did(`${MERE}.quiet`)] },
         ],
         asks: [{ id: 'why', ask: 'Ask who it was who wanted to know why', says: '“My uncle,” says Reed Uncle Sang. “He said, there must be a reason, and went to look.” He ties a knot. “They were quiet for nine days. Then one of them began, and it was in his voice. It is that one there on the left. He has a very nice voice. My aunt brings her knitting.”', when: [{ knows: `${MERE}.frogs` }] }],

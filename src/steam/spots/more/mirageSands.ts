@@ -1613,7 +1613,7 @@ export const MORE: More[] = [
             { id: 'ditch', says: 'It comes in by the wall as broad as your two hands. You go along beside it. At the end of the last furrow it is as broad as one.' },
             { id: 'noon', says: 'At noon the whole ditch steams, very faintly. So there is somebody drinking here who has not got a peg.' },
           ] },
-          { is: 'choose', says: 'She has laid the bowl on the letter, so that it should not blow away. What is to be the answer?', options: [
+          { is: 'choose', says: 'She has laid the bowl on the letter, against the draught. What is to be the answer?', options: [
             { id: 'turns', label: 'Give Ninewells the twelfth peg', says: '“One day in twelve,” says the judge. There is a great noise in the village. Then Old Tao says that his sister lives there, by the seventh well, and nobody has got anything to say against Old Tao’s sister.' },
             { id: 'night', label: 'Water at night, and send them the rest', says: 'They look at you. “Then who is to sleep?” says the widow. But they try it. In the first week the ditch runs over at the bottom end, and nobody knows what that is, and they all stand round it with lamps and look.' },
             { id: 'keep', label: 'Say no. The fields come first', says: '“As you say,” says Water Judge Kou. She writes it herself, and it is only one word long. The melons are the finest for years. That autumn two carts fewer come out from Ninewells to buy them.' },

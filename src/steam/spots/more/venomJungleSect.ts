@@ -48,7 +48,7 @@ export const MORE: More[] = [
         { id: 'mourning', says: 'She lost her old hound last week. She wants one just like him. She keeps calling this one by his name, and it keeps looking behind it.', right: 'notyet', why: 'It would be a poor thing to be somebody else. Let her come and sit here. After a while she will ask what this one is called.' },
         { id: 'gift', says: 'He is buying a tiger cub for a lady. She likes cushions, he says, and has never been out of the city.', right: 'kind', why: 'It is dreadfully ill. One can hear it: it has the hiccups. He is shown a very handsome cushion.' },
       ],
-      ranks: ['May sit on the bench', 'May open the left-hand door', 'Niang Wu asks what you would say'], gives: [undefined, { skill: 'beastTaming' }, { karma: 1 }],
+      ranks: ['May sit on the bench', 'May open the left-hand door', 'Niang Wu asks what you would say'], gives: [undefined, { skill: 'beastTaming' }],
     }],
     tasks: [{
       id: `${GATE}.match`, title: 'He wants the big one', land: L, when: { hours: [8, 17] },
@@ -143,7 +143,7 @@ export const MORE: More[] = [
         { of: 5, says: 'The old one sleeps nearly all day now, and she lies along his back to keep off the draught. There is room on the other side of him. She lifts her head, and looks at it, and at you.' },
       ],
       does: { feed: 'She takes it very gently, and carries half of it away. You are not supposed to follow. You are supposed to have more.', groom: 'She leans into the brush, until you are brushing with one hand and holding her up with the other.', sit: 'You sit down on the step. She sits down on the step. After a time the old hound comes too, and it takes him so long that nobody mentions it.' },
-      gives: [{ of: 3, gain: { karma: 1 } }],
+      gives: [{ of: 3, gain: { skill: 'beastTaming' } }],
     }],
     makers: [{
       id: `${KENNELS}.trough`, place: KENNELS, who: 'lai', name: 'The feed kitchen',

@@ -101,7 +101,7 @@ export const MORE: More[] = [
         end: 'The sword goes to an old man in the last row for four coppers. Nobody bid against him. Somewhere upstairs a voice, quite clear, with no cough at all, says, “Not bad.”',
       },
       {
-        id: `${CITY}.seized`, title: 'With contents', land: L, sub: 'The customs office, back room', gives: { karma: 1 }, when: { hours: [8, 19] },
+        id: `${CITY}.seized`, title: 'With contents', land: L, sub: 'The customs office, back room', when: { hours: [8, 19] },
         asks: ['One crate has been standing here for six years. “Not declared,” says the clerk. “We could never read what he had written. It might have been rude.” On the form, in a large and careful hand, somebody has filled in every line, and all of them are wrong.'],
         parts: [
           { is: 'marks', says: 'Look at what is in it, since you are here.', marks: [

@@ -181,7 +181,7 @@ export const MORE: More[] = [
     }],
     tasks: [{
       id: `${S}Terraces.grease`, title: 'Between two turnings', land: L, sub: 'A duty of the outer court', again: true, pay: { itemId: 'forge_ash' }, when: { sect: 'nineStar', sectRank: 1, hours: [18, 4], done: [`${S}Terraces.rings`] },
-      asks: ['The outer court has the grease, a week for everybody, and nobody has ever volunteered. Five bearings, one to a ring. The rings stand still for as long as it takes the great one to change its mind. “After that they do not know you,” says Old Guan Xing. He gives you the pot, and stands well back.'],
+      asks: ['The outer court has the grease, a week for everybody, and nobody has ever volunteered. Five bearings, one to a ring. The rings stand still while the great one changes its mind. “After that they do not know you,” says Old Guan Xing. He gives you the pot, and stands well back.'],
       parts: [{ is: 'marks', inOrder: true, within: 55, holding: 'greasePot', marks: [{ id: 'bearingMoon' }, { id: 'bearingSun' }, at('bearingLadle', 'The third is overhead. It drips. It always has dripped, on everybody, since the founding.'), { id: 'bearingYear' }, { id: 'bearingGreat' }] }],
       end: 'It goes off over your head with a sound like a very large cat. Old Guan Xing looks at the grease that you have brought back on your sleeve. “Clear,” he says. “We shall have a good month.” It is the only foretelling that he does.',
       later: { asks: ['The pot is full, and your name is on the roster again. The great ring has slowed down, and seems to be thinking.'], ends: ['The grease is a little grey today. Old Guan Xing goes and looks for his thick coat.', 'You have got it in your hair. It is held to bring luck, by those who have it in their hair.'] },
@@ -711,7 +711,7 @@ export const MORE: More[] = [
     }],
     tasks: [
       {
-        id: `${P}Road.middle`, title: 'Carry the middle', land: L, again: true, gives: { karma: 1 }, when: { hours: [15, 19] },
+        id: `${P}Road.middle`, title: 'Carry the middle', land: L, again: true, when: { hours: [15, 19] },
         asks: ['“At four they go up,” says Innkeeper Ren Anhe. “There is one of us in front, and one behind. In the middle it goes to pieces. Somebody stops, and then all of them behind stop as well. It wants somebody with a lamp in the middle, who goes on walking.” He looks at your boots.'],
         parts: [{ is: 'marks', inOrder: true, holding: 'lamp', marks: [
           at('gate', 'About twenty people. They have dressed as one does to have one’s picture painted. You lift up the lamp, and they begin to walk, since somebody has.'),
@@ -912,7 +912,7 @@ export const MORE: More[] = [
           at('doorSword', 'A ring, and a crowd, and a sword that fits your hand. They are calling out your name, and pronouncing it properly.'), at('doorLate', 'Somebody is sitting in there with their back to you, and has kept your place. You know the back.'), at('doorSorry', 'It is a small room. Somebody would like to say that he is sorry. You had stopped waiting for that. You stand there for a while with your hand on the frame.'),
           at('doorEmpty', 'There is nothing in it. No one wants you for anything. It has a window. It is much the hardest.'), at('doorPlain', 'It is plain, and it sticks a little at the bottom. A draught comes out from under it, and there is a smell of carrots.'),
         ], spoilt: { stayed: 'It was only going to be for a moment. Somebody is shaking you by the foot. “Which was it?” asks Shui An, with her chalk ready. You tell her. “That is a good one,” she says.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Past the cake', marks: 3 }, { name: 'Past the one who waited', marks: 5, gives: { skill: 'divination' } }, { name: 'Out by the plain one', marks: 8, gives: { insight: 'dream' } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Past the cake', marks: 3 }, { name: 'Past the one who waited', marks: 5, gives: { skill: 'divination' } }, { name: 'Out by the plain one', marks: 8, gives: { insight: 'dream' } }] },
         later: { asks: ['“They have rearranged themselves,” says Keeper Shui An. She yawns, and you are half way there already.'], ends: ['You wake up with your hand round a door handle. There is none. You open your hand.', 'Hu Shan hands you a carrot, without being asked, and a knife.', '“You were smiling at the seventh,” says Shui An. “But your feet went on. That is all that I look at.”'] },
       },
       {
@@ -1425,7 +1425,7 @@ export const MORE: More[] = [
     changed: [{ id: 'larderSteps', when: [{ did: `${P}Old.under` }], model: 'turnedEarth', by: 'floor' }],
     tasks: [
       {
-        id: `${P}Old.chalk`, title: 'Where the doors were', land: L, gives: { karma: 1, insight: 'time' }, when: { hours: [16, 20], done: [`${P}Old.round`] },
+        id: `${P}Old.chalk`, title: 'Where the doors were', land: L, gives: { insight: 'time' }, when: { hours: [16, 20], done: [`${P}Old.round`] },
         asks: ['Not a wall is left that comes up to your knee. But when the sun is low there are lines in the grass. The old woman puts a lump of chalk into your hand, and closes your fingers over it. She gets down on her knees, puts her cheek on the ground, and points along it with the broom.'],
         parts: [
           { is: 'marks', says: 'Go from corner to corner, and draw it as you find it. Where the stone is worn, leave a gap: that was a door.', inOrder: true, holding: 'chalk', marks: [
@@ -1542,7 +1542,7 @@ export const MORE: More[] = [
         { name: 'Two lampbearers from the sect', strength: 71, says: 'They do not talk. They do not even look at each other. The lanterns go up as if of themselves.' },
         { name: 'Innwife An', strength: 93, says: 'She has a mouth full of nails, and has been doing this for thirty years, and is only doing the difficult bits.' },
       ],
-      gives: { karma: 1 }, won: '“Left side is done,” calls Innwife An, very loudly, and takes the nails out of her mouth in order to do it. The right side applauds with its hammers.',
+      won: '“Left side is done,” calls Innwife An, very loudly, and takes the nails out of her mouth in order to do it. The right side applauds with its hammers.',
       placed: 'You all come together in the middle of the street, on your ladders, and there is one lantern left, and one nail. Everybody holds something.', last: 'It has got dark, and you still have half a crate. Then you see that people have come out of the houses, and are each taking one out of it as they go by.',
     }],
     tasks: [
@@ -1655,7 +1655,7 @@ export const MORE: More[] = [
       },
       {
         id: `${T}GorgeHead.slack`, title: 'The rope says nothing', land: L, when: { realm: 2, hours: [8, 17], done: [`${T}GorgeHead.rope`] },
-        asks: ['Something is wrong. Rope Father Lushan stands at the edge with the rope across his palm, and it lies there like a dead thing. It has not said one, and not two, and not three. It has said nothing for as long as it takes to eat an apple. He looks at you. He holds out a second rope.'],
+        asks: ['Something is wrong. Rope Father Lushan stands at the edge with the rope across his palm, and it lies there like a dead thing. It has not said one, and not two, and not three. It has said nothing for one whole apple. He looks at you. He holds out a second rope.'],
         parts: [
           { is: 'marks', inOrder: true, marks: [
             at('overEdge', 'Down. You keep his rope in the corner of your eye. On the third ledge it goes round a corner that it was never meant to go round.'),
@@ -1795,7 +1795,7 @@ export const MORE: More[] = [
         { of: 5, says: 'He sleeps in the fold with the lamps now, on the nights when you are away. Taotao says that he has got yours between his paws.' },
       ],
       does: { feed: 'He takes it, politely, between his front teeth, and carries it off to share it with somebody. You do not see whom. Then he comes back, and eats the second one himself.', groom: 'There are burrs in his coat from every hill in the valley. You could draw a map from them. He holds still, and sighs at each of them, like somebody reading old letters.', sit: 'You sit together on the step. Somewhere up there somebody rings back. His ear moves. “All right,” says the ear. “That one is not lost.”' },
-      gives: [{ of: 2, gain: { skill: 'beastTaming' } }, { of: 4, gain: { karma: 1 } }],
+      gives: [{ of: 2, gain: { skill: 'beastTaming' } }],
     }],
     makers: [{
       id: `${T}Lampfold.shed`, place: `${T}Lampfold`, who: 'gou', name: 'The hunters’ shed',

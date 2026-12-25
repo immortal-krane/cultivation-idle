@@ -1,26 +1,717 @@
 [
-  {"n":338,"id":"southernWilds:tentsOfLongGrass","decision":"build","did":["the camp goes round four places, nine days at each (camp)","driving in three hundred horses (drive)","wrestling belts against six people (belts)","guest beds, a knotted string for a book (felt)","Taya, who makes felt and hide goods and drives the wagon (wool, wagon)","a foal to win over (foal)","the chief learns where the wood will be (rina)"],"how":["roams","course","spar","rooms","order","ride","care","stop","knows"],"needsModel":[],"layout":["four camp sites: Reedmere grass, below the Count, the black earth, above the sea","eight marks for the drive"],"left":["thirty tents standing up and lying down is the client’s; until then only one site is built"],"approval":"words"},
-  {"n":339,"id":"southernWilds:herdersCount","decision":"build","did":["telling what sort of year a stone stands for (stones)","the herd’s round, read from the smooth sides (road)","sitting in the middle, four depths (middle)","notches and a groove that knowledge from other lands explains (notches, limping)"],"how":["judge","marks","solve","dwell","knows"],"needsModel":[],"layout":["four stones with a smooth side, one with notches, one with a groove"],"left":[],"approval":"words"},
-  {"n":340,"id":"southernWilds:brokenOathCove","decision":"build","did":["the barrel that is not herring, every day (barrels)","whether there was a rock: the quarrel ends (rock)","lamp oil for the lighthouse that has no sea (run)","the sail store: made to order, boat work, supplies (needle, sails, store)","berths in the hulk (hulk)","round the cape by ship (ship)","the parrot (parrot)"],"how":["guess","marks","solve","order","supply","rooms","ride","care","gift","craft"],"needsModel":["a rock that shows at low water"],"layout":["a small boat’s way out to the rock, with gulls, wreck and chain"],"left":["the stolen goods go back by themselves, one does not follow them"],"approval":"words"},
-  {"n":341,"id":"southernWilds:drumHoles","decision":"build","did":["five caves, each with its own answer to the sea: water, sand, note, echo, silence (cave1 to cave5)","the four calls, learned from what can be seen (calls)","reading the sand (sand)","all five caves on the seventh wave (through)","one low note, four depths (note)","a sixth cave that opens to it (sixth)"],"how":["course","records","marks","solve","guess","dwell","depth","knows"],"needsModel":["a slab with sand figures","a pool with rings","thin stone straws"],"layout":["five linked caves and a sixth behind the quiet one: today there is one passage and a ledge"],"left":["the sounds; everything can also be read by eye"],"approval":"words"},
-  {"n":342,"id":"southernWilds:shellbackStrand","decision":"build","did":["a turtle on her back (turned)","reeds round four nests (fence)","the old one with the harpoon mark (oldOne)","why Cordhaven says that there is nothing here (secret)","on the ledge without a light, three depths (dark)","the nests in winter (nests)"],"how":["marks","give","care","choose","dwell","season","changed"],"needsModel":["a very large sea turtle, and one on her back"],"layout":["four nests","reedRing round one of them"],"left":[],"approval":"words"},
-  {"n":343,"id":"southernWilds:hallOfSharedBreath","decision":"build","did":["a real library of five books behind the trays (library)","what a beast has said, each day (says)","who leaves the baskets (basket)","the pangolin (half)","the healing pens to supply (pens)","breathing with the hall, four depths, one of them from the seven pages of Willowmere (breathing)","the craft of keeping beasts with Bo Lin (bo)"],"how":["library","study","guess","care","supply","dwell","craft","knows","standing"],"needsModel":[],"layout":["a small door behind the trays","speakersStool beside the hearth"],"left":["the player’s own beasts are not nursed in the pens"],"approval":"words"},
-  {"n":344,"id":"southernWilds:rootSagesTree","decision":"build","did":["the dry stream (thirst)","one question, three answers (hand)","sitting beside him, five depths (sitting)","the cup in the root (cup)","what he says to old Hundred’s way of sorting (sage)"],"how":["marks","nextDay","choose","dwell","knows","season"],"needsModel":[],"layout":["a beam across the stream below the shelf"],"left":[],"approval":"words"},
-  {"n":345,"id":"southernWilds:silentSawyard","decision":"build","did":["the tally book read by its margins (ledger)","five more buildings to look into (bunk, smithy, stable, foreman, drying)","what becomes of the yard: a nursery, a shelter, or nothing (after)","beds in the nursery (nursery)","planks thirty years late for Cordhaven (planks)","a bench for windfall (bench)","what the ledger shows in spring, and to whoever knows which way the wood goes (book)"],"how":["marks","choose","grow","bench","seat","changed","season","knows"],"needsModel":[],"layout":["the nursery and the shelter as two looks of the yard","three stumps with their own marks","Spots for: bunk, smithy, stable, foreman, drying, nursery, shelter, nurseryPots, shelterFire","Marks for the new tasks: year1, year6, year11, letter, saw, load, road, tuo"],"left":["no living tree can be felled here, on purpose"],"approval":"words"},
-  {"n":346,"id":"southernWilds:upperleaf","decision":"build","did":["all eight bridges with a pot of soup (bridges)","a basket line to Redcord, the Hall and the honey gorge (line)","three kinds of bed (inn)","carvers who work to order (carvers)","a hanging basket of one’s own (water, garden)","a doctor, a gardener and a letter runner (suyi, qing, zhou)","an errand between the trees (brush), and somebody with a bad heart taken up two hundred and twelve steps, for a duck (honeyed)","lying on the deck, three depths (moon)"],"how":["course","records","ride","rooms","order","grow","gift","dwell","knows"],"needsModel":["a small basket hanging on a string line"],"layout":["a mark at every bridge","rope posts at the three far ends","Spots for: qing, suyi, zhou, postString, school, moonLamps","Marks for the new tasks: tree1, bridge1, bridge2, bridge3, bridge4, bridge5, bridge6, bridge7, bridge8, beans, onions, lettuce, end, stairs, clinic, step60, step130, kitchen, potter, twins, mother, deck, rises"],"left":["forty homes stay shut but on the night of the moon","the library in the hollow keeps its one page: the land’s full library is at the Hall"],"approval":"words"},
-  {"n":347,"id":"southernWilds:cordsEnd","decision":"build","did":["the dye in its right order (dye)","cords to order, and the craft of the silk cord (cords, vat)","who tied that cord (knots)","the cord that somebody looks after at night (nameless)","a bough for those who came back (lowBough)"],"how":["solve","order","craft","judge","marks","choose","gift"],"needsModel":[],"layout":["a dye vat","pegBough on the red tree"],"left":[],"approval":"words"},
-  {"n":348,"id":"southernWilds:galleryOfHands","decision":"build","did":["what the painted beast will do next (lamp)","eleven large hands and nine small ones, two caves (whose)","a picture one must lie down for (low)","the shelf of bones (bones)","with the lamp out, three depths (dark)"],"how":["judge","marks","solve","dwell","knows"],"needsModel":["eleven painted hands","a row of dotted bones"],"layout":["the hands by the entrance, the low ceiling picture"],"left":["the painting that moves with the lamp is the client’s"],"approval":"words"},
-  {"n":349,"id":"southernWilds:swallowingGreen","decision":"build","did":["crossing by the birds, eleven signs, and a safe way out by the rope (across, rail)","whose the red glove was (glove)","sitting on the floating meadow, three depths (afloat)","the paved road below (under)","spring and winter birds (pole)"],"how":["course","records","marks","choose","dwell","season"],"needsModel":[],"layout":["eleven firm places","a rope under the edge of the moss"],"left":["the firm places stay where they are laid, the words say that they wander"],"approval":"words"},
-  {"n":350,"id":"southernWilds:honeyglassBank","decision":"build","did":["the peddler of the evening: three of his pieces tried, and what becomes of him; he stays, and is another man (peddler)","the piece that is warmer (warm)","Second Uncle Aju’s polishing shed (aju, polish)"],"how":["marks","nextDay","choose","order","bench","gift","season","chose"],"needsModel":[],"layout":["a small door in the bank, or a jar in the window","Spots for: peddler, aju, warmOne","Marks for the new tasks: brine, beetle, thumbprint, light, water, stone, sage"],"left":["amber itself is not an item yet, so nothing made of it can be carried off"],"approval":"words"},
-  {"n":351,"id":"southernWilds:walkingGrove","decision":"build","did":["the wood goes round four places, four days at each (walk)","after its tracks (trail)","the one left behind (fifteenth, fifteen)","between fourteen trees, three depths (among)","the tents and other lands can use what is learned here"],"how":["roams","marks","solve","dwell","stop","knows"],"needsModel":[],"layout":["four sites: flats, stream, slope, crest","littleTree in the middle","four old patches with thistle, clover, daisy, soft earth"],"left":["its slow climb over the years is told, the four sites stay the same"],"approval":"words"},
-  {"n":352,"id":"southernWilds:barrowOfTheWoodsBride","decision":"build","did":["the dance that she wove into it, tapped out on her loom by hand, best kept (dance)","the bed of leaves and the store room, so four rooms (leaves, larder)","fresh leaves for him (bed)","the Paper Procession was here (white, paperChair)","her loom works for you (loom)"],"how":["marks","choose","craft","knows","changed","course"],"needsModel":["forty paper cups","a slate"],"layout":["the bed and the store as rooms of their own","paperChairLeft by the root door","Spots for: leaves, larder, paperChair, paperChairLeft","Marks for the new tasks: beat1, beat2, beat3, beat4, beat5, beat6, beat7, beat8, beat9, border, cups, path, old, beech, moss, cloth"],"left":[],"approval":"words"},
-  {"n":353,"id":"southernWilds:honeyHunters","decision":"build","did":["packing the smoke pot (pot)","five combs along the ledge (cliff)","nine leaves: who gets what (share)","the dark honey goes into a dumpling for the forest: laid on the last post, and one does not turn round (yam)","friendship with Yan Shan (yan)"],"how":["solve","course","records","craft","gift","season","next day"],"needsModel":[],"layout":["five combs within reach of one swinging rope","Spots for: share","Marks for the new tasks: edge, comb1, comb2, swing, comb3, comb4, comb5, ledge, up, kitchen, lastPost, notRound, leafPost"],"left":["honey from the cliff goes to the kitchens, one’s own comes from the craft of bees"],"approval":"words"},
-  {"n":354,"id":"southernWilds:oysterRacks","decision":"build","did":["the tide goes out twice a day and comes back (stake)","nine racks before the water is back (racks)","what rattles in the crooked pearl: three sisters, three secrets, and a choice (rattle)","forty with pepper for the cove (smoke)","three sisters to supply (netmend)","the raft (raft)"],"how":["course","records","order","supply","ride","gift","season","knows","choose","chose"],"needsModel":[],"layout":["water under the racks: a level that rises and falls, brown, with mud at low tide","Spots for: stake","Marks for the new tasks: atSan, atEr, atYi, ladder, rack3, rack9, rack14, channel, rack22, rack27, rack30, plank, landing, quan"],"left":["the water itself is still missing in the world; the words now say when it is out"],"approval":"words"},
-  {"n":355,"id":"southernWilds:townRedcordWatch","decision":"build","did":["what the wood says this morning (signs)","eleven posts, and a cord from the other side (round)","horn, boots and hat to borrow (hooks)","a store for whoever comes out without trousers (stores)","Guide Gu Yunxi: arrows, and three ways in (gu, bows, track)","the board of warnings by season (signs board)"],"how":["guess","marks","borrow","supply","order","ride","knows","season"],"needsModel":[],"layout":["posts three, six, nine and eleven along the trackers’ road"],"left":["hunting requests stay on the notice board that is there"],"approval":"words"},
-  {"n":356,"id":"southernWilds:townCordhaven","decision":"build","did":["handcarts as ships, against the harbour master’s watch (berth)","a parcel for the next harbour, and an answer (freight)","the packet boat (packet)","a cargo book (cargo)","Captain Dough: bakery and a counter (baker, galley)","berths one to seven are taken (quay)"],"how":["course","records","marks","choose","ride","supply","order","trade","gift"],"needsModel":[],"layout":["berths two to eight with handcarts (fleet)","a keel at berth three (keelLaid)","the pumpkin buoy"],"left":["it still has no sea, on purpose: that is what the place is"],"approval":"words"},
-  {"n":357,"id":"southernWilds:townReedmere","decision":"build","did":["what four hundred frogs mean (frogs)","the right tuft, in the winter only, when the sickle on the stake has its cork off (sickle, cut)","who washes the bowl (bowl)","four quarters of the mere, and spring when nobody cuts (plots)","Mrs Sang: mats, bamboo work, supplies, a punt (sangwife, mats, shed, punt)"],"how":["judge","guess","marks","choose","order","craft","supply","ride","season","hidden"],"needsModel":[],"layout":["four stakes in the mere","the frogs’ quiet shown as smooth water","Spots for: sangwife, sickle, plots","Marks for the new tasks: bowl, hush, taken, far"],"left":[],"approval":"words"},
-  {"n":358,"id":"southernWilds:upperleaf","decision":"build","did":["a lamp in every window (moonLamps)","three households, half a cake (visits)","the mayor looks down (mayor)","the moon below, on the deck (moon)"],"how":["event","marks","again","dwell"],"needsModel":[],"layout":["forty windows and eight bridges lit on that night","three doors that open"],"left":["only three of the forty homes can be visited"],"approval":"words"},
-  {"n":359,"id":"southernWilds:tentsOfLongGrass","decision":"build","did":["three falls on the day, against five others (day)","the ring with its four pails (ring)","a tent peg with your name for the top of the belts (belts)","Muren’s mother has heard of it (muren)"],"how":["contest","spar","event","won"],"needsModel":[],"layout":["a rope ring by the foaling pen"],"left":[],"approval":"words"},
-  {"n":360,"id":"southernWilds:townCordhaven","decision":"build","did":["once round the pumpkin, against four vessels (regatta)","the roadstead full of visitors, the cove’s cart among them (roadstead)","a counter for that one day, with goods that the town has at no other time (awning)"],"how":["contest","event","course","trade"],"needsModel":[],"layout":["a raft on wheels, a felt wagon and a cart with a black sail on the meadow","Spots for: awning, baker, roadstead, fleet, keelLaid","Marks for the new tasks: castOff, point, swell, pumpkin, poles, cow, berth, fast, load, cove"],"left":["passengers of the day are only told of"],"approval":"words"},
-  {"n":361,"id":"southernWilds:rumours","decision":"later","did":[],"how":[],"needsModel":[],"layout":[],"left":["the rumours helper"],"approval":"words"}
+  {
+    "n": 338,
+    "id": "southernWilds:tentsOfLongGrass",
+    "decision": "build",
+    "did": [
+      "the camp goes round four places, nine days at each (camp)",
+      "driving in three hundred horses (drive)",
+      "wrestling belts against six people (belts)",
+      "guest beds, a knotted string for a book (felt)",
+      "Taya, who makes felt and hide goods and drives the wagon (wool, wagon)",
+      "a foal to win over (foal)",
+      "the chief learns where the wood will be (rina)",
+      "Twenty tents, the pen and what belongs to them go from one camp site to the next and leave nothing behind (`stops`, School.Roams.cs)"
+    ],
+    "how": [
+      "roams",
+      "course",
+      "spar",
+      "rooms",
+      "order",
+      "ride",
+      "care",
+      "stop",
+      "knows"
+    ],
+    "needsModel": [],
+    "layout": [
+      "four camp sites: Reedmere grass, below the Count, the black earth, above the sea",
+      "eight marks for the drive"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 339,
+    "id": "southernWilds:herdersCount",
+    "decision": "build",
+    "did": [
+      "telling what sort of year a stone stands for (stones)",
+      "the herd’s round, read from the smooth sides (road)",
+      "sitting in the middle, four depths (middle)",
+      "notches and a groove that knowledge from other lands explains (notches, limping)"
+    ],
+    "how": [
+      "judge",
+      "marks",
+      "solve",
+      "dwell",
+      "knows"
+    ],
+    "needsModel": [],
+    "layout": [
+      "four stones with a smooth side, one with notches, one with a groove"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 340,
+    "id": "southernWilds:brokenOathCove",
+    "decision": "build",
+    "did": [
+      "the barrel that is not herring, every day (barrels)",
+      "whether there was a rock: the quarrel ends (rock)",
+      "lamp oil for the lighthouse that has no sea (run)",
+      "the sail store: made to order, boat work, supplies (needle, sails, store)",
+      "berths in the hulk (hulk)",
+      "round the cape by ship (ship)",
+      "the parrot (parrot)",
+      "On purpose: the stolen goods go back by themselves, and nobody follows them"
+    ],
+    "how": [
+      "guess",
+      "marks",
+      "solve",
+      "order",
+      "supply",
+      "rooms",
+      "ride",
+      "care",
+      "gift",
+      "craft"
+    ],
+    "needsModel": [
+      "a rock that shows at low water"
+    ],
+    "layout": [
+      "a small boat’s way out to the rock, with gulls, wreck and chain"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 341,
+    "id": "southernWilds:drumHoles",
+    "decision": "build",
+    "did": [
+      "five caves, each with its own answer to the sea: water, sand, note, echo, silence (cave1 to cave5)",
+      "the four calls, learned from what can be seen (calls)",
+      "reading the sand (sand)",
+      "all five caves on the seventh wave (through)",
+      "one low note, four depths (note)",
+      "a sixth cave that opens to it (sixth)"
+    ],
+    "how": [
+      "course",
+      "records",
+      "marks",
+      "solve",
+      "guess",
+      "dwell",
+      "depth",
+      "knows"
+    ],
+    "needsModel": [
+      "a slab with sand figures",
+      "a pool with rings",
+      "thin stone straws"
+    ],
+    "layout": [
+      "five linked caves and a sixth behind the quiet one: today there is one passage and a ledge"
+    ],
+    "left": [
+      "Code: what the five caves answer, as sounds: there are none. All of it can be read by eye"
+    ],
+    "approval": "words"
+  },
+  {
+    "n": 342,
+    "id": "southernWilds:shellbackStrand",
+    "decision": "build",
+    "did": [
+      "a turtle on her back (turned)",
+      "reeds round four nests (fence)",
+      "the old one with the harpoon mark (oldOne)",
+      "why Cordhaven says that there is nothing here (secret)",
+      "on the ledge without a light, three depths (dark)",
+      "the nests in winter (nests)"
+    ],
+    "how": [
+      "marks",
+      "give",
+      "care",
+      "choose",
+      "dwell",
+      "season",
+      "changed"
+    ],
+    "needsModel": [
+      "a very large sea turtle, and one on her back"
+    ],
+    "layout": [
+      "four nests",
+      "reedRing round one of them"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 343,
+    "id": "southernWilds:hallOfSharedBreath",
+    "decision": "build",
+    "did": [
+      "a real library of five books behind the trays (library)",
+      "what a beast has said, each day (says)",
+      "who leaves the baskets (basket)",
+      "the pangolin (half)",
+      "the healing pens to supply (pens)",
+      "breathing with the hall, four depths, one of them from the seven pages of Willowmere (breathing)",
+      "the craft of keeping beasts with Bo Lin (bo)",
+      "On purpose: the player’s own beasts are not nursed in the pens"
+    ],
+    "how": [
+      "library",
+      "study",
+      "guess",
+      "care",
+      "supply",
+      "dwell",
+      "craft",
+      "knows",
+      "standing"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a small door behind the trays",
+      "speakersStool beside the hearth"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 344,
+    "id": "southernWilds:rootSagesTree",
+    "decision": "build",
+    "did": [
+      "the dry stream (thirst)",
+      "one question, three answers (hand)",
+      "sitting beside him, five depths (sitting)",
+      "the cup in the root (cup)",
+      "what he says to old Hundred’s way of sorting (sage)"
+    ],
+    "how": [
+      "marks",
+      "nextDay",
+      "choose",
+      "dwell",
+      "knows",
+      "season"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a beam across the stream below the shelf"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 345,
+    "id": "southernWilds:silentSawyard",
+    "decision": "build",
+    "did": [
+      "the tally book read by its margins (ledger)",
+      "five more buildings to look into (bunk, smithy, stable, foreman, drying)",
+      "what becomes of the yard: a nursery, a shelter, or nothing (after)",
+      "beds in the nursery (nursery)",
+      "planks thirty years late for Cordhaven (planks)",
+      "a bench for windfall (bench)",
+      "what the ledger shows in spring, and to whoever knows which way the wood goes (book)",
+      "On purpose: no living tree is felled here"
+    ],
+    "how": [
+      "marks",
+      "choose",
+      "grow",
+      "bench",
+      "seat",
+      "changed",
+      "season",
+      "knows"
+    ],
+    "needsModel": [],
+    "layout": [
+      "the nursery and the shelter as two looks of the yard",
+      "three stumps with their own marks",
+      "Spots for: bunk, smithy, stable, foreman, drying, nursery, shelter, nurseryPots, shelterFire",
+      "Marks for the new tasks: year1, year6, year11, letter, saw, load, road, tuo"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 346,
+    "id": "southernWilds:upperleaf",
+    "decision": "build",
+    "did": [
+      "all eight bridges with a pot of soup (bridges)",
+      "a basket line to Redcord, the Hall and the honey gorge (line)",
+      "three kinds of bed (inn)",
+      "carvers who work to order (carvers)",
+      "a hanging basket of one’s own (water, garden)",
+      "a doctor, a gardener and a letter runner (suyi, qing, zhou)",
+      "an errand between the trees (brush), and somebody with a bad heart taken up two hundred and twelve steps, for a duck (honeyed)",
+      "lying on the deck, three depths (moon)",
+      "On purpose: the forty homes stay shut but on the night of the moon",
+      "On purpose: the hollow keeps its one page: the land’s library is at the Hall"
+    ],
+    "how": [
+      "course",
+      "records",
+      "ride",
+      "rooms",
+      "order",
+      "grow",
+      "gift",
+      "dwell",
+      "knows"
+    ],
+    "needsModel": [
+      "a small basket hanging on a string line"
+    ],
+    "layout": [
+      "a mark at every bridge",
+      "rope posts at the three far ends",
+      "Spots for: qing, suyi, zhou, postString, school, moonLamps",
+      "Marks for the new tasks: tree1, bridge1, bridge2, bridge3, bridge4, bridge5, bridge6, bridge7, bridge8, beans, onions, lettuce, end, stairs, clinic, step60, step130, kitchen, potter, twins, mother, deck, rises"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 347,
+    "id": "southernWilds:cordsEnd",
+    "decision": "build",
+    "did": [
+      "the dye in its right order (dye)",
+      "cords to order, and the craft of the silk cord (cords, vat)",
+      "who tied that cord (knots)",
+      "the cord that somebody looks after at night (nameless)",
+      "a bough for those who came back (lowBough)"
+    ],
+    "how": [
+      "solve",
+      "order",
+      "craft",
+      "judge",
+      "marks",
+      "choose",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a dye vat",
+      "pegBough on the red tree"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 348,
+    "id": "southernWilds:galleryOfHands",
+    "decision": "build",
+    "did": [
+      "what the painted beast will do next (lamp)",
+      "eleven large hands and nine small ones, two caves (whose)",
+      "a picture one must lie down for (low)",
+      "the shelf of bones (bones)",
+      "with the lamp out, three depths (dark)"
+    ],
+    "how": [
+      "judge",
+      "marks",
+      "solve",
+      "dwell",
+      "knows"
+    ],
+    "needsModel": [
+      "eleven painted hands",
+      "a row of dotted bones"
+    ],
+    "layout": [
+      "the hands by the entrance, the low ceiling picture"
+    ],
+    "left": [
+      "Code: the painting that moves with the lamp"
+    ],
+    "approval": "words"
+  },
+  {
+    "n": 349,
+    "id": "southernWilds:swallowingGreen",
+    "decision": "build",
+    "did": [
+      "crossing by the birds, eleven signs, and a safe way out by the rope (across, rail)",
+      "whose the red glove was (glove)",
+      "sitting on the floating meadow, three depths (afloat)",
+      "the paved road below (under)",
+      "spring and winter birds (pole)"
+    ],
+    "how": [
+      "course",
+      "records",
+      "marks",
+      "choose",
+      "dwell",
+      "season"
+    ],
+    "needsModel": [],
+    "layout": [
+      "eleven firm places",
+      "a rope under the edge of the moss"
+    ],
+    "left": [
+      "Code: the firm places stay where they are, though the words let them wander"
+    ],
+    "approval": "words"
+  },
+  {
+    "n": 350,
+    "id": "southernWilds:honeyglassBank",
+    "decision": "build",
+    "did": [
+      "the peddler of the evening: three of his pieces tried, and what becomes of him; he stays, and is another man (peddler)",
+      "the piece that is warmer (warm)",
+      "Second Uncle Aju’s polishing shed (aju, polish)",
+      "On purpose: amber is no goods"
+    ],
+    "how": [
+      "marks",
+      "nextDay",
+      "choose",
+      "order",
+      "bench",
+      "gift",
+      "season",
+      "chose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a small door in the bank, or a jar in the window",
+      "Spots for: peddler, aju, warmOne",
+      "Marks for the new tasks: brine, beetle, thumbprint, light, water, stone, sage"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 351,
+    "id": "southernWilds:walkingGrove",
+    "decision": "build",
+    "did": [
+      "the wood goes round four places, four days at each (walk)",
+      "after its tracks (trail)",
+      "the one left behind (fifteenth, fifteen)",
+      "between fourteen trees, three depths (among)",
+      "the tents and other lands can use what is learned here",
+      "The grove stands at one of its four places at a time, and has moved when one comes back (`stops`, School.Roams.cs)"
+    ],
+    "how": [
+      "roams",
+      "marks",
+      "solve",
+      "dwell",
+      "stop",
+      "knows"
+    ],
+    "needsModel": [],
+    "layout": [
+      "four sites: flats, stream, slope, crest",
+      "littleTree in the middle",
+      "four old patches with thistle, clover, daisy, soft earth"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 352,
+    "id": "southernWilds:barrowOfTheWoodsBride",
+    "decision": "build",
+    "did": [
+      "the dance that she wove into it, tapped out on her loom by hand, best kept (dance)",
+      "the bed of leaves and the store room, so four rooms (leaves, larder)",
+      "fresh leaves for him (bed)",
+      "the Paper Procession was here (white, paperChair)",
+      "her loom works for you (loom)"
+    ],
+    "how": [
+      "marks",
+      "choose",
+      "craft",
+      "knows",
+      "changed",
+      "course"
+    ],
+    "needsModel": [
+      "forty paper cups",
+      "a slate"
+    ],
+    "layout": [
+      "the bed and the store as rooms of their own",
+      "paperChairLeft by the root door",
+      "Spots for: leaves, larder, paperChair, paperChairLeft",
+      "Marks for the new tasks: beat1, beat2, beat3, beat4, beat5, beat6, beat7, beat8, beat9, border, cups, path, old, beech, moss, cloth"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 353,
+    "id": "southernWilds:honeyHunters",
+    "decision": "build",
+    "did": [
+      "packing the smoke pot (pot)",
+      "five combs along the ledge (cliff)",
+      "nine leaves: who gets what (share)",
+      "the dark honey goes into a dumpling for the forest: laid on the last post, and one does not turn round (yam)",
+      "friendship with Yan Shan (yan)",
+      "On purpose: honey from the cliff goes to the kitchens; one’s own comes from the craft of bees"
+    ],
+    "how": [
+      "solve",
+      "course",
+      "records",
+      "craft",
+      "gift",
+      "season",
+      "next day"
+    ],
+    "needsModel": [],
+    "layout": [
+      "five combs within reach of one swinging rope",
+      "Spots for: share",
+      "Marks for the new tasks: edge, comb1, comb2, swing, comb3, comb4, comb5, ledge, up, kitchen, lastPost, notRound, leafPost"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 354,
+    "id": "southernWilds:oysterRacks",
+    "decision": "build",
+    "did": [
+      "the tide goes out twice a day and comes back (stake)",
+      "nine racks before the water is back (racks)",
+      "what rattles in the crooked pearl: three sisters, three secrets, and a choice (rattle)",
+      "forty with pepper for the cove (smoke)",
+      "three sisters to supply (netmend)",
+      "the raft (raft)"
+    ],
+    "how": [
+      "course",
+      "records",
+      "order",
+      "supply",
+      "ride",
+      "gift",
+      "season",
+      "knows",
+      "choose",
+      "chose"
+    ],
+    "needsModel": [],
+    "layout": [
+      "water under the racks: a level that rises and falls, brown, with mud at low tide",
+      "Spots for: stake",
+      "Marks for the new tasks: atSan, atEr, atYi, ladder, rack3, rack9, rack14, channel, rack22, rack27, rack30, plank, landing, quan"
+    ],
+    "left": [
+      "Unity: the tide at the racks (`waters`, School.Waters.cs): does the water go out and come back at the hours that the words say, with mud between?"
+    ],
+    "approval": "words"
+  },
+  {
+    "n": 355,
+    "id": "southernWilds:townRedcordWatch",
+    "decision": "build",
+    "did": [
+      "what the wood says this morning (signs)",
+      "eleven posts, and a cord from the other side (round)",
+      "horn, boots and hat to borrow (hooks)",
+      "a store for whoever comes out without trousers (stores)",
+      "Guide Gu Yunxi: arrows, and three ways in (gu, bows, track)",
+      "the board of warnings by season (signs board)",
+      "On purpose: hunting requests stay on the notice board that is there"
+    ],
+    "how": [
+      "guess",
+      "marks",
+      "borrow",
+      "supply",
+      "order",
+      "ride",
+      "knows",
+      "season"
+    ],
+    "needsModel": [],
+    "layout": [
+      "posts three, six, nine and eleven along the trackers’ road"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 356,
+    "id": "southernWilds:townCordhaven",
+    "decision": "build",
+    "did": [
+      "handcarts as ships, against the harbour master’s watch (berth)",
+      "a parcel for the next harbour, and an answer (freight)",
+      "the packet boat (packet)",
+      "a cargo book (cargo)",
+      "Captain Dough: bakery and a counter (baker, galley)",
+      "berths one to seven are taken (quay)",
+      "On purpose: it has no sea: that is what the place is"
+    ],
+    "how": [
+      "course",
+      "records",
+      "marks",
+      "choose",
+      "ride",
+      "supply",
+      "order",
+      "trade",
+      "gift"
+    ],
+    "needsModel": [],
+    "layout": [
+      "berths two to eight with handcarts (fleet)",
+      "a keel at berth three (keelLaid)",
+      "the pumpkin buoy"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 357,
+    "id": "southernWilds:townReedmere",
+    "decision": "build",
+    "did": [
+      "what four hundred frogs mean (frogs)",
+      "the right tuft, in the winter only, when the sickle on the stake has its cork off (sickle, cut)",
+      "who washes the bowl (bowl)",
+      "four quarters of the mere, and spring when nobody cuts (plots)",
+      "Mrs Sang: mats, bamboo work, supplies, a punt (sangwife, mats, shed, punt)"
+    ],
+    "how": [
+      "judge",
+      "guess",
+      "marks",
+      "choose",
+      "order",
+      "craft",
+      "supply",
+      "ride",
+      "season",
+      "hidden"
+    ],
+    "needsModel": [],
+    "layout": [
+      "four stakes in the mere",
+      "the frogs’ quiet shown as smooth water",
+      "Spots for: sangwife, sickle, plots",
+      "Marks for the new tasks: bowl, hush, taken, far"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 358,
+    "id": "southernWilds:upperleaf",
+    "decision": "build",
+    "did": [
+      "a lamp in every window (moonLamps)",
+      "three households, half a cake (visits)",
+      "the mayor looks down (mayor)",
+      "the moon below, on the deck (moon)",
+      "On purpose: only three of the forty homes can be visited"
+    ],
+    "how": [
+      "event",
+      "marks",
+      "again",
+      "dwell"
+    ],
+    "needsModel": [],
+    "layout": [
+      "forty windows and eight bridges lit on that night",
+      "three doors that open"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 359,
+    "id": "southernWilds:tentsOfLongGrass",
+    "decision": "build",
+    "did": [
+      "three falls on the day, against five others (day)",
+      "the ring with its four pails (ring)",
+      "a tent peg with your name for the top of the belts (belts)",
+      "Muren’s mother has heard of it (muren)"
+    ],
+    "how": [
+      "contest",
+      "spar",
+      "event",
+      "won"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a rope ring by the foaling pen"
+    ],
+    "left": [],
+    "approval": "words"
+  },
+  {
+    "n": 360,
+    "id": "southernWilds:townCordhaven",
+    "decision": "build",
+    "did": [
+      "once round the pumpkin, against four vessels (regatta)",
+      "the roadstead full of visitors, the cove’s cart among them (roadstead)",
+      "a counter for that one day, with goods that the town has at no other time (awning)"
+    ],
+    "how": [
+      "contest",
+      "event",
+      "course",
+      "trade"
+    ],
+    "needsModel": [],
+    "layout": [
+      "a raft on wheels, a felt wagon and a cart with a black sail on the meadow",
+      "Spots for: awning, baker, roadstead, fleet, keelLaid",
+      "Marks for the new tasks: castOff, point, swell, pumpkin, poles, cow, berth, fast, load, cove"
+    ],
+    "left": [
+      "Code: the passengers of the day are only told of"
+    ],
+    "approval": "words"
+  },
+  {
+    "n": 361,
+    "id": "southernWilds:rumours",
+    "decision": "there",
+    "did": [
+      "Written by the rumours helper: record/living.json, said:southernWilds"
+    ],
+    "how": [],
+    "needsModel": [],
+    "layout": [],
+    "left": [],
+    "approval": "See that row."
+  }
 ]

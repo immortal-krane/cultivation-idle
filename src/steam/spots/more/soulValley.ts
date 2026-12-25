@@ -207,7 +207,7 @@ export const MORE: More[] = [
         end: '“I went about it backwards,” says the keeper. “Eleven years. I was trying to think what to call him. I only needed to ask who had.”',
       },
       {
-        id: `${L}:hallOfSmallNames.families`, title: 'Whose are you?', land: L, again: true, when: { hours: [7, 17], done: [`${L}:hallOfSmallNames.wash`] }, gives: { karma: 1 },
+        id: `${L}:hallOfSmallNames.families`, title: 'Whose are you?', land: L, again: true, when: { hours: [7, 17], done: [`${L}:hallOfSmallNames.wash`] },
         asks: ['“I have one pair of hands,” says Ning Shoucheng, “and there are sixty people on the path. You have washed here. You know some of them. Ask what they remember, and take them to the right shelf.”'],
         parts: [
           { is: 'guess', tries: 2, says: 'A family stands in front of you, all in their good coats. None of them can read. Whose are they?', wrong: 'They bow to the board you have shown them, all of them, very low. Then the youngest says loudly that it is not him. They are too polite to have mentioned it.', among: [
