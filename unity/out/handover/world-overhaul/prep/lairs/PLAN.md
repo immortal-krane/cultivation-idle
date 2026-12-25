@@ -1,11 +1,11 @@
 # Two rooms underground: Whitefang's cave and the noon tomb
 
-By structures, 25 December. The plan is in `prep/KIT-D2.md`, read and agreed by the coordinator. **Built in Blender, in a copy only. Nothing of it is in the kit or the game.** Pictures: `ice-den.jpg`, `noon-tomb.jpg` (Blender's light, not Unity's).
+By structures, 25 December. The plan is in `prep/KIT-D2.md`, read and agreed by the coordinator. **In the kit since 25 December; no other piece changed. Not synced and not in the game: they go into Unity with the rebuild of Frostpeak and Mirage.** Pictures: `ice-den.jpg`, `noon-tomb.jpg` (Blender's light, not Unity's).
 
 | Model | Behind | Triangles | Lamps |
 | --- | --- | --- | --- |
 | `cavernIceDen` | `iceDen`, Frostpeak | 16,160 | 6 |
-| `cavernNoonTomb` | `tombMouth`, Mirage Sands | 9,408 | 8 |
+| `cavernNoonTomb` | `tombMouth`, Mirage Sands | 24,762 | 8 |
 
 ## The eight lines
 
@@ -40,8 +40,8 @@ The coordinator said yes to them on 25 December. They stand in `lairs-unity.patc
 
 ## To put them in
 
-1. A yes to the pictures, and `lairs-unity.patch` read and compiled by cleanup-1-4.
-2. `lairs.py` and `build-set.patch`, then `build.py -- --set lairs`. Put `kit.json` back in its old order, as after the wayside set.
+1. Done: the coordinator's yes to both pictures; `lairs-unity.patch` read and cleared by cleanup-1-4.
+2. Done: `lairs.py`, its two lines in `build.py`, and `build.py -- --set lairs`.
 3. Sync, *Check the caverns*, `lairs-unity.patch`.
 4. Build **Frostpeak and Mirage** again: a mouth gets its way down when its land is built.
 5. In the game:
@@ -53,3 +53,4 @@ The coordinator said yes to them on 25 December. They stand in `lairs-unity.patc
 - The patch compiles outside Unity as game, editor and pack, 0 errors, alone and after the home patches (25 December). Nobody has run its checks or been in either room.
 - Where the fade begins at each mouth is measured from the models, not tried. `iceDen` begins at 1.6 m in and not at 2.6 as the plan had it, so that one does not see that its dark is a cup.
 - `NoonTomb.cs` said "there is no room in it". The patch corrects that remark.
+- The tomb's walls are its own stones, laid one by one: the shared stone has broad pale joints that read as a net. That took it from 9,400 to 24,800 triangles, all of it out of sight until one goes in.

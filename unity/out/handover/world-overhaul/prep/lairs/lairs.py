@@ -240,18 +240,99 @@ def dry_jar(c, x, y, s, m, turn):
     c.cols.append([x - 0.45 * s, y - 0.45 * s, LOW, x + 0.45 * s, y + 0.45 * s, LOW + 0.8 * s])
 
 
+STONES, FLAGS, JOINT, TRODDEN = ('#c0a06a', '#b69560', '#ab8a56', '#c6a874'), ('#a98a58', '#a08152'), '#5f4729', '#ceb685'
+
+
+def _cut(poly, a, b):
+    """What of a flat polygon lies to the left of the line from a to b."""
+    side = lambda q: (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+    out = []
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        s, t = side(p), side(q)
+        if s >= 0:
+            out.append(p)
+        if (s > 0) != (t > 0) and abs(s - t) > 1e-12:
+            out.append((p[0] + (q[0] - p[0]) * s / (s - t), p[1] + (q[1] - p[1]) * s / (s - t)))
+    return out
+
+
+def _courses(u0, u1, w0, w1, wide, high, base=0.0, joints=False):
+    """The stones of a wall between these lines, laid in bond, each with a narrow joint round it: (which, its four corners).
+    With `joints` those too, as None, so that nothing is left open between them."""
+    j = 0.013
+    for row in range(math.floor((w0 - base) / high) - joints, math.ceil((w1 - base) / high) + joints):
+        off = wide / 2 * (row % 2)
+        if joints:
+            d, e = max(w0, base + row * high - j), min(w1, base + row * high + j)
+            if e > d:
+                yield None, [(u0, d), (u1, d), (u1, e), (u0, e)]
+            d, e = max(w0, base + row * high + j), min(w1, base + (row + 1) * high - j)
+            for k in range(math.floor((u0 - off) / wide) - 1, math.ceil((u1 - off) / wide) + 2) if e > d else ():
+                a, b = max(u0, off + k * wide - j), min(u1, off + k * wide + j)
+                if b > a:
+                    yield None, [(a, d), (b, d), (b, e), (a, e)]
+        for k in range(math.floor((u0 - off) / wide) - joints, math.ceil((u1 - off) / wide) + joints):
+            a, b = max(u0, off + k * wide + j), min(u1, off + (k + 1) * wide - j)
+            d, e = max(w0, base + row * high + j), min(w1, base + (row + 1) * high - j)
+            if b - a > (0 if joints else 0.02) and e - d > (0 if joints else 0.02):
+                yield (k * 7 + row * 13 + k * row) % 11, [(a, d), (b, d), (b, e), (a, e)]
+
+
+def dress(c, walls, flags):
+    """The halls faced with their own stones, the joints between them narrow and dark: one closed skin a finger before the rock."""
+    verts, faces = c.shell[:2]
+    for f in faces:
+        q = [Vector(verts[i]) for i in f]
+        lo, hi = [[g(p[k] for p in q) for k in range(3)] for g in (min, max)]
+        k = min(range(3), key=lambda k: hi[k] - lo[k])
+        a, b = [i for i in range(3) if i != k]
+        n = sum(((q[i] - q[0]).cross(q[i + 1] - q[0]) for i in range(1, len(q) - 1)), Vector())
+        up = 1 if n[k] > 0 else -1
+        if k == 2 and up > 0 and NOON[0] - HALF - 0.01 < lo[0] and hi[0] < NOON[0] + HALF + 0.01 and NOON[1] - HALF - 0.01 < lo[1] and hi[1] < NOON[1] + HALF + 0.01:
+            continue  # the noon room's floor is laid with its walk (trodden)
+        under = k == 2 and up > 0
+        for which, r in _courses(lo[a] - 0.014, hi[a] + 0.014, lo[b] - 0.014, hi[b] + 0.014, 1.2 if under else 1.7, 1.2 if under else 0.8, 0.0 if k == 2 else LOW, True):
+            pts = []
+            for u, w in r:
+                e = [0, 0, 0]
+                e[k], e[a], e[b] = lo[k] + up * 0.014, u, w
+                pts.append(tuple(e))
+            slab(c, pts, P.flat(JOINT, name='tombJoint') if which is None else flags[which % 2] if under else walls[which % 4], tuple(up if i == k else 0 for i in range(3)))
+
+
+def trodden(c, x, y):
+    """The noon room's floor. Round the basin its own flags are worn pale and a little hollow, most in the middle of the walk."""
+    rings = ((0.9, 1.9, 0.0), (1.9, 2.08, 0.25), (2.08, 2.28, 0.55), (2.28, 2.87, 0.85), (2.87, 3.07, 0.55), (3.07, 3.25, 0.25), (3.25, HALF * 1.5, 0.0))
+    deep = lambda r: 0.03 - 0.024 * max(0.0, 1 - ((r - 2.575) / 0.68) ** 2)
+    blend = lambda h, t: '#' + ''.join('%02x' % round(int(h[i:i + 2], 16) * (1 - t) + int(TRODDEN[i:i + 2], 16) * t) for i in (1, 3, 5))
+    n = 40
+    for which, r in _courses(x - HALF, x + HALF, y - HALF, y + HALF, 1.2, 1.2):
+        for k in range(n):
+            a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            wedge = _cut(_cut(r, (x, y), (x + math.cos(a), y + math.sin(a))), (x + math.cos(b), y + math.sin(b)), (x, y))
+            for r0, r1, worn in rings if len(wedge) > 2 else ():
+                at = lambda q, t: (x + q * math.cos(t), y + q * math.sin(t))
+                piece = _cut(_cut(wedge, at(r1, a), at(r1, b)), at(r0, b), at(r0, a))
+                piece = [p for i, p in enumerate(piece) if math.dist(p, piece[i - 1]) > 1e-4]
+                if len(piece) > 2 and abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(piece, piece[1:] + piece[:1]))) > 2e-3:
+                    h = blend(FLAGS[which % 2], worn)
+                    c.m.add([(*p, LOW + deep(math.dist(p, (x, y)))) for p in piece], [tuple(range(len(piece)))], P.flat(h, name='tombFlag' + h[1:]), smooth=False, hint=(0, 0, 1))
+
+
 def noon_tomb(c):
     """Seen by daylight for an hour and a half, and by nobody after: a way down, water jars all dry, a round walk about a dry basin
     under one shaft of sun, and a bed whose lid was pushed off from inside."""
-    pale, dark, block = D._pale(), D._dark(), D._block()
-    floor = P.stone(1.2, 1.2, hexcol='#a98a58')
+    pale, dark, joint = D._pale(), D._dark(), P.flat(JOINT, name='tombJoint')
+    walls = [P.flat(h, name='tombStone' + h[1:]) for h in STONES]
     x, y = NOON
     steps, end = flight('y', 2.6, 1, (-1.5, 1.5), 0.0, LOW, 3.1, run=0.6)
     hollows = [(-1.5, 1.5, 0.0, 2.6, 0.0, 3.1)] + steps + [
         (-1.5, 1.5, end, 9.0, LOW, LOW + 3.1), (-1.1, 1.1, 9.0, 9.6, LOW, LOW + 2.6), JARS, (-1.1, 1.1, 17.6, 18.2, LOW, LOW + 2.6),
         (x - HALF, x + HALF, y - HALF, y + HALF, LOW, LOW + 6.0), (x - 0.55, x + 0.55, y - 0.55, y + 0.55, LOW + 6.0, 13.0),
         (-0.8, 0.8, y + HALF, CELL[2], LOW, LOW + 2.3), CELL]
-    hew(c, hollows, [], floor, block)
+    hew(c, hollows, [], joint, joint)
+    dress(c, walls, [P.flat(h, name='tombFlag' + h[1:]) for h in FLAGS])
+    trodden(c, x, y)
 
     # The way in, and the day behind it.
     slab(c, [(-1.5, 0.03, 0), (1.5, 0.03, 0), (1.5, 0.03, 3.1), (-1.5, 0.03, 3.1)], P.flat('#cfdbe0', name=caverns.SKY), (0, 1, 0))
@@ -305,7 +386,10 @@ def noon_tomb(c):
     for sx in (-1, 1):
         for sy in (-1, 1):
             a, b = (x + sx * (HALF - cut), y + sy * HALF), (x + sx * HALF, y + sy * (HALF - cut))
-            slab(c, [(*a, LOW), (*b, LOW), (*b, top), (*a, top)], block, (-sx, -sy, 0))
+            slab(c, [(*a, LOW), (*b, LOW), (*b, top), (*a, top)], joint, (-sx, -sy, 0))
+            long = math.dist(a, b)
+            for which, r in _courses(0, long, LOW, top, 1.7, 0.8, LOW):
+                slab(c, [(a[0] + (b[0] - a[0]) * u / long - sx * 0.01, a[1] + (b[1] - a[1]) * u / long - sy * 0.01, w) for u, w in r], walls[which % 4], (-sx, -sy, 0))
             for k in range(8):  # what stops one, in steps behind that wall
                 p, q = cut * k / 8, cut * (k + 1) / 8
                 xs, ys = sorted((x + sx * (HALF - cut + p), x + sx * (HALF - cut + q))), sorted((y + sy * (HALF - p), y + sy * (HALF + 0.2)))
@@ -330,9 +414,8 @@ def noon_tomb(c):
             w, side = 0.016 * (1 - k / len(way)), Vector((-(q - p).y, (q - p).x, 0)).normalized()
             slab(c, [p - side * w, p + side * w, q + side * w * 0.7, q - side * w * 0.7], P.flat('#8f7347', name='tombWorn'), (0, 0, 1))
     c.cols.append([x - 1.05, y - 1.05, LOW, x + 1.05, y + 1.05, LOW + 0.9])
-    # A walk worn round it, a hand's breadth of dust left on either side; and the last prints in it, of one pair of bare feet.
-    c.m.lathe([(2.2, 0.012), (2.95, 0.012)], P.flat('#8f7347', name='tombWorn'), n=36, M=M, smooth=False, hint=(0, 0, 1))
-    foot = P.flat('#6f5836', name='tombFoot')
+    # The last prints in the walk round it, of one pair of bare feet.
+    foot = P.flat('#a88a5a', name='tombFoot')
     for k in range(34):
         a = 2 * math.pi * k / 34
         r = 2.575 + (0.13 if k % 2 else -0.13)

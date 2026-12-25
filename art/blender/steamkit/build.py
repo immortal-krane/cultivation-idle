@@ -67,6 +67,7 @@ SETS['court'] = ()  # the buried court (court.py)
 SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
 SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
 SETS['abode'] = ()  # the player's own hall (abode.py)
+SETS['lairs'] = ()  # behind two mouths where a terror lives (lairs.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -231,6 +232,7 @@ def _tinted(base, hexcol, size, axis=None):
 CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
         'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
 
 
