@@ -14,8 +14,8 @@ import { ROOM_BY_ID } from './run';
 const cavern = ROOM_BY_ID.get('cavern')!;
 const acts = cavern.things.flatMap((t) => t.does ?? []);
 const works = acts.flatMap((a) => (a.is === 'use' ? [a.work] : []));
-const grounds = DEFS.grounds.filter((d) => works.some((w) => w.is === 'dwell' && w.ground === d.id));
-const eyes = DEFS.eyes.filter((d) => works.some((w) => w.is === 'judge' && w.eye === d.id));
+const grounds = (DEFS.grounds ?? []).filter((d) => works.some((w) => w.is === 'dwell' && w.ground === d.id));
+const eyes = (DEFS.eyes ?? []).filter((d) => works.some((w) => w.is === 'judge' && w.eye === d.id));
 
 const DAY = 86_400_000;
 let now = 0, g: Game;
