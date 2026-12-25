@@ -112,3 +112,7 @@ By `cleanup-1-4`, by reading: `home-1b-button`, what is new in `home-2-unity`, a
 - `abode.py`: `--set abode` finds it by its name, as `court.py`; the back wall is solid right across, so nobody and no camera goes through the window; the lanterns hang from beams that are there.
 
 **Only the game or Blender can say:** how it looks and is lit, the frame in which it comes in, the camera in the corners, a controller, the pack's size.
+
+## The home's two mends (`472c395b`), 2026-12-24, 23:10
+**Both mends are right, and `home-1b-button` with its new line for a masked cultivator is cleared again.** By reading.
+**`home-2-unity` must be cut once more, for one line only:** `faults/use-key-in-the-dark`, cleared for tonight's pack, changes the same line of `Rig.cs` (the use key). In the joined line both stay: `else if (!AbodeHome.Press() && !Ferry.Sailing && !Curtain.Closing && !Hunts.Press() ...`. Put `!Curtain.Closing` before `!AbodeHome.Press()`, so that the key does nothing at home either while the picture goes dark. Cut it when C2b is in main; nothing else of it clashes with tonight's sixteen.
