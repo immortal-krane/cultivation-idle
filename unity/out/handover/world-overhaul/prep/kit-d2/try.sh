@@ -3,7 +3,7 @@
 # Nothing in the checkout is written to. build.py looks upwards for art/blender/kit.py for ever, so the copy keeps those folders.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../../../../.." && pwd); mkdir -p "$1/art/blender/steamkit"; cd "$1"
-cp "$ROOT"/art/blender/*.py art/blender/; cp "$ROOT"/art/blender/steamkit/*.py "$ROOT"/art/blender/steamkit/*.json "$HERE"/wayside.py "$HERE"/weathered.py art/blender/steamkit/
+cp "$ROOT"/art/blender/*.py art/blender/; cp "$ROOT"/art/blender/steamkit/*.py "$ROOT"/art/blender/steamkit/*.json art/blender/steamkit/; cp "$HERE"/wayside.py "$HERE"/weathered.py art/blender/steamkit/
 grep -q "SETS\['wayside'\]" art/blender/steamkit/build.py || patch -s -p1 --binary < "$HERE/build-sets.patch"
 cp -r "$HERE/../insides/dry/." .; cp "$HERE/check.py" .
 sed -i "s#sys.argv=\['x'\];#sys.argv=['x','--','--set',os.environ['SET_']];#" d_kit.py  # the stand-ins build no set unless asked

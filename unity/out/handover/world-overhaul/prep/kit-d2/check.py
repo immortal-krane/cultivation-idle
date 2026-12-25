@@ -15,7 +15,9 @@ AIM = dict(signGourd=260, signCloth=180, signSword=170, signCup=230, signPot=220
            pavingBroken=360, gatePostStump=180, pillarBroken=420, pillarDrums=760, pillarBaseGiant=520, wtDampHouse=5044, wtDampCottage=1928, wtDampShop=9284, wtBleachedHouse=4108, wtBleachedCottage=3754,
            statueFallen=900, statueHalfSunk=760, statueFeet=420, smithyFront=2400, bladeRackRusted=480, bladesInGround=300, wreckBow=1100, wreckStern=1200, wreckRibs=700, driftwoodA=260, driftwoodB=180,
            tideLine=420, weedRock=380, weedLine=420, tidePool=620, rootRingA=620, rootRingB=820, vineHangA=460, vineHangB=380, snowDriftA=160, snowDriftB=120, snowDriftCorner=180, snowBlocks=300,
-           mouthFire=520, mouthFireLow=480, ditchLength=260, ditchBend=280, ditchEnd=220, fieldSluice=420)
+           mouthFire=520, mouthFireLow=480, ditchLength=260, ditchBend=280, ditchEnd=220, fieldSluice=420,
+           seatHollow=260, wallMarks=200, boardwalkGap=900, trapBroken=560, ropeIntoWater=360, postBitten=360, cageWicker=720, cageIron=700, tradePostSalt=400, tradePostCinnabar=400, tradePostBrick=440,
+           tradePostCloth=460, tradePostOre=440, tradePostGrain=440, moneyFront=1200, streetShade=1100, coalBay=900, slagChannel=900, slagBasin=460, trunkBurnt=360)
 import country  # noqa: E402
 
 own = {r[1] for r in ns['own'].HOUSES} if hasattr(ns['own'], 'HOUSES') else {r[0] for r in ns['own'].BUILDINGS + ns['own'].PROPS}
@@ -58,7 +60,7 @@ for v in V:
         c, r = (lo + hi) / 2, np.linalg.norm(hi - lo) / 2
         side = name.startswith('sign')
         e = c + np.array((0.9, -0.55, 0.12) if side else (0.55, -1.0, 0.62)) * r * 2.5
-        pics.append(draw(near, e, c, W=300, H=240, lens=42, ground=None if name.startswith(('sign', 'vine', 'ditch', 'fieldS', 'trunkB')) else 0.0, ss=2))
+        pics.append(draw(near, e, c, W=300, H=240, lens=42, ground=None if name.startswith(('sign', 'vine', 'ditch', 'fieldS', 'trunkBr', 'wallM', 'boardwalkG', 'ropeInto')) else 0.0, ss=2))
 assert seen == own, own - seen
 print(SET, len(seen), 'pieces,', total, 'triangles,', bad, 'with a fault')
 if LOOK:

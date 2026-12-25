@@ -191935,6 +191935,346 @@
    },
    "bytes": 1491040,
    "sheet": "steamKit_lairs"
+  },
+  {
+   "name": "seatHollow",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 1.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 242
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 18836,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "wallMarks",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 0.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 164
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 12736,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "boardwalkGap",
+   "kit": "prop",
+   "w": 3.1,
+   "d": 4.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 356
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_3d3730": 28,
+    "mm_darkTimber_74614c": 117
+   },
+   "bytes": 31580,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "trapBroken",
+   "kit": "prop",
+   "w": 1.9,
+   "d": 1.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 669
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 26204,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "ropeIntoWater",
+   "kit": "prop",
+   "w": 1.0,
+   "d": 2.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 428
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_5e3d22": 24
+   },
+   "bytes": 20796,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "postBitten",
+   "kit": "prop",
+   "w": 1.9,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 323
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_5e3d22": 84
+   },
+   "bytes": 23556,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "cageWicker",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 1.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 811
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_50351f": 17
+   },
+   "bytes": 38300,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "cageIron",
+   "kit": "prop",
+   "w": 1.6,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 678
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_50351f": 17
+   },
+   "bytes": 50380,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostSalt",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 219
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 18924,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostCinnabar",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 240
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 20816,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostBrick",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 256
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 21292,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostCloth",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 384
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 27372,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostOre",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 328
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 25688,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "tradePostGrain",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 311
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_663f20": 23
+   },
+   "bytes": 23512,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "moneyFront",
+   "kit": "prop",
+   "w": 4.4,
+   "d": 3.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1302
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 38,
+    "mm_darkTimber_6a4a32": 12,
+    "mm_roofTiles_7a4f3c": 61,
+    "mm_stoneFoundation_a08a78": 5
+   },
+   "bytes": 71148,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "streetShade",
+   "kit": "prop",
+   "w": 7.2,
+   "d": 9.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1328
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_94602f": 112
+   },
+   "bytes": 98560,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "coalBay",
+   "kit": "prop",
+   "w": 4.2,
+   "d": 3.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 730
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6a4a32": 150,
+    "mm_stoneFoundation_6f625a": 15
+   },
+   "bytes": 59148,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "slagChannel",
+   "kit": "prop",
+   "w": 8.0,
+   "d": 2.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 776
+   },
+   "sockets": null,
+   "materials": {
+    "mm_stoneFoundation_5f5550": 50,
+    "own_coals": 49
+   },
+   "bytes": 56320,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "slagBasin",
+   "kit": "prop",
+   "w": 3.8,
+   "d": 3.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 510
+   },
+   "sockets": null,
+   "materials": {
+    "mm_stoneFoundation_5f5550": 124,
+    "own_coals": 7,
+    "own_pondWater": 18
+   },
+   "bytes": 38624,
+   "sheet": "steamKit_byways"
+  },
+  {
+   "name": "trunkBurnt",
+   "kit": "prop",
+   "w": 2.4,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 276
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 21992,
+   "sheet": "steamKit_byways"
   }
  ],
  "mmMaterials": [
@@ -192257,7 +192597,15 @@
   "mm_stoneFoundation_8a857a",
   "mm_stoneFoundation_8d887c",
   "own_caveFloor_a4b4bd",
-  "own_caveRock_8fa3b0"
+  "own_caveRock_8fa3b0",
+  "mm_darkTimber_50351f",
+  "mm_darkTimber_5e3d22",
+  "mm_darkTimber_663f20",
+  "mm_darkTimber_94602f",
+  "mm_roofTiles_7a4f3c",
+  "mm_stoneFoundation_5f5550",
+  "mm_stoneFoundation_6f625a",
+  "mm_stoneFoundation_a08a78"
  ],
  "seconds": {
   "build": 181.7,
@@ -192413,6 +192761,11 @@
   {
    "name": "steamKit_lairs",
    "file": "steamKit_lairs.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_byways",
+   "file": "steamKit_byways.png",
    "size": 2048
   }
  ]

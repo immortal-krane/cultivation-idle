@@ -180,6 +180,30 @@ All 60 in one picture: [kit-d2/built.jpg](kit-d2/built.jpg). I looked at each fr
 - **Good enough, plain when seen close:** `statueFeet` (the toes are two lumps), `trunkLong` (few torn-up roots), `wreckRibs` (thin, reads best in a group with bow or stern), `litterBark`, `tideLine` (small), `bladesInGround`, `bladeRackRusted` (its timber is a little blue).
 - **Left out:** `weedRock`. After two mends the weed still looked like a cap with straps on it. L2224 and L2225 have `weedLine` and `tidePool`.
 
+### The second twenty (rows 26, 30, 34 to 39, and `trunkBurnt` of row 22), 25 December
+
+In the kit as the set `byways` with its own sheet. All in one picture: [kit-d2/second/built.jpg](kit-d2/second/built.jpg). The code is `art/blender/steamkit/byways.py`, the paper check `kit-d2/second/try.sh`.
+
+- **Nothing old changed:** 1,552 old entries of `kit.json` are the same and in the same order, 20 new ones stand after them. No old model or sheet differs.
+- **Still to make of row 22:** `treeSnapped` and `treeBlownDown`.
+- **Heavier than the list's first guess:** `trapBroken` 669 triangles, `cageWicker` 811, `moneyFront` 1,302, `streetShade` 1,328. All 20 together: 10,331.
+- **Plain when seen close:** `wallMarks` (strokes only), `postBitten` (the head is a simple round end).
+- **Not seen in Unity or in the game.** The boxes a player bumps into are checked on paper only.
+
+| Piece | What the land does |
+| --- | --- |
+| `boardwalkGap` | stands for one 4 m length of a marsh walk without a rail, boards at the walk's height. The sound way is at its -X side, 0.9 m wide; at the +X side one falls through, so only where the water is shallow or a way out is near |
+| `ropeIntoWater` | on a bank's edge, the rope runs to -Y and 1.1 m down; the edge lies 0.45 m before its middle |
+| `postBitten`, `trapBroken` | by the same bank |
+| `cageWicker`, `cageIron` | the cage hangs 1.4 m over the ground on the -Y side |
+| `wallMarks`, `seatHollow` | on the cave's wall by the mat, zero is the wall's face; the slab beside the mat |
+| `tradePost*` | one at each gate, the banner to the street (-Y) |
+| `moneyFront` | its back to a wall, the counter to the street |
+| `streetShade` | over a street at most 6 m wide that runs along Y; several in a row 8.6 m apart |
+| `slagChannel`, `slagBasin` | glow runs from -X to +X; the basin's middle 5.6 m beyond the channel's, dug in 0.45 m so that its lip meets the glow; steam over it from Unity |
+| `coalBay` | open to -Y, by a smelter |
+| `trunkBurnt` | alone or in a loose stand, turned and scaled |
+
 ### What each land must do
 
 Every land: take the pieces only with its own rebuild. First the kit is synced to Unity, then the land loads the sheet `wayside` (and `weathered` for the houses). Which lands want which piece stands in the first table.
