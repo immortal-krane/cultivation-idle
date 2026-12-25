@@ -55,6 +55,7 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 47 | `second-visit` | living-world | `Returns.cs`, `WonderTour.cs` | cleared; stands on 26 and 46 |
 | 48 | `herd-young` | living-world | `Herd.Life.cs`, `Herd.Young.cs`, `Herd.cs`, `HerdLifeTour.cs` | cleared, see below |
 | 49 | `one-who-learns` | prep-code | `Crowd.cs`, `LifeTour.cs` | cleared; stands on 8 |
+| 50 | `far-lantern` | prep-code | new `FarLantern.cs`; `WonderTour.cs` | cleared; stands on 47 |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -66,7 +67,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 **1 to 45 together:** the same, 0 errors (25 December). With `far-lantern` and `one-who-learns` in it too: also 0 errors.
 
-**1 to 49 together:** the same, 0 errors (25 December).
+**1 to 50 together:** the same, 0 errors (25 December); the three held stories still go on after them.
 
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
@@ -123,9 +124,10 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **46, 47:** trees and stones are now asked of `Wilds` itself (`Wilds.Grown`, comes with 46), however far off. The search of 46 waits until every tile round the person is in, and is tried again at the next coming in, three times in all (`9e9ffe2e`).
 - **48:** the small one is not in `Herd.all`, so no blow finds it and it is worth nothing. The lines that make a beast come or run are asked first and are untouched. **What changes for a hunter:** a far weaker beast walks off at 1.2 m/s for 3.5 s, so up to 4 m further to go, once in 25 s.
 - **49:** the learner loses count only at the fourth cut of the form, so never stands for more than one beat; its check counts that. The old check of the sword class is untouched.
+- **50:** out of its hours it asks for the hour and no more. It asks the lists of trees along the whole line, but bare trunks and low bushes can still stand in the way: look at `wonder-far-*`. Nobody has shown beforehand that two of the three lands have a height that will do. Its light and one more figure are to be measured with `-nofarlantern`.
 
 ## Gone back to the author
-- **`far-lantern`** (prep-code): mended, it now asks the lists of trees along the whole line, and reads right. It does not go on after 47 (`WonderTour.cs`, both add a line at the same place). To be cut again on 49. Bare trunks and low bushes can still stand in the way: for the pictures.
+Nothing at the moment.
 
 ## Held for the owner
 **`watchers-book`** (prep-13-16): mended (`412f8e85`), goes on after 37. An earlier line of the tale comes back now. Its pages are new lore.
