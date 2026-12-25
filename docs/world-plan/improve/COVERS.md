@@ -5,8 +5,8 @@ Written on 25 December 2026 from the words, tasks and models of all 392 places o
 
 ## Read this first
 
-- **Nothing here is in the game yet.** Every place named is written and coded and its models are made. It is not built in a land,
-  not seen in Unity, not packed. So a line may go from "Missing" to "Written and coded, waits for Unity", and no further.
+- **Nothing here is in the game yet.** Every place named is written and coded. Nearly all its things are modelled in Blender; animals and people of
+  their own are not (they use the bodies the game has), and a few models wait for one more build. It is not built in a land, not seen in Unity, not packed. So a line may go from "Missing" to "Written and coded, waits for Unity", and no further.
 - The owner said yes to all places, days, rumours and insides on 25 December.
 - **Answers it**: the thing asked for is what the place does. **Part of it**: some of the things in the line; what is wanting is said.
   Near it: something of the kind, not the thing itself. Do not close a line on "Near it".
