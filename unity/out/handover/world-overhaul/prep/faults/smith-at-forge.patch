@@ -1,19 +1,43 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
-index 5116c91..7c20fd2 100644
+index 5116c91..827f042 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
-@@ -129,7 +129,8 @@ namespace AscendantDao.Game
+@@ -101,7 +101,7 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ the goods, and the iron
+ 
+-        sealed class Smith { public bool looked; public Vector3 anvil; public bool real; public GameObject hammer; public AudioSource ring; public int beat = -1, part; }
++        sealed class Smith { public int forges; public float near; public bool looked; public Vector3 anvil; public bool real; public GameObject hammer; public AudioSource ring; public int beat = -1, part; }
+         Smith[] smiths; static bool rings;
+         /// <summary>For the checks: blows struck, goods seen to, and who stands at an anvil.</summary>
+         internal int Blows { get; private set; }
+@@ -111,6 +111,12 @@ namespace AscendantDao.Game
+         {
+             off = past = 999f; var t = Shown(i); if (!Beats(i) || t == null) return false; var to = smiths[i].anvil - t.position; off = Flat(to); past = Mathf.Abs(Mathf.DeltaAngle(t.eulerAngles.y, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)); return true;
+         }
++        /// <summary>For the checks: what came of looking for their forge.</summary>
++        internal string Sought(int i)
++        {
++            if (Shown(i) == null) return "they are not drawn"; var s = smiths != null ? smiths[i] : null; if (s == null || !s.looked) return "their forge was not looked for yet"; if (s.forges == 0) return "no forge lies within 14 m of them";
++            if (s.near > 900f) return s.forges + " forge near them, and no real one: its anvil was not found"; return "the nearest anvil is " + s.near.ToString("0.00") + " m from their spot (1.70 at most)" + (s.real ? ", and it is theirs" : "");
++        }
+         internal bool Beats(int i) { return smiths != null && smiths[i] != null && smiths[i].hammer != null; }
+         internal static bool wishTend;
+ 
+@@ -129,8 +135,9 @@ namespace AscendantDao.Game
              if (!l.body.figure.Has("SwordCut1")) return false; if (smiths == null) smiths = new Smith[people.Length]; var s = smiths[l.id] ?? (smiths[l.id] = new Smith()); var at = people[l.id].path[0];
              if (!s.looked)
              {
 -                if (Sites.Here == null || Flat(at - me) > 40f) return false; s.looked = true;
+-                foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
 +                if (Sites.Here == null || Flat(at - me) > 40f) return false; var world = TileStreamer.World; if (world != null && !world.ReadyRound(at, 14f)) return false; // whoever is set down close by is here before the forge is: a look then finds no anvil
-+                s.looked = true;
-                 foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
++                s.looked = true; s.near = 999f;
++                foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); s.forges++; if (f.real) s.near = Mathf.Min(s.near, Flat(f.anvil - at)); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
              }
              if (!s.real) return false;
+             if (s.hammer == null)
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
-index 80b6121..a547d0c 100644
+index 80b6121..70eb809 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
 @@ -99,9 +99,10 @@ namespace AscendantDao.Game
@@ -34,7 +58,7 @@ index 80b6121..a547d0c 100644
              else
              {
 -                yield return To(smith, 5f, crowd.people[smith].from + 2f); int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds");
-+                yield return To(smith, 4.5f, crowd.people[smith].from + 2f, 140f); /* from the open side: before them stands the furnace, and hides them */ int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds");
++                yield return To(smith, 4.5f, crowd.people[smith].from + 2f, 140f); /* from the open side: before them stands the furnace, and hides them */ int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds; " + crowd.Sought(smith));
                  float off, past; bool there = crowd.AtAnvil(smith, out off, out past); Say(there && Mathf.Abs(off - 0.76f) < 0.15f && past < 15f, "(trades) the smith stands at the anvil and faces it: " + off.ToString("0.00") + " m from it (0.76 is right), " + past.ToString("0") + " degrees past it");
                  for (int i = 0; i < 6; i++) { yield return Shot("forge-" + i); yield return new WaitForSeconds(0.37f); }
              }

@@ -1,7 +1,7 @@
 # E1: the mends after D1, on paper (prep-code, 2026-12-25)
 
 Put on after the home's three patches and `lairs/lairs-unity`, in this order. All are in `prep/faults/`.
-**Proven:** they go on in this order, game, editor and pack compile with all of them in, each one comes out alone and the rest still compiles, and all out again gives today's files (`together.cjs`: ALL PASS without `terror-deep-water`; with it all together PASS). In the run with it, the one case that takes it out was marked FAIL with only warnings listed; the same files compiled clean in the next run.
+**Proven:** they go on in this order, game, editor and pack compile with all of them in, each one comes out alone and the rest still compiles, and all out again gives today's files (`together.cjs`: ALL PASS). An earlier FAIL for `terror-deep-water` was the tool's own: it took the word "terror" in the folder's name for an error; mended.
 **Not proven:** nothing was run in the game. Every cause marked "read" comes from the code and the built ground, not from a run.
 
 | # | Patch | Cause | Check that shows it | Look at |
@@ -10,7 +10,7 @@ Put on after the home's three patches and `lairs/lairs-unity`, in this order. Al
 | 2 | `terror-deep-water` | The water was refused when it lay more than 8 m from the lair, up or down. The Coast's lair is 13.4 m under it, the Reef's 9.0 m (read, sure) | `stir -only leviathanCoast` and `thousandIsles`: "deep water by the lair" | the water moving |
 | 3 | `boats-way-out` | See below | `wonders -only boats`: the whole way must now be tried, not only 100 m | the boats at night, both lands |
 | 4 | `reed-furrow` | One stands on a dry strip about 2 m deep with water behind it as well; the search began in that water and gave up (read) | `prints`: "when it burns again", "for one who comes at nine" | the furrow starts at the water |
-| 5 | `smith-at-forge` | The smith is in the crowd's data, 6 to 17 h. They looked for their forge once, while its ground was still coming in, found none and never looked again (read, likely). Now they wait for the ground. The check's picture was also taken from behind the furnace | `life` (trades) | life-forge-0 |
+| 5 | `smith-at-forge` | The smith is in the crowd's data, 6 to 17 h. They looked for their forge once, while its ground was still coming in, found none and never looked again (read, likely). Now they wait for the ground. The check's picture was also taken from behind the furnace | `life` (trades); its first line now also says whether the forge was looked for, whether it was real and how far the anvil is | life-forge-0 |
 | 6 | `summit-line` | The line spoke of cloud below; there is a meadow. Words: `summit-line.words.md` | `lastlands -only summit`: new line, no "cloud" in it | summit |
 | 7 | `jar-lamp` | The nearest lamp hangs about 5 m from the broken jar. A small paper lantern now stands beside it, by code, no kit build | `under`: the jar must have a lamp within 3 m; `-darkjar` leaves it out and must FAIL. All "read" pictures are now taken from the side | under-redDust-mineKilnrow-read-sherds |
 | 8 | `checks-e1` | Checks only, see below | | |
