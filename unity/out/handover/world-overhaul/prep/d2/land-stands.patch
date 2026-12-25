@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
-index bdedb18..7d84949 100644
+index bdedb18..4f23bd9 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsCity.cs
 @@ -922,6 +922,7 @@ namespace AscendantDao.EditorTools
@@ -10,6 +10,15 @@ index bdedb18..7d84949 100644
              GovernorsRamp();
          }
  
+@@ -1014,7 +1015,7 @@ namespace AscendantDao.EditorTools
+         {
+             var pieces = new List<Piece>(); var solids = new List<Beam>();
+             foreach (var f in feet) if (InTile(f.c, a, b) && !kitted.Contains(f)) AddFoot(pieces, solids, f);
+-            KitTile(a, b);
++            KitTile(a, b); OnTile(a, b); // LandStands.cs
+             BridgeTile(a, b);
+             GateTile(a, b);
+             BoardTile(a, b); // LandMarsh.cs
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
 index c90b095..e4afe96 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
@@ -279,10 +288,10 @@ index c305856..bead32f 100644
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
 new file mode 100644
-index 0000000..d841351
+index 0000000..ad95d31
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,313 @@
 +// What a land's plan puts down exactly, after everything the builder finds places for. None of it throws the builder's dice, so nothing that stands
 +// moves; without these keys a land is built as before.
 +//
@@ -300,6 +309,9 @@ index 0000000..d841351
 +//   a walk's   "swap" [{ at, as }]: the length of a boardwalk nearest to `at` is this piece (boardwalkOpen where a bay hangs on, boardwalkGap where boards are gone);
 +//              "with": a piece of "stands" in the water within 8 m of it, without which the board is left as it was (the bay brings the rail)
 +//   a place's  "waystone": the stone where its path leaves the road stands only on the left as one goes to the place (1), only on the right (-1), or not at all (0)
++//   things of "stands" with "on": "hmFrostHouseA": they belong to a building that stands. They go to the nearest of that model within 6 m of `at` ("within": another
++//              reach) and take its place, height, turn, stretch and mirror; no ground of their own and no look for room. "off": [a, b] in that building's own frame, as in
++//              an "about" (a along the model's +X, the left of its front; b metres in front), "turn" in degrees. `face` says nothing then
 +//   things of "stands" with "cut" (and "up": 0): a mouth in a rock wall by water. The ground is cut away under its hole, down to that many metres over the water beside it
 +//   "floor"    0 to 1: how thickly twigs, leaves, stumps, mushrooms and young trees are sown in the woods
 +using System.Collections.Generic;
@@ -331,10 +343,10 @@ index 0000000..d841351
 +        /// <summary>The pieces that are houses to the builder (a stall, a smithy, a well, a shrine), and the landings: with the lone places, before the ground is levelled under them.</summary>
 +        static void StandFeet()
 +        {
-+            wets = null; standPads.Clear(); int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return;
++            wets = null; ons = null; standPads.Clear(); int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return;
 +            foreach (var s in StandList())
 +            {
-+                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); if (what.StartsWith("trees/") || what.StartsWith("nature/") || t["wet"] != null) continue;
++                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); if (what.StartsWith("trees/") || what.StartsWith("nature/") || t["wet"] != null || t["on"] != null) continue;
 +                if (what == "stage") { if (Jetty(c, front)) put++; else none.Add(ToldAt(s.Key, t)); continue; }
 +                var v = AnyVariant(what); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; } if (v.kit == "prop") continue;
 +                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 3f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + what };
@@ -395,7 +407,7 @@ index 0000000..d841351
 +            int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return; var rnd = new System.Random(8841);
 +            foreach (var s in StandList())
 +            {
-+                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); var side = new Vector2(front.y, -front.x); if (what == "stage" || t["wet"] != null) continue;
++                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); var side = new Vector2(front.y, -front.x); if (what == "stage" || t["wet"] != null || t["on"] != null) continue;
 +                bool grown = what.StartsWith("trees/") || what.StartsWith("nature/"), up = t["up"] != null; var v = grown ? null : AnyVariant(what); if (!grown && (v == null || v.kit != "prop")) continue; float r = grown ? 0.4f : Mathf.Clamp(Mathf.Min(v.w, v.d) * 0.45f, 0.2f, 1.2f); bool done = false;
 +                foreach (float step in up ? new[] { 0f } : new[] { 0f, 0.8f, -0.8f, 1.6f, -1.6f })
 +                {
@@ -406,7 +418,39 @@ index 0000000..d841351
 +                }
 +                if (!done) none.Add(ToldAt(s.Key, t));
 +            }
-+            ToldStands("set down by the plan, as things", put, none);
++            ToldStands("set down by the plan, as things", put, none); OnThings();
++        }
++
++        // ------------------------------------------------------------------ on a building that stands
++
++        struct OnThing { public KitStreet.Variant v; public KitPick of; public Vector3 off; public float turn; }
++        static List<OnThing> ons;
++
++        /// <summary>Found once every building has its model; where it stands is asked again when it is drawn.</summary>
++        static List<OnThing> OnThings()
++        {
++            if (ons != null) return ons; ons = new List<OnThing>(); var none = new List<string>(); if (land.plan["stands"] == null) return ons;
++            foreach (var s in StandList())
++            {
++                var t = s.Value; if (t["on"] == null) continue; var v = AnyVariant(t["what"].AsString()); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; }
++                string on = t["on"].AsString(); var c = U(EN(t["at"])); KitPick best = null; float near = Num(t, "within", 6f), any = float.MaxValue;
++                foreach (var p in kitPicks) { if (p.v == null || p.v.name != on && p.v.name != on + "Open") continue; float d = Vector2.Distance(new Vector2(p.at.x, p.at.z), c); any = Mathf.Min(any, d); if (d <= near) { near = d; best = p; } }
++                if (best == null) { none.Add(ToldAt(s.Key, t) + ": no " + on + (any == float.MaxValue ? " in this land" : " there, the nearest is " + any.ToString("0") + " m off")); continue; }
++                float a = 0f, b = 0f; if (t["off"] != null) { a = (float)t["off"].Items[0].Number; b = (float)t["off"].Items[1].Number; } ons.Add(new OnThing { v = v, of = best, off = new Vector3(-a, 0f, b), turn = Num(t, "turn", 0) });
++            }
++            if (ons.Count + none.Count > 0) ToldStands("set down by the plan, on buildings that stand", ons.Count, none); return ons;
++        }
++
++        /// <summary>Drawn with the building's tile, stretched and mirrored as it is (KitTile).</summary>
++        static void OnTile(int a, int b)
++        {
++            GameObject root = null;
++            foreach (var o in OnThings())
++            {
++                var p = o.of; if (!InTile(p.f.c, a, b)) continue; if (root == null) { root = new GameObject("On the buildings"); root.isStatic = true; }
++                var size = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz); var at = p.at + Quaternion.Euler(0, p.yaw, 0) * Vector3.Scale(o.off, size);
++                var go = KitStreet.Place(root.transform, o.v, kitMat, at, p.yaw + (p.mirror ? -o.turn : o.turn), false); go.transform.localScale = size; var g = go.GetComponent<LODGroup>(); if (g != null) g.RecalculateBounds(); CameraShape(go.transform, o.v);
++            }
 +        }
 +
 +        // ------------------------------------------------------------------ in the water
