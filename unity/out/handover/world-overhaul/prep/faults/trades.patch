@@ -1,0 +1,327 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
+new file mode 100644
+index 0000000..de6421d
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
+@@ -0,0 +1,152 @@
++// Three things townsfolk do with the motions they have. A keeper with nobody to serve bends to the goods beside them now and then,
++// takes something up and sets it right. A disciple who stands at the anvil of a real forge beats the iron: the hammer is the
++// player's own (HandForge.cs), the blow the first cut of the sword form, which goes straight up and straight down. And at six in
++// the morning and at six in the evening two guards who keep one gate change over: each walks to the other's post, and half way they stop for a word.
++//
++// Nobody new comes and nobody goes: who can be spoken to, bought from or found is as before. Off with -notrades.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Crowd
++    {
++        static bool NoTrades { get { return noTrades ?? (noTrades = Route.Flag("-notrades")).Value; } } static bool? noTrades;
++
++        // ------------------------------------------------------------ guards who change over
++
++        const float MarchPace = 1.15f, Beside_ = 0.45f, Meets = 0.75f, Word = 2.4f;
++        int[] mate;                      // of each, the other guard of the gate, or -1
++        bool[] over, marches, met;       // stands at the other's post; is on the way; has had the word half way
++        float[] gone, halt; int[] changed; // metres of the way done; until when they stand talking; the change they have done
++        /// <summary>For the checks: change over now, wherever it can be.</summary>
++        internal static bool wishChange;
++        internal int Mate(int i) { Posts(); return mate[i]; }
++        internal bool Over(int i) { Posts(); return over[i]; }
++        internal bool Marches(int i) { return marches != null && marches[i]; }
++
++        /// <summary>Guards who stand day and night, two to a gate: the nearest to each other, looking the same way.</summary>
++        void Posts()
++        {
++            if (mate != null) return; int n = people.Length; mate = new int[n]; over = new bool[n]; marches = new bool[n]; met = new bool[n]; gone = new float[n]; halt = new float[n]; changed = new int[n]; for (int i = 0; i < n; i++) mate[i] = -1;
++            if (NoTrades) return; var near = new int[n]; for (int i = 0; i < n; i++) near[i] = Fellow(i); for (int i = 0; i < n; i++) if (near[i] >= 0 && near[near[i]] == i) mate[i] = near[i];
++        }
++
++        bool Posted(int i) { var p = people[i]; return p.act == Act.Guard && p.from == p.until && p.path.Length == 1; }
++        int Fellow(int i)
++        {
++            if (!Posted(i)) return -1; int best = -1; float most = 14f; var at = people[i].path[0];
++            for (int k = 0; k < people.Length; k++)
++            {
++                if (k == i || !Posted(k)) continue; var to = people[k].path[0]; if (Mathf.Abs(to.y - at.y) > 0.4f || Mathf.Abs(Mathf.DeltaAngle(people[k].yaw, people[i].yaw)) > 40f) continue;
++                float d = Flat(to - at); if (d > 3f && d < most) { most = d; best = k; }
++            }
++            return best;
++        }
++
++        /// <summary>Whose post they keep now: their own, or the other's.</summary>
++        int PostOf(int i) { return mate != null && over[i] ? mate[i] : i; }
++
++        /// <summary>Four times a second: whether it is time, and both are there to be seen doing it. Unseen, everything stays as it was: one guard is as good as the other.</summary>
++        void Change()
++        {
++            Posts(); if (NoTrades) return; float h = Hour; int now = wishChange ? 3 : h >= 6f && h < 6.5f ? 1 : h >= 18f && h < 18.5f ? 2 : 0;
++            foreach (var l in live)
++            {
++                int i = l.id, o = mate[i]; if (o < i) continue; if (now == 0) { changed[i] = 0; continue; }
++                if (changed[i] == now || marches[i] || marches[o] || liveOf[o] == null || Time.time < alarm || Heeding(l) || Heeding(liveOf[o])) continue;
++                changed[i] = now; if (!Clear(people[i].path[0], people[o].path[0])) continue;
++                over[i] = !over[i]; over[o] = over[i]; marches[i] = marches[o] = true; met[i] = met[o] = false; gone[i] = gone[o] = halt[i] = halt[o] = 0f;
++            }
++        }
++
++        const int Firm = FollowCamera.Solid & ~(1 << 2);
++
++        /// <summary>Whether two can walk past each other from one post to the other: even ground, and nothing in the way.</summary>
++        static bool Clear(Vector3 a, Vector3 b)
++        {
++            var way = b - a; float len = Flat(way); way.y = 0f; way.Normalize(); var right = new Vector3(way.z, 0f, -way.x); if (Wilds.Grown(a, b, 1f)) return false;
++            foreach (float s in new[] { -1f, 1f })
++            {
++                float y = a.y;
++                for (float d = 0.5f; d < len; d += 0.5f)
++                {
++                    RaycastHit hit; var p = a + way * d + right * (s * Aside(d / len)); p.y = y + 1f; if (!Physics.Raycast(p, Vector3.down, out hit, 1.4f, Firm, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.8f || Mathf.Abs(hit.point.y - y) > 0.25f) return false;
++                    y = hit.point.y; if (Physics.CheckCapsule(hit.point + Vector3.up * 0.65f, hit.point + Vector3.up * 1.5f, 0.3f, Firm, QueryTriggerInteraction.Ignore)) return false;
++                }
++                if (Mathf.Abs(y - b.y) > 0.3f) return false;
++            }
++            return true;
++        }
++
++        /// <summary>How far to their right of the straight line they walk, so that neither walks through the other.</summary>
++        static float Aside(float part) { return Beside_ * Mathf.SmoothStep(0f, 1f, Mathf.Min(part, 1f - part) * 4f); }
++
++        void March(Live l, Transform t, float near, float dt)
++        {
++            int i = l.id, o = mate[i]; Vector3 to = people[PostOf(i)].path[0], from = people[over[i] ? i : o].path[0], way = to - from; float len = Flat(way); way.y = 0f; way.Normalize(); var other = liveOf[o]; float want;
++            if (Heeding(l) || near < 1.6f) { Do(l, "Stand"); want = YawTo(t.position, me, l.yaw); } // somebody in the way, or something to look at: they wait
++            else if (other != null && marches[o] && Time.time < halt[i]) { Do(l, i < o == (halt[i] - Time.time > Word * 0.5f) ? "Talk" : "Stand", 0.3f); want = YawTo(t.position, other.body.go.transform.position, l.yaw); }
++            else if (!met[i] && other != null && marches[o] && Flat(other.body.go.transform.position - t.position) < Meets * 2f) { met[i] = met[o] = true; halt[i] = halt[o] = Time.time + Word; want = l.yaw; }
++            else
++            {
++                gone[i] = Mathf.Min(len, gone[i] + MarchPace * dt); Do(l, "Walk"); want = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
++                var p = from + way * gone[i] + new Vector3(way.z, 0f, -way.x) * Aside(gone[i] / len); RaycastHit hit; p.y = t.position.y + 1f; p.y = Physics.Raycast(p, Vector3.down, out hit, 1.6f, Firm, QueryTriggerInteraction.Ignore) ? hit.point.y : Mathf.Lerp(from.y, to.y, gone[i] / len);
++                t.position = p; if (gone[i] >= len) marches[i] = false;
++            }
++            l.yaw = Mathf.LerpAngle(l.yaw, want, 1f - Mathf.Exp(-5f * dt)); t.rotation = Quaternion.Euler(0f, l.yaw, 0f);
++        }
++
++        // ------------------------------------------------------------ the goods, and the iron
++
++        sealed class Smith { public bool looked; public Vector3 anvil; public bool real; public GameObject hammer; public AudioSource ring; public int beat = -1, part; }
++        Smith[] smiths; static bool rings;
++        /// <summary>For the checks: blows struck, goods seen to, and who stands at an anvil.</summary>
++        internal int Blows { get; private set; }
++        internal int Tended { get; private set; }
++        internal bool Beats(int i) { return smiths != null && smiths[i] != null && smiths[i].hammer != null; }
++        internal static bool wishTend;
++
++        /// <summary>A keeper alone. True when their hands are busy; `want` is where they look.</summary>
++        bool Busy(Live l, Person p, ref float want)
++        {
++            if (NoTrades || p.act != Act.Keep) return false; if (Beat(l, ref want)) return true;
++            // Every minute or so, each at their own time: down to the goods at their side, something lifted, and back.
++            float round = 50f + 40f * Chance(l.id, 211), t = Mathf.Repeat(Time.time + round * Chance(l.id, 97), round); if (wishTend) t = Mathf.Repeat(t, 14f); if (t >= 8.5f) { if (l.turn == 77) l.turn = -1; return false; }
++            want = p.yaw + (Chance(l.id, 53) < 0.5f ? -70f : 70f); if (t < 5f) { Do(l, "Crouch", 0.5f); l.turn = -1; return true; }
++            Do(l, "Stand", 0.4f); if (l.turn != 77 && t > 5.6f) { l.turn = 77; l.body.figure.Once("Lift", 0.25f); Tended++; } l.until = Time.time + 6f; return true;
++        }
++
++        bool Beat(Live l, ref float want)
++        {
++            if (!l.body.figure.Has("SwordCut1")) return false; if (smiths == null) smiths = new Smith[people.Length]; var s = smiths[l.id] ?? (smiths[l.id] = new Smith()); var at = people[l.id].path[0];
++            if (!s.looked)
++            {
++                if (Sites.Here == null || Flat(at - me) > 40f) return false; s.looked = true;
++                foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
++            }
++            if (!s.real) return false;
++            if (s.hammer == null)
++            {
++                var hand = Figure.Find(l.body.go.transform, "SwordHand"); if (hand == null) { s.real = false; return false; }
++                s.hammer = new GameObject("Hammer"); s.hammer.transform.SetParent(hand, false); s.hammer.transform.localRotation = Quaternion.Euler(0f, -45f, 0f); s.hammer.transform.localScale = Vector3.one / Mathf.Max(1e-4f, hand.lossyScale.x); // the socket's own up is where a blade points; turned so that the head comes down on its face
++                s.hammer.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("hammer", ForgeScene.Hammer); s.hammer.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint;
++                s.ring = s.hammer.AddComponent<AudioSource>(); s.ring.playOnAwake = false; s.ring.spatialBlend = 1f; s.ring.dopplerLevel = 0f; s.ring.rolloffMode = AudioRolloffMode.Linear; s.ring.minDistance = 3f; s.ring.maxDistance = 32f; if (!rings) { rings = true; HandSound.Ready(HandSound.Of.Ring); }
++            }
++            // Seven blows, then a look at the work for as long as three.
++            const float Every = 1.5f, Lands = 0.45f, Reach = 0.76f; // measured on the clip: the hammer's head ends 0.74 m ahead of them and 0.95 m up var body = l.body.go.transform; want = YawTo(body.position, s.anvil, l.yaw); var off = at - s.anvil; off.y = 0f; var by = s.anvil + off.normalized * Reach; by.y = at.y; body.position = Vector3.MoveTowards(body.position, by, 2.2f * Mathf.Min(Time.deltaTime, 0.1f)); // Move draws them back to their own spot, by less
++            float time = Time.time / Every + 10f * Chance(l.id, 5); int n = Mathf.FloorToInt(time); float into = (time - n) * Every; if (n % 10 >= 7) { Do(l, "Stand", 0.4f); return true; }
++            Do(l, "SwordReady", 0.25f); int part = into < 0.03f ? 0 : into < Lands ? 1 : into < 0.62f ? 2 : 3; if (n != s.beat) { if (part > 1) return true; s.beat = n; s.part = 0; } // come in half way through a beat: wait for the next
++            if (part <= s.part) return true;
++            if (s.part == 0) l.body.figure.Once("SwordCut1", 0.08f, 0.8f);
++            if (part >= 2 && s.part < 2) { Blows++; if (!Application.isBatchMode) { s.ring.pitch = 0.94f + 0.1f * Chance(l.id, n); s.ring.PlayOneShot(HandSound.Clip(HandSound.Of.Ring), 0.3f); } }
++            if (part == 3) l.body.figure.Once("SwordRecover1", 0.08f, 0.7f); s.part = part; return true;
++        }
++
++        /// <summary>They are no longer drawn: the body goes back among the others of its look, without the hammer.</summary>
++        void PutDown(Live l)
++        {
++            if (marches != null && marches[l.id]) marches[l.id] = false;
++            var s = smiths != null ? smiths[l.id] : null; if (s == null || s.hammer == null) return; Destroy(s.hammer); s.hammer = null; s.beat = -1;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs.meta
+new file mode 100644
+index 0000000..4aa51d6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e1a7c35d90f24b6c8d52b04f7e69a318
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+index 3d3e6ca..ab810e5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+@@ -233,7 +233,7 @@ namespace AscendantDao.Game
+             if (focus == null) return;
+             if (eye == null) eye = Camera.main;
+             me = focus.position;
+-            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); }
++            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); Change(); }
+             Bring(Time.time - began < 4f ? 6 : 1);
+             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+             for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);
+@@ -400,7 +400,7 @@ namespace AscendantDao.Game
+                 wanted.RemoveAt(k--); atOnce--;
+                 var p = people[i];
+                 var b = pool[p.look].Count > 0 ? pool[p.look].Pop() : Make(p.look);
+-                var l = new Live { id = i, body = b, yaw = p.yaw };
++                var l = new Live { id = i, body = b, yaw = people[PostOf(i)].yaw };
+                 var coats = looks[p.look].coats;
+                 if (coats.Length > 0) foreach (var r in b.skins) r.sharedMaterial = coats[p.coat % coats.Length];
+                 b.go.transform.localScale = Vector3.one * p.scale;
+@@ -425,7 +425,7 @@ namespace AscendantDao.Game
+ 
+         void Away(Live l)
+         {
+-            See(l, true);
++            See(l, true); PutDown(l);
+             l.body.go.SetActive(false);
+             pool[people[l.id].look].Push(l.body);
+             liveOf[l.id] = null;
+@@ -453,7 +453,7 @@ namespace AscendantDao.Game
+         Vector3 Place(int i)
+         {
+             Vector3 along; if (Off(i)) return OffRoad(i, out along);
+-            if (!Moving(i)) return people[i].path[0];
++            if (!Moving(i)) return people[PostOf(i)].path[0];
+             return Vector3.MoveTowards(Point(i, way[i].leg), Point(i, way[i].leg + 1), way[i].along);
+         }
+ 
+@@ -525,15 +525,15 @@ namespace AscendantDao.Game
+             if (way[i].stage == Stage.Home) return; // the next look round takes them away
+             var p = people[i]; var t = l.body.go.transform;
+             bool moving = Moving(i);
+-            if (l.body.solid.enabled == moving) l.body.solid.enabled = !moving; // you walk round those who stand; those who walk step round you
++            bool marching = Marches(i) && !moving; if (l.body.solid.enabled == (moving || marching)) l.body.solid.enabled = !(moving || marching); // you walk round those who stand; those who walk step round you
+             if (eye != null) See(l, (eye.transform.position - t.position - Vector3.up * 1.2f).sqrMagnitude > 0.9f); // never the inside of a head
+             var at = t.position; var toMe = me - at; toMe.y = 0; float near = toMe.magnitude;
+             if (Off(i)) { toMe.y = me.y - at.y; MoveOff(l, p, t, toMe, near, dt); return; }
+-            if (moving) { Walk(l, p, t, toMe, near, dt); return; }
++            if (moving) { PutDown(l); Walk(l, p, t, toMe, near, dt); return; }
+ 
+-            l.side = 0f;
+-            t.position = Vector3.MoveTowards(at, p.path[0], dt);
+-            float want = p.yaw;
++            l.side = 0f; if (marching) { March(l, t, near, dt); return; }
++            var post = people[PostOf(i)]; t.position = Vector3.MoveTowards(at, post.path[0], dt);
++            float want = post.yaw;
+             if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, "Stand"); }
+             // Whoever minds a stall or a door turns to you when you come up.
+             else if ((p.act == Act.Keep || p.act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
+@@ -542,7 +542,7 @@ namespace AscendantDao.Game
+                 if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
+                 if (p.act == Act.Drill || p.act == Act.Spar) Practise(l, p);
+                 else if (p.with >= 0 && way[p.with].stage == Stage.Work && !Rounds(people[p.with])) Together(l, p);
+-                else
++                else if (!Busy(l, p, ref want))
+                 {
+                     Do(l, p.act == Act.SitTalk ? "Sit" : Resting(i));
+                     if ((p.act == Act.Keep || p.act == Act.Lift) && Time.time > l.until)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandForge.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandForge.cs
+index 98a06f3..a62595f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandForge.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandForge.cs
+@@ -40,7 +40,7 @@ namespace AscendantDao.Game
+             }
+         }
+ 
+-        static void Hammer(HandMesh h) { h.Rod(new Vector3(0, -0.1f, 0), new Vector3(0, 0.34f, 0), 0.014f, 0.016f, Ink(Haft)).Box(new Vector3(0, 0.33f, 0.01f), new Vector3(0.055f, 0.055f, 0.14f), Ink(Iron)).Box(new Vector3(0, 0.33f, 0.085f), new Vector3(0.062f, 0.062f, 0.02f), Ink(Edge)); }
++        internal static void Hammer(HandMesh h) { h.Rod(new Vector3(0, -0.1f, 0), new Vector3(0, 0.34f, 0), 0.014f, 0.016f, Ink(Haft)).Box(new Vector3(0, 0.33f, 0.01f), new Vector3(0.055f, 0.055f, 0.14f), Ink(Iron)).Box(new Vector3(0, 0.33f, 0.085f), new Vector3(0.062f, 0.062f, 0.02f), Ink(Edge)); }
+         static void Tongs(HandMesh h) { var i = Ink(Iron); foreach (float s in new[] { 1f, -1f }) h.Rod(new Vector3(0.022f * s, -0.12f, 0), new Vector3(0.004f * s, 0.26f, 0), 0.007f, 0.008f, i).Rod(new Vector3(0.004f * s, 0.26f, 0), new Vector3(-0.026f * s, 0.36f, 0), 0.008f, 0.008f, i).Rod(new Vector3(-0.026f * s, 0.36f, 0), new Vector3(-0.012f * s, Pinch, 0), 0.008f, 0.006f, i); }
+ 
+         public override void Build()
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
+index c85f8a1..2ee3219 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
+@@ -26,7 +26,7 @@ namespace AscendantDao.Game
+         /// <summary>Made before it is wanted, as the work is begun, so that no stroke waits for it.</summary>
+         public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); Clip(o); } }
+ 
+-        static AudioClip Clip(Of what)
++        internal static AudioClip Clip(Of what)
+         {
+             AudioClip c; if (kept.TryGetValue(what, out c) && c != null) return c;
+             var d = Make(what); c = AudioClip.Create("hand-" + what, d.Length, 1, Rate, false); c.SetData(d, 0); return kept[what] = c;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+index 81a314c..0b07324 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+@@ -4,6 +4,7 @@
+ //
+ // Six to ten minutes. savecheck-life.txt: PASS, FAIL, LOOK (a picture or a person has to judge) or TIME for each: heads turn for a drawn sword and
+ // nobody flees from it, a cut sends those with a door of their own home at a run, keepers and guards stay, nobody jumps or
++// (at the end: the iron beaten at the forge, goods seen to and guards changing over, Crowd.Trades.cs; with -notrades the lines marked (trades) must FAIL)
+ // vanishes in front of you, runs close by you or comes out while it lasts, they come out again after it, and a downpour sends people home at a run too.
+ using System;
+ using System.Collections;
+@@ -98,6 +99,44 @@ namespace AscendantDao.Game
+             if (tried == 0) said.Add("LOOK nobody walked past the mount, so that was not tried"); else Say(through == 0, "(new) " + tried + " walked past the waiting mount, " + through + " through it; the nearest passed " + least.ToString("0.0") + " m from its middle line");
+         }
+ 
++        IEnumerator To(int who, float off, float hour)
++        {
++            k.clock.hour = hour; crowd.SettleAll(); var at = crowd.Where(who); var p = crowd.people[who]; k.rig.ReturnNear(at + Quaternion.Euler(0f, p.yaw + 35f, 0f) * Vector3.forward * off, p.yaw + 215f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => crowd.Shown(who) != null, 15f); yield return new WaitForSeconds(2f);
++        }
++
++        /// <summary>The iron, the goods and the guards (Crowd.Trades.cs).</summary>
++        IEnumerator Trades()
++        {
++            int smith = -1, keeper = -1, guard = -1; Sites.Site forge = null; if (Sites.Here != null) forge = Array.Find(Sites.Here.sites, s => s.look == "forging");
++            for (int i = 0; i < crowd.people.Length; i++)
++            {
++                var p = crowd.people[i]; if (guard < 0 && crowd.Mate(i) >= 0) guard = i; if (p.act != Crowd.Act.Keep) continue;
++                if (forge != null && crowd.looks[p.look].name == "discipleMale" && Flat(p.path[0], forge.at) < 14f && (smith < 0 || Flat(p.path[0], forge.at) < Flat(crowd.people[smith].path[0], forge.at))) smith = i; else if (keeper < 0 && p.with < 0) keeper = i;
++            }
++            if (smith < 0) said.Add("LOOK (trades) nobody at a forge in this land: run it with a save in the Foothills");
++            else
++            {
++                yield return To(smith, 5f, crowd.people[smith].from + 2f); int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds");
++                for (int i = 0; i < 6; i++) { yield return Shot("forge-" + i); yield return new WaitForSeconds(0.37f); }
++            }
++            if (keeper < 0) said.Add("LOOK (trades) no keeper stands alone here");
++            else
++            {
++                Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); Crowd.wishTend = false;
++            }
++            if (guard < 0) Say(false, "(trades) two guards keep one gate somewhere in this land");
++            else
++            {
++                int o = crowd.Mate(guard); yield return To(guard, 7f, 12f); yield return Until(() => crowd.Shown(o) != null, 10f); bool was = crowd.Over(guard); Crowd.wishChange = true; yield return Until(() => crowd.Marches(guard), 3f); Crowd.wishChange = false; bool went = crowd.Marches(guard); int jumped = 0; float closest = 99f, end = Time.realtimeSinceStartup + 60f;
++                Vector3 a = Vector3.zero, b = a; bool first = true, shot = false;
++                while (Time.realtimeSinceStartup < end && (crowd.Marches(guard) || crowd.Marches(o)) && crowd.Shown(guard) != null && crowd.Shown(o) != null)
++                {
++                    var x = crowd.Shown(guard).position; var y = crowd.Shown(o).position; if (!first && Mathf.Max(Flat(x, a), Flat(y, b)) > 0.1f + 2f * Mathf.Min(Time.deltaTime, 0.1f)) jumped++; first = false; a = x; b = y; closest = Mathf.Min(closest, Flat(x, y)); if (!shot && closest < 1.6f) { shot = true; yield return Shot("guards-meet"); first = true; } yield return null;
++                }
++                if (!went) said.Add("LOOK (trades) the way between these two guards is not clear, or this is run with -notrades: they stay"); else Say(crowd.Over(guard) != was && !crowd.Marches(guard) && !crowd.Marches(o) && jumped == 0 && closest > 0.55f, "(trades) two guards changed over: " + jumped + " jumps, never nearer than " + closest.ToString("0.0") + " m"); yield return Shot("guards-after");
++            }
++        }
++
+         /// <summary>In every class at the sect the third one is still learning (Crowd.cs): out of step now, and with the others after enough hours.</summary>
+         IEnumerator Class()
+         {
+@@ -174,6 +213,7 @@ namespace AscendantDao.Game
+                 yield return Until(calm, 120f); if (!calm()) said.Add("FAIL somebody was still in a fright before the rain");
+                 Watch(); sky.Hold("violent:rain"); yield return Until(() => ran.Count >= 2, 90f); yield return Shot("5-rain"); yield return new WaitForSeconds(20f); Told("the rain"); sky.Hold("clear");
+             }
++            yield return Trades();
+             yield return Class();
+             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
