@@ -203,7 +203,7 @@ Every land: take the pieces only with its own rebuild. First the kit is synced t
 
 ## Two rooms underground: Whitefang's cave and the noon tomb
 
-**A plan. Nothing is written or built; it waits for the coordinator's reading.** The owner's yes: `ledger/QUESTIONS.md`, part 2 ("Rooms in Whitefang's cave and behind the noon tomb"). Rows L2157.2 and the ice cave in BRIEF-CHECK.
+**Read and agreed by the coordinator on 25 December, and built in a copy: `prep/lairs/PLAN.md` says how it stands.** What follows is the plan as it was read. The owner's yes: `ledger/QUESTIONS.md`, part 2 ("Rooms in Whitefang's cave and behind the noon tomb"). Rows L2157.2 and the ice cave in BRIEF-CHECK.
 
 Both mouths stand in the game with nothing behind them. The older plan said such rooms "need fighting underground". They do not, if the terror stays outside, as at the Wolf's Den: it is met before the mouth, nobody can go in while it fights them, and the room is where it lives. So **no new hunting rule**, and nothing below makes anyone stronger: no ore, no chest, no reward. One goes in to see and to read.
 

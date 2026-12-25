@@ -1,0 +1,72 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+index b073a16..f1883e8 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+@@ -80,6 +80,9 @@ namespace AscendantDao.EditorTools
+         static bool Leads(string name, out KeyValuePair<string, Vector2> to)
+         {
+             if (Behind.TryGetValue(name, out to)) return true;
++            // Two mouths where a terror lives (lairs.py). It is met outside; nobody goes in while it fights them (Underground.cs).
++            if (name == "iceDen") { to = new KeyValuePair<string, Vector2>("cavernIceDen", new Vector2(-1.6f, 0.9f)); return kitVars != null && kitVars.Exists(v => v.name == "cavernIceDen"); }
++            if (name == "tombMouth") { to = new KeyValuePair<string, Vector2>("cavernNoonTomb", new Vector2(-0.2f, 2.4f)); return kitVars != null && kitVars.Exists(v => v.name == "cavernNoonTomb"); }
+             to = new KeyValuePair<string, Vector2>("cavernCourt", new Vector2(-11f, -8f));
+             return name == "buriedCourt" && kitVars != null && kitVars.Exists(v => v.name == "cavernCourt");
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
+index ef48721..60de907 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
+@@ -1,7 +1,8 @@
+ // The tomb in the Mirage Sands that shows at noon. Its doorway lies under sand; as noon comes near the sand runs down and the black door
+ // stands open to be seen, and an hour after it is covered again.
+ //
+-// Looks only, and it can keep nobody from anything. The door behind the sand is a shut one and there is no room in it: nobody can be inside.
++// It keeps nobody from anything but the rooms behind the door (lairs.py), which are there to see and to read: those let one in from half
++// past eleven until one (Noon, asked by Underground.cs), and out again at any hour.
+ // The sand has no body, so it stops nobody and pushes nobody; and where somebody stands in the doorway it sinks away from them and stays
+ // down until they have stepped out. The place is found, its terror comes, and it is fought at any hour, as before. The story that asks for
+ // the tomb "open" asks from half past eleven until one (Stories.Book.cs, noonTomb): the sand is all the way down for the whole of that time.
+@@ -29,6 +30,9 @@ namespace AscendantDao.Game
+ 
+         void OnDestroy() { if (dust != null) dust.Forget(); if (Here == this) Here = null; }
+ 
++        /// <summary>Whether its door lets one in. By the clock and not by the sand, which sinks for whoever stands in the doorway at any hour.</summary>
++        public static bool Noon { get { return Hour >= From && Hour <= Until; } }
++
+         /// <summary>1 while it shows; before and after, how far the sand has run.</summary>
+         public static float Shows(float hour) { return Mathf.SmoothStep(0f, 1f, (hour - (From - Slow)) / Slow) * (1f - Mathf.SmoothStep(0f, 1f, (hour - Until) / Slow)); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+index c402d01..ad94c6d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -61,6 +61,16 @@ namespace AscendantDao.Game
+                 See("guard", -2.12f, 20.6f, 0f, 1.9f, "Look at the guard", "Stone, down to the folds of the robe. There are eight of them, four to a side."),
+                 See("tomb", 0f, 42.2f, 0f, 2.6f, "Look into the tomb", "Empty. The lid lies where it was thrown down."),
+                 See("rope", 3.7f, 38.6f, 0f, 1.9f, "Look at the rope", "A rope, a basin and a lamp. Whoever broke in here left them.") } },
++            { "cavernIceDen", new[] {
++                See("wall", 3.6f, 9f, 0.1f, 2f, "Look at the wall", "Rubbed smooth on both sides, as high as your shoulder. Something goes in and out here, and it only just fits."),
++                See("ring", 0f, 22.6f, -0.3f, 2.4f, "Look at the ring in the ice", "Its own weight wore this into the ice, turn upon turn. It lies down in the same place every winter."),
++                See("skin", -3.8f, 26.4f, 0f, 1.8f, "Look at the skin", "Last year's skin, shed whole and torn in two places. You could crawl through it."),
++                See("cairn", -12.4f, 17.6f, 0.2f, 1.9f, "Look at the cairn", "A pack, a rope, two staffs, and a cairn as high as your hip. This is the last one. They built it in here.") } },
++            { "cavernNoonTomb", new[] {
++                See("jars", 4.4f, 13f, -1.8f, 1.9f, "Look into the jars", "Water jars, more than thirty of them. Every one is dry."),
++                See("skins", -3f, 17.3f, -1.8f, 1.9f, "Look at the water skins", "Caravan skins, hung up in a row. Not one of them has a hole in it."),
++                See("walk", 2.6f, 23.7f, -1.8f, 1.6f, "Look at the floor", "A path worn into the stone, round and round the dry basin. One pair of feet made it."),
++                See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
+         };
+ 
+         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index a5cf1f4..76b2419 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -76,7 +76,7 @@ namespace AscendantDao.Game
+             float far = Vector3.Distance(you, transform.position);
+             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
+             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
+-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
++            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned() && !(room.EndsWith("cavernNoonTomb") && !NoonTomb.Noon)) StartCoroutine(Go(true)); // the noon tomb lets one in at noon, and out at any hour
+         }
+ 
+         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
