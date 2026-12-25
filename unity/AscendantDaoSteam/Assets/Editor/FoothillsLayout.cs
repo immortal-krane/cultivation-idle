@@ -66,7 +66,7 @@ namespace AscendantDao.EditorTools
                 bool cityRoad = r.kind == "avenue";
                 for (int i = 0; i < wp.Count - 1; i++)
                 {
-                    var leg = straight ? new List<Vector2> { wp[i], wp[i + 1] } : Route(wp[i], wp[i + 1], r.grade, cityRoad);
+                    var leg = straight ? new List<Vector2> { wp[i], wp[i + 1] } : RouteRound(r.id, wp[i], wp[i + 1], r.grade, cityRoad);
                     if (r.pts.Count > 0) leg.RemoveAt(0);
                     r.pts.AddRange(leg);
                 }
@@ -149,6 +149,23 @@ namespace AscendantDao.EditorTools
 
         static bool[] shun; // ground a late path keeps off: yards, fields, buildings (FoothillsPlaces.cs)
 
+        static List<Vector3> stands; // the houses of the other new places, middle and half width: a new place's own lane goes round them (the track to Whistling Canes ran through the ruins of Low Water)
+
+        /// <summary>Route(), and for the lane of a new place round whatever the layouts put down elsewhere. The land's own roads go as they always did.</summary>
+        static List<Vector2> RouteRound(string id, Vector2 a, Vector2 b, float grade, bool mayEnterCity)
+        {
+            var joined = land.plan != null ? land.plan[Joined] : null; if (joined == null) return Route(a, b, grade, mayEnterCity);
+            System.Func<JsonValue, bool> owns = p => p["entries"] != null && p["entries"]["roads"] != null && p["entries"]["roads"].Items.Exists(r => r["id"].AsString() == id);
+            if (!joined.Items.Exists(p => owns(p))) return Route(a, b, grade, mayEnterCity);
+            stands = new List<Vector3>();
+            foreach (var p in joined.Items) if (p["entries"] != null && !owns(p) && p["entries"]["places"] != null) foreach (var j in p["entries"]["places"].Items)
+                    {
+                        if (j["size"] == null || j["near"] == null) continue; var c = U(EN(j["near"])); float half = Mathf.Max((float)j["size"].Items[0].Number, (float)j["size"].Items[1].Number) * 0.6f + 2f;
+                        if (half < 14f && Vector2.Distance(c, a) > half + 4f && Vector2.Distance(c, b) > half + 4f) stands.Add(new Vector3(c.x, c.y, half)); // a wall or a great hall is laid with its way through
+                    }
+            try { return Route(a, b, grade, mayEnterCity); } finally { stands = null; }
+        }
+
         /// <summary>The cheapest way from a to b on a 4 m grid: length, plus climbing beyond the grade, water, cliffs, the city.</summary>
         static List<Vector2> Route(Vector2 a, Vector2 b, float grade, bool mayEnterCity)
         {
@@ -185,6 +202,7 @@ namespace AscendantDao.EditorTools
                     if (slope > grade) c += len * 30f * (slope / grade - 1f);
                     if (slope > 1f) c += len * 200f;
                     if (shun != null) { var q = pos(nb); var h = (q + pos(cur)) * 0.5f; if (shun[Cell(q.x, q.y)] || shun[Cell(h.x, h.y)]) c += len * 150f; }
+                    if (stands != null) { var q = pos(nb); if (stands.Exists(s => (s.x - q.x) * (s.x - q.x) + (s.y - q.y) * (s.y - q.y) < s.z * s.z)) c += len * 40f; }
                     if (deep[nb]) c += 70f; else if (wet[nb]) c += 120f;
                     if (fall[nb]) c += len * 150f; // a named fall is looked at, not bridged: its walls are no gorge to go over from rim to rim, and its pool is no ford
                     if (city[nb] && !mayEnterCity) c += len * 8f;

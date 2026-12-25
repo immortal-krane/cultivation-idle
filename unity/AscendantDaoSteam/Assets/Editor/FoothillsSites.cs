@@ -271,7 +271,7 @@ namespace AscendantDao.EditorTools
                     // The thirteenth stone stands OUTSIDE the Inward Circle's ring of twelve (ring 9.6 m out, soul.py), facing out, as its lore says.
                     float outTo = id == "soulStones" ? 13f : 5.5f;
                     var way = Vector2.zero; float least = float.MaxValue; // off to the side or behind, where nobody sits, on the levellest ground
-                    for (int a = 60; a <= 300; a += 20) { var d = FwdOf(YawOfDir(by.front) + a); var q = by.at + d * (outTo + 1.5f); float y = Hat(by.at.x, by.at.y), off = Mathf.Abs(Hat(q.x, q.y) - y) + Rise(q, 1f); if (off < least) { least = off; way = d; } }
+                    for (int a = 60; a <= 300; a += 20) { var d = FwdOf(YawOfDir(by.front) + a); var q = by.at + d * (outTo + 1.5f); float y = Hat(by.at.x, by.at.y), off = Mathf.Abs(Hat(q.x, q.y) - y) + Rise(q, 1f); var spot = by.at + d * outTo; if (HasSpots && walkedWays.Exists(w => Trodden(w.Key) && OnLine(w.Value, spot, 2f))) off += 10f; /* not in the path one comes by */ if (off < least) { least = off; way = d; } }
                     s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * outTo, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
                 }
                 else

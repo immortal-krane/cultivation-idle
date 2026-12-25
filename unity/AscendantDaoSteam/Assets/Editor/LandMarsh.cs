@@ -155,7 +155,7 @@ namespace AscendantDao.EditorTools
 
         static void Boardwalks()
         {
-            boards.Clear(); var list = land.plan["walks"]; if (list == null) return;
+            boards.Clear(); var list = land.plan["walks"]; if (list == null) return; if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
             var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
             foreach (var j in list.Items)
             {
@@ -174,7 +174,7 @@ namespace AscendantDao.EditorTools
             }
             for (int l = 0; l < lines.Count; l++)
             {
-                var line = lines[l]; bool red = plans[l]["red"] != null; string of = plans[l]["of"] != null ? plans[l]["of"].AsString() : "boardwalk"; var flat = new List<Vector2>();
+                var line = lines[l]; bool red = plans[l]["red"] != null; string of = plans[l]["of"] != null ? plans[l]["of"].AsString() : "boardwalk"; if (!kitVars.Exists(v => v.name == of + "Open")) of = "boardwalk"; /* a new place's layout says whose walk it is, not what it is made of */ var flat = new List<Vector2>();
                 for (int i = 0; i < line.Count; i++)
                 {
                     flat.Add(new Vector2(line[i].x, line[i].z)); if (i == 0) continue;
