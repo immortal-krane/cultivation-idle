@@ -124,3 +124,12 @@ With the temple held, the lane's middle passes 3.3 m from its wall, not about 5 
 - Frostpeak: compare the temple's line in the report with 4150, 2960. If it differs, the bell in `Wonders.cs` and `FolkTour.cs` must follow.
 - Kunlun: compare 8012, 995; 8116, 1033; 7946, 984; the court; the west lesser hall.
 - Mirage: compare the nine wells. Look at the seats and meeting places too: new dunes may move one.
+
+### Read again, `e65868eb`: all three cleared on paper
+- **Frostpeak, the temple:** held at 4150.34, 2959.93 with the same dice. The ground under it and before its doors is level, and no road comes on it.
+- **Frostpeak, the lane:** put through my copy of the builder's route finder, on the ground before the roads were cut and with the new knoll. The copy follows the lane as built to within 5.6 m. The new lane does not double back. It passes 5.4 m from the temple's wall at the nearest, and ends 8.8 m short of the step before the doors. The two lanterns stand 2.9 and 3.8 m from its middle.
+- **Its slope I cannot promise:** before the bed is cut the steepest stretch is about 33%, against 31% with the old end kept. The builder cuts it to its limit of 22%. Read that line in the report.
+- **Kunlun:** the stump is off the way to the king's clearing, and the page names the west lesser hall.
+- **Mirage:** by eye height, on the trial's ground with the valley dug, the first stone is seen from the caravan and each of the next two from the one before. The last is hidden from the crest stone's foot by 5.5 m of ground and comes in sight from the brow, as the page says. All four stand on ground one can stand on, clear of roads.
+
+The list for whoever builds, above, still holds.
