@@ -1,0 +1,104 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+index 8d5b0a21..59884986 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+@@ -41,6 +41,7 @@ namespace AscendantDao.Game
+         Text daoWhat;
+         bool partsShown, wasReady, trying;
+         float opening; // a page asked for from the world is on its way: no menu is open yet
++        bool ownWas; // one of their own pages ("What is yours", Folk.cs) was open on the picture before
+ 
+         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
+         {
+@@ -89,7 +90,10 @@ namespace AscendantDao.Game
+                 if (pageKind != wanted || page == null || Key(told) != pageKey) Draw(told);
+                 Live(told);
+             }
+-            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
++            // The key that leads to "What is yours" closes it too, and every page reached from there. Not on the picture it came up on: that press was for the menu before it.
++            bool own = Folk.Here != null && Folk.Here.PageOf.StartsWith("self|", StringComparison.Ordinal);
++            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null || own && ownWas) hud.CloseAll(); }
++            ownWas = own;
+             if (menu != null) Refresh(v);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index 9733ddb4..280e7133 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -24,6 +24,7 @@ namespace AscendantDao.Game
+     [DefaultExecutionOrder(-40)] // after Rig, before the menus look at the same keys
+     public sealed class MapScreen : MonoBehaviour
+     {
++        const float CardWide = 520f, CardIn = 36f; // the card at the right, and how far in from the edge Hud.Side sets it
+         const float Nearest = 1.1f, Open0 = 4.2f, Fade = 0.5f;
+ 
+         public SaveKeeper keeper;
+@@ -37,7 +38,7 @@ namespace AscendantDao.Game
+         // Only while it is open.
+         ResourceRequest coming; MapSheet sheet; Material paint; RectTransform root; CanvasGroup group; Transform layer;
+         readonly MapPlan plan = new MapPlan(); readonly Dictionary<MapMark, View> views = new Dictionary<MapMark, View>(); Text[] names, unders;
+-        RectTransform arrow, middle, round; Text heading, foot; Camera eye; int eyeMask; bool blind;
++        RectTransform arrow, middle, round, sifters; Text heading, foot; Camera eye; int eyeMask; bool blind;
+         float want = Open0, aimX, aimY, glideE, glideN, shownAt, nextYou, cardAt; bool gliding, dirty, byKeys, dragging, pads; float dragged; Vector2 dragFrom;
+         MapMark chosen; int land = -1; Transform card; string cardSays; Action first, other, third; float nextAsk;
+         MapMark[] order; int step = -1; string here, counts, roadTo; float youE, youN, youTurn; int realm;
+@@ -165,6 +166,7 @@ namespace AscendantDao.Game
+             middle = Piece("Middle", layer, MapInk.Ring, 26).rectTransform; middle.GetComponent<Image>().color = new Color(1, 1, 1, 0.8f);
+             names = new Text[sheet.names.Length]; unders = new Text[sheet.names.Length];
+             heading = hud.Written(root, 30, Paper.Ink, FontStyle.Bold, TextAnchor.UpperLeft); Corner(heading.rectTransform, new Vector2(0, 1), new Vector2(40, -32));
++            sifters = new GameObject("Filters", typeof(RectTransform)).GetComponent<RectTransform>(); sifters.SetParent(root, false); Corner(sifters, Vector2.zero, Vector2.zero);
+             foot = hud.Written(root, 18, Paper.Ink, FontStyle.Normal, TextAnchor.LowerLeft); Corner(foot.rectTransform, Vector2.zero, new Vector2(40, 26));
+             Know(); You(); want = kept; plan.scale = want; plan.east = youE; plan.north = youN; aimX = aimY = 0f; byKeys = pads = Controls.UsingGamepad; Foot(); step = -1; dirty = true;
+             if (keeper.Living) { keeper.Engine.AskMapWords(); Learn(); }
+@@ -228,16 +230,26 @@ namespace AscendantDao.Game
+             Sift();
+         }
+ 
+-        /// <summary>The filters' row above the keys, all off. Made again when another device is taken up: each says what to press for it.</summary>
++        /// <summary>
++        /// The filters above the keys, all off: in one row where there is room, in more where the letters are large. They keep
++        /// to the left of the card's place whether or not it is up, so nothing lies under it and nothing moves when it comes. Made
++        /// again when another device is taken up, since each says what to press for it, and when the screen's size changes.
++        /// </summary>
+         void Buttons()
+         {
+-            if (filterButtons != null) { var old = filterButtons[0].transform.parent.gameObject; old.SetActive(false); Destroy(old); }
+-            var row = (RectTransform)hud.Row(root); Corner(row, Vector2.zero, new Vector2(40, 88)); row.sizeDelta = new Vector2(1300, 54);
+-            filterButtons = new UnityEngine.UI.Button[Filters.Length];
++            const float Gap = 10f, Tall = 54f;
++            foreach (Transform old in sifters) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
++            filterButtons = new UnityEngine.UI.Button[Filters.Length]; float room = hud.Size.x - 40f - CardWide - CardIn - 20f, words = 0f;
+             for (int i = 0; i < Filters.Length; i++)
+             {
+-                int which = i; filterButtons[i] = hud.Button(row, hud.controls.Label(filterKeys[i]) + "   " + Filters[i][1], () => { byKeys = false; Toggle(which); });
+-                Hud.Chosen(filterButtons[i], filters[i]);
++                int which = i; filterButtons[i] = hud.Button(sifters, hud.controls.Label(filterKeys[i]) + "   " + Filters[i][1], () => { byKeys = false; Toggle(which); });
++                Hud.Chosen(filterButtons[i], filters[i]); words = Mathf.Max(words, filterButtons[i].GetComponentInChildren<Text>().preferredWidth);
++            }
++            int fit = Mathf.Clamp(Mathf.FloorToInt((room + Gap) / (words + 24f + Gap)), 1, Filters.Length), rows = Mathf.CeilToInt(Filters.Length / (float)fit), across = Mathf.CeilToInt(Filters.Length / (float)rows);
++            float wide = Mathf.Min((room + Gap) / across - Gap, Mathf.Max(252f, words + 24f));
++            for (int i = 0; i < Filters.Length; i++)
++            {
++                var r = (RectTransform)filterButtons[i].transform; Corner(r, Vector2.zero, new Vector2(40f + i % across * (wide + Gap), 88f + (rows - 1 - i / across) * (Tall + Gap))); r.sizeDelta = new Vector2(wide, Tall);
+             }
+         }
+ 
+@@ -304,7 +316,7 @@ namespace AscendantDao.Game
+         {
+             // Nothing on this screen is walked to by the arrows, so nothing may hold the focus and answer Enter as well.
+             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null) EventSystem.current.SetSelectedGameObject(null);
+-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; }
++            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; if (filterButtons != null) Buttons(); }
+             var by = pan.ReadValue<Vector2>();
+             if (by.sqrMagnitude > 0.02f) { byKeys = true; gliding = false; aimX = aimY = 0f; plan.east += by.x * plan.scale * 900f * dt; plan.north += by.y * plan.scale * 900f * dt; dirty = true; }
+             float turn = wheel.ReadValue<float>(), hold = zoom.ReadValue<float>();
+@@ -445,7 +457,7 @@ namespace AscendantDao.Game
+             var says = tellings + "|" + l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
+             if (says == cardSays) return;
+             cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
+-            card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
++            card = hud.Side(root, chosen != null ? chosen.title : l.name, CardWide);
+             if (chosen != null) hud.Aside(card, Kinds[(int)chosen.kind] + ", " + l.name + (chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+             if (chosen != null && whole != null && l.built)
+             {
