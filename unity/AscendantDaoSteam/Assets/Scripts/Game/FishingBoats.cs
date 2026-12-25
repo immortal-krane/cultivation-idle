@@ -6,7 +6,9 @@
 // owns are the world expansion's (Rides.cs, OwnBoat.cs); the one it lets sail at this coast goes to Gullwatch, half a kilometre south.
 //
 // The way out is a line written down here, and it is tried on the real water as its ground comes in: where something stands in it the
-// boats go no further, and it is said in the log. It starts itself; -noboats plays without them.
+// boats go no further, and it is said in the log. Where the open sea has no ground of its own there is nothing to try: it is water. A harbour
+// may be shut by a bar of sand, as Tidewatch's is 30 m before the Sea Gate (its bed comes up to the water): then the boats lie outside, from the
+// point `gate` of the way on, until the land is built with a channel through it (prep/faults/tidewatch-channel.patch). It starts itself; -noboats plays without them.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,10 +17,10 @@ namespace AscendantDao.Game
 {
     public sealed class FishingBoats : MonoBehaviour
     {
-        sealed class Harbour { public string land; public Vector2[] way; } // east and north, from the berths out to sea
+        sealed class Harbour { public string land; public Vector2[] way; public int gate; } // east and north, from the berths out to sea
         static readonly Harbour[] Harbours =
         {
-            new Harbour { land = "leviathanCoast", way = new[] { new Vector2(9995f, 215f), new Vector2(10060f, 170f), new Vector2(10110f, 115f), new Vector2(10138.7f, 70.8f), new Vector2(10151.8f, 55.7f), new Vector2(10164.9f, 40.6f), new Vector2(10200f, 1f), new Vector2(10275f, -85f), new Vector2(10380f, -180f) } },
+            new Harbour { land = "leviathanCoast", gate = 5, way = new[] { new Vector2(9995f, 215f), new Vector2(10060f, 170f), new Vector2(10110f, 115f), new Vector2(10138.7f, 70.8f), new Vector2(10151.8f, 55.7f), new Vector2(10164.9f, 40.6f), new Vector2(10200f, 1f), new Vector2(10275f, -85f), new Vector2(10380f, -180f) } },
             new Harbour { land = "thousandIsles", way = new[] { new Vector2(9174f, -2180f), new Vector2(9150f, -2225f), new Vector2(9160f, -2290f), new Vector2(9190f, -2380f), new Vector2(9250f, -2500f), new Vector2(9300f, -2620f) } },
         };
         /// <summary>When each goes out, when it turns home, and who stands in it.</summary>
@@ -27,7 +29,7 @@ namespace AscendantDao.Game
 
         sealed class Boat { public Transform t, lamp; public MeshRenderer flame; public GameObject man; public ResourceRequest coming; public bool shown; }
         readonly Boat[] all = { new Boat(), new Boat(), new Boat() }; Harbour here; readonly List<Vector3> way = new List<Vector3>(); readonly List<float> gone = new List<float>(); byte[] tried = new byte[0];
-        float length, open, level, look, next; int turn; Rig rig; Light glow; MaterialPropertyBlock block;
+        float length, open, level, look, next; int turn, begun; bool through; Rig rig; Light glow; MaterialPropertyBlock block;
 
         public static FishingBoats Here { get; private set; }
         /// <summary>For the checks and for measuring: none at all.</summary>
@@ -36,6 +38,7 @@ namespace AscendantDao.Game
         public float Length { get { return length; } }
         public float Tried { get { int n = 0; foreach (var b in tried) if (b == 1) n++; return n * Each; } }
         public float Blocked { get { return open < length ? open : -1f; } }
+        public bool Outside { get { return begun > 0; } }
         /// <summary>For the checks: where one of them is, how far out from 0 to 1, whether it is drawn, somebody is in it and its lamp burns.</summary>
         public bool Where(int i, out Vector3 at, out float out_) { at = all[i].t != null ? all[i].t.position : default; out_ = DayClock.Now != null ? Out(i, DayClock.Now.hour) : 0f; return all[i].shown; }
         public bool Manned(int i) { return all[i].man != null; }
@@ -64,11 +67,12 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------------ the way
 
-        void Take(Harbour h)
+        /// <summary>`from`: the point of the way where the berths are, 0 or its gate.</summary>
+        void Take(Harbour h, int from = 0)
         {
-            here = h; way.Clear(); gone.Clear(); length = 0f; level = float.NaN; turn = 0; Vector3 last = default;
+            here = h; begun = from; through = h == null || h.gate <= from; way.Clear(); gone.Clear(); length = 0f; level = float.NaN; turn = 0; Vector3 last = default;
             if (h == null) return;
-            foreach (var p in h.way) { var q = new Vector3(-p.x, 0f, -p.y); if (way.Count > 0) length += Vector3.Distance(last, q); way.Add(q); gone.Add(length); last = q; }
+            for (int i = from; i < h.way.Length; i++) { var p = h.way[i]; var q = new Vector3(-p.x, 0f, -p.y); if (way.Count > 0) length += Vector3.Distance(last, q); way.Add(q); gone.Add(length); last = q; }
             open = length; tried = new byte[Mathf.FloorToInt(length / Each) + 1];
         }
 
@@ -88,13 +92,17 @@ namespace AscendantDao.Game
                 var side = new Vector3(-along.z, 0f, along.x) * Side; RaycastHit hit; p.y = level;
                 for (int k = -1; k <= 1 && good; k++)
                 {
-                    var q = p + side * k; float w = Waters.Over(q, out hot);
+                    var q = p + side * k; float w = world.Has(q) ? Waters.Over(q, out hot) : level; // no ground, no water of its own: the open sea
                     good = w > -500f && Mathf.Abs(w - level) < 0.3f && !Physics.CheckCapsule(q + Vector3.up * 1.4f, q + Vector3.up * 4.2f, 1.1f, mask, QueryTriggerInteraction.Ignore) && !Physics.Raycast(q + Vector3.up * 0.2f, Vector3.down, out hit, 0.9f, mask, QueryTriggerInteraction.Ignore);
                 }
-                tried[turn] = (byte)(good ? 1 : 2); if (good) continue;
+                tried[turn] = (byte)(good ? 1 : 2); if (good) { if (!through) Through(); continue; }
+                if (!through && s <= gone[here.gate]) { Debug.Log("[Fishing boats] " + here.land + ": the harbour is shut " + s.ToString("0") + " m out, at " + (-p.x).ToString("0") + " E, " + (-p.z).ToString("0") + " N; they lie outside its gate"); Take(here, here.gate); return; }
                 if (s < open) { open = Mathf.Max(0f, s - Each); Debug.LogWarning("[Fishing boats] " + here.land + ": something stands in the way " + s.ToString("0") + " m out, at " + (-p.x).ToString("0") + " E, " + (-p.z).ToString("0") + " N; they go no further"); }
             }
         }
+
+        /// <summary>Whether all of the harbour has been tried, as far as its gate, and is open.</summary>
+        void Through() { for (int n = 0; n < tried.Length && n * Each <= gone[here.gate]; n++) if (tried[n] != 1) return; through = true; }
 
         // ------------------------------------------------------------------ what one sees
 
@@ -108,7 +116,7 @@ namespace AscendantDao.Game
             if (here == null) return; // in every other land this is all it costs
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
             var clock = DayClock.Now; if (clock == null) return; if (Time.time >= next) { next = Time.time + 0.1f; Try(); }
-            if (float.IsNaN(level) || open < 60f) { Hide(); return; } // the berths are not in yet, or there is no way out
+            if (float.IsNaN(level) || open < 60f || !through) { Hide(); return; } // the berths are not in yet, there is no way out, or it is not known yet on which side of the gate they lie
 
             var you = rig.walker.transform.position; float dark = DayClock.Evening(clock.hour), dt = Time.deltaTime; bool lit = false;
             for (int i = 0; i < Many; i++)

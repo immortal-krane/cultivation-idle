@@ -54,7 +54,7 @@ namespace AscendantDao.Game
             {
                 if (!File.Exists(file)) return; var w = File.ReadAllText(file).Split('\t'); float e, n;
                 if (w.Length != 5 || !float.TryParse(w[2], NumberStyles.Float, CultureInfo.InvariantCulture, out e) || !float.TryParse(w[3], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) return;
-                var p = keeper.Spot(w[0], w[1]); if (p != null) { e = -p.at.x; n = -p.at.z; }
+                var p = keeper.Spot(w[0], w[1]); if (p != null) { e = -p.centre.x; n = -p.centre.z; } // its middle, as on the map; `at` is only where one is set down
                 Goal = new MapMark { region = w[0], id = w[1], east = e, north = n, title = w[4] }; Show();
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[Compass] the last mark cannot be read: " + e.Message); }

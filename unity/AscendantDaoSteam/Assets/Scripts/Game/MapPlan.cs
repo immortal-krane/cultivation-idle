@@ -61,10 +61,14 @@ namespace AscendantDao.Game
             return false;
         }
 
-        /// <summary>For the check: names written under the screen's own words. The place picked out is named wherever it lies.</summary>
+        /// <summary>A mark under a button or the help cannot be read or pressed: it is not drawn, and comes out as the map is moved.</summary>
+        bool Covered(MapMark m) { return Under(m.x - 9f, m.y - 9f, m.x + 9f, m.y + 9f); }
+
+        /// <summary>For the check: marks and names under the screen's own words. The place picked out is shown wherever it lies.</summary>
         public int Hidden(MapLand[] lands, MapMark[] marks)
         {
             int n = 0; float t = NameTall * 0.5f - 1f;
+            foreach (var m in marks) if (m.shown && !m.chosen && Covered(m)) n++;
             foreach (var m in marks) if (m.shown && m.named && !m.chosen) { float x = m.align < 0 ? m.nameX : m.align > 0 ? m.nameX - m.wide : m.nameX - m.wide * 0.5f; if (Under(x, m.nameY - t, x + m.wide, m.nameY + t)) n++; }
             foreach (var l in lands) if (l.shown && Under(l.x - l.wide * 0.5f, l.y - LandTall * 0.5f + 1f, l.x + l.wide * 0.5f, l.y + LandTall * 0.5f - 1f)) n++;
             return n;
@@ -104,7 +108,7 @@ namespace AscendantDao.Game
             foreach (var m in marks)
             {
                 m.x = X(m.east); m.y = Y(m.north); m.named = false;
-                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind)) && On(m.x, m.y, 20);
+                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind) && !Covered(m)) && On(m.x, m.y, 20);
                 if (m.shown) Take(m.x - 10, m.y - 10, m.x + 10, m.y + 10);
             }
             // Then the names, the ones that matter most first: the one picked out, the lands, towns, villages, places.

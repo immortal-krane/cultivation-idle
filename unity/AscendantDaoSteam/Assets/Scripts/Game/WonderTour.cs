@@ -194,7 +194,12 @@ namespace AscendantDao.Game
             foreach (var land in new[] { "leviathanCoast", "thousandIsles" })
             {
                 string spot = land == "leviathanCoast" ? "tidewatchPier" : "pearlQuay"; Sites.Site s = null; k.clock.hour = 12f; yield return Go(land, spot, x => s = x); if (s == null) { Say(false, spot + " has a place"); continue; }
-                k.clock.hour = 23f; yield return new WaitForSeconds(10f); yield return Until(() => b.Tried > 100f, 30f); Say(b.Tried > 100f && b.Blocked < 0f, land + ": the way out is " + b.Length.ToString("0") + " m, " + b.Tried.ToString("0") + " of it tried, " + (b.Blocked < 0f ? "nothing in it" : "something in it after " + b.Blocked.ToString("0") + " m"));
+                k.clock.hour = 23f; yield return new WaitForSeconds(10f); yield return Until(() => b.Tried > 100f && b.Tried >= b.Length - 8f, 30f); Say(b.Tried > 100f && b.Tried >= b.Length - 8f && b.Blocked < 0f, land + ": the way out is " + b.Length.ToString("0") + " m, " + b.Tried.ToString("0") + " of it tried, " + (b.Blocked < 0f ? "nothing in it" : "something in it after " + b.Blocked.ToString("0") + " m"));
+                if (land == "leviathanCoast")
+                {
+                    said.Add("LOOK " + land + ": the boats lie " + (b.Outside ? "outside the Sea Gate, for its harbour is shut by a bar of sand" : "at the pier, and go out through the Sea Gate"));
+                    var tower = Array.Find(k.places, q_ => q_.region == land && q_.id == "northTower"); if (b.Outside && tower != null) { yield return Put(tower.at, tower.facing); yield return new WaitForSeconds(2f); } // from the pier nobody is near enough to see who is in them
+                }
                 bool one = b.Where(0, out p, out u) && u < 0.001f, two = b.Where(1, out q, out u) && u < 0.001f; b.Where(2, out q, out u); Say(one && two && u > 0.999f && b.Lit(2) && !b.Lit(0), land + " at eleven at night: two at their berths and dark, the third " + (100f * u).ToString("0") + " in 100 out with its lamp " + (b.Lit(2) ? "lit" : "out"));
                 var f = k.rig.follow; b.Where(2, out q, out u); f.enabled = false; f.transform.rotation = Quaternion.LookRotation(q - f.transform.position); yield return null; yield return Shot("boats-" + land + "-1-night");
                 // Out at first light, by the clock as it runs.
@@ -217,7 +222,7 @@ namespace AscendantDao.Game
         /// <summary>What the second eye sees now, a quarter as fine.</summary>
         IEnumerator Look(StillPool pool, Action<Color[]> seen)
         {
-            yield return new WaitForEndOfFrame(); var big = pool.Picture; int x = big.width / 4, y = big.height / 4; var small = RenderTexture.GetTemporary(x, y, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); Graphics.Blit(big, small);
+            yield return new WaitForEndOfFrame(); var big = pool.Picture; int x = big.width / 2, y = big.height / 2; /* at a quarter of its size the cultivator was 23 points in all, too few to tell by */ var small = RenderTexture.GetTemporary(x, y, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); Graphics.Blit(big, small);
             var was = RenderTexture.active; RenderTexture.active = small; var t = new Texture2D(x, y, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, x, y), 0, 0); RenderTexture.active = was; RenderTexture.ReleaseTemporary(small);
             seen(t.GetPixels()); Destroy(t);
         }

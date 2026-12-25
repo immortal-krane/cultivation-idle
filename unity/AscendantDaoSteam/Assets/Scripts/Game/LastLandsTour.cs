@@ -28,8 +28,22 @@ namespace AscendantDao.Game
         /// <summary>A picture from a place of its own, east and north as the map says them, looking at another. Whoever plays stays where they are.</summary>
         IEnumerator From(Vector3 eye, Vector3 to, string what)
         {
-            if (!shots) yield break; var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f); yield return Shot(what); follow.enabled = true; yield return null;
+            if (!shots) yield break; eye = Clear(eye, to, what); var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f); yield return Shot(what); follow.enabled = true; yield return null;
         }
+        /// <summary>The place asked for, or the nearest about it and above from where nothing solid and no crown stands before what is to be seen.</summary>
+        Vector3 Clear(Vector3 eye, Vector3 to, string what)
+        {
+            for (int i = 0; i < 31; i++)
+            {
+                var p = i == 0 ? eye : eye + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * (2f + 2f * ((i - 1) / 6)) + Vector3.up * (1f + 3f * ((i - 1) / 6)); var way = to - p; float far = way.magnitude; way /= Mathf.Max(0.01f, far);
+                int mask = FollowCamera.Solid & ~(1 << 2); // no people, and not the cultivator: some pictures begin at their own eyes
+                if (Array.Exists(Physics.OverlapSphere(p, 0.4f, mask, QueryTriggerInteraction.Ignore), c => !(c is CharacterController)) || Array.Exists(Physics.RaycastAll(p, way, Mathf.Max(0.1f, far - 5f), mask, QueryTriggerInteraction.Ignore), h => !(h.collider is CharacterController))) continue;
+                bool leaves = false; foreach (var l in Land.All) if (l != null && l.wilds != null) for (float d = 0f; d < Mathf.Min(24f, far - 5f) && !leaves; d += 1.5f) leaves = l.wilds.InCrown(p + way * d);
+                if (!leaves) return p;
+            }
+            said.Add("LOOK " + what + ": no clear place was found for the picture"); return eye;
+        }
+
         static Vector3 EN(float east, float up, float north) { return new Vector3(-east, up, -north); }
         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
         /// <summary>With, without, and with again: the machine's own drift shows in the third. The camera stays at `eye`, looking `to` the thing, for all three.</summary>

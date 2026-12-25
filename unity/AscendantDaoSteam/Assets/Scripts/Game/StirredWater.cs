@@ -91,7 +91,7 @@ namespace AscendantDao.Game
         /// <summary>Water deep enough to sink, with more of it on three sides at least. For the checks too.</summary>
         public bool Room(Vector3 p, out Vector3 at)
         {
-            at = p; float top, deep = Depth(p, out top); if (deep < Deep || Mathf.Abs(top - p.y) > 8f) return false; at.y = top; int wet = 0; float other;
+            at = p; float top, deep = Depth(p, out top); if (deep < Deep || p.y - top > 8f /* a lair may lie as deep under it as it likes: the Coast's is 13 m down, the Reef's 9 */) return false; at.y = top; int wet = 0; float other;
             for (int c = 0; c < 4; c++) if (Depth(at + new Vector3(c == 0 ? 4f : c == 1 ? -4f : 0f, 0f, c == 2 ? 4f : c == 3 ? -4f : 0f), out other) > 0.3f && Mathf.Abs(other - top) < 0.3f) wet++;
             return wet >= 3;
         }

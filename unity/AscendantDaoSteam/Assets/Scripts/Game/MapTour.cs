@@ -74,7 +74,7 @@ namespace AscendantDao.Game
             yield return Choose("redDust", SaveKeeper.Arrival); bool built = k.Spot("redDust", SaveKeeper.Arrival) != null; Say(built || !map.Offers, "a land that is not built is not offered: " + map.Words); yield return Shot("unbuilt");
             yield return Choose("soulValley", SaveKeeper.Arrival); said.Add("NOTE the Valley of Wailing Souls: " + map.Words); yield return Shot("valley");
 
-            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words); yield return Goal();
+            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words); yield return Goal(); yield return Marks();
             if (!map.Offers) { Done(file, "FAIL there is no way to Willowmere: " + map.Words); yield break; }
             yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(2f);
             var to = k.Spot("willowmere", SaveKeeper.Arrival); var at = k.rig.walker.transform.position; var now = k.Engine.View["map"]["here"].AsString();
@@ -84,7 +84,7 @@ namespace AscendantDao.Game
             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
         }
 
-        void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " names under the heading, the help or the filters"); }
+        void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " marks and names under the heading, the help or the filters"); }
 
         /// <summary>A place set on the compass is there again after a start, and one taken off is not.</summary>
         IEnumerator Goal()
@@ -92,6 +92,19 @@ namespace AscendantDao.Game
             var dial = map.compass; var was = map.Chosen; yield return Tap(Key.F); bool set = dial.Goal != null; dial.Anew(); yield return new WaitForSecondsRealtime(0.3f);
             var g = dial.Goal; Say(set && g != null && was != null && g.id == was.id && g.region == was.region && Mathf.Abs(g.east - was.east) + Mathf.Abs(g.north - was.north) < 25f, "(new) the place on the compass is kept: " + (g != null ? g.title : "none"));
             yield return Tap(Key.F); bool off = dial.Goal == null; dial.Anew(); yield return new WaitForSecondsRealtime(0.3f); Say(off && dial.Goal == null, "(new) and taken off it stays off");
+        }
+
+        /// <summary>One place of each kind, the one whose middle lies farthest from where one is set down there: after a start its mark is where it was.</summary>
+        IEnumerator Marks()
+        {
+            var dial = map.compass; var before = dial.Goal; var far = new Dictionary<MarkKind, NamedPlace>(); Func<NamedPlace, float> off = p => Vector2.Distance(new Vector2(p.at.x, p.at.z), new Vector2(p.centre.x, p.centre.z));
+            foreach (var p in k.places) { var m = map.Find(p.region, p.id); NamedPlace had; if (m != null && (!far.TryGetValue(m.kind, out had) || off(p) > off(had))) far[m.kind] = p; }
+            foreach (var one in far)
+            {
+                var m = map.Find(one.Value.region, one.Value.id); dial.Mark(m); dial.Anew(); yield return new WaitForSecondsRealtime(0.2f); var g = dial.Goal; float moved = g == null ? 9999f : Mathf.Abs(g.east - m.east) + Mathf.Abs(g.north - m.north);
+                Say(moved < 1f, "(new) after a start the mark of a " + one.Key + " is where it was: " + m.title + ", moved " + N(moved, "0.0") + " m (one is set down " + N(off(one.Value), "0") + " m from its middle)");
+            }
+            Say(far.Count > 2, "(new) marks of " + far.Count + " kinds were tried"); dial.Mark(before);
         }
 
         void Twin(string region, string id, bool want)

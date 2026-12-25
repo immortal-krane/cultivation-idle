@@ -34,9 +34,10 @@ namespace AscendantDao.Game
                     tried++; var face = Quaternion.LookRotation(-way).eulerAngles.y; w.Teleport(h.point + Vector3.up * 0.1f, face); k.rig.follow.yaw = face;
                     yield return Until(() => st.Asking_ == b.key, 1.2f); asked = st.Asking_ == b.key;
                 }
+                if (!CaveLamps.Seen(u.Plan, u.Room, b.cave)) wrong(" the " + b.name + " stands in the dark, no lamp within " + CaveLamps.Near + " m of it;");
                 if (!asked) { wrong(" one is not asked to look at the " + b.name + " (" + tried + " places tried, asked " + (st.Asking_ == "" ? "nothing" : st.Asking_) + ");"); continue; }
                 Stories.Before(); yield return Until(() => st.Telling_ == b.key, 2f); if (st.Telling_ != b.key) wrong(" the " + b.name + " says nothing;");
-                yield return new WaitForSeconds(0.8f); if (st.Asking_ == b.key) wrong(" the " + b.name + " is asked again at once;");
+                if (shot != null) k.rig.follow.yaw += 65f; /* from the side: from behind, the cultivator hides what they look at */ yield return new WaitForSeconds(0.8f); if (st.Asking_ == b.key) wrong(" the " + b.name + " is asked again at once;");
                 if (shot != null) { ScreenCapture.CaptureScreenshot(shot + b.name + ".png"); yield return new WaitForSeconds(0.4f); }
                 yield return Until(() => !st.Busy_, 14f);
             }

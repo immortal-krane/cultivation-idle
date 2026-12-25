@@ -91,7 +91,7 @@ namespace AscendantDao.Game
             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); CaveLamps.Dress(plan, prefab.name); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);

@@ -101,7 +101,7 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the goods, and the iron
 
-        sealed class Smith { public bool looked; public Vector3 anvil; public bool real; public GameObject hammer; public AudioSource ring; public int beat = -1, part; }
+        sealed class Smith { public int forges; public float near; public bool looked; public Vector3 anvil; public bool real; public GameObject hammer; public AudioSource ring; public int beat = -1, part; }
         Smith[] smiths; static bool rings;
         /// <summary>For the checks: blows struck, goods seen to, and who stands at an anvil.</summary>
         internal int Blows { get; private set; }
@@ -110,6 +110,12 @@ namespace AscendantDao.Game
         internal bool AtAnvil(int i, out float off, out float past)
         {
             off = past = 999f; var t = Shown(i); if (!Beats(i) || t == null) return false; var to = smiths[i].anvil - t.position; off = Flat(to); past = Mathf.Abs(Mathf.DeltaAngle(t.eulerAngles.y, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)); return true;
+        }
+        /// <summary>For the checks: what came of looking for their forge.</summary>
+        internal string Sought(int i)
+        {
+            if (Shown(i) == null) return "they are not drawn"; var s = smiths != null ? smiths[i] : null; if (s == null || !s.looked) return "their forge was not looked for yet"; if (s.forges == 0) return "no forge lies within 14 m of them";
+            if (s.near > 900f) return s.forges + " forge near them, and no real one: its anvil was not found"; return "the nearest anvil is " + s.near.ToString("0.00") + " m from their spot (1.70 at most)" + (s.real ? ", and it is theirs" : "");
         }
         internal bool Beats(int i) { return smiths != null && smiths[i] != null && smiths[i].hammer != null; }
         internal static bool wishTend;
@@ -129,8 +135,9 @@ namespace AscendantDao.Game
             if (!l.body.figure.Has("SwordCut1")) return false; if (smiths == null) smiths = new Smith[people.Length]; var s = smiths[l.id] ?? (smiths[l.id] = new Smith()); var at = people[l.id].path[0];
             if (!s.looked)
             {
-                if (Sites.Here == null || Flat(at - me) > 40f) return false; s.looked = true;
-                foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
+                if (Sites.Here == null || Flat(at - me) > 40f) return false; var world = TileStreamer.World; if (world != null && !world.ReadyRound(at, 14f)) return false; // whoever is set down close by is here before the forge is: a look then finds no anvil
+                s.looked = true; s.near = 999f;
+                foreach (var b in Sites.Here.sites) if (b.look == "forging" && Flat(b.at - at) < 14f) { var f = HandSpots.ForgeOf(b); s.forges++; if (f.real) s.near = Mathf.Min(s.near, Flat(f.anvil - at)); if (f.real && Flat(f.anvil - at) < 1.7f) { s.real = true; s.anvil = f.anvil; } }
             }
             if (!s.real) return false;
             if (s.hammer == null)

@@ -8,7 +8,7 @@ namespace AscendantDao.Game
 {
     public sealed class Summit : MonoBehaviour
     {
-        const string Peaks = "cloudpiercer", Line = "The last step. The cloud is below you now, and so is everything you climbed.";
+        const string Peaks = "cloudpiercer", Line = "The last step. Everything you climbed is below you now.";
         /// <summary>The stair's foot, its bends and its top, as the land's plan has them: east, up, north.</summary>
         static readonly Vector3[] Bends = { new Vector3(8485, 110, 3035), new Vector3(8572, 140, 3078), new Vector3(8486, 170, 3120), new Vector3(8574, 200, 3162), new Vector3(8490, 230, 3204), new Vector3(8560, 260, 3252) };
         static readonly Vector3 BellAt = new Vector3(-8560, 278, -3300);

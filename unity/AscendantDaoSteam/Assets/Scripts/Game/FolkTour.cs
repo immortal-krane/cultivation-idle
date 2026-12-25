@@ -30,6 +30,22 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
 
+        /// <summary>How near a spot is to the straight ways between somebody's places.</summary>
+        static float Near(Folk.Person who, Vector3 at)
+        {
+            float best = float.MaxValue; var own = Folk.OwnPlace(who); if (who.day == null) return Flat(at - own).magnitude;
+            for (int i = 0; i < who.day.at.Length; i++) { if (!who.day.has[i]) continue; var way = Flat(who.day.at[i] - own); var to = Flat(at - own); float t = way.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(to, way) / way.sqrMagnitude) : 0f; best = Mathf.Min(best, (to - way * t).magnitude); }
+            return best;
+        }
+
+        /// <summary>Eight metres off, on the side farthest from every way they go.</summary>
+        static Vector3 Aside(Folk.Person who)
+        {
+            var own = Folk.OwnPlace(who); var best = own; float most = -1f;
+            for (int i = 0; i < 12; i++) { var p = own + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * 8f; float n = Near(who, p); if (n > most + 0.05f) { most = n; best = p; } }
+            return best + Vector3.up * 0.3f;
+        }
+
         /// <summary>The named people through a day: by day at their own place; at five in the afternoon they walk a few steps on, in reach and on the ground, and at ten they are back.</summary>
         IEnumerator Days()
         {
@@ -42,6 +58,7 @@ namespace AscendantDao.Game
                     if (Folk.PlacesOf(who) < 2) { said.Add("LOOK " + p.Key + " has no other place to go to in " + l); continue; }
                     if (off > 6f) { Say(false, p.Key + " is not at their own place at ten"); continue; }
                     if (Flat(w.transform.position - who.at).magnitude < 5f) yield return Put(who.at + new Vector3(-6f, 0.3f, 6f), 135f);
+                    if (Near(who, w.transform.position) < 5f) { var aside = Aside(who); yield return Put(aside, Yaw(Flat(Folk.OwnPlace(who) - aside))); } // who stands in their way stops them
                     var own = Folk.OwnPlace(who); bool legs = false; float end = Time.realtimeSinceStartup + 25f; k.clock.hour = 8f; yield return null; yield return null; bool early = Folk.Walks(who) || Flat(who.at - own).magnitude > 2f; if (!early) k.clock.hour = 17f; yield return null;
                     while (Time.realtimeSinceStartup < end) { yield return null; if (Folk.Walks(who) && who.go.GetComponentInChildren<Figure>().TargetClip == "Walk") legs = true; if (!Folk.Walks(who) && Flat(who.at - own).magnitude > 1.5f) break; }
                     float far = Flat(who.at - own).magnitude; RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; yield return Shot("day-" + p.Key);

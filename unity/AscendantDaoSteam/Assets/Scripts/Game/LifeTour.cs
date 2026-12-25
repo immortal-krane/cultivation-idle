@@ -99,9 +99,10 @@ namespace AscendantDao.Game
             if (tried == 0) said.Add("LOOK nobody walked past the mount, so that was not tried"); else Say(through == 0, "(new) " + tried + " walked past the waiting mount, " + through + " through it; the nearest passed " + least.ToString("0.0") + " m from its middle line");
         }
 
-        IEnumerator To(int who, float off, float hour)
+        /// <summary>`round`: from which side, in degrees from the way they face.</summary>
+        IEnumerator To(int who, float off, float hour, float round = 35f)
         {
-            k.clock.hour = hour; crowd.SettleAll(); var at = crowd.Where(who); var p = crowd.people[who]; k.rig.ReturnNear(at + Quaternion.Euler(0f, p.yaw + 35f, 0f) * Vector3.forward * off, p.yaw + 215f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => crowd.Shown(who) != null, 15f); yield return new WaitForSeconds(2f);
+            k.clock.hour = hour; crowd.SettleAll(); var at = crowd.Where(who); var p = crowd.people[who]; k.rig.ReturnNear(at + Quaternion.Euler(0f, p.yaw + round, 0f) * Vector3.forward * off, p.yaw + round + 180f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => crowd.Shown(who) != null, 15f); yield return new WaitForSeconds(2f);
         }
 
         /// <summary>The iron, the goods and the guards (Crowd.Trades.cs).</summary>
@@ -116,7 +117,7 @@ namespace AscendantDao.Game
             if (smith < 0) said.Add("LOOK (trades) nobody at a forge in this land: run it with a save in the Foothills");
             else
             {
-                yield return To(smith, 5f, crowd.people[smith].from + 2f); int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds");
+                yield return To(smith, 4.5f, crowd.people[smith].from + 2f, 140f); /* from the open side: before them stands the furnace, and hides them */ int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds; " + crowd.Sought(smith));
                 float off, past; bool there = crowd.AtAnvil(smith, out off, out past); Say(there && Mathf.Abs(off - 0.76f) < 0.15f && past < 15f, "(trades) the smith stands at the anvil and faces it: " + off.ToString("0.00") + " m from it (0.76 is right), " + past.ToString("0") + " degrees past it");
                 for (int i = 0; i < 6; i++) { yield return Shot("forge-" + i); yield return new WaitForSeconds(0.37f); }
             }

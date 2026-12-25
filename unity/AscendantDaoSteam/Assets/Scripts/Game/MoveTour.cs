@@ -37,8 +37,16 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends(); yield return Wooded();
             End(file);
+        }
+
+        /// <summary>To the Southern Wilds, where trees stand all round: over a town there is nothing for the counting (Wilds.Proving) to get wrong.</summary>
+        IEnumerator Wooded()
+        {
+            Press(); var place = Array.Find(k.places, q => q.region == "southernWilds"); if (place == null) { Say(false, "no place in the Southern Wilds to count trees at"); yield break; }
+            k.rig.ReturnNear(place.at, place.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => w.world == null || w.world.ReadyRound(place.at, 120f), 60f); yield return new WaitForSeconds(2f);
+            int was = Wilds.Proved; for (int i = 0; i < 8; i++) { eye.yaw += 45f; yield return new WaitForSeconds(0.5f); } Say(Wilds.Proved > was, "trees were counted in a forest: " + (Wilds.Proved - was) + " pictures there");
         }
 
         void End(string file) { Press(); if (Wilds.Proving) Say(Wilds.Proved > 100 && Wilds.ProvedMost > 0 && Wilds.Wrong == 0, "the trees near by are the same as counted afresh: " + Wilds.Proved + " pictures, up to " + Wilds.ProvedMost + " trees and stones, " + Wilds.Wrong + " of them wrong"); Wilds.Proving = false; File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
