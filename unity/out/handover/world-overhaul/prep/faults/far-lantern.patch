@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FarLantern.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FarLantern.cs
 new file mode 100644
-index 0000000..1c5c53a
+index 0000000..63d3431
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FarLantern.cs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,102 @@
 +// Somebody with a lantern on a height far off, now in one land and now in another: they stand and look, and when one comes nearer
 +// the light goes out and nobody is there. Seen at dusk and before dawn, in clear air, and not often. Nothing is said of them
 +// anywhere, and nothing is asked, given or saved.
@@ -68,9 +68,22 @@ index 0000000..1c5c53a
 +                RaycastHit hit; if (!Physics.Raycast(new Vector3(p.x, high + 60f, p.z), Vector3.down, out hit, 120f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.8f) continue;
 +                bool hot; if (Waters.Over(hit.point, out hot) > hit.point.y - 0.2f || world.LandAt(hit.point) != TileStreamer.HereId) continue;
 +                if (Physics.Linecast(from, hit.point + Vector3.up * 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
++                if (Hidden(from, hit.point)) continue;
 +                if (!Make(here.crowd, hit.point, from)) { next = Time.time + 60f; return; }
 +                land = TileStreamer.HereId; since = Time.time; stands = true; return;
 +            }
++        }
++
++        /// <summary>Whether a tree stands at the lantern or in the way to it. The woods are solid only close round the cultivator, so no ray meets them: the lists of trees are asked instead.</summary>
++        public static bool Hidden(Vector3 from, Vector3 at)
++        {
++            var to = at + Vector3.up * 1.8f; int n = Mathf.CeilToInt(Vector3.Distance(from, to) / 2.5f);
++            foreach (var l in Land.All)
++            {
++                if (l == null || l.wilds == null) continue; if (l.wilds.InCrown(at + Vector3.up * 1.2f)) return true;
++                for (int i = n; i > 0; i--) if (l.wilds.InCrown(Vector3.Lerp(from, to, (float)i / n))) return true;
++            }
++            return false;
 +        }
 +
 +        bool Make(Crowd crowd, Vector3 at, Vector3 you)
@@ -94,10 +107,10 @@ index 0000000..1c5c53a
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-index 32a33e7..6a5d898 100644
+index 32a33e7..ec51ad5 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-@@ -38,11 +38,28 @@ namespace AscendantDao.Game
+@@ -38,11 +38,29 @@ namespace AscendantDao.Game
              k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
              if (only == null || only == "pool") yield return Pool();
              if (only == null || only == "road") yield return Road();
@@ -116,6 +129,7 @@ index 32a33e7..6a5d898 100644
 +            foreach (var land in new[] { "azureFoothills", "frostpeak", "redDust" })
 +            {
 +                var to = Array.Find(k.places, q => q.region == land); if (to == null) continue; yield return Put(to.at, to.facing); far.Soon(); yield return Until(() => far.Stands && far.Lit > 0.99f, 60f); if (!far.Stands) { others += " none in " + land + " after a minute;"; continue; }
++                if (FarLantern.Hidden(w.transform.position + Vector3.up * 1.7f, far.At)) { others += " behind trees in " + land + ";"; continue; }
 +                seen++; float off = Vector3.Distance(far.At, w.transform.position), up = far.At.y - w.transform.position.y; where += " " + land + " " + off.ToString("0") + " m off and " + up.ToString("0") + " m up;"; follow.enabled = false; follow.transform.rotation = Quaternion.LookRotation(far.At + Vector3.up - follow.transform.position); yield return Shot("far-" + land);
 +                var at = far.At; follow.transform.SetPositionAndRotation(at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f, Quaternion.LookRotation(at + Vector3.up * 1.2f - (at + (w.transform.position - at).normalized * 9f + Vector3.up * 2f))); yield return Shot("far-" + land + "-close"); follow.enabled = true;
 +                if (seen > 1) continue; yield return Put(at + (w.transform.position - at).normalized * 40f, 0f); yield return new WaitForSeconds(3f); Say(!far.Stands && far.Lit <= 0f, "one comes nearer, and the light is out and nobody there");

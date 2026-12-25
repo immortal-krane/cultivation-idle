@@ -33,12 +33,12 @@ index a0a7838..9bf634b 100644
              File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
 new file mode 100644
-index 0000000..cf9f3d0
+index 0000000..474e4b1
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Echoes.cs
 @@ -0,0 +1,58 @@
 +// What a great room gives back: in a cave, a mine or a great hall every sound rings on, longer the wider the room is. The room is
-+// felt out with nine rays from the ear twice a second, so a narrow passage is dull and the cavern behind it is not. Stone gives
++// felt out with nine rays from the body twice a second, so a narrow passage is dull and the cavern behind it is not. Stone gives
 +// more back than timber. Out of doors, in huts and in shops nothing is changed, and the zone is off.
 +//
 +// To compare without it: -noechoes.
