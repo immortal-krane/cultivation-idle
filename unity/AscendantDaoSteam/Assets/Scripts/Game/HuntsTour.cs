@@ -17,6 +17,8 @@ namespace AscendantDao.Game
 {
     public sealed class HuntsTour : MonoBehaviour
     {
+        /// <summary>`-lair <land>`, with -den or -perch: that land's terror instead of the Foothills' (lairs-check.py).</summary>
+        static readonly string home = Route.Arg("-lair") ?? "azureFoothills"; static bool elsewhere { get { return Route.Arg("-lair") != null; } }
         SaveKeeper k; Walker w; Hunts h; string dir; bool shots; readonly List<string> said = new List<string>();
 
         static IEnumerator Tap(Key key, float after = 0.5f)
@@ -92,9 +94,10 @@ namespace AscendantDao.Game
             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; h = Hunts.Here;
             if (h == null || !k.Engine.Hunts) { Done(file, "FAIL this build's engine does not know the hunts: applyhuntsengine.py was not run before it was packed"); yield break; }
-            var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
-            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 90f);
-            var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
+            var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
+            var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
+            if (land != null && land.sites != null && elsewhere) { if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) yield return Perch(file, land, null); else yield return Den(file, land, gate.at, gate.facing); yield break; }
             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
             Say(h.Herd == null, "no animals away from a ground");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
@@ -190,6 +193,7 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the den: what a fight cannot be got out of
         //
+        //   python lairs-check.py [--lairs <land>,...]   the same at the other lands' lairs
         //   python hunts-check.py -den [-shots]     on a save with the Foothills' lair found and a cultivator fit to fight its terror
         //
         // Nothing wakes for one who flies over; the terror walks home; a page opened over its blow does not begin the blow
@@ -237,7 +241,7 @@ namespace AscendantDao.Game
 
         IEnumerator Den(string file, Land land, Vector3 gateAt, float gateFacing)
         {
-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
             var fwd = Quaternion.Euler(0, den.yaw, 0) * Vector3.forward; var out_ = Flat(gateAt - den.stand).normalized; System.Func<float> now = () => Time.realtimeSinceStartup;
 
             // Nothing wakes for somebody passing overhead.
@@ -377,9 +381,9 @@ namespace AscendantDao.Game
 
         IEnumerator Perch(string file, Land land, Sites.Site near)
         {
-            yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
-            yield return Until(() => hunter() != null, 60f); var one = hunter(); if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            if (near != null) yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
+            if (near != null) yield return Until(() => hunter() != null, 60f); var one = near != null ? hunter() : null; if (near == null) said.Add("LOOK only the terror here: the hunter on a block is the Foothills' own check"); else if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
+            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
             yield return Put(den.stand - Quaternion.Euler(0, den.yaw, 0) * Vector3.forward * 14f, den.yaw); System.Func<Quarry> terror = () => h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.mode != Quarry.Mode.Home);
             yield return Until(() => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
             Done(file, null);

@@ -295,6 +295,18 @@ namespace AscendantDao.Game
             return roofed;
         }
 
+        /// <summary>What the use key does when nothing stands before them to be used, in a word or two; "" when it does nothing.</summary>
+        public string UseSays
+        {
+            get
+            {
+                if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off"; if (Rest.Seated) return "get up";
+                if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
+                if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
+                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
+            }
+        }
+
         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>
         public bool ToggleMount()
         {

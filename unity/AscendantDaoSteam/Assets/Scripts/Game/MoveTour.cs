@@ -37,7 +37,7 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Mends();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends();
             End(file);
         }
 
@@ -66,6 +66,24 @@ namespace AscendantDao.Game
             float led = Flat(w.transform.position - at) / Mathf.Max(0.01f, Time.time - began); w.steerTo = null; Say(led > w.runSpeed * 0.93f, "led, as in a fight, they are at " + N(led, "0.0") + " m/s from the first moment");
             Press(Key.W, Key.LeftShift); yield return new WaitForSeconds(0.6f); w.frozen = true; yield return null; at = w.transform.position; yield return new WaitForSeconds(0.2f); float slid = Flat(w.transform.position - at); w.frozen = false;
             Say(slid < 0.02f, "held still by a blow or a page they do not slide on: " + N(slid) + " m"); yield return Stand();
+        }
+
+        /// <summary>The line of keys says what the use key does here, and the card falls silent when nothing in it is new.</summary>
+        IEnumerator Words()
+        {
+            var m = k.rig.mount; if (m == null) Look("no mount here: the line of keys was not tried");
+            else
+            {
+                var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; string near, on, off, asked;
+                yield return Stand(); yield return Until(() => !m.Coming, 26f); m.transform.SetPositionAndRotation(from + way * 2.5f + Quaternion.Euler(0, yaw, 0) * Vector3.right * 1.6f, Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(1.1f); near = k.Hud.Helped;
+                k.Hud.Say("Something to use", null, true); asked = k.Hud.Helped; k.Hud.Say(null, null, true); bool again = k.Hud.Helped == near; k.Hud.Say("Something to use", null, true); again &= k.Hud.Helped == asked; k.Hud.Say(null, null, true);
+                m.Ride(w); yield return new WaitForSeconds(1.1f); on = k.Hud.Helped; m.Leave(); yield return new WaitForSeconds(1f);
+                yield return Stand(); m.transform.position = from + way * 14f + Vector3.up * 0.05f; yield return new WaitForSeconds(1.1f); off = k.Hud.Helped;
+                Say(near.Contains(" ride ") && on.Contains(" get off ") && off.Contains(" call your mount "), "the line of keys, beside the mount: " + near + " | on it: " + on + " | far from it: " + off);
+                Say(!asked.Contains(" ride ") && again, "with something else to use it leaves the key to the prompt: " + asked);
+            }
+            Func<int> lines = () => k.Hud.Carded.Split('\n').Length; yield return Stand(); yield return Until(() => lines() == 1, 60f); int few = lines(); yield return Shot("card-rests");
+            k.Hud.OpenMenu("Check"); yield return new WaitForSeconds(0.5f); k.Hud.Close(); yield return new WaitForSeconds(1.1f); int many = lines(); yield return Shot("card-full"); Say(few == 1 && many > 1, "the card at rest has " + few + " line under the name, and " + many + " after a page was closed");
         }
 
         IEnumerator Roofs()

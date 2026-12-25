@@ -19,6 +19,8 @@ Shader "AscendantDao/Qi"
                 half4 _Colour;
             CBUFFER_END
             float4 _Qi;     // how many of the motes (0 to 1), how fast the draught, the ring's age (0 to 1, less than 0 none), how bright
+            float4 _QiTint; // the colour of the ground they sit on, and how much of all this is meant (0: the plain look)
+            float4 _QiFrom; // where the motes set out there: how high over the body's middle, over how much height, how far out, how much they turn
             struct Attributes { float3 seed : POSITION; float3 corner : TEXCOORD0; };
             struct Varyings { float4 cs : SV_POSITION; float3 uv : TEXCOORD0; half a : TEXCOORD1; };
 
@@ -32,7 +34,8 @@ Shader "AscendantDao/Qi"
                 }
                 float own = frac(v.seed.x * 91.7 + v.seed.y * 37.3 + v.seed.z * 11.9); if (own > _Qi.x) return o;
                 float life = frac(_Time.y * (0.1 + 0.06 * v.seed.y) * _Qi.y + own * 13.1), in_ = life * life * (3 - 2 * life);
-                float far = lerp(1.6 + 1.6 * v.seed.x, 0.12, in_), turn = v.seed.z * 6.283 + in_ * (2.2 + own * 2.6), high = lerp((v.seed.y - 0.35) * 2.6, 0.1, in_) + 0.12 * sin(_Time.y * 1.1 + own * 30) * (1 - in_);
+                float3 way0 = lerp(float3((v.seed.y - 0.35) * 2.6, 1, 1), float3(_QiFrom.x + v.seed.y * _QiFrom.y, _QiFrom.z, _QiFrom.w), _QiTint.w);
+                float far = lerp((1.6 + 1.6 * v.seed.x) * way0.y, 0.12, in_), turn = v.seed.z * 6.283 + in_ * (2.2 + own * 2.6) * way0.z, high = lerp(way0.x, 0.1, in_) + 0.12 * sin(_Time.y * 1.1 + own * 30) * (1 - in_);
                 float3 p = mid + float3(cos(turn) * far, high, sin(turn) * far), to = normalize(_WorldSpaceCameraPos - p), side = normalize(cross(float3(0, 1, 0), to)), up = cross(to, side);
                 // Drawn out a little along its way as it hurries in.
                 float3 way = float3(-sin(turn), 0, cos(turn)); float size = 0.016 + 0.016 * v.seed.y; float2 run = float2(dot(way, side), dot(way, up));
@@ -45,7 +48,7 @@ Shader "AscendantDao/Qi"
                 float r = length(i.uv.xy); half a;
                 if (i.uv.z > 0.5) a = (smoothstep(0.8, 0.97, r) * smoothstep(1, 0.985, r) + smoothstep(0.55, 1, r) * step(r, 1) * 0.16) * i.a * 0.8;
                 else { half soft = saturate(1 - r); a = (soft * soft * 0.7 + smoothstep(0.35, 0.1, r)) * i.a * 0.85; }
-                return half4(_Colour.rgb * a * _Qi.w, a * 0.3);
+                return half4(lerp(_Colour.rgb, _QiTint.rgb, _QiTint.w) * a * _Qi.w, a * 0.3);
             }
             ENDHLSL
         }

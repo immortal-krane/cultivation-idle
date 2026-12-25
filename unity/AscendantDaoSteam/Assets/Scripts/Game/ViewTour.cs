@@ -9,6 +9,7 @@
 //         fly:   in the air there, up metres over the ground, flying fast along the yaw
 // burst takes so many pictures, `every` seconds apart, to see what moves. Compass: yaw 0 looks north, 90 east.
 // savecheck-views.txt lists each picture and the frame times of the three seconds before it.
+// -shadowcost: after its picture each view is timed four times over by turns, with its shadows and without, and the difference is written.
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -21,11 +22,25 @@ namespace AscendantDao.Game
     {
         static float Number(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
 
+        /// <summary>What the shadows of this view cost: with and without by turns, so that a computer growing busier is not taken for them. A view that moves is no place for it.</summary>
+        static IEnumerator Shadows(string name, List<string> said, List<float> costs)
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset; if (urp == null) { said.Add(name + ": no drawing of ours to take shadows from"); yield break; }
+            float far = urp.shadowDistance; var with = new List<float>(); var without = new List<float>();
+            for (int turn = 0; turn < 8; turn++)
+            {
+                urp.shadowDistance = turn % 2 == 0 ? far : 0f; float settle = Time.realtimeSinceStartup + 0.3f; while (Time.realtimeSinceStartup < settle) yield return null;
+                var into = turn % 2 == 0 ? with : without; float end = Time.realtimeSinceStartup + 1.2f; while (Time.realtimeSinceStartup < end) { yield return null; into.Add(Time.unscaledDeltaTime * 1000f); }
+            }
+            urp.shadowDistance = far; with.Sort(); without.Sort(); float a = with[with.Count / 2], b = without[without.Count / 2]; costs.Add(a - b);
+            said.Add(name + ": " + string.Format(CultureInfo.InvariantCulture, "shadows cost {0:0.00} ms: {1:0.00} with them to {2:0} m, {3:0.00} without", a - b, a, far, b));
+        }
+
         public IEnumerator Run(SaveKeeper k, string file)
         {
             string dir = Path.GetDirectoryName(file), only = Route.Arg("-only"), list = Route.Arg("-views"); var said = new List<string>();
             if (list == null || !File.Exists(list)) { File.WriteAllText(file, "no -views file\n"); Application.Quit(1); yield break; }
-            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; var w = k.rig.walker; var follow = k.rig.follow; float usual = follow.distance; var lens = follow.GetComponent<Camera>(); float wide = lens.fieldOfView;
+            bool shade = Route.Flag("-shadowcost"); var costs = new List<float>(); k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; var w = k.rig.walker; var follow = k.rig.follow; float usual = follow.distance; var lens = follow.GetComponent<Camera>(); float wide = lens.fieldOfView;
             said.Add("screen " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + SystemInfo.graphicsDeviceName);
             foreach (var line in File.ReadAllLines(list))
             {
@@ -70,9 +85,11 @@ namespace AscendantDao.Game
                     string shot = t[0] + (burst > 1 ? "-" + i.ToString("00") : "") + ".png"; float next = Time.realtimeSinceStartup + every; ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot)); yield return null; yield return null;
                     while (Time.realtimeSinceStartup < next) yield return null;
                 }
+                if (shade && (how == "stand" || how == "eye")) yield return Shadows(t[0], said, costs);
                 yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
                 said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
             }
+            if (costs.Count > 0) { costs.Sort(); said.Add(string.Format(CultureInfo.InvariantCulture, "shadows over {0} views: the middle one {1:0.00} ms, the dearest {2:0.00} ms", costs.Count, costs[costs.Count / 2], costs[costs.Count - 1])); }
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
         }
     }

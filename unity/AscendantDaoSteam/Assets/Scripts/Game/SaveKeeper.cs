@@ -209,7 +209,7 @@ namespace AscendantDao.Game
             var note = Session.TakeNote();
             if (note != null) Hud.Toast(note, 10f);
             Card();
-            Hud.HelpWorld(Living, rig.walker.Flying);
+            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
@@ -294,7 +294,7 @@ namespace AscendantDao.Game
             var place = standing ? In(firm) : null;
             var where = place != null ? place.title : regionName;
             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
-            else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line());
+            else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line(), true);
             else if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
         }
 
