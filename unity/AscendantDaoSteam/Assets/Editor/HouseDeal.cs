@@ -46,9 +46,10 @@ namespace AscendantDao.EditorTools
                 var h = new HouseTrades.House { east = -p.f.c.x, north = -p.f.c.y, lives = shop ? "shop" : "craft", wares = shop ? HouseTrades.Wares(name + "Room" + RoomOf(name, p.f, SeedOf(p))) : "", near = rad > 0f && Vector2.Distance(p.f.c, mid) < rad * 0.4f };
                 List<HouseTrades.House> all; if (!towns.TryGetValue(town, out all)) towns[town] = all = new List<HouseTrades.House>(); all.Add(h); of[h] = p;
             }
+            foreach (var t in towns) { HouseTrades.Deal(t.Value, land.id, sorts[t.Key]); foreach (var h in t.Value) dealt[of[h]] = h.deal; }
+            Quarters(of); // LandStands.cs
             foreach (var t in towns)
             {
-                HouseTrades.Deal(t.Value, land.id, sorts[t.Key]); foreach (var h in t.Value) dealt[of[h]] = h.deal;
                 report.Add("  houses: " + t.Key + " (" + sorts[t.Key] + ") deals in: " + string.Join(", ", t.Value.GroupBy(h => h.deal.Split(' ')[0]).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, System.StringComparer.Ordinal).Select(g => g.Key + " " + g.Count()).ToArray()));
             }
             Approved();

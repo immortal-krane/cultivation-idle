@@ -57,7 +57,7 @@ namespace AscendantDao.EditorTools
         static void AddPlant(string model, Vector2 p, float height, System.Random rnd, float lift = 0f)
         {
             float yaw = Rand(rnd, 0, 360); if (AtDoor(p, 0.5f)) return;
-            if (treeSwap.Count > 0 && !InCity(p) && SwapTree(ref model)) return; // a land's own trees in its village yards (a walled city's gardens keep theirs)
+            if (treeSwap.Count > 0 && (!InCity(p) || CitySwaps(model)) && SwapTree(ref model)) return; // a land's own trees in its village yards (a walled city's gardens keep theirs)
             if (InSnow(model, p)) return; // LandLook.cs
             plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = yaw, height = height });
             Tally(model.StartsWith("trees/") ? "city: trees" : model.EndsWith("Well") ? "city: wells" : "city: shrubs, flowers and rocks");
@@ -150,6 +150,7 @@ namespace AscendantDao.EditorTools
             PlaceDress(); // what stands about the lone places (FoothillsPlaces.cs)
             FellWays(); // LandWays.cs
             SiteDress(); ClearWays(); ClearSteps(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
+            StandProps(); DitchPieces(); // LandStands.cs
             GrassMask();
             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
             RoadLanterns(); // after everything else is planted and put, so nothing moves for them

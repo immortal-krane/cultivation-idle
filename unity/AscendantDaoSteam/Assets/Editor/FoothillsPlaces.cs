@@ -119,7 +119,7 @@ namespace AscendantDao.EditorTools
         static void Places()
         {
             places.Clear(); slabs.Clear(); placeWays.Clear(); walkedWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
-            if (land.id != "azureFoothills") { PlannedPlaces(rnd); TownLanding(); Banks(); ClearDecks(); DistrictHouses(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
+            if (land.id != "azureFoothills") { PlannedPlaces(rnd); StandFeet(); TownLanding(); Banks(); ClearDecks(); DistrictHouses(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
 
             CloudSteps();
             CliffStair();
@@ -163,7 +163,7 @@ namespace AscendantDao.EditorTools
             Ferry(rnd);
             CityLanding();
             if (hermitCave != null) { float was = pathGrade; pathGrade = 0.25f; PathTo("hermitCave", hermitCave.name, hermitCave.c + hermitCave.front * 9f, 400f, 1.1f); pathGrade = was; } // a thin footpath in, laid last so that no other place is moved by it: the bamboo opens only where it comes through
-            SpotsAfterPlaces(); Banks(); ClearDecks(); DistrictHouses(); // LandSpots.cs
+            SpotsAfterPlaces(); StandFeet(); Banks(); ClearDecks(); DistrictHouses(); // LandSpots.cs
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
             if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
@@ -174,8 +174,37 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<string, KeyValuePair<string, Vector2>> Behind = new Dictionary<string, KeyValuePair<string, Vector2>>
         {
             { "mineMouth", new KeyValuePair<string, Vector2>("cavernMine", new Vector2(-1.7f, 1.6f)) }, { "caveSpring", new KeyValuePair<string, Vector2>("cavernSpring", new Vector2(-4.9f, -2.2f)) },
-            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) }
+            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) },
+            // The rooms of sets hollows.py and delves.py: read off the models, to be measured in Unity. A plan has their mouths as places or posts, or as things, which DressTile sets down.
+            { "fallMouth", new KeyValuePair<string, Vector2>("cavernFall", new Vector2(-2.4f, 0.6f)) }, { "millTrap", new KeyValuePair<string, Vector2>("cavernMillCellar", new Vector2(0f, 1.1f)) },
+            { "mouthFurnace", new KeyValuePair<string, Vector2>("cavernColdFurnace", new Vector2(-2.4f, 0.6f)) }, { "hatchCustoms", new KeyValuePair<string, Vector2>("cavernCustoms", new Vector2(0f, 1.1f)) },
+            { "hullDoor", new KeyValuePair<string, Vector2>("cavernWreckHold", new Vector2(0.1f, 1.6f)) }, { "mouthJaw", new KeyValuePair<string, Vector2>("cavernJaw", new Vector2(-2.4f, 0.6f)) }
         };
+
+        /// <summary>What the game calls each of those rooms.</summary>
+        static readonly Dictionary<string, string> RoomTitles = new Dictionary<string, string>
+        {
+            { "fallMouth", "the cave behind the fall" }, { "millTrap", "the mill cellar" }, { "mouthFurnace", "the cold furnace" },
+            { "hatchCustoms", "the passage under the customs house" }, { "hullDoor", "the wreck's hold" }, { "mouthJaw", "the cave under the Great Jaw" }
+        };
+
+        /// <summary>What takes one in, in the mouth's own frame: as wide as a cave, a door in a hull or a hatch.</summary>
+        static Bounds Dark(string mouth, float at)
+        {
+            if (mouth == "millTrap" || mouth == "hatchCustoms") return new Bounds(new Vector3(0, 0.9f, at), new Vector3(1f, 1.8f, 1f));
+            return new Bounds(new Vector3(0, 1.5f, at), new Vector3(mouth == "hullDoor" ? 1.9f : 3.4f, 3f, 1.3f));
+        }
+
+        /// <summary>The same for a mouth that is a thing among the others (a "stands" or an "about" of the plan). A hatch in a floor takes in only who stands on it, and nobody on the floor above. A "wet" thing opens no room: such a door is one of the plan's "posts", or hangs on its wreck in an "about" with "up".</summary>
+        static void Cavern(Transform mouth, DressPick d)
+        {
+            KeyValuePair<string, Vector2> to; if (!Leads(d.v.name, out to)) return; string at = " at " + (-d.at.x).ToString("0") + " E, " + (-d.at.z).ToString("0") + " N";
+            if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + d.v.name + at + " (run art/blender/steamkit/build.py)"); return; }
+            var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(d.at.x * 13f + d.at.z * 7f));
+            if (!RoomTitles.TryGetValue(d.v.name, out u.title)) u.title = d.v.name;
+            u.entry = Dark(d.v.name, to.Value.x); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - d.at.y - 30f, to.Value.x);
+            report.Add("  " + to.Key + " lies behind " + u.title + at + ", " + (-u.below.y).ToString("0") + " m down");
+        }
 
         /// <summary>A mouth opens on its cavern, which lies clear below the lowest ground and water there is (Underground.cs).</summary>
         static void Cavern(Transform mouth, KitPick p)
@@ -187,7 +216,7 @@ namespace AscendantDao.EditorTools
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
             u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
-            u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x); if (spot != null) { u.place = spot; Below(u); }
+            u.entry = Dark(p.v.name, to.Value.x); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x); if (spot != null) { u.place = spot; Below(u); }
             report.Add("  " + to.Key + " lies behind " + u.title + ", " + (-u.below.y).ToString("0") + " m down");
         }
 
@@ -658,8 +687,8 @@ namespace AscendantDao.EditorTools
                 int marks = 0; var asked = land.plan == null ? null : land.plan["places"];
                 if (asked != null) foreach (var j in asked.Items)
                 {
-                    var r = j["id"] == null ? null : RoadBy("place" + j["id"].AsString()); if (r == null || r.pts.Count < 16) continue; bool stood = false;
-                    for (int i = 2; i < 8 && !stood; i++) foreach (int s in new[] { 1, -1 })
+                    var r = j["id"] == null ? null : RoadBy("place" + j["id"].AsString()); if (r == null || r.pts.Count < 16) continue; bool stood = false; var sides = j["waystone"] == null ? new[] { 1, -1 } : new[] { (int)Num(j, "waystone", 0) }; if (sides[0] == 0) continue; /* the place says which side, or none: LandStands.cs */
+                    for (int i = 2; i < 8 && !stood; i++) foreach (int s in sides)
                     {
                         var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var q = r.pts[i] + new Vector2(-d.y, d.x) * s * (r.width * 0.5f + 1.4f); int c = Cell(q.x, q.y);
                         if (InCity(q) || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || used[c] != 0 || Blocked(q, 1.2f) || Rise(q, 1.2f) > 0.8f || !Clear(q, 0.9f, null, false) || NearBridge(q, 6f)) continue;

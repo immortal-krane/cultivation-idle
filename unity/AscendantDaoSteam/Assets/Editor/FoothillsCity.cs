@@ -922,6 +922,7 @@ namespace AscendantDao.EditorTools
             if (bare != null) AtStreet(bare); // LandStreets.cs
             foreach (var f in feet) if (f.lot != null) f.y = f.lot.y;
             foreach (var f in fences) if (f.lot != null) f.y = f.lot.y;
+            StandPads(); // LandStands.cs
             GovernorsRamp();
         }
 
@@ -1014,7 +1015,7 @@ namespace AscendantDao.EditorTools
         {
             var pieces = new List<Piece>(); var solids = new List<Beam>();
             foreach (var f in feet) if (InTile(f.c, a, b) && !kitted.Contains(f)) AddFoot(pieces, solids, f);
-            KitTile(a, b);
+            KitTile(a, b); OnTile(a, b); // LandStands.cs
             BridgeTile(a, b);
             GateTile(a, b);
             BoardTile(a, b); // LandMarsh.cs

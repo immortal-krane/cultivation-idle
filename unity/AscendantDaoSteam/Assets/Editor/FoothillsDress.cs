@@ -18,7 +18,7 @@ namespace AscendantDao.EditorTools
         static List<KitStreet.Variant> kitVars;
         static Rect kitAreaEN;
 
-        static KitStreet.Variant PropVariant(string name) { return kitVars == null ? null : kitVars.Find(v => v.kit == "prop" && v.name == name); }
+        static KitStreet.Variant PropVariant(string name) { name = OwnPiece(name); return kitVars == null ? null : kitVars.Find(v => v.kit == "prop" && v.name == name); }
         static float Hash01(Vector2 p, float salt) { return Mathf.Abs(Mathf.Sin(p.x * 12.9898f + p.y * 78.233f + salt * 37.719f) * 43758.5453f) % 1f; }
         static bool InKitArea(Vector2 p) { return kitAreaEN.Contains(new Vector2(-p.x, -p.y)); }
         static Vector2 FwdOf(float yaw) { float r = yaw * Mathf.Deg2Rad; return new Vector2(Mathf.Sin(r), Mathf.Cos(r)); }
@@ -283,6 +283,7 @@ namespace AscendantDao.EditorTools
                 if (!InTile(new Vector2(d.at.x, d.at.z), a, b)) continue;
                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
+                Cavern(go.transform, d); // a mouth or a hatch: FoothillsPlaces.cs
                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
                 if (d.v.name.StartsWith("find_"))
                 {

@@ -21,7 +21,14 @@ Ten caverns and several pieces were changed in code after they were last built: 
 
 ## In Unity
 
-Nothing has begun. A land must be built again before anything new stands in it. Then: seen in the editor, tried in a packed game, and written into `seen.json`, from which alone the checklist takes "seen".
+**First turn, 25 December (closed about 12:40).** Willowmere and Azure Foothills were built with all their places and played in the editor with a test
+cultivator: Willowmere 66 passed, Azure 122 passed, none failed, nine to look at (`OPEN.md`). **Not tried:** a bout at Willow Staff Hall, a course, a tide or a swim, the
+cost of a frame in a packed game. No packed game has been made.
+
+**After it, without Unity:** main (`54879c06`) was merged into this branch, with the overhaul's kit and code. Then the overhaul's `land-stands` and
+`rooms` patches and the plans of Azure and Willowmere were put on. It compiles as editor and as pack. **Neither land has been built with this yet.**
+The next step in Unity is those two, one by one, after telling the coordinator. What to look at is in `prep/d2/` on main (ditches and the cave behind the fall first).
+Put no more land plans on before those two have been looked at.
 
 ## Before it goes into `main`
 

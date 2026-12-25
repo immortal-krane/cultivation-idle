@@ -42,4 +42,5 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Willowmere, `ninePaddleLanding`: Qian Shan and the race board have no spot in sight from the way in.
 - The two orders in Willowmere have houses, beds and people in the land; the play-through says the engine tells nothing of them as places. Expected (an order is no place), so the check should skip them.
 - The map draws rough roads for Azure when `unity/out/azureFoothills-roads.txt` is missing.
+- Willowmere: Yu's Bee Cliff shows a large green slab at its back; the goose drover has no geese in sight; the path at Willow Staff Hall fades in the grass.
 - Mended, and to watch in every land after these: a wild grove before a new place's door (`OpenSpots`), and a place that is a road or a meadow and lies in a wood (`openGround` in the land's plan).

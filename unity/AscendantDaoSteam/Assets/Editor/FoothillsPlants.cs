@@ -22,17 +22,18 @@ namespace AscendantDao.EditorTools
             if (name == "trees/plumBlossom") name = "trees/plumTree";
             PlantModel m;
             if (plantModels.TryGetValue(name, out m)) return m;
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
+            bool ofKit = name.StartsWith("kit/"); var mine = ofKit ? AnyVariant(name.Substring(4)) : null; // LandStands.cs
+            var asset = ofKit ? (mine == null ? null : mine.asset) : AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
             if (asset == null) { report.Add("    missing plant model " + name + " (run unity/tools/sync-models.mjs)"); plantModels[name] = null; return null; }
             m = new PlantModel(); bool first = true;
             System.IO.Directory.CreateDirectory(PlantMats);
             foreach (var mf in asset.GetComponentsInChildren<MeshFilter>(true))
             {
-                var r = mf.GetComponent<MeshRenderer>(); if (r == null || mf.sharedMesh == null) continue;
+                var r = mf.GetComponent<MeshRenderer>(); if (r == null || mf.sharedMesh == null) continue; if (ofKit && (mf.name.StartsWith("COL_") || mf.name.EndsWith("_LOD1") || mf.name.EndsWith("_LOD2"))) continue;
                 if (first) { m.box = r.bounds; first = false; } else m.box.Encapsulate(r.bounds);
                 m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
                 var own = r.sharedMaterials; var mats = new Material[own.Length];
-                for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
+                for (int i = 0; i < own.Length; i++) mats[i] = ofKit ? (own[i] != null ? KitMaterial(own[i].name) : null) ?? kitMat : PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
                 m.mats.Add(mats);
             }
             float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);

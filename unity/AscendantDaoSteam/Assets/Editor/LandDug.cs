@@ -87,7 +87,7 @@ namespace AscendantDao.EditorTools
         /// <summary>After everything that settles the ground: the beds are cut again, and what can be told of them now is told.</summary>
         static void StepsAgain()
         {
-            if (beds.Count == 0) return; float again = CutBeds(); var wet = new List<string>();
+            Ditches(true); if (beds.Count == 0) return; float again = CutBeds(); var wet = new List<string>();
             foreach (var p in stepPieces) if (WaterHere(p.at.x, p.at.z) && waterAt[Cell(p.at.x, p.at.z)] > p.at.y + 0.1f) wet.Add((-p.at.x).ToString("0") + " E, " + (-p.at.z).ToString("0") + " N");
             if (again > 0.05f) report.Add("  the ways had heaped up to " + again.ToString("0.0") + " m of earth against the steps: cut away again"); if (wet.Count > 0) report.Add("  steps UNDER WATER at " + string.Join("; ", wet.ToArray()));
         }

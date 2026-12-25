@@ -155,7 +155,7 @@ namespace AscendantDao.EditorTools
 
         static void Boardwalks()
         {
-            boards.Clear(); var list = land.plan["walks"]; if (list == null) return; if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+            boards.Clear(); wets = null; var list = land.plan["walks"]; if (list == null) return; if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
             var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
             foreach (var j in list.Items)
             {
@@ -181,7 +181,7 @@ namespace AscendantDao.EditorTools
                     Vector3 a = line[i - 1], b = line[i]; var m = new Vector2((a.x + b.x) / 2, (a.z + b.z) / 2); bool last = i == 1 || i == line.Count - 1;
                     bool meets = last || open.Exists(q => Vector2.Distance(q, m) < 3.6f) || onPosts.Exists(f => InFoot(f, m, 2.4f)); // no rail where another walk comes in, or at a door
                     if (!WaterHere(a.x, a.z) && !WaterHere(b.x, b.z) && !WaterHere(m.x, m.y)) meets = true; // nor where it lies on dry ground: a trail may cross it there (the Eelgrass lookout trail was stopped by the rail)
-                    boards.Add(new Board { at = (a + b) / 2, way = b - a, stretch = (b - a).magnitude / BoardLong, wide = Num(plans[l], "wide", 2.6f) / 2.6f, model = meets ? of + "Open" : of + (red ? "Red" : "") + (i % 6 == 3 ? "Lamp" : "") });
+                    boards.Add(new Board { at = (a + b) / 2, way = b - a, stretch = (b - a).magnitude / BoardLong, wide = Num(plans[l], "wide", 2.6f) / 2.6f, model = meets ? of + "Open" : of + (red ? "Red" : "") + (i % 6 == 3 ? "Lamp" : "") }); SwapBoard(plans[l], line, i, flat); // LandStands.cs
                     for (float u = -1.6f; u <= 1.6f; u += 0.8f) for (float t = 0; t <= 1f; t += 0.2f) { var q = Vector3.Lerp(a, b, t); var s = new Vector2(-(b - a).z, (b - a).x).normalized * u; int k = Cell(q.x + s.x, q.z + s.y); used[k] = 1; roadAt[k] = 1f; }
                 }
                 Walked(plans[l]["name"].AsString(), flat.ToArray());
@@ -199,6 +199,7 @@ namespace AscendantDao.EditorTools
                 go.transform.rotation = turn; go.transform.localScale = new Vector3(wide, 1, stretch);
             };
             foreach (var p in boards) if (InTile(new Vector2(p.at.x, p.at.z), a, b)) set(p.model, p.at, Quaternion.LookRotation(p.way), p.wide, p.stretch);
+            foreach (var w in WetThings()) if (InTile(w.at, a, b)) set(w.what, new Vector3(w.at.x, w.y, w.at.y), Quaternion.Euler(0, w.yaw, 0) * Quaternion.Euler(0, 0, w.lean), 1f, 1f); // LandStands.cs
             var boats = land.plan["afloat"]; if (boats == null) return;
             foreach (var j in boats.Items)
             {

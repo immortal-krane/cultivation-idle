@@ -231,7 +231,7 @@ namespace AscendantDao.EditorTools
             {
                 var at = a["at"].Items; var q = p.c + side * (float)at[0].Number + p.front * (float)at[1].Number; string what = a["what"].AsString();
                 if (a["up"] != null && p.foot != null) { Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0), p.foot.y + p.foot.lift + Num(a, "up", 0)); continue; } // up on it: the glass on the Sand Reader's star deck, the ring on its stand
-                if (!float.IsNaN(waterAt[Cell(q.x, q.y)]) || roadAt[Cell(q.x, q.y)] > 0.05f || Blocked(q, 0.3f, p.foot)) continue; // never in water, on a way or in a wall
+                if (!float.IsNaN(waterAt[Cell(q.x, q.y)]) || roadAt[Cell(q.x, q.y)] > 0.05f || Blocked(q, 0.3f, p.foot)) { if (what.StartsWith("slag")) report.Add("  " + p.id + ": NO ROOM FOR its " + what + ", left out"); continue; } // never in water, on a way or in a wall
                 if (what.StartsWith("trees/")) Grow(what, q, Num(a, "height", 7), rnd); else if (what.StartsWith("nature/")) Grow(what, q, Num(a, "size", 1), rnd, -0.05f); else Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0));
             }
         }

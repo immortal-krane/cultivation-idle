@@ -20,7 +20,7 @@ namespace AscendantDao.EditorTools
             public WildKind(string model, float near, float far, float trunk, bool stone = false, bool small = false) { this.model = model; this.near = near; this.far = far; this.trunk = trunk; this.stone = stone; this.small = small; }
         }
 
-        // The real model to `near` metres, its picture to `far`. At most 32.
+        // The real model to `near` metres, its picture to `far`. At most 64 (Wilds.cs, WildFar.shader); from the 41st on both sheets of far pictures are twice as big.
         static readonly WildKind[] wildKinds =
         {
             new WildKind("trees/greenPine", 62, 9000, 0.035f), new WildKind("trees/greenPineTall", 62, 9000, 0.035f), new WildKind("trees/greenPineDark", 62, 9000, 0.035f), new WildKind("trees/huangshanPine", 62, 9000, 0.05f),
@@ -31,7 +31,8 @@ namespace AscendantDao.EditorTools
             new WildKind("nature/bushGreen", 34, 140, 0, false, true), new WildKind("nature/bushWild", 34, 140, 0, false, true), new WildKind("nature/fern", 26, 75, 0, false, true), new WildKind("nature/plant", 26, 75, 0, false, true),
             new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
             new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f),
-            new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f)
+            new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f),
+            new WildKind("kit/litterTwigs", 24, 60, 0, false, true), new WildKind("kit/litterLeaves", 24, 60, 0, false, true), new WildKind("kit/litterBark", 24, 60, 0, false, true), new WildKind("kit/stumpFresh", 34, 120, 0, false, true), new WildKind("kit/stumpOld", 34, 120, 0, false, true), new WildKind("kit/mushroomsFloor", 20, 50, 0, false, true)
         };
         static float Grove = 0.77f; // where bamboo takes over: higher is less of it
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
@@ -245,13 +246,14 @@ namespace AscendantDao.EditorTools
                     }
                     if (!wet || land[k] < 3f || r > 0.16 || Perlin(p, 21f, 331f) < 0.55f) continue;
                     float lv = waterAt[k], a0 = waterAt[Cell(p.x + 5, p.y)], a1 = waterAt[Cell(p.x - 5, p.y)], a2 = waterAt[Cell(p.x, p.y + 5)], a3 = waterAt[Cell(p.x, p.y - 5)];
-                    if (Mathf.Abs(a0 - a1) < 0.004f && Mathf.Abs(a2 - a3) < 0.004f && Mathf.Abs(a0 - lv) < 0.004f) { AddWild(lotus, p, lv - 0.03f, Rand(rnd, 0.45f, 0.75f), rnd); lotuses++; }
+                    if (Mathf.Abs(a0 - a1) < 0.004f && Mathf.Abs(a2 - a3) < 0.004f && Mathf.Abs(a0 - lv) < 0.004f) { AddWild(lotus, p, lv - 0.03f, Rand(rnd, 0.45f, 0.75f), rnd); lotuses++; if (NoLotus()) { wilds.RemoveAt(wilds.Count - 1); lotuses--; } }
                 }
-            PostReeds(reed, lotus); // LandMarsh.cs
+            PostReeds(reed, lotus); ReedBeds(reed); // LandMarsh.cs, LandStands.cs
             int ring = RingTrees(rnd);
             Views(road, water, built);
             BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
             Trunks(rnd); // LandTrees.cs: only of the new places
+            WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
             ShowFaces();
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
@@ -286,6 +288,7 @@ namespace AscendantDao.EditorTools
                 if (j["seen"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null) continue; float half = pl.foot == null ? 6.5f : Mathf.Clamp(pl.foot.w * 0.5f + 1.5f, 6.5f, 14f);
                 foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) { looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); wide.Add(half); } }
             }
+            AddViews(looks, wide); // LandStands.cs
             int n = wilds.RemoveAll(w =>
             {
                 var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;

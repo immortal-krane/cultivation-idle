@@ -782,11 +782,13 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>The Island That Breathes goes up and down (Breathing.cs), so nothing of it is static.</summary>
-        static void Breathes(GameObject go)
+        static void Breathes(GameObject go) { Freed(go); go.AddComponent<AscendantDao.Game.Breathing>(); }
+
+        /// <summary>Nothing of it is static, so that a script of the game can move it: Grandfather Reef lies still until one does.</summary>
+        static void Freed(GameObject go)
         {
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
             var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
-            go.AddComponent<AscendantDao.Game.Breathing>();
         }
 
         /// <summary>The kit buildings standing in one tile, into the tile's scene.</summary>
@@ -820,7 +822,7 @@ namespace AscendantDao.EditorTools
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v); Weathered(go, p); // HouseWear.cs
                 Cavern(go.transform, p);
-                if (p.v.name == "turtleIsle") Breathes(go);
+                if (p.v.name == "turtleIsle") Breathes(go); else if (p.v.name == "grandfatherReef") Freed(go);
             }
             if (root != null) SignTile(root.transform, a, b); // LandSigns.cs
             if (root != null) CutNeighbours(root.transform, a, b);

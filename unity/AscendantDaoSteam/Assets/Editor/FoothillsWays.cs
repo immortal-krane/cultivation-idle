@@ -14,7 +14,7 @@ namespace AscendantDao.EditorTools
 
         /// <summary>The hours a stall or shop keeps, by where it stands: one of four sets. The market runs on into the evening.</summary>
         static readonly Vector2[] Trading = { new Vector2(6f, 18.5f), new Vector2(6.5f, 20.25f), new Vector2(7f, 21.25f), new Vector2(7.5f, 22f) };
-        static int TradeGroup(KitPick k) { return (int)(Hash01(k.f.c, 21) * 3.999f); }
+        static int TradeGroup(KitPick k) { return k.f.use == "late" ? 3 : (int)(Hash01(k.f.c, 21) * 3.999f); }
         static Vector2 Hours(KitPick k) { return Trading[TradeGroup(k)]; }
 
         static float HeightOf(KitPick k) { return k.v.kit == "stall" || k.v.kit == "land" || k.v.kit == "base" || HasSpots && k.v.kit == "prop" ? 1f : 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(k.f.c.x * 3.17f + k.f.c.y * 1.91f)); } // so a row's eaves and ridges do not line up as one
