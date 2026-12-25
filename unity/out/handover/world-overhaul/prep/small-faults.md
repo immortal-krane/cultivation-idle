@@ -47,7 +47,8 @@ No draft needs Blender.
    changes both the plan in `Assets/World/Regions` and its copy in `prep/plans`. There is still no pier.
 10. **People of a house inside the player or each other** (`SECOND-LOOK-B3-C1.md`, 1 and 2). `Household.cs`: nobody looks where
    the player is, and all who come home at one hour start on the same spot of the sill, one frame apart, at one pace: so they
-   walk in inside each other. Now they come in one behind the other, 0.7 m apart; nobody sets out for a place within 1 m of
+   walk in inside each other. Now they come in one behind the other, 0.7 m apart, and get up to
+   go one at a time (up to 12 in a great hall, so that can take some minutes); nobody sets out for a place within 1 m of
    the player or one that is taken; on the way they stop 0.9 m from the player and wait. Nobody vanishes or appears in
    view: one called out half way turns round and walks out. They wait, they do not look for another seat. Whoever sat there
    before the player came near stays. Story people are not touched. Left: somebody on foot can still brush a person who

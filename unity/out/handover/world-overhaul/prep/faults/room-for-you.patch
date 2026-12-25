@@ -13,7 +13,7 @@ index 263ef42..1d42179 100644
          RoomPlan plan;
          Household family;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
-index fef3a74..4c262a0 100644
+index fef3a74..f716b5a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
 @@ -15,7 +15,8 @@ namespace AscendantDao.Game
@@ -52,9 +52,9 @@ index fef3a74..4c262a0 100644
 +        {
 +            if (want >= 0 && ToYou(World(plan.places[want].at)) < 1f) return true;
 +            bool comes = want >= 0 && p.at < 0 && Ground(want), goes = want < 0 && p.at >= 0 && Ground(p.at); if (!comes && !goes) return false;
-+            // The way in is narrow: those going out first, or those coming in first, and one behind the other.
++            // The way is narrow: they come in one behind the other, and get up to go only when nobody else is on foot, for their ways run together.
 +            var sill = comes ? World(plan.places[want].way[0]) : Vector3.zero; if (comes && ToYou(sill) < 1f) return true;
-+            foreach (var q in people) if (q != p && q.OnFoot && (comes ? q.leaving || Flat(q.go.transform.position, sill) < Apart + 0.1f : q.going >= 0)) return true;
++            foreach (var q in people) if (q != p && q.OnFoot && (comes ? q.leaving || Flat(q.go.transform.position, sill) < Apart + 0.1f : true)) return true;
 +            return false;
 +        }
 +
@@ -116,16 +116,17 @@ index fef3a74..4c262a0 100644
              var place = plan.places[i]; var at = World(place.at); var fwd = Facing(i); var t = p.go.transform;
              if (place.act == "sleep")
              {
-@@ -261,9 +315,12 @@ namespace AscendantDao.Game
+@@ -261,9 +315,13 @@ namespace AscendantDao.Game
              int target = p.going >= 0 ? p.leg + 1 : p.leg - 1;
              if (target < 0) { Away(p); return; }
              var to = World(target >= n ? place.at : place.way[target]); var t = p.go.transform;
 +            var step = Vector3.MoveTowards(t.position, to, 1.15f * dt);
-+            if (Held(p, t.position, step)) { p.figure.Loop(p.figure.Has("Wait") ? "Wait" : "Stand", 0.3f); return; }
-+            p.figure.Loop("Walk", 0.3f); if (ToYou(step) < ToYou(t.position)) p.moved = Time.time;
              var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
              if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
 -            t.position = Vector3.MoveTowards(t.position, to, 1.15f * dt);
++            // Turned first: who waits must face their own way, or two would wait for each other for good (Held asks which way they face).
++            if (Held(p, t.position, step)) { p.figure.Loop(p.figure.Has("Wait") ? "Wait" : "Stand", 0.3f); return; }
++            p.figure.Loop("Walk", 0.3f); if (ToYou(step) < ToYou(t.position)) p.moved = Time.time;
 +            t.position = step;
              if ((t.position - to).sqrMagnitude > 1e-3f) return;
              p.leg = target;
