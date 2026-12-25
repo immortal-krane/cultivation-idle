@@ -34,10 +34,18 @@ namespace AscendantDao.Game
             }
         }
 
+        /// <summary>A mark of a task was told to the engine: `counted`, it is done, and what the layout keeps for it ("did:pole10") comes true; `lost`, all of it is to be done anew.</summary>
+        internal static void Did(string task, string mark, bool lost, bool counted)
+        {
+            if (Here == null || !lost && !counted) return; int dot = task.LastIndexOf('.'); if (dot < 0) return;
+            foreach (var p in Here.places) if (p.Spot && p.name.Length == dot && string.CompareOrdinal(p.name, 0, task, 0, dot) == 0)
+                { if (lost) { p.did.Clear(); return; } string id = "did:" + mark; if (!p.did.Add(id)) { p.did.Clear(); p.did.Add(id); } return; } // done a second time: a new round has begun
+        }
+
         /// <summary>Whether all that a motion waits for is so. While nobody has said, it is not.</summary>
         static bool So(Place p, string[] ids)
         {
-            if (ids == null) return true; foreach (string one in ids) { bool not = one.StartsWith("not:", System.StringComparison.Ordinal); if (p.last == null || p.there.Contains(not ? one.Substring(4) : one) == not) return false; } return true;
+            if (ids == null) return true; foreach (string one in ids) { bool not = one.StartsWith("not:", System.StringComparison.Ordinal); string bare = not ? one.Substring(4) : one; if (bare.StartsWith("did:", System.StringComparison.Ordinal)) { if (p.did.Contains(bare) == not) return false; continue; } if (p.last == null || p.there.Contains(bare) == not) return false; } return true;
         }
 
         void Stir(Place p, Vector3 you, float h, bool far)

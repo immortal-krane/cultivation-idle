@@ -87,7 +87,7 @@ namespace AscendantDao.Game
             Engine.Reply("task", id + "@" + School.Hour, "did:" + word, v =>
             {
                 heldBack = Hunts.S(v, "toast"); string said = heldBack; if (heldBack.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
-                Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
+                string of = id; Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; School.Did(of, word, slips || word == "left", id != of || !open.Contains(word)); After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
             });
             return true;
         }
