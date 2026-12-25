@@ -184,3 +184,12 @@ Its base (which numbers above it stands on), the line in a check that fails with
 ## To be heard or felt, by no picture
 - **11:** the bell on the summit, three strokes.
 - **1:** driven off while riding, the mount comes along and does not slide back (move check).
+
+## After the round
+**1 to 52 are in main** (25 December, `42480e4f` to `ba256bbf`): drafts from here on are cut on today's main.
+
+**The home, the hall first** (structures, `home-and-sound/`, as cut in `9b973a50`): read again and cleared. `home-1-engine`, `home-1b-button`, `home-2-unity` go on in that order on `9b973a50` and compile together as game, editor and pack with 0 errors. The engine's tests were run by the author (37 of 37), not by me. Nothing seen in the game.
+- An error in arranging is undone and said; asking alone changes nothing. No save changes its shape: it writes the website's own `abode.placed`.
+- What came with this round knows the hall: no seat is offered in it, no cave drip or sea, no cave echo, no birds, boats or lanterns while one is down there.
+- The engine's script has to be built anew (`sync-shared.mjs --fresh`), the hall built in the kit, and then "Make the cave abode", or "Go home" only says that the hall could not be opened.
+- **For the picture (`hall.jpg`):** the pale patches on the floor and the stains on the walls repeat in plain sight. The owner sees the picture before the hall goes into a pack.
