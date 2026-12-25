@@ -48,8 +48,17 @@ describe('a terror fought by hand in its lair', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(START);
+    // The same dice every run: the birth is rolled, and so is whether an art lands.
+    let n = 1;
+    vi.spyOn(Math, 'random').mockImplementation(() => {
+      n = (n * 48271) % 2147483647;
+      return n / 2147483647;
+    });
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it('stands in its lair only once the lair is found, and says how many kills are wanted until then', () => {
     open(tracked(10));
@@ -61,7 +70,7 @@ describe('a terror fought by hand in its lair', () => {
   });
 
   it('once found it is its land\'s king alone, with the website\'s name and rank, and comes back never', () => {
-    open(tracked(TERROR_LAIR));
+    whole(tracked(TERROR_LAIR));
     const g = ground(LAIR);
     expect(g.refused).toBe('');
     expect(g.name).toBe('a den behind the spray of Twin Falls');
@@ -137,7 +146,7 @@ describe('a terror fought by hand in its lair', () => {
   });
 
   it('driven out of its lair at no vitality: one point left, and the fight forgotten', () => {
-    open(tracked(TERROR_LAIR));
+    whole(tracked(TERROR_LAIR));
     ground(LAIR);
     let r = struck('1', LAIR);
     for (let i = 0; i < 2000 && !r!.fell; i++) r = struck('1', LAIR);

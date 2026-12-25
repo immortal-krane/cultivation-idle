@@ -198,7 +198,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | Rain Cup Spring | Willowmere Plains | -3130, -1880 | in part | chore |
 | Shrine of the Joining Waters | Willowmere Plains | -407, -1090 | in part | chore |
 | Thornapple Hideout | Willowmere Plains | -656, -2224 | in part | track, stealth, choice |
-| Willow Staff Hall | Willowmere Plains | -960, -1110 | in part | join, chore, event |
+| Willow Staff Hall | Willowmere Plains | -960, -1120 | in part | join, chore, event |
 | The Camphor That Remembers | Willowmere Plains | -3060, -160 | no | **Make:** a camphor with a crown 60 m across |
 | The Roofs Below | Willowmere Plains | -3500, -900 | no | **Make:** a lake bed raised under six roofs; roof ridges and one dry upper floor. boat, tide, dive, gate: tide |
 | Shrine of the Whisker | Willowmere Plains | -4080, -10 | no | **Make:** one enormous whisker in a glass case. chore |

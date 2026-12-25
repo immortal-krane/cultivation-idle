@@ -40,6 +40,7 @@ describe('the planned places', () => {
     ['the ground of another land', (p) => { p.at = [2320, -1700]; }, 'ground of redDust'],
     ['the open sea, unsaid', (p) => { p.at = [-20000, -20000]; }, 'no ground is built'],
     ['an id a save may hold already', (p, w) => { w.words['soulValley:weepingStele'] = w.words[p.id]; delete w.words[p.id]; p.id = 'soulValley:weepingStele'; }, 'used in the world today'],
+    ['a place laid by hand that the plan has elsewhere', (_, w) => { const h = w.places.find((q: Any) => q.id === 'willowmere:willowStaffHall'); h.at = [h.at[0] + 80, h.at[1]]; }, 'the plan of its land lays it 80 m from its spot'],
     ['a lore entry nobody approved', (p) => { p.lore = 'lamp.traitor'; }, 'no entry "lamp.traitor"'],
     ['a built place with unread words', (p) => { p.built = true; }, 'its words are not read'],
   ])('refuses %s', (_, change, says) => {

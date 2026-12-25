@@ -72,7 +72,7 @@ export function loadKnown(root = ROOT) {
   const ids = json('shared/content/ids.json'), sites = json('shared/world/world-sites.json');
   const lands = Object.fromEntries(sites.regions.map((r) => [r.id, { name: r.name, realm: r.realmReq, venues: r.towns.flatMap((t) => t.venues) }]));
   // Every id the world uses today, as "land:id", and where the walked places stand.
-  const today = new Map(), spots = [];
+  const today = new Map(), spots = [], laid = new Map();
   const note = (land, id, at) => { const k = id.includes(':') ? id : `${land}:${id}`; if (!today.has(k)) today.set(k, at ?? null); if (at && !/^seat/.test(id)) spots.push([k, at]); }; // a quiet seat may lie inside a place
   for (const r of sites.regions) for (const k of ['towns', 'landmarks', 'secrets', 'hunts', 'hidden', 'terrors']) for (const s of r[k]) note(r.id, s.id);
   const plans = 'unity/AscendantDaoSteam/Assets/World/Regions';
@@ -80,8 +80,11 @@ export function loadKnown(root = ROOT) {
     const plan = json(`${plans}/${f}`);
     if (!plan.land) continue;
     if (plan.mineName) note(plan.land, 'mine');
+    // A place laid by hand (a school) has its own site in the plan: that is the place itself, and no other thing that stands there today.
+    const own = plan.run?.school;
+    if (own) laid.set(`${plan.land}:${own}`, plan.sites.find((s) => s.id === own)?.at ?? null);
     // "near" is where the builder starts to look for a spot, so only "at" says where a thing stands.
-    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string') note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
+    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (isObject(v)) { if (typeof v.id === 'string' && v.id !== own) note(plan.land, v.id, Array.isArray(v.at) && typeof v.at[0] === 'number' ? v.at : null); Object.values(v).forEach(walk); } })(plan);
   }
   // Ids the builder writes in code, for whichever land it is building.
   const editor = 'unity/AscendantDaoSteam/Assets/Editor', coded = new Set();
@@ -89,7 +92,7 @@ export function loadKnown(root = ROOT) {
   const looks = [...text(`${editor}/FoothillsPeople.cs`).split('PersonHeight =')[1].split('};')[0].matchAll(/\{ "([A-Za-z]+)"/g)].map((m) => m[1]);
   const people = new Set(['companions', 'rivals', 'sectElders', 'terrors', 'encounters', 'lore', 'tales', 'wanderers', 'cast', 'npcs'].filter((n) => existsSync(join(root, `src/data/${n}.ts`))).flatMap((n) => [...idsIn(`src/data/${n}.ts`)]));
   return {
-    more: new Set(morePlaces(root).map((p) => p.id)), lands, today, spots, coded, people, looks: new Set(looks),
+    more: new Set(morePlaces(root).map((p) => p.id)), lands, today, spots, laid, coded, people, looks: new Set(looks),
     tiles: json('shared/world/land-tiles.json'),
     // What a set has built is a file here first; kit.json lists it after the next build of the whole kit.
     kit: new Set([...json('art/models/steam/kit/kit.json').variants.map((v) => v.name), ...readdirSync(join(ROOT, 'art/models/steam/kit')).filter((n) => n.endsWith('.glb')).map((n) => n.slice(0, -4))]),
@@ -139,6 +142,8 @@ export function faults({ places, words, leftOut }, known) {
       if (land === null && !p.needs.some((n) => n.kind === 'ground')) bad(p, 'it stands at sea and needs ground, which it does not say');
       for (const q of places.slice(i + 1)) if (Math.hypot(q.at?.[0] - at[0], q.at?.[1] - at[1]) < NEAREST) bad(p, `it stands within ${NEAREST} m of ${q.id}`);
       if (!p.built) for (const [k, s] of known.spots) if (Math.hypot(s[0] - at[0], s[1] - at[1]) < NEAREST) { bad(p, `it stands within ${NEAREST} m of ${k}, which is there today`); break; }
+      const own = known.laid?.get(p.id);
+      if (own && Math.hypot(own[0] - at[0], own[1] - at[1]) > NEAREST) bad(p, `the plan of its land lays it ${Math.round(Math.hypot(own[0] - at[0], own[1] - at[1]))} m from its spot`);
     }
     if (p.water !== undefined && !WATER.includes(p.water)) bad(p, `water is one of ${WATER.join(', ')}`);
     if (!(p.reach > 0)) bad(p, 'it has no reach');
