@@ -1,15 +1,15 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-index d4aec72..9ae2a74 100644
+index d3194c5..b517e23 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-@@ -255,6 +255,7 @@ namespace AscendantDao.Game
+@@ -253,6 +253,7 @@ namespace AscendantDao.Game
+             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
+             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
+             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
++            if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
              if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
              if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
              if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
-+            if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
-             if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
-             if (mode == "dao") { yield return Dao(k, file); yield break; }
-             if (mode == "through") { yield return Through(k, file); yield break; }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
 new file mode 100644
 index 0000000..8181cf6

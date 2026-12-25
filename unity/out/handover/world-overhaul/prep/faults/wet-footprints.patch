@@ -89,19 +89,19 @@ index 0000000..704f05a
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-index d4aec72..2482284 100644
+index d3194c5..8758f7e 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-@@ -242,6 +242,7 @@ namespace AscendantDao.Game
-             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
-             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
-             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
-+            if (mode == "prints") { yield return gameObject.AddComponent<PrintsTour>().Run(k, file); yield break; }
+@@ -246,6 +246,7 @@ namespace AscendantDao.Game
              if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
              if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
              if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
++            if (mode == "prints") { yield return gameObject.AddComponent<PrintsTour>().Run(k, file); yield break; }
+             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
+             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
+             if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
-index 359c310..06ae9cb 100644
+index a1d47a4..5ba1c8a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
 @@ -108,6 +108,8 @@ namespace AscendantDao.Game
@@ -113,7 +113,7 @@ index 359c310..06ae9cb 100644
  
          readonly Dictionary<string, Wonder> awake = new Dictionary<string, Wonder>();
          readonly List<string> gone = new List<string>(); readonly HashSet<string> seen = new HashSet<string>();
-@@ -607,10 +609,10 @@ namespace AscendantDao.Game
+@@ -632,10 +634,10 @@ namespace AscendantDao.Game
  
          // ================================================================ the Shrine in the Reeds (Blackwind Marsh)
  
@@ -126,7 +126,7 @@ index 359c310..06ae9cb 100644
              public override float Reach { get { return 220f; } }
  
              public override void Begin()
-@@ -628,11 +630,46 @@ namespace AscendantDao.Game
+@@ -653,11 +655,46 @@ namespace AscendantDao.Game
                      trimmed = Time.time; // the keeper comes by water: nobody is seen, only the ring where the pole went in
                      all.bits.Throw(HandBits.Sort.Rings, new Vector3(stand.x, Top(stand) + 0.05f, stand.z), Vector3.zero, 0f, 1f, 3.2f, 5f, new Color(1f, 0.9f, 0.7f, 0.5f), new Color(0.9f, 0.9f, 0.9f, 0.4f), Top(stand));
                  }

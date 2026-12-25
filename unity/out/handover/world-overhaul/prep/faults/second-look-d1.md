@@ -1,8 +1,8 @@
 # Five looks for the first building round (second-look-1-5)
 
-Order: `water-stirs`, `sway`, `midges`, `heat-shimmer`, `wet-footprints`. Cut on main at 774926a3; each also goes on after numbers 1 to 7 of `../REVIEW-D1.md`. **Nothing here has been seen in the game, and no time has been measured.** All five are looks and sounds only: saves, rewards, prices, pace and fights are untouched, and there are no new words.
+Order: `water-stirs`, `sway`, `midges`, `heat-shimmer`, `wet-footprints`. They stand on number 27 of `../REVIEW-D1.md` (537b20dc) and go on there in any order. `water-stirs` and `wet-footprints` were cut again for it: only their line in `SaveCheck.cs` moved. **Nothing here has been seen in the game, and no time has been measured.** All five are looks and sounds only: saves, rewards, prices, pace and fights are untouched, and there are no new words.
 
-**Tried:** `together.cjs` with numbers 1 to 7 and these five: ALL PASS, each also taken out alone. Every changed shader compiles with `../land-mends/shader-check.py`; that tries two variants of each pass, so read Unity's console after the import.
+**Tried:** on a copy with numbers 1 to 27: all five on, and each of the five taken out alone, 0 errors each time (game, editor and pack). Before that `together.cjs` with numbers 1 to 7: ALL PASS. Every changed shader compiles with `../land-mends/shader-check.py`; that tries two variants of each pass, so read Unity's console after the import.
 
 | Patch | What the player sees | Check | Without it |
 | --- | --- | --- | --- |
