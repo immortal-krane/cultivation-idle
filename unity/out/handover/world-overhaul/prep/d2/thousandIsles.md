@@ -12,7 +12,7 @@ None of these is in the patch, so the land can be built without them; each needs
 | `seaFort` | L2471 | The headland over Pearlhaven's channel |
 | A pirates' village in a hollow rock | L2499 | Behind the Pirate Cove; dear |
 
-**One line of code:** Grandfather Reef can only shake and rise (L2512) if the builder treats it as it treats the Island That Breathes: in `FoothillsKits.KitTile`, `grandfatherReef` beside `turtleIsle` in the last line, without the breathing itself. Asked of second-look-1-5.
+**Grandfather Reef (L2512):** `land-stands.patch` now builds it as a thing that can move. It lies still until a later pack shakes it, and that pack must come after this build.
 
 **Must be in Unity's kit before the build:** from main `wreckBow`, `wreckStern`, `wreckRibs`, `tidePool`, `tideLine`, `driftwoodA`, `driftwoodB`, `stakesRow`, `cageIron`, `cageWicker`, `clothTornRed`, and the lake pagoda with its roofs closed; from the expansion `netRack`, `boatBench`, `watchTower`.
 
