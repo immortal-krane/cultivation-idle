@@ -44,6 +44,35 @@ index ac92aed..17f7423 100644
              GrassMask();
              PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
              RoadLanterns(); // after everything else is planted and put, so nothing moves for them
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index be3bf6d..3539e4a 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -774,11 +774,13 @@ namespace AscendantDao.EditorTools
+         }
+ 
+         /// <summary>The Island That Breathes goes up and down (Breathing.cs), so nothing of it is static.</summary>
+-        static void Breathes(GameObject go)
++        static void Breathes(GameObject go) { Freed(go); go.AddComponent<AscendantDao.Game.Breathing>(); }
++
++        /// <summary>Nothing of it is static, so that a script of the game can move it: Grandfather Reef lies still until one does.</summary>
++        static void Freed(GameObject go)
+         {
+             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+             var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
+-            go.AddComponent<AscendantDao.Game.Breathing>();
+         }
+ 
+         /// <summary>The kit buildings standing in one tile, into the tile's scene.</summary>
+@@ -812,7 +814,7 @@ namespace AscendantDao.EditorTools
+                 if (g != null) g.RecalculateBounds();
+                 CameraShape(go.transform, p.v); Weathered(go, p); // HouseWear.cs
+                 Cavern(go.transform, p);
+-                if (p.v.name == "turtleIsle") Breathes(go);
++                if (p.v.name == "turtleIsle") Breathes(go); else if (p.v.name == "grandfatherReef") Freed(go);
+             }
+             if (root != null) SignTile(root.transform, a, b); // LandSigns.cs
+             if (root != null) CutNeighbours(root.transform, a, b);
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs
 index d00934b..232d8b1 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs
