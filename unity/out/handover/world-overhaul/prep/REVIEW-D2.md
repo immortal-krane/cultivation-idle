@@ -172,3 +172,33 @@ Read on paper, on the ground of the 24 December trial (`x-b3b`). All five patche
 ### For whoever builds
 - Battlefield: the report's line for ground over 40 degrees may grow by a few cells in the furrow. That is known.
 - Wilds: measure the frame time first, as the page says. I did not work out the cost of the new mix.
+
+## 10. The plans for lands 9 to 12 (`prep/d2/`, `7ab73091`, with `49882f17`)
+
+Read on paper, on the ground of the trials of 24 December (`x-b3b` for the Coast and Soul Valley, `x-b3a` for Venom and the Isles). All five patches go on `steam-lore` one after the other. In the trials' ground no new piece stands in water it was not meant for, on a road or in a building, and none is within 7 m of a hunting ground, a king's clearing or a meeting place. Nothing built or seen.
+
+### Thousand Isles: one line missing on the page, the plan itself is sound
+- **The stair to the cliff pagoda has no model yet.** Each such stair is made in Blender to its own measure: the world build writes `sectspans.json`, `sectspans.py` makes the piece from it. The kit has no `thousandIslesStair_cliffStair_0`. Without it the stair can be walked but shows as plain beams. The page must say: dry run first, then that piece into the kit, then the build.
+- **The shelf:** level at 24 m under stair head and pagoda. The rock behind rises from 24 to 48 m within about 20 m, so it reads as a cliff. The house at 9283, 1630 S keeps its ground (0.4 m of change at most).
+- **The stair:** 13.4 m up over 34 m of steps.
+- **The lane's end, small:** the ground at the stair's foot is made level at 10.6 m, but the lane comes in at about 8.5 to 9. The last bit is a bank of up to 34 degrees, about 2 m high. One can walk it. A foot at about 9.6 m would make it gentle.
+- **The landing on the divers' stage is on the right side.** I worked it out apart from the author: Blender to glTF to Unity is a plain half turn, not a mirror, and doors in the builder are read the same way. The spot lies in the middle of the stage, 0.5 m over the sea, and one arrives facing the figurehead. The shore landing is on dry sand at 1.5 m.
+
+### Leviathan Coast: cleared
+- **The channel:** the same points, width and depth as `faults/tidewatch-channel`, so the page is right that it must not go on twice. It takes the bar, now 0.1 m over the sea at its highest there, down to 2.6 m. It runs into the arch of the Sea Gate, whose stone goes down to 4 m, so nothing hangs. No path crosses it.
+- **`bonesWay`:** steepest 22%, with next to no cutting (0.2 m). It passes about 6 m west of the ribs and 21 m from the shrine, so it goes beside the bones, not under them. The page and the lane's name ("the way under the bones") say more than that.
+- **Hulls:** set about half a metre into the bed. None hangs.
+- **Small:** `driftwoodB` at 10784, 792 lies 5 m from the fishing place on the black sand. Look that it does not lie under one's feet there.
+
+### Soul Valley: cleared
+- **The bamboo will grow.** The land's swap sends a bamboo tree back to the mix of the place it stands in, and in the grove that mix is bamboo alone. The grove also takes in the road at its west end and the ground round the stele, so look at both.
+- **The armoury's store** is thrown last, after every other planned place, so none of those moves. The hunt at 1084 W, 2563 keeps more than the 48 m it asks for.
+
+### Venom Jungle: cleared
+- **The lane to the tomb:** about 430 m, steepest 22%. Deepest cut 1.7 m, highest bank 2.2 m, both in the gully near 3480, 4632 S. No water, no building and no kept place on it. It ends 47 m from the middle of the tomb's floor.
+- The page says 55 to 63 m up; the gully goes down to 51 m.
+- **The vines** hang from the rim of the deck (5.75 m out, the deck is 5.8) and are clear of the stair, which is at the front. The longer kind is 4.9 m and hangs from 4.5 m, so its tip reaches the ground.
+
+### For whoever builds
+- Isles: dry run, stair piece in Blender, then the build. Read the report for a stair shown as plain beams.
+- Soul: compare the hunt and the king's clearing at the armoury with 1084 W, 2563 and 1052 W, 2598.
