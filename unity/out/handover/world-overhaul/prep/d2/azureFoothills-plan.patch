@@ -1,0 +1,155 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+index cb9e6ad..b1e63ca 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+@@ -1,6 +1,150 @@
+ {
+   "land": "azureFoothills",
+   "spots": ["all"],
++  "stands": [
++    { "set": "smiths' lanes", "why": "four smithies open to the lane in the Smiths' Quarter, with charcoal, iron and quenching water (L1507)", "things": [
++      {"what":"smithyFront","at":[-200.7,-91],"face":179},
++      {"what":"smithyFront","at":[-183.7,-45.5],"face":181},
++      {"what":"smithyFront","at":[-188.7,-110],"face":90},
++      {"what":"smithyFront","at":[-167.2,-81],"face":189},
++      {"what":"goodsBaskets","at":[-231.2,-86],"face":90},
++      {"what":"waterVat","at":[-226.7,-50.5],"face":280},
++      {"what":"goodsCrates","at":[-231.2,-104],"face":90},
++      {"what":"goodsBaskets","at":[-186.2,-56],"face":91},
++      {"what":"goodsBarrels","at":[-180.7,-63.5],"face":258},
++      {"what":"waterVat","at":[-226.7,-75.5],"face":259},
++      {"what":"woodPile","at":[-158.2,-83],"face":171},
++      {"what":"goodsCrates","at":[-180.7,-82],"face":270}
++    ] },
++    { "set": "herb lane", "why": "trays drying before the herb shops of one lane in the Jade ward (L1506)", "things": [
++      {"what":"herbTrays","at":[31.5,69.2],"face":190},
++      {"what":"herbTrays","at":[48,66.7],"face":183},
++      {"what":"herbTrays","at":[69,57.2],"face":10},
++      {"what":"goodsJars","at":[131.5,58.2],"face":184},
++      {"what":"goodsBaskets","at":[84,61.2],"face":192},
++      {"what":"goodsJars","at":[116.5,60.2],"face":203}
++    ] },
++    { "set": "tea lane by the Lotus Pond", "why": "L1509", "things": [
++      {"what":"teaAwning","at":[147.5,-133.8],"face":64},
++      {"what":"teaAwning","at":[159.5,-133.3],"face":234},
++      {"what":"stoneTable","at":[150.5,-141.5],"face":61},
++      {"what":"stoneBench","at":[178.5,-180.5],"face":0},
++      {"what":"postLanternRed","at":[146.5,-182.4],"face":0}
++    ] },
++    { "set": "night stalls by Lantern Row", "why": "L1530; they keep the latest hours", "things": [
++      {"what":"stallM","at":[116.5,-58.5],"face":177,"late":true},
++      {"what":"stallN","at":[70.5,-45],"face":273,"late":true},
++      {"what":"stallH","at":[30.5,-64.5],"face":358,"late":true},
++      {"what":"stallJ","at":[87.5,-64],"face":342,"late":true},
++      {"what":"stallO","at":[66.5,-54.5],"face":93,"late":true},
++      {"what":"stallM","at":[108,-64],"face":15,"late":true},
++      {"what":"stallB","at":[63.5,-37],"face":88,"late":true},
++      {"what":"stallA","at":[76.5,-59],"face":175,"late":true},
++      {"what":"stallM","at":[62.5,-25],"face":89,"late":true},
++      {"what":"stallN","at":[38.5,-65.5],"face":357,"late":true}
++    ] },
++    { "set": "auction porch", "why": "L1515", "things": [
++      {"what":"noticeBoard","at":[-19.5,46.6],"face":180,"paved":true},
++      {"what":"goodsCartSacks","at":[-45.5,45.5],"face":150,"paved":true},
++      {"what":"goodsCartPots","at":[-14,44.5],"face":215,"paved":true},
++      {"what":"goodsCrates","at":[-38.5,47.4],"face":180,"paved":true},
++      {"what":"stoneLantern","at":[-34.5,46.5],"face":180,"paved":true},
++      {"what":"stoneLantern","at":[-25.5,46.5],"face":180,"paved":true}
++    ] },
++    { "set": "yards behind the market", "why": "L1532", "things": [
++      {"what":"wardWell","at":[60,-54],"face":0},
++      {"what":"stoneBench","at":[60,-49.6],"face":180},
++      {"what":"potBlue","at":[56.6,-50.4],"face":180},
++      {"what":"wardWell","at":[-81,-36],"face":0},
++      {"what":"stoneBench","at":[-84.4,-39.6],"face":45},
++      {"what":"potBlue","at":[-77.6,-32.4],"face":225}
++    ] },
++    { "set": "inside the gates", "why": "L1489", "things": [
++      {"what":"stoneBench","at":[214,8.6],"face":180},
++      {"what":"goodsCartSacks","at":[225,-7],"face":0},
++      {"what":"stoneBench","at":[238,9],"face":180},
++      {"what":"goodsCartPots","at":[231,-13],"face":0},
++      {"what":"waterTrough","at":[241,-6],"face":0},
++      {"what":"stoneBench","at":[11,-212],"face":270},
++      {"what":"goodsCartMelons","at":[-19,-220],"face":90},
++      {"what":"stoneBench","at":[15,220],"face":270},
++      {"what":"goodsCartSacks","at":[-15,220],"face":90}
++    ] },
++    { "set": "east bank", "why": "L1534", "things": [
++      {"what":"stage","at":[270.5,-46],"face":270},
++      {"what":"stage","at":[201.1,-142.1],"face":135},
++      {"what":"roadShrine","at":[260.4,-82],"face":270},
++      {"what":"roadShrine","at":[226,-125.7],"face":0},
++      {"what":"fishRack","at":[274.5,-51],"face":270},
++      {"what":"netRack","at":[197.5,-138],"face":135}
++    ] },
++    { "set": "river homes", "why": "L1510", "things": [
++      {"what":"stage","at":[-551.3,-174.8],"face":330},
++      {"what":"stage","at":[-568.1,-260.1],"face":225},
++      {"what":"stage","at":[-507.2,-109.3],"face":240},
++      {"what":"washHooks","at":[-547.5,-172],"face":330},
++      {"what":"washHooks","at":[-567.9,-259.1],"face":225},
++      {"what":"washHooks","at":[-503.5,-104.8],"face":240},
++      {"what":"stoneBench","at":[-549.9,-179.2],"face":330},
++      {"what":"stoneBench","at":[-569,-254],"face":225},
++      {"what":"stoneBench","at":[-501.6,-110.6],"face":240}
++    ] },
++    { "set": "by the long roads", "why": "stretches of 140 m and more with nothing to look at", "things": [
++      {"what":"woodPile","at":[-677.5,357.2],"face":164},
++      {"what":"chopBlock","at":[-674.5,356.8],"face":164},
++      {"what":"stumpOld","at":[-673.6,358.8],"face":164},
++      {"what":"cartBroken","at":[486.2,249.3],"face":225},
++      {"what":"goodsBaskets","at":[483.6,249.6],"face":200},
++      {"what":"roadShrine","at":[-1243.4,-712.6],"face":155},
++      {"what":"stoneBench","at":[-1240.6,-711.6],"face":155},
++      {"what":"trunkLong","at":[-662.1,-411],"face":80},
++      {"what":"mushroomsLog","at":[-664.3,-409.2],"face":0},
++      {"what":"stumpFresh","at":[-658.2,-410.2],"face":0},
++      {"what":"stoneBench","at":[-638.2,511.4],"face":29},
++      {"what":"trees/roundLeaf","at":[-636.8,508.6],"face":29,"height":8},
++      {"what":"campTentB","at":[-1028.1,807.9],"face":65},
++      {"what":"chopBlock","at":[-1029.3,810.9],"face":45},
++      {"what":"waterTrough","at":[1089.6,-195],"face":180},
++      {"what":"stoneBench","at":[1092.6,-195],"face":180},
++      {"what":"trees/roundLeafTall","at":[1091.2,-191.8],"face":180,"height":9},
++      {"what":"hayStack","at":[-271.7,-557.8],"face":178},
++      {"what":"sheaves","at":[-268.9,-558.5],"face":178},
++      {"what":"sheaves","at":[-267.6,-557.3],"face":218}
++    ] },
++    { "set": "what to follow", "why": "L1559: a small cairn, a pulled root, a broken rod", "things": [
++      {"what":"secretCairn","at":[-374.9,-387.8],"face":190},
++      {"what":"rootRingA","at":[656.3,848],"face":60},
++      {"what":"bentRod","at":[-537,326.7],"face":105}
++    ] },
++    { "set": "the way to Greymane", "why": "L1556", "things": [
++      {"what":"secretBones","at":[728.5,578.5],"face":333},
++      {"what":"trunkShort","at":[735.5,586.2],"face":300},
++      {"what":"secretBones","at":[790.8,651.5],"face":63},
++      {"what":"trunkShort","at":[797.3,641.6],"face":331}
++    ] },
++    { "set": "those who did not come back", "why": "L1555; what they say waits for the owner", "things": [
++      {"what":"courierBag","at":[708.7,594.2],"face":253},
++      {"what":"walkingSticks","at":[765.4,632.2],"face":140},
++      {"what":"bootPair","at":[794.7,661.1],"face":258}
++    ] }
++  ],
++  "afloat": [
++    {"model":"lakeBoat","at":[-557.4,-170.2],"facing":330},
++    {"model":"lakeBoat","at":[-575.6,-262.5],"facing":225},
++    {"model":"lakeBoat","at":[-514.8,-110.2],"facing":240},
++    {"model":"lakeBoat","at":[261.8,-49.9],"facing":270},
++    {"model":"lakeBoat","at":[208.4,-144.2],"facing":135}
++  ],
++  "quarters": [
++    {"name":"the smiths' lanes","road":"cityLane011","craft":["forge","armourShop","forge","artifactWorkshop"]},
++    {"name":"the smiths' west lane","road":"cityLane010","craft":["forge","workshop","armourShop"]},
++    {"name":"the herb lane","road":"cityLane220","herbs":["pharmacy","pillShop","doctor","pharmacy"]}
++  ],
++  "views": [
++    {"from":[708,597],"to":[582,707],"half":9},
++    {"from":[708,597],"to":[720,672],"half":10}
++  ],
++  "floor": 1,
+   "town": { "name": "Cloudrest City", "at": [0, 0], "reach": 290, "arrive": [12, 0], "facing": 270 },
+   "spires": { "at": [-760, 640], "groups": 9, "why": "the spire forest, west and north of the hunter village" },
+   "crags": [-1240, -980, 1240, 1500],

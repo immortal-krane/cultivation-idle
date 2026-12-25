@@ -1,0 +1,71 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+index 327affa..553e764 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+@@ -1,6 +1,66 @@
+ {
+   "land": "willowmere",
+   "spots": ["all"],
++  "stands": [
++    { "set": "by the long roads", "why": "stretches of 140 m and more with nothing to look at", "things": [
++      {"what":"fishRack","at":[-1772.1,-1603.3],"face":66},
++      {"what":"fishRack","at":[-1773.4,-1600.4],"face":66},
++      {"what":"cartBroken","at":[-1431.2,-2096.9],"face":224},
++      {"what":"goodsBaskets","at":[-1430.3,-2099.6],"face":244},
++      {"what":"netRack","at":[-2446.3,-1363.1],"face":23},
++      {"what":"goodsBaskets","at":[-2448.4,-1361.8],"face":23},
++      {"what":"stoneBench","at":[-2450.5,-1361.1],"face":23},
++      {"what":"sheaves","at":[-2236,-1909.4],"face":215},
++      {"what":"sheaves","at":[-2234.2,-1909.6],"face":250},
++      {"what":"hayStack","at":[-2232.3,-1911.4],"face":215},
++      {"what":"roadShrine","at":[-1815.3,-1825.6],"face":144},
++      {"what":"stoneBench","at":[-1812.8,-1824],"face":144},
++      {"what":"hayStack","at":[-952.3,-1266.9],"face":156},
++      {"what":"sheaves","at":[-949.6,-1266.1],"face":156},
++      {"what":"goodsCartSacks","at":[-1309.5,-1091.6],"face":103},
++      {"what":"woodPile","at":[-1310.4,-1093.3],"face":28},
++      {"what":"waterTrough","at":[-1403,-591.6],"face":153},
++      {"what":"stoneBench","at":[-1400.3,-590.2],"face":153},
++      {"what":"trees/willow","at":[-1403,-588],"face":153,"height":9},
++      {"what":"sheaves","at":[-1378.1,-1568.2],"face":18},
++      {"what":"sheaves","at":[-1379.6,-1567.4],"face":48},
++      {"what":"scarecrowBig","at":[-1382.5,-1567.9],"face":18}
++    ] },
++    { "set": "stages on the river", "why": "L1630", "things": [
++      {"what":"stage","at":[-1512,-863.5],"face":0},
++      {"what":"stage","at":[-1573.3,-890.8],"face":330},
++      {"what":"stage","at":[-1727.3,-982.8],"face":330},
++      {"what":"netRack","at":[-1516.2,-867],"face":0},
++      {"what":"fishRack","at":[-1577.6,-893.2],"face":330},
++      {"what":"netRack","at":[-1731.6,-985.4],"face":330}
++    ] },
++    { "set": "stages on the lake", "why": "L1630", "things": [
++      {"what":"stage","at":[-2811.2,-1434.8],"face":300},
++      {"what":"stage","at":[-2474.8,-1055.2],"face":150},
++      {"what":"fishRack","at":[-2806.4,-1438.6],"face":300}
++    ] },
++    { "set": "before Mud-Jaw", "why": "L1651", "things": [
++      {"what":"barrowOar","at":[-2250.9,-966.6],"face":323},
++      {"what":"netRack","at":[-2301.6,-995],"face":340},
++      {"what":"secretBones","at":[-2362,-1012],"face":160}
++    ] }
++  ],
++  "afloat": [
++    {"model":"lakeBoat","at":[-1508.6,-857],"facing":0},
++    {"model":"lakeBoat","at":[-1576,-882],"facing":330},
++    {"model":"lakeBoat","at":[-1728.2,-975.2],"facing":330},
++    {"model":"lakeBoat","at":[-2817.5,-1428],"facing":300},
++    {"model":"lakeBoat","at":[-2473.9,-1062.8],"facing":150}
++  ],
++  "mounds": [
++    {"at":[-1854,-305],"radius":20,"height":12,"ease":70,"why":"a low hill south-east of Dyke End, its west side even enough for the rice terraces"}
++  ],
++  "ditches": [
++    {"id":"paddyDitch","sluice":48,"points":[[-1508.6,-1448.5],[-1490,-1464],[-1471.9,-1481.6],[-1458.1,-1501.9],[-1435.9,-1515],[-1417.9,-1531.4],[-1400.1,-1549],[-1374.5,-1554],[-1352.6,-1567.6],[-1338.5,-1587.6],[-1317.4,-1601.8],[-1296.2,-1614.8],[-1272.3,-1624.8],[-1249.3,-1634.4]]},
++    {"id":"dykeDitch","sluice":48,"points":[[-1979,-498.8],[-1969.5,-522.9],[-1958.7,-544.4],[-1948,-565.9],[-1938.6,-588.5],[-1931,-612.4],[-1927,-637.6],[-1921.8,-654.3]]}
++  ],
++  "riceBanks": "mud",
++  "floor": 0.7,
+   "wayside": true,
+   "landing": { "near": [-1846, -1400], "name": "the washing steps by the south bridge" },
+   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },

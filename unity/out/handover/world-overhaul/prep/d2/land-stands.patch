@@ -1,0 +1,325 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
+index ac92aed..41f66bb 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
+@@ -150,6 +150,7 @@ namespace AscendantDao.EditorTools
+             PlaceDress(); // what stands about the lone places (FoothillsPlaces.cs)
+             FellWays(); // LandWays.cs
+             SiteDress(); ClearWays(); ClearSteps(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
++            StandProps(); DitchPieces(); // LandStands.cs
+             GrassMask();
+             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
+             RoadLanterns(); // after everything else is planted and put, so nothing moves for them
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs
+index d00934b..232d8b1 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLayout.cs
+@@ -100,6 +100,7 @@ namespace AscendantDao.EditorTools
+             GrandStair(lay["stair"], sectData);
+             Climbs(); // stairs and bridges up among the peaks (LandClimb.cs)
+             StepWays(); // the steps up to the new places (LandDug.cs)
++            ditchKept.Clear(); ditchWet.Clear(); Ditches(false); // LandStands.cs
+             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
+             foreach (var r in roads)
+                 if (!r.id.StartsWith("city") && !r.id.Contains("Street"))
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index d4a79fc..9e3a2bb 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -119,7 +119,7 @@ namespace AscendantDao.EditorTools
+         static void Places()
+         {
+             places.Clear(); slabs.Clear(); placeWays.Clear(); walkedWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
+-            if (land.id != "azureFoothills") { PlannedPlaces(rnd); TownLanding(); Banks(); ClearDecks(); DistrictHouses(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
++            if (land.id != "azureFoothills") { PlannedPlaces(rnd); StandFeet(); TownLanding(); Banks(); ClearDecks(); DistrictHouses(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
+ 
+             CloudSteps();
+             CliffStair();
+@@ -163,7 +163,7 @@ namespace AscendantDao.EditorTools
+             Ferry(rnd);
+             CityLanding();
+             if (hermitCave != null) { float was = pathGrade; pathGrade = 0.25f; PathTo("hermitCave", hermitCave.name, hermitCave.c + hermitCave.front * 9f, 400f, 1.1f); pathGrade = was; } // a thin footpath in, laid last so that no other place is moved by it: the bamboo opens only where it comes through
+-            SpotsAfterPlaces(); Banks(); ClearDecks(); DistrictHouses(); // LandSpots.cs
++            SpotsAfterPlaces(); StandFeet(); Banks(); ClearDecks(); DistrictHouses(); // LandSpots.cs
+             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
+             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
+             if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+index a138bf2..c8bed91 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -22,17 +22,18 @@ namespace AscendantDao.EditorTools
+             if (name == "trees/plumBlossom") name = "trees/plumTree";
+             PlantModel m;
+             if (plantModels.TryGetValue(name, out m)) return m;
+-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
++            bool ofKit = name.StartsWith("kit/"); var mine = ofKit ? AnyVariant(name.Substring(4)) : null; // LandStands.cs
++            var asset = ofKit ? (mine == null ? null : mine.asset) : AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
+             if (asset == null) { report.Add("    missing plant model " + name + " (run unity/tools/sync-models.mjs)"); plantModels[name] = null; return null; }
+             m = new PlantModel(); bool first = true;
+             System.IO.Directory.CreateDirectory(PlantMats);
+             foreach (var mf in asset.GetComponentsInChildren<MeshFilter>(true))
+             {
+-                var r = mf.GetComponent<MeshRenderer>(); if (r == null || mf.sharedMesh == null) continue;
++                var r = mf.GetComponent<MeshRenderer>(); if (r == null || mf.sharedMesh == null) continue; if (ofKit && (mf.name.StartsWith("COL_") || mf.name.EndsWith("_LOD1") || mf.name.EndsWith("_LOD2"))) continue;
+                 if (first) { m.box = r.bounds; first = false; } else m.box.Encapsulate(r.bounds);
+                 m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
+                 var own = r.sharedMaterials; var mats = new Material[own.Length];
+-                for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
++                for (int i = 0; i < own.Length; i++) mats[i] = ofKit ? (own[i] != null ? KitMaterial(own[i].name) : null) ?? kitMat : PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
+                 m.mats.Add(mats);
+             }
+             float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+index e34194d..a292308 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWays.cs
+@@ -14,7 +14,7 @@ namespace AscendantDao.EditorTools
+ 
+         /// <summary>The hours a stall or shop keeps, by where it stands: one of four sets. The market runs on into the evening.</summary>
+         static readonly Vector2[] Trading = { new Vector2(6f, 18.5f), new Vector2(6.5f, 20.25f), new Vector2(7f, 21.25f), new Vector2(7.5f, 22f) };
+-        static int TradeGroup(KitPick k) { return (int)(Hash01(k.f.c, 21) * 3.999f); }
++        static int TradeGroup(KitPick k) { return k.f.use == "late" ? 3 : (int)(Hash01(k.f.c, 21) * 3.999f); }
+         static Vector2 Hours(KitPick k) { return Trading[TradeGroup(k)]; }
+ 
+         static float HeightOf(KitPick k) { return k.v.kit == "stall" || k.v.kit == "land" || k.v.kit == "base" || HasSpots && k.v.kit == "prop" ? 1f : 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(k.f.c.x * 3.17f + k.f.c.y * 1.91f)); } // so a row's eaves and ridges do not line up as one
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
+index ba53e4b..63402e6 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
+@@ -20,7 +20,7 @@ namespace AscendantDao.EditorTools
+             public WildKind(string model, float near, float far, float trunk, bool stone = false, bool small = false) { this.model = model; this.near = near; this.far = far; this.trunk = trunk; this.stone = stone; this.small = small; }
+         }
+ 
+-        // The real model to `near` metres, its picture to `far`. At most 32.
++        // The real model to `near` metres, its picture to `far`. At most 64 (Wilds.cs, WildFar.shader); from the 41st on both sheets of far pictures are twice as big.
+         static readonly WildKind[] wildKinds =
+         {
+             new WildKind("trees/greenPine", 62, 9000, 0.035f), new WildKind("trees/greenPineTall", 62, 9000, 0.035f), new WildKind("trees/greenPineDark", 62, 9000, 0.035f), new WildKind("trees/huangshanPine", 62, 9000, 0.05f),
+@@ -31,7 +31,8 @@ namespace AscendantDao.EditorTools
+             new WildKind("nature/bushGreen", 34, 140, 0, false, true), new WildKind("nature/bushWild", 34, 140, 0, false, true), new WildKind("nature/fern", 26, 75, 0, false, true), new WildKind("nature/plant", 26, 75, 0, false, true),
+             new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
+             new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f),
+-            new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f)
++            new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f),
++            new WildKind("kit/litterTwigs", 24, 60, 0, false, true), new WildKind("kit/litterLeaves", 24, 60, 0, false, true), new WildKind("kit/litterBark", 24, 60, 0, false, true), new WildKind("kit/stumpFresh", 34, 120, 0, false, true), new WildKind("kit/stumpOld", 34, 120, 0, false, true), new WildKind("kit/mushroomsFloor", 20, 50, 0, false, true)
+         };
+         static float Grove = 0.77f; // where bamboo takes over: higher is less of it
+         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
+@@ -251,6 +252,7 @@ namespace AscendantDao.EditorTools
+             Views(road, water, built);
+             BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
+             Trunks(rnd); // LandTrees.cs: only of the new places
++            WoodFloor(road, water, built, city); // LandStands.cs: only where the plan asks
+             ShowFaces();
+             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
+                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
+@@ -285,6 +287,7 @@ namespace AscendantDao.EditorTools
+                 if (j["seen"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null) continue; float half = pl.foot == null ? 6.5f : Mathf.Clamp(pl.foot.w * 0.5f + 1.5f, 6.5f, 14f);
+                 foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) { looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); wide.Add(half); } }
+             }
++            AddViews(looks, wide); // LandStands.cs
+             int n = wilds.RemoveAll(w =>
+             {
+                 var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs b/unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs
+index cfbdb6d..fa71485 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/HouseDeal.cs
+@@ -51,6 +51,7 @@ namespace AscendantDao.EditorTools
+                 HouseTrades.Deal(t.Value, land.id, sorts[t.Key]); foreach (var h in t.Value) dealt[of[h]] = h.deal;
+                 report.Add("  houses: " + t.Key + " (" + sorts[t.Key] + ") deals in: " + string.Join(", ", t.Value.GroupBy(h => h.deal.Split(' ')[0]).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, System.StringComparer.Ordinal).Select(g => g.Key + " " + g.Count()).ToArray()));
+             }
++            Quarters(of); // LandStands.cs
+             Approved();
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs b/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
+index 6c12a2b..45bb75b 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandDug.cs
+@@ -87,7 +87,7 @@ namespace AscendantDao.EditorTools
+         /// <summary>After everything that settles the ground: the beds are cut again, and what can be told of them now is told.</summary>
+         static void StepsAgain()
+         {
+-            if (beds.Count == 0) return; float again = CutBeds(); var wet = new List<string>();
++            Ditches(true); if (beds.Count == 0) return; float again = CutBeds(); var wet = new List<string>();
+             foreach (var p in stepPieces) if (WaterHere(p.at.x, p.at.z) && waterAt[Cell(p.at.x, p.at.z)] > p.at.y + 0.1f) wet.Add((-p.at.x).ToString("0") + " E, " + (-p.at.z).ToString("0") + " N");
+             if (again > 0.05f) report.Add("  the ways had heaped up to " + again.ToString("0.0") + " m of earth against the steps: cut away again"); if (wet.Count > 0) report.Add("  steps UNDER WATER at " + string.Join("; ", wet.ToArray()));
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+new file mode 100644
+index 0000000..da40784
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
+@@ -0,0 +1,170 @@
++// What a land's plan puts down exactly, after everything the builder finds places for. None of it throws the builder's dice, so nothing that stands
++// moves; without these keys a land is built as before.
++//
++//   "stands"   [{ set, things: [{ what, at: [east, north], face (the bearing its front looks), paved, late, height, size, up }] }]: any piece of the kit,
++//              a "stage" (a landing of 11 m: `at` is on the bank, `face` over the water), or a trees/ or nature/ model (height, size).
++//              `paved`: may stand on a street. `late`: a stall that keeps the latest hours. What has no room is told in the report and left out.
++//   "quarters" [{ name, road, reach, herbs: [trades], craft: [trades]... }]: the houses along a street are dealt these trades, by the wares on their shelves
++//   "views"    [{ from, to, half }]: no tree grows between the two; `half` is how wide on each side at the far end
++//   "ditches"  [{ id, points, sluice (metres from one gate to the next) }]: a field ditch 0.7 m deep, in still lengths
++//   "floor"    0 to 1: how thickly twigs, leaves, stumps, mushrooms and young trees are sown in the woods
++using System.Collections.Generic;
++using System.Linq;
++using AscendantDao.Crossplay;
++using AscendantDao.Game;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        // ------------------------------------------------------------------ stands
++
++        static IEnumerable<KeyValuePair<string, JsonValue>> StandList()
++        {
++            var list = land.plan["stands"]; if (list == null) yield break;
++            foreach (var s in list.Items) foreach (var t in s["things"].Items) yield return new KeyValuePair<string, JsonValue>(s["set"].AsString(), t);
++        }
++        static string ToldAt(string set, JsonValue t) { var a = t["at"].Items; return t["what"].AsString() + " (" + set + ") at " + a[0].Number.ToString("0.0") + " E, " + a[1].Number.ToString("0.0") + " N"; }
++        static Vector2 LooksTo(JsonValue t) { return (U(Bearing(Num(t, "face", 180))) - U(Vector2.zero)).normalized; }
++        static KitStreet.Variant AnyVariant(string name)
++        {
++            if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
++            return kitVars.Find(v => v.name == name);
++        }
++        static void ToldStands(string what, int put, List<string> none) { report.Add("  " + what + ": " + put + (none.Count > 0 ? "; NO ROOM FOR " + none.Count + ":" : "")); foreach (var s in none) report.Add("    " + s); }
++
++        /// <summary>The pieces that are houses to the builder (a stall, a smithy, a well, a shrine), and the landings: with the lone places, before the ground is levelled under them.</summary>
++        static void StandFeet()
++        {
++            int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return;
++            foreach (var s in StandList())
++            {
++                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); if (what.StartsWith("trees/") || what.StartsWith("nature/")) continue;
++                if (what == "stage") { if (Jetty(c, front)) put++; else none.Add(ToldAt(s.Key, t)); continue; }
++                var v = AnyVariant(what); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; } if (v.kit == "prop") continue;
++                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 3f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + what };
++                bool ok = true; for (float a = -0.5f; a <= 0.5f && ok; a += 0.25f) for (float b = -0.5f; b <= 0.5f && ok; b += 0.25f)
++                    {
++                        var q = c + Az(f.yaw) * v.w * a + front * v.d * b; int k = Cell(q.x, q.y);
++                        ok = float.IsNaN(waterAt[k]) && (t["paved"] != null || roadAt[k] < 0.2f) && !feet.Exists(o => InFoot(o, q, 0.1f)) && !walls.Exists(o => InFoot(o, q, 0.1f)) && !fences.Exists(o => InFoot(o, q, 0.1f));
++                    }
++                if (!ok) { none.Add(ToldAt(s.Key, t)); continue; }
++                if (t["late"] != null) f.use = "late"; feet.Add(f); put++;
++            }
++            ToldStands("set down by the plan, as buildings and landings", put, none);
++        }
++
++        /// <summary>The rest, when everything else has been put out: each looks a stride along its own front for room before it is given up.</summary>
++        static void StandProps()
++        {
++            int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return; var rnd = new System.Random(8841);
++            foreach (var s in StandList())
++            {
++                var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); var side = new Vector2(front.y, -front.x); if (what == "stage") continue;
++                bool grown = what.StartsWith("trees/") || what.StartsWith("nature/"), up = t["up"] != null; var v = grown ? null : AnyVariant(what); if (!grown && (v == null || v.kit != "prop")) continue; float r = grown ? 0.4f : Mathf.Clamp(Mathf.Min(v.w, v.d) * 0.45f, 0.2f, 1.2f); bool done = false;
++                foreach (float step in up ? new[] { 0f } : new[] { 0f, 0.8f, -0.8f, 1.6f, -1.6f })
++                {
++                    var q = c + side * step; int k = Cell(q.x, q.y); if (!up && (!float.IsNaN(waterAt[k]) || t["paved"] == null && roadAt[k] > 0.2f || NoRoom(q, r) || dress.Exists(d => (new Vector2(d.at.x, d.at.z) - q).magnitude < r + Mathf.Min(d.v.w, d.v.d) * 0.45f) || ByPlant(q, r))) continue;
++                    if (what.StartsWith("trees/")) Grow(what, q, Num(t, "height", 7), rnd); else if (grown) Grow(what, q, Num(t, "size", 1), rnd, -0.05f);
++                    else { float yaw = YawOfDir(front); if (up) Stand(what, q, yaw, Hat(q.x, q.y) + Num(t, "up", 0)); else Stand(what, q, yaw); }
++                    put++; done = true; break;
++                }
++                if (!done) none.Add(ToldAt(s.Key, t));
++            }
++            ToldStands("set down by the plan, as things", put, none);
++        }
++
++        // ------------------------------------------------------------------ quarters
++
++        /// <summary>After the trades are dealt: the houses along the named streets have theirs changed, in turn. A shelf keeps its wares, so a shop of cloth is never made a pharmacy.</summary>
++        static void Quarters(Dictionary<HouseTrades.House, KitPick> of)
++        {
++            var list = land.plan["quarters"]; if (list == null) return;
++            foreach (var j in list.Items)
++            {
++                string id = j["road"].AsString(); var ways = roads.Where(r => r.id != null && (r.id == id || r.id.StartsWith(id + "_"))).ToList(); float reach = Num(j, "reach", 9f); var turn = new Dictionary<string, int>(); var told = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
++                if (ways.Count == 0) { report.Add("  " + j["name"].AsString() + ": NO STREET " + id); continue; }
++                foreach (var h in of.Keys.OrderBy(o => o.east).ThenBy(o => o.north).ToList())
++                {
++                    string kind = h.lives == "craft" ? "craft" : h.wares; if (j[kind] == null) continue; var p = of[h]; float near = float.MaxValue; foreach (var r in ways) for (int i = 1; i < r.pts.Count; i++) near = Mathf.Min(near, SegDist(p.f.c, r.pts[i - 1], r.pts[i]) - r.width * 0.5f);
++                    if (near > reach) continue; var deal = j[kind].Items; int n; turn.TryGetValue(kind, out n); turn[kind] = n + 1; h.deal = deal[n % deal.Count].AsString(); dealt[p] = h.deal; int m; told.TryGetValue(h.deal, out m); told[h.deal] = m + 1;
++                }
++                report.Add("  " + j["name"].AsString() + ": " + (told.Count == 0 ? "NO HOUSE THERE HAS SUCH WARES" : string.Join(", ", told.Select(o => o.Key + " " + o.Value).ToArray())));
++            }
++        }
++
++        // ------------------------------------------------------------------ ditches
++
++        /// <summary>Dug once the roads are cut, and again when the ground has settled; the pieces of the kit are laid in them by DitchPieces.</summary>
++        static void Ditches(bool again)
++        {
++            var list = land.plan["ditches"]; if (list == null) return;
++            foreach (var j in list.Items)
++            {
++                int cells = 0, kept_ = 0; foreach (var l in DitchLengths(j))
++                {
++                    float bed = l.y - 0.7f; var lo = Vector2.Min(l.a, l.b) - Vector2.one * 3f; var hi = Vector2.Max(l.a, l.b) + Vector2.one * 3f;
++                    for (float x = Mathf.Floor(lo.x); x <= hi.x; x++) for (float z = Mathf.Floor(lo.y); z <= hi.y; z++)
++                        {
++                            var p = new Vector2(x, z); float d = SegDist(p, l.a, l.b); if (d > 2.4f) continue; int k = Cell(x, z); if (roadAt[k] > 0.05f || !float.IsNaN(waterAt[k]) && !ditchWet.Contains(k)) { kept_++; continue; }
++                            if (d < 0.6f) { field[k] = bed; waterAt[k] = l.y - 0.35f; ditchWet.Add(k); cells++; } else if (d > 1.1f) field[k] = Mathf.Lerp(l.y, field[k], Mathf.SmoothStep(0, 1, (d - 1.1f) / 1.3f)); else field[k] = l.y;
++                            if (used[k] == 0) used[k] = 1;
++                        }
++                }
++                if (!again) report.Add("  " + j["id"].AsString() + ": " + cells + " m2 of ditch dug" + (kept_ > 0 ? ", " + kept_ + " corners left to a road or older water" : ""));
++            }
++        }
++
++        static readonly HashSet<int> ditchWet = new HashSet<int>();
++        struct DitchLength { public Vector2 a, b; public float y; public bool gate; }
++        static readonly Dictionary<string, List<DitchLength>> ditchKept = new Dictionary<string, List<DitchLength>>();
++
++        /// <summary>The ditch cut into lengths of 6 m. All between two gates lie level, a hand under the lowest ground along them; heights are taken once, before the first is dug.</summary>
++        static List<DitchLength> DitchLengths(JsonValue j)
++        {
++            string id = land.id + j["id"].AsString(); List<DitchLength> all; if (ditchKept.TryGetValue(id, out all)) return all; all = ditchKept[id] = new List<DitchLength>(); var pts = Resample(j["points"].Items.ConvertAll(p => U(EN(p))), 6f); int each = Mathf.Max(1, Mathf.RoundToInt(Num(j, "sluice", 48f) / 6f));
++            for (int i = 0; i + 1 < pts.Count; i += each)
++            {
++                float y = float.MaxValue; for (int k = i; k <= Mathf.Min(i + each, pts.Count - 1); k++) y = Mathf.Min(y, Hat(pts[k].x, pts[k].y));
++                for (int k = i; k < Mathf.Min(i + each, pts.Count - 1); k++) all.Add(new DitchLength { a = pts[k], b = pts[k + 1], y = y - 0.05f, gate = k == i && i > 0 });
++            }
++            return all;
++        }
++
++        static void DitchPieces()
++        {
++            var list = land.plan["ditches"]; if (list == null) return; int laid = 0, gates = 0, none = 0;
++            foreach (var j in list.Items) foreach (var l in DitchLengths(j))
++                {
++                    var mid = (l.a + l.b) * 0.5f; var d = (l.b - l.a).normalized; if (roadAt[Cell(mid.x, mid.y)] > 0.05f || Blocked(mid, 1f)) { none++; continue; }
++                    Stand("ditchLength", mid, YawOfDir(new Vector2(-d.y, d.x)), l.y); laid++; if (l.gate) { Stand("fieldSluice", l.a, YawOfDir(d), l.y); gates++; }
++                }
++            report.Add("  field ditches: " + laid + " lengths laid, " + gates + " sluice gates" + (none > 0 ? ", " + none + " lengths left out at a road or a wall" : ""));
++        }
++
++        // ------------------------------------------------------------------ views and the floor of the woods
++
++        static void AddViews(List<KeyValuePair<Vector2, Vector2>> looks, List<float> wide)
++        {
++            var list = land.plan["views"]; if (list == null) return;
++            foreach (var j in list.Items) { looks.Add(new KeyValuePair<Vector2, Vector2>(U(EN(j["from"])), U(EN(j["to"])))); wide.Add(Num(j, "half", 8f)); }
++        }
++
++        /// <summary>Twigs and leaves under the trees, a stump or a clump of mushrooms here and there, and young trees at the wood's edge. After all that grows, with dice of its own.</summary>
++        static void WoodFloor(float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
++        {
++            float much = Num(land.plan, "floor", 0f); if (much <= 0f) return; var rnd = new System.Random(6121); const float F = 3.7f; int litter = 0, stumps = 0, caps = 0, young = 0;
++            for (float z = Z0 + 12; z < Z0 + FH - 14; z += F) for (float x = X0 + 12; x < X0 + FW - 14; x += F)
++                {
++                    var p = new Vector2(x + Rand(rnd, 0, F), z + Rand(rnd, 0, F)); double r = rnd.NextDouble(), q = rnd.NextDouble(); float size = (float)rnd.NextDouble(); int k = Cell(p.x, p.y); float w = woodAt[k];
++                    if (w < 0.12f || road[k] < 1.5f || built[k] < 3f || water[k] < 1.5f || city(p) || SlopeAt(p) > 0.6f || Kept(p)) continue; float y = Hat(p.x, p.y);
++                    if (w < 0.45f) { if (r > 0.05f * much || ByWild(p, 1f)) continue; float h; int kind = TreeFor(p, y, rnd, out h); AddTree(kind, p, y - 0.08f, h * Mathf.Lerp(0.25f, 0.4f, size), rnd); young++; continue; }
++                    if (r < 0.34f * much) { bool leaf = q < 0.6; AddWild(WK(leaf ? "litterLeaves" : q < 0.85 ? "litterTwigs" : "litterBark"), p, y, leaf ? 0.05f : 0.06f, rnd); litter++; }
++                    else if (r < 0.35f * much && !ByWild(p, 1f)) { AddWild(WK(q < 0.6 ? "stumpOld" : "stumpFresh"), p, y - 0.06f, Mathf.Lerp(0.4f, 0.65f, size), rnd); stumps++; }
++                    else if (r < 0.37f * much) { AddWild(WK("mushroomsFloor"), p, y - 0.02f, Mathf.Lerp(0.14f, 0.24f, size), rnd); caps++; }
++                }
++            report.Add("    the floor of the woods: " + litter + " twigs and leaves, " + stumps + " stumps, " + caps + " clumps of mushrooms, " + young + " young trees");
++        }
++    }
++}
