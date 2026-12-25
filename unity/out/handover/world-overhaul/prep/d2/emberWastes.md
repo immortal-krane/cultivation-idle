@@ -17,13 +17,15 @@ The patch already names the first four. A piece that is not in the kit is report
 
 **Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [emberWastes-plan.patch](emberWastes-plan.patch). Every piece with its place and turn is in the second patch.
 
+**Whoever builds this land also adds `"spots": ["all"]` to its plan, just before the build.** On `steam-lore` only Azure and Willowmere have it. Without it none of the expansion's places are built here, and no patch of mine sets it.
+
 ## Rows it closes, best first
 
 | Rows | What the player finds | Where |
 | --- | --- | --- |
-| L1884 | Two rings of the city by trade: smiths and armourers, then makers | `cityRound0` and `cityRound1`, in the houses already there |
+| L1884 | Two rings of the city by trade: smiths and armourers, then makers | `cityRound0` and `cityRound1`, in the houses already there. The city keeps the last house of any trade it has |
 | L1872 | Five open smithies | Four in Cinderforge, one at Slagfoot, 5044 E 882 S |
-| L1873, L4820 | Three channels of glowing slag, each into a basin | West and south smelter, and Slagfoot |
+| L1873, L4820 | Three channels of glowing slag, each from the smelter's own gutter into a basin. They belong to the smelter's `about` list, so they move and turn with it | West and south smelter, and Slagfoot |
 | L1871 | Four coal bays | The three smelters and Slagfoot |
 | L1874 | Five slag heaps | Slagfoot and the mine mouth |
 | L1869 | A basket lift at a 19 m drop | The crater's side by the south smelter, 6180 E 716 S |
@@ -41,14 +43,14 @@ The patch already names the first four. A piece that is not in the kit is report
 
 ## Who gives way
 
-The expansion never moves. By its places as written, nothing of mine stands within 5.3 m of its houses, people or marks. The nearest is the coal bay at 5111 E 891 S, near a mark of its Slagfoot; take the bay out if it is in the way.
+The expansion never moves. By its places as written, nothing I give a place stands within 5.3 m of its houses, people or marks, or on one of its lanes. The slag channel at Slagfoot hangs on the smelter and passes about 1.7 m from a mark before its mouth. The nearest is the coal bay at 5111 E 891 S, near a mark of its Slagfoot; take the bay out if it is in the way.
 
 ## What the check afterwards must show
 
 1. The report's lines "set down by the plan" and the two rings' lines. "NO ROOM FOR" lists what was left out. Expect a few in the city, whose lanterns and carts are not in the ground data I had.
-2. Each slag channel: the glow runs from the smelter **into** the basin and not away from it, with no gap between them. Their turn is worked out, not seen.
+2. Each slag channel: it starts at the side of the smelter's gutter and the glow runs **into** the basin, with no gap at either end. Their turn is worked out, not seen.
 3. The lift hangs over the drop, not over the ground.
-4. The warm spring lies level: no edge in the air, no grass through the water.
+4. The warm spring lies level: no edge in the air, no grass through the water. The report's "levelled under" line says how uneven the ground was.
 5. Walk the last 200 m of ash toward Kunlun. The steps must read as recovery, not as a row of props. If they do read as a row, take out every second one.
 6. Doors, ways and villages: no more faults than before.
 7. Frame time in Cinderforge and at Slagfoot, against the last build: the channels glow.

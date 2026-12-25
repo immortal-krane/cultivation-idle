@@ -18,6 +18,8 @@ The patch already names the first three. A piece that is not in the kit is repor
 
 **Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, then [land-stands.patch](land-stands.patch), then [redDust-plan.patch](redDust-plan.patch). Every piece with its place and turn is in the second patch.
 
+**Whoever builds this land also adds `"spots": ["all"]` to its plan, just before the build.** On `steam-lore` only Azure and Willowmere have it. Without it none of the expansion's places are built here, and no patch of mine sets it.
+
 ## Rows it closes, best first
 
 | Rows | What the player finds | Where |
@@ -43,7 +45,7 @@ The patch already names the first three. A piece that is not in the kit is repor
 
 ## Who gives way
 
-The expansion never moves. By its places as written, nothing of mine stands within 13.6 m of its houses, people or marks. The nearest is the stall at 2228 E 1107 S, near a mark of its Red Dust City; take the stall out if it is in the way.
+The expansion never moves. By its places as written, nothing of mine stands within 13.6 m of its houses, people or marks, or on one of its lanes. The nearest is the stall at 2228 E 1107 S, near a mark of its Red Dust City; take the stall out if it is in the way.
 
 ## What the check afterwards must show
 

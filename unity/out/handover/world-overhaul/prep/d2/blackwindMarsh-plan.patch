@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
-index e31a58f..e437aa9 100644
+index e31a58f..3e62a1c 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
-@@ -2,6 +2,106 @@
+@@ -2,6 +2,105 @@
    "land": "blackwindMarsh",
    "wayside": true,
    "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
@@ -48,25 +48,24 @@ index e31a58f..e437aa9 100644
 +      {"what":"cageIron","at":[-2356,-3278],"face":180}
 +    ] },
 +    { "set": "a rest on the Long Boardwalk", "why": "L1688", "things": [
-+      {"what":"stoneBench","at":[-2348,-3276.6],"face":180},
-+      {"what":"goodsJars","at":[-2345.4,-3276.4],"face":180}
++      {"what":"stoneBench","at":[-2350.6,-3276.6],"face":180}
 +    ] },
 +    { "set": "bays on the Long Boardwalk", "why": "L1688", "things": [
 +      {"what":"walkBay","at":[-2151.2,-3290.6],"face":194,"wet":1.6},
 +      {"what":"walkBay","at":[-1802.2,-3331.8],"face":8,"wet":1.6}
 +    ] },
 +    { "set": "drowned stones by the shrine", "why": "L1707", "things": [
-+      {"what":"wallStumpA","at":[-2362,-3550],"face":20,"wet":-1.18},
-+      {"what":"wallStumpB","at":[-2346,-3554],"face":75,"wet":-1.19},
++      {"what":"wallStumpA","at":[-2348,-3554],"face":20,"wet":-0.61},
++      {"what":"wallStumpB","at":[-2312,-3510],"face":75,"wet":-0.3},
 +      {"what":"ruinStairSunk","at":[-2300,-3509],"face":250,"wet":0.5},
-+      {"what":"wallStumpA","at":[-2292,-3612],"face":100,"wet":-1.31},
++      {"what":"wallStumpA","at":[-2287,-3609],"face":100,"wet":-0.82},
 +      {"what":"gatePostStump","at":[-2290,-3606],"face":0,"wet":-0.97},
 +      {"what":"gatePostStump","at":[-2292,-3619],"face":0,"wet":-1.6},
-+      {"what":"rubbleHeap","at":[-2300,-3623],"face":40,"wet":-1.6}
++      {"what":"rubbleHeap","at":[-2350,-3561],"face":40,"wet":-0.3}
 +    ] },
 +    { "set": "wrecks in the reeds", "why": "L1708", "things": [
 +      {"what":"wreckBow","at":[-938,-3384],"face":200,"lean":9,"wet":-1.39},
-+      {"what":"wreckRibs","at":[-1938,-3312],"face":70,"wet":-1.57},
++      {"what":"wreckRibs","at":[-1894,-3321],"face":70,"wet":-0.68},
 +      {"what":"wreckStern","at":[-1738,-3343],"face":150,"lean":-8,"wet":-0.99},
 +      {"what":"marshPuntRotten","at":[-1456,-3781],"face":60,"wet":-0.25}
 +    ] },
@@ -80,8 +79,8 @@ index e31a58f..e437aa9 100644
 +      {"what":"trapBroken","at":[-2408,-3770],"face":135},
 +      {"what":"ropeIntoWater","at":[-2400,-3761],"face":45},
 +      {"what":"postBitten","at":[-2408,-3748.5],"face":0,"wet":-0.59},
-+      {"what":"postBitten","at":[-2476,-3866.5],"face":90,"wet":-1.81},
-+      {"what":"trapBroken","at":[-2488,-3888],"face":135}
++      {"what":"postBitten","at":[-2487,-3884],"face":90,"wet":-0.3},
++      {"what":"trapBroken","at":[-2490,-3896],"face":135}
 +    ] },
 +    { "set": "the empty pen at Eelgrass", "why": "L1737", "things": [
 +      {"what":"stockPen","at":[-1482,-3924],"face":90}
@@ -94,7 +93,7 @@ index e31a58f..e437aa9 100644
 +  "beds": [
 +    {"along":"reedWay","many":230,"high":[2.5,3.3],"mouth":[-2350,-3619]},
 +    {"at":[-938,-3384],"half":[7,6],"many":22,"high":[1.8,2.6]},
-+    {"at":[-1938,-3312],"half":[7,6],"many":22,"high":[1.8,2.6]},
++    {"at":[-1894,-3321],"half":[7,6],"many":22,"high":[1.8,2.6]},
 +    {"at":[-1738,-3343],"half":[7,6],"many":22,"high":[1.8,2.6]},
 +    {"at":[-1893,-3466],"half":[20,15],"many":55},
 +    {"at":[-1866,-3574],"half":[20,15],"many":55},
@@ -109,10 +108,12 @@ index e31a58f..e437aa9 100644
    "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
    "riceBanks": "mud",
    "edgeKeep": 96,
-@@ -120,6 +220,26 @@
-     ]
-   },
-   "posts": [
+@@ -227,7 +326,27 @@
+     {"model": "mangroveB", "at": [-1236, -3819], "facing": 93, "pool": 8, "over": -0.22},
+     {"model": "mangroveB", "at": [-901, -3757], "facing": 45, "pool": 8, "over": -0.11},
+     {"model": "mangroveA", "at": [-971, -3894], "facing": 245, "pool": 8, "over": 0.07},
+-    {"model": "mangroveA", "at": [-835, -3861], "facing": 272, "pool": 8, "over": -0.07}
++    {"model": "mangroveA", "at": [-835, -3861], "facing": 272, "pool": 8, "over": -0.07},
 +    {"model":"mangroveA","at":[-2037,-3223],"facing":0,"pool":8,"over":-0.2,"reeds":9},
 +    {"model":"mangroveB","at":[-1938,-3097],"facing":137,"pool":8,"over":-0.06,"reeds":9},
 +    {"model":"mangroveA","at":[-1920,-2980],"facing":274,"pool":8,"over":-0.18,"reeds":9},
@@ -132,24 +133,16 @@ index e31a58f..e437aa9 100644
 +    {"model":"mangroveA","at":[-1298,-3250],"facing":32,"pool":8,"over":-0.04,"reeds":9},
 +    {"model":"mangroveB","at":[-1289,-3403],"facing":169,"pool":8,"over":-0.16,"reeds":9},
 +    {"model":"mangroveA","at":[-1271,-2980],"facing":306,"pool":8,"over":-0.02,"reeds":9},
-+    {"model":"mangroveB","at":[-1235,-3034],"facing":83,"pool":8,"over":-0.14,"reeds":9},
-     {"id": "reedmoorPavilion", "name": "the Reedmoor pavilion", "model": "reedmoorPavilion", "at": [-1560, -3385], "facing": 90, "pool": 20},
-     {"id": "reedmoorFishMarket", "name": "the fish market", "model": "fishMarket", "at": [-1562, -3345], "facing": 90, "pool": 14},
-     {"model": "reedHut", "at": [-1600, -3382.6], "facing": 180},
-@@ -230,6 +350,7 @@
-     {"model": "mangroveA", "at": [-835, -3861], "facing": 272, "pool": 8, "over": -0.07}
++    {"model":"mangroveB","at":[-1235,-3034],"facing":83,"pool":8,"over":-0.14,"reeds":9}
    ],
    "walks": [
-+    {"id":"reedWay","name":"the planks behind the reeds","points":[[-2350,-3619],[-2338,-3627],[-2321,-3634],[-2306.6,-3644.6]],"deck":0.6,"ends":[0.6,0.9]},
      {"id": "quayWalk", "name": "the pavilion walk", "points": [[-1503, -3385], [-1526, -3385], [-1547.6, -3385]], "deck": 1.6, "wide": 4.2, "red": true},
-     {"id": "marketWalk", "name": "the fish market walk", "points": [[-1560, -3371.8], [-1562, -3354]], "deck": 1.6},
-     {"id": "hutWalk", "name": "the fowlers' walk", "points": [[-1572.4, -3385], [-1590, -3387], [-1612, -3392.5], [-1632, -3410], [-1640, -3432]], "deck": 1.6},
-@@ -242,10 +363,10 @@
+@@ -242,16 +361,17 @@
      {"id": "watchWest", "name": "the west round", "points": [[-2538, -3340.4], [-2544, -3318], [-2542, -3294.6]], "deck": 2.6, "red": true},
      {"id": "watchEast", "name": "the east round", "points": [[-2462, -3340.4], [-2456, -3318], [-2458, -3294.6]], "deck": 2.6, "red": true},
      {"id": "longWalk", "name": "the Long Boardwalk", "points": [[-2453.4, -3290], [-2400, -3302], [-2330, -3272], [-2270, -3286], [-2236.4, -3300]], "deck": 2.4, "ends": [2.6, 2.6], "red": true},
 -    {"id": "longWalk2", "name": "the Long Boardwalk, its eastern half", "points": [[-2227.4, -3306], [-2160, -3284], [-2080, -3328], [-1990, -3302], [-1900, -3336], [-1800, -3322], [-1722, -3362], [-1662, -3378], [-1611, -3392]], "deck": 1.6, "ends": [2.6, 1.6]},
-+    {"id": "longWalk2", "swap": [{"at":[-2151.9,-3293.4],"as":"boardwalkOpen"},{"at":[-1801.7,-3328.9],"as":"boardwalkOpen"}], "name": "the Long Boardwalk, its eastern half", "points": [[-2227.4, -3306], [-2160, -3284], [-2080, -3328], [-1990, -3302], [-1900, -3336], [-1800, -3322], [-1722, -3362], [-1662, -3378], [-1611, -3392]], "deck": 1.6, "ends": [2.6, 1.6]},
++    {"id": "longWalk2", "swap": [{"at":[-2151.9,-3293.4],"as":"boardwalkOpen","with":"walkBay"},{"at":[-1801.7,-3328.9],"as":"boardwalkOpen","with":"walkBay"}], "name": "the Long Boardwalk, its eastern half", "points": [[-2227.4, -3306], [-2160, -3284], [-2080, -3328], [-1990, -3302], [-1900, -3336], [-1800, -3322], [-1722, -3362], [-1662, -3378], [-1611, -3392]], "deck": 1.6, "ends": [2.6, 1.6]},
      {"id": "shrineWalk", "name": "the shrine walk", "points": [[-2500, -3353], [-2512, -3396], [-2474, -3436], [-2409, -3461], [-2407.25, -3462.75]], "deck": 2.2, "ends": [2.6, 2.6], "red": true},
      {"id": "shrineWalk2", "name": "the walk to the Drowned Shrine", "points": [[-2400.75, -3469.25], [-2399, -3471], [-2352, -3520], [-2306, -3566], [-2294, -3630]], "deck": 1.4, "ends": [2.6, 0.75]},
 -    {"id": "sunkenWalk", "name": "the rotten walk", "points": [[-2306, -3646], [-2372, -3700], [-2424, -3790], [-2488, -3868], [-2482, -3938]], "deck": 0.9, "ends": [0.75, 0.9]},
@@ -157,3 +150,11 @@ index e31a58f..e437aa9 100644
      {"id": "blackWaterWalk", "name": "the Black Water walk", "points": [[-2546.6, -3290], [-2620, -3312], [-2676, -3356], [-2722, -3418]], "deck": 1.8, "ends": [2.6, 1.0], "red": true},
      {"id": "willowWalk", "name": "the walk to the Oath Willow", "points": [[-1306, -3658], [-1262, -3682], [-1222, -3700], [-1199, -3714]], "deck": 1.2},
      {"id": "steleWalk", "name": "the walk to the Nine Serpents", "points": [[-770, -3459], [-756, -3430], [-762, -3403]], "deck": 1.1, "ends": [1.1, 0.5]},
+     {"id": "steleWalk2", "name": "the stele's north walk", "points": [[-800, -3311], [-774, -3340], [-764, -3389]], "deck": 1.1, "ends": [1.1, 0.5]},
+     {"id": "reedWalk", "name": "the planks in the reeds", "points": [[-1400, -3788], [-1446, -3768], [-1496, -3800], [-1556, -3786]], "deck": 0.6, "ends": [0.6, 0.5]},
+-    {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2}
++    {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2},
++    {"id":"reedWay","name":"the planks behind the reeds","points":[[-2350,-3619],[-2338,-3627],[-2321,-3634],[-2306.6,-3644.6]],"deck":0.6,"ends":[0.6,0.9]}
+   ],
+   "afloat": [
+     {"model": "junkReefed", "at": [-1578, -3345], "facing": 0},

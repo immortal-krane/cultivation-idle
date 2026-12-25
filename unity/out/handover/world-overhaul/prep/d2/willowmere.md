@@ -9,8 +9,8 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 | Rows | What the player finds | Where |
 | --- | --- | --- |
 | L1613, F046 | One hillside of rice terraces | A low hill south-east of Dyke End: middle 1854 W 305 S, 12 m high, flat for 20 m, eased over 70 m. Its west side |
-| L1614 | Two field ditches with water, 0.7 m deep and 2 m wide | Beside the Paddyford road from 1509 W 1449 S to 1249 W 1634 S (about 330 m), and beside the Soul Valley road from 1979 W 499 S to 1922 W 654 S (about 170 m) |
-| L1615, F046.2 | A sluice gate every 48 m along both | In the ditches |
+| L1614 | Two field ditches with water, 2 m wide. 0.7 m deep where the ground is level, 1.7 m at the deepest where the road falls | Beside the Paddyford road from 1509 W 1449 S to 1249 W 1634 S (about 330 m), and beside the Soul Valley road from 1979 W 499 S to 1922 W 654 S (about 170 m) |
+| L1615, F046.2 | A sluice gate every 24 m along both. At 48 m three stretches would have been cut 1.9 m deep | In the ditches |
 | L1599, L1493, L1301 | Nine small scenes on the emptiest road stretches: fish racks, sheaves, hay, a broken cart, a shrine, a scarecrow | Of eleven bare stretches nine get a scene and one a ditch. One stays bare: the Soul Valley road from 1912 W 698 S to 1846 W 880 S |
 | L1630 | Five stages, each with a boat, and racks | River: 1512 W 864 S, 1573 W 891 S, 1727 W 983 S. Lake: 2811 W 1435 S, 2475 W 1055 S |
 | L1651 | Three signs before Mud-Jaw: a stuck oar, an empty net rack, bones | Along its path, 2251 W 967 S to 2362 W 1012 S |
@@ -37,7 +37,7 @@ The expansion never moves. No piece, boat or ditch of mine comes within 7 m of o
 ## What the check afterwards must show
 
 1. "rice terraces at" near Dyke End, not "no even hillside". Paddyford and Goosewater will still say it.
-2. For each ditch: square metres dug, lengths laid, gates. Then walk both: the ground must close round the pieces, the water must lie flat between two gates, and nobody may fall in and stay stuck. **This is the riskiest part.** If it looks wrong, take out `"ditches"` and build on.
+2. For each ditch: square metres dug, lengths laid, gates, and its deepest cut (the report says TOO DEEP over 1.8 m). Then walk both: the ground must close round the pieces, the water must lie flat between two gates, and nobody may fall in and stay stuck. **This is the riskiest part.** If it looks wrong, take out `"ditches"` and build on.
 3. "NO ROOM FOR" in the lines "set down by the plan", and ways and villages with no more faults than before.
 4. The expansion's own faults, seen before: Heronwatch's boardwalk (four spots round 3500 W 150 S), two lotuses without shallows, no room for the shepherd's lookout, no model for the bridge to Nine Paddle Landing.
 5. That no seat, hunting ground or herb spot has moved again. The owner has not answered question 20 on those that moved last time.

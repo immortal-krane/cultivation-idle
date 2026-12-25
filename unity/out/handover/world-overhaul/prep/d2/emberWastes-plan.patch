@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
-index 1184288..9e8fb5e 100644
+index 1184288..2a58dba 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
-@@ -1,6 +1,162 @@
+@@ -1,6 +1,151 @@
  {
    "land": "emberWastes",
    "town": {"name": "Cinderforge City", "at": [6075, -505], "reach": 170, "arrive": [6075, -635], "facing": 0},
@@ -12,14 +12,6 @@ index 1184288..9e8fb5e 100644
 +      {"what":"coalBay","at":[6220,-734],"face":90},
 +      {"what":"coalBay","at":[7115,-1316],"face":90},
 +      {"what":"coalBay","at":[5111,-891],"face":90}
-+    ] },
-+    { "set": "slag that runs to its basin", "why": "L1873", "things": [
-+      {"what":"slagChannel","at":[5785.1,-602.1],"face":225},
-+      {"what":"slagBasin","at":[5788.9,-605.9],"face":225},
-+      {"what":"slagChannel","at":[6216.1,-733.9],"face":135},
-+      {"what":"slagBasin","at":[6219.9,-730.1],"face":135},
-+      {"what":"slagChannel","at":[5095.1,-919.1],"face":225},
-+      {"what":"slagBasin","at":[5098.9,-922.9],"face":225}
 +    ] },
 +    { "set": "slag heaps", "why": "L1874", "things": [
 +      {"what":"slagHeap","at":[5047,-868],"face":0},
@@ -69,7 +61,6 @@ index 1184288..9e8fb5e 100644
 +      {"what":"trees/roundLeaf","at":[6232.1,283.8],"face":113,"height":2.6},
 +      {"what":"trees/redTwisted","at":[6232.9,286.3],"face":113,"height":3.4},
 +      {"what":"trees/roundLeaf","at":[6239.4,300.1],"face":112,"height":2.6},
-+      {"what":"trees/redTwisted","at":[6240,302.6],"face":112,"height":3.4},
 +      {"what":"trees/roundLeaf","at":[6249.9,318.8],"face":128,"height":2.6},
 +      {"what":"trees/redTwisted","at":[6251.2,321],"face":128,"height":3.4},
 +      {"what":"trees/roundLeaf","at":[6274.2,335],"face":293,"height":2.6},
@@ -85,8 +76,6 @@ index 1184288..9e8fb5e 100644
 +      {"what":"ashDrift","at":[4543.3,188.5],"face":118},
 +      {"what":"trunkBurnt","at":[4530.6,169.2],"face":132},
 +      {"what":"trees/redTwisted","at":[4532.6,170.8],"face":132,"height":2.2},
-+      {"what":"trunkBurnt","at":[4512.5,157.2],"face":151},
-+      {"what":"trees/redTwisted","at":[4514.8,158.1],"face":151,"height":2.2},
 +      {"what":"trunkBurnt","at":[4490.8,146.3],"face":145},
 +      {"what":"trees/redTwisted","at":[4493.1,147.4],"face":145,"height":2.2},
 +      {"what":"trunkBurnt","at":[4486.1,121.8],"face":302},
@@ -165,3 +154,18 @@ index 1184288..9e8fb5e 100644
    "about": "Ember Wastes (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a city on a black rock in the middle of a crater, with a palace that is also its furnace, and lava all round it under red arched bridges. It falls in down the crater's sides and out over the broken lip to the south. Outside are ash plains, with scorched woods, glass and vents.",
    "edgeKeep": 96,
    "afoot": 1,
+@@ -148,11 +293,11 @@
+     {"id": "glassCrater", "name": "the Glass Crater", "model": "glassCrater", "size": [46, 46, 12], "near": [7290, -720], "to": 150, "rise": 5, "on": "level", "keeps": "glassCrater", "clear": 6, "path": 300, "about": [{"what": "waystone", "at": [6.5, 27]}, {"what": "stoneBench", "at": [-8, 27.5]}, {"what": "trees/deadTree", "at": [-27, 10], "height": 6}, {"what": "trees/deadTree", "at": [26, -13], "height": 5}, {"what": "nature/rock2", "at": [27, 9], "size": 1.4}, {"what": "nature/rock1", "at": [-26.5, -12], "size": 1.2}, {"what": "nature/rock3", "at": [-12, -27], "size": 0.9}, {"what": "nature/rock2", "at": [13, -27.5], "size": 1.1}]},
+     {"id": "glassField", "name": "the Glass Field", "model": "glassField", "size": [24, 24, 5], "near": [5420, -1790], "to": 260, "rise": 3.5, "on": "level", "keeps": "hpGlassField", "clear": 8, "path": 900, "about": [{"what": "nature/rock2", "at": [15.5, 6], "size": 1.2}, {"what": "nature/rock1", "at": [-15.5, -5], "size": 1}, {"what": "trees/deadTree", "at": [-16, 9], "height": 5}, {"what": "nature/rock3", "at": [9, -15.5], "size": 0.8}]},
+     {"id": "widowCrater", "name": "the crater where the earth-fire breaks the surface", "model": "widowCrater", "size": [25, 25, 6], "near": [6960, -1640], "to": 220, "rise": 4, "on": "level", "keeps": "terror_emberWastes", "clear": 12, "path": 600, "about": [{"what": "trees/deadTree", "at": [-17, 4], "height": 7}, {"what": "trees/deadTree", "at": [18, -3], "height": 6}, {"what": "trees/deadTree", "at": [-9, -18], "height": 5}, {"what": "nature/rock3", "at": [16.5, 8], "size": 1.3}, {"what": "nature/rock2", "at": [-18.5, -5], "size": 1.5}, {"what": "nature/rock3", "at": [8, -18], "size": 1.4}, {"what": "nature/rock1", "at": [-15, 11], "size": 1.2}, {"what": "nature/rock2", "at": [14, 13.5], "size": 1}, {"what": "nature/rock1", "at": [-2, -19], "size": 1.3}]},
+-    {"id": "smelterWest", "name": "the smelter on the crater's edge", "model": "smelter", "size": [24, 16, 14], "near": [5795, -600], "to": 90, "rise": 4, "on": "level", "facing": 40, "path": 200, "about": [{"what": "oreHeap", "at": [-14.5, 9.5]}, {"what": "oreHeap", "at": [-15.5, 5.5], "turn": 70}, {"what": "woodPile", "at": [14.6, 9]}, {"what": "waterVat", "at": [14.4, 4.5]}, {"what": "hitchRail", "at": [9.5, 11.5]}, {"what": "postLanternRed", "at": [-6.5, 10.6]}]},
+-    {"id": "smelterSouth", "name": "the old smelter", "model": "smelter", "size": [24, 16, 14], "near": [6200, -745], "to": 90, "rise": 5, "on": "level", "facing": 330, "path": 300, "about": [{"what": "handCart", "at": [-14.5, 9.5], "turn": 35}, {"what": "potClay", "at": [14.2, 9]}, {"what": "nature/rock2", "at": [15, 4], "size": 1.2}, {"what": "trees/deadTree", "at": [-15.5, 2], "height": 6}, {"what": "nature/rock1", "at": [-13.5, -9.5], "size": 1}]},
++    {"id": "smelterWest", "name": "the smelter on the crater's edge", "model": "smelter", "size": [24, 16, 14], "near": [5795, -600], "to": 90, "rise": 4, "on": "level", "facing": 40, "path": 200, "about": [{"what":"slagChannel","at":[5,8]}, {"what":"slagBasin","at":[10.5,8]}, {"what": "oreHeap", "at": [-14.5, 9.5]}, {"what": "oreHeap", "at": [-15.5, 5.5], "turn": 70}, {"what": "woodPile", "at": [14.6, 9]}, {"what": "waterVat", "at": [14.4, 4.5]}, {"what": "hitchRail", "at": [9.5, 11.5]}, {"what": "postLanternRed", "at": [-6.5, 10.6]}]},
++    {"id": "smelterSouth", "name": "the old smelter", "model": "smelter", "size": [24, 16, 14], "near": [6200, -745], "to": 90, "rise": 5, "on": "level", "facing": 330, "path": 300, "about": [{"what":"slagChannel","at":[5,8]}, {"what":"slagBasin","at":[10.5,8]}, {"what": "handCart", "at": [-14.5, 9.5], "turn": 35}, {"what": "potClay", "at": [14.2, 9]}, {"what": "nature/rock2", "at": [15, 4], "size": 1.2}, {"what": "trees/deadTree", "at": [-15.5, 2], "height": 6}, {"what": "nature/rock1", "at": [-13.5, -9.5], "size": 1}]},
+     {"id": "rimPavilion", "name": "the pavilion over the fire", "model": "sectPavilion", "size": [6, 6, 5], "near": [6500, -740], "to": 110, "rise": 5, "on": "hill", "facing": 270, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.6, 3.2]}, {"what": "nature/rock2", "at": [-5.4, -2], "size": 1}]},
+     {"id": "smelterRain", "name": "the glass-blowers' old furnace", "model": "smelter", "size": [24, 16, 14], "near": [7120, -1180], "to": 150, "rise": 4, "on": "level", "facing": 90, "path": 260, "about": [{"what": "handCart", "at": [14.5, 9.5], "turn": -30}, {"what": "potClay", "at": [-14.2, 9]}, {"what": "potClay", "at": [-15, 7.2]}, {"what": "nature/rock2", "at": [-15, 2], "size": 1.2}, {"what": "trees/deadTree", "at": [15.5, 2], "height": 6}, {"what": "stoneBench", "at": [-9.5, 11.5]}]},
+-    {"id": "smelterSlagfoot", "name": "the Slagfoot smelter", "model": "smelter", "size": [24, 16, 14], "near": [5075, -960], "to": 130, "rise": 4, "on": "level", "facing": 20, "path": 250, "about": [{"what": "oreCart", "at": [-13.6, 10.5], "turn": 60}, {"what": "oreHeap", "at": [-15, 6.5]}, {"what": "oreHeap", "at": [15, 8.5], "turn": 40}, {"what": "woodPile", "at": [14.6, 3.5]}, {"what": "waterVat", "at": [-14.4, 1.5]}, {"what": "hitchRail", "at": [9.5, 11.5]}, {"what": "postLanternRed", "at": [-6.5, 10.6]}]},
++    {"id": "smelterSlagfoot", "name": "the Slagfoot smelter", "model": "smelter", "size": [24, 16, 14], "near": [5075, -960], "to": 130, "rise": 4, "on": "level", "facing": 20, "path": 250, "about": [{"what":"slagChannel","at":[5,8]}, {"what":"slagBasin","at":[10.5,8]}, {"what": "oreCart", "at": [-13.6, 10.5], "turn": 60}, {"what": "oreHeap", "at": [-15, 6.5]}, {"what": "oreHeap", "at": [15, 8.5], "turn": 40}, {"what": "woodPile", "at": [14.6, 3.5]}, {"what": "waterVat", "at": [-14.4, 1.5]}, {"what": "hitchRail", "at": [9.5, 11.5]}, {"what": "postLanternRed", "at": [-6.5, 10.6]}]},
+     {"id": "ventA", "name": "a vent", "model": "ventCone", "size": [7.5, 7.5, 5], "near": [5630, -1580], "to": 120, "rise": 4, "on": "level", "clear": 3},
+     {"id": "ventB", "name": "a vent", "model": "ventCone", "size": [7.5, 7.5, 5], "near": [5500, -1610], "to": 120, "rise": 4, "on": "level", "clear": 3},
+     {"id": "ventC", "name": "a small vent", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [5660, -1530], "to": 120, "rise": 4, "on": "level", "clear": 3},
