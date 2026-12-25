@@ -150,10 +150,10 @@ namespace AscendantDao.EditorTools
         /// <summary>The things in an inside that come and go: at the spot of their own name in it.</summary>
         static void Below(Underground u)
         {
-            FindParts(); var run = SpotRuns().FirstOrDefault(r => r["spot"].AsString() == u.place); var room = AssetDatabase.LoadAssetAtPath<GameObject>(RoomDir + u.room.Substring(6) + ".prefab"); if (run == null || run["changed"] == null || room == null) return; var plan = room.GetComponent<RoomPlan>();
-            foreach (var j in run["changed"].Items)
+            FindParts(); var run = SpotRuns().FirstOrDefault(r => r["spot"].AsString() == u.place); var room = AssetDatabase.LoadAssetAtPath<GameObject>(RoomDir + u.room.Substring(6) + ".prefab"); if (run == null || run["changed"] == null && run["motions"] == null || room == null) return; var plan = room.GetComponent<RoomPlan>();
+            foreach (var j in (run["changed"] != null ? run["changed"].Items : new List<JsonValue>()).Concat(Motioned(run)))
             {
-                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = AnyPiece(j); int k = plan.Named(id); bool beside = false; if (k < 0 && j["by"] != null) { string by = j["by"].AsString(); k = plan.Named(RoomSide.Root(by, n => StandsBy(run, n), n => plan.Named(n) >= 0)); beside = k >= 0 && !(OnWall.Contains(j["model"] != null ? j["model"].AsString() : "") && plan.Named(by) == k); } if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
+                if (j["inside"] == null) continue; string id = j["id"].AsString(); var v = AnyPiece(j); int k = plan.Named(j["piece"] != null ? j["piece"].AsString() : id); bool beside = false; if (k < 0 && j["by"] != null) { string by = j["by"].AsString(); k = plan.Named(RoomSide.Root(by, n => StandsBy(run, n), n => plan.Named(n) >= 0)); beside = k >= 0 && !(OnWall.Contains(j["model"] != null ? j["model"].AsString() : "") && plan.Named(by) == k); } if (k < 0) k = plan.Any(id); if (v == null || k < 0) { unplaced.Add(u.place + " " + id); continue; }
                 var q = plan.places[k]; var root = new GameObject("Changed " + u.place + " " + id); root.transform.SetParent(u.transform, false); root.transform.localPosition = u.below + q.at; root.transform.localRotation = Quaternion.LookRotation(q.facing);
                 if (beside) SetBeside(root.transform, u, room, plan, q, v, id);
                 Come(root, v, root.transform.eulerAngles.y, u.place, id);

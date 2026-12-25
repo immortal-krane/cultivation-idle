@@ -191,6 +191,14 @@ namespace AscendantDao.EditorTools
         {
             if (run["changed"] != null) foreach (var j in run["changed"].Items) { if (j["stop"] == null) { yield return j; continue; } var o = j.DeepCopy(); o["id"] = JsonValue.Of("stop:" + j["stop"].AsString()); yield return o; }
             if (run["kept"] != null) foreach (string k in run["kept"].Keys) { var j = run["kept"][k]; if (!j.IsObject || j["model"] == null) continue; var o = j.DeepCopy(); o["id"] = JsonValue.Of("kept." + k); yield return o; }
+            foreach (var o in Motioned(run)) yield return o;
+        }
+
+        /// <summary>The pieces that are only there to move ("motions" with a `model` or a `kind`, Scripts/Game/School.Moves.cs). One with neither names a thing that comes and goes already; several rows of one piece put it down once, by the first.</summary>
+        static IEnumerable<JsonValue> Motioned(JsonValue run)
+        {
+            if (run["motions"] == null) yield break; var had = new HashSet<string>();
+            foreach (var j in run["motions"].Items) { if (j["piece"] == null || j["model"] == null && j["kind"] == null || !had.Add(j["piece"].AsString())) continue; var o = j.DeepCopy(); o["id"] = JsonValue.Of("motion:" + j["piece"].AsString()); yield return o; }
         }
 
         /// <summary>Where each landing of the plan's ferries came to stand (FerryTile).</summary>

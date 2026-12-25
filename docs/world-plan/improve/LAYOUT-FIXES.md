@@ -122,7 +122,7 @@ lamps at the Joining Waters (five on any evening, 26 on the Water Lamps day), bo
 
 **Stops.** Twelve places move: nine have `stops` and take their loose pieces along (`goes`), so nothing of a camp is left where it was laid out while it is elsewhere. What comes by what was done has the id `stop:river+maskBowl`.
 The Barrow That Floats has its moorings as `moves` rows with the ids `stop:cranes`, `stop:roofs`, `stop:tallow` (Drift.cs already asks for them), and no `stops`, or it would be shifted twice. Caravan Rest has none on purpose: the caravan comes by the other towns' own rows.
-Two have no change of place at all (`halfwayKettle`, `lashedMarket`). For the C#:
+`halfwayKettle` has no change of place at all. The Lashed Market has 24 boats that stay, and the 25th at the end of the rope is another one at each stop (`changed` rows with `stop`; the seed boat and the pickle boat are the same model for now). For the C#:
 - The event days of a moving place are laid out at its first stop only.
 - `windmaneFlats` cannot move as a whole, only its herd: `School.Beasts.cs`, `Holds` wants `Shows(p.name, after) == 1` instead of `p.there.Contains(after)`, so that `after: "stop:reeds"` works. There is no creature for a horse either, so no row was written.
 - The market's stop at the Dry Boot is 400 m west of the inn: no water nearer is wide enough for its boats.
@@ -147,6 +147,32 @@ In the shipped layout now, hours and depths not seen:
 - `townSaltgrass` and `oysterRacks` have their tides as given above. No water lies within 66 m of Saltgrass: its tide comes over dry ground, so look whether it runs into houses.
 - `nineHundredthStep`: the nine marks go up the way to it, and the load grows by a tenth at each.
 - `flag`: every third mark of a course by marks that is walked and has more than seven marks, set by the tool.
+
+**Order 15. What moves by itself, water in caverns, and people who go together** (client: `School.Moves.cs`, `School.Waters.cs`, `School.Beasts.cs`; the form is in `CLIENT.md`, "What the layout may have"). `motions` belongs in the list of keys in order 11. Nothing of this is in the shipped layout. Places marked [..] are the layout's to find; the rest is taken from the shipped layout, not seen. "Out" means: take that piece out of `entries`, or it stands there twice.
+
+| land | place | row |
+| --- | --- | --- |
+| soulValley | `starTerraces` | `motions` { piece: "ring", model: "sightingRing", at: [..], up: 2.2, how: "turn", axis: "x", every: 90, while: "not:<the deed of the grease>" } |
+| soulValley | `lampNeedles` | `motions` { piece: "bridge", model: "loosetopBridge10", at: [..], up: [..], how: "sway", axis: "x", by: 3, tread: true } |
+| soulValley | `ninefoldArrayField` | `motions`, for a few of the way marks (out of the entry's `about`): { piece: "row1", model: "wayMark", at: [..], how: "shift", by: 2.5, every: 6 } |
+| soulValley | `doorOfTheGhostKing` | `motions` for some of the twelve, each out: { piece: "official03", model: "stoneOfficial03", at: [-3434.55, 1513.59], facing: 145.8, how: "watch", by: 25, unseen: true } |
+| soulValley | `lanternVixenWood` | `motions`, five or so: { piece: "false1", kind: "light", at: [..], up: 1.4, how: "wander", by: 6, every: 80 } and { piece: "false1", how: "show", hours: [19, 5] } |
+| soulValley | `moonOrchidCourt` | `motions` { piece: "sixthBedInFlower", how: "show", hours: [19, 5] } |
+| soulValley | `spadeCamp` | `motions` { piece: "heap", model: "turnedEarth", at: [..], how: "slide", by: 0.4, while: "<a deed>" }, one for each stage. The heap grows; the ground itself cannot be dug deeper while one plays |
+| soulValley | `lampRoad` | `gather` { way: [[..], [..]], n: 20, hours: [19, 23], lantern: true, after: "<the night>" } |
+| redDust | `redOrgan` | `motions` { piece: "pipeRibbons", how: "sway", axis: "z", by: 14, every: 3 } |
+| redDust | `tombOfTheTollSaint` | `motions` { piece: "saints", model: "saintsOfClay", inside: "tombOfTheTollSaint", how: "watch", by: 30, unseen: true }, if the cavern does not have them built in |
+| mirageSands | `diggersCamp` | `motions` { piece: "drum", model: "ropeDrum", at: [..], how: "turn", axis: "x", every: 12, hours: [7, 18] }. To go with the basket it wants a row of the old `moves` with `ride: "lift"` instead |
+| kunlun | `backPracticeCourt` | `motions` { piece: "sentinel1", model: "bowSentinel", at: [..], how: "watch", by: 60, unseen: true }, if that model suits the place |
+| thousandIsles | `lampNobodyLit` | `motions` { piece: "lampLit", how: "beam", pivot: 3, every: 24 } |
+| thousandIsles | `keelrest`, launch day | `motions` { piece: "newShip", model: "<the ship>", at: [..], how: "slide", axis: "z", by: 20, every: 25, while: "launched" } |
+| leviathanCoast | `driftrow`, frame day | `motions` at [9457.98, 1494], facing 0, how: "show", while: "frameFlag": "frame1" raiseHouse1 hours [8, 11], "frame2" raiseHouse2 [11, 15], "frame3" raiseHouse3 [15, 20]; with "frameFlag+not:newHouse" if both can be true at once |
+| willowmere | `whistlingCanes` | `motions`, some canes as pieces that `sway` (by 4), and the true ones left still among the entries |
+| leviathanCoast | `thirdTideCave` | `waters` { inside: "thirdTideCave", spot: "dry", r: 30, low: [..], up: [..], high: [5, 17] } |
+| thousandIsles | `tideLockTomb`, `lung`, `pearlStair` | `waters` with `inside`, `spot` "low", "dry" and "deep"; `swim: true` at `pearlStair` |
+| willowmere | `sluiceUnderTheDyke`, `roofsBelow` | `waters` with `inside`, `spot` "low" and "waterStair"; `swim: true` at `roofsBelow` |
+
+A tide in a cavern can shut somebody in: look at each way out at high water, and give `swim: true` where it is over 1.1 m.
 
 ## 3. How the ways are found, and what counts as found
 
@@ -176,6 +202,9 @@ What was laid out before does not move. The wishes in the records' `layout` rows
 - Reach in `places.json` is too small for these (the layout has it as `needsReach`): `moonIsland` 60 to 140, `ashCraneRookery` 16 to 17, `pillTerrace` 60 to 81, `strawArmy` 27 to 34, `standingWater` 12 to 52, `secondOasis` 21 to 23, `houseOfUnpouredGlass` 44 to 55, `starGarden` 60 to 169, `barrowOfTheWoodsBride` 21 to 25, `beastHead` 47 to 69. The large ones spread because the ground near them is taken or too steep; look at them before giving them that much.
 - Moved, as no steps held where they were: `manOnTheLastStep` (47 m), `eldersLarder` (278 m, to a ledge at 307 m), `isleWithNoName` (41 m, from the top of its rock to the strand). `places.json` has the old spots still.
 - The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and every piece has room. Each is named in `unity` of its place.
-- Three tasks are lost by being seen or heard, and nobody is there to see: `townFrostmarch` (coat), `craneFlats` (near: the cranes), `woodThatLiesDown` (under: the bamboo children). They can be done but not spoilt until somebody gets `eyes`.
+- The last three tasks that nobody could spoil have somebody now: a crane keeps watch at `craneFlats` from 4 to 10; Nuan looks out at `townFrostmarch` until midnight, and after that nobody does; Goudan runs round the second trunk at `woodThatLiesDown` from 14 on.
+- **Courses on foot.** A mark with `after` was laid where the last one was, so that whole courses lay on one spot. On a course that is run on foot each mark has its own spot now, and one that another task has laid stays where it is (that was `nineGaps`). The tool says WRONG when two of them are nearer than 4 m.
+- **The Garden of Seventy Gates** is a hedge maze now: three rings with their gates, three openings, a dead end, and the heart in the middle.
+- By hand and new: a boat in from the sea at Gullwatch, a boat to sit in at the Two-Lantern Crossing and round the Lotus Ring, lightning at the Blue Fire (after its last task, 20 to 23). `townLanternRest` has no water within 150 m, so no lamps float there.
 - Opening hours: every task was held against the hours of whoever offers it, and none was wrong. The hours of the shops the client deals out itself were not looked at.
 - The dry runs of the Azure Foothills, the Blackwind Marsh and the Leviathan Coast are newer than those the first count was made on.

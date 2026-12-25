@@ -45,6 +45,7 @@ static class Program
 
         HandTests.Run(Check); // the small games of a course done by hand
         BoardTests.Run(Check); // the board of chess
+        MovesTests.Run(Check); // the pieces that move by themselves
         PeopleTests.Run(Check, args.Length > 1 ? args[1] : null); // the townspeople's days, posts and ways; with the kit's kit.json every room in it too
         UpperTests.Run(Check, args.Length > 1 ? args[1] : null); // what stands on the upper floors, in every room of the kit
         LookTests.Run(Check, args.Length > 1 ? args[1] : null, shared); // which house stands beside which, and how worn

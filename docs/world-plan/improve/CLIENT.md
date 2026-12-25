@@ -133,6 +133,41 @@ All of these are optional and go in a place's `run` (`shared/world/spots/<land>.
 
 `eyes`, `beasts`, `gather`, `gives`, `drifts`, `sky` and the boat have their form in `LAYOUT-FIXES.md`, orders 11 and 12; `waters`, `flag` and `heavy` in order 14.
 
+**`motions`: pieces that move by themselves** (`School.Moves.cs`, sums in `Core/PieceMoves.cs`; compiled and tested, not seen). Not called `moves`: that word is taken twice, by the machines of `LandParts.cs` and by the script's own rows for people.
+
+```jsonc
+"motions": [
+  { "piece": "ring", "model": "sightingRing", "at": [-2720, 2316], "up": 2.2, "facing": 0, "how": "turn", "axis": "x", "every": 90, "while": "not:ringGreased" }, // a piece of its own: the build puts it down
+  { "piece": "lampLit", "how": "beam", "pivot": 3, "every": 24 },                                  // no model: the row of `changed` with that id moves
+  { "piece": "frame1", "model": "raiseHouse1", "at": [9458, 1494], "how": "show", "hours": [8, 11], "while": "frameFlag" }
+]
+```
+
+| `how` | `by` (usual) | `every` (usual) | what it does |
+| --- | --- | --- | --- |
+| `turn` | degrees (360) | seconds (60) | round its `axis` (y); stops where it is when its time is over |
+| `swing` | degrees (6) | seconds (5) | to and fro about its `axis` (x) |
+| `sway` | degrees (3) | seconds (7) | the same, uneven, as in wind: strips, bridges, canes |
+| `bob` | metres (0.08) | seconds (7) | up and down |
+| `wander` | metres (4) | seconds (90) | about its spot, over the ground |
+| `slide` | metres along `axis` (1, y) | seconds it takes (6) | goes there when it is due and stays; back when it is not. `by` may be negative |
+| `shift` | metres along `axis` (1, x) | **hours of the game** (6) | stands elsewhere, only while nobody looks |
+| `watch` | degrees (35) | | turns to the player within 20 m; with `unseen` only while nobody looks |
+| `glow` | share it dims by (0.5) | seconds (5) | its lamp; one without a lamp gets one for the night, `pivot` metres up |
+| `beam` | degrees (360) | seconds (24) | a far light that goes round at night, `pivot` metres up. It lights what it falls on; there is no shaft in the air |
+| `show` / `hide` | | | there only, or gone only, while it is due |
+
+- Due: all of `hours` [from, until], `days` (every so many, or [every so many, which]) and `while` ("id", "not:id", joined with +) that are given. `while` takes the ids that `changed` and `after` take.
+- `pivot`: how high over its foot it hangs or has its axle. `unseen: true`: only while nobody looks. `kind: "light"` in place of a `model`: the lantern of `changed`.
+- **`tread: true` on everything one can stand on**: it is slowed until no part of it goes faster than 0.35 m/s, and leans 5 degrees at most. Nobody is carried along by it.
+- Several rows with one `piece` add up; the first of them has the model and the place. A piece in a cavern has `inside` instead of `at`, and the cavern's spot of the name `piece`.
+- A piece among the `entries` cannot move, it is part of the still land: take it out there and give it a row here.
+- Asleep past 170 m, and out of sight unless one stands within 14 m, it has `unseen` or it throws a beam.
+
+**`waters` in a cavern**: `{ "inside": "<place>", "spot": "<a spot of the cavern>", "r": 30, "low": -0.2, "up": 1.9, "high": [5, 17], "swim": true }`. The heights are over the floor of that spot. `still: true`: the cavern draws that water itself. Keep the top half a metre under the ceiling: nothing here knows how high it is. One swims on the water and not under it, so a way under a sill stays told.
+
+**`gather` with a `way`**: `{ "way": [[..], [..]], "n": 20, "pace": 1.1, "hours": [19, 23], "after": "<id>", "lantern": true }`: up to twenty go along it two and two from the first hour on; how long it takes comes from `pace`, the second hour does not count. It needs no `at`.
+
 Marks of a course: `ring: true` for one to go through (`up` over 2.5 m: to fly through), `up` for the top of a post, `wrong: "<word>"` for what must not be touched.
 
 The marks of a course by marks that is run on foot have to lie apart, at least 4 m, or they are all reached at once. A course with `hand` needs a spot for its **first** mark only: its marks are rounds.
@@ -195,7 +230,7 @@ if (mode == "places") { yield return gameObject.AddComponent<PlacesTour>().Run(k
 - If a town has several inns, each keeps a bed for them.
 - What the records still leave to the client and nobody has written, by what the player would get from it: swimming under water; walls that stop somebody; reflections (the Other Lampwick, the Last Cool Well); lights that lean at the Moon Tower; canes that stand still while the rest sway. Each is a piece of work of its own.
 - Boats that go out, lamps that float off, devils, stakes, storms, tides, water to swim in and the heavy steps of the Nine Hundredth Step are written, and show only where the layout names them.
-- Tides and swimming are for the open air. The caverns with water in them (the Tide-Lock Tomb, the Third-Tide Cave, the street behind the gate) are as they were.
+- Tides and swimming go in caverns too since `waters` takes `inside`, but no layout has a row for it yet (`LAYOUT-FIXES.md`, order 15), and nobody has seen one.
 - One's own mount can be ridden everywhere outside already. A horse that belongs to a place cannot: there is no body for a horse.
 - What was measured of the cost: the sums asked each frame allocate nothing (`WatchTests.Free`, a hundred thousand rounds). The rest was read, not measured: no search of the scene while playing, nothing built each frame, waters and posts and drifting things gone or asleep past 90 to 260 m.
 - Words that spoil a task and that no body has a way for ("enough", "yellow", "lit", "nice") are told only where the layout lays something with that `wrong` word. Without it the task cannot be spoilt that way.

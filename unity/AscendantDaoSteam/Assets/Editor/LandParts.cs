@@ -74,7 +74,7 @@ namespace AscendantDao.EditorTools
                     for (int i = 0; i < v.Items.Count; i++) if (IsPoint(v.Items[i])) { if (!Find(v.Items[i], id, middle, feet, out at, out yaw)) { v.Items.RemoveAt(i); ups.RemoveAt(i--); continue; } v.Items[i] = Pair(at); ups[i] = Mathf.Max(0f, at.y - Hat(at.x, at.z)); }
                     if (k == "line") { var list = JsonValue.NewArray(); foreach (float u in ups) list.Items.Add(JsonValue.Of(System.Math.Round(u, 2))); j["up"] = list; }
                 }
-                else Points(v, id, middle, feet && k != "moves" && k != "ropes" && k != "rides" && k != "changed"); // a part of a machine is at the point itself, a person before it
+                else Points(v, id, middle, feet && k != "moves" && k != "motions" && k != "ropes" && k != "rides" && k != "changed"); // a part of a machine is at the point itself, a person before it
             }
         }
         static JsonValue Pair(Vector3 at) { var a = JsonValue.NewArray(); a.Items.Add(JsonValue.Of(System.Math.Round(-at.x, 2))); a.Items.Add(JsonValue.Of(System.Math.Round(-at.z, 2))); return a; }

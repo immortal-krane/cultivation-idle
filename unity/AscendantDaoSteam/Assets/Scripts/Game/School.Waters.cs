@@ -13,35 +13,37 @@ namespace AscendantDao.Game
     public sealed partial class School
     {
         /// <summary>`low` and `up`: how far under or over the water or the ground of that spot it stands at its least and its most. Both nothing: only a place to swim in the water that is there.</summary>
-        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known; public Waters.Sheet sheet; public Transform go; }
+        internal sealed class Pool { public When when; public Vector3 at; public float r, low, up, tried, now; public float[] high; public bool swim, moves, known, still; /* in a cavern: whose, and the name of the spot it lies at */ public string inside = "", spot = ""; public Waters.Sheet sheet; public Transform go; }
 
         static void Pools(Place p, JsonValue v)
         {
             if (!v.Has("waters")) return; foreach (var j in v["waters"].Items)
             {
-                var w = new Pool { when = WhenOf(j), at = EN(j["at"]), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f;
+                var w = new Pool { when = WhenOf(j), at = j.Has("at") ? EN(j["at"]) : p.middle, inside = Whole(p, Hunts.S(j, "inside")), spot = Hunts.S(j, "spot"), still = Hunts.B(j, "still"), r = Mathf.Clamp(F(j, "r", 12f), 2f, 90f), low = Hunts.F(j, "low"), up = Hunts.F(j, "up"), swim = Hunts.B(j, "swim") }; w.moves = w.low != 0f || w.up != 0f; if (w.inside.Length > 0 && w.spot.Length == 0) { Debug.LogWarning("[School] " + p.name + ": water inside, and no spot for it"); continue; }
                 if (j.Has("high")) { var all = j["high"].Items; w.high = new float[all.Count]; for (int i = 0; i < all.Count; i++) w.high[i] = (float)all[i].Number; } p.pools.Add(w);
             }
         }
 
         static Pool pool; // the one to swim in that they are at, or null
         /// <summary>Whether one may swim there. Nothing is looked for: only the water they are at is asked.</summary>
-        internal static bool Swims(Vector3 at) { return pool != null && Underground.Now == null && Flat(pool.at, at) < pool.r; }
+        internal static bool Swims(Vector3 at) { return pool != null && Under == pool.inside && Flat(pool.at, at) < pool.r; }
 
         static void Dry(Pool w) { if (w.sheet != null) Waters.Sheets.Remove(w.sheet); w.sheet = null; if (w.go != null) Destroy(w.go.gameObject); w.go = null; }
         void Dry() { pool = null; foreach (var p in places) foreach (var w in p.pools) Dry(w); }
 
         void Wet(Vector3 you, float h)
         {
-            pool = null; if (Underground.Now != null) return; float dt = Time.deltaTime;
+            pool = null; string under = Under; if (Underground.Now != null && under.Length == 0) return; float dt = Time.deltaTime;
             for (int i = 0; i < places.Count; i++) for (int k = 0; k < places[i].pools.Count; k++)
                 {
-                    var p = places[i]; var w = p.pools[k]; float d = Flat(w.at, you); if (!p.awake || d > w.r + 170f) { if (w.sheet != null) Dry(w); continue; }
+                    var p = places[i]; var w = p.pools[k]; if (w.inside != under) { if (w.sheet != null) Dry(w); if (w.inside.Length > 0) w.known = false; continue; }
+                    if (w.inside.Length > 0 && !w.known) { float face; string act; Vector3 on; if (!Spot(w.spot, out on, out face, out act)) continue; w.at = on; w.known = true; w.now = float.NaN; } // over that spot's floor
+                    float d = Flat(w.at, you); if (!p.awake || d > w.r + 170f) { if (w.sheet != null) Dry(w); continue; }
                     if (w.swim && d < w.r + 3f) pool = w; if (!w.moves) continue;
                     if (!w.known) { if (Time.time < w.tried) continue; w.tried = Time.time + 0.7f; Vector3 on; bool hot; if (!Level(w.at, 0f, out on)) continue; float has = Waters.Over(on, out hot); if (hot) continue; w.at.y = Mathf.Max(has, on.y); w.known = true; w.now = float.NaN; }
                     float want = w.when.Now(p, h) ? Tide.Level(h, w.high, w.low, w.up) : w.low; w.now = float.IsNaN(w.now) || Mathf.Abs(want - w.now) > 3f ? want : Mathf.MoveTowards(w.now, want, 0.12f * dt); // a sluice that is opened is seen to fill
                     if (w.now <= 0.03f) { if (w.sheet != null) Dry(w); continue; } // it lies under what is there already
-                    if (w.sheet == null) { w.sheet = new Waters.Sheet { at = w.at, r = w.r }; Waters.Sheets.Add(w.sheet); w.go = Pooled(); }
+                    if (w.sheet == null) { w.sheet = new Waters.Sheet { at = w.at, r = w.r }; Waters.Sheets.Add(w.sheet); w.go = w.still ? null : Pooled(); if (w.go != null && w.inside.Length > 0) { var deep = CaveWater.Own; if (deep != null) w.go.GetComponent<MeshRenderer>().sharedMaterial = deep; } }
                     w.sheet.level = w.at.y + w.now; w.sheet.drop = w.now + 0.12f; if (w.go != null) { w.go.position = new Vector3(w.at.x, w.sheet.level, w.at.z); w.go.localScale = new Vector3(w.r, w.sheet.drop, w.r); }
                 }
         }

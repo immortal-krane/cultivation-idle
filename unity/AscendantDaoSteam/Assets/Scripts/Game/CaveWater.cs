@@ -27,6 +27,10 @@ namespace AscendantDao.Game
 
         static bool Mirrors(Material m) { return m != null && m.name.StartsWith(Pond); }
 
+        /// <summary>The same for water that rises down there (School.Waters.cs), or null where its shader is not in this pack.</summary>
+        public static Material Own { get { if (still == null) { var s = Resources.Load<Shader>("CaveWater"); if (s != null && s.isSupported) return own != null ? own : own = new Material(s) { name = "Water that rises underground" }; } return still; } }
+        static Material own;
+
         static bool Make(Material pond)
         {
             var shader = Resources.Load<Shader>("CaveWater"); if (shader == null || !shader.isSupported) { Debug.LogError("[CaveWater] its shader is not in this pack"); return false; }

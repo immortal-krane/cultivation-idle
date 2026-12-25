@@ -111,14 +111,27 @@ namespace AscendantDao.Game
         }
         string[] bare; int tries;
 
-        void OnEnable() { next = 0f; }
-        void OnDisable() { if (smokes) smokes = !Hearths.Smoke(transform, false); }
+        /// <summary>Every one of the tiles that are in, for what moves some of them (School.Moves.cs).</summary>
+        internal static readonly System.Collections.Generic.List<Changed> All = new System.Collections.Generic.List<Changed>();
+        bool veiled, nightly; float dims = 1f; Light beam;
+        /// <summary>Out of sight for now, whatever was done: it is not its hour.</summary>
+        internal void Veil(bool on) { veiled = on; next = 0f; }
+        /// <summary>How bright its lamps are, 1 being as they always are. One that has none gets one, for the dark hours.</summary>
+        internal void Dim(float to) { if (to == dims) return; dims = to; foreach (var l in lamps) if (l != null) l.intensity = Lit * dims; }
+        internal void Lamp(float up) { if (lamps.Length > 0) return; nightly = true; var l = Shining("Lamp", up, LightType.Point, 9f); l.enabled = shown; lamps = new[] { l }; }
+        /// <summary>A light that is thrown far, for somebody to turn.</summary>
+        internal Light Beam(float up) { if (beam == null) { beam = Shining("Beam", up, LightType.Spot, 120f); beam.spotAngle = 14f; beam.innerSpotAngle = 8f; beam.intensity = 0f; beam.enabled = shown; } return beam; }
+        Light Shining(string name, float up, LightType how, float far) { var l = new GameObject(name).AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = Vector3.up * up; l.type = how; l.range = far; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; return l; }
+        float Lit { get { return kind == "light" || nightly ? 2.6f * (DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f) : 2f; } }
+
+        void OnEnable() { All.Add(this); next = 0f; }
+        void OnDisable() { All.Remove(this); if (smokes) smokes = !Hearths.Smoke(transform, false); }
         void Update()
         {
-            if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && (!Roofs || laid));
+            if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && !veiled && (!Roofs || laid));
             bool burns = kind == "smoke" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns)) smokes = burns;
-            if (shown) foreach (var l in lamps) l.intensity = kind == "light" ? 2.6f * (DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f) : 2f;
+            if (shown) foreach (var l in lamps) l.intensity = Lit * dims;
         }
-        void Show(bool on) { if (on == shown) return; shown = on; foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; }
+        void Show(bool on) { if (on == shown) return; shown = on; foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }
     }
 }

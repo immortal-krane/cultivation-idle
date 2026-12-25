@@ -54,16 +54,31 @@ namespace AscendantDao.Game
 
         /// <summary>
         /// Who has come because something is on: nameless, standing round it and looking in. `n` of them, 7 unless it says otherwise, for half a street is
-        /// dearer to draw than it is to look at; `around`: how far off the nearest stand. Where a wall or water is, nobody does.
+        /// dearer to draw than it is to look at; `around`: how far off the nearest stand. Where a wall or water is, nobody does. With a `way` they do not
+        /// stand: they go along it together, two and two, from the first of the `hours` on.
         /// </summary>
         static void Gather(Place p, JsonValue j)
         {
-            if (!j.Has("at")) return; int n = Mathf.Clamp((int)F(j, "n", 7f), 1, 14); float around = F(j, "around", 2.4f); uint seed = SeedOf(p.name + Hunts.S(j, "after") + "gather"); var said = j.Has("looks") ? j["looks"].Items : null;
+            if (j.Has("way")) { Going(p, j); return; } if (!j.Has("at")) return; int n = Mathf.Clamp((int)F(j, "n", 7f), 1, 14); float around = F(j, "around", 2.4f); uint seed = SeedOf(p.name + Hunts.S(j, "after") + "gather"); var said = j.Has("looks") ? j["looks"].Items : null;
             for (int i = 0; i < n; i++)
             {
                 var t = TurnOf(j); if (!j.Has("hours")) { t.from = 8f; t.until = 20f; } float right, ahead, turn; Watch.Place("ring", i, n, 1.1f, seed, out right, out ahead, out turn);
                 var off = new Vector3(right, 0, ahead); off = off.normalized * (Mathf.Max(off.magnitude, around) + (i % 3 == 2 ? 1.1f : 0f)); t.at += off; t.yaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg + (i % 4 == 3 ? 40f : 0f); // one in four is talking to the next
                 var one = new One { id = "", look = said != null && said.Count > 0 ? said[i % said.Count].AsString() : Common[(int)((seed + (uint)i * 3u) % (uint)Common.Length)], guest = true }; one.day.Add(t); p.people.Add(one);
+            }
+        }
+
+        /// <summary>A procession: `n` of them, up to twenty, two and two and one pair behind the other, `pace` metres a second. When the first are there it is over for them, and they go as soon as nobody looks.</summary>
+        static void Going(Place p, JsonValue j)
+        {
+            var way = j["way"].Items.ConvertAll(EN).ToArray(); if (way.Length < 2 || Here == null) return; int n = Mathf.Clamp((int)F(j, "n", 12f), 1, 20); uint seed = SeedOf(p.name + Hunts.S(j, "after") + "way"); var said = j.Has("looks") ? j["looks"].Items : null;
+            float length = 0f; for (int k = 1; k < way.Length; k++) length += Vector3.Distance(way[k - 1], way[k]); if (length < 1f) return; float metre = 1f / (Mathf.Clamp(F(j, "pace", 1.1f), 0.4f, 2f) * Mathf.Max(0.01f, Here.keeper.clock.HourSeconds)); // of the clock, in hours
+            var ahead = (way[way.Length - 1] - way[0]).normalized; if (ahead == Vector3.zero) ahead = (way[1] - way[0]).normalized; var side = new Vector3(ahead.z, 0f, -ahead.x);
+            for (int i = 0; i < n; i++)
+            {
+                var t = TurnOf(j); if (!j.Has("hours")) t.from = 19f; float own = ((seed + (uint)i * 37u) % 10u) * 0.05f; t.from = Mathf.Repeat(t.from + (i / 2 * 1.7f + own) * metre, 24f); t.until = Mathf.Repeat(t.from + Mathf.Min(length * metre, 22f), 24f); t.length = length; t.walk = new Vector3[way.Length];
+                for (int k = 0; k < way.Length; k++) t.walk[k] = way[k] + side * ((i % 2 == 0 ? -0.55f : 0.55f) + own * 0.4f); t.at = t.walk[0];
+                var one = new One { id = "", look = said != null && said.Count > 0 ? said[i % said.Count].AsString() : Common[(int)((seed + (uint)i * 3u) % (uint)Common.Length)], guest = true, stood = true }; one.day.Add(t); p.people.Add(one);
             }
         }
 

@@ -28,7 +28,8 @@ namespace AscendantDao.Game
         public static float Over(Vector3 p, out bool molten)
         {
             molten = false; float best = float.MinValue;
-            foreach (var w in here)
+            bool under = Underground.Now != null && p.y < Underground.Now.Frame.position.y + 40f; // in a cavern the river over one's head is no water to stand in: only what the cavern has of its own
+            if (!under) foreach (var w in here)
             {
                 float u = (p.x - w.corner.x) / Step, v = (p.z - w.corner.y) / Step; if (u < 0f || v < 0f || u > N - 1 || v > N - 1) continue;
                 int i = Mathf.Min((int)u, N - 2), j = Mathf.Min((int)v, N - 2); u -= i; v -= j;
