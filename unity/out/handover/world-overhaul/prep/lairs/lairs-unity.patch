@@ -37,7 +37,7 @@ index ef48721..60de907 100644
          public static float Shows(float hour) { return Mathf.SmoothStep(0f, 1f, (hour - (From - Slow)) / Slow) * (1f - Mathf.SmoothStep(0f, 1f, (hour - Until) / Slow)); }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
-index c402d01..ad94c6d 100644
+index c402d01..ea4da37 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
 @@ -61,6 +61,16 @@ namespace AscendantDao.Game
@@ -46,7 +46,7 @@ index c402d01..ad94c6d 100644
                  See("rope", 3.7f, 38.6f, 0f, 1.9f, "Look at the rope", "A rope, a basin and a lamp. Whoever broke in here left them.") } },
 +            { "cavernIceDen", new[] {
 +                See("wall", 3.6f, 9f, 0.1f, 2f, "Look at the wall", "Rubbed smooth on both sides, as high as your shoulder. Something goes in and out here, and it only just fits."),
-+                See("ring", 0f, 22.6f, -0.3f, 2.4f, "Look at the ring in the ice", "Its own weight wore this into the ice, turn upon turn. It lies down in the same place every winter."),
++                See("ring", 0f, 22.6f, -0.6f, 2.6f, "Look at the ring in the ice", "Its own weight wore this into the ice, turn upon turn. It lies down in the same place every winter."),
 +                See("skin", -3.8f, 26.4f, 0f, 1.8f, "Look at the skin", "Last year's skin, shed whole and torn in two places. You could crawl through it."),
 +                See("cairn", -12.4f, 17.6f, 0.2f, 1.9f, "Look at the cairn", "A pack, a rope, two staffs, and a cairn as high as your hip. This is the last one. They built it in here.") } },
 +            { "cavernNoonTomb", new[] {

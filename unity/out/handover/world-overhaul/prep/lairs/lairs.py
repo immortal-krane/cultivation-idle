@@ -30,20 +30,20 @@ RUN = [(0, 0, 0), (0.6, 4, 0), (2.6, 9, 0.1), (0.4, 15.5, 0)]
 RING = (0.0, 22.6, 4.6)  # where it sleeps: the middle, and how far across to each side
 
 
-def coiled(x, y):
-    """The coil it has pressed: 1 on the ridges between its turns, -1 where the body lay; 0 outside."""
-    dx, dy = x - RING[0], y - RING[1]
-    r = math.hypot(dx, dy) / RING[2]
-    return math.cos(2 * math.pi * (r * 2.6 - math.atan2(dy, dx) / (2 * math.pi))) if r < 0.97 else 0.0
+TURNS, LANE = 2.7, (0.0, 0.12, 0.26, 0.42, 0.58, 0.74, 0.88, 1.0)  # how often the groove runs round, and the points across it
 
 
-def ringed(x, y):
-    """The floor where it lies all winter: a dish in the ice, pressed into a coil. Its height at a point."""
-    dx, dy = x - RING[0], y - RING[1]
-    r = math.hypot(dx, dy) / RING[2]
-    if r >= 1:
-        return 0.02
-    return 0.02 - 0.36 * math.sqrt(1 - r * r) + 0.13 * coiled(x, y) * min(1, 4 * r) * min(1, 6 * (1 - r))
+def ringed(turn, across):
+    """The hollow where it lies all winter, a point on the groove that runs round and in: (x, y, z). One steps down into it over a lip
+    of ice; between two turns stands a worn ridge."""
+    a = 2 * math.pi * turn
+    r = min(1.0, max(0.0, (turn + across - 1) / TURNS))
+    q = r + 0.16 * r * (1 - r) * (math.sin(2 * a + 1.3) + 0.5 * math.sin(3 * a))  # no turn as wide as the next
+    lip = min(1.0, (1 - r) / 0.24)  # no steeper than one can walk out of: 37 degrees
+    lip = lip * lip * (3 - 2 * lip)
+    ridge = abs(2 * across - 1) ** 2.4 * (0.2 + 0.05 * math.sin(3 * a + 5 * r)) * min(1, 4 * r) * lip
+    z = 0.03 - 0.55 * lip - 0.42 * (1 - r * r) + ridge
+    return (RING[0] + RING[2] * q * math.cos(a), RING[1] + RING[2] * q * math.sin(a), z)
 
 
 def ice_den(c):
@@ -54,30 +54,32 @@ def ice_den(c):
     c.tunnel([(-1.5, 22.5, 0), (1.5, 22.5, 0)], 7.0, 7.0, 2.2)
     c.tunnel([(-6.0, 21.0, 0), (-11.5, 19.0, 0.2)], 1.45, 2.5)
     c.chamber((-12.4, 18.7, 0.2), 2.6, 3.0)
-    c.bowl(RING[0], RING[1], 0.0, RING[2] + 0.25, 0.95)
+    c.bowl(RING[0], RING[1], 0.0, RING[2] - 0.05, 1.6)
     c.shaft(1.2, 24.6, 5.0, 13.5, 1.15)
     c.carve(floor, rock)
     c.mouth(1.7, 2.6)
     c.daylight(0, 17)
 
     # The ring: a sheet of ice over the hollow in the rock. One walks on it, so it is part of what one stands on.
-    n, rings = 60, 19
-    pts = [(RING[0], RING[1], ringed(RING[0], RING[1]))]
-    for j in range(1, rings + 2):
-        r = RING[2] * min(j / rings, 1.0) + (0.5 if j > rings else 0)
-        for i in range(n):
-            x, y = RING[0] + r * math.cos(2 * math.pi * i / n), RING[1] + r * math.sin(2 * math.pi * i / n)
-            pts.append((x, y, ringed(x, y) if j <= rings else -0.16))
-    tris = [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)]
-    for j in range(rings):
-        for i in range(n):
-            a, b, e, f = 1 + j * n + i, 1 + (j + 1) * n + i, 1 + (j + 1) * n + (i + 1) % n, 1 + j * n + (i + 1) % n
-            tris += [(a, b, e), (a, e, f)]
-    # By fours, so that the edge of a turn is no saw.
-    deep = {q for q in range(n, len(tris), 2) if sum(coiled(*pts[i][:2]) for t in tris[q:q + 2] for i in t) < -1.2}
-    low = [q - (q - n) % 2 in deep for q in range(len(tris))]
-    for m, part in ((ice, [t for t, d in zip(tris, low) if not d]), (P.flat('#8dc0ce', name='iceWorn'), [t for t, d in zip(tris, low) if d])):  # the coil shows by its colour too
-        c.m.add(pts, part, m, smooth=False, hint=(0, 0, 1))
+    n, w = 44, len(LANE)
+    long = math.ceil(n * (TURNS + 1))
+    pts = [ringed(k / n, t) for k in range(long + 1) for t in LANE]
+    lanes = {}
+    for k in range(long):
+        for i in range(w - 1):
+            q = [k * w + i, k * w + i + 1, (k + 1) * w + i + 1, (k + 1) * w + i]
+            for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                a, b, e = [Vector(pts[g]) for g in t]
+                if (b - a).cross(e - a).length > 1e-4:  # nothing is left of a turn outside the rim or at the very middle
+                    lanes.setdefault('ridge' if i in (0, w - 2) else 'bed' if i in (2, 3, 4) else 'side', []).append(t)
+    for part, h in (('ridge', '#b4d9e1'), ('side', '#9ccbd7'), ('bed', '#88bccb')):  # the ice is darker where the body lay
+        c.m.add(pts, lanes[part], P.flat(h, name='iceRing' + h[1:]), smooth=True, hint=(0, 0, 1))
+    tris = sum(lanes.values(), [])
+    rim = [(RING[0] + r * math.cos(2 * math.pi * k / 48), RING[1] + r * math.sin(2 * math.pi * k / 48), z) for r, z in ((RING[2] - 0.03, 0.02), (RING[2] + 0.16, 0.02), (RING[2] + 0.3, -0.2)) for k in range(48)]
+    band = [t for j in (0, 1) for k in range(48) for a, b, e, g in [(j * 48 + k, j * 48 + 48 + k, j * 48 + 48 + (k + 1) % 48, j * 48 + (k + 1) % 48)] for t in ((a, b, e), (a, e, g))]
+    c.m.add(rim, band, P.flat('#b4d9e1', name='iceRingb4d9e1'), smooth=True, hint=(0, 0, 1))
+    tris += [tuple(len(pts) + g for g in t) for t in band]
+    pts += rim
     v, f = c.shell
     c.shell = (v + pts, f + [tuple(len(v) + i for i in t) for t in tris])
 
@@ -107,26 +109,55 @@ def ice_den(c):
         F._shard(c.m, c.rnd, (x, y, 0), tall, w, ice, lean=(c.rnd.uniform(-0.1, 0.1), c.rnd.uniform(-0.1, 0.1)))
         c.cols.append([x - w * 0.45, y - w * 0.45, -0.2, x + w * 0.45, y + w * 0.45, tall])
 
-    # Last year's skin, half round the ring: empty, sunk in on itself, torn in two places.
-    skin = [P.flat(h, name='wyrmSkin' + h[1:]) for h in ('#d3d6c6', '#c0c5b5')]
-    m, rad = 44, RING[2] + 0.75
-    hoops = []
-    for k in range(m + 1):
-        t = k / m
-        a = math.radians(-35 + 200 * t)
-        w = 0.55 * math.sin(math.pi * (0.12 + 0.8 * t)) ** 0.6
-        h = w * (0.75 + 0.2 * math.sin(9 * t) + c.rnd.uniform(-0.08, 0.08))
-        o, out = Vector((RING[0] + rad * math.cos(a), RING[1] + rad * math.sin(a) * 0.98, 0.0)), Vector((math.cos(a), math.sin(a), 0))
-        hoops.append([o + out * w * math.cos(q) + Vector((0, 0, h * math.sin(q))) for q in (math.pi * i / 7 for i in range(8))])
-    for k in range(m):
-        if k in (15, 16, 31):
-            continue
-        mid = sum(hoops[k], Vector((0, 0, 0))) / 8
-        for i in range(7):
-            q = [hoops[k][i], hoops[k][i + 1], hoops[k + 1][i + 1], hoops[k + 1][i]]
-            for way in (1, -1):  # seen from inside too, where it is torn
+    # Last year's skin, half round the ring: thin, sunk in on itself and creased, torn through in two places.
+    hide, scale = P.flat('#dad9ca', name='wyrmSkin', depth=0.05), P.flat('#bfc2b0', name='wyrmScale', depth=0.05)
+    m, rad, wide = 66, RING[2] + 0.95, 9
+    crease = [c.rnd.uniform(0, 6.28) for _ in range(4)]
+
+    def hoop(k, slip=None):
+        """One crossing of the skin, from its outer edge over the back to the inner. `slip`: how far along each point is torn away."""
+        out = []
+        for i in range(wide + 1):
+            t = (k + (slip[i] if slip else 0)) / m
+            a, q = math.radians(-35 + 200 * t), math.pi * i / wide
+            w = 0.62 * math.sin(math.pi * (0.1 + 0.82 * t)) ** 0.7 * (1 + 0.12 * math.sin(23 * t + crease[0]))
+            h = w * (0.4 + 0.22 * math.sin(11 * t + crease[1]) + 0.12 * math.sin(29 * t + crease[2]))
+            sag = 1 - 0.42 * math.exp(-((q - 1.57 - 0.5 * math.sin(7 * t + crease[3])) / 0.38) ** 2)  # the back has fallen in along a wandering line
+            far = rad + w * math.cos(q) + 0.12 * math.sin(6 * t + 1)
+            z = -0.06 if i in (0, wide) else max(0.03, h * math.sin(q) * sag + 0.03 * math.sin(40 * t + 2.3 * i) * math.sin(q))  # its long edges are frozen in
+            out.append(Vector((RING[0] + far * math.cos(a), RING[1] + far * math.sin(a), z)))
+        return out
+    for k0, k1 in ((0, 22), (25, 45), (47, m)):  # its three lengths
+        rows = [hoop(k) for k in range(k0, k1 + 1)]
+        rows[0] = hoop(k0, [c.rnd.uniform(-1.3, 0.6) for _ in range(wide + 1)])
+        rows[-1] = hoop(k1, [c.rnd.uniform(-0.6, 1.3) for _ in range(wide + 1)])
+        n1, n2 = len(rows), wide + 1
+        for side in (1, -1):  # and seen from within, a finger's breadth under, but for its edges
+            v = []
+            for a, row in enumerate(rows):
+                for b, q in enumerate(row):
+                    edge = a in (0, n1 - 1) or b in (0, n2 - 1)
+                    if side == 1 or edge:
+                        v.append(q)
+                    else:  # straight in from the skin where it lies, creases and all
+                        v.append(q - (rows[a + 1][b] - rows[a - 1][b]).cross(row[b + 1] - row[b - 1]).normalized() * 0.012)
+            f, ways = [], []
+            for a in range(n1 - 1):
+                for b in range(n2 - 1):
+                    i = a * n2 + b
+                    for t in ((i, i + 1, i + n2 + 1), (i, i + n2 + 1, i + n2)):  # by threes: both sides bend along the same line
+                        f.append(t)
+                        ways.append((v[t[2]] - v[t[0]]).cross(v[t[1]] - v[t[0]]) * side)
+            looks = iter(ways)
+            c.m.add(v, f, hide, smooth=True, hint=lambda q, looks=looks: next(looks))
+        for a in range(1, n1 - 2):  # a hint of scales along the back
+            for b in range(2 + a % 2, wide - 1, 2):
+                q = [rows[a][b], (rows[a][b] + rows[a + 1][b + 1]) / 2, rows[a + 1][b], (rows[a][b] + rows[a + 1][b - 1]) / 2]
+                up = (q[1] - q[0]).cross(q[3] - q[0]).normalized()
+                up = up if up.z > 0 else -up
+                q = [e + up * 0.006 for e in q]
                 for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
-                    slab(c, tri, skin[1 if i == 3 or k % 6 == 0 else 0], tuple((q[0] + q[1] - mid * 2 + Vector((0, 0, 0.2))) * way))
+                    slab(c, tri, scale, tuple(up))
 
     # The frozen fall: folds of ice down the end wall as the rock runs, and something dark a long way in.
     wall = lambda x, z: c.reach((x, 26.0, z), (0, 1, 0), 8.0).y
@@ -150,24 +181,34 @@ def ice_den(c):
                 slab(c, [a, b, (b[0], b[1] + 0.9, b[2]), (a[0], a[1] + 0.9, a[2])], ice, ((a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2 - 2.15))
 
     # What climbers left: a pack, two staffs, a rope, a lamp gone out, and a cairn as high as a hip.
-    x0, y0, z0 = -13.2, 19.4, 0.2
-    canvas, rope, wood = P.flat('#7a6a4c', name='climbPack'), P.flat('#b59a6a', name='climbRope'), P.timber(P.WOOD)
-    M = Matrix.Translation((x0, y0, z0)) @ Matrix.Rotation(math.radians(-10), 4, 'X')
-    c.m.taper((0, 0), 0.0, 0.52, (0.46, 0.3), (0.38, 0.22), canvas, M=M)
-    P.ball(c.m, (x0, y0 + 0.02, z0 + 0.54), 0.2, canvas, n=9, squash=(1.05, 0.7, 0.55), rings=4)
-    c.m.tube([((x0 - 0.3, y0, z0 + 0.7), 0.1), ((x0 + 0.3, y0, z0 + 0.7), 0.1)], P.flat('#8a4a3a', name='climbRoll'), n=8, cap_start=True, cap_end=True, side_ref=(0, 0, 1))
-    lean = c.reach((x0, y0, 1.6), (-1, 0.35, 0), 5.0)
-    for k in range(2):
-        P.pole(c.m, (x0 - 0.35 + 0.16 * k, y0 - 0.55 - 0.3 * k, z0 - 0.05), (lean.x + 0.12, lean.y - 0.5 - 0.35 * k, 1.75), 0.028, wood['Z'], n=6)
+    z0, canvas, rope, wood = 0.2, P.flat('#7a6a4c', name='climbPack'), P.flat('#b59a6a', name='climbRope'), P.timber(P.WOOD)
+    flap, roll, strap = P.flat('#66573d', name='climbFlap'), P.flat('#8a4a3a', name='climbRoll'), P.flat('#4a3a2a', name='climbStrap')
+    into = Vector((1, -0.4, 0)).normalized()
+    back = min((c.reach((-13.0, 19.3, z0 + h), -into, 5.0) for h in (0.15, 0.4, 0.7)), key=lambda q: (q - Vector((-13.0, 19.3, q.z))).length)
+    x0, y0 = back.x + into.x * 0.24, back.y + into.y * 0.24  # sat down with its back to the rock
+    M = Matrix.Translation((x0, y0, z0)) @ Matrix.Rotation(math.atan2(into.x, -into.y), 4, 'Z')
+    c.m.taper((0, 0), 0.0, 0.3, (0.44, 0.3), (0.5, 0.34), canvas, M=M)
+    c.m.taper((0, 0), 0.3, 0.56, (0.5, 0.34), (0.36, 0.22), canvas, M=M)
+    c.m.taper((0, -0.02), 0.44, 0.6, (0.47, 0.36), (0.36, 0.26), flap, M=M)
+    c.m.box((-0.15, -0.23, 0.06), (0.15, -0.13, 0.27), flap, M=M)
+    for s in (-1, 1):
+        c.m.box((s * 0.12 - 0.02, -0.215, 0.28), (s * 0.12 + 0.02, -0.17, 0.5), strap, M=M)
+        c.m.tube([(M @ Vector((s * 0.17, 0.0, 0.69 + 0.1 * math.sin(q))) + (M.to_3x3() @ Vector((0, 0.1 * math.cos(q), 0))), 0.014) for q in (math.pi * k / 5 for k in range(11))], strap, n=4)
+    c.m.tube([(M @ Vector((-0.33, 0, 0.68)), 0.09), (M @ Vector((0.33, 0, 0.68)), 0.09)], roll, n=9, cap_start=True, cap_end=True, side_ref=(0, 0, 1))
+    for (ax, ay), (bx, by) in (((-12.9, 18.55), (-11.15, 19.05)), ((-12.75, 18.3), (-11.25, 19.3))):  # two staffs, laid down one across the other
+        up = 0.026 if ay > 18.4 else 0.045
+        P.pole(c.m, (ax, ay, z0 + 0.026), (bx, by, z0 + up + 0.03), 0.026, wood['X'], n=6)
+    x0, y0 = -12.75, 19.55
     for r, up in ((0.27, 0.05), (0.24, 0.13), (0.27, 0.21)):
-        c.m.tube([((x0 + 0.85 + r * math.cos(a), y0 + 0.35 + r * math.sin(a), z0 + up), 0.045) for a in (q * math.pi / 7 for q in range(15))], rope, n=5)
-    c.m.lathe([(0.12, 0), (0.12, 0.05), (0.09, 0.07), (0.09, 0.28), (0.12, 0.3), (0.05, 0.38), (0, 0.4)], P.flat('#4b4a48', name='climbLamp'), n=8, M=Matrix.Translation((x0 + 0.5, y0 - 0.35, z0)), smooth=False)
-    c.cols.append([x0 - 0.35, y0 - 0.3, z0 - 0.2, x0 + 0.35, y0 + 0.3, z0 + 0.8])
+        c.m.tube([((x0 + 0.95 + r * math.cos(a), y0 + 0.3 + r * math.sin(a), z0 + up), 0.045) for a in (q * math.pi / 7 for q in range(15))], rope, n=5)
+    c.m.lathe([(0.12, 0), (0.12, 0.05), (0.09, 0.07), (0.09, 0.28), (0.12, 0.3), (0.05, 0.38), (0, 0.4)], P.flat('#4b4a48', name='climbLamp'), n=8, M=Matrix.Translation((x0 + 0.42, y0 - 0.1, z0)), smooth=False)
+    p = M @ Vector((0, 0, 0))
+    c.cols.append([p.x - 0.3, p.y - 0.3, z0 - 0.2, p.x + 0.3, p.y + 0.3, z0 + 0.8])
     cx, cy = -12.4, 17.6
-    for k, s in enumerate((0.3, 0.27, 0.29, 0.22, 0.2, 0.15, 0.1)):
-        a = 2.1 * k
-        off = 0.2 if k < 3 else 0.09 if k < 5 else 0.0
-        C._rock(c.m, c.rnd, (cx + off * math.cos(a), cy + off * math.sin(a), z0 + (0.13, 0.13, 0.13, 0.36, 0.38, 0.55, 0.7)[k]), (s, s * 0.9, s * 0.55), rock)
+    for count, far, s, up in ((5, 0.23, 0.25, 0.09), (4, 0.15, 0.21, 0.27), (3, 0.08, 0.17, 0.43), (1, 0.0, 0.19, 0.57), (1, 0.0, 0.13, 0.7)):
+        for k in range(count):  # course on course, each leaning in on the one below
+            a = 2 * math.pi * k / count + 9 * up
+            C._rock(c.m, c.rnd, (cx + far * math.cos(a), cy + far * math.sin(a), z0 + up), (s, s * 0.9, s * 0.62), rock)
     c.cols.append([cx - 0.42, cy - 0.42, z0 - 0.2, cx + 0.42, cy + 0.42, z0 + 0.6])
     was, C._rockmat = C._rockmat, lambda: rock
     try:
@@ -279,14 +320,15 @@ def noon_tomb(c):
     slab(c, [(x - 0.55, y - 0.55, 12.9), (x + 0.55, y - 0.55, 12.9), (x + 0.55, y + 0.55, 12.9), (x - 0.55, y + 0.55, 12.9)], P.flat('#cfdbe0', name=caverns.SKY), (0, 0, -1))
     c.light(x, y, LOW + 4.4, 16, day=True)
     c.light(x, y, LOW + 1.9, 9, day=True)  # and where it falls
-    slab(c, [(x + 0.8 * math.cos(math.pi * k / 7), y + 0.8 * math.sin(math.pi * k / 7), LOW + 0.505) for k in range(14)], P.flat('#f6ecd0', name='tombSun'), (0, 0, 1))  # the sun on its floor
+    slab(c, [(x + 0.8 * math.cos(math.pi * k / 7), y + 0.8 * math.sin(math.pi * k / 7), LOW + 0.505) for k in range(14)], P.flat('#ecdcb4', name='tombSun'), (0, 0, 1))  # the sun on its floor
     # The basin, dry and cracked.
     M = Matrix.Translation((x, y, LOW))
     c.m.lathe([(1.15, 0), (1.15, 0.12), (0.95, 0.2), (1.0, 0.72), (1.18, 0.8), (1.18, 0.9), (0.98, 0.9), (0.88, 0.5), (0, 0.49)], pale, n=16, M=M, smooth=False)
-    for k in range(7):
-        a = 0.9 * k + 0.3
-        p, q, w = Vector((x + 0.08 * math.cos(a), y + 0.08 * math.sin(a), LOW + 0.512)), Vector((x + 0.72 * math.cos(a + 0.2), y + 0.72 * math.sin(a + 0.2), LOW + 0.512)), Vector((-math.sin(a), math.cos(a), 0)) * 0.02
-        slab(c, [p - w, p + w, q], dark, (0, 0, 1))
+    for a, bends in ((0.4, (0.78, 0.55, 0.38, 0.12)), (2.1, (0.78, 0.6, 0.41)), (3.5, (0.78, 0.5, 0.22, 0.05)), (5.2, (0.78, 0.66, 0.5))):  # cracks, from the rim in
+        way = [Vector((x + r * math.cos(a + 0.35 * (-1) ** k * (0.9 - r)), y + r * math.sin(a + 0.35 * (-1) ** k * (0.9 - r)), LOW + 0.512)) for k, r in enumerate(bends)]
+        for k, (p, q) in enumerate(zip(way, way[1:])):
+            w, side = 0.016 * (1 - k / len(way)), Vector((-(q - p).y, (q - p).x, 0)).normalized()
+            slab(c, [p - side * w, p + side * w, q + side * w * 0.7, q - side * w * 0.7], P.flat('#8f7347', name='tombWorn'), (0, 0, 1))
     c.cols.append([x - 1.05, y - 1.05, LOW, x + 1.05, y + 1.05, LOW + 0.9])
     # A walk worn round it, a hand's breadth of dust left on either side; and the last prints in it, of one pair of bare feet.
     c.m.lathe([(2.2, 0.012), (2.95, 0.012)], P.flat('#8f7347', name='tombWorn'), n=36, M=M, smooth=False, hint=(0, 0, 1))

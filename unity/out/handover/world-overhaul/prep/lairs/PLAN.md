@@ -4,12 +4,12 @@ By structures, 25 December. The plan is in `prep/KIT-D2.md`, read and agreed by 
 
 | Model | Behind | Triangles | Lamps |
 | --- | --- | --- | --- |
-| `cavernIceDen` | `iceDen`, Frostpeak | 14,590 | 6 |
-| `cavernNoonTomb` | `tombMouth`, Mirage Sands | 9,395 | 8 |
+| `cavernIceDen` | `iceDen`, Frostpeak | 16,160 | 6 |
+| `cavernNoonTomb` | `tombMouth`, Mirage Sands | 9,408 | 8 |
 
-## The eight lines, for the coordinator to read
+## The eight lines
 
-They stand in `lairs-unity.patch` and go in only once they have a yes.
+The coordinator said yes to them on 25 December. They stand in `lairs-unity.patch`, and on the owner's list to read.
 
 **Whitefang's cave**
 1. *Look at the wall.* Rubbed smooth on both sides, as high as your shoulder. Something goes in and out here, and it only just fits.
@@ -40,7 +40,7 @@ They stand in `lairs-unity.patch` and go in only once they have a yes.
 
 ## To put them in
 
-1. A yes to the lines and the pictures, and a reading of `lairs-unity.patch` by somebody else.
+1. A yes to the pictures, and `lairs-unity.patch` read and compiled by cleanup-1-4.
 2. `lairs.py` and `build-set.patch`, then `build.py -- --set lairs`. Put `kit.json` back in its old order, as after the wayside set.
 3. Sync, *Check the caverns*, `lairs-unity.patch`.
 4. Build **Frostpeak and Mirage** again: a mouth gets its way down when its land is built.
