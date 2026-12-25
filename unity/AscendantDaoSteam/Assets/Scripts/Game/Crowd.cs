@@ -75,6 +75,18 @@ namespace AscendantDao.Game
             return best;
         }
 
+        /// <summary>Whoever stands behind a counter within reach, or -1: they are never the nearest while somebody is buying (Folk.cs).</summary>
+        public int Keeping(Vector3 at, float within)
+        {
+            int best = -1; float most = within * within;
+            foreach (var l in live)
+            {
+                if (people[l.id].act != Act.Keep || Moving(l.id)) continue;
+                var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < most) { most = d.sqrMagnitude; best = l.id; }
+            }
+            return best;
+        }
+
         /// <summary>Those to be seen inside their own house just now (Household.cs): they go out to work only when they have walked to its door.</summary>
         [NonSerialized] public readonly HashSet<int> kept = new HashSet<int>();
         /// <summary>It is time for somebody at home to set out.</summary>

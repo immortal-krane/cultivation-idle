@@ -296,12 +296,21 @@ namespace AscendantDao.Game
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
+            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
+            // At a counter there is nearly always a buyer who stands nearer than the seller: the one they face is the one they mean.
+            if (i >= 0 && crowd.people[i].act != Crowd.Act.Keep)
+            {
+                float met = Ahead(crowd.Where(i), you); int seller = crowd.Keeping(you, 2.2f);
+                if (seller >= 0 && Ahead(crowd.Where(seller), you) > Mathf.Max(0.7f, met)) i = seller; else if (look != null && Ahead(body.position, you) > Mathf.Max(0.7f, met)) i = -1;
+            }
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
             if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.people[i].act == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
-            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
             if (look == null) return null;
             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body }; return Quiet(keep) ? null : keep;
         }
+
+        /// <summary>How straight ahead of them a place lies: 1 before them, 0 at their side, -1 behind.</summary>
+        float Ahead(Vector3 at, Vector3 you) { var d = at - you; d.y = 0f; var f = walker.transform.forward; f.y = 0f; return Vector3.Dot(d.normalized, f.normalized); }
 
         static void Nearer(Person p, Vector3 you, ref Person who, ref float best)
         {
