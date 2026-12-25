@@ -202,7 +202,8 @@ describe('the travelling merchants in the Steam world', () => {
     const before = state();
     const sees = spiritualSense(before) >= lookSenseNeeded(before);
     const cut = CUTS.find((c) => c.id === table[0].cut)!;
-    expect(press(page, 'cut:').under).toBe(sees ? `Inside: ${cut.seen}.` : 'You cannot tell what is inside.');
+    expect(press(page, 'cut:').under).toMatch(/^(.+) Bought and cut for [\d,]+ spirit stones?\.$/);
+    expect(press(page, 'cut:').under.split(' Bought')[0]).toBe(sees ? `Inside: ${cut.seen}.` : 'You cannot tell what is inside.');
     const done = answer(press(page, 'cut:').id);
     expect(done.toast).toContain(cut.found);
     const after = state().spiritStones;

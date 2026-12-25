@@ -9,6 +9,8 @@ import type { Goods } from '../../data/steamWorks';
 import { fairOrder } from '../../engine/systems/orders';
 import { fairGain, type Gain } from '../../engine/systems/knownGain';
 import { SHELVES } from '../books';
+import { HANDS, mindOf, tried } from './board/run';
+import { parse, RED } from './board/rules';
 import type { Ask, Spot } from '../spots/types';
 import type { Task } from '../tasks/types';
 import type { Defs, More, MoreWork } from './types';
@@ -40,6 +42,7 @@ export function workFault(w: MoreWork, spot: Spot, x: With): string {
     case 'judge': return has(defs.eyes, w.eye, 'eye');
     case 'borrow': return has(defs.lenders, w.lender, 'lender');
     case 'contest': return has(defs.contests, w.contest, 'contest');
+    case 'board': return has(defs.boards, w.board, 'board') || (w.who && !defs.boards.find((d) => d.id === w.board)!.players.some((p) => p.id === w.who) ? `nobody at that board is called "${w.who}"` : '');
     case 'ride': return has(defs.rides, w.line, 'ride');
     case 'rooms': return has(defs.inns, w.inn, 'inn');
     case 'pool': return has(defs.pools, w.pool, 'pool');
@@ -121,6 +124,30 @@ export function moreFaults(m: More, spot: Spot, x: With): void {
     if ('skill' in d.by && !Object.hasOwn(SKILLS, d.by.skill) || 'craft' in d.by && !Object.hasOwn(CRAFTS, d.by.craft) || 'course' in d.by && !x.task(d.by.course)?.course || 'ladder' in d.by && !x.defs.ladders.some((l) => 'ladder' in d.by && l.id === d.by.ladder) || 'eye' in d.by && !x.defs.eyes.some((l) => 'eye' in d.by && l.id === d.by.eye)) x.bad(w, `is measured by something that is none: ${JSON.stringify(d.by)}`);
     d.turns.forEach((t, i) => { const v = `${w} turns[${i}]`; long(v, t.says, SAID); count(v, t.options.length, 2, 5); for (const o of t.options) { long(`${v} ${o.id}`, o.label, LABEL); long(`${v} ${o.id}`, o.says, SAID); if (!(o.by >= -10 && o.by <= 20)) x.bad(v, 'an answer is worth -10 to 20'); } if (new Set(t.options.map((o) => o.by)).size < 2) x.bad(v, 'makes no difference'); });
     for (const r of d.rivals) { long(w, r.name, NAME); long(w, r.says, SAID); if (!(r.strength >= 0 && r.strength <= 110)) x.bad(w, 'a rival is 0 to 110 strong'); }
+  });
+  define('board', m.boards, (d, w) => {
+    long(`${w} name`, d.name, NAME); long(`${w} says`, d.says, PAGE); count(`${w} players`, d.players.length, 2, 7); count(`${w} studies`, d.studies?.length ?? 0, 0, 7);
+    if (new Set([...d.players, ...(d.studies ?? [])].map((p) => p.id)).size !== d.players.length + (d.studies?.length ?? 0)) x.bad(w, 'two of its people or games have one id');
+    d.players.forEach((p, i) => {
+      const v = `${w} ${p.id}`, { depth, miss = 0, ...likes } = mindOf(p);
+      if (!WORD.test(p.id) || p.id === 'day') x.bad(v, 'an id is one short word that starts small, and not "day"');
+      if (p.person && !spot.people.some((q) => q.id === p.person)) x.bad(v, `nobody here is called "${p.person}"`);
+      long(`${v} name`, p.name, NAME); long(`${v} who`, p.who, SAID); long(`${v} tell`, p.tell, SAID); if (p.shut) long(`${v} shut`, p.shut, SAID);
+      x.asks(v, spot, p.when); if (p.shut && !p.when) x.bad(v, 'is shut to nobody'); if (!i && p.when) x.bad(v, 'the first of them plays with anybody');
+      if (![1, 2, 3, 4, 5].includes(depth) || !(miss >= 0 && miss <= 60) || [likes.attack, likes.guard, likes.greed, likes.keep].some((n) => n !== undefined && !(n >= 0 && n <= 2))) x.bad(v, 'looks 1 to 5 ahead, overlooks 0 to 60 in a hundred, and likes things 0 to 2');
+      if (p.gives && (p.gives.length > 4 || p.gives.some((h) => h === 'even' || !HANDS.includes(h)))) x.bad(v, 'gives what nobody can give');
+      for (const [k, all] of Object.entries(p.says)) { count(`${v} ${k}`, all.length, 1, 6); for (const t of all) long(`${v} ${k}`, t, SAID / 2); }
+      gain(v, p.first);
+    });
+    for (const y of d.studies ?? []) {
+      const v = `${w} ${y.id}`; if (!WORD.test(y.id)) x.bad(v, 'an id is one short word that starts small'); long(`${v} name`, y.name, NAME); for (const t of [y.says, y.done, y.again]) long(v, t, SAID);
+      if (parse(y.at)?.side !== RED || !tried(y, '')?.yours) x.bad(v, 'is no position with red to move');
+    }
+    if (d.day) {
+      long(`${w} day name`, d.day.name, NAME); for (const t of [d.day.says, d.day.won, d.day.placed, d.day.last]) long(`${w} day`, t, SAID); if (!x.events.has(d.day.event)) x.bad(w, `there is no day called "${d.day.event}"`); if (!d.players.some((p) => p.id === d.day!.who)) x.bad(w, 'nobody plays them all'); if (!HANDS.includes(d.day.without)) x.bad(w, 'gives what nobody can give');
+      count(`${w} rivals`, d.day.rivals.length, 2, 7); for (const r of d.day.rivals) { long(w, r.name, NAME); long(w, r.says, SAID); if (!(r.lasts >= 5 && r.lasts <= 120)) x.bad(w, 'a rival lasts 5 to 120 moves'); } gain(w, d.day.first);
+    }
+    count(`${w} names`, d.names.length, 1, 5); d.names.forEach((n, i) => { long(w, n.name, NAME); if (!(n.beaten >= 1 && n.beaten <= d.players.length) || (i && n.beaten <= d.names[i - 1].beaten)) x.bad(w, 'its names go upwards, by how many are beaten'); });
   });
   define('ride', m.rides, (d, w) => {
     long(`${w} name`, d.name, NAME); long(`${w} says`, d.says, PAGE); count(`${w} stops`, d.stops.length, 1, 6); count(`${w} talk`, d.talk.length, 2, 20); for (const t of d.talk) long(w, t, SAID / 2 + 90);

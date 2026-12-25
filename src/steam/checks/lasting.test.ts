@@ -17,7 +17,7 @@ import { all, landOf, lastChoice } from '../spots/run';
 import type { Ask, Changed, Spot } from '../spots/types';
 import { TASK_BY_ID } from '../tasks/list';
 import { answer, later, open, reopen, setClock, speak, state } from '../tasks/playing';
-import { whyNot } from '../tasks/run';
+import { isDone, whyNot } from '../tasks/run';
 import type { Task } from '../tasks/types';
 import { addDefs } from '../works/defs';
 import { Reach } from './reach';
@@ -67,6 +67,31 @@ describe('a house and a boat of one’s own', () => {
     expect([g.takeHouse(), g.takeBoat()]).toEqual([false, false]);
     endLife(g, 'oldAge');
     expect(own(rebirthState(g.state)!)).toEqual([true, true]);
+  });
+});
+
+describe('Shipwright Gong', () => {
+  const gong = tasks.find((t) => t.id === 'thousandIsles:keelrest.boat')!, id = `${gong.id}@12`;
+  const build = (had: Partial<GameState['kept']['boat']>, last = 'broad') => {
+    put(...gong.when!.done!.map((d) => taskBy.get(d)!), gong);
+    open('thousandIsles', gong.when!.done, 5, (s) => { Object.assign(s.kept.boat, had); });
+    answer(id, 'begin');
+    let said = '';
+    for (let i = 0; i < 9 && !isDone(state(), gong); i++) said = answer(id, speak(id).buttons.filter((b) => b.id.startsWith('choose:')).sort((a, b) => Number(b.id.includes(last)) - Number(a.id.includes(last)))[0].id).page?.text.join('\n') ?? '';
+    expect(isDone(state(), gong)).toBe(true);
+    return said;
+  };
+  it('gives a boat to whoever has none', () => {
+    expect(build({})).not.toContain(gong.better!.end);
+    expect(state().kept.boat).toMatchObject({ own: true, sail: false, tank: false, lantern: false });
+  });
+  it.each([[{}, 'lantern'], [{ lantern: true }, 'sail'], [{ lantern: true, sail: true }, 'tank'], [{ lantern: true, sail: true, tank: true }, '']] as const)('makes the one that they have better, %j', (has, now) => {
+    const said = build({ own: true, ...has });
+    expect(said).toContain(gong.better!.end);
+    expect(said.length).toBeLessThanOrEqual(699);
+    for (const [k, words] of gong.better!.fits) expect(said.includes(words)).toBe(k === now);
+    reopen(state());
+    expect(state().kept.boat).toMatchObject({ own: true, ...has, ...(now && { [now]: true }) });
   });
 });
 
@@ -162,6 +187,10 @@ describe('what a place looks like after what was done there', () => {
     const parted = (spot: Spot, a: Laid, b: Laid): boolean => {
       const parts = (x: Laid) => x.id.split('+'), whens = (x: Laid): Ask[] => parts(x).filter((p) => !p.startsWith('not:')).flatMap((p) => spot.changed?.find((c) => c.id === p)?.when ?? []);
       if (parts(a).some((p) => parts(b).includes(p.startsWith('not:') ? p.slice(4) : `not:${p}`))) return true;
+      const upTo = (ids: string[]): string[] => ids.flatMap((d) => [d, ...upTo(taskBy.get(d)?.when?.done ?? [])]), deeds = (all: Ask[]) => all.flatMap((x) => ('did' in x ? [x.did] : []));
+      // Gone once X has come, and the other comes only after X.
+      const over = (x: Laid, y: Laid) => parts(x).some((p) => p.startsWith('not:') && deeds(spot.changed?.find((c) => c.id === p.slice(4))?.when ?? []).some((d) => upTo(deeds(whens(y))).includes(d)));
+      if (over(a, b) || over(b, a)) return true;
       return whens(a).some((x) => whens(b).some((y) => ('chose' in x && 'chose' in y && x.chose === y.chose && x.as !== y.as) || ('season' in x && 'season' in y && x.season !== y.season)));
     };
     const wrong: string[] = [];

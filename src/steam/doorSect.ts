@@ -272,7 +272,7 @@ function shelfPage(g: Game, door: SectDoor, kind: string, n: number): Page {
   const at = Math.min(Math.max(0, n), last);
   const row = (e: ShopEntry): Button => {
     const rank = shopRank(s, 'treasury', e);
-    return button(`goods:${kind}:${at}:${e.itemId}`, `${itemName(e.itemId)}${(e.qty ?? 1) > 1 ? ` ×${e.qty}` : ''}, ${s.sect.rank < rank ? `opens to ${SECT_RANKS[rank].name}` : `${amount(shopCost('treasury', e))} contribution`}`);
+    return button(`goods:${kind}:${at}:${e.itemId}`, `${itemName(e.itemId)}${(e.qty ?? 1) > 1 ? ` ×${e.qty}` : ''}`, s.sect.rank < rank ? `Opens to ${SECT_RANKS[rank].name}.` : `${amount(shopCost('treasury', e))} contribution.`);
   };
   return {
     title: 'The treasury', sub: kind === ALL ? door.sect.name : kind, text: [], notes: [contribution(s)],

@@ -88,6 +88,14 @@ export function takeBoat(g: GameContext): boolean {
   g.log('The boat is yours.', 'success');
   return true;
 }
+/** Whoever builds boats makes theirs better: one of its three changes, for nothing, when it has not got it. */
+export function betterBoat(g: GameContext, change: BoatChange): boolean {
+  const { boat } = g.state.kept;
+  if (!boat.own || boat[change]) return false;
+  boat[change] = true;
+  g.invalidate();
+  return true;
+}
 const FITTING: Record<BoatChange, string> = { sail: 'boat_sail', tank: 'boat_tank', lantern: 'boat_lantern' };
 export function fitWhy(s: GameState, change: BoatChange): string | null {
   if (!Object.hasOwn(FITTING, change)) return 'There is nothing to fit.';

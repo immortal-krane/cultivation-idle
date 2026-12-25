@@ -272,7 +272,7 @@ function counter(g: Game, a: At, inner: string | null): Came {
     toast,
     page: {
       title: 'On the counter', sub: '', text: [], notes: purse(s),
-      buttons: goods.map((id) => { const p = price.get(id); return button(`good:${id}`, p === undefined ? itemName(id) : `${itemName(id)}, ${stones(p)}`, p === undefined ? 'None to be had in this land now.' : '', p !== undefined); }),
+      buttons: goods.map((id) => { const p = price.get(id); return button(`good:${id}`, itemName(id), p === undefined ? 'None to be had in this land now.' : stones(p), p !== undefined); }),
     },
   });
   const one = (id: string, toast = ''): Came => {

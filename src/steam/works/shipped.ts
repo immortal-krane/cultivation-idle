@@ -17,5 +17,6 @@ export const SHIPPED_DEFS: Defs = {
   "inns": [],
   "pools": [],
   "supplies": [],
-  "roams": []
+  "roams": [],
+  "boards": []
 };

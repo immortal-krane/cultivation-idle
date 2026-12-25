@@ -406,6 +406,8 @@ namespace AscendantDao.Game
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
             if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
+            // A game of chess has a table of its own (BoardTable); the page that comes after it is shown here again.
+            if (more && p["board"] != null && BoardTable.Open(keeper, t.kind, t.id, v, x => Show(x, t))) return;
             if (more) Open(p, t, toast, held); else ask = 0f;
             if (taken) { Crossing.Go(keeper, S(goes, "to"), S(goes, "by"), toast); return; }
             string bench = S(v, "bench"); if (bench.Length == 0 || more) return; Vector3 at = t.at, stand = t.at; float yaw = t.yaw;

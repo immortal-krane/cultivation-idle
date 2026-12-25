@@ -244,7 +244,7 @@ import type { BoatChange } from './systems/kept';
 import { leaveThere, moveHive, takeLeft, type LeaveOpts } from './systems/leftThere';
 import { deliver, type Order } from './systems/orders';
 import { beginCraft, gatherRaw, makePiece } from './systems/steamCraft';
-import { drinkCup, eatAtHome, fillCup, fitBoat, putInChest, sleepAt, takeBoat, takeFromChest, takeHouse, type BedAt } from './systems/steamHome';
+import { betterBoat, drinkCup, eatAtHome, fillCup, fitBoat, putInChest, sleepAt, takeBoat, takeFromChest, takeHouse, type BedAt } from './systems/steamHome';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
@@ -3699,6 +3699,9 @@ export class Game implements GameContext {
   }
   takeBoat(): boolean {
     return this.remembered(takeBoat(this));
+  }
+  betterBoat(change: BoatChange): boolean {
+    return this.remembered(betterBoat(this, change));
   }
   fitBoat(change: BoatChange): boolean {
     return this.remembered(fitBoat(this, change));

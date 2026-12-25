@@ -149,11 +149,12 @@ function finish(g: Game, t: Task, stepTaken = false): Told {
     // Only from a step taken now, or as work that can be done again: a finished thing pays nobody twice.
     const paid = t.pay && (first || t.again) && g.payForWork(t.id, t.pay) ? `You are given ${payWords(t.pay)}.` : '';
     const carried = t.order ? g.deliver(orderOf(t)) : 0;
+    const had = t.owns === 'boat' && s.kept.boat.own ? t.better : undefined, put = had?.fits.find(([k]) => g.betterBoat(k));
     if (t.owns) { if (t.owns === 'house') g.takeHouse(); else g.takeBoat(); }
     const gain = gainOf(s, t);
     const gained = gain ? g.gainAt(t.id, gain) : [];
     const kept = first ? keepOf(s, t) : '';
-    return { words: [endOf(s, t, first) ?? (paid || carried || kept || gained.length ? '' : DONE), paid, carried ? `You are paid ${payWords({ stones: carried })}.` : '', ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
+    return { words: [had ? [had.end, put?.[1]].filter(Boolean).join('\n') : endOf(s, t, first) ?? (paid || carried || kept || gained.length ? '' : DONE), paid, carried ? `You are paid ${payWords({ stones: carried })}.` : '', ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
   }
   const next = t.parts[part + 1];
   g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
@@ -302,6 +303,7 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.sectRank !== undefined && !SECT_RANKS[t.when.sectRank], 'waits for a rank that no sect has');
   say(t.when?.craft && !(Object.hasOwn(CRAFTS, t.when.craft.is) && t.when.craft.rank >= 1 && t.when.craft.rank <= 4), 'waits for a craft or a rank that is none');
   say(t.owns && t.again, 'gives a house or a boat more than once');
+  say(t.better && t.owns !== 'boat', 'makes a boat better and gives none');
   if (t.course) {
     const [p] = t.parts, { by, tiers, hand } = t.course;
     say(hand !== undefined && by !== 'marks', 'is a course by hand, and only one by marks can be that');

@@ -398,8 +398,11 @@ describe('the doors of the Steam world', () => {
       for (const look of ['stallholder', 'teaMaster', 'host', 'guard']) {
         const id = `${town.regionId}|${look}|0`;
         const page = speak('towns', id).page;
-        if (page) check(walk('towns', id, page));
-        else expect(town.venues).not.toContain(look === 'teaMaster' ? 'teahouse' : look === 'host' ? 'restaurant' : 'market');
+        const pages = page ? walk('towns', id, page) : [];
+        if (page) check(pages);
+        // The name of a thing is the whole of its button, and what it costs stands under it: 42 letters fit.
+        if (page) expect(pages.flatMap((p) => p.buttons.filter((b) => b.label.length > 42).map((b) => `${p.title}: ${b.label}`))).toEqual([]);
+        if (!page) expect(town.venues).not.toContain(look === 'teaMaster' ? 'teahouse' : look === 'host' ? 'restaurant' : 'market');
       }
     }
   }, 60_000);

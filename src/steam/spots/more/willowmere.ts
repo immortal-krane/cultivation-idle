@@ -357,6 +357,7 @@ export const MORE: More[] = [
         text: [
           { says: ['Ropes, pitch, a boat upside down with somebody’s legs under it. A board says who takes which boat out tomorrow. There is a notch in the last post for every boat that did not come back. There are four, and one of them has been filled in again with pitch, very carefully. He had only been to see his brother.'] },
           { when: [{ owns: 'boat' }], says: ['Your boat has a line on the board now, at the bottom. Under “where” somebody has written a question mark for you every morning. They would like to know. It is not that they are worried. It is in case they have to come and fetch you.'] },
+          { when: [did(`${HERON}.hull`), did('thousandIsles:keelrest.boat')], says: ['Your boat has a line on the board, at the bottom, with a question mark beside it every morning. Above it somebody has written: “One pair of hands, one boat.” Whoever comes home with a second ties her up here, and she goes out with whoever’s own is lying upside down that day.'] },
         ],
       },
       {

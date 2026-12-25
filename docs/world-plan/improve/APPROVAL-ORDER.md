@@ -22,8 +22,8 @@ makes it better. Counted on 24 December 2026; it moves a little as the lands are
 | 13 | Kunlun | 41 | 16 | topics (18), deeds (13) | Southern Wilds, Venom Jungle, Ghostlight Fens | 52 |
 | 14 | Ghostlight Fens | 30 | 12 | topics (13), deeds (10) | Venom Jungle, Southern Wilds | 67 |
 | 15 | Southern Wilds | 22 | 14 | deeds (9), topics (7) | Venom Jungle | 87 |
-| 16 | Venom Jungle | 1 | 21 | one fault, below | none | 63 |
-| 17 | The houses of the towns | 1 | 0 | the same fault | none | 63 |
+| 16 | Venom Jungle | 0 | 22 | nothing | none | 63 |
+| 17 | The houses of the towns | 0 | 0 | nothing | none | 63 |
 
 "Alone": how many wait when that land has its yes and no other has. Each land is counted with both layers, its days and its hearsay. The
 counts hold the eight pieces of the Tipsy Heron that wait in sight today, until something frees them.
@@ -31,7 +31,6 @@ counts hold the eight pieces of the Tipsy Heron that wait in sight today, until 
 - The Tipsy Heron ships as it was read, word for word, so nothing in it is held back. Eight pieces of it can be seen and not done: the leaf
   (it wants the notes of The Roofs Below), what Qiu says after it, and the six places on the shelf in the cellar (they want wax, a wine jar,
   honey and resin). Azure Foothills frees six of them and Willowmere the other two.
-- The last one waits for nothing that has been written: the fourth thing that the tile maker of Kilnrow makes (FAULTS.md).
 - One kind of house alone holds back one to eight pieces.
 
 ## What has to be read before a yes

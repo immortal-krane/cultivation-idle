@@ -193,8 +193,8 @@ function ownPage(g: Game, sect: SectDef, n: number): Page {
   const { at, shown, more } = part(teachings(s, sect), n, (page) => `pavilion:own:${page}`);
   const row = (e: ShopEntry): Button => {
     const own = Math.floor(itemCount(s, e.itemId));
-    const under = [...(alreadyKnows(s, e.itemId) ? ['Learned'] : []), ...(own ? [`You hold ${amount(own)}`] : [])].join('. ');
-    return button(`pavilion:book:${at}:${e.itemId}`, `${itemName(e.itemId)}, ${s.sect.rank < e.rank ? `opens to ${SECT_RANKS[e.rank].name}` : `${amount(shopCost('library', e))} contribution`}`, under);
+    const under = [s.sect.rank < e.rank ? `Opens to ${SECT_RANKS[e.rank].name}` : `${amount(shopCost('library', e))} contribution`, ...(alreadyKnows(s, e.itemId) ? ['Learned'] : []), ...(own ? [`You hold ${amount(own)}`] : [])].join('. ');
+    return button(`pavilion:book:${at}:${e.itemId}`, itemName(e.itemId), `${under}.`);
   };
   return { title: 'The sect’s own teachings', sub: sect.name, text: [], notes: [contribution(s)], buttons: [...shown.map(row), ...more, button('pavilion', 'Back')] };
 }

@@ -162,3 +162,47 @@ export const SUPPLY_AT = [1, 4, 10];
 
 // ---- 17. A place that moves (living/roam.ts).
 export interface RoamDef { id: string; place: string; name: string; /** Days at each stop. */ days: number; stops: { id: string; /** In words, for whoever asks where it is. */ near: string; says: string }[] }
+
+// ---- 18. A board of the general's chess (steam/works/board/): the whole game, played out against people of the place.
+/** What one of the two plays without. */
+export type Handicap = 'even' | 'horse' | 'cannon' | 'wagon' | 'horses';
+/** What somebody says at the board, one of the lines at a time. `open` the game begins, `take` they take something, `lose` something of theirs is taken, `check` they give check, `checked` they are in it, `slip` you have made a mistake that they have seen, `wins` and `loses` are theirs, `refuse` no draw, `back` you come back to a game left standing. */
+export type BoardWord = 'open' | 'take' | 'lose' | 'check' | 'checked' | 'slip' | 'wins' | 'loses' | 'drawn' | 'refuse' | 'back';
+export interface BoardPlayer<A> {
+  id: string; name: string; who: string;
+  /** The person of the place that they are: their regard grows with good games, and nobody plays who is not there. */
+  person?: string;
+  hours?: Hours;
+  /** How many moves ahead they look, 1 to 5; how often in a hundred they overlook something; and what they are like, 0 to 2 each (works/board/think.ts). */
+  sees: 1 | 2 | 3 | 4 | 5; misses: number;
+  attack?: number; guard?: number; greed?: number; keep?: number;
+  /** What they offer to play without. An even game is always to be had. */
+  gives?: Handicap[];
+  /** They do not come before this, and `shut` is what is told of them until then; without it nothing is. */
+  when?: A[]; shut?: string;
+  /** How they sit there: something to see of the way they play. */
+  tell: string;
+  says: Record<BoardWord, string[]>;
+  /** Once ever, the first time they are beaten. */
+  first?: Gain;
+}
+/** A game that somebody left standing: red, below, is yours and to move. `at` as works/board/rules.ts writes it. `mate`: won in so many moves; `hold`: still standing after so many. */
+export interface BoardStudy { id: string; name: string; at: string; says: string; goal: { mate: 1 | 2 | 3 } | { hold: 2 | 3 | 4 }; done: string; again: string }
+/** One of them against everybody on one day: how many moves one lasts is one's place among the others. */
+export interface BoardDay { event: string; who: string; without: Handicap; name: string; says: string; rivals: { name: string; lasts: number; says: string }[]; first?: Gain; won: string; placed: string; last: string }
+export interface BoardDef<A> {
+  id: string; place: string; name: string; says: string;
+  /** The weakest first. */
+  players: BoardPlayer<A>[];
+  studies?: BoardStudy[];
+  day?: BoardDay;
+  /** What they are called there, by how many of the players they have beaten. */
+  names: { beaten: number; name: string }[];
+}
+/** New games on one board on a day of the walk. */
+export const BOARDS_A_DAY = 5;
+/** Moves of one's own that make a game a good one, won or lost, and the most that all good games are worth to somebody's regard. */
+export const GOOD_GAME = 20;
+export const BOARD_REGARD = 6;
+/** So long, both sides counted, and it is called a draw. */
+export const BOARD_LONGEST = 400;

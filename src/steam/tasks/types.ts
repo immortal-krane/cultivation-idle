@@ -109,6 +109,8 @@ export interface Task {
   course?: CourseDef;
   /** The end of it makes this theirs, for good. */
   owns?: 'house' | 'boat';
+  /** For whoever has a boat already: nobody gets a second one. `end` in place of the usual end, and the first of `fits` that theirs has not got is put on it, with its words. */
+  better?: { end: string; fits: [change: 'sail' | 'tank' | 'lantern', says: string][] };
   /** What it teaches or leaves in their hands, each time it is finished. The engine holds how often each may be had. */
   gives?: Gain;
   /** The same, but by the answer to its last choice: { now: {…}, noon: {…} }. Not together with `gives`. */

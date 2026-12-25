@@ -168,8 +168,8 @@ function shelfPage(g: Game, side: Side, kind: string, n: number): Page {
   const few = goodsOf(s, side, ALL).length <= LONG;
   const row = (id: string): Button => {
     const own = Math.floor(itemCount(s, id));
-    if (side === 'buy') return button(`goods:${kind}:${n}:${id}`, `${itemName(id)}, ${stones(price.get(id)!)}${own ? ` (you hold ${amount(own)})` : ''}`);
-    return button(`mine:${kind}:${n}:${id}`, `${itemName(id)} ×${amount(own)}, ${stones(sellValue(s, id))} each`);
+    if (side === 'buy') return button(`goods:${kind}:${n}:${id}`, itemName(id), `${stones(price.get(id)!)}${own ? `, and you hold ${amount(own)}` : ''}`);
+    return button(`mine:${kind}:${n}:${id}`, itemName(id), `You hold ${amount(own)}, ${stones(sellValue(s, id))} each`);
   };
   return {
     title: side === 'buy' ? 'On the shelves' : 'What you carry', sub: kind === ALL ? '' : kind, text: all.length ? [] : ['Nothing of that kind is left.'], notes: [purse(s)],

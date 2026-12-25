@@ -86,6 +86,33 @@ On foot, with their marks laid apart: azureFoothillsSect `TRIAL.posts`; blackwin
 `nineGaps.line`, `stairThatGoesDown.bad`; cloudpiercerTowns `SADDLE.stair`, `SILVER.seam`; fallenBattlefield `S.dark`, `D.follow`; frostpeak `nineHundredthStep.climb`, `blueThroat.deep`;
 ghostlightFens `DARK.far`, `CRANE.near`, `WICK.wind`; soulValley `ninefoldArrayField.rows`; venomJungle `RUST.tops`, `EAR.nine`, `STILL.edge`.
 
+## The board
+
+A game of Chinese chess is a work (`board`, src/steam/works/board/). Its rules are `rules.ts`, whoever sits across is `think.ts`, what is kept and given is `run.ts`, the pages are `pages.ts`. Any page of it that shows a game has one thing more than other pages, `board`:
+
+```
+{ who, you: 'red'|'black', turn: 'you'|'them'|'', at, legal: ['b2e2', …], press, think, last: 'h9g7', check, over: ''|'won'|'lost'|'drawn', moves, took }
+```
+
+- `at` is ninety letters, nine to a rank, from red's own side and red's left: `K A B N R C P` general, guard, elephant, horse, wagon, cannon, soldier; capitals red, small letters black, a full stop nothing.
+- **A move** is the id `press` + the move, sent like a button of the page. Both `press` and `think` come with their `work:<n>>` in front, as buttons do. Only what is in `legal` is taken; anything else, and the same press twice, gives the page as it is.
+- **While `think` is not empty** the other is thinking: press `think` again about every 0.3 seconds until it is empty. Each press looks at some 6000 positions and stops, at most eleven times for a move. Nothing is lost if the client leaves off: the same thought comes out again.
+- `text` is empty when nobody says anything. What was said last stays until the player moves again.
+- An answer without `board` belongs to an ordinary page: the table is cleared, and that page shows.
+- Leaving at any moment is right. Every move is in the save as it is made (`kept.world.boards`, a short string).
+
+The client's part is `Core/BoardView.cs` (what is under the cursor and in the hand; tested by `Core.Tests/BoardTests.cs`), `Core/BoardSigns.cs` (the signs as strokes), `Game/BoardInk.cs` (the drawing) and `Game/BoardTable.cs` (the keys, the sheet beside it, the asking). Nothing calls it yet. In `Folk.Show`, directly before `if (more) Open(p, t, toast, held); else ask = 0f;`:
+
+```csharp
+if (more && p["board"] != null && BoardTable.Open(keeper, t.kind, t.id, v, x => Show(x, t))) return;
+```
+
+In `Core.Tests/Program.cs`, beside the others: `BoardTests.Run(Check);`
+
+Every `answer` asks for the save to be written, a thought as well. It need not: in `answer` of src/steam/engine.ts, `wantsSave = true;` could be `if (!/>(think|wait):/.test(pressed)) wantsSave = true;`. The answer to a move is then written with the next one, and comes out the same if it is lost.
+
+To try in Unity: the Cool Cellar, the chess board. Is the board as large as it can be, at 100 and at 160 for the size of the text? Can red and black be told apart in a grey picture? Does one see at once where a piece may go, what moved last, and that the general is in check? Keys, controller and mouse, each for a whole game. Leave in the middle, close the game, come back. Is the wait for the quiet gentleman bearable on the slowest PC?
+
 ## What the layout may have
 
 All of these are optional and go in a place's `run` (`shared/world/spots/<land>.json`). Places are `[east, north]` on the land, facings as everywhere else.

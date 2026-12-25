@@ -68,7 +68,10 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     ] },
   },
   {
-    id: `${KEEL}.boat`, title: 'A small one of your own', land: L, sub: 'Shipwright Gong', owns: 'boat', keep: { plain: 'a half model of your boat, in pine', broad: 'a half model of your boat, in pine', quick: 'a half model of your boat, in pine' }, use: { is: 'shelf', line: 'Half a boat the length of your hand, flat on one side, so that it can hang on a wall. He made it before the real one, with his eyes shut, to see whether he had understood you.' }, when: { realm: 3, done: [`${KEEL}.hull`] },
+    id: `${KEEL}.boat`, title: 'A small one of your own', land: L, sub: 'Shipwright Gong', owns: 'boat', keep: { plain: 'a half model of your boat, in pine', broad: 'a half model of your boat, in pine', quick: 'a half model of your boat, in pine' }, use: { is: 'shelf', line: 'Half a boat the length of your hand, flat on one side, so that it can hang on a wall. He made it with his eyes shut, to see whether he had understood you.' }, better: {
+      end: '“You have one already,” says Shipwright Gong, in the doorway. He goes down to the landing and walks round her, and knocks, and says nothing against whoever built her. What was to be your new boat goes into the old one, and under the stern he cuts his mark.',
+      fits: [['lantern', 'There is a lantern at her bow now. That is so that he can see you coming, he says.'], ['sail', 'She has a small sail now. It is cut a little too large. “She will grow into it,” he says.'], ['tank', 'There is a tank amidships now, for fish. He has tried it himself, with one leg.']],
+    }, when: { realm: 3, done: [`${KEEL}.hull`] },
     asks: ['“I do not ask people what boat they want,” says Shipwright Gong. “They tell me about their neighbour’s. I ask three other things.” He is planing something. He seems to listen better so.'],
     parts: [
       { is: 'choose', says: '“You are half way over, and it starts to blow. Do you go on, or home?”', options: [{ id: 'on', label: 'On', says: 'He takes off a long curl of wood. “High bow, then,” he says.' }, { id: 'home', label: 'Home', says: 'He nods. “So she has to turn quickly.”' }, { id: 'wait', label: 'Neither. One waits', says: 'He stops planing. “Not many say that,” he says. “She will need a flat bottom, to sit in.”' }] },

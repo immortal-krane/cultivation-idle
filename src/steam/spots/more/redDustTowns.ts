@@ -280,7 +280,7 @@ export const MORE: More[] = [
       },
     },
     newPeople: [{
-      id: 'pot', by: 'seconds', name: 'Potter Shan', who: 'She makes the things that are not bricks. In Kilnrow that is a scandal.', look: 'youthFemale', hours: [7, 21], works: [{ is: 'craft', craft: 'clay', says: '“Come in, and shut the door. If he sees you, he will want to give you a brick.”' }, { is: 'leave', kind: 'kiln', as: 'corner', label: 'The warm corner behind the big kiln' }, { is: 'order', maker: `${KILN}.tiles`, label: 'Have her make something' }],
+      id: 'pot', by: 'seconds', name: 'Potter Shan', who: 'She makes the things that are not bricks. In Kilnrow that is a scandal.', look: 'youthFemale', hours: [7, 21], works: [{ is: 'craft', craft: 'clay', says: '“Come in, and shut the door. If he sees you, he will want to give you a brick.”' }, { is: 'leave', kind: 'kiln', as: 'corner', label: 'The warm corner behind the big kiln' }, { is: 'order', maker: `${KILN}.tiles`, label: 'Have her make something' }, { is: 'gift', likes: ['copper_ore', 'spirit_rice'], says: 'She turns it over, and holds it to the light, and has already forgotten you. Then she remembers. “I shall see what the fire makes of it,” says Potter Shan. Whatever one gives her, it goes into the kiln or into her, and she is not always sure which she had meant.' }],
       lines: [
         { says: 'He has given me the corner behind the third kiln. He says that it is only waste heat. He has got me four sacks of the good clay, and says that they fell off a cart.' },
         { says: 'He was in here last night, with the lamp. In the morning there was one of my cups standing by his kiln, with tea in it. I have not said anything. I have put out a saucer.', when: [{ met: 'pot', days: 3 }] },

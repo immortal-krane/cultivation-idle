@@ -2,7 +2,7 @@
 // it without touching a word the owner has read. `More` is one place's share; a land's file is spots/more/<land>.ts.
 // The shapes with rules behind them are data/steamWorks.ts, and each kind of work is one file here with its handler (registry.ts).
 import type {
-  BeastDef, ContestDef, EyeDef, GroundDef, InnDef, LadderDef, LenderDef, LibraryDef, MakerDef, PoolDef, RideDef, RoamDef, SupplyDef, TopicDef, WritingDef,
+  BeastDef, BoardDef, ContestDef, EyeDef, GroundDef, InnDef, LadderDef, LenderDef, LibraryDef, MakerDef, PoolDef, RideDef, RoamDef, SupplyDef, TopicDef, WritingDef,
 } from '../../data/steamWorks';
 import type { SkillId } from '../../data/types';
 import type { Ask, Changed, Line, Service, SpotPerson, SpotThing, Work } from '../spots/types';
@@ -26,6 +26,8 @@ export type MoreWork =
   | { is: 'judge'; eye: string }
   | { is: 'borrow'; lender: string }
   | { is: 'contest'; contest: string }
+  /** A game of chess, played out on a board (board/). `who`: only with this one of its people, for their own page. */
+  | { is: 'board'; board: string; who?: string }
   /** Being taken somewhere. */
   | { is: 'ride'; line: string }
   /** Rooms to let, and the guest book. */
@@ -68,8 +70,9 @@ export interface More {
   pools?: PoolDef<Ask>[];
   supplies?: SupplyDef[];
   roams?: RoamDef[];
+  boards?: BoardDef<Ask>[];
 }
 /** The lists of definitions a More can hold, by the names they are kept under. */
-export const DEF_LISTS = ['ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams'] as const;
+export const DEF_LISTS = ['ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams', 'boards'] as const;
 export type DefList = (typeof DEF_LISTS)[number];
 export type Defs = { [K in DefList]: NonNullable<More[K]> };

@@ -530,7 +530,9 @@ export function answer(kind: string, id: string, pressed: string): string {
   if (pressed === OUT) return JSON.stringify(came({}));
   return safe('answer', () => lost(button('home', 'Go back to the beginning')), () => {
     const told = folkPress(need(), kind, id, pressed);
-    wantsSave = true;
+    // A thought at the board that is not finished changes nothing worth a save: the same one comes out again.
+    const thinks = (told as { page?: { board?: { think?: string } } }).page?.board?.think;
+    if (!thinks || !pressed.includes('>think:')) wantsSave = true;
     return JSON.stringify(told);
   });
 }

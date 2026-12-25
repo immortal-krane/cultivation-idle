@@ -165,7 +165,7 @@ function stonesPage(s: GameState): Page {
       ...table.map((st) => {
         const why = cutBlocker(s, st);
         const seen = lookInside(s, st);
-        return button(`cut:${st.id}`, `Buy and cut: ${st.name}, ${stones(st.price)}`, [seen ? `Inside: ${seen}.` : 'You cannot tell what is inside.', why && s.spiritStones < st.price ? 'More than you have.' : why].filter(Boolean).join(' '), !why);
+        return button(`cut:${st.id}`, st.name, [seen ? `Inside: ${seen}.` : 'You cannot tell what is inside.', `Bought and cut for ${stones(st.price)}.`, why && s.spiritStones < st.price ? 'More than you have.' : why].filter(Boolean).join(' '), !why);
       }),
       back,
     ],

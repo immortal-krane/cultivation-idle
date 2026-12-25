@@ -434,7 +434,7 @@ function claimPage(g: Game, kingdom: string): Page {
   return {
     title: 'Take the throne', sub: kingdom, text: [`A crown costs ${price}. Then you face the royal guard in the throne hall. Lose, and the crown is lost with it.`],
     notes: [`Your odds now: about ${pct(throneOdds(g).guard)}.`, `Hold it, and a pretender rises every month or two. Each is to be answered within ${days(PRETENDER_ANSWER_DAYS)}.`, purse(g.state)],
-    buttons: [button('crown', 'Not now'), button('crownMe', `Buy the crown and face the guard, ${price}`)],
+    buttons: [button('crown', 'Not now'), button('crownMe', 'Buy the crown and face the guard', price)],
   };
 }
 
