@@ -232,7 +232,7 @@ index 020bea1..40127dd 100644
                      bool on = Homewards(q, Chase * pace, dt); float left = on ? Flat(q.At, q.home) : 0f, there = 3f + q.room * 0.4f;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
 new file mode 100644
-index 0000000..4c2704c
+index 0000000..a9d08af
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
 @@ -0,0 +1,216 @@
@@ -365,7 +365,7 @@ index 0000000..4c2704c
 +            if (!lane && toYou > rules.foeReach - 0.3f) return false;
 +            Fresh(q);
 +            if (Mathf.Abs(Mathf.DeltaAngle(q.yaw, Yaw(yours - q.At))) > 50f) { Face(q, yours, dt); return true; } // it turns to you first
-+            if (TurnTaken(q)) { Face(q, yours, dt); q.owed += dt; return true; }
++            if (TurnTaken(q)) { Face(q, yours, dt); q.owed = Mathf.Min(q.owed + dt, q.breed.every); return true; } // never owed more than one blow's time: held up long, it does not pay it back in a row of quick ones
 +            q.way = w; q.lane = lane; q.winds = lane || !w.Lane ? w.wind : rules.windup; q.lands = lane || !w.Lane ? w.lands : Lands; // too near for its lane: the old blow
 +            if (FightWays.OneWay) { q.winds = rules.windup; q.lands = Lands; }
 +            q.spent = 0f; q.told = false; q.blows++;

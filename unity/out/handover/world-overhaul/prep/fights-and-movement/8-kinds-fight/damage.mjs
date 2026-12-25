@@ -46,7 +46,7 @@ function fight(kinds, now, secs = SECS) {
         const w = now ? null : wayOf(k.id, q.n), lane = !!w && w.far > 0 && gap >= w.from && gap <= w.far;
         if (lane || gap + BODIES <= FOE - 0.3) {
           if (Math.abs(turn(q.yaw, you(q))) > 50) { face(q, you(q)); continue; }
-          if (!now && !without && !k.king && Q.filter((o) => o !== q && o.mode === 'wind').length >= 2) { face(q, you(q)); q.owed += DT; continue; }
+          if (!now && !without && !k.king && Q.filter((o) => o !== q && o.mode === 'wind').length >= 2) { face(q, you(q)); q.owed = Math.min(q.owed + DT, k.every); continue; }
           q.way = w; q.lane = lane; q.winds = w && (lane || !w.far) ? w.wind : OLD.winds; q.lands = w && (lane || !w.far) ? w.lands : OLD.lands; q.spent = 0; q.n++; q.mode = 'wind'; q.timer = q.winds;
           if (lane) { q.dir = you(q); q.far = Math.hypot(q.x, q.z); q.ran = 0; q.long = q.far + w.past; q.met = false; }
           continue;

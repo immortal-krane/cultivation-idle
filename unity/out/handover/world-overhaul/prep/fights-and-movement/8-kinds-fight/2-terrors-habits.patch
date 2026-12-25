@@ -85,10 +85,10 @@ index 13a1afa..193869f 100644
  }
  
 diff --git a/src/steam/terror.test.ts b/src/steam/terror.test.ts
-index eb6878f..5a8debe 100644
+index eb6878f..e91bde5 100644
 --- a/src/steam/terror.test.ts
 +++ b/src/steam/terror.test.ts
-@@ -165,4 +165,116 @@ describe('a terror fought by hand in its lair', () => {
+@@ -165,4 +165,126 @@ describe('a terror fought by hand in its lair', () => {
      });
      expect(ground('terror_willowmere').refused).toMatch(/^You have not made the journey to Willowmere Plains\. .*go into its lair\.$/);
    });
@@ -149,6 +149,16 @@ index eb6878f..5a8debe 100644
 +    expect(state().player.hp).toBeGreaterThanOrEqual(1);
 +  });
 +
++  it('venom before the first blow is a fight begun: under half their vitality they are not turned away', () => {
++    whole(mighty(TERROR_LAIR));
++    ground(LAIR);
++    goOn(LAIR, 60);
++    const hp = (JSON.parse(steam.view()) as { hunt: { hp: { part: number } } }).hunt.hp;
++    expect(hp.part).toBeLessThan(0.5);
++    expect(ground(LAIR).refused).toBe('');
++    expect(hunt()!.refused).toBe('');
++  });
++
 +  it('stone shell: every 12 s for 4 s a blow does less', () => {
 +    at(SHELL);
 +    const hits = (n: number) => {
@@ -206,7 +216,7 @@ index eb6878f..5a8debe 100644
 +  const calmAll = () => steam.calm('');
  });
 diff --git a/src/steam/terror.ts b/src/steam/terror.ts
-index 99da4f8..423be59 100644
+index 99da4f8..9ddba16 100644
 --- a/src/steam/terror.ts
 +++ b/src/steam/terror.ts
 @@ -6,20 +6,23 @@
@@ -287,7 +297,7 @@ index 99da4f8..423be59 100644
    engaged = false;
    g.invalidate();
    g.emit();
-@@ -183,6 +193,77 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
+@@ -183,6 +193,78 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
    return { got, lines: [`The roads into ${regionName(land_)} are quieter for the rest of this life.`] };
  }
  
@@ -327,6 +337,7 @@ index 99da4f8..423be59 100644
 +    h.healed = healed;
 +    for (h.timer += dt; h.timer >= TIDE_EVERY_SEC; h.timer -= TIDE_EVERY_SEC) if (!undo(g, m) && h.stacks < TIDE_MAX_STACKS) h.stacks++;
 +    if (h.stacks > 0) {
++      engaged = true; // its venom has taken something: that is the fight begun, though no blow has met anyone yet
 +      const p = s.player;
 +      p.hp = Math.max(Math.min(p.hp, 1), p.hp - playerStats(s, g.mods()).maxHp * (TIDE_DRAIN_PCT / 100) * h.stacks * dt);
 +      g.emit();
@@ -365,7 +376,7 @@ index 99da4f8..423be59 100644
  /** The blade meets it. `burst`: the heavy blow, paid in qi. As systems/hunt.ts strikes, and systems/raid.ts for a raider. */
  export function strikeTerror(g: Game, uid: string, monster: string, burst: boolean): Told {
    const why = wrong(g, uid, monster);
-@@ -197,7 +278,7 @@ export function strikeTerror(g: Game, uid: string, monster: string, burst: boole
+@@ -197,7 +279,7 @@ export function strikeTerror(g: Game, uid: string, monster: string, burst: boole
      s.player.qi -= cost;
    }
    const mult = (STRIKE_SEC / Math.max(STRIKE_SEC, stats.attackIntervalSec)) * (burst ? BURST.mult : 1);
@@ -374,7 +385,7 @@ index 99da4f8..423be59 100644
    strikeAt = now + STRIKE_SEC * 1000;
    if (burst) burstAt = now + BURST.cooldownSec * 1000;
    g.invalidate();
-@@ -212,7 +293,30 @@ export function terrorTarget(g: Game, uid: string, monster: string): MonsterDef
+@@ -212,7 +294,30 @@ export function terrorTarget(g: Game, uid: string, monster: string): MonsterDef
  
  /** An art from the belt at it, paid and rolled as by hand at any foe (systems/hunt.ts, castByHand). */
  export function castAtTerror(g: Game, slot: number, monster: string): HandArt | null {
@@ -406,7 +417,7 @@ index 99da4f8..423be59 100644
    g.invalidate();
    g.emit();
    return r;
-@@ -248,7 +352,7 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
+@@ -248,7 +353,7 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
      s.player.hp = 1;
      addStat(s, 'huntDefeats');
      g.log(`${m.name} drives you out of its lair. You come to where you arrived, with nothing left in you.`, 'danger');
@@ -415,7 +426,7 @@ index 99da4f8..423be59 100644
      engaged = false;
    }
    g.invalidate();
-@@ -262,8 +366,8 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
+@@ -262,8 +367,8 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
  
  /** It has gone back into its lair: whole again, and the fight over. Empty: whatever there was. */
  export function calmTerror(uid: string): void {
@@ -471,7 +482,7 @@ index 40127dd..9619de7 100644
          // ------------------------------------------------------------ a moment of it
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
-index 4c2704c..e98df31 100644
+index a9d08af..655d4ff 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HerdWays.cs
 @@ -157,7 +157,7 @@ namespace AscendantDao.Game

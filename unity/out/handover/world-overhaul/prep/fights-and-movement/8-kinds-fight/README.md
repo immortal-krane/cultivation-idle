@@ -202,7 +202,7 @@ The earlier note asked for a second blow for five terrors. They already carry on
 | Check | With the patch | Without it |
 | --- | --- | --- |
 | `node damage.mjs` (seconds) | **ran: PASS** | `--without`: **ran: FAIL** on both lines marked (new) |
-| `npm test -- src/steam/terror.test.ts` | **ran on a scratch copy: 12 of 12** | the new tests on today's engine: **4 fail**, the 8 old ones pass |
+| `npm test -- src/steam/terror.test.ts` | **ran on a scratch copy: 13 of 13** | the new tests on today's engine: **the 5 new fail**, the 8 old ones pass |
 | `-savecheck fights -land azureFoothills -shots`, about 6 min | not run | the same with `-oneway`: every line marked (new) must say FAIL |
 | the same with `-land blackwindMarsh` (snaps) and `-land frostpeak` (birds, spirits) | not run | with `-oneway`, as above |
 | `hunts-check.py`, then `-den`, `-perch`, `-den -feel`. The patch mends `HuntsTour`, which held every blow to one length and one reach | not run | today's results are the yardstick |
