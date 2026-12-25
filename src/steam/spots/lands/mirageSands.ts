@@ -1,5 +1,4 @@
-// The people and things of the new places of the Mirage Sands. What is done there is tasks/lands/mirageSands.ts. DRAFTS: the
-// owner has read none of it yet (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
+// The people and things of the new places of the Mirage Sands. What is done there is tasks/lands/mirageSands.ts. The owner said yes on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
 import type { Spot } from '../types';
 
 const L = 'mirageSands';

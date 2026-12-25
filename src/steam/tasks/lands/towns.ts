@@ -1,4 +1,4 @@
-// What there is to do in the settlements that already stand, in all sixteen lands. Drafts, until the owner has read them
+// What there is to do in the settlements that already stand, in all sixteen lands. The owner said yes to them on 25 December 2026
 // (docs/world-plan/HOW-TO-WRITE-A-PLACE.md; TWO-LANDS-PLAN.md, section 11). Who is there is spots/lands/towns.ts.
 // Nothing is paid in Willowmere, whose places pay already what a day there may, and hardly anything elsewhere.
 //

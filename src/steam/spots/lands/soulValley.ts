@@ -1,5 +1,4 @@
-// The new places of the Valley of Wailing Souls: who is there, what they say, and what can be walked up to. Drafts, until the
-// owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is tasks/lands/soulValley.ts.
+// The new places of the Valley of Wailing Souls: who is there, what they say, and what can be walked up to. The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is tasks/lands/soulValley.ts.
 //
 // There is no rain in this valley and no weather, and nobody here knows, guesses or hints who came on the night the old sect died.
 import type { Spot } from '../types';

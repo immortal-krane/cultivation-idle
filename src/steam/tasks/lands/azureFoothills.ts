@@ -1,5 +1,5 @@
 // What is done at the new places of the Azure Cloud Foothills beyond the first drafts (../drafts.ts, which count as this land's
-// own). Drafts, until the owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who and what stands there is
+// own). The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who and what stands there is
 // spots/lands/azureFoothills.ts.
 import type { Mark, Task } from '../types';
 

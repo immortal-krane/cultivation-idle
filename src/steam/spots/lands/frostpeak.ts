@@ -1,5 +1,4 @@
-// The new places of the Frostpeak Range: who is there, what they say, and what can be walked up to. Drafts, until the owner has
-// read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is tasks/lands/frostpeak.ts.
+// The new places of the Frostpeak Range: who is there, what they say, and what can be walked up to. The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is tasks/lands/frostpeak.ts.
 import type { Spot } from '../types';
 
 const L = 'frostpeak';

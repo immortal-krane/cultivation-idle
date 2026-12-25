@@ -1,5 +1,4 @@
-// What is done at the new places of Willowmere beyond the first drafts (../drafts.ts, which count as this land's own). Drafts,
-// until the owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who and what stands there is spots/lands/willowmere.ts.
+// What is done at the new places of Willowmere beyond the first drafts (../drafts.ts, which count as this land's own). The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who and what stands there is spots/lands/willowmere.ts.
 import type { Mark, Task } from '../types';
 
 const at = (id: string, says: string): Mark => ({ id, says });

@@ -1,5 +1,5 @@
 // The grounds of the seven sects, one place a district (docs/world-plan/sects.md): who is there, what they say, and what can be
-// walked up to. Drafts, until the owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is
+// walked up to. The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is
 // tasks/lands/sects.ts, and where each district stands is shared/world/sect-districts.json.
 //
 // Joining, missions, the treasury, the scriptures and the ranks are pages an elder opens (doorSect.ts). Nobody here repeats their

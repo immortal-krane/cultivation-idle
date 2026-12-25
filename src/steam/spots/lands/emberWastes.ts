@@ -1,5 +1,4 @@
-// The people and things of the new places of the Ember Wastes. What is done there is tasks/lands/emberWastes.ts. DRAFTS: the
-// owner has read none of it yet (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
+// The people and things of the new places of the Ember Wastes. What is done there is tasks/lands/emberWastes.ts. The owner said yes on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
 import type { Spot } from '../types';
 
 const L = 'emberWastes';

@@ -1,4 +1,4 @@
-// DRAFTS: what is done at the new places of the Azure Cloud Foothills and Willowmere. The owner has said yes to none of these yet, so
+// DRAFTS: what is done at the new places of the Azure Cloud Foothills and Willowmere. The owner said yes to them on 25 December 2026; still,
 // nothing of the game may import this file (drafts.test.ts). Willow Staff Hall's have their yes and moved to schools/willowStaffHall.ts. A task moves to list.ts when its place has the owner's yes in
 // docs/world-plan/TWO-LANDS-TO-READ.md, which `node scripts/tasks-to-read.mjs` writes from here.
 //

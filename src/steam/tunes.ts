@@ -1,4 +1,4 @@
-// The five tunes for a flute of one's own, as drafts: the owner has read none of them, so nothing of the game may import this
+// The five tunes for a flute of one's own, as they are written (the owner said yes to them on 25 December 2026): nothing of the game may import this
 // file (spots/list.ts says how they ship: each with the place that answers it, and the flute with the Whistling Canes).
 // From docs/world-plan/TWO-LANDS-PLAN.md, 12: the canes, the crossing, Rain Cup Spring, the drover and the Heron.
 import type { Tune } from './tunes.types';

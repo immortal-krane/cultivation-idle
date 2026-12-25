@@ -1,4 +1,4 @@
-// What is done on the grounds of the seven sects. Drafts, until the owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
+// What is done on the grounds of the seven sects. The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
 // Who and what stands there is spots/lands/sects.ts.
 //
 // `sect` and `sectRank` are for what a guest would not be let do: 1 Outer Disciple, 2 Inner, 3 Core, 4 Elder. Skies: the Marsh has

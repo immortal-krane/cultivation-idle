@@ -1,5 +1,4 @@
-// What is done at the new places of the Thousand Isles (spots/lands/thousandIsles.ts has the people). DRAFTS: the owner has read
-// none of it yet (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). It is clear over the isles, or it rains. There is never any mist.
+// What is done at the new places of the Thousand Isles (spots/lands/thousandIsles.ts has the people). The owner said yes on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). It is clear over the isles, or it rains. There is never any mist.
 import type { Mark, Task } from '../types';
 
 const at = (id: string, says: string): Mark => ({ id, says });

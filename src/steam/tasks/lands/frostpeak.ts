@@ -1,4 +1,4 @@
-// What is done at the new places of the Frostpeak Range. Drafts, until the owner has read them (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
+// What is done at the new places of the Frostpeak Range. The owner said yes to them on 25 December 2026 (docs/world-plan/HOW-TO-WRITE-A-PLACE.md).
 // Who and what stands there is spots/lands/frostpeak.ts.
 //
 // The sky of this land knows only snow and clear weather, and in winter only snow: whatever wants a clear day waits for spring.
