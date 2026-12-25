@@ -1,0 +1,18 @@
+const total=[0,0];// Crowd.Walk and RoundBeast in single precision, flat ground, no walls. A person comes along a round; the mount stands on a point of it, as LifeTour.Beast puts it.
+const f=Math.fround,V=(x,z)=>[f(x),f(z)],sub=(a,b)=>V(a[0]-b[0],a[1]-b[1]),add=(a,b)=>V(a[0]+b[0],a[1]+b[1]),mul=(a,k)=>V(a[0]*k,a[1]*k),dot=(a,b)=>f(f(a[0]*b[0])+f(a[1]*b[1])),len=a=>f(Math.hypot(a[0],a[1])),nor=a=>mul(a,f(1/len(a)));
+const toward=(a,b,m)=>{const d=sub(b,a),l=len(d);return l<=m||l===0?b:add(a,mul(d,f(m/l)))},mf=(a,b,m)=>Math.abs(b-a)<=m?b:f(a+Math.sign(b-a)*m);
+function round(fixed,at,fwd,right,side,B,BF,mem,line,next){const was=mem.r;mem.r=0;const d=sub(B,at);if(dot(d,d)>36)return 0;const ahead=dot(d,fwd),turned=Math.abs(dot(BF,fwd)),across=Math.abs(dot(BF,right)),deep=1.3*turned+0.9*across,broad=f(1.3*across+0.9*turned+0.35);
+ if(ahead<-deep-0.3||ahead>deep+3)return 0;const lane=fixed?f(dot(sub(B,line),right)):f(dot(d,right)+side);if(Math.abs(lane)>=broad)return 0;
+ if(!fixed)return lane>0?f(lane-broad):f(lane+broad);const mine=-dot(d,right);let turn=0;for(const q of next)if(Math.abs(turn)<=0.3)turn=dot(q,right);mem.r=Math.abs(mine)>0.4?(mine<0?-1:1):was||(Math.abs(turn)>0.3?Math.sign(turn):mine<0?-1:1);return f(lane+mem.r*broad);}
+function run(fixed,path,off,off2,speed,quick,hz){const n=path.length,k=4,B=path[k],BF=nor(sub(path[k+1],path[k]));const b0=add(add(B,mul(V(BF[1],-BF[0]),off)),mul(BF,off2));let leg=0,al=0,side=0,pos=path[0],close=99,flips=0,last=0,body=99,oldR=null,mem={r:0};const dt=f(1/hz);
+ for(let s=0;s<hz*25;s++){const a=path[leg%n],b=path[(leg+1)%n],fwd=nor(sub(b,a)),right=V(fwd[1],-fwd[0]);const corner=oldR&&dot(oldR,right)<0.7;oldR=right;const had=mem.r;let as=round(fixed,pos,fwd,right,side,b0,BF,mem,toward(a,b,al),[2,3,4,5].map(k=>nor(sub(path[(leg+k)%n],path[(leg+k-1)%n]))));if(fixed&&corner&&had&&mem.r&&mem.r*side<0){side=f(-side);as=round(fixed,pos,fwd,right,side,b0,BF,mem,toward(a,b,al),[2,3,4,5].map(k=>nor(sub(path[(leg+k)%n],path[(leg+k-1)%n]))))}if(last&&as&&Math.sign(as)!==Math.sign(last))flips++;last=as;
+  side=mf(side,as,f(dt*(quick?2.2:1.1)));const lag=sub(add(toward(a,b,al),mul(right,side)),pos);if(!(fixed&&mem.r&&dot(lag,lag)>0.16))al=f(al+speed*dt);for(let g=0;g<n;g++){const l=len(sub(path[(leg+1)%n],path[leg%n]));if(al<l)break;al=f(al-l);leg++}
+  const pl=toward(path[leg%n],path[(leg+1)%n],al);pos=toward(pos,add(pl,mul(right,side)),f((speed+2.2)*dt));
+  const d=sub(pos,b0),along=dot(d,BF),be=Math.abs(dot(d,V(BF[1],-BF[0])));if(Math.abs(along)<1.2)close=Math.min(close,be);body=Math.min(body,Math.hypot(d[0],d[1]));if(along>1.6&&leg>=k)break}
+ return{close,flips,body}}
+for(const [name,bend] of [['straight',0],['bend 45',45],['bend 90',90],['bend -90',-90],['bend 110',110],['bend 125',125],['turn back 150',150],['turn back 180',179]])for(const [w,sp,q] of [['walk',1.3,0],['run',3.4,1]]){for(const fixed of [0,1]){let bad=0,n=0,least=99,fl=0;
+ for(let t=0;t<400;t++){const r=Math.sin(t*12.9898)*43758.547,u=r-Math.floor(r),yaw=u*6.283,gap=2.2+u*4,ox=-60+t*.37,oz=30-t*.21;const D=[];let p=V(ox,oz),h=yaw;const path=[p];for(let i=1;i<14;i++){if(i===5)h+=bend*Math.PI/180;p=add(p,V(Math.sin(h)*gap,Math.cos(h)*gap));path.push(p)}
+  const off=t<200?0:((t%40)-20)/20;const o=run(fixed,path,off,t<300?0:((t*7%40)-20)/20,sp,q,[30,60,120][t%3]);n++;if(o.close<0.6)bad++;least=Math.min(least,o.body);fl+=o.flips>3}
+ total[fixed]+=bad;console.log(name.padEnd(14),w.padEnd(5),fixed?'mended':'today ',`through ${bad} of ${n}, side changed over and over in ${fl}, nearest to its middle ${least.toFixed(2)} m`)}}
+
+console.log('through it, today '+total[0]+', mended '+total[1]);
