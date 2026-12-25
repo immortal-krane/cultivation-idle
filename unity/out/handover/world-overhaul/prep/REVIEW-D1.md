@@ -33,6 +33,16 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 25 | `dusk-walk` | prep-13-16 | new `DuskWalk.cs` | cleared; stands on 9 |
 | 26 | `fishing-boats` | prep-9-12 | new `FishingBoats.cs`; `Ferry.cs`, `WonderTour.cs` | cleared; stands on 16; both ways out are unproven |
 | 27 | `spring-steam` | lands-6-8 | `Hearths.cs`, `ViewTour.cs` | cleared; stands on 20 |
+| 28 | `sway` | second-look-1-5 | new `Sway.shader`, `Sway.cs`, `SwayTour.cs`; `SaveCheck.cs` | cleared |
+| 29 | `midges` | second-look-1-5 | `SmallLife.shader`, `SmallLife.cs`, `SmallLifeTour.cs` | cleared |
+| 30 | `heat-shimmer` | second-look-1-5 | new `HeatShimmer.shader`, `HeatShimmer.cs`, `HeatTour.cs`; `SaveCheck.cs` | cleared; easily left out if it looks soft |
+| 31 | `woods-kept` | prep-code | `Wilds.cs`, `TileStreamer.cs`, `MoveTour.cs` | cleared; what it saves is to be measured |
+| 32 | `benches-and-plots` | living-world | `HandBenches.cs`, `Fields.cs`, `Grass.shader`, `ActsTour.cs` | cleared; its line in the grass is to be measured |
+| 33 | `nine-wells` | lands-6-8 | `Stories.Book.cs`, `StoryTour.cs` | cleared; its nine lines wait for the owner |
+| 34 | `dial-stone` | lands-6-8 | `Stories.Book.cs`, `Stories.cs` | cleared; stands on 33; its line waits for the owner |
+| 35 | `water-stirs` | second-look-1-5 | `Water.shader`, new `StirredWater.cs`, `StirTour.cs`; `SaveCheck.cs` | cleared; cut on 27 |
+| 36 | `wet-footprints` | second-look-1-5 | `Marks.cs`, `Marks.shader`, `Wonders.cs`, new `PrintsTour.cs`; `SaveCheck.cs` | cleared; cut on 27 |
+| 37 | `sand-drift` | lands-6-8 | new `Drift.shader`; `Weather.cs`, `WeatherTour.cs` | cleared; cut on 27; its cost is to be measured |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -40,11 +50,18 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 **1 to 27 together:** they go on in this order and compile outside Unity as game, editor and pack with 0 errors (25 December). Taking each out alone was tried for 1 to 8 only; from 9 on, what a draft stands on is in its row.
 
+**1 to 37 together:** the same, in this order, 0 errors (25 December).
+
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
 - **14** at the Pool Without a Reflection, on High: the TIME line of `-savecheck wonders -only pool`. The whole country is drawn a second time there, with the mist and the ink. Over about 2 ms: a nearer end of sight for the second eye. Everywhere else it is shut.
 - **9 and 10** in Cloudpiercer looking into the banks: up to 0.3 ms.
 - **12, 13, 15, 16, 18** each print or have a switch (`-nopaperlamps`, `-nopoollights`, `-noroadlights`, `-nogulls`, `-noseats`). By day and in other lands each is one short question a frame.
+
+- **28, 30, 35** print TIME with and without in their own checks (`sway`, `heat`, `stir`), **29** in `smalllife`.
+- **31** at the forest edge views: `-wildseach` against none. Look also at the longest picture while flying: the near trees are gathered anew every 8 m.
+- **32** at the forest edge, with and without the pack's change: one comparison for each point of grass. No switch.
+- **37** at Red Dust and in the Mirage Sands, clear and in a storm: `-nodrift` against none. It draws 1,500 soft quads and asks 32 rays a frame.
 
 **8, `round-the-mount-2`** (`5a82cee2`): people keep one side round the waiting mount. Read, and its walk tried again on models of my own.
 - Nobody can be held for good: while somebody waits, their leg and way stay as they are, and the body comes up at least 1.1 m/s faster than the side moves. The longest hold was 0.5 s, 0.9 s with walls that come and go.
@@ -70,18 +87,29 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **26:** where each boat is follows from the hour, so nothing is saved. If the log says something stands in the way, only the numbers of the way have to move.
 - **27:** the springs share the limit of 48 smokes, so beside a spring a few house smokes far off may be missing.
 
+**How 28 to 37 were read** (25 December; none seen in the game)
+- **28:** the parts that hang get their own material back; copies are used again. No more than 40 pieces swing at once, taken as they come and not the nearest first: by the spacing of the posts that is enough. A string whose two ends hang at unlike heights also moves a little at its lower end.
+- **29:** where no still water is about, the fireflies and butterflies take their places at half the pace, as the search goes turn by turn.
+- **30:** the lava is drawn before the picture is kept, so it is in it; steam and water are drawn after. Off on Lighter and with the calm camera.
+- **31:** the list reaches 8 m further than any tree is drawn, and is gathered anew after 8 m, so none can be missing. The places are thrown away with the list. The tiles' loop gives the same distances as before.
+- **32:** the circle is taken away when the beds go. It clears the grass at every height above the spot, which nobody will see.
+- **33, 34:** no find, no pay, no note at the end. Within 5 m of a well the use key drinks before it talks, once; then talk has it again. The points hold only for the lands as built today.
+- **35:** only a look and a sound. Whoever wades, the terror and its fight know nothing of it.
+- **36:** nine marks of the 32 that are kept for such things; one that was written over is laid again within 4 s.
+- **37:** follows the wind as felt (10), and `-nodrift` now leaves all of it out. After a jump of over 20 m, or a pause in which one walked that far, the whole map of what is overhead is asked in one frame (4,096 rays): look for a hitch there.
+
 ## Gone back to the author
-- **`watchers-book`** (prep-13-16). Its line in `Stories.cs` is too wide: in every story, pressing the key while an earlier line of the same story is still being read would lose that line for good; today it comes back. It should drop a line only where that line was itself asked with the key (`telling.beat.verb.Length > 0` as well). The pages are new lore: they wait for the owner's yes too.
-- **`sand-drift`** (lands-6-8). Read: right as written, but it does not go on after number 10, which changes the same lines of `Weather.cs`. To be cut again on 27, using the wind as it is felt there. Its look has been seen by nobody, and the thicker storm air has no switch.
 - **`keys-and-card`** (prep-code). Read: right, and `Say` calling `HelpWorld` cannot go round in a circle. It does not go on after number 18, which changes the line beside it in `SaveKeeper.cs`. To be cut again on 27.
 
 ## Held for the owner
+**`watchers-book`** (prep-13-16): mended (`412f8e85`), goes on after 37. An earlier line of the tale comes back now. Its pages are new lore.
+
+**`sect-last-day`** (lands-6-8, `Stories.Book.cs`): read, goes on after 37. It tells the day and not the reason. New lore.
+
 **`false-map`** (prep-9-12, `Stories.Book.cs`): read, goes on after 27. New lore, so it stays out until the owner has said yes. Whoever finds the chest without having heard the tale still gets its last line.
 
-**Cannot stand as they are cut:** `water-stirs` (second-look-1-5, not yet sent to be read) and number 9 both add a line at the same place in `SaveCheck.cs`. Both can stay; `water-stirs` has to be cut again on top of 27.
-
 ## Two drafts in one file
-Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5, 14), `Crowd.cs` (8, 18), `SaveCheck.cs` (9, 14), `SkyClouds.cs` (9, 10), `Weather.cs` (10), `WonderTour.cs` (14, 15, 16, 26), `SaveKeeper.cs` (17, 18), `Underground.cs` (19, 21), `Stories.cs` (21), `Hearths.cs` (27), `Ferry.cs` (26), `Rig.cs` (2, 18), `ActsTour.cs` (2, 18), `CavernTour.cs` (19, 21), `Acts.cs` (19), `ViewTour.cs` (20, 27).
+Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5, 14, 36), `Crowd.cs` (8, 18), `SaveCheck.cs` (9, 14, 28, 30, 35, 36), `SkyClouds.cs` (9, 10), `Weather.cs` (10, 37), `WonderTour.cs` (14, 15, 16, 26), `SaveKeeper.cs` (17, 18), `Underground.cs` (19, 21), `Stories.cs` (21, 34), `Stories.Book.cs` (33, 34), `Grass.shader` (20, 32), `MoveTour.cs` (1, 31), `Hearths.cs` (27), `Ferry.cs` (26), `Rig.cs` (2, 18), `ActsTour.cs` (2, 18, 32), `CavernTour.cs` (19, 21), `Acts.cs` (19), `ViewTour.cs` (20, 27).
 
 ## What each draft must bring
 Its base (which numbers above it stands on), the line in a check that fails without it, the switch if it costs time, the cost, the place for its picture, and `<name>.words.md` if anybody reads or hears new words. A shader must be compiled by its author, and says so.
@@ -109,8 +137,15 @@ Its base (which numbers above it stands on), the line in a check that fails with
 - **26:** `wonder-boats-*`: through the Sea Gate, and nobody sunk in the boat.
 - **27:** Warmwater in a strong wind: the steam stays over the pool.
 
+- **28:** `sway-*`: nothing jumps when a piece begins to swing, and a string stays on its posts.
+- **29:** can the midges be seen at all? **30:** does the air tremble, or only look soft?
+- **32:** the trough through the yard's gate posts, a hand through the puppet; no grass on the beds.
+- **33, 34:** a well before them at every one of the nine; `noonTomb-stone`: the slab lies in the shadow.
+- **35:** the shallow bank while the water is drawn back. **36:** all eight prints on the stone.
+- **37:** wisps over the crests, none through a roofed room.
+
 ## Words for the owner to read
-`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); for drafts not cleared or held: `watchers-book`, `keys-and-card`, `false-map`; and the three lines of `planted-swords` (its sheet is still to come from prep-code).
+`summit.words.md` (1), `sit-anywhere.words.md` (2), `cave-sights.words.md` (32); the wells (9) and the dial (1) in `lands-6-8.words.md`; for drafts not cleared or held: `sect-last-day` (4), `watchers-book`, `keys-and-card`, `false-map`; and the three lines of `planted-swords` (its sheet is still to come from prep-code).
 
 ## To be heard or felt, by no picture
 - **11:** the bell on the summit, three strokes.
