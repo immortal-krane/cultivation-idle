@@ -426,6 +426,7 @@ namespace AscendantDao.Game
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
             // A game of chess has a table of its own (BoardTable); the page that comes after it is shown here again.
             if (more && p["board"] != null && BoardTable.Open(keeper, t.kind, t.id, v, x => Show(x, t))) return;
+            if (more) foreach (var b in Items(p, "buttons")) if (S(b, "id").IndexOf("say:", StringComparison.Ordinal) >= 0) { School.Lot(S(b, "id")); break; } // what is to be judged by ear is heard (School.Voices.cs)
             if (more) Open(p, t, toast, held); else ask = 0f;
             if (taken) { Crossing.Go(keeper, S(goes, "to"), S(goes, "by"), toast); return; }
             string bench = S(v, "bench"); if (bench.Length == 0 || more) return; Vector3 at = t.at, stand = t.at; float yaw = t.yaw;

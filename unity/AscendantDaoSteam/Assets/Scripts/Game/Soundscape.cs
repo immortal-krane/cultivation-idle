@@ -87,7 +87,7 @@ namespace AscendantDao.Game
             if (sky != null && sky.Settled != settled) { settled = sky.Settled; quick = Time.unscaledTime + 1.5f; } // another land's weather: the old rain is not heard out
             bool soon = Time.unscaledTime < quick;
             if (roofed != wasRoofed || below != wasBelow) { wasRoofed = roofed; wasBelow = below; door = Time.unscaledTime + 2f; }
-            float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
+            float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind), hush = 1f - School.Still; wild *= hush; // a place may silence the land about it (School.Voices.cs)
             string land = TileStreamer.HereId ?? ""; var air = LandSound.Of(land); // what this land has of it, beside the others
             if (land != wasLand) { if (wasLand.Length > 0 && !soon) crossing = Time.unscaledTime + 12f; wasLand = land; } float turn = soon ? 3f : Turn;
             Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut, 1f, turn);
@@ -96,11 +96,11 @@ namespace AscendantDao.Game
             Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f, 1f, turn);
             Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : Mathf.Max(0.12f, turn));
             if (w.Flying) aired = Time.unscaledTime + 2f; float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
-            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : Time.unscaledTime < aired ? 0.8f : turn);
+            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall) * hush, Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : Time.unscaledTime < aired ? 0.8f : turn);
             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
             bool cave = below && LandSound.Drips(land, Underground.Now.room);
-            lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
+            lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || hush < 0.7f || Hunts.Pinned());
 
             // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
             Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;

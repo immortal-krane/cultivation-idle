@@ -40,7 +40,7 @@ namespace AscendantDao.Game
                     for (int i = 0; i < most; i++)
                     {
                         var w = new Wild { id = id, body = Hunts.S(j, "beast"), eyes = list == "eyes", tall = Hunts.F(j, "tall"), longs = Hunts.F(j, "long"), nth = i, least = least, most = most, seed = seed + (uint)i };
-                        if (j.Has("day")) foreach (var d in j["day"].Items) w.day.Add(TurnOf(d)); else w.day.Add(TurnOf(j));
+                        if (j.Has("day")) foreach (var d in j["day"].Items) w.day.Add(TurnOf(d)); else w.day.Add(TurnOf(j)); foreach (var t in w.day) t.inside = Whole(p, t.inside);
                         if (most > 1) foreach (var t in w.day)
                             {
                                 float right, ahead, turn; Watch.Place(how, i, most, apart, seed, out right, out ahead, out turn); var off = Quaternion.Euler(0, t.yaw, 0) * new Vector3(right, 0, ahead); t.at += off; t.yaw += turn;
@@ -130,10 +130,26 @@ namespace AscendantDao.Game
             bool any = false;
             for (int i = 0; i < p.wilds.Count; i++)
             {
-                var w = p.wilds[i]; w.now = null; if (!far && !w.none && Underground.Now == null && (w.most == w.least || w.nth < Watch.Many(w.least, w.most, TownNews.Day, w.seed - (uint)w.nth))) for (int k = 0; k < w.day.Count; k++) { var t = w.day[k]; if (!DayClock.Within(h, t.from, t.until) || !Holds(p, t.after, t.before)) continue; w.now = t; break; }
-                Live(w, you, h, far); any |= w.go != null;
+                var w = p.wilds[i]; w.now = null; if (!far && !w.none && (Underground.Now == null || Under == w.day[0].inside) && (w.most == w.least || w.nth < Watch.Many(w.least, w.most, TownNews.Day, w.seed - (uint)w.nth))) for (int k = 0; k < w.day.Count; k++) { var t = w.day[k]; if (!DayClock.Within(h, t.from, t.until) || !Holds(p, t.after, t.before)) continue; w.now = t; break; }
+                if (w.day[0].inside.Length > 0) Below(p, w, you); else Live(w, you, h, far); any |= w.go != null;
             }
             return any;
+        }
+
+        /// <summary>One in a cavern: at its own spot there, for as long as they are down there. It stays where it lies and turns its head to whoever comes near.</summary>
+        void Below(Place p, Wild w, Vector3 you)
+        {
+            var t = w.now; if (t == null || Under != t.inside) { if (w.go != null) Gone(w); return; }
+            if (w.go == null)
+            {
+                if (w.coming == null) w.coming = Resources.LoadAsync<GameObject>("Monsters/" + w.body); if (!w.coming.isDone || Time.unscaledTime < w.tried) return; w.tried = Time.unscaledTime + 2f;
+                var made = w.coming.asset as GameObject; if (made == null || made.GetComponent<Beast>() == null) { w.none = true; Debug.LogWarning("[School] " + w.id + ": this pack has no body called " + w.body); return; }
+                Vector3 at; float yaw; string act; if (!Spot(w.most > 1 ? w.id + (w.nth + 1) : w.id, out at, out yaw, out act)) return; w.at = w.stood = at; w.y = at.y; w.yaw = w.bears = yaw;
+                w.go = Instantiate(made, at, Quaternion.Euler(0, yaw, 0)); w.go.name = w.body; w.beast = w.go.GetComponent<Beast>(); foreach (var c in w.go.GetComponentsInChildren<Collider>()) c.enabled = false; w.skins = w.go.GetComponentsInChildren<Renderer>();
+                float scale = Mathf.Clamp(w.tall > 0f ? w.tall / Mathf.Max(0.05f, w.beast.tall) : w.longs > 0f ? w.longs / Mathf.Max(0.05f, w.beast.deep) : 1f, 0.05f, 4f); w.go.transform.localScale *= scale; w.height = w.beast.tall * scale; w.low = Lies(t) ? Sunk(w) : 0f; return;
+            }
+            var to = you - w.at; float side = to.sqrMagnitude < 36f ? Mathf.Clamp(Watch.Side(w.bears, to.x, to.z), -50f, 50f) : 0f; w.yaw = Mathf.MoveTowardsAngle(w.yaw, w.bears + side, 40f / w.beast.Weight * Mathf.Min(Time.deltaTime, 0.1f));
+            w.go.transform.SetPositionAndRotation(w.at + Vector3.down * w.low, Quaternion.Euler(0, w.yaw, 0)); w.beast.Travel(0f, false);
         }
 
         void Live(Wild w, Vector3 you, float h, bool far)

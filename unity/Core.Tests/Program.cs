@@ -46,10 +46,12 @@ static class Program
         HandTests.Run(Check); // the small games of a course done by hand
         BoardTests.Run(Check); // the board of chess
         MovesTests.Run(Check); // the pieces that move by themselves
+        MotesTests.Run(Check); // the small lights of a place
         PeopleTests.Run(Check, args.Length > 1 ? args[1] : null); // the townspeople's days, posts and ways; with the kit's kit.json every room in it too
         UpperTests.Run(Check, args.Length > 1 ? args[1] : null); // what stands on the upper floors, in every room of the kit
         LookTests.Run(Check, args.Length > 1 ? args[1] : null, shared); // which house stands beside which, and how worn
         GroundTests.Run(Check, shared); // the ground dug for the new places, their steps, and the barrow that moves
+        SoundTests.Run(Check, shared); // the sounds that belong to one place each, and the rows of the layouts
 
         foreach (var v in Read(vectors, "numbers.json").Items)
         {

@@ -40,7 +40,7 @@ namespace AscendantDao.Game
             if (v.Has("sky")) foreach (var j in v["sky"].Items) p.skies.Add(new Own { when = WhenOf(j), kind = Hunts.S(j, "kind").Length > 0 ? Hunts.S(j, "kind") : "storm", strength = F(j, "strength", 1f), below = Hunts.F(j, "below"), wide = F(j, "wide", 260f) });
         }
         /// <summary>All of it is let go, for the place is far off or has moved.</summary>
-        static void Clear(Place p) { foreach (var q in p.posts) { if (q.go != null) Destroy(q.go.gameObject); q.go = null; q.giving.Again(); } foreach (var d in p.drifts) Clear(d); }
+        static void Clear(Place p) { foreach (var q in p.posts) { if (q.go != null) Destroy(q.go.gameObject); q.go = null; q.giving.Again(); } foreach (var d in p.drifts) Clear(d); foreach (var m in p.motes) if (m.set) Clear(m); }
         static void Clear(Drift d) { if (d.all == null) return; foreach (var t in d.all) if (t != null) Destroy(t.gameObject); d.all = null; }
 
         static Transform Body(string name, string mesh, System.Action<HandMesh> how, bool glows)

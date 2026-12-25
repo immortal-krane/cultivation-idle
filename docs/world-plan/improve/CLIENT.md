@@ -35,6 +35,7 @@ Left out: beds, animals and orders in ordinary houses. All inns of a town are on
 | What gives and comes back | `School.Adrift.cs`, `Core/Giving.cs` | `gives`: a post trembles, goes down under one, and comes up when they are off it. |
 | Lamps, boats and dust devils that go by themselves | `School.Adrift.cs` | `drifts`: along a line, only within 160 m, lamps and boats only where there is water. |
 | A sky of its own | `School.Adrift.cs`, `Weather.cs`, `SkyClouds.cs` | `sky`: other weather at a place on its day, or a storm that lies below it, lit from within now and then, the thunder as late as it is far. |
+| Sounds of one place, and a place that is still | `School.Voices.cs`, `SoundVoices.cs`, `Core/SoundVoice.cs` | `voices`: a hum, a fall, a bell, looms, pipes, birds, each made by code and heard from its spot. `still` fades the land's birds and wind. **Nobody has heard any of it.** |
 | A boat with no oars | `Rides.cs` | `kind: "boat"`: one sits in it and it goes, from bank to bank. |
 | Things that are gone, moved or mended | `Changed.cs` | `not:x`, `a+b`, and seven small shapes made in code. A patch of roof finds its roof. |
 | Who somebody is | `Folk.cs`, `Household.cs` | "The doctor" over the talk in a house that has become something else. |
@@ -168,6 +169,63 @@ All of these are optional and go in a place's `run` (`shared/world/spots/<land>.
 
 **`gather` with a `way`**: `{ "way": [[..], [..]], "n": 20, "pace": 1.1, "hours": [19, 23], "after": "<id>", "lantern": true }`: up to twenty go along it two and two from the first hour on; how long it takes comes from `pace`, the second hour does not count. It needs no `at`.
 
+**`motes`: small lights and light things** (`School.Motes.cs`, sums in `Core/Motes.cs`; compiled and tested, not seen).
+
+```jsonc
+"motes": [
+  { "how": "settle", "at": [-3181.7, 1308.9], "n": 26, "wide": 5, "hours": [19, 5] },      // moths: round the middle, and down on whoever keeps still there
+  { "how": "lean", "at": [-2289.3, -3426.1], "house": true, "wide": 3.5, "n": 300, "up": [2.6, 6.4, 10, 13.6] }, // flames round four walls, by floors
+  { "how": "run", "line": [[..], [..]], "n": 140, "wide": 1.2, "pace": 1.4, "apart": 60, "rain": true, "hours": [20, 5] },
+  { "how": "blow", "at": [5500, 2307], "n": 30, "wide": 8, "up": 1.6 },                     // down that goes with the wind
+  { "how": "tips", "line": [[..], [..]], "up": [9, 7.5], "after": "<id>" }                  // blue fire, one on each point
+]
+```
+
+- All: `hours`, `after`, `before` as elsewhere; `rain`: only while it rains; `low` and `tip`: colours. At most 400 in a row, all of them one mesh.
+- `settle`: the first comes after 5 seconds of keeping still, then one after another; whoever moves has lost them in two. `lean`: from 9 m on, to whoever is on the same floor. `house`: only while the player is inside that house; `up` counts from its door.
+- `run`: at `pace` metres a second, the next light `apart` metres behind. `up` of `tips` is over the ground, one for each point in turn.
+
+**`beasts` in a cavern**: `inside` instead of `at`, and a spot of the cavern called by its `id`, or with `n` above 1 by `id` and a number (`python1` …). They lie where they are and turn their heads.
+
+**`voices`: sounds that belong to one place** (`School.Voices.cs`, made in `Core/SoundVoice.cs`; compiled and measured, not heard). No recordings: every sound is made by code the first time somebody comes within its reach.
+
+```jsonc
+"voices": [
+  { "of": "still", "at": [68, 1088], "r": 40 },                                   // birds, insects and wind fall silent inside it
+  { "of": "hum", "spot": "hum", "near": 5, "reach": 60 },                         // goes on
+  { "of": "bell", "spot": "bell", "pitch": 0.75, "every": [45, 75], "hours": [17, 21] },
+  { "of": "chain", "spot": "chain3", "on": "chain3", "pitch": 1.2656 },           // only when that mark is done
+  { "of": "looms", "spot": "loom", "through": true, "hours": [7, 20] }            // heard through a floor
+]
+```
+
+| `of` | what one hears | by itself |
+| --- | --- | --- |
+| `hum`, `blade` | a very low note; a thin one of metal | goes on |
+| `fall`, `sand` | falling water; sand that hisses in gusts | goes on |
+| `pipes` | five notes that breathe in and out, as loud as the wind is | goes on |
+| `loom`, `looms` | one loom; eleven, each at its own pace | goes on |
+| `saw`, `potWheel` | a long saw to and fro; a potter's wheel | goes on |
+| `voices` | people far off, without a word | goes on |
+| `bell`, `bellTin`, `bellCrack`, `bellIron` | good bronze; high and soon over; with a wasp in it; "tonk" | every 40 to 90 s |
+| `chain`, `rock`, `stonePipes` | a taut chain struck; a knock on rock; one note of a stone pipe | 40 to 120, 20 to 60, 9 to 28 s |
+| `beat`, `brush` | the sea in a hole in the rock; three strokes of a brush | 5 to 8, 5 to 16 s |
+| `wren`, `thrush`, `robin`, `warbler`, `birds` | the four of the glen; any of them | every 12 to 45 s |
+| `still` | nothing: `r` metres of silence | |
+
+- Where: `at`, or `spot` (a thing or a mark of the place), or `inside` and `spot` (a spot of the cavern). `up`: metres over the ground.
+- `pitch`: 1 as it is, 2 an octave higher; two numbers: somewhere between them each time. `near`, `reach`: metres to which it is heard whole, and at all. `loud`: 0 to 1. All have a usual value.
+- `every` [a, b]: seconds between two. What goes on then comes for one round, and dies away. `hours` and `while` as in `motions`.
+- `on`: one name or several: it sounds when that mark is done or that thing's page is opened. With `on` and no `every` it is never heard by itself.
+- `on: "say:<lot>"`: when that lot is shown to be judged. `Folk.Show` calls it, after the line with `BoardTable.Open`:
+
+```csharp
+if (more) foreach (var b in Items(p, "buttons")) if (S(b, "id").IndexOf("say:", StringComparison.Ordinal) >= 0) { School.Lot(S(b, "id")); break; }
+```
+
+- A roof leaves little of it (not within 7 m, that is the same room), the ground less, `through` always little. Birds and voices are silent in rain and while something is after them. The volume of everything counts for all, and the slider for the world around one for what goes on.
+- Out of reach a row has no object and no clip, and is asked twice a second. `Core.Tests/SoundTests.cs` measures the sounds and reads every row of the layouts.
+
 Marks of a course: `ring: true` for one to go through (`up` over 2.5 m: to fly through), `up` for the top of a post, `wrong: "<word>"` for what must not be touched.
 
 The marks of a course by marks that is run on foot have to lie apart, at least 4 m, or they are all reached at once. A course with `hand` needs a spot for its **first** mark only: its marks are rounds.
@@ -210,6 +268,14 @@ A moving place's houses stand where they were built: what moves with it is what 
 24. A tide at its edge: does the slope go under the land without a hard line, and does the new water flicker against the old? Stand in it while it rises.
 25. Carry the sack or the stone of any task: slower, but not tiresome?
 26. The Cold Row and the street behind the gate: whoever is `by` somebody stands beside them, not in a wall and not in each other.
+
+27. The sounds of one place, once the layouts have `voices`, with headphones and once without. For each: is it what it is meant to be, or only a noise? Too loud, too soft, tiresome after three minutes?
+    - The Eighth Peak's Footing: walk into the ring. Do birds and wind fade within a few seconds, and come back outside? Is the hum there on small speakers at all (82 Hz)?
+    - The Temple of the Falling Water: from far off to the lip. At dusk the bell is nearly lost in the river, and one's own four strokes are not.
+    - The Nine-Chain Kiln: strike all nine. Does each sound as it is struck and not a second late? Can one hear that the fifth is flat?
+    - The Quiet Loom House: eleven looms through a floor, or a drum? The Red Organ in still air and in a storm. The four birds of the glen: can they be told apart?
+    - A loop: stand still for a minute at the fall, the saw and the potter's wheel. Is there a place where it begins again?
+    - Go under a roof, into a mine and out of reach: dull, duller, gone, and no click. Try the volume and the slider for the world around one.
 
 ## The tour
 

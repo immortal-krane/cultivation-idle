@@ -300,6 +300,13 @@ def ninth(c):
     for k, t in enumerate((-50, 25, 110, 195)):
         x, yy = cx + 5.4 * math.cos(deg(t)), cy + 5.4 * math.sin(deg(t))
         mark(c, f'turn{k + 1}', x, yy, Z, math.degrees(math.atan2(cx - x, -(cy - yy))))
+    # .. seven pythons (`beasts` of the layout, School.Beasts.cs): two at the top of the stair, five along the walls below it, each clear of the
+    # middle; and where one stands to greet the smallest, the middle one and the largest
+    for k, (x, yy, z, f) in enumerate(((0.72, 1.7, 0, 180), (-0.72, 3.9, 0, 180), (2.0, foot + 0.9, Z, -90), (-2.0, foot + 3.7, Z, 90), (2.0, foot + 3.7, Z, -90), (-0.9, a + 1.0, Z, 180), (0.9, a + 9.6, Z, 180))):
+        mark(c, f'python{k + 1}', x, yy, z, f)
+    mark(c, 'smallest', 0.0, 1.0, 0, 145)
+    mark(c, 'middlePy', -0.9, foot + 3.0, Z, 120)
+    mark(c, 'largest', 0.3, a + 8.6, Z, -150)
     for x, yy in ((-6.7, y + 0.6), (6.7, y + 0.6), (-6.7, y + 13.8), (6.7, y + 13.8)):
         brazier(c, x, yy, Z, 8.0, 0.9)
     c.light(cx, cy, Z + 0.6, 6.0)

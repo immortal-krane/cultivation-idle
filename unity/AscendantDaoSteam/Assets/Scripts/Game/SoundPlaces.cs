@@ -35,17 +35,17 @@ namespace AscendantDao.Game
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null || rig.walker == null) { rig = null; return; } }
             string now = TileStreamer.HereId ?? ""; if (now != land) { land = now; Learn(); }
             var w = rig.walker; var at = w.transform.position; var sky = Weather.Here; float hour = DayClock.Now != null ? DayClock.Now.hour : 10f; bool below = Underground.Now != null, roofed = !below && sky != null && sky.Sheltered(at);
-            float rain = sky != null && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over), wall = roofed ? 0.35f : 1f; cut = roofed ? 1400f : 22000f;
+            float rain = sky != null && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over), wall = roofed ? 0.35f : 1f, hush = 1f - School.Still; cut = roofed ? 1400f : 22000f;
             var c = Land.Now != null ? Land.Now.crowd : null; float street = c != null && c.isActiveAndEnabled ? Over(3f, 34f, c.LiveCount) * low : 0f; bool fight = Hunts.Here != null && Hunts.Here.Threatened;
 
             foreach (var l in loops) l.Value.want = 0f;
-            if (!below) foreach (var k in calls) if (k.where == "loop" && SoundRules.Within(hour, k.from, k.until)) Want(k.name, low * wall * (1f - 0.7f * street) * (1f - 0.7f * rain) * (k.by == SoundWorks.By.Water && Soundscape.Here != null ? Mathf.Lerp(0.3f, 1f, Soundscape.Here.ByWater) : 1f));
+            if (!below) foreach (var k in calls) if (k.where == "loop" && SoundRules.Within(hour, k.from, k.until)) Want(k.name, hush * low * wall * (1f - 0.7f * street) * (1f - 0.7f * rain) * (k.by == SoundWorks.By.Water && Soundscape.Here != null ? Mathf.Lerp(0.3f, 1f, Soundscape.Here.ByWater) : 1f));
             // A market's murmur: only where many are about by day, and never so near that a word could be made out.
             if (!below && SoundRules.Within(hour, 6f, 20.5f)) Want("town.murmur", Over(0.45f, 1f, street) * (roofed ? 0.3f : 1f) * (1f - 0.6f * rain));
             if (below && (land == "leviathanCoast" || land == "thousandIsles")) Want("cave.sea", 1f);
             if (below && LandSound.Drips(land, Underground.Now.room)) Want("cave.drip", 1f);
 
-            if (below || roofed || fight || over > 25f || Time.time < nextOf || Time.time < SoundWorks.Next) return;
+            if (below || roofed || fight || over > 25f || hush < 0.7f || Time.time < nextOf || Time.time < SoundWorks.Next) return;
             foreach (var k in calls)
             {
                 if (k.where == "loop" || Time.time < k.due) continue;

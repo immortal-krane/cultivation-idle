@@ -50,7 +50,7 @@ namespace AscendantDao.Game
             /// <summary>Where one finds oneself after being seen or going astray there, by the word for it ("" for any); empty: where one stands.</summary>
             internal readonly Dictionary<string, Vector3> outs = new Dictionary<string, Vector3>();
             internal string run; internal bool awake; internal JsonValue told; internal readonly HashSet<string> there = new HashSet<string>(), gone = new HashSet<string>();
-            internal readonly List<One> people = new List<One>(); internal readonly List<Thing> things = new List<Thing>(); internal readonly List<Room> rooms = new List<Room>(); internal readonly List<Wild> wilds = new List<Wild>(); internal readonly List<Post> posts = new List<Post>(); internal readonly List<Drift> drifts = new List<Drift>(); internal readonly List<Own> skies = new List<Own>(); internal readonly List<Pool> pools = new List<Pool>(); internal readonly List<Stirred> stirs = new List<Stirred>(); /* by whom or what somebody, something or a mark of it stands */ internal readonly Dictionary<string, string> by = new Dictionary<string, string>();
+            internal readonly List<One> people = new List<One>(); internal readonly List<Thing> things = new List<Thing>(); internal readonly List<Room> rooms = new List<Room>(); internal readonly List<Wild> wilds = new List<Wild>(); internal readonly List<Post> posts = new List<Post>(); internal readonly List<Drift> drifts = new List<Drift>(); internal readonly List<Own> skies = new List<Own>(); internal readonly List<Moting> motes = new List<Moting>(); internal readonly List<Pool> pools = new List<Pool>(); internal readonly List<Stirred> stirs = new List<Stirred>(); internal readonly List<Voice> voices = new List<Voice>(); /* by whom or what somebody, something or a mark of it stands */ internal readonly Dictionary<string, string> by = new Dictionary<string, string>();
             internal readonly Dictionary<string, Mark> marks = new Dictionary<string, Mark>(); internal readonly List<Ride> rides = new List<Ride>();
             /// <summary>Of a place that moves (School.Roams.cs): which stop it is set up at, which it should be at, and what its plan has of them.</summary>
             internal string stop = "", want = "", text; internal Vector3 pivot, laidMiddle, laidAt; internal readonly Dictionary<string, Stop> stops = new Dictionary<string, Stop>(); internal readonly List<Rig.Footing> ways = new List<Rig.Footing>();
@@ -84,7 +84,7 @@ namespace AscendantDao.Game
         /// <summary>Out of the land: whoever was drawn goes, and what is known of the places stays.</summary>
         void Rest()
         {
-            foreach (var p in places) { foreach (var q in p.people) { if (q.body != null) Folk.Away(q.body); q.body = null; q.now = null; } foreach (var w in p.wilds) Gone(w); Clear(p); p.awake = false; } seer = null; heed = 0f;
+            foreach (var p in places) { foreach (var q in p.people) { if (q.body != null) Folk.Away(q.body); q.body = null; q.now = null; } foreach (var w in p.wilds) Gone(w); Clear(p); foreach (var o in p.voices) Hush(o); p.awake = false; } seer = null; heed = 0f;
             places = none;
         }
 
@@ -138,7 +138,7 @@ namespace AscendantDao.Game
             }
             if (v.Has("rides")) foreach (var j in v["rides"].Items) p.rides.Add(Ride.Of(j, p));
             if (v.Has("out")) { var o = v["out"]; if (o.IsArray) p.outs[""] = EN(o); else foreach (string k in o.Keys) p.outs[k] = EN(o[k]); }
-            if (p.Spot) { Creatures(p, v); Adrift(p, v); Pools(p, v); Motions(p, v); } float wide; if (!p.Spot) p.middle = Middle(v, out wide);
+            if (p.Spot) { Creatures(p, v); Adrift(p, v); Pools(p, v); Motions(p, v); Moted(p, v); Voices(p, v); } float wide; if (!p.Spot) p.middle = Middle(v, out wide);
         }
 
         static readonly string[] ByName = { "marks", "things" }; // a thing's word is the later one, where a mark has its name
@@ -183,7 +183,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (rig == null) { rig = keeper.rig; walker = rig.walker; }
+            if (rig == null) { rig = keeper.rig; walker = rig.walker; } Listen();
             var here = keeper.Living && keeper.Engine.Folk && keeper.Engine.Hands ? Land.Now : null; string id = here != null && here.HasPlaces ? here.id : "";
             if (id != land) { Rest(); skyNow = null; SkyClouds.Lift(); Dry(); land = id; if (id.Length > 0) places = Of(here); }
             if (places.Count == 0 || Folk.Here == null) return;
@@ -193,7 +193,7 @@ namespace AscendantDao.Game
                 var place = places[i]; bool near = !Going(place) && Close(place, you); if (!near && !place.awake) continue;
                 if (near) Open(place);
                 bool any = false; foreach (var p in place.people) { Live(place, p, you, h, !near); any |= p.body != null; }
-                if (place.wilds.Count > 0) any |= Wilds(place, you, h, !near); if (place.posts.Count + place.drifts.Count > 0) Adrift(place, you, h, !near); if (place.stirs.Count > 0) Stir(place, you, h, !near);
+                if (place.wilds.Count > 0) any |= Wilds(place, you, h, !near); if (place.posts.Count + place.drifts.Count > 0) Adrift(place, you, h, !near); if (place.stirs.Count > 0) Stir(place, you, h, !near); if (place.motes.Count > 0) Flit(place, you, h, !near); if (place.voices.Count > 0) Sound(place, you, h, !near);
                 place.awake = near || any;
             }
             Skies(you, h); Wet(you, h); Eyes(you); Arrivals(you);
