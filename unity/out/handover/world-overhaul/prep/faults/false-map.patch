@@ -1,0 +1,20 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index cee0cdb..0306396 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -334,6 +334,15 @@ namespace AscendantDao.Game
+                 // The nose is 13 m from the wreck's middle, off her bow, and the divers' stage beside it 12 m: 14 m reaches all of the stage, and not the shore (21 m).
+                 new Beat { name = "night", site = "wreckPool", within = 14f, from = 22f, until = 4f, verb = "look", ask = "Reach down and touch the figurehead", needs = "landmark|wreckPool", line = "Cold, smooth, and worn bright by a great many hands. Nobody saw you.", note = End },
+             } },
++            new Story { id = "mapOneLie", land = "thousandIsles", title = "The Map with One Lie", beats = new[] // the chest's own hint: "One wrote it down, badly."
++            {
++                new Beat { name = "told", spoke = "towns", unless = "secret|isleChest", line = "Three marks on that pirate's map. The stone with the many hands, the girl under the water, and the harbour bell. Two of them are true." },
++                new Beat { name = "stone", site = "lighthouseStele", within = 12f, after = "told", needs = "landmark|lighthouseStele", unless = "secret|isleChest", line = "The stone stands where the map says. That is one." },
++                new Beat { name = "girl", site = "wreckPool", within = 24f, after = "told", needs = "landmark|wreckPool", unless = "secret|isleChest", line = "She lies where the map says, looking up. That is two." },
++                // The rock the harbour bell stands on. The chest is on the shore east of the Wreck Pool.
++                new Beat { name = "bell", point = true, en = new Vector2(9288f, -2264f), within = 20f, after = "girl", unless = "secret|isleChest", line = "Bare rock under the bell. Nobody ever buried anything here. So he stayed by the girl, and walked along the shore, toward the sunrise." },
++                new Beat { name = "end", found = "isleChest", line = "Two true marks and one lie. He was afraid somebody would read it.", note = End },
++            } },
+ 
+             // ================================================================ Ghostlight Fens
+             new Story { id = "lampOil", land = "ghostlightFens", title = "The Lamp-Maker's Oil", beats = new[]
