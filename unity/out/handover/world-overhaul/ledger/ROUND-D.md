@@ -19,6 +19,8 @@ C2b is packed and being checked; nothing here goes into it.
 7. Best first, whole rather than many. What proves larger than thought goes back into the ledger with its reason.
 8. When a patch is cleared, its rows get `next=packed with D1, then <check or picture>`.
 
+9. Small, clear jobs go to Sonnet 5.6 (Agent tool with `model: "sonnet"`), and often: running a check and reading its log, looking through pictures against a list, counting, lists and records, a mend whose cause is known, pins and other plain lines. Opus keeps design, saves, balance, new lore, reviews and anything unclear, and looks at what Sonnet hands back before it counts. The limits on helpers at once and on what runs on the PC stay.
+
 ## Who drafts what in D1 (best first)
 
 | Session | Things | Files it may change |

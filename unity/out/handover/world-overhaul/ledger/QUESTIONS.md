@@ -1,6 +1,6 @@
 # Questions for the owner
 
-One list for everything: the overhaul, the world expansion and what was open before. Brought up to date 25 December 2026, about 08:10.
+One list for everything: the overhaul, the world expansion and what was open before. Brought up to date 25 December 2026, about 06:20.
 Write after **Answer:**, a word is enough. An empty one means: not answered yet, nobody starts it.
 
 ## Part 1. Only you can answer these
@@ -36,7 +36,7 @@ Answer:
 **9. On the next pack:** play the benchmark journey once yourself (about 30 minutes), and let the speed test run once on the laptop.
 Answer:
 
-**10. Already in the game, you can still say no:** flying is a little slower low over busy towns; the use key calls the mount when nothing else is there to take; walkers wait out storms by shelters; shy animals run when one near them is struck; townspeople's far figures on swords at Cloudpiercer.
+**10. Already in the game, you can still say no:** flying is a little slower low over busy towns; the use key calls the mount when nothing else is there to take; walkers wait out storms by shelters; shy animals run when one near them is struck; far figures on swords at Cloudpiercer (new).
 Answer:
 
 ## Part 2. Decided by our advice
