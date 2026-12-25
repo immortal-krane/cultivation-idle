@@ -1,0 +1,48 @@
+# Cloudpiercer: what changes when it is built again
+
+On paper, 25 December. Nothing here has been built or seen in the game. Metres east and north of Cloudrest's square. Free ground was read from the dry run of 24 December (`batch/x-b3b`), the expansion's places from `steam-lore` at `db5312a9`. The summit meadow stays exactly as it is.
+
+## Must exist first, for structures
+
+None of these is in the patch, so the land can be built without them. Best first.
+
+| Piece | Row | What waits for it |
+| --- | --- | --- |
+| `cliffTemple` | L2734 | A temple hanging on a needle's side |
+| `nameStone` | L2744.4, L2744.5 | Stones with names on the Long Stair; the names need the owner |
+
+**Must be in Unity's kit before the build:** `alightStone` (comes with the expansion); from main `summitHall`, `frozenBell`, `roadShelter`, the wall and gate stumps, trunks and stumps.
+
+**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [cloudpiercer-plan.patch](cloudpiercer-plan.patch). That last one also switches the expansion on in this land (`"spots": ["all"]`).
+
+## Rows it closes, best first
+
+| Rows | What the player finds | Where |
+| --- | --- | --- |
+| L2744.1, L2744.2, L2744.3 | The Long Stair has somewhere to rest: a bench on three landings, a roof on two, small pines beside the upper ones | Benches at 110, 170 and 230 m up, roofs at 140 and 200 |
+| L2756 | A small dead monastery under the cloud: hall, bell, broken wall and gate, a bench. No words, no find. One flies down to it | 7385, 3125, at 48 m, in the western cloud |
+| L2715, L2758 | A stone to alight on, a bench and a lantern at each of the six far pagodas | 7590, 2133; 7595, 3151; 9630, 2547; 9758, 2709; 9349, 2985; 9712, 2848 |
+| L2713, L1274 | The hall is seen from the head of the stair; no tree stands between | 8560, 3256 to the hall |
+| L2714 | Fallen stone at the needles' feet where the three roads pass | Nineteen places |
+| L1359, L1360 | Trunks, stumps and mushrooms by the roads | Eight places; `floor` 0.4 |
+
+**Close on paper:** L1151.4, already mended (nobody is left without a way home).
+
+## Who gives way
+
+Nothing of the expansion moves. The nearest new piece is 33 m from one of its buildings and 37 m from its lanes.
+
+## What the check afterwards must show, the riskiest first
+
+1. **The monastery under the cloud.** It must be seen as one comes down through the cloud, not lost in white. Nobody may be shut in: fly out, and look for a way out on foot or the ordinary way home. The ground there is level at 48 m.
+2. The stair can still be climbed past the two roofs: the landings are 8 m from middle to edge and the roofs stand on the outer side, away from the gates.
+3. The Stair-Breaker's fight at 8461, 3197 is not in the way of the bench on the fifth landing.
+4. The pines by the stair stand in the rock, not in the air (their ground is steep).
+5. The alighting stones lie flat, and flying down onto one works.
+6. The report says nothing of `NO ROOM FOR` or `NOT IN THE KIT`.
+
+**If the riskiest part fails:** take out the set "the monastery under the cloud" and the last mound in the list. L2756 stays open; the rest stands.
+
+## Still open
+
+L2734, L2744.4 and L2744.5 as above. L2738 (falls from the needles): the plan has no course for them and it is risky; the expansion brings `cloudfall`, so look again after it stands. L2754 and L2760 wait for the owner.

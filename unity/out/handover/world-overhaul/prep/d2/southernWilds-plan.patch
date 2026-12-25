@@ -1,0 +1,141 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
+index 7ba31031..ca56b824 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
+@@ -1,5 +1,121 @@
+ {
+   "land": "southernWilds",
++  "spots": ["all"],
++  "stands": [
++    { "set": "trunks over the water", "why": "great trees that fell across two streams: one can walk over", "things": [
++      {"what":"trunkBridge","at":[9788,-5580],"face":90,"wet":0.2},
++      {"what":"trunkBridge","at":[9268,-4708],"face":210,"wet":0.2}
++    ] },
++    { "set": "fallen giants and stumps", "why": "old wood by the roads and trails, mushrooms on it, a seat by two of them", "things": [
++      {"what":"trunkLong","at":[8014.8,-5227.7],"face":275},
++      {"what":"mushroomsLog","at":[8017.6,-5226.1],"face":0},
++      {"what":"mushroomsFloor","at":[8012.2,-5229.5],"face":0},
++      {"what":"stoneBench","at":[8015,-5236.9],"face":95},
++      {"what":"trunkShort","at":[8043.6,-5353.7],"face":244},
++      {"what":"mushroomsLog","at":[8046.4,-5352.1],"face":0},
++      {"what":"mushroomsFloor","at":[8041,-5353.9],"face":0},
++      {"what":"trunkLong","at":[9887.4,-5021],"face":151},
++      {"what":"mushroomsLog","at":[9890.2,-5017],"face":0},
++      {"what":"mushroomsFloor","at":[9883.2,-5022.8],"face":0},
++      {"what":"trunkShort","at":[10191.7,-4927.5],"face":147},
++      {"what":"mushroomsLog","at":[10194.5,-4925.9],"face":0},
++      {"what":"mushroomsFloor","at":[10189.1,-4929.3],"face":0},
++      {"what":"trunkLong","at":[9115.5,-5598.4],"face":250},
++      {"what":"mushroomsLog","at":[9118.3,-5596.8],"face":0},
++      {"what":"mushroomsFloor","at":[9112.9,-5600.2],"face":0},
++      {"what":"stoneBench","at":[9121,-5607.5],"face":70},
++      {"what":"stumpOld","at":[9216.3,-5723.8],"face":230},
++      {"what":"mushroomsLog","at":[9219.1,-5722.2],"face":0},
++      {"what":"mushroomsFloor","at":[9213.1,-5727.9],"face":0},
++      {"what":"trunkLong","at":[9571.3,-4115.7],"face":202},
++      {"what":"mushroomsLog","at":[9574.1,-4114.1],"face":0},
++      {"what":"mushroomsFloor","at":[9567.9,-4117.5],"face":0},
++      {"what":"stumpOld","at":[8712.4,-4099.8],"face":345},
++      {"what":"mushroomsLog","at":[8715.2,-4098.2],"face":0},
++      {"what":"mushroomsFloor","at":[8709.8,-4100.8],"face":0},
++      {"what":"trunkLong","at":[9071.4,-6467.1],"face":7},
++      {"what":"mushroomsLog","at":[9074.2,-6464.7],"face":0},
++      {"what":"mushroomsFloor","at":[9068.8,-6468.9],"face":0},
++      {"what":"stumpOld","at":[8085.7,-4570],"face":26},
++      {"what":"mushroomsLog","at":[8088.5,-4570],"face":0},
++      {"what":"mushroomsFloor","at":[8083.1,-4571.8],"face":0},
++      {"what":"trunkShort","at":[7912.6,-4898.6],"face":355},
++      {"what":"mushroomsLog","at":[7915.4,-4897],"face":0},
++      {"what":"mushroomsFloor","at":[7910,-4898.8],"face":0},
++      {"what":"trunkLong","at":[8993.5,-4388.8],"face":254},
++      {"what":"mushroomsLog","at":[8996.9,-4389.5],"face":0},
++      {"what":"mushroomsFloor","at":[8990.9,-4389.8],"face":0}
++    ] },
++    { "set": "small altars of cord", "why": "at three places where hunters leave the trail", "things": [
++      {"what":"cordAltar","at":[9100.7,-5496.3],"face":102},
++      {"what":"cordAltar","at":[8128.5,-4586.3],"face":217},
++      {"what":"cordAltar","at":[8385.5,-4689.4],"face":356}
++    ] },
++    { "set": "roots standing out of the ground", "why": "rings of root in the thick of the wood", "things": [
++      {"what":"rootRingB","at":[9053.6,-5709.2],"face":0},
++      {"what":"rootRingA","at":[8080,-5000],"face":0},
++      {"what":"rootRingB","at":[7988.8,-4759.7],"face":0},
++      {"what":"rootRingA","at":[9270.6,-5012.3],"face":0},
++      {"what":"rootRingB","at":[9250,-5860],"face":0},
++      {"what":"rootRingA","at":[9150,-4559.2],"face":0}
++    ] },
++    { "set": "mossy boulders", "why": "more of them, by the roads and before the idol", "things": [
++      {"what":"nature/mossyBoulder","at":[8023.4,-5174.8],"face":90,"size":2},
++      {"what":"nature/fern","at":[8025.4,-5173.8],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[8061.4,-6096.5],"face":290,"size":1.6},
++      {"what":"nature/fern","at":[8063,-6095.5],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[9210.3,-5746.7],"face":90,"size":2.2},
++      {"what":"nature/fern","at":[9212.5,-5745.7],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[9101,-5484.8],"face":40,"size":1.8},
++      {"what":"nature/fern","at":[9102.8,-5483.8],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[9509.7,-5058.5],"face":90,"size":2},
++      {"what":"nature/fern","at":[9511.7,-5057.5],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[7953.3,-4893.5],"face":170,"size":1.7},
++      {"what":"nature/fern","at":[7955,-4892.5],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[9320.1,-3958.5],"face":150,"size":1.8},
++      {"what":"nature/fern","at":[9321.9,-3957.5],"face":0,"size":0.9},
++      {"what":"nature/mossyBoulder","at":[8077.2,-5579.6],"face":90,"size":1.8},
++      {"what":"nature/fern","at":[8079,-5578.6],"face":0,"size":0.9}
++    ] },
++    { "set": "the quiet grove", "why": "past the last cord, no path: a ring of old bent trees with flowers inside it, and a seat", "things": [
++      {"what":"trees/twisted","at":[9328.5,-5423.9],"face":0,"height":4.5},
++      {"what":"trees/twisted","at":[9333.9,-5428.9],"face":51,"height":5},
++      {"what":"trees/twisted","at":[9333.4,-5436.3],"face":102,"height":5.5},
++      {"what":"trees/twisted","at":[9327.3,-5440.4],"face":153,"height":4.5},
++      {"what":"trees/twisted","at":[9320.2,-5438.2],"face":204,"height":5},
++      {"what":"trees/twisted","at":[9317.5,-5431.4],"face":255,"height":5.5},
++      {"what":"trees/twisted","at":[9321.2,-5425],"face":306,"height":4.5},
++      {"what":"nature/flowersTall","at":[9326,-5428.7],"face":0,"size":1.1},
++      {"what":"nature/flowers","at":[9328.3,-5428],"face":40,"size":0.9},
++      {"what":"nature/flowers","at":[9328.9,-5430.4],"face":80,"size":0.9},
++      {"what":"nature/flowersTall","at":[9330.6,-5432],"face":120,"size":1.1},
++      {"what":"nature/flowers","at":[9328.9,-5433.6],"face":160,"size":0.9},
++      {"what":"nature/flowers","at":[9328.3,-5436],"face":200,"size":0.9},
++      {"what":"nature/flowersTall","at":[9326,-5435.3],"face":240,"size":1.1},
++      {"what":"nature/flowers","at":[9323.7,-5436],"face":280,"size":0.9},
++      {"what":"nature/flowers","at":[9323.1,-5433.6],"face":320,"size":0.9},
++      {"what":"nature/flowersTall","at":[9321.4,-5432],"face":0,"size":1.1},
++      {"what":"nature/flowers","at":[9323.1,-5430.4],"face":40,"size":0.9},
++      {"what":"nature/flowers","at":[9323.7,-5428],"face":80,"size":0.9},
++      {"what":"stoneBench","at":[9326,-5432],"face":200}
++    ] },
++    { "set": "what the sea brought", "why": "on the sand under Cordhaven", "things": [
++      {"what":"driftwoodA","at":[10629,-4788],"face":50},
++      {"what":"tideLine","at":[10652.5,-4812],"face":90},
++      {"what":"driftwoodB","at":[10669,-4836],"face":350},
++      {"what":"tideLine","at":[10687.5,-4868],"face":90},
++      {"what":"driftwoodA","at":[10692.5,-4892],"face":340}
++    ] },
++    { "set": "a cart that got no further", "why": "on the harbour road", "things": [
++      {"what":"cartBroken","at":[10020.7,-4971.6],"face":109}
++    ] }
++  ],
++  "views": [
++    {"from":[9560,-5938],"to":[9670,-5938],"half":14},
++    {"from":[9108,-5233],"to":[9146,-5247],"half":15},
++    {"from":[8059,-5563],"to":[8099,-5564],"half":9}
++  ],
++  "floor": 0.8,
+   "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [8993, -4904], "facing": 105},
+   "about": "Southern Wilds (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): the oldest wood there is, on a high cape with the sea round three sides of it. Its giants have gold leaves and roots like hills, red cord is strung between them to say how far people may go, and one stockaded watch keeps the cord mended.",
+   "edgeKeep": 96,
+@@ -128,11 +244,11 @@
+     "grove": {"kind": "fanPalm", "height": [2.5, 4.5]},
+     "bamboo": 1, "blossom": 0, "swap": [["greenPine", "roundLeafTall"], ["greenPineTall", "roundLeafTall"], ["greenPineDark", "roundLeaf"], ["tallPine", "roundLeafTall"], ["huangshanPine", "roundLeaf"], ["bamboo", "fanPalm"], ["blossom", "fanPalm"], ["plumBlossom", "fanPalm"]],
+     "mix": [
+-      {"kind": "jungleGiant", "share": 2.6, "height": [24, 36]},
+-      {"kind": "banyan", "share": 2.4, "height": [12, 19]},
++      {"kind": "jungleGiant", "share": 3.2, "height": [24, 36]},
++      {"kind": "banyan", "share": 3.2, "height": [12, 19]},
+       {"kind": "roundLeafTall", "share": 3, "height": [11, 16]},
+       {"kind": "roundLeaf", "share": 2, "height": [7, 11]},
+-      {"kind": "fanPalm", "share": 1.4, "height": [2.5, 4]},
++      {"kind": "fanPalm", "share": 0.6, "height": [2.5, 4]},
+       {"kind": "twisted", "share": 1, "height": [6, 9]}
+     ],
+     "shore": [

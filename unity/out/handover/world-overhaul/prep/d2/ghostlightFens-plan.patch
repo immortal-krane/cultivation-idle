@@ -1,0 +1,104 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+index 9ae6a655..9a9979af 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+@@ -1,5 +1,72 @@
+ {
+   "land": "ghostlightFens",
++  "spots": ["all"],
++  "stands": [
++    { "set": "drowned houses", "why": "what the water took: roofs standing out of it on the way from Paleford to the shrines", "things": [
++      {"what":"drownedHouseA","at":[-1645.2,-4880.7],"face":200,"wet":-1.48,"lean":4},
++      {"what":"drownedHouseC","at":[-1866,-5420],"face":35,"wet":-2.32,"lean":-5},
++      {"what":"drownedHouseB","at":[-2380,-5460],"face":120,"wet":-2.35,"lean":3},
++      {"what":"drownedHouseA","at":[-2577.3,-5630],"face":310,"wet":-1.87,"lean":-4}
++    ] },
++    { "set": "the bride's ways", "why": "torn red and fallen lanterns where her boat went by, more of them the nearer the hall", "things": [
++      {"what":"clothTornRed","at":[-916.8,-6213.9],"face":268},
++      {"what":"lanternFallen","at":[-919.7,-6233.1],"face":78},
++      {"what":"clothTornRed","at":[-914.9,-6253.6],"face":80},
++      {"what":"lanternFallen","at":[-907.3,-6268.8],"face":266},
++      {"what":"stoneLantern","at":[-913.1,-6294.7],"face":89},
++      {"what":"lanternFallen","at":[-909.8,-6310.6],"face":90},
++      {"what":"lanternFallen","at":[-706.3,-6147.4],"face":342},
++      {"what":"clothTornRed","at":[-870.4,-6191.8],"face":175},
++      {"what":"lanternFallen","at":[-1052.8,-6237.2],"face":345},
++      {"what":"stoneLantern","at":[-917,-6438],"face":0},
++      {"what":"stoneLantern","at":[-893,-6438],"face":0},
++      {"what":"clothTornRed","at":[-926,-6450],"face":60},
++      {"what":"lanternFallen","at":[-884,-6446],"face":20}
++    ] },
++    { "set": "Paleford's paper yard", "why": "where the lantern paper is made: the vat, the drying ropes, the frames laid out", "things": [
++      {"what":"pulpVat","at":[-1340,-4700],"face":0},
++      {"what":"paperRopes","at":[-1335,-4700],"face":0},
++      {"what":"paperRopes","at":[-1334.2,-4697],"face":0},
++      {"what":"paperLampRow","at":[-1340,-4705],"face":0}
++    ] },
++    { "set": "Tallow End's vats", "why": "a row of vats behind the candle houses", "things": [
++      {"what":"vatRow","at":[-185,-5325],"face":90},
++      {"what":"vatRow","at":[-185,-5328],"face":90}
++    ] },
++    { "set": "old wood by the ways", "why": "a fallen willow with a seat by it, stumps and mushrooms where people stop", "things": [
++      {"what":"trunkLong","at":[-1561.8,-4681.5],"face":153},
++      {"what":"mushroomsLog","at":[-1558.2,-4678.9],"face":0},
++      {"what":"trunkShort","at":[62.1,-5322.9],"face":221},
++      {"what":"mushroomsLog","at":[64.6,-5322.2],"face":0},
++      {"what":"trunkLong","at":[-251.5,-5739.7],"face":296},
++      {"what":"mushroomsLog","at":[-248.2,-5738.2],"face":0},
++      {"what":"trunkShort","at":[207.3,-6447],"face":180},
++      {"what":"mushroomsLog","at":[209.8,-6445.5],"face":0},
++      {"what":"stumpOld","at":[-307.7,-6308.1],"face":13},
++      {"what":"mushroomsLog","at":[-305.2,-6306.6],"face":0},
++      {"what":"stumpOld","at":[-151.7,-5584.6],"face":93},
++      {"what":"mushroomsLog","at":[-150.8,-5583.1],"face":0},
++      {"what":"stumpOld","at":[-317.5,-5128.7],"face":34},
++      {"what":"mushroomsLog","at":[-315,-5128.8],"face":0}
++    ] }
++  ],
++  "beds": [
++    {"at":[-1000,-4990],"half":[130,55],"many":220,"high":[1.5,2.4]},
++    {"at":[-300,-5560],"half":[70,160],"many":220,"high":[1.5,2.4]},
++    {"at":[-420,-5900],"half":[110,110],"many":220,"high":[1.5,2.4]},
++    {"at":[-905,-6455],"half":[75,75],"many":170,"high":[1.4,2.2]},
++    {"at":[-1960,-5290],"half":[70,90],"many":160,"high":[1.5,2.4]},
++    {"at":[-1700,-5590],"half":[90,100],"many":190,"high":[1.5,2.4]},
++    {"at":[-1470,-5930],"half":[90,100],"many":190,"high":[1.5,2.4]},
++    {"at":[-3166,-5452],"half":[34,50],"many":90,"high":[1.2,1.9]},
++    {"at":[-3054,-5456],"half":[28,45],"many":80,"high":[1.2,1.9]},
++    {"at":[-3400,-5385],"half":[60,45],"many":130,"high":[1.4,2.2]},
++    {"at":[-2800,-5650],"half":[90,70],"many":170,"high":[1.5,2.4]},
++    {"along":"treeWalk","many":150,"high":[1.5,2.3]},
++    {"along":"shrineWalk","many":150,"high":[1.5,2.3]},
++    {"along":"drownedWalk","many":90,"high":[1.5,2.3]}
++  ],
++  "floor": 0.5,
+   "town": {"name": "Lampwick", "at": [-2124, -5120], "reach": 90, "arrive": [-2112, -5074], "facing": 200},
+   "about": "Ghostlight Fens (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a pale mire, clear green water over white stone. A shrine sank here with its arches and its covered ways, and what is left is joined by causeways just over the water. Lampwick makes lamps on posts in the middle of it.",
+   "edgeKeep": 96,
+@@ -7,9 +74,9 @@
+   "wayside": "green",
+   "border": {"thick": 0.9, "reach": 150, "trees": 0.4, "stones": 0.15, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"], "fade": 150, "mix": [{"kind": "willow", "share": 3, "height": [6, 10]}, {"kind": "twisted", "share": 1.6, "height": [5, 8]}, {"kind": "deadTree", "share": 1.6, "height": [5, 8]}], "with": {"fallenBattlefield": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"], "mix": [{"kind": "deadTree", "share": 2.4, "height": [5, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "redTwisted", "share": 0.8, "height": [5, 8]}]}}},
+   "look": {
+-    "grass": "7f8f70",
++    "grass": "9da184",
+     "earth": "6d6a5b",
+-    "rock": "8f9690",
++    "rock": "747b74",
+     "water": "35a0a6",
+     "blades": 0.75,
+     "haze": "b7d0cd",
+@@ -18,10 +85,10 @@
+     "far": 0.75,
+     "patches": [
+       {"at": [-1330, -4655], "half": [150, 150], "grass": "76855f", "earth": "6b7352", "blades": 0.65, "thin": 0.0, "reeds": 0.6, "why": "moss and turf on Paleford's island, not bare mud, with reeds standing in it"},
+-      {"at": [-3100, -5250], "half": [900, 600], "grass": "7b907c", "earth": "66675b", "rock": "a2aaa6", "blades": 0.75, "thin": 0.06, "reeds": 0.08, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "twisted", "share": 1.6, "height": [5, 9]}, {"kind": "deadTree", "share": 2.2, "height": [5, 9]}], "why": "round the shrine, under mist"},
+-      {"at": [300, -5500], "half": [620, 900], "grass": "848757", "earth": "84694a", "rock": "7c766c", "blades": 0.7, "thin": 0.0, "mix": [{"kind": "twisted", "share": 2.4, "height": [6, 9]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "roundLeaf", "share": 1.4, "height": [6, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the dry country on the jungle's side"},
+-      {"at": [-1200, -6200], "half": [1500, 170], "grass": "7d8a5e", "earth": "8c7f62", "rock": "7f837d", "blades": 0.7, "thin": 0.03, "mix": [{"kind": "willow", "share": 3, "height": [7, 10]}, {"kind": "twisted", "share": 2.4, "height": [5, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the bank between the fens and the sea"},
+-      {"at": [-1250, -5420], "half": [820, 480], "grass": "7a8a6e", "earth": "68665a", "blades": 0.7, "thin": 0, "reeds": 0.08, "why": "the mud islets by the causeway: silt and standing reeds, not brown slabs"},
++      {"at": [-3100, -5250], "half": [900, 600], "grass": "98a494", "earth": "66675b", "rock": "7d857f", "blades": 0.75, "thin": 0.06, "reeds": 0.08, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "twisted", "share": 1.6, "height": [5, 9]}, {"kind": "deadTree", "share": 2.2, "height": [5, 9]}], "why": "round the shrine, under mist"},
++      {"at": [300, -5500], "half": [620, 900], "grass": "a49e70", "earth": "84694a", "rock": "7c766c", "blades": 0.7, "thin": 0.0, "mix": [{"kind": "twisted", "share": 2.4, "height": [6, 9]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "roundLeaf", "share": 1.4, "height": [6, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the dry country on the jungle's side"},
++      {"at": [-1200, -6200], "half": [1500, 170], "grass": "9f9b74", "earth": "74694f", "rock": "71766f", "blades": 0.7, "thin": 0.03, "mix": [{"kind": "willow", "share": 3, "height": [7, 10]}, {"kind": "twisted", "share": 2.4, "height": [5, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the bank between the fens and the sea"},
++      {"at": [-1250, -5420], "half": [820, 480], "grass": "969b84", "earth": "68665a", "blades": 0.7, "thin": 0, "reeds": 0.08, "why": "the mud islets by the causeway: silt and standing reeds, not brown slabs"},
+       {"at": [-2124, -5120], "half": [100, 95], "grass": "737a62", "earth": "6a665a", "blades": 0.35, "thin": 0, "reeds": 0.15, "why": "Lampwick: trodden silt, reeds where nobody walks"},
+       {"at": [-150, -5300], "half": [105, 95], "grass": "82805a", "earth": "857a60", "blades": 0.5, "thin": 0, "why": "Tallow End: pale clay yards, not lawn"},
+       {"at": [-630, -6115], "half": [95, 80], "grass": "7a805c", "earth": "7f7862", "blades": 0.5, "thin": 0, "why": "Last Light: a fishers' village on trodden ground"},
