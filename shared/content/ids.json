@@ -17784,6 +17784,281 @@
    "category": "material"
   },
   {
+   "id": "soul_moth_silk",
+   "name": "Soul Moth Silk",
+   "category": "material"
+  },
+  {
+   "id": "cloud_thread",
+   "name": "Cloud Thread",
+   "category": "material"
+  },
+  {
+   "id": "glass_sand",
+   "name": "Glass Sand",
+   "category": "material"
+  },
+  {
+   "id": "shelf_stone",
+   "name": "Shelf Stone",
+   "category": "material"
+  },
+  {
+   "id": "tea_leaf",
+   "name": "Fresh Tea Leaf",
+   "category": "material"
+  },
+  {
+   "id": "whale_bone",
+   "name": "Whale Bone",
+   "category": "material"
+  },
+  {
+   "id": "bell_tin",
+   "name": "Bell Tin",
+   "category": "material"
+  },
+  {
+   "id": "tea_paper",
+   "name": "Tea Paper",
+   "category": "material"
+  },
+  {
+   "id": "waxed_paper",
+   "name": "Waxed Paper",
+   "category": "material"
+  },
+  {
+   "id": "paper_charm",
+   "name": "Paper Charm",
+   "category": "material"
+  },
+  {
+   "id": "paper_umbrella",
+   "name": "Paper Umbrella",
+   "category": "material"
+  },
+  {
+   "id": "small_almanac",
+   "name": "Small Almanac",
+   "category": "pill"
+  },
+  {
+   "id": "night_charm",
+   "name": "Charm for the Whole Night",
+   "category": "material"
+  },
+  {
+   "id": "lamp_wick",
+   "name": "Lamp Wick",
+   "category": "material"
+  },
+  {
+   "id": "tallow_dip",
+   "name": "Tallow Dip",
+   "category": "material"
+  },
+  {
+   "id": "water_lamp",
+   "name": "Lamp for the Water",
+   "category": "material"
+  },
+  {
+   "id": "paper_lantern",
+   "name": "Paper Lantern",
+   "category": "material"
+  },
+  {
+   "id": "diggers_lamp",
+   "name": "Digger’s Lamp",
+   "category": "material"
+  },
+  {
+   "id": "tide_lamp",
+   "name": "Tide Lamp",
+   "category": "material"
+  },
+  {
+   "id": "scented_lamp",
+   "name": "Scented Lamp",
+   "category": "material"
+  },
+  {
+   "id": "reading_lamp",
+   "name": "Reading Lamp",
+   "category": "material"
+  },
+  {
+   "id": "long_night_lamp",
+   "name": "Lamp for the Long Night",
+   "category": "material"
+  },
+  {
+   "id": "cloud_skein",
+   "name": "Skein of Cloud Silk",
+   "category": "material"
+  },
+  {
+   "id": "silk_cord",
+   "name": "Silk Cord",
+   "category": "material"
+  },
+  {
+   "id": "silk_sieve",
+   "name": "Silk Sieve",
+   "category": "material"
+  },
+  {
+   "id": "picking_apron",
+   "name": "Picking Apron",
+   "category": "material"
+  },
+  {
+   "id": "wish_ribbon",
+   "name": "Ribbon to Burn",
+   "category": "material"
+  },
+  {
+   "id": "glass_beads",
+   "name": "Glass Beads",
+   "category": "material"
+  },
+  {
+   "id": "glass_vial",
+   "name": "Glass Vial",
+   "category": "material"
+  },
+  {
+   "id": "resin_cup",
+   "name": "Resin Cup",
+   "category": "material"
+  },
+  {
+   "id": "lamp_chimney",
+   "name": "Lamp Chimney",
+   "category": "material"
+  },
+  {
+   "id": "clear_pane",
+   "name": "Clear Pane",
+   "category": "material"
+  },
+  {
+   "id": "cutters_lens",
+   "name": "Cutter’s Lens",
+   "category": "material"
+  },
+  {
+   "id": "eye_drops",
+   "name": "Drops for the Eyes",
+   "category": "pill"
+  },
+  {
+   "id": "lotus_tincture",
+   "name": "Lotus Tincture",
+   "category": "pill"
+  },
+  {
+   "id": "panning_dish",
+   "name": "Panning Dish",
+   "category": "material"
+  },
+  {
+   "id": "stone_sickle",
+   "name": "Stone Sickle",
+   "category": "material"
+  },
+  {
+   "id": "seal_stone",
+   "name": "Seal",
+   "category": "material"
+  },
+  {
+   "id": "plain_tea",
+   "name": "Plain Tea",
+   "category": "food"
+  },
+  {
+   "id": "rice_tea",
+   "name": "Rice Tea",
+   "category": "food"
+  },
+  {
+   "id": "tea_cake",
+   "name": "Pressed Tea Cake",
+   "category": "material"
+  },
+  {
+   "id": "lotus_tea",
+   "name": "Lotus Tea",
+   "category": "food"
+  },
+  {
+   "id": "honey_tea",
+   "name": "Honey Tea",
+   "category": "food"
+  },
+  {
+   "id": "whisked_tea",
+   "name": "Whisked Tea",
+   "category": "food"
+  },
+  {
+   "id": "night_tea",
+   "name": "Night Tea",
+   "category": "food"
+  },
+  {
+   "id": "first_leaf_tea",
+   "name": "First Leaf",
+   "category": "food"
+  },
+  {
+   "id": "bone_knife",
+   "name": "Bone Knife",
+   "category": "material"
+  },
+  {
+   "id": "whale_broth",
+   "name": "Whale Broth",
+   "category": "food"
+  },
+  {
+   "id": "thread_comb",
+   "name": "Thread Comb",
+   "category": "material"
+  },
+  {
+   "id": "oracle_bone",
+   "name": "Bone to Ask",
+   "category": "material"
+  },
+  {
+   "id": "grey_amber",
+   "name": "Grey Amber Incense",
+   "category": "material"
+  },
+  {
+   "id": "bell_bronze",
+   "name": "Bell Bronze",
+   "category": "material"
+  },
+  {
+   "id": "little_bell",
+   "name": "Little Bell",
+   "category": "material"
+  },
+  {
+   "id": "bell_clapper",
+   "name": "Clapper",
+   "category": "material"
+  },
+  {
+   "id": "moth_bell",
+   "name": "Moth Bell",
+   "category": "material"
+  },
+  {
    "id": "blessing_cord",
    "name": "Blessing Cord",
    "category": "material"

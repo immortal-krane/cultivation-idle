@@ -1711,6 +1711,29 @@
     "sail": false,
     "tank": false,
     "lantern": false
+   },
+   "world": {
+    "bonds": {},
+    "courses": {},
+    "rungs": {},
+    "orders": [],
+    "shelf": {
+     "marks": {},
+     "studied": [],
+     "copied": [],
+     "mended": [],
+     "lent": [],
+     "at": null
+    },
+    "topics": [],
+    "plots": [],
+    "grounds": {},
+    "eyes": {},
+    "loans": [],
+    "contests": {},
+    "stay": null,
+    "supply": {},
+    "boards": {}
    }
   },
   "storm": null,
@@ -2287,6 +2310,6 @@
    "seeded": true,
    "off": false
   },
-  "csum": "7v2aslme6l"
+  "csum": "1du83j7cbz9"
  }
 }
