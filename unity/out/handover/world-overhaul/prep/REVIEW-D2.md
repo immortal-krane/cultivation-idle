@@ -214,3 +214,33 @@ Read on paper, on the ground of the trials of 24 December (`x-b3b` for the Coast
 - **Coast:** the lane is named for where it runs, and the driftwood by the fishing place is gone. **Venom:** the page has the gully's height. Nothing else in the four plans changed.
 
 With this, the plans for lands 1 to 16 are all cleared on paper. The lists for whoever builds, in sections 7 to 10, still hold.
+
+## 11. The new pieces of lands 9 to 12 (`163b284f`)
+
+Only what changed was read, on the ground of the same trials and against the models themselves. The four plans go on `steam-lore` in order, after `land-stands.patch` and `rooms.patch`. Both keys the pages wait for are written now: `"on"` in `land-stands.patch`, the lines for the rooms in `rooms.patch`. Nothing compiled, built or seen.
+
+**Cleared: Soul Valley. Sent back: one line each for the Coast and the Isles, and one orchid in Venom.**
+
+### Leviathan Coast: nobody can walk into the jaw
+- **The lower jaw is closed at the snout** by a lip of bone about 1.2 m high, and its sides are closed too. A walker steps up 0.3 m, and there is no jump. So today the mouth is reached only by flying, and one comes out of the cave into a pen. The page says one walks in.
+- **A line that mends it, tried on paper:** a mound of sand over the lip, after the other mounds: `{"at": [10730, 777], "radius": 4, "level": 3.35, "ease": 5}`. It is 1.15 m over the floor of the mouth and 18 degrees at its steepest, both ways. With it one walks from the beach to the cave; without it not. No water, and 12 m from `bonesWay`. The builder does not level it again, since the jaw is an exact place.
+- **The cave itself is right:** it lies between the skull's walls, and no rock comes through the back.
+- The raft floats in 0.9 m of water. The shells lie on the gate's stone, 3 to 4 cm off it. The huts and the bones are clear of the new lane and of the ribs.
+
+### Thousand Isles: the wreck's planks fill the door
+- **The hole does not show dark.** The dark back of `hullDoor` lies 0.24 m behind its zero, the wreck's side only 0.05 m. So the ship's planks stand in front of the dark, up to about 2 m, and one sees a frame nailed to a whole hull.
+- **What mends it:** 0.25 m further out, `"at": [9530.37, -3016.17]`. Then the dark is 6 cm before the planks. The frame stands 0.2 m onto the planks one walks on, which leaves over 2 m, and one still comes out onto them.
+- **`prop` and `over` do what the page wants:** the door may overlap the wreck and stands 0.3 m over the sea. The planks are free of the wreck along their whole length and begin at the divers' stage.
+- **The fort's lane is gentler than the page fears.** The ground itself is up to 43% near 9404, 2176 S, but the road builder lays it at 22%: deepest cut 1.7 m, highest bank 1.5 m, about 140 m long. No building, way or water on it.
+- **The fort's shelf fits:** the walls reach 16.7 m from the middle at their corners, the level part 17. Fill up to 15.7 m on the harbour side, cut up to 13.5 m to the north-east. Its sides are 55 to 70 degrees, so it will look like a cliff or like a heap, and only a picture can say which. No water, road or building is touched. The gate faces the lane's end.
+- The shells lie on Pearl Quay's stone.
+
+### Venom Jungle: one orchid on a steep bank
+- `orchidMask` at 6465, 5388 S stands on a slope of 40 degrees. 6468, 5393 S is 13 degrees and 3.4 m from the way.
+- The crown shares the tree's spot and turn, and begins 5.4 m up. Trees are kept 25 m off, and it reaches 24.
+
+### Soul Valley: cleared
+- The seat and the stone face each other and touch nothing that stood in the trial. The fight's room is for whoever builds, as the page says.
+
+### The pirates' village (a draft, in no patch)
+Not judged as a plan. The words are plain and tell nothing of the main story. They are new lore and a new trader, so they wait for the owner. The sand bank would also be my choice over a boardwalk.
