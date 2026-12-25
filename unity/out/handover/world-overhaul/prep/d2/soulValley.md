@@ -8,7 +8,7 @@ None of these is in the patch, so the land can be built without them; each needs
 
 | Piece | Row | What waits for it |
 | --- | --- | --- |
-| The jade cleft, a round room under the Circle that opens when all thirteen stones are found (the owner said yes to it) | L2324 | The Circle |
+| A round room under the Circle that opens when all thirteen stones are found (not the jade cleft, which is the mine at Gorgehead; no yes of the owner is on record: `ledger/QUESTIONS.md`, question 11, so leave it out until then) | L2324 | The Circle |
 | `judgeSeat`, `kneelStone`, the yamen's drum | L2335 | The yamen has paving and fallen walls until then |
 | Words cut over words, three deep, on the Last Word | L2320 | The Last Word |
 
