@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
-index a13fe51c..fbd924c9 100644
+index a13fe51c..e238bc13 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
-@@ -1,10 +1,147 @@
+@@ -1,10 +1,182 @@
  {
    "land": "mirageSands",
 +  "spots": ["all"],
@@ -137,6 +137,41 @@ index a13fe51c..fbd924c9 100644
 +      {"what":"nature/rock1","at":[6634,-3352],"face":64,"size":1.2},
 +      {"what":"nature/rock1","at":[6633,-3333],"face":291,"size":0.7},
 +      {"what":"nature/rock1","at":[6630,-3311],"face":137,"size":0.9}
++    ] },
++    { "set": "roof ridges standing out of the sand", "why": "L2114: in line with the wall tops", "things": [
++      {"what":"ridgeSandA","at":[5948.4,-3093.4],"face":316},
++      {"what":"ridgeSandB","at":[5944,-3102.6],"face":300},
++      {"what":"ridgeSandB","at":[5811.1,-3275.9],"face":299},
++      {"what":"ridgeSandA","at":[5646.5,-3494.9],"face":316},
++      {"what":"ridgeSandB","at":[5642.1,-3504.1],"face":300},
++      {"what":"ridgeSandA","at":[6554.2,-2745.8],"face":168},
++      {"what":"ridgeSandB","at":[6561.2,-2740.4],"face":152},
++      {"what":"ridgeSandB","at":[6834.8,-2638.3],"face":151}
++    ] },
++    { "set": "a domed water store in each village", "why": "L2132", "things": [
++      {"what":"waterDome","at":[6309.7,-3566.4],"face":240},
++      {"what":"waterDome","at":[6728.1,-3567.7],"face":37},
++      {"what":"waterDome","at":[5998.9,-2233.7],"face":293},
++      {"what":"waterDome","at":[7976.5,-2839.6],"face":42},
++      {"what":"waterDome","at":[6180,-3990.4],"face":180}
++    ] },
++    { "set": "mud watchtowers", "why": "L2135: one at Glasswind and one at Saltferry, at the village's edge", "things": [
++      {"what":"mudTower","at":[6023.3,-2210.8],"face":240},
++      {"what":"mudTower","at":[8004.2,-2796.7],"face":210}
++    ] },
++    { "set": "salt pans and their shed", "why": "L2127: by the heaps at Saltferry", "things": [
++      {"what":"saltPan","at":[8033.6,-2821.6],"face":200},
++      {"what":"saltPan","at":[8031.3,-2815.4],"face":200},
++      {"what":"saltShed","at":[8032,-2807.9],"face":200}
++    ] },
++    { "set": "a bridle in the sand", "why": "L2149: the third thing lost on the way", "things": [
++      {"what":"bridleInSand","at":[5297.8,-2527.9],"face":40}
++    ] },
++    { "set": "pillared walks in the caravan yards", "why": "L2130: one each side of the arch, inside; they close the ring of galleries", "things": [
++      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","off":[-5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","off":[5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","off":[-5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","off":[5.95,10.95],"turn":180}
 +    ] }
 +  ],
 +  "views": [
@@ -151,7 +186,7 @@ index a13fe51c..fbd924c9 100644
    "hills": {"jag": 2, "ridge": 3, "from": 60, "full": 200, "scale": 200},
    "erosion": {"drops": 60000, "steps": 64, "erode": 0.08, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 1.0, "maxFill": 1.0},
    "grain": {"broad": 0.9, "fine": 0.1, "rock": 2.2},
-@@ -22,7 +159,22 @@
+@@ -22,7 +194,22 @@
      {"at": [6560, -3503], "radius": 13, "level": 0.8, "ease": 14, "why": "a low beach on the far shore"},
      {"at": [6484.3, -3441.5], "radius": 26, "level": 3.4, "ease": 24, "why": "level ground on the lake's far shore"},
      {"at": [7060, -2560], "radius": 26, "level": 25, "ease": 34, "why": "the sundial's own level"},

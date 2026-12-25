@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
-index 7f04b156..6b25d834 100644
+index 7f04b156..e5b79dfb 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
-@@ -1,5 +1,133 @@
+@@ -1,5 +1,167 @@
  {
    "land": "frostpeak",
 +  "spots": ["all"],
@@ -131,12 +131,46 @@ index 7f04b156..6b25d834 100644
 +      {"what":"wayMark","at":[4065.4,2888.4],"face":180},
 +      {"what":"stoneLantern","at":[4175.8,2938.2],"face":105},
 +      {"what":"stoneLantern","at":[4173.2,2929.2],"face":105}
++    ] },
++    { "set": "houses dressed for the winter", "why": "L1964, L1969, L1976: some of them, not all: ice on the eaves, wood under the gable, a storm porch and shutters. Each stands on the house named", "things": [
++      {"what":"frostDressD","at":[1723.3,2420.7],"on":"hmFrostHouseD"},
++      {"what":"frostDressA","at":[1693.8,2415.3],"on":"hmFrostHouseA"},
++      {"what":"frostDressD","at":[1652.2,2400.9],"on":"hmFrostHouseD"},
++      {"what":"frostDressB","at":[2779.4,2563.1],"on":"hmFrostHouseB"},
++      {"what":"frostDressA","at":[2801.3,2534.8],"on":"hmFrostHouseA"},
++      {"what":"frostDressD","at":[2832,2549],"on":"hmFrostHouseD"},
++      {"what":"frostDressD","at":[4924.4,2798.5],"on":"hmFrostHouseD"},
++      {"what":"frostDressB","at":[4986.5,2805.7],"on":"hmFrostHouseB"},
++      {"what":"frostDressA","at":[1555.9,2581.8],"on":"hmFrostHouseA"},
++      {"what":"frostDressB","at":[2110.8,2620.1],"on":"hmFrostHouseB"},
++      {"what":"frostDressB","at":[4310.4,2908.4],"on":"hmFrostHouseB"},
++      {"what":"frostDressA","at":[4744.1,2824.8],"on":"hmFrostHouseA"}
++    ] },
++    { "set": "the ice about Whitefang's den", "why": "L2007: on the den's own spot; its mouth and the way in stay open", "things": [
++      {"what":"iceDenFront","at":[3035.9,2697.7],"on":"iceDen"}
++    ] },
++    { "set": "the foot of the bell's knoll", "why": "L1953: three lengths of great blocks end to end, half way up the steep bank over the town", "things": [
++      {"what":"terraceFoot","at":[4136.8,2915.9],"face":196,"paved":1},
++      {"what":"terraceFoot","at":[4129.3,2918.7],"face":206,"paved":1},
++      {"what":"terraceFoot","at":[4122.3,2922.8],"face":215,"paved":1}
++    ] },
++    { "set": "an arch of old ice over the frozen river", "why": "L1966: one can walk over it", "things": [
++      {"what":"iceArch","at":[4275,2613],"face":105,"wet":0.25}
++    ] },
++    { "set": "jade blocks in the yard at Coldforge", "why": "L1978", "things": [
++      {"what":"jadeBlocks","at":[2754.7,2568.5],"face":100},
++      {"what":"jadeBlocks","at":[2767.4,2568.3],"face":125}
++    ] },
++    { "set": "trees the slide brought down", "why": "L1975: all thrown one way", "things": [
++      {"what":"treeSnapped","at":[2660.8,2588.1],"face":270},
++      {"what":"treeBlownDown","at":[2677.5,2591.3],"face":278},
++      {"what":"treeSnapped","at":[2689.7,2575.8],"face":260}
 +    ] }
 +  ],
    "town": {"name": "Frostmarch Hold", "at": [4070, 2825], "reach": 165, "arrive": [4059, 2764], "facing": 180},
    "about": "Frostpeak Range (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a town of warm timber on the shore of a frozen lake, a great bell and round terraces for reading the sky on the shoulders above it, falls that have stopped in the air, hot springs by the roads, red gates against the snow. Four roads climb to it. Snow lies from about 70 m up, so the feet of the range are still green.",
    "edgeKeep": 96,
-@@ -16,7 +144,7 @@
+@@ -16,7 +178,7 @@
      {"id": "snowmelt", "name": "Snowmelt", "kind": "farming", "at": [3720, 1450], "radius": 56, "height": 48, "ease": 90, "why": "the last green fields below the snow, on the Red Dust road"}
    ],
    "mounds": [
@@ -145,7 +179,7 @@ index 7f04b156..6b25d834 100644
      {"at": [3900, 2985], "radius": 18, "level": 222, "ease": 20, "why": "the west terrace"},
      {"at": [4560, 2965], "radius": 18, "level": 224, "ease": 20, "why": "the east terrace, across the icefall"},
      {"at": [5300, 2862], "radius": 24, "level": 228, "ease": 26, "why": "the Wyrm's Shelf, over the Cloudpiercer road"},
-@@ -28,7 +156,7 @@
+@@ -28,7 +190,7 @@
    ],
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
    "rivers": {"keepOut": 0.5},
@@ -154,7 +188,7 @@ index 7f04b156..6b25d834 100644
    "layout": {"kitDistrict": {"from": [3930, 2700], "to": [4210, 2960], "buildings": "everywhere", "why": "Frostmarch Hold: warm light on the ice"}, "towns": [{"site": "frostmarch", "count": 110, "streets": 4, "form": "cluster", "style": "homesFrost", "keep": "market", "dust": 0.4, "things": ["woodPile", "waterVat", "goodsJars", "handCart", "firewood", "goodsBaskets"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "pinewatch", "count": 16, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.4, "things": ["woodPile", "firewood", "chopBlock", "hideRack", "waterVat"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "coldforge", "count": 18, "streets": 2, "form": "cluster", "style": "homesFrost", "dust": 0.55, "things": ["oreHeap", "oreCart", "woodPile", "waterVat", "handCart"], "trees": ["trees/deadTree", "trees/greenPineDark"]}, {"site": "warmwater", "count": 14, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.4, "things": ["woodPile", "firewood", "waterVat", "potClay", "hideRack"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "snowmelt", "count": 16, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.6, "things": ["woodPile", "firewood", "chopBlock", "waterVat", "goodsJars", "handCart", "hayStack"], "trees": ["trees/greenPine", "trees/deadTree"]}], "countryside": 22, "farmsteads": "homesFrost"},
    "colours": {"5a4c41": "5c5a58", "4a443d": "4f4e4d", "868b82": "717a88", "48525e": "565b60", "3d6352": "4f585b", "e6dfcd": "cdb48c"},
    "bridges": "stone",
-@@ -45,7 +173,7 @@
+@@ -45,7 +207,7 @@
      {"road": "cloudpiercer", "at": [5808, 2774], "model": "frostGate", "why": "at the border with Cloudpiercer"}
    ],
    "spires": [],
@@ -163,7 +197,7 @@ index 7f04b156..6b25d834 100644
    "caravans": ["redDust"],
    "climb": 320,
    "mines": [[2870, 2650]],
-@@ -55,7 +183,7 @@
+@@ -55,7 +217,7 @@
      {"id": "frozenBell", "name": "the Bell Under the Ice", "keeps": "hpFrozenBell", "model": "frozenBell", "size": 8, "near": [4215, 2640], "walk": false}
    ],
    "places": [

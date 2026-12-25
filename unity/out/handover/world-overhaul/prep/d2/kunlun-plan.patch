@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
-index f45d0b37..d0cd6498 100644
+index f45d0b37..3dddfa1c 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
-@@ -1,5 +1,123 @@
+@@ -1,5 +1,147 @@
  {
    "land": "kunlun",
 +  "spots": ["all"],
@@ -96,7 +96,7 @@ index f45d0b37..d0cd6498 100644
 +      {"what":"rubbleHeap","at":[8019.4,1003],"face":116},
 +      {"what":"rubbleHeap","at":[7934.4,1053],"face":31},
 +      {"what":"rubbleHeap","at":[8066,1052],"face":218},
-+      {"what":"rubbleHeap","at":[8084,1032],"face":284},
++      {"what":"rubbleHeap","at":[8085.6,1032],"face":284},
 +      {"what":"rubbleHeap","at":[7966,1080],"face":322},
 +      {"what":"rubbleHeap","at":[8021,1092],"face":23},
 +      {"what":"rubbleHeap","at":[8032,1058],"face":358},
@@ -121,8 +121,49 @@ index f45d0b37..d0cd6498 100644
 +      {"what":"gatePostStump","at":[7974.5,928],"face":180},
 +      {"what":"gatePostStump","at":[7996.8,928],"face":180},
 +      {"what":"gatePostStump","at":[7976.8,941],"face":180}
++    ] },
++    { "set": "the broken stair and the terrace of names", "why": "L2048, L2057, L2077: a stair with steps gone and one line up it; above, two walls of name niches and seven worn stones", "things": [
++      {"what":"gateStairBroken","at":[8052,1092],"face":180,"paved":1},
++      {"what":"nameNiches","at":[8048.7,1117],"face":180},
++      {"what":"nameNiches","at":[8055.3,1117],"face":180},
++      {"what":"nameStone","at":[8043.5,1110],"face":180},
++      {"what":"nameStone","at":[8047.8,1111.5],"face":180},
++      {"what":"nameStone","at":[8056.2,1111.5],"face":180},
++      {"what":"nameStone","at":[8060.5,1110],"face":180},
++      {"what":"nameStone","at":[8045.5,1105],"face":180},
++      {"what":"nameStone","at":[8058.5,1105],"face":180},
++      {"what":"nameStone","at":[8043,1115],"face":180}
++    ] },
++    { "set": "names by the swords", "why": "L2055", "things": [
++      {"what":"nameNiches","at":[7672,1027],"face":180}
++    ] },
++    { "set": "cuts through rock", "why": "L2056: a boulder and two crags on the way to the sect, cut in one stroke", "things": [
++      {"what":"boulderSplit","at":[7958.4,836.7],"face":44},
++      {"what":"cragCut","at":[7937.9,818.6],"face":341},
++      {"what":"cragCut","at":[7900.3,854.6],"face":216},
++      {"what":"boulderSplit","at":[7860.5,845.8],"face":356}
++    ] },
++    { "set": "the plank walk behind the bell", "why": "L2071: it hangs over the edge of the sect's ground", "things": [
++      {"what":"cliffWalk","at":[7894,1105.5],"face":315,"paved":1}
 +    ] }
 +  ],
    "town": {"name": "Ramstone Camp", "at": [7110, 890], "reach": 150, "arrive": [7110, 868], "facing": 0},
    "about": "Kunlun Highlands (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a windswept plateau of pale grass over grey cliffs. A mining town where five roads meet, a quarry cut in steps into the mesa beside it, and on the eastern top, up a great stair, what is left of a sword sect: its gate, its court, its bell and the hall it fell in.",
    "edgeKeep": 96,
+@@ -17,6 +159,7 @@
+   "mounds": [
+     {"at": [7985, 1035], "radius": 104, "level": 203, "ease": 46, "why": "the sect's ground"},
+     {"at": [7985, 862], "radius": 16, "level": 178, "ease": 26, "why": "the foot of its great stair"},
++    {"at": [8052, 1108.3], "radius": 13, "level": 205.4, "ease": 3, "why": "the terrace of names, held up by the broken stair"},
+     {"at": [7400, 688], "radius": 98, "level": 194, "ease": 7, "rough": 0.5, "why": "the quarry's first bench"},
+     {"at": [7400, 706], "radius": 80, "level": 185, "ease": 6, "rough": 0.5},
+     {"at": [7400, 724], "radius": 62, "level": 176, "ease": 6, "rough": 0.5},
+@@ -65,7 +208,7 @@
+     {"id": "colonnadeWest", "name": "what is left of the west gallery", "model": "colonnade", "size": [22, 8, 7], "near": [7944, 1012], "to": 30, "rise": 4, "on": "level", "facing": 90, "about": [{"what": "nature/rock1", "at": [-12.6, 3], "size": 0.9}, {"what": "nature/rock3", "at": [12.4, 4.6], "size": 0.7}, {"what": "nature/rock2", "at": [6, 6.2], "size": 0.8}]},
+     {"id": "colonnadeEast", "name": "what is left of the east gallery", "model": "colonnade", "size": [22, 8, 7], "near": [8026, 1012], "to": 30, "rise": 4, "on": "level", "facing": 270, "about": [{"what": "nature/rock1", "at": [-12.6, 3], "size": 0.9}, {"what": "nature/rock3", "at": [12.4, 4.6], "size": 0.7}, {"what": "nature/rock2", "at": [6, 6.2], "size": 0.8}]},
+     {"id": "lesserHallA", "name": "the hall of the first vows", "model": "lesserHall", "size": [18, 14, 8], "near": [7910, 1030], "to": 60, "rise": 4, "on": "level", "facing": 90, "path": 200, "grade": 0.22, "about": [{"what": "nature/rock2", "at": [-11.4, 5], "size": 1.2}, {"what": "nature/rock1", "at": [11.2, 6], "size": 0.9}, {"what": "stoneLantern", "at": [-5, 9.6]}, {"what": "trees/deadTree", "at": [-12.5, -3], "height": 5.5}]},
+-    {"id": "lesserHallB", "name": "the hall of the third lesson", "model": "lesserHall", "size": [18, 14, 8], "near": [8075, 1040], "to": 60, "rise": 4, "on": "level", "facing": 270, "path": 200, "about": [{"what": "nature/rock2", "at": [-11.4, 5], "size": 1.2}, {"what": "nature/rock1", "at": [11.2, 6], "size": 0.9}, {"what": "stoneLantern", "at": [-5, 9.6]}, {"what": "trees/deadTree", "at": [-12.5, -3], "height": 5.5}]},
++    {"id": "lesserHallB", "name": "the hall of the third lesson", "model": "lesserHallB", "size": [16.6, 17.6, 8], "near": [8074.72, 1040.39], "to": 0, "rise": 4, "on": "level", "facing": 270, "path": 200, "about": [{"what": "nature/rock2", "at": [-11.4, 5], "size": 1.2}, {"what": "nature/rock1", "at": [11.2, 6], "size": 0.9}, {"what": "stoneLantern", "at": [-5, 9.6]}, {"what": "trees/deadTree", "at": [-12.5, -3], "height": 5.5}]},
+     {"id": "archNorth", "name": "an arch of the covered ways", "model": "paleArches", "size": [18, 5, 11], "near": [8060, 1105], "to": 70, "rise": 4, "on": "level", "facing": 210, "clear": 3, "about": [{"what": "nature/rock2", "at": [-11, 2.4], "size": 1.1}, {"what": "nature/rock1", "at": [11, -2], "size": 0.9}, {"what": "nature/rock3", "at": [5.5, 4.8], "size": 0.6}, {"what": "trees/deadTree", "at": [-12.5, -4], "height": 5}]},
+     {"id": "archFar", "name": "an arch on the grass", "model": "paleArch", "size": [11, 5, 10], "near": [8200, 1060], "to": 140, "rise": 4, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "nature/rock2", "at": [-7.4, 2.4], "size": 1.1}, {"what": "nature/rock1", "at": [7.4, -2], "size": 0.9}, {"what": "nature/rock3", "at": [3.7, 4.8], "size": 0.6}, {"what": "trees/deadTree", "at": [-8.9, -4], "height": 5}]},
+     {"id": "archEdge", "name": "the last arch before the drop", "model": "paleArches", "size": [18, 5, 11], "near": [8330, 1010], "to": 140, "rise": 4, "on": "level", "facing": 250, "clear": 3, "about": [{"what": "nature/rock2", "at": [-11, 2.4], "size": 1.1}, {"what": "nature/rock1", "at": [11, -2], "size": 0.9}, {"what": "nature/rock3", "at": [5.5, 4.8], "size": 0.6}, {"what": "trees/deadTree", "at": [-12.5, -4], "height": 5}]},

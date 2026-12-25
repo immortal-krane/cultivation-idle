@@ -4,18 +4,11 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Must exist first, for structures
 
-None of these is in the patch, so the land can be built without them; each needs its line there once it is built. Best first.
+All built and now in the patch.
 
-| Piece | Row | What waits for it |
-| --- | --- | --- |
-| `caravanserai` with a pillared walk round its yard | L2130 | Both caravan yards |
-| `waterDome` | L2132 | One in each village |
-| `mudTower` | L2135 | Two villages |
-| Roof ridges standing out of the sand | L2114 | The buried city has wall tops and posts until then |
-| `saltPan`, `saltShed` | L2127 | Saltferry has heaps and a tub until then |
-| `bridleInSand` | L2149 | The third of three lost things |
+**One key is not written yet.** The four pillared walks stand on the spot of a piece that is there already, and [land-stands.patch](land-stands.patch) refuses that today. Their lines say `"on": "<that piece>"`: take the nearest piece of that name within 6 m, with its place, height, turn, stretch and mirror, level no ground and look for no room. The key was asked of second-look-1-5, whose file it is. **Do not build this land before it is in**: without it these pieces are told under "NO ROOM FOR", or stand alone where a house has moved.
 
-**Must be in Unity's kit before the build:** `cavernNoonTomb` (built, not synced); from main `streetShade`, `cartBroken`, `cartOverturned`, `cartHalfSunk`, `wallStumpA`, `wallStumpB`, `gatePostStump`, `pavingBroken`, `pillarBroken`, `wtBleachedHouse`, `wtBleachedCottage`; from the expansion `walnutBell`, `cartWheelRoll`, `saltHeaps`, `brineTubPan`. For the expansion itself: `cavern_sandReadersTower`, as its build order says.
+**Must be in Unity's kit before the build:** `cavernNoonTomb` (built, not synced); from main `streetShade`, `cartBroken`, `cartOverturned`, `cartHalfSunk`, `wallStumpA`, `wallStumpB`, `gatePostStump`, `pavingBroken`, `pillarBroken`, `wtBleachedHouse`, `wtBleachedCottage`, `waterDome`, `mudTower`, `ridgeSandA`, `ridgeSandB`, `saltPan`, `saltShed`, `yardWalk`, `bridleInSand`; from the expansion `walnutBell`, `cartWheelRoll`, `saltHeaps`, `brineTubPan`. For the expansion itself: `cavern_sandReadersTower`, as its build order says.
 
 **Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), the three home patches and `prep/lairs/lairs-unity.patch`, then [mirageSands-plan.patch](mirageSands-plan.patch). That last one also switches the expansion on in this land (`"spots": ["all"]`).
 
@@ -27,15 +20,19 @@ None of these is in the patch, so the land can be built without them; each needs
 | L2166 | A small valley sunk in a red hill, with one narrow way in, found by following four way stones, each seen from the one before but the last, which is seen from the brow | Valley 4692, 2880 S, 36 m wide, floor at 27 m. Stones at 4984, 2712 S; 4954, 2802 S; on the crest 4784, 2874 S; 4737, 2866 S |
 | L2129 | Seven cloths over two streets of Ninewells | Lamp Street 4, Dyers' Street 3. Bazaar Street is 7 m wide, too wide for the piece |
 | L2147 | One broken cart, one overturned, two half sunk, strewn along the way the caravan came; no tree behind them | 5024 to 5049, 2638 to 2655 S |
-| L2114 | Six groups of wall tops, gate posts, paving and a column, in line from the Buried Court to the Half-Buried Gate and to the sundial | 5942, 3090 S; 5805, 3273 S; 5640, 3492 S; 6283, 2866 S; 6556, 2752 S; 6838, 2645 S |
+| L2130 | A pillared walk each side of the arch, which closes the ring of galleries | Both our caravan yards: Palm Gate and Saltferry. The expansion's yard at 7775, 2400 S is left alone |
+| L2132 | A domed water store in each of the five villages | Palm Gate 6310, 3566 S; Potter's Shade 6728, 3568 S; Glasswind 5999, 2234 S; Saltferry 7977, 2840 S; Green Edge 6180, 3990 S. Ninewells has its wells |
+| L2135 | A mud watchtower at two villages | Glasswind 6023, 2211 S; Saltferry 8004, 2797 S |
+| L2127 | Two salt pans, a boiling shed, two heaps and a brine tub | By the shore at Saltferry, 8031 to 8038, 2808 to 2822 S |
+| L2114 | Six groups of wall tops, gate posts, paving, a column and roof ridges (eight ridges, none at the fourth group), in line from the Buried Court to the Half-Buried Gate and to the sundial | 5942, 3090 S; 5805, 3273 S; 5640, 3492 S; 6283, 2866 S; 6556, 2752 S; 6838, 2645 S |
 | L2128 | Five way stones from the window in the rock to the caravan | 5515, 2407 S to 5171, 2598 S |
 | L2126 | A dry bed 130 m long, 1.3 m deep, pale, with stones in it, down from the hills toward the oasis | 6630, 3306 S to 6643, 3426 S |
 | L2141 | The green drawn in round the water | The oasis patch: 290 by 262 m instead of 330 by 300 |
 | L2112 | Eight groups of four stones at the dune feet | By the Ember, tomb, Saltferry and coast ways |
-| L2149 (two of three) | A bell and a wheel, each alone in the sand | 5384, 2480 S and 5217, 2573 S |
+| L2149 | A bell, a bridle and a wheel, each alone in the sand | 5384, 2480 S; 5298, 2528 S; 5217, 2573 S |
 | L1446 | Two houses bleached by the sun | Glasswind 5992, 2260 S; Saltferry 7996, 2802 S |
 
-**Partly:** L2127 gets two salt heaps and a brine tub at 8038, 2814 S. Ruts (L2128) and cracks in the mud (L2126) are paint, for a pack. The valley promises no find; what may lie there is the owner's to say.
+**Partly:** ruts (L2128) and cracks in the mud (L2126) are paint, for a pack. The valley promises no find; what may lie there is the owner's to say.
 
 **Already mended, to be closed on paper:** the ways home (L1151.4): the last village check found nobody without one in all six places. The caravan yards (F138.5): one stands at Palm Gate, one at Saltferry.
 
@@ -57,11 +54,12 @@ The expansion never moves. Each stretch of high dunes ends at least 20 m short o
 1. **The dunes and the valley, the riskiest part.** "Ground over 40 degrees" was 0.6% of the land and should stay under 2%. Walk down a lee side and up again. Walk into the valley and out by the same gap: nobody may be caught inside. If the gap cannot be walked, take out the valley's four mounds, its four stones and its set.
 2. The dry bed: eleven hollows must read as one bed, not as a row of bowls, and the pale strip must show (it may be too narrow for the ground's colours). If not, take out its mounds and patch.
 3. The cloths: a cart and a rider pass under them, and no post stands in a doorway.
-4. "NO ROOM FOR" in both "set down by the plan" lines.
-5. The bleached houses: a door that opens, or none that looks as if it would.
-6. The green edge from the Lake Walk, and Ninewells' gardens, which lie near it.
-7. **The nine wells and the sundial read again from the new report.** `nine-wells` and `dial-stone` name them by where they stand now, and a well may move.
-8. The three pits at the diggers' camp and the sand reader's tower, as the expansion's build order asks.
-9. Ways, roads, villages and cameras with no more faults than before.
+4. **The new pieces.** The pillared walks: backs to the front wall, the arch free, beasts and people still pass. Domes and towers: no door against a wall, none in a lane. The pans lie level and above the sea.
+5. "NO ROOM FOR" in both "set down by the plan" lines.
+6. The bleached houses: a door that opens, or none that looks as if it would.
+7. The green edge from the Lake Walk, and Ninewells' gardens, which lie near it.
+8. **The nine wells and the sundial read again from the new report.** `nine-wells` and `dial-stone` name them by where they stand now, and a well may move.
+9. The three pits at the diggers' camp and the sand reader's tower, as the expansion's build order asks.
+10. Ways, roads, villages and cameras with no more faults than before.
 
 **Still open:** the camels in place of the heaps (L2145) wait for the owner's models.
