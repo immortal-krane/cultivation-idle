@@ -48,6 +48,7 @@ namespace AscendantDao.Game
                     w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
                     if (place.act == "meditate" && k.Living && string.IsNullOrEmpty(place.look) && (Acts.Here == null || Acts.Here.Beside == null || Acts.Here.Beside.kind != "seat")) fault += " one is not asked to sit there;";
+                    if (k.Living && place.act == "ore") yield return Dig(k, u, place, dir, shots ? "under-" + p.id.Replace(":", "-") + "-" + n + "-dig" : null, f => fault += f);
                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
                     n++;
@@ -63,6 +64,23 @@ namespace AscendantDao.Game
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+
+        /// <summary>A seam of a land's mine is worked like the vein of the same ore above, and is the same one to the engine (Acts.Seam): asked for, begun under that vein's id, and laid down again.</summary>
+        IEnumerator Dig(SaveKeeper k, Underground u, RoomPlan.Place place, string dir, string shot, System.Action<string> wrong)
+        {
+            var acts = Acts.Here; string ore = u.Ore(place), what = " " + place.look + " seam:"; var by = acts != null ? acts.Beside : null; bool asked = by != null && by.kind == "ore";
+            if (ore == null) { if (asked) wrong(what + " is no ore, and one is asked to mine it;"); yield break; }
+            if (System.Array.Exists(u.Plan.places, o => o.look == "miner" && Vector3.Distance(o.at, place.at) < 0.9f)) yield break; // a miner's own
+            if (!asked || by.look != ore) { wrong(what + " one is not asked to mine it;"); yield break; }
+            var vein = Sites.Here != null ? Sites.Here.Find(by.id) : null; if (vein == null || vein.look != ore) { wrong(what + " goes by " + by.id + ", which is no vein of it above;"); yield break; }
+            yield return Until(() => k.Engine.Place != null && k.Engine.Place["id"].AsString() == by.id, 4f); var told = k.Engine.Place; if (told == null) { wrong(what + " the engine says nothing of it;"); yield break; }
+            if (!told["open"].Bool) yield break; // not yet at the level it asks, as above
+            Acts.Press(); yield return Until(() => acts.At != null && acts.Hands.On, 6f); if (acts.At == null || !acts.Hands.On) { wrong(what + " was not begun;"); yield break; }
+            yield return new WaitForSeconds(2f); if (Vector3.Distance(k.rig.walker.transform.position, by.at) > 2f) wrong(what + " they stand " + N(Vector3.Distance(k.rig.walker.transform.position, by.at)) + " m from it;");
+            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); }
+            k.rig.walker.Teleport(k.rig.walker.transform.position - u.Plan.transform.TransformDirection(place.facing) * 1.6f + Vector3.up * 0.1f, k.rig.walker.transform.eulerAngles.y); yield return Until(() => acts.At == null, 3f); if (acts.At != null) wrong(what + " is not laid down on walking away;");
+            k.rig.walker.Teleport(u.Plan.transform.TransformPoint(place.at) + Vector3.up * 0.2f, k.rig.walker.transform.eulerAngles.y); yield return new WaitForSeconds(0.4f); // back for the picture of the place
         }
 
         /// <summary>A few steps from somebody, on whichever side has floor and no wall between: a clerk sits with his back to one.</summary>

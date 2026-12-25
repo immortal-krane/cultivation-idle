@@ -145,6 +145,7 @@ namespace AscendantDao.Game
             Hud.Toast("Your first three cycles of qi begin. Walk where you like: they turn as you go.", 10f);
             Save();
             Session.Account.KeepBirth(Session.Slot, null);
+            var dial = GetComponent<Compass>(); if (dial != null) dial.Mark(null); // the mark of whoever was here before is not theirs
         }
 
         /// <summary>
@@ -209,7 +210,7 @@ namespace AscendantDao.Game
             if (note != null) Hud.Toast(note, 10f);
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying);
-            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says)) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }

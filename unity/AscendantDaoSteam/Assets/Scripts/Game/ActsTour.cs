@@ -64,6 +64,7 @@ namespace AscendantDao.Game
                 yield return Once(s, e[1]);
             }
             if (only == null || "stove".Contains(only)) yield return Stove();
+            if (only == null || "rest".Contains(only)) yield return Rests();
             foreach (var e in new[] { new[] { "talismans", "ins_paper" }, new[] { "study", "arr_flag" }, new[] { "armoury", "ench_keen_1" }, new[] { "refectory", "cook_rice" } })
                 if (only == null || e[0].Contains(only)) yield return Hall(land, e[0], e[1]);
             if (only == null || "field".Contains(only)) yield return Field(land);
@@ -163,6 +164,33 @@ namespace AscendantDao.Game
             if (q.act == null) { said.Add("FAIL stove: no range in " + d.title); yield break; }
             var at = d.transform.TransformPoint(q.at);
             yield return Once(new Sites.Site { id = "stove_", kind = "bench", look = "cuisine", stand = at, at = at, yaw = w.transform.eulerAngles.y }, "cook_rice");
+        }
+
+        /// <summary>Sitting only to sit (Rest.cs): on a stool of the teahouse and on a stone bench out of doors. Down on it with both feet on the floor, whatever they were doing goes on, and up again.</summary>
+        IEnumerator Rests()
+        {
+            Doorway d = null; foreach (var p in k.places) { if (p.region != "azureFoothills") continue; d = Doorway.All.FirstOrDefault(o => o.kind == Doorway.Kind.Teahouse); if (d != null) break; yield return Put(p.at, p.facing); }
+            if (d == null) said.Add("FAIL rest: no teahouse found in the Foothills");
+            else { yield return Before(d); yield return Until(() => d.Plan != null, 20f); yield return Put(d.transform.TransformPoint(d.door) - d.Outward * 1.6f, w.transform.eulerAngles.y); yield return SitOn("stool", 9f); }
+            Rest.Seat s; bool bench = Rest.Near(w.transform.position, 40f, out s, "stone");
+            foreach (var p in k.places) { if (bench) break; if (p.region != "azureFoothills") continue; yield return Put(p.at, p.facing); bench = Rest.Near(w.transform.position, 40f, out s, "stone"); }
+            yield return SitOn("stone", 40f);
+        }
+
+        IEnumerator SitOn(string kind, float round)
+        {
+            Rest.Seat s; if (Rest.Here == null || !Rest.Near(w.transform.position, round, out s, kind)) { said.Add("FAIL rest: no free seat (" + kind + ") found round " + SaveCheck.At(w.transform.position)); yield break; }
+            bool room = false; Vector3 floor = s.at; for (int i = 0; i < 12 && !room; i++) room = HandWork.Floor(new Vector3(s.at.x, s.floor, s.at.z) + Quaternion.Euler(0f, i * 30f, 0f) * s.face * 0.8f, out floor) && Mathf.Abs(floor.y - s.floor) < 0.3f && HandWork.Room(floor);
+            if (!room) { said.Add("FAIL rest: nowhere to stand by the " + kind + " at " + SaveCheck.At(s.at)); yield break; }
+            yield return Put(floor, Quaternion.LookRotation(Vector3.ProjectOnPlane(s.at - floor, Vector3.up)).eulerAngles.y); yield return Until(() => Rest.Here.Offers, 4f); if (!Rest.Here.Offers) { said.Add("FAIL rest: the " + kind + " at " + SaveCheck.At(s.at) + " is not offered"); yield break; }
+            string bad = "", doing = k.Engine.View?["doing"]?.AsString() ?? ""; yield return Tap(Key.E); yield return Until(() => Rest.Here.Down >= 1f, 3f); yield return new WaitForSeconds(0.3f); yield return new WaitForEndOfFrame();
+            s = Rest.Here.On; float size = w.figure.transform.lossyScale.y; Vector3 hip = (Figure.Find(w.figure.transform, "LeftUpLeg").position + Figure.Find(w.figure.transform, "RightUpLeg").position) * 0.5f; var off = hip - s.at; float high = off.y; off.y = 0f;
+            if (!Rest.Seated) bad += " did not sit;"; if (off.magnitude > 0.15f || high < 0f || high > 0.2f) bad += " the hips are " + off.magnitude.ToString("0.00") + " m beside it and " + high.ToString("0.00") + " over it;";
+            foreach (var foot in new[] { "LeftFoot", "RightFoot" }) { float over = Figure.Find(w.figure.transform, foot).position.y - s.floor - 0.112f * size; if (Mathf.Abs(over) > 0.05f) bad += " the " + foot + " is " + over.ToString("0.00") + " m off the floor;"; }
+            if ((k.Engine.View?["doing"]?.AsString() ?? "") != doing) bad += " what they were doing did not go on;"; if (w.riding != null) bad += " mounted;";
+            for (int i = 0; i < 3; i++) { k.rig.follow.yaw = Quaternion.LookRotation(-s.face).eulerAngles.y + (i - 1) * 60f; yield return new WaitForSeconds(0.4f); yield return Shot("rest-" + kind + "-" + i); }
+            yield return Tap(Key.E); yield return Until(() => Rest.Here.Down <= 0f, 3f); if (Rest.Seated || Rest.Here.Down > 0f) bad += " did not get up;"; if (w.riding != null) bad += " mounted on getting up;";
+            said.Add((bad == "" ? "PASS" : "FAIL") + " rest: a " + kind + " at " + SaveCheck.At(s.at) + (bad == "" ? ": sat, both feet on the floor, went on with what they did, and got up" : ":" + bad));
         }
 
         /// <summary>Come to it, begin, see what comes, walk off, come back and go on.</summary>

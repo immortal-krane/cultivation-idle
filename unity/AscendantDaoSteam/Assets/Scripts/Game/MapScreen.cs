@@ -38,7 +38,7 @@ namespace AscendantDao.Game
         // Only while it is open.
         ResourceRequest coming; MapSheet sheet; Material paint; RectTransform root; CanvasGroup group; Transform layer;
         readonly MapPlan plan = new MapPlan(); readonly Dictionary<MapMark, View> views = new Dictionary<MapMark, View>(); Text[] names, unders;
-        RectTransform arrow, middle, round, sifters; Text heading, foot; Camera eye; int eyeMask; bool blind;
+        RectTransform arrow, middle, round, sifters, headPaper, footPaper; Text heading, foot; Camera eye; int eyeMask; bool blind;
         float want = Open0, aimX, aimY, glideE, glideN, shownAt, nextYou, cardAt; bool gliding, dirty, byKeys, dragging, pads; float dragged; Vector2 dragFrom;
         MapMark chosen; int land = -1; Transform card; string cardSays; Action first, other, third; float nextAsk;
         MapMark[] order; int step = -1; string here, counts, roadTo; float youE, youN, youTurn; int realm;
@@ -46,7 +46,7 @@ namespace AscendantDao.Game
         JsonValue told; readonly Dictionary<string, JsonValue> marksTold = new Dictionary<string, JsonValue>(), landsTold = new Dictionary<string, JsonValue>(); int tellings;
         InputAction[] filterKeys; UnityEngine.UI.Button[] filterButtons; readonly bool[] filters = new bool[Filters.Length]; MapMark[] drawn, reached;
         // For the whole visit.
-        float kept = Open0; string lastHere; float nextWatch; bool busy;
+        float kept = Open0, siftWide, siftTall; string lastHere; float nextWatch; bool busy;
 
         /// <summary>The engine's name for a filter, and what its button says.</summary>
         static readonly string[][] Filters = { new[] { "services", "Services" }, new[] { "people", "People" }, new[] { "resources", "Resources" }, new[] { "danger", "Danger" }, new[] { "business", "Unfinished" } };
@@ -165,6 +165,9 @@ namespace AscendantDao.Game
             round = Piece("Chosen", layer, MapInk.Ring, 44).rectTransform; arrow = Piece("You", layer, MapInk.Arrow, 46).rectTransform;
             middle = Piece("Middle", layer, MapInk.Ring, 26).rectTransform; middle.GetComponent<Image>().color = new Color(1, 1, 1, 0.8f);
             names = new Text[sheet.names.Length]; unders = new Text[sheet.names.Length];
+            // The screen's own words lie on paper of their own, over the marks.
+            headPaper = Piece("Heading's paper", root, null, 0).rectTransform; footPaper = Piece("Help's paper", root, null, 0).rectTransform;
+            foreach (var p in new[] { headPaper, footPaper }) { var i = p.GetComponent<Image>(); Paper.AsWash(i); i.color = new Color(Paper.Sheet.r, Paper.Sheet.g, Paper.Sheet.b, 0.88f); }
             heading = hud.Written(root, 30, Paper.Ink, FontStyle.Bold, TextAnchor.UpperLeft); Corner(heading.rectTransform, new Vector2(0, 1), new Vector2(40, -32));
             sifters = new GameObject("Filters", typeof(RectTransform)).GetComponent<RectTransform>(); sifters.SetParent(root, false); Corner(sifters, Vector2.zero, Vector2.zero);
             foot = hud.Written(root, 18, Paper.Ink, FontStyle.Normal, TextAnchor.LowerLeft); Corner(foot.rectTransform, Vector2.zero, new Vector2(40, 26));
@@ -176,6 +179,20 @@ namespace AscendantDao.Game
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(on, false); var i = go.GetComponent<Image>(); i.sprite = s; i.raycastTarget = false; i.rectTransform.sizeDelta = Vector2.one * size; return i;
         }
+        /// <summary>The paper behind the heading and the help, as large as their words; no name is written under them or under the filters.</summary>
+        void Lie()
+        {
+            float w = hud.Size.x * 0.5f, h = hud.Size.y * 0.5f, hw = heading.preferredWidth, ht = heading.preferredHeight, fw = foot.preferredWidth, ft = foot.preferredHeight;
+            Corner(headPaper, new Vector2(0, 1), new Vector2(12, -14)); headPaper.sizeDelta = new Vector2(hw + 56f, ht + 36f);
+            Corner(footPaper, Vector2.zero, new Vector2(12, 10)); footPaper.sizeDelta = new Vector2(fw + 56f, ft + 32f);
+            plan.KeepNone(); plan.Keep(-w, h - 40f - ht, 54f + hw - w, h); plan.Keep(-w, -h, 54f + fw - w, 34f + ft - h);
+            if (filterButtons != null) plan.Keep(-w, -h, siftWide - w, siftTall - h);
+            dirty = true;
+        }
+
+        /// <summary>A name on the map stands on land, water and roads: a full edge of paper round its letters.</summary>
+        static void Edged(Text t) { var o = t.GetComponent<Outline>(); o.effectColor = new Color(Paper.Sheet.r, Paper.Sheet.g, Paper.Sheet.b, 0.9f); o.effectDistance = new Vector2(2f, -2f); }
+
         static void Fill(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
         static void Corner(RectTransform r, Vector2 at, Vector2 off) { r.anchorMin = r.anchorMax = r.pivot = at; r.anchoredPosition = off; r.sizeDelta = new Vector2(900, 60); }
 
@@ -251,6 +268,7 @@ namespace AscendantDao.Game
             {
                 var r = (RectTransform)filterButtons[i].transform; Corner(r, Vector2.zero, new Vector2(40f + i % across * (wide + Gap), 88f + (rows - 1 - i / across) * (Tall + Gap))); r.sizeDelta = new Vector2(wide, Tall);
             }
+            siftWide = 40f + across * (wide + Gap); siftTall = 88f + rows * (Tall + Gap); Lie();
         }
 
         void Toggle(int i)
@@ -297,7 +315,7 @@ namespace AscendantDao.Game
             var say = (l != null ? l.name : "The Mortal World");
             if (roadTo != "") { var m = keeper.Engine.View["map"]; say += "\n<size=20>On the road to " + S(m, "toName") + ": " + S(m, "left") + " left</size>"; }
             else if (counts != here && c != null) say += "\n<size=20>You walked here. Your cultivation still counts you in " + c.name + ".</size>";
-            if (heading.text != say) heading.text = say;
+            if (heading.text != say) { heading.text = say; Lie(); }
         }
 
         void Foot()
@@ -306,6 +324,7 @@ namespace AscendantDao.Game
             foot.text = (pads ? "Left stick  move     RT, LT  closer, further     " + c.Label(go) + "  choose     " + c.Label(before) + ", " + c.Label(next) + "  the next place     " + c.Label(me) + "  where you are     " + c.Label(c.Back) + "  close"
                 : "Drag or WASD  move     Wheel or + -  closer, further     Click or Enter  choose     Q, E  the next place     C  where you are     " + c.Label(c.Map) + "  close")
                 + "\nFull marks are places you have found, hollow ones places you have heard of. Pale lands are not in this version yet.";
+            Lie();
         }
 
         // ------------------------------------------------------------ the keys, the stick and the mouse
@@ -316,7 +335,7 @@ namespace AscendantDao.Game
         {
             // Nothing on this screen is walked to by the arrows, so nothing may hold the focus and answer Enter as well.
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null) EventSystem.current.SetSelectedGameObject(null);
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; if (filterButtons != null) Buttons(); }
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; if (filterButtons != null) Buttons(); else Lie(); }
             var by = pan.ReadValue<Vector2>();
             if (by.sqrMagnitude > 0.02f) { byKeys = true; gliding = false; aimX = aimY = 0f; plan.east += by.x * plan.scale * 900f * dt; plan.north += by.y * plan.scale * 900f * dt; dirty = true; }
             float turn = wheel.ReadValue<float>(), hold = zoom.ReadValue<float>();
@@ -414,7 +433,7 @@ namespace AscendantDao.Game
                 if (!known)
                 {
                     bool found = m.state == MarkState.Found; v = new View { sign = Piece(m.id, layer, MapInk.Of(m.kind, found), m.kind == MarkKind.Town ? 25 : 22), name = hud.Written(layer, 21, found ? Paper.Ink : Paper.Faded, FontStyle.Normal, TextAnchor.MiddleCenter) };
-                    v.name.text = m.title; m.wide = v.name.preferredWidth; v.name.rectTransform.sizeDelta = new Vector2(m.wide, MapPlan.NameTall); views[m] = v; dirty = true; // its true width is known now: laid out once more
+                    Edged(v.name); v.name.text = m.title; m.wide = v.name.preferredWidth; v.name.rectTransform.sizeDelta = new Vector2(m.wide, MapPlan.NameTall); views[m] = v; dirty = true; // its true width is known now: laid out once more
                 }
                 v.sign.enabled = true; v.sign.rectTransform.anchoredPosition = new Vector2(m.x, m.y); v.name.enabled = m.named;
                 if (m.named) { var r = v.name.rectTransform; r.pivot = new Vector2(m.align < 0 ? 0f : m.align > 0 ? 1f : 0.5f, 0.5f); r.anchoredPosition = new Vector2(m.nameX, m.nameY); }
@@ -425,7 +444,7 @@ namespace AscendantDao.Game
                 if (names[i] == null)
                 {
                     if (!l.shown) continue;
-                    names[i] = hud.Written(layer, 30, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter); names[i].text = l.name; names[i].rectTransform.sizeDelta = new Vector2(400, MapPlan.LandTall); l.wide = names[i].preferredWidth; dirty = true;
+                    names[i] = hud.Written(layer, 30, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter); Edged(names[i]); names[i].text = l.name; names[i].rectTransform.sizeDelta = new Vector2(400, MapPlan.LandTall); l.wide = names[i].preferredWidth; dirty = true;
                 }
                 var below = l.under ?? "";
                 if (l.shown && (unders[i] != null ? unders[i].text : "") != below)
@@ -530,6 +549,8 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ for the checks (MapTour.cs)
 
         public float Scale { get { return plan.scale; } }
+        /// <summary>Names that lie under the heading, the help or the filters (the check asks).</summary>
+        public int Hidden { get { return plan.Hidden(sheet.names, drawn); } }
         public float East { get { return plan.east; } }
         public float North { get { return plan.north; } }
         public MapMark Chosen { get { return chosen; } }

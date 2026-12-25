@@ -111,7 +111,7 @@ namespace AscendantDao.Game
                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
                 }
             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
-            if (Underground.Now != null) { var s = Below(Underground.Now); if (s != null) { float r = Reach(s, p); if (r < most) best = s; } return best; } // the land's own places are far overhead
+            if (Underground.Now != null) { foreach (var s in Below(Underground.Now)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } } return best; } // the land's own places are far overhead
             foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
             // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
             foreach (var d in Doorway.All)
@@ -131,18 +131,34 @@ namespace AscendantDao.Game
             return false;
         }
 
-        Underground belowOf; Sites.Site below_;
-        /// <summary>Where one may sit down in a cave, or null: the mat, or the stone by the pool (caverns.py, "meditate").</summary>
-        Sites.Site Below(Underground u)
+        Underground belowOf; readonly List<Sites.Site> below_ = new List<Sites.Site>();
+        /// <summary>What is done in a cave: sitting down, on the mat or the stone by the pool (caverns.py, "meditate"), and in a land's mine its seams.</summary>
+        List<Sites.Site> Below(Underground u)
         {
-            if (u == belowOf || u.Plan == null) return u == belowOf ? below_ : null; belowOf = u; below_ = null;
+            if (u == belowOf || u.Plan == null) { if (u != belowOf) below_.Clear(); return below_; } belowOf = u; below_.Clear();
             foreach (var q in u.Plan.places)
             {
-                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look)) continue;
+                if (q.act == "ore") { var vein = Seam(u, q); if (vein != null) below_.Add(vein); continue; }
+                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look) || below_.Exists(o => o.kind == "seat")) continue;
                 var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
-                below_ = new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] }; break;
+                below_.Add(new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] });
             }
             return below_;
+        }
+
+        /// <summary>
+        /// A seam in the wall of a mine. It is no vein of its own: it is one of the land's own veins of that ore come up to from below, and goes by that one's id. So the
+        /// engine counts the two as one: the same level, time and yield, and what comes away in the hand first is had once in three days, up there or down here.
+        /// Every seam of one ore is the same vein. Null where the land has no such vein, where the mine is no land's mine, or where a miner stands at it.
+        /// </summary>
+        static Sites.Site Seam(Underground u, RoomPlan.Place q)
+        {
+            string ore = u.Ore(q); var here = Sites.Here; if (ore == null || here == null || Array.Exists(u.Plan.places, o => o.look == "miner" && Flat(o.at, q.at) < 0.9f)) return null;
+            var vein = Array.Find(here.sites, s => s.kind == "ore" && s.look == ore); if (vein == null) return null;
+            var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing); face.y = 0f; face.Normalize(); RaycastHit wall;
+            if (!Physics.Raycast(stand + Vector3.up * 1.1f, face, out wall, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return null;
+            var from = wall.point - face; from.y = stand.y; // a pick's length from the rock
+            return new Sites.Site { id = vein.id, kind = "ore", look = ore, name = u.title, stand = from, at = wall.point, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
         }
 
         /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the

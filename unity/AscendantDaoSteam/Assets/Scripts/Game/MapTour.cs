@@ -65,16 +65,16 @@ namespace AscendantDao.Game
             Say(took < 1f, "the map opens in " + N(took, "0.00") + " s"); yield return new WaitForSecondsRealtime(0.8f);
             Say(map.Shown > 3, map.Shown + " marks shown round them"); yield return Shot("open"); yield return Frames("open and still");
 
-            float was = map.Scale; Hold(Key.Equals); yield return new WaitForSecondsRealtime(0.8f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale < was * 0.8f, "closer: " + N(was, "0.00") + " to " + N(map.Scale, "0.00") + " m a dot"); yield return Shot("near");
-            Hold(Key.Minus); yield return Frames("zooming"); yield return new WaitForSecondsRealtime(1.5f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale > 7f, "the whole world: " + N(map.Scale, "0.00") + " m a dot"); yield return Shot("world");
+            float was = map.Scale; Hold(Key.Equals); yield return new WaitForSecondsRealtime(0.8f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale < was * 0.8f, "closer: " + N(was, "0.00") + " to " + N(map.Scale, "0.00") + " m a dot"); Clear("near"); yield return Shot("near");
+            Hold(Key.Minus); yield return Frames("zooming"); yield return new WaitForSecondsRealtime(1.5f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale > 7f, "the whole world: " + N(map.Scale, "0.00") + " m a dot"); Clear("the whole world"); yield return Shot("world");
             was = map.East; Hold(Key.D); yield return new WaitForSecondsRealtime(0.5f); Hold(); yield return new WaitForSecondsRealtime(0.2f); Say(map.East > was + 500f, "moves east by " + N(map.East - was, "0") + " m");
-            yield return Tap(Key.C); yield return Tap(Key.E); yield return new WaitForSecondsRealtime(0.8f); Say(map.CardUp && map.Chosen != null, "the next place: " + (map.Chosen != null ? map.Chosen.title : "none")); yield return Shot("place");
+            yield return Tap(Key.C); yield return Tap(Key.E); yield return new WaitForSecondsRealtime(0.8f); Say(map.CardUp && map.Chosen != null, "the next place: " + (map.Chosen != null ? map.Chosen.title : "none")); Clear("a place chosen"); yield return Shot("place");
             yield return Tap(Key.Escape); Say(map.Showing && !map.CardUp, "Esc puts the card away and leaves the map");
 
             yield return Choose("redDust", SaveKeeper.Arrival); bool built = k.Spot("redDust", SaveKeeper.Arrival) != null; Say(built || !map.Offers, "a land that is not built is not offered: " + map.Words); yield return Shot("unbuilt");
             yield return Choose("soulValley", SaveKeeper.Arrival); said.Add("NOTE the Valley of Wailing Souls: " + map.Words); yield return Shot("valley");
 
-            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words);
+            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words); yield return Goal();
             if (!map.Offers) { Done(file, "FAIL there is no way to Willowmere: " + map.Words); yield break; }
             yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(2f);
             var to = k.Spot("willowmere", SaveKeeper.Arrival); var at = k.rig.walker.transform.position; var now = k.Engine.View["map"]["here"].AsString();
@@ -82,6 +82,16 @@ namespace AscendantDao.Game
             Say(Vector3.Distance(at, to.at) < 12f && k.rig.walker.GetComponent<CharacterController>().isGrounded && !k.rig.walker.frozen, "stands " + N(Vector3.Distance(at, to.at)) + " m from where one arrives"); yield return Shot("there");
             var eye = Camera.main; Say(eye != null && eye.cullingMask != 0, "the world is drawn again"); Say(!map.Loaded && !k.Hud.MenuOpen && k.Found(to), "the map is put away and the town is found");
             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
+        }
+
+        void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " names under the heading, the help or the filters"); }
+
+        /// <summary>A place set on the compass is there again after a start, and one taken off is not.</summary>
+        IEnumerator Goal()
+        {
+            var dial = map.compass; var was = map.Chosen; yield return Tap(Key.F); bool set = dial.Goal != null; dial.Anew(); yield return new WaitForSecondsRealtime(0.3f);
+            var g = dial.Goal; Say(set && g != null && was != null && g.id == was.id && g.region == was.region && Mathf.Abs(g.east - was.east) + Mathf.Abs(g.north - was.north) < 25f, "(new) the place on the compass is kept: " + (g != null ? g.title : "none"));
+            yield return Tap(Key.F); bool off = dial.Goal == null; dial.Anew(); yield return new WaitForSecondsRealtime(0.3f); Say(off && dial.Goal == null, "(new) and taken off it stays off");
         }
 
         void Twin(string region, string id, bool want)

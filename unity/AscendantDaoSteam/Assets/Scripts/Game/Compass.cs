@@ -1,5 +1,8 @@
 // A small dial in the corner: where north is, and which way a place marked on the map lies and how far. Nothing else; it can be
 // put away in the settings. It sits on a canvas of its own, so its turning redraws only itself, and it is only touched when it has turned.
+using System;
+using System.Globalization;
+using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,13 +11,17 @@ namespace AscendantDao.Game
     public sealed class Compass : MonoBehaviour
     {
         public SaveKeeper keeper;
-        /// <summary>The place marked on the map, or null. Kept for the visit only.</summary>
+        /// <summary>The place marked on the map, or null. Kept beside the save on this PC, never in it.</summary>
         public MapMark Goal { get; private set; }
 
         GameObject all; RectTransform dial, pin; GameObject pinShown; Text words;
         float turned = -999f, pointed = -999f, nextLook; int told = -1;
 
-        public void Mark(MapMark m) { Goal = m; told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
+        bool read;
+
+        public void Mark(MapMark m) { read = true; Goal = m; Write(); Show(); }
+
+        void Show() { var m = Goal; told = -1; pointed = -999f; nextLook = 0f; if (all != null) { pinShown.SetActive(m != null); words.text = ""; } }
 
         void Build()
         {
@@ -26,8 +33,35 @@ namespace AscendantDao.Game
             var p = new GameObject("Pin", typeof(RectTransform), typeof(Image)); p.transform.SetParent(pin, false); var i = p.GetComponent<Image>(); i.sprite = MapInk.Pin; i.raycastTarget = false; i.rectTransform.sizeDelta = Vector2.one * 15; i.rectTransform.anchoredPosition = new Vector2(0, 34); pinShown = p;
             words = keeper.Hud.Written(r, 18, Paper.Pale, FontStyle.Normal, TextAnchor.UpperRight); var edge = words.GetComponent<Outline>(); edge.effectColor = new Color(0, 0, 0, 0.8f); edge.effectDistance = new Vector2(1.2f, -1.2f);
             var w = words.rectTransform; w.anchorMin = w.anchorMax = w.pivot = Vector2.one; w.anchoredPosition = new Vector2(-10, -112); w.sizeDelta = new Vector2(280, 24);
-            Mark(Goal);
+            Show();
         }
+
+        string Kept { get { var s = keeper.Session; return s == null || s.Account == null ? null : Path.Combine(s.Account.Dir, "goal-slot" + s.Slot + ".txt"); } }
+
+        /// <summary>One line: land, id, metres east and north, name. Lost, it is only a mark to set again.</summary>
+        void Write()
+        {
+            var file = Kept; if (file == null) return;
+            try { if (Goal == null) File.Delete(file); else File.WriteAllText(file, string.Join("\t", Goal.region, Goal.id, Goal.east.ToString("R", CultureInfo.InvariantCulture), Goal.north.ToString("R", CultureInfo.InvariantCulture), Goal.title)); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[Compass] the mark is not kept: " + e.Message); }
+        }
+
+        /// <summary>The mark of the last visit. Where the land has been built anew since, the place is where it stands now.</summary>
+        void Read()
+        {
+            var file = Kept; if (file == null) return; read = true;
+            try
+            {
+                if (!File.Exists(file)) return; var w = File.ReadAllText(file).Split('\t'); float e, n;
+                if (w.Length != 5 || !float.TryParse(w[2], NumberStyles.Float, CultureInfo.InvariantCulture, out e) || !float.TryParse(w[3], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) return;
+                var p = keeper.Spot(w[0], w[1]); if (p != null) { e = -p.at.x; n = -p.at.z; }
+                Goal = new MapMark { region = w[0], id = w[1], east = e, north = n, title = w[4] }; Show();
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[Compass] the last mark cannot be read: " + e.Message); }
+        }
+
+        /// <summary>For the check: as if the game had just been started.</summary>
+        public void Anew() { Goal = null; read = false; Show(); }
 
         static Image Piece(string name, Transform on, Vector2 at, float size)
         {
@@ -38,6 +72,7 @@ namespace AscendantDao.Game
         void LateUpdate()
         {
             var hud = keeper.Hud; if (hud == null || hud.controls == null) return;
+            if (!read) Read();
             bool show = Settings.Compass && !hud.MenuOpen;
             if (all == null) { if (!show) return; Build(); }
             if (all.activeSelf != show) all.SetActive(show);

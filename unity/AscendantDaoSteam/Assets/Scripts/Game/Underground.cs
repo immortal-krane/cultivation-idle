@@ -126,6 +126,9 @@ namespace AscendantDao.Game
         /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
         public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
 
+        /// <summary>The ore of one of its seams, as the engine calls the work; null for what is no ore, and in a cave that is no land's mine.</summary>
+        public string Ore(RoomPlan.Place p) { return Mine ? MineOre.At(LandId, p) : null; }
+
         /// <summary>For the checks: its water mirrors the day's sky (CaveWater.cs).</summary>
         public bool WaterAmiss { get { return plan != null && CaveWater.Amiss(plan); } }
 

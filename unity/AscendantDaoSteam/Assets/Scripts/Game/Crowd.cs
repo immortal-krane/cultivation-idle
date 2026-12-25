@@ -75,6 +75,13 @@ namespace AscendantDao.Game
             return best;
         }
 
+        /// <summary>Whether anybody drawn is that near, sitting or on their feet (Rest.cs).</summary>
+        public bool Anyone(Vector3 at, float within)
+        {
+            foreach (var l in live) { var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < within * within) return true; }
+            return false;
+        }
+
         /// <summary>Whoever stands behind a counter within reach, or -1: they are never the nearest while somebody is buying (Folk.cs).</summary>
         public int Keeping(Vector3 at, float within)
         {
