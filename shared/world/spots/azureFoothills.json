@@ -2262,10 +2262,8 @@
       "reach": 1.8
      },
      "last": {
-      "at": [-780.03, -812.38],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 262
+      "at": [-788.5, -820.59],
+      "reach": 1.8
      },
      "luKe": {
       "at": [-785.09, -817.48],
@@ -3133,7 +3131,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: stone (The Sword Stone), edge (The rail over the drop)",
-    "marks with no thing to be at, set by the script: gutter, pine, pond, terraceEdge"
+    "marks with no thing to be at, set by the script: eastHall, gap, gutter, home, pine, pond, pond2, stoneTop, terraceEdge"
    ],
    "wrong": [],
    "entries": {},
@@ -3237,38 +3235,28 @@
       "facing": 297
      },
      "terraceEdge": {
-      "at": [1091.14, 1359.39],
+      "at": [1082.48, 1367.24],
       "reach": 1.8
      },
      "pond2": {
-      "at": [1091.14, 1359.39],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 132
+      "at": [1124.76, 1380.83],
+      "reach": 1.8
      },
      "gap": {
-      "at": [1091.14, 1359.39],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 132
+      "at": [1157.67, 1351.01],
+      "reach": 1.8
      },
      "eastHall": {
-      "at": [1091.14, 1359.39],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 132
+      "at": [1148.3, 1307.59],
+      "reach": 1.8
      },
      "stoneTop": {
-      "at": [1091.14, 1359.39],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 132
+      "at": [1106.02, 1294.0],
+      "reach": 1.8
      },
      "home": {
-      "at": [1091.14, 1359.39],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 132
+      "at": [1073.11, 1323.82],
+      "reach": 1.8
      }
     },
     "crowd": []

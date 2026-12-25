@@ -1349,9 +1349,10 @@
       "facing": 246
      },
      "tip": {
-      "at": [10709.71, 1509.49],
+      "reach": 2.4,
+      "at": [10709.11, 1509.49],
+      "on": "seaStackC",
       "up": 12.27,
-      "reach": 1.8,
       "leave": 6,
       "facing": 246
      },
@@ -2678,73 +2679,73 @@
     "posts": [
      {
       "model": "ironTidePost",
-      "at": [10721.4, 1968.5],
+      "at": [10722.1, 1969.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10724.0, 1967.0],
+      "at": [10723.3, 1965.8],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10726.6, 1965.5],
+      "at": [10727.3, 1966.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10729.2, 1964.0],
+      "at": [10728.5, 1962.8],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10731.8, 1962.5],
+      "at": [10732.5, 1963.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10734.4, 1961.0],
+      "at": [10733.7, 1959.8],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10737.0, 1959.5],
+      "at": [10737.7, 1960.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePost",
-      "at": [10739.6, 1958.0],
+      "at": [10738.9, 1956.8],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePostClean",
-      "at": [10742.2, 1956.5],
+      "at": [10742.9, 1957.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePostWorn",
-      "at": [10713.6, 1973.0],
+      "at": [10712.9, 1971.8],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePostWorn",
-      "at": [10716.2, 1971.5],
+      "at": [10716.9, 1972.7],
       "facing": 300,
       "prop": true
      },
      {
       "model": "ironTidePostWorn",
-      "at": [10718.8, 1970.0],
+      "at": [10718.1, 1968.8],
       "facing": 300,
       "prop": true
      }
@@ -3001,61 +3002,61 @@
     },
     "marks": {
      "post1": {
-      "at": [10713.6, 1973.0],
+      "at": [10712.9, 1971.8],
       "reach": 1.8
      },
      "wave3": {
-      "at": [10713.6, 1973.0],
+      "at": [10712.9, 1971.8],
       "reach": 1.8,
       "leave": 6,
-      "facing": 312
+      "facing": 316
      },
      "wave7": {
-      "at": [10713.6, 1973.0],
+      "at": [10712.9, 1971.8],
       "reach": 1.8,
       "leave": 6,
-      "facing": 312
+      "facing": 316
      },
      "wave10": {
-      "at": [10713.6, 1973.0],
+      "at": [10712.9, 1971.8],
       "reach": 1.8,
       "leave": 6,
-      "facing": 312
+      "facing": 316
      },
      "post4": {
-      "at": [10721.4, 1968.5],
+      "at": [10722.1, 1969.7],
       "reach": 1.8
      },
      "held4": {
-      "at": [10721.4, 1968.5],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 308
-     },
-     "post6": {
-      "at": [10726.6, 1965.5],
-      "reach": 1.8,
-      "flag": true
-     },
-     "held6": {
-      "at": [10726.6, 1965.5],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 306
-     },
-     "post9": {
-      "at": [10734.4, 1961.0],
-      "reach": 1.8,
-      "flag": true
-     },
-     "held9": {
-      "at": [10734.4, 1961.0],
+      "at": [10722.1, 1969.7],
       "reach": 1.8,
       "leave": 6,
       "facing": 305
      },
+     "post6": {
+      "at": [10727.3, 1966.7],
+      "reach": 1.8,
+      "flag": true
+     },
+     "held6": {
+      "at": [10727.3, 1966.7],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 304
+     },
+     "post9": {
+      "at": [10733.7, 1959.8],
+      "reach": 1.8,
+      "flag": true
+     },
+     "held9": {
+      "at": [10733.7, 1959.8],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 307
+     },
      "post12": {
-      "at": [10742.2, 1956.5],
+      "at": [10742.9, 1957.7],
       "reach": 1.8
      },
      "mark": {
@@ -3063,32 +3064,32 @@
       "reach": 1.8
      },
      "post2": {
-      "at": [10716.2, 1971.5],
+      "at": [10716.9, 1972.7],
       "reach": 1.8
      },
      "post3": {
-      "at": [10718.8, 1970.0],
+      "at": [10718.1, 1968.8],
       "reach": 1.8,
       "flag": true
      },
      "post5": {
-      "at": [10724.0, 1967.0],
+      "at": [10723.3, 1965.8],
       "reach": 1.8
      },
      "post7": {
-      "at": [10729.2, 1964.0],
+      "at": [10728.5, 1962.8],
       "reach": 1.8
      },
      "post8": {
-      "at": [10731.8, 1962.5],
+      "at": [10732.5, 1963.7],
       "reach": 1.8
      },
      "post10": {
-      "at": [10737.0, 1959.5],
+      "at": [10737.7, 1960.7],
       "reach": 1.8
      },
      "post11": {
-      "at": [10739.6, 1958.0],
+      "at": [10738.9, 1956.8],
       "reach": 1.8
      },
      "weedline": {
@@ -3114,7 +3115,7 @@
      }
     ],
     "out": {
-     "fell": [10713.6, 1973.0]
+     "fell": [10712.9, 1971.8]
     },
     "waters": [
      {
@@ -3284,7 +3285,15 @@
     ],
     "out": {
      "fell": [9472.2, -256.3]
-    }
+    },
+    "sky": [
+     {
+      "kind": "storm",
+      "strength": 0.6,
+      "hours": [20, 23],
+      "after": "stormFlag"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -3406,25 +3415,25 @@
     "crowd": [],
     "changed": [
      {
-      "id": "boat1",
+      "id": "boat1+not:boat2",
       "model": "boatBuild1",
       "at": [10315.03, 1597.72],
       "facing": 311
      },
      {
-      "id": "boat2",
+      "id": "boat2+not:boat3",
       "model": "boatBuild2",
       "at": [10315.03, 1597.72],
       "facing": 311
      },
      {
-      "id": "boat3",
+      "id": "boat3+not:boat4",
       "model": "boatBuild3",
       "at": [10315.03, 1597.72],
       "facing": 311
      },
      {
-      "id": "boat4",
+      "id": "boat4+not:boat5",
       "model": "boatBuild4",
       "at": [10315.03, 1597.72],
       "facing": 311
@@ -4295,6 +4304,19 @@
       "model": "postLanternCream",
       "at": [9743.62, -175.67],
       "facing": 302
+     }
+    ],
+    "drifts": [
+     {
+      "kind": "boat",
+      "n": 1,
+      "pace": 1.4,
+      "hours": [15, 20],
+      "line": [
+       [9995, -285],
+       [9885, -225],
+       [9855, -201]
+      ]
      }
     ]
    },

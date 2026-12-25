@@ -197,9 +197,9 @@ What was laid out before does not move. The wishes in the records' `layout` rows
 
 ## 5. Where it stands
 
-- First 308 of 392 places clean, then 316, now 327; 65 flagged, none impossible. No flag about a way in is left. Each flag is one plain line for Unity: 38 places on steep ground that must be cut, 19 islets to be heaped up, 10 that want a wider reach.
+- First 308 of 392 places clean, now 330 of 392; 62 flagged, none impossible. No flag about a way in is left. Each flag is one plain line for Unity: 39 places on steep ground that must be cut, 19 islets to be heaped up, 3 that want a wider reach.
 - `reachBy`: 323 by path, 39 by knowledge, 16 by boat, 8 by flight, 6 by realm.
-- Reach in `places.json` is too small for these (the layout has it as `needsReach`): `moonIsland` 60 to 140, `ashCraneRookery` 16 to 17, `pillTerrace` 60 to 81, `strawArmy` 27 to 34, `standingWater` 12 to 52, `secondOasis` 21 to 23, `houseOfUnpouredGlass` 44 to 55, `starGarden` 60 to 169, `barrowOfTheWoodsBride` 21 to 25, `beastHead` 47 to 69. The large ones spread because the ground near them is taken or too steep; look at them before giving them that much.
+- Reach in `places.json` is too small for (the layout has it as `needsReach`): `moonPool` 51 to 54, `standingWater` 12 to 52, `beastHead` 47 to 56.
 - Moved, as no steps held where they were: `manOnTheLastStep` (47 m), `eldersLarder` (278 m, to a ledge at 307 m), `isleWithNoName` (41 m, from the top of its rock to the strand). `places.json` has the old spots still.
 - The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and every piece has room. Each is named in `unity` of its place.
 - The last three tasks that nobody could spoil have somebody now: a crane keeps watch at `craneFlats` from 4 to 10; Nuan looks out at `townFrostmarch` until midnight, and after that nobody does; Goudan runs round the second trunk at `woodThatLiesDown` from 14 on.

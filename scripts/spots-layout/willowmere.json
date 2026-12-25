@@ -15,5 +15,8 @@
  },
  "heronwatch": {
   "later": {"feastBoats": [-15, -3, 0], "feastSkiff": [-12, -2, 0]}
+ },
+ "twoLanternCrossing": {
+  "rides": [{"id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [[-2621, 146], [-2615, 145.5], [-2609, 145], [-2602, 144]], "seconds": 20, "back": true}]
  }
 }

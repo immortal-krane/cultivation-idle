@@ -1,5 +1,10 @@
 {
  "ramWithTheMedicineBag": {
   "stops": {"hut": {"at": [7326, 170], "turn": 0}, "halt": {"at": [9044, 600], "turn": 0}, "pit": {"at": [5750, 618], "turn": 0}, "mound": {"at": [6092, 1010], "turn": 0}}
+ },
+ "woodThatLiesDown": {
+  "why": "in under the second trunk at one end and out at the other; of an afternoon Goudan runs round it",
+  "marks": {"hole": {"at": [-25.8, 16], "reach": 1.8}, "room": {"at": [-13, 21.2], "reach": 1.8}, "roots": {"at": [-0.6, 20.6], "reach": 1.8}, "out": {"at": [-0.8, 11.4], "reach": 1.8}},
+  "turns": {"goudan": [{"hours": [6.5, 14], "at": [6058.0, 1007.16], "facing": 82, "does": "stands"}, {"hours": [14, 17.3], "does": "watches", "sees": 8, "wide": 100, "walk": [[6037, 1019], [6064, 1018.5], [6064.5, 1029.5], [6037, 1029.5], [6037, 1019]]}, {"hours": [17.3, 21.5], "at": [6069.98, 1008.5], "facing": 265, "does": "stands"}]}
  }
 }

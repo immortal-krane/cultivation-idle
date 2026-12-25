@@ -15,5 +15,11 @@
   "why": "The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.",
   "marks": {"step100": {"at": [-14, 300], "reach": 3, "away": "theWay"}, "step200": {"at": [-26, 246], "reach": 3, "away": "theWay"}, "step300": {"at": [-54, 186], "reach": 3, "away": "theWay"}, "step400": {"at": [-54, 142], "reach": 3, "away": "theWay"}, "step500": {"at": [-50, 110], "reach": 3, "away": "theWay"}, "step600": {"at": [-54, 86], "reach": 3, "away": "theWay"}, "step700": {"at": [-52, 56], "reach": 3, "away": "theWay"}, "step800": {"at": [-22, 29], "reach": 2.5, "away": "theWay"}, "step900": {"at": [-14.9, 5.3], "reach": 2.5, "away": "theWay"}},
   "heavy": {"step100": 0.1, "step200": 0.2, "step300": 0.3, "step400": 0.4, "step500": 0.5, "step600": 0.6, "step700": 0.7, "step800": 0.8, "step900": 0.9}
+ },
+ "townFrostmarch": {
+  "why": "Cen lives up the street from the hook by the gate, and Nuan looks out between them until midnight",
+  "later": {"cen": [-46, 8, 120]},
+  "marks": {"cenTable": {"at": [-48, 9], "reach": 1.8}, "underWindow": {"at": [-18, -11.5], "reach": 1.8}, "coatHook": {"at": [-12, 13.4], "reach": 1.8}, "cenDoor": {"at": [-44, 6], "reach": 1.8}},
+  "turns": {"nuan": [{"hours": [5, 18.7], "at": [4033.3, 2795.79], "facing": 52, "does": "stands"}, {"hours": [18.7, 24], "at": [4053.17, 2811.12], "facing": 215, "does": "watches", "sees": 12, "wide": 100}]}
  }
 }

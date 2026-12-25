@@ -29,5 +29,9 @@
  "bloodMoonOutpost": {
   "rounds": {"lantern": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"], "fifth": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"]},
   "marks": {"waterGate": {"at": [6, 24], "reach": 2.2}}
+ },
+ "moonIsland": {
+  "why": "the second long hall stands on the same islet",
+  "items": {"bloodLongHall#2": [-38, -10, 90]}
  }
 }

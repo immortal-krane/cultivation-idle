@@ -109,7 +109,7 @@ OUT = {
 }
 # ... and of these only what is named here is.
 IN = {'sandReadersTower': 'floor stairs wall1 wall2 kiln camels even', 'tipsyHeron': 'chun cellar ownShelf coolWall labels stones room jars jar', 'sluiceUnderTheDyke': 'wheels fork crabs ladder nest button copper lakeWheel marshWheel middleGate lakeWheel2 desk book marksOnWall lakeGate low middle high', 'wellDiggersHouse': 'floor still steps under', 'unlitSteps': 'cave shelf tin hei er zhu baker reef guard swell',
-      'coolCellar': 'steps bed dream up icewell board road rope baby dong ji sui peng'}
+      'coolCellar': 'steps bed dream up icewell board road rope baby dong ji sui peng horse'}
 CAVES = {'coldRow', 'sunkenStream', 'blueThroat'}   # of these the script of the inside (art/blender/steamkit/cave_<land>.py) is the surest word
 
 # What `changed` of the writers' files is. (model) or (model, 'at', whose spot it takes). What is not here: SHOWN below.

@@ -4908,10 +4908,9 @@
    "near": "candleCellar 571 m, mangroveA 71 m",
    "flags": [],
    "unity": [
-    "second layer: nobody keeps watch here, so being seen never comes true: near",
     "second layer: toeByTheHide wants the piece craneStanding, which the kit has not got",
     "things with nothing at their spot to be seen: agreement (The agreement)",
-    "marks with no thing to be at, set by the script: bend1, bend2, bend3, reed1"
+    "marks with no thing to be at, set by the script: bend1, bend2, bend3"
    ],
    "wrong": [],
    "entries": {
@@ -5161,52 +5160,38 @@
       "reach": 2.2
      },
      "reed1": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2
+      "at": [-856.0, -5522.0],
+      "reach": 1.6
      },
      "reed2": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51
+      "at": [-859.6, -5524.0],
+      "reach": 1.6
      },
      "reed3": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51,
+      "at": [-863.2, -5526.0],
+      "reach": 1.6,
       "flag": true
      },
      "reed4": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51
+      "at": [-866.8, -5528.0],
+      "reach": 1.6
      },
      "reed5": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51
+      "at": [-870.4, -5530.0],
+      "reach": 1.6
      },
      "reed6": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51,
+      "at": [-874.0, -5532.0],
+      "reach": 1.6,
       "flag": true
      },
      "reed7": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51
+      "at": [-877.6, -5534.0],
+      "reach": 1.6
      },
      "reed8": {
-      "at": [-831.8, -5515.7],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 51
+      "at": [-881.2, -5536.0],
+      "reach": 1.6
      }
     },
     "crowd": [],
@@ -5221,7 +5206,36 @@
     ],
     "out": {
      "seen": [-880.99, -5523.07]
-    }
+    },
+    "eyes": [
+     {
+      "id": "sentinel",
+      "beast": "cloudCrane",
+      "tall": 1.6,
+      "hours": [4, 10],
+      "walk": [
+       [-882, -5530],
+       [-889, -5535]
+      ],
+      "pace": 0.5,
+      "does": "walks",
+      "sees": 14,
+      "wide": 100
+     }
+    ],
+    "beasts": [
+     {
+      "id": "flock",
+      "beast": "cloudCrane",
+      "tall": 1.5,
+      "n": [11, 11],
+      "hours": [4, 10],
+      "at": [-886, -5531],
+      "how": "about",
+      "apart": 2.4,
+      "does": "grazes"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

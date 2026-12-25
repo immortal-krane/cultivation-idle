@@ -6794,10 +6794,8 @@
     },
     "marks": {
      "pink": {
-      "at": [609.1, 2283.9],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 28
+      "at": [587.9, 2321.8],
+      "reach": 2.2
      },
      "rose": {
       "at": [634.3, 2347.6],
@@ -8717,16 +8715,16 @@
   "rocsSill": {
    "name": "The Roc's Sill",
    "status": "flagged",
-   "shape": "ruin",
+   "shape": "lone",
    "at": [5504, 2304],
    "reach": 24,
    "needsReach": 24,
    "slope": 0.19,
    "falls": 9.6,
-   "wayIn": 203,
+   "wayIn": 323,
    "near": "politeToll 458 m",
    "flags": [
-    "steep: cut into the hill, up to 11 m, under the roc nest crag: it wants a wall or a bank at its back"
+    "steep: cut into the hill, up to 7 m, under the roc nest crag: it wants a wall or a bank at its back"
    ],
    "unity": [
     "things with nothing at their spot to be seen: sill (The edge, under the wind), under (Under the nest)",
@@ -8737,9 +8735,9 @@
    "entries": {
     "mounds": [
      {
-      "at": [5508.62, 2298.01],
+      "at": [5502.71, 2297.54],
       "radius": 12.6,
-      "level": 561.9,
+      "level": 563.6,
       "ease": 16.0,
       "why": "a level floor at The Roc's Sill"
      }
@@ -8750,12 +8748,12 @@
       "name": "The Roc's Sill",
       "model": "rocNestCrag",
       "size": [17.0, 15.0, 4.2],
-      "near": [5508.62, 2298.01],
+      "near": [5502.71, 2297.54],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 202.9
+      "facing": 323
      },
      {
       "id": "rocsSill1",
@@ -8763,12 +8761,12 @@
       "of": "rocsSill",
       "model": "rocNest",
       "size": [19.0, 19.0, 3.4],
-      "near": [5508.62, 2298.01],
+      "near": [5502.71, 2297.54],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 202.9
+      "facing": 323
      },
      {
       "id": "rocsSillAlight",
@@ -8776,13 +8774,13 @@
       "name": "the landing stone",
       "model": "alightStone",
       "size": [5.0, 5.0, 0.3],
-      "near": [5497.0, 2303.0],
+      "near": [5495.0, 2308.0],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 203,
-      "y": 562.11
+      "facing": 323,
+      "y": 563.68
      }
     ]
    },
@@ -8793,104 +8791,104 @@
     "people": [],
     "things": {
      "sill": {
-      "at": [5492.06, 2304.81],
+      "at": [5500.63, 2306.11],
       "reach": 2.2
      },
      "under": {
-      "at": [5501.54, 2304.55],
+      "at": [5494.23, 2294.0],
       "reach": 2.2,
       "facing": 65
      },
      "tufts": {
-      "at": [5492.06, 2305.81],
+      "at": [5500.63, 2307.11],
       "reach": 2.2
      },
      "ledge": {
-      "at": [5492.06, 2306.81],
+      "at": [5500.63, 2308.11],
       "reach": 2.2,
       "facing": 180
      }
     },
     "marks": {
      "drift1": {
-      "at": [5488.63, 2311.64],
+      "at": [5485.97, 2296.14],
       "reach": 1.8
      },
      "drift2": {
-      "at": [5505.99, 2317.36],
+      "at": [5490.41, 2314.75],
       "reach": 1.8
      },
      "drift3": {
-      "at": [5516.8, 2294.66],
+      "at": [5509.74, 2309.6],
       "reach": 1.8
      },
      "edge": {
-      "at": [5490.23, 2290.42],
+      "at": [5505.29, 2289.57],
       "reach": 1.8
      },
      "upwind": {
-      "at": [5497.31, 2314.5],
+      "at": [5488.19, 2305.45],
       "reach": 4.0,
       "wrong": "upwind",
       "zone": true
      },
      "trunk1": {
-      "at": [5485.3, 2301.78],
+      "at": [5486.15, 2303.15],
       "reach": 1.8
      },
      "trunk2": {
-      "at": [5502.83, 2313.93],
+      "at": [5504.54, 2310.2],
       "reach": 1.8
      },
      "nest": {
-      "at": [5508.62, 2298.01],
+      "at": [5502.71, 2297.54],
       "on": "rocNestCrag",
-      "facing": 203,
+      "facing": 323,
       "up": 4.1,
       "reach": 2.4
      },
      "below": {
-      "at": [5499.42, 2316.71],
+      "at": [5511.26, 2301.2],
       "reach": 1.8
      },
      "jump": {
-      "at": [5499.42, 2316.71],
+      "at": [5511.26, 2301.2],
       "reach": 1.8,
       "leave": 6,
       "facing": 65
      },
      "snare1": {
-      "at": [5488.34, 2308.39],
+      "at": [5502.69, 2315.67],
       "reach": 1.8
      },
      "snare2": {
-      "at": [5504.64, 2320.06],
+      "at": [5513.79, 2298.89],
       "reach": 1.8
      },
      "snare3": {
-      "at": [5515.98, 2291.33],
+      "at": [5492.32, 2289.36],
       "reach": 1.8
      },
      "camp": {
-      "at": [5492.53, 2288.23],
+      "at": [5487.48, 2309.26],
       "reach": 1.8
      },
      "trunkEnd": {
-      "at": [5506.26, 2311.58],
+      "at": [5502.16, 2312.34],
       "reach": 1.8
      },
      "shoulder": {
-      "at": [5506.26, 2311.58],
+      "at": [5502.16, 2312.34],
       "reach": 1.8,
       "leave": 6,
       "facing": 65
      },
      "round": {
-      "at": [5507.48, 2314.32],
+      "at": [5501.54, 2308.9],
       "reach": 1.8
      },
      "sill": {
-      "at": [5507.48, 2314.32],
+      "at": [5501.54, 2308.9],
       "reach": 1.8,
       "leave": 6,
       "facing": 65
@@ -8898,13 +8896,13 @@
     },
     "crowd": [],
     "out": {
-     "fell": [5506.26, 2311.58]
+     "fell": [5502.16, 2312.34]
     }
    },
    "reachBy": {
     "is": "flight",
     "why": "open to those who can reach it",
-    "alight": [5497.0, 2303.0]
+    "alight": [5495.0, 2308.0]
    }
   },
   "politeToll": {
@@ -9157,7 +9155,7 @@
    "needsReach": 23,
    "slope": 0.4,
    "falls": 17.3,
-   "wayIn": 310,
+   "wayIn": 10,
    "near": "hollowOfTheXiong 524 m",
    "flags": [
     "steep: one in 2.5 across the whole of it",
@@ -9322,14 +9320,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [2318.34, 2303.79],
-        "facing": 308,
+        "at": [2314.92, 2302.37],
+        "facing": 7,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [2311.02, 2305.66],
-        "facing": 85,
+        "at": [2313.23, 2309.29],
+        "facing": 146,
         "does": "stands"
        },
        {
@@ -9342,20 +9340,20 @@
     ],
     "things": {
      "hut": {
-      "at": [2318.22, 2309.4],
+      "at": [2319.72, 2305.28],
       "reach": 2.2
      },
      "edge": {
-      "at": [2315.64, 2301.67],
+      "at": [2311.73, 2303.65],
       "reach": 2.2,
       "facing": 55
      },
      "sock": {
-      "at": [2315.64, 2302.67],
+      "at": [2311.73, 2304.65],
       "reach": 2.2
      },
      "rings": {
-      "at": [2319.22, 2309.4],
+      "at": [2319.72, 2306.28],
       "reach": 2.2
      }
     },
@@ -9377,17 +9375,17 @@
       "reach": 1.8
      },
      "lift": {
-      "at": [2303.2, 2315.1],
+      "at": [2312.6, 2312.1],
       "reach": 2.4,
       "ring": true
      },
      "turn": {
-      "at": [2298.8, 2311.0],
+      "at": [2312.1, 2301.9],
       "reach": 2.4,
       "ring": true
      },
      "line": {
-      "at": [2312.3, 2302.0],
+      "at": [2299.0, 2309.7],
       "reach": 2.4,
       "ring": true
      },
@@ -9396,7 +9394,7 @@
       "reach": 1.8
      },
      "smallRing": {
-      "at": [2298.53, 2307.36],
+      "at": [2302.6, 2307.99],
       "reach": 1.8
      },
      "peg": {
@@ -9424,27 +9422,27 @@
    "needsReach": 30,
    "slope": 0.06,
    "falls": 4.7,
-   "wayIn": 104,
+   "wayIn": 284,
    "near": "thunderRods 350 m",
    "flags": [
-    "steep: cut into the hill, up to 15 m, under the terrace: it wants a wall or a bank at its back"
+    "steep: cut into the hill, up to 6 m, under the terrace: it wants a wall or a bank at its back"
    ],
    "unity": [],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [4522.46, 3371.17],
+      "at": [4517.73, 3361.04],
       "radius": 5.9,
-      "level": 625.0,
+      "level": 625.7,
       "ease": 3.0,
       "why": "a level floor at The Thunder Terrace"
      },
      {
-      "at": [4521.3, 3346.72],
+      "at": [4530.86, 3358.53],
       "radius": 14.3,
-      "level": 621.6,
-      "ease": 16.0,
+      "level": 624.0,
+      "ease": 14.3,
       "why": "a level floor at The Thunder Terrace"
      }
     ],
@@ -9454,12 +9452,19 @@
       "name": "The Thunder Terrace",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [4521.3, 3346.72],
+      "near": [4530.86, 3358.53],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 104.5
+      "facing": 284,
+      "about": [
+       {
+        "what": "seatStone",
+        "at": [-14.28, 2.79],
+        "turn": 353.0
+       }
+      ]
      },
      {
       "id": "thunderTerrace1",
@@ -9467,57 +9472,52 @@
       "of": "thunderTerrace",
       "model": "blankStele",
       "size": [7.0, 6.0, 8.8],
-      "near": [4522.46, 3371.17],
+      "near": [4517.73, 3361.04],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 104.5,
+      "facing": 284,
       "about": [
        {
         "what": "seatStone",
-        "at": [-3.18, -7.53],
-        "turn": 172.6
+        "at": [-9.21, -0.46],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [-2.52, 6.0],
-        "turn": 172.6
+        "at": [-2.01, 6.01],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [-12.94, -4.99],
-        "turn": 172.6
+        "at": [-14.06, -3.57],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [2.03, -6.36],
-        "turn": 172.6
+        "at": [6.61, -1.72],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [-9.48, 6.27],
-        "turn": 172.6
+        "at": [-9.58, 6.82],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [-7.8, -10.12],
-        "turn": 172.6
+        "at": [3.35, 5.73],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [3.52, 6.02],
-        "turn": 172.6
+        "at": [-15.46, 1.16],
+        "turn": 353.0
        },
        {
         "what": "seatStone",
-        "at": [-9.76, 0.3],
-        "turn": 172.6
-       },
-       {
-        "what": "seatStone",
-        "at": [0.86, -10.7],
-        "turn": 172.6
+        "at": [10.47, -2.4],
+        "turn": 353.0
        }
       ]
      }
@@ -9535,13 +9535,13 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [4526.99, 3370.89],
-        "facing": 274,
+        "at": [4513.9, 3362.99],
+        "facing": 117,
         "does": "kneels"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [4525.65, 3367.48],
+        "at": [4510.4, 3364.69],
         "facing": 277,
         "does": "sits"
        }
@@ -9550,42 +9550,42 @@
     ],
     "things": {
      "stone": {
-      "at": [4526.24, 3370.2],
+      "at": [4513.95, 3361.98],
       "reach": 2.2,
       "on": "blankStele#1"
      },
      "first": {
-      "at": [4512.44, 3370.21],
+      "at": [4518.46, 3370.1],
       "reach": 2.2,
       "on": "seatStone#1",
       "facing": 277
      },
      "mat": {
-      "at": [4512.44, 3371.21],
+      "at": [4518.46, 3371.1],
       "reach": 2.2
      }
     },
     "marks": {
      "seat9": {
-      "at": [4525.6, 3367.49],
+      "at": [4510.35, 3364.7],
       "reach": 1.8
      },
      "struck": {
-      "at": [4514.78, 3374.98],
+      "at": [4510.35, 3364.7],
       "reach": 1.8,
       "leave": 3,
       "facing": 277
      },
      "seat5": {
-      "at": [4512.36, 3360.13],
+      "at": [4522.56, 3374.07],
       "reach": 1.8
      },
      "seat2": {
-      "at": [4514.78, 3374.98],
+      "at": [4515.77, 3354.46],
       "reach": 1.8
      },
      "hum": {
-      "at": [4514.78, 3374.98],
+      "at": [4515.77, 3354.46],
       "reach": 1.8,
       "leave": 3,
       "facing": 277
@@ -10353,16 +10353,12 @@
       "reach": 4
      },
      "first": {
-      "at": [3759.28, 2345.27],
-      "reach": 4,
-      "leave": 6,
-      "facing": 116
+      "at": [3762.23, 2349.38],
+      "reach": 1.8
      },
      "bench": {
-      "at": [3759.28, 2345.27],
-      "reach": 4,
-      "leave": 6,
-      "facing": 116
+      "at": [3735.33, 2353.99],
+      "reach": 1.8
      },
      "turn": {
       "at": [3725.87, 2379.59],
@@ -10406,10 +10402,10 @@
    "needsReach": 97,
    "slope": 0.06,
    "falls": 7.8,
-   "wayIn": 70,
+   "wayIn": 190,
    "near": "thunderIron 130 m",
    "flags": [
-    "steep: cut into the hill, up to 11 m, under a shed, the hall, a house: it wants a wall or a bank at its back"
+    "steep: cut into the hill, up to 6 m, under the hall: it wants a wall or a bank at its back"
    ],
    "unity": [
     "things with nothing at their spot to be seen: cell (The end cell, on the left), wall (The wall of the bath house)",
@@ -10419,115 +10415,108 @@
    "entries": {
     "mounds": [
      {
-      "at": [3872.56, 2436.55],
-      "radius": 4.0,
-      "level": 120.3,
-      "ease": 12.6,
-      "why": "a level floor at The Novices’ Court"
-     },
-     {
-      "at": [3892.95, 2442.37],
+      "at": [3899.13, 2499.23],
       "radius": 11.7,
-      "level": 113.6,
-      "ease": 12.6,
+      "level": 111.0,
+      "ease": 10.1,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3877.22, 2485.6],
+      "at": [3940.0, 2498.24],
       "radius": 11.7,
-      "level": 111.7,
-      "ease": 16.0,
+      "level": 112.7,
+      "ease": 15.0,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3911.37, 2449.08],
+      "at": [3882.71, 2495.99],
       "radius": 11.7,
-      "level": 109.4,
-      "ease": 16.0,
+      "level": 111.5,
+      "ease": 6.8,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3895.63, 2492.3],
+      "at": [3944.35, 2478.27],
       "radius": 11.7,
-      "level": 109.6,
-      "ease": 10.4,
+      "level": 107.9,
+      "ease": 9.9,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3931.39, 2457.22],
+      "at": [3894.92, 2473.57],
       "radius": 13.0,
-      "level": 107.4,
-      "ease": 10.3,
+      "level": 109.5,
+      "ease": 10.5,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3916.21, 2498.94],
+      "at": [3939.47, 2457.9],
       "radius": 13.0,
-      "level": 110.3,
-      "ease": 11.7,
+      "level": 107.5,
+      "ease": 11.0,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3872.05, 2503.34],
+      "at": [3913.83, 2545.76],
       "radius": 13.0,
-      "level": 112.3,
-      "ease": 4.5,
+      "level": 118.3,
+      "ease": 11.9,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3855.14, 2481.27],
+      "at": [3936.78, 2530.99],
       "radius": 13.0,
-      "level": 115.8,
-      "ease": 8.3,
+      "level": 115.5,
+      "ease": 7.1,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3864.89, 2428.6],
+      "at": [3865.64, 2504.97],
       "radius": 13.0,
-      "level": 122.7,
-      "ease": 16.0,
+      "level": 112.7,
+      "ease": 5.6,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3882.9, 2508.68],
-      "radius": 13.0,
-      "level": 112.4,
-      "ease": 5.2,
-      "why": "a level floor at The Novices’ Court"
-     },
-     {
-      "at": [3885.31, 2419.78],
-      "radius": 13.0,
-      "level": 115.2,
-      "ease": 5.9,
-      "why": "a level floor at The Novices’ Court"
-     },
-     {
-      "at": [3843.7, 2504.17],
+      "at": [3946.78, 2516.78],
       "radius": 13.0,
       "level": 114.4,
-      "ease": 5.7,
+      "ease": 4.3,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3909.83, 2419.11],
+      "at": [3878.91, 2539.58],
       "radius": 13.0,
-      "level": 109.1,
-      "ease": 16.0,
+      "level": 114.1,
+      "ease": 7.8,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3852.23, 2516.59],
+      "at": [3913.45, 2533.59],
+      "radius": 13.0,
+      "level": 116.7,
+      "ease": 8.6,
+      "why": "a level floor at The Novices’ Court"
+     },
+     {
+      "at": [3861.37, 2527.21],
       "radius": 13.0,
       "level": 113.9,
-      "ease": 4.1,
+      "ease": 4.8,
       "why": "a level floor at The Novices’ Court"
      },
      {
-      "at": [3865.82, 2456.97],
+      "at": [3959.03, 2495.01],
+      "radius": 13.0,
+      "level": 109.9,
+      "ease": 10.1,
+      "why": "a level floor at The Novices’ Court"
+     },
+     {
+      "at": [3901.63, 2519.74],
       "radius": 17.7,
-      "level": 121.7,
-      "ease": 16.0,
+      "level": 113.8,
+      "ease": 10.3,
       "why": "a level floor at The Novices’ Court"
      }
     ],
@@ -10543,7 +10532,7 @@
        [3948, 2668],
        [3964, 2652],
        [3964, 2628],
-       [3936, 2568]
+       [3936, 2564]
       ],
       "why": "on foot from the nearest road, 434 m"
      }
@@ -10554,12 +10543,12 @@
       "name": "The Novices’ Court",
       "model": "sectHall",
       "size": [28.0, 17.0, 8.4],
-      "near": [3865.82, 2456.97],
+      "near": [3901.63, 2519.74],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70,
+      "facing": 190,
       "room": "main"
      },
      {
@@ -10568,12 +10557,12 @@
       "of": "thunderCells",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [3892.95, 2442.37],
+      "near": [3899.13, 2499.23],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 340,
+      "facing": 100,
       "room": "house2"
      },
      {
@@ -10582,12 +10571,12 @@
       "of": "thunderCells",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [3877.22, 2485.6],
+      "near": [3940.0, 2498.24],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 160,
+      "facing": 280,
       "room": "house3"
      },
      {
@@ -10596,12 +10585,12 @@
       "of": "thunderCells",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [3911.37, 2449.08],
+      "near": [3882.71, 2495.99],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 340,
+      "facing": 100,
       "room": "house4"
      },
      {
@@ -10610,12 +10599,12 @@
       "of": "thunderCells",
       "model": "sectHallSide",
       "size": [17.0, 12.0, 7.6],
-      "near": [3895.63, 2492.3],
+      "near": [3944.35, 2478.27],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 160,
+      "facing": 280,
       "room": "house5"
      },
      {
@@ -10624,12 +10613,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3931.39, 2457.22],
+      "near": [3894.92, 2473.57],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 340
+      "facing": 100
      },
      {
       "id": "thunderCells6",
@@ -10637,12 +10626,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3916.21, 2498.94],
+      "near": [3939.47, 2457.9],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 160
+      "facing": 280
      },
      {
       "id": "thunderCells7",
@@ -10650,12 +10639,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3872.05, 2503.34],
+      "near": [3913.83, 2545.76],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells8",
@@ -10663,12 +10652,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3855.14, 2481.27],
+      "near": [3936.78, 2530.99],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells9",
@@ -10676,12 +10665,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3864.89, 2428.6],
+      "near": [3865.64, 2504.97],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells10",
@@ -10689,12 +10678,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3882.9, 2508.68],
+      "near": [3946.78, 2516.78],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells11",
@@ -10702,12 +10691,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3885.31, 2419.78],
+      "near": [3878.91, 2539.58],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells12",
@@ -10715,12 +10704,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3843.7, 2504.17],
+      "near": [3913.45, 2533.59],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells13",
@@ -10728,12 +10717,12 @@
       "of": "thunderCells",
       "model": "thunderCellHouse",
       "size": [21.0, 10.4, 5.7],
-      "near": [3909.83, 2419.11],
+      "near": [3861.37, 2527.21],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells14",
@@ -10741,12 +10730,12 @@
       "of": "thunderCells",
       "model": "thunderSilentCells",
       "size": [21.0, 10.4, 5.7],
-      "near": [3852.23, 2516.59],
+      "near": [3959.03, 2495.01],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      },
      {
       "id": "thunderCells15",
@@ -10754,12 +10743,12 @@
       "of": "thunderCells",
       "model": "hmFrostShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [3872.56, 2436.55],
+      "near": [3881.03, 2527.86],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 70
+      "facing": 190
      }
     ]
    },
@@ -10767,11 +10756,11 @@
     "spot": "frostpeak:thunderCells",
     "land": "frostpeak",
     "rooms": {
-     "main": [3865.82, 2456.97],
-     "house2": [3892.95, 2442.37],
-     "house3": [3877.22, 2485.6],
-     "house4": [3911.37, 2449.08],
-     "house5": [3895.63, 2492.3]
+     "main": [3901.63, 2519.74],
+     "house2": [3899.13, 2499.23],
+     "house3": [3940.0, 2498.24],
+     "house4": [3882.71, 2495.99],
+     "house5": [3944.35, 2478.27]
     },
     "people": [
      {
@@ -10780,16 +10769,10 @@
       "look": "childBoy",
       "day": [
        {
-        "hours": [4, 16.2],
-        "at": [3914.46, 2474.5],
-        "facing": 68,
-        "does": "stands"
-       },
-       {
-        "hours": [16.2, 21],
+        "hours": [4, 21],
         "walk": [
-         [3898.37, 2484.92],
-         [3928.87, 2463.42]
+         [3906.37, 2497.92],
+         [3905.37, 2407.92]
         ],
         "does": "walks"
        },
@@ -10807,14 +10790,14 @@
       "day": [
        {
         "hours": [3, 14.5],
-        "at": [3919.73, 2479.91],
-        "facing": 205,
+        "at": [3918.36, 2479.59],
+        "facing": 187,
         "does": "sits"
        },
        {
         "hours": [14.5, 19],
-        "at": [3919.36, 2471.2],
-        "facing": 342,
+        "at": [3920.4, 2472.31],
+        "facing": 325,
         "does": "stands"
        },
        {
@@ -10831,7 +10814,7 @@
       "day": [
        {
         "hours": [6, 20],
-        "at": [3906.11, 2483.41],
+        "at": [3928.94, 2484.61],
         "facing": 0,
         "does": "stands"
        },
@@ -10845,20 +10828,20 @@
     ],
     "things": {
      "cell": {
-      "at": [3922.39, 2463.52],
+      "at": [3904.87, 2478.21],
       "reach": 2.2
      },
      "wall": {
-      "at": [3906.11, 2481.91],
+      "at": [3928.94, 2483.11],
       "reach": 2.2
      },
      "shelf": {
-      "at": [3906.82, 2482.62],
+      "at": [3929.65, 2483.82],
       "reach": 2.2,
       "facing": 225
      },
      "mats": {
-      "at": [3922.39, 2464.52],
+      "at": [3904.87, 2479.21],
       "reach": 2.2
      }
     },
@@ -10867,62 +10850,62 @@
       "at": [3917.87, 2475.92],
       "reach": 1.8,
       "wait": 4,
-      "facing": 70
+      "facing": 190
      },
      "table": {
-      "at": [3877.0, 2452.69],
+      "at": [3915.25, 2425.64],
       "reach": 1.8,
       "wait": 7,
-      "facing": 60
+      "facing": 3
      },
      "hall": {
-      "at": [3874.93, 2460.29],
+      "at": [3899.95, 2510.19],
       "reach": 3,
       "wait": 12,
-      "facing": 70
+      "facing": 152
      },
      "steps": {
-      "at": [3961.1, 2501.74],
+      "at": [3920.5, 2526.2],
       "reach": 1.8,
       "wait": 17,
-      "facing": 239
+      "facing": 183
      },
      "sill": {
-      "at": [3893.48, 2449.47],
+      "at": [3895.1, 2446.63],
       "reach": 1.8
      },
      "sit": {
-      "at": [3893.48, 2449.47],
+      "at": [3895.1, 2446.63],
       "reach": 1.8,
       "leave": 6,
-      "facing": 43
+      "facing": 38
      },
      "mat": {
-      "at": [3895.79, 2505.73],
+      "at": [3954.97, 2475.54],
       "reach": 1.8
      },
      "itch": {
-      "at": [3895.79, 2505.73],
+      "at": [3954.97, 2475.54],
       "reach": 1.8,
       "leave": 6,
-      "facing": 143
+      "facing": 271
      },
      "quiet": {
-      "at": [3895.79, 2505.73],
+      "at": [3954.97, 2475.54],
       "reach": 1.8,
       "leave": 6,
-      "facing": 143
+      "facing": 271
      },
      "spring": {
-      "at": [3932.29, 2510.1],
+      "at": [3902.03, 2442.37],
       "reach": 1.8
      },
      "yardGate": {
-      "at": [3940.27, 2446.34],
+      "at": [3896.74, 2508.91],
       "reach": 1.8
      },
      "kitchen": {
-      "at": [3881.06, 2471.31],
+      "at": [3954.85, 2478.98],
       "reach": 1.8
      }
     },
@@ -10944,13 +10927,13 @@
    "slope": 0.24,
    "falls": 16.4,
    "wayIn": 325,
-   "near": "thunderCells 130 m, thunderCells 68 m",
+   "near": "thunderCells 130 m, thunderCells 71 m",
    "flags": [
     "steep: cut into the hill, up to 6 m, under the thunder cold pool, the hall: it wants a wall or a bank at its back"
    ],
    "unity": [
     "things with nothing at their spot to be seen: posts (The striking posts)",
-    "marks with no thing to be at, set by the script: one, post1"
+    "marks with no thing to be at, set by the script: one, post1, post2, post3, post4, post5, post6"
    ],
    "wrong": [],
    "entries": {
@@ -11328,38 +11311,28 @@
       "facing": 82
      },
      "post1": {
-      "at": [3980.12, 2515.77],
+      "at": [3974.77, 2514.31],
       "reach": 1.8
      },
      "post2": {
-      "at": [3980.12, 2515.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 82
+      "at": [3964.71, 2547.85],
+      "reach": 1.8
      },
      "post3": {
-      "at": [3980.12, 2515.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 82
+      "at": [3991.14, 2571.65],
+      "reach": 1.8
      },
      "post4": {
-      "at": [3980.12, 2515.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 82
+      "at": [4025.4, 2560.91],
+      "reach": 1.8
      },
      "post5": {
-      "at": [3980.12, 2515.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 82
+      "at": [4033.23, 2525.87],
+      "reach": 1.8
      },
      "post6": {
-      "at": [3980.12, 2515.77],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 82
+      "at": [4006.8, 2501.57],
+      "reach": 1.8
      }
     },
     "crowd": []
@@ -12291,11 +12264,13 @@
    "needsReach": 36,
    "slope": 0.46,
    "falls": 27.8,
-   "wayIn": 291,
+   "wayIn": 51,
    "near": "thunderBells 250 m",
    "flags": [
+    "its way in is cut off by steep ground or water: it wants steps, or another side to come from",
     "steep: one in 2.2 across the whole of it",
-    "steep: cut into the hill, up to 28 m, under the thunder rod terrace: it wants a wall or a bank at its back"
+    "steep: cut into the hill, up to 28 m, under the thunder rod terrace: it wants a wall or a bank at its back",
+    "its way in: the ground is too steep at 4314 E, 3034 N, and no steps were found that hold"
    ],
    "unity": [
     "things with nothing at their spot to be seen: rods (The nine rods), flat (The flat stone in the middle)",
@@ -12324,22 +12299,6 @@
       "level": 289.8,
       "ease": 16.0,
       "why": "a level floor at The Rod Terrace"
-     }
-    ],
-    "roads": [
-     {
-      "id": "thunderRodsLane",
-      "name": "the lane to The Rod Terrace",
-      "kind": "lane",
-      "points": [
-       [4318, 2892],
-       [4370, 2940],
-       [4338, 2956],
-       [4342, 2976],
-       [4386, 2996],
-       [4330, 3032]
-      ],
-      "why": "on foot from the nearest road, 927 m"
      }
     ],
     "places": [
@@ -12398,14 +12357,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [4321.87, 3032.43],
-        "facing": 243,
+        "at": [4319.13, 3032.36],
+        "facing": 203,
         "does": "sits"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [4317.86, 3033.66],
-        "facing": 171,
+        "at": [4318.82, 3034.98],
+        "facing": 186,
         "does": "stands"
        },
        {
@@ -12418,20 +12377,20 @@
     ],
     "things": {
      "rods": {
-      "at": [4319.93, 3034.69],
+      "at": [4321.12, 3032.7],
       "reach": 2.2
      },
      "flat": {
-      "at": [4320.0, 3032.54],
+      "at": [4316.43, 3035.59],
       "reach": 2.2
      },
      "shelter": {
-      "at": [4321.87, 3033.43],
+      "at": [4319.13, 3033.36],
       "reach": 2.2,
       "facing": 180
      },
      "plan": {
-      "at": [4319.93, 3035.69],
+      "at": [4321.12, 3033.7],
       "reach": 2.2
      }
     },
@@ -12485,7 +12444,7 @@
       "reach": 1.8
      },
      "shelter": {
-      "at": [4321.87, 3033.43],
+      "at": [4319.13, 3033.36],
       "reach": 2.2,
       "leave": 12,
       "facing": 193
@@ -12496,6 +12455,7 @@
    "reachBy": {
     "is": "path",
     "why": "nobody has written how one comes there",
+    "found": "the ground is too steep at 4314 E, 3034 N, and no steps were found that hold",
     "m": 927
    }
   },
@@ -12512,9 +12472,8 @@
    "near": "thunderGarden 119 m, shrine 14 m",
    "flags": [],
    "unity": [
-    "second layer: nobody keeps watch here, so being seen never comes true: coat",
     "things with nothing at their spot to be seen: coats (The coat on the hook by the gate)",
-    "marks with no thing to be at, set by the script: bakery, cenDoor, cenTable, midwife, once, pole1, pole2, pole3, pole4, thrice, twice, underWindow, well"
+    "marks with no thing to be at, set by the script: bakery, midwife, once, pole1, pole2, pole3, pole4, thrice, twice, well"
    ],
    "wrong": [],
    "entries": {},
@@ -12537,8 +12496,10 @@
        {
         "hours": [18.7, 24],
         "at": [4053.17, 2811.12],
-        "facing": 252,
-        "does": "stands"
+        "facing": 215,
+        "does": "watches",
+        "sees": 12,
+        "wide": 100
        }
       ]
      },
@@ -12581,8 +12542,8 @@
       "day": [
        {
         "hours": [7, 19],
-        "at": [4058.28, 2838.33],
-        "facing": 0,
+        "at": [4024.0, 2833.0],
+        "facing": 264,
         "does": "stands"
        }
       ]
@@ -12607,7 +12568,7 @@
       "reach": 2.2
      },
      "greyCoat": {
-      "at": [4058.28, 2839.33],
+      "at": [4024.0, 2834.0],
       "reach": 2.2
      }
     },
@@ -12637,21 +12598,19 @@
       "reach": 1.8
      },
      "cenTable": {
-      "at": [4082.18, 2753.15],
+      "at": [4022.0, 2834.0],
       "reach": 1.8
      },
      "underWindow": {
-      "at": [3974.35, 2780.72],
+      "at": [4052.0, 2813.5],
       "reach": 1.8
      },
      "coatHook": {
-      "at": [3974.35, 2780.72],
-      "reach": 1.8,
-      "leave": 6,
-      "facing": 74
+      "at": [4058.0, 2838.4],
+      "reach": 1.8
      },
      "cenDoor": {
-      "at": [4082.18, 2756.15],
+      "at": [4026.0, 2831.0],
       "reach": 1.8
      },
      "pole1": {

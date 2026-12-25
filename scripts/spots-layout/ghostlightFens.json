@@ -6,5 +6,11 @@
   "why": "It drifts: where it lies at each stop of its RoamDef. At the first, the shallows, it lies where it was laid out.",
   "changed": [{"id": "stop:cranes", "moves": "floatingBarrow", "at": [-970, -5492], "facing": 90, "on": "water"}, {"id": "stop:roofs", "moves": "floatingBarrow", "at": [-3690, -4728], "facing": 300, "on": "water"}, {"id": "stop:tallow", "moves": "floatingBarrow", "at": [-392, -5360], "facing": 200, "on": "water"}],
   "later": {"landingPlank": [15, 31, 120]}
+ },
+ "craneFlats": {
+  "why": "twelve cranes feed on the flat behind the hide; one of them goes up and down and keeps watch",
+  "marks": {"reed1": {"at": [-8.0, -34.0], "reach": 1.6}, "reed2": {"at": [-11.6, -36.0], "reach": 1.6}, "reed3": {"at": [-15.2, -38.0], "reach": 1.6}, "reed4": {"at": [-18.8, -40.0], "reach": 1.6}, "reed5": {"at": [-22.4, -42.0], "reach": 1.6}, "reed6": {"at": [-26.0, -44.0], "reach": 1.6}, "reed7": {"at": [-29.6, -46.0], "reach": 1.6}, "reed8": {"at": [-33.2, -48.0], "reach": 1.6}},
+  "eyes": [{"id": "sentinel", "beast": "cloudCrane", "tall": 1.6, "hours": [4, 10], "walk": [[-882, -5530], [-889, -5535]], "pace": 0.5, "does": "walks", "sees": 14, "wide": 100}],
+  "beasts": [{"id": "flock", "beast": "cloudCrane", "tall": 1.5, "n": [11, 11], "hours": [4, 10], "at": [-886, -5531], "how": "about", "apart": 2.4, "does": "grazes"}]
  }
 }

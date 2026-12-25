@@ -14,14 +14,16 @@
   "later": {"trueLight": [4, 14, 0]}
  },
  "ashCraneRookery": {
-  "later": {"nestsEmpty": [7, 8, 60]}
+  "later": {"nestsEmpty": [-1, -5.5, 30]}
  },
  "pillFurnaces": {
   "why": "turned any other way, it and the Terrace beside it run into one another",
   "turn": 217
  },
  "pillTerrace": {
-  "why": "any other way round it spreads to 105 m",
+  "why": "in rows down the slope it keeps to its 60 m",
+  "items": {"pillDryingRack#3": [24, 22, 259]},
+  "shape": "row",
   "turn": 259
  }
 }

@@ -1274,12 +1274,12 @@
 <polygon points="123.4,499.5 124.0,497.9 125.5,498.6 124.9,500.1" fill="#9c8f7a" stroke="#222" stroke-width=".5"/>
 <circle cx="126.8" cy="500.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="151.4" cy="499.1" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
-<circle cx="104.1" cy="587.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="46.0" cy="512.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="72.6" cy="427.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="175.9" cy="410.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="234.0" cy="487.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="198.1" cy="575.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="138.3" cy="443.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="47.7" cy="492.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="82.7" cy="408.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="174.5" cy="395.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="231.2" cy="468.9" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="196.2" cy="554.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="42.9" cy="500.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="145.5" cy="637.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="18.1" cy="436.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
@@ -1301,10 +1301,11 @@
 <circle cx="138.4" cy="507.4" r="2.4" fill="#d86ab0"/>
 <circle cx="114.8" cy="513.1" r="2.4" fill="#d86ab0"/>
 <circle cx="153.3" cy="501.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
-<circle cx="7.4" cy="463.1" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="238.2" cy="403.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="238.2" cy="403.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="7.4" cy="446.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="138.3" cy="443.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="69.0" cy="456.0" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="104.2" cy="441.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="138.3" cy="443.3" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="137.8" cy="468.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="12" y="641" font-size="11" font-weight="bold">The Wood That Lies Down</text>
 <text x="12" y="653" font-size="8.5" fill="#1d7a3a">clean, lone, natural landmark, 93 m across</text>
 <text x="12" y="664" font-size="7.5"></text>
@@ -1479,11 +1480,9 @@
 <circle cx="404.1" cy="514.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="534.9" cy="460.7" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="393.4" cy="356.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="393.4" cy="356.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
+<circle cx="393.4" cy="356.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="282" y="641" font-size="11" font-weight="bold">The West Door</text>
 <text x="282" y="653" font-size="8.5" fill="#1d7a3a">clean, lone, rare phenomenon, 66 m across</text>
 <text x="282" y="664" font-size="7.5"></text>
@@ -1945,7 +1944,6 @@
 <circle cx="1477.1" cy="461.8" r="2.4" fill="#e59a90"/>
 <circle cx="1476.3" cy="530.9" r="2.4" fill="#c0392b"/>
 <circle cx="1229.1" cy="668.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
-<circle cx="1751.2" cy="331.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="1751.2" cy="331.4" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 </g><text x="1362" y="641" font-size="11" font-weight="bold">The Bone Shelf</text>
 <text x="1362" y="653" font-size="8.5" fill="#1d7a3a">clean, ruin, beast territory, 28 m across</text>

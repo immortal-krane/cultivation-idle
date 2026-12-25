@@ -9,5 +9,14 @@
  "isleWithNoName": {
   "put": [11396, -2692],
   "why": "on the strand on the east side of its isle: the top is 30 m up with cliffs all round, and no steps hold there"
+ },
+ "lashedMarket": {
+  "why": "four and twenty boats that stay, and the end of the rope for whoever has it",
+  "add": {"ferryBoat": 1},
+  "changed": [{"id": "seedBoat", "stop": "seeds", "model": "lakeBoat", "at": [10219.6, -2475.9], "facing": 126, "on": "water"}, {"id": "rustBoat", "stop": "iron", "model": "ferryBoat", "at": [10221.1, -2476.3], "facing": 36, "on": "water"}, {"id": "pickleBoat", "stop": "pickle", "model": "lakeBoat", "at": [10221.8, -2477.5], "facing": 306, "on": "water"}],
+  "marks": {"first": {"at": [-22, -30], "reach": 1.8}, "last": {"at": [22.8, 31], "reach": 1.8}}
+ },
+ "townLotusRing": {
+  "rides": [{"id": "round", "kind": "boat", "name": "Sit in the boat", "line": [[9724, -3179], [9742, -3193], [9732, -3224], [9726, -3258], [9728, -3303], [9698, -3328], [9660, -3323], [9644, -3276], [9620, -3242], [9604, -3220], [9598, -3210], [9611, -3200]], "seconds": 130, "back": true}]
  }
 }

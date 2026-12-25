@@ -33,6 +33,10 @@ def bearing(x, y): return math.degrees(math.atan2(x, y)) % 360
 def local(o, right, front):
     """A point of a thing's own drawing: to its right as one stands before it, and out in front of its middle."""
     fx, fy = way(o['f']); return o['x'] - fy * right + fx * front, o['y'] + fx * right + fy * front
+def body(o):
+    """What of a thing is in one's way. Of a hedge's corner that is its two arms, and one walks through a gate in it."""
+    z = lambda right, front, w, d: {**{k: v for k, v in o.items() if k != 'r'}, **dict(zip('xy', local(o, right, front))), 'w': w, 'd': d}
+    return {'starHedgeCorner': lambda: [z(-1.2, 0, 3.6, 1.4), z(0, -1.2, 1.4, 3.6)], 'starHedgeGate': lambda: [z(-2.2, 0, 1.6, 1.4), z(2.2, 0, 1.6, 1.4)], 'heartPavilion': lambda: [{**o, 'round': o['w'] / 2}]}.get(o['model'], lambda: [o])()
 def rect(o, g=0.):
     return [local(o, a * (o['w'] / 2 + g), b * (o['d'] / 2 + g)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 def apart(p, q):
@@ -615,7 +619,10 @@ class Place:
         """Stands it at the wanted spot, or as near as it can be. Until it fits the reach is stretched, and that is said."""
         if self.key in BANKS and o['n'] % 2 and o['cls'] in ('house', 'prop', 'seat', 'stall', 'tent') and self.across: x, y = x + self.across[0], y + self.across[1]
         own = self.spec.get('items', {}).get(o['key'])
-        if own: o['x'], o['y'], o['f'] = own[0], own[1], own[2] % 360; o['own'] = True; return self.put(o)
+        if own:
+            o['x'], o['y'], o['f'] = own[0], own[1], own[2] % 360; o['own'] = True
+            if o['model'] in self.spec.get('one', []): o['part'] = 'one'   # pieces of one thing touch
+            return self.put(o)
         hilly = self.lie[0] > .12 and o['big']; a0 = self.rng.random() * 360
         for L in (self.p['reach'], max(self.p['reach'] * 1.35, self.size * 1.3), max(self.p['reach'] * 1.8, self.size * 1.9 + 8), max(self.p['reach'], self.size) * 2.6 + 14):
             best = None; r = 0.; lim = far or L * 1.3
@@ -945,7 +952,7 @@ class Laid(Place):
     def walk(self):
         """Every half metre that somebody can stand on, coming from the way in."""
         fx, fy = way(self.turn); self.ext = min(max(self.foot + 9, self.spec.get('wide', 0)), self.plot.n - 2); n = self.gn = int(self.ext / STEP); w = 2 * n + 1; bar = bytearray(w * w); cx, cy = self.c
-        for o in self.placed:
+        for o in [b for o in self.placed for b in body(o)]:
             if o['cls'] in ('mark', 'deck', 'bridge') or o['model'] in SHORE or self.surface or o.get('over') and not self.nodes or o is self.boardsof: continue
             r = size(o) + BODY; i0, i1 = max(0, int((o['x'] - r - cx) / STEP) + n), min(w - 1, int((o['x'] + r - cx) / STEP) + n + 1); j0, j1 = max(0, int((o['y'] - r - cy) / STEP) + n), min(w - 1, int((o['y'] + r - cy) / STEP) + n + 1)
             for j in range(j0, j1 + 1):
@@ -1411,14 +1418,14 @@ class Laid(Place):
             short = t['id'].split('.', 1)[1]
             for part in t.get('parts', []):
                 if part.get('is') != 'marks': continue
-                last = None; spoilt = part.get('spoilt') or {}; ms = part['marks']; long = t['id'].split(':', 1)[1]; course = self.course(long, ms, part.get('within')) if long in COURSES else {}; turn = self.rng.random() * 360; many = [m for m in ms if not m.get('after')]
+                last = None; spoilt = part.get('spoilt') or {}; ms = part['marks']; long = t['id'].split(':', 1)[1]; course = self.course(long, ms, part.get('within')) if long in COURSES else {}; turn = self.rng.random() * 360; run_ = self.onfoot(t); many = [m for m in ms if run_ or not m.get('after')]   # `after` is a wait: on a course one waits at the next mark, else it is the same spot again
                 for i, m in enumerate(ms):
                     key = m['id']; full = '%s.%s' % (short, key); had = self.marks_.get(key); own = told.get(full) or told.get(key)
                     if own: v = given(own)
                     elif key in self.inside: v = dict(inside=self.key, **({'by': self.inby[key]} if key in self.inby else {}))
                     elif key in course and not had: v = course[key]
-                    elif had and not m.get('after'): last = key; continue
-                    elif m.get('after') and last: v = {k: x for k, x in self.marks_[last].items() if k not in ('ring', 'wait')}; v['leave'] = 3 if set(spoilt) & STILL else 6
+                    elif had and (run_ or not m.get('after') or last != key): last = key; continue   # another task has laid it: it stays there
+                    elif m.get('after') and last and not run_: v = {k: x for k, x in self.marks_[last].items() if k not in ('ring', 'wait')}; v['leave'] = 3 if set(spoilt) & STILL else 6
                     elif not had and AT.get(self.key, {}).get(key, '').startswith('who '): self.later.append(key); self.whois[key] = AT[self.key][key][4:]; v = dict(at=None, reach=2.4, who=self.whois[key])
                     elif not had and key not in self.things_ and self.told_at(key): v = self.told_at(key)
                     elif key in self.things_: v = {k: x for k, x in self.things_[key].items() if k in ('at', 'reach', 'room', 'up', 'z', 'on')}
@@ -1428,7 +1435,7 @@ class Laid(Place):
                     else: v = self.mark(key, m, match, other, i, len(many), turn)
                     if v is None and self.beside_: v = self.beside_(t['id'])   # no room by its own name: near whoever asks for it
                     if v is None: self.wrong.append('no spot for the mark %s' % full); continue
-                    if m.get('after') and not last: v['leave'] = 12
+                    if m.get('after') and not last and not run_: v['leave'] = 12
                     if 'left' in spoilt and i == 0 and not v.get('away'): v['leave'] = 12
                     self.marks_[key] = v; last = key
                     if v.get('leave') and v.get('at') and not v.get('away') and 'facing' not in v: v['facing'] = self.view(v['at'])
@@ -1442,6 +1449,7 @@ class Laid(Place):
         for t in tasks:   # what is done against the clock lies as near together as can be run
             for part in t.get('parts', []):
                 if part.get('within') and part['is'] == 'marks': self.nearer(t['id'].split(':', 1)[1], part)
+        for t in tasks: self.spread(t)
         hours = collections.defaultdict(set)
         for t in self.tasks:
             for part in t.get('parts', []):
@@ -1495,6 +1503,22 @@ class Laid(Place):
                 for v in self.marks_.values():
                     if v.get('at') == old and not v.get('who'): v['at'] = new
                 self.dots = [(*new, d[2]) if d[2] == 'm' and d[:2] == tuple(old) else d for d in self.dots]
+    def onfoot(self, t): return bool(t.get('course')) and not t['course'].get('hand')
+    def close(self, t):
+        """Marks of a course on foot that are as good as one: nearer than four metres."""
+        ids = [k for q in t.get('parts', []) if q.get('is') == 'marks' for k in dict.fromkeys(m['id'] for m in q['marks']) if self.marks_.get(k, {}).get('at') and not self.marks_[k].get('away')] if self.onfoot(t) else []
+        up = lambda k: self.marks_[k].get('z') or self.marks_[k].get('up') or 0
+        return [(a, b) for i, a in enumerate(ids) for b in ids[i + 1:] if math.dist((*self.marks_[a]['at'], up(a)), (*self.marks_[b]['at'], up(b))) < 3.95]
+    def spread(self, t):
+        """The later of two that are too near goes to the next free spot that is clear of all of them."""
+        for _ in range(3):
+            for a, b in self.close(t):
+                if (a, b) not in self.close(t): continue
+                v = next((k for k in (b, a) if k not in self.spec.get('marks', {}) and not any(self.marks_[k].get(x) for x in ('who', 'up', 'on', 'z'))), None)
+                if not v: continue
+                rest = [self.marks_[m['id']]['at'] for q in t['parts'] for m in q.get('marks') or [] if m['id'] != v and self.marks_.get(m['id'], {}).get('at')]; x, y = self.marks_[v]['at']
+                new = next(((x + e * r, y + u * r) for r in range(1, 40) for i in range(max(8, r * 3)) for e, u in [way(i * 360 / max(8, r * 3))] if all(math.dist((x + e * r, y + u * r), p) >= 4.2 for p in rest) and self.freemark(x + e * r, y + u * r, .4, .1) and math.hypot(x + e * r, y + u * r) < self.p['reach'] - 1), None)
+                if new: self.marks_[v] = {**self.marks_[v], 'at': tuple(r1(c) for c in new)}; self.dots.append((*self.marks_[v]['at'], 'm')); self.marktaken.append(self.marks_[v]['at'])
     def view(self, q):
         """Which way one looks who sits there: over the water, down the slope, or at what stands in the middle."""
         if self.shore is not None: return round(self.shore) % 360
@@ -1630,7 +1654,7 @@ class Laid(Place):
                 if d > back: way_.insert(0, (b[0] + (a[0] - b[0]) * back / d, b[1] + (a[1] - b[1]) * back / d)); back = 0
                 else: way_.insert(0, way_.pop()); back -= d
             d = q['day'][0]; d.pop('at', None); d.pop('facing', None); d['walk'] = [[r2(self.at[0] + x), r2(self.at[1] + y)] for x, y in way_ + way_[:1]]
-        if self.hide and not self.watch and not self.spec.get('eyes'): self.unity.append('second layer: nobody keeps watch here, so being seen never comes true: ' + ', '.join(sorted({t['id'].split('.', 1)[1] for t, _ in self.hide})))
+        if self.hide and not self.watch and not self.spec.get('eyes') and not any(d.get('does') == 'watches' for L in self.spec.get('turns', {}).values() for d in L): self.unity.append('second layer: nobody keeps watch here, so being seen never comes true: ' + ', '.join(sorted({t['id'].split('.', 1)[1] for t, _ in self.hide})))
         for c in M.get('changed') or []: self.comes(c, ref(c.get('by')) or ref(c['id']))
         lost = sorted(k for k, v in self.inby.items() if k in new and k in self.marks_)
         if lost: self.unity.append('second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: ' + ', '.join(lost))
@@ -1717,6 +1741,8 @@ class Laid(Place):
                 d = max(o['doors'], key=lambda q: q[1]); s = local(o, d[0], o['d'] / 2 + 1.1)
                 if not self.gets(*s, 1.2 if self.plot.of(*s) == WET else .75) and o['cls'] != 'water': W.append('the door of %s cannot be walked to' % o['key'])
                 elif not self.gets(*s, 1.2): self.unity.append('%s stands in the water and is reached by boat' % o['key'])
+        for t in self.tasks + ((self.more or {}).get('tasks') or []):
+            for a, b in self.close(t): W.append('%s: the marks %s and %s are as good as one' % (t['id'].split('.', 1)[1], a, b))
         for k, v in self.marks_.items():
             if v.get('at') and not v.get('away') and not v.get('wade') and not v.get('up') and not v.get('z') and v['at'] not in self.onwater and v['at'] not in self.roadside and not self.gets(*v['at'], r=.5) and not (self.wide and self.wide.reaches(v['at']) < 9e8 and self.plot.of(*v['at']) == FREE): W.append('the mark %s cannot be walked to' % k)
         for x, y, k in self.dots:
@@ -1764,6 +1790,7 @@ class Laid(Place):
             if row is None: run['changed'].append(c); continue
             for k in [k for k in ('kind', 'model', 'wants', 'inside', 'at') if ('kind' in c or 'model' in c) and k in ('kind', 'model', 'wants') or ('at' in c or 'inside' in c) and k in ('inside', 'at')]: row.pop(k, None)
             row.update(c)
+            if 'until' in row: row['id'] += '+not:' + row.pop('until')   # it goes when the next one comes
         for i, day in H.get('turns', {}).items():
             q = next((q for q in run['people'] if q['id'] == i), None)
             if not q: self.wrong.append('by hand: nobody called %s' % i)
@@ -1798,7 +1825,7 @@ class Laid(Place):
             if isinstance(v, list): [look(x, where) for x in v]; return
             if not isinstance(v, dict): return
             for k, x in v.items():
-                if k not in read['words'] and where not in ('stops', 'kept', 'turns', 'moves'): W.append('by hand: nobody reads `%s` of %s' % (k, where))
+                if k not in read['words'] and k != 'until' and where not in ('stops', 'kept', 'turns', 'moves'): W.append('by hand: nobody reads `%s` of %s' % (k, where))
                 if k in ('after', 'before', 'when') and x not in known: W.append('by hand: nothing here is called %s (%s of %s)' % (x, k, where))
                 if k == 'beast' and x not in read['beasts']: W.append('by hand: no creature is called ' + x)
                 if k == 'model' and x not in self.kit.v: W.append('by hand: the kit has no ' + x)
@@ -2416,8 +2443,10 @@ def main():
             own = spec.get(p['id'].split(':')[1], {}); best = None
             if own.get('put'): p['moved'] = '%d m from where places.json has it: %s' % (math.dist(own['put'], p['at']), own.get('why', '')); p['at'] = list(own['put'])
             for k in range(12):   # what does not come out is tried again another way round, and then in another shape
-                q = Laid(p, g, kit, words, {**({'shape': ('yard', 'row', 'ring', 'bent', 'street', 'court')[k - 6]} if k > 5 else {'turn': (round(best[0].turn) + 60) % 360} if best and not best[0].wrong else {}), **own, 'seed': '%s%s' % (own.get('seed', ''), k or '')}, written[land], places); r = q.run()
-                cut = sum(float(m) for x in q.flags for m in re.findall(r'falls ([\d.]+) m', x) if m) + 20 * sum('one in' in x for x in q.flags); wide = sum('reach must' in x for x in q.flags); cost = (len(q.wrong), wide, cut)   # steep ground: what is cut least into the hill, turned or in another shape
+                q = Laid(p, g, kit, words, {**({'shape': ('yard', 'row', 'ring', 'bent', 'street', 'court')[k - 6]} if k > 5 else {'turn': (first + 60 * k) % 360} if best and not best[0].wrong else {}), **own, 'seed': '%s%s' % (own.get('seed', ''), k or '')}, written[land], places); r = q.run()
+                cut = sum(float(m) for x in q.flags for m in re.findall(r'falls ([\d.]+) m', x) if m) + 20 * sum('one in' in x for x in q.flags); wide = sum(int(b) - int(a) for x in q.flags for b, a in re.findall(r'reach must be (\d+) \(it is (\d+)', x)); cost = (len(q.wrong), (wide + 4) // 5, cut)   # one place, and not two: how far it runs over its reach counts first
+                  # steep ground: what is cut least into the hill, turned or in another shape
+                first = first if k else round(q.turn)
                 if not best or cost < best[2]: best = (q, r, cost)
                 if not q.wrong and not cut and not wide or q.nowhere or k > 4 and (not p.get('sect') or not best[0].wrong): break
             q, r, _ = best; falls = [(x, re.search(r'falls ([\d.]+) m under (.+), so it', x)) for x in q.flags]; deep = [m for _, m in falls if m]   # one plain line for Unity, not one a house
@@ -2439,7 +2468,8 @@ def main():
             for b, _ in L[i + 1:]:
                 if math.dist(a.at, b.at) > a.foot + b.foot + 120: continue
                 R = [[(q.at[0] + x, q.at[1] + y) for x, y in rect(o)] for q in (a, b) for o in q.placed if o['cls'] != 'mark']; n = sum(o['cls'] != 'mark' for o in a.placed)
-                if any(apart(u, v) < GAP - .1 for u in R[:n] for v in R[n:]): print('WRONG        %s and %s lie on one another' % (a.key, b.key)); bad += 1
+                K = [o['key'] for q in (a, b) for o in q.placed if o['cls'] != 'mark']; hit = next(((K[i_], K[n + j_]) for i_, u in enumerate(R[:n]) for j_, v in enumerate(R[n:]) if apart(u, v) < GAP - .1), None)
+                if hit: print('WRONG        %s and %s lie on one another: %s and %s' % (a.key, b.key, *hit)); bad += 1
         print('-- %s: %d places, %.1f s, words from: %s; ground: %s' % (land, len(L), time.time() - t0, ', '.join(written[land]['from']) or 'nobody yet', g.said))
         if only:
             if show: print(json.dumps({q.key: r for q, r in L}, ensure_ascii=False, indent=1))

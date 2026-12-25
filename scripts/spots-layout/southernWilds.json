@@ -14,5 +14,8 @@
  },
  "galleryOfHands": {
   "changed": [{"id": "handOnWall", "kind": "hand"}, {"id": "grassOnWall", "kind": "grass"}]
+ },
+ "barrowOfTheWoodsBride": {
+  "items": {"brideBarrow#1": [5.7, -4, 315]}
  }
 }

@@ -2682,9 +2682,8 @@
    "near": "townHornfold 307 m, spot_kunlun_3 170 m",
    "flags": [],
    "unity": [
-    "second layer: nobody keeps watch here, so being seen never comes true: under",
     "things with nothing at their spot to be seen: trunk (The longest trunk), tree (The upright pine)",
-    "marks with no thing to be at, set by the script: bent, foot, fork, gap, hole, out, room, roots, tips, top, twins",
+    "marks with no thing to be at, set by the script: bent, foot, fork, gap, tips, top, twins",
     "to be shown by Unity on what stands there: pineSwing at swing of swingPine"
    ],
    "wrong": [],
@@ -2827,10 +2826,23 @@
       "look": "childBoy",
       "day": [
        {
-        "hours": [6.5, 17.3],
+        "hours": [6.5, 14],
         "at": [6058.0, 1007.16],
         "facing": 82,
         "does": "stands"
+       },
+       {
+        "hours": [14, 17.3],
+        "does": "watches",
+        "sees": 8,
+        "wide": 100,
+        "walk": [
+         [6037, 1019],
+         [6064, 1018.5],
+         [6064.5, 1029.5],
+         [6037, 1029.5],
+         [6037, 1019]
+        ]
        },
        {
         "hours": [17.3, 21.5],
@@ -2898,29 +2910,27 @@
     },
     "marks": {
      "roots": {
-      "at": [6099.7, 1043.0],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 226
+      "at": [6063.4, 1028.6],
+      "reach": 1.8
      },
      "fork": {
-      "at": [6029.83, 1003.31],
+      "at": [6030.45, 1010.64],
       "reach": 2.2
      },
      "twins": {
-      "at": [6039.51, 1034.31],
+      "at": [6043.19, 1041.34],
       "reach": 2.2
      },
      "gap": {
-      "at": [6077.05, 1040.46],
+      "at": [6076.54, 1045.92],
       "reach": 2.2
      },
      "bent": {
-      "at": [6098.17, 1012.69],
+      "at": [6097.16, 1019.3],
       "reach": 2.2
      },
      "tips": {
-      "at": [6085.12, 980.74],
+      "at": [6084.42, 988.1],
       "reach": 2.2
      },
      "west": {
@@ -2936,16 +2946,16 @@
       "reach": 2.2
      },
      "hole": {
-      "at": [6015.8, 1021.4],
-      "reach": 2.2
+      "at": [6038.2, 1024.0],
+      "reach": 1.8
      },
      "room": {
-      "at": [6099.7, 1043.0],
-      "reach": 2.2
+      "at": [6051.0, 1029.2],
+      "reach": 1.8
      },
      "out": {
-      "at": [6015.8, 1027.4],
-      "reach": 2.2
+      "at": [6063.2, 1019.4],
+      "reach": 1.8
      }
     },
     "crowd": [],
@@ -3025,7 +3035,7 @@
      }
     },
     "out": {
-     "fell": [6045.1, 961.7],
+     "fell": [6063.4, 1028.6],
      "heard": [6064.0, 968.55]
     }
    },
@@ -3148,10 +3158,10 @@
       "facing": 312
      },
      "bells": {
-      "at": [4823.9, 842.2],
+      "at": [4795.07, 828.79],
       "reach": 2.2,
       "leave": 6,
-      "facing": 253
+      "facing": 312
      },
      "out": {
       "at": [4795.07, 828.79],
@@ -3164,10 +3174,8 @@
       "reach": 2.2
      },
      "rams": {
-      "at": [4823.9, 842.2],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 253
+      "at": [4787.2, 869.3],
+      "reach": 2.2
      },
      "halls": {
       "at": [4825.9, 817.1],
@@ -3184,22 +3192,22 @@
       "facing": 253
      },
      "sea": {
-      "at": [4823.9, 842.2],
+      "at": [4787.2, 869.3],
       "reach": 2.2,
       "leave": 6,
-      "facing": 253
+      "facing": 173
      },
      "voice": {
-      "at": [4823.9, 842.2],
+      "at": [4787.2, 869.3],
       "reach": 2.2,
       "leave": 6,
-      "facing": 253
+      "facing": 173
      },
      "own": {
-      "at": [4823.9, 842.2],
+      "at": [4787.2, 869.3],
       "reach": 2.2,
       "leave": 6,
-      "facing": 253
+      "facing": 173
      }
     },
     "crowd": [],
@@ -4714,10 +4722,8 @@
       "reach": 2.2
      },
      "ledge": {
-      "at": [5422.3, 1437.8],
-      "reach": 2.2,
-      "leave": 6,
-      "facing": 237
+      "at": [5366.5, 1445.1],
+      "reach": 2.2
      },
      "heap": {
       "at": [5396.46, 1419.06],

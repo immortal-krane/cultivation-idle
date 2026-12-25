@@ -8,8 +8,17 @@
  "standingWater": {
   "put": [10698, 1982],
   "why": "where the shore goes down slowly, 146 m to the south-west: its first spot is 14 m up on a cliff with 3 m of water at its foot, and the posts go out in one row from the knee to over the head",
-  "items": {"ironTidePostWorn#1": [15.6, -9.0, 300], "ironTidePostWorn#2": [18.2, -10.5, 300], "ironTidePostWorn#3": [20.8, -12.0, 300], "ironTidePost#1": [23.4, -13.5, 300], "ironTidePost#2": [26.0, -15.0, 300], "ironTidePost#3": [28.6, -16.5, 300], "ironTidePost#4": [31.2, -18.0, 300], "ironTidePost#5": [33.8, -19.5, 300], "ironTidePost#6": [36.4, -21.0, 300], "ironTidePost#7": [39.0, -22.5, 300], "ironTidePost#8": [41.6, -24.0, 300], "ironTidePostClean#1": [44.2, -25.5, 300]},
-  "marks": {"post1": {"at": [15.6, -9.0], "reach": 1.8, "wade": true}, "post2": {"at": [18.2, -10.5], "reach": 1.8, "wade": true}, "post3": {"at": [20.8, -12.0], "reach": 1.8, "wade": true}, "post4": {"at": [23.4, -13.5], "reach": 1.8, "wade": true}, "post5": {"at": [26.0, -15.0], "reach": 1.8, "wade": true}, "post6": {"at": [28.6, -16.5], "reach": 1.8, "wade": true}, "post7": {"at": [31.2, -18.0], "reach": 1.8, "wade": true}, "post8": {"at": [33.8, -19.5], "reach": 1.8, "wade": true}, "post9": {"at": [36.4, -21.0], "reach": 1.8, "wade": true}, "post10": {"at": [39.0, -22.5], "reach": 1.8, "wade": true}, "post11": {"at": [41.6, -24.0], "reach": 1.8, "wade": true}, "post12": {"at": [44.2, -25.5], "reach": 1.8, "wade": true}},
+  "items": {"ironTidePostWorn#1": [14.9, -10.2, 300], "ironTidePostWorn#2": [18.9, -9.3, 300], "ironTidePostWorn#3": [20.1, -13.2, 300], "ironTidePost#1": [24.1, -12.3, 300], "ironTidePost#2": [25.3, -16.2, 300], "ironTidePost#3": [29.3, -15.3, 300], "ironTidePost#4": [30.5, -19.2, 300], "ironTidePost#5": [34.5, -18.3, 300], "ironTidePost#6": [35.7, -22.2, 300], "ironTidePost#7": [39.7, -21.3, 300], "ironTidePost#8": [40.9, -25.2, 300], "ironTidePostClean#1": [44.9, -24.3, 300]},
+  "marks": {"post1": {"at": [14.9, -10.2], "reach": 1.8, "wade": true}, "post2": {"at": [18.9, -9.3], "reach": 1.8, "wade": true}, "post3": {"at": [20.1, -13.2], "reach": 1.8, "wade": true}, "post4": {"at": [24.1, -12.3], "reach": 1.8, "wade": true}, "post5": {"at": [25.3, -16.2], "reach": 1.8, "wade": true}, "post6": {"at": [29.3, -15.3], "reach": 1.8, "wade": true}, "post7": {"at": [30.5, -19.2], "reach": 1.8, "wade": true}, "post8": {"at": [34.5, -18.3], "reach": 1.8, "wade": true}, "post9": {"at": [35.7, -22.2], "reach": 1.8, "wade": true}, "post10": {"at": [39.7, -21.3], "reach": 1.8, "wade": true}, "post11": {"at": [40.9, -25.2], "reach": 1.8, "wade": true}, "post12": {"at": [44.9, -24.3], "reach": 1.8, "wade": true}},
   "waters": [{"at": "here 43.3 -25.0", "r": 28, "swim": true}]
+ },
+ "manWhoOwesABoat": {
+  "changed": [{"id": "boat1", "until": "boat2"}, {"id": "boat2", "until": "boat3"}, {"id": "boat3", "until": "boat4"}, {"id": "boat4", "until": "boat5"}]
+ },
+ "townGullwatch": {
+  "drifts": [{"kind": "boat", "n": 1, "pace": 1.4, "hours": [15, 20], "line": [[9995, -285], [9885, -225], [9855, -201]]}]
+ },
+ "blueFireOnThePines": {
+  "sky": [{"kind": "storm", "strength": 0.6, "hours": [20, 23], "after": "stormFlag"}]
  }
 }

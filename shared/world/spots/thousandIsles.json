@@ -2519,132 +2519,137 @@
    "needsReach": 41,
    "slope": 0.0,
    "falls": 0.1,
-   "wayIn": 38,
+   "wayIn": 36,
    "near": "ninePosts 472 m",
    "flags": [],
    "unity": [
     "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
     "things with nothing at their spot to be seen: water (A light under the water)",
     "the boardwalk wants 41 pieces; places.json has 20",
-    "marks with no thing to be at, set by the script: cookBoat, first, goats, lanterns, last, lookout, raft, silk"
+    "marks with no thing to be at, set by the script: cookBoat, goats, lanterns, lookout, raft, silk"
    ],
    "wrong": [],
    "entries": {
     "afloat": [
      {
       "model": "junk",
-      "at": [10181.7, -2540.59],
-      "facing": 38.0
+      "at": [10182.97, -2541.54],
+      "facing": 36.3
      },
      {
       "model": "junk",
-      "at": [10195.75, -2520.33],
-      "facing": 38.0
+      "at": [10196.45, -2519.64],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10206.14, -2509.41],
-      "facing": 38.0
+      "at": [10207.52, -2509.41],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10209.2, -2505.85],
-      "facing": 38.0
+      "at": [10208.42, -2504.98],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10213.06, -2503.14],
-      "facing": 38.0
+      "at": [10211.05, -2502.08],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10216.23, -2498.52],
-      "facing": 38.0
+      "at": [10213.96, -2498.4],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10218.83, -2495.67],
-      "facing": 38.0
+      "at": [10217.99, -2494.65],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10223.75, -2505.75],
-      "facing": 38.0
+      "at": [10221.05, -2505.47],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10204.4, -2489.17],
-      "facing": 38.0
+      "at": [10219.28, -2490.75],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10207.49, -2485.11],
-      "facing": 38.0
+      "at": [10224.4, -2502.5],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10219.61, -2491.5],
-      "facing": 38.0
+      "at": [10205.09, -2486.1],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10220.84, -2508.72],
-      "facing": 38.0
+      "at": [10207.48, -2482.6],
+      "facing": 36.3
      },
      {
       "model": "junk",
-      "at": [10171.28, -2533.32],
-      "facing": 38.0
+      "at": [10171.1, -2532.56],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10179.45, -2520.67],
-      "facing": 38.0
+      "at": [10178.04, -2519.42],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10181.63, -2517.44],
-      "facing": 38.0
+      "at": [10180.95, -2516.49],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10183.44, -2514.02],
-      "facing": 38.0
+      "at": [10183.1, -2513.28],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10185.94, -2511.0],
-      "facing": 38.0
+      "at": [10185.05, -2510.02],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10187.53, -2506.71],
-      "facing": 38.0
+      "at": [10188.52, -2507.35],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10190.09, -2503.69],
-      "facing": 38.0
+      "at": [10190.6, -2504.09],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10192.72, -2500.7],
-      "facing": 38.0
+      "at": [10191.71, -2499.69],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10196.79, -2497.59],
-      "facing": 38.0
+      "at": [10195.02, -2496.85],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10199.52, -2494.73],
-      "facing": 38.0
+      "at": [10198.72, -2494.41],
+      "facing": 36.3
      },
      {
       "model": "ferryBoat",
-      "at": [10189.64, -2491.13],
-      "facing": 38.0
+      "at": [10201.19, -2491.37],
+      "facing": 36.3
+     },
+     {
+      "model": "ferryBoat",
+      "at": [10192.79, -2486.59],
+      "facing": 36.3
      }
     ],
     "walks": [
@@ -2652,8 +2657,8 @@
       "id": "lashedMarketWalk1",
       "name": "the boardwalk",
       "points": [
-       [10164.3, -2551.5],
-       [10220.9, -2479.0]
+       [10165.4, -2552.3],
+       [10219.8, -2478.1]
       ],
       "deck": 1.0,
       "of": "lashedMarket"
@@ -2663,11 +2668,11 @@
       "name": "the boardwalk",
       "points": [
        [10201.0, -2525.0],
-       [10214.0, -2525.0],
-       [10231.0, -2508.0],
-       [10231.0, -2497.0],
-       [10221.0, -2487.0],
-       [10220.9, -2479.0]
+       [10211.0, -2525.0],
+       [10231.0, -2505.0],
+       [10231.0, -2496.0],
+       [10220.0, -2485.0],
+       [10219.8, -2478.1]
       ],
       "deck": 1.0,
       "of": "lashedMarket"
@@ -2677,7 +2682,7 @@
      {
       "id": "lashedMarketLanding",
       "name": "The Lashed Market",
-      "at": [10180.0, -2529.0],
+      "at": [10176.0, -2533.0],
       "facing": 225,
       "hidden": true
      }
@@ -2697,7 +2702,7 @@
         "hours": [20, 6],
         "walk": [
          [10192.0, -2516.0],
-         [10212.0, -2490.0]
+         [10211.5, -2489.5]
         ],
         "does": "watches",
         "lantern": true,
@@ -2713,8 +2718,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10189.85, -2519.01],
-        "facing": 35,
+        "at": [10189.94, -2519.08],
+        "facing": 34,
         "does": "stands"
        }
       ]
@@ -2726,8 +2731,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10193.36, -2512.25],
-        "facing": 200,
+        "at": [10193.23, -2512.26],
+        "facing": 198,
         "does": "stands"
        }
       ]
@@ -2739,8 +2744,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10193.41, -2515.97],
-        "facing": 269,
+        "at": [10193.5, -2515.86],
+        "facing": 265,
         "does": "stands"
        }
       ]
@@ -2752,8 +2757,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10188.37, -2518.62],
-        "facing": 54,
+        "at": [10189.21, -2517.85],
+        "facing": 56,
         "does": "stands"
        }
       ]
@@ -2765,8 +2770,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10194.66, -2513.81],
-        "facing": 210,
+        "at": [10193.5, -2513.36],
+        "facing": 180,
         "does": "stands"
        }
       ]
@@ -2778,7 +2783,7 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10191.24, -2517.22],
+        "at": [10191.34, -2517.11],
         "facing": 60,
         "does": "stands"
        }
@@ -2791,8 +2796,8 @@
       "day": [
        {
         "hours": [20, 5],
-        "at": [10194.65, -2512.17],
-        "facing": 198,
+        "at": [10192.28, -2513.12],
+        "facing": 156,
         "does": "stands"
        }
       ]
@@ -2800,50 +2805,50 @@
     ],
     "things": {
      "water": {
-      "at": [10192.18, -2518.09],
+      "at": [10192.24, -2518.01],
       "reach": 2.2
      },
      "chalk": {
-      "at": [10191.12, -2519.15],
+      "at": [10191.53, -2518.72],
       "reach": 2.2
      }
     },
     "marks": {
      "lookout": {
-      "at": [10196.88, -2507.85],
+      "at": [10203.31, -2523.78],
       "reach": 1.8
      },
      "silk": {
-      "at": [10202.51, -2523.99],
+      "at": [10199.91, -2525.93],
       "reach": 1.8
      },
      "lanterns": {
-      "at": [10187.8, -2523.28],
+      "at": [10185.92, -2521.97],
       "reach": 1.8
      },
      "goats": {
-      "at": [10184.5, -2523.53],
+      "at": [10191.44, -2514.32],
       "reach": 1.8
      },
      "cookBoat": {
-      "at": [10191.41, -2514.5],
+      "at": [10196.9, -2507.34],
       "reach": 1.8
      },
      "raft": {
-      "at": [10199.79, -2525.69],
+      "at": [10198.16, -2510.15],
       "reach": 1.8
      },
      "first": {
-      "at": [10188.31, -2520.09],
+      "at": [10170.0, -2546.0],
       "reach": 1.8
      },
      "cook": {
-      "at": [10189.85, -2519.01],
+      "at": [10189.94, -2519.08],
       "reach": 2.4,
       "who": "cook"
      },
      "last": {
-      "at": [10191.5, -2518.74],
+      "at": [10214.8, -2485.0],
       "reach": 1.8
      }
     },
@@ -2851,71 +2856,71 @@
      {
       "look": "stallholder",
       "hours": [18.5, 4.0],
-      "at": [10196.14, -2511.93],
-      "facing": 225,
+      "at": [10196.01, -2511.81],
+      "facing": 224,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [19.0, 3.5],
-      "at": [10189.51, -2520.91],
-      "facing": 27,
+      "at": [10189.7, -2520.91],
+      "facing": 25,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [19.5, 4.0],
-      "at": [10192.63, -2513.74],
-      "facing": 196,
+      "at": [10191.57, -2514.3],
+      "facing": 166,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [18.5, 3.5],
-      "at": [10194.65, -2515.08],
-      "facing": 251,
+      "at": [10194.55, -2514.07],
+      "facing": 233,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [19.0, 4.0],
-      "at": [10186.86, -2520.73],
-      "facing": 47,
+      "at": [10187.27, -2520.19],
+      "facing": 48,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [19.5, 3.5],
-      "at": [10195.56, -2509.43],
-      "facing": 208,
+      "at": [10195.35, -2509.38],
+      "facing": 207,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [18.5, 4.0],
-      "at": [10200.29, -2524.78],
-      "facing": 317,
+      "at": [10199.76, -2523.77],
+      "facing": 315,
       "does": "stands"
      },
      {
       "look": "stallholder",
       "hours": [19.0, 3.5],
-      "at": [10190.5, -2516.05],
-      "facing": 88,
+      "at": [10190.43, -2516.28],
+      "facing": 80,
       "does": "stands"
      },
      {
       "look": "merchant",
       "hours": [18.5, 4.0],
-      "at": [10198.15, -2510.46],
-      "facing": 228,
+      "at": [10198.04, -2510.24],
+      "facing": 226,
       "does": "stands"
      },
      {
       "look": "merchant",
       "hours": [19.0, 3.5],
-      "at": [10188.24, -2523.7],
-      "facing": 26,
+      "at": [10188.26, -2523.08],
+      "facing": 28,
       "does": "stands"
      },
      {
@@ -2923,29 +2928,29 @@
       "hours": [18.5, 4.0],
       "walk": [
        [10192.0, -2516.0],
-       [10212.0, -2490.0]
+       [10211.5, -2489.5]
       ],
       "does": "walks"
      },
      {
       "look": "townsman",
       "hours": [19.0, 3.5],
-      "at": [10194.33, -2510.91],
-      "facing": 205,
+      "at": [10194.09, -2511.0],
+      "facing": 203,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [19.5, 4.0],
-      "at": [10202.2, -2523.91],
-      "facing": 308,
+      "at": [10201.16, -2524.21],
+      "facing": 312,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [18.5, 3.5],
-      "at": [10186.22, -2522.3],
-      "facing": 43,
+      "at": [10185.78, -2522.3],
+      "facing": 45,
       "does": "stands"
      },
      {
@@ -2953,15 +2958,15 @@
       "hours": [19.0, 4.0],
       "walk": [
        [10192.0, -2516.0],
-       [10212.0, -2490.0]
+       [10211.5, -2489.5]
       ],
       "does": "walks"
      },
      {
       "look": "townswoman",
       "hours": [18.5, 4.0],
-      "at": [10197.01, -2508.27],
-      "facing": 213,
+      "at": [10196.78, -2508.13],
+      "facing": 211,
       "does": "stands"
      },
      {
@@ -2969,14 +2974,40 @@
       "hours": [19.0, 3.5],
       "walk": [
        [10192.0, -2516.0],
-       [10212.0, -2490.0]
+       [10211.5, -2489.5]
       ],
       "does": "walks"
      }
     ],
     "out": {
-     "wet": [10196.88, -2507.85]
-    }
+     "wet": [10203.31, -2523.78]
+    },
+    "changed": [
+     {
+      "id": "seedBoat",
+      "stop": "seeds",
+      "model": "lakeBoat",
+      "at": [10219.6, -2475.9],
+      "facing": 126,
+      "on": "water"
+     },
+     {
+      "id": "rustBoat",
+      "stop": "iron",
+      "model": "ferryBoat",
+      "at": [10221.1, -2476.3],
+      "facing": 36,
+      "on": "water"
+     },
+     {
+      "id": "pickleBoat",
+      "stop": "pickle",
+      "model": "lakeBoat",
+      "at": [10221.8, -2477.5],
+      "facing": 306,
+      "on": "water"
+     }
+    ]
    },
    "reachBy": {
     "is": "boat",
@@ -5302,7 +5333,30 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "rides": [
+     {
+      "id": "round",
+      "kind": "boat",
+      "name": "Sit in the boat",
+      "line": [
+       [9724, -3179],
+       [9742, -3193],
+       [9732, -3224],
+       [9726, -3258],
+       [9728, -3303],
+       [9698, -3328],
+       [9660, -3323],
+       [9644, -3276],
+       [9620, -3242],
+       [9604, -3220],
+       [9598, -3210],
+       [9611, -3200]
+      ],
+      "seconds": 130,
+      "back": true
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
