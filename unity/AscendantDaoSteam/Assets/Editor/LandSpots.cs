@@ -132,6 +132,29 @@ namespace AscendantDao.EditorTools
 
         static IEnumerable<JsonValue> SpotRuns() { if (HasSpots) foreach (var p in land.plan[Joined].Items) if (p["run"] != null) yield return p["run"]; }
 
+        /// <summary>
+        /// No trunk before a new place's front door, nor on top of whoever stands there: the woods come last and only knew to keep 3 m from a wall
+        /// (a bamboo grove hid the door of the Tipsy Heron). Those who like it so stay in the wood: only what is within a step or two of them is open.
+        /// </summary>
+        static void OpenSpots()
+        {
+            if (!HasSpots || kept == null) return; int doors = 0, stands = 0; var open = new List<KeyValuePair<Vector2, float>>();
+            foreach (var run in SpotRuns())
+            {
+                if (run["rooms"] != null) foreach (string id in run["rooms"].Keys)
+                    {
+                        var r = run["rooms"][id]; var c = U(EN(r.IsArray ? r : r["at"])); KitPick at = null; foreach (var k in kitPicks) if ((k.f.c - c).sqrMagnitude < 4f) { at = k; break; } if (at == null) continue;
+                        float hw, hd, walk; PickSize(at, out hw, out hd, out walk); var n = FwdOf(at.yaw); ClearView(at.f.c + n * hd, n, 13f); for (float t = 0f; t < 6f; t += 1.5f) open.Add(new KeyValuePair<Vector2, float>(at.f.c + n * (hd + t), 2.2f)); doors++;
+                    }
+                if (run["people"] != null) foreach (var who in run["people"].Items) if (who["day"] != null) foreach (var part in who["day"].Items)
+                            if (part["at"] != null) { var c = U(EN(part["at"])); stands++; open.Add(new KeyValuePair<Vector2, float>(c, 1.6f)); for (float x = -2.8f; x <= 2.8f; x += 0.7f) for (float z = -2.8f; z <= 2.8f; z += 0.7f) if (x * x + z * z < 7.9f) kept[Cell(c.x + x, c.y + z)] = true; }
+            }
+            // Ground the plan calls open, [east, north, radius]: a meadow road is no bamboo wood (the goose drover stood in the thick of one).
+            if (land.plan["openGround"] != null) foreach (var g in land.plan["openGround"].Items) { var c = U(EN(g)); float r = (float)g.Items[2].Number; open.Add(new KeyValuePair<Vector2, float>(c, r)); for (float x = -r; x <= r; x += 0.7f) for (float z = -r; z <= r; z += 0.7f) if (x * x + z * z < r * r) kept[Cell(c.x + x, c.y + z)] = true; }
+            int felled = plants.RemoveAll(p => p.model.StartsWith("trees/") && open.Exists(o => (new Vector2(p.at.x, p.at.z) - o.Key).sqrMagnitude < o.Value * o.Value));
+            report.Add("  room kept in the woods before " + doors + " doors of the new places and round " + stands + " spots people stand at" + (felled > 0 ? "; " + felled + " trees of the yards felled there" : ""));
+        }
+
         /// <summary>The Foothills' lone places are built by hand (Places), so the houses of new places there are put down after them. Everywhere else they are in the plan's own list.</summary>
         static void SpotsAfterPlaces()
         {
