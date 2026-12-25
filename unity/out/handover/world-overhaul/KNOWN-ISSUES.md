@@ -2,6 +2,15 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## D1 (pack of 06:06, 25 December 2026)
+The faults found are listed in `prep/D1-LIST.md`; all but the ones below are mended in the code for E1, not yet seen in a game.
+**Open:**
+- The Pool of Lights' kerb can be walked through in places until the Fens are built again: the kit is mended, the built land is not.
+- Tidewatch's boats lie outside the Sea Gate until the Coast is built again: a bar of sand shuts the harbour.
+- In Red Dust the far lantern will hardly ever be seen: there are too few heights.
+- On a teahouse stool one leans far over the table.
+- The stove bench is not laid down (since B3a).
+
 ## C1, the doors, C2 and the mends (pack C2b, 25 December 2026, 00:49)
 **Closed by this pack:** a quick second press answered the next page unread; the use key pressed in a flinch did nothing; one slipped into a house at night behind its people; the mount stayed unseen after one got off by a wall; F twice in shallow water; no way back to shore from deep water; Ember's lava fall in zigzags; the shelter check's "under the ground".
 **Open:**

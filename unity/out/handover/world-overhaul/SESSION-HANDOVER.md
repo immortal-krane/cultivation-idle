@@ -1,5 +1,11 @@
 # Session handover
 
+## D1 (2026-12-25, session lands-13-16, Claude Opus 5.6): packed, checked and pushed, NOT deployed
+Pack of 06:06 from `92cd65bc`, kept as `unity/Builds/World-d1`, pushed up to `de50611d`. Checks: top of `TEST-RESULTS.md`; findings: `prep/D1-LIST.md`; open: top of `KNOWN-ISSUES.md`. Save version 170, no change of shape. No costly draft had to come out.
+**How to repeat the costs**: `unity/out/overhaul/d1/quiet-all.sh`, then `edge.sh` (about four hours, waits until nobody is at the PC); `node d1/ft.cjs` makes the table.
+**Before E1's pack**: `sync-models.mjs`, `sync-shared.mjs --fresh`, in Unity "Make the rooms again" and then "Make the cave abode" (it needs the first).
+**Next**: E1, by `prep/faults/E1-ORDER.md` and `E1b-ORDER.md`.
+
 ## C1, the doors, C2 and twenty mends (2026-12-25, session lands-13-16, Claude Opus 5.6): packed as C2b, checked, NOT deployed
 Pack of 00:49 from `c912a064`, in `unity/Builds/World`, kept as `World-c2b` when D1 is packed. Checks: top of `TEST-RESULTS.md`; open: top of `KNOWN-ISSUES.md`. Save version 170, no change of shape.
 **Do not apply again**: everything named under "Part C1" below, the doors, the twenty mends `407d7868` to `5d45cde7`, what `prep/C2-LIST.md` names.

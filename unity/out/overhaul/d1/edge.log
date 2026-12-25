@@ -1,0 +1,42 @@
+== edge starts 16:02:11
+== e-cold 16:02:17
+after: quiet
+== e-new1 16:03:10
+after: quiet
+== e-old1 16:04:03
+after: quiet
+== e-ground1 16:05:01
+after: quiet
+== e-woods1 16:05:55
+after: quiet
+== e-new2 16:06:48
+after: quiet
+== e-old2 16:07:41
+after: quiet
+== e-ground2 16:08:34
+after: quiet
+== e-woods2 16:09:27
+after: quiet
+== e-new3 16:10:20
+after: quiet
+== e-old3 16:11:13
+after: quiet
+== e-ground3 16:12:06
+after: quiet
+== e-woods3 16:12:59
+after: quiet
+== herdlife  a 16:13:52
+TIME the hunt: middle frame 7.1 ms, slowest 50.2
+TIME the night: middle frame 6.3 ms, slowest 10.7
+TIME with a small one: middle frame 6.5 ms, slowest 10.1
+== herdlife -plainherd a 16:16:47
+TIME the hunt: middle frame 7.1 ms, slowest 10.5
+TIME the night: middle frame 6.2 ms, slowest 9.5
+== herdlife  b 16:18:35
+TIME the hunt: middle frame 7.1 ms, slowest 12.2
+TIME the night: middle frame 6.4 ms, slowest 9.4
+TIME with a small one: middle frame 6.4 ms, slowest 10.0
+== herdlife -plainherd b 16:21:46
+TIME the hunt: middle frame 7.1 ms, slowest 10.1
+TIME the night: middle frame 6.3 ms, slowest 9.6
+== EDGE DONE 16:23:48
