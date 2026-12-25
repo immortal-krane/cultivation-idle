@@ -19,7 +19,12 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 **Tried together** (`together.cjs`, the drafts in this order): 1 to 7 go on, compile outside Unity as game, editor and pack with 0 errors, and each comes out again alone (25 December, on `1758a1c6`). Shaders are not covered by that.
 
 ## Gone back to the author
-Nothing yet.
+**`cloud-banks`** (prep-13-16; `SkyClouds.cs`, `CloudSea.cs`, `SaveCheck.cs`, new `LastLandsTour`). Read 25 December. The change to the game is right; its check is not whole yet. It goes on after 1 to 7.
+- **To mend: the cost is measured in the wrong place.** `From` gives the camera back to the player, so `Cost` times the view from the town, which may hold no bank. The camera has to stay at the east eye (8330, 151, 2896 looking to 9500, 165, 2790) for all three timings, with or without `-shots`.
+- **To mend: "thickest at dawn" is not checked.** Banks are counted from 0.02 up, so the count is much the same at noon. Show `climbed` and ask for more at dawn than at noon.
+- Right: the sky's own clouds come out as before, line for line, and are drawn first, so a full list drops banks and not them. Puffs fade before the camera. No garbage. Only Cloudpiercer has seas of cloud, so nowhere else changes.
+- The cost: the 0.1 ms rule is for the forest edge, where there are none. In Cloudpiercer up to 0.3 ms is accepted if it is measured looking into them; above that, fewer banks (`MostBanks`, or `many`).
+- All later drafts of prep-13-16 need its `LastLandsTour.cs`, so it goes on before them.
 
 ## Two drafts in one file
 Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5).
@@ -32,6 +37,8 @@ Its base (which numbers above it stands on), the line in a check that fails with
 - **2:** the mount outside a small house when the game opens in it, and beside a bench or a field.
 - **5:** the Sword-Planted Cliff on foot: is "Pull at a sword" offered where one would try it? The sound is the owner's to judge.
 - **4:** the stranger at Leviathan Coast, clear of the fish rack.
+
+- **`cloud-banks`, when cleared:** besides its own five views, one from the seat at the edge of the cloud (8852 E, 3094 N) and one from Cloudsaddle's street. A bank's puffs reach down to the ground, some 75 m under its middle, so at dawn they may hide the view that seat is for, or grey the hunting ground under the Long Stair (8576 E, 3012 N).
 
 ## To be heard or felt, by no picture
 - **1:** driven off while riding, the mount comes along and does not slide back (move check).
