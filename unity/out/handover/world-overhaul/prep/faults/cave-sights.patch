@@ -1,0 +1,202 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 1c1d970..1a1d888 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -18,6 +18,30 @@ namespace AscendantDao.Game
+ 
+         IEnumerator Until(System.Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+ 
++        /// <summary>Every thing there is to look at (Stories.Below.cs): from somewhere one can stand beside it, it is asked, and the use key gives its words, once.</summary>
++        IEnumerator Reads(SaveKeeper k, Underground u, string shot, System.Action<string> wrong)
++        {
++            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Caves.TryGetValue(u.Room, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
++            var w = k.rig.walker; w.enabled = true;
++            foreach (var b in things)
++            {
++                var thing = u.Plan.transform.TransformPoint(b.cave); bool asked = false; int tried = 0;
++                for (int i = 0; i < 36 && !asked && tried < 6; i++)
++                {
++                    var way = Quaternion.Euler(0f, i % 12 * 30f, 0f) * Vector3.forward; var from = thing + way * b.within * (0.9f - 0.2f * (i / 12)) + Vector3.up * 1.3f; RaycastHit h;
++                    if (!Physics.Raycast(from, Vector3.down, out h, 2.6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || h.normal.y < 0.7f || Mathf.Abs(h.point.y - thing.y) > 1.2f) continue;
++                    if (Physics.CheckCapsule(h.point + Vector3.up * 0.5f, h.point + Vector3.up * 1.4f, 0.3f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
++                    tried++; var face = Quaternion.LookRotation(-way).eulerAngles.y; w.Teleport(h.point + Vector3.up * 0.1f, face); k.rig.follow.yaw = face;
++                    yield return Until(() => st.Asking_ == b.key, 1.2f); asked = st.Asking_ == b.key;
++                }
++                if (!asked) { wrong(" one is not asked to look at the " + b.name + " (" + tried + " places tried, asked " + (st.Asking_ == "" ? "nothing" : st.Asking_) + ");"); continue; }
++                Stories.Before(); yield return Until(() => st.Telling_ == b.key, 2f); if (st.Telling_ != b.key) wrong(" the " + b.name + " says nothing;");
++                yield return new WaitForSeconds(0.8f); if (st.Asking_ == b.key) wrong(" the " + b.name + " is asked again at once;");
++                if (shot != null) { ScreenCapture.CaptureScreenshot(shot + b.name + ".png"); yield return new WaitForSeconds(0.4f); }
++                yield return Until(() => !st.Busy_, 14f);
++            }
++        }
++
+         public IEnumerator Run(SaveKeeper k, string file)
+         {
+             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
+@@ -52,6 +76,7 @@ namespace AscendantDao.Game
+                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
+                     n++;
+                 }
++                if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
+                 yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
+                 RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
+                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+new file mode 100644
+index 0000000..c402d01
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -0,0 +1,93 @@
++// Things to look at in the caves and mines: three to five in each, asked with the use key as a story's own are
++// (Stories.cs). They say what is there to be seen and no more: no tale is told, nothing is found, nothing is paid and
++// nothing is kept. Each is asked once on every way down.
++//
++// Points are as the cavern's own plan writes them (art/blender/steamkit/caverns.py, caves.py, cave_*.py, court.py):
++// x, y into the hill, z up. In the game the x and y are turned about (as HermitsTea's cup in Wonders.cs).
++using System.Collections.Generic;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Stories
++    {
++        static Beat See(string name, float x, float y, float z, float within, string ask, string line, string verb = "look")
++        {
++            return new Beat { name = name, cave = new Vector3(-x, z, -y), within = within, verb = verb, ask = ask, line = line };
++        }
++
++        /// <summary>By the cavern that came (Underground.Room). `cavernMine` lies under several lands, each in its own rock with its own ore: its words name neither.</summary>
++        internal static readonly Dictionary<string, Beat[]> Caves = new Dictionary<string, Beat[]>
++        {
++            { "cavernMine", new[] {
++                See("hoist", -3.2f, 31.2f, 0f, 2.8f, "Look at the hoist", "The shaft is boarded over. The rope still goes down between the planks."),
++                See("rails", 24.6f, 32.7f, -4.15f, 2.3f, "Look at the cart", "The rails end here. What is dug further down is carried up to them by hand."),
++                See("water", 4.6f, 55.4f, -6.4f, 3.6f, "Look into the water", "Water has filled the end of the old level. The floor slopes on down under it.") } },
++            { "cavernSpring", new[] {
++                See("shrine", -4.6f, 24.2f, -0.8f, 2f, "Look at the shrine", "A small tablet on a stone, and two red candles before it. Somebody still comes."),
++                See("stones", -1.1f, 29f, -0.8f, 1.5f, "Look at the stepping stones", "Eight stones across the pool, set one stride apart."),
++                See("sky", 2.4f, 31.6f, -0.8f, 1.8f, "Look up", "The rock is open above the pool, all the way up to the sky.") } },
++            { "cavernDen", new[] {
++                See("skull", 4.6f, 28.8f, 0.3f, 1.9f, "Look at the skull", "It had horns like an ox. Something brought it all this way in."),
++                See("bones", -3.6f, 25f, 0.3f, 1.8f, "Look at the bones", "Long bones, picked clean, all over the floor."),
++                See("bed", -10.6f, 31.4f, 0.9f, 2.2f, "Look at the straw", "Straw, trodden into a bed. It is wider than you are tall.") } },
++            { "cavernHermit", new[] {
++                See("scrolls", -6.5f, 24.35f, 1.6f, 1.8f, "Look at the scrolls", "Five scrolls, laid side by side. You leave them as they are."),
++                See("pool", 3.1f, 24.4f, 1.6f, 2.5f, "Look into the pool", "A small, still pool, with dew lotus growing along its edge."),
++                See("sky", 0.4f, 22.4f, 1.6f, 3.4f, "Look up", "A round of open sky, straight above the mat.") } },
++            { "cavern_kilnrow", new[] {
++                See("bricks", 5.5f, 26f, -0.6f, 2.2f, "Look at the bricks", "Stacked with gaps between them, so the air can dry them. The darker ones have been through the fire."),
++                See("pillar", -3.5f, 28.4f, -0.6f, 2.4f, "Look at the pillar", "Nobody built this. They dug round it and left it standing, to hold up the roof."),
++                See("jars", -11.1f, 39f, -0.8f, 1.7f, "Look at the jars", "As high as your chest, and most of them with the lid on."),
++                See("sherds", -12.6f, 45.6f, -0.8f, 1.8f, "Look at the pieces", "One jar, broken. All the others are whole.") } },
++            { "cavern_kunlun", new[] {
++                See("pillar", 2.75f, 20f, 0f, 2.2f, "Look at the pillar", "A gate pillar, finished, with a ram's horns on it and the ropes still round it. Nobody came to fetch it."),
++                See("stone", 1.4f, 48.2f, -3f, 2.2f, "Look at the hanging stone", "It was lifted just clear of the floor, and left hanging."),
++                See("years", -26.4f, 31.2f, 2.4f, 2.2f, "Read the wall", "One line cut for every year, and every tenth one longer. There are a hundred and sixty-five. The last is still white.", "read"),
++                See("chisels", -23.4f, 32.5f, 2.4f, 1.6f, "Look at the table", "Three chisels, laid out side by side.") } },
++            { "cavern_fallenBattlefield", new[] {
++                See("fall", 0f, 26.2f, -1.2f, 2.2f, "Look at the fallen rock", "The roof came down here, timbers and all. The tunnels go round it on both sides."),
++                See("basket", 8.4f, 30.4f, -1.8f, 1.9f, "Look in the basket", "Spearheads. They come out of the rock along with the iron."),
++                See("brushwood", -3.7f, 44.1f, -2.4f, 2.4f, "Look at the brushwood", "Packed tight round the props, with jars of oil beside it. Nobody ever lit it."),
++                See("table", 0f, 33.85f, -2.2f, 1.9f, "Look at the table", "Four bowls on the table, and four beds.") } },
++            { "cavern_soulValley", new[] {
++                See("gap", -5f, 24f, 0f, 2.3f, "Look through the gap", "Old jars in rows, and a lamp among them. One of the places is empty."),
++                See("jug", -1.2f, 46.6f, -2f, 1.9f, "Look at the jar", "It stands open beside the spring, for anybody who is thirsty."),
++                See("stream", 5.15f, 30.4f, -0.55f, 2f, "Look down", "The stream runs below, and the path goes along the far side of it.") } },
++            { "cavernCourt", new[] {
++                See("tablets", 0f, 11.1f, 0f, 2f, "Look at the tablets", "Three clay tablets, laid before an empty seat."),
++                See("shelves", -8f, 13.5f, 0f, 1.8f, "Look at the shelves", "Clay tablets, set on edge, row upon row. Every one is a judgement."),
++                See("guard", -2.12f, 20.6f, 0f, 1.9f, "Look at the guard", "Stone, down to the folds of the robe. There are eight of them, four to a side."),
++                See("tomb", 0f, 42.2f, 0f, 2.6f, "Look into the tomb", "Empty. The lid lies where it was thrown down."),
++                See("rope", 3.7f, 38.6f, 0f, 1.9f, "Look at the rope", "A rope, a basin and a lamp. Whoever broke in here left them.") } },
++        };
++
++        static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them
++        string below = ""; Beat[] things;
++
++        /// <summary>For the checks: the beat asked now.</summary>
++        public string Asking_ { get { return asking != null ? asking.key : ""; } }
++
++        static void NameCaves() { foreach (var c in Caves) foreach (var b in c.Value) { b.story = c.Key; b.key = c.Key + "/" + b.name; } }
++
++        /// <summary>Which of the cavern's things is asked where they stand; null above ground and wherever something else has the key.</summary>
++        Beat Below(Rig rig, Vector3 you)
++        {
++            var u = Underground.Now; string room = u != null && u.Loaded ? u.Room : "";
++            if (room != below)
++            {
++                if (things != null) foreach (var b in things) shown.Remove(b.key); // the next way down they are asked again
++                below = room; if (Dumb || !Caves.TryGetValue(room, out things)) things = null;
++            }
++            if (things == null || rig.walker.Drawn || rig.walker.riding != null || Acts.Working || Acts.Here != null && Acts.Here.Says || Hunts.Here != null && (Hunts.Here.Says || Hunts.Here.Threatened)) return null;
++            Beat best = null; float least = float.MaxValue; var frame = u.Plan.transform;
++            foreach (var b in things)
++            {
++                if (shown.Contains(b.key)) continue; var at = frame.TransformPoint(b.cave); if (Mathf.Abs(at.y - you.y) > 1.4f) continue;
++                float d = Flat(at, you); if (d <= b.within && d < least) { least = d; best = b; }
++            }
++            return best;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs.meta
+new file mode 100644
+index 0000000..bcd13b0
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5b0e7c1d94f24a6e8d3f1a27c69b80e4
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 1736aca..3615f23 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -49,6 +49,8 @@ namespace AscendantDao.Game
+             public bool dry, alone;
+             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
+             public string who = "", line = "", note = "";
++            /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
++            internal Vector3 cave;
+             internal string key, story, land; internal int place;
+         }
+ 
+@@ -92,6 +94,7 @@ namespace AscendantDao.Game
+ 
+         void Awake()
+         {
++            NameCaves();
+             foreach (var s in Book)
+             {
+                 byId[s.id] = s;
+@@ -120,7 +123,7 @@ namespace AscendantDao.Game
+             if (land.Length == 0) return;
+             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
+             Sights(hour);
+-            if (here.Count == 0) return;
++            if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
+ 
+             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
+             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
+@@ -181,6 +184,7 @@ namespace AscendantDao.Game
+                 if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
+                 Later(b, 0f);
+             }
++            ask = Below(rig, you) ?? ask; // underground, what is before them there
+             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index 9fc4b9f..2d438c0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -41,6 +41,8 @@ namespace AscendantDao.Game
+         public bool Loaded { get { return plan != null; } }
+         public RoomPlan Plan { get { return plan; } }
+         /// <summary>The cavern's own frame.</summary>
++        /// <summary>The cavern that came, by its own name: `cavernMine`, `cavern_kunlun`.</summary>
++        public string Room { get { return came; } }
+         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
+         /// <summary>Where a save made down there stands: before the mouth.</summary>
+         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }

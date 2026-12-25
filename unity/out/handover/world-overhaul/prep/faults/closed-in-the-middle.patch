@@ -1,0 +1,282 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/KeepTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/KeepTour.cs
+new file mode 100644
+index 00000000..0309e194
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/KeepTour.cs
+@@ -0,0 +1,148 @@
++// What closing the game in the middle of things leaves, in the packaged game. Each step is one start of the game on the same
++// throwaway save (unity/out/handover/keep/keep-check.py runs them in turn and reads the save between them):
++//
++//   -savecheck keep -step fight -region <land>    into the terror's lair, a fight begun, and closed in the middle of it
++//   -savecheck keep -step again -region <land>    opened again: they stand free where they were, it is whole; fought down, and closed at once
++//   -savecheck keep -step after -region <land>    opened once more: it is gone for good
++//   -savecheck keep -step leave -region <land>    set down in that land on their feet, and closed
++//   -savecheck keep -step back  -region <land>    opened again: the same land and the same spot
++//
++// savecheck-<name>.txt: PASS, FAIL or LOOK for each thing, and NOTE for what the runner compares.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Globalization;
++using System.IO;
++using System.Linq;
++using AscendantDao.Crossplay;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed class KeepTour : MonoBehaviour
++    {
++        /// <summary>The fight is left once less than this is left of the terror.</summary>
++        const float Left = 0.8f;
++        SaveKeeper k; Walker w; Hunts h; string file, region; readonly List<string> said = new List<string>();
++
++        static string N(float v, string f = "0.0") { return v.ToString(f, CultureInfo.InvariantCulture); }
++        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
++        static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
++        static IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        static IEnumerator Tap(Key key, float after)
++        {
++            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.08f);
++            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(after);
++        }
++        static IEnumerator Click()
++        {
++            InputSystem.QueueStateEvent(Mouse.current, new MouseState().WithButton(MouseButton.Left)); yield return new WaitForSeconds(0.06f);
++            InputSystem.QueueStateEvent(Mouse.current, new MouseState()); yield return new WaitForSeconds(0.06f);
++        }
++
++        // Written as it goes: what was found stays if the rest never comes.
++        void Note(string line) { said.Add(line); File.WriteAllText(file, string.Join("\n", said) + "\n"); }
++        void Say(bool good, string what) { Note((good ? "PASS " : "FAIL ") + what); }
++
++        /// <summary>Their vitality as the engine tells it at a lair, 0 to 1, or below 0 when it says nothing.</summary>
++        float Vitality() { var v = k.Engine.View?["hunt"]?["hp"]; return v != null && v.IsObject ? Hunts.F(v, "part") : -1f; }
++        Quarry Terror() { return h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.Alive); }
++
++        IEnumerator Put(Vector3 at, float yaw)
++        {
++            k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f);
++            w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(0.6f);
++        }
++
++        /// <summary>Whatever still has hold of them, in words; empty when they are their own.</summary>
++        string Held()
++        {
++            var bad = ""; if (w.frozen) bad += " frozen;"; if (!w.enabled) bad += " no feet;"; if (k.rig.Holding) bad += " held for the ground;"; if (w.pose != null) bad += " in the pose " + w.pose + ";"; if (w.handsFull) bad += " hands full;";
++            if (!k.rig.controls.World.enabled && !k.Hud.MenuOpen) bad += " the keys are off;"; if (!k.Living) bad += " the engine has stopped;"; return bad;
++        }
++
++        public IEnumerator Run(SaveKeeper keeper, string to)
++        {
++            k = keeper; w = k.rig.walker; file = to; region = Route.Arg("-region"); var step = Route.Arg("-step"); var opened = w.transform.position;
++            // Read before anything here is written again: where the save itself says they were.
++            var place = k.Session.Data != null ? k.Session.Data["steam"]?["place"] : null; bool spoken = place != null && place.IsObject && place["x"] != null && place["y"] != null && place["z"] != null;
++            var kept = spoken ? new Vector3(-(float)place["x"].Number, (float)place["y"].Number, (float)place["z"].Number) : Vector3.zero;
++            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>();
++            yield return Until(() => k.Living && !k.rig.Holding, 120f); if (!k.Living) { Note("FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); Application.Quit(); yield break; }
++            k.Hud.CloseAll(); k.Engine.DismissAway(); yield return Until(() => Hunts.Here != null, 10f); h = Hunts.Here;
++            var gate = k.Spot(region ?? "", SaveKeeper.Arrival); if (gate == null || h == null) { Note("FAIL " + (h == null ? "no hunts in this build" : "no land called " + region + " in this build")); Application.Quit(); yield break; }
++
++            if (step == "again" || step == "back")
++            {
++                Say(spoken, "the save says where they were"); float off = Vector3.Distance(opened, kept);
++                Say(spoken && off < 3f && TileStreamer.HereId == region, "they stand where they were: " + N(off) + " m from it, in " + TileStreamer.HereId + " (" + k.rig.Landed + ")");
++                var held = Held(); Say(held == "", "nothing holds them" + (held == "" ? "" : ":" + held)); var from = w.transform.position; w.steerTo = from + w.transform.forward * 3f; yield return new WaitForSeconds(2f); w.steerTo = null;
++                if (Flat(w.transform.position - from).magnitude < 0.8f) { w.steerTo = from - w.transform.forward * 3f; yield return new WaitForSeconds(2f); w.steerTo = null; }
++                Say(Flat(w.transform.position - from).magnitude > 0.8f, "and their feet carry them: " + N(Flat(w.transform.position - from).magnitude) + " m");
++            }
++            if (step == "back") { yield return Close(false); yield break; }
++            if (step == "leave")
++            {
++                // A few steps from the arrival: a save that lost the spot and fell back to the arrival must not pass for one that kept it.
++                yield return Put(gate.at + Quaternion.Euler(0, gate.facing, 0) * Vector3.forward * 7f, gate.facing + 90f); yield return Until(() => Land.Of(region) != null, 90f); yield return new WaitForSeconds(2f);
++                float far = Flat(w.transform.position - gate.at).magnitude; if (far < 4f) Note("LOOK they stand only " + N(far) + " m from the arrival: a spot lost and a spot kept look nearly the same");
++                Say(TileStreamer.HereId == region && Held() == "", "set down in " + TileStreamer.HereId + "; the engine counts them in " + (k.Engine.View?["map"]?["here"]?.AsString() ?? "nowhere")); yield return Close(true); yield break;
++            }
++
++            // To the lair, on their feet, from whichever side has room.
++            if (step != "again") { yield return Put(gate.at, gate.facing); }
++            yield return Until(() => Land.Of(region) != null && Land.Of(region).sites != null, 90f); var land = Land.Of(region); var den = land != null && land.sites != null ? land.sites.Find("terror_" + region) : null;
++            if (den == null) { Note("FAIL the terror's lair is not in this build"); Application.Quit(); yield break; }
++            if (step != "again") yield return Lair(den);
++
++            if (step == "after")
++            {
++                yield return Until(() => h.Herd != null && h.Herd.ground.id == den.id, 30f); yield return new WaitForSeconds(20f);
++                Say(h.Herd == null || !h.Herd.all.Exists(q => q.breed.king), "it does not come back" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break;
++            }
++
++            yield return Until(() => Terror() != null && Terror().mode != Quarry.Mode.Home, 120f); var terror = Terror();
++            if (terror == null) { Say(false, "no terror at its lair in two minutes" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break; }
++            if (step == "again")
++            {
++                Say(h.DrivenOff == 0, "and nobody was driven off by the closing");
++                // Its lair wants half their vitality again: they are let mend, away from it, as a player would.
++                if (h.Refused.Length > 0) { Note("NOTE refused at first: " + h.Refused); yield return Until(() => h.Refused.Length == 0, 600f); if (h.Refused.Length > 0) { Say(false, "after ten minutes they still may not go in: " + h.Refused); yield return Close(false); yield break; } }
++            }
++            int off0 = h.DrivenOff, fell0 = h.Felled, presses = 0; float began = Time.realtimeSinceStartup; if (!w.Drawn) yield return Tap(Key.Q, 1.6f);
++            float give = began + (step == "fight" ? 600f : 900f), low = 1f; bool first = step == "again";
++            while (terror.Alive && h.DrivenOff == off0 && h.Herd != null && Time.realtimeSinceStartup < give)
++            {
++                float hp = Vitality(); if (hp >= 0f) low = hp; // as they are now: a wound mends, and one that has mended is not in the save
++                // How much of it is left is the engine's word, and comes with the first blow that meets: until then the game only supposes it whole.
++                if (first && terror.part < 1f) { first = false; Say(terror.part > Left, terror.breed.name + " is whole again: " + N(terror.part, "0.00") + " of it left after the first blow, where the last fight had it under " + N(Left, "0.00")); }
++                // In the middle of it: both are hurt, and it is still on them.
++                if (step == "fight" && terror.part < Left && low < 1f && terror.Fights) break;
++                // It is hurt enough for this: no more blows, so that a weak one does not fall before it has struck.
++                if (step == "fight" && terror.part < 0.5f) { w.steerTo = null; yield return null; continue; }
++                if (terror.Edge(w.transform.position) > 1.6f) { w.steerTo = terror.At; w.steerRun = terror.Edge(w.transform.position) > 6f; yield return null; continue; }
++                w.steerTo = null; w.steerRun = false; k.rig.follow.yaw = Yaw(Flat(terror.At - w.transform.position)); yield return Click(); presses++; yield return new WaitForSeconds(0.35f);
++            }
++            w.steerTo = null; w.steerRun = false; string so = presses + " strikes, " + N(Time.realtimeSinceStartup - began, "0") + " s";
++            if (h.DrivenOff > off0) { Note("LOOK " + terror.breed.name + " drove them off (" + so + "): the step was not proved"); yield return Close(false); yield break; }
++            if (step == "fight")
++            {
++                bool middle = terror.Alive && terror.Fights && terror.part < Left && low < 1f; Say(middle, "in the middle of the fight with " + terror.breed.name + ": it stands at " + N(terror.part, "0.00") + ", they at " + N(low, "0.000") + " (" + so + ")");
++                Note("NOTE left at " + SaveCheck.At(w.transform.position)); yield return Close(true); yield break;
++            }
++            Say(!terror.Alive && h.Felled == fell0 + 1, terror.breed.name + " falls: " + h.LastGot + " (" + so + ")"); yield return Close(true);
++        }
++
++        IEnumerator Lair(Sites.Site den)
++        {
++            var fwd = Quaternion.Euler(0, den.yaw, 0) * Vector3.forward;
++            foreach (var off in new[] { -fwd, fwd, Quaternion.Euler(0, 90f, 0) * fwd, Quaternion.Euler(0, -90f, 0) * fwd })
++            { yield return Put(den.stand + off * 14f, Yaw(-off)); float d = Flat(w.transform.position - den.stand).magnitude; if (d > 6f && d < 19.5f) break; }
++        }
++
++        /// <summary>Closed as a player closes it: the game writes its own last save on the way out. `now`: in the same moment, with nothing waited for.</summary>
++        IEnumerator Close(bool now) { if (!now) yield return new WaitForSeconds(1.5f); Note("NOTE closed"); Application.Quit(); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec724..800292e0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -238,6 +238,7 @@ namespace AscendantDao.Game
+             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
+             yield return new WaitForSeconds(0.5f);
+             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
++            if (mode == "keep") { yield return gameObject.AddComponent<KeepTour>().Run(k, file); yield break; }
+             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
+             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
+diff --git a/unity/out/handover/keep/keep-check.py b/unity/out/handover/keep/keep-check.py
+new file mode 100644
+index 00000000..d389256a
+--- /dev/null
++++ b/unity/out/handover/keep/keep-check.py
+@@ -0,0 +1,78 @@
++"""What closing the game in the middle of things leaves (Scripts/Game/KeepTour.cs), on throwaway saves of the check's own.
++   python keep-check.py                          Greymane's fight closed in the middle, opened, won, closed, opened: about six minutes
++   python keep-check.py --lairs all              the same at every terror's lair: long, so in the background
++   python keep-check.py --lands redDust,frostpeak   closed and opened in each of these lands instead, and "all" for all sixteen
++   python keep-check.py --save <folder> <land>   only makes the save
++The report is unity/out/keepcheck/report.txt."""
++import json, os, shutil, subprocess, sys
++here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..'); out = repo + '/unity/out/keepcheck'; exe = repo + '/unity/Builds/World/AscendantDao.exe'
++LANDS = 'azureFoothills willowmere blackwindMarsh redDust emberWastes frostpeak kunlun mirageSands leviathanCoast soulValley venomJungle thousandIsles ghostlightFens fallenBattlefield cloudpiercer southernWilds'.split()
++engine = next(a for a in (repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js', repo + '/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js') if os.path.exists(a))
++arg = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
++lines = []
++
++def say(line):
++    print(line, flush=True); lines.append(line); os.makedirs(out, exist_ok=True)
++    with open(out + '/report.txt', 'w', encoding='utf8') as f: f.write('\n'.join(lines) + '\n')
++
++def ok(good, what): say(('PASS ' if good else 'FAIL ') + what)
++
++def make(folder, land, counts):
++    shutil.rmtree(folder, ignore_errors=True); os.makedirs(folder)
++    subprocess.run(['node', here + '/lair-save.cjs', engine, folder + '/new.json', land, counts], check=True)
++    with open(folder + '/new.json', encoding='utf8') as f: d = json.load(f)
++    os.remove(folder + '/new.json')
++    with open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8') as f: stamp = json.load(f)['stamp']
++    with open(folder + '/slot0.json', 'w', encoding='utf8') as f: json.dump({'stamp': stamp, 'slot': 0, 'data': d}, f)
++
++def saved(acc):
++    with open(acc + '/slot0.json', encoding='utf8') as f: return json.load(f)['data']
++
++def step(acc, land, what):
++    """One start of the game. False when it wrote no end: it fell over, or never came so far."""
++    name = land + '-' + what; report = out + '/savecheck-' + name + '.txt'; log = out + '/' + name + '.log'
++    if os.path.exists(report): os.remove(report)
++    try: subprocess.run([exe, '-savecheck', 'keep', '-step', what, '-region', land, '-name', name, '-account', acc, '-out', out, '-logFile', log, '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'], timeout=1500)
++    except subprocess.TimeoutExpired: ok(False, name + ': the game did not close within 25 minutes')
++    text = open(report, encoding='utf8').read().strip() if os.path.exists(report) else ''
++    for line in text.split('\n'):
++        if line: say(line.split(' ', 1)[0] + ' ' + name + ': ' + line.split(' ', 1)[-1])
++    thrown = open(log, encoding='utf8', errors='replace').read().count('Exception') if os.path.exists(log) else -1
++    if thrown: ok(False, name + ': exceptions in the log: ' + str(thrown))
++    whole = text.endswith('NOTE closed')
++    if not whole: ok(False, name + ': it did not come to its end')
++    return whole and 'FAIL' not in text and 'drove them off' not in text
++
++def bag(d): return {k: v for k, v in d['bank'].items() if v}
++
++def lair(land):
++    acc = out + '/acc-' + land; make(acc, land, land); before = saved(acc); mark = 'hunted_terror_' + land; slain = lambda d: bool(d['wilds']['terrors'].get(land, {}).get('slain'))
++    if not step(acc, land, 'fight'): return
++    mid = saved(acc)
++    ok(not slain(mid) and mid['stats'].get(mark, 0) == before['stats'].get(mark, 0), land + ': closed in the middle, the save counts no kill')
++    ok(mid['spiritStones'] == before['spiritStones'] and bag(mid) == bag(before), land + ': and nothing was paid for it')
++    ok(0 < mid['player']['hp'] < before['player']['hp'], land + ': the wound is in the save: %.0f of %.0f' % (mid['player']['hp'], before['player']['hp']))
++    if not step(acc, land, 'again'): return
++    won = saved(acc)
++    ok(slain(won) and won['stats'].get(mark, 0) - before['stats'].get(mark, 0) == 1, land + ': closed just after its fall, the save has it, once')
++    ok(won['spiritStones'] > mid['spiritStones'], land + ': and its bounty: %.0f stones' % (won['spiritStones'] - mid['spiritStones']))
++    if not step(acc, land, 'after'): return
++    end = saved(acc)
++    ok(slain(end) and end['stats'].get(mark, 0) == won['stats'].get(mark, 0), land + ': opened again it is counted no second time')
++    ok(end['spiritStones'] == won['spiritStones'] and bag(end) == bag(won), land + ': and paid no second time: %.0f stones more' % (end['spiritStones'] - won['spiritStones']))
++
++def stay(land):
++    # Counted at home and walked abroad: the land underfoot is then the save's own to keep.
++    home = 'willowmere' if land == 'azureFoothills' else 'azureFoothills'; acc = out + '/acc-stay-' + land; make(acc, land, home)
++    if not step(acc, land, 'leave'): return
++    at = saved(acc)['steam']['place']; ok(at['regionId'] == land and at.get('counts') == home, land + ': the save stands them in %s and counts them in %s' % (at['regionId'], at.get('counts')))
++    step(acc, land, 'back'); ok(saved(acc)['map']['regionId'] == home, land + ': their cultivation still counts at home')
++
++if __name__ == '__main__':
++    if '--save' in sys.argv: sys.exit(make(os.path.abspath(arg('--save')), sys.argv[-1], sys.argv[-1]))
++    which = lambda s: LANDS if s == 'all' else s.split(',')
++    if arg('--lands'):
++        for l in which(arg('--lands')): stay(l)
++    else:
++        for l in which(arg('--lairs') or 'azureFoothills'): lair(l)
++    say('%d wrong of %d' % (sum(l.startswith('FAIL') for l in lines), sum(l.startswith(('PASS', 'FAIL')) for l in lines)))
+diff --git a/unity/out/handover/keep/lair-save.cjs b/unity/out/handover/keep/lair-save.cjs
+new file mode 100644
+index 00000000..21fd5afe
+--- /dev/null
++++ b/unity/out/handover/keep/lair-save.cjs
+@@ -0,0 +1,26 @@
++// A throwaway cultivator fit to fight a land's terror, with its lair found, made by the game's own packed engine:
++//   node lair-save.cjs <engine.js> <file> <land> [<the land their cultivation counts in>]
++// Each realm and stage is tried against it on the engine alone, sixty blows either way, and the one taken is the quickest fight that
++// still wounds them (or closing in the middle of it proves nothing) and is won with half their vitality to spare.
++const fs = require('fs'), vm = require('vm'); const [, , from, file, land, counts = land] = process.argv;
++let now = Date.now(); class Clock extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } } // the engine lets a blow fall only so often: here time is ours
++const c = vm.createContext({ Date: Clock }); vm.runInContext(fs.readFileSync(from, 'utf8') + ';globalThis.E=AscendantEngine', c); const e = c.E;
++e.beginBirth(''); const b = JSON.parse(e.birthView()); const no = e.createCultivator(JSON.stringify({ name: 'Check', gender: 'female', manual: b.manuals[0].id, path: 'jian', race: 'human' })); if (no) throw new Error(no);
++const made = JSON.parse(e.row('')); for (const k of ['csum', 'sum', 'steam']) delete made[k];
++const most = (t) => { const n = t.split(' / ')[1]; return parseFloat(n.replace(/,/g, '')) * ({ K: 1e3, M: 1e6, B: 1e9, T: 1e12 }[n.slice(-1)] ?? 1); }, terror = 'terror_' + land, HAND = 0.55; // seconds between two blows by hand, the walking after it counted in
++const at = (realm, stage, regionId, more) => { const d = JSON.parse(JSON.stringify(made)); d.wilds.terrors[land] = { tracks: 40 }; d.action = { type: 'meditate' }; d.map.regionId = regionId; d.map.visited = [...new Set([...d.map.visited, land, regionId])]; Object.assign(d.player, { realm, stage }, more); return d; };
++let best = null;
++// From the strongest down: only a terror that never touches the strong (Red Ledger) is met by somebody nearer its equal.
++for (let realm = 13; realm >= 0; realm--) for (let stage = 9; stage >= 1; stage--) {
++  e.open(JSON.stringify(at(realm, stage, land))); let g = JSON.parse(e.ground(terror)); const foe = g.animals[0]; if (!foe || foe.danger > (best ? 0 : 2) || (g.refused && !g.refused.startsWith('Recover'))) continue;
++  // Their whole vitality and qi there, as the engine counts them (a number set by hand is not brought down to it).
++  const h = JSON.parse(e.view()).hunt, whole = { hp: most(h.hp.text), qi: most(h.qi.text) }; e.open(JSON.stringify(at(realm, stage, land, whole))); e.ground(terror);
++  let part = 1, blows = 0; while (blows < 60 && part > 0) { now += 600; const s = JSON.parse(e.strike('1', terror, false)); if (s.refused) throw new Error(land + ': ' + s.refused); blows++; if (s.part >= 0) part = s.part; } if (part <= 0) continue; // over before anything could be closed in the middle of it
++  e.open(JSON.stringify(at(realm, stage, land, { ...whole, hp: whole.hp * 1e6 }))); e.ground(terror); let hits = 0, lost = 0; for (let i = 0; i < 60; i++) { const had = JSON.parse(e.row('')).player.hp, s = JSON.parse(e.struck('1', terror)); if (s && s.hit) { hits++; lost += had - JSON.parse(e.row('')).player.hp; } }
++  const need = blows / (1 - part), theirs = (need * HAND) / foe.every, loss = (theirs * lost) / 60 / whole.hp, often = hits ? (foe.every * 60) / hits : Infinity;
++  // A wound at least every two minutes; of two that both give one within half a minute, the quicker fight.
++  const worth = need * HAND + Math.max(0, often - 30) * 4; if (loss < 0.5 && often <= 120 && (!best || worth < best.worth)) best = { realm, stage, need, loss, often, worth, whole, strength: foe.strength };
++}
++if (!best) throw new Error('no cultivator fit for ' + land);
++fs.writeFileSync(file, JSON.stringify(at(best.realm, best.stage, counts, { ...best.whole })));
++console.log(`${land}: realm ${best.realm} stage ${best.stage}, about ${best.need.toFixed(0)} blows, ${(best.loss * 100).toFixed(0)}% of their vitality, a wound every ${best.often.toFixed(0)} s, ${best.strength}`);

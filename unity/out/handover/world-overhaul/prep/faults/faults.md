@@ -1021,3 +1021,116 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Needs a pack only.** Compiled in a private copy: 0 errors. Applies with `ore-in-the-rock` and `cavern-time`. **Not seen in the game.**
 **Look for, after the pack:** `gaits-*-way-back-0` to `-2` (one calm pale line, still easy to see on pale ground), `-7` and the flight pictures (as before); the line coming and going as the sword turns; the sword's shadow while it is thin; and a thin blade against low mist at dawn, where it could be lost.
 **Cleared by cleanup-1-4, 24 December,** by reading only. If the line is seen to blink with the sword held still, let it come back only from about 2.8 points and go at 2.5.
+
+# Round D1, `living-world`
+
+## Sitting on any stool or bench: `sit-anywhere.patch` (drafted 2026-12-25, L3268)
+**What the player gets.** Stop beside a free stool or bench, press the use key, and they sit: tea tables in the street, stone benches, stools and benches in houses, inns and halls, the bench of a road shelter. Walking, or the key again, gets them up. It pays nothing and tells the engine nothing; whatever they were doing goes on. Seats to cultivate at are untouched and have the key first.
+
+**How.** New file `Rest.cs`. It needs no list from the builder and no new world: each kind of seat is solid in a box of its own size. In `kit.json` a box of 0.34 x 0.34 x 0.50 is always a stool (1,469 of them) and one 0.30 deep and 0.46 high always a bench. The players have **no sitting clip** (only the townsfolk have), so the legs are bent by code after the resting clip, as in the saddle. The body stays standing beside the seat; only the figure goes over and sits.
+
+**Limits, known.** The key speaks to a person first, so beside somebody at a full table one is asked to talk, not to sit. A seat somebody has is not offered; who comes to their own place while the player sits there gets it, and the player stands up. By a seat the key sits down and no longer calls the mount: a step away it does. Kunlun's and other seats of odd sizes (logs, rocks, chairs of the great) are not in it.
+
+**The expansion (`steam-lore`).** It has no sitting of this kind: its `Acts.Sit` settles to cultivate, kneeling. Its lines and these do not touch in `Acts.cs`. When it is merged, its "Sit down and cultivate" on a stool can be shown by `Rest` too; until then the two stand side by side.
+
+**Files.** `Rest.cs` new; one line each in `Rig.cs` (the key, last before the mount) and `SaveKeeper.cs` (the foot of the screen); a question "is anybody here" in `Crowd.cs`, `Household.cs`, `Doorway.cs`; the check in `ActsTour.cs`. **Base:** today's main; goes on after numbers 1 to 7 of `REVIEW-D1.md` as well. No save, no world build: a pack only.
+**Check.** `-savecheck acts -only rest`: a stool of the teahouse and a stone bench: hips on the seat, both feet on the floor, the work goes on, up again without mounting. With `-noseats` both lines must say FAIL.
+**Cost.** A look round four times a second, only while they stand still; nothing kept from frame to frame. **Not measured:** compare with `-noseats`.
+**Pictures.** `acts-rest-stool-0` to `-2`, `acts-rest-stone-0` to `-2`. Look for: robe through the seat, knees through the table, hands off the thighs, the step across from the body to the seat.
+
+## Mining the ore underground: `mine-below.patch` (drafted 2026-12-25, L3220)
+**What the player gets.** In the mines of the lands the seams can be worked by hand like the rocks above, with the land's own ore.
+
+**No new income, and why.** A seam has no id of its own: it goes by the id of a vein of the same ore that the land already has above ground (`spot_<land>_<n>`). To the engine they are one vein, so level, time and yield are the same, and the hand's find is had once in three days **up there or down here, not both**. All seams of one ore in a mine are the same vein. The engine is not changed. Its own test covers it: `places.test.ts`, "one find, however often one comes back to it".
+
+**Left out.** Kunlun's quarry stone and Kilnrow's clay are no ore. One seam of the Battlefield's mine has a miner standing at it. A land with no such vein above gets no seam.
+
+**Also mended for it.** A rock standing straight over a mine was taken for the seam below it, as `GatherNode.By` did not look at height.
+
+**Files.** `Acts.cs`, `Underground.cs`, `MineOre.cs`, `HandScenes.cs`, `GatherNode.cs`, `CavernTour.cs`. **Base:** today's main, with or without the others. No new words, no save, a pack only. Nothing is done each frame that was not before.
+**Check.** `-savecheck under`: at each seam one is asked to mine it, by the id of a real vein of that ore; where the level allows it is begun and laid down again; and one is not asked at what is no ore. Without the change every mine says FAIL. The account needs mining open, or only the asking is tried.
+**Pictures.** `under-*-mine-*-dig`. Look for: the pick meets the wall, the seam's lumps lie on the rock.
+
+**Both:** apply alone and together, 0 errors with Unity's compiler (game, as in the editor and as packed; the editor's own code was not compiled). **Not run and not seen in the game.**
+
+## Things to look at in the caves: `cave-sights.patch` (drafted 2026-12-25, L3015)
+**What the player gets.** In each of the nine caverns there are three to five things the use key looks at or reads: the hoist over the boarded shaft, the wall with a line for every year, the gap the lamps stand before. A short line says what is there. No tale, no find, no pay, nothing kept; on the next way down they are asked again.
+
+**How.** `Stories` gets a second book, `Stories.Below.cs`, by cavern and by the cavern's own plan. A cavern's things are asked as a story's are. Mining, sitting to cultivate, hunting and a drawn sword have the key first. The words name neither ore nor rock where a mine is shared by several lands.
+
+**Files.** `Stories.Below.cs` new; small lines in `Stories.cs`, `Underground.cs` (the cavern's name), and the check in `CavernTour.cs`. **Base:** today's main; goes on before or after `mine-below` and `sit-anywhere`. No save, no world build: a pack only.
+**Check.** `-savecheck under`: each thing is asked from beside it, gives its words, and is not asked again at once; under three in a cavern is a fault. With `-noreads` every cavern must say FAIL. It makes the run about four minutes longer.
+**Cost.** Up to five distances four times a second, underground only. Not measured.
+**Pictures.** `under-*-read-<thing>`. Look for: is the thing named really there in front of them, and do the words fit it. The words were written from the plans the caverns are built by, not from the game.
+**Words.** `cave-sights.words.md`, 32 of them.
+**Tried.** Alone, with the two above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). Each point has free floor round it by the kit's own boxes (the carved rock itself not checked). **Not run and not seen in the game.**
+**Seen beside it, not mended.** `Stories.Look` measures flat, so a surface place's own beat can also be asked by somebody straight below it.
+
+## The trough, the puppet and the plots: `benches-and-plots.patch` (drafted 2026-12-25, L3227, L3228, L3229)
+**What was wrong.** In the old pictures (`unity/out/actscheck`) the player crouches at Beast Peak on bare paving, and stands at an empty table for the puppet. The bowl and the puppet are made by the game, but both are small and lie straight before the player, so from behind the player's own body hides them; and between two puppets the table is empty. The two plots by the river stand in knee-high wild grass.
+
+**What the player gets.** A wooden trough beyond the bowl, 1.7 m wide, so it shows on both sides of them; it fills as feed is made. On the puppet table a half-made puppet sits to the right with one arm missing, and the parts still to be fitted lie to the left and go one by one. Round the player's own beds no wild grass grows.
+
+**How.** The trough and the puppet are drawn by code as the other bench things are, only while the player works there, and stop nobody. The grass is sunk by `Grass.shader` in one circle round the beds, which `Fields.cs` sets when the beds come in and takes away when they go: that holds for the far grass and the near grass alike, and changes no land data.
+
+**Files.** `HandBenches.cs`, `Fields.cs`, `Grass.shader`, and the checks in `ActsTour.cs`. **Base:** today's main; goes on with the three above, and its shader line stands clear of the one in `ground-paint`. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck acts`: the bench lines for beastTaming and puppetry, and the field. It asks whether the trough and the puppet are there and stand out beside the player, and whether the beds lie in the circle. The check's code is part of the patch; to see it fail, leave `Trough()`, the `propped` lines or `Weed()` out. That the grass is really gone only a picture shows.
+**Cost.** One comparison for each point of grass everywhere, and one distance more while the beds are there. **Not measured:** the forest edge before and after.
+**Pictures.** `acts-bench_beastTaming-hand1`, `acts-bench_puppetry-hand0` to `-hand4`, `acts-field-0-hand0`. Look for: the trough standing in the yard's gate posts, the puppet's legs through the table, a hand through it.
+**Tried.** Alone, with the three above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). `Grass.shader` compiles with Windows' own shader compiler and URP's real files, three variants, `ground-paint` in it too; Unity itself has not compiled it. `land-mends/shader-check.py` passes it as well, with these lines alone. **Read Unity's console after the import.** It has no switch: its cost at the forest edge can only be compared with the pack before. It goes on after numbers 1 to 27 of `REVIEW-D1.md` as well. **Nothing was run or seen in the game.**
+**Left.** Beasts eating at the trough and fields elsewhere are the expansion's, as the ledger says.
+
+## The named people through the day: `named-days.patch` (drafted 2026-12-25, L3143)
+**What the player gets.** The named people (the wanderers and the rivals, not the sects' elders, whose hours the engine gives) no longer stand on one spot all day. From six to half past nine they are a few steps to one side, by day at their own place, from four to eight a few steps to the other, then at their own place again, and from nine at night they kneel there and cultivate until half past five. They walk between; whoever comes up to them on the way is waited for, and a kneeling one gets up.
+
+**Smaller than the row asks, and why.** The further places are never more than 5.6 m from their own, so they are always where the map and everybody says they are. They are looked for on the ground when it comes in: level, dry, a straight free way, clear of doors, of work places and of the townsfolk's paths. Places across a town would each have to be picked and looked at in the game; that is a thing for D2, if the owner wants it. Where nothing fits, they stay.
+
+**Files.** `Folk.Day.cs` new; five lines in `Folk.cs`; the check in `FolkTour.cs`. **Base:** today's main; goes on with the four above and on numbers 1 to 7. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck folk`, the lines "goes ... m from their own place": on foot or unseen, on the ground, under 6 m, and back by ten; at least half of them must have such a day. With `-nodays` that last line must FAIL. It makes the run some minutes longer.
+**Cost.** One ray a frame for each that walks, some seconds twice or so a day; the search is done once for each, in the frame they come in, up to 72 tries. **Not measured:** that frame, against `-nodays`.
+**Pictures.** `folk-day-<name>` (or as `FolkTour` names its shots: `day-<name>`). Look for: feet that slide while walking, somebody facing a wall, somebody kneeling in the air.
+**Tried.** Alone, with the four above, and after numbers 1 to 27 with `benches-and-plots`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
+
+## A second visit: `second-visit.patch` (drafted 2026-12-25, L2912)
+**What the player gets.** Whoever comes back to a secret or a hidden place they have found sees a few flat stones standing on one another beside it, which were not there before. It holds for all 48 secrets and the 16 hidden places.
+
+**Why stones and not a line for each.** Forty-eight new lines would be neither few nor free of new lore (rules 2 and 4 of `ROUND-D.md`). Stones say "I have been here" without a word. If the owner wants lines, they can be added place by place in `Stories.Book.cs`.
+
+**How.** New file `Returns.cs`. Whether a place is found is asked of the engine once, when they come within 90 m. What is found on this visit gets its stones on the next, once they have been 115 m away. Nothing is paid, told or saved. The stones stop nobody.
+
+**Files.** `Returns.cs` new; its check in `WonderTour.cs`. **Base:** numbers 1 to 27 of `REVIEW-D1.md`, for the check stands on number 26. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck wonders -only return`: in the Foothills, no stones on the visit a place is found, stones on the next. With `-noreturns` the "has its stones" lines must FAIL.
+**Cost.** One look through the land's places a second, and at most a few small things to draw. **Not measured.**
+**Pictures.** `wonder-return-<place>`. Look for: stones in the way of the path, on a roof or a floor where they look odd, or hidden in high grass.
+**Tried.** After numbers 1 to 27, `benches-and-plots` and `named-days`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
+
+## Night animals, a small one behind its parent, and giving way: `herd-young.patch` (drafted 2026-12-25, L3161, L3163, L3165)
+**What the player gets.** (1) Nine kinds are about by night and mostly lie down by day: jackal, mirage fox, corpse spider, canopy weaver, shadow tiger, centipede, sand viper and both scorpions. (2) A boar, ram or tusker sometimes (4 in 10) has a small one of its own model. Come nearer, and the grown one turns to you and stands between. If the grown one falls, the small one runs off and is gone once out of sight. (3) A beast the engine calls "far weaker than you" walks out of your way, before you are near enough for it to come or run.
+
+**What stays.** How many can be hunted, from how far off they come or run, their speed, blows, worth and leavings. The small one is not in `Herd.all`: no blow finds it, none comes from it, it is worth nothing. One asleep by day wakes from as far off as one awake.
+**What does change a little.** One that gives way moves at 1.2 m a second (walking is 2.4) for 3.5 seconds, then not for 25: at most some 4 m further to walk to a far weaker beast. A grown one with a small one already faces you when the fight begins. Kinds that sleep by day creep up on grazers by day less often.
+
+**How.** New file `Herd.Young.cs`; few lines in `Herd.cs` and `Herd.Life.cs`. Switch: `-plainherd`. No new model (the small one is the same body at half its size), no clip, no words, no save, no world build: a pack only.
+**Left out.** Geese and buffalo have no small ones while the owner's answer about calm ones is open. People and lords have no part in any of it.
+**Base.** Today's main alone, or after numbers 1 to 37 with `named-days` and `second-visit`: 0 errors either way with Unity's compiler (game only).
+**Check.** `-savecheck herdlife -testcultivator -land southernWilds`: one ground there has a kind for each of the three. The lines marked (young), (night) and (way) must FAIL with `-plainherd`. It now takes about ten minutes longer. Also `-savecheck hunts`, for the fights.
+**Pictures.** `herdlife-5-between`, `herdlife-6-asleep-at-noon`. Look for: the small one inside the grown one, or its half-size coat looking wrong.
+**Cost.** One more beast on some grounds. **Not measured**; compare with `-plainherd`. **Not run and not seen in the game.**
+
+### Mended after the review: `named-days` and `second-visit` (2026-12-25)
+- **Trees far off.** Both now ask the wilds' own lists. New `Wilds.Grown` in `Wilds.cs` (it comes with `named-days`): whether a trunk or a stone stands on a straight way, however far off the cultivator is. A morning or evening place, the way to it, and the stones beside a found place all keep clear of them.
+- **No answer.** `second-visit` asks the engine again every five seconds while none has come, but not within 20 m of the place, so that a find made on this very visit still gets no stones.
+- **Order.** After numbers 1 to 40: `named-days`, then `second-visit` (it needs `Wilds.Grown`), then `herd-young`: 0 errors after each with Unity's compiler (game only). Not run and not seen in the game.
+- **Looked for more than once** (`named-days`). The places are looked for only once every tile within 8.6 m of their own place is in. What was not found is looked for again when they next come in, three times in all.
+- **Throwaway account only** for `-savecheck wonders -only return`: it finds secrets for good. The head of `WonderTour.cs` now says so.
+
+## Star showers and the autumn moon: `night-sky.patch` (drafted 2026-12-25, L3186)
+**What the player gets.** On about one night in nine, when it is clear, stars fall between about ten and three. At the Mid-Autumn Festival the moon is great all night: nearly twice as wide, pale gold, with its dim seas and a ring of light. Looks only: nothing is said, paid or saved.
+
+**How.** New `Heavens.cs` settles once a night what kind of night it is, and gives the sky two numbers (`_Shower`, `_GreatMoon`); `Sky.shader` draws both. Cloud and mist hide the falling stars as they hide the others. The festival is the engine's own (the real calendar, 15 September in 2027), so `src/steam/engine.ts` now tells it in `sky` as `feast`. **The engine's packed script has to be built anew with it**; with an old one there are falling stars but no great moon, and the check says so. Switch: `-noheavens`.
+
+**Base.** Numbers 1 to 40, then `named-days`, `second-visit` (its check stands on that one's). 0 errors with Unity's compiler (game only). `Sky.shader` passes `land-mends/shader-check.py`; Unity's console is still to be read after the import.
+**Check.** Vitest, one case, in a copy: `npx vitest run src/steam/engine.test.ts -t "the sky"`: 2 passed; the new one fails without the change. In the game `-savecheck wonders -only sky`; with `-noheavens` it must FAIL.
+**Pictures.** `wonder-sky-1-moon-as-ever`, `wonder-sky-2-great-moon`, `wonder-sky-3-falling-00` to `-11`: a falling star has to be seen in one of the twelve.
+**Cost.** On most nights and by day two comparisons a point of sky. Under falling stars **not measured**: the check writes a TIME line.
+**Not run and not seen in the game.**

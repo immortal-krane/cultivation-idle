@@ -1,0 +1,36 @@
+# Round D: the first building round of the finish checklist
+
+Written 25 December 2026, 03:55, by the coordinator, from the reports of the eight judging sessions. All 4,440 rows are judged.
+C2b is packed and being checked; nothing here goes into it.
+
+## Two parts
+
+- **D1, only a pack.** Code, words and checks. Drafted now as patches in `prep/faults/`, one patch for one thing, read by cleanup-1-4, then put on together and packed once.
+- **D2, kit and land rebuilds.** Each land is built again ONCE, with everything it needs in one go. The world expansion changes the same lands, so D2 starts only after its `UNITY-FIRST.md` is read and the order is settled. Until then D2 is lists and kit code, no Blender.
+
+## Rules for D1
+
+1. Patches against today's main, with `git apply --check` on a throwaway index and a compile outside Unity. Touch no file in the working tree but the patch and your rows.
+2. No change of saves (170 stays), rewards, damage, prices or pace. Something to see, hear, read or do; a gain only where the game already gives that same gain.
+3. No new ways of fighting, no motion clips, no new models of people or creatures, no main story, no Meshy, no 2D art.
+4. New words are plain and few, and stand in one list `prep/faults/<name>.words.md` for the owner to read. A story that is new lore waits for their yes.
+5. Every patch brings its own line in a check (that fails without the patch), a switch to compare with and without where it costs time, and a named place for the picture.
+6. Cost: nothing over 0.1 ms alone at the forest edge, 0 garbage each frame. Whatever moves far off stands still beyond sight.
+7. Best first, whole rather than many. What proves larger than thought goes back into the ledger with its reason.
+8. When a patch is cleared, its rows get `next=packed with D1, then <check or picture>`.
+
+## Who drafts what in D1 (best first)
+
+| Session | Things | Files it may change |
+| --- | --- | --- |
+| prep-code | people round the waiting mount (C2b: 2 of 5 went through, though `round-the-mount` is in); map: which land your cultivation counts in, paper behind help and names, the goal kept after a restart; foot line says what E does, corner panel fades when nothing changes; lists of near trees kept between frames, second tile while flying; seats of meditation by ground; echo in caves and halls; small details without words | map, screen, mount, tiles, sound rooms |
+| living-world | sit on any bench or stool; mine the ore underground; things to read in caves; trough, puppet and clear field plots; named people move through the day; a second visit changes something; night animals, parents by their young, weak beasts give way (looks only); star showers, autumn moon; hammering, arranging goods and guards changing over with the motions there are | Folk, Beasts, caves, crafts, sky |
+| second-look-1-5 | one shared piece: water that stirs and draws back before a terror rises (Sunken-Eye, Mud-Jaw, the Coast, the Reef); insect swarms; lanterns and banners that sway; heat shimmer over lava; wet footprints at the lamp shrine; the stories already written for lands 1 to 5 | water effects, cloth, small effects |
+| lands-6-8 | ground paint: rock no longer stretched on steep banks, wet rock at the shore, the Battlefield not one red; steam over the springs; a stronger sandstorm, sand off the dunes; the sundial's shadow; one line at each of the nine wells; the sect's last day | terrain shader, weather |
+| prep-9-12 | the sea draws back at the Coast (with second-look's piece); Grandfather Reef looks like an island; the Pool that mirrors all but you; lights on the funeral road; boats out at dawn and home at dusk; gulls from the small birds' code; the false treasure map; the ferry trip of half a minute that can be skipped | boats, places of lands 9 to 12 |
+| prep-13-16 | the sea of cloud between the needles; the moment at the summit; far figures on swords, birds between peaks; Pool lights that gather; paper lamps by Lampwick; the wood darkens near Antler-Crown; beasts below the Watcher's tree; the Watcher's book; the lantern that will not stay lit | places of lands 13 to 16 |
+| prep-6-8 | `next=` for the 665 open F-rows (`same` where another row asks it); the records brought up to C2b; checks that do not exist yet: one journey through all lands, two hours with memory noted, saving in a terror's fight and in another land, Greymane's checks for the other fifteen, loading times, what shadows cost | records, checks |
+| cleanup-1-4 | reads every patch, tries them all together on a throwaway index, keeps the order of putting on in `prep/REVIEW-D1.md` | none |
+| structures | D2: one list of all kit pieces the rows ask for, merged with what the expansion has built, with sizes, lands and order; then the kit code, unrun | kit code of new pieces |
+
+Where two want the same file, the one named for it writes, the other sends the lines.

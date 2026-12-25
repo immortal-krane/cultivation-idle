@@ -1,0 +1,355 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader
+new file mode 100644
+index 0000000..60f2af1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader
+@@ -0,0 +1,47 @@
++// The face of the Pool Without a Reflection (StillPool.cs): what a second eye under the water sees, laid over the pool's own black water.
++// It is as still as glass, and shows more the flatter one looks along it.
++Shader "AscendantDao/PoolMirror"
++{
++    Properties
++    {
++        [NoScaleOffset] _Seen ("What shows in it", 2D) = "black" {}
++        _Show ("How much of it shows", Range(0, 1)) = 0
++    }
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent-20" "IgnoreProjector" = "True" }
++        Pass
++        {
++            Name "ForwardLit"
++            Tags { "LightMode" = "UniversalForward" }
++            Blend SrcAlpha OneMinusSrcAlpha
++            ZWrite Off
++            Cull Back
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++            CBUFFER_START(UnityPerMaterial)
++                float _Show;
++            CBUFFER_END
++            TEXTURE2D(_Seen);
++            float4x4 _PoolSees; // from the world into the second eye's picture
++
++            struct Attributes { float4 positionOS : POSITION; };
++            struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
++
++            Varyings Vert(Attributes v) { Varyings o; o.positionWS = TransformObjectToWorld(v.positionOS.xyz); o.positionCS = TransformWorldToHClip(o.positionWS); return o; }
++
++            half4 Frag(Varyings i) : SV_Target
++            {
++                // A point of the water is its own reflection: where the second eye sees it is where the picture has what is mirrored there.
++                float4 p = mul(_PoolSees, float4(i.positionWS, 1)); float2 uv = p.xy / p.w * 0.5 + 0.5;
++                half3 seen = min(SAMPLE_TEXTURE2D(_Seen, sampler_LinearClamp, uv).rgb, 8) * half3(0.9, 0.93, 1);
++                float flat_ = 1 - saturate(normalize(_WorldSpaceCameraPos - i.positionWS).y);
++                return half4(seen, _Show * lerp(0.55, 0.94, flat_ * flat_ * flat_));
++            }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader.meta b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader.meta
+new file mode 100644
+index 0000000..0fe6214
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/PoolMirror.shader.meta
+@@ -0,0 +1,9 @@
++fileFormatVersion: 2
++guid: 7c37a52a5862c5ab60b82e4a96bee091
++ShaderImporter:
++  externalObjects: {}
++  defaultTextures: []
++  nonModifiableTextures: []
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs
+index c7046ab..4a6c5a8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs
+@@ -53,8 +53,8 @@ namespace AscendantDao.Game
+                 thinner = Mathf.Max(w * flatOn, t * thicker * edgeOn) / both < Inked * point;
+             }
+             at *= Matrix4x4.Scale(flatIsX ? new Vector3(thicker, 1f, 1f) : new Vector3(1f, thicker, 1f));
+-            Bare(thinner); if (!thinner) Lay(solid, at, middle);
+-            Lay(after, at, middle);
++            Bare(thinner); if (!thinner) Lay(solid, at, middle, cam);
++            Lay(after, at, middle, cam);
+         }
+ 
+         /// <summary>Whether the sword's own steel, too, is drawn only after the ink, which then does not see it.</summary>
+@@ -62,9 +62,9 @@ namespace AscendantDao.Game
+ 
+         void OnDisable() { if (part != null && own != null) Bare(false); }
+ 
+-        void Lay(Material paint, Matrix4x4 at, Vector3 middle)
++        void Lay(Material paint, Matrix4x4 at, Vector3 middle, Camera cam)
+         {
+-            var how = new RenderParams(paint) { layer = part.gameObject.layer, renderingLayerMask = part.renderingLayerMask, worldBounds = new Bounds(middle, Vector3.one * 6f), receiveShadows = part.receiveShadows, shadowCastingMode = ShadowCastingMode.Off, lightProbeUsage = part.lightProbeUsage, reflectionProbeUsage = part.reflectionProbeUsage };
++            var how = new RenderParams(paint) { camera = cam, layer = part.gameObject.layer, renderingLayerMask = part.renderingLayerMask, worldBounds = new Bounds(middle, Vector3.one * 6f), receiveShadows = part.receiveShadows, shadowCastingMode = ShadowCastingMode.Off, lightProbeUsage = part.lightProbeUsage, reflectionProbeUsage = part.reflectionProbeUsage };
+             Graphics.RenderMesh(how, mesh, steel, at);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec72..5a27d15 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -242,6 +242,7 @@ namespace AscendantDao.Game
+             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
+             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
++            if (mode == "wonders") { yield return gameObject.AddComponent<WonderTour>().Run(k, file); yield break; }
+             if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
+             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
+             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs
+new file mode 100644
+index 0000000..d4aab3b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs
+@@ -0,0 +1,120 @@
++// The Pool Without a Reflection (Soul Valley). Its water shows everything that stands round it, and the sky, and the beast one came with.
++// Only the one who looks into it is not there.
++//
++// A second eye looks from as far under the water as the first is over it, and what it sees is laid on the water (Resources/PoolMirror.shader).
++// It is open only while somebody is near and the pool is in view. For that eye alone the cultivator is not drawn, nor what they
++// ride and carry; and the woods stand as their far pictures, since their real models are drawn for the first eye only (Wilds.cs).
++// -nopool plays without it. Nothing is asked, given or saved.
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.Rendering;
++using UnityEngine.Rendering.Universal;
++
++namespace AscendantDao.Game
++{
++    public sealed class StillPool : Wonders.Wonder
++    {
++        const float Wide = 4.55f, Over = 0.045f, Seen = 24f, Whole = 17f; // the water's half width; how far over the solid under it; it begins to show, and shows in full, this near
++        static readonly int SeesId = Shader.PropertyToID("_PoolSees"), SeenId = Shader.PropertyToID("_Seen"), ShowId = Shader.PropertyToID("_Show"), WildId = Shader.PropertyToID("_WildSight");
++
++        /// <summary>For the checks and for measuring: no mirror; and one that shows the cultivator too.</summary>
++        public static bool Off, ShowsYou;
++        public static StillPool Here { get; private set; }
++        /// <summary>For the checks: whether the second eye is open, its picture, how much of it shows, and the water's height.</summary>
++        public bool Open { get { return eye != null && eye.enabled; } }
++        public RenderTexture Picture { get { return picture; } }
++        public float Shows { get; private set; }
++        public float Level { get; private set; }
++
++        Camera eye; RenderTexture picture; Material paint; Mesh disc; MeshRenderer face; bool listening, hidden; float look; Vector4 wild;
++        readonly List<Renderer> yours = new List<Renderer>(); readonly List<bool> was = new List<bool>(); readonly Plane[] view = new Plane[6];
++
++        public override float Reach { get { return 40f; } }
++
++        public override void Begin()
++        {
++            RaycastHit hit; // the pool itself, not the ground it will stand on
++            if (!Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.collider is TerrainCollider) throw new Wonders.NotYet();
++            Level = hit.point.y + Over; Off |= Route.Flag("-nopool");
++            var shader = Resources.Load<Shader>("PoolMirror"); if (shader == null) { Debug.LogWarning("[Pool] its shader is not in the game"); return; }
++            paint = new Material(shader) { hideFlags = HideFlags.DontSave }; disc = Disc();
++            var go = new GameObject("still water", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = new Vector3(at.x, Level, at.z);
++            go.GetComponent<MeshFilter>().sharedMesh = disc; face = go.GetComponent<MeshRenderer>(); face.sharedMaterial = paint; face.shadowCastingMode = ShadowCastingMode.Off; face.receiveShadows = false; face.enabled = false;
++
++            var e = new GameObject("the eye under the water"); e.transform.SetParent(root, false); eye = e.AddComponent<Camera>(); eye.enabled = false; eye.depth = -50f; eye.allowMSAA = false; eye.allowHDR = true; eye.useOcclusionCulling = false;
++            var more = eye.GetUniversalAdditionalCameraData(); more.renderShadows = false; more.renderPostProcessing = false; more.antialiasing = AntialiasingMode.None;
++            RenderPipelineManager.beginCameraRendering += Before; RenderPipelineManager.endCameraRendering += After; listening = true; Here = this;
++        }
++
++        public override void Tick(float dt, float near, float hour)
++        {
++            if (hidden) After(default, eye); // never left unseen, whatever became of that picture
++            if (eye == null) return;
++            Shows = Off || Underground.Now != null ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Seen, Whole, near)); bool on = false; var main = Camera.main;
++            if (Shows > 0f && main != null && main.transform.position.y > Level + 0.1f)
++            {
++                GeometryUtility.CalculateFrustumPlanes(main, view); // wider than it is: the view may turn before this frame is drawn
++                on = GeometryUtility.TestPlanesAABB(view, new Bounds(new Vector3(at.x, Level, at.z), new Vector3(Wide * 2f + 5f, 3f, Wide * 2f + 5f)));
++            }
++            if (on)
++            {
++                int part = Settings.Preset == 0 ? 2 : 3, w = Mathf.Max(64, main.pixelWidth / part), h = Mathf.Max(64, main.pixelHeight / part);
++                if (picture == null || picture.width != w || picture.height != h)
++                {
++                    Drop(); picture = new RenderTexture(w, h, 24, RenderTextureFormat.DefaultHDR) { name = "still pool", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
++                    eye.targetTexture = picture; paint.SetTexture(SeenId, picture);
++                }
++                if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.25f; Yours(main); }
++                paint.SetFloat(ShowId, Shows);
++            }
++            if (eye.enabled != on) { eye.enabled = on; if (!on) yours.Clear(); }
++            if (face.enabled != on) face.enabled = on;
++        }
++
++        /// <summary>The cultivator, all they wear and hold, and what they ride: whatever hangs under the one the camera follows.</summary>
++        void Yours(Camera main)
++        {
++            yours.Clear(); var follow = main.GetComponent<FollowCamera>(); if (follow != null && follow.target != null) follow.target.GetComponentsInChildren(true, yours);
++        }
++
++        /// <summary>Just before the second eye looks: the first has settled for this frame, and this one is set under it.</summary>
++        void Before(ScriptableRenderContext context, Camera cam)
++        {
++            if (cam != eye || eye == null) return; var main = Camera.main; if (main == null) return;
++            var t = main.transform; Vector3 p = t.position, f = t.forward, u = t.up; p.y = 2f * Level - p.y; f.y = -f.y; u.y = -u.y;
++            eye.transform.SetPositionAndRotation(p, Quaternion.LookRotation(f, u)); // no left and right are changed here: the shader finds its place in the picture by the water's own points
++            eye.clearFlags = main.clearFlags; eye.backgroundColor = main.backgroundColor; eye.cullingMask = main.cullingMask; eye.nearClipPlane = main.nearClipPlane; eye.farClipPlane = Mathf.Min(main.farClipPlane, 1500f);
++            eye.ResetProjectionMatrix(); eye.fieldOfView = main.fieldOfView; eye.aspect = main.aspect;
++            var from = eye.worldToCameraMatrix; var whole = eye.projectionMatrix * from; eye.cullingMatrix = whole; Shader.SetGlobalMatrix(SeesId, whole);
++            // Nothing below the water's face: it would stand between.
++            Vector3 on = from.MultiplyPoint(new Vector3(at.x, Level + 0.02f, at.z)), up = from.MultiplyVector(Vector3.up).normalized;
++            eye.projectionMatrix = eye.CalculateObliqueMatrix(new Vector4(up.x, up.y, up.z, -Vector3.Dot(on, up)));
++
++            wild = Shader.GetGlobalVector(WildId); Shader.SetGlobalVector(WildId, new Vector4(0f, wild.y, wild.z, wild.w));
++            was.Clear(); for (int i = 0; i < yours.Count; i++) { var r = yours[i]; was.Add(r != null && r.forceRenderingOff); if (r != null && !ShowsYou) r.forceRenderingOff = true; }
++            hidden = true;
++        }
++
++        void After(ScriptableRenderContext context, Camera cam)
++        {
++            if (cam != eye || !hidden) return; hidden = false; Shader.SetGlobalVector(WildId, wild);
++            for (int i = 0; i < yours.Count && i < was.Count; i++) if (yours[i] != null) yours[i].forceRenderingOff = was[i];
++        }
++
++        public override void End()
++        {
++            if (hidden) After(default, eye);
++            if (listening) { RenderPipelineManager.beginCameraRendering -= Before; RenderPipelineManager.endCameraRendering -= After; listening = false; }
++            Drop(); if (paint != null) Object.Destroy(paint); if (disc != null) Object.Destroy(disc); if (Here == this) Here = null;
++        }
++
++        void Drop() { if (eye != null) eye.targetTexture = null; if (picture == null) return; picture.Release(); Object.Destroy(picture); picture = null; }
++
++        static Mesh Disc()
++        {
++            const int N = 48; var v = new Vector3[N + 1]; var t = new int[N * 3];
++            for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2f / N; v[i + 1] = new Vector3(Mathf.Sin(a) * Wide, 0f, Mathf.Cos(a) * Wide); t[i * 3] = 0; t[i * 3 + 1] = i + 1; t[i * 3 + 2] = (i + 1) % N + 1; }
++            var m = new Mesh { name = "still pool", vertices = v, triangles = t, hideFlags = HideFlags.DontSave }; m.RecalculateBounds(); return m;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs.meta
+new file mode 100644
+index 0000000..076d25c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StillPool.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 4dcc1b0e7539716f23738a4b8ae61e4e
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+new file mode 100644
+index 0000000..64466cf
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -0,0 +1,79 @@
++// Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
++//
++//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool] [-shots]
++//
++// One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
++//   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class WonderTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>(); float middle;
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "wonder-" + what + ".png")); yield return new WaitForSecondsRealtime(0.6f); }
++        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1f); }
++        IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
++        /// <summary>A kept place of a land, once that land and the ground there are in.</summary>
++        IEnumerator Go(string land, string id, Action<Sites.Site> found)
++        {
++            var to = Array.Find(k.places, q => q.region == land); if (to == null) yield break; yield return Put(to.at, to.facing);
++            yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f); var here = Land.Of(land); var s = here != null && here.sites != null ? here.sites.Find(id) : null;
++            if (s == null) yield break; yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(2f); found(s);
++        }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Route.Flag("-shots"); string only = Route.Arg("-only");
++            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
++            if (only == null || only == "pool") yield return Pool();
++            if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
++        }
++
++        // ---------------------------------------------------------------- the Pool Without a Reflection
++
++        IEnumerator Pool()
++        {
++            Sites.Site s = null; yield return Go("soulValley", "reflectionlessPool", x => s = x); if (s == null) { Say(false, "the pool has a place in Soul Valley"); yield break; }
++            yield return Until(() => StillPool.Here != null, 20f); var pool = StillPool.Here; Say(pool != null, "the pool is awake"); if (pool == null) yield break;
++            // Seen from the other side of the water, so that whoever stands there would show in it.
++            var follow = k.rig.follow; var over = s.at - w.transform.position; over.y = 0f; float off = over.magnitude; over = over.normalized;
++            var from = new Vector3(s.at.x, pool.Level + 2.2f, s.at.z) + over * 7f; follow.enabled = false; follow.transform.SetPositionAndRotation(from, Quaternion.LookRotation(new Vector3(s.at.x, pool.Level + 0.2f, s.at.z) - over * 1.5f - from));
++            yield return Until(() => pool.Open && pool.Shows > 0.99f, 5f); yield return new WaitForSeconds(1f); Say(pool.Open && pool.Shows > 0.99f, "the mirror is open from 7 m, the cultivator " + off.ToString("0.0") + " m from its middle");
++            if (pool.Open)
++            {
++                Time.timeScale = 0f; yield return new WaitForSecondsRealtime(0.5f); // nothing moves but what is asked to
++                Color[] as_ = null, with = null, gone = null; yield return Look(pool, c => as_ = c); yield return Shot("pool-1-day");
++                StillPool.ShowsYou = true; yield return new WaitForSecondsRealtime(0.3f); yield return Look(pool, c => with = c); yield return Shot("pool-2-if-it-showed-you"); StillPool.ShowsYou = false;
++                var all = new List<Renderer>(); w.GetComponentsInChildren(false, all); all.RemoveAll(r => !r.enabled); foreach (var r in all) r.enabled = false;
++                yield return new WaitForSecondsRealtime(0.3f); yield return Look(pool, c => gone = c); foreach (var r in all) r.enabled = true; Time.timeScale = 1f; yield return null;
++                int you = Differ(as_, with), left = Differ(as_, gone), lit = 0; foreach (var c in as_) if (c.maxColorComponent > 0.02f) lit++;
++                Say(lit > as_.Length / 4, "something shows in it: " + (100 * lit / as_.Length) + " in 100 points are not black");
++                Say(you > 60, "it can tell: let show, the cultivator changes " + you + " points of the picture"); Say(left * 10 < you, "the cultivator is not in it: " + left + " points differ from a picture with nobody there");
++                int unseen = 0; foreach (var r in all) if (r != null && r.forceRenderingOff) unseen++; Say(unseen == 0, "and they are seen beside it as ever: " + unseen + " of " + all.Count + " parts left undrawn");
++            }
++            yield return Frames(); float open = middle; StillPool.Off = true; yield return new WaitForSeconds(1f); Say(!pool.Open, "switched off, it is shut"); yield return Shot("pool-3-without"); yield return Frames(); StillPool.Off = false;
++            said.Add("TIME at the pool: middle frame " + open.ToString("0.00") + " ms with the mirror, " + middle.ToString("0.00") + " ms without"); follow.enabled = true; yield return new WaitForSeconds(1f);
++            yield return Shot("pool-4-behind"); k.clock.hour = 22f; yield return new WaitForSeconds(3f); yield return Shot("pool-5-night"); k.clock.hour = 10f;
++            follow.enabled = false; follow.transform.SetPositionAndRotation(new Vector3(s.at.x, pool.Level + 3f, s.at.z) + over * 30f, Quaternion.LookRotation(-over)); yield return new WaitForSeconds(0.5f);
++            Say(StillPool.Here == null || !StillPool.Here.Open, "from 30 m it is shut, and costs nothing"); follow.enabled = true; yield return null;
++        }
++
++        /// <summary>What the second eye sees now, a quarter as fine.</summary>
++        IEnumerator Look(StillPool pool, Action<Color[]> seen)
++        {
++            yield return new WaitForEndOfFrame(); var big = pool.Picture; int x = big.width / 4, y = big.height / 4; var small = RenderTexture.GetTemporary(x, y, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); Graphics.Blit(big, small);
++            var was = RenderTexture.active; RenderTexture.active = small; var t = new Texture2D(x, y, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, x, y), 0, 0); RenderTexture.active = was; RenderTexture.ReleaseTemporary(small);
++            seen(t.GetPixels()); Destroy(t);
++        }
++
++        static int Differ(Color[] a, Color[] b) { int n = 0; for (int i = 0; i < a.Length && i < b.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 0.03f) n++; return n; }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs.meta
+new file mode 100644
+index 0000000..df537f8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 805b0e34450312358bd4487be4949c00
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 85982ec..a1d47a4 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -83,14 +83,14 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>What a place stands on is not in the world yet.</summary>
+-        sealed class NotYet : Exception { }
++        public sealed class NotYet : Exception { }
+ 
+         struct Fixed { public string land; public Vector3 at; public Func<Wonder> make; }
+ 
+         /// <summary>By the id of the kept place.</summary>
+         static readonly Dictionary<string, Func<Wonder>> ByPlace = new Dictionary<string, Func<Wonder>>
+         {
+-            { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
++            { "reflectionlessPool", () => new StillPool() }, { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
+             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
+             { "hpHermitsCave", () => new HermitsTea() },
+             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
