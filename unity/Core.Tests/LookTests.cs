@@ -60,8 +60,8 @@ static class LookTests
         Is("a plain dwelling is always the land's own", HouseLook.OwnShare(true, 1), 1f); Is("in a dry city the poor build of earth and few of the rich do", HouseLook.EarthShare(0) > HouseLook.EarthShare(1) && HouseLook.EarthShare(1) > HouseLook.EarthShare(2), true);
         Is("a rich house stands on stone anywhere", Enum.GetValues(typeof(HouseLook.Climate)).Cast<HouseLook.Climate>().All(c => HouseLook.Under(c, 2) == HouseLook.Base.Stone), true); Is("a poor one in the marsh on posts", HouseLook.Under(HouseLook.Of("blackwindMarsh"), 0), HouseLook.Base.Posts);
 
-        // Each land's plan: its weather is known, and its houses are today's. The owner knows these streets: whoever gives a town another style, or deals a land's houses anew ("mixed"), needs a yes first.
-        const string Today = "blackwindMarsh: its farms, willowmere: reedLanding, willowmere: paddyford, willowmere: dykeEnd, willowmere: millrace, willowmere: goosewater"; // built of the Foothills' houses today
+        // Each land's plan: its weather is known, and its houses are today's. The owner knows these streets: whoever gives a town another style, or deals a land's houses anew ("mixed"), needs a yes first. Reed Landing may wear the water town's houses: the owner, 25 December, "Yes, try one".
+        const string Today = "blackwindMarsh: its farms, willowmere: paddyford, willowmere: dykeEnd, willowmere: millrace, willowmere: goosewater"; // built of the Foothills' houses today
         string regions = Path.Combine(shared, "..", "unity", "AscendantDaoSteam", "Assets", "World", "Regions"); var strange = new List<string>(); int lands = 0;
         foreach (var file in Directory.GetFiles(regions, "*.json").OrderBy(f => f, StringComparer.Ordinal))
         {

@@ -120,7 +120,7 @@
         { "name": "Carp Lane", "width": 3.2, "points": [[-1760, -1184], [-1762, -1126], [-1756, -1072]] },
         { "name": "Lotus Lane", "width": 3.2, "points": [[-1928, -1183], [-1922, -1126], [-1930, -1072]] }
       ] },
-      { "site": "reedLanding", "count": 34, "streets": 3, "form": "bank" },
+      { "site": "reedLanding", "count": 34, "streets": 3, "form": "bank", "style": "waterTown" },
       { "site": "paddyford", "count": 26, "streets": 3, "form": "cluster" },
       { "site": "dykeEnd", "count": 18, "streets": 2, "form": "line" },
       { "site": "millrace", "count": 20, "streets": 3, "form": "bank" },

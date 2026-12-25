@@ -46,19 +46,19 @@ for p,(n,y,m) in a.items():
     if o[0]==n: same+=1; mir+=o[2]!=m
     else: other+=1; pools[re.match(r'res|shop|compoundGate|stall|wt|\w+?(?=[A-Z]|$)',n)[0]]+=1; ch[n,o[0]]+=1
 print('same kind',same,'(mirrored other way',mir,') other kind',other,'gone from the spot',gone,'new spots',len(b)-len(used)); print('changed by family',dict(pools)); print(ch.most_common(8)); print('gone:',collections.Counter(n for n,_ in G).most_common(20)); print(G[:14])
-if L=='willowmere':
-    towns={'willowmereTown':(-1846,-1200,420)}
-    import json
-    r=json.load(open('unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json',encoding='utf-8'))
-    for s in r['sites']:
-        if s.get('id') in ('reedLanding','paddyford','dykeEnd','millrace','goosewater'): towns[s['id']]=(*s.get('at',s.get('near')),float(s.get('radius',s.get('rad',90)))+60)
-    def where(p):
-        for k,(x,y,q) in towns.items():
-            if math.dist(p,(x,y))<q: return k
-        return 'country'
-    t=collections.defaultdict(collections.Counter)
-    for p,(n,_,_) in a.items():
-        q=at(p); t[where(p)]['gone' if q is None else 'same' if b[q][0]==n else 'other']+=1
-    for k,v in t.items(): print(k,towns.get(k),dict(v))
-else:
-    for n,p in G: print(n,p,'ours near:',[(b[q][0],q) for q in b if math.dist(p,q)<25][:6])
+# Then every house of today that is gone or of another kind, by its town, so that each can be given its reason.
+import json
+ON_PURPOSE={('willowmere','reedLanding'):'changed on purpose: the owner let one village try the water-town houses, 25 December ("Yes, try one")'}
+S=[s for s in json.load(open('unity/AscendantDaoSteam/Assets/World/Regions/'+L+'.json',encoding='utf-8'))['sites'] if s.get('at')]
+def where(p):
+    s=[(math.dist(p,s['at'][:2]),s['id']) for s in S if math.dist(p,s['at'][:2])<float(s.get('radius',60))*1.3+10]; return min(s)[1] if s else 'country'
+t=collections.defaultdict(list); n=collections.Counter()
+for p,(k,_,_) in a.items():
+    q=at(p); w=where(p); n[w]+=1
+    if q is None: t[w].append('%s %s is gone; near it now: %s'%(k,p,[b[o][0]+' %.0f m'%math.dist(p,o) for o in sorted(b,key=lambda o:math.dist(p,o))[:2]]))
+    elif b[q][0]!=k: t[w].append('%s %s is a %s now'%(k,p,b[q][0]))
+print('\nby town, not as today:')
+for w,x in t.items():
+    y=ON_PURPOSE.get((L,w)); print(w+':',len(x),'of',n[w],y or '')
+    if y: print('  gone from their spot (none should be):',sum('is gone' in l for l in x))
+    else: [print('  ',l) for l in x]

@@ -762,7 +762,7 @@ namespace AscendantDao.EditorTools
         /// <summary>A trail from each town up to the highest gentle ground near it, where a shrine stands.</summary>
         static void Trails(JsonValue towns, Dictionary<string, JsonValue> sites)
         {
-            lookouts.Clear(); float far = land.plan == null || land.plan["layout"] == null ? 99f : Num(land.plan["layout"], "lookout", 99f);
+            var fresh = NewSites(); /* NewLanes.cs */ lookouts.Clear(); float far = land.plan == null || land.plan["layout"] == null ? 99f : Num(land.plan["layout"], "lookout", 99f);
             foreach (var tj in towns.Items)
             {
                 var st = sites[tj["site"].AsString()];
@@ -775,7 +775,7 @@ namespace AscendantDao.EditorTools
                         if (p.x < X0 + 120 || p.y < Z0 + 120 || p.x > X0 + FW - 120 || p.y > Z0 + FH - 120) continue;
                         if (InCity(p) || WaterHere(p.x, p.y)) continue;
                         bool inSite = false;
-                        foreach (var o in sites.Values) if (o["at"] != null && Vector2.Distance(p, U(EN(o["at"]))) < Num(o, "radius", 60)) inSite = true;
+                        foreach (var o in sites.Values) if (o["at"] != null && !fresh.Contains(o["id"].AsString()) && Vector2.Distance(p, U(EN(o["at"]))) < Num(o, "radius", 60)) inSite = true;
                         if (inSite) continue;
                         float slope = Mathf.Abs(Hat(p.x + 3, p.y) - Hat(p.x - 3, p.y)) / 6f + Mathf.Abs(Hat(p.x, p.y + 3) - Hat(p.x, p.y - 3)) / 6f;
                         if (slope > 0.3f) continue;
@@ -828,10 +828,11 @@ namespace AscendantDao.EditorTools
 
         static int Countryside(int want, Dictionary<string, JsonValue> sites, System.Random rnd)
         {
+            var fresh = NewSites(); // NewLanes.cs
             System.Func<Vector2, bool> rural = p =>
             {
                 if (new Rect(cityBox.xMin - 60, cityBox.yMin - 60, cityBox.width + 120, cityBox.height + 120).Contains(new Vector2(-p.x, -p.y))) return false;
-                foreach (var st in sites.Values) if (st["at"] != null && Vector2.Distance(p, U(EN(st["at"]))) < Num(st, "radius", 60) * 1.5f) return false;
+                foreach (var st in sites.Values) if (st["at"] != null && !fresh.Contains(st["id"].AsString()) && Vector2.Distance(p, U(EN(st["at"]))) < Num(st, "radius", 60) * 1.5f) return false; // a new place's ground turns no farm of today away
                 return EdgeFade(p.x, p.y, 96f) > 0.99f && !InTerraces(p, 12f);
             };
             var cands = new List<Vector3>(); // road, sample, side

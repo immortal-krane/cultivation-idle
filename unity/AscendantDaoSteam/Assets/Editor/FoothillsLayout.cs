@@ -57,8 +57,10 @@ namespace AscendantDao.EditorTools
             hasCity = ShapeCity(fh["layout"]["city"], citySite);
 
             // The roads between places.
+            var late = NewLanes(); // the lanes of the new places wait until today's houses stand (NewLanes.cs)
             foreach (var rj in fh["roads"]["list"].Items)
             {
+                if (late.Contains(rj["id"].AsString())) continue;
                 var k = kinds[rj["kind"].AsString()];
                 var r = new Road { id = rj["id"].AsString(), name = rj["name"].AsString(), kind = rj["kind"].AsString(), width = Num(k, "width", 4), grade = Num(k, "grade", 0.125f) };
                 var wp = new List<Vector2>(); foreach (var p in rj["points"].Items) wp.Add(U(EN(p)));
@@ -100,7 +102,6 @@ namespace AscendantDao.EditorTools
             GrandStair(lay["stair"], sectData);
             Climbs(); // stairs and bridges up among the peaks (LandClimb.cs)
             StepWays(); // the steps up to the new places (LandDug.cs)
-            ditchKept.Clear(); ditchWet.Clear(); Ditches(false); // LandStands.cs
             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
             foreach (var r in roads)
                 if (!r.id.StartsWith("city") && !r.id.Contains("Street"))
@@ -133,6 +134,8 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
+            LayNewLanes(fh["roads"], late); // NewLanes.cs
+            ditchKept.Clear(); ditchWet.Clear(); Ditches(false); // LandStands.cs
             Gateways(); gateways.AddRange(stairGates); // over the roads (LandGorge.cs) and the long stairs
             PickFlats(); // flooded rice on level ground (LandWater.cs)
             Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
