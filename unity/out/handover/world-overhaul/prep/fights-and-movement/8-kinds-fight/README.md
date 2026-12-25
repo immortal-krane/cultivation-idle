@@ -1,6 +1,6 @@
 # Fights 6: kinds that fight in different ways
 
-**A proposal. The owner has not said yes, so it goes into no pack.** Cut 24 December on the files with the animals in (`819ba8a9`). The page for the owner is [for-the-owner.md](for-the-owner.md).
+**A proposal. The owner has not said yes, so it goes into no pack.** Cut 24 December on the files with the animals in (`819ba8a9`); patch 2 cut again 25 December on `6d77a315`, with C2b in. The page for the owner is [for-the-owner.md](for-the-owner.md).
 
 | File | What it is |
 | --- | --- |

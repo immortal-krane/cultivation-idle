@@ -1,5 +1,5 @@
 diff --git a/src/engine/systems/combat.ts b/src/engine/systems/combat.ts
-index e91dbab..4e48caf 100644
+index 855a040..279773a 100644
 --- a/src/engine/systems/combat.ts
 +++ b/src/engine/systems/combat.ts
 @@ -952,6 +952,12 @@ function undoHabit(g: GameContext, m: MonsterDef): boolean {
@@ -16,7 +16,7 @@ index e91dbab..4e48caf 100644
  function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
    const s = g.state;
 diff --git a/src/engine/systems/inventory.ts b/src/engine/systems/inventory.ts
-index 0b3ce15..df2fe04 100644
+index a1b7ce7..10b2f4e 100644
 --- a/src/engine/systems/inventory.ts
 +++ b/src/engine/systems/inventory.ts
 @@ -578,6 +578,9 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
@@ -38,7 +38,7 @@ index 0b3ce15..df2fe04 100644
    if (!c) return;
    if (c.habit) c.habit.stacks = 0;
 diff --git a/src/steam/engine.ts b/src/steam/engine.ts
-index 96ad4f1..f9f8e8c 100644
+index 4782667..2cf26ee 100644
 --- a/src/steam/engine.ts
 +++ b/src/steam/engine.ts
 @@ -14,6 +14,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
@@ -47,9 +47,9 @@ index 96ad4f1..f9f8e8c 100644
  import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 +import { terrorHabit } from './terror';
  import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+ import { came, type Came } from './page';
  import { steamWords } from './words';
- import type { DaoId } from '../data/daos';
-@@ -388,6 +389,12 @@ export function struck(uid: string, monster: string): string {
+@@ -389,6 +390,12 @@ export function struck(uid: string, monster: string): string {
    return told ? JSON.stringify(told) : '';
  }
  
@@ -85,7 +85,7 @@ index 13a1afa..193869f 100644
  }
  
 diff --git a/src/steam/terror.test.ts b/src/steam/terror.test.ts
-index eb6878f..e91bde5 100644
+index 11181bc..b288590 100644
 --- a/src/steam/terror.test.ts
 +++ b/src/steam/terror.test.ts
 @@ -165,4 +165,126 @@ describe('a terror fought by hand in its lair', () => {
@@ -216,7 +216,7 @@ index eb6878f..e91bde5 100644
 +  const calmAll = () => steam.calm('');
  });
 diff --git a/src/steam/terror.ts b/src/steam/terror.ts
-index 99da4f8..9ddba16 100644
+index 43438ec..9c09b19 100644
 --- a/src/steam/terror.ts
 +++ b/src/steam/terror.ts
 @@ -6,20 +6,23 @@
@@ -438,7 +438,7 @@ index 99da4f8..9ddba16 100644
    }
  }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
-index 5730586..78becbd 100644
+index 630e2d1..717a046 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
 @@ -117,6 +117,9 @@ namespace AscendantDao.Game
@@ -460,7 +460,7 @@ index 5730586..78becbd 100644
                  words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                  places = !(api.GetProperty("place") is Undefined);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
-index 40127dd..9619de7 100644
+index 612bd61..0a576f0 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 @@ -32,6 +32,8 @@ namespace AscendantDao.Game
@@ -495,7 +495,7 @@ index a9d08af..655d4ff 100644
  
          /// <summary>A stride along its lane. Whoever stands in it is struck once, as it gets to them.</summary>
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
-index 4cac942..b23fe2a 100644
+index 5bad74c..cf5c4b3 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
 @@ -80,6 +80,9 @@ namespace AscendantDao.Game
@@ -518,7 +518,7 @@ index 4cac942..b23fe2a 100644
              }
              if (now > wordAt + 1.6f && word.text.Length > 0) word.text = "";
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
-index a935b25..d574efd 100644
+index 531b8e5..825496d 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 @@ -70,12 +70,26 @@ namespace AscendantDao.Game
