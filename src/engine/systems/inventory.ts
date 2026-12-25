@@ -578,6 +578,9 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
   return true;
 }
 
+/** How often they have swallowed healing since they were opened: a fight by hand has no combat state to wash the venom out of (steam/terror.ts). Not saved. */
+export const healings = new WeakMap<GameState, number>();
+
 /**
  * Healing taken in a fight, once it has really been taken (an item with no copies changes nothing).
  * Two rules, kept apart:
@@ -585,6 +588,7 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
  * - The Trial of Thrift (data/daoTrials.ts): "without a healing pill", as written. A dish is not a pill.
  */
 export function healedInFight(state: GameState, byPill: boolean): void {
+  healings.set(state, (healings.get(state) ?? 0) + 1);
   const c = state.combat;
   if (!c) return;
   if (c.habit) c.habit.stacks = 0;

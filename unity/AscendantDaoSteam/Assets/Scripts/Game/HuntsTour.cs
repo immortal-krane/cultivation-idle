@@ -207,7 +207,7 @@ namespace AscendantDao.Game
         IEnumerator WatchRings(Quarry q)
         {
             var rings = BlowRings.Here; if (rings == null) yield break; var was = h.Herd.Blow; float full = 0f; bool known = false;
-            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = q.Edge(w.transform.position) <= h.Herd.Lands; if (inside != near) unlike++; } was(b, near); };
+            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = h.Herd.InBlow(q, w.transform.position); if (inside != near && !(q.lane && q.way.run > 0f)) unlike++; } was(b, near); };
             while (q.Alive && h.Herd != null)
             {
                 if (q.mode != Quarry.Mode.Wind) { yield return null; continue; }
@@ -215,11 +215,11 @@ namespace AscendantDao.Game
                 while (q.Alive && q.mode == Quarry.Mode.Wind && h.Herd != null)
                 {
                     paged |= k.Hud.MenuOpen; bool up = rings.Showing(q, out part, out reach); shown |= up;
-                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - h.Herd.Lands) > 0.01f) wrongReach++; }
+                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - (q.lane ? q.laneHalf : q.lands)) > 0.01f) wrongReach++; }
                     yield return new WaitForEndOfFrame();
                 }
                 if (!shown) unshown++; full = Time.time - began; if (paged || q.mode != Quarry.Mode.Recover || h.Herd == null || last < 0.5f) continue; // cut short: no length to hold it to
-                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - h.Herd.rules.windup) > 0.12f) wrongTime++;
+                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - q.winds) > 0.12f) wrongTime++;
             }
         }
 
@@ -296,7 +296,7 @@ namespace AscendantDao.Game
                 w.steerTo = null; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Tab)); yield return Until(() => k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind, 0.5f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
                 if (!k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind) { yield return new WaitForSeconds(0.3f); k.Hud.CloseAll(); continue; } // the blow came first: the next one, then
                 tried = true; int had = blows; yield return Shot("page-over-blow"); yield return new WaitForSeconds(3f);
-                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer; k.Hud.CloseAll(); float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
+                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer + (terror.lane && terror.way.run > 0f ? terror.laneLong / terror.way.run : 0f); k.Hud.CloseAll(); float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
                 Say(waits && blows > had && took < kept + 0.25f, "a page held open 3.5 s over " + terror.breed.name + "'s blow: " + (waits ? "it waits, drawn back" : "it did not wait (" + terror.mode + ", " + (blows - had) + " blows fell)") + ", and comes down " + took.ToString("0.00") + " s after the page shuts, with " + kept.ToString("0.00") + " s of it left (drawn back anew, as it once was, it would take " + (0.4f + h.Herd.rules.windup).ToString("0.00") + " s and more)");
             }
             w.steerTo = null; if (!tried) said.Add("LOOK no blow of the terror's was caught under a page (" + (h.DrivenOff > off0 ? "driven off first" : terror.Alive ? "it never drew back" : "it fell") + ")");

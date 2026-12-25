@@ -117,6 +117,9 @@ namespace AscendantDao.Game
         public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
         public void Cast(int slot, string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("cast", slot, uid, monster), then); }
         public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
+        volatile bool habits;
+        /// <summary>So many more seconds of a terror's fight: what its habit does now (src/steam/terror.ts). An engine packed before it says nothing.</summary>
+        public void Habit(string uid, string monster, float sec, Action<JsonValue> then) { if (habits) AskThen(() => Text("habit", uid, monster, (double)sec), then); }
         public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
 
         // ---- The people, landmarks and secrets of a land (folk.ts, Folk.cs). Answered on the main thread by Answer, as the hunts are.
@@ -182,6 +185,7 @@ namespace AscendantDao.Game
                 v8 = Load(script, out api);
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
+                habits = !(api.GetProperty("habit") is Undefined);
                 homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");

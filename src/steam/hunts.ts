@@ -22,7 +22,7 @@ import { playerDuelStats } from '../engine/systems/rivals';
 import { playerStats } from '../engine/stats';
 import { powerTone } from '../ui/powerTone';
 import { isTerror } from '../data/terrors';
-import { atLair, calmTerror, castAtTerror, forgetTerror, isLair, lairGround, lairShort, leaveLair, strikeTerror, terrorLand, terrorStrikes, terrorTarget } from './terror';
+import { atLair, calmTerror, castAtTerror, forgetTerror, habitSaid, isLair, lairGround, lairShort, leaveLair, strikeTerror, terrorLand, terrorStrikes, terrorTarget } from './terror';
 
 /** A blow may come this much before its time: the client's clock and this one are not read at the same moment. */
 const SLACK_MS = 120;
@@ -163,7 +163,7 @@ export function castAt(g: Game, slot: number, uid: string, monster: string): Tol
   if (!done) return none(`${art.name}: nothing in reach.`);
   artReady.set(art.id, now + artCooldown(s, art) * 1000);
   const out = aimed && done.blows.length ? (terror ? terrorLand(g, uid, monster, done.blows, done.stunSec) : land(g, uid, monster, done.blows, done.stunSec)) : { ...none(''), part: -1 };
-  out.lines = [`${art.name}${done.healed > 0 ? `: ${amount(Math.round(done.healed))} vitality back` : ''}`];
+  out.lines = [`${art.name}${done.healed > 0 ? `: ${amount(Math.round(done.healed))} vitality back` : ''}`, ...(terror ? habitSaid() : [])];
   return out;
 }
 

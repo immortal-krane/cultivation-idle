@@ -28,6 +28,12 @@ namespace AscendantDao.Game
         public bool LetsBe { get { return wary; } }
         internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
         internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill, givesTill, givesNext; // what it is at while nobody hunts it (Herd.Life.cs)
+        /// <summary>The blow it told last (HerdWays.cs): how, how long it draws back, how far it lands, and its lane if it has one.</summary>
+        public FightWay way; public float winds = 0.55f, lands; public bool lane; public Vector3 laneFrom, laneWay; public float laneLong, laneHalf; public int blows;
+        /// <summary>On its way along that lane now.</summary>
+        public bool runs; internal bool told, stunned, thin; internal float ran, spent, owed, lookAt; internal int turns;
+        /// <summary>How many times as fast it strikes as its kind does: a terror's last stand.</summary>
+        public float hastes = 1f;
         /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
         public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
         public Vector3 At { get { return beast.transform.position; } }
@@ -310,7 +316,7 @@ namespace AscendantDao.Game
 
         public void Fell(Quarry q)
         {
-            Startle(q); Rouse(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
+            Startle(q); Rouse(q); Breaks(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
             if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
         }
 
@@ -321,14 +327,14 @@ namespace AscendantDao.Game
             // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
             if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
             q.wary = false; q.provoked = true; Fresh(q);
-            if (stunned > 0f) { q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
+            if (stunned > 0f) { Breaks(q); q.stunned = true; q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
             else if (q.mode == Quarry.Mode.Roam || q.mode == Quarry.Mode.Flee || q.mode == Quarry.Mode.Home) { q.mode = Quarry.Mode.Chase; q.timer = 0f; }
             else if (q.mode == Quarry.Mode.Chase) q.timer = Mathf.Min(q.timer, 0f);
         }
 
         /// <summary>Everything goes home and heals: you were driven off, or left.</summary>
         public void Calm() { foreach (var q in all) if (q.Alive && (q.Fights || q.part < 1f)) Homeward(q); }
-        void Homeward(Quarry q) { q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
+        void Homeward(Quarry q) { Breaks(q); q.blows = 0; q.hastes = 1f; q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
 
         // ------------------------------------------------------------ a moment of it
 
@@ -370,6 +376,7 @@ namespace AscendantDao.Game
             bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt; if (q.part > q.felt) q.felt = q.part;
             if (q.wary && you.HasValue) Reconsider(q, yours, toYou, dt);
             if (q.mode != Quarry.Mode.Roam && q.doing != Doing.Nothing) Rouse(q);
+            if (q.thin && !q.runs && toYou > 1.4f) Body(q, true);
             switch (q.mode)
             {
                 case Quarry.Mode.Roam:
@@ -393,24 +400,18 @@ namespace AscendantDao.Game
                 case Quarry.Mode.Chase:
                     if (toYou > LoseSight || Flat(q.At, q.home) > leash) { Homeward(q); break; }
                     if (q.timer > 0f) { Face(q, yours, dt); break; }
-                    if (toYou <= rules.foeReach - 0.3f)
-                    {
-                        Fresh(q);
-                        if (Mathf.Abs(Mathf.DeltaAngle(q.yaw, Yaw(yours - q.At))) > 50f) { Face(q, yours, dt); break; } // it turns to you first
-                        q.mode = Quarry.Mode.Wind; q.timer = rules.windup; q.beast.Wind(rules.windup, q.breed.king); break;
-                    }
+                    if (you.HasValue && Draws(q, yours, toYou, dt)) break;
                     if (Step(q, yours, Chase * pace, dt) <= 0f) Face(q, yours, dt);
                     if (NoWay(q, yours, toYou, dt)) LetBe(q, yours);
                     break;
                 case Quarry.Mode.Wind:
-                    q.beast.Travel(0f, false);
-                    if (q.timer > 0f) break;
-                    q.beast.Strike(); q.mode = Quarry.Mode.Recover; q.timer = Mathf.Max(0.3f, q.breed.every - rules.windup);
-                    Blow?.Invoke(q, toYou <= rules.foeReach + Slack);
+                    if (q.lane) Face(q, q.laneFrom + q.laneWay * 20f, dt); else q.beast.Travel(0f, false);
+                    if (q.timer <= 0f) Falls(q, you);
                     break;
                 case Quarry.Mode.Recover:
-                    q.beast.Travel(0f, false); if (you.HasValue && q.timer < 0.6f) Face(q, yours, dt);
-                    if (q.timer <= 0f) q.mode = Quarry.Mode.Chase;
+                    if (q.runs) { Runs(q, dt, you); break; }
+                    Waits(q, dt, you, toYou);
+                    if (q.timer <= 0f) { q.stunned = false; q.mode = Quarry.Mode.Chase; }
                     break;
                 case Quarry.Mode.Home:
                     bool on = Homewards(q, Chase * pace, dt); float left = on ? Flat(q.At, q.home) : 0f, there = 3f + q.room * 0.4f;

@@ -1,6 +1,7 @@
 // The warning before a beast's blow: a faint ring on the ground, as far from its side as the blow will land, that fills from
 // the beast outward and is full when the blow comes down; and a growl as it draws back. Stand outside the ring, or step aside
-// as it fills. It tells what Herd.cs has already begun, by the same clock and the same measure, and changes neither.
+// as it fills. A blow that goes along a line (HerdWays.cs) is told by a long shape on that line instead, which fills from its
+// middle to its two sides: step out to one of them. It tells what Herd.cs has already begun, by the same clock and the same measure, and changes neither.
 //
 // It is told by shape, not by colour: a pale line between two dark ones, seen on snow and at night alike, and a second such
 // line that travels out to meet it. The ring is laid over the ground as it lies, slopes and shallow water too.
@@ -54,8 +55,8 @@ namespace AscendantDao.Game
             foreach (var r in rings)
             {
                 if (!r.up && r.shown <= 0f) continue;
-                r.up = r.up && herd != null && r.of.beast != null && r.of.mode == Quarry.Mode.Wind;
-                if (r.up) r.part = Mathf.Clamp01(1f - r.of.timer / Mathf.Max(0.01f, herd.rules.windup)); // its own clock, which waits while a page is open
+                r.up = r.up && herd != null && r.of.beast != null && (r.of.mode == Quarry.Mode.Wind || r.of.runs);
+                if (r.up) r.part = r.of.runs ? 1f : Mathf.Clamp01(1f - r.of.timer / Mathf.Max(0.01f, r.of.winds)); // its own clock, which waits while a page is open
                 else if (r.of != null && r.of.mode == Quarry.Mode.Recover && r.part > 0.8f) r.part = 1f; // the blow fell; one cut short goes out as it stood
                 r.shown = Mathf.MoveTowards(r.shown, r.up ? 1f : 0f, dt / (r.up ? 0.07f : Fades)); r.voice.volume = r.loud * r.shown;
                 if (r.shown <= 0f) { r.of = null; r.voice.Stop(); continue; }
@@ -74,14 +75,15 @@ namespace AscendantDao.Game
                 r = new Ring { mesh = new Mesh { name = "Blow ring" } }; r.mesh.MarkDynamic(); var go = new GameObject("Growl"); go.transform.SetParent(transform, false); r.voice = go.AddComponent<AudioSource>();
                 r.voice.playOnAwake = false; r.voice.spatialBlend = 1f; r.voice.dopplerLevel = 0f; r.voice.rolloffMode = AudioRolloffMode.Linear; r.voice.minDistance = 4f; r.voice.maxDistance = 45f; rings.Add(r);
             }
-            r.of = q; r.up = true; r.shown = 0.01f; r.part = 0f; r.reach = herd.Lands; r.side = q.beast.half; r.at = q.At; Lay(r, q.beast); Growl(r, q.beast);
+            r.of = q; r.up = true; r.shown = 0.01f; r.part = 0f; r.reach = q.lane ? q.laneHalf : q.lands; r.side = q.lane ? 0f : q.beast.half; r.at = q.lane ? q.laneFrom + q.laneWay * (q.laneLong * 0.5f) : q.At; r.at.y = q.At.y;
+            var along = q.lane ? q.laneWay : q.beast.transform.forward; along.y = 0f; along.Normalize(); Lay(r, along, q.lane ? Mathf.Max(0f, q.laneLong * 0.5f - q.laneHalf) : Mathf.Max(0f, q.beast.deep * 0.5f - q.beast.half)); Growl(r, q.beast);
         }
 
         /// <summary>The ring for where it stands and which way it faces: it does neither step nor turn while it draws back. Round its whole length, as Quarry.Edge measures.</summary>
-        void Lay(Ring r, Beast b)
+        void Lay(Ring r, Vector3 along, float spine)
         {
-            var along = b.transform.forward; along.y = 0f; along.Normalize(); var right = new Vector3(along.z, 0f, -along.x);
-            float spine = Mathf.Max(0f, b.deep * 0.5f - b.half), edge = r.side + r.reach, half = Mathf.PI * edge, straight = spine * 2f, whole = (half + straight) * 2f, lowest = 0f, highest = 0f;
+            var right = new Vector3(along.z, 0f, -along.x);
+            float edge = r.side + r.reach, half = Mathf.PI * edge, straight = spine * 2f, whole = (half + straight) * 2f, lowest = 0f, highest = 0f;
             for (int i = 0; i < Round; i++)
             {
                 float l = whole * i / Round; bool behind = l >= half + straight; if (behind) l -= half + straight; // the second half is the first, turned about

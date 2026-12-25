@@ -15,6 +15,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
 import { byArray, byRoad, landPage, mapShort } from './travel';
 import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+import { terrorHabit } from './terror';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
 import { came, type Came } from './page';
 import { steamWords } from './words';
@@ -390,6 +391,12 @@ export function cast(slot: number, uid: string, monster: string): string {
 export function struck(uid: string, monster: string): string {
   const told = foeStrikes(need(), uid, monster);
   if (told?.fell) wantsSave = true;
+  return told ? JSON.stringify(told) : '';
+}
+
+/** `sec` more seconds of a terror's fight: what its habit does now. Empty when there is none. */
+export function habit(uid: string, monster: string, sec: number): string {
+  const told = terrorHabit(need(), uid, monster, sec);
   return told ? JSON.stringify(told) : '';
 }
 
