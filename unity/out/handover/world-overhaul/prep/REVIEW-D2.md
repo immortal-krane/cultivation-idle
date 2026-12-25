@@ -140,7 +140,7 @@ Read on paper, on the ground of the 24 December trial (`x-b3b`). All five patche
 
 ### Southern Wilds: sent back for the two trunks
 - **Neither trunk crosses its stream.** 9788, -5580 lies along the east bank over a small bay: both ends are on the same bank. 9268, -4708 lies along the south side, with one end in the water. The streams there are 15 to 20 m wide and the trunk is 14.4 m.
-- **Places where 14 m does cross,** water about 6 m wide, both ends dry, clear of roads and buildings (`face` as in the plan):
+- **(Wrong, see "Read again" below: do not use these two.)** Places where 14 m does cross, water about 6 m wide, both ends dry, clear of roads and buildings (`face` as in the plan):
 
 | Place | Face | Depth | Bank over the water at the ends | Way off |
 | --- | --- | --- | --- | --- |
@@ -172,6 +172,12 @@ Read on paper, on the ground of the 24 December trial (`x-b3b`). All five patche
 ### For whoever builds
 - Battlefield: the report's line for ground over 40 degrees may grow by a few cells in the furrow. That is known.
 - Wilds: measure the frame time first, as the page says. I did not work out the cost of the new mix.
+
+### Read again, `1f452bd2`: all four cleared on paper
+- **Both trunks cross now.** 8584, -5007 (face 90) and 9286, -4719 (face 135): water 8 to 10 m wide and 1.4 m deep under the middle, seen on both sides of the trunk, both ends on dry bank 0.3 to 0.4 m over the water. One can step up at either end. The nearest path is 284 and 178 m away, so a player finds them by wandering.
+- **My two places above were wrong.** I took the water's level at the middle for the whole stream, and these streams slope. The author was right not to use them.
+- **The two pines** stand on the level of their landings, 1 to 2 m from its edge, clear of the steps, the bench and the roof.
+- The pages say what was found.
 
 ## 10. The plans for lands 9 to 12 (`prep/d2/`, `7ab73091`, with `49882f17`)
 
