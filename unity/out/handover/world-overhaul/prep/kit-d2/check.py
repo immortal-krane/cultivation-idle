@@ -17,7 +17,9 @@ AIM = dict(signGourd=260, signCloth=180, signSword=170, signCup=230, signPot=220
            tideLine=420, weedRock=380, weedLine=420, tidePool=620, rootRingA=620, rootRingB=820, vineHangA=460, vineHangB=380, snowDriftA=160, snowDriftB=120, snowDriftCorner=180, snowBlocks=300,
            mouthFire=520, mouthFireLow=480, ditchLength=260, ditchBend=280, ditchEnd=220, fieldSluice=420,
            seatHollow=260, wallMarks=200, boardwalkGap=900, trapBroken=560, ropeIntoWater=360, postBitten=360, cageWicker=720, cageIron=700, tradePostSalt=400, tradePostCinnabar=400, tradePostBrick=440,
-           tradePostCloth=460, tradePostOre=440, tradePostGrain=440, moneyFront=1200, streetShade=1100, coalBay=900, slagChannel=900, slagBasin=460, trunkBurnt=360)
+           tradePostCloth=460, tradePostOre=440, tradePostGrain=440, moneyFront=1200, streetShade=1100, coalBay=900, slagChannel=900, slagBasin=460, trunkBurnt=360,
+           fallMouth=1000, willowHollow=1600, millTrap=300, treeSnapped=1100, treeBlownDown=1700, cordAltar=520, saltPan=560, saltShed=1500, barnaclesA=700, barnaclesB=300, paperScraps=240, paperOnStick=160,
+           clothTornRed=260, lanternFallen=340, ashRing=360, tentBurnt=620, stakesRow=520, tentSick=1100)
 import country  # noqa: E402
 
 own = {r[1] for r in ns['own'].HOUSES} if hasattr(ns['own'], 'HOUSES') else {r[0] for r in ns['own'].BUILDINGS + ns['own'].PROPS}

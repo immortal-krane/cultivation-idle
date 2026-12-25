@@ -69,6 +69,7 @@ SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathere
 SETS['abode'] = ()  # the player's own hall (abode.py)
 SETS['lairs'] = ()  # behind two mouths where a terror lives (lairs.py)
 SETS['byways'] = ()  # what the first five lands still want by the way (byways.py)
+SETS['hollows'] = ()  # what waits behind a fall, under a mill and a willow, and what wind, fire and war left (hollows.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

@@ -44,16 +44,16 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | No. | Piece | Models: width x depth x height in metres, triangles near by | Lands | Rows | What there is already |
 | --- | --- | --- | --- | --- | --- |
 | 21 | Chime under the eaves | `eaveChime` 0.2 x 0.2 x 0.6, 160 | all 16 | L4419.2 | None. The owner has to hear it (question 4); so not among the first |
-| 22 | Trees snapped or blown down, burnt trunks | `treeSnapped` 7 x 2.4 x 2.6, 700; `treeBlownDown` 11 x 4 x 2.6, 1100; `trunkBurnt` 1.2 x 1.2 x 5, 320 | 4: Ember, Frostpeak, Battlefield, Cloudpiercer | L1975, L2655, L2647, L1860 | L2647 says burnt trees exist: the third only if they are too few |
-| 23 | Small stone altar with cord | `cordAltar` 1.2 x 1 x 1.1, 420 | 2: Wilds, Venom | L2820 | `driftShrine` (expansion) is of driftwood; `roadShrine` is roofed |
+| 22 | **Built.** Trees snapped or blown down, burnt trunks | `treeSnapped` 7 x 2.4 x 2.6, 700; `treeBlownDown` 11 x 4 x 2.6, 1100; `trunkBurnt` 1.2 x 1.2 x 5, 320 | 4: Ember, Frostpeak, Battlefield, Cloudpiercer | L1975, L2655, L2647, L1860 | L2647 says burnt trees exist: the third only if they are too few |
+| 23 | **Built.** Small stone altar with cord | `cordAltar` 1.2 x 1 x 1.1, 420 | 2: Wilds, Venom | L2820 | `driftShrine` (expansion) is of driftwood; `roadShrine` is roofed |
 | 24 | Rope between posts on high ways | `ropePost` 0.4 x 0.4 x 1.3, 160 | 2: Frostpeak, Cloudpiercer | L1974 | `guideRopePost` and `ropeLength` (expansion): try them first; the post falls away if they fit |
-| 25 | Salt pans and boiling shed | `saltPan` 6 x 4 x 0.4, 260; `saltShed` 6 x 5 x 4, 1500 | 2: Coast, Mirage | L2218, L2127 | `saltHeaps`, `brineTubPan` (expansion) go with it |
+| 25 | **Built.** Salt pans and boiling shed | `saltPan` 6 x 4 x 0.4, 260; `saltShed` 6 x 5 x 4, 1500 | 2: Coast, Mirage | L2218, L2127 | `saltHeaps`, `brineTubPan` (expansion) go with it |
 | 26 | Cloths across a street for shade | `streetShade` 7 x 9 x 4.4, 420 | 2: Mirage, Red Dust | L2129 | `awningRow` stands before a wall and does not span a street |
-| 27 | Barnacle crust | `barnaclesA` 1.2 x 0.3 x 0.8, 420; `barnaclesB` 0.6 x 0.2 x 0.5, 220 | 2: Coast, Isles | L2223 | None. Clusters, to set on stacks, piers and bones |
-| 28 | Paper strips and burnt paper | `paperScraps` 1.6 x 1.2 x 0.1, 200; `paperOnStick` 0.3 x 0.3 x 1.2, 160 | 2: Soul Valley, Fens | L2303 | `paperStrip` (expansion) is one strip on a wall |
-| 29 | Torn red cloth and fallen lanterns | `clothTornRed` 1.6 x 0.4 x 1.4, 220; `lanternFallen` 0.7 x 0.6 x 0.4, 200 | 2: Fens, Soul Valley | L2561, L2282 | None |
+| 27 | **Built.** Barnacle crust | `barnaclesA` 1.2 x 0.3 x 0.8, 420; `barnaclesB` 0.6 x 0.2 x 0.5, 220 | 2: Coast, Isles | L2223 | None. Clusters, to set on stacks, piers and bones |
+| 28 | **Built.** Paper strips and burnt paper | `paperScraps` 1.6 x 1.2 x 0.1, 200; `paperOnStick` 0.3 x 0.3 x 1.2, 160 | 2: Soul Valley, Fens | L2303 | `paperStrip` (expansion) is one strip on a wall |
+| 29 | **Built.** Torn red cloth and fallen lanterns | `clothTornRed` 1.6 x 0.4 x 1.4, 220; `lanternFallen` 0.7 x 0.6 x 0.4, 200 | 2: Fens, Soul Valley | L2561, L2282 | None |
 | 30 | Boardwalk with missing planks, sunk rope, broken trap | `boardwalkGap` 6 x 2.4 x 1.2, 900; `trapBroken` 1.4 x 1 x 0.7, 360; `ropeIntoWater` 2 x 0.5 x 0.8, 200; `postBitten` 0.5 x 0.5 x 1.6, 220 | 2: Marsh, Willowmere | L1700, L1737, L1651 | `marshPlank`, `reedStepBroken`, `barrowOar`, `ferryBell`, `fishPens` cover the rest |
-| 31 | Burnt tent, ash ring, stakes, open tent | `tentBurnt` 5 x 5 x 2.2, 480; `ashRing` 2 x 2 x 0.2, 180; `stakesRow` 5 x 1.4 x 1.3, 420; `tentSick` 7 x 5 x 3, 700 | 1: Battlefield | L2638, L2641, L2639 | `campTentRed`, `campTentPlain`, `spearFence` stay as they are |
+| 31 | **Built.** Burnt tent, ash ring, stakes, open tent | `tentBurnt` 5 x 5 x 2.2, 480; `ashRing` 2 x 2 x 0.2, 180; `stakesRow` 5 x 1.4 x 1.3, 420; `tentSick` 7 x 5 x 3, 700 | 1: Battlefield | L2638, L2641, L2639 | `campTentRed`, `campTentPlain`, `spearFence` stay as they are |
 | 32 | Two sides told apart by cloth | `campTentBlue` 6 x 6 x 3.4, 332; `bannerSideA` 0.2 x 0.9 x 3, 134; `bannerSideB` 0.2 x 0.9 x 3, 134 | 1: Battlefield | L2651 | Same shapes in a second colour |
 | 33 | Torn pavilion with two seats and a board | `pavilionTorn` 5 x 5 x 3.6, 900 | 1: Battlefield | L2667 | `cellarChess` (expansion) has the board; its story is for the owner to read |
 | 34 | Six trade posts by the gates of Red Dust | `tradePostSalt` 0.4 x 1 x 3.4, 260; `tradePostCinnabar` 0.4 x 1 x 3.4, 260; `tradePostBrick` 0.4 x 1 x 3.4, 260; `tradePostCloth` 0.4 x 1 x 3.4, 260; `tradePostOre` 0.4 x 1 x 3.4, 260; `tradePostGrain` 0.4 x 1 x 3.4, 260 | 1: Red Dust | L1780 | Made from the shop signs' shapes; the goods and carts exist |
@@ -185,7 +185,6 @@ All 60 in one picture: [kit-d2/built.jpg](kit-d2/built.jpg). I looked at each fr
 In the kit as the set `byways` with its own sheet. All in one picture: [kit-d2/second/built.jpg](kit-d2/second/built.jpg). The code is `art/blender/steamkit/byways.py`, the paper check `kit-d2/second/try.sh`.
 
 - **Nothing old changed:** 1,552 old entries of `kit.json` are the same and in the same order, 20 new ones stand after them. No old model or sheet differs.
-- **Still to make of row 22:** `treeSnapped` and `treeBlownDown`.
 - **Heavier than the list's first guess:** `trapBroken` 669 triangles, `cageWicker` 811, `moneyFront` 1,302, `streetShade` 1,328. All 20 together: 10,331.
 - **Plain when seen close:** `wallMarks` (strokes only), `postBitten` (the head is a simple round end).
 - **Not seen in Unity or in the game.** The boxes a player bumps into are checked on paper only.
@@ -203,6 +202,32 @@ In the kit as the set `byways` with its own sheet. All in one picture: [kit-d2/s
 | `slagChannel`, `slagBasin` | glow runs from -X to +X; the basin's middle 5.6 m beyond the channel's, dug in 0.45 m so that its lip meets the glow; steam over it from Unity |
 | `coalBay` | open to -Y, by a smelter |
 | `trunkBurnt` | alone or in a loose stand, turned and scaled |
+
+### The third twenty: what Azure and Willowmere wait for, then rows 22, 23, 25, 27, 28, 29, 31, 25 December
+
+18 pieces and 2 rooms, in the kit as the set `hollows` with its own sheet. The pieces have 11,397 triangles in all, the cave 3,155 and the cellar 1,522. All 1,572 older entries in the kit are the same as before. Pictures: [kit-d2/third/built.jpg](kit-d2/third/built.jpg) and [kit-d2/third/rooms.jpg](kit-d2/third/rooms.jpg). The code is `art/blender/steamkit/hollows.py`, the paper check `kit-d2/third/try.sh`.
+
+- **Not seen in Unity or in the game.** The ways in and out of the two rooms are walked on paper only.
+- **Two old models mended in the same go, their own commit:** `poolOfLights` (72 boxes for its kerb, same look) and `lakePagoda` with its open twin (a skirt of wall under each upper storey, 192 triangles more).
+- **Two roof colours a ward (L1491) need no model:** [kit-d2/roofs/ward-roofs.patch](kit-d2/roofs/ward-roofs.patch) (Unity code, compiled outside Unity, not put on). Four pairs out of the five clay tiles the houses wear already; no ward has the pair of the one beside it. Green and reed roofs stay. Each tile's report says how many closed houses changed.
+- **To read by the owner:** both rooms hold a find without a word yet. The river stones, one of them gone (L1551); the miller's mark and the last four sacks (L1638).
+
+| Piece | What the land does |
+| --- | --- |
+| `fallMouth`, room `cavernFall` | in the rock beside or behind the lower fall's pool, its sill above the water, so that the water hides it from the front. A line in `Behind` (`FoothillsPlaces.cs`): `{ "fallMouth", ("cavernFall", (-2.4, 0.6)) }`. The trigger `Cavern` lays there is 3.4 m wide; the way in is 1.7 m |
+| `millTrap`, room `cavernMillCellar` | on the canal mill's floor at x 1.55, y -1.2, z 0.75 of the mill: the street's half, away from the canal, clear of the stair's foot. One steps in from the street side. The mouth there is the trapdoor, so it wants its own small trigger (1 x 1 m) and a way out 1.1 m before it. It is not a building of the layout, so `KitTile` does not see it: the open mill has to set it down |
+| `willowHollow` | at Grandmother Willow's foot, its back in her trunk: the trunk's middle is 2.15 m behind its zero. Not across the kerb of `willowBough` |
+| `treeSnapped`, `treeBlownDown` | the crown lies to +X; turn them all roughly one way, as one wind did it. Not steeper than a gentle slope |
+| `cordAltar` | by a path, front to it |
+| `saltPan`, `saltShed` | two or three pans side by side and one shed near the shore; steam over the pan from Unity |
+| `barnaclesA`, `barnaclesB` | on stacks, piers and bones below the tide line, zero is the face, turned at will |
+| `paperScraps`, `paperOnStick` | by graves and altars |
+| `clothTornRed`, `lanternFallen` | among ruins; the cloth blows to +X |
+| `ashRing`, `tentBurnt`, `stakesRow`, `tentSick` | the camps. The stakes point to -Y, the long tent is open to -Y |
+
+**Already built, only to be placed:**
+- **The sect forge's coals (L3224):** `mouthFire` in `artifactForge` at x 2.7, y 1.24, z 0.9 of the forge, front to -Y. It covers the flat board.
+- **The hermit's traces (L1546):** in `cavernHermit`: `seatHollow` at (1.9, 21.4, 1.6) beside the mat; `wallMarks` on the wall at (4.2, 18.4, 3.1), looking to the room's middle; a second bowl (`supperBowl` or `stoneCupLarge`) at (1.9, 20.6, 1.6). The wall is rough there, so look in Unity whether the marks lie on it.
 
 ### What each land must do
 
