@@ -1,6 +1,6 @@
 # D2: every kit piece the finish checklist asks for, once
 
-By the structures session, 25 December 2026. **On paper: nothing here is built, and Blender has not been run.** Sizes and triangles are what I aim at, not measured.
+By the structures session, 25 December 2026. **On paper: nothing here is built, and Blender has not been run.** The first twenty are written as code (last part). Sizes and triangles in the tables are what I aim at.
 
 Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece, a model or a build, and the land rows that want one), the kit's list on main (1,489 models) and the expansion's (2,335, branch `steam-lore`, with MODELS.md and COVERS.md). 462 open rows had no `next=` when I read it, most of them the F-rows prep-6-8 is filling in; what they add comes in when they are done.
 
@@ -22,8 +22,8 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | 2 | Broken carts for the roadside | `cartBroken` 2.6 x 1.8 x 1.2, 700; `cartOverturned` 2.8 x 1.9 x 1.5, 750; `cartHalfSunk` 2.4 x 1.6 x 0.9, 520 | 7: Azure, Willowmere, Red Dust, Ember, Mirage, Battlefield, Wilds | L1301, L2147, L2641 | `oreCart` and the goods carts stand whole; `buriedCaravan` is one block of 27 m |
 | 3 | Stumps | `stumpFresh` 0.9 x 0.9 x 0.5, 220; `stumpOld` 1.2 x 1.1 x 0.6, 320 | 7: Azure, Willowmere, Frostpeak, Venom, Cloudpiercer, Wilds, Fens | L1360 | `eldestStump` is a landmark. `chopBlock` is a yard piece |
 | 4 | Fallen mossy trunks, one that bridges a stream | `trunkShort` 3.2 x 1 x 0.8, 420; `trunkLong` 6.5 x 1.3 x 1, 640; `trunkBridge` 14 x 2.2 x 1.5, 980 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1359, L2814 | None in either kit |
-| 5 | Twigs, leaves, bark on the wood floor | `litterTwigs` 1 x 1 x 0.1, 120; `litterLeaves` 1.1 x 1.1 x 0.06, 130; `litterBark` 0.8 x 0.8 x 0.08, 90 | 6: Azure, Willowmere, Marsh, Venom, Cloudpiercer, Wilds | L1328, L4697 | None. Sown by FoothillsWilds.cs, whose list holds 32 kinds and has 31: raise the limit first |
-| 6 | Mushroom clusters, floor and log | `mushroomsFloor` 0.6 x 0.6 x 0.25, 260; `mushroomsLog` 0.7 x 0.4 x 0.5, 240 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1356 | The gathered lingzhi are for picking. The caps get a name of their own, so that code can light them after dark (L2383). Same limit of 32 kinds |
+| 5 | Twigs, leaves, bark on the wood floor | `litterTwigs` 1 x 1 x 0.1, 120; `litterLeaves` 1.1 x 1.1 x 0.06, 130; `litterBark` 0.8 x 0.8 x 0.08, 90 | 6: Azure, Willowmere, Marsh, Venom, Cloudpiercer, Wilds | L1328, L4697 | None. Sown by FoothillsWilds.cs, whose list has 31 kinds and may hold 64 (see The code, 4) |
+| 6 | Mushroom clusters, floor and log | `mushroomsFloor` 0.6 x 0.6 x 0.25, 260; `mushroomsLog` 0.7 x 0.4 x 0.5, 240 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1356 | The gathered lingzhi are for picking. The caps get a name of their own, so that code can light them after dark (L2383). Sown the same way |
 | 7 | Rubble, wall stumps, broken paving, gate posts | `rubbleHeap` 2.6 x 2.2 x 0.9, 420; `wallStumpA` 4 x 0.9 x 1.5, 380; `wallStumpB` 3 x 0.9 x 0.9, 300; `pavingBroken` 4 x 4 x 0.25, 360; `gatePostStump` 1.1 x 1.1 x 2, 180 | 6: Marsh, Kunlun, Mirage, Soul Valley, Battlefield, Cloudpiercer | L2033, L2035, L2059, L1707, L2282, L2114 | `cutBlocks` are neat quarry blocks; `towerStump` (expansion) is one tower; `sunkWall` stands in water |
 | 8 | Broken pillars | `pillarBroken` 1.6 x 1.6 x 3.4, 420; `pillarDrums` 9 x 2.4 x 1.9, 760; `pillarBaseGiant` 5 x 5 x 1.7, 520 | 5: Kunlun, Mirage, Soul Valley, Battlefield, Fens | L2046, L2037, L2082 | `sandColumns`, `fenColumns` and `colonnade` are whole groups in their own stone |
 | 9 | Damp and sun-bleached town houses | `wtDampHouse` 8.4 x 9 x 6, 2400; `wtDampCottage` 9.4 x 5.8 x 5, 2200; `wtDampShop` 6 x 11 x 5, 2600; `wtBleachedHouse` 10 x 6 x 5, 2300; `wtBleachedCottage` 7 x 5 x 5, 1900 | 4: Azure, Marsh, Red Dust, Mirage | L1446, L1442, L5604, L5605, L1430 | The plaster is tinted by its colour's name, so no new picture is needed: a pale or grey tint, a stain of ragged edge from the ground up, worn patches. Not for Willowmere while question 18 is open |
@@ -148,5 +148,24 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 1. **One new set, `wayside`,** with its own sheet. The shared sheet is full: one new colour there would lay it out afresh, and every land would have to be built again. So the forge fire stands in front of the old board and no old model changes.
 2. A land that uses one piece loads that sheet (one more texture of the size the other sets have). Damp and bleached houses are a second set, `weathered`, as houses are heavier and only four lands need them.
 3. Names are checked against both kits: none is taken. The expansion adds its sets to the same place in `build.py`, so mine are two lines and come last.
-4. Litter, stumps and mushrooms are sown by the hundred. They are kept under 330 triangles, and `FoothillsWilds.cs` must take more than 32 kinds first.
+4. Litter, stumps and mushrooms are sown by the hundred. They are kept under 350 triangles. `FoothillsWilds.cs` has room for them (The code, 4).
 5. Order: C2b checked, then the character models, then `wayside` and `weathered` in Blender on lands-13-16's turn, then a sheet of pictures, then each land with its own rebuild.
+
+## The code of the first twenty
+
+In [kit-d2/](kit-d2/), nothing of it under `art/` yet:
+
+| File | What |
+| --- | --- |
+| `wayside.py` | 56 pieces: numbers 1 to 8 and 10 to 20 |
+| `weathered.py` | the five houses, number 9 |
+| `build-sets.patch` | what `build.py` needs: the two set names, one line that lets a set hold whole houses, two that tint the plaster. It applies to main today |
+| `try.sh`, `check.py` | builds all 61 with stand-ins for Blender, checks them, and with `look` draws them |
+
+1. **Checked on paper:** all 61 build at every distance, none has a point out of place, a box outside itself or a far model heavier than its near one, and none is more than a quarter over its aim (a house: over the standing house it is made from). `wayside` is 20,392 triangles near by in all, `weathered` 22,393. **Not checked:** Blender itself, the texture sheets, the look in the game.
+2. **The houses are heavier than I first wrote** (2,070 to 8,780 triangles, not 1,900 to 2,600). I had guessed too low: each weighs about what the standing house it is made from weighs, or less, and stands on the same plot.
+3. **For the lands:** signs hang from zero at the wall. The ditch lies in a trench 0.7 m deep and 2 m wide at the top, which the land must dig. The fires stand at the face of the old board, at its foot. `rootRingA` goes round a trunk of about 0.45 m radius, `rootRingB` 0.9 m. `trunkBridge` lies level with both banks and is walked on, 0.68 m wide. Paving, pools, roots, snowdrifts and litter stop nobody.
+4. **The limit of 32 sown plants is only an old remark.** It stands in `Assets/Editor/FoothillsWilds.cs`, line 23 ("At most 32"). What the game holds is 64: `Assets/Scripts/Game/Wilds.cs`, lines 143 and 144, and `Assets/Shaders/WildFar.shader`, line 26. So the remark becomes 64 and each new kind is one line in the list below it. The running code and the shader stay.
+   - **Memory:** none for these. 31 kinds and the 7 new ones (three litter, two stumps, two mushrooms) make 38, and the two sheets of far pictures already have room for 40. The 41st kind would double both sheets, worked out at about 21 MB more each, 43 MB in all, in every land built after that.
+   - **Time:** a kind costs something only near the player, one more drawing call for each of its materials. I have not measured it. Building a land bakes 24 more pictures for each kind.
+   - The list wants a kind's true height. The litter is 3 to 5 cm high.
