@@ -12,7 +12,7 @@ The room starts with the furniture you have on the website. Walk up to a piece t
 
 First comes the hall alone. The other 12 rooms, your trophies and your beasts at home would come later. In a mask, the page says you cannot come home, and the button then says that you may only look in and arrange it.
 
-`hall.jpg` shows it in Blender with the furniture every cultivator starts with. The light in the game will differ. It makes the game about 60 MB bigger, on 4.4 GB.
+`hall.jpg` shows it in Blender with the furniture every cultivator starts with. The picture's lamps throw no shadows, as Unity's underground lamps do not. The light in the game will still differ. The walls, boards and ceiling are the hall's own colours, clean; no other piece uses them. The boards have no shine of their own: everything on one colour sheet shines alike, so that would need a material of its own in Unity. It makes the game about 60 MB bigger, on 4.4 GB.
 
 ## The hall
 
@@ -25,7 +25,7 @@ First comes the hall alone. The other 12 rooms, your trophies and your beasts at
 | Later rooms | their doors can go in the porch. None is drawn |
 | Window | round, 2.3 m across, in the middle of the back wall. The default layout leaves that place free; a tall shelf put there would cover it |
 | Light | three lanterns in the hall, one lamp at the way out, daylight in the garden and at the porch's end |
-| Weight | 8,108 triangles, 7 solid boxes |
+| Weight | 16,268 triangles, 7 solid boxes; about 9,000 of them are the garden |
 
 **From the kit:** the rock and its cutting (`cave_parts.hew`), the way out with its red lanterns, posts, beams, plaster, boards, hanging lanterns, loose stones. **Not in the kit, so drawn in the script:** the round window, the small pine, the garden's stone lantern. No new Unity material that I know of.
 
