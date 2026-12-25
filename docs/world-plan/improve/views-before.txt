@@ -1,5 +1,5 @@
 # The same places in today's game and in the expansion's build: AscendantDao.exe -savecheck views -views <this file> -account <test folder> -out <folder>
-# All at ten in the morning, clear. Read off today's houses in main's built lands; none has been looked at yet.
+# All at ten in the morning, clear. Read off today's houses in main's built lands; the 'before' pictures from World-d1 are in main's unity/out/overhaul/e1/before and all seven show what they should (25 December).
 # Reed Landing, the one village with water-town houses: the road coming in from the lake road, the main street, the water side, the air.
 reed-road-in      stand -2592 -1376 0 268 8 6 hour=10 weather=clear
 reed-main-street  stand -2742 -1421 0 66 8 6 hour=10 weather=clear
