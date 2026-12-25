@@ -66,7 +66,7 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < plan.places.Length; i++)
                 {
                     seats++; var want = d.transform.TransformPoint(plan.places[i].at); if (plan.places[i].act == "sleep") want.y -= 0.5f;
-                    string name = plan.places[i].act + " " + i + " at " + plan.places[i].at.ToString("0.0"), fault = null;
+                    string name = plan.places[i].act + " " + i + " at " + plan.places[i].at.ToString("0.0"), fault = null; var tries = new List<string>(); // what stopped each of the four, for the last one alone may be stopped by something else
                     // Two ways to look for the way there (keeping clear of a stair's side, or not); the body has to walk it there and back.
                     // What that misses is looked for once more on a grid twice as fine: a gap a body just fits through can fall between the coarse one's steps.
                     for (int look2 = 0; look2 < 4; look2++)
@@ -74,12 +74,12 @@ namespace AscendantDao.EditorTools
                         if (look2 >= 2 && fine[look2 - 2] == null) { fineFrom[look2 - 2] = new Dictionary<Vector3Int, Vector3Int>(); fine[look2 - 2] = new Dictionary<Vector3Int, Vector3>(); Flood(d, look2 == 2, start, fineFrom[look2 - 2], fine[look2 - 2], 0.4f, Cell * 0.5f); }
                         var A = look2 == 0 ? at2 : look2 == 1 ? at : fine[look2 - 2]; var F = look2 == 0 ? from2 : look2 == 1 ? from : fineFrom[look2 - 2]; float near = float.MaxValue; var end = default(Vector3Int);
                         foreach (var kv in A) if (Mathf.Abs(kv.Value.y - want.y) < 0.6f) { float m = Away(kv.Value, want, plan.places[i].act == "sleep" ? d.transform.TransformVector(plan.places[i].facing) * 1.7f : Vector3.zero); if (m < near) { near = m; end = kv.Key; } } // a bed: anywhere along it
-                        if (near > (plan.places[i].act == "sleep" ? 1.6f : 1.25f)) { fault = near > 99f ? "its floor is never reached" : "nearest " + near.ToString("0.0") + " m"; continue; }
+                        if (near > (plan.places[i].act == "sleep" ? 1.6f : 1.25f)) { fault = near > 99f ? "its floor is never reached" : "nearest " + near.ToString("0.0") + " m"; tries.Add(fault); continue; }
                         var way = new List<Vector3>(); for (var c = end; ; c = F[c]) { way.Add(A[c]); if (F[c] == c) break; }
                         way.Reverse(); fault = Walk(d, way); way.Reverse(); if (fault == null) fault = Walk(d, way);
-                        if (fault == null) break;
+                        if (fault == null) break; tries.Add(fault);
                     }
-                    if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
+                    if (fault != null) { bad++; for (int k = 0; k < tries.Count; k++) faults.Add(name + ", look " + (k + 1) + " of 4: " + tries[k]); } else got++;
                 }
                 // And from the door a body gets away into the open, or the house is shut in by what stands round it.
                 float away = 0f; foreach (var p in at.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position));
