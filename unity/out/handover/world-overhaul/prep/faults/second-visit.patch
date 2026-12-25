@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
 new file mode 100644
-index 0000000..82fa137
+index 0000000..2ffaf7b
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Returns.cs
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,79 @@
 +// A place they have found before looks a little different when they come back to it: a few flat stones stand on one another
 +// beside it, as whoever passes a second time might have left them. Nothing is said, paid or saved: whether a hidden place or
 +// a secret is found is the engine's own word (Engine.Beside's `done`), asked once when they come within reach of it. What
@@ -19,7 +19,7 @@ index 0000000..82fa137
 +        const float Comes = 90f, Gone = 115f; const int Solid = FollowCamera.Solid & ~(1 << 2);
 +        public static Returns Here { get; private set; }
 +
-+        sealed class Visit { public Sites.Site site; public bool known; public int tries; public GameObject stones; }
++        sealed class Visit { public Sites.Site site; public bool known, told; public float asked; public int tries; public GameObject stones; }
 +        readonly Dictionary<string, Visit> near = new Dictionary<string, Visit>(); readonly List<string> off = new List<string>(); string land = ""; float next;
 +
 +        /// <summary>For the checks: the stones beside this place, or null.</summary>
@@ -51,12 +51,14 @@ index 0000000..82fa137
 +                if (!near.TryGetValue(s.id, out v))
 +                {
 +                    if (s.stand == Vector3.zero || Flat(s.stand, you) > Comes) continue;
-+                    var made = near[s.id] = new Visit { site = s }; k.Engine.Beside(s.kind, s.id, a => { if (a != null && Hunts.B(a, "done")) made.known = true; });
-+                    continue;
++                    Ask(near[s.id] = new Visit { site = s }, k); continue;
 +                }
++                if (!v.told && Time.unscaledTime > v.asked + 5f && Flat(s.stand, you) > 20f) Ask(v, k); // no answer yet; never once they are where they could be finding it now
 +                if (v.known && v.stones == null && v.tries < 40) { v.tries++; Lay(v); } // the ground may still be on its way
 +            }
 +        }
++
++        static void Ask(Visit v, SaveKeeper k) { v.asked = Time.unscaledTime; k.Engine.Beside(v.site.kind, v.site.id, a => { if (a == null) return; v.told = true; v.known = Hunts.B(a, "done"); }); }
 +
 +        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 +
@@ -68,6 +70,7 @@ index 0000000..82fa137
 +            {
 +                float turn = s.yaw + (left == ((i & 1) == 0) ? -1f : 1f) * (80f + 25f * (i / 2)); var p = s.stand + Quaternion.Euler(0f, turn, 0f) * Vector3.forward * 1.8f; RaycastHit hit; bool hot;
 +                if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 2.2f, Solid, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.93f || Waters.Over(hit.point, out hot) - hit.point.y > 0.02f) continue;
++                if (Wilds.Grown(hit.point, hit.point, 0.35f)) continue; // to the ray and the sphere a tree is not there yet, from so far off
 +                if (Physics.CheckSphere(hit.point + Vector3.up * 0.45f, 0.3f, Solid, QueryTriggerInteraction.Ignore)) continue;
 +                var go = v.stones = new GameObject("Stones " + s.id); go.transform.SetParent(transform, false); go.transform.SetPositionAndRotation(hit.point - Vector3.up * 0.02f, Quaternion.Euler(0f, own % 360, 0f));
 +                go.AddComponent<MeshFilter>().sharedMesh = HandMesh.Get("found stones", h =>

@@ -1116,3 +1116,8 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Check.** `-savecheck herdlife -testcultivator -land southernWilds`: one ground there has a kind for each of the three. The lines marked (young), (night) and (way) must FAIL with `-plainherd`. It now takes about ten minutes longer. Also `-savecheck hunts`, for the fights.
 **Pictures.** `herdlife-5-between`, `herdlife-6-asleep-at-noon`. Look for: the small one inside the grown one, or its half-size coat looking wrong.
 **Cost.** One more beast on some grounds. **Not measured**; compare with `-plainherd`. **Not run and not seen in the game.**
+
+### Mended after the review: `named-days` and `second-visit` (2026-12-25)
+- **Trees far off.** Both now ask the wilds' own lists. New `Wilds.Grown` in `Wilds.cs` (it comes with `named-days`): whether a trunk or a stone stands on a straight way, however far off the cultivator is. A morning or evening place, the way to it, and the stones beside a found place all keep clear of them.
+- **No answer.** `second-visit` asks the engine again every five seconds while none has come, but not within 20 m of the place, so that a find made on this very visit still gets no stones.
+- **Order.** After numbers 1 to 40: `named-days`, then `second-visit` (it needs `Wilds.Grown`), then `herd-young`: 0 errors after each with Unity's compiler (game only). Not run and not seen in the game.

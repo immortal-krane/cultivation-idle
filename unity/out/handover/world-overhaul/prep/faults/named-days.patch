@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
 new file mode 100644
-index 0000000..63c9f36
+index 0000000..38ce492
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
 @@ -0,0 +1,96 @@
@@ -61,7 +61,7 @@ index 0000000..63c9f36
 +                if (Physics.CheckCapsule(hit.point + Vector3.up * 0.6f, hit.point + Vector3.up * 1.5f, 0.42f, Solid, QueryTriggerInteraction.Ignore)) return false;
 +                at = hit.point;
 +            }
-+            if (Mathf.Abs(at.y - from.y) > 0.8f) return false;
++            if (Mathf.Abs(at.y - from.y) > 0.8f || Wilds.Grown(from, at, 0.45f)) return false;
 +            var sites = Sites.Here; if (sites != null) foreach (var s in sites.sites) if (s.kind != "landmark" && s.kind != "hidden" && s.kind != "land" && s.kind != "hunt" && (Flat(s.stand, at) < 2.4f || Flat(s.at, at) < 2.4f)) return false;
 +            foreach (var d in Doorway.All) if (d != null && Flat(d.DoorAt, at) < 3f) return false;
 +            foreach (var s in Stands) if (Flat(s.Value.at, at) < 1.6f) return false;
@@ -151,7 +151,7 @@ index 68d8cfc..2fbc642 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
-index 3ed675a..8c38910 100644
+index c3847de..a4a5593 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
 @@ -30,6 +30,27 @@ namespace AscendantDao.Game
@@ -182,7 +182,7 @@ index 3ed675a..8c38910 100644
          /// <summary>The picture, and whether leaves or a wall hide the player in it. What a page covers does not count.</summary>
          IEnumerator Shows(string what)
          {
-@@ -175,6 +196,7 @@ namespace AscendantDao.Game
+@@ -178,6 +199,7 @@ namespace AscendantDao.Game
                      Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
                      if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
                  }
@@ -190,3 +190,36 @@ index 3ed675a..8c38910 100644
              if (Route.Flag("-pages")) Say(elderPages > 0, "with a cultivator the sects will hear, elders open a page: " + elderPages); // else this run proves no more than the mortal's
              if (handTried || elderPages == 0) Say(handTried, "a slow hand on the mouse was tried while the view went round"); else said.Add("LOOK every elder in reach opened a page, so the slow hand on the mouse was not tried: the mortal's run does it");
              // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+index 1b1cda9..9551c12 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -171,6 +171,28 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
++        /// <summary>Whether a trunk or a stone of the wilds stands within `room` of a straight way over the ground. Asked of the lists themselves: to a ray they are there only within some metres of the cultivator (Trunks).</summary>
++        public static bool Grown(Vector3 a, Vector3 b, float room)
++        {
++            foreach (var l in Land.All) if (l != null && l.wilds != null && l.wilds.Stands(a, b, room)) return true;
++            return false;
++        }
++
++        bool Stands(Vector3 a, Vector3 b, float room)
++        {
++            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; var mid = (a + b) * 0.5f; var way = b - a; way.y = 0f; float along = way.sqrMagnitude, r = Mathf.Sqrt(along) * 0.5f + room + 6f; // 6: the widest stone
++            for (int k = Mathf.FloorToInt((mid.z - r - z0) / cell); k <= Mathf.FloorToInt((mid.z + r - z0) / cell); k++)
++            {
++                int s, last; if (!Row(k, mid.x, r, out s, out last)) continue;
++                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
++                {
++                    var it = items[i]; float wide = kinds[it.kind].trunk * it.height; if (wide <= 0f || Mathf.Abs(it.at.y - mid.y) > 6f) continue;
++                    var to = it.at - a; to.y = 0f; float t = along > 0f ? Mathf.Clamp01(Vector3.Dot(to, way) / along) : 0f; if ((to - way * t).magnitude < wide + room) return true;
++                }
++            }
++            return false;
++        }
++
+         /// <summary>The squares of one row that lie round a point, first and last.</summary>
+         bool Row(int b, float x, float r, out int from, out int to)
+         {
