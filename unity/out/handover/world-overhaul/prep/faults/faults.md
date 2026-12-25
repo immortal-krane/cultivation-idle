@@ -1123,3 +1123,14 @@ The very first mine after a start takes longer, as the code itself is made ready
 - **Order.** After numbers 1 to 40: `named-days`, then `second-visit` (it needs `Wilds.Grown`), then `herd-young`: 0 errors after each with Unity's compiler (game only). Not run and not seen in the game.
 - **Looked for more than once** (`named-days`). The places are looked for only once every tile within 8.6 m of their own place is in. What was not found is looked for again when they next come in, three times in all.
 - **Throwaway account only** for `-savecheck wonders -only return`: it finds secrets for good. The head of `WonderTour.cs` now says so.
+
+## Star showers and the autumn moon: `night-sky.patch` (drafted 2026-12-25, L3186)
+**What the player gets.** On about one night in nine, when it is clear, stars fall between about ten and three. At the Mid-Autumn Festival the moon is great all night: nearly twice as wide, pale gold, with its dim seas and a ring of light. Looks only: nothing is said, paid or saved.
+
+**How.** New `Heavens.cs` settles once a night what kind of night it is, and gives the sky two numbers (`_Shower`, `_GreatMoon`); `Sky.shader` draws both. Cloud and mist hide the falling stars as they hide the others. The festival is the engine's own (the real calendar, 15 September in 2027), so `src/steam/engine.ts` now tells it in `sky` as `feast`. **The engine's packed script has to be built anew with it**; with an old one there are falling stars but no great moon, and the check says so. Switch: `-noheavens`.
+
+**Base.** Numbers 1 to 40, then `named-days`, `second-visit` (its check stands on that one's). 0 errors with Unity's compiler (game only). `Sky.shader` passes `land-mends/shader-check.py`; Unity's console is still to be read after the import.
+**Check.** Vitest, one case, in a copy: `npx vitest run src/steam/engine.test.ts -t "the sky"`: 2 passed; the new one fails without the change. In the game `-savecheck wonders -only sky`; with `-noheavens` it must FAIL.
+**Pictures.** `wonder-sky-1-moon-as-ever`, `wonder-sky-2-great-moon`, `wonder-sky-3-falling-00` to `-11`: a falling star has to be seen in one of the twelve.
+**Cost.** On most nights and by day two comparisons a point of sky. Under falling stars **not measured**: the check writes a TIME line.
+**Not run and not seen in the game.**
