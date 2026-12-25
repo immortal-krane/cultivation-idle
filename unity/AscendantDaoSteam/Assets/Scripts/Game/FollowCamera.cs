@@ -258,8 +258,8 @@ namespace AscendantDao.Game
         {
             if (on == hidden) return;
             hidden = on;
-            target.GetComponentsInChildren(true, skins);
-            foreach (var r in skins) r.forceRenderingOff = on;
+            if (on) target.GetComponentsInChildren(true, skins); // shown again are those that were hidden: a mount they have left since is no longer under them
+            foreach (var r in skins) if (r != null) r.forceRenderingOff = on;
         }
     }
 }
