@@ -118,6 +118,7 @@ namespace AscendantDao.EditorTools
             foreach (var kv in towns) { var not = new System.Text.StringBuilder(); foreach (var o in kept[kv.Key]) not.Append(" " + o.Key + " " + o.Value); report.Add("  insides: " + kv.Key + ": " + kv.Value[0] + " of " + kv.Value[1] + " buildings can be gone into" + (not.Length > 0 ? "; scenery:" + not : "")); }
             int halls = 0, open = 0; foreach (var p in kitPicks) if (p.f.use != null && InSect(p.f.c)) { halls++; if (OpenOf(p) != null) open++; }
             report.Add("  insides: the sect: " + open + " of " + halls + " halls, dormitories and towers can be gone into");
+            Pieces(); DealHouses(); // HouseDeal.cs
             report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }
 
@@ -160,7 +161,7 @@ namespace AscendantDao.EditorTools
             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
             int room = RoomOf(of, p.f, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
             door.kind = tea || eat ? Doorway.Kind.Teahouse /* a keeper, and a guest to every seat */ : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
-            door.trade = p.f.cat ?? ""; door.title = v.name.Substring(0, v.name.Length - 4) + (great ? " (" + door.use + ")" : "") + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
+            door.trade = p.f.cat ?? ""; door.deal = DealOf(p); door.title = v.name.Substring(0, v.name.Length - 4) + (great ? " (" + door.use + ")" : "") + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
             door.door = new Vector3(-d.x, d.z, half);
             float w = tea ? 9.84f : v.w, depth = half * 2f, top = v.sockets.roofTop > 0f ? v.sockets.roofTop : 3.6f * v.storeys + d.z;
             door.within = new Bounds(new Vector3(0, d.z + top * 0.5f, 0), new Vector3(w - 0.2f, top, depth - 0.3f));

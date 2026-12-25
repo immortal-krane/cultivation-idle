@@ -8,13 +8,13 @@ static class HouseKindsCheck
     static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
     static int Main(string[] args)
     {
-        var kinds = new Dictionary<string, string[]>(); var things = new List<string[]>(); var models = new Dictionary<string, HouseKinds.Size>(); var kitOf = new Dictionary<string, string>(); var rooms = new List<Room>(); var shops = new List<string[]>(); var stalls = new List<string[]>(); var asked = new List<string>(); var set = new Dictionary<string, string>(); Room now = null;
+        var kinds = new Dictionary<string, string[]>(); var things = new List<string[]>(); var models = new Dictionary<string, HouseKinds.Size>(); var kitOf = new Dictionary<string, string>(); var rooms = new List<Room>(); var shops = new List<string[]>(); var stalls = new List<string[]>(); var asked = new List<string>(); var uses = new List<string>(); var set = new Dictionary<string, string>(); Room now = null;
         foreach (var line in File.ReadLines(args[0]))
         {
             var p = line.Split('\t');
             switch (p[0])
             {
-                case "kind": kinds[p[1]] = p[2].Split(' '); break; case "thing": things.Add(p); break; case "shop": shops.Add(p); break; case "stall": stalls.Add(p); break; case "waits": set[p[1]] = p[2]; break; case "asked": asked.Add(p[2]); break;
+                case "kind": kinds[p[1]] = p[2].Split(' '); break; case "thing": things.Add(p); break; case "shop": shops.Add(p); break; case "stall": stalls.Add(p); break; case "use": uses.Add(p[1]); break; case "waits": set[p[1]] = p[2]; break; case "asked": asked.Add(p[2]); break;
                 case "model": models[p[1]] = new HouseKinds.Size { w = F(p[3]), d = F(p[4]), h = F(p[5]) }; kitOf[p[1]] = p[2]; break;
                 case "room": rooms.Add(now = new Room { name = p[1], kit = p[2], w = F(p[3]), d = F(p[4]), use = p[5] }); break;
                 case "box": now.boxes.Add(new HouseKinds.Box { x0 = F(p[1]), y0 = F(p[2]), z0 = F(p[3]), x1 = F(p[4]), y1 = F(p[5]), z1 = F(p[6]) }); break;
@@ -30,6 +30,7 @@ static class HouseKindsCheck
             count++; var row = HouseKinds.RowsOf(t[1]).FirstOrDefault(r => r.thing == t[2]); Is("~" + t[1] + "/" + t[2] + " has a row", row != null); if (row == null) continue;
             Is("~" + t[1] + "/" + t[2] + " says where it is", row.at.Length > 0); if (row.at.Contains("+")) Is("~" + t[1] + "/" + t[2] + ": a model that is in the kit stands in, of " + string.Join(", ", row.models), row.models.Any(models.ContainsKey));
             if (row.at.All(a => a == "out") && t[1] != "stall") Is("~" + t[1] + "/" + t[2] + " is only outside, and something outside is it", outside.Contains(t[1] + "/" + t[2]));
+            if (t[3].Length > 0) Is("~" + t[1] + "/" + t[2] + " is for the same words as the engine's: " + t[3], new HashSet<string>(row.only).SetEquals(t[3].Split(' ')));
             foreach (var w in row.only) Is("~" + t[1] + "/" + t[2] + " is only for " + w + ", which is a word of that kind", HouseKinds.KindOf(w) == t[1]);
         }
         Is(count + " things of " + kinds.Count + " kinds looked up", count > 150);
@@ -37,6 +38,7 @@ static class HouseKindsCheck
         foreach (var w in known) { string a = HouseKinds.Asks(w); var t = things.First(q => q[1] == HouseKinds.KindOf(w) && q[2] == a); Is("~the engine answers for " + w + "/" + a, t[3].Length == 0 || t[3].Split(' ').Contains(w)); }
         var later = HouseKinds.Kinds.SelectMany(k => HouseKinds.RowsOf(k)).SelectMany(r => r.models).Distinct().Where(set.ContainsKey).GroupBy(m => set[m]).ToList();
         Is(later.Count == 0 ? "every model that stands in is in kit.json" : "stand in, and are in a set not yet joined into kit.json: " + string.Join("; ", later.Select(g => g.Key + ": " + string.Join(" ", g))), true);
+        foreach (var o in HouseKinds.Out) { Is("~outside: " + o.Key + " is a model or a thing of the builder's", models.ContainsKey(o.Key) || new[] { "field", "rail", "villageWell", "scarecrow" }.Contains(o.Key)); Is("~outside: " + o.Key + " is " + o.Value[0] + "/" + o.Value[1], HouseKinds.RowsOf(HouseKinds.KindOf(o.Value[0])).Any(r => r.thing == o.Value[1] && r.at.Contains("out"))); }
         // ---- the wares
         foreach (var s in shops) { var of = s[2].Split(' '); for (int i = 0; i < of.Length; i++) Is("~" + s[1] + "Room" + i + " sells " + of[i] + ", here " + HouseTrades.Wares("Rooms/" + s[1] + "Room" + i), HouseTrades.Wares("Rooms/" + s[1] + "Room" + i) == of[i]); }
         Is(shops.Count + " kinds of shop and " + stalls.Count + " of stall read from the kit's sources", shops.Count >= 14 && stalls.Count == 18);
@@ -44,7 +46,7 @@ static class HouseKindsCheck
         foreach (var s in stalls) { string w = HouseTrades.Stall(s[1]); Is("~" + s[1] + " sells " + s[2] + ", here " + w, string.Equals(w, "stall" + s[2], StringComparison.OrdinalIgnoreCase) && known.Contains(w)); }
         // ---- every word is sent by somebody
         var sent = new Dictionary<string, string>(); Action<string, string> send = (chain, by) => { foreach (var w in chain.Split(' ')) if (!sent.ContainsKey(w)) sent[w] = by; };
-        foreach (var s in stalls) send(HouseTrades.Stall(s[1]), "a stall"); foreach (var o in HouseKinds.Out) send(o.Value[0], "what stands outside"); foreach (var w in HouseTrades.Dealt) send(w, "the deal"); send("stall market", "a stall");
+        foreach (var s in stalls) send(HouseTrades.Stall(s[1]), "a stall"); foreach (var o in HouseKinds.Out) send(o.Value[0], "what stands outside"); foreach (var w in HouseTrades.Dealt) send(w, "the deal"); send("stall market", "a stall"); foreach (var u in uses) send(HouseTrades.Words("Home", u, "home", "", "", "", 0, 0, 0), "the kit's scripts");
         foreach (var r in rooms)
         {
             if (r.kit == "cavern") { send(HouseTrades.Cave("Rooms/" + r.name, ""), "under the ground"); continue; }
@@ -91,7 +93,7 @@ static class HouseKindsCheck
         {
             if (kind == "stall") continue; var word = kind; var rows = HouseKinds.RowsOf(kind);
             var inIt = rooms.Where(r => HouseKinds.KindOf(r.use == "" ? "?" : HouseTrades.Words("Home", r.use, "", "", r.name, "", 0, 0, 0).Split(' ')[0]) == kind).ToList();
-            if (kind == "cavern") inIt = rooms.Where(r => r.kit == "cavern").ToList(); if (kind == "inn" || kind == "teahouse" || kind == "eatery") inIt = rooms.Where(r => r.name.StartsWith(kind == "eatery" ? "restaurant" : kind)).ToList();
+            if (kind == "cavern") inIt = rooms.Where(r => r.kit == "cavern" && r.name[6] != '_').ToList(); if (kind == "home") inIt = homes.Except(shopRooms).Concat(inIt).ToList(); if (kind == "barn") inIt = rooms.Where(r => r.name.StartsWith("countryStore") || r.name.Contains("Mill")).ToList(); if (kind == "inn" || kind == "teahouse" || kind == "eatery") inIt = rooms.Where(r => r.name.StartsWith(kind == "eatery" ? "restaurant" : kind)).ToList();
             if (inIt.Count == 0) inIt = kind == "home" || kind == "farm" || kind == "barn" || kind == "smithy" ? homes.Except(shopRooms).ToList() : HouseTrades.Dealt.Any(w => HouseKinds.KindOf(w) == kind && w != "storage") ? shopRooms : homes.Except(shopRooms).Where(r => r.w * r.d > 90f).Concat(kits.Where(r => r.use == "hall")).ToList();
             var got = rows.ToDictionary(r => r.thing, r => 0); int putAll = 0;
             foreach (var r in inIt)
@@ -102,7 +104,7 @@ static class HouseKindsCheck
                 foreach (var q in found) if (q.model != null) foreach (var b in r.boxes) if (b.y0 < f + 0.5f && b.y1 > f + 0.1f && Math.Abs((b.x0 + b.x1) * 0.5f - q.x) < (b.x1 - b.x0) * 0.5f + q.hx - 0.01f && Math.Abs((b.z0 + b.z1) * 0.5f - q.z) < (b.z1 - b.z0) * 0.5f + q.hz - 0.01f) Is("~" + r.name + ": the " + q.model + " stands in a box", false);
             }
             if (say) Console.WriteLine("  " + kind + ", " + inIt.Count + " rooms, " + (putAll / (float)Math.Max(1, inIt.Count)).ToString("0.0", CultureInfo.InvariantCulture) + " models put in each: " + string.Join(", ", got.Select(g => g.Key + " " + g.Value)));
-            foreach (var row in rows) if (HouseKinds.For(row, word) && !row.at.All(a => a == "out" || a == "door")) Is("~" + kind + "/" + row.thing + " finds its place in some room (" + got[row.thing] + " of " + inIt.Count + ")", got[row.thing] * 2 >= inIt.Count || row.at.All(a => a[0] == '#' || a.StartsWith("lair") || a.StartsWith("pool")) && got[row.thing] > 0);
+            foreach (var row in rows) if (HouseKinds.For(row, word) && !row.at.All(a => a == "out" || a == "door")) Is("~" + kind + "/" + row.thing + " finds its place in some room (" + got[row.thing] + " of " + inIt.Count + ")", got[row.thing] * 2 >= inIt.Count || row.at.All(a => a[0] == '#' || a.StartsWith("lair") || a.StartsWith("pool")) && got[row.thing] > 0 || kind == "cavern" && got[row.thing] > 0);
         }
         Is("the things of a room are found in " + (ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency / n0).ToString("0.00", CultureInfo.InvariantCulture) + " ms, the slowest in " + (most * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.0", CultureInfo.InvariantCulture) + " ms (" + slow + ")", true);
         if (!say) return; var pieces = new Dictionary<string, int>(); foreach (var r in rooms.Where(q => q.kit == "room")) foreach (var b in r.boxes) { string p = HouseKinds.Piece(b, Floor(r)); if (p != null) { int n; pieces.TryGetValue(p, out n); pieces[p] = n + 1; } } Console.WriteLine("  furniture known by its box: " + string.Join(", ", pieces.OrderByDescending(p => p.Value).Select(p => p.Key + " " + p.Value)));

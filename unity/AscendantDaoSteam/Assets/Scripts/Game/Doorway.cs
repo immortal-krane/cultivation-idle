@@ -27,6 +27,8 @@ namespace AscendantDao.Game
         public string use = "";
         /// <summary>What the town keeps it as ("craft", "farm", "shop"...), for what its things are (RoomThings.cs).</summary>
         public string trade = "";
+        /// <summary>The trade the world builder dealt this house, best word first ("weapons mixed"), or "" (HouseTrades.cs). Who is in it and when it is open go by `use`, `trade` and `kind`, not by this.</summary>
+        public string deal = "";
         /// <summary>The hours it is open.</summary>
         public float from = 6.5f, until = 20.5f;
         /// <summary>In the building's own frame: the middle of the opening at the floor, and the inside of the walls.</summary>
@@ -85,7 +87,7 @@ namespace AscendantDao.Game
             who = null; number = 0;
             foreach (var d in All)
             {
-                if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue;
+                if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f || RoomThings.Counter(d)) continue;
                 string look = d.family.Keeper(you, within, out who); if (look != null) { number = 100000 + (d.seed & 0xffff); return look; }
             }
             return null;
@@ -227,7 +229,7 @@ namespace AscendantDao.Game
             var go = Instantiate(prefab, transform, false);
             go.name = "Room";
             plan = go.GetComponent<RoomPlan>(); plan.Solidify();
-            plan.Show(false, false);
+            plan.Show(false, false); var dress = go.AddComponent<RoomDress>(); dress.door = this; dress.plan = plan; // what its trade has besides
             if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside, still = joined, great = Great, root = Great ? transform.parent.parent : null }, plan, crowd);
         }
 

@@ -1022,6 +1022,7 @@ namespace AscendantDao.EditorTools
             ClosingTile(a, b);
             if (mmMats.Count > 0) PavingTile(a, b);
             DressTile(a, b);
+            StreetTile(a, b); // HouseDeal.cs
             GardenTile(a, b);
             VillageTile(a, b);
             QuayTile(a, b); WheelTile(a, b);

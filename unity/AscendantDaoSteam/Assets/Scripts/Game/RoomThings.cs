@@ -1,9 +1,11 @@
-// The things of an ordinary house, a town's shop or a mine: its counter, its stove, a bed, a shelf. What one of them says and does is the
-// engine's, by what the building is (src/steam/doorRoom.ts, kind "room"); this only knows which piece of furniture is before you. A room
-// has marks for its people already (RoomPlan: where one keeps the counter, sits, sleeps, stands at the stove), and each mark is taken for
-// what stands there. A room whose model names its things ("use") goes before that.
+// The things of an ordinary house, a town's shop, a market stall or a mine: its counter, its stove, a bed, a shelf. What one of them says and does
+// is the engine's, by what the building is (src/steam/doorRoom.ts, kind "room"); this only knows which house one is in and which piece of
+// furniture is before one. Both are in Core, so that they can be tried without Unity: HouseTrades.cs has the word for a house, HouseKinds.cs what
+// stands for each thing in it. A room whose model names its things ("use") goes before that.
 //
-// The engine answers for the kinds of building that have been let into the game, and with nothing for the rest: then nothing is shown.
+// The engine answers for the kinds of building that have been let into the game, and with nothing for the rest. It is asked for a house's words in
+// their order ("weapons", then "mixed"), and the first it knows is the house's; where it knows none, nothing is shown.
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,88 +13,99 @@ namespace AscendantDao.Game
 {
     static class RoomThings
     {
-        struct One { public string id; public Vector3 at; public float reach; }
+        // ------------------------------------------------------------------ which house it is
 
-        /// <summary>By the engine's kind of building: what a mark of each sort is taken for, in the order they come. The last of a row stands for all that are left; "-" after it: there is no more than one of each.</summary>
-        static readonly Dictionary<string, string[][]> Means = new Dictionary<string, string[][]>
+        static readonly Dictionary<Component, string> chains = new Dictionary<Component, string>();
+        /// <summary>The words for a house, best first. What stands in it is looked at once its room is in.</summary>
+        static string Words(Doorway d)
         {
-            { "home", new[] { Row("sit", "table", "loom"), Row("sleep", "bed"), Row("stand", "stove", "altar", "-") } },
-            { "farm", new[] { Row("sit", "table"), Row("stand", "stove", "-") } },
-            { "barn", new[] { Row("stand", "sacks", "wheel", "ladder", "-"), Row("sit", "sacks", "-") } },
-            { "herbs", new[] { Row("keep", "counter"), Row("stand", "drawers", "scales", "furnace", "-") } },
-            { "shop", new[] { Row("keep", "counter"), Row("stand", "shelf", "backroom", "-"), Row("sit", "shelf", "-") } },
-            { "workshop", new[] { Row("keep", "counter"), Row("stand", "anvil", "vat", "gluepot", "-"), Row("sit", "bench", "-") } },
-            { "inn", new[] { Row("keep", "counter"), Row("sit", "table"), Row("sleep", "bed"), Row("stand", "stove", "guestbook", "-") } },
-            { "teahouse", new[] { Row("keep", "counter"), Row("sit", "tea"), Row("stand", "stage", "-") } },
-            { "auction", new[] { Row("keep", "catalogue"), Row("stand", "rostrum", "boxes", "-"), Row("sit", "seat") } },
-            { "office", new[] { Row("keep", "board", "-"), Row("stand", "board", "map", "rack", "-"), Row("sit", "records", "map", "-") } },
-            { "hall", new[] { Row("sit", "desk", "bench", "exam", "shelf", "-"), Row("stand", "bench", "-") } },
-            { "shrine", new[] { Row("meditate", "cushion"), Row("sit", "desk", "-"), Row("stand", "bowl", "bell", "-") } },
-            { "library", new[] { Row("keep", "desk", "-"), Row("sit", "desk"), Row("stand", "shelf", "stairs", "-"), Row("meditate", "shelf", "-") } },
-            { "sect", new[] { Row("keep", "counter", "-"), Row("meditate", "mat"), Row("sleep", "bed"), Row("sit", "bench", "shelf", "-"), Row("stand", "board", "rack", "stove", "-") } },
-            { "cavern", new[] { Row("meditate", "mat"), Row("ore", "ore"), Row("stand", "ore", "-") } },
-        };
-        static string[] Row(params string[] all) { return all; }
-
-        /// <summary>What a building is for in the client's words, by which of the rows above it goes. The engine has the same list, longer (rooms/run.ts, CALLED).</summary>
-        static readonly Dictionary<string, string> Goes = new Dictionary<string, string>
-        {
-            { "", "home" }, { "house", "home" }, { "craft", "workshop" }, { "guard", "office" }, { "archive", "office" }, { "registry", "office" }, { "audience", "office" }, { "temple", "shrine" }, { "pagoda", "shrine" }, { "bellHall", "shrine" },
-            { "scriptures", "library" }, { "study", "library" }, { "court", "cavern" }, { "restaurant", "inn" }, { "herbHall", "herbs" },
-            { "mission", "sect" }, { "infirmary", "sect" }, { "refectory", "sect" }, { "talismans", "sect" }, { "armoury", "sect" }, { "meditation", "sect" }, { "lecture", "sect" }, { "treasury", "sect" }, { "pills", "sect" }, { "pillHall", "sect" }, { "beastHall", "sect" }, { "starHall", "sect" }, { "quarters", "sect" }, { "council", "sect" }, { "throne", "sect" }, { "dorm", "sect" },
-        };
-
-        static readonly Dictionary<Component, One[]> known = new Dictionary<Component, One[]>();
-
-        /// <summary>The word the engine is given for a house.</summary>
-        static string Use(Doorway d)
-        {
-            if (d.kind == Doorway.Kind.Inn) return "inn"; string title = d.title ?? "";
-            if (d.kind == Doorway.Kind.Teahouse) return title.StartsWith("restaurant", System.StringComparison.Ordinal) ? "restaurant" : "teahouse";
-            if (d.use == "hall" && d.trade != "cultivation") return "elsewhere"; // a bell temple, a gate house: nobody keeps the unions' rolls there
-            if (d.use.Length > 0 && d.use != "shop" && d.use != "house") return d.use; if (d.trade == "craft") return "workshop"; if (d.kind == Doorway.Kind.Shop || d.use == "shop") return "shop";
-            if (title.Contains("Barn") || title.Contains("Shed") || title.Contains("Mill") || title.StartsWith("countryStore", System.StringComparison.Ordinal)) return "barn";
-            return d.trade == "farm" || title.StartsWith("farm", System.StringComparison.Ordinal) ? "farm" : "house";
+            string all; if (chains.TryGetValue(d, out all)) return all; int looms = 0, books = 0, beds = 0;
+            if (d.Plan != null) { foreach (var q in d.Plan.places) if (q.act == "sleep") beds++; if (d.use.Length == 0 || d.use == "house") { float floor = Floor(d.Plan); foreach (var b in Boxes(d.Plan)) { string w = HouseKinds.Piece(b, floor); if (w == "loom") looms++; else if (w == "books") books++; } } }
+            all = HouseTrades.Words(d.kind.ToString(), d.use, d.trade, d.title, d.room, d.deal, looms, books, beds); if (d.Plan != null) { if (chains.Count > 300) chains.Clear(); chains[d] = all; } return all;
         }
 
-        /// <summary>What of a room is before them: the id for the engine and where it is, or false.</summary>
+        /// <summary>What the engine said of a word: whether it knows such a house. Not there: not asked yet, or no answer yet.</summary>
+        static readonly Dictionary<string, bool> knows = new Dictionary<string, bool>();
+        static readonly Dictionary<string, float> asked = new Dictionary<string, float>();
+
+        /// <summary>The first of the words the engine knows, or null: `sure` when it knows none of them, not when it has yet to answer.</summary>
+        static string First(SaveKeeper keeper, string words, Vector3 stands, int seed, out bool sure)
+        {
+            sure = false;
+            foreach (var w in words.Split(' '))
+            {
+                string thing = HouseKinds.KindOf(w) == null ? null : HouseKinds.Asks(w); if (thing == null) continue; bool yes; if (knows.TryGetValue(w, out yes)) { if (yes) return w; continue; }
+                float when; if (asked.TryGetValue(w, out when) && Time.unscaledTime < when) return null; asked[w] = Time.unscaledTime + 5f; string id = Id(keeper, stands, w, thing, seed), of = w; if (id == null || keeper.Engine == null) return null;
+                keeper.Engine.Beside("room", id, v => { if (v == null) return; var line = v["line"]; knows[of] = line != null && line.AsString().Length > 0; }); return null;
+            }
+            sure = true; return null;
+        }
+        internal static string Word(SaveKeeper keeper, Doorway d, out bool sure) { sure = true; return Elsewhere(d) ? null : First(keeper, Words(d), d.transform.position, d.seed, out sure); }
+        /// <summary>The academy's own rooms have their things and their people from School.cs. Its kitchen and its pupils' room have more besides.</summary>
+        static bool Elsewhere(Doorway d) { return School.Keeps(d.use) && d.use != "schoolKitchen" && d.use != "pupils"; }
+
+        /// <summary>The counter of this house has a page of its own in the engine, with the market behind it: then its keeper is not asked for the town's (Doorway.Keeper).</summary>
+        internal static bool Counter(Doorway d)
+        {
+            if (d.use == "auction" || d.Plan == null || Elsewhere(d)) return false; List<HouseKinds.Found> all; if (!known.TryGetValue(d, out all)) return false; foreach (var f in all) if (f.reach > 2f) return true; return false; // what is found at the keeper's own mark (HouseKinds.Find)
+        }
+        /// <summary>The same for a stall they stand before. Folk.cs asks it before it takes the stallholder (docs/world-plan/improve/HOUSES.md).</summary>
+        internal static bool Stall(SaveKeeper keeper, Vector3 you) { StreetThings.One o; bool sure; return StreetThings.Near(you, out o) && o.words.StartsWith("stall", StringComparison.Ordinal) && Land.Now != null && Land.Now.spots.Length > 0 && First(keeper, o.words, o.at, o.seed, out sure) != null; }
+
+        // ------------------------------------------------------------------ what stands in it
+
+        static readonly Dictionary<Component, List<HouseKinds.Found>> known = new Dictionary<Component, List<HouseKinds.Found>>();
+
+        /// <summary>Every thing of a room in its place, in the room's own frame. Found once for each house.</summary>
+        internal static List<HouseKinds.Found> Things(Component house, RoomPlan plan, string word, Bounds within)
+        {
+            List<HouseKinds.Found> all; if (known.TryGetValue(house, out all)) return all; if (known.Count > 200) known.Clear();
+            var marks = new HouseKinds.Mark[plan.places.Length];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                var q = plan.places[i]; int n = q.way != null ? q.way.Length : 0; var way = new float[n * 2]; for (int k = 0; k < n; k++) { way[k * 2] = q.way[k].x; way[k * 2 + 1] = q.way[k].z; }
+                marks[i] = new HouseKinds.Mark { act = q.act, look = q.look, x = q.at.x, y = q.at.y, z = q.at.z, way = way };
+            }
+            Vector3 lo = within.min, hi = within.max; return known[house] = HouseKinds.Find(word, Boxes(plan), marks, Floor(plan), lo.x, lo.z, hi.x, hi.z, RoomDress.SizeOf);
+        }
+        /// <summary>What of a room stops one, in the room's own frame, mirrored or not.</summary>
+        static HouseKinds.Box[] Boxes(RoomPlan plan)
+        {
+            if (plan.solid == null) return new HouseKinds.Box[0]; var from = plan.solid.GetComponents<BoxCollider>(); var o = new HouseKinds.Box[from.Length]; Vector3 by = plan.solid.transform.localScale, off = plan.solid.transform.localPosition;
+            for (int i = 0; i < o.Length; i++) { var c = Vector3.Scale(from[i].center, by) + off; var s = from[i].size * 0.5f; o[i] = new HouseKinds.Box { x0 = c.x - s.x, y0 = c.y - s.y, z0 = c.z - s.z, x1 = c.x + s.x, y1 = c.y + s.y, z1 = c.z + s.z }; }
+            return o;
+        }
+        static float Floor(RoomPlan plan) { float y = float.MaxValue; foreach (var q in plan.places) if (q.act != "use") y = Mathf.Min(y, q.act == "sleep" ? q.at.y - 0.5f : q.at.y); return y == float.MaxValue ? 0f : y; }
+
+        // ------------------------------------------------------------------ what is before them
+
+        /// <summary>What of a room or a street is before them: the id for the engine and where it is, or false.</summary>
         internal static bool Beside(SaveKeeper keeper, Vector3 you, out string id, out Vector3 at, out float yaw)
         {
-            id = null; at = Vector3.zero; yaw = 0f; var land = Land.Now; if (land == null || land.spots.Length == 0) return false; /* only where something new is switched on */ var u = Underground.Now;
-            if (u != null) return u.Plan != null && u.place.Length == 0 && In(keeper, u, u.Plan, "cavern", u.seed, u.Mouth, you, ref id, ref at, ref yaw);
+            id = null; at = Vector3.zero; yaw = 0f; var land = Land.Now; if (land == null || land.spots.Length == 0) return false; /* only where something new is switched on */ var u = Underground.Now; bool sure;
+            if (u != null)
+            {
+                if (u.Plan == null || u.place.Length > 0) return false; string cave = First(keeper, HouseTrades.Cave(u.room, u.title), u.Mouth, u.seed, out sure); if (cave == null) return false;
+                return In(keeper, u, u.Plan, cave, new Bounds(Vector3.zero, new Vector3(200f, 60f, 200f)), u.seed, u.Mouth, you, ref id, ref at, ref yaw);
+            }
             foreach (var d in Doorway.All)
             {
-                if (d == null || School.Keeps(d.use)) continue;
-                if (d.Occupied && d.Plan != null) return In(keeper, d, d.Plan, Use(d), d.seed, d.transform.position, you, ref id, ref at, ref yaw);
+                if (d == null || Elsewhere(d)) continue;
+                if (d.Occupied && d.Plan != null) { string word = Word(keeper, d, out sure); return word != null && In(keeper, d, d.Plan, word, d.within, d.seed, d.transform.position, you, ref id, ref at, ref yaw); }
                 // A home is knocked at from outside: right before its leaves.
                 if (d.Great || d.kind != Doorway.Kind.Home || d.use.Length > 0) continue; var to = d.DoorAt - you; if (Mathf.Abs(to.y) > 1.2f) continue; to.y = 0f; if (to.sqrMagnitude > 1.7f * 1.7f) continue;
-                at = d.DoorAt; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; id = Id(keeper, d.transform.position, Use(d), "door", d.seed); return id != null;
+                string home = Word(keeper, d, out sure); if (home == null || !Has(home, "door")) return false; at = d.DoorAt; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; id = Id(keeper, d.transform.position, home, "door", d.seed); return id != null;
             }
-            return false;
+            StreetThings.One one; if (!StreetThings.Near(you, out one)) return false; string outside = First(keeper, one.words, one.at, one.seed, out sure); if (outside == null) return false;
+            at = one.at; var there = at - you; yaw = Mathf.Atan2(there.x, there.z) * Mathf.Rad2Deg; id = Id(keeper, one.at, outside, one.thing, one.seed); return id != null;
         }
+        static bool Has(string word, string thing) { foreach (var r in HouseKinds.RowsOf(HouseKinds.KindOf(word))) if (r.thing == thing) return true; return false; }
 
-        static bool In(SaveKeeper keeper, Component house, RoomPlan plan, string use, int seed, Vector3 stands, Vector3 you, ref string id, ref Vector3 at, ref float yaw)
+        static bool In(SaveKeeper keeper, Component house, RoomPlan plan, string word, Bounds within, int seed, Vector3 stands, Vector3 you, ref string id, ref Vector3 at, ref float yaw)
         {
-            One[] all; if (!known.TryGetValue(house, out all)) { if (known.Count > 200) known.Clear(); known[house] = all = Of(plan, use); }
-            int near = -1; float best = 1f; var p = plan.transform.InverseTransformPoint(you);
-            for (int i = 0; i < all.Length; i++) { var w = plan.transform.TransformPoint(all[i].at) - you; if (Mathf.Abs(w.y) > 1.5f) continue; w.y = 0f; float d = w.magnitude / all[i].reach; if (d < best) { best = d; near = i; } }
-            if (near < 0) return false; at = plan.transform.TransformPoint(all[near].at); var to = at - you; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; id = Id(keeper, stands, use, all[near].id, seed); return id != null;
-        }
-
-        static One[] Of(RoomPlan plan, string use)
-        {
-            var list = new List<One>(); foreach (var q in plan.places) if (q.act == "use" && !string.IsNullOrEmpty(q.look)) list.Add(new One { id = q.look, at = q.at, reach = 1.7f });
-            string goes; if (!Goes.TryGetValue(use, out goes)) goes = use; string[][] rows; if (list.Count > 0 || !Means.TryGetValue(goes, out rows)) return list.ToArray();
-            foreach (var row in rows)
-            {
-                int k = 1; bool once = row[row.Length - 1] == "-"; int last = row.Length - (once ? 2 : 1);
-                foreach (var q in plan.places)
-                {
-                    if (q.act != row[0]) continue; if (k > last) { if (once) break; k = last; }
-                    list.Add(new One { id = row[k++], at = q.at, reach = q.act == "keep" ? 2.4f : 1.7f }); // the counter's mark is behind it, and one stands before it
-                }
-            }
-            return list.ToArray();
+            var all = Things(house, plan, word, within); int near = -1; float best = 1f; var p = plan.transform.InverseTransformPoint(you);
+            for (int i = 0; i < all.Count; i++) { var f = all[i]; if (Mathf.Abs(f.y - p.y) > 1.5f) continue; float x = Mathf.Max(0f, Mathf.Abs(f.x - p.x) - f.hx), z = Mathf.Max(0f, Mathf.Abs(f.z - p.z) - f.hz), d = Mathf.Sqrt(x * x + z * z) / f.reach; if (d < best) { best = d; near = i; } }
+            if (near < 0) return false; at = plan.transform.TransformPoint(new Vector3(all[near].x, all[near].y, all[near].z)); var to = at - you; yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg; id = Id(keeper, stands, word, all[near].thing, seed); return id != null;
         }
 
         /// <summary>"land/town/use/thing@hour#seed", or null where no town is.</summary>
@@ -104,7 +117,9 @@ namespace AscendantDao.Game
         /// <summary>One sits down at it: of all it lets one do, nothing else is answered with words alone (doorRoom.ts, "sit").</summary>
         internal static bool Seat(string id)
         {
-            int a = id.LastIndexOf('/') + 1, b = id.IndexOf('@'); string thing = b > a ? id.Substring(a, b - a) : ""; return thing == "table" || thing == "tea" || thing == "seat" || thing == "cushion" || thing == "mat" || thing == "desk";
+            var p = id.Split('/'); if (p.Length < 4) return false; int b = p[3].IndexOf('@'); string thing = b > 0 ? p[3].Substring(0, b) : p[3]; if (thing == "tea" || thing == "seat" || thing == "cushion" || thing == "mat") return true; string kind = HouseKinds.KindOf(p[2]);
+            if (thing == "table" || thing == "desk") return Array.IndexOf(new[] { "inn", "home", "farm", "eatery", "shrine", "library", "hall" }, kind) >= 0; // at an appraiser's table and a guild's desk one stands
+            return (thing == "bench" || thing == "benches") && Array.IndexOf(new[] { "arena", "pavilion", "garden", "bathhouse", "ferryOffice" }, kind) >= 0; // anywhere else a bench is for work
         }
 
         static string townOf; static Vector3 townAt; static string townIn = "";

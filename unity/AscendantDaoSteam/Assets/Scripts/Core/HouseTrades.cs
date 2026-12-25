@@ -80,7 +80,7 @@ namespace AscendantDao.Game
                 int size = h.lives == "craft" ? nCrafts : nShops; Trade best = null; float most = 0f;
                 foreach (var t in trades[h.wares])
                 {
-                    int n; had.TryGetValue(t.word, out n); if (n >= t.most && t != trades[h.wares][0] || n == 0 && size <= t.least) continue; float m = Much(t, land, town) / (n + 1);
+                    int n; had.TryGetValue(t.word, out n); if (n >= t.most * (1 + size / 25) /* a city has two of what a town has one of */ && t != trades[h.wares][0] || n == 0 && size <= t.least) continue; float m = Much(t, land, town) / (n + 1);
                     List<House> same; if (at.TryGetValue(t.word, out same)) foreach (var o in same) { float e = o.east - h.east, d = o.north - h.north; if (e * e + d * d < 45f * 45f) m *= 0.45f; } // two of a trade side by side: only where there is nothing else
                     if (m > most) { most = m; best = t; }
                 }

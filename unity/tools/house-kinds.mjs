@@ -14,11 +14,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url)), at = (p) => join(root, p), text = (p) => readFileSync(at(p), 'utf8');
 const { runnerImport } = await import(pathToFileURL(at('node_modules/vite/dist/node/index.js')));
 const load = async (p) => (await runnerImport(at(p), { root, configFile: false, logLevel: 'error' })).module;
-const { ROOM_KINDS } = await load('src/steam/rooms/uses.ts'), { CALLED, ROOM_BY_ID } = await load('src/steam/rooms/run.ts');
+const { ROOM_KINDS } = await load('src/steam/rooms/uses.ts'), { CALLED, ROOM_BY_ID, roomAt } = await load('src/steam/rooms/run.ts');
 const lines = [], put = (...p) => lines.push(p.join('\t')), wrong = [];
 
 for (const k of ROOM_KINDS) { put('kind', k.id, CALLED[k.id].join(' ')); for (const t of k.things) put('thing', k.id, t.id, (t.uses ?? []).join(' ')); }
 for (const id of Object.keys(CALLED)) if (!ROOM_KINDS.some((k) => k.id === id)) wrong.push(`CALLED has the kind ${id}, which nobody has written`);
+
+// With every kind let in, as after the owner's yes: the ids the client makes are read, whichever word it sends.
+const inGame = ROOM_BY_ID.size; for (const k of ROOM_KINDS) ROOM_BY_ID.set(k.id, k);
+for (const k of ROOM_KINDS) for (const word of [k.id, ...CALLED[k.id]]) for (const t of k.things) if ((!t.uses || t.uses.includes(word)) && !roomAt(`${t.lands?.[0] ?? 'azureFoothills'}/riverside/${word}/${t.id}@14.5#3071`)) wrong.push(`the engine does not read ${word}/${t.id}`);
 
 // ---- The kit
 // A set that is made and not yet joined into kit.json (art/blender/steamkit/build.py) counts too, and is named: the world builder reads kit.json alone.
@@ -32,6 +36,8 @@ for (const v of kit) {
   for (const s of v.sockets.spots ?? []) put('spot', s.act, s.look ?? '', -s.x, s.z, -s.y, ...(s.way ?? []).map((n) => -n));
   for (const t of v.sockets.things ?? []) { const p = t.stand ?? t.at; if (p?.length > 2) put('spot', 'use', t.id, -p[0], p[2], -p[1]); }
 }
+// Rooms the kit's scripts make for one use and kit.json has not got yet (the academy's kitchen and its pupils' room).
+for (const m of text('art/blender/steamkit/watertown.py').matchAll(/'household': '(schoolKitchen|pupils)'/g)) put('use', m[1]);
 // What lies on a shop's shelves and on a stall, from the scripts that make them.
 for (const m of (text('art/blender/steamkit/rooms.py') + text('art/blender/steamkit/watertown.py')).matchAll(/^\s+\('(\w+)', 'shop'.*?(\[\{'trade'.*\])/gm)) put('shop', m[1], [...m[2].matchAll(/'trade': '(\w+)'/g)].map((x) => x[1]).join(' '));
 for (const m of text('art/blender/landhomes/homes.py').matchAll(/^\s+'(Shop\w+)': \('shop'.*\[(.*?)\]\),/gm)) put('shop', `hmFrost${m[1]}`, m[2].replace(/[', ]+/g, ' ').trim());
@@ -62,5 +68,5 @@ try {
   execFileSync(run, ['exec', join(out, 'check.dll'), join(out, 'kinds.txt'), ...process.argv.slice(2)], { stdio: 'inherit' });
 } catch { end = 1; } finally { rmSync(out, { recursive: true, force: true }); }
 for (const w of wrong) console.log(`WRONG ${w}`);
-console.log(`In the game now: ${ROOM_BY_ID.size} of ${ROOM_KINDS.length} kinds. New houses asked about: ${asked.proposed.length}, approved: ${asked.approved.length}.`);
+console.log(`In the game now: ${inGame} of ${ROOM_KINDS.length} kinds. New houses asked about: ${asked.proposed.length}, approved: ${asked.approved.length}.`);
 process.exit(end || (wrong.length ? 1 : 0));

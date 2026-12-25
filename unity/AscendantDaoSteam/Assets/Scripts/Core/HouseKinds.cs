@@ -64,10 +64,10 @@ namespace AscendantDao.Game
             { "shrine", Rows("bowl | #altar + stand meditate | oldCoinBowl", "bell | + stand sit | gateBell", "cushion | meditate* + sit floor | seatCushion", "desk | #desk sit #table + | robeMenderBench", "figure | + stand floor | seatedFigure contractShrine", "sutras | #chest #books + | sutraChest noviceShelf", "kitchen | #stove + #vat | goodsStove") },
             { "library", Rows("shelf | #books* #cabinet* stand* + | noviceShelf", "desk | #desk* keep sit* #table", "stairs | stand + meditate floor | ropedStair stickRack") },
             { "sect", Rows("board | #notices + stand | noticeBoard", "counter | keep #counter #desk #display stand sit", "bench | #bench #table sit #desk stand floor", "stove | #stove #cauldron + stand | goodsStove", "bed | sleep* floor", "mat | meditate* + floor sit | seatCushion", "rack | #swords #rack + stand | woodenArmsRack", "shelf | #books* #cabinet + sit | noviceShelf") },
-            { "home", Rows("door | door", "table | #table* #desk sit* + | teaTable", "stove | #stove stand + | goodsStove", "altar | #altar + | contractShrine", "loom | #loom + | weaveFrame | weaver", "garden | out", "bed | sleep* #bed*", "chest | #chest*") },
+            { "home", Rows("door | door", "table | #table* #desk sit*", "stove | #stove stand", "altar | #altar", "loom | #loom + | weaveFrame | weaver", "garden | out", "bed | sleep* #bed*", "chest | #chest*") },
             { "farm", Rows("door | door", "gate | out", "well | out", "trough | out", "scarecrow | out", "plot | out", "field | out", "table | #table* #desk sit*", "chest | #chest*") },
             { "barn", Rows("sacks | #stores* stand + sit | goodsBaskets", "wheel | + stand | stoneQuern | barn mill granary", "ladder | + stand | atticLadder", "tools | #rack + sit | toolWall stickRack") },
-            { "cavern", Rows("ore | ore* stand", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate", "lair | lair stand") },
+            { "cavern", Rows("ore | ore* stand", "lair | lair stand | | cavern cave den", "mat | meditate stand sit", "spring | pool meditate stand", "marks | stand* meditate | | cavern cave spring hermit tomb ruin") },
 
             { "academy", Rows("floor | floor", "line | floor stand sit", "shelf | #books #chest + | noviceShelf", "notice | #notices + stand | noticeBoard") },
             { "chamber", Rows("mat | meditate* + floor | seatCushion", "lever | + stand | qiLever lampStele", "desk | keep #desk sit #table + | robeMenderBench") },
@@ -112,7 +112,7 @@ namespace AscendantDao.Game
             { "villageWell", new[] { "yard", "well" } }, { "waterTrough", new[] { "yard", "trough" } }, { "scarecrow", new[] { "field", "scarecrow" } }, { "scarecrowBig", new[] { "field", "scarecrow" } }, { "vegBed", new[] { "house", "garden" } }, { "plantingBed", new[] { "field", "plot" } },
             { "field", new[] { "field", "field" } }, { "rail", new[] { "farmer", "gate" } }, { "trialRing", new[] { "ring", "ring" } }, { "stoneRing", new[] { "ring", "ring" } }, { "duelStand", new[] { "ring", "benches" } }, { "hotSpring", new[] { "hotSpring", "pools" } },
             { "boatBuild1", new[] { "boatyard", "hull" } }, { "boatBuild2", new[] { "boatyard", "hull" } }, { "boatBuild3", new[] { "boatyard", "hull" } }, { "boatBuild4", new[] { "boatyard", "hull" } }, { "boatBuild5", new[] { "boatyard", "hull" } },
-            { "glasshouse", new[] { "glasshouse", "beds" } }, { "beastPen", new[] { "stables", "box" } },
+           
         };
 
         static HouseKinds() { foreach (var line in Called) { int c = line.IndexOf(':'); string kind = line.Substring(0, c); kinds[kind] = kind; foreach (var w in line.Substring(c + 1).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) kinds[w] = kind; } }
