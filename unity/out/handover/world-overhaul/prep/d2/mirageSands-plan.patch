@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
-index a13fe51c..e238bc13 100644
+index a13fe51c..37232d8c 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
 @@ -1,10 +1,182 @@
@@ -168,10 +168,10 @@ index a13fe51c..e238bc13 100644
 +      {"what":"bridleInSand","at":[5297.8,-2527.9],"face":40}
 +    ] },
 +    { "set": "pillared walks in the caravan yards", "why": "L2130: one each side of the arch, inside; they close the ring of galleries", "things": [
-+      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","off":[-5.95,10.95],"turn":180},
-+      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","off":[5.95,10.95],"turn":180},
-+      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","off":[-5.95,10.95],"turn":180},
-+      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","off":[5.95,10.95],"turn":180}
++      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","within":120,"off":[-5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[6200.1,-3451.4],"on":"caravanserai","within":120,"off":[5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","within":120,"off":[-5.95,10.95],"turn":180},
++      {"what":"yardWalk","at":[7956,-2974.8],"on":"caravanserai","within":120,"off":[5.95,10.95],"turn":180}
 +    ] }
 +  ],
 +  "views": [

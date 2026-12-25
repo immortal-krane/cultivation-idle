@@ -6,7 +6,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 All built and now in the patch.
 
-**One key must be in first.** The four pillared walks stand on the spot of a piece that is there already, and [land-stands.patch](land-stands.patch) refuses that without the key `"on"`. Their lines say `"on": "<that piece>"`: take the nearest piece of that name within 6 m, with its place, height, turn, stretch and mirror, level no ground and look for no room. Second-look-1-5 is adding it (25 December). **Do not build this land before `land-stands.patch` has it**: without it these pieces are told under "NO ROOM FOR", or stand alone where a house has moved.
+**One key they lean on.** The four pillared walks stand on the spot of a piece that is there already, and [land-stands.patch](land-stands.patch) refuses that without the key `"on"`. Their lines say `"on": "<that piece>"`: take the nearest piece of that name (within 6 m, or as far as `"within"` says), with its place, height, turn, stretch and mirror, level no ground and look for no room. The key is in (25 December; compiled, not run in Unity). After the build read the line "set down by the plan, on buildings that stand": it names each piece that found none.
 
 **Must be in Unity's kit before the build:** `cavernNoonTomb` (built, not synced); from main `streetShade`, `cartBroken`, `cartOverturned`, `cartHalfSunk`, `wallStumpA`, `wallStumpB`, `gatePostStump`, `pavingBroken`, `pillarBroken`, `wtBleachedHouse`, `wtBleachedCottage`, `waterDome`, `mudTower`, `ridgeSandA`, `ridgeSandB`, `saltPan`, `saltShed`, `yardWalk`, `bridleInSand`; from the expansion `walnutBell`, `cartWheelRoll`, `saltHeaps`, `brineTubPan`. For the expansion itself: `cavern_sandReadersTower`, as its build order says.
 

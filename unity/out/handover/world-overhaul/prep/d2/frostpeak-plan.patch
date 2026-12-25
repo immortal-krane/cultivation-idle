@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
-index 7f04b156..e5b79dfb 100644
+index 7f04b156..ed56408e 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
 @@ -1,5 +1,167 @@
@@ -147,7 +147,7 @@ index 7f04b156..e5b79dfb 100644
 +      {"what":"frostDressA","at":[4744.1,2824.8],"on":"hmFrostHouseA"}
 +    ] },
 +    { "set": "the ice about Whitefang's den", "why": "L2007: on the den's own spot; its mouth and the way in stay open", "things": [
-+      {"what":"iceDenFront","at":[3035.9,2697.7],"on":"iceDen"}
++      {"what":"iceDenFront","at":[3035.9,2697.7],"on":"iceDen","within":330}
 +    ] },
 +    { "set": "the foot of the bell's knoll", "why": "L1953: three lengths of great blocks end to end, half way up the steep bank over the town", "things": [
 +      {"what":"terraceFoot","at":[4136.8,2915.9],"face":196,"paved":1},
