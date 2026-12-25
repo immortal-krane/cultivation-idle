@@ -28,7 +28,7 @@ Partly: the words of **L1651** are for the owner and the pack.
 
 - **Built, only on main:** `ditchLength`, `fieldSluice`, `cartBroken`, the three `litter` pieces, `stumpOld`, `stumpFresh`, `mushroomsFloor`.
 - **Only in the expansion:** `lakeBoat`, `barrowOar`, `scarecrowBig`.
-- **Not built, so not in the patch:** the skirt of wall under the lake pagoda's roofs (L5436, worth waiting for: it is a visible fault, and the Thousand Isles need it too), the root hollow at Grandmother Willow (L1642), the cellar under the canal mill (L1638).
+- **Being built by structures since 25 December, not in the patch yet** (each still needs its line there once it is built): the skirt of wall under the lake pagoda's roofs (L5436, worth waiting for: it is a visible fault, and the Thousand Isles need it too), the root hollow at Grandmother Willow (L1642), the cellar under the canal mill (L1638).
 
 ## Who gives way
 

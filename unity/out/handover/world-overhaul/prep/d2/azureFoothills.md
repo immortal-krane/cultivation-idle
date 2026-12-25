@@ -30,7 +30,7 @@ Partly: **L1530**'s keepers from 18 to 23 are pack code. **L1515**'s two guards 
 
 - **Built, only on main:** `smithyFront`, `trunkShort`, `trunkLong`, `mushroomsLog`, `mushroomsFloor`, `stumpOld`, `stumpFresh`, the three `litter` pieces, `rootRingA`, `cartBroken`.
 - **Only in the expansion:** `lakeBoat`, `washHooks`, `bentRod`, `courierBag`, `walkingSticks`, `bootPair`.
-- **Not built, so not in the patch:** the passage behind the lower fall (L1551), two roof colours a ward (L1491), glowing coals for the sect's forge (L3224), the hermit's bed hollow and wall marks (L1546). Each needs its kit piece before the build, or it misses this one. L1551 and L1491 are the two worth waiting for.
+- **Being built by structures since 25 December, not in the patch yet** (each still needs its line there once it is built): the passage behind the lower fall (L1551), two roof colours a ward (L1491), glowing coals for the sect's forge (L3224), the hermit's bed hollow and wall marks (L1546). Each needs its kit piece before the build, or it misses this one. L1551 and L1491 are the two worth waiting for.
 
 ## Who gives way
 

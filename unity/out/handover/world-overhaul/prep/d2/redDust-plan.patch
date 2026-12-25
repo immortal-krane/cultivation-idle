@@ -1,0 +1,162 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+index 9fc4b9f..e4a7919 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+@@ -1,6 +1,145 @@
+ {
+   "land": "redDust",
+   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
++  "stands": [
++    { "set": "the six gates, each with its trade", "why": "L1780", "things": [
++      {"what":"tradePostGrain","at":[2077.6,-1018.1],"face":50},
++      {"what":"goodsCartSacks","at":[2088.2,-1013.7],"face":224},
++      {"what":"sheaves","at":[2084,-1009.4],"face":230},
++      {"what":"tradePostOre","at":[2321.2,-872.5],"face":304},
++      {"what":"oreCart","at":[2325.5,-866.1],"face":307},
++      {"what":"oreHeap","at":[2308,-872.6],"face":116},
++      {"what":"tradePostCloth","at":[2556.4,-1014],"face":173},
++      {"what":"goodsRackWarm","at":[2561.7,-1011.6],"face":168},
++      {"what":"goodsRackCool","at":[2555.4,-1024.8],"face":355},
++      {"what":"tradePostSalt","at":[2562.2,-1295.3],"face":215},
++      {"what":"goodsCartSacks","at":[2551.3,-1289.3],"face":212},
++      {"what":"saltHeaps","at":[2568.3,-1299.4],"face":208},
++      {"what":"tradePostBrick","at":[2323.4,-1435.1],"face":253},
++      {"what":"brickStack","at":[2322.6,-1430.6],"face":250},
++      {"what":"goodsCartPots","at":[2313.2,-1430],"face":70},
++      {"what":"tradePostCinnabar","at":[2090.9,-1295.2],"face":121},
++      {"what":"oreCartRed","at":[2085.5,-1303.9],"face":118},
++      {"what":"oreHeapRed","at":[2095.8,-1303.2],"face":300}
++    ] },
++    { "set": "money changers", "why": "L1788", "things": [
++      {"what":"moneyFront","at":[2133.2,-1035.5],"face":210},
++      {"what":"moneyFront","at":[2472.1,-1055.5],"face":150}
++    ] },
++    { "set": "the night bazaar", "why": "L1796; they keep the latest hours", "things": [
++      {"what":"stallM","at":[2207.4,-1095.1],"face":30,"late":true},
++      {"what":"stallN","at":[2221.3,-1086.9],"face":210,"late":true},
++      {"what":"stallH","at":[2228.2,-1107.1],"face":30,"late":true},
++      {"what":"stallB","at":[2197.1,-1072.8],"face":210,"late":true},
++      {"what":"stallJ","at":[2190.1,-1085.1],"face":30,"late":true},
++      {"what":"stallM","at":[2236.7,-1112.2],"face":30,"late":true},
++      {"what":"stallA","at":[2245.6,-1100.9],"face":210,"late":true}
++    ] },
++    { "set": "auction porch", "why": "L1801", "things": [
++      {"what":"noticeBoard","at":[2370,-1079],"face":55},
++      {"what":"goodsCartSacks","at":[2375,-1080],"face":60},
++      {"what":"goodsCrates","at":[2369,-1084],"face":120},
++      {"what":"goodsCartPots","at":[2373,-1075],"face":90}
++    ] },
++    { "set": "warehouses by the west gates", "why": "L1785", "things": [
++      {"what":"goodsCrates","at":[2115,-1050],"face":45},
++      {"what":"goodsCartSacks","at":[2123,-1062],"face":45},
++      {"what":"petitionTable","at":[2111,-1062],"face":45},
++      {"what":"goodsCartPots","at":[2115,-1259],"face":135},
++      {"what":"goodsCrates","at":[2113,-1249],"face":45},
++      {"what":"goodsBarrels","at":[2113,-1239],"face":45}
++    ] },
++    { "set": "cloths over the lanes", "why": "L1770, L2129's cloths", "things": [
++      {"what":"streetShade","at":[2195,-1163.2],"face":90,"paved":true},
++      {"what":"streetShade","at":[2372,-1032],"face":20,"paved":true},
++      {"what":"streetShade","at":[2256,-1038],"face":340,"paved":true}
++    ] },
++    { "set": "the stronghold at the gutted tower", "why": "L1826; open to the north-west, where the path comes in", "things": [
++      {"what":"palisade","at":[3502.9,-1975],"face":0},
++      {"what":"palisade","at":[3508.7,-1976],"face":20},
++      {"what":"palisade","at":[3513.8,-1979],"face":40},
++      {"what":"palisade","at":[3517.6,-1983.5],"face":60},
++      {"what":"palisade","at":[3519.6,-1989],"face":80},
++      {"what":"palisade","at":[3519.6,-1995],"face":100},
++      {"what":"palisade","at":[3517.6,-2000.5],"face":120},
++      {"what":"palisade","at":[3508.7,-2008],"face":160},
++      {"what":"palisade","at":[3502.9,-2009],"face":180},
++      {"what":"palisade","at":[3497.1,-2008],"face":200},
++      {"what":"palisade","at":[3486.2,-1989],"face":280},
++      {"what":"campFire","at":[3509,-2004],"face":150},
++      {"what":"campTentB","at":[3515,-1994],"face":280},
++      {"what":"campTentB","at":[3498,-2004.6],"face":20},
++      {"what":"goodsCartSacks","at":[3513.4,-1984.4],"face":60},
++      {"what":"cartBroken","at":[3506,-1979.5],"face":0},
++      {"what":"bannerRed","at":[3504.4,-1973.6],"face":0}
++    ] },
++    { "set": "cinnabar, on the Blackwind road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"cartBroken","at":[1636.7,-1497.5],"face":176},
++      {"what":"oreHeapRed","at":[1639.5,-1496],"face":156},
++      {"what":"oreCartRed","at":[1862.1,-1441.9],"face":63},
++      {"what":"stoneBench","at":[1859.3,-1442.5],"face":343},
++      {"what":"woodPile","at":[1267.4,-1745.9],"face":134},
++      {"what":"chopBlock","at":[1270,-1744.5],"face":134},
++      {"what":"campTentB","at":[575.1,-2276.8],"face":158}
++    ] },
++    { "set": "salt, on the Ember road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"goodsCartSacks","at":[2826.6,-1212.1],"face":228},
++      {"what":"waterTrough","at":[2829.3,-1211.7],"face":148},
++      {"what":"saltHeaps","at":[2914.2,-1163.8],"face":324},
++      {"what":"tradePostSalt","at":[3716.6,-1019.4],"face":350},
++      {"what":"goodsCartSacks","at":[3714.3,-1020.5],"face":65},
++      {"what":"roadShrine","at":[4749.9,-916.7],"face":155},
++      {"what":"stoneBench","at":[4752.7,-915.7],"face":155}
++    ] },
++    { "set": "ore, on the Frostpeak road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"oreCart","at":[2496.6,-315.5],"face":149},
++      {"what":"oreHeap","at":[2495.1,-313.1],"face":69},
++      {"what":"cartOverturned","at":[2388,-622.3],"face":70},
++      {"what":"oreHeap","at":[2386.7,-619.4],"face":70},
++      {"what":"woodPile","at":[2728.1,191.1],"face":134},
++      {"what":"chopBlock","at":[2730.7,192.5],"face":134},
++      {"what":"stoneBench","at":[2779.6,274.1],"face":124},
++      {"what":"trees/roundLeaf","at":[2777.7,275.8],"face":124,"height":7},
++      {"what":"trunkShort","at":[2985.6,591.8],"face":188},
++      {"what":"stoneBench","at":[2987.7,593.5],"face":118},
++      {"what":"campTentB","at":[3038.6,660.4],"face":318},
++      {"what":"chopBlock","at":[3036.2,658.2],"face":298}
++    ] },
++    { "set": "cloth, on the Kunlun road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"goodsRackWarm","at":[3570.7,-561.7],"face":349},
++      {"what":"stoneBench","at":[3567.7,-561.4],"face":349},
++      {"what":"goodsCartSacks","at":[3394,-652.8],"face":9},
++      {"what":"goodsRackCool","at":[3149.9,-839.7],"face":138},
++      {"what":"goodsBaskets","at":[3152.3,-838.2],"face":138},
++      {"what":"clothLengths","at":[2942,-877.1],"face":168},
++      {"what":"roadShrine","at":[4068.6,-186.7],"face":330},
++      {"what":"stoneBench","at":[4065.9,-188.1],"face":330}
++    ] },
++    { "set": "grain, on the Foothills road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"goodsCartSacks","at":[1411.9,-414.1],"face":320},
++      {"what":"sheaves","at":[1412.6,-416.7],"face":245},
++      {"what":"hayStack","at":[1722,-793.9],"face":203},
++      {"what":"sheaves","at":[1724.4,-795.5],"face":203}
++    ] },
++    { "set": "brick, on the Battlefield road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"brickStack","at":[2364.8,-2200.7],"face":87},
++      {"what":"brickStack","at":[2364.3,-2197.9],"face":112}
++    ] },
++    { "set": "the old salt road", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
++      {"what":"cartHalfSunk","at":[3046.5,-1559.9],"face":213},
++      {"what":"gatePostStump","at":[3122.1,-1594.6],"face":175},
++      {"what":"secretBones","at":[3124.5,-1595],"face":175},
++      {"what":"cartBroken","at":[3205.8,-1648],"face":208}
++    ] },
++    { "set": "stones under the Kunlun bridge", "why": "L5375", "things": [
++      {"what":"rubbleHeap","at":[3819.6,-361.5],"face":0,"paved":true},
++      {"what":"rubbleHeap","at":[3821.8,-365.8],"face":70,"paved":true},
++      {"what":"rubbleHeap","at":[3786.9,-377.7],"face":140,"paved":true},
++      {"what":"rubbleHeap","at":[3789.1,-382.1],"face":210,"paved":true}
++    ] }
++  ],
++  "pieces": {"oreHeap":"oreHeapRed","oreCart":"oreCartRed"},
++  "lotus": 0,
+   "about": "Red Dust Crossroads (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a red-walled city built like a wheel, six avenues to six gates and six roads out of them to six other countries. Red tables of rock and broken arches to the north-east and the south, dunes blown up against the river in the south-east, green low country to the north and by the Foothills.",
+   "edgeKeep": 96,
+   "afoot": 1,
+@@ -149,9 +288,10 @@
+   ],
+   "border": {"thick": 1.3, "reach": 170, "fade": 100, "trees": 0.4, "stones": 0.4, "floor": ["bushWild", "rock1", "rock2"]},
+   "woods": {
++    "city": ["blossom","plumBlossom","wisteriaBloom"],
+     "thin": 0.1,
+     "blossom": 0,
+-    "swap": [["greenPine", "redTwisted"], ["greenPineTall", "huangshanPine"], ["tallPine", "deadTree"], ["greenPineDark", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "twisted"], ["banyan", "roundLeaf"]],
++    "swap": [["greenPine", "redTwisted"], ["greenPineTall", "huangshanPine"], ["tallPine", "deadTree"], ["greenPineDark", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "twisted"], ["banyan", "roundLeaf"], ["wisteriaBloom", "twisted"]],
+     "bamboo": 2,
+     "mix": [
+       {"kind": "redTwisted", "share": 5, "height": [5, 9]},
