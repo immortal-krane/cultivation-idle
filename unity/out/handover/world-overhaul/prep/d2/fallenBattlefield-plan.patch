@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json b/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
-index f75b2dfe..d25f9837 100644
+index f75b2dfe..4e39d1b4 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/fallenBattlefield.json
-@@ -1,5 +1,123 @@
+@@ -1,5 +1,130 @@
  {
    "land": "fallenBattlefield",
 +  "spots": ["all"],
@@ -120,13 +120,20 @@ index f75b2dfe..d25f9837 100644
 +      {"what":"trunkLong","at":[1111.9,-5806.6],"face":240},
 +      {"what":"trunkLong","at":[452.2,-3351.2],"face":338},
 +      {"what":"cartOverturned","at":[1149.8,-4540.3],"face":281}
++    ] },
++    { "set": "the General's tents", "why": "behind his line, blue as his banners", "things": [
++      {"what":"campTentBlue","at":[3578,-3262],"face":270},
++      {"what":"campTentBlue","at":[3590,-3276],"face":270},
++      {"what":"campTentBlue","at":[3582.4,-3291.7],"face":270},
++      {"what":"campTentBlue","at":[3592,-3306],"face":270},
++      {"what":"campFire","at":[3570,-3278],"face":0}
 +    ] }
 +  ],
 +  "floor": 0.25,
    "town": {"name": "Banner's Rest", "at": [2490, -3850], "reach": 70, "arrive": [2440, -3880], "facing": 60},
    "about": "Fallen Battlefield (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a god came down here, and the war stopped. He lies in the hollow he made, his hand by a round court where people still burn incense; the walls both sides built stand in a ring about him, chained and hung with red. Scarlet scrub over brown earth, green only where the marsh and the jungle touch it, sand in the east.",
    "edgeKeep": 96,
-@@ -35,7 +153,15 @@
+@@ -35,7 +160,15 @@
        {"at": [2060, -3130], "half": [65, 60], "grass": "854c3b", "earth": "70483a", "blades": 0.4, "thin": 0.45, "why": "the Sword Grave: nothing stands before the swords"},
        {"at": [1120, -3880], "half": [55, 55], "grass": "854c3b", "earth": "745040", "blades": 0.45, "thin": 0.4, "why": "the Last Banner on a clear hill"},
        {"at": [3720, -3180], "half": [55, 55], "grass": "74493c", "earth": "60493f", "blades": 0.35, "thin": 0.4, "why": "the general's hill, kept bare"},
@@ -143,7 +150,7 @@ index f75b2dfe..d25f9837 100644
      ]
    },
    "hills": {"jag": 4, "ridge": 6, "from": 50, "full": 130, "scale": 150},
-@@ -53,7 +179,119 @@
+@@ -53,7 +186,119 @@
      {"at": [1120, -3880], "radius": 16, "level": 62, "ease": 70, "why": "the hill the last banner stands on"},
      {"at": [3720, -3180], "radius": 14, "level": 66, "ease": 85, "why": "the general's hill"},
      {"at": [2060, -3130], "radius": 26, "level": 47, "ease": 40, "why": "where the swords were gathered"},
@@ -264,3 +271,28 @@ index f75b2dfe..d25f9837 100644
    ],
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
    "rivers": {"keepOut": 0.5},
+@@ -194,11 +439,11 @@
+     {"id": "war70", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [2317, -3812], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war71", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [2347, -3810], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war72", "name": "the mourners' pavilion", "model": "campPavilion", "size": [19, 13, 10], "near": [3560, -3640], "to": 60, "rise": 2.2, "on": "level", "clear": 2, "path": 260},
+-    {"id": "war73", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [3584, -3630], "to": 22, "rise": 1.3, "on": "level"},
++    {"id": "war73", "name": "a picker's tent", "model": "campTentBlue", "size": [6.4, 6.4, 4.5], "near": [3584, -3630], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war74", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [3558, -3614], "to": 22, "rise": 1.3, "on": "level"},
+-    {"id": "war75", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [3535, -3634], "to": 22, "rise": 1.3, "on": "level"},
++    {"id": "war75", "name": "a picker's tent", "model": "campTentBlue", "size": [6.4, 6.4, 4.5], "near": [3535, -3634], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war76", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [3547, -3662], "to": 22, "rise": 1.3, "on": "level"},
+-    {"id": "war77", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [3577, -3660], "to": 22, "rise": 1.3, "on": "level"},
++    {"id": "war77", "name": "a picker's tent", "model": "campTentBlue", "size": [6.4, 6.4, 4.5], "near": [3577, -3660], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war78", "name": "the mourners' pavilion", "model": "campPavilion", "size": [19, 13, 10], "near": [860, -5020], "to": 60, "rise": 2.2, "on": "level", "clear": 2, "path": 260},
+     {"id": "war79", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [884, -5010], "to": 22, "rise": 1.3, "on": "level"},
+     {"id": "war80", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [858, -4994], "to": 22, "rise": 1.3, "on": "level"},
+@@ -216,7 +461,8 @@
+     {"id": "haltMirage", "name": "the last halt before the trees", "model": "waysideShrine", "size": [5, 5, 4], "near": [4518, -3981], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [3.8, 3.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+     {"id": "haltFens", "name": "the halt on the Fens road", "model": "waysideShrine", "size": [5, 5, 4], "near": [330, -4751], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneLantern", "at": [-3.6, 3.4]}, {"what": "stoneLantern", "at": [3.6, 3.4]}, {"what": "waystone", "at": [5.8, 3.2]}, {"what": "goodsJars", "at": [-5.2, 1.2]}, {"what": "goodsJars", "at": [-5.8, -0.4]}, {"what": "stoneBench", "at": [6.6, -1], "turn": 90}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+     {"id": "haltSouthWay", "name": "the halt under the battlefield", "model": "waysideShrine", "size": [5, 5, 4], "near": [585, -5498], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "waystone", "at": [4, 3.4]}, {"what": "spearLine", "at": [-10.5, -3], "turn": 70}, {"what": "goodsCrates", "at": [6.4, -1.6]}, {"what": "goodsBarrels", "at": [6.8, -3.4]}, {"what": "campFire", "at": [5.2, 0.8]}, {"what": "hideRack", "at": [-5, -6]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+-    {"id": "haltFensShore", "name": "the halt on the shore path", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [1099, -6452], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "waystone", "at": [3.2, 1.4]}, {"what": "spearLine", "at": [-10.5, -3], "turn": 70}, {"what": "goodsCrates", "at": [6.4, -1.6]}, {"what": "goodsBarrels", "at": [6.8, -3.4]}, {"what": "campFire", "at": [3.4, -3.8]}, {"what": "hideRack", "at": [-5, -6]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]}
++    {"id": "haltFensShore", "name": "the halt on the shore path", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [1099, -6452], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "waystone", "at": [3.2, 1.4]}, {"what": "spearLine", "at": [-10.5, -3], "turn": 70}, {"what": "goodsCrates", "at": [6.4, -1.6]}, {"what": "goodsBarrels", "at": [6.8, -3.4]}, {"what": "campFire", "at": [3.4, -3.8]}, {"what": "hideRack", "at": [-5, -6]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
++    {"id":"godKnee","name":"the Fallen God's raised knee","model":"godKnee","size":[82,36,50],"near":[1832.1,-3880.5],"to":0,"rise":0,"on":"level","exact":true,"facing":215}
+   ],
+   "hunts": {"revenantLines": [2240, -3400], "generalsMound": [620, -3880]},
+   "banks": [

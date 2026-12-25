@@ -1,0 +1,159 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandMarsh.cs b/unity/AscendantDaoSteam/Assets/Editor/LandMarsh.cs
+index 487aa0eb..501e45ea 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandMarsh.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandMarsh.cs
+@@ -197,6 +197,7 @@ namespace AscendantDao.EditorTools
+                 var v = kitVars.Find(o => o.name == model); if (v == null) { report.Add("    no model for " + model); return; }
+                 if (root == null) root = new GameObject("On the water"); var go = KitStreet.Place(root.transform, v, kitMat, at, 0f, false);
+                 go.transform.rotation = turn; go.transform.localScale = new Vector3(wide, 1, stretch);
++                if (model == "lightIsland" || model == "riseSlab") { Freed(go); go.AddComponent<AscendantDao.Game.LightIsle>(); } // up on some nights only (LightIsle.cs)
+             };
+             foreach (var p in boards) if (InTile(new Vector2(p.at.x, p.at.z), a, b)) set(p.model, p.at, Quaternion.LookRotation(p.way), p.wide, p.stretch);
+             foreach (var w in WetThings()) if (InTile(w.at, a, b)) set(w.what, new Vector3(w.at.x, w.y, w.at.y), Quaternion.Euler(0, w.yaw, 0) * Quaternion.Euler(0, 0, w.lean), 1f, 1f); // LandStands.cs
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs
+new file mode 100644
+index 00000000..bff6c8c1
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LightIsle.cs
+@@ -0,0 +1,141 @@
++// The island under the lights (Ghostlight Fens). The Bridge of Lanterns is broken, and after dark its lights go on over the water without
++// it. On about one night in three, from nine until four, pale slabs rise under them, one after the other: from the end of the causeway
++// through the gap in the bridge to the mud bank behind it, and on to a bare rock with a worn floor. Before light they go down again.
++//
++// Nobody is left behind. While somebody stands on a slab or on the rock, or their beast waits there, or they are on foot on the bank
++// behind the bridge, which no other way leads to, everything stays up, by day too; it goes when they are back or have flown off. Who is
++// set down there from a save finds it up. Nothing rises under anybody. Looks only: nothing is found, paid or saved.
++//
++// Each piece is set down by the land's plan at the height it has when it is up ("stands" with "wet"), and the region builder puts this on it.
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    [DefaultExecutionOrder(-60)] // before the rig and the walker take their steps
++    public sealed class LightIsle : MonoBehaviour
++    {
++        const string Rock = "lightIsland"; const int OneIn = 3;
++        const float From = 21f, Until = 4f, Slow = 4f, PerMetre = 0.09f, West = 30f, Bank = 240f; // Slow: seconds one piece takes; PerMetre: how much later the next one begins
++
++        /// <summary>For the checks: 1 as if it were such a night, -1 as if it were not, 0 as the night has it.</summary>
++        internal static int wish;
++        /// <summary>For the checks: whether it is up or on its way up, and how many pieces there are, can be stood on, and can be seen.</summary>
++        public static bool Up { get; private set; }
++        public static int Pieces { get { return all.Count; } }
++        public static int Firm { get { int n = 0; foreach (var p in all) if (p.firm) n++; return n; } }
++        public static int Seen { get { int n = 0; foreach (var p in all) if (p.seen) n++; return n; } }
++        /// <summary>The way to it, from the causeway to the rock, each at the height one stands at.</summary>
++        public static List<Vector3> Way() { var way = new List<Vector3>(); foreach (var p in all) if (p.top) way.Add(p.rest + Vector3.up * (p.rock ? 0.9f : 0.05f)); return way; }
++
++        static readonly List<LightIsle> all = new List<LightIsle>(); // the farthest from the rock first
++        static Rig rig; static float look, ask, turned; static int frame = -1; static bool settled, comes;
++
++        Vector3 rest; float up, late, soon; bool begun, rock, top, firm, seen; Vector2 half;
++        readonly List<Collider> solid = new List<Collider>(); readonly List<Renderer> drawn = new List<Renderer>();
++
++        void OnEnable()
++        {
++            if (!begun) Begin();
++            all.Add(this); Order(); Find();
++            // Somebody is being set down here from a save: it is up before they look for a footing.
++            if (!Up && rig != null && rig.Holding && rig.walker != null && (Over(rig.walker.transform.position) || Behind(rig.walker.transform.position))) { Up = true; turned = -1000f; }
++            up = Up && Time.time - turned > late + Slow ? 1f : 0f; Put(); Harden(up >= 1f);
++        }
++
++        void OnDisable() { all.Remove(this); Order(); if (all.Count == 0) Up = false; }
++
++        void Begin()
++        {
++            begun = true; rest = transform.position; rock = name == Rock; half = rock ? new Vector2(6.6f, 5.4f) : new Vector2(1.05f, 0.65f);
++            GetComponentsInChildren(true, drawn); GetComponentsInChildren(true, solid);
++            // What one walks on. The slabs lie a stride apart and nobody steps over water, so each one's floor reaches the next one's; and the
++            // rock's lowest step is higher than a foot is lifted (0.33 m, 0.3 m), so there is one between.
++            if (rock) { Floor(8.8f, 4.5f, 0.28f, 0.6f); Floor(6.3f, 6.8f, 0.28f, 0.6f); } else Floor(2.04f, 1.1f, 0.05f, 0.35f);
++        }
++
++        void Floor(float wide, float deep, float high, float thick) { var b = gameObject.AddComponent<BoxCollider>(); b.size = new Vector3(wide, thick, deep); b.center = new Vector3(0f, high - thick * 0.5f, 0f); solid.Add(b); }
++
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++
++        /// <summary>From the causeway outwards; coming up the nearest is first, going down the rock is.</summary>
++        static void Order()
++        {
++            LightIsle isle = null; foreach (var p in all) if (p.rock) isle = p; if (all.Count == 0) return;
++            var to = isle != null ? isle.rest : all[0].rest; float far = 0f; foreach (var p in all) far = Mathf.Max(far, p.soon = Flat(p.rest, to));
++            foreach (var p in all) { p.late = (far - p.soon) * PerMetre; p.soon *= PerMetre; }
++            all.Sort((a, b) => a.late.CompareTo(b.late));
++            // Where slabs lie on one another, as steps, one stands on the highest.
++            foreach (var p in all) { p.top = true; foreach (var q in all) if (q != p && !p.rock && !q.rock && Flat(p.rest, q.rest) < 0.5f && q.rest.y > p.rest.y) p.top = false; }
++        }
++
++        static void Find() { if (rig == null && Time.unscaledTime >= look) { look = Time.unscaledTime + 1f; rig = FindAnyObjectByType<Rig>(); } }
++
++        /// <summary>Within the piece as it lies when it is up, or a short step from it.</summary>
++        bool Over(Vector3 p)
++        {
++            var d = Quaternion.Inverse(transform.rotation) * (p - rest); return Mathf.Abs(d.x) < half.x + 0.4f && Mathf.Abs(d.z) < half.y + 0.4f && d.y > -3.5f && d.y < 2.5f;
++        }
++
++        /// <summary>On the bank behind the bridge or beyond it: only the slabs lead back from there, or the sword.</summary>
++        static bool Behind(Vector3 p)
++        {
++            if (all.Count < 2 || !all[all.Count - 1].rock) return false; var first = all[0].rest; var isle = all[all.Count - 1].rest;
++            return (p.x - first.x) * Mathf.Sign(isle.x - first.x) > West && Flat(p, isle) < Bank;
++        }
++
++        /// <summary>Somebody would be left if it went now.</summary>
++        static bool Kept()
++        {
++            if (rig == null) return false;
++            var w = rig.walker; var beast = rig.mount != null && !rig.mount.Ridden ? rig.mount.transform : null;
++            if (w != null && !w.Flying && Underground.Now == null && Behind(w.transform.position)) return true;
++            foreach (var p in all) if (p.firm && (w != null && p.Over(w.transform.position) || beast != null && p.Over(beast.position))) return true;
++            return false;
++        }
++
++        /// <summary>Somebody, or their beast, is where this piece comes up, lower than its floor.</summary>
++        bool Under()
++        {
++            if (rig == null) return false; float floor = rest.y - 0.05f; var w = rig.walker; var beast = rig.mount != null ? rig.mount.transform : null;
++            return w != null && w.transform.position.y < floor && Over(w.transform.position) || beast != null && beast.position.y < floor && Over(beast.position);
++        }
++
++        static void Whole()
++        {
++            if (frame == Time.frameCount) return; frame = Time.frameCount; Find();
++            float h = DayClock.Now != null ? DayClock.Now.hour : 12f; bool dark = DayClock.Within(h, 19f, 5f);
++            if (!dark) settled = comes = false; else if (!settled && Time.unscaledTime >= ask) { ask = Time.unscaledTime + 1f; Settle(); }
++            bool want = (wish > 0 || wish == 0 && comes) && DayClock.Within(h, From, Until) || (Up || Firm > 0) && Kept();
++            if (want != Up) { Up = want; turned = Time.time; }
++        }
++
++        /// <summary>Which kind of night it is, once and until morning, by the engine's own day (as the falling stars: Heavens.cs).</summary>
++        static void Settle()
++        {
++            var sky = Weather.Here; var k = Folk.Here != null ? Folk.Here.keeper : null; if (sky == null || k == null || !k.Living || k.Engine == null) return;
++            var told = k.Engine.SkyOver(sky.region); if (told == null || told["day"] == null) return;
++            settled = true; uint n = ((uint)(int)told["day"].Number + 7u) * 2246822519u; comes = (n >> 16) % OneIn == 0;
++        }
++
++        void Update()
++        {
++            Whole(); float since = Time.time - turned;
++            if (Up)
++            {
++                if (up >= 1f && firm || since < late || Under()) return;
++                up = Mathf.MoveTowards(up, 1f, Time.deltaTime / Slow); Put(); if (up >= 1f) Harden(true);
++            }
++            else if (up > 0f && since >= soon) { if (firm) Harden(false); up = Mathf.MoveTowards(up, 0f, Time.deltaTime / Slow); Put(); }
++        }
++
++        /// <summary>Down, its highest point is more than a metre under the water, or in the mud.</summary>
++        void Put()
++        {
++            transform.position = rest + Vector3.down * ((rock ? 2.2f : 2f) * (1f - Mathf.SmoothStep(0f, 1f, up)));
++            seen = up > 0.01f; foreach (var r in drawn) if (r.enabled != seen) r.enabled = seen;
++        }
++
++        void Harden(bool on) { firm = on; foreach (var c in solid) c.enabled = on; }
++    }
++}

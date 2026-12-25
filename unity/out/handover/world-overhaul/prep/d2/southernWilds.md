@@ -8,10 +8,9 @@ None of these is in the patch, so the land can be built without them. Best first
 
 | Piece | Row | What waits for it |
 | --- | --- | --- |
-| `stockadeMended`, `stockadeLeaning` | L2802.1 | Redcord Watch's wall is all one age |
 | Moss on the boulders' colours | L2813 | More boulders are in the patch, in the moss they have now |
 
-**Must be in Unity's kit before the build** (all built on main): `cordAltar`, `trunkBridge`, `trunkLong`, `trunkShort`, `rootRingA/B`, `driftwoodA/B`, `tideLine`. The hollow tree comes with the expansion.
+**Must be in Unity's kit before the build** (all built on main): `cordAltar`, `trunkBridge`, `trunkLong`, `trunkShort`, `rootRingA/B`, `driftwoodA/B`, `tideLine`, `stockadeMended`, `stockadeLeaning`. The hollow tree comes with the expansion.
 
 **Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [southernWilds-plan.patch](southernWilds-plan.patch). That last one also switches the expansion on in this land (`"spots": ["all"]`).
 
@@ -22,6 +21,7 @@ None of these is in the patch, so the land can be built without them. Best first
 | L2796, L2819, L1282 | The stone ring, the Last Red Cord and the idol are seen from the road, with no tree between | Three `views` |
 | L2800 | An older wood: more giants and banyans, fewer fan palms | Whole land, `woods.mix` |
 | L2812, L2814, L1359, L1360 | Fallen giants by the roads, two of them across streams so one can walk over; stumps, mushrooms, litter | Over the water: 8584, -5007 and 9286, -4719. Twelve by the ways; `floor` 0.8 |
+| L2802.1 | Redcord Watch's wall is no longer all one age: three lengths mended with new wood, two leaning outward | Mended: 9048, -4821; 9121, -4894; 8979, -4989. Leaning: 9060, -5000; 8939, -4930 |
 | L2839 | A quiet grove past the last cord, with no path: old bent trees in a ring, flowers, a bench. No find, no words | 9326, -5432, 257 m from the cord |
 | L2820 | Three small altars of cord where hunters leave the trail | 9101, -5496; 8129, -4586; 8386, -4689 |
 | L1361 | Rings of root standing out of the ground | Six places |
@@ -45,10 +45,11 @@ Nothing of the expansion moves. The nearest new piece is 10 m from one of its bu
 3. The three views, from the points in `prep/views/southernWilds.txt`.
 4. The grove cannot be seen from the trail, and can be found by walking on past the cord.
 5. The driftwood lies on sand, not in the surf.
-6. The report says nothing of `NO ROOM FOR` or `NOT IN THE KIT`.
+6. Redcord Watch's wall has no gap beside the five changed lengths, above all beside the two that lean, and they lean outward, not in.
+7. The report says nothing of `NO ROOM FOR` or `NOT IN THE KIT`.
 
 **If the riskiest part fails:** put back the three old shares in `woods.mix` (giant 2.6, banyan 2.4, fan palm 1.4), then `floor` 0.8 down to 0.4. Everything else stands without them.
 
 ## Still open
 
-L2802.1 as above. L2837 (the cave) waits for the owner.
+L2813's colours, as above. L2837 (the cave) waits for the owner.

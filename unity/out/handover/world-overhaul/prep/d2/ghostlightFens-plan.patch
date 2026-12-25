@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
-index 9ae6a655..9a9979af 100644
+index 9ae6a655..186edb66 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
-@@ -1,5 +1,72 @@
+@@ -1,5 +1,121 @@
  {
    "land": "ghostlightFens",
 +  "spots": ["all"],
@@ -53,6 +53,55 @@ index 9ae6a655..9a9979af 100644
 +      {"what":"mushroomsLog","at":[-150.8,-5583.1],"face":0},
 +      {"what":"stumpOld","at":[-317.5,-5128.7],"face":34},
 +      {"what":"mushroomsLog","at":[-315,-5128.8],"face":0}
++    ] },
++    { "set": "Tallow End's candles", "why": "tallow candles hung to set beside the vats", "things": [
++      {"what":"candleRack","at":[-181,-5325],"face":90},
++      {"what":"candleRack","at":[-181,-5328.5],"face":90},
++      {"what":"candleRack","at":[-189.5,-5327],"face":90}
++    ] },
++    { "set": "the island under the lights", "why": "LightIsle.cs: it comes up on some nights only. Three steps down from the end of the causeway, slabs through the gap in the bridge to the bank behind it, and on to a bare rock", "things": [
++      {"what":"riseSlab","at":[-3542.87,-5352.39],"face":332,"wet":0.66},
++      {"what":"riseSlab","at":[-3542.87,-5352.39],"face":159,"wet":0.33},
++      {"what":"riseSlab","at":[-3542.87,-5352.39],"face":341,"wet":0},
++      {"what":"riseSlab","at":[-3544.6,-5353.16],"face":154,"wet":0.42},
++      {"what":"riseSlab","at":[-3544.6,-5353.16],"face":336,"wet":0.09},
++      {"what":"riseSlab","at":[-3546.34,-5353.93],"face":151,"wet":0.18},
++      {"what":"riseSlab","at":[-3546.34,-5353.93],"face":340,"wet":-0.15},
++      {"what":"riseSlab","at":[-3548.08,-5354.7],"face":152,"wet":0},
++      {"what":"riseSlab","at":[-3549.81,-5355.47],"face":339,"wet":0},
++      {"what":"riseSlab","at":[-3551.55,-5356.24],"face":161,"wet":0},
++      {"what":"riseSlab","at":[-3553.29,-5357.02],"face":334,"wet":0},
++      {"what":"riseSlab","at":[-3555.02,-5357.79],"face":156,"wet":0},
++      {"what":"riseSlab","at":[-3556.76,-5358.56],"face":331,"wet":0},
++      {"what":"riseSlab","at":[-3558.49,-5359.33],"face":160,"wet":0},
++      {"what":"riseSlab","at":[-3560.23,-5360.1],"face":332,"wet":0},
++      {"what":"riseSlab","at":[-3561.97,-5360.87],"face":159,"wet":0},
++      {"what":"riseSlab","at":[-3563.7,-5361.65],"face":341,"wet":0},
++      {"what":"riseSlab","at":[-3565.44,-5362.42],"face":154,"wet":0},
++      {"what":"riseSlab","at":[-3567.18,-5363.19],"face":336,"wet":0},
++      {"what":"riseSlab","at":[-3568.91,-5363.96],"face":151,"wet":0},
++      {"what":"riseSlab","at":[-3570.65,-5364.73],"face":340,"wet":0},
++      {"what":"riseSlab","at":[-3572.38,-5365.5],"face":152,"wet":0},
++      {"what":"riseSlab","at":[-3574.12,-5366.28],"face":339,"wet":0},
++      {"what":"riseSlab","at":[-3575.86,-5367.05],"face":161,"wet":0},
++      {"what":"riseSlab","at":[-3577.59,-5367.82],"face":334,"wet":0},
++      {"what":"riseSlab","at":[-3579.33,-5368.59],"face":156,"wet":0},
++      {"what":"riseSlab","at":[-3581.07,-5369.36],"face":331,"wet":0},
++      {"what":"riseSlab","at":[-3582.8,-5370.13],"face":160,"wet":0},
++      {"what":"riseSlab","at":[-3584.54,-5370.91],"face":332,"wet":0},
++      {"what":"riseSlab","at":[-3586.27,-5371.68],"face":159,"wet":0},
++      {"what":"riseSlab","at":[-3603.23,-5379.21],"face":341,"wet":0},
++      {"what":"riseSlab","at":[-3604.96,-5379.98],"face":154,"wet":0},
++      {"what":"riseSlab","at":[-3606.7,-5380.75],"face":336,"wet":0},
++      {"what":"riseSlab","at":[-3608.43,-5381.53],"face":151,"wet":0},
++      {"what":"riseSlab","at":[-3610.17,-5382.3],"face":340,"wet":0},
++      {"what":"riseSlab","at":[-3611.91,-5383.07],"face":152,"wet":0},
++      {"what":"riseSlab","at":[-3613.64,-5383.84],"face":339,"wet":0},
++      {"what":"riseSlab","at":[-3615.38,-5384.61],"face":161,"wet":0},
++      {"what":"riseSlab","at":[-3617.12,-5385.38],"face":334,"wet":0},
++      {"what":"riseSlab","at":[-3618.85,-5386.16],"face":156,"wet":0},
++      {"what":"riseSlab","at":[-3620.59,-5386.93],"face":331,"wet":0},
++      {"what":"lightIsland","at":[-3625.61,-5389.16],"face":156,"wet":0}
 +    ] }
 +  ],
 +  "beds": [
@@ -75,7 +124,7 @@ index 9ae6a655..9a9979af 100644
    "town": {"name": "Lampwick", "at": [-2124, -5120], "reach": 90, "arrive": [-2112, -5074], "facing": 200},
    "about": "Ghostlight Fens (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a pale mire, clear green water over white stone. A shrine sank here with its arches and its covered ways, and what is left is joined by causeways just over the water. Lampwick makes lamps on posts in the middle of it.",
    "edgeKeep": 96,
-@@ -7,9 +74,9 @@
+@@ -7,9 +123,9 @@
    "wayside": "green",
    "border": {"thick": 0.9, "reach": 150, "trees": 0.4, "stones": 0.15, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"], "fade": 150, "mix": [{"kind": "willow", "share": 3, "height": [6, 10]}, {"kind": "twisted", "share": 1.6, "height": [5, 8]}, {"kind": "deadTree", "share": 1.6, "height": [5, 8]}], "with": {"fallenBattlefield": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"], "mix": [{"kind": "deadTree", "share": 2.4, "height": [5, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "redTwisted", "share": 0.8, "height": [5, 8]}]}}},
    "look": {
@@ -87,7 +136,7 @@ index 9ae6a655..9a9979af 100644
      "water": "35a0a6",
      "blades": 0.75,
      "haze": "b7d0cd",
-@@ -18,10 +85,10 @@
+@@ -18,10 +134,10 @@
      "far": 0.75,
      "patches": [
        {"at": [-1330, -4655], "half": [150, 150], "grass": "76855f", "earth": "6b7352", "blades": 0.65, "thin": 0.0, "reeds": 0.6, "why": "moss and turf on Paleford's island, not bare mud, with reeds standing in it"},

@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
-index 7ba31031..977c59f6 100644
+index 7ba31031..3d020f58 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
 @@ -1,5 +1,121 @@
@@ -148,3 +148,43 @@ index 7ba31031..977c59f6 100644
      {"id": "cordA", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9330, -4900], "to": 130, "rise": 3, "on": "level", "facing": 200, "clear": 3},
      {"id": "cordB", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9820, -5120], "to": 130, "rise": 3, "on": "level", "facing": 240, "clear": 3},
      {"id": "cordC", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [8840, -3900], "to": 130, "rise": 3, "on": "level", "facing": 180, "clear": 3},
+@@ -161,7 +277,7 @@
+     {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 5.4]}, {"what": "fishRack", "at": [-6.8, 2]}, {"what": "trees/fanPalm", "at": [-7.2, -5], "height": 3.5}]},
+     {"id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [8760, -4760], "to": 160, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "nature/mossyBoulder", "at": [-6.4, -4.6], "size": 1.2}]},
+     {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "nature/rock3", "at": [6, -4.6], "size": 1.1}]},
+-    {"id": "stockade1", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 11.25, "clear": 0},
++    {"id": "stockade1", "name": "Redcord Watch's stockade", "model": "stockadeMended", "size": [12.2, 3.6, 5], "near": [9048.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 11.25, "clear": 0},
+     {"id": "stockade2", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 18.75, "clear": 0},
+     {"id": "stockade3", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 26.25, "clear": 0},
+     {"id": "stockade4", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9081.3, -4835.2], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 33.75, "clear": 0},
+@@ -169,7 +285,7 @@
+     {"id": "stockade6", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9099.5, -4851.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 48.75, "clear": 0},
+     {"id": "stockade7", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9112.9, -4871.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 63.75, "clear": 0},
+     {"id": "stockade8", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9117.5, -4882.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 71.25, "clear": 0},
+-    {"id": "stockade9", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9120.6, -4894.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 78.75, "clear": 0},
++    {"id": "stockade9", "name": "Redcord Watch's stockade", "model": "stockadeMended", "size": [12.2, 3.6, 5], "near": [9120.6, -4894.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 78.75, "clear": 0},
+     {"id": "stockade10", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9106.8, -4860.7], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 56.25, "clear": 0},
+     {"id": "stockade11", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9112.9, -4952.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 116.25, "clear": 0},
+     {"id": "stockade12", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9106.8, -4963.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 123.75, "clear": 0},
+@@ -177,18 +293,18 @@
+     {"id": "stockade14", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9090.9, -4981.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 138.75, "clear": 0},
+     {"id": "stockade15", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9081.3, -4988.8], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 146.25, "clear": 0},
+     {"id": "stockade16", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4994.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 153.75, "clear": 0},
+-    {"id": "stockade17", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4999.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 161.25, "clear": 0},
++    {"id": "stockade17", "name": "Redcord Watch's stockade", "model": "stockadeLeaning", "size": [12.2, 5.4, 5], "near": [9059.7, -4999.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 161.25, "clear": 0},
+     {"id": "stockade18", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -5002.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 168.75, "clear": 0},
+     {"id": "stockade19", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -5002.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 191.25, "clear": 0},
+     {"id": "stockade20", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9000.3, -4999.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 198.75, "clear": 0},
+     {"id": "stockade21", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8989.1, -4994.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 206.25, "clear": 0},
+-    {"id": "stockade22", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8978.7, -4988.8], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 213.75, "clear": 0},
++    {"id": "stockade22", "name": "Redcord Watch's stockade", "model": "stockadeMended", "size": [12.2, 3.6, 5], "near": [8978.7, -4988.8], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 213.75, "clear": 0},
+     {"id": "stockade23", "name": "Redcord Watch's stockade", "model": "stockadeTower", "size": [6, 6, 11], "near": [8967.4, -4983.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 221.25, "clear": 0},
+     {"id": "stockade24", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8960.5, -4972.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 228.75, "clear": 0},
+     {"id": "stockade25", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8953.2, -4963.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 236.25, "clear": 0},
+     {"id": "stockade26", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8947.1, -4952.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 243.75, "clear": 0},
+     {"id": "stockade27", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8942.5, -4941.7], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 251.25, "clear": 0},
+-    {"id": "stockade28", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8939.4, -4930.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 258.75, "clear": 0},
++    {"id": "stockade28", "name": "Redcord Watch's stockade", "model": "stockadeLeaning", "size": [12.2, 5.4, 5], "near": [8939.4, -4930.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 258.75, "clear": 0},
+     {"id": "stockade29", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8937.8, -4918.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 266.25, "clear": 0},
+     {"id": "stockade30", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8937.8, -4906.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 273.75, "clear": 0},
+     {"id": "stockade31", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8939.4, -4894.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 281.25, "clear": 0},

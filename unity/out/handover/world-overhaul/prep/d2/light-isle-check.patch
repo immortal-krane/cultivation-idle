@@ -1,0 +1,80 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+index 2beadd02..63336dc6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -1,6 +1,6 @@
+ // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
+ //
+-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return|sky] [-shots]
++//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats|return|sky|isle] [-shots]
+ //
+ // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
+ //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
+@@ -9,6 +9,7 @@
+ //   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
+ //   return  a place found before has a few stones beside it when they come back, and has none on the visit it is found
+ //           Throwaway account only: it finds secrets for good.
++//   isle  the island at the Bridge of Lanterns: there on its nights only, walked to and back, and never gone from under anybody
+ //   sky  the great moon of Mid-Autumn and the falling stars: by night only, none by day, and the moon wider than on other nights
+ using System;
+ using System.Collections;
+@@ -62,9 +63,59 @@ namespace AscendantDao.Game
+             if (only == null || only == "boats") yield return Boats();
+             if (only == null || only == "return") yield return ComeBack();
+             if (only == null || only == "sky") yield return Sky();
++            if (only == null || only == "isle") yield return Isle();
+             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+         }
+ 
++        // ---------------------------------------------------------------- the island under the lights
++
++        /// <summary>The slabs and the rock at the Bridge of Lanterns (LightIsle.cs): there on such a night, gone by day and on another, walked to and back, and never gone from under anybody.</summary>
++        IEnumerator Isle()
++        {
++            Sites.Site s = null; yield return Go("ghostlightFens", "hpLanternBridge", x => s = x); if (s == null) { Say(false, "the Bridge of Lanterns has a place"); yield break; }
++            yield return Until(() => LightIsle.Pieces >= 40, 30f); int all = LightIsle.Pieces; Say(all >= 40, all + " pieces lie in the water at the Bridge of Lanterns"); if (all < 2) yield break;
++            var way = LightIsle.Way(); var isle = way[way.Count - 1]; var end = way[0] + (way[0] - way[1]).normalized * 3f; float steep = 0f; for (int i = 1; i < way.Count; i++) steep = Mathf.Max(steep, Mathf.Abs(way[i].y - way[i - 1].y)); bool hot;
++            LightIsle.wish = 1; k.clock.hour = 12f; yield return new WaitForSeconds(2f); Say(!LightIsle.Up && LightIsle.Seen == 0 && LightIsle.Firm == 0, "at noon nothing is seen of it, and nothing can be stood on");
++            LightIsle.wish = -1; k.clock.hour = 23f; yield return new WaitForSeconds(6f); Say(!LightIsle.Up && LightIsle.Seen == 0, "nor at eleven on another night"); yield return Shot("isle-1-another-night");
++            LightIsle.wish = 1; yield return new WaitForSeconds(5f); int some = LightIsle.Seen; Say(some > 0 && some < all, "on its own night they come up one after the other: " + some + " of " + all + " after 5 s"); yield return Shot("isle-2-rising");
++            yield return Until(() => LightIsle.Firm == all, 40f); Say(LightIsle.Firm == all, LightIsle.Firm + " of " + all + " are up and can be stood on"); yield return Shot("isle-3-up");
++            // There on foot.
++            yield return Put(end + Vector3.up * 0.3f, s.yaw); bool there = false; float deepest = 0f; yield return Along(way, ok => there = ok, d => deepest = d);
++            Say(there, "one walks from the causeway to the rock" + (there ? "" : ", but stops at " + w.transform.position.ToString("0.0")) + "; the deepest water on the way " + deepest.ToString("0.0") + " m"); if (!there) yield return Put(isle + Vector3.up * 0.3f, 0f);
++            yield return Shot("isle-4-on-the-rock");
++            // Morning comes while they are on it.
++            k.clock.hour = 9f; yield return new WaitForSeconds(20f); var p = w.transform.position; Say(LightIsle.Up && LightIsle.Firm == all && Waters.Over(p, out hot) < p.y, "by day it stays while somebody stands on it"); yield return Shot("isle-5-by-day");
++            // Set down there again, as from a save.
++            yield return Put(isle + Vector3.up * 0.1f, 0f); p = w.transform.position; Say(Waters.Over(p, out hot) < p.y, "set down there again, they stand dry, " + Vector3.Distance(p, isle).ToString("0.0") + " m from its middle");
++            // On the bank between, and back.
++            way.Reverse(); bool back = false; Vector3 gap = Vector3.zero; float widest = 0f; for (int i = 1; i < way.Count; i++) { float d = Flat(way[i], way[i - 1]); if (i > 1 && d > widest) { widest = d; gap = (way[i] + way[i - 1]) * 0.5f; } }
++            if (widest > 6f) { yield return Put(gap + Vector3.up * 0.8f, 0f); yield return new WaitForSeconds(15f); Say(LightIsle.Up && LightIsle.Firm == all, "nor does it go while they are on the bank behind the bridge"); yield return Put(isle + Vector3.up * 0.1f, 0f); }
++            way.Add(end); yield return Along(way, ok => back = ok, d => deepest = d); Say(back, "one walks back to the causeway" + (back ? "" : ", but stops at " + w.transform.position.ToString("0.0")));
++            if (!back) yield return Put(end + Vector3.up * 0.3f, 0f); yield return Until(() => LightIsle.Seen == 0, 40f); p = w.transform.position; Say(LightIsle.Seen == 0 && LightIsle.Firm == 0, "then it goes, " + LightIsle.Seen + " pieces are left"); Say(Waters.Over(p, out hot) - p.y < 0.2f, "and they stand dry on the causeway");
++            // A place kept from before leads nobody into the water.
++            LightIsle.wish = -1; k.clock.hour = 12f; yield return Go("ghostlightFens", "hpLanternBridge", x => s = x); yield return Put(isle + Vector3.up * 0.1f, 0f); p = w.transform.position; Say(Waters.Over(p, out hot) - p.y < Waters.Wade, "set down by day where it lay, nobody stands in deep water: " + (Waters.Over(p, out hot) - p.y).ToString("0.0") + " m, " + Flat(p, isle).ToString("0") + " m from there");
++            LightIsle.wish = 0; k.clock.hour = 10f; said.Add("LOOK steepest step on the way " + steep.ToString("0.00") + " m (over the rock's own edge it is climbed in four)");
++        }
++
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++
++        /// <summary>On foot from one point to the next. It fails where they come no nearer for four seconds.</summary>
++        IEnumerator Along(List<Vector3> way, Action<bool> came, Action<float> deepest)
++        {
++            float most = 0f; bool good = true, hot;
++            foreach (var to in way)
++            {
++                float near = float.MaxValue, since = Time.time; w.steerTo = to; w.steerRun = false;
++                while (Flat(w.transform.position, to) > 0.6f)
++                {
++                    yield return null; var p = w.transform.position; most = Mathf.Max(most, Waters.Over(p, out hot) - p.y); float d = Flat(p, to); if (d < near - 0.05f) { near = d; since = Time.time; }
++                    if (Time.time - since > 4f) { good = false; break; }
++                }
++                if (!good) break;
++            }
++            w.steerTo = null; came(good); deepest(most);
++        }
++
+         // ---------------------------------------------------------------- the night sky
+ 
+         /// <summary>How many points of the picture are as bright as the moon.</summary>

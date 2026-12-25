@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-index 8c14ceb2..f5893e55 100644
+index 8c14ceb2..7abe3547 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-@@ -1,5 +1,172 @@
+@@ -1,5 +1,183 @@
  {
    "land": "cloudpiercer",
 +  "spots": ["all"],
@@ -166,6 +166,17 @@ index 8c14ceb2..f5893e55 100644
 +      {"what":"mushroomsLog","at":[9712.1,1642.5],"face":0},
 +      {"what":"stumpOld","at":[6189.2,2733.6],"face":210},
 +      {"what":"mushroomsLog","at":[6191.8,2736],"face":0}
++    ] },
++    { "set": "stones on the Long Stair", "why": "three stones with worn strokes: no name can be read", "things": [
++      {"what":"nameStone","at":[8479.6,3031.5],"face":90,"paved":1},
++      {"what":"nameStone","at":[8480.3,3116.2],"face":90,"paved":1},
++      {"what":"nameStone","at":[8485.5,3209.6],"face":150,"paved":1}
++    ] },
++    { "set": "what one storm threw down", "why": "four pines by the roads, all fallen one way", "things": [
++      {"what":"treeBlownDown","at":[7111.2,2753.5],"face":20},
++      {"what":"treeSnapped","at":[7329,2760.1],"face":20},
++      {"what":"treeBlownDown","at":[8298.5,1875.3],"face":20},
++      {"what":"treeSnapped","at":[9237.2,2234.8],"face":20}
 +    ] }
 +  ],
 +  "views": [
@@ -175,7 +186,7 @@ index 8c14ceb2..f5893e55 100644
    "town": {"name": "Cloudsaddle", "at": [8480, 2915], "reach": 160, "arrive": [8480, 2895], "facing": 0},
    "about": "Cloudpiercer Peaks (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): needle peaks standing out of a sea of cloud. A farming town on the saddle between the basins, and from its north gate the Long Stair, in five flights, to a gold-roofed monastery on its own mountain, with chain bridges on to the pillars round it. What lies under the cloud can be walked to, down the gentler sides.",
    "edgeKeep": 96,
-@@ -86,7 +253,8 @@
+@@ -86,7 +264,8 @@
      {"at": [10142, 2832], "radius": 9, "level": 206, "ease": 12.15, "rough": 1},
      {"at": [10012, 2875], "radius": 13, "level": 200, "ease": 13.55, "rough": 1},
      {"at": [7342, 2371], "radius": 9, "level": 161, "ease": 12.15, "rough": 1},
@@ -185,3 +196,13 @@ index 8c14ceb2..f5893e55 100644
    ],
    "courses": [],
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+@@ -180,7 +359,8 @@
+     {"id": "farPagoda5", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [9711, 2846], "to": 4, "rise": 9, "on": "level"},
+     {"id": "haltFrost", "name": "the pilgrims' halt under the snow", "model": "waysideShrine", "size": [5, 5, 4], "near": [5954, 2725], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/greenPine", "at": [-9.4, -6], "height": 7}]},
+     {"id": "haltKunlun", "name": "the pilgrims' halt on the Kunlun road", "model": "waysideShrine", "size": [5, 5, 4], "near": [8232, 1606], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
+-    {"id": "haltSea", "name": "the pilgrims' halt above the coast", "model": "waysideShrine", "size": [5, 5, 4], "near": [9740, 1622], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]}
++    {"id": "haltSea", "name": "the pilgrims' halt above the coast", "model": "waysideShrine", "size": [5, 5, 4], "near": [9740, 1622], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
++    {"id":"cliffTemple","name":"the temple under the third landing","model":"cliffTemple","size":[17.6,11.4,10],"near":[8502,3099],"to":0,"rise":0,"on":"level","exact":true,"facing":200,"y":153.9}
+   ],
+   "hunts": {"cloudLedges": [9120, 2620], "longStair": [8380, 3010]},
+   "banks": [],
