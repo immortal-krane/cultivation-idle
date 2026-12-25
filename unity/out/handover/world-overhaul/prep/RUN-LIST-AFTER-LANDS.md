@@ -20,6 +20,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper; "In short", C3 with what follows,
 
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
+| 16 drafts in `faults/`, listed in `REVIEW-C2B.md` | mends | **cleared** 24 December, by reading | pack only | C2b, tonight. `low-doors` waits for one mend |
 | `home-and-sound/home-1-engine` | **not asked by name** | cleared | pack only | C3. Fits today's files and the doors branch |
 | `home-and-sound/home-1b-button` | **not asked by name** | cleared 24 December; since then one line under the button in a mask, and its test, **to be read** | goes in with `home-2-unity` | C3. New, 24 December: "Go home" on the page "Your home" |
 | `home-and-sound/home-2-unity` | **not asked by name** | both mends made and cut again on `faults/doors-mend-A`, 24 December; **to be read again, only what changed** | the hall in Blender, then a pack | C3. **After `faults/doors-mend-A`,** which changes the same lines: cut again on it. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
