@@ -68,3 +68,29 @@ Read against main at `c9bae093`. Each applies there by itself. The compile of al
 - `smith-at-forge` was changed after it was cleared, and stays cleared: the check's line now ends with what came of looking for the forge (`Crowd.Sought`). It only notes numbers during the one look; nothing in play changes.
 - `together.cjs` took the "terror" in a folder's name for an error. It now looks for the whole word, and the compiler's own exit code and the made file still count, so it is no weaker.
 - Both patches apply to main. The compile (ALL PASS, also with each one out) is the author's. Nothing has been run in the game.
+
+## 7. The plans for lands 1 to 5, and the builder's new part (`prep/d2/`)
+
+First reading of `1e2e92bf`: sent back, nine things. Second reading of `1cb6e26a`: **cleared on paper, all six patches** (`land-stands`, Azure Foothills, Willowmere, Blackwind Marsh, Red Dust, Ember Wastes). They go on `db5312a9` (steam-lore) and the five plans parse. Read only; not compiled by me, nothing run in Unity.
+
+**What was wrong and is mended**
+1. The Long Boardwalk was open over deep water on both sides while `walkBay` is missing. Now that length keeps its rails without the bay, and the report says so.
+2. Four pieces in the Marsh lay wholly under water. The lowest now shows 0.38 m, the rest 0.46 m or more.
+3. The ground was not levelled under the smithies, shrines, trunks and the warm spring. `StandPads` does it, last of all pads and never within a metre of another's house. What is `paved` stays as it is.
+4. The trades of a quarter were written without their second word. Now they are chains like every other, a town keeps the last house of a trade, and the report tells the end result.
+5. The Marsh, Red Dust and Ember have no `"spots"` key. The pages now say who adds it.
+6. The hidden way's start: the page names the walk that lands on its islet. The islet being one dry piece is the author's ground data, not checked by me.
+7. The slag channels began in bare ground. They now hang on the smelters, and their turn is right.
+8. New mangroves and `reedWay` stood first in their lists, which would have changed old reeds. They are last now.
+9. The 52 errors of the pack compile came from an old Core reference: the same with and without the patch, and 0 with today's. The author's own compiles, not repeated by me.
+
+A land without the new keys builds as before, dice included, as far as reading shows. No save, reward, price, pace or lore is touched.
+
+**For whoever builds**
+- Add `"spots": ["all"]` to the Marsh, Red Dust and Ember plans just before the build. No patch does it.
+- Read the line "levelled under": it names the place where the ground differed most. Over about 1.5 m, move the piece. The warm spring (4650 E 180 N) is the likely one.
+- Ember: three slag channels and three basins. The basin at the crater's edge smelter is tight against the footpath. Since `b57d15e4` the report says when a smelter has no room for its slag (asked for in this reading; that line itself was not read again).
+- Look at one slag channel from close by: the smelter's gutter has a stone edge there with no opening, so the glow may seem to come through a wall.
+- The Marsh: if the report says "the walk there KEEPS ITS RAILS", the bay is missing. Walk both gaps, and fall in on purpose.
+- Willowmere: the new hill and ditches may move seats, hunts or herb spots again. Keep the list from before to compare. **Question 20 is still open.**
+- The far pictures hold 37 kinds of 40. Four more in any other patch double both sheets.
