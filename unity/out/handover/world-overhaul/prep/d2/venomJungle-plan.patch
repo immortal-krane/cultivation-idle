@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
-index bd7c6514..380b4bb0 100644
+index bd7c6514..ec866ee7 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
 @@ -1,5 +1,81 @@
@@ -62,7 +62,7 @@ index bd7c6514..380b4bb0 100644
 +    { "set": "orchids that look like something else", "why": "L2384: one here and one there beside the trails, never in rows", "things": [
 +      {"what":"orchidSpider","at":[4653.6,-5840],"face":69},
 +      {"what":"orchidMask","at":[4696.2,-6069],"face":284},
-+      {"what":"orchidMask","at":[6465,-5388.1],"face":36},
++      {"what":"orchidMask","at":[6468,-5393],"face":36},
 +      {"what":"orchidSpider","at":[6573.3,-5453.7],"face":253},
 +      {"what":"orchidMask","at":[6671.4,-5146.1],"face":25},
 +      {"what":"orchidMask","at":[6828.2,-5114.3],"face":208},

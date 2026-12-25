@@ -22,7 +22,7 @@ All built (sets four and five) and now in the patch.
 | L1386, L2198, L2225 | Weed, driftwood and tide lines along the black sand, Tide Flats, Ribstead and the ferry shore | Mainly 722 to 1250 north; ferry shore 9150 to 9215, 717 S |
 | L2224 | Five rock pools | 10783, 690; 10787, 972; 10778, 1010; 10790, 1026; 10807, 837, all north |
 | L2218 | A salt works at Saltgrass: four pans, a shed, two heaps, a tub, wood | 10440 to 10492, 1585 north |
-| L2240 | A cave under the Great Jaw: one walks in between the teeth and down at the back of the skull | 10727, 796 north |
+| L2240 | A cave under the Great Jaw: a low mound of sand covers the lip of the lower jaw, one walks over it between the teeth and down at the back of the skull | 10727, 796 north |
 | L2210 | Two huts of bone and hide by the ribs, open to the land | 10761, 846 and 10760, 868, both north |
 | L2228 | Sand heaped at each rib's foot, and the stains of the tide on it | On the ribs, 10735, 850 north |
 | L2212 | The carver's bench with a half-made comb, in the yard by the shed | 10707, 858 north |
@@ -47,7 +47,7 @@ The expansion never moves. My pieces keep at least 2 m from its lanes; the new l
 4. "NO ROOM FOR" in both "set down by the plan" lines, and the line that says what ground was levelled.
 5. The hunts, seats and marks in the same places as before.
 6. The salt works: four pans level, not stepped, and Saltgrass's people still reach their doors.
-7. **The cave under the jaw:** the rock is hidden by the skull from outside, one walks in and comes out again on the sand, and the chest at 10724, 786 north can still be reached. If not, take out `jawCave`.
+7. **The cave under the jaw:** the rock is hidden by the skull from outside, one walks in over the mound of sand at the snout and out again the same way, and the chest at 10724, 786 north can still be reached. If not, take out `jawCave` and the mound at 10730, 777 north.
 8. The new pieces: no hut across the lane beside the bones, the raft level on the water with its deck in reach from it, the shells flat on the gate's stone and no boat caught there, the sail's frame in nobody's yard.
 9. Ways, roads, villages and cameras with no more faults than before.
 

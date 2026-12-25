@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
-index 13434ced..3b500861 100644
+index 13434ced..a9dc2945 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
 @@ -1,5 +1,62 @@
@@ -97,7 +97,7 @@ index 13434ced..3b500861 100644
      {"model": "coralViolet", "at": [9660, -3290], "facing": 232, "pool": 9},
      {"model": "coralPink", "at": [9640, -3270], "facing": 269, "pool": 9},
      {"id": "wreckPool", "name": "the Wreck Pool", "model": "pearlWreck", "at": [9530, -3020], "facing": 300, "keeps": "wreckPool", "pool": 14},
-+    {"id": "wreckHold", "name": "the wreck's holds", "model": "hullDoor", "at": [9530.24, -3016.39], "facing": 30, "prop": true, "over": 0.3},
++    {"id": "wreckHold", "name": "the wreck's holds", "model": "hullDoor", "at": [9530.37, -3016.17], "facing": 30, "prop": true, "over": 0.3},
      {"id": "hpTurtleIsle", "name": "the Island That Breathes", "model": "turtleIsle", "at": [9774, -3294], "facing": 20, "keeps": "hpTurtleIsle", "pool": 27},
      {"id": "terror_thousandIsles", "name": "Grandfather Reef", "model": "grandfatherReef", "at": [9118, -3026], "facing": 80, "keeps": "terror_thousandIsles", "pool": 21}
    ],
