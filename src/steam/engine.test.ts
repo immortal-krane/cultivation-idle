@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
+import { SECRETS } from '../data/explore';
 import { Game } from '../engine/game';
 import { cloudSum, upgradeRaw } from '../engine/save';
 
@@ -252,6 +253,76 @@ describe('the Steam client and the engine', () => {
     settle();
     expect((JSON.parse(steam.row('')) as { version: number }).version).toBe(steam.saveVersion());
   }, 60_000); // a late cultivator's whole day away, played through
+
+  describe('a page that throws', () => {
+    const GOODS = ['towns', 'azureFoothills|stallholder|3'] as const;
+    const told = (text: string) => JSON.parse(text) as { toast: string; says: string; page: { title: string; buttons: { id: string }[] } | null };
+    let said: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      newCultivator();
+      const s = JSON.parse(steam.stateJson()) as Game['state'];
+      s.player.realm = 1;
+      s.player.stage = 7;
+      s.spiritStones = 5000;
+      steam.open(JSON.stringify(s));
+      settle();
+      steam.cultivate();
+      steam.takeWantsSave();
+      said = vi.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('half way through a press: nothing of it is kept or saved, they are told, it is logged whole, and the days go on', () => {
+      const shelf = told(steam.answer(...GOODS, 'buy:All:0')).page!;
+      const goods = told(steam.answer(...GOODS, shelf.buttons.find((b) => b.id.startsWith('goods:'))!.id)).page!;
+      const take = goods.buttons.find((b) => b.id.startsWith('take:1:'))!.id;
+      steam.takeWantsSave();
+      const before = steam.stateJson();
+      // It pays, and falls over before the page is made.
+      const fault = new Error('the shelf fell over');
+      const buy = Game.prototype.buyGoods;
+      const falls = vi.spyOn(Game.prototype, 'buyGoods').mockImplementation(function (this: Game, ...a: Parameters<typeof buy>) {
+        buy.apply(this, a);
+        expect(this.state.spiritStones).toBeLessThan(5000);
+        throw fault;
+      });
+      const came = told(steam.answer(...GOODS, take));
+      expect(falls).toHaveBeenCalledOnce();
+      expect(came).toMatchObject({ page: null, says: '' });
+      expect(came.toast).toContain('nothing was changed');
+      expect(steam.stateJson()).toBe(before);
+      expect(said).toHaveBeenCalledOnce();
+      expect(said.mock.calls[0]).toEqual([expect.stringContaining(`towns azureFoothills|stallholder|3 ${take}`), fault]);
+      pass(20);
+      expect(view().cycles, 'it goes on ticking').toBeGreaterThan(0);
+      expect((JSON.parse(steam.row('')) as Game['state']).spiritStones).toBe(5000);
+      // Mended, the same press does what it always did.
+      falls.mockRestore();
+      expect(told(steam.answer(...GOODS, take)).page).not.toBeNull();
+      expect((JSON.parse(steam.stateJson()) as Game['state']).spiritStones).toBeLessThan(5000);
+      expect(steam.takeWantsSave()).toBe(true);
+    });
+
+    it('when it is opened: they are told and the days go on, and a secret is not taken for found', () => {
+      const before = steam.stateJson();
+      vi.spyOn(Game.prototype, 'mods').mockImplementation(() => {
+        throw new Error('no page');
+      });
+      vi.spyOn(Game.prototype, 'claimSecret').mockImplementation(() => {
+        throw new Error('no secret');
+      });
+      const secret = SECRETS.find((x) => x.regionId === 'azureFoothills')!.id;
+      const searched = told(steam.speak('secret', secret));
+      expect(searched.toast, 'the client draws a find across the screen when a search has a toast').toBe('');
+      expect(searched.says).toContain('nothing was changed');
+      expect(told(steam.speak('self', 'body')).toast).toContain('nothing was changed');
+      expect(steam.stateJson()).toBe(before);
+      expect(steam.takeWantsSave()).toBe(false);
+      vi.restoreAllMocks();
+      pass(20);
+      expect(view().cycles).toBeGreaterThan(0);
+    });
+  });
 
   it('answers the shared engine vectors', () => {
     const told = steam.selfCheck(readFileSync(join('shared', 'vectors', 'engine.json'), 'utf8')).split('\n');

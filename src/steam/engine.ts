@@ -15,6 +15,7 @@ import { byArray, byRoad, landPage, mapShort } from './travel';
 import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+import { came, type Came } from './page';
 import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
@@ -406,19 +407,36 @@ export function reach(kind: string, id: string): string {
   return told ? JSON.stringify(told) : '';
 }
 
-/** The use key beside one of them. */
-export function speak(kind: string, id: string): string {
-  const told = folkUse(need(), kind, id);
-  if (kind === 'secret' || kind === 'traveller') wantsSave = true;
-  return JSON.stringify(told);
+const FELL = 'Something went wrong there, and nothing was changed. Please tell the developer.';
+
+/**
+ * A press on a person or a page. Thrown out of here, an error would end the engine's thread, and with it cultivation for the rest of
+ * the visit. It is caught, and the cultivator put back as they were before the press: half a press (paid, and nothing got) would be
+ * written into the save with the next one. Nothing ticks while a press runs, so the press is all that is undone.
+ */
+function pressed(press: (g: Game) => Came, saves: boolean, kind: string, id: string, button = ''): string {
+  const g = need();
+  const before = JSON.stringify(g.state);
+  try {
+    const told = JSON.stringify(press(g));
+    if (saves) wantsSave = true;
+    return told;
+  } catch (e) {
+    g.state = JSON.parse(before) as GameState;
+    g.invalidate();
+    forgetFolk();
+    // "Exception" is the word the checks count in the client's log.
+    console.error(`Exception in a press, which was undone: ${kind} ${id} ${button}`, e);
+    // The client takes a search that has a toast for a find (Folk.cs, Use), so there it is said as words.
+    return JSON.stringify(came(kind === 'secret' ? { says: FELL } : { toast: FELL }));
+  }
 }
 
+/** The use key beside one of them. */
+export const speak = (kind: string, id: string): string => pressed((g) => folkUse(g, kind, id), kind === 'secret' || kind === 'traveller', kind, id);
+
 /** A button of the page that came of it. */
-export function answer(kind: string, id: string, button: string): string {
-  const told = folkPress(need(), kind, id, button);
-  wantsSave = true;
-  return JSON.stringify(told);
-}
+export const answer = (kind: string, id: string, button: string): string => pressed((g) => folkPress(g, kind, id, button), true, kind, id, button);
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).
 
