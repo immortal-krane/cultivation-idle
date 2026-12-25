@@ -16,6 +16,7 @@ import kit
 import parts as P
 import kits
 import caverns
+import lairs
 import country as C
 import places
 from caves import mat
@@ -200,6 +201,29 @@ def _mark(c, M, r, tone):
 
 
 FLOOR = -2.2
+CUT, FLAG, JOINT = ('#8d8a80', '#848178', '#959083', '#7c7970'), ('#7f7b70', '#77736a'), '#45413a'
+
+
+def cut_stones(c):
+    """The rock faced as the noon tomb is (lairs.dress): stones of a few near tones, the joints between them narrow and dark."""
+    walls, flags = [P.flat(h, name='cellarStone' + h[1:]) for h in CUT], [P.flat(h, name='cellarFlag' + h[1:]) for h in FLAG]
+    joint = P.flat(JOINT, name='cellarJoint')
+    verts, faces = c.shell[:2]
+    for f in faces:
+        q = [Vector(verts[i]) for i in f]
+        lo, hi = [[g(p[k] for p in q) for k in range(3)] for g in (min, max)]
+        k = min(range(3), key=lambda k: hi[k] - lo[k])
+        a, b = [i for i in range(3) if i != k]
+        n = sum(((q[i] - q[0]).cross(q[i + 1] - q[0]) for i in range(1, len(q) - 1)), Vector())
+        up = 1 if n[k] > 0 else -1
+        under = k == 2 and up > 0
+        for which, r in lairs._courses(lo[a] - 0.014, hi[a] + 0.014, lo[b] - 0.014, hi[b] + 0.014, 0.8 if under else 0.95, 0.8 if under else 0.42, 0.0 if k == 2 else FLOOR, True):
+            pts = []
+            for u, w in r:
+                e = [0, 0, 0]
+                e[k], e[a], e[b] = lo[k] + up * 0.014, u, w
+                pts.append(tuple(e))
+            lairs.slab(c, pts, joint if which is None else flags[which % 2] if under else walls[which % 4], tuple(up if i == k else 0 for i in range(3)))
 
 
 def mill_cellar(c):
@@ -207,6 +231,7 @@ def mill_cellar(c):
     canal's side that has run dry, and boards laid on stones, so that no sack ever touched the ground. Four sacks are left, and the miller's mark."""
     stair, end = flight('y', 2.2, 1, (-0.62, 0.62), 0.0, FLOOR, 2.35, run=0.3)
     hew(c, [(-0.8, 0.8, 0.0, 2.2, 0.0, 2.35), *stair, (-2.7, 2.7, end, end + 4.4, FLOOR, 0.25)], [], ashlar(), ashlar())
+    cut_stones(c)
     y0, y1, wood, brown = end, end + 4.4, P.timber(P.WOOD_DARK), P.timber(P.WOOD)
     # The way up: the open trapdoor overhead, and the light of the mill's room in it.
     c.m.add([(-0.5, 0.25, 2.33), (0.5, 0.25, 2.33), (0.5, 1.25, 2.33), (-0.5, 1.25, 2.33)], [(0, 1, 2, 3)], P.flat('#cfdbe0', name=caverns.SKY), smooth=False, hint=(0, 0, -1))
@@ -227,9 +252,9 @@ def mill_cellar(c):
         a, b = sorted((s * 0.63, s * 2.69))
         top = [0.34 + 0.02 * math.sin(2.1 * k + s) for k in range(7)]
         xs = [a + (b - a) * k / 6 for k in range(7)]
-        c.m.add([(x, y0 + 0.012, FLOOR) for x in xs] + [(x, y0 + 0.012, FLOOR + t) for x, t in zip(xs, top)], [(k, k + 1, k + 8, k + 7) for k in range(6)], damp, smooth=False, hint=(0, 1, 0))
-        c.m.add([(a, y0 + 0.02, FLOOR + 0.006), (b, y0 + 0.02, FLOOR + 0.006), (b, y0 + 0.3, FLOOR + 0.006), (a, y0 + 0.3, FLOOR + 0.006)], [(0, 1, 2, 3)], gutter, smooth=False, hint=(0, 0, 1))
-        c.m.box((a, y0 + 0.3, FLOOR), (b, y0 + 0.38, FLOOR + 0.07), ashlar(), skip=('bottom',))
+        c.m.add([(x, y0 + 0.024, FLOOR) for x in xs] + [(x, y0 + 0.024, FLOOR + t) for x, t in zip(xs, top)], [(k, k + 1, k + 8, k + 7) for k in range(6)], damp, smooth=False, hint=(0, 1, 0))
+        c.m.add([(a, y0 + 0.02, FLOOR + 0.022), (b, y0 + 0.02, FLOOR + 0.022), (b, y0 + 0.3, FLOOR + 0.022), (a, y0 + 0.3, FLOOR + 0.022)], [(0, 1, 2, 3)], gutter, smooth=False, hint=(0, 0, 1))
+        c.m.box((a, y0 + 0.3, FLOOR), (b, y0 + 0.38, FLOOR + 0.07), P.flat(CUT[1], name='cellarStone' + CUT[1][1:]), skip=('bottom',))
     # Boards on stones, and what is left on them.
     bx0, bx1, by0, by1, bz = -2.45, 0.7, y1 - 1.45, y1 - 0.2, FLOOR + 0.3
     for x in (bx0 + 0.3, (bx0 + bx1) / 2, bx1 - 0.3):
@@ -246,7 +271,7 @@ def mill_cellar(c):
     P.sack(c.m, mat('flatc9b48a'), w=0.5, h=0.66, M=Matrix.Translation((0.32, by1 - 0.75, bz + 0.24)) @ kit.rot_z(20) @ Matrix.Rotation(math.radians(86), 4, 'X') @ Matrix.Translation((0, 0, -0.33)))
     for k in range(3):  # sacks he never filled, folded
         c.m.box((-0.33, by1 - 1.12, bz + 0.035 * k), (0.12 - 0.02 * k, by1 - 0.8, bz + 0.035 * k + 0.032), mat('flatc9b48a'))
-    _mark(c, Matrix.Translation((1.55, y1 - 0.012, FLOOR + 1.35)), 0.3, P.flat('#3c3830', name='millerCut'))  # cut in the far wall, a hand deep in years
+    _mark(c, Matrix.Translation((1.55, y1 - 0.026, FLOOR + 1.35)), 0.3, P.flat('#3c3830', name='millerCut'))  # cut in the far wall, a hand deep in years
     M = Matrix.Translation((1.75, y1 - 0.24, FLOOR))  # a chest-high shelf below it: a lamp, a brush, a tally
     for s in (-1, 1):
         c.m.box((s * 0.55 - 0.04, -0.18, 0), (s * 0.55 + 0.04, 0.2, 0.86), wood['Z'], M=M, skip=('bottom',))

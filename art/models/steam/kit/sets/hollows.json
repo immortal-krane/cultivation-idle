@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_hollows.png",
- "atlasSlots": 82,
+ "atlasSlots": 89,
  "materialMakerOverrides": [],
  "materials": {
   "crag868b82": [
@@ -13,32 +13,67 @@
    0,
    512
   ],
-  "hoReeda08c5c": [
+  "stone8d8a80_1.0_0.5_0": [
    1024,
    0,
-   512
+   256
   ],
-  "caveFloor": [
+  "hoReeda08c5c": [
+   1280,
+   0,
+   256
+  ],
+  "cellarStone8d8a80": [
    1536,
    0,
-   512
+   256
+  ],
+  "caveFloor": [
+   1792,
+   0,
+   256
+  ],
+  "cellarStone848178": [
+   1024,
+   256,
+   256
   ],
   "wayBark6a5a48": [
+   1280,
+   256,
+   256
+  ],
+  "cellarStone959083": [
+   1536,
+   256,
+   256
+  ],
+  "wayBark6a5842": [
+   1792,
+   256,
+   256
+  ],
+  "hoPanClaya08a6c": [
    0,
    512,
-   512
+   256
   ],
-  "stone8d8a80_1.0_0.5_0": [
+  "cellarFlag7f7b70": [
+   256,
+   512,
+   256
+  ],
+  "cellarStone7c7970": [
    512,
    512,
    256
   ],
-  "wayBark6a5842": [
+  "cellarFlag77736a": [
    768,
    512,
    256
   ],
-  "hoPanClaya08a6c": [
+  "cellarJoint": [
    1024,
    512,
    256
@@ -48,14 +83,24 @@
    512,
    256
   ],
-  "hoAsh6b665e": [
+  "caveSky": [
    1536,
    512,
    256
   ],
-  "straw": [
+  "timber96673aZ": [
    1792,
    512,
+   256
+  ],
+  "hoAsh6b665e": [
+   0,
+   768,
+   256
+  ],
+  "straw": [
+   256,
+   768,
    256
   ],
   "hoCrustd3ccba": [
@@ -193,223 +238,213 @@
    1536,
    256
   ],
-  "caveSky": [
-   1280,
-   1536,
-   128
-  ],
-  "timber96673aZ": [
-   1408,
-   1536,
-   128
-  ],
   "timber96673aX": [
-   1536,
+   1280,
    1536,
    128
   ],
   "timber6f4827X": [
-   1664,
+   1408,
    1536,
    128
   ],
   "timber96673aY": [
-   1792,
+   1536,
    1536,
    128
   ],
   "pondWater": [
-   1920,
+   1664,
    1536,
    128
   ],
   "hoWet5c615c": [
-   1280,
-   1664,
+   1792,
+   1536,
    128
   ],
   "timber6f4827Y": [
-   1408,
-   1664,
+   1920,
+   1536,
    128
   ],
   "caveDark3": [
-   1536,
+   1280,
    1664,
    128
   ],
   "flatc9b48a": [
-   1664,
+   1408,
    1664,
    128
   ],
   "hoMoss66743f": [
-   1792,
+   1536,
    1664,
    128
   ],
   "caveDark1": [
-   1920,
+   1664,
    1664,
    128
   ],
   "caveDark2": [
-   0,
    1792,
+   1664,
    128
   ],
   "timber6f4827Z": [
-   128,
-   1792,
+   1920,
+   1664,
    128
   ],
   "hoCanvasEdge9c8b68": [
-   256,
+   0,
    1792,
    128
   ],
   "hoBlanket8a8271": [
-   384,
+   128,
    1792,
    128
   ],
   "wickerb88f4f": [
-   512,
+   256,
    1792,
    128
   ],
   "hoopIron": [
-   640,
+   384,
    1792,
    128
   ],
   "hoDeep2e2820": [
-   768,
+   512,
    1792,
    128
   ],
   "hoRopeb39a6c": [
-   896,
+   640,
    1792,
    128
   ],
   "flat7b786f": [
-   1024,
+   768,
    1792,
    128
   ],
   "cellarDamp": [
-   1152,
+   896,
    1792,
    128
   ],
   "hoSoot2b2622": [
-   1280,
+   1024,
    1792,
    128
   ],
   "cellarGutter": [
-   1408,
+   1152,
    1792,
    128
   ],
   "fallDust": [
-   1536,
+   1280,
    1792,
    128
   ],
   "hoVerdigris5a9a80": [
-   1664,
+   1408,
    1792,
    128
   ],
   "fallStone1": [
-   1792,
+   1536,
    1792,
    128
   ],
   "hoClay8a5a3c": [
-   1920,
+   1664,
    1792,
    128
   ],
   "fallStone0": [
+   1792,
+   1792,
+   128
+  ],
+  "hoTreadLow4a3826": [
+   1920,
+   1792,
+   128
+  ],
+  "jar8a5a3c": [
    0,
    1920,
    128
   ],
-  "hoTreadLow4a3826": [
+  "millerCut": [
    128,
    1920,
    128
   ],
-  "jar8a5a3c": [
+  "hoOldCoinb08a42": [
    256,
    1920,
    128
   ],
-  "millerCut": [
+  "hoPod6e5a3a": [
    384,
    1920,
    128
   ],
-  "hoOldCoinb08a42": [
+  "hoRagb0a894": [
    512,
    1920,
    128
   ],
-  "hoPod6e5a3a": [
+  "hoFruita65a33": [
    640,
    1920,
    128
   ],
-  "hoRagb0a894": [
+  "hoFeatherd9cfb4": [
    768,
    1920,
    128
   ],
-  "hoFruita65a33": [
+  "fallStone2": [
    896,
    1920,
    128
   ],
-  "hoFeatherd9cfb4": [
+  "millerMark": [
    1024,
    1920,
    128
   ],
-  "fallStone2": [
+  "fallMark": [
    1152,
    1920,
    128
   ],
-  "millerMark": [
+  "hoRope9a3b2c": [
    1280,
    1920,
    128
   ],
-  "fallMark": [
+  "hoSeala03c2b": [
    1408,
    1920,
    128
   ],
-  "hoRope9a3b2c": [
+  "lanternPaperffcf7a": [
    1536,
    1920,
    128
   ],
-  "hoSeala03c2b": [
-   1664,
-   1920,
-   128
-  ],
-  "lanternPaperffcf7a": [
-   1792,
-   1920,
-   128
-  ],
   "hoFeather4f5f63": [
-   1920,
+   1664,
    1920,
    128
   ]
@@ -489,7 +524,7 @@
    },
    "sockets": null,
    "materials": {},
-   "bytes": 43200
+   "bytes": 45728
   },
   {
    "name": "treeBlownDown",
@@ -503,7 +538,7 @@
    },
    "sockets": null,
    "materials": {},
-   "bytes": 78316
+   "bytes": 82988
   },
   {
    "name": "cordAltar",
@@ -799,7 +834,7 @@
     "own_caveSky": 2,
     "own_pondWater": 1
    },
-   "bytes": 418564
+   "bytes": 418596
   },
   {
    "name": "cavernMillCellar",
@@ -809,7 +844,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1522
+    "LOD0": 9322
    },
    "sockets": {
     "boxes": [
@@ -887,10 +922,10 @@
     "glow_ffcf7a": 18,
     "mm_darkTimber": 61,
     "mm_darkTimber_96673a": 78,
-    "mm_stoneFoundation": 241,
+    "mm_stoneFoundation": 231,
     "own_caveSky": 1
    },
-   "bytes": 93052
+   "bytes": 639096
   }
  ],
  "mmMaterials": [
@@ -904,8 +939,8 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 0.4,
-  "atlasBake": 3.9,
+  "build": 0.6,
+  "atlasBake": 3.8,
   "export": 0.9
  },
  "sheet": "steamKit_hollows",

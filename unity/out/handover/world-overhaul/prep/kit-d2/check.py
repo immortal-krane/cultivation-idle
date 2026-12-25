@@ -19,7 +19,9 @@ AIM = dict(signGourd=260, signCloth=180, signSword=170, signCup=230, signPot=220
            seatHollow=260, wallMarks=200, boardwalkGap=900, trapBroken=560, ropeIntoWater=360, postBitten=360, cageWicker=720, cageIron=700, tradePostSalt=400, tradePostCinnabar=400, tradePostBrick=440,
            tradePostCloth=460, tradePostOre=440, tradePostGrain=440, moneyFront=1200, streetShade=1100, coalBay=900, slagChannel=900, slagBasin=460, trunkBurnt=360,
            fallMouth=1000, willowHollow=1600, millTrap=300, treeSnapped=1100, treeBlownDown=1700, cordAltar=520, saltPan=560, saltShed=1500, barnaclesA=700, barnaclesB=300, paperScraps=240, paperOnStick=160,
-           clothTornRed=260, lanternFallen=340, ashRing=360, tentBurnt=620, stakesRow=520, tentSick=1100)
+           clothTornRed=260, lanternFallen=340, ashRing=360, tentBurnt=620, stakesRow=520, tentSick=1100,
+           walkBay=1100, ruinStairSunk=520, stockPen=1500, ashDrift=320, lavaCrack=160, slagHeap=900, oreHeapRust=1282, oreHeapRed=1282, oreCartRed=1100, brickStack=1900, lotsBoard=1150, loadingRamp=560, jadeBlocks=560,
+           ridgeSandA=700, ridgeSandB=620, lightIsland=800, riseSlab=60, terraceFoot=230, iceArch=700, waterDome=900, mudTower=900, boneHut=1700, stockadeMended=1500, stockadeLeaning=1500)
 import country  # noqa: E402
 
 own = {r[1] for r in ns['own'].HOUSES} if hasattr(ns['own'], 'HOUSES') else {r[0] for r in ns['own'].BUILDINGS + ns['own'].PROPS}

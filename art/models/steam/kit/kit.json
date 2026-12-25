@@ -192336,7 +192336,7 @@
    },
    "sockets": null,
    "materials": {},
-   "bytes": 43200,
+   "bytes": 45728,
    "sheet": "steamKit_hollows"
   },
   {
@@ -192351,7 +192351,7 @@
    },
    "sockets": null,
    "materials": {},
-   "bytes": 78316,
+   "bytes": 82988,
    "sheet": "steamKit_hollows"
   },
   {
@@ -192661,7 +192661,7 @@
     "own_caveSky": 2,
     "own_pondWater": 1
    },
-   "bytes": 418564,
+   "bytes": 418596,
    "sheet": "steamKit_hollows"
   },
   {
@@ -192672,7 +192672,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1522
+    "LOD0": 9322
    },
    "sockets": {
     "boxes": [
@@ -192750,11 +192750,495 @@
     "glow_ffcf7a": 18,
     "mm_darkTimber": 61,
     "mm_darkTimber_96673a": 78,
-    "mm_stoneFoundation": 241,
+    "mm_stoneFoundation": 231,
     "own_caveSky": 1
    },
-   "bytes": 93052,
+   "bytes": 639096,
    "sheet": "steamKit_hollows"
+  },
+  {
+   "name": "terraceFoot",
+   "kit": "land",
+   "w": 8.0,
+   "d": 3.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 257,
+    "LOD1": 46,
+    "LOD2": 22
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.0
+   },
+   "materials": {
+    "mm_stoneFoundation_8d949b": 17
+   },
+   "bytes": 29384,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "iceArch",
+   "kit": "land",
+   "w": 14.4,
+   "d": 6.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 730,
+    "LOD1": 202,
+    "LOD2": 122
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.297
+   },
+   "materials": {
+    "own_glass_7fa9c0": 90,
+    "own_glass_b4d0de": 260
+   },
+   "bytes": 108208,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "waterDome",
+   "kit": "land",
+   "w": 5.2,
+   "d": 5.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1120,
+    "LOD1": 432,
+    "LOD2": 205
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.3
+   },
+   "materials": {
+    "mm_stoneFoundation_b8935f": 120,
+    "own_pondWater": 1
+   },
+   "bytes": 114476,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "mudTower",
+   "kit": "land",
+   "w": 5.4,
+   "d": 5.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 856,
+    "LOD1": 856,
+    "LOD2": 104
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.7
+   },
+   "materials": {
+    "mm_darkTimber_7a5a3c": 250
+   },
+   "bytes": 132772,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "boneHut",
+   "kit": "land",
+   "w": 6.5,
+   "d": 4.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1974,
+    "LOD1": 830,
+    "LOD2": 294
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.95
+   },
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber": 54,
+    "mm_stoneFoundation_5f6063": 10
+   },
+   "bytes": 191436,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "stockadeMended",
+   "kit": "land",
+   "w": 12.2,
+   "d": 3.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1056,
+    "LOD1": 449,
+    "LOD2": 144
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 4.2
+   },
+   "materials": {},
+   "bytes": 107936,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "stockadeLeaning",
+   "kit": "land",
+   "w": 12.2,
+   "d": 5.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 976,
+    "LOD1": 557,
+    "LOD2": 144
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 4.2
+   },
+   "materials": {},
+   "bytes": 113616,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "walkBay",
+   "kit": "prop",
+   "w": 4.8,
+   "d": 8.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1068
+   },
+   "sockets": null,
+   "materials": {
+    "glow_e8d9b4": 40,
+    "mm_darkTimber_3d3730": 70,
+    "mm_darkTimber_74614c": 252
+   },
+   "bytes": 87692,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "ruinStairSunk",
+   "kit": "prop",
+   "w": 4.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 434
+   },
+   "sockets": null,
+   "materials": {
+    "mm_stoneFoundation_7f8078": 73
+   },
+   "bytes": 41060,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "stockPen",
+   "kit": "prop",
+   "w": 7.0,
+   "d": 8.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1617
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_74614c": 66
+   },
+   "bytes": 128116,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "ashDrift",
+   "kit": "prop",
+   "w": 5.4,
+   "d": 3.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 336
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 25028,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "lavaCrack",
+   "kit": "prop",
+   "w": 6.0,
+   "d": 1.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 123
+   },
+   "sockets": null,
+   "materials": {
+    "own_coals": 15
+   },
+   "bytes": 10088,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "slagHeap",
+   "kit": "prop",
+   "w": 3.7,
+   "d": 3.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 852
+   },
+   "sockets": null,
+   "materials": {
+    "own_glass_26262b": 168
+   },
+   "bytes": 62172,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "oreHeapRust",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102436,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "oreHeapRed",
+   "kit": "prop",
+   "w": 2.6,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1282
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 102436,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "oreCartRed",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1260
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_96673a": 30
+   },
+   "bytes": 95276,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "brickStack",
+   "kit": "prop",
+   "w": 2.8,
+   "d": 1.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1908
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 137092,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "lotsBoard",
+   "kit": "prop",
+   "w": 2.9,
+   "d": 1.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1400
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 50
+   },
+   "bytes": 99568,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "loadingRamp",
+   "kit": "prop",
+   "w": 4.0,
+   "d": 2.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 572
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 58,
+    "mm_darkTimber_96673a": 84,
+    "mm_stoneFoundation_8f7a66": 4
+   },
+   "bytes": 46328,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "jadeBlocks",
+   "kit": "prop",
+   "w": 3.8,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 534
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 58,
+    "own_glass_648f80": 63,
+    "own_glass_8fae9f": 69
+   },
+   "bytes": 42624,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "ridgeSandA",
+   "kit": "prop",
+   "w": 7.9,
+   "d": 3.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 702
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 49624,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "ridgeSandB",
+   "kit": "prop",
+   "w": 6.1,
+   "d": 3.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 554
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6b533b": 24
+   },
+   "bytes": 41708,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "lightIsland",
+   "kit": "prop",
+   "w": 13.0,
+   "d": 10.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 831
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 68032,
+   "sheet": "steamKit_yonder"
+  },
+  {
+   "name": "riseSlab",
+   "kit": "prop",
+   "w": 1.7,
+   "d": 1.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 67
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 7344,
+   "sheet": "steamKit_yonder"
   }
  ],
  "mmMaterials": [
@@ -193085,7 +193569,19 @@
   "mm_roofTiles_7a4f3c",
   "mm_stoneFoundation_5f5550",
   "mm_stoneFoundation_6f625a",
-  "mm_stoneFoundation_a08a78"
+  "mm_stoneFoundation_a08a78",
+  "mm_darkTimber_6b533b",
+  "mm_darkTimber_7a5a3c",
+  "mm_stoneFoundation_5f6063",
+  "mm_stoneFoundation_7f8078",
+  "mm_stoneFoundation_8d949b",
+  "mm_stoneFoundation_8f7a66",
+  "mm_stoneFoundation_b8935f",
+  "own_glass_26262b",
+  "own_glass_648f80",
+  "own_glass_7fa9c0",
+  "own_glass_8fae9f",
+  "own_glass_b4d0de"
  ],
  "seconds": {
   "build": 181.7,
@@ -193251,6 +193747,11 @@
   {
    "name": "steamKit_hollows",
    "file": "steamKit_hollows.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_yonder",
+   "file": "steamKit_yonder.png",
    "size": 2048
   }
  ]
