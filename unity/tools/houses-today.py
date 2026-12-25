@@ -49,7 +49,7 @@ print('same kind',same,'(mirrored other way',mir,') other kind',other,'gone from
 # Then every house of today that is gone or of another kind, by its town, so that each can be given its reason.
 import json
 ON_PURPOSE={('willowmere','reedLanding'):'changed on purpose: the owner let one village try the water-town houses, 25 December ("Yes, try one")'}
-S=[s for s in json.load(open('unity/AscendantDaoSteam/Assets/World/Regions/'+L+'.json',encoding='utf-8'))['sites'] if s.get('at')]
+S=[s for s in json.load(open('unity/AscendantDaoSteam/Assets/World/Regions/'+{'azureFoothills':'foothills'}.get(L,L)+'.json',encoding='utf-8'))['sites'] if s.get('at')]
 def where(p):
     s=[(math.dist(p,s['at'][:2]),s['id']) for s in S if math.dist(p,s['at'][:2])<float(s.get('radius',60))*1.3+10]; return min(s)[1] if s else 'country'
 t=collections.defaultdict(list); n=collections.Counter()
