@@ -1065,3 +1065,17 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Words.** `cave-sights.words.md`, 32 of them.
 **Tried.** Alone, with the two above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). Each point has free floor round it by the kit's own boxes (the carved rock itself not checked). **Not run and not seen in the game.**
 **Seen beside it, not mended.** `Stories.Look` measures flat, so a surface place's own beat can also be asked by somebody straight below it.
+
+## The trough, the puppet and the plots: `benches-and-plots.patch` (drafted 2026-12-25, L3227, L3228, L3229)
+**What was wrong.** In the old pictures (`unity/out/actscheck`) the player crouches at Beast Peak on bare paving, and stands at an empty table for the puppet. The bowl and the puppet are made by the game, but both are small and lie straight before the player, so from behind the player's own body hides them; and between two puppets the table is empty. The two plots by the river stand in knee-high wild grass.
+
+**What the player gets.** A wooden trough beyond the bowl, 1.7 m wide, so it shows on both sides of them; it fills as feed is made. On the puppet table a half-made puppet sits to the right with one arm missing, and the parts still to be fitted lie to the left and go one by one. Round the player's own beds no wild grass grows.
+
+**How.** The trough and the puppet are drawn by code as the other bench things are, only while the player works there, and stop nobody. The grass is sunk by `Grass.shader` in one circle round the beds, which `Fields.cs` sets when the beds come in and takes away when they go: that holds for the far grass and the near grass alike, and changes no land data.
+
+**Files.** `HandBenches.cs`, `Fields.cs`, `Grass.shader`, and the checks in `ActsTour.cs`. **Base:** today's main; goes on with the three above, and its shader line stands clear of the one in `ground-paint`. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck acts`: the bench lines for beastTaming and puppetry, and the field. It asks whether the trough and the puppet are there and stand out beside the player, and whether the beds lie in the circle. The check's code is part of the patch; to see it fail, leave `Trough()`, the `propped` lines or `Weed()` out. That the grass is really gone only a picture shows.
+**Cost.** One comparison for each point of grass everywhere, and one distance more while the beds are there. **Not measured:** the forest edge before and after.
+**Pictures.** `acts-bench_beastTaming-hand1`, `acts-bench_puppetry-hand0` to `-hand4`, `acts-field-0-hand0`. Look for: the trough standing in the yard's gate posts, the puppet's legs through the table, a hand through it.
+**Tried.** Alone, with the three above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). **The shader was not compiled, and nothing was run or seen in the game.**
+**Left.** Beasts eating at the trough and fields elsewhere are the expansion's, as the ledger says.
