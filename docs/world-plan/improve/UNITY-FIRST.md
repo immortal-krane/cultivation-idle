@@ -52,6 +52,11 @@ Hall and the goose drover, the places the owner knows best.
 | 6. Check the insides, with `LandCheck.Id` set for each land | about 10 min |
 | 7. In play mode with a test cultivator: the inn's rooms and cellar, a bout and the posts at the Hall, one page with eight rows, one course, one tide or swim | 45 min |
 
+**Step 1 is done** (25 December, 05:17). The copy of `Library` ended at 05:17:36, and main's editor opened at 05:18:21. Both sides had 37,400 files and
+15,742,711,130 bytes, the state after the pack C2b. Unity writes `ArtifactDB` and `SourceAssetDB` through memory, so size and time alone do not prove it.
+**So at the first opening** read the log for `corrupt`, `ArtifactDB`, `SourceAssetDB`, `checksum`, and for an import of everything. If one shows: close our
+editor, ask the coordinator, and copy `Library` once more while main's editor is closed. Do not mend it.
+
 **About three hours.** It can be left after any step, as each ends saved. A pack of these two lands comes in a second turn, if step 7 is good. Times of
 steps 4 to 6 are the overhaul's own, from its lists. Nothing is ever copied into main's `Assets/World/Built`, and main's project is not opened.
 
