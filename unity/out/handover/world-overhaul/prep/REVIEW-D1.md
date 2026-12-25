@@ -51,6 +51,9 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 43 | `shadow-cost` | prep-6-8 | `ViewTour.cs` | cleared (check only) |
 | 44 | `seats-by-ground` | prep-code | `QiSigns.cs`, `Qi.shader`, `SiteTour.cs` | cleared |
 | 45 | `echoes` | prep-code | new `Echoes.cs`; `CavernTour.cs`, `RoomTour.cs` | cleared; the owner has to hear it |
+| 46 | `named-days` | living-world | `Folk.Day.cs`, `Folk.cs`, `FolkTour.cs`, `Wilds.cs` | cleared; both cuts read |
+| 47 | `second-visit` | living-world | `Returns.cs`, `WonderTour.cs` | cleared; stands on 26 and 46 |
+| 48 | `herd-young` | living-world | `Herd.Life.cs`, `Herd.Young.cs`, `Herd.cs`, `HerdLifeTour.cs` | cleared, see below |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -62,6 +65,8 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
 **1 to 45 together:** the same, 0 errors (25 December). With `far-lantern` and `one-who-learns` in it too: also 0 errors.
 
+**1 to 48 together:** the same, 0 errors (25 December).
+
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
 - **14** at the Pool Without a Reflection, on High: the TIME line of `-savecheck wonders -only pool`. The whole country is drawn a second time there, with the mist and the ink. Over about 2 ms: a nearer end of sight for the second eye. Everywhere else it is shut.
@@ -72,6 +77,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **31** at the forest edge views: `-wildseach` against none. Look also at the longest picture while flying: the near trees are gathered anew every 8 m.
 - **32** at the forest edge, with and without the pack's change: one comparison for each point of grass. No switch.
 - **37** at Red Dust and in the Mirage Sands, clear and in a storm: `-nodrift` against none. It draws 1,500 soft quads and asks 32 rays a frame.
+- **46:** the frame in which a named person comes in (up to 72 tries). **48:** a full ground with and without `-plainherd`.
 
 **8, `round-the-mount-2`** (`5a82cee2`): people keep one side round the waiting mount. Read, and its walk tried again on models of my own.
 - Nobody can be held for good: while somebody waits, their leg and way stay as they are, and the body comes up at least 1.1 m/s faster than the side moves. The longest hold was 0.5 s, 0.9 s with walls that come and go.
@@ -113,10 +119,10 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **41 to 43:** cut again on 40. 42 now fails on more than 100 MB an hour in the middle land, and says so when two stays are too near to judge by.
 - **44:** the ground is looked at once, before the first mote. At a seat its check reads the ground and not what is drawn, so it passes with `-plainqi` too: the pictures `site-<seat>-signs` have to show the difference. Nobody has counted beforehand whether the Foothills' seats have the 3 kinds the check wants.
 - **45:** only in caves and great halls, nine rays twice a second. The checks read the numbers and hear nothing.
+- **46, 47:** trees and stones are now asked of `Wilds` itself (`Wilds.Grown`, comes with 46), however far off. The day of 46 is still laid out once: at the edge of a tile that is not in yet a place could be missed.
+- **48:** the small one is not in `Herd.all`, so no blow finds it and it is worth nothing. The lines that make a beast come or run are asked first and are untouched. **What changes for a hunter:** a far weaker beast walks off at 1.2 m/s for 3.5 s, so up to 4 m further to go, once in 25 s.
 
 ## Gone back to the author
-- **`named-days`** (living-world). `Open()` cannot see the trees. A named person comes in up to 110 m off, but trunks and stones of the wilds are solid only within 14 m of the cultivator (`Wilds.Trunks`). So a morning place, or the way to it, may lie in a trunk. It has to ask `Wilds` itself. The rest reads right.
-- **`second-visit`** (living-world): stones beside a found place on the next visit. Goes on after 40 and compiles with them, 0 errors. The timing is right: what is found on this visit gets none. Two mends: the same blindness for trees as `named-days` (the stones are laid at up to 90 m), and an engine that gives no answer the first time is not asked again on that visit.
 - **`far-lantern`** (prep-code): somebody with a lantern on a height far off. It says "in plain sight", but its line of sight goes through every tree (solid only within 14 m), so the lantern may stand in a crown or behind a wood, and its check would still say PASS. It has to ask `Wilds`.
 - **`one-who-learns`** (prep-code): the third of a class is late and errs. By its own sum the learner can stand still for 7 beats running (some 15 s), and in 8 of 100 spans of 8 s does one cut or none. That looks frozen, and the old check of the sword class ("every sword moves over 2 m in 8 s", `Bench.World.cs`) could say FAIL by chance.
 
