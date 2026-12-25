@@ -29,3 +29,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Asked for and left out with a reason ("On purpose:" in the records), the larger ones for the owner to know: fights inside houses and halls, sharp or serious bouts at places (only friendly ones), several houses of one's own, a mentor by name in halls, freight in one's own boat, steering a race, pearls, water, salt and flour as goods, blessings with a bonus for a time, shops with a stock of their own.
 - The records' `left` lines now begin with "Unity:" (look), "Code:" (missing), "Layout:" (a row) or "Owner:" (theirs).
 - **Approved by the owner in this session, 25 December 2026:** "Yes to all. I approve places, days, rumours and interiors, and use Unity between the overhaul's turns." So all five `APPROVED*` lists are filled, land by land with tests after each; Unity when the overhaul's coordinator says the editor is free, after UNITY-FIRST.md. Not covered: merging into main, deploying, Meshy. Packs that write saves 171 or 172 are played with test cultivators only.
+
+## Found on 25 December
+
+- **The eighteen small orders have words and nowhere to stand.** The owner said yes to them on 24 December (`LORE-TO-READ.md`), the engine has their pages and 15 errands, and `sects.md` says roughly where each belongs. They are not among the 392 places. The client can show them now (`lore` in `CLIENT.md`). Still to do: 18 spots in the layout, with their marks. Of the Returning Lamp, whoever does not stand in the valley yet.
