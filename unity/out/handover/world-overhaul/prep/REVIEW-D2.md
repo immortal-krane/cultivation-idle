@@ -245,6 +245,12 @@ Only what changed was read, on the ground of the same trials and against the mod
 ### The pirates' village (a draft, in no patch)
 Not judged as a plan. The words are plain and tell nothing of the main story. They are new lore and a new trader, so they wait for the owner. The sand bank would also be my choice over a boardwalk.
 
+### Read again, `5e34ea23`: all four cleared on paper
+- **Coast:** the sand over the lip is in the plan, last of the mounds. Tried again with that very line: one walks from the beach into the mouth and up to the cave, 18 degrees at most.
+- **Isles:** the door stands 0.25 m further out, so its dark back comes before the ship's planks. The page asks for a dark hole, and no longer fears the fort's lane.
+- **Venom:** the orchid is on the gentle spot.
+- The four plans still go on in order. Nothing else in them changed.
+
 ## 12. The last pieces of lands 13 to 16 and the Fens' island (`7ec41630`)
 
 Only what changed was read, on the ground of the trial of 24 December (`x-b3b`), against the models and the game's own rules for water, saves and beasts. The plans and `light-isle.patch` go on `steam-lore` after `land-stands.patch`. I compiled nothing; `light-isle-check.patch` was read but not tried on main. Nothing built or seen.
