@@ -44,6 +44,7 @@ Shader "AscendantDao/Water"
             CBUFFER_END
             float _RainOnWater; // Weather.cs
             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
+            float _SurfOnShelves; // 1: surf is drawn over a level bed too, as it was (Settings.cs, -oldsurf)
             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
 
@@ -208,7 +209,7 @@ Shader "AscendantDao/Water"
                 {
                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
                     float still = max(0, lies - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
-                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15) * smoothstep(0.012, 0.045, leans);
+                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15) * max(_SurfOnShelves, smoothstep(0.012, 0.045, leans));
                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
                     foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
                 }

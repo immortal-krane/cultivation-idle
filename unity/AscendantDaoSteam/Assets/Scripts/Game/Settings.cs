@@ -55,6 +55,7 @@ namespace AscendantDao.Game
             // The small picture Unity draws far ground from knows nothing of a land's own colours.
             QualitySettings.terrainQualityOverrides = TerrainQualityOverrides.BasemapDistance; QualitySettings.terrainBasemapDistance = 1200f;
             Shader.SetGlobalFloat("_WaterMirror", Preset == 0 ? 1f : 0f); // the banks are seen in the water (Water.shader)
+            Shader.SetGlobalFloat("_SurfOnShelves", Route.Flag("-oldsurf") ? 1f : 0f); // surf over a level bed as well, to look at one view with and without the rule
         }
     }
 }

@@ -114,6 +114,20 @@ namespace AscendantDao.EditorTools
             if (left == null) return; var o = JsonValue.NewObject(); o["id"] = d["id"]; o["name"] = d["name"]; o["at"] = d["at"]; o["reach"] = JsonValue.Of(Num(d, "reach", 60f)); o["buildings"] = left; owed.Items.Add(o);
         }
 
+        /// <summary>What the ground of a district is taken up by, for a house of this size: how much of it is built on or kept, road or water, too steep, or open yet too near to something.</summary>
+        static string WhyFull(Vector2 c, float reach, float size, float rise)
+        {
+            int all = 0, taken = 0, wet = 0, steep = 0, open = 0; float h = size * 0.5f;
+            for (float x = -reach; x <= reach; x += 4f) for (float z = -reach; z <= reach; z += 4f)
+                {
+                    if (x * x + z * z > reach * reach) continue; all++; var p = c + new Vector2(x, z); int k = Cell(p.x, p.y);
+                    if (roadAt[k] > 0.2f || WaterHere(p.x, p.y)) { wet++; continue; } if (used[k] != 0 || !Owns(p)) { taken++; continue; }
+                    float lo = float.MaxValue, hi = float.MinValue; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { float y = Hat(p.x + i * h, p.y + j * h); lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+                    if (hi - lo > rise) steep++; else open++;
+                }
+            System.Func<int, string> of = n => (100f * n / Mathf.Max(1, all)).ToString("0") + "%"; return of(taken) + " taken, " + of(wet) + " road or water, " + of(steep) + " too steep, " + of(open) + " open but too near to something";
+        }
+
         /// <summary>The houses of the sects' districts that no layout has a place for: on open, level ground within the district, each district by its own dice, after everything else in the land. A piece of which one stands within the district already is not put up again.</summary>
         static void DistrictHouses()
         {
@@ -126,7 +140,7 @@ namespace AscendantDao.EditorTools
                     int n = (int)d["buildings"][model].Number, there = feet.Count(f => f.model == Drawn + model && (f.c - c).sqrMagnitude < reach * reach * 1.7f); stood += Mathf.Min(n, there); n -= there; if (n <= 0) continue;
                     if (!ready.ContainsKey(model)) { for (int i = 0; i < n; i++) Unmade(model); continue; } var s = ready[model]; int missed = 0;
                     for (int i = 0; i < n; i++) if (Raise(model, "shrine", s.x, s.y, s.z, c, 6f, reach, 2.2f, rnd, null, null, false) != null) put++; else missed++;
-                    if (missed > 0) full.Add(d["name"].AsString() + ": " + model + (missed > 1 ? " x" + missed : ""));
+                    if (missed > 0) full.Add(d["name"].AsString() + ": " + model + (missed > 1 ? " x" + missed : "") + " (" + WhyFull(c, reach, Mathf.Max(s.x, s.y), 2.2f) + ")");
                 }
             }
             report.Add("The sects' districts, beyond their layouts: " + put + " buildings put up, " + stood + " stood already" + (full.Count > 0 ? "; NO ROOM for " + string.Join(", ", full.ToArray()) : ""));
