@@ -1103,3 +1103,16 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Cost.** One look through the land's places a second, and at most a few small things to draw. **Not measured.**
 **Pictures.** `wonder-return-<place>`. Look for: stones in the way of the path, on a roof or a floor where they look odd, or hidden in high grass.
 **Tried.** After numbers 1 to 27, `benches-and-plots` and `named-days`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
+
+## Night animals, a small one behind its parent, and giving way: `herd-young.patch` (drafted 2026-12-25, L3161, L3163, L3165)
+**What the player gets.** (1) Nine kinds are about by night and mostly lie down by day: jackal, mirage fox, corpse spider, canopy weaver, shadow tiger, centipede, sand viper and both scorpions. (2) A boar, ram or tusker sometimes (4 in 10) has a small one of its own model. Come nearer, and the grown one turns to you and stands between. If the grown one falls, the small one runs off and is gone once out of sight. (3) A beast the engine calls "far weaker than you" walks out of your way, before you are near enough for it to come or run.
+
+**What stays.** How many can be hunted, from how far off they come or run, their speed, blows, worth and leavings. The small one is not in `Herd.all`: no blow finds it, none comes from it, it is worth nothing. One asleep by day wakes from as far off as one awake.
+**What does change a little.** One that gives way moves at 1.2 m a second (walking is 2.4) for 3.5 seconds, then not for 25: at most some 4 m further to walk to a far weaker beast. A grown one with a small one already faces you when the fight begins. Kinds that sleep by day creep up on grazers by day less often.
+
+**How.** New file `Herd.Young.cs`; few lines in `Herd.cs` and `Herd.Life.cs`. Switch: `-plainherd`. No new model (the small one is the same body at half its size), no clip, no words, no save, no world build: a pack only.
+**Left out.** Geese and buffalo have no small ones while the owner's answer about calm ones is open. People and lords have no part in any of it.
+**Base.** Today's main alone, or after numbers 1 to 37 with `named-days` and `second-visit`: 0 errors either way with Unity's compiler (game only).
+**Check.** `-savecheck herdlife -testcultivator -land southernWilds`: one ground there has a kind for each of the three. The lines marked (young), (night) and (way) must FAIL with `-plainherd`. It now takes about ten minutes longer. Also `-savecheck hunts`, for the fights.
+**Pictures.** `herdlife-5-between`, `herdlife-6-asleep-at-noon`. Look for: the small one inside the grown one, or its half-size coat looking wrong.
+**Cost.** One more beast on some grounds. **Not measured**; compare with `-plainherd`. **Not run and not seen in the game.**
