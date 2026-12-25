@@ -1,5 +1,6 @@
 {
   "land": "willowmere",
+  "spots": ["all"],
   "wayside": true,
   "landing": { "near": [-1846, -1400], "name": "the washing steps by the south bridge" },
   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
@@ -97,7 +98,7 @@
   "plots": [{ "name": "the plot by the willows", "at": [-2260, -760] }, { "name": "the plot among the paddies", "at": [-1400, -1860] }, { "name": "the plot by the lake", "at": [-2560, -1640] }],
   "seats": [
     { "id": "seatWillowBank", "name": "the seat on the willow bank", "at": [-2230, -900], "within": 320, "on": "shore" },
-    { "id": "seatLakeShore", "name": "the seat by the great lake", "at": [-2700, -1650], "within": 320, "on": "shore" },
+    { "id": "seatLakeShore", "name": "the seat by the great lake", "at": [-2700, -1650], "within": 640, "on": "shore" },
     { "id": "seatDyke", "name": "the seat on the old dyke", "at": [-1700, -1900], "within": 420, "on": "field" },
     { "id": "seatRiverWood", "name": "the seat in the river wood", "at": [-1650, -350], "within": 420, "on": "wood" },
     { "id": "seatPaddies", "name": "the seat above the paddies", "at": [-1180, -1560], "within": 380, "on": "field" }

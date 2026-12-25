@@ -72,7 +72,7 @@ namespace AscendantDao.EditorTools
         {
             downs.Clear(); foreach (var p in land.plan[Joined].Items)
             {
-                var run = p["run"]; if (run == null) continue; string id = run["spot"].AsString(); if (!HasCavern(id)) { if (run.Stringify().Contains("\"inside\":")) report.Add("  " + id + ": somebody or something is INSIDE, and there is no cavern_" + Short(id) + " (run art/blender/steamkit/build.py)"); continue; }
+                var run = p["run"]; if (run == null) continue; string id = run["spot"].AsString(); if (!HasCavern(id)) { if (run.Stringify().Contains("\"inside\":\"")) report.Add("  " + id + ": somebody or something is INSIDE, and there is no cavern_" + Short(id) + " (run art/blender/steamkit/build.py)"); continue; }
                 var stand = kitPicks.Where(k => k.v != null && SpotAt(k.f) == id).ToList(); if (stand.Exists(k => Leads(k.v.name)) || DoorAdrift(id)) continue; // Cavern() opens it, or Hatchway()
                 var w = new WayDown { place = id, title = p["name"] != null ? p["name"].AsString() : Short(id), hatch = true, z = 0.9f, step = 3f }; var c = U(EN(p["at"]));
                 var said = run["down"]; var stump = run["changed"] != null ? run["changed"].Items.Find(j => j["model"] != null && j["model"].AsString() == "towerStumpOpen" && j["at"] != null) : null; var mouth = stand.Find(k => k.v.name == "tombMouth" || k.v.name == "iceDen");

@@ -430,7 +430,7 @@ namespace AscendantDao.EditorTools
             var towns = new List<Vector3>(); foreach (var t in townStyle.Values) if (!towns.Contains(t)) towns.Add(t);
             foreach (var t in towns)
             {
-                var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
+                var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; bool small = land.plan["town"] != null && (U(EN(land.plan["town"]["at"])) - c).sqrMagnitude > 3600f; int mostBeds = small ? 14 : 170, mostTrees = small ? 16 : 80, mostWells = small ? 0 : 3, mostThings = small ? 24 : 190; /* the land's own town is worked ground all round; its villages have fields, a well and yards already */ var wellAt = new List<Vector2>();
                 if (HomesAt(t) != null) { HomesGreens(t, rnd); float bare; if (townMud.TryGetValue(t, out bare)) MudGround(c, R, bare, "town's trodden earth"); continue; }
                 string sn; if (styleName.TryGetValue(t, out sn) && sn == "dustVillage") { DustGreens(c, R, rnd); float dust; if (townMud.TryGetValue(t, out dust)) MudGround(c, R, dust, "dust village's trodden earth"); continue; }
                 if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
@@ -449,20 +449,20 @@ namespace AscendantDao.EditorTools
                         }
                         if (before) continue;
                         if (near != null) { float W, D; var n = Front(near, out W, out D); yaw = YawOfDir(n); } // squared to the nearest house
-                        if (pick < 0.3f && beds < 170)
+                        if (pick < 0.3f && beds < mostBeds)
                         {
                             var al = FwdOf(yaw); var q = p + new Vector2(-al.y, al.x) * 1.75f; bool two = Clear(q, 1.6f) && !Blocked(q, 1.2f) && !ByPlant(q, 1.4f);
                             Stand("vegBed", p, yaw); if (two) Stand("vegBed", q, yaw); beds += two ? 2 : 1;
                             for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) { float m = new Vector2(a, b).magnitude; if (m < 4.2f) { int k = Cell(p.x + a, p.y + b); if (roadAt[k] < 0.2f && float.IsNaN(waterAt[k])) soilAt[k] = Mathf.Max(soilAt[k], 0.8f * (1f - Mathf.SmoothStep(0, 1, (m - 2.2f) / 2f))); } }
                         }
-                        else if (pick < 0.4f && trees < 80) { if (nd > 3.5f) { Grow("trees/willow", p, 6f + tall * 2.6f, rnd); trees++; } }
-                        else if (pick < 0.47f && trees < 80) { Grow("trees/bamboo", p, 3.6f + tall * 1.6f, rnd); trees++; }
-                        else if (pick < 0.5f && wells < 3 && !wellAt.Exists(w => Vector2.Distance(w, p) < 60f) && (p - c).magnitude < R * 0.8f) { Stand("villageWell", p, yaw); wellAt.Add(p); wells++; }
-                        else if (pick < 0.7f && things < 190) { Stand(Pick(rnd, "herbRackOutdoor", "fishRack", "netRack", "woodPile", "waterVat", "goodsBaskets", "herbRackOutdoor", "firewood", "goodsJars", "chopBlock"), p, yaw); things++; }
+                        else if (pick < 0.4f && trees < mostTrees) { if (nd > 3.5f) { Grow("trees/willow", p, 6f + tall * 2.6f, rnd); trees++; } }
+                        else if (pick < 0.47f && trees < mostTrees) { Grow("trees/bamboo", p, 3.6f + tall * 1.6f, rnd); trees++; }
+                        else if (pick < 0.5f && wells < mostWells && !wellAt.Exists(w => Vector2.Distance(w, p) < 60f) && (p - c).magnitude < R * 0.8f) { Stand("villageWell", p, yaw); wellAt.Add(p); wells++; }
+                        else if (pick < 0.7f && things < mostThings) { Stand(Pick(rnd, "herbRackOutdoor", "fishRack", "netRack", "woodPile", "waterVat", "goodsBaskets", "herbRackOutdoor", "firewood", "goodsJars", "chopBlock"), p, yaw); things++; }
                         else if (pick < 0.86f) Grow(Pick(rnd, "nature/bushFlowers", "nature/flowersTall", "nature/flowers", "nature/bush"), p, 0.7f + tall * 0.5f, rnd);
                     }
                 report.Add("  the town's open ground: " + beds + " vegetable beds, " + trees + " willows and bamboo, " + wells + " wells, " + things + " racks, jars, wood and baskets between the houses");
-                TownEdge(c, R);
+                if (!small) TownEdge(c, R);
             }
         }
 

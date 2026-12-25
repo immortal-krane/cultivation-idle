@@ -139,7 +139,7 @@ namespace AscendantDao.EditorTools
             var rooms = roomsOf[of]; var fit = new List<int>();
             for (int i = 0; i < rooms.Count; i++) if (rooms[i] == use) fit.Add(i);
             if (fit.Count == 0) for (int i = 0; i < rooms.Count; i++) if (rooms[i] == "") fit.Add(i);
-            if (fit.Count == 0) { report.Add("    insides: no room for " + of + " as " + use); fit.Add(0); }
+            if (fit.Count == 0) { if (use.Length > 0) report.Add("    insides: no room for " + of + " as " + use); for (int i = 0; i < rooms.Count; i++) fit.Add(i); } // every one of its rooms is for something (a dormitory, a hall): any of them
             return fit[seed % fit.Count];
         }
 

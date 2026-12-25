@@ -1,5 +1,6 @@
 {
   "land": "azureFoothills",
+  "spots": ["all"],
   "town": { "name": "Cloudrest City", "at": [0, 0], "reach": 290, "arrive": [12, 0], "facing": 270 },
   "spires": { "at": [-760, 640], "groups": 9, "why": "the spire forest, west and north of the hunter village" },
   "crags": [-1240, -980, 1240, 1500],

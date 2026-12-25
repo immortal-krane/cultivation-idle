@@ -123,7 +123,7 @@ namespace AscendantDao.EditorTools
             var gone = new SortedDictionary<string, int>();
             dress.RemoveAll(d =>
             {
-                var p = new Vector2(d.at.x, d.at.z); float half = Mathf.Min(d.v.w, d.v.d) * 0.5f * d.scale; if (d.v.name.StartsWith("node_") || half > 2f || InCity(p)) return false;
+                var p = new Vector2(d.at.x, d.at.z); float half = Mathf.Min(d.v.w, d.v.d) * 0.5f * d.scale; if (d.v.name.StartsWith("node_") || d.v.name.StartsWith("find_") || d.v.name.StartsWith("secret") || half > 2f || InCity(p)) return false; // a hidden find is what one came for, and one steps round it
                 // Every way is laid from its road to its place, so only its far end is spared: a roadside cart stood where a way to an ore spot leaves the road.
                 if (!ways.Exists(w => Vector2.Distance(p, w[w.Length - 1]) > 3.5f && (OnLine(w, p, Mathf.Max(half + 0.45f, Mathf.Min(1.1f, Mathf.Max(d.v.w, d.v.d) * 0.5f * d.scale) + 0.4f)) || LiesOver(d, w)))) return false;
                 int n; gone.TryGetValue(d.v.name, out n); gone[d.v.name] = n + 1; return true;
