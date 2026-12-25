@@ -23,7 +23,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Southern Wilds: the oyster water is missing in the world; harbour day has no market of its own.
 - Chess (24 Dec): the engine and the table are written and joined (`BoardTable.cs`, `Folk.cs`), never seen in Unity. How strong the six are against a person nobody knows. Red Dust’s Ah Chang and Ah Duan could have a board too.
 - Two boats: Gong of the Isles gives one only to whoever has none, and makes any other better. My decision, for the owner to read.
-- Windmane Flats: the herd that comes and goes wants client code.
+- Windmane Flats: the herd cannot be seen until the game has a body for a horse. For the owner: one horse made with Meshy (credits) would also serve the stud, the ring, wagons and caravans.
 - Every price in a door page now stands under the name of the goods. Seen by tests only.
 - When a town is built again many houses and doors move: run the insides’ check and the layouts once more (BUILD-ORDER.md).
 - Asked for and left out with a reason ("On purpose:" in the records), the larger ones for the owner to know: fights inside houses and halls, sharp or serious bouts at places (only friendly ones), several houses of one's own, a mentor by name in halls, freight in one's own boat, steering a race, pearls, water, salt and flour as goods, blessings with a bonus for a time, shops with a stock of their own.

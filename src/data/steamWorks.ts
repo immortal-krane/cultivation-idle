@@ -161,7 +161,7 @@ export interface SupplyDef { id: string; place: string; name: string; says: stri
 export const SUPPLY_AT = [1, 4, 10];
 
 // ---- 17. A place that moves (living/roam.ts).
-export interface RoamDef { id: string; place: string; name: string; /** Days at each stop. */ days: number; stops: { id: string; /** In words, for whoever asks where it is. */ near: string; says: string }[] }
+export interface RoamDef { id: string; place: string; name: string; /** Days at each stop. */ days: number; /** The activity by which it comes to rest: once that is done it goes round no more. */ rests?: string; stops: { id: string; /** In words, for whoever asks where it is. */ near: string; says: string }[] }
 
 // ---- 18. A board of the general's chess (steam/works/board/): the whole game, played out against people of the place.
 /** What one of the two plays without. */

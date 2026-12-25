@@ -161,5 +161,5 @@ export function moreFaults(m: More, spot: Spot, x: With): void {
     d.wants.forEach((y, i) => { goods(`${w} wants[${i}]`, y.goods); long(`${w} wants[${i}]`, y.says, SAID); if (!fairOrder({ id: 'x', land: m.id.split(':')[0], wants: y.goods.map(([itemId, qty]) => ({ itemId, qty })) })) x.bad(`${w} wants[${i}]`, 'is worth more than an order may be (60 stones)'); });
     for (const t of [...d.ranks]) long(w, t, NAME); for (const t of d.thanks) long(w, t, SAID);
   });
-  define('roam', m.roams, (d, w) => { long(`${w} name`, d.name, NAME); count(`${w} stops`, d.stops.length, 2, 6); if (!(d.days >= 1 && d.days <= 15)) x.bad(w, 'stands 1 to 15 days at a stop'); for (const s of d.stops) { if (!WORD.test(s.id)) x.bad(w, 'a stop has one short word for an id'); long(w, s.near, 90); long(w, s.says, SAID); } });
+  define('roam', m.roams, (d, w) => { if (d.rests) x.asks(w, spot, [{ did: d.rests }]); long(`${w} name`, d.name, NAME); count(`${w} stops`, d.stops.length, 2, 6); if (!(d.days >= 1 && d.days <= 15)) x.bad(w, 'stands 1 to 15 days at a stop'); for (const s of d.stops) { if (!WORD.test(s.id)) x.bad(w, 'a stop has one short word for an id'); long(w, s.near, 90); long(w, s.says, SAID); } });
 }

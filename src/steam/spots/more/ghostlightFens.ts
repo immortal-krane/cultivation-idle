@@ -450,7 +450,7 @@ export const MORE: More[] = [
       crew: { offers: [`${BARROW}.channel`], works: [{ is: 'ride', line: `${BARROW}.row`, label: 'Ask the crew to put you across', when: [did(`${BARROW}.steer`)] }], text: [{ says: ['Their hands are in their laps. When you come in, twelve heads turn, all at once, with a sound like cups being put away. It does not frighten you any more. You wish them a good evening, and one of them moves his cushion.'], when: [tier(`${BARROW}.channel`, 1), did(`${BARROW}.steer`)] }] },
     },
     changed: [{ id: 'landingPlank', when: [did(`${BARROW}.steer`)], model: 'marshPlank', by: 'post' }],
-    roams: [{ id: `${BARROW}.drift`, place: BARROW, name: 'The Barrow That Floats', days: 3, stops: [
+    roams: [{ id: `${BARROW}.drift`, place: BARROW, name: 'The Barrow That Floats', days: 3, rests: `${BARROW}.steer`, stops: [
       { id: 'shallows', near: 'in the shallows south of the Dry Foot, by the old post', says: 'It is where one finds it most often. It goes round the post like a goat, and has eaten nothing.' }, { id: 'cranes', near: 'off Crane Flats, on the side away from the sea', says: 'The cranes stand on it in the evening. They have not noticed that they are going anywhere.' },
       { id: 'roofs', near: 'north, close to the roofs of the sunk hall', says: 'Somebody sweeps there in the evening. It stops, and listens.' }, { id: 'tallow', near: 'off the shore of Tallow End', says: 'It keeps its distance, because of the smell. Then the current takes it back.' },
     ] }],

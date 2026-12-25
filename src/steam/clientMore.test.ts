@@ -11,7 +11,7 @@ import * as steam from './engine';
 import { YARD, YARD_ID } from './spots/invented';
 import { SPOT_BY_ID } from './spots/run';
 import type { Ask, Spot } from './spots/types';
-import { TASK_BY_ID } from './tasks/list';
+import { TASK_BY_ID, TASKS as SHIPPED } from './tasks/list';
 import { faults, HAND_LEAST } from './tasks/run';
 import { later, nextDay, open, reopen, setClock, state } from './tasks/playing';
 import type { Task } from './tasks/types';
@@ -90,6 +90,16 @@ describe('what is drawn of the second layer', () => {
     expect(now('willowmere').more).not.toHaveProperty(YARD_ID);
   });
 
+  it('tells of no stop any more once a moving place has come to rest', () => {
+    const t = SHIPPED[0], rests = { ...CAMP, id: `${YARD_ID}.hull`, rests: t.id };
+    const back = addDefs({ roams: [rests] });
+    try {
+      expect(now().roams.map((r) => r.id)).toContain(rests.id);
+      const s = state(); s.known.steps[t.id] = t.parts.length; reopen(s);
+      expect(now().roams.map((r) => r.id)).not.toContain(rests.id);
+      expect(now().roams.map((r) => r.id)).toContain(CAMP.id);
+    } finally { back(); }
+  });
   it('tells which stop a moving place stands at, and when it goes on', () => {
     const seen = new Set<string>();
     for (let i = 0; i < 4; i++) { const r = now().roams.find((q) => q.id === CAMP.id)!; expect(r.place).toBe(YARD_ID); seen.add(r.stop); nextDay(); }

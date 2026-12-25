@@ -198,6 +198,7 @@ namespace AscendantDao.Game
             {
                 firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
                 var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
+                Drift.Ashore(rig.walker.transform.position, ref firm);
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
                 foreach (var p in places)

@@ -19,7 +19,7 @@ namespace AscendantDao.Game
         /// <summary>The people, things and marks of the place that are upon it.</summary>
         public string[] carried = new string[0];
 
-        sealed class Lying { public Moorings m; public School.Place of; public int shifted, copies; public float nears; public int[] now; }
+        sealed class Lying { public Moorings m; public School.Place of; public int shifted, copies; public float nears; public int[] now; public Drift lies; }
         static readonly Dictionary<string, Lying> all = new Dictionary<string, Lying>();
         const float Unheard = 15f; // so long a hull that is not to be seen yet still bears whoever was set down on it
 
@@ -40,7 +40,19 @@ namespace AscendantDao.Game
             if (Time.time < next) return; next = Time.time + 0.5f; if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
             var m = mine.m; for (int i = 0; i < when.Length; i++) mine.now[i] = School.Shows(place, when[i]); m.Hear(mine.now);
             var you = rig.walker.transform.position; m.Go(Underground.Now != null && Underground.Now.place == place, Mathf.Min(Off(m.At, you), Off(m.Wanted, you)));
-            bool here = m.Lies ? m.At == which : which == 0; Show(here, here || !m.Lies && Time.time - began < Unheard); if (m.Lies) Along();
+            bool here = m.Lies ? m.At == which : which == 0; if (here) mine.lies = this; Show(here, here || !m.Lies && Time.time - began < Unheard); if (m.Lies) Along();
+        }
+
+        /// <summary>True on board of one, or inside it: `firm` is then the place ashore that its plan names for whoever is lost there. It may lie elsewhere when they come back, and they would wake over open water.</summary>
+        public static bool Ashore(Vector3 you, ref Vector3 firm)
+        {
+            foreach (var one in all)
+            {
+                var d = one.Value.lies; if (d == null || !one.Value.m.Lies || !(Underground.Now != null && Underground.Now.place == one.Key) && d.Off(one.Value.m.At, you) > 1f) continue;
+                var p = School.Named(one.Key); Vector3 to; if (p == null || !p.outs.TryGetValue("lost", out to) && !p.outs.TryGetValue("", out to)) return false;
+                if (to.y == 0f && d.rig != null && d.rig.streamer != null) to.y = d.rig.streamer.CoarseHeight(to.x, to.z) + 0.5f; firm = to; return true;
+            }
+            return false;
         }
 
         float Off(int k, Vector3 you) { return Moorings.OffSide(at[k].x, at[k].z, yaw[k], size.x, size.y, you.x, you.z); }
