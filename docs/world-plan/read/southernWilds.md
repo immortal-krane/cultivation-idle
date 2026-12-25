@@ -820,7 +820,7 @@ A tracker. You may hire her by the day. *05:00 to 16:00.*
 
 - *First:* …Left boot. Heel’s loose.
 - *After 2 days of speaking with Nan Ju:* Fixed it. Good.
-- *After “A day with Nan Ju”, after 3 days of speaking with Nan Ju:* Had her calf. Thursday. Both well.
+- *After “A day with Nan Ju”, after 3 days of speaking with Nan Ju:* Had her calf. The ninth. Both well.
 
 **A day with Nan Ju** (06:00 to 15:00, after “The first red cord”, once a day)
 
@@ -977,7 +977,7 @@ Owner: [ ] yes  [ ] changes:
 
 *Take the bag of seed.*
 
-- A bag hangs on a peg, and a wooden scoop beside it. The Hall fills the bag on Mondays. The sparrows know when it is Monday.
+- A bag hangs on a peg, and a wooden scoop beside it. The Hall fills the bag on market days. The sparrows know when it is market day.
 
 **Ask the birds** (only once)
 

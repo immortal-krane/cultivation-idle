@@ -387,9 +387,9 @@ You could not say how old he is. His left shoulder is wet. That is the side that
 
 - *First:* “It has cleared up. I had better be on my way.” He does not move. “One gets into the habit of standing somewhere.”
 - *When it is snow:* Come in out of the wet.
-- *After “Seven rains”:* You have mended the third rib. It is better than it was. Do you mind if I stand under it for a moment?
+- *After “Three rains”:* You have mended the third rib. It is better than it was. Do you mind if I stand under it for a moment?
 
-**Seven rains** (when it is snow, only once)
+**Three rains** (when it is snow, only once)
 
 On the range it is snow, and in Willowmere it is rain, and over this field it has not made up its mind. In the middle of the field is a man with a paper umbrella, and round him a dry circle. He moves over. There is just room for two.
 
@@ -397,26 +397,26 @@ On the range it is snow, and in Willowmere it is rain, and over this field it ha
    - **Yes.** “Good,” he says. “Then there is no hurry.”
    - **No.** “Then you can stay until it eases,” he says. It does not ease, and you stay all the same.
    - **I am not sure where it is.** He tips the umbrella a little to your side.
-2. (another day) It is the second time. “Did you leave a window open?” he says.
+2. “Did you leave a window open?” he says.
    - **I think so.** “Somebody will have shut it,” he says. “Somebody nearly always does. One ought to thank them.”
    - **No.** “I always wonder,” he says. “I have not had a window for thirty years, and I still wonder.”
-3. (another day) It is the third time. He has been watching you come over the field. “Who taught you to walk?” he says.
+3. (another day) It is the second time. He has been watching you come over the field. “Who taught you to walk?” he says.
    - **My mother, I suppose.** “She will have been bent double,” he says. “Holding both your hands. Every step you take has that in it somewhere.”
    - **Nobody. I got up.** “And they all clapped,” he says. “Somebody always claps. You were too busy to see who.”
-4. (another day) It is the fourth time. “What do your hands do,” he says, “when there is nobody to fight?”
+4. “What do your hands do,” he says, “when there is nobody to fight?”
    - **They find something to mend.** He lets you hold the umbrella. There is a rib loose. You have put it right before you see him smiling.
    - **Nothing. They hang there.** “That is rare,” he says, and looks at his own, which has been holding up an umbrella for longer than he will say.
-5. (another day) It is the fifth time. “What was the last thing that you gave back?” he says.
+5. “What was the last thing that you gave back?” he says.
    - **Something that I had borrowed.** “And was it lighter afterwards?” he says. “I do not mean the thing.”
    - **I cannot remember.** “No,” he says, “nor can I.” You both stand and think about it. A great deal of weather goes by.
-6. (another day) It is the sixth time. He nods at the wet field. “If you had been born here,” he says, “what would you have grown?”
+6. (another day) It is the third time. He nods at the wet field. “If you had been born here,” he says, “what would you have grown?”
    - **Rice, like everybody.** “You would have been good at it,” he says. “You come back.”
    - **One tree.** “Then I could have stood under that,” he says.
    - **Restless.** He laughs so much that you both get wet.
-7. (another day) It is the seventh time. “There is a stone in Willowmere that asks this better,” he says. “If it stopped now, would you stay?”
+7. “There is a stone in Willowmere that asks this better,” he says. “If it stopped now, would you stay?”
    - **Yes.** It stops. You had both forgotten that it could. You stand there side by side under a paper umbrella in the sun, like two people who have been told a joke and are waiting for the other to laugh first.
    - **No, I should have to get on.** “So should I,” he says. He sounds surprised. “Do you know, I believe that I have been waiting for somebody to say so.”
-   - **Would you?** He opens his mouth, and shuts it. In six rains, nobody has ever asked him anything. He thinks about it with his whole face.
+   - **Would you?** He opens his mouth, and shuts it. In all these rains, nobody has ever asked him anything. He thinks about it with his whole face.
 
 *At the end:* He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it. On the inside of the paper, small and in good ink, somebody has drawn a spring under a leaning roof, and a cup on a chain.
 

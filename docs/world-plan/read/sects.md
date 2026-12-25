@@ -1119,7 +1119,7 @@ Go where she goes, and stay behind her.
 
 *And at the end, by the day:* He leaves her the half with the liver in it. She pushes it back. It takes them longer to settle it than to eat it. / There is a bowl beside him already, licked clean, and it is not hers. Somebody else has had the same idea. / They eat out of it from both ends. When they meet in the middle, neither of them looks up.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### The end pen
 

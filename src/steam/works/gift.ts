@@ -13,6 +13,7 @@ import { metId, personOf, SPOT_BY_ID } from '../spots/run';
 import type { Spot, SpotPerson } from '../spots/types';
 import { forHere } from '../tasks/keeps';
 import { TASK_BY_ID } from '../tasks/list';
+import { comeTo } from '../tasks/parts';
 import { isDone } from '../tasks/run';
 import { bondPoints, bondStage, TALK_MOST } from './bonds';
 import type { Ctx, Handler } from './registry';
@@ -41,7 +42,7 @@ export function nearer(s: GameState, spot: Spot, p: SpotPerson): string {
   const stage = bondStage(s, spot, p.id);
   if (stage >= BOND_AT.length) return 'There is nothing left to win here, and that is the good of it.';
   const id = `${spot.id}.${p.id}`;
-  const asks = (p.offers ?? []).map((x) => TASK_BY_ID.get(x)).filter((t) => !!t && !isDone(s, t) && (t.when?.done ?? []).every((b) => { const before = TASK_BY_ID.get(b); return before ? isDone(s, before) : stepOf(s, b) > 0; }));
+  const asks = (p.offers ?? []).map((x) => TASK_BY_ID.get(x)).filter((t) => !!t && !isDone(s, t) && comeTo(s, t.id) && (t.when?.done ?? []).every((b) => { const before = TASK_BY_ID.get(b); return before ? isDone(s, before) : stepOf(s, b) > 0; }));
   const ways = [
     timesMet(s, metId(spot, p.id)) < TALK_MOST ? 'a few words on another day' : '',
     bondOf(s, id).p < GIFTS_MOST ? 'something they like' : '',

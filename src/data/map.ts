@@ -115,7 +115,7 @@ export const REGION_MAP: RegionMapDef[] = [
     neighbours: ['willowmere', 'azureFoothills', 'frostpeak'],
     terrain: 'A valley where the qi runs the wrong way',
     danger: 4,
-    realmReq: 3,
+    realmReq: 2,
     travelDays: 5,
     heldBy: 'nineStar',
     weather: 'No weather at all, which is worse',

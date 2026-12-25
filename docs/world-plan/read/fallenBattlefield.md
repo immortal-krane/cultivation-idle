@@ -770,7 +770,7 @@ Nobody has ever seen her arrive. *05:00 to 20:00.*
 - *If you chose “Your blade” in “One thing”:* It cuts just as well. You were afraid to ask.
 - *If you chose “Your robe” in “One thing”:* You have been wearing it on the good side. Turn it now and again.
 - *If you chose “Your hands” in “One thing”:* Show me. Yes. That is only ink.
-- **Ask whose shirts these are.** “This one is Thursday’s,” she says, and wrings it out, and will not be drawn any further.
+- **Ask whose shirts these are.** “This one is the ninth day’s,” she says, and wrings it out, and will not be drawn any further.
 - **Ask how she got here.** *(after “When she comes”)* By the time that people ask me that, I have usually been here for hours.
 - **Ask about the sash.** *(once you have brought out what you kept from “Bring him in”)* Bring it again when you have carried another. I do not mind how often it is. It is a very small place, and there is plenty of water.
 

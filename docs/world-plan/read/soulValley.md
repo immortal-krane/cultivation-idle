@@ -681,7 +681,7 @@ Owner: [ ] yes  [ ] changes:
 
 A green hollow about 180 m across. Qi Refining and up.
 
-### A bird, by the river
+### A bird, in an alder
 
 *Listen.*
 
@@ -692,7 +692,7 @@ A green hollow about 180 m across. Qi Refining and up.
 
 You have been in this valley for days before you notice what is wrong with the morning. There is a bird in it.
 
-   - It is in the alder by the river. It sees you, sings four notes, and is in the next tree.
+   - It is in the old alder. It sees you, sings four notes, and is in the next tree.
    - There are two of them now, and they are discussing you.
    - A bank of nettles as high as your shoulder. They went straight through it, and they were not stung.
    - Behind the nettles is a hedge, clipped once, a long time ago, by somebody who knew how.

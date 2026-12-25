@@ -67,10 +67,10 @@ describe('the words on the Steam map', () => {
   it('warns of a land above their realm in the doors’ words, on the road as well', () => {
     open(grown((s) => void (s.spiritStones = 5000)));
     expect(land('azureFoothills')).toMatchObject({ warn: '', danger: 'Quiet' });
-    expect(land('soulValley')).toMatchObject({ danger: 'Hostile', warn: expect.stringMatching(/^The road there would kill you\. It wants .+\.$/) });
+    expect(land('venomJungle')).toMatchObject({ danger: 'Hostile', warn: expect.stringMatching(/^The road there would kill you\. It wants .+\.$/) });
     expect(steam.road('blackwindMarsh')).toBe('');
     expect(state().map.travellingTo).toBe('blackwindMarsh');
-    expect(land('soulValley').warn).toMatch(/^The road there would kill you/);
+    expect(land('venomJungle').warn).toMatch(/^The road there would kill you/);
     expect(land('blackwindMarsh').warn).toBe('');
   });
 

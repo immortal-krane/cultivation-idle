@@ -37,6 +37,7 @@ import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
 import type { Ctx } from './works/registry';
 import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
 import { TASK_BY_ID } from './tasks/list';
+import { comeTo } from './tasks/parts';
 import { isDone } from './tasks/run';
 
 interface At { spot: Spot; land: string; hour: number; said: string; p?: SpotPerson; x?: SpotThing }
@@ -148,7 +149,7 @@ const asked = (s: GameState, a: At) => (a.p?.asks ?? []).filter((q) => all(s, a.
 function offers(s: GameState, a: At): string[] {
   return ((a.p ?? a.x)!.offers ?? []).filter((id) => {
     const t = TASK_BY_ID.get(id);
-    return !!t && (t.when?.done ?? []).every((b) => { const before = TASK_BY_ID.get(b); return before ? isDone(s, before) : stepOf(s, b) > 0; });
+    return !!t && comeTo(s, id) && (t.when?.done ?? []).every((b) => { const before = TASK_BY_ID.get(b); return before ? isDone(s, before) : stepOf(s, b) > 0; });
   });
 }
 

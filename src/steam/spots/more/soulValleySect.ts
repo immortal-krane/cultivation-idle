@@ -1524,8 +1524,8 @@ export const MORE: More[] = [
         text: [{ says: ['Everybody who has ever slept here gets one tonight, and for each of them there has to be a nail. The bucket was full this morning. Chalked on the wall is a line as long as the house: that is how far they have got. The guest book is lying open on a barrel.'] }],
       },
       {
-        id: 'bank', by: 'lanterns', name: 'The bank below the inn', use: 'Go down to the water', hidden: { until: [{ event: 'lanternRest' }] }, offers: [`${T}LanternRest.release`], works: [{ is: 'contest', contest: `${T}LanternRest.hang`, label: 'Hang them against the others' }],
-        text: [{ says: ['When it is quite dark the paper ones are let go here, along the water. There are people on the bank from all over the valley, with their shoes in their hands. Some of the people have no shoes, and no reflection, and nobody says anything about it. One moves along a little.'] }],
+        id: 'bank', by: 'lanterns', name: 'The pond behind the houses', use: 'Go down to the water', hidden: { until: [{ event: 'lanternRest' }] }, offers: [`${T}LanternRest.release`], works: [{ is: 'contest', contest: `${T}LanternRest.hang`, label: 'Hang them against the others' }],
+        text: [{ says: ['When it is quite dark the paper ones are let go here, on the pond. There are people on the bank from all over the valley, with their shoes in their hands. Some of the people have no shoes, and no reflection, and nobody says anything about it. One moves along a little.'] }],
       },
     ],
     contests: [{
@@ -1578,8 +1578,8 @@ export const MORE: More[] = [
           { id: 'set', after: 6, says: 'It floats. You still have two fingers on it. It turns a little, as if to see who that is.' },
           { id: 'letGo', after: 8, says: 'You had not decided to. It is only that your hand is empty, and there it goes, and bumps into another, and they go on together.' },
         ], spoilt: { pushed: 'It has gone over. “I SAID,” says the child, and gives you hers.' } }],
-        end: 'They are as wide as the river now, and then as narrow as a road. On the far bank people are standing whom you cannot quite see. One of them has bent down, and holds out a hand to the first lamp.',
-        later: { asks: ['The bank is full. Somebody moves up, and holds out a paper lamp to you, without looking round.'], ends: ['It goes under the bridge, and you wait. It comes out on the other side.', 'Yours has caught in the reeds. A lady with no reflection lifts up her skirt, wades out, and gives it a little pat.', 'An elderly gentleman next to you says good morning to every one that floats by.'] },
+        end: 'On the far bank people are standing whom you cannot quite see. One of them has bent down, and holds out a hand to the first lamp.',
+        later: { asks: ['The bank is full. Somebody moves up, and holds out a paper lamp to you, without looking round.'], ends: ['Yours has caught in the reeds. A lady with no reflection lifts up her skirt, wades out, and gives it a little pat.', 'An elderly gentleman next to you says good morning to every one that floats by.'] },
       },
     ],
   },

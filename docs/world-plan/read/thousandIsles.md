@@ -137,7 +137,7 @@ You go along the seams with a mallet and listen. A tight one says “tock”. A 
 
 *Kept:* a half model of your boat, in pine.
 
-*It is good for something:* stands on your shelf at home: Half a boat the length of your hand, flat on one side, so that it can hang on a wall. He made it before the real one, with his eyes shut, to see whether he had understood you.
+*It is good for something:* stands on your shelf at home: Half a boat the length of your hand, flat on one side, so that it can hang on a wall. He made it with his eyes shut, to see whether he had understood you.
 
 **The wedges** (from Core Formation, 08:00 to 18:00, every 9 days, after “A day on a hull”, only once)
 

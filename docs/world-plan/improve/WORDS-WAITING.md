@@ -1,6 +1,6 @@
 # Words waiting for your yes
 
-**Drafts. None of these words is in the game. Each waits for the owner's yes.**
+**The 18 map lines are drafts, are not in the game, and wait until the owner has read them. Questions 2, 3 and 15 were answered with yes on 25 December and are in.**
 
 ## Map pins for the eighteen small orders (question 16)
 

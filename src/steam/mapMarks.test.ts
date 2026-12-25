@@ -219,9 +219,9 @@ describe('what may be set on the sheet', () => {
     open(heard(YARD_ID));
     expect(pin(YARD_ID)!.shut).toBe('');
     // A land above them is shut whatever they know of the place, as its own card says.
-    const id = 'soulValley:x', far = REGION_MAP_BY_ID.soulValley;
+    const id = 'venomJungle:x', far = REGION_MAP_BY_ID.venomJungle;
     expect(far.realmReq).toBeGreaterThan(2);
-    expect(pinOf(state(), { id, land: 'soulValley', depth: 'heard' as Depth, name: 'X', says: '', days: [], sign: '' }, WHERE)!.shut).toMatch(/^The road there would kill you/);
+    expect(pinOf(state(), { id, land: 'venomJungle', depth: 'heard' as Depth, name: 'X', says: '', days: [], sign: '' }, WHERE)!.shut).toMatch(/^The road there would kill you/);
   });
 
   it('a day that is on is said today, and the next one is counted', () => {

@@ -198,7 +198,7 @@ What do you leave?
 
 *Kept:* a leaf about water: on being carried.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 ### Where the waters meet
 
@@ -728,7 +728,7 @@ He will part with it, once you have found him something else that will lie flat.
 
 *Kept:* a leaf about water: on being deep.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 ### The steps into the lake
 
@@ -885,7 +885,7 @@ In the dry room the kettle stands on a folded sheet, to spare the table. You hav
 
 *Kept:* a leaf about water: on boiling.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 ### The wall of writing
 
@@ -908,7 +908,7 @@ Before light on every sixth day the lake drops, and the second floor stands clea
 
 *Kept:* one page about water.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 ### The stair into green water
 
@@ -962,7 +962,7 @@ Past the table there is another door, and the street goes on behind it, in green
 
 *Kept:* a leaf about water: on finding a way.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 **What is breathing in the wall** (from Core Formation, after “Four rooms under the lake”, after “A hand up, a hand down”, only once)
 
@@ -982,7 +982,7 @@ There is a fourth room, and it is dry, and it ought not to be. Every wall in it 
 
 ### The dry floor, by the lamp
 
-*Lay the leaves down.* *Hidden: seen with 7 of a set of keepsakes (waterLeaves).*
+*Lay the leaves down.* *Hidden: seen with 7 keepsakes of one set.*
 
 - There is just room on the floor for seven sheets, if you move the chair.
 - *After “All seven leaves”:* They lie as you left them, and the river runs across from side to side. The clay dog on the roof has come in. No. It is only the shadow of the kettle.
@@ -1088,7 +1088,7 @@ There is a line to sign on.
 
 *Kept:* a leaf about water: on being in the way.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 ### Tong Dali
 
@@ -1726,7 +1726,7 @@ The breeder.
 
 *At the end:* It gets up on the fourth try, looks at all of you, and falls over on your feet. “That is yours, then,” says the breeder. “Do not tell it so. They get proud.”
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 **The wrong way round** (20:00 to 00:00, after “Sit up with the mother”, after “The morning’s work”, only once)
 
@@ -2320,7 +2320,7 @@ You may have it, says Ying Qiu, if nothing is lost by it. She is holding a bowl.
 
 *Kept:* a leaf about water: on what it was before.
 
-*It is good for something:* one of a set (waterLeaves).
+*It is good for something:* one of a set.
 
 **Has it been long enough?** (after “Your name on a jar”, only once)
 

@@ -516,7 +516,7 @@ She has the inn on the east bank.
 She has the tea house on the west bank.
 
 - *First:* Three legs. Yes. … Lean a little to the left. … There.
-- *After “The pull”:* Last year? Which? … We had one on Tuesday.
+- *After “The pull”:* Last year? Which? … We had one last market.
 - *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The east bank” in “The right bank and the wrong one”:* Yours is in the corner. Four legs. Children come in to look at it. … Take one of ours today. Nobody is watching.
 
 *Opens:* the teahouse.
@@ -1103,7 +1103,7 @@ A page out of Red Ledger’s book says that the next caravan is rich. The sister
 
 *Kept:* your share, in a knotted cloth; or a bow from a caravan master who did not know why; or a wooden spoon with three notches.
 
-*It is good for something:* shown to redDust:bittersweetVale.mao: She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on Thursday,” she says.
+*It is good for something:* shown to redDust:bittersweetVale.mao: She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on market day,” she says.
 
 *It is good for something:* shown to redDust:ironAbacusHall.sheng: You make her the bow just as he made it, low, with his hat off, to a hill with nobody on it. Captain Sheng knows it at once. “Walks, and puts a boy up in his seat,” she says. “I have escorted him. He never knows why a thing has gone well. So he thanks all of it, to be on the safe side.” She bows back to you, for the hill.
 
@@ -1742,7 +1742,7 @@ Which pole has to be moved? (2 tries, another answer each day)
 
 *From the second time on, first:* The river has been at the bottom again. The first cart is waiting on the bank. “One of them,” says Zhai Wu, and gives you the mallet to hold.
 
-*And at the end, by the day:* He drives it in two paces further down, and jumps on the spot to be sure. The cart goes over. / “She will have that one out again by Thursday,” says Zhai Wu. He sounds as if they were married. / Brother Jing has watched it all from the step, a good way up. He says that he prayed for the pole.
+*And at the end, by the day:* He drives it in two paces further down, and jumps on the spot to be sure. The cart goes over. / “She will have that one out again by washing day,” says Zhai Wu. He sounds as if they were married. / Brother Jing has watched it all from the step, a good way up. He says that he prayed for the pole.
 
 *Gives:* 1 Willow Perch.
 

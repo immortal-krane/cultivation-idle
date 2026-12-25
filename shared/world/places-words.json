@@ -327,7 +327,7 @@
       "size": "one person and an umbrella",
       "buildings": "None",
       "people": "A traveller who stands there only when it rains",
-      "do": "Share the umbrella. He asks one question each time and never the same. After seven rains he leaves you the umbrella.",
+      "do": "Share the umbrella. He asks one question each time and never the same. After three rains he leaves you the umbrella.",
       "dao": "Rain Dao, standing in the dry circle",
       "reward": "The umbrella (a thing to carry, no strength)",
       "realm": "Anyone",
@@ -2287,7 +2287,7 @@
       "links": "The Sluice Under the Dyke explains why it broke; the Camphor remembers the night"
     },
     "willowmere:willowStaffHall": {
-      "read": false,
+      "read": true,
       "name": "Willow Staff Hall",
       "why": "The land has no sect and every village can be robbed. Three great sects keep away by agreement, so farmers keep a school of their own.",
       "size": "9 buildings round a drill yard",

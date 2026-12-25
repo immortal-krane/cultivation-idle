@@ -433,7 +433,7 @@
       "buildings": {},
       "needs": [{"kind": "model", "what": "a paper umbrella"}],
       "people": {"townsman": 1},
-      "do": [{"service": "talk"}, {"service": "story"}, {"service": "new", "kind": "visits", "what": "seven rains, seven questions"}],
+      "do": [{"service": "talk"}, {"service": "story"}, {"service": "new", "kind": "visits", "what": "three rains, seven questions"}],
       "resources": [],
       "realm": 0,
       "access": {"is": "hidden", "by": ["weather"]},

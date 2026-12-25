@@ -56,7 +56,7 @@ export const HIDDEN_PLACES: HiddenPlaceDef[] = [
     lore: 'Its army lost, its pole is cracked, its cloth is rags. It has been standing for a thousand years because nobody told it to lie down.' },
   { id: 'hpMillersWheel', regionId: 'willowmere', name: 'The Miller’s Silent Wheel', kind: 'stones', bearing: W - 0.4, dist: 96, dao: 'water',
     hint: 'Up the western brook, past where the willows end.',
-    lore: 'A mill whose wheel turns without water. The miller is long dead. The flour it grinds is very fine, and nobody knows where it comes from.' },
+    lore: 'A mill whose wheel goes round on some nights, and nobody has opened a gate for it. The miller is long dead. The flour it grinds is very fine, and nobody knows where it comes from.' },
   { id: 'hpDebtorsWell', regionId: 'redDust', name: 'The Debtors’ Well', kind: 'pool', bearing: E + 0.6, dist: 100, dao: 'karma',
     hint: 'East of the walls, where the city throws what it does not want.',
     lore: 'Coins thrown in to pay a debt that cannot be paid. The well is full to the brim with them, and none of the debts are settled.' },

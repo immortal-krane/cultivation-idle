@@ -40,7 +40,7 @@ Which basket goes back? (2 tries, another answer each day)
 
 *And at the end, by the day:* She writes her slip and pins it on. The other four go in, and she has already got her hands in the first. / One of the pickers has waited round the corner to see which it would be. It is hers. “I knew it,” she says. / “And what does your own hand smell of now?” asks Qin Ruomei. You smell it. “Then wash it,” she says.
 
-*Gives:* a lesson in herbGathering.
+*Gives:* a lesson in herbgathering.
 
 ### Smith Bian
 
@@ -150,12 +150,12 @@ Every table is taken. It is always so. “One must have a table,” says Tea Mas
 He tells the same story as everybody. He would like to have it as they tell it elsewhere. *16:00 to 23:00.*
 
 - *First:* There is a story about a woman who shut a door and a man who came too late. They tell it in every town under heaven, and in every town it is about somebody they knew. I only have it from here. If you go about, listen, and bring me how it goes.
-- *With 1 of a set of keepsakes (tales):* From a different town! And there he comes too late as well? I had hoped that one of them might have run.
-- *With 3 of a set of keepsakes (tales):* Three of them now. In none of them does anybody say why she shut it. I had always thought that I had forgotten that part.
-- *With 6 of a set of keepsakes (tales):* Six. I told it last night with your six put end to end. Nobody went home. At the end a carter stood up and said, “She was cold, that is all. She shut it because she was cold.” And do you know, I have nothing to say against it.
+- *With 1 keepsakes of one set:* From a different town! And there he comes too late as well? I had hoped that one of them might have run.
+- *With 3 keepsakes of one set:* Three of them now. In none of them does anybody say why she shut it. I had always thought that I had forgotten that part.
+- *With 6 keepsakes of one set:* Six. I told it last night with your six put end to end. Nobody went home. At the end a carter stood up and said, “She was cold, that is all. She shut it because she was cold.” And do you know, I have nothing to say against it.
 - **Ask how they tell it in Cloudrest.** She waits until the lamp has burnt down. Then she gets up and shuts the door. He comes round the corner with the oil. That is all. People here like to go home and look at their lamps.
 - **Ask what he wants it for.** I am seventy-one. I have told it four hundred times and have never once liked her. I should like to be fair to her before I stop.
-- **Ask how he tells it now.** *(with 6 of a set of keepsakes (tales))* He leans over the block and does not bang on it. “He is late,” he says, “and he knows it, and so he runs. She has shut the door because of the draught. It is not locked. It never was. In four hundred times I never once let him try the handle.”
+- **Ask how he tells it now.** *(with 6 keepsakes of one set)* He leans over the block and does not bang on it. “He is late,” he says, “and he knows it, and so he runs. She has shut the door because of the draught. It is not locked. It never was. In four hundred times I never once let him try the handle.”
 
 ### Auctioneer Cui
 
@@ -885,7 +885,7 @@ Put your hand down flat, and do nothing.
 
 *At the end:* She stays until the sugar water is finished, and a little longer. Then she climbs back into the cage, which nobody has ever shut, and sits down on the side from which one goes in.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### Ping and An
 
@@ -1026,7 +1026,7 @@ Every roof here is his. He looks up a lot. *06:00 to 18:00.*
 
 - *First:* You see that one? The third row, the ninth from the left. It is a finger crooked. I was twenty-six. I have to go past it every day.
 - *After 2 days of speaking with Tiler Dai:* You looked at it. Everybody I tell looks at it. I ought to stop telling people.
-- *Once you have made or done clay.tiles:* So you can throw a tile! The school wants sixty before the rain, and I have got a back. No? Nobody ever says yes to that.
+- *Once you have made or done “clay.tiles”:* So you can throw a tile! The school wants sixty before the rain, and I have got a back. No? Nobody ever says yes to that.
 
 ### Teacher Meng
 
@@ -1499,7 +1499,7 @@ Look as if you were going home.
 
 *And at the end, by the day:* They go in, Cloud first. Douzi leaves the gap, and shuts the gate. / One of them has stopped to look at your shoe. “That is Aunt,” says Douzi. “She wants to know what they cost.” / Douzi counts them twice, because he has got a new number and would like to use it.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### The white goose behind the inn
 
@@ -1743,7 +1743,7 @@ Round noon both of them are at the gate. You have asked for the story about the 
 
 *Kept:* the tale, as Saltgate tells it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### Toll Sister Yun, the younger
 
@@ -1788,7 +1788,7 @@ He has blown himself up like a frog, and will hold his breath for as long as he 
 
 *And at the end, by the day:* They go off in a long line. Gan waves until the last one is round the corner. / Gan writes it on the strap. That side of the strap is full, and he turns it over. / The driver says that he could have told you that. The animal looks at the driver.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### A row of pack saddles
 
@@ -1983,7 +1983,7 @@ You are the ninth hammer. You are the man who comes too late.
 
 *Kept:* the tale, as Cinderforge tells it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### Water Carrier Ru
 
@@ -2109,7 +2109,7 @@ Put the brick where they would like it, and then have a look.
 
 *At the end:* In the morning there are two dozen of them under the basket, all in a heap, and your shoes are empty. “You must knock them out all the same,” says Granny Hook. “One of them always thinks that it knows better. I have a nephew like that.”
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### A lamp with green glass
 
@@ -2182,7 +2182,7 @@ She takes your coat, weighs it in her hand, and decides how hot the soup must be
 
 *Kept:* the tale, as Frostmarch tells it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### Snow Warden Zhai
 
@@ -2420,7 +2420,7 @@ On the path through the village stands a ram, and he is chewing. The path is as 
 
 *At the end:* He looks round to see what it was that you were looking at. It takes him some time. By then you are standing behind him. He breathes out through his nose and lets it pass. Ram Aunt She has bitten into her sleeve.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### A gatepost with horns on it
 
@@ -2493,7 +2493,7 @@ Walk along with him, down as far as the ford.
 
 *Kept:* the tale, as the carters tell it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### A brake log, worn to a stick
 
@@ -2555,7 +2555,7 @@ Hold the door in front of the lamp. Open.
 
 *Kept:* the tale, as Ninewells tells it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### A sundial with a chair to it
 
@@ -2793,7 +2793,7 @@ Mend, and do not listen.
 
 *Kept:* the tale, as Tidewatch sings it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### The post at the end of the pier
 
@@ -2895,7 +2895,7 @@ Out along the stakes, with the basket, and in again. (within 170 seconds)
 
 *And at the end, by the day:* She takes the crab out. There is always a crab. / She weighs the basket on her arm. “You have picked the old ones,” she says. She keeps them. / The water is over the third stake by now. Auntie Samphire tells it what she thinks of it.
 
-*Gives:* a lesson in herbGathering.
+*Gives:* a lesson in herbgathering.
 
 ### A line of white stakes
 
@@ -3105,7 +3105,7 @@ Up the slope, with the bell, and home before the lamps. (within 200 seconds)
 
 *And at the end, by the day:* They are setting down the lamps. His wife is at the wall, counting heads, and then dumplings. / He looks into the basket, takes out a beetle, and carries it back as far as the gate. / Your lamp goes into the straw beside his. A child turns it down for you, with both hands.
 
-*Gives:* a lesson in herbGathering.
+*Gives:* a lesson in herbgathering.
 
 ### The fold for the lamps
 
@@ -3191,7 +3191,7 @@ Row to the big fern and back. On the right side.
 
 *At the end:* You cannot get out until he has woken up. Boat Girl Tutu brings you your lunch into the boat. “It usually takes until about four,” she says.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 ### The ferns over the water
 
@@ -3319,7 +3319,7 @@ Shine.
 
 *Kept:* the tale, as Pearlhaven plays it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### Pearl Quay
 
@@ -3725,7 +3725,7 @@ Whoever comes through Cloudsaddle writes something into the guest book. It is in
 
 *Kept:* the tale, as a pilgrim wrote it.
 
-*It is good for something:* one of a set (tales).
+*It is good for something:* one of a set.
 
 ### Kitchen Sister Lao
 

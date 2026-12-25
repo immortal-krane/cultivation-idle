@@ -157,7 +157,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Man With the Paper Umbrella
   {
-    id: `${L}:manWithThePaperUmbrella.rains`, title: 'Seven rains', land: L, keep: 'a paper umbrella', use: { is: 'map', place: 'willowmere:rainCupSpring', name: 'Rain Cup Spring' }, gives: { insight: 'rain' }, when: { sky: ['snow'] },
+    id: `${L}:manWithThePaperUmbrella.rains`, title: 'Three rains', land: L, keep: 'a paper umbrella', use: { is: 'map', place: 'willowmere:rainCupSpring', name: 'Rain Cup Spring' }, gives: { insight: 'rain' }, when: { sky: ['snow'] },
     asks: ['On the range it is snow, and in Willowmere it is rain, and over this field it has not made up its mind. In the middle of the field is a man with a paper umbrella, and round him a dry circle. He moves over. There is just room for two.'],
     parts: [
       { is: 'choose', says: '“Is it far,” he says, “where you are going?”', options: [
@@ -165,31 +165,31 @@ export const FROSTPEAK_TASKS: Task[] = [
         { id: 'near', label: 'No', says: '“Then you can stay until it eases,” he says. It does not ease, and you stay all the same.' },
         { id: 'unsure', label: 'I am not sure where it is', says: 'He tips the umbrella a little to your side.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the second time. “Did you leave a window open?” he says.', options: [
+      { is: 'choose', says: '“Did you leave a window open?” he says.', options: [
         { id: 'yes', label: 'I think so', says: '“Somebody will have shut it,” he says. “Somebody nearly always does. One ought to thank them.”' },
         { id: 'no', label: 'No', says: '“I always wonder,” he says. “I have not had a window for thirty years, and I still wonder.”' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the third time. He has been watching you come over the field. “Who taught you to walk?” he says.', options: [
+      { is: 'choose', nextDay: true, says: 'It is the second time. He has been watching you come over the field. “Who taught you to walk?” he says.', options: [
         { id: 'mother', label: 'My mother, I suppose', says: '“She will have been bent double,” he says. “Holding both your hands. Every step you take has that in it somewhere.”' },
         { id: 'self', label: 'Nobody. I got up', says: '“And they all clapped,” he says. “Somebody always claps. You were too busy to see who.”' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the fourth time. “What do your hands do,” he says, “when there is nobody to fight?”', options: [
+      { is: 'choose', says: '“What do your hands do,” he says, “when there is nobody to fight?”', options: [
         { id: 'work', label: 'They find something to mend', says: 'He lets you hold the umbrella. There is a rib loose. You have put it right before you see him smiling.' },
         { id: 'nothing', label: 'Nothing. They hang there', says: '“That is rare,” he says, and looks at his own, which has been holding up an umbrella for longer than he will say.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the fifth time. “What was the last thing that you gave back?” he says.', options: [
+      { is: 'choose', says: '“What was the last thing that you gave back?” he says.', options: [
         { id: 'thing', label: 'Something that I had borrowed', says: '“And was it lighter afterwards?” he says. “I do not mean the thing.”' },
         { id: 'never', label: 'I cannot remember', says: '“No,” he says, “nor can I.” You both stand and think about it. A great deal of weather goes by.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the sixth time. He nods at the wet field. “If you had been born here,” he says, “what would you have grown?”', options: [
+      { is: 'choose', nextDay: true, says: 'It is the third time. He nods at the wet field. “If you had been born here,” he says, “what would you have grown?”', options: [
         { id: 'rice', label: 'Rice, like everybody', says: '“You would have been good at it,” he says. “You come back.”' },
         { id: 'tree', label: 'One tree', says: '“Then I could have stood under that,” he says.' },
         { id: 'restless', label: 'Restless', says: 'He laughs so much that you both get wet.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It is the seventh time. “There is a stone in Willowmere that asks this better,” he says. “If it stopped now, would you stay?”', options: [
+      { is: 'choose', says: '“There is a stone in Willowmere that asks this better,” he says. “If it stopped now, would you stay?”', options: [
         { id: 'stay', label: 'Yes', says: 'It stops. You had both forgotten that it could. You stand there side by side under a paper umbrella in the sun, like two people who have been told a joke and are waiting for the other to laugh first.' },
         { id: 'go', label: 'No, I should have to get on', says: '“So should I,” he says. He sounds surprised. “Do you know, I believe that I have been waiting for somebody to say so.”' },
-        { id: 'ask', label: 'Would you?', says: 'He opens his mouth, and shuts it. In six rains, nobody has ever asked him anything. He thinks about it with his whole face.' },
+        { id: 'ask', label: 'Would you?', says: 'He opens his mouth, and shuts it. In all these rains, nobody has ever asked him anything. He thinks about it with his whole face.' },
       ] },
     ],
     end: 'He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it. On the inside of the paper, small and in good ink, somebody has drawn a spring under a leaning roof, and a cup on a chain.',

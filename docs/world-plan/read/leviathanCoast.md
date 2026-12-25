@@ -167,7 +167,7 @@ She walks backwards all day, making rope.
 
 - *First:* Behind me! Is there anybody behind me? There never is. But once there was a goat.
 - *After 2 days of speaking with Sao Mei:* All day, and all of it backwards! I know this place extremely well from the other side. I know the backs of everybody. You have a thread hanging down, there. No, there. Do not stop, I cannot stop.
-- *Once you have brought out what you kept from “What it is called”, if you chose “Good Knot” in “What it is called”:* He walks the rope with me now, Ruan, on Mondays. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.
+- *Once you have brought out what you kept from “What it is called”, if you chose “Good Knot” in “What it is called”:* He walks the rope with me now, Ruan, on market days. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.
 
 ### Granny Seven
 

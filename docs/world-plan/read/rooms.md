@@ -138,6 +138,8 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Bring what the sewing table wants:** supply *(only in cloth)*
+- **Ask what is sewn after closing:** order *(only in cloth)* *Needs that this town has known you for 3 days. Until then:* After closing it is shut. It is shut a little less for those whom the neighbours know.
+- **Ask for a light to go home by:** order *(only in shop, mixed, pottery)* *Needs that this town has known you for 3 days. Until then:* That is for people who stay talking until it is dark. You have hardly said good day here yet.
 - **Bring what the kiln wants:** supply *(only in pottery)*
 - **Bring what the next load wants:** supply *(only in shop, mixed)*
 
@@ -167,6 +169,7 @@ Owner: [ ] yes  [ ] changes:
 - **Have a pot made:** order *(only in stall pottery)*
 - **Have one written:** order *(only in stall talismans)*
 - **Ask who else is on the road:** the travelling merchant
+- **Ask what is under the table:** order *(only in stall, market, stall lanterns, stall pottery)* *Needs that this town has known you for 3 days. Until then:* Under the table are the seller’s own feet, he says, and the things for people who come every market day.
 - **Ask how the roads are:** opens one of the game’s own books
 
 ### The goods
@@ -232,6 +235,7 @@ Owner: [ ] yes  [ ] changes:
 - **Work at the anvil:** the page of forging
 - **Ask where which ore lies:** opens one of the game’s own books
 - **Look into the sack:** judge
+- **Stand beside the smith and learn:** dwell *Needs that this town has known you for 3 days. Until then:* The smith looks at you, and at the two hollows in the floor beside him. “Whose are you?” he says. He would like to hear it from the neighbours.
 - **Ask how it is done:** opens one of the game’s own books
 - **Fill the bins:** supply
 - **Work the bellows:** The boy has a stitch, and somebody has to give the fire its air. The smith holds up a hand, and does not say how much he wants.
@@ -254,6 +258,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Work at the bench:** the page of enchanting
 - **Have a weapon made:** order *(only in smithy, forge)*
+- **Ask what does not hang on the wall:** order *(only in smithy, forge)* *Needs that this town has known you for 6 days. Until then:* “It all hangs on the wall,” says the smith. He is sitting on a leather roll. That would be for people with whom the town drinks tea.
 - **Lay out what you have with you:** your own ring
 
 ### The vats
@@ -300,6 +305,7 @@ Owner: [ ] yes  [ ] changes:
 
 - The town’s kitchen
 - A bed for the night, for the price of an inn
+- **Ask what the cook eats:** order *Needs that this town has known you for 3 days. Until then:* “That is not for guests,” says the innkeeper. A guest is somebody whom the neighbours do not greet yet.
 - rooms *(only in azureFoothills, willowmere, redDust, venomJungle, southernWilds, soulValley, fallenBattlefield)*
 - rooms *(only in frostpeak, cloudpiercer, kunlun)*
 - rooms *(only in thousandIsles, leviathanCoast, blackwindMarsh, ghostlightFens)*
@@ -427,6 +433,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Ask what there is:** the town’s teahouse
+- **Go behind the counter and brew:** the page of cuisine *Needs that this town has known you for 3 days. Until then:* Nobody goes behind the counter whom the regulars do not know. He would have to explain it to every one of them.
 - **Ask what the old maps say:** opens one of the game’s own books
 - **Have your own leaves brewed:** order
 - **Ask what the regulars argue about:** opens one of the game’s own books
@@ -477,6 +484,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Look at a lot more closely:** judge
 - **Hold the jade to the light:** judge
+- **See what they have taken out of the sale:** judge *Needs that this town has known you for 6 days. Until then:* “Nothing has been taken out,” says the porter, who is standing in front of it. They would only show that to somebody for whom the town would answer.
 - **Ask what is in this sale:** the town’s auction
 
 ### The gallery
@@ -559,6 +567,8 @@ Owner: [ ] yes  [ ] changes:
    - *If it is wrong:* You both go and look. It is not there, and he writes that down as well.
    - *If it is right:* He puts it back himself, since it is his to put back, and draws a line under the list. You may hold the lamp for him another time.
 - **Ask the guard how they are made:** opens one of the game’s own books
+- **Ask what they would lend you:** borrow *Needs that this town has known you for 3 days. Until then:* What hangs on the rack is the town’s. The guard lends from the lower hooks, but only to people whom the town knows.
+- **Go round with the watch:** dwell *Needs that this town has known you for 3 days. Until then:* They would take you along, says the guard. But first the people on the round would have to know you, or else they will all get up.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -606,6 +616,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Ask about the examination:** the trade union
 - **Try a practice paper:** judge
+- **Take a lesson with the old examiner:** dwell *Needs that this town has known you for 3 days. Until then:* The clerk looks over at the stove. “He only takes those whom somebody sends,” he says. “And who would send you? Go and get to know a few people.”
 
 ### The hall’s shelf
 
@@ -1434,6 +1445,7 @@ Owner: [ ] yes  [ ] changes:
 - **Buy pills:** the town’s market
 - **Sell pills:** the town’s market
 - **Have pills made:** order
+- **Ask for the second cupboard:** order *Needs that this town has known you for 3 days. Until then:* “That one is for the neighbours,” says the alchemist. You are not one yet. It is only a matter of being seen about.
 - **Look at the ones that came back:** judge
 
 ### The pill cabinet
@@ -1478,6 +1490,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something fine made:** order
+- **Ask what they make for friends:** order *Needs that this town has known you for 6 days. Until then:* They look at each other, and then at you, and somebody moves a cloth over something. They would have to know the family’s opinion of you first.
 - **See what is finished:** the town’s market
 - **Show them what you have:** your own ring
 
@@ -1538,6 +1551,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Draw a talisman:** the page of talismans
 - **Look over the pupils’ work:** judge
+- **Ask about the desk in the back:** order *Needs that this town has known you for 3 days. Until then:* “The back is for people whose handwriting we know,” says the girl with the brush.
 - **Look up what they do:** opens one of the game’s own books
 
 Owner: [ ] yes  [ ] changes:
@@ -1556,6 +1570,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Buy what there is:** the town’s market
 - **Have flags or a disc made:** order
+- **Ask what is in the back room:** order *Needs that this town has known you for 6 days. Until then:* You go to the door of the back room, and it is a cupboard. “It does that,” says the master, “until people here have got used to you.”
 
 ### The sand tray
 
@@ -1610,6 +1625,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Say what is the matter with it:** judge
+- **Sit down beside the shy one:** care *Needs that this town has known you for 3 days. Until then:* “She does not go to strangers,” says the seller. “When the street knows you, she will. She asks them.”
 - **Look up who lives where:** opens one of the game’s own books
 
 ### The feed trough
@@ -1644,6 +1660,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something made to wear:** order
+- **Stand beside him and learn:** dwell *Needs that this town has known you for 3 days. Until then:* “I do not teach people whom I have to ask their name,” says the armourer. “Come by more often. In the street, I mean.”
 - **See what is ready:** the town’s market
 
 ### The stand
@@ -1692,6 +1709,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Buy a weapon:** the town’s market
 - **Have one made:** order
+- **Ask what does not hang here:** order *Needs that this town has known you for 6 days. Until then:* She says that what does not hang here is not here. A child behind the counter looks at the leather roll, and then at you.
 - **Sell one:** the town’s market
 
 ### The rack
@@ -1736,6 +1754,7 @@ Owner: [ ] yes  [ ] changes:
 - **Give your opinion:** judge
 - **Sort the green stones:** judge
 - **Guess at a year:** judge
+- **Be shown the back drawer:** judge *Needs that this town has known you for 3 days. Until then:* “There is no back drawer,” they say, all three of them at the same time. The town would have to put in a word for you.
 
 ### The book of prices
 
@@ -1778,6 +1797,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Have a wound or a poison seen to:** wounds seen to, for what the town’s doctor asks
 - **Have medicine made up:** order
+- **Ask for what is not on the shelf:** order *Needs that this town has known you for 3 days. Until then:* The doctor would have to know what you can stand. He goes by what the neighbours say about people, and they have said nothing yet.
 - **Buy pills:** the town’s market
 
 ### A bed with a screen
@@ -1820,6 +1840,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Sort the good from the bad:** judge
+- **Look at what was never fetched:** judge *Needs that this town has known you for 6 days. Until then:* The clerk looks at the drawer with the unfetched pledges, and at you, and at the drawer. “I should want somebody here to answer for you,” he says.
 - **Ask which stone is worth what:** opens one of the game’s own books
 
 ### The board with the rates
@@ -1888,6 +1909,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Ask what the caravans brought:** the travelling merchant
 - **Ask how the roads are:** opens one of the game’s own books
+- **Look into the crate with no owner:** judge *Needs that this town has known you for 3 days. Until then:* “It has got an owner,” says the storeman. “We only do not know which.” He would need to know you better than he knows the crate.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1919,6 +1941,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Ask what is for sale:** the town’s market
 - **Look for the one good thing:** judge
+- **Ask what is under the shelf:** judge *Needs that this town has known you for 6 days. Until then:* He puts his foot on it. “Dust,” he says. If more people here had good things to say of you, it might be something else.
 - **Look up the names on them:** opens one of the game’s own books
 
 Owner: [ ] yes  [ ] changes:
@@ -1937,6 +1960,7 @@ Owner: [ ] yes  [ ] changes:
 
 - The town’s kitchen
 - **Have something cooked for the road:** order
+- **Ask what the cook has:** order *Needs that this town has known you for 3 days. Until then:* “That is ours,” says the cook, and puts the lid back on. “Eat in this street for a bit. Then we shall see.”
 - **Bring what the kitchen wants:** supply
 
 ### A long table
@@ -1998,6 +2022,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Ask for something from the vats:** order
+- **Ask about the last barrel:** order *Needs that this town has known you for 6 days. Until then:* “Which barrel?” says the brewer. He is standing in front of it. It is for weddings, and for friends, and one is not a friend by saying so.
 - **Listen to those who have been tasting:** the town’s teahouse
 
 ### The vats
@@ -2045,6 +2070,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something sewn:** order
+- **Ask what is sewn after closing:** order *Needs that this town has known you for 3 days. Until then:* “After closing we are shut,” you are told, and that is true, as long as nobody here knows you.
 - **Look at what you are wearing:** your own ring
 
 ### The bolts of cloth
@@ -2085,6 +2111,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have a stone cut:** order
+- **Ask about the flat drawer:** order *Needs that this town has known you for 6 days. Until then:* It squeaks when she leans on it. “That drawer is not for the street,” she says. “It is for people who come to supper.”
 - **Buy stones:** the town’s market
 
 ### The four dishes
@@ -2131,6 +2158,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something built:** order
+- **Ask what can be made of the ends:** order *Needs that this town has known you for 3 days. Until then:* “I give the ends to people I know,” says the joiner. “The others I give a price.” He does not know you yet.
 - **Buy what is there:** the town’s market
 - **Think about your own rooms:** your own home
 
@@ -2177,6 +2205,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something thrown and fired:** order
+- **Ask for a light to go home by:** order *Needs that this town has known you for 3 days. Until then:* It is still day, says the potter. It will be day for you here until she has seen you somewhere else than in the shop.
 - **Buy what has come out well:** the town’s market
 
 ### The kiln
@@ -2234,6 +2263,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Bring something to make it of:** supply
+- **Ask what the good sheets are for:** order *Needs that this town has known you for 3 days. Until then:* The good sheets are kept for people who come back. You have come once, or twice. They have counted.
 - **Lift the frame:** You are given the frame. One dips it, lifts it, and shakes it once, and in the shake is the whole art. “Watch the water,” says the paper maker, “and it will tell you how.”
    - **Away from you:** All the threads have swum over to your side.
    - **From side to side:** The threads are lying like combed hair, and would tear if one looked at them.
@@ -2270,6 +2300,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Ask what the caravans brought:** the travelling merchant
 - **Ask what this town makes:** the town’s market
+- **Look behind the door:** library *Needs that this town has known you for 3 days. Until then:* “Members,” says the guild master, and leans on the door. Or people whom the town would lend a cart to.
 - **Ask what was sold, and for how much:** the town’s auction
 - **Ask what people pay with:** opens one of the game’s own books
 
@@ -2344,6 +2375,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Look up the sixteen terrors:** opens one of the game’s own books
+- **Look behind the door:** library *Needs that this town has known you for 3 days. Until then:* The clerk would lend it to people who come back. He says it quite kindly. It is meant in more ways than one.
 - **Look up the beasts:** opens one of the game’s own books
 - **Look up what lives in the marsh:** opens one of the game’s own books
 
@@ -2393,6 +2425,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Ask how the roads are:** opens one of the game’s own books
 - **Ask what lies in this land:** the town’s market
+- **Read what the old runners wrote:** library *Needs that this town has known you for 3 days. Until then:* That is for runners, they say, and for those who have run about in this town long enough.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -2410,6 +2443,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Say whether they should put out:** judge
 - **Ask about the road south:** opens one of the game’s own books
+- **Look at the shelf behind the door:** library *Needs that this town has known you for 3 days. Until then:* “When you have missed a boat here,” says the woman in the window. “Then one belongs to it. You always come in good time.”
 
 ### The bench for waiting
 
@@ -2455,6 +2489,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have something made for a boat:** order
+- **Ask what they do with the ends:** order *Needs that this town has known you for 3 days. Until then:* The ends go to the neighbours, for their stoves and their children. He looks at you as if he were trying to remember which house you live in.
 - **Beat out some nails:** the page of forging
 
 ### The boat on the slip
@@ -2500,6 +2535,7 @@ Owner: [ ] yes  [ ] changes:
 *You can:*
 
 - **Have a net or a rod made:** order
+- **Ask what the granddaughter is cooking:** order *Needs that this town has known you for 3 days. Until then:* It smells very good. “That is the family’s,” says the net maker. It would have to be a somewhat larger family.
 - **Buy a rod:** the town’s market
 
 ### The slab
@@ -2544,6 +2580,7 @@ Owner: [ ] yes  [ ] changes:
 
 - **Look at the plans of your home:** your own home
 - **Help with the deeds:** judge
+- **Sleep in one, to try it:** rooms *Needs that this town has known you for 3 days. Until then:* “To try it,” says the agent. “I see. And who would have to get you out again?” Somebody in this town would have to say that you go by yourself.
 
 ### The plans on the wall
 

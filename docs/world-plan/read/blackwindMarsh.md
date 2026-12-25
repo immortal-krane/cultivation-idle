@@ -107,7 +107,7 @@ Four hundred metres of mud lie in front of you, and most of it has teeth. In the
 
 *At the end:* You cut it into the post of the hide, for the next pair of elbows: a sun straight up, and beside it a shut eye.
 
-*Gives:* a lesson in beastTaming.
+*Gives:* a lesson in beasttaming.
 
 **As long as a crocodile sleeps** (11:00 to 14:00, after “What crocodiles do all day”, only once)
 
@@ -434,7 +434,7 @@ He feeds the hatchlings, and has nine fingers and no complaints. *06:00 to 20:00
 
 *And at the end, by the day:* Bu Gao counts them, and then his fingers. Nothing is missing that was not missing before. / The smallest has gone to sleep with the eel half out of its mouth. Nobody likes to take it away. / Sister follows you along the fence for as far as it goes, and then has a look at how it is fastened.
 
-*Gives:* 1 Marsh Mud Eel; a lesson in beastTaming.
+*Gives:* 1 Marsh Mud Eel; a lesson in beasttaming.
 
 ### The elder whose week it is
 
