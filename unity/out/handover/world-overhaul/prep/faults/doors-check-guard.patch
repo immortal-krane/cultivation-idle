@@ -1,0 +1,12 @@
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
+@@ -128,7 +128,8 @@
+             for (int i = 0; i < crowd.people.Length; i++) if (of(crowd, i) && crowd.Free(i)) { float d = Flat(crowd.Where(i) - from).sqrMagnitude; if (d < most) { most = d; by = i; } }
+             if (by < 0) { found(false); yield break; }
+             var p = crowd.people[by]; var front = Quaternion.Euler(0, p.yaw, 0) * Vector3.forward;
+-            yield return Put(crowd.Where(by) + front * 3.2f, p.yaw + 180f); yield return Until(() => crowd.Shown(by) != null, 20f); yield return Up(() => crowd.Where(by), 1.7f, 12f);
++            // With their back to them: the crowd brings nobody in where one is looking (Crowd.cs, Bring), so whoever stares at the empty place waits for good.
++            yield return Put(crowd.Where(by) + front * 3.2f, p.yaw); yield return Until(() => crowd.Shown(by) != null, 20f); yield return Up(() => crowd.Where(by), 1.7f, 12f);
+             found(crowd.Shown(by) != null && f.Near_.StartsWith("towns|", StringComparison.Ordinal));
+         }
+ 
