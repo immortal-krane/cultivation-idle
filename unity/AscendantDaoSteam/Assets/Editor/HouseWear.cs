@@ -64,10 +64,28 @@ namespace AscendantDao.EditorTools
 
         static readonly Dictionary<string, Material> wornOf = new Dictionary<string, Material>();
 
+        /// <summary>
+        /// Weathering on or off in a land that is built already, to look at one street with and without: every worn material takes its own colour, or that of the one it is a copy of. Says how many.
+        /// To build a land without it, its plan's "layout" says "weathered": false.
+        /// </summary>
+        public static int ShowWeather(bool on)
+        {
+            int n = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid); var worn = System.Text.RegularExpressions.Regex.Match(path, "^(.*) (Mild|Dry|Wet|Cold|Salt)([12])\\.mat$"); if (!worn.Success) continue;
+                Material w = AssetDatabase.LoadAssetAtPath<Material>(path), m = AssetDatabase.LoadAssetAtPath<Material>(worn.Groups[1].Value + ".mat"); if (w == null || m == null) continue;
+                var c = (HouseLook.Climate)System.Enum.Parse(typeof(HouseLook.Climate), worn.Groups[2].Value); var t = HouseLook.Tint(c, on ? worn.Groups[3].Value[0] - '0' : 0); var b = m.GetColor("_BaseColor");
+                w.SetColor("_BaseColor", new Color(b.r * t[0], b.g * t[1], b.b * t[2], b.a)); EditorUtility.SetDirty(w); n++;
+            }
+            Debug.Log("[Weather] " + (on ? "on" : "off") + ": " + n + " worn materials"); return n;
+        }
+        static bool Unworn() { var lay = land.plan["layout"]; return lay != null && lay["weathered"] != null && !lay["weathered"].Bool; }
+
         /// <summary>A house's roof, plaster and timber as the weather has left them, near and far alike. A house as it was built keeps the shared materials.</summary>
         static void Weathered(GameObject go, KitPick p)
         {
-            if (p.v == null || p.v.kit != "res" && p.v.kit != "shop") return; int wear = HouseLook.Wear(p.v.wealth, -p.f.c.x, -p.f.c.y); if (wear == 0) return;
+            if (p.v == null || p.v.kit != "res" && p.v.kit != "shop" || Unworn()) return; int wear = HouseLook.Wear(p.v.wealth, -p.f.c.x, -p.f.c.y); if (wear == 0) return;
             foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var own = r.sharedMaterials; bool any = false;

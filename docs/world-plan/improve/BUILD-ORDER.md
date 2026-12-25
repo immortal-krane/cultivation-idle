@@ -75,7 +75,9 @@ Sect towers that get rooms from the kit later are dressed by themselves; their f
 ## Fewer houses alike
 
 **Off since 25 December.** It changed streets the owner knows, and no plan asks for it: in Cloudrest 222 houses stood as another kind, and Willowmere's five villages were laid out anew. A house that stands today keeps its kind and place. A land gets what follows only when its plan's `layout` says `"mixed": true` (none does), and the water-town houses only where a village's `style` asks for them (none of the five does now). Weathering and foundations stay on: they change the colour of a house and what it stands on, not the house.
-After each build: `python unity/tools/houses-today.py <land>` counts, house by house, what stands otherwise than in main's build.
+After each build: `python unity/tools/houses-today.py <land>` counts, house by house, what stands otherwise than in main's build. **Every house of today that is gone or of another kind is named with its reason** (a new place, a road, a plan line). If a new place took a house's spot, the new place moves. This holds for all 16 lands.
+The river style for Willowmere's villages waits for the owner (question 12 in main's `ledger/QUESTIONS.md`). For one village: `"style": "waterTown"` in its line of `layout.towns`. The village's streets are then laid out anew.
+Weathering is judged in the street pictures, with and without: `FoothillsBuilder.ShowWeather(false)`, then `(true)`, in a land already built. Leave it on afterwards, or its materials are saved bare. `"weathered": false` in a land's `layout` builds without it.
 
 The dealing is in `Core/HouseLook.cs`, tested in `LookTests.cs`. It goes by where a house stands, so a land built twice is the same.
 - Of the houses that fit a plot about equally well, the one that does not stand next door is taken. Two alike side by side are each other's mirror. On a plot that only one model fits, only mirror, height and wear differ.
