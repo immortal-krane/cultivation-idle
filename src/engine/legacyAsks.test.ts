@@ -9,6 +9,7 @@ import { stageRealm, SUPREME_ARTS } from '../data/supremeArts';
 import { SANCTUARY } from '../data/worldGrowth';
 import { newSimGame, SIM_ROOT } from './balance/sim';
 import { breakdown } from './modifiers';
+import { deserialize, serialize } from './save';
 import { heavenRootValid, rollBirthRoot, rollSpiritRoot } from './systems/character';
 import { endLife, imprintsInvested, perkBuyCheck, visibleTree } from './systems/legacy';
 import { keptArtStage, tickPassives } from './systems/legacyPassive';
@@ -100,6 +101,15 @@ describe('Keeper of Legacies', () => {
     s.player.realm = 17;
     tickPassives(g);
     expect(s.supreme.owned[art.id].stage).toBe(4);
+  });
+
+  it('still holds a kept art after the game was saved and opened again', () => {
+    const g = liveAndDie(true);
+    const s = deserialize(serialize(g.state));
+    expect(s.legacy.marks?.keptArts?.[art.id]).toEqual({ stage: 4, mastery: 5000 });
+    // What is no kept art goes, and only that.
+    s.legacy.marks!.keptArts = { ...s.legacy.marks!.keptArts, noSuchArt: { stage: 1, mastery: 1 }, powerSage: { stage: 'x', mastery: 1 } as never };
+    expect(Object.keys(deserialize(serialize(s)).legacy.marks!.keptArts!)).toEqual([art.id]);
   });
 
   it('keeps nothing without the perk', () => {

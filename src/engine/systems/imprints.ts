@@ -6,6 +6,7 @@
 
 import { CORE_GRADES, FOUNDATION_GRADES } from '../../data/realms';
 import { DAOS, type DaoId } from '../../data/daos';
+import { SUPREME_BY_ID } from '../../data/supremeArts';
 import { GENUINE_INSIGHT_SHARE, STILL_SHARE } from '../../data/imprints';
 import type { GameContext, GameState, ImprintActive, ImprintLife, ImprintMarks, LegacyPrefs } from '../state';
 import { carryOf } from './carryRecords';
@@ -115,7 +116,7 @@ const PICKS_SHAPE: Record<string, Shape> = { manual: 's', layout: 's', heirloom:
 const ACTIVE_SHAPE: Record<string, Shape> = { belts: 'rec', offBelt: 'rec', heirloom: 'rec', manual: 's', layout: 's', keptBody: 'rec', keptTreasure: 'rec', chest: 'rec', sectLine: 'rec' };
 const MARKS_SHAPE: Record<string, Shape> = {
   foundation: 's', core: 's', healed: 'strs', paths: 'rec', physiques: 'strs', retreatLife: 'n', finished: 'strs',
-  prefs: 'rec', faced: 'strs', beaten: 'strs', landmarks: 'strs', secrets: 'strs', regions: 'strs', comprehension: 'rec', roster: 'list',
+  prefs: 'rec', faced: 'strs', beaten: 'strs', landmarks: 'strs', secrets: 'strs', regions: 'strs', comprehension: 'rec', roster: 'list', keptArts: 'rec',
 };
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -167,6 +168,7 @@ export function repairImprints(state: GameState): void {
   const marks = trim(state.legacy.marks, MARKS_SHAPE) as ImprintMarks | undefined;
   if (marks?.roster) marks.roster = marks.roster.filter((d) => typeof d.uid === 'number' && typeof d.name === 'string' && Array.isArray(d.lives));
   if (marks?.prefs) repairPrefs(marks.prefs);
+  if (marks?.keptArts) marks.keptArts = Object.fromEntries(Object.entries(marks.keptArts).filter(([id, k]) => Object.hasOwn(SUPREME_BY_ID, id) && isRec(k) && fits.n(k.stage) && fits.n(k.mastery)));
   if (marks) state.legacy.marks = marks;
   else delete state.legacy.marks;
 }
