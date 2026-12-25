@@ -1052,3 +1052,16 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Pictures.** `under-*-mine-*-dig`. Look for: the pick meets the wall, the seam's lumps lie on the rock.
 
 **Both:** apply alone and together, 0 errors with Unity's compiler (game, as in the editor and as packed; the editor's own code was not compiled). **Not run and not seen in the game.**
+
+## Things to look at in the caves: `cave-sights.patch` (drafted 2026-12-25, L3015)
+**What the player gets.** In each of the nine caverns there are three to five things the use key looks at or reads: the hoist over the boarded shaft, the wall with a line for every year, the gap the lamps stand before. A short line says what is there. No tale, no find, no pay, nothing kept; on the next way down they are asked again.
+
+**How.** `Stories` gets a second book, `Stories.Below.cs`, by cavern and by the cavern's own plan. A cavern's things are asked as a story's are. Mining, sitting to cultivate, hunting and a drawn sword have the key first. The words name neither ore nor rock where a mine is shared by several lands.
+
+**Files.** `Stories.Below.cs` new; small lines in `Stories.cs`, `Underground.cs` (the cavern's name), and the check in `CavernTour.cs`. **Base:** today's main; goes on before or after `mine-below` and `sit-anywhere`. No save, no world build: a pack only.
+**Check.** `-savecheck under`: each thing is asked from beside it, gives its words, and is not asked again at once; under three in a cavern is a fault. With `-noreads` every cavern must say FAIL. It makes the run about four minutes longer.
+**Cost.** Up to five distances four times a second, underground only. Not measured.
+**Pictures.** `under-*-read-<thing>`. Look for: is the thing named really there in front of them, and do the words fit it. The words were written from the plans the caverns are built by, not from the game.
+**Words.** `cave-sights.words.md`, 32 of them.
+**Tried.** Alone, with the two above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). Each point has free floor round it by the kit's own boxes (the carved rock itself not checked). **Not run and not seen in the game.**
+**Seen beside it, not mended.** `Stories.Look` measures flat, so a surface place's own beat can also be asked by somebody straight below it.
