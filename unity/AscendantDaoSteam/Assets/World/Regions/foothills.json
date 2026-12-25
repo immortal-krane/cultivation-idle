@@ -513,6 +513,7 @@
       ]
     ]
   },
+  "gateLandings": [[270, 0]],
   "rivers": {
     "keepOut": 0.5,
     "why": "a river is bent round each town's middle: never nearer its centre than this share of its radius"
