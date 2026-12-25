@@ -92,3 +92,21 @@ The call itself is made first, so what is lost is the rest of that picture's `Ri
 
 - `Mount.cs:91-92`: room for 24 things touched and 8 met. In a very crowded market the ninth thing is not seen, and the beast could step into it. Count them there once.
 - `MineOre.cs:91`: a cavern's parts are remembered by name. Two parts of one name, the first without ore, would be mixed up on a second visit. Names not checked.
+
+## The mends, as drafts (24 December, 23:30)
+
+Each is `prep/faults/<name>.patch`, cut on main at 59750095, and needs a pack but nothing built. **None was tried in the game.** Their checks are one more
+draft, `movement-checks` (a new file, `MoveTour.Mends.cs`, run by `-savecheck moves`): its lines marked `(mend)` must say FAIL without them.
+
+| Fault | Draft | What proves it |
+| --- | --- | --- |
+| 1 | `stick-by-time` | the stick held over at 30, 60 and 120 pictures a second: 118 to 146 degrees a second at each |
+| 2 | `mount-seen-again` | getting off with a wall at their back: the mount is seen again |
+| 4 | `out-of-the-water` | a pool 1.35 m deep laid over level ground: they can walk in it |
+| 5 | `use-key-in-the-dark` | E while the curtain closes does nothing, and mounts once it is light |
+| 6 | `sword-called-off` | F twice in 0.9 m of water: they stand |
+| 7 | `mount-tells-nobody` | by reading only |
+
+Changed from the sketches above: 5 asks the curtain and not `frozen`, so E in the middle of a blow is as before, and it now stops every use of the key in the
+dark but the ferry's; 6 asks a short ray for the ground; 4 lets one go level only down to 0.4 m deeper than allowed, or a bed sinking by a hair would lead them down.
+Fault 3 has no draft yet: it was not asked for.
