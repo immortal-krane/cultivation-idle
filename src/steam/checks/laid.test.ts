@@ -6,7 +6,7 @@ import { LANDS, tasks } from './world';
 
 type Marks = Record<string, { at?: number[]; inside?: string }>;
 interface Laid { places: Record<string, { run?: { marks?: Marks; events?: Record<string, { marks?: Marks }> } }> }
-/** Laid out by the sect's own plan and not with the places (shared/world/schools). */
+/** Laid out by hand and not with the places: it stands in the land's own plan (Regions/willowmere.json, `run`), where it was once forgotten. */
 const ELSEWHERE = new Set(['willowmere:willowStaffHall']);
 const placeIn = (id: string): string => id.slice(0, id.lastIndexOf('.'));
 
@@ -21,5 +21,13 @@ describe('every mark of a task is laid out', () => {
       return t.parts.flatMap((p) => (p.is === 'marks' ? p.marks : [])).filter((m) => !all.some((x) => x?.[m.id]?.at ?? x?.[m.id]?.inside)).map((m) => `${t.id}: ${m.id}`);
     });
     expect(nowhere).toEqual([]);
+  });
+  it('and the hall that was laid by hand stands in its land', () => {
+    const plan = JSON.parse(readFileSync('unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json', 'utf8')) as { places: { id: string }[]; run?: { school?: string; marks?: Marks } };
+    expect(plan.places.map((p) => p.id)).toEqual(expect.arrayContaining(['willowPosts', 'willowGate', 'willowHall', 'willowTerrace', 'willowBooks', 'willowKitchen', 'willowBath']));
+    expect(plan.run?.school).toBe('willowStaffHall');
+    const mine = tasks.filter((t) => ELSEWHERE.has(placeIn(t.id))), marks = plan.run?.marks ?? {};
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.flatMap((t) => t.parts.flatMap((p) => (p.is === 'marks' ? p.marks : [])).filter((m) => !marks[m.id]).map((m) => `${t.id}: ${m.id}`))).toEqual([]);
   });
 });

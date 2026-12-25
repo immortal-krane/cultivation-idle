@@ -213,16 +213,23 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>More steps down to a street, from `foot` metres out before `front`, where the building's own end at `y`; none where the street lies less than `least` below.</summary>
-        static bool StepsDown(Vector2 front, Vector2 n, float yaw, float y, float foot, float wide, float least)
+        static bool StepsDown(Vector2 front, Vector2 n, float yaw, float y, float foot, float wide, float least, string mat = "stone")
         {
             float before = y; bool more = false;
             for (int i = 0; i < 12; i++)
             {
                 float top = y + 0.02f - i * 0.18f; var q = front + n * (foot + 0.15f + i * 0.3f); float low = Hat(q.x, q.y); if (i == 0) { var q1 = front + n * (foot + 0.45f); low = Mathf.Min(low, Hat(q1.x, q1.y)); }
                 if (before - low < least) break;
-                more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, yaw, 0), size = new Vector3(wide, top - low + 0.4f, 0.32f), mat = "stone" });
+                more = true; before = top; beams.Add(new Beam { c = new Vector3(q.x, (top + low - 0.4f) * 0.5f, q.y), rot = Quaternion.Euler(0, yaw, 0), size = new Vector3(wide, top - low + 0.4f, 0.32f), mat = mat });
             }
             return more;
+        }
+
+        /// <summary>A stilt house's gangway is made for a level shore: 5.2 m out from its deck, ending 0.36 m over the house's own ground (willow.py stilt_house). On a slope it ended in the air: from there log steps go down, into the shallows too, so that one can climb out. Not over deep water.</summary>
+        static bool Gangway(KitPick k)
+        {
+            float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); var end = k.f.c + n * (hd + 5.2f); if (WaterHere(end.x, end.y) && Hat(end.x, end.y) < waterAt[Cell(end.x, end.y)] - 1.5f) return false;
+            return StepsDown(end, n, k.yaw, k.at.y + 0.36f, 0f, 1.5f, 0.2f, "mm_darkTimber");
         }
 
         /// <summary>
@@ -234,6 +241,7 @@ namespace AscendantDao.EditorTools
             int eased = 0, raised = 0, stepped = 0, gates = 0;
             foreach (var k in kitPicks)
             {
+                if (HasSpots && k.v != null && k.v.name.StartsWith("stiltHouse") && Gangway(k)) stepped++;
                 if (OpenOf(k) == null || k.v != null && k.v.kit == "land" || k.f.aloft) continue; // a great hall stands on a terrace and steps of its own
                 float street = InCity(k.f.c) ? 0.5f : 0.75f; // outside the wall a trodden path to a door (HousePaths) is levelled with the rest
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk);
