@@ -1143,7 +1143,7 @@ The very first mine after a start takes longer, as the code itself is made ready
 
 **What stays.** Nobody new comes and nobody goes. Whoever steps up to a keeper or the smith is turned to and served as ever; a guard on the way waits when somebody stands before them.
 **How.** New `Crowd.Trades.cs`; few lines in `Crowd.cs`; `Hammer` and `Clip` may now be used from outside in `HandForge.cs` and `HandSound.cs`. Switch: `-notrades`. No words, no save, no world build.
-**Base.** Numbers 1 to 49 with `night-sky`: 0 errors with Unity's compiler (game only).
-**Check.** `-savecheck life` with a save in the Foothills: the lines marked (trades); with `-notrades` they must FAIL.
+**Base.** Numbers 1 to 51: 0 errors with Unity's compiler (game only).
+**Check.** `-savecheck life` with a save in the Foothills: the lines marked (trades); with `-notrades` they must FAIL. One line holds the smith to 0.76 m from the anvil (0.15 either way) and facing it. **Mended after the review:** a lost line break had put the step to the anvil inside a comment; and a guard who waits on the way is solid again.
 **Pictures.** `life-forge-0` to `-5` (does the hammer come down on the anvil, and lie right in the hand?), `life-goods-down`, `life-goods-lift`, `life-guards-meet`, `life-guards-after`. If the blow looks like a sword cut, leave out `Beat` and keep the rest.
 **Cost.** For those drawn only; **not measured**. **Not run and not seen in the game.**

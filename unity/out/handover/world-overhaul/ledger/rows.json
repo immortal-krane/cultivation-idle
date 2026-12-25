@@ -2534,7 +2534,7 @@
 {"id":"L3183","line":3183,"part":"B brief","state":"missing","next":"Paper first: hunting balance is the engine's; a bandit camp one can see and avoid is release 6 of prep/living-world.md"},
 {"id":"L3184","line":3184,"part":"B brief","state":"missing","next":"Pack: a falling light at night and a glowing stone where it fell (SmallLife's way of drawing); what it gives is the owner's to decide, so nothing at first"},
 {"id":"L3185","line":3185,"part":"B brief","state":"partial","evidence":"weather by the website's rule (Weather.cs)","next":"expansion, frostpeak:redSnow, venomJungle:glowingRain; waits for Unity"},
-{"id":"L3186","line":3186,"part":"B brief","state":"missing","next":"Pack: a shower of stars on some clear nights and a great moon at mid-autumn (DayLight.cs, SkyClouds.cs), looks only"},
+{"id":"L3186","line":3186,"part":"B brief","state":"missing","next":"packed with D1 (night-sky), the engine script built anew with it (sync-shared.mjs --fresh), then -savecheck wonders -only sky and the pictures wonder-sky-*"},
 {"id":"L3187","line":3187,"part":"B brief","state":"partial","evidence":"a page (doorFeast.ts)","next":"expansion, all day: rows; waits for Unity"},
 {"id":"L3188","line":3188,"part":"B brief","state":"partial","evidence":"travellers speak of their lands (folk.ts)","next":"expansion, said: rows; waits for Unity"},
 {"id":"L3190","line":3190,"part":"B brief","state":"present","evidence":"nothing that exists opens a page or takes the camera by itself","next":"Keep the rule in the drafts of releases 6 and 7"},
