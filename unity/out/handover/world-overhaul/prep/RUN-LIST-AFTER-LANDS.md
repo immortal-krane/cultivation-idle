@@ -1,33 +1,31 @@
 # After the last land: what goes in next
 
-Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity, Blender or game was used. Times marked *est.* are guesses from the logs of 21 to 23 December.
+Written 2026-12-24 by `cleanup-1-4`, on paper; "In short", C3 with what follows, and "Waiting for the owner" were written anew the same day at 22:45. Times marked *est.* are guesses, the others are read from that day's logs.
 
 ## In short
-- **Almost every reviewed draft is in the code already.** Of the 146 drafts on this PC, two still go in with the lands (B3b), two wait (home), one must not go in as it is. The rest are in, or a newer draft took their place. How this was checked: at the end.
-- **So the next pack waits for drafts, not for machine time.** Fights releases 2 to 7, life in the world 4 to 8 and all the land mends below are not written yet.
-- **Three packs are enough:** C1 how one moves, C2 beasts and land mends, C3 the home. About 11 to 13 hours of machine time in all, *est.*, without the drafting.
-- **Something can fill C1 at once:** "Doors first" (branch `steam-doors`) is written and approved. It is cleared as of `e00129b8`, by reading (C1, "The doors"). It wants the owner's yes to the merge, and a pack.
+- **C1 is in the code and packed (14:29).** Walking, flying, the called mount, the shelters, ore, the thin sword, far water. Most of its checks passed; what it still owes is in `C2-LIST.md`.
+- **C2 is in the code, three lands are built, and it is packed (22:03).** The doors, the animals, land mends 1 to 5, 7 and 8. **This pack has never been started.** Its round of checks is the next step, about 3 h 45 with its frame times.
+- **Nothing after `62c5d4bc` is pushed:** 38 commits wait for those checks (counted at 22:45).
+- **Next: C3**, the home and the fights. Both wait for the owner's yes. The plan with its times is under "C3".
+- **For C2, `C2-LIST.md` is the newer page.** Where the two differ, it is right.
 
-| Pack | What the player gets | Lands built | Ready today | Machine time, *est.* |
+| Pack | What the player gets | Lands built | State | Machine time |
 | --- | --- | --- | --- | --- |
-| **C1** | easier walking, flying that feels like flying, a mount that comes when called; the towns' shops, sects and books open | none | walking, flying, the mount and the doors | 4 h 30 |
-| **C2** | animals that drink and take fright, beasts that fight each in their own way, the faults the lands still have | Azure, Blackwind, Leviathan Coast | nothing | 5 h |
-| **C3** | "Go home" to a hall one can furnish | none, but Blender for the hall | drafts to be cut again | 2 h 30, and the hall |
-
-**If nothing of C1 is cleared when B3c's checks end:** pack the doors alone. If the owner says no to an item, it drops out and its pack goes on without it.
+| **C1** | easier walking, flying that feels like flying, a mount that comes when called, people who shelter from storms | none | packed, a few checks left | pack 26 min, checks about 2 h 45 so far |
+| **C2** | shops, sects and books open; animals that drink and take fright; faults of three lands mended | Azure, Blackwind, Leviathan Coast | packed, not started once | lands and insides 1 h 31, pack 40 min, checks still to come |
+| **C3** | "Go home" to a hall one can furnish; beasts that each fight in their own way | none | drafts being written, no yes yet | about 4 h 30, *est.*, see C3 |
 
 ## What is left of the reviewed drafts
+**In since:** `ore-in-the-rock`, `cavern-time`, `blade-bare` (C1), `rock-specks` and `armoury-walls` (B3b): each comes off today's files cleanly. Do not apply them again. How the ore and the thin sword looked in the game: `TEST-RESULTS.md`, C1.
 
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
-| `faults/rock-specks`, `faults/armoury-walls` | a fault, no question | cleared | Soul Valley built; the second also Blender (`emptyArmoury`) | **B3b, not here.** Both still fit |
-| `faults/ore-in-the-rock` (third draft), `faults/cavern-time` | a fault, no question | cleared as of `23010e49` | pack only | **The next pack.** Then `-savecheck under -shots`: "set up in" for the shared mine, and the six ore pictures named in `faults.md`. |
-| `faults/blade-bare` (the last try at the thin sword) | a fault, no question | cleared as of `ec84b74a`, by reading | pack only | **C1.** Then the `gaits` pictures `way-back-0` to `-2` and `-7`, and the flight pictures. Look for one calm pale line; for the dark line blinking as the sword turns; and for a thin blade washed out before low mist at dawn. If it fails, the fault stays as a known small one |
 | `home-and-sound/home-1-engine` | **not asked by name** | cleared | pack only | C3. Fits today's files and the doors branch |
 | `home-and-sound/home-2-unity` | **not asked by name** | cleared as it was | the hall in Blender, then a pack | C3. **No longer fits:** `Rig.cs` today, and `Cultivation.cs` and `EngineHost.cs` too once the doors are in. To be cut again after them, and read again |
 | `faults/exact-paths` | no question | **not cleared** | a word of its own, then a land | Leave out. As it is, it would move paths in four other lands |
 
 ## What is still to be written
+**In the code since this table was made, not to be applied again:** fights 3, 4 and 5 and life 5 (C1); the doors, life 4 and the shelter check (C2). Still open: fights 6, fights 2, life 6 to 8, fights 7, the six mines.
 "Not by name": the owner chose "Life in the world" first and did not strike off fights and flying. `OWNER-DECISIONS.md` says itself that this is a yes to no single patch.
 
 | What | Owner | State | Needs | Files it will change | Pack |
@@ -36,17 +34,17 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
 | Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`). One line added while packing, so that its tail does not sink into the ground while it waits (`BeastMotion.cs`, not in the patch file): cleared too. It is measured for this model at 1.7 m only. After the pack, look at the picture "waits" for a crease under the tail | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
 | Doors first (`steam-doors`, `e00129b8`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **cleared** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
-| Life 5, people wait out a storm in the shelters | not by name (question 2 below) | **drafted and cleared** (`living-world/5-shelter-from-the-storm`, as of `d3ea3ecb`). It adds one to three people at each of 161 shelters. Never run in the game | pack, and the road list below | `Crowd`, new `Crowd.Road`, `ShelterTour`, `SaveCheck`; `Resources/ShelterRoads.txt` | C1, after fights 3 (`SaveCheck` needs it first) |
+| Life 5, people wait out a storm in the shelters | not by name ("Already in" below) | **drafted and cleared** (`living-world/5-shelter-from-the-storm`, as of `d3ea3ecb`). It adds one to three people at each of 161 shelters. Never run in the game | pack, and the road list below | `Crowd`, new `Crowd.Road`, `ShelterTour`, `SaveCheck`; `Resources/ShelterRoads.txt` | C1, after fights 3 (`SaveCheck` needs it first) |
 | The shelter check's false alarm at the bench (`faults/shelter-check-seat`) | not needed: only the check changes | **drafted and cleared** 24 Dec, by reading. Never run. On C1's pack the check said FAIL ("0.93 m under the ground") in Azure and Red Dust, for somebody getting up from the solid bench. After the pack: `-savecheck shelter`, also with `-land redDust`, must have no "off the ground" FAIL; then once with `-stayout` | pack | `Crowd.Road`, `ShelterTour` | C2 |
-| Life 4, animals drink, start, creep up, sleep | not by name (question 2 below) | **drafted and cleared** (`living-world/4-animals`, as of `c6410442`). Never run in the game. Check: `-savecheck herdlife -shots`, and `-land willowmere` for water, then `-dullherd`, where every (new) line must say FAIL; then the four hunts runs. Fights 6, if it comes, goes in first, and this is cut again | pack | `Herd`, new `Herd.Life`, `HerdLifeTour`, `Beast`, `SoundBeasts`, `SaveCheck` | C2 |
-| Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C2, only on a yes |
-| Fights 2, a land remembers its terror | **reads the words first** | not drafted | pack | `Stories.Book`, `Hunts` | C2 |
+| Life 4, animals drink, start, creep up, sleep | not by name ("Already in" below) | **drafted and cleared** (`living-world/4-animals`, as of `c6410442`). Never run in the game. Check: `-savecheck herdlife -shots`, and `-land willowmere` for water, then `-dullherd`, where every (new) line must say FAIL; then the four hunts runs. Fights 6, if it comes, goes in first, and this is cut again | pack | `Herd`, new `Herd.Life`, `HerdLifeTour`, `Beast`, `SoundBeasts`, `SaveCheck` | C2 |
+| Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C3, only on a yes |
+| Fights 2, a land remembers its terror | **reads the words first** | not drafted | pack | `Stories.Book`, `Hunts` | C3 |
 | Life 6 to 8, meetings, caravans, small secrets | words and models first | not drafted | pack, models | new files, `Wonders` | after C3 |
 | Fights 7, companions | question open | not drafted | after the mount has proved itself | not known | after C3 |
 | Caverns for the six other mines | **yes, if the first three are liked** | not drawn | Blender, "Make the rooms again", pack | `caves.py` | with any pack, two or three at a time |
 
 ### Land mends
-**Eight are drafted** (`land-mends.md`; 1 to 7 as of `fe3df869`), read by me 24 December. Nothing of them was seen in Unity.
+**Eight are drafted** (`land-mends.md`; 1 to 7 as of `fe3df869`), read by me 24 December. **All eight are in the code since** (6 in C1, the others in C2) and the three lands are built. None but 6 was seen in the game yet.
 
 | Draft | Needs | State |
 | --- | --- | --- |
@@ -79,6 +77,8 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 ---
 
 # C1. How one moves, and the doors
+**Done but for a few checks; the doors went into C2 instead.** Kept for its list of checks.
+
 **Order:** fights 3, then 4, then 5; life 5; the doors last. Commit each by itself, so each can be taken out.
 
 - 3, 4 and 5 share `Walker`, `Rig` and `FollowCamera`: each is cut on top of the one before. All must be cut on the live files, which B1 and B2 changed.
@@ -141,6 +141,8 @@ Read and tried on paper, 24 December. The merge is the owner's to allow. **`stea
 **Known gaps, not faults:** notice boards have no prompt; eleven lands have nobody to serve tea or food; no guard in Blackwind or the Fens; Soul Valley and the Battlefield do not trade.
 
 # C2. Beasts, and the last land mends
+**Packed 22:03, checks to come: go by `C2-LIST.md`.** Fights 2 and 6 are not in it, as there was no yes, and move to C3. So fights 6 now comes after life 4, not before.
+
 **Order:** fights 6 (on a yes), then life 4, both in `Herd` and `Beast`; then fights 2; then the land mends. By the agreement in `fights-and-movement.md` the fights go first.
 The land mends touch no script of these, so a fault can be told apart, and one pack serves both.
 
@@ -159,34 +161,82 @@ The land mends touch no script of these, so a fault can be told apart, and one p
 **Checks:** borders 0 over 2 cm; no kept place moved but those meant to; `village` in the three lands with 0 blocked fronts; the mended doors walked by hand; stories and finds of the three lands; the four hunts runs (**exactly 4 animals a ground**, a stalk never kills, a fight begins in one place); `life`, `weather`, `birds`; damage over a minute for each kind as before; frame times in a hunt and in Cloudrest.
 **Without fights 6** the balance step falls away. **Without land drafts** C2 is a pack of beasts alone, about 3 hours, *est.*
 
-# C3. The home
-Only on the owner's yes, and only when the hall is built in Blender: today it is plain boxes. After the doors, whose menu already has a page for the home, so "Go home" belongs there and not in a second place.
-1. `home-2-unity` cut again on the files with the doors in, and read again. `home-1-engine` as it is.
-2. The hall in Blender, looked at, then "Make the cave abode"; `unity/out/abode-hall.txt` names no kind without a model.
-3. `sync-models.mjs`, `sync-shared.mjs --fresh`, pack. **Compare the pack's size:** the furniture is some 69 MB of masters.
-4. The ten checks in `home-and-sound.md`, on a test account, a controller among them. Measure the frame in which the hall comes in.
+# C3. The home and the fights
+Written anew 24 December, 22:45. **Both halves wait for the owner's yes** (questions 1 to 4 below). Either can go in without the other, and neither builds a land or changes the save.
+
+**What tonight's clock says**
+
+| Step | Took | From |
+| --- | --- | --- |
+| Pack, no land built | 26 min | C1, 14:03 to 14:29 |
+| Pack after lands were built | 40 min | C2, 21:23 to 22:03; the pack before it took 39 |
+| One land built | 8 to 16 min | Coast 8, Blackwind 10, Azure 16 |
+| Join, then borders and walks | 10 + 14 min | C2 |
+| Insides, three lands | 32 min | Azure 23, Coast 5, Blackwind 3 |
+| All 16 lands' stories | 41 min, and 10 for the Wilds beside Unity | C1 |
+| Fights, four runs | 11 min | C1 |
+| One full round of checks | 2 h 10 to 3 h | B3a, B3b |
+| Frame times by turns | 25 min | `C2-LIST.md` |
+
+**The steps**
+
+| | Step | Time |
+| --- | --- | --- |
+| 1 | C2's checks have passed and it is pushed. **Not before:** otherwise nobody can tell whose fault a fault is | |
+| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` no longer fits and is cut again on top of the doors, whose menu already has a page for the home: "Go home" belongs there | on paper, tonight |
+| 3 | The hall in Blender, and looked at. As drafted it is plain boxes, not fit to show | **not known**; no hall like it was timed |
+| 4 | **Before fights 6 goes in, measure the fights as they are**, by hand and by the balance report. Without a "before" it cannot be judged | 20 min *est.* |
+| 5 | Drafts in, one at a time, 0 errors after each; the movement tried in a copy without a pack | 40 min *est.* |
+| 6 | `sync-models.mjs`, `sync-shared.mjs --fresh`, "Make the cave abode" (`unity/out/abode-hall.txt` names no kind without a model), `shelter-roads.mjs --check` | 15 min *est.* |
+| 7 | Pack. **Compare its size:** the furniture is some 69 MB of masters | 26 to 40 min |
+| 8 | Checks: older saves, the four fight runs against the "before", animals, doors, people, movement, stories; the home's ten checks in `home-and-sound.md`, a controller among them, on a test account | 1 h 30 *est.* |
+| 9 | Frame times, in quiet, with the moment the hall comes in | 25 min |
+| 10 | Look, mend, record | 45 min *est.* |
+
+**About 4 h 30 of machine time, *est.*, without the hall.** If the hall is not ready, the fights go alone; if fights 6 gets a no, step 4 and the comparison in 8 fall away. Either way about 4 h, *est.* Small mends found in C2 go in here too, unless they stop one playing.
+
+# After C3
+
+| | What | Waits for | Time |
+| --- | --- | --- | --- |
+| C4 | Meetings on the road and small secrets (life 6 and 8); two or three more mines with an inside of their own | the owner reads the words; a yes to the mines; Blender for them | a pack without lands, about 3 h 30 *est.*, without Blender |
+| W | **The world expansion's places, land by land** (`steam-lore`). Willow Staff Hall first, then the Tipsy Heron, both in Willowmere | the owner's word to begin in Unity ("pause before going into Unity"); saves 171 and 172 live on the website; the whole kit built once | **three lands in one round take about 6 h**, by C2's times: 1 h 30 building, 40 min pack, 3 h checks, 45 min looking. All 16 lands: five or six rounds, 30 to 36 h, spread over many days. The first round takes longer: that code has never run |
+| Later | Companions (fights 7), caravans and injured travellers (life 7), ducks and gulls, music | the owner, models | not timed |
+| Last | Flying is earned, and the Steam release | the realm (question 9); the Steam account, which still waits for approval | |
+
+**C4 may go before or after the first round of W;** they share no land. Before Willowmere is built for anything, let it carry Willow Staff Hall too.
+**All these times stand only while no other game is open:** every check stops when Fortnite is opened.
 
 ---
 
 # Waiting for the owner
-In plain words, the most useful answers first. Nothing here holds up the lands.
+Brought up to date 24 December, 22:45. Only what is really open, the most useful answers first. Nothing here holds up tonight's checks: you let them go on at about 22:40, and they run whenever no other game is open.
 
-| | Question | My advice |
-| --- | --- | --- |
-| 1 | May walking, flying and your mount be made better next? Runs start and stop softly, the sword dives and climbs, the mount comes when you call. No fight gets harder. | **Yes.** It fills the first pack after the lands |
-| 2 | May animals drink, sleep and take fright, and may people wait out a storm in the roadside shelters? Two things you would notice: a few new walkers on the roads by the shelters, and in a hunt the shy animals near one you strike run off too (today only from 7 m). | **Yes.** It is the next part of "Life in the world" |
-| 3 | May different beasts fight in different ways? A boar charges, wolves circle, a snake strikes fast. | **Yes**, with the same damage over a minute, measured before and after |
-| 4 | A terror's page names a habit ("every 12s it hardens") that the fight by hand does not have. Add it, or take the words off? | **Add it**, after 3. Those fights get harder |
-| 5 | May I write one line for each of the 14 lands whose people say nothing when their terror is dead? You read them before they go in. | **Yes** |
-| 6 | May you go home to a hall you can furnish, from anywhere, as on the website? It needs a hall built in Blender. | **Yes**, after the shops and sects open |
-| 7 | Flying is free for everybody today. You decided on the 23rd that it is to be earned. At which realm, and from when? | Keep it free until the world is finished. The realm can wait until then |
-| 8 | Do you like the three new mines (Kunlun's quarry, the war tunnels, the jade cleft)? If so, six more can get their own inside. | **Yes, go on**, two or three at a time |
-| 9 | Will you listen to the sounds? Nobody has. The 25 nature recordings have a page with keep and drop: `unity/out/sounds/listen.html`. There is no music, but a Music slider. | Listen when you like. Hide the slider until there is music |
-| 10 | The grass trial round Cloudrest: go on with bought ground? | **No.** In the first look at its pictures there is hardly any difference |
-| 11 | Three small texts. The mill's wheel now stands in water, but the words say "without water" (the website too). Feng Xiao says the far banner lies down, but it stands. The climber's bones lie 1.4 km from the stair, and the lines were changed to fit. | Mill: "A mill whose wheel turns in still water." Banner: say that it stands. Climber: keep as it is |
-| 12 | Ducks, gulls and a goose (about 45 Meshy credits for one try), and work motions for townspeople (you pick them: `unity/out/models/motions.html`). | Later, after C2. They are the most missed things in the towns and on the coast |
+| | Question | My advice | If you say no |
+| --- | --- | --- | --- |
+| 1 | **May different beasts fight in different ways?** A boar charges, wolves circle, a snake strikes fast. | **Yes, a few kinds first.** Each does the same damage over a minute as today, measured before and after | All go on fighting alike, and for question 2 I would then take the words off |
+| 2 | **A terror's page names a habit ("every 12s it hardens") that the fight by hand does not have.** Add it, or take the words off? | **Add it**, once 1 is in. Those fights get harder | We take the words off the page in the Steam game, so that it promises nothing false |
+| 3 | **May you go home to a hall you can furnish**, from anywhere, as on the website? | **Yes.** You see the hall in Blender before it goes in | The home stays on the website. Its furniture is safe and nothing is lost |
+| 4 | **Will you read two lines for each of 14 lands**, for when their terror is dead? They are on one page: `prep/fights-and-movement/words-terrors.md`. | **Yes**, change what you like | Those lands go on saying nothing about it. Only the Battlefield and Cloudpiercer do |
+| 5 | **May the world expansion begin in Unity after C3?** You said to pause before that. It also needs `/ship-game` from `steam-lore` first, so that the website knows the new saves. | **Yes, after C3**, with Willow Staff Hall alone, played by you before the next place | Everything stays safe on its own branch. The Steam world stays as it is now |
+| 6 | **Do you like the three new mines** (Kunlun's quarry, the war tunnels, the jade cleft)? If so, six more can get their own inside. | **Yes, go on**, two or three at a time | The six keep the inside they share now |
+| 7 | **Will you listen to the sounds?** No one has. The 25 nature recordings have a page with keep and drop: `unity/out/sounds/listen.html`. | **Yes, half an hour.** Nobody else here can hear | The recordings stay out. The sounds made by code stay in, unheard |
+| 8 | **There is a Music slider but no music.** Hide it until there is some? | **Hide it** | It stays, and does nothing |
+| 9 | **At which realm does one learn to fly, and from when?** You decided on the 23rd that it is earned. Today it is free for all. | Keep it free until the world is finished. Name the realm before release | It stays free until you name one |
+| 10 | **The mill's wheel now stands in water, but the words say it "turns without water".** Change them? | **Yes, in the Steam game only:** "A mill whose wheel turns in still water." | The words contradict what one sees |
+| 11 | **Feng Xiao says the far banner lies down, but it stands.** Change the words? | **Yes:** let Feng Xiao say that it stands. The closing line of that story, "one standing and one down", changes with it | One walks there and finds the story wrong |
+| 12 | **Ducks, gulls and a goose from Meshy?** About 45 credits for one try. | **Later**, with the first lands of 5 | The canals and the coast stay without them |
+| 13 | **Work motions for townspeople?** You pick them: `unity/out/models/motions.html`. No credits. | **When you have ten minutes** | People go on working with the motions they have |
+| 14 | **The grass trial round Cloudrest: go on with bought ground?** | **No.** In its pictures there is hardly any difference | That is my advice too: it is closed |
 
-**Can be closed, unless they mind:** Willowmere's moved seats and its house styles (new ones were built since). **Left for later by their own word:** the Watcher standing up, the garden in a tree, rooms behind the ice cave and the tomb.
+**Already in, and you can still say no.** These went in under your "keep going until the whole overhaul is finished"; you were not asked about each. Each can come out alone, but needs a new pack.
+- Walking and flying: one flies up to 4 parts in 10 slower low over a busy town. *If that feels like a brake, it is one line to take out.*
+- The mount comes when you press the use key and nothing else is there to take it.
+- One to three new walkers on the road by each of 161 shelters, who wait out a storm there.
+- In a hunt, the shy animals near one you strike run off too.
+
+**Answered or closed since the last list:** the doors, dungeons, world boss, Gu, clans and one's own sect among them (yes, 24 December); better walking, flying and mount; animals and shelters (both in, see above). The climber's bones: the lines were changed to fit, and stay unless you mind. Willowmere's moved seats and house styles: closed, new houses were built since. Clay pits in the Fens: none, the ore spot does the job.
+**Left for later by your own word:** the Watcher standing up, rooms behind the ice cave and the tomb. **Never agreed, nobody works on them:** two more story chains, "The Sword That Never Rusted" and "The Same Cup".
 
 ---
 
