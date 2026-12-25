@@ -91,6 +91,9 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>For the check: Household.Closest.</summary>
+        public void Closest(Vector3 you, float seconds, ref float near, ref float pair) { if (family != null) family.Closest(you, seconds, ref near, ref pair); }
+
         ResourceRequest coming;
         RoomPlan plan;
         Household family;

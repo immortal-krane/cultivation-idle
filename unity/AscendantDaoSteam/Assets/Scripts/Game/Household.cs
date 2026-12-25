@@ -15,7 +15,8 @@ namespace AscendantDao.Game
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
             public int own = -1; // the one place in here that is theirs
-            public int at = -1, going = -1, leg; public bool leaving; public float phase;
+            public int at = -1, going = -1, leg; public bool leaving; public float phase, moved = -10f; // moved: when they last came nearer to you, or were put somewhere
+            public bool OnFoot { get { return go != null && go.activeSelf && (going >= 0 || leaving); } }
         }
 
         /// <summary>What the household goes by: the building's frame, what it is for, its hours and its door.</summary>
@@ -38,7 +39,7 @@ namespace AscendantDao.Game
         readonly List<Person> people = new List<Person>();
         readonly List<int> beds = new List<int>(), seats = new List<int>(), stoves = new List<int>();
         int counter = -1;
-        float next;
+        float next; readonly float born = Time.time;
         static readonly string[] Stay = { "oldWoman", "townswoman", "oldMan", "townsman", "washerwoman" };
         static readonly string[] Guests = { "scholar", "townsman", "merchant", "oldMan", "townswoman", "monk", "discipleMale", "discipleFemale" };
 
@@ -190,9 +191,62 @@ namespace AscendantDao.Game
 
         bool Ground(int i) { return !door.still && plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
 
+        // ------------------------------------------------------------ nobody in you, nobody in each other
+
+        const float Room = 0.9f, Apart = 0.7f; // what they leave to you, and to whoever walks before them
+        static float Flat(Vector3 a, Vector3 b) { if (Mathf.Abs(a.y - b.y) > 1.5f) return 99f; a.y = b.y = 0f; return Vector3.Distance(a, b); }
+        float ToYou(Vector3 at) { return crowd.focus != null ? Flat(at, crowd.focus.position) : 99f; }
+
+        bool Taken(Person p, int want) { if (want >= 0) foreach (var q in people) if (q != p && q.go != null && q.go.activeSelf && (q.at == want || q.going == want)) return true; return false; }
+
+        /// <summary>Not now, while you are in there: you stand on the place, or they would meet or start inside another in the way. They stay as they are and ask again.</summary>
+        bool NotYet(Person p, int want)
+        {
+            if (want >= 0 && ToYou(World(plan.places[want].at)) < 1f) return true;
+            bool comes = want >= 0 && p.at < 0 && Ground(want), goes = want < 0 && p.at >= 0 && Ground(p.at); if (!comes && !goes) return false;
+            // The way is narrow: they come in one behind the other, and get up to go only when nobody else is on foot, for their ways run together.
+            var sill = comes ? World(plan.places[want].way[0]) : Vector3.zero; if (comes && ToYou(sill) < 1f) return true;
+            foreach (var q in people) if (q != p && q.OnFoot && (comes ? q.leaving || Flat(q.go.transform.position, sill) < Apart + 0.1f : true)) return true;
+            return false;
+        }
+
+        /// <summary>That step would bring them into you, or into somebody walking before them: they wait. Of two who are each before the other, the first goes.</summary>
+        bool Held(Person p, Vector3 from, Vector3 to)
+        {
+            float now = ToYou(from), then = ToYou(to); if (then < Room && then < now) return true;
+            var way = to - from; way.y = 0f; bool after = false;
+            foreach (var q in people)
+            {
+                if (q == p) { after = true; continue; } if (!q.OnFoot) continue;
+                var there = q.go.transform.position; if (Flat(to, there) >= Apart || Vector3.Dot(there - from, way) <= 0f) continue;
+                if (!after || Vector3.Dot(from - there, q.go.transform.forward) <= 0f) return true; // "after": q comes later in the list than p
+            }
+            return false;
+        }
+
+        /// <summary>For the check: of those who came nearer or were put somewhere in the last so many seconds, the nearest to that point, and the nearest two on foot.</summary>
+        public void Closest(Vector3 you, float seconds, ref float near, ref float pair)
+        {
+            for (int i = 0; i < people.Count; i++)
+            {
+                var p = people[i]; if (p.go == null || !p.go.activeSelf) continue; if (Time.time - p.moved <= seconds) near = Mathf.Min(near, Flat(p.go.transform.position, you)); if (!p.OnFoot) continue;
+                for (int j = 0; j < i; j++) if (people[j].OnFoot) pair = Mathf.Min(pair, Flat(p.go.transform.position, people[j].go.transform.position));
+            }
+        }
+
         /// <summary>To another place: on foot by the door while you are in there and it is on the ground floor, otherwise unseen.</summary>
         void Change(Person p, int want, bool youAreIn)
         {
+            if (youAreIn && p.go != null)
+            {
+                if (p.leaving || p.going >= 0 && want >= 0) return; // on their way: that first, and then the next
+                if (p.going >= 0) // called out again: they turn round where they are, unless somebody comes in behind them
+                {
+                    foreach (var q in people) if (q != p && q.OnFoot && q.going >= 0) return;
+                    p.at = p.going; p.going = -1; p.leg++; p.leaving = true; return;
+                }
+            }
+            if (Taken(p, want) || youAreIn && NotYet(p, want)) return;
             if (want >= 0 && p.go == null) { if (made == Time.frameCount) { next = 0f; return; } made = Time.frameCount; } // one body a frame, in the whole street
             p.leaving = false; p.going = -1;
             if (want < 0)
@@ -203,7 +257,7 @@ namespace AscendantDao.Game
             }
             if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
             if (youAreIn && p.at >= 0 && (InView(p.at) || InView(want))) return; // not in front of you
-            if (youAreIn && door.great && InView(want)) return;
+            if (youAreIn && InView(want) && (door.great || Time.time - born > 3f)) return; // the first of them come with the room
             Settle(p, want);
         }
 
@@ -240,7 +294,7 @@ namespace AscendantDao.Game
 
         void Settle(Person p, int i)
         {
-            Body(p); p.at = i; p.going = -1; p.leaving = false;
+            Body(p); p.at = i; p.going = -1; p.leaving = false; p.moved = Time.time;
             var place = plan.places[i]; var at = World(place.at); var fwd = Facing(i); var t = p.go.transform;
             if (place.act == "sleep")
             {
@@ -261,9 +315,13 @@ namespace AscendantDao.Game
             int target = p.going >= 0 ? p.leg + 1 : p.leg - 1;
             if (target < 0) { Away(p); return; }
             var to = World(target >= n ? place.at : place.way[target]); var t = p.go.transform;
+            var step = Vector3.MoveTowards(t.position, to, 1.15f * dt);
             var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
             if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
-            t.position = Vector3.MoveTowards(t.position, to, 1.15f * dt);
+            // Turned first: who waits must face their own way, or two would wait for each other for good (Held asks which way they face).
+            if (Held(p, t.position, step)) { p.figure.Loop(p.figure.Has("Wait") ? "Wait" : "Stand", 0.3f); return; }
+            p.figure.Loop("Walk", 0.3f); if (ToYou(step) < ToYou(t.position)) p.moved = Time.time;
+            t.position = step;
             if ((t.position - to).sqrMagnitude > 1e-3f) return;
             p.leg = target;
             if (p.going >= 0 && target >= n) Settle(p, p.going);
