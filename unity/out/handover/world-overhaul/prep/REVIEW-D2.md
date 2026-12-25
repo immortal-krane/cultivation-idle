@@ -9,7 +9,7 @@ Read by "clean up lands 1 to 4", from 25 December, against main at `39c55495`. P
 | 3 | `home-and-sound/home-2-unity` | cleared, after 1 and 2. The hall has to be in the kit first (end of `REVIEW-D1.md`) |
 | 4 | `lairs/lairs-unity` | cleared as cut again in `9ec0bca8`, after 3; `lairs/build-set.patch` goes on today's `build.py`. Then the kit, and Frostpeak and Mirage built again |
 | 5 | `faults/map-mends`, `terror-deep-water`, `boats-way-out`, `reed-furrow`, `smith-at-forge`, `summit-line`, `jar-lamp` | cleared, after 4, in the order of `faults/E1-ORDER.md` (`c9bae093`) |
-| 6 | `faults/checks-e1` | **sent back**, two places (below) |
+| 6 | `faults/checks-e1` | cleared as cut again in `9976eb67`, after 5 |
 | - | `faults/pool-kerb` | cleared, for the kit |
 | - | `faults/tidewatch-channel` | cleared, only with the Coast's next build |
 
@@ -52,7 +52,7 @@ Not tried: Unity, the game, the paper check of the rooms (the author ran it), an
 
 Read against main at `c9bae093`. Each applies there by itself. The compile of all together is the author's (`E1-ORDER.md`), not run again by me. Nothing has been run in the game.
 
-**`checks-e1` goes back. It touches checks only, so the other seven do not wait for it:**
+**`checks-e1` went back, and both places are mended in `9976eb67`** (what was wrong then):
 1. **`LastLandsTour.Clear` runs into the cultivator.** `FollowCamera.Solid` holds people and the cultivator's own capsule. Three pictures are taken from the cultivator's own eyes (`beasts`, `clouds-street-dawn`, `clouds-seat-dawn`), so `CheckSphere` always finds them there and the camera always moves off; the seat's picture is then no longer the view from the seat. People and any `CharacterController` have to be left out, in the sphere and in the ray.
 2. **`FolkTour`: whoever is put aside looks north, not at the person** (`Put(Aside(who), 0f)`). A person out of sight does not walk, they are set down at the other place (`Folk.Day.cs`, `OutOfSight`), and the line passes without legs too. So the walk may go untried, and the picture may show nobody. It has to face them.
 
@@ -62,3 +62,9 @@ Read against main at `c9bae093`. Each applies there by itself. The compile of al
 - **Jar.** The lantern stands 0.9 m from the broken jar, in the same frame, and goes on and off with the other lamps. It has no body: one walks through it.
 
 **The words** of `summit-line` are for the owner to see: "The last step. Everything you climbed is below you now."
+
+**Read again, `9976eb67`:**
+- `Clear` leaves out people and every `CharacterController`, in the sphere and in the ray. Whoever is put aside faces the person.
+- `smith-at-forge` was changed after it was cleared, and stays cleared: the check's line now ends with what came of looking for the forge (`Crowd.Sought`). It only notes numbers during the one look; nothing in play changes.
+- `together.cjs` took the "terror" in a folder's name for an error. It now looks for the whole word, and the compiler's own exit code and the made file still count, so it is no weaker.
+- Both patches apply to main. The compile (ALL PASS, also with each one out) is the author's. Nothing has been run in the game.
