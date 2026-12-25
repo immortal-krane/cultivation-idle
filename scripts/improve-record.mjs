@@ -32,9 +32,10 @@ const both = (row, more) => ({ ...row, ...Object.fromEntries(['did', 'how', 'nee
 const LISTS = ['tasks', 'ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams', 'newPeople', 'newThings', 'changed'];
 const NAMED = { tasks: 'activities', ladders: 'ladders of opponents', makers: 'makers to order', libraries: 'libraries', writings: 'books', topics: 'things to know', beasts: 'kept animals', grounds: 'grounds to sit at', eyes: 'eyes to train', lenders: 'lenders', contests: 'contests', rides: 'rides', inns: 'inns', pools: 'baths', supplies: 'houses to supply', roams: 'moving places', newPeople: 'new people', newThings: 'new things', changed: 'lasting changes' };
 for (const e of asked) {
-  const all = rows.filter((r) => r.n === e.n), living = all.find((r) => r.file === 'living.json');
+  // What was done to where a place lies (layout.json) is added to the row of its land.
+  const ways = rows.filter((r) => r.n === e.n && r.file === 'layout.json'), all = rows.filter((r) => r.n === e.n && r.file !== 'layout.json'), living = all.find((r) => r.file === 'living.json');
   // A day or a page of hearsay is written from two sides: the calendar has the row, and what its land built for it is added to it.
-  const mine = living ? [living] : all, r = living ? both(living, all.filter((x) => x !== living && x.decision === 'build')) : all[0];
+  const mine = living ? [living] : all, r = living ? both(living, all.filter((x) => x !== living && x.decision === 'build')) : all[0] && ways.length ? both(all[0], ways) : all[0];
   if (mine.length > 1) faults.push(`${e.n} ${e.name}: ${mine.length} rows (${mine.map((x) => x.file).join(', ')})`);
   if (!r) faults.push(`${e.n} ${e.name}: no row yet`);
   const id = r?.id ?? '', spot = spots.get(id), add = more.get(id), house = houses.get(id.replace(/^house:/, '')), day = LIVING.events.find((x) => `day:${x.id}` === id), lay = laid[id], said = id.startsWith('said:');
@@ -46,7 +47,7 @@ for (const e of asked) {
   out.push({
     n: e.n, land: e.land, entry: e.name, id, existing: had, improvements: e.asked, decision: r?.decision ?? '', did: r?.did ?? [], content: adds, code: r ? (r.how ?? []).join(', ') : '',
     models: r?.needsModel?.length ? `needs ${r.needsModel.map((x) => (typeof x === 'string' ? x : x.model ?? x.name ?? JSON.stringify(x))).join('; ')}` : r ? 'none missing' : '',
-    layout: lay ? `${lay.status}${lay.reachBy ? `, reached by ${lay.reachBy.how ?? lay.reachBy}` : ''}${lay.flags?.length ? ` (${lay.flags.join('; ')})` : ''}` : r?.layout?.length ? r.layout.join('; ') : '',
+    layout: lay ? `${lay.status}${lay.reachBy ? `, reached by ${lay.reachBy.is ?? lay.reachBy}` : ''}${lay.flags?.length ? ` (${lay.flags.join('; ')})` : ''}` : r?.layout?.length ? r.layout.join('; ') : '',
     interactions: spot || house ? 'on its pages, outside Unity' : '', tests: r ? (add || house ? 'more.test / houses.test' : spot ? 'lands.test' : day || said ? 'living.test' : '') : '',
     unity: see.unity ?? 'not opened', visual: see.visual ?? 'not seen', packed: see.packed ?? 'not packed', approval: yes, left: r?.left ?? [],
   });

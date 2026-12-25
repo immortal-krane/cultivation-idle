@@ -8,7 +8,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 - Built on: 472
 - Was there already: 0
 - Later, with the reason: 0
-- With something left to do: 360
+- With something left to do: 356
 - Seen in Unity: 0
 - Seen in the packed game: 0
 
@@ -18,210 +18,210 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 1 activities |
-| Improvements | A way there: 725 m of lane |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 grounds to sit at, 1 inns, 2 new things, 2 lasting changes |
+| Existing | 5 people, 5 things, 8 activities |
+| Improvements | There already in the first layer: own jars in six places, four wines, five ages, the choice of what goes in, collecting and drinking; the approved activities are untouched. Three rooms and a guest book (tipsyHeron.rooms). Telling ten wines apart with Ying Qiu (tipsyHeron.palate). The kitchen as a bench for cooking, after the evening of helping. The cellar book, whose page follows the wines made. Gifts for Mistress Ying and the storyteller; the storyteller has something to say on the roofs in the lake once their wall is read. A way there: 725 m of lane |
+| Code | rooms, judge, bench, gift, made, bond, knows, shared/world/spots |
+| Content | 1 eyes to train, 1 inns, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | first words: waiting; new: waiting |
+| Approval | first words: yes; new: waiting |
 | Remaining work | Not seen in Unity; its layout now says clean |
 
 ### 2. The Goose Drover at Night
 
 | | |
 | --- | --- |
-| Existing | 3 people, 2 things, 3 activities |
-| Improvements | A way there: 215 m of lane, steps that climb 26 m in 23 pieces |
-| Code | shared/world/spots |
-| Content | 3 activities, 1 contests, 1 new things |
+| Existing | 1 people, 2 things, 4 activities |
+| Improvements | The cart, free, on clear nights after the four walks (gooseDroverAtNight.cart). He asks after the other four on the road, each once they have been helped. One activity teaches how one nods, which is answered at the ferry, on the dyke and among the lamps. There already: the goose feather shows all the faint ones, and he remembers what was said at the gate. A way there: 215 m of lane, steps that climb 26 m in 23 pieces |
+| Code | ride, topic, knows, changed, shared/world/spots |
+| Content | 1 activities, 1 things to know, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill) |
+| Layout | flagged, reached by knowledge (reach must be 14 (it is 12)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill |
+| Approval | first words: yes; new: waiting |
+| Remaining work | How the cart looks while it moves is the client’s. Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill |
 
 ### 3. Shrine of the Joining Waters
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 3 activities |
-| Improvements | A way there: 825 m of lane |
-| Code | shared/world/spots |
-| Content | 1 things to know, 1 eyes to train, 2 new things |
+| Existing | 6 people, 5 things, 9 activities |
+| Improvements | There already: the blessing cord works for one journey, purification on the ninth day, the bell, the monks’ own questions. Sitting between the waters, three depths (shrineOfTheJoiningWaters.between). One shelf of three books, one to study. Somebody comes on some days for what they lost, and is matched with it by how they look (shrineOfTheJoiningWaters.claim). The monks answer to the hall of small names. A way there: 825 m of lane |
+| Code | dwell, library, studied, knows, comes, gift, shared/world/spots |
+| Content | 2 activities, 1 libraries, 3 books, 1 grounds to sit at, 1 new people, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Offerings beyond the bell, the cord and the lamps: not added, so that the shrine does not become a shop. Not seen in Unity; its layout now says clean |
 
 ### 4. The Two Lantern Crossing
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 0 activities |
-| Improvements | A way there: 92 m of lane, steps that climb 13 m in 11 pieces |
-| Code | shared/world/spots |
-| Content | 4 activities, 1 grounds to sit at, 1 new things |
+| Existing | 6 people, 3 things, 6 activities |
+| Improvements | Day boat with Cen Da and night boat with Cen Yue, each with its own weather and its own talk (twoLanternCrossing.day, .night). Lighting the lanterns opens the night boat and the far stops, and the far lamp stays lit. A dog, a goose and a sack: who goes over first, and then the pole in one’s own hands, once (twoLanternCrossing.stroke); it practises beast taming. A way there: 92 m of lane, steps that climb 13 m in 11 pieces |
+| Code | ride, changed, knows, solve, shared/world/spots |
+| Content | 1 activities, 2 rides, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill) |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill |
+| Remaining work | From bank to bank inside the place itself: a ride only goes to another place, so this short crossing is the client’s. Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill |
 
 ### 5. Heronwatch
 
 | | |
 | --- | --- |
-| Existing | 3 people, 3 things, 3 activities |
-| Improvements | A way there: 513 m of lane, steps that climb 21 m in 20 pieces |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 things to know, 3 new things, 4 lasting changes |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Existing | 7 people, 5 things, 8 activities |
+| Improvements | There already: the boat is used for the pots, the crossing and the crafts. Orders with Yan Popo: rope, net, crab pot (heronwatch.netYard). The boat shed lends a glass-bottomed box and a long rod. Reading the water with the herons, ten cases, a topic (heronwatch.water). Diving by marks, four tiers (heronwatch.down). The otter as a kept animal. The old turtle on the drowned road, seen only with the lent box. The three jetties have three uses; Smoke Aunt Mei is new, and says who lives in the houses. A way there: 513 m of lane, steps that climb 21 m in 20 pieces |
+| Code | order, borrow, judge, course, care, lent, knows, newPeople, shared/world/spots |
+| Content | 2 activities, 1 makers to order, 1 things to know, 1 kept animals, 1 eyes to train, 1 lenders, 1 new people, 4 new things, 4 lasting changes |
+| Models | needs An otter; A very old turtle |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Boat upkeep that wears out: it would be a chore, so there is none. Of 26 houses only a few have people of their own; the rest are told of. Not seen in Unity; its layout now says clean |
 
 ### 6. Shrine of the Whisker
 
 | | |
 | --- | --- |
-| Existing | 0 people, 2 things, 2 activities |
-| Improvements | A way there: 244 m of lane, steps that climb 57.5 m in 50 pieces |
-| Code | shared/world/spots |
-| Content | 3 activities, 2 new things, 1 lasting changes |
+| Existing | 1 people, 4 things, 8 activities |
+| Improvements | There already: the fishing blessing. The end of the point, three depths (shrineOfTheWhisker.edge). Three witnesses and what one tells the priest (shrineOfTheWhisker.sightings). A fishing contest every tenth day, five rivals (shrineOfTheWhisker.longLine). The whisker has new ways of lying, by what was found. What it comes from is not said. A way there: 244 m of lane, steps that climb 57.5 m in 50 pieces |
+| Code | dwell, contest, topic, knows, won, shared/world/spots |
+| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 contests |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | The whisker turning in its case is told, not shown. Not seen in Unity; its layout now says clean |
 
 ### 7. The Roofs Below
 
 | | |
 | --- | --- |
-| Existing | 0 people, 2 things, 2 activities |
-| Improvements | A way there: a landing stone, since one flies there |
-| Code | shared/world/spots |
-| Content | 3 activities, 2 new things |
+| Existing | 1 people, 7 things, 10 activities |
+| Improvements | There already: the four rooms, the door, the breathing, the water that falls every sixth day, the seven leaves. A knot wherever there is air: a rope laid through the street over two days, which then stays (roofsBelow.depths); it makes the body stronger. The seven leaves as a book that is read page by page and studied (roofsBelow.leaves), which teaches the shared topic roofsBelow.seven. A rope with knots that stays. A way there: a landing stone, since one flies there |
+| Code | library, studied, topic, changed, marks, shared/world/spots |
+| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill) |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill |
+| Remaining work | Safe swimming under water is the client’s. Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill |
 
 ### 8. Nine Paddle Landing
 
 | | |
 | --- | --- |
-| Existing | 0 people, 3 things, 2 activities |
-| Improvements | A way there: a landing stone, since one flies there |
-| Code | shared/world/spots |
-| Content | 1 activities, 1 new things, 1 lasting changes |
+| Existing | 7 people, 3 things, 11 activities |
+| Improvements | Lake boats to four places (ninePaddleLanding.packet). Reading crates from outside, ten cases (ninePaddleLanding.crates), whose second rank opens the warehouse. Stacking the middle row, by what may stand on what. The hold of the lake packet, a house to supply, inside the land’s three requests a week. A trader from the hills on some days. A way there: a landing stone, since one flies there |
+| Code | ride, judge, supply, eye, newPeople, knows, shared/world/spots |
+| Content | 2 activities, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 1 houses to supply, 1 new people, 1 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Carrying passengers and freight in one’s own boat: passengers are there already, freight would pay, and Willowmere pays no more. Not seen in Unity; its layout now says clean |
 
 ### 9. Whistling Canes
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 1 activities |
-| Improvements | A way there: 195 m of lane, steps that climb 76 m in 70 pieces |
-| Code | shared/world/spots |
-| Content | 3 activities, 2 new things |
+| Existing | 5 people, 4 things, 10 activities |
+| Improvements | There already: the house, weaving, the flute and what it opens, and the road’s three outcomes in the village. Orders with Zhu Lan (whistlingCanes.loom). Zhu Qing speaks differently for each of the three outcomes. The way in by sight: the true canes stand still, the first wears a white thread, and Sprout explains it. A way there: 195 m of lane, steps that climb 76 m in 70 pieces |
+| Code | order, chose, newThings, shared/world/spots |
+| Content | 1 makers to order, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it) |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it |
+| Remaining work | The true canes really standing still while the rest sway: the client’s, and needed for whoever cannot hear. A bed of one’s own before the house: a bed gives goods, and Willowmere gives no more. Not seen in Unity; its layout now says flagged: steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it |
 
 ### 10. The Camphor That Remembers
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 1 activities |
-| Improvements | Moved 47 m, to the head of the Long Stair, one step under the summit; the old spot was in a cliff. It stands on streets that are there; nothing was wanting but a better look for them |
-| Code | shared/world/spots |
-| Content | 1 grounds to sit at, 1 rides, 1 new things |
+| Existing | 1 people, 4 things, 14 activities |
+| Improvements | There already: the seven scenes; the camphor chest works in the player’s house. The painter’s sketchbook, a written record of all seven, to study (camphorThatRemembers.sketches). The shade, four depths, the third with what is learned in the Southern Wilds, the fourth much later (camphorThatRemembers.shade). At a higher sense the sixth scene shows more. A topic on how the plain lay, told in three other places. Moved 47 m, to the head of the Long Stair, one step under the summit; the old spot was in a cliff. It stands on streets that are there; nothing was wanting but a better look for them |
+| Code | library, studied, dwell, sense, topic, knows, shared/world/spots |
+| Content | 1 libraries, 1 books, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Drawn pages: pictures are the owner’s. Not seen in Unity; its layout now says clean |
 
 ### 11. Hoofmarsh Stud
 
 | | |
 | --- | --- |
-| Existing | 0 people, 4 things, 3 activities |
-| Improvements | A way there: 369 m of lane, 12 m of boards, steps that climb 1.5 m in 4 pieces |
-| Code | shared/world/spots |
-| Content | 1 activities, 1 libraries, 1 books, 1 things to know, 2 new things, 1 lasting changes |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Existing | 6 people, 4 things, 14 activities |
+| Improvements | The grey buffalo and the brown horse as kept animals; the grey one’s stall changes for good. The brown horse is ridden once he trusts, four tiers, the second teaches hoofmarshStud.gaits. The calf knows the player, in three stages. The calves that came back are there to be counted. There already: the own buffalo and its ride. A way there: 369 m of lane, 12 m of boards, steps that climb 1.5 m in 4 pieces |
+| Code | care, bond, course, topic, changed, shared/world/spots |
+| Content | 1 activities, 1 things to know, 2 kept animals, 5 new things, 2 lasting changes |
+| Models | needs Buffalo, calves, two young horses; buffaloCalfGroup |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Geese at the stud: they belong to Goosewater, and are there. Riding outside this round is the client’s. Not seen in Unity; its layout now says clean |
 
 ### 12. Thornapple Hideout
 
 | | |
 | --- | --- |
-| Existing | 3 people, 2 things, 3 activities |
-| Improvements | A way there: 379 m of lane, steps that climb 13.5 m in 15 pieces |
-| Code | shared/world/spots |
-| Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new things |
+| Existing | 3 people, 5 things, 8 activities |
+| Improvements | In by the front: four friendly bouts, each won another way (thornappleHideout.yard). Gao with the pole, who tells later what became of all eight. Doctor Kuo makes the antidote from one’s own things. There already: the stealthy way, the recipe, the garden; the calves are now seen at the stud, the watchman at Reed Landing. A way there: 379 m of lane, steps that climb 13.5 m in 15 pieces |
+| Code | spar, rung, order, newPeople, changed, shared/world/spots |
+| Content | 1 ladders of opponents, 1 makers to order, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -234,30 +234,30 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 2 people, 2 things, 2 activities |
-| Improvements | A way there: 163 m of lane |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 houses to supply, 1 new things |
+| Existing | 2 people, 3 things, 5 activities |
+| Improvements | There already: the roof, the supper, and nothing here that can be repeated for gain. One invitation in three evenings, once only (lowWater.table), at Paddyford, Reed Landing and Goosewater. The street table and the washing stay. The families speak of the dyke and of the older street. A way there: 163 m of lane |
+| Code | did, topic, knows, changed, shared/world/spots |
+| Content | 1 activities, 1 things to know, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill) |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill |
+| Remaining work | Karma: left as it is, so that a mourning is not worked for points. Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill |
 
 ### 14. Rain Cup Spring
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 3 activities |
-| Improvements | A way there: 557 m of lane, steps that climb 16.5 m in 14 pieces |
-| Code | shared/world/spots |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Existing | 1 people, 4 things, 6 activities |
+| Improvements | There already: the stone cup is filled and drunk, and heals a little. The cup tastes of five more things that were done, by season. The pool, three depths, the second only once the outlet runs (rainCupSpring.pool). Which water is for what, told to three healers. What grows below the outlet. A way there: 557 m of lane, steps that climb 16.5 m in 14 pieces |
+| Code | dwell, topic, knows, season, changed, shared/world/spots |
+| Content | 1 things to know, 1 grounds to sit at, 2 new people, 1 new things, 2 lasting changes |
+| Models | needs springRunnel, water running from the pool |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -270,30 +270,30 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 2 people, 1 things, 2 activities |
-| Improvements | It stands on streets that are there; nothing was wanting but a better look for them |
-| Code | shared/world/spots |
-| Content | 4 activities, 2 things to know, 1 lenders, 1 inns, 3 new people, 2 new things |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Existing | 2 people, 4 things, 8 activities |
+| Improvements | There already: the three gates in their order, the tunnels, the ledger. The warden’s round, four tiers, the second teaches sluiceUnderTheDyke.locks. A gauge that follows what was done with the lake gate. The crabs, to look at. The ledger decision is heard in Willowmere and Dyke End. It stands on streets that are there; nothing was wanting but a better look for them |
+| Code | course, topic, records, chose, changed, shared/world/spots |
+| Content | 1 activities, 1 things to know, 2 new things, 2 lasting changes |
+| Models | needs Crabs, one as wide as a table |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Not seen in Unity; its layout now says clean |
+| Remaining work | Water that really rises and falls in the tunnels is the client’s. Not seen in Unity; its layout now says clean |
 
 ### 16. The Goose-Blue Clay Pits
 
 | | |
 | --- | --- |
-| Existing | 0 people, 3 things, 3 activities |
-| Improvements | Being seen could never happen, as nobody lives there: the raid is lost by waking the heap now (woke). Moved 278 m to a ledge that can be reached; cliffs ringed the old one. A way there: 417 m of lane, steps that climb 109.5 m in 110 pieces |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 kept animals, 1 new things |
+| Existing | 4 people, 3 things, 7 activities |
+| Improvements | There already: clay as a material, a rarer clay, the cart to the kiln. Washing in three basins. Sorting lumps, nine cases, a topic (gooseBlueClayPits.grading). Orders by cart to the Blue Bowl Kiln (gooseBlueClayPits.kilnCart). The old road, dug out over two days (gooseBlueClayPits.trench). The badge on the shelf, known by what the Fallen Battlefield teaches. Being seen could never happen, as nobody lives there: the raid is lost by waking the heap now (woke). Moved 278 m to a ledge that can be reached; cliffs ringed the old one. A way there: 417 m of lane, steps that climb 109.5 m in 110 pieces |
+| Code | judge, order, topic, knows, bond, shared/world/spots |
+| Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -306,12 +306,12 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 0 people, 3 things, 3 activities |
-| Improvements | Being seen could never happen: the task is lost by running now (ran) |
-| Code | src/steam/tasks/lands/leviathanCoast.ts |
-| Content | 1 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Existing | 8 people, 2 things, 4 activities |
+| Improvements | The land’s one full library: customs and travel, and the back string after the papers. The dyke book, damaged, to mend and study. What the box is for: three uses, each seen afterwards in the town. The line on the beam, and the elder’s words, follow the ledger. There already: the market, the requests, the haunted bridge. A morning before thirty-one pupils, from Core Formation on: three questions, and what the children play afterwards (townWillowmere.lesson). Being seen could never happen: the task is lost by running now (ran) |
+| Code | library, studied, chose, changed, knows, realm, src/steam/tasks/lands/leviathanCoast.ts |
+| Content | 2 activities, 1 libraries, 3 books, 1 new things, 5 lasting changes |
+| Models | needs lockGateBeam, a new beam on the lock gate |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -324,48 +324,48 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 3 activities |
-| Improvements | The hole with its lake, a ledge and two flights of steps (entries.hollows, entries.climbs); every mark lies by real water |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 things to know, 1 new things |
+| Existing | 3 people, 3 things, 3 activities |
+| Improvements | How far in one reaches, by marks (townReedLanding.oldOne). Eel Woman Bian lends basket and sleeve, and has a kitchen to cook in. The house behind the seventh window, looked into over two days, with a topic on the lamps. A place in Shu Yin’s boat. The night watchman who used to be a poacher. The hole with its lake, a ledge and two flights of steps (entries.hollows, entries.climbs); every mark lies by real water |
+| Code | course, borrow, bench, topic, ride, newPeople, shared/world/spots |
+| Content | 2 activities, 1 things to know, 1 lenders, 1 rides, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The digging is code: LAYOUT-FIXES.md, orders 1 and 2 |
+| Remaining work | A dish of eel: no such food exists in the game, so the kitchen cooks what there is. The digging is code: LAYOUT-FIXES.md, orders 1 and 2 |
 
 ### 19. Paddyford
 
 | | |
 | --- | --- |
-| Existing | 4 people, 2 things, 3 activities |
-| Improvements | Three pits, and a lift down the deep one, from pieces the kit has |
-| Code | shared/world/spots |
-| Content | 3 activities, 1 makers to order, 2 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
+| Existing | 3 people, 2 things, 3 activities |
+| Improvements | Watering the rice, taught over three days, with a topic (townPaddyford.water). One’s own strip, every third day, for skill and not for rice. The ploughing contest (townPaddyford.ploughDay), with buffalo lent by the stud. Planting and harvest are heard and seen in their season. A pupil of the Staff Hall on the night watch. Three pits, and a lift down the deep one, from pieces the kit has |
+| Code | contest, topic, season, newPeople, changed, shared/world/spots |
+| Content | 2 activities, 1 things to know, 1 contests, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The digging: order 2 |
+| Remaining work | A bed that yields rice: Willowmere gives no more goods. The digging: order 2 |
 
 ### 20. Dyke End
 
 | | |
 | --- | --- |
-| Existing | 6 people, 4 things, 14 activities |
-| Improvements | The wet pasture the ride goes through: a pool 0.8 m deep |
-| Code | shared/world/spots |
-| Content | 1 activities, 1 things to know, 2 kept animals, 5 new things, 2 lasting changes |
+| Existing | 3 people, 2 things, 3 activities |
+| Improvements | Walking the dyke, nine cases to judge (townDykeEnd.walk), with a topic. The shed for the night, a house to supply. Aunt Duo and Old Kang answer to the ledger, the sluice and the eleven names. The local records are in the dyke book at Willowmere. There already: the water marks and laying sods. The wet pasture the ride goes through: a pool 0.8 m deep |
+| Code | judge, supply, supplied, knows, chose, shared/world/spots |
+| Content | 1 things to know, 1 eyes to train, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -378,45 +378,45 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 
 | | |
 | --- | --- |
-| Existing | 3 people, 3 things, 2 activities |
-| Improvements | The raft that lay ashore is out on the water |
-| Code | shared/world/spots |
-| Content | 2 activities, 1 eyes to train, 1 rides, 1 houses to supply, 1 new things |
+| Existing | 2 people, 2 things, 4 activities |
+| Improvements | Lowering the stone by a hair, four tiers (townMillrace.hair). Miller Hao grinds one’s own rice: bait dough, feed, yeast. What the third mill keeps time to: followed from the bees to the wheel on the shore (townMillrace.count), which turns when the lake draws back, so it has water after all. There already: the first mill is started by the player and runs with water. In autumn the carts stand up the hill, and somebody has to say who goes first (townMillrace.queue); it practises cooking. The raft that lay ashore is out on the water |
+| Code | course, order, topic, chose, season, solve, shared/world/spots |
+| Content | 3 activities, 1 makers to order, 1 things to know, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; reach must be 83 (it is 82)) |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Remaining work | Flour as a thing to carry: there is no such item. src/data/hiddenPlaces.ts still says of the Miller’s Silent Wheel that it “turns without water”: not my file, and the web game shows it |
 
 ### 22. Goosewater
 
 | | |
 | --- | --- |
-| Existing | 1 people, 2 things, 2 activities |
-| Improvements | The sea stack that stood ashore stands in the sea |
-| Code | shared/world/spots |
-| Content | 3 activities, 1 things to know, 1 kept animals, 1 new things |
-| Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 21 m is heaped up for it) |
+| Existing | 3 people, 3 things, 2 activities |
+| Improvements | The white goose as a kept animal. Gathering feathers with Douzi, for skill and no goods. The daughter speaks and lives differently by what was said at the gate. The washing place by the river. Supper at the inn, spoken of. In spring six goslings take the player for their mother, and have to be shown the way to the water (townGoosewater.goslings). The sea stack that stood ashore stands in the sea |
+| Code | care, gift, bond, chose, changed, season, marks in time, shared/world/spots |
+| Content | 2 activities, 1 kept animals, 2 new things, 3 lasting changes |
+| Models | needs Geese, one very old and white; supperBowl |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Unity, seeing it, the packed game |
+| Remaining work | A dish of the house: no goose-egg food exists in the game |
 
 ### 23. Race day at Nine Paddle Landing
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A contest on race day by one’s best at the pace, rivals who come back, stand and rails (ninePaddleLanding.raceDay). Practice on other days is the same course. The star deck, the glass and Ma Suyin are up on the star terrace; the map floor and the walls are inside the tower; the sundial marks lie at the sundial. Practice on any day against the clock, four tiers (ninePaddleLanding.pace). The race itself on race day, four crews, three decisions, won by how one practised (ninePaddleLanding.raceDay). Stand and rails on the day, a pennant and a line in gold after a win. A slate with the player’s own best times |
-| Code | spots/more/willowmere.ts, shared/world/spots, course, contest, records, event, won |
+| Improvements | A contest on race day by one’s best at the pace, rivals who come back, stand and rails (ninePaddleLanding.raceDay). Practice on other days is the same course. Practice on any day against the clock, four tiers (ninePaddleLanding.pace). The race itself on race day, four crews, three decisions, won by how one practised (ninePaddleLanding.raceDay). Stand and rails on the day, a pennant and a line in gold after a win. A slate with the player’s own best times |
+| Code | spots/more/willowmere.ts, course, contest, records, event, won |
 | Content | - |
 | Models | needs A crowd in the stand |
 | Layout | Marks: start, buoy1, buoy2, farBuoy, buoy3, finish; a place for the stand and the rails |
@@ -426,15 +426,15 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Map floor, library and cellar as rooms: order 4. Rival boats really on the water are the client’s |
+| Remaining work | Rival boats really on the water are the client’s |
 
 ### 24. Rice for the river at Heronwatch
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | Boats to dress, banners, lamps and a boat of one’s own, the fire out for once, and what is under the rice (heronwatch.dress). Three moorings of its own; two of them were the same spot. Boats, banners and red lamps on the day. Dressing the old skiff, which then goes first (heronwatch.dress). What comes for the rice, seen by whoever can dive. Four people speak of the day. There already: the packets |
-| Code | spots/more/willowmere.ts, shared/world/spots, event, changed, course, newThings |
+| Improvements | Boats to dress, banners, lamps and a boat of one’s own, the fire out for once, and what is under the rice (heronwatch.dress). Boats, banners and red lamps on the day. Dressing the old skiff, which then goes first (heronwatch.dress). What comes for the rice, seen by whoever can dive. Four people speak of the day. There already: the packets |
+| Code | spots/more/willowmere.ts, event, changed, course, newThings |
 | Content | - |
 | Models | none missing |
 | Layout | A spot for the dressed boats at the slipway; A spot for banner and lamps |
@@ -444,15 +444,15 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Moving it: order 3. The boats pushed out together are told, not shown |
+| Remaining work | The boats pushed out together are told, not shown |
 
 ### 25. Lamps on the water at Shrine of the Joining Waters
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A bench to make a lamp of one’s own, a light behind the others for whoever has the senses, a row of lamps on the river afterwards. A lane and boards to the Long Boardwalk. A lamp of one’s own: folded, given to somebody, and let go (shrineOfTheJoiningWaters.whose). One lamp too many, for whoever has the sense, and it answers a nod. A row of lamps on the river afterwards. There already: helping with the lamps, and the mother |
-| Code | spots/more/willowmere.ts, shared/world/spots, event, sense, chose, knows, changed |
+| Improvements | A bench to make a lamp of one’s own, a light behind the others for whoever has the senses, a row of lamps on the river afterwards. A lamp of one’s own: folded, given to somebody, and let go (shrineOfTheJoiningWaters.whose). One lamp too many, for whoever has the sense, and it answers a nod. A row of lamps on the river afterwards. There already: helping with the lamps, and the mother |
+| Code | spots/more/willowmere.ts, event, sense, chose, knows, changed |
 | Content | - |
 | Models | needs paperLampRow, paper lamps on the water |
 | Layout | A spot for the bench with paper; A line of water downstream for the lamps |
@@ -462,7 +462,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | The lamps really floating off are the client’s. The gap at the blood tower at -2404, -3466: order 5. Lamps that drift with the current are the client’s |
+| Remaining work | The lamps really floating off are the client’s. Lamps that drift with the current are the client’s |
 
 ### 26. Willowmere rumours
 
@@ -489,29 +489,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 6 things, 7 activities |
-| Improvements | The twelve posts read one by one by touch, each with its own carving (twelve); four agree with each of the three accounts, so none wins. Sitting inside the ring, in five depths: the first for anybody, then keen senses, then knowing the posts, then realm 4 and realm 6. A fourth stool, a gift for the night guard, and a question about the library’s book that counts the peaks twice |
-| Code | marks, dwell, topic, gift, bond |
+| Improvements | The twelve posts read one by one by touch, each with its own carving (twelve); four agree with each of the three accounts, so none wins. Sitting inside the ring, in five depths: the first for anybody, then keen senses, then knowing the posts, then realm 4 and realm 6. A fourth stool, a gift for the night guard, and a question about the library’s book that counts the peaks twice. Smoke goes from and comes to a kiln or a chimney, where a place has one, not any house |
+| Code | marks, dwell, topic, gift, bond, shared/world/spots |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The hum and the stillness inside the ring are sound and effects for Unity |
+| Remaining work | The hum and the stillness inside the ring are sound and effects for Unity. Kilnrow’s tall kiln: order 7 |
 
 ### 28. Cold Pine Hollow
 
 | | |
 | --- | --- |
 | Existing | 5 people, 5 things, 6 activities |
-| Improvements | A rock face to mine at, and a wheel to cut and polish at. Sorting at Tang Suhe’s tray: good, dyed, glued or glass (lamp); it teaches what good jade sounds like. Tang Suhe makes jade parts, whetstone, an array flag and a pendant from the player’s own jade (wheel). How long one can stand in the cold water, by rings (breaths). Following the vein from the edge of the pool, in four depths (vein) |
-| Code | bench, judge, order, course, dwell, changed |
+| Improvements | A rock face to mine at, and a wheel to cut and polish at. Sorting at Tang Suhe’s tray: good, dyed, glued or glass (lamp); it teaches what good jade sounds like. Tang Suhe makes jade parts, whetstone, an array flag and a pendant from the player’s own jade (wheel). How long one can stand in the cold water, by rings (breaths). Following the vein from the edge of the pool, in four depths (vein). The words had an alder by a river, and there is no water within 300 m: it is an alder |
+| Code | bench, judge, order, course, dwell, changed, src/steam/spots/lands/soulValley.ts, src/steam/tasks/lands/soulValley.ts |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs greenVein: a thin line of green light, finger-wide and about 6 m long, lying along stone under dark water |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -526,17 +526,17 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | --- | --- |
 | Existing | 8 people, 5 things, 10 activities |
 | Improvements | Four rooms and a guest book; one room only for friends of the house. A stove to cook at, a pantry to supply, a cart to three places. The ring of tents changes every three days: pepper, seed, furs or paper, each with its own trader and goods. Porter Gui’s answers about rumours, hidden things and the sect |
-| Code | rooms, bench, supply, ride, roam, trade, gift |
+| Code | rooms, bench, supply, ride, roam, trade, gift, LAYOUT-FIXES.md |
 | Content | 1 rides, 1 inns, 1 houses to supply, 1 moving places, 5 new people, 5 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The rumours themselves are the rumours helper’s; meals, the bed, parcels and the board were there already |
+| Remaining work | The rumours themselves are the rumours helper’s; meals, the bed, parcels and the board were there already. Blank boards: order 8 |
 
 ### 30. The Blue Bowl Kiln
 
@@ -544,28 +544,28 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | --- | --- |
 | Existing | 3 people, 4 things, 7 activities |
 | Improvements | Choosing the clay for a job (heaps). Reading the fire through the spy hole (watch); it teaches the colour of a kiln. Household orders to fill with one’s own pots: herbalist, Kettle, watch, farmers (houses). The potter makes jars, tiles and bowls from the player’s clay (bench). The unused fourth door: for whoever knows the nine heats of the Ember terraces (fourth) |
-| Code | guess, judge, supply, order, topic, hidden, changed |
+| Code | guess, judge, supply, order, topic, hidden, changed, LAYOUT-FIXES.md |
 | Content | 2 activities, 2 makers to order, 1 things to know, 1 eyes to train, 1 contests, 1 houses to supply, 1 new people, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Shaping, glazing and leaving a pot in the kiln were there already and are untouched |
+| Remaining work | Shaping, glazing and leaving a pot in the kiln were there already and are untouched. Beds and doors nobody can reach: order 8 |
 
 ### 31. The Withered Bone Gate
 
 | | |
 | --- | --- |
 | Existing | 5 people, 3 things, 4 activities |
-| Improvements | Looking through strangers’ packs: what have they forgotten (packs). Lamp, coat and whistle lent from the list keeper’s box; the lamp opens the inside of the rib. The list before the list: entrants from before the eighty years on record (before). Four kneeling stances to learn from the gate’s foot (kneeling); it teaches the stances. A soup barrow one day in three, and an old woman who went in at fourteen |
-| Code | judge, borrow, marks, choose, dwell, topic, trade |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 lenders, 2 new people, 2 new things |
+| Improvements | Fitting out one who is afraid: one thing more goes into his pack, or he holds the string instead; the next day he tells what came of it (kit). Lamp, coat and whistle lent from the list keeper’s box; the lamp opens the inside of the rib. The list before the list: entrants from before the eighty years on record (before). Four kneeling stances to learn from the gate’s foot (kneeling); it teaches the stances. A soup barrow one day in three, and an old woman who went in at fourteen. All 1,775 tasks were gone through: whoever offers one is there during its hours |
+| Code | borrow, marks, choose, dwell, topic, trade, nextDay, src/steam/spots, src/steam/tasks |
+| Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 lenders, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -579,11 +579,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 4 things, 6 activities |
-| Improvements | Work without smoke for whoever is an apprentice of bees: nobody stings and nothing interrupts (bare). The mossy hive, to be won over in four stages (moss); it teaches how to breathe near bees. Cooking and medicine at the press. The night bees: three depths below the lit crack, the last from realm 4 (rock) |
-| Code | again task, care, bench, dwell, gift, changed |
+| Improvements | Work without smoke for whoever is an apprentice of bees: nobody stings and nothing interrupts (bare). The mossy hive, to be won over in four stages (moss); it teaches how to breathe near bees. Cooking and medicine at the press. The night bees: three depths below the lit crack, the last from realm 4 (rock). Each of the 392 places says how one comes there, and why: 323 by path, 6 by realm, 39 by knowledge, 16 by boat, 8 by flight. Every place one walks to has a way, where there was none |
+| Code | again task, care, bench, dwell, gift, changed, shared/world/spots |
 | Content | 1 activities, 1 things to know, 1 kept animals, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -597,47 +597,47 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 1 activities |
-| Improvements | Registrar Ning: who may join, how, where everything is; a different answer to outer, inner, core and elders. Sending visitors to where they really want to go (visitors). The rice basket to the Shelves, the Terrace and Artifact Peak, each with its own condition |
-| Code | guess, sect, sectRank, ride, gift |
+| Improvements | Registrar Ning: who may join, how, where everything is; a different answer to outer, inner, core and elders. Sending visitors to where they really want to go (visitors). The rice basket to the Shelves, the Terrace and Artifact Peak, each with its own condition. scripts/spots-layout.py places the new people, things, marks and changes of src/steam/spots/more beside whom or what they are written by |
+| Code | guess, sect, sectRank, ride, gift, shared/world/spots |
 | Content | 1 activities, 1 rides, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Joining itself stays with the elder’s service that is there |
+| Remaining work | Joining itself stays with the elder’s service that is there. The wishes in the records’ `layout` rows are not read |
 
 ### 34. The Three Shelves
 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | The land’s one full library: three floors (all, disciples, inner), nine written books, eight to study, one to mend, two chained, loans. Dormitory bed, guest bench and a copying cell. Kitchen supplies as contribution, the drill store’s loans, books to fetch back (returned) |
-| Code | library, rooms, supply, borrow, marks, gift |
-| Content | 1 activities, 1 libraries, 9 books, 1 lenders, 1 inns, 1 houses to supply, 1 new people |
+| Improvements | The land’s one full library: three floors (all, disciples, inner), nine written books, eight to study, one to mend, two chained, loans. Dormitory bed, guest bench and a copying cell. Kitchen supplies as contribution, the drill store’s loans, books to fetch back (returned). A duty of the Inner Court: the last round through the dormitories in felt shoes (lastRound). Moved 41 m, from the top of its rock to the strand: the top has cliffs all round, and no steps hold there. A landing, kept out of the list until one has been there |
+| Code | library, rooms, supply, borrow, marks, gift, sectRank, scripts/spots-layout/thousandIsles.json |
+| Content | 2 activities, 1 libraries, 9 books, 1 lenders, 1 inns, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Meals, drill and blankets were there already |
+| Remaining work | Meals, drill and blankets were there already. Its reach in places.json has to be 16, not 13 |
 
 ### 35. The Inner Court
 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | Watching cuts through a paper screen: feet, breath, wrist or nothing (strokes). Every seventh day the floor is open: questions in a ring (floor). Copying the hard character with Shu Mian, four depths by friendship and rank (stroke) |
-| Code | judge, contest, dwell, gift, sectRank, topic |
+| Improvements | Watching cuts through a paper screen: feet, breath, wrist or nothing (strokes). Every seventh day the floor is open: questions in a ring (floor). Copying the hard character with Shu Mian, four depths by friendship and rank (stroke). Seven more boat places have a landing on dry ground by the water; the Tide-Lock Tomb has a lane and steps up from its own |
+| Code | judge, contest, dwell, gift, sectRank, topic, shared/world/spots/thousandIsles.json |
 | Content | 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -655,7 +655,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, dwell, course, records, sectRank |
 | Content | 1 activities, 1 ladders of opponents, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -669,11 +669,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | What broke this sword, from five signs (why). The bridge that goes on cracking: look at it from below, decide about the swallows, forge and set a cramp; the cramp stays (fifthStone). Repairs and parts to order, a forge and an engraving bench, and afterwards the lines under the bridge to look after |
-| Code | guess, marks, choose, give, order, bench, changed |
-| Content | 2 activities, 1 makers to order, 1 new things, 1 lasting changes |
+| Improvements | What broke this sword, from five signs (why). The bridge that goes on cracking: look at it from below, decide about the swallows, forge and set a cramp; the cramp stays (fifthStone). Repairs and parts to order, a forge and an engraving bench, and afterwards the lines under the bridge to look after. A duty of the Core: one files thirty practice swords, marks them, and answers for them (stamp); the heap shows the mark afterwards |
+| Code | guess, marks, choose, give, order, bench, changed, nextDay, sectRank |
+| Content | 3 activities, 1 makers to order, 1 new things, 1 lasting changes |
 | Models | needs bridgeCramp: an iron staple half a metre long across a crack between two paving stones |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -687,11 +687,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 1 things, 2 activities |
-| Improvements | A walk over posts with swinging sacks; how far one gets is the pace one has (posts). Reading the sand before a bout instead of after it (before). Every tenth day an assessment of how one fights, by one’s place on the ladder (assessment) |
-| Code | course, records, marks, choose, contest, topic |
-| Content | 2 activities, 1 things to know, 1 contests, 1 new things, 1 lasting changes |
+| Improvements | A walk over posts with swinging sacks; how far one gets is the pace one has (posts). Reading the sand before a bout instead of after it (before). Every tenth day an assessment of how one fights, by one’s place on the ladder (assessment). A duty of the elders: the brush in the middle of the assessors’ table, and what to write about Iron Hou (table) |
+| Code | course, records, marks, choose, contest, topic, sectRank |
+| Content | 3 activities, 1 things to know, 1 contests, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -709,7 +709,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, dwell, hidden, sectRank, changed |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -727,7 +727,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, give, choose, grow, library, changed |
 | Content | 2 activities, 1 things to know, 1 new people, 1 new things, 4 lasting changes |
 | Models | needs roofMended: a patch of newer clay tiles, laid on an old roof |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -745,7 +745,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, give, changed, choose, rooms, dwell |
 | Content | 2 activities, 1 grounds to sit at, 1 inns, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -763,7 +763,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, bench, supply, marks, choose, changed, gift |
 | Content | 4 activities, 2 makers to order, 1 houses to supply, 2 new people, 4 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -777,11 +777,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 5 activities |
-| Improvements | The player’s rail smokes their own fish and meat (rail). Selling from the stool: which fish for whom (stool). A punt to three places, a loft with two rooms, fish to clean and cook |
-| Code | order, guess, ride, rooms, bench, gift |
-| Content | 1 activities, 1 makers to order, 1 rides, 1 inns, 1 new people |
+| Improvements | The player’s rail smokes their own fish and meat (rail). Selling from the stool: which fish for whom (stool). A punt to three places, a loft with two rooms, fish to clean and cook. Whose the ferry hen is: from realm 2 one can follow her (chicken) |
+| Code | order, guess, ride, rooms, bench, gift, choose |
+| Content | 2 activities, 1 makers to order, 1 rides, 1 inns, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -795,11 +795,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | Registration with three who speak for one, and a tag on the ninth ring (register). Loads to deliver week by week; reputation brings the hide sisters (loads). Appraising what was in the attic (worth). A salt trader one day in four |
-| Code | marks, choose, supply, judge, trade |
-| Content | 2 activities, 1 makers to order, 1 eyes to train, 1 contests, 1 houses to supply, 3 new people, 1 new things |
+| Improvements | Registration with three who speak for one, and a tag on the ninth ring (register). Loads to deliver week by week; reputation brings the hide sisters (loads). What was in the attic: four people in line, and what to tell the last about his grandfather’s sword (attic). A salt trader one day in four. Seven things lifted with a still arm (heft) |
+| Code | marks, choose, supply, trade, course, records, hidden |
+| Content | 4 activities, 1 makers to order, 1 contests, 1 houses to supply, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -817,7 +817,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, order, solve, marks, care, topic, trade, bench |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 kept animals, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -835,7 +835,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, choose, order, bench, topic, hidden |
 | Content | 1 activities, 2 makers to order, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs trackSand: a raked strip of sand 6 by 2 m on which prints can be laid |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -853,7 +853,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, supply, borrow, course, care, topic, ride, hidden |
 | Content | 1 activities, 1 things to know, 1 kept animals, 1 lenders, 1 rides, 1 inns, 1 houses to supply, 3 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -871,7 +871,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, judge, marks, choose, hidden, dwell, order, trade, changed |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -921,7 +921,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | An inspector, a quarrel over a purchase, guessing against the great scales, a table of short weights (dispute, guessing, short). Weigher Qiao says what he does with a false one. Inspector Tong, and disputed sacks to explain (dispute). Guessing weights against the great scales (guessing). A table of short weights, swapped at the maker’s price, never below what the goods bring |
+| Improvements | An inspector, a quarrel over a purchase, guessing against the great scales, a table of short weights (dispute, guessing, short). Weigher Qiao says what he does with a false one. Inspector Tong, and disputed sacks to explain (dispute). Guessing weights against the great scales (guessing). A table of short weights, swapped at the maker’s price, never below what the goods bring. How well one guesses now hangs on how much one has lifted (heft), and no longer on judging old things |
 | Code | spots/more/azureFoothillsSect.ts, asks, event, guess, contest, order, hidden |
 | Content | - |
 | Models | none missing |
@@ -950,7 +950,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Red dust crossroads
 
@@ -963,7 +963,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, grow, order, supply, topic, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | needs A white cloth with one plant on it (small, for the eye) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -981,7 +981,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, dwell, bench, knows, realm, sense |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | needs A hand compass whose needle trembles |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -999,7 +999,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | choose, guess, give, gift, bond, bench, changed, hidden |
 | Content | 3 activities, 1 new things, 3 lasting changes |
 | Models | needs A curtain of grey sashes |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1017,14 +1017,14 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, supply, water, did, knows, stop, changed |
 | Content | 2 activities, 1 inns, 1 houses to supply, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The topic kunlun:wellDiggersHouse.wells is written with Kunlun; until then the test counts it as one fault |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 57. Twin Ropes
 
@@ -1035,7 +1035,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, bench, ride, chose, seen, changed |
 | Content | 2 activities, 1 makers to order, 1 contests, 1 rides, 3 new people, 4 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1053,7 +1053,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, spar, borrow, show, guess, topic, studied, standing |
 | Content | 4 activities, 1 ladders of opponents, 1 libraries, 5 books, 1 things to know, 1 lenders, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1067,11 +1067,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 3 activities |
-| Improvements | A jar of one’s own, from the grain to the wall it stands against; three walls, three vinegars, each wanted by another cook in another land (jar). Its sound changes with the season. Vinegar, honeyed rice and braised meat to order (press). The yard as a bench for cooking |
-| Code | solve, choose, show, season, order, bench |
-| Content | 1 activities, 1 makers to order, 1 new things, 1 lasting changes |
+| Improvements | A jar of one’s own, from the grain to the wall it stands against; three walls, three vinegars, each wanted by another cook in another land (jar). Its sound changes with the season. Aunt Yao takes gifts, and says more to a friend; the press for goods to order is gone, since the court is there for the jar. The yard as a bench for cooking |
+| Code | solve, choose, show, season, bench, gift, bond |
+| Content | 1 activities, 1 new things, 1 lasting changes |
 | Models | needs The jar with a chalk name on its shoulder (goodsJars for now) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1085,18 +1085,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 2 things, 3 activities |
-| Improvements | Ten tracks to tell apart (tracks). Hides made up by a tanner (hides). A coat and ice irons, lent (pegs). With the coat on, the high track and a snow leopard who is not hunted (leopard). What the camp hunts for (hunt). There already: the trader for the cold lands |
-| Code | judge, order, borrow, lent, supply, hidden |
-| Content | 1 activities, 1 makers to order, 1 eyes to train, 1 lenders, 1 houses to supply, 1 new people, 1 new things, 1 lasting changes |
-| Models | needs A snow leopard with a torn ear, sitting; A tray of wet sand |
-| Layout | clean, reached by [object Object] |
+| Improvements | Ten tracks to tell apart (tracks). Hides made up by a tanner (hides). A coat and ice irons, lent (pegs). With the coat on, the high track and a snow leopard who is not hunted (leopard). What the camp hunts for (hunt). There already: the trader for the cold lands. With the lent ice irons, a frozen waterfall to climb, and who is told of what hangs in it (icefall); it makes the body stronger |
+| Code | judge, order, borrow, lent, supply, hidden, choose |
+| Content | 2 activities, 1 makers to order, 1 eyes to train, 1 lenders, 1 houses to supply, 1 new people, 2 new things, 2 lasting changes |
+| Models | needs A snow leopard with a torn ear, sitting; A tray of wet sand; A frozen waterfall that can be climbed |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The ice irons open nothing by themselves yet |
+| Remaining work | Climbing itself: the marks are gone to on foot until the client has it |
 
 ### 61. Arrow Orchard
 
@@ -1107,7 +1107,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, order, choose, changed |
 | Content | 2 activities, 1 makers to order, 2 new things, 1 lasting changes |
 | Models | needs A crooked tree with an old shaft grown into it, and the same with two red leaves (upperTreeGarden for now); A bell as large as a walnut |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1125,7 +1125,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, solve, hidden, changed, depth |
 | Content | 1 activities, 1 grounds to sit at, 2 new things, 2 lasting changes |
 | Models | needs Red strips at the mouths, which lift and lie flat (racePennantRed for now) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1139,11 +1139,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | Whose was it, again and again (back). Nine sacks and three doors: who gets the flour (sacks). A trial on their own rock with Wan Ping, three outcomes seen in the court afterwards (trial). The cook says that it is three doors and how it came to be told as villages; Saltgate shows the doors |
-| Code | guess, choose, chose, did, changed |
-| Content | 3 activities, 2 lasting changes |
+| Improvements | Carrying a poor man’s coat back by night, past his mule, with waits (back). Nine sacks and three doors: who gets the flour (sacks). A trial on their own rock with Wan Ping, three outcomes seen in the court afterwards (trial). The cook says that it is three doors and how it came to be told as villages; Saltgate shows the doors. From Core Formation on the court sits over Red Ledger’s collector, with the player on the bench; one of three ends leaves him at the camp (bench) |
+| Code | choose, chose, did, changed, marks in time, realm, seen |
+| Content | 4 activities, 1 new people, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1157,18 +1157,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | With the lamp that bats do not mind: a low door, three rooms, and the clay model that shows how the water ran (under). The wall of hands, whose notches the old counting reads. A farmer and a strip of wet earth along the arches, once the water runs, with a bed for the player. How gently water runs, a topic for Ochre Wells |
+| Improvements | With the lamp that bats do not mind: a low door, three rooms, and the clay model that shows how the water ran (under). The wall of hands, whose notches the old counting reads. A farmer and a strip of wet earth along the arches, once the water runs, with a bed for the player. How gently water runs, a topic for Ochre Wells. Farmer Cai knows that cranes will not cross hollow ground, once the rooms are found |
 | Code | borrow, lent, hidden, solve, grow, topic, knows, changed |
 | Content | 1 activities, 1 things to know, 1 lenders, 1 new people, 3 new things, 3 lasting changes |
 | Models | needs Hands in red clay on a wall; A clay model of the aqueduct, as long as a man |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The clause on cranes that will not cross hollow ground was not used here |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 65. Temple of Undelivered Letters
 
@@ -1179,7 +1179,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, show, used, changed |
 | Content | 5 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1193,11 +1193,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 3 things, 3 activities |
-| Improvements | The roof can be read in four parts, and says more to whoever knows how a mended map is read. That is a topic (browner). What is under the stain, again and again (stain). Where the tracks stop: one of three hidden places, drawn on a strip for the map (blank). A measuring chain, lent, which opens the rings of the Dust Devils (chain) |
-| Code | topic, knows, guess, map, borrow, lent |
-| Content | 3 activities, 1 things to know, 1 lenders, 3 new things, 1 lasting changes |
+| Improvements | The roof can be read in four parts, and says more to whoever knows how a mended map is read. That is a topic (browner). What is under the stain, again and again (stain). Where the tracks stop: one of three hidden places, drawn on a strip for the map (blank). A measuring chain, lent, which opens the rings of the Dust Devils (chain). From Nascent Soul on she paints the player on the roof, in one of three places (hat) |
+| Code | topic, knows, guess, map, borrow, lent, realm, choose |
+| Content | 4 activities, 1 things to know, 1 lenders, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1215,7 +1215,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, solve, hidden, dwell, show, changed |
 | Content | 1 activities, 1 grounds to sit at, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1233,7 +1233,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, care, knows |
 | Content | 3 activities, 1 kept animals, 1 contests, 1 new people, 1 new things, 1 lasting changes |
 | Models | needs A cart wheel that rolls beside the runner |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the race rail, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under the race rail, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1247,11 +1247,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | Who has been at the leaves, again and again (eaten). A bed of one’s own in the end row. The fourth visitor by night, who is a badger (fourth). A melon with corners, sold at the races in one of three ways (square). There already: the knock, a night’s guard, three things to say |
-| Code | guess, grow, choose, hours, changed |
-| Content | 3 activities, 1 new things, 1 lasting changes |
+| Improvements | Who has been at the leaves, again and again (eaten). A bed of one’s own in the end row. The fourth visitor by night, who is a badger (fourth). A melon with corners, sold at the races in one of three ways (square). There already: the knock, a night’s guard, three things to say. In summer the harvest, four pairs of hands in time, and one melon to give away (harvest); it makes the body stronger |
+| Code | guess, grow, choose, hours, changed, season, marks in time |
+| Content | 4 activities, 2 new things, 1 lasting changes |
 | Models | needs A melon with corners; A badger, seen from behind |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1269,7 +1269,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, course, lent, dwell, realm, records |
 | Content | 3 activities, 1 grounds to sit at, 2 new things |
 | Models | needs Twelve dust devils that go round the pan at noon: the thing itself, not a model |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1283,11 +1283,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 3 activities |
-| Improvements | The boat in one’s own hands, against the clock, three tiers (across). Who has to go first, again and again (waiting). Six hours’ warning: the book of floods, a string and a bell (flood). The river string to read, which changes with the season. Two travellers who come on some days. The boat up to Twin Ropes. The stuck gate, for whoever knows the topic of the sluice |
-| Code | course, guess, ride, season, knows, comes, changed |
+| Improvements | The boat in one’s own hands, against the clock, three tiers (across). Three people and one last crossing: who is taken, once, and it is remembered (waiting). Six hours’ warning: the book of floods, a string and a bell (flood). The river string to read, which changes with the season. Two travellers who come on some days. The boat up to Twin Ropes. The stuck gate, for whoever knows the topic of the sluice |
+| Code | course, ride, season, knows, comes, changed, choose |
 | Content | 3 activities, 1 rides, 2 new people, 1 new things, 1 lasting changes |
 | Models | needs A string with knots, and three pictures on a post |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1305,7 +1305,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, choose, show, gift, bond, trade, knows |
 | Content | 1 activities, 1 eyes to train, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1323,7 +1323,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, lent, hidden, ride, stop, knows |
 | Content | 3 activities, 1 rides, 4 new people, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1337,11 +1337,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | The sisters can be read one by one, and three of them bathed in (tubs). What they leave in the kettle: three beds of ground (crust). The seventh under her lid, open or left alone (seventh), which gives a fourth tub. A line for whoever knows how gently water runs |
-| Code | pool, solve, choose, topic, knows, changed |
-| Content | 2 activities, 1 baths, 1 new people, 4 new things, 2 lasting changes |
+| Improvements | The sisters can be read one by one, and three of them bathed in (tubs). What they leave in the kettle: three beds of ground (crust). The seventh under her lid, open or left alone (seventh), which gives a fourth tub. A line for whoever knows how gently water runs. From Core Formation on, down through the seventh well to the one water that feeds them all (below); it gives insight into water |
+| Code | pool, solve, choose, topic, knows, changed, realm |
+| Content | 3 activities, 1 baths, 1 new people, 4 new things, 2 lasting changes |
 | Models | needs Seven well kerbs, each stained differently |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1359,7 +1359,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, solve, show, used, season, changed |
 | Content | 2 activities, 1 makers to order, 1 new people, 1 new things, 1 lasting changes |
 | Models | needs Lengths of cloth on a line |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1377,7 +1377,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, order, craft, leave, hours, choose, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 new things, 2 lasting changes |
 | Models | needs A wall of named bricks |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1395,7 +1395,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, solve, hidden, bench, changed |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 2 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1409,11 +1409,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 1 activities |
-| Improvements | What is really in the cart: eight carts (carts). A paper for a man with a drum (papers). Which salt has been sent, again and again (salt). The book of the gate, for whoever wears the Hall’s seal. The three doors that the thieves’ cook feeds. The Long Caravan before the gate |
-| Code | judge, choose, guess, lent, hidden, stop |
+| Improvements | Who pays at the gate: ten people, to charge, let through, open up or give tea (carts). A paper for a man with a drum (papers). Washing chalk out of salt, in the right order and in time, for pay (salt). The book of the gate, for whoever wears the Hall’s seal. The three doors that the thieves’ cook feeds. The Long Caravan before the gate |
+| Code | judge, choose, lent, hidden, stop, marks in time |
 | Content | 2 activities, 1 eyes to train, 2 new people, 2 new things, 1 lasting changes |
-| Models | needs Four heaps of salt, white, grey, pink and black |
-| Layout | clean, reached by [object Object] |
+| Models | needs A brine tub and a flat pan |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1431,7 +1431,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, guess, choose, ride, roams, stop, knows, changed |
 | Content | 2 activities, 1 kept animals, 1 rides, 1 moving places, 1 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1510,7 +1510,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Valley of wailing souls
 
@@ -1523,7 +1523,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, judge, care, gift, bond |
 | Content | 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
 | Models | needs a small fox cub, if the grown fox cannot simply be made smaller |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1537,29 +1537,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 4 activities |
-| Improvements | A drawer of cards: ten people half remembered, to be sent to the right shelf (search). Four boards to read, each with a second side that opens later. The servant who is in nobody’s register gets a board and a name (unnamed). The keeper’s own friend, and what to write on his board, by friendship. The convent’s round hand reads a board that he had taken for a drawing |
-| Code | tasks, knows, judge, changed, gift, bond |
-| Content | 2 activities, 1 things to know, 1 eyes to train, 1 new people, 6 new things, 1 lasting changes |
+| Improvements | A drawer of cards, sorted by what people remember: five shelves and a back, six cards of two or three pages to read, the last opened by finding the nameless servant (cards). Four boards to read, each with a second side that opens later. The servant who is in nobody’s register gets a board and a name (unnamed). The keeper’s own friend, and what to write on his board, by friendship. The convent’s round hand reads a board that he had taken for a drawing |
+| Code | tasks, knows, changed, gift, bond, library, study |
+| Content | 2 activities, 1 libraries, 6 books, 1 things to know, 1 new people, 6 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Two hundred boards one by one: four are written, the rest are a wall to look at. Nothing here has been seen in Unity yet |
+| Remaining work | Two hundred boards one by one: four boards and six cards are written, the rest are a wall to look at. Nothing here has been seen in Unity yet |
 
 ### 86. The Field of Stopped Arrows
 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 2 activities |
-| Improvements | The volley to sit under, in three depths, the last for keen senses (volley). Fletchings to tell apart (fletching). A nest among the arrows, and new talk with the archer; who the water carrier was stays open |
-| Code | dwell, judge |
-| Content | 1 grounds to sit at, 1 eyes to train, 1 new things |
+| Improvements | The volley to sit under, in three depths, the last for keen senses (volley). One’s own arrows sent between the hanging ones without touching any, eight gaps and three tiers (own); the second tier opens the third depth of the volley. A nest among the arrows, and new talk with the archer; who the water carrier was stays open |
+| Code | dwell, course |
+| Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1577,7 +1577,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, care, bench, grow, gift, bond |
 | Content | 1 activities, 1 things to know, 1 kept animals, 4 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1591,11 +1591,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 2 activities |
-| Improvements | Whose is it? Finds to tell apart (whose). Digging as a craft of the hand, by depth, without breaking anything (trench). Finds go back; a wall with a lamp on it; the pit is closed and turfed when it is done (wall, pitTurfed). A list of what went home to whom |
-| Code | tasks, judge, changed, course |
-| Content | 2 activities, 1 eyes to train, 1 new things, 1 lasting changes |
+| Improvements | Three finds are carried home, two to a door and one back to its grave, and one decides about the button that has no address (home); the camp, the crate and a card in the Hall show it. Digging as a craft of the hand, by depth, without breaking anything (trench). Finds go back; a wall with a lamp on it; the pit is closed and turfed when it is done (wall, pitTurfed). A list of what went home to whom |
+| Code | tasks, changed, course, choose |
+| Content | 3 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1613,7 +1613,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, bench, grow, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1627,11 +1627,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 3 activities |
-| Improvements | Lamps as a craft: Deng Supei teaches it once the first lamp is made, and the long bench is the place for it. Lamps to order from the eldest sister (lamps); the yard to supply (yard). Which wick wants which fuel: eight orders to match (fuel), and it is of use elsewhere. The loft walked by time, the evening round, thirty wicks for the Lamp, looking after one’s own lamp |
-| Code | tasks, order, knows, judge, supply, craft, bench, gift, bond, course |
-| Content | 4 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
+| Improvements | Lamps as a craft: Deng Supei teaches it once the first lamp is made, and the long bench is the place for it. Lamps to order from the eldest sister (lamps); the yard to supply (yard). Three lamps burnt until morning with wax, oil and resin, and then three orders to match (three); what it teaches is of use elsewhere. The loft walked by time, the evening round, thirty wicks for the Lamp, looking after one’s own lamp |
+| Code | tasks, order, knows, supply, craft, bench, gift, bond, course, nextDay, solve |
+| Content | 5 activities, 1 makers to order, 1 things to know, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1649,7 +1649,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, judge, bench |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 3 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1663,11 +1663,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 2 things, 3 activities |
-| Improvements | Shed silk as a raw thing, once the first basket has been sorted; it goes into lamps at Wickhouse. Empty, or asleep? Nine cocoons to weigh (husks). A weaver who works only with what has been left behind, and her loom (weaver, loom); long silk carried to Lampfold (hank). The stone among the moths, a soul ground in four depths (white) |
-| Code | tasks, order, knows, dwell, judge, raw, gift, bond |
-| Content | 1 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people |
+| Improvements | Shed silk as a raw thing, once the first basket has been sorted; it goes into lamps at Wickhouse. Reeling one unbroken thread from an empty cocoon, by rhythm, in three tiers (reel). A weaver who works only with what has been left behind, and her loom (weaver, loom); long silk carried to Lampfold (hank). The stone among the moths, a soul ground in four depths (white) |
+| Code | tasks, order, knows, dwell, raw, gift, bond, course |
+| Content | 2 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1685,7 +1685,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, gift |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the official plinth empty, so it is cut deep into the hill; steep: the ground falls 13 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the official plinth empty, so it is cut deep into the hill; steep: the ground falls 13 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1703,7 +1703,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, bench, gift, bond, course |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1721,7 +1721,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, changed |
 | Content | 2 activities, 1 grounds to sit at, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1739,7 +1739,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, dwell, gift |
 | Content | 1 ladders of opponents, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1757,7 +1757,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, gift, bond |
 | Content | 1 inns, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1775,7 +1775,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, contest, gift, course |
 | Content | 3 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1793,7 +1793,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | knows, judge, gift, bond |
 | Content | 1 things to know, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1811,7 +1811,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, changed |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1829,7 +1829,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, contest, craft, raw, bench, gift, bond, course |
 | Content | 4 activities, 2 makers to order, 1 things to know, 1 contests, 1 new people, 5 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1847,7 +1847,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, borrow, changed, bond |
 | Content | 1 activities, 1 lenders, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1865,7 +1865,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, rooms, bench, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 inns, 3 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1879,11 +1879,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | What each of the four gates is for: in the gatekeeper’s words, and low down on each gate. A notice for visitors, for those who wish to join, and for those who wish to fight. A first formation, with three stakes and a snail, as often as one likes (lesson). The envoy comes in to supper at last, without his letter (tea) |
-| Code | tasks, gift |
-| Content | 2 activities, 2 new things |
+| Improvements | What each of the four gates is for: in the gatekeeper’s words, and low down on each gate. A notice for visitors, for those who wish to join, and for those who wish to fight. A first formation, with three stakes and a snail, as often as one likes (lesson). The envoy comes in to supper at last, without his letter (tea). An inner disciple may set up a fifth gate, and says for whom (fifth); it stays in the row, and does what was said. The gatekeeper greets disciples and elders of the Pavilion differently |
+| Code | tasks, gift, sectRank, choose |
+| Content | 3 activities, 3 new things |
 | Models | needs stakesTable: a small table with three stakes, string and a snail |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1897,11 +1897,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 2 activities |
-| Improvements | The year of the comet: twelve foretellings against what happened (tally). A foretelling about oneself; one has to come back the next day and say how it went (forecast). Inside the rings, in four depths (sky); a table for divination |
-| Code | tasks, dwell, judge, bench, gift |
-| Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 2 new things |
+| Improvements | The reading of the tally, every thirteenth day: a foretelling that could never have been wrong counts for nothing (reading). A foretelling about oneself; one has to come back the next day and say how it went (forecast). Inside the rings, in four depths (sky); a table for divination. The outer court’s week with the grease pot, between two turnings of the rings (grease) |
+| Code | tasks, dwell, bench, gift, contest, sectRank |
+| Content | 2 activities, 1 grounds to sit at, 1 contests, 2 new things, 1 lasting changes |
 | Models | needs tinLidSeat: a round tin lid nailed to boards, with a cushion |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 13 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1915,18 +1915,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 2 activities |
-| Improvements | House number nought: three rooms and a guest book (nought). The end of the refectory stove, and carrying eighty-two bowls (soup). A storekeeper with compasses and paper; more of Bei Er and Chi Mei |
-| Code | tasks, rooms, bench, gift, bond |
-| Content | 1 activities, 1 inns, 1 new people, 2 new things |
+| Improvements | House number nought: three rooms and a guest book (nought). The end of the refectory stove, and carrying eighty-two bowls (soup). A storekeeper with compasses and paper; more of Bei Er and Chi Mei. A roster that turns, and names a duty for each rank: grease for the outer court, the beginners for the inner, what is folded in four for the Core (roster). The inner court gives the beginners’ first lesson, one of three ways; one of the nine is met afterwards (class) |
+| Code | tasks, rooms, bench, gift, bond, sectRank, choose |
+| Content | 2 activities, 1 inns, 2 new people, 3 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Duties by rank would need the sect’s own page. What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity |
+| Remaining work | The duties hang on a board and are done one by one; a page of the sect’s own, with a week that is kept, would be the client’s. What is carried or lit in the hand, and what sways, falls or glows, has to be made and checked in Unity |
 
 ### 107. The Garden of Seventy Gates
 
@@ -1937,7 +1937,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, grow, gift, course |
 | Content | 1 activities, 1 grounds to sit at, 3 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1955,7 +1955,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, judge, supply, bench, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the star test ground, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under the star test ground, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1973,7 +1973,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, library, writings, knows, gift |
 | Content | 1 activities, 1 libraries, 11 books, 2 things to know, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -1991,7 +1991,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, gift, bond |
 | Content | 4 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2009,7 +2009,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, rooms, gift |
 | Content | 2 activities, 1 inns, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 14 m under a cottage, so it is cut deep into the hill; steep: the ground falls 7 m under the barn, so it is cut deep into the hill; steep: the ground falls 14 m under the ward shrine, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 14 m under a cottage, so it is cut deep into the hill; steep: the ground falls 7 m under the barn, so it is cut deep into the hill; steep: the ground falls 14 m under the ward shrine, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2027,7 +2027,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, bench, gift, course |
 | Content | 1 activities, 1 grounds to sit at, 4 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2045,7 +2045,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, judge, gift, bond |
 | Content | 2 activities, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 16 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 5 m under the needle bell, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 14 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 10 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 13 m under the lamp gallery b, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 13 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 16 m under the ward shrine, so it is cut deep into the hill; steep: the ground falls 5 m under the needle bell, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 14 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 10 m under the lamp gallery b, so it is cut deep into the hill; steep: the ground falls 13 m under the lamp gallery b, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2063,7 +2063,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, knows, dwell, gift, course |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2081,7 +2081,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, knows, craft, bench, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 new people, 2 new things |
 | Models | needs walkerLegs: a pair of wooden legs, as far as the hip, on a trestle |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2095,11 +2095,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 1 activities |
-| Improvements | The end of the fifth row, for orchids of one’s own; a small still. Six cups for the ward, carried without a shake (tray). Little Rain asks what other weather there is (snow). All that was settled about her stays: it never rains, and she has seen it once |
-| Code | tasks, bench, grow, gift |
-| Content | 2 activities, 2 new things |
+| Improvements | The end of the fifth row, for orchids of one’s own; a small still. Six cups for the ward, carried without a shake (tray). Little Rain asks what other weather there is (snow). All that was settled about her stays: it never rains, and she has seen it once. Rain foretold for the steward’s eightieth birthday, by an elder who is right one time in three: from realm 4 (eighty) |
+| Code | tasks, bench, grow, gift, choose |
+| Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2117,7 +2117,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, gift |
 | Content | 1 ladders of opponents, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2131,11 +2131,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Where has it come loose? Nine visitors, and most of them do not need a needle (loose). One needle, and take the hand away: Soul Needle is learned here (stitch). The chain bridge, by how far one gets (bridge). It treats souls in a story: nothing here is advice for real illness |
-| Code | tasks, knows, judge, gift, course |
-| Content | 2 activities, 1 things to know, 1 eyes to train, 1 new people, 1 new things |
+| Improvements | One patient over two days, whose ear went out with the bang, and who mostly needs no needle (ear); she is met afterwards, listening on both sides. One needle, and take the hand away: Soul Needle is learned here (stitch). The chain bridge, by how far one gets (bridge). It treats souls in a story: nothing here is advice for real illness |
+| Code | tasks, knows, gift, course, nextDay, choose |
+| Content | 3 activities, 1 things to know, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2153,7 +2153,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, dwell, gift |
 | Content | 3 activities, 1 grounds to sit at, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the founder shrine, so it is cut deep into the hill; steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 33 m under the lamp council, so it is cut deep into the hill; steep: one in 1.2 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the founder shrine, so it is cut deep into the hill; steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 33 m under the lamp council, so it is cut deep into the hill; steep: one in 1.2 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2171,7 +2171,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, supply, gift |
 | Content | 2 activities, 1 houses to supply, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the ward tower, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 7 m under the ward tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2185,11 +2185,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 1 activities |
-| Improvements | Seven pegs, and who came in to supper when (pegs). A larder under the floor, with eleven jars that nobody opens (under). What was where: nine floors to read (rooms); a nameless account book in the library that belongs with it. Only traces. Nobody explains them, and nobody says who did it: that is not known |
-| Code | tasks, judge, changed |
-| Content | 2 activities, 1 eyes to train, 3 new things, 1 lasting changes |
-| Models | needs plumJarRow: eleven sealed jars and a gap on a shelf |
-| Layout | clean, reached by [object Object] |
+| Improvements | Seven pegs, and who came in to supper when (pegs). A larder under the floor, with eleven jars that nobody opens (under). The floors drawn out in chalk from corner to corner, with a gap for each door (chalk); then four rooms to walk into. Only traces. Nobody explains them, and nobody says who did it: that is not known. How the house was run: seven signs for seven duties, five tallies that went from hook to hook, and a day to be put in order (turns). Nothing is said of who they were or what became of them |
+| Code | tasks, changed, solve |
+| Content | 4 activities, 7 new things, 1 lasting changes |
+| Models | needs plumJarRow: eleven sealed jars and a gap on a shelf; chalkLines: a chalk line on old paving, with gaps; signHooks: a low wall with seven cut signs and holes under them |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2207,7 +2207,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, contest, gift, bond |
 | Content | 3 activities, 1 contests, 2 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2225,7 +2225,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, ride, gift, bond, course |
 | Content | 2 activities, 1 rides, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2243,7 +2243,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, order, dwell, raw, bench, gift |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2257,11 +2257,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Who went by here? Ten tracks to read by a low lamp (tracks). One lamp short: a search with the bell and the dog, as often as it happens (lost). Ding, a dog with a bell, to look after (dog); arrows, lanterns and salve to order (shed); benches |
-| Code | tasks, order, judge, care, bench, gift |
-| Content | 1 activities, 1 makers to order, 1 kept animals, 1 eyes to train, 1 new people, 2 new things |
+| Improvements | Following one boar by a low lamp, and what to do when it is behind one (boar); the hunter tells afterwards how the two get on. One lamp short: a search with the bell and the dog, as often as it happens (lost). Ding, a dog with a bell, to look after (dog); arrows, lanterns and salve to order (shed); benches |
+| Code | tasks, order, care, bench, gift, choose, changed |
+| Content | 2 activities, 1 makers to order, 1 kept animals, 1 new people, 2 new things, 1 lasting changes |
 | Models | needs a bell on a collar for the hound |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2340,7 +2340,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 2 of them wait for a topic of the land’s second layer, and are not told before that has shipped |
+| Remaining work | The topic behind 2 of them is taught in the land’s second layer; they are told once that has shipped |
 
 ## Frostpeak range
 
@@ -2353,7 +2353,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks course, records, hidden, changed, topic, gift |
 | Content | 2 activities, 1 things to know, 3 new things, 4 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2371,7 +2371,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, marks, choose, hidden, topic |
 | Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 4 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the swords, so it is cut deep into the hill; steep: the ground falls 15 m under the swords, so it is cut deep into the hill; steep: the ground falls 7 m under the swords, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under the swords, so it is cut deep into the hill; steep: the ground falls 15 m under the swords, so it is cut deep into the hill; steep: the ground falls 7 m under the swords, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2389,7 +2389,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, marks course, topic, after |
 | Content | 2 activities, 1 ladders of opponents, 1 things to know |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the res common a, so it is cut deep into the hill; steep: one in 1.7 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the res common a, so it is cut deep into the hill; steep: one in 1.7 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2407,7 +2407,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | time course, contest, order, care, bond, standing, choose |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 contests, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2425,14 +2425,14 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | met days, choose, sky |
 | Content | 1 activities |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The seven snowy days of the first task are read text and stay as they are: shortening them needs the owner |
+| Remaining work | Seven snowy days in the first task (src/steam/tasks/lands/frostpeak.ts, rains): better three, by keeping its first, sixth and last parts; not this helper’s file |
 
 ### 135. Lowthaw
 
@@ -2443,7 +2443,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, solve, ride, season, standing, changed |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 2 new things, 2 lasting changes |
 | Models | needs iceHole: a black square cut in white ice, about two metres, with a saw beside it |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2457,18 +2457,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | Four rooms and a guest book; one is only for whoever found the glove. Landlady Nie’s pegs: nailed boots, a storm lantern, a notched pole, lent for nine days. The slate with the roads, different in winter and in spring, with the sign of a slide. A bath hut with one tub. Three guests who come and go |
-| Code | rooms, borrow, pool, season, comes, gift |
-| Content | 1 lenders, 1 inns, 1 baths, 3 new people, 3 new things, 2 lasting changes |
+| Improvements | Four rooms and a guest book; one is only for whoever found the glove. Landlady Nie’s pegs: nailed boots, a storm lantern, a notched pole, lent for nine days. The slate with the roads, different in winter and in spring, with the sign of a slide. A bath hut with one tub. Three guests who come and go. With the lent pole, a signpost found under a drift and set up again (signpost) |
+| Code | rooms, borrow, pool, season, comes, gift, lent, changed |
+| Content | 1 activities, 1 lenders, 1 inns, 1 baths, 3 new people, 4 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The boots and the pole are looked at but slow nothing down yet; the lantern shows something in the Blue Throat |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 137. The Hollow of the Xiong
 
@@ -2479,7 +2479,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | season, supply, guess, gift |
 | Content | 1 activities, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2497,7 +2497,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, guess, choose, keep, topic |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2515,7 +2515,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, marks course, season, seat |
 | Content | 1 activities, 1 baths, 1 new things |
 | Models | needs A sitting snow monkey in five sizes and poses (the grey one, the torn ear, the mother with the baby, the twins, the fat one), each with a cap of snow |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2533,7 +2533,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, care, bond, hidden |
 | Content | 2 activities, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2551,7 +2551,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, solve, order, judge, topic |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2569,7 +2569,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, guess, marks, topic, new things |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 3 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 59 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 59 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2583,11 +2583,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 3 activities |
-| Improvements | Digging down to it under new snow, which works on every day of the winter (under). What it is good for, worked out of five muddled trials (dose). Eight jars to judge, and a board of small medicines. When it can be had, said by her and by the hollow itself |
-| Code | sky snow, solve, judge, order, season, topic |
-| Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train |
+| Improvements | Digging down to it under new snow, which works on every day of the winter (under). What it is good for, worked out of five muddled trials (dose). What to keep a jar in and how long, asked of her; a board of small medicines. When it can be had, said by her and by the hollow itself |
+| Code | sky snow, solve, order, season, topic |
+| Content | 2 activities, 1 makers to order, 1 things to know |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2601,11 +2601,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | The house of the Pans and the stall with two doors to look into. The warmth that was left: a pipe of hot water under all eleven thresholds (warm). A roof over the hearth, with their own beams (roof), then one of three to rebuild (second). Two people who come afterwards, and a bed by the fire |
-| Code | marks, give, choose, changed, seen, rooms |
-| Content | 3 activities, 1 inns, 2 new people, 2 new things, 5 lasting changes |
+| Improvements | The house of the Pans and the stall with two doors to look into. The warmth that was left: a pipe of hot water under all eleven thresholds (warm). A roof over the hearth, with their own beams (roof), then one of three to rebuild (second). Two people who come afterwards, and a bed by the fire. In spring nine old apple trees: which are only asleep, and what one does with them (orchard); it practises farming |
+| Code | marks, give, choose, changed, seen, rooms, season, solve |
+| Content | 4 activities, 1 inns, 2 new people, 3 new things, 5 lasting changes |
 | Models | needs wellHouse: a small shingled roof on four posts over a well, with a bench beneath |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2619,11 +2619,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 3 things, 4 activities |
-| Improvements | Alarm: from tower to tower by time (drill). The night watch in the north tower (night), after which there is a fire in the ring. How nine men held a wall: reading the ground and putting it in order; it teaches the square with a notch (square). The sergeant knows the stances of the Withered Bone Gate and the nine circles, for those who learned them |
-| Code | time course, after, solve, topic, changed |
-| Content | 3 activities, 1 things to know, 2 new things, 1 lasting changes |
+| Improvements | What the sergeant never said: a letter four hundred years late, brought from the Thunder Temple and read to him, laid down or told (letters), for whoever has done the square and heard the soldier of the Thunder Temple. The night watch in the north tower (night), after which there is a fire in the ring. How nine men held a wall: reading the ground and putting it in order; it teaches the square with a notch (square). The sergeant knows the stances of the Withered Bone Gate and the nine circles, for those who learned them |
+| Code | after, solve, topic, changed, choose, did elsewhere |
+| Content | 3 activities, 1 things to know, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2637,11 +2637,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 2 things, 2 activities |
-| Improvements | A rope of their own, for getting out (rope). Further in, seven stages, the cold ends it (deep). A stone out of the ice in evening light (jade). The steps, a round blue room, and what a lantern shows in the wall |
-| Code | give, marks course, guess, lent, changed, hidden, season |
-| Content | 3 activities, 2 new things, 1 lasting changes |
+| Improvements | A rope of their own, for getting out (rope). Further in, over two days, once: what one goes by in the dark, and a blue room at the end of it (deep); insight into ice. A stone out of the ice in evening light, by waiting for it (jade). The steps, a round blue room, and what a lantern shows in the wall. With the lent boots, the glazed step by the mouth |
+| Code | give, lent, changed, hidden, season, choose |
+| Content | 3 activities, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2655,11 +2655,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 2 things, 2 activities |
-| Improvements | Round the crag behind the young one, by time (wind). What the old ones are about to do (mood). Wire in the crease below the nest, and the one who laid it (snares). A ledge to watch from; the nest in spring and in winter |
-| Code | time course, guess, marks, choose, season |
-| Content | 3 activities, 2 new things |
+| Improvements | It has taken your kite: up after it with the wind, and three ways to get it back (wind), once; insight into wind. Wire in the crease below the nest, and the one who laid it (snares). A ledge to watch from; the nest in spring and in winter |
+| Code | marks, choose, season |
+| Content | 2 activities, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill) |
+| Layout | flagged, reached by flight (steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2673,11 +2673,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 2 activities |
-| Improvements | Four ways through: haggling as before, finding the joke on today’s card (card), standing on the pole against seven (pole), and finding out who dismissed them (papers). A board that remembers them, and lines for those who come back |
-| Code | guess, marks course, solve, met days, gift |
+| Improvements | Four ways through: haggling as before, a charge that one makes up oneself (card), one bout on the pole decided in three choices (pole), and finding out who dismissed them (papers). A board that remembers them, and lines for those who come back |
+| Code | solve, met days, gift, choose |
 | Content | 3 activities, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2691,11 +2691,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | Down on the peg: how near, by marks (peg). What the wind is doing, nine to judge (wind). A stocking that says it, by season and by what they know. Kite day every tenth day (day) |
-| Code | marks course, judge, contest, records, season |
-| Content | 1 activities, 1 eyes to train, 1 contests, 2 new things |
+| Improvements | Down on the peg: how near, by marks (peg). What the wind is doing is asked of the flyers and seen on the stocking. A stocking that says it, by season and by what they know. Kite day every tenth day (day) |
+| Code | marks course, contest, records, season |
+| Content | 1 activities, 1 contests, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 8 m under the kite mark, so it is cut deep into the hill; steep: one in 2.5 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 11 m under a cottage, so it is cut deep into the hill; steep: the ground falls 8 m under the kite mark, so it is cut deep into the hill; steep: one in 2.5 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2713,7 +2713,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, topic, solve, choose, serves |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 15 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by flight (steep: the ground falls 15 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2731,7 +2731,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, realm, topic, seat |
 | Content | 1 activities, 1 new things, 1 lasting changes |
 | Models | needs iceSeal: fine blue threads hanging loose from two gate posts |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by flight |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2745,11 +2745,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 3 activities |
-| Improvements | The sled stands at four places in turn, three days at each (round). A seat to five places, one of them only for whoever is trusted with it. The two deer to look after. Whose glove: ten to judge (odd). A parcel to carry up for her (parcel). What she does in summer and in winter |
-| Code | roam, ride, care, judge, order, season, gift |
-| Content | 1 activities, 1 kept animals, 1 eyes to train, 1 rides, 1 moving places |
+| Improvements | The sled stands at four places in turn, three days at each (round). A seat to five places, one of them only for whoever is trusted with it. The two deer to look after. Whose glove it is, asked of her. A parcel to carry up for her (parcel). What she does in summer and in winter |
+| Code | roam, ride, care, order, season, gift |
+| Content | 1 activities, 1 kept animals, 1 rides, 1 moving places |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2763,11 +2763,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 3 activities |
-| Improvements | How a stair is breathed, which others ask about (breath). The nine hundred against three sand glasses (glass). Who of four needs help (who). A chair on the porter’s back to four parts of the monastery. A board that says what is where |
-| Code | topic, time course, guess, ride, records |
+| Improvements | How a stair is breathed, which others ask about (breath). Porter Ma Liang and the bench he put there: the player carries him up to it, once (glass). Who of four needs help (who). A chair on the porter’s back to four parts of the monastery. A board that says what is where |
+| Code | topic, guess, ride, choose |
 | Content | 3 activities, 1 things to know, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2785,7 +2785,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, judge, contest, supply, topic |
 | Content | 2 activities, 1 libraries, 5 books, 1 eyes to train, 1 contests, 1 houses to supply, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 11 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under the thunder silent cells, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 11 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 8 m under the thunder silent cells, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2803,7 +2803,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, marks course, pool, records |
 | Content | 1 activities, 1 ladders of opponents, 1 baths, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under a shed, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the thunder cold pool, so it is cut deep into the hill; steep: the ground falls 9 m under the thunder roofed yard, so it is cut deep into the hill; steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under a shed, so it is cut deep into the hill; steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the thunder cold pool, so it is cut deep into the hill; steep: the ground falls 9 m under the thunder roofed yard, so it is cut deep into the hill; steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2817,11 +2817,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | The craft of bells, taught by Mistress Jin Zhongmei once they have given something for the melt. The casting pit, for the six bell pieces that are fired; raw tin in the stream behind the foundry. What it is made of, by its sound: eight to judge (ring). The round of eleven bells, one of which is not well (round), and how the hollow is made (clay) |
-| Code | craft, leave kiln, raw, judge, marks, guess, solve |
+| Improvements | The craft of bells, taught by Mistress Jin Zhongmei once they have given something for the melt. The casting pit, for the six bell pieces that are fired; raw tin in the stream behind the foundry. What it is made of, by its sound: eight to judge (ring). The round of eleven bells, one of which is not well, found on its strap (round), and how the hollow is made (clay) |
+| Code | craft, leave kiln, raw, judge, marks, solve |
 | Content | 2 activities, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 20 m under the hall, so it is cut deep into the hill; steep: the ground falls 23 m under the hall, so it is cut deep into the hill; steep: the ground falls 38 m under the thunder bell foundry, so it is cut deep into the hill; steep: the ground falls 31 m under the hall, so it is cut deep into the hill; steep: the ground falls 20 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 20 m under the hall, so it is cut deep into the hill; steep: the ground falls 23 m under the hall, so it is cut deep into the hill; steep: the ground falls 38 m under the thunder bell foundry, so it is cut deep into the hill; steep: the ground falls 31 m under the hall, so it is cut deep into the hill; steep: the ground falls 20 m under the star terrace, so it is cut deep into the hill; steep: the ground falls 48 m under the star terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2835,11 +2835,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 1 activities |
-| Improvements | White on white, four depths (white). Under the gutter: sitting still, by marks (drop). A medicine bed under the warm wall. Tracks in the snow, by season and by what they know |
-| Code | dwell, marks course, grow, season |
+| Improvements | White on white, four depths (white). One line in the gravel, raked, and then looked at (line); the third depth of the garden waits for it. A medicine bed under the warm wall. Tracks in the snow, by season and by what they know |
+| Code | dwell, grow, season, did |
 | Content | 1 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 8 m under the book tower, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 8 m under the book tower, so it is cut deep into the hill; steep: the ground falls 8 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2853,11 +2853,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 1 activities |
-| Improvements | Abbot Kong Jue comes out in the early morning, after the sandals. Two questions that he asks them (stool). Small errands for those of the sect (errand), and a higher teaching at the second rank, in snow (last). What stands above the Iron Hall, and who may go there |
-| Code | seen, choose, sect, sect rank, after |
-| Content | 3 activities, 1 new people |
+| Improvements | Abbot Kong Jue comes out in the early morning, after the sandals. Two questions that he asks them (stool). Small errands for those of the sect (errand), and a higher teaching at the second rank, in snow (last). What stands above the Iron Hall, and who may go there. He stayed for the winter: whose bowl stands behind the kitchen (soldier), after the square at the Fourth Wall |
+| Code | seen, choose, sect, sect rank, after, did elsewhere |
+| Content | 4 activities, 1 new people |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2871,11 +2871,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 1 activities |
-| Improvements | The chains against a pot of tea, by time, after the first time that wants the third rank (fast). The old groove between the rings, cleaned and filled (nines). From the shelter, for guests: which rod was it (guest). Who may go out, and why |
-| Code | time course, marks, solve, guess, topic, sect rank |
+| Improvements | It is the novice’s turn to look: out along nine chains beside him, in snow, once (fast); insight into lightning. The old groove between the rings, cleaned and filled (nines). From the shelter, for guests: which rod was it (guest). Who may go out, and why |
+| Code | marks, solve, guess, topic, sect rank, choose |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2889,11 +2889,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 2 activities |
-| Improvements | Midwife Qiao, who is also the doctor. Coat-Maker Cen makes a robe, a cushion and a hide coat. Three rooms over the soup, with a guest book. Quartermaster Fu lends a shovel and a rope, and sends them out with poles (route). Packing a bag for the pass (pack) |
-| Code | doctor, order, rooms, borrow, solve, order of marks |
-| Content | 2 activities, 1 makers to order, 1 lenders, 1 inns, 3 new people |
+| Improvements | Midwife Qiao, who is also the doctor. Coat-Maker Cen makes a robe, a cushion and a hide coat. Three rooms over the soup, with a guest book. Quartermaster Fu lends a shovel and a rope, and sends them out with poles (route). Packing a bag for the pass (pack). For a friend of Coat-Maker Cen: the coat by the gate is changed by night, and must not be seen to be (coat). She takes gifts now |
+| Code | doctor, order, rooms, borrow, solve, order of marks, bond, gift |
+| Content | 3 activities, 1 makers to order, 1 lenders, 1 inns, 3 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2907,11 +2907,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | What a tree says: eight to judge; it teaches a topic (knock). Who has been at the salt (tracks). The tree that nobody knocks on (nobody), afterwards a place to sit. A board of paths, with a warning in winter. Forester Shan and the grove that walks, for those who have seen it |
-| Code | judge, guess, marks, choose, season, topic |
+| Improvements | What a tree says: eight to judge; it teaches a topic (knock). Who comes to the salt at dusk, seen by whoever sits still for it (tracks). The tree that nobody knocks on (nobody), afterwards a place to sit. A board of paths, with a warning in winter. Forester Shan and the grove that walks, for those who have seen it |
+| Code | judge, marks, choose, season, topic |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2929,7 +2929,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, bench, marks in time, changed |
 | Content | 1 activities, 1 makers to order, 1 new people, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2947,7 +2947,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, bond, gift, seat, changed |
 | Content | 1 baths, 3 new things, 2 lasting changes |
 | Models | needs towelRail: a wooden rail with four hooks and one towel |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2965,7 +2965,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, marks, solve, season |
 | Content | 1 activities, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3044,7 +3044,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Cloudpiercer peaks
 
@@ -3053,11 +3053,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 7 people, 3 things, 3 activities |
-| Improvements | The lift is a ride: Stillrain, the Empty Robes and the Cloudfall, each named as above you; the stair that goes down from Nascent Soul on; six things that happen among the passengers. A bell at the foot of the lift, at the height of a hand and of a child’s, so that it can be called without finding Gao. Cargo inspection with Officer Xi: ten loads to send up, weigh again or have opened, three ranks; it teaches how a load hangs, which Undercliff uses. Gao says what is above and what is below |
+| Improvements | The lift is a ride: Stillrain, the Empty Robes and the Cloudfall, each named as above you; the stair that goes down from Nascent Soul on; six things that happen among the passengers. A bell at the foot of the lift, at the height of a hand and of a child’s, so that it can be called without finding Gao. How a load hangs: ten loads, each to be told by the way it sits on the rope, three ranks; it teaches what Undercliff uses, and is open from the first day. Gao says what is above and what is below |
 | Code | ride, judge, topic, knows |
 | Content | 1 things to know, 1 eyes to train, 1 rides, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 9 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under a house, so it is cut deep into the hill; steep: the ground falls 9 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3071,18 +3071,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 4 things, 4 activities |
-| Improvements | The land’s one full library: the rain by the day, nine clouds from behind, and a bucket with quarrels in the margin that has to be mended. Meditation at the rail in four depths; the third needs what the cloud book teaches, the fourth the upper cell. Snow swept into the cistern, only while it really snows; counting between light and bang on storm days. The head of the lift, and a soup basket to the Star Needle by night. A line that ends a joke begun in Kunlun’s library on the rope |
-| Code | library, dwell, ride, marks, guess, knows, hidden |
-| Content | 2 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 2 rides, 1 new people, 4 new things, 1 lasting changes |
+| Improvements | The land’s one full library: the rain by the day, nine clouds from behind, and a bucket with quarrels in the margin that has to be mended. Meditation at the rail in four depths; the third needs what the cloud book teaches, the fourth the upper cell. Snow swept into the cistern, only while it really snows; and something on a long string that is let down into a storm, once, with one of three things on it (bang). The head of the lift, and a soup basket to the Star Needle by night. A line that ends a joke begun in Kunlun’s library on the rope |
+| Code | library, dwell, ride, marks, knows, hidden, choose, changed |
+| Content | 2 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 2 rides, 1 new people, 4 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here. Brother Jue’s line waits for kunlun:ropeBasketLibrary.notes, which only Kunlun can teach |
+| Remaining work | Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here |
 
 ### 171. The Qu Silk Court
 
@@ -3093,7 +3093,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, solve, topic, order, bond, choose, give |
 | Content | 3 activities, 1 makers to order, 1 things to know, 1 new people, 2 new things, 1 lasting changes |
 | Models | needs silkReel: a light wheel with nine arms, a skein on it, on a low stand |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3111,7 +3111,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, ride, sense, course |
 | Content | 1 grounds to sit at, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3125,11 +3125,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 6 people, 2 things, 3 activities |
-| Improvements | Three rooms, one of them quiet, and a book of eight earlier guests. Four teas, and whom each is for; it practises cooking. Host Hui on the four things to know about the stair; Old Ge on where the porter is today. Minding the stove, so that Hui can go up his third time: he comes back, and it is told. The little stair by the rail against the glass, by the goats as far as you get, and a board of your own times |
-| Code | rooms, guess, course, records, bench, knows, stop |
-| Content | 4 activities, 1 contests, 1 inns, 1 lasting changes |
+| Improvements | Three rooms, one of them quiet, and a book of eight earlier guests. Four teas, and whom each is for; it practises cooking. Host Hui on the four things to know about the stair; Old Ge on where the porter is today. Minding the stove, so that Hui can go up his third time: he comes back, and it is told. Brother Pu, walked up the little stair one turn a day (steps), and the inn’s hat, which a goat has eaten or has not (goats): each once. The climb against others is kept for its day |
+| Code | rooms, guess, records, bench, knows, stop, marks, choose, changed |
+| Content | 4 activities, 1 contests, 1 inns, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3147,7 +3147,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, topic, order, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 things to know |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3165,7 +3165,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, topic, keepsake, hidden, comes |
 | Content | 1 activities, 1 things to know, 1 new people, 4 new things, 1 lasting changes |
 | Models | needs doorNoNails: one of the sealed doors, standing open, the nail holes empty |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3183,7 +3183,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, knows, marks, course |
 | Content | 2 activities, 2 kept animals, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3201,7 +3201,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, guess, care, order, leave, raw |
 | Content | 1 activities, 1 ladders of opponents, 1 makers to order, 1 kept animals, 1 new things, 1 lasting changes |
 | Models | needs stoneCupLarge: a cup hollowed out of a stone, purple inside |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3219,7 +3219,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, course, choose, changed |
 | Content | 2 activities, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3233,11 +3233,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | As far as you get, in four steps from three flags to all nine; the sixth teaches how the wind turns. The first six against the glass in four steps, which is what they are for once you can do them. All nine in one line, in three steps. A board of your own bests, and every eighteenth day a contest over the six |
-| Code | course, topic, records, contest |
-| Content | 3 activities, 1 things to know, 1 contests, 1 lasting changes |
+| Improvements | A boy from Pinegate, talked to and walked as far as the sixth flag, once (sixth). From Nascent Soul on, where a tenth flag ought to stand (long). All nine in one line, in four steps (line); six of them teach how the wind turns. A board of your own bests, and every eighteenth day a contest over the six |
+| Code | course, topic, records, contest, choose, realm, changed |
+| Content | 3 activities, 1 things to know, 1 contests, 2 lasting changes |
 | Models | needs ribbonBlue: a blue ribbon on a flag pole, moving |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3255,7 +3255,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, solve, topic, dwell, hidden, sense, ride |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 rides, 3 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by flight (steep: the ground falls 13 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3273,7 +3273,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, knows, marks, choose, changed |
 | Content | 2 activities, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3291,7 +3291,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, topic, changed, comes, gift |
 | Content | 1 activities, 1 things to know, 1 new people, 4 new things, 1 lasting changes |
 | Models | needs poleSlips: four paper slips tied to robe poles |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3305,11 +3305,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 5 things, 3 activities |
-| Improvements | The bad steps, found with your feet, by marks as far as the landing. The ninth step, which the tablet warns of. The landing in three depths. Nobody is told who sweeps, or what is behind the door |
-| Code | course, dwell |
-| Content | 1 activities, 1 grounds to sit at, 1 new things |
+| Improvements | Pebbles laid under the bad steps and changed overnight by somebody who is not seen (bad), over two days. The ninth step, which the tablet warns of. The landing in three depths. Nobody is told who sweeps, or what is behind the door |
+| Code | dwell, marks, choose, changed |
+| Content | 1 activities, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3327,7 +3327,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, goods, bench, gift, marks, stop |
 | Content | 1 activities, 1 moving places |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3341,11 +3341,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 9 people, 2 things, 4 activities |
-| Improvements | The small rope to the Peaks as a ride: the Nine Gaps, Pinegate, and the old town once its line is spliced. Holding a load level as it goes up, by marks. What a rope will tell you: ten lengths, three ranks. Nan Ying lends a hook and gloves; the hook opens a sill in the Sunken Stream. A crate for Ramstone, over the border |
-| Code | ride, course, judge, borrow, order |
-| Content | 4 activities, 1 eyes to train, 1 lenders, 1 rides, 1 new things, 1 lasting changes |
+| Improvements | The small rope to the Peaks as a ride: the Nine Gaps, Pinegate, and the old town once its line is spliced. What a rope will tell you: ten lengths, three ranks. Nan Ying lends a hook and gloves; the hook opens a sill in the Sunken Stream. A crate for Ramstone, over the border |
+| Code | ride, judge, borrow, order |
+| Content | 3 activities, 1 eyes to train, 1 lenders, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3363,7 +3363,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, course, solve, topic, hidden, lent, knows |
 | Content | 3 activities, 1 things to know, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3381,7 +3381,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, rooms, pool, library, marks, choose, ride |
 | Content | 2 activities, 1 libraries, 2 books, 2 rides, 1 inns, 1 baths, 5 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3399,7 +3399,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, order, supply, goods, bench, raw |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | needs wallPegs: a short board with pegs, one of them new |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3413,11 +3413,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | A strip on the top terrace. The great jar that is going dry: found by what the old town taught, stopped with resin, and then the village has water to spare for the first time. You say where it goes, and it stays so. Dew lifted in cloths before the sun is there already (first layer) |
-| Code | grow, marks, give, choose, changed |
-| Content | 1 activities, 5 new things, 1 lasting changes |
+| Improvements | A strip on the top terrace. The great jar that is going dry: found by what the old town taught, stopped with resin, and then the village has water to spare for the first time. You say where it goes, and it stays so. Dew lifted in cloths before the sun is there already (first layer). The uncle who went to look at the stair: a jar put down for him, from Nascent Soul on and for whoever knows the broom there (uncle). Nobody says who drank it |
+| Code | grow, marks, give, choose, changed, realm, did |
+| Content | 2 activities, 5 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3431,11 +3431,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | A place at the face. What the wall says when you knock: practises mining, and needs what the Sunken Stream teaches. Along the seam in the dark, by marks, spoilt by looking round. Starsilver drawn into thread, and a flag for friends. Felt shoes and a lidded lamp to borrow; the lamp shows what is written on the wall |
-| Code | bench, guess, course, order, borrow, lent |
+| Improvements | A place at the face. What the wall says when you knock: practises mining, and needs what the Sunken Stream teaches. What becomes of the prop called Table, over two days, with the miners’ answer to it (seam). Starsilver drawn into thread, and a flag for friends. Felt shoes and a lidded lamp to borrow; the lamp shows what is written on the wall |
+| Code | bench, guess, order, borrow, lent, choose |
 | Content | 2 activities, 1 makers to order, 1 lenders, 1 new things |
-| Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Models | needs A spot for hookWall |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3453,7 +3453,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, choose, ride, comes |
 | Content | 2 activities, 1 rides, 2 new people, 1 new things, 1 lasting changes |
 | Models | needs spyglassPost: a brass tube on a post with two pegs |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3467,8 +3467,8 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A climb with ways to choose, and one’s own best (secondCup.climbingDay). On the day, a contest over the little stair: three choices, five others, a cup at the bench and one at the turn. Two routes, by the rail and by the goats, each with its own best kept on the board, on that day and any other |
-| Code | spots/more/cloudpiercer.ts, contest, course, records, event |
+| Improvements | A climb with ways to choose, and one’s own best (secondCup.climbingDay). On the day, a contest over the little stair: three choices, five others, a cup at the bench and one at the turn. The best climb of the day kept on the board; the goats’ side is no longer a race |
+| Code | spots/more/cloudpiercer.ts, contest, records, event |
 | Content | - |
 | Models | none missing |
 | Layout | As 173 |
@@ -3532,7 +3532,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Myriad venom jungle
 
@@ -3541,11 +3541,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 3 activities |
-| Improvements | A course over the tops of the nine poles, best kept (rustwater.tops). A dry way to learn what the lake is: three glasses, and what settles in what order (rustwater.glass), which teaches rustwater.red. A board on the bank that says plainly, before anybody wades: two points of karma, for good. The lent wading staff is noticed here |
-| Code | course, solve, knows, lent |
+| Improvements | A course over the tops of the nine poles, best kept (rustwater.tops). A dry way to learn what the lake is: three glasses let down, left for a night, and read the next day from the bottom up (rustwater.glass), which teaches rustwater.red. A board on the bank that says plainly, before anybody wades: two points of karma, for good. The lent wading staff is noticed here |
+| Code | course, knows, lent, next day |
 | Content | 2 activities, 1 things to know, 1 new things |
 | Models | needs nine pole tops one can stand on; a tall sample glass on a string |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3563,7 +3563,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, dwell, hidden |
 | Content | 1 activities, 1 grounds to sit at, 4 new things |
 | Models | needs a sand table with pins; a stone bed with a lid, boots |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3577,11 +3577,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 3 activities |
-| Improvements | How it came apart, read off the bands, then put in order (haft.bands), which teaches haft.failed; Lao Yan at Verdigris Cut answers to it. What is a flake of it and what is off a boat (haft.metal). What is left of the throw, in four depths (haft.throw) |
-| Code | marks, solve, judge, dwell, knows |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new things |
+| Improvements | How it came apart, read off the bands, then put in order (haft.bands), which teaches haft.failed; Lao Yan at Verdigris Cut answers to it. Somebody has bought half a kettle as a piece of the star: weigh it, salt it, turn it over, and choose what he is told; the sand and what the children sell change with it (haft.kettle). What is left of the throw, in four depths (haft.throw) |
+| Code | marks, solve, dwell, knows, choose |
+| Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | needs bright metal flakes on the sand |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 16 m under the haft, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 16 m under the haft, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3595,18 +3595,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 4 activities |
-| Improvements | The third kid is kept and cared for, and grows (thornfold.kid). Cheeses turned, and the ripe one found, every day another way (thornfold.turn). Whose hole is in the hedge, and stopping it (thornfold.gap). A selling rail where goats are looked over (thornfold.goats). What the fold needs brought, and presents for Old Mother Ke and Miao Shu that open talk of the family |
-| Code | care, judge, guess, supply, gift, bond |
-| Content | 3 activities, 1 kept animals, 1 eyes to train, 1 contests, 1 houses to supply, 2 new things |
-| Models | needs a goat kid at three sizes; a rail with goats tied to it |
-| Layout | clean, reached by [object Object] |
+| Improvements | The third kid is kept and cared for, and grows (thornfold.kid). Cheeses turned, and the ripe one found, every day another way (thornfold.turn). A hole tied back with blue wool, followed to where it leads, and what the hedge-keeper is told; a small gate or none, and Miao Shu speaks of it (thornfold.gap). Buying a goat for the fold against three others, every ninth day, by three decisions at the rail (thornfold.rail). What the fold needs brought, and presents for Old Mother Ke and Miao Shu that open talk of the family |
+| Code | care, guess, supply, gift, bond, contest, choose, changed |
+| Content | 3 activities, 1 kept animals, 2 contests, 1 houses to supply, 2 new things, 1 lasting changes |
+| Models | needs a goat kid at three sizes; a rail with goats tied to it; a very small gate in a thorn hedge, as high as a child (gardenGateSmall) |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Buying and selling live goats: no such item exists. Prices are looked at, not paid |
+| Remaining work | The goat bought at the rail belongs to the fold: there is no item and no owner’s beast to take home |
 
 ### 200. Windmane Flats
 
@@ -3617,7 +3617,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, judge, care, course |
 | Content | 1 activities, 1 kept animals, 1 eyes to train, 1 moving places, 1 new things |
 | Models | needs a herd of horses that moves |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3631,11 +3631,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 4 activities |
-| Improvements | The land’s one full library, on two floors, with five books of its own that disagree, and the game’s shelves on the wild and on crafts. A watching room: say what a jar is doing, not what one thinks of it (ninthJarHouse.watch). The noon toad is kept and fed (ninthJarHouse.toad). What a refusal means, learned by study, answered at the Trade Yard and in the Jar Halls |
-| Code | library, studied, judge, care, knows |
-| Content | 1 libraries, 5 books, 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
+| Improvements | The land’s one full library, on two floors, with five books of its own that disagree, and the game’s shelves on the wild and on crafts. How does the toad know that it is noon? Three days, one thing changed on each, and one sentence on a slate that hangs there from then on (ninthJarHouse.noon). What a refusal means, learned by study, answered at the Trade Yard and in the Jar Halls |
+| Code | library, studied, knows, next day, choose |
+| Content | 1 activities, 1 libraries, 5 books, 1 things to know, 2 new things |
 | Models | needs a jar with glass in its side; a wide toad jar |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3649,11 +3649,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 4 activities |
-| Improvements | The rope ferry carries to the palace bank and to the red lake. Six nets of charcoal carried to Verdigris Cut, paid as an order (ropewater.cargo). A hand along the rope: what is it still good for (ropewater.hand). Auntie Sui makes rope, nets and sails to order |
-| Code | ride, order, judge |
-| Content | 2 activities, 1 makers to order, 1 eyes to train, 1 rides, 1 new things, 3 lasting changes |
+| Improvements | The rope ferry carries to the palace bank and to the red lake. Six nets of charcoal carried to Verdigris Cut, paid as an order (ropewater.cargo). Laying a rope oneself, walking backwards and keeping three strands tight, best kept (ropewater.back); from the last tier it hangs on her hook. Auntie Sui makes rope, nets and sails to order |
+| Code | ride, order, course |
+| Content | 3 activities, 1 makers to order, 1 rides, 1 new things, 3 lasting changes |
 | Models | needs a net of charcoal to carry |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3667,11 +3667,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 3 things, 2 activities |
-| Improvements | How old Hundred sorts a poison (topic antidotes), watched and then used (oldHundredPoisonsHut.sort). A row of nine cups, one sip each, that can be broken off at any time (oldHundredPoisonsHut.row). Eight baskets under a cloth: raw, dried, boiled, or back where it grew (oldHundredPoisonsHut.nose). His stove for alchemy, once one has an eye for it |
-| Code | solve, course, judge, bench, gift, knows |
-| Content | 2 activities, 1 things to know, 1 eyes to train |
+| Improvements | How old Hundred sorts a poison (topic antidotes), watched and then used (oldHundredPoisonsHut.sort). A row of nine cups, one sip each, that can be broken off at any time (oldHundredPoisonsHut.row). A seed that everything leans towards, carried out to the one place where nothing turns round (oldHundredPoisonsHut.seed). His stove for alchemy, once the seed is back |
+| Code | solve, course, bench, gift, knows |
+| Content | 3 activities, 1 things to know |
 | Models | needs nine cups in a row |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3689,7 +3689,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, library, knows |
 | Content | 1 activities, 1 libraries, 3 books, 1 things to know, 5 new things |
 | Models | needs a banked hearth; a wall of six blind doors |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under a fallen hall, so it is cut deep into the hill; steep: the ground falls 11 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 13 m under a fallen hall, so it is cut deep into the hill; steep: the ground falls 11 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3707,7 +3707,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, within, keep, bench, season |
 | Content | 2 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3725,7 +3725,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, borrow, guess, order, comes |
 | Content | 1 activities, 1 makers to order, 1 lenders, 1 inns, 1 new people, 1 new things |
 | Models | needs a row of hooks with a coat, a staff and glasses |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3743,7 +3743,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, order, knows |
 | Content | 2 activities, 1 makers to order, 1 new things |
 | Models | needs white moths that fly at dusk |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 12 m under the loom tree a, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 12 m under the loom tree a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3761,7 +3761,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, bench, pool, choose |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 baths, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3779,7 +3779,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, library, studied, knows, chose |
 | Content | 1 activities, 1 libraries, 1 books, 1 things to know, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3793,11 +3793,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | A basket off the seam looked through (verdigrisCut.ore). The washing trough: water, rake, water (verdigrisCut.wash). Lao Yan smelts what one brings. A place at the seam and an hour at the anvil. A bench from which the mended bell is heard |
-| Code | judge, after, order, bench |
-| Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new things |
+| Improvements | Along the blue line with the point of the pick, best kept (verdigrisCut.line); from the last tier Dun Yishi gives up his own place and tells about the violet. The washing trough: water, rake, water (verdigrisCut.wash). Lao Yan smelts what one brings. A place at the seam and an hour at the anvil. A bench from which the mended bell is heard |
+| Code | after, order, bench, course |
+| Content | 2 activities, 1 makers to order, 1 new things |
 | Models | needs a washing trough with a gate board |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3815,7 +3815,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, supply, care, knows |
 | Content | 1 things to know, 1 kept animals, 1 grounds to sit at, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | needs eleven snakes on a wall; a grey cat |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3833,7 +3833,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, sense, changed |
 | Content | 1 activities, 2 new things, 1 lasting changes |
 | Models | needs dust that lies rippled or smooth |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3851,7 +3851,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, solve, choose, changed, order |
 | Content | 4 activities, 1 makers to order, 2 new things, 5 lasting changes |
 | Models | needs a rain gutter in the trees |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3865,11 +3865,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | The big frog is kept (saltFrogFarm.big). Seven frogs fetched back, walking (saltFrogFarm.lids). A frog washed for its salt (saltFrogFarm.wash). Widow Xian cooks to order, and trades for rice, wood and worms |
-| Code | care, course, after, order, supply |
+| Improvements | The big frog is kept (saltFrogFarm.big). Seven frogs fetched back, walking (saltFrogFarm.lids). A frog washed for its salt (saltFrogFarm.wash). Widow Xian cooks to order, and trades for rice, wood and worms. Whoever knows what lives in the snow can tell Xian Er, who has never seen any (younger) |
+| Code | care, course, after, order, supply, knows |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 houses to supply, 1 new things |
 | Models | needs a salt frog; a washing tub with a stool |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3887,7 +3887,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, course, guess, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3905,7 +3905,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, choose, grow, hidden, knows |
 | Content | 2 activities, 1 things to know, 2 new things |
 | Models | needs a guard who can let his arm sink |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3919,29 +3919,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 1 things, 3 activities |
-| Improvements | What is in his hand, by touch and smell (mothMarket.touch). What moths are sold for (topic moths), from three buyers in the dark (mothMarket.cage). A shelf of lost things under the tally tree, for whoever has the fingers (mothMarket.shelf). A stall in spring and another in autumn, with goods of their own |
-| Code | judge, solve, guess, comes, season, knows |
+| Improvements | What is in his hand, by touch and smell (mothMarket.touch). What moths are sold for (topic moths), from three buyers in the dark (mothMarket.cage). The shelf of lost things under the tally tree, and once, on it, a button of one’s own: taken, left or given company, and the shelf stays so (mothMarket.shelf). A stall in spring and another in autumn, with goods of their own |
+| Code | judge, solve, guess, comes, season, knows, choose, keep |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The two stalls sell herbs the land’s day market does not carry |
+| Remaining work | The spring and the autumn stall sell what the land’s day market does not: on purpose, that is what a night market is for, and every one of the goods is sold by some market of the world |
 
 ### 218. The Walking Medicine Cart
 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 3 activities |
-| Improvements | It goes from Saltvine to the temple to Ropewater, two days at each (walkingMedicineCart.round), and the boy says where it goes next. Which drawer for whom (walkingMedicineCart.drawers). Herbs changed for other herbs, and an empty drawer to be filled. She sees patients |
-| Code | roams, judge, order, supply, doctor |
-| Content | 1 makers to order, 1 eyes to train, 1 houses to supply, 1 moving places |
+| Improvements | It goes from Saltvine to the temple to Ropewater, two days at each (walkingMedicineCart.round), and the boy says where it goes next. A seat beside the boy to wherever the cart goes next, and on the way one sees who gets which drawer (walkingMedicineCart.seat). Herbs changed for other herbs, and an empty drawer to be filled. She sees patients |
+| Code | roams, order, supply, doctor, ride |
+| Content | 1 makers to order, 1 rides, 1 houses to supply, 1 moving places |
 | Models | needs the cart with its mule, standing at each of three stops |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3959,7 +3959,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, sky, course, lent, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 new things |
 | Models | needs caps that light one after another |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3977,7 +3977,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, choose, trade, bench, knows |
 | Content | 1 activities, 1 eyes to train, 1 new people, 1 new things |
 | Models | needs a round of raked sand with a bench |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the beast mountain gate, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the beast mountain gate, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -3991,11 +3991,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | Under all twelve huts in the dark (beastCamp.walk). What they want down there (beastCamp.whose). A stove to cook at, things for the pots, a mat to sleep on |
-| Code | course, guess, supply, bench, bed |
+| Improvements | Under all twelve huts in the dark (beastCamp.walk). An evening round under the huts for five who each want something else, told by the noise they make (beastCamp.whose). A stove to cook at, things for the pots, a mat to sleep on |
+| Code | course, supply, bench, bed |
 | Content | 2 activities, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4009,11 +4009,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | The young hound who shares her supper (beastKennels.hound). How each of sixty wants its bowl (beastKennels.bowls). The dough kneaded (beastKennels.knead), and feed mixed to order |
-| Code | care, judge, after, order |
-| Content | 1 activities, 1 makers to order, 1 kept animals, 1 eyes to train, 2 new things |
+| Improvements | The young hound who shares her supper (beastKennels.hound). The hound who will not eat because her brother is not back: three days, a choice of whom to put beside her, and where she sleeps from then on (beastKennels.full). The dough kneaded (beastKennels.knead), and feed mixed to order |
+| Code | care, after, order, next day, choose |
+| Content | 2 activities, 1 makers to order, 1 kept animals, 2 new things |
 | Models | needs a kneading trough; a young hound and an old one |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the barn, so it is cut deep into the hill; steep: the ground falls 10 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast bird loft, so it is cut deep into the hill; steep: the ground falls 12 m under the yard, so it is cut deep into the hill; steep: the ground falls 8 m under the yard, so it is cut deep into the hill; steep: the ground falls 6 m under the beast aviary, so it is cut deep into the hill; steep: the ground falls 13 m under the pen, so it is cut deep into the hill; steep: the ground falls 8 m under the pen, so it is cut deep into the hill; steep: the ground falls 11 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the barn, so it is cut deep into the hill; steep: the ground falls 10 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast kennels, so it is cut deep into the hill; steep: the ground falls 6 m under the beast bird loft, so it is cut deep into the hill; steep: the ground falls 12 m under the yard, so it is cut deep into the hill; steep: the ground falls 8 m under the yard, so it is cut deep into the hill; steep: the ground falls 6 m under the beast aviary, so it is cut deep into the hill; steep: the ground falls 13 m under the pen, so it is cut deep into the hill; steep: the ground falls 8 m under the pen, so it is cut deep into the hill; steep: the ground falls 11 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4027,11 +4027,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 2 activities |
-| Improvements | Seven rings and a plank, on time (beastTrack.rings). The shed race, every tenth day (beastTrack.shed). A rail with one’s best runs burnt in. The striped ox, who stays in the infirmary and helps (beastTrack.ox) |
-| Code | course, contest, records, care |
-| Content | 1 activities, 1 kept animals, 1 contests, 2 new things |
+| Improvements | Seven rings and a plank, on time (beastTrack.rings). The shed race, every tenth day (beastTrack.shed). A rail with one’s best runs burnt in. The striped ox gets up by herself for a mule with the colic, and one does the doors for her; she is night nurse from then on (beastTrack.side) |
+| Code | course, contest, records |
+| Content | 2 activities, 1 contests, 2 new things |
 | Models | needs seven hanging rings |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the beast track stand, so it is cut deep into the hill; steep: the ground falls 13 m under the beast infirmary, so it is cut deep into the hill; steep: the ground falls 12 m under the beast trial pen, so it is cut deep into the hill; steep: the ground falls 6 m under the beast taming ring, so it is cut deep into the hill; steep: the ground falls 19 m under the pen, so it is cut deep into the hill; steep: the ground falls 6 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the beast track stand, so it is cut deep into the hill; steep: the ground falls 13 m under the beast infirmary, so it is cut deep into the hill; steep: the ground falls 12 m under the beast trial pen, so it is cut deep into the hill; steep: the ground falls 6 m under the beast taming ring, so it is cut deep into the hill; steep: the ground falls 19 m under the pen, so it is cut deep into the hill; steep: the ground falls 6 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4049,7 +4049,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, after, knows, bench |
 | Content | 1 activities, 1 kept animals, 1 new things |
 | Models | needs a jar with a lid that opens |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under a house, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under a house, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4063,11 +4063,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 1 activities |
-| Improvements | A house that is still growing, with two rooms, one for the sect. Eight boughs with a pot of soup (beastTrees.boughs). Things grown to order, and a moss balcony to plant. Ke Yun, her crane, and what stands in the contract |
+| Improvements | A house that is still growing, with two rooms, one for the sect. Eight boughs with a sleeping child in a basket (beastTrees.boughs). Things grown to order, and a moss balcony to plant. Ke Yun, her crane, and what stands in the contract |
 | Code | rooms, course, order, grow, gift, bond |
 | Content | 1 activities, 1 makers to order, 1 inns, 2 new things |
 | Models | needs a crane with a contract |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 9 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 15 m under the mother tree, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 9 m under the hall, so it is cut deep into the hill; steep: the ground falls 7 m under a house, so it is cut deep into the hill; steep: the ground falls 15 m under the mother tree, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4085,7 +4085,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, sectRank, borrow, lent, craft |
 | Content | 1 activities, 1 ladders of opponents, 1 lenders |
 | Models | needs a very old small beast with a ring on its foot |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 11 m under the beast idol, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill; steep: the ground falls 12 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 11 m under the beast idol, so it is cut deep into the hill; steep: the ground falls 13 m under the hall, so it is cut deep into the hill; steep: the ground falls 10 m under the hall, so it is cut deep into the hill; steep: the ground falls 12 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4103,7 +4103,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, library, dwell, knows |
 | Content | 1 activities, 1 libraries, 2 books, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | needs a platform eighty paces across, with a stone bowl and four lanterns |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the beast perch watch, so it is cut deep into the hill; steep: the ground falls 5 m under the perch b, so it is cut deep into the hill; steep: the ground falls 7 m under the perch a, so it is cut deep into the hill; steep: the ground falls 11 m under the beast dragon nest, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the beast perch watch, so it is cut deep into the hill; steep: the ground falls 5 m under the perch b, so it is cut deep into the hill; steep: the ground falls 7 m under the perch a, so it is cut deep into the hill; steep: the ground falls 11 m under the beast dragon nest, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4121,7 +4121,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, order, knows |
 | Content | 1 activities, 2 makers to order, 1 eyes to train |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4135,11 +4135,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Tutu’s boats, to Ropewater, the nine falls, the temple and Saltvine. Who is down there, read off the top of the water (townFernwater.under). The bilge snake (townFernwater.bilge), and fishing under the ferns |
-| Code | ride, guess, care, bench |
-| Content | 1 activities, 1 kept animals, 1 rides, 2 new things |
+| Improvements | Tutu’s boats, to Ropewater, the nine falls, the temple and Saltvine. Who is down there, read off the top of the water (townFernwater.under). Woken in the night by the bilge snake because the boat is filling, with two minutes to find the hole; his name comes after it (townFernwater.leak), and fishing under the ferns. What the temple says of polite serpents can be told to Tutu, about hers (pole) |
+| Code | ride, guess, bench, knows |
+| Content | 2 activities, 1 rides, 2 new things |
 | Models | needs a water snake in a coil |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4153,11 +4153,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Eight beasts and a ninth told apart by their breath (townMistpen.breath). The ninth one kept company (townMistpen.guest). The book under the table leg, and his own notes, which teach how to write down a beast that is in no book |
-| Code | judge, care, library, studied, knows |
-| Content | 1 libraries, 2 books, 1 things to know, 1 kept animals, 1 eyes to train, 2 new things |
+| Improvements | The ninth looked at in the morning, at noon and at night, and what is written under number four hundred and one; the leaf stays in the book (townMistpen.page). The ninth one kept company (townMistpen.guest). The book under the table leg, and his own notes, which teach how to write down a beast that is in no book. What the first watcher on the Dragon Perch wrote is read to Dugu over the fence (pen) |
+| Code | care, library, studied, knows, choose, next day, keep |
+| Content | 1 activities, 1 libraries, 2 books, 1 things to know, 1 kept animals, 2 new things |
 | Models | needs nine clouds of breath in the mist |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4175,7 +4175,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, changed, grow, order, supply, knows |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 lasting changes |
 | Models | needs the lowest terrace dry, and full |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4254,7 +4254,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 2 of them wait for a topic of the land’s second layer, and are not told before that has shipped |
+| Remaining work | The topic behind 2 of them is taught in the land’s second layer; they are told once that has shipped |
 
 ## Blackwind marsh
 
@@ -4263,29 +4263,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | Telling the shades apart by what they did to a basin of water: ten lots, five answers, three ranks (basins); the second rank teaches “What the nine shades do”. The thick beds inside the stakes from realm 2: read which bed is asleep today, cut under water, carry it out (thick, again and again). The pale ninth shade, once, from realm 4 and the second rank (pale) |
+| Improvements | Telling the shades apart by what they did to a basin of water: ten lots, five answers, three ranks (basins); the second rank teaches “What the nine shades do”. The thick beds inside the stakes from realm 2: read which bed is asleep today, cut under water, carry it out (thick, again and again). The pale ninth shade, once, from realm 4 and the second rank (pale). Shuang Er has something else to say of the beds in each season, once you have picked for her. In winter the seed heads stand over the ice: three rows, by punt, for whoever has picked there before (heads, seeds) |
 | Code | judge, topic, task |
-| Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things |
+| Content | 3 activities, 1 things to know, 1 eyes to train, 3 new things |
 | Models | needs lotusBasins: three wide bowls on a plank, one flower in each, a stone on the rim; paleLotusBed: seven very pale lotus flowers, or a pale tint of shadeLotus9 |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The seasons do not change the beds; it is a different bed each day instead |
+| Remaining work | The beds themselves are the same in every season: only the talk, the seed heads and a different bed each day change |
 
 ### 237. The Basking Banks
 
 | | |
 | --- | --- |
 | Existing | 0 people, 4 things, 2 activities |
-| Improvements | Reading prints in the mud: ten lots, five answers (prints). Creeping up on the sleeping king, forty paces to four; how near counts, and being seen ends it without a loss (nearer). The trail of Old Sunken-Eye by night, only for whoever can read prints (oldEye, three endings) |
+| Improvements | Reading prints in the mud: ten lots, five answers (prints). Creeping up on the sleeping king, forty paces to four; how near counts, and being seen ends it without a loss; the nearest teaches about beasts, and gives no karma (nearer). The trail of Old Sunken-Eye by night, only for whoever can read prints (oldEye, three endings) |
 | Code | judge, course, task |
 | Content | 2 activities, 1 eyes to train, 2 new things |
 | Models | needs mudPrints: a flat patch of mud with several trails across it |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 24 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 24 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4303,7 +4303,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | task, gift, bond, changed |
 | Content | 3 activities, 1 new people, 2 new things, 2 lasting changes |
 | Models | needs doorpostsNine: nine old doorposts leaning together under sacking, marks up each; atticRoofHatch: a hatch with a handle under a drowned ridge, or an opening in drownedAttic |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4317,11 +4317,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 5 activities |
-| Improvements | Each of the eight empty houses told apart (row). Putting one of them right over two days, and choosing which it is; the room, the seat and the talk differ by the choice (house). A bed in it for one stone, a book of who left and who came, and a bed of earth behind it (bed, behind) |
+| Improvements | Each of the eight empty houses told apart (row). Putting one of them right over two days, and choosing which it is; the room, the seat and the talk differ by the choice (house). A bed in it for one stone, a book of who left and who came, and a bed of earth behind it (bed, behind). Lin Shuwen, who has moved into the house next door because of the smoke, and what one new neighbour needs in the first week (lin) |
 | Code | rooms, task, grow, changed |
-| Content | 1 activities, 1 inns, 3 new things, 4 lasting changes |
+| Content | 2 activities, 1 inns, 1 new people, 3 new things, 5 lasting changes |
 | Models | needs houseMended: one house of the row with a new reed roof and an open door, next to its empty state |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4335,11 +4335,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 3 things, 4 activities |
-| Improvements | The morning chore against the bell, by time (bell). A lesson that is not in the course (lesson). A second stove to cook at (bench). Sister the hatchling as a kept animal (sister). The walled-up fourth cell and what is kept in it, three endings (fourth) |
+| Improvements | Who has the bell rope this morning, told by signs, and then round the stilts to get them all up (bell; it was a race against time). A lesson that is not in the course (lesson). A second stove to cook at (bench). Sister the hatchling as a kept animal (sister). The walled-up fourth cell and what is kept in it, three endings (fourth) |
 | Code | care, course, task, bench, bond |
 | Content | 3 activities, 1 kept animals, 1 new things |
 | Models | needs rainBarrelOpen: a rain barrel with a board and a stone on it (waterBarrel would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4353,11 +4353,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 4 things, 2 activities |
-| Improvements | What it costs in karma is said by Kang Shi before anything, again in the task and again on the button (price, seventh). The seventh step from realm 3, after the first five: down, or back; both are kept (seventh). A bench by the honest iron spring with four depths, free of any cost (spring). What the pool is stays unsaid: it has the colour of the spring, no smell, and nobody will say |
+| Improvements | What it costs in karma is said by Kang Shi before anything, again in the task and again on the button (price, seventh). The seventh step from realm 3, after the first five: down, or back; both are kept (seventh). A bench by the honest iron spring with four depths, free of any cost (spring). What the pool is stays unsaid: it has the colour of the spring, no smell, and nobody will say. Turning back at the seventh step gives an insight and no karma; going down still weighs on it (seventh) |
 | Code | dwell, task |
 | Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 83 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 83 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4371,29 +4371,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 2 activities |
-| Improvements | Going round behind the patrol’s fifth man, by time (round). Quartermaster Bo, who does not see you: talk of guards, rounds and supplies. A girl in a salt sack, out of the supply boat; three ways to fill the sack (sacks). Facing Captain Shi without a fight: bluff, sit, or the tooth (word); lines change after each |
+| Improvements | Going round behind the patrol’s fifth man, by time (round). Quartermaster Bo, who does not see you: talk of guards, rounds and supplies. A girl in a salt sack, out of the supply boat; three ways to fill the sack (sacks). Facing Captain Shi without a fight: bluff, sit, or the tooth (word); lines change after each; none of the three gives karma any more. Guards who see: the first and the fifth man of the patrol at the stakes from 19 to 5, and one at the landing of the sacks from 5 to 10 |
 | Code | course, task |
-| Content | 3 activities, 1 new people |
+| Content | 3 activities, 4 new people |
 | Models | needs supplyBoatSacks: a flat boat with twelve sacks, one standing (ferryBoat and goodsCartSacks would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | A patrol that walks is the client’s. Fighting through stays the Outpost’s own dungeon, as it was |
+| Remaining work | A patrol that walks is the client’s: the guards stand. Fighting through stays the Outpost’s own dungeon, as it was |
 
 ### 243. The Eel Lantern Market
 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 3 activities |
-| Improvements | The market stands three days each at four places (round). The newswoman tells where it goes next, and Landlord Ke and Big He hint at it. Following green lamps in by night, which teaches “The channels of the marsh by night” (lamps). Two more boats that sell: Old Mother Gang and Eel Soup Yan, night goods over nine boats by time (across). The boats of Eelgrass and the rope ferry go there for whoever knows the channels |
+| Improvements | The market stands three days each at four places (round). The newswoman tells where it goes next, and Landlord Ke and Big He hint at it. Following green lamps in by night, which teaches “The channels of the marsh by night” (lamps). Two more boats that sell: Old Mother Gang and Eel Soup Yan, and an errand round four boats (across; it was a race against time). The boats of Eelgrass and the rope ferry go there for whoever knows the channels |
 | Code | roam, topic, task, course, trade, knows, lent, stop |
 | Content | 2 activities, 1 things to know, 1 moving places, 2 new people |
 | Models | needs eelMarketBoatShop: a narrow boat with goods hung on a line; eelMarketBoatSoup: a boat the size of a door with a fire at one end |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4407,11 +4407,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 2 activities |
-| Improvements | Five rooms sat through in order; each asks for something learned elsewhere: silence from the Loom House, calm from the pythons (five). The seven pythons on the stairs: greet them by size, then ask properly (steps). The last room teaches “How to say no”, which Clerk Mei Men at the Palace has an answer to. A cast skin that says more to whoever learned about serpents in the Venom Jungle (skin) |
+| Improvements | Five rooms sat through in order; each asks for something learned elsewhere: silence from the Loom House, calm from the pythons (five). The seven pythons on the stairs: greet them by size, then ask properly (steps). The last room teaches “How to say no”, which Clerk Mei Men at the Palace has an answer to. A cast skin that says more to whoever learned about serpents in the Venom Jungle (skin). The boat with no oars waits at the bank for whoever came with it (waits) |
 | Code | dwell, topic, task, knows |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 new things |
+| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 rides, 2 new things |
 | Models | needs serpentSkinLong: a cast skin as long as a boat, laid down some stairs |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 45 m is heaped up for it) |
+| Layout | flagged, reached by knowledge (all water here: an islet of 45 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4429,7 +4429,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, judge, topic, task, gift, bench, knows, bond, changed |
 | Content | 3 activities, 1 makers to order, 1 things to know, 1 eyes to train, 4 new things, 1 lasting changes |
 | Models | needs bogDriftMouth: a low propped opening in a peat bank, four pairs of props, a lamp and a stool; two states, begun and finished; bloomeryClay: a clay chimney as high as a man (smelter would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4447,7 +4447,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, rooms, task, stop |
 | Content | 2 activities, 1 lenders, 1 inns, 2 new things |
 | Models | needs dryingStoveGreat: a broad stove with nine lines and a boot rail over it |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4461,11 +4461,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 3 activities |
-| Improvements | Telling what is on the water, on the bottom and in the other sky: seven lots (sky). Nine seats round a sky, four depths by spiritual sense, a deed and realm (still). The ninth stone, three endings (ninth), and a tenth on the bottom for whoever sat deep enough (under). The stone cup can be filled here |
+| Improvements | Telling what is on the water, on the bottom and in the other sky: seven lots (sky). Nine seats round a sky, four depths by spiritual sense, a deed and realm (still). The ninth stone, three endings (ninth), and a tenth on the bottom for whoever sat deep enough (under). The stone cup can be filled here. The boat with no oars waits at the islet for whoever came with it (waits) |
 | Code | dwell, judge, task, water, lent |
-| Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 1 new things |
+| Content | 1 activities, 1 grounds to sit at, 1 eyes to train, 1 rides, 2 new things |
 | Models | needs tenthStone: a flat stone, worn in the middle, seen through clear water |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4483,7 +4483,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, task, gift, grow, bench, knows, bond |
 | Content | 1 activities, 1 makers to order, 2 new things |
 | Models | needs clayStoveTwoPots: a small stove with two pots (goodsStove would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4497,11 +4497,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 5 activities |
-| Improvements | How far one gets over the stakes (count), how fast (across), and how full the cup still is (cup), each with its own tiers. A chalk board with one’s own best (board). Huang the Stake likes a present, and says what he does before the black wind |
+| Improvements | How fast one gets over the stakes (across), and how full the cup still is (cup), each with its own tiers. A chalk board with one’s own best (board). Huang the Stake likes a present, and says what he does before the black wind. One night errand: any six of eight stakes to look at (move; it takes the place of count) |
 | Code | course, gift, records, knows, won, event |
 | Content | 3 activities, 1 contests, 1 new people, 1 new things |
 | Models | needs chalkBoardLow: a slate on two stakes at a child’s height (noticeBoard would do) |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 32 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 32 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4519,7 +4519,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, task, event |
 | Content | 4 activities, 1 rides, 3 new things |
 | Models | needs ferrymenBowl: a wooden bowl on a post with small things in it (oldCoinBowl would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4533,11 +4533,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 2 activities |
-| Improvements | Reading the signs from a hollow in the grass: nine lots, four answers; the first rank teaches “When the black wind comes” (signs). Six hundred yards of kite string, by how high it gets (high). A mast with four flags agreed with the Dry Boot (mast). Huang the Stake and Guide Ma Luying have use for the sign |
+| Improvements | Reading the signs from a hollow in the grass: nine lots, four answers; the first rank teaches “When the black wind comes” (signs). Six hundred yards of kite string, by how high it gets (high). A mast with four flags agreed with the Dry Boot; it gives an insight into wind and no karma (mast). Huang the Stake and Guide Ma Luying have use for the sign |
 | Code | judge, topic, course, task, changed |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | needs signalMastFlags: a boat’s mast on a hilltop with four flags, one flying; grassHollows: one and then two hollows in the grass |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4555,7 +4555,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, task, gift, knows, bond |
 | Content | 1 activities, 1 makers to order, 1 new things |
 | Models | needs saidCloth: a long grey cloth with a stepped weave, hung in folds |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4569,29 +4569,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 3 activities |
-| Improvements | The boat really carries one: two stops always, two by how far one has come with it, two by where one chose to sit (drift). The fourth crossing, and which seat (fourth). It goes back to where there are people every night, so nobody is stranded |
+| Improvements | The boat really carries one: two stops always, two by how far one has come with it, two by where one chose to sit (drift). The fourth crossing, and which seat (fourth). It goes back to where there are people every night, so nobody is stranded. It waits where it has put you down, and takes you back: at Clearwater Eye, the other Lampwick, the Tomb and the Cold Row (waits, at each) |
 | Code | ride, task |
 | Content | 1 activities, 1 rides, 1 new things |
 | Models | needs boatNoOarsBow: the empty half of the boat, a second cushion once it is theirs |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | It takes on passengers only at its own bank: coming home from a stop is by the ropes, Reedmoor or on foot |
+| Remaining work | From any other stop one still comes home by the ropes, Reedmoor or on foot |
 
 ### 254. The Cold Row
 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 4 activities |
-| Improvements | The step of the last cave, four depths, each after a deed with the caretakers (row). A stone without a name: the third cave, a hairpin’s scratches, and a latch on the inside of each door ever since (stone). A weaver who went on after her debt was paid, three endings that stay (wages). How ice talks, for whoever learned it in Lowthaw. Auntie Mi likes a present |
+| Improvements | The step of the last cave, four depths, each after a deed with the caretakers (row). A stone without a name: the third cave, a hairpin’s scratches, and a latch on the inside of each door ever since (stone). A weaver who went on after her debt was paid, three endings that stay (wages). How ice talks, for whoever learned it in Lowthaw. Auntie Mi likes a present. The boat with no oars waits there for whoever came with it (waits) |
 | Code | dwell, task, gift, knows, changed |
-| Content | 2 activities, 1 grounds to sit at, 2 new things, 1 lasting changes |
+| Content | 2 activities, 1 grounds to sit at, 1 rides, 3 new things, 1 lasting changes |
 | Models | needs caveDoorLatch: a latch on the inside of the nine cave doors |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4605,11 +4605,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | Comparing the town in the water with Huilan’s drawing: eight lots, four answers (windows). The light behind the last house: draw it in, or leave it a field (second). The figure opposite, for a keen sense and the second rank (wave). Lamp oil from Palewater and what soul lamps lean to are of use here |
+| Improvements | Comparing the town in the water with Huilan’s drawing: eight lots, four answers (windows). The light behind the last house: draw it in, or leave it a field (second). The figure opposite, for a keen sense and the second rank (wave). Lamp oil from Palewater and what soul lamps lean to are of use here. The boat with no oars waits there for whoever came with it (waits) |
 | Code | judge, task, knows |
-| Content | 2 activities, 1 eyes to train, 1 new things |
+| Content | 2 activities, 1 eyes to train, 1 rides, 2 new things |
 | Models | needs otherShoreFigure: a dark figure on the far shore, a post when looked at straight |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4627,7 +4627,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, task, knows |
 | Content | 1 activities, 1 rides |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 64 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 64 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4645,7 +4645,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | task, changed |
 | Content | 1 activities, 3 new things, 1 lasting changes |
 | Models | needs waterStairDoor: nine dry steps and twelve wet ones down to a door that opens inwards; underHallRoom: a low dry room with shelves of bundled oaths and one thick window |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 63 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 63 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4659,11 +4659,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 1 things, 2 activities |
-| Improvements | Beds: a mat for anybody, a bunk for the Palace’s own, a room for Outer Disciples, and a guest book (bunks). The kitchen’s nail: five kinds of goods, three ranks (kitchen). Carrying hot water against Fan Lu, by time (water). Seven pills for sixty, three ways to share them (pills). Fan Lu, who has lain above Xiao Jie for two years, and can become a friend |
+| Improvements | Beds: a mat for anybody, a bunk for the Palace’s own, a room for Outer Disciples, and a guest book (bunks). The kitchen’s nail: five kinds of goods, three ranks (kitchen). Fan Lu and the hot water: he pulls, you pull, or both win; once, and he remembers (water; it was a race against time). Seven pills for sixty, three ways to share them (pills). Fan Lu, who has lain above Xiao Jie for two years, and can become a friend |
 | Code | rooms, supply, course, task, gift, bond |
 | Content | 2 activities, 1 inns, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs bunkRowLocked: a wall of bunks, two high, a small lock on each pillow |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 82 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 82 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4677,11 +4677,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 1 activities |
-| Improvements | Five baths, each hotter and each harder to be let into: anybody, the string, Outer, Inner with a core (baths). The second lesson: a drop of somebody else’s. The price is said three times before the pin is lifted (second). Sister Yu Zhusha says what each way of taking costs (cost) |
+| Improvements | Five baths, each hotter and each harder to be let into: anybody, the string, Outer, Inner with a core (baths). The second lesson: a drop of somebody else’s. The price is said three times before the pin is lifted (second). Sister Yu Zhusha says what each way of taking costs (cost). Saying no to somebody else’s drop gives an insight and no karma |
 | Code | pool, task |
 | Content | 1 activities, 1 baths, 1 new things |
 | Models | needs poolHouseBaths: five basins in a row, each a little redder, with a board by each |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4699,7 +4699,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, task, knows, changed |
 | Content | 2 activities, 1 libraries, 8 books, 1 things to know, 1 new things, 1 lasting changes |
 | Models | needs lanternRings: four clean rings in the dust of a shelf; lanternRegister: a thick book on a stand (openBook would do) |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 57 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 57 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4717,7 +4717,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | spar, contest |
 | Content | 1 ladders of opponents, 1 contests |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4731,11 +4731,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Reading a door by its locks: eight lots, five answers (locks). A room with a bolt for Inner Disciples, three depths (shut). The master who had himself locked in, three endings (fear). The restricted scripture, put back, read or burnt; reading it weighs on karma and says so (scripture) |
+| Improvements | Four doors in the row, once: lock it, tell nobody, or do nothing; the corner opens only after it (locks; it was one more eye to judge by). A room with a bolt for Inner Disciples, three depths (shut). The master who had himself locked in, three endings (fear). The restricted scripture, put back, read or burnt; reading a page weighs on karma and says so, the other two give none (scripture) |
 | Code | dwell, judge, task |
-| Content | 2 activities, 1 grounds to sit at, 1 eyes to train, 2 new things |
+| Content | 3 activities, 1 grounds to sit at, 2 new things |
 | Models | needs doorElevenLocks: a door with eleven locks on the outside, and the same with them on the sill |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 97 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 97 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4753,7 +4753,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, task |
 | Content | 3 activities, 1 grounds to sit at, 1 new things |
 | Models | needs petitionTable: a low table under the eaves with a lamp and three piles of paper |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4767,11 +4767,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 2 activities |
-| Improvements | Guide Ma Luying takes people to six places by punt, one only once they have found it (punt). Night rescue by the bell, by time, with its own board (bell). The fourth name on the plank, three endings (name). Apothecary Nai sells what the marsh is known for (nai). The teahouse is as it was, with new talk |
+| Improvements | Guide Ma Luying takes people to six places by punt, one only once they have found it (punt). Night rescue by the bell, by time, with its own board (bell). The fourth name on the plank, three endings, none of them paid in karma (name). Apothecary Nai sells what the marsh is known for (nai). The teahouse is as it was, with new talk |
 | Code | ride, course, task, gift, trade, records, knows, event |
 | Content | 2 activities, 1 contests, 1 rides, 3 new people, 3 new things |
 | Models | needs fogBell: a bell on a post at the landing’s end (ferryBellPost would do) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4785,11 +4785,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Cutting rushes, deeper and deeper, by how far (gather). A row of rushes to cut for oneself (bed). A frame to weave at, with the pieces one knows (loft). The loft weaves mats, baskets and blinds to order (bench). A commission for the Cold Row (mats) |
+| Improvements | Cutting rushes: any four of six rows, and not the one with the nest (gather; it was a run by distance). A row of rushes to cut for oneself (bed). A frame to weave at, with the pieces one knows (loft). The loft weaves mats, baskets and blinds to order (bench). A commission for the Cold Row (mats) |
 | Code | order, course, task, order delivery, raw, craft |
 | Content | 2 activities, 1 makers to order, 2 new things |
 | Models | needs rushBeds: rows of tall rushes, each with a coloured rag |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4807,7 +4807,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, task, order delivery, trade, knows, supplied |
 | Content | 2 activities, 1 houses to supply, 2 new things |
 | Models | needs tollBoxesTwo: a box on each bank, or one on the middle stone, or two with onions in them; scalesNineWeights: a pair of scales with nine weights and one empty hole |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4825,7 +4825,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, ride, task, bench, gift |
 | Content | 3 activities, 1 makers to order, 1 rides, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4839,7 +4839,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A contest over the stakes by one’s best, Postman Yu who comes back, names on the slate (day, across). A race on the day that is there already: three decisions, five named rivals, by one’s own best time (day). Postman Yu Kuai, second for eleven years, who knows whoever comes back. The winner’s name on the wall, and what Huang, Tadpole and the postman say afterwards |
+| Improvements | A contest over the stakes by one’s best, Postman Yu who comes back, names on the slate (day, across). A race on the day that is there already: three decisions, five named rivals, by one’s own best time (day). Postman Yu Kuai, second for eleven years, who knows whoever comes back. The winner’s name on the wall, and what Huang, Tadpole and the postman say afterwards. The day gives a hardened body and no karma |
 | Code | spots/more/blackwindMarsh.ts, contest, gift, knows, won, event |
 | Content | - |
 | Models | none missing |
@@ -4904,7 +4904,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Ghostlight fens
 
@@ -4913,47 +4913,47 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 4 things, 3 activities |
-| Improvements | A dive through the drowned house by marks, as far as one breath (three tiers). A second floor under the first once the sluices are open: twelve mats with one knot. Working out from what four sisters left on their hooks in which order the house was left; it gives a topic that Sister Heng, the convent and the ground under the bell all use. A mat under the bell to sit on, in four depths |
+| Improvements | A dive through the drowned house by marks, as far as one breath (three tiers). A second floor under the first once the sluices are open: twelve mats with one knot. Working out from what four sisters left on their hooks in which order the house was left; it gives a topic that Sister Heng, the convent and the ground under the bell all use. A mat under the bell to sit on, in four depths. The dive is held with the breath (hand: breath) |
 | Code | course, solve, dwell, topic, hidden |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The water itself does not rise or fall in Unity; the sluices only change what can be reached. The dive is held with the breath, not walked: give it hand: breath once that exists |
+| Remaining work | The water itself does not rise or fall in Unity; the sluices only change what can be reached |
 
 ### 273. The Market of the Snuffed Lamp
 
 | | |
 | --- | --- |
 | Existing | 4 people, 2 things, 3 activities |
-| Improvements | A light to go home by: three lamps to relight yours from, and people here, at the Dry Foot and at the study notice which one it was. Mother Zhen, who takes goods and gives other goods back. Telling grave goods by touch in the dark (nine of them, three ranks); the topic it teaches is used at the peat farm. A lamp that gives no light, lent; it finds a bed in the Unlit Quarter. A fourth seller behind the last punt for whoever knows the lantern channels of the marsh |
+| Improvements | A light to go home by: three lamps to relight yours from, and people here, at the Dry Foot and at the study notice which one it was. Mother Zhen, who takes goods and gives other goods back. Telling grave goods by touch in the dark (nine of them, three ranks); the topic it teaches is used at the peat farm. A lamp that gives no light, lent; it finds a bed in the Unlit Quarter. A fourth seller behind the last punt for whoever knows the lantern channels of the marsh. What the boy waits for, the channels of the marsh, is taught in Blackwind Marsh |
 | Code | choose, order, judge, borrow, knows, gift |
 | Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 lenders, 2 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | The boy waits for blackwindMarsh:eelLanternMarket.channels, which only Blackwind Marsh can teach. A lamp that really goes out, and burns in another colour afterwards |
+| Remaining work | A lamp that really goes out, and burns in another colour afterwards |
 
 ### 274. Whitepan
 
 | | |
 | --- | --- |
 | Existing | 6 people, 3 things, 3 activities |
-| Improvements | Clay taught at Kong Shuyi’s wheel, and a kiln chamber of one’s own. The fourth pit is yours to dig: blue clay, and spirit clay once the white seam is found. Reading the spade: five kinds of ground to tell apart, which comes back each day. A run round the four pits. A maker, and the barge with the bowls to Lampwick, the peat farm and Tallow End |
+| Improvements | Clay taught at Kong Shuyi’s wheel, and a kiln chamber of one’s own. The fourth pit is yours to dig: blue clay, and spirit clay once the white seam is found. Reading the spade: five kinds of ground to tell apart, which comes back each day. Hide and seek with five hiding places, spoilt by calling that there is soup (rims; it was a run round the pits). A maker, and the barge with the bowls to Lampwick, the peat farm and Tallow End |
 | Code | craft, leave, raw, guess, course, order, ride |
 | Content | 2 activities, 1 makers to order, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4971,7 +4971,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, order, serves, changed, gift, knows |
 | Content | 3 activities, 1 makers to order, 2 new things, 3 lasting changes |
 | Models | needs eelLockOpen: an eel lock with its gate drawn up |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4989,7 +4989,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, guess, choose, grow, gift, topic, knows |
 | Content | 2 activities, 1 libraries, 7 books, 1 things to know, 1 new things, 1 lasting changes |
 | Models | needs paperStrip: one narrow strip of paper with writing, pinned low |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5007,7 +5007,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, bench, marks, solve, topic, gift |
 | Content | 3 activities, 1 things to know, 1 baths, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5021,18 +5021,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 3 activities |
-| Improvements | It is in one of four places, and moves on every three days; the old post says where. Steering it down a marked channel, as far as one gets. Once it has been steered home, its crew row you to four landings |
+| Improvements | It is in one of four places, and moves on every three days; the old post says where. Steering it down a marked channel, as far as one gets. Once it has been steered home, its crew row you to four landings. The channel is steered with steady hands (hand: steady) |
 | Code | roam, course, ride, changed |
 | Content | 1 activities, 1 rides, 1 moving places, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | It is moved between days and does not drift under one’s feet. In the client: boarding, the rope, getting off, and where one stands when a save is loaded on board. Whoever saves on it should wake at the post. The client has to stop moving it for good once ghostlightFens:barrowThatFloats.steer is done. The channel is steered with the hands: give it hand: steady once that exists |
+| Remaining work | It is moved between days and does not drift under one’s feet. In the client: boarding, the rope, getting off, and where one stands when a save is loaded on board. Whoever saves on it should wake at the post. The client has to stop moving it for good once ghostlightFens:barrowThatFloats.steer is done |
 
 ### 279. The Dry Foot
 
@@ -5043,7 +5043,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, borrow, judge, course, ride, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lenders, 1 rides, 1 inns |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 49 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 49 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5061,7 +5061,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, marks, solve, borrow, dwell, grow, hidden |
 | Content | 3 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 20 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 20 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5075,11 +5075,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 2 activities |
-| Improvements | A crane with a crooked toe who gets to know you. How near one gets while they feed (eight reeds, by patience). What the cranes walk round, found out on foot; the topic other lands use. Nests that change with spring, summer and winter |
+| Improvements | A crane with a crooked toe who gets to know you. How near one gets while they feed (eight reeds, by patience). What the cranes walk round, found out on foot; the topic is used on the Reed Walkers’ Line, at Grandfather Peat’s and in the Ember Wastes. Nests that change with spring, summer and winter |
 | Code | care, course, marks, topic, season, gift |
 | Content | 2 activities, 1 things to know, 1 kept animals, 2 new things, 1 lasting changes |
 | Models | needs craneStanding: one crane, standing, one toe crooked |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5093,11 +5093,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 2 things, 2 activities |
-| Improvements | Three more rooms behind the creek: vats, stores and the fifth room. One candle short every morning: three traces of wax and soot, and four people to suspect. The chandler of the burnt shop, who is met only after that and at night. Candles from one’s own wax, and with the lamp oil of Soul Valley the pale kind |
+| Improvements | Three more rooms behind the creek: vats, stores and the fifth room. One candle short every morning: three traces of wax and soot, and four people to suspect. The chandler of the burnt shop, who is met only after that and at night. Candles from one’s own wax, and with the lamp oil of Soul Valley the pale kind. The cellar also makes waxed paper and boat pitch |
 | Code | marks, guess, hidden, order, faint, knows |
 | Content | 1 activities, 2 makers to order, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 30 m is heaped up for it) |
+| Layout | flagged, reached by knowledge (all water here: an islet of 30 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5111,11 +5111,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 3 activities |
-| Improvements | The run over eight flags against the wall, four tiers, with a board of one’s own times. The day of the bag every tenth day: two decisions and four runners. A remedy to carry to Last Light. A brown line on an old chart, a second way over, for whoever learned the map menders’ grid in the Red Dust Desert. Words for mist |
+| Improvements | The run over eight flags against the wall, four tiers, with a board of one’s own times. The day of the bag every tenth day: two decisions and four runners. A remedy to carry to Last Light. A brown line on an old chart, a second way over, for whoever learned the map menders’ grid in the Red Dust Desert. Words for mist. Whoever knows what the cranes walk round can mark the hollow under the line with rags (bow, hollow) |
 | Code | course, records, contest, order, knows, marks |
-| Content | 3 activities, 1 contests, 1 new things |
+| Content | 4 activities, 1 contests, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5133,7 +5133,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, judge, order, gift, knows |
 | Content | 1 activities, 1 kept animals, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | needs redRibbon: a ribbon round a cow’s neck |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5151,7 +5151,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, choose, dwell, gift, topic |
 | Content | 1 activities, 1 libraries, 4 books, 2 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 12 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 12 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5169,7 +5169,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | used, marks, choose, changed |
 | Content | 1 activities, 1 new things, 2 lasting changes |
 | Models | needs paperFootmarks: a double row of very light footprints in sand |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5183,11 +5183,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 1 things, 1 activities |
-| Improvements | Making a lamp ready, in the right order. The round on a windy night, as far as the light holds. The thirty-first pole: somebody who lights them behind you, which leads to the other Lampwick. Tea Aunt Wick speaks of the other town once you have counted its lamps. The tea house was there |
+| Improvements | Making a lamp ready, in the right order. The round on a windy evening: any five of seven poles, for six stones (wind; it was a run as far as the light holds). The thirty-first pole: somebody who lights them behind you, which leads to the other Lampwick. Tea Aunt Wick speaks of the other town once you have counted its lamps. The tea house was there |
 | Code | solve, course, choose, hidden, gift |
 | Content | 3 activities, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5205,7 +5205,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, spar, ride, borrow, knows |
 | Content | 1 activities, 1 ladders of opponents, 1 rides, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5223,7 +5223,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | supply, order, marks |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5241,7 +5241,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, choose, faint, changed, order, knows, gift |
 | Content | 2 activities, 1 makers to order, 2 new people, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5302,7 +5302,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Kunlun highlands
 
@@ -5315,7 +5315,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, order, borrow, marks, choose, gift |
 | Content | 2 activities, 1 makers to order, 1 kept animals, 1 lenders, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5333,7 +5333,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, spar, judge, topic, gift, knows |
 | Content | 1 ladders of opponents, 1 things to know, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5351,7 +5351,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, judge, topic, order, ride, care, choose |
 | Content | 2 activities, 1 libraries, 12 books, 1 things to know, 1 kept animals, 1 eyes to train, 1 rides, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by flight |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5365,11 +5365,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 2 activities |
-| Improvements | The box goes on: leave one of six things, and the next day there is something of like worth. One at a time. Who polishes the mirror: three traces at different hours, and three things one can do about it. Tax Clerk Bao, seen now and then after that |
+| Improvements | The box goes on: leave one of six things, and the next day there is something of like worth. One at a time. Who polishes the mirror: three traces at different hours, and three things one can do about it. Tax Clerk Bao, seen now and then after that. A gap in the rack of sticks, for whoever knows bamboo: give a cane, and choose what becomes of it (stick) |
 | Code | order, marks, solve, choose, comes |
-| Content | 1 activities, 1 makers to order, 1 new people, 1 lasting changes |
+| Content | 2 activities, 1 makers to order, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5387,7 +5387,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, guess, topic, gift, knows |
 | Content | 3 activities, 1 things to know, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5405,7 +5405,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, knows, solve |
 | Content | 2 activities, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the sword court, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the sword court, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5423,32 +5423,32 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, guess, marks, raw, knows |
 | Content | 3 activities, 1 contests, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Xiuxiu’s words on the walking grove wait for southernWilds:walkingGrove.grove |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 301. The West Door
 
 | | |
 | --- | --- |
 | Existing | 0 people, 3 things, 3 activities |
-| Improvements | Holding it shut for as long as one has breath, four tiers. A heap of everything that fell out of the wind when it stopped. The sill, in four depths; the second wants the names of the winds from the Cloudpiercer Range |
+| Improvements | Holding it shut for as long as one has breath, four tiers; it is held with the breath, not walked (hand: breath). A heap of everything that fell out of the wind when it stopped. The sill, in four depths; the second wants the names of the winds from the Cloudpiercer Range |
 | Code | course, dwell, hidden, knows, borrow |
 | Content | 1 activities, 1 grounds to sit at, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by flight |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | Wind that really stops over all of Kunlun; it is told, not blown. The course is held with the breath, not walked: give it hand: breath once that exists |
+| Remaining work | Wind that really stops over all of Kunlun; it is told, not blown |
 
 ### 302. The Struck Table
 
@@ -5459,7 +5459,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, dwell, knows, gift |
 | Content | 2 activities, 1 grounds to sit at, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5477,7 +5477,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, topic, hidden, library, study, dwell, knows |
 | Content | 2 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by flight |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5491,18 +5491,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 3 activities |
-| Improvements | Ten wages for nine men: two years of a book to go through, and three ways to deal with it, two of which bring karma. Little Fang and the five planks. A place on the crate at night, to Seafoot and Underfall |
+| Improvements | Ten wages for nine men: two years of a book to go through, and three ways to deal with it, two of which bring karma. Little Fang and the five planks. A place on the crate at night, to Seafoot and Underfall. A shift at the winch for wages, once the edge is done (shift). Hao asks for a lens, which a glass maker can make |
 | Code | marks, solve, choose, karma, ride, gift |
-| Content | 2 activities, 1 rides, 1 lasting changes |
+| Content | 3 activities, 1 rides, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | A shift worked with wages of one’s own |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 305. The Bone Shelf
 
@@ -5513,7 +5513,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, marks, choose, knows |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5531,7 +5531,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roam, supply, stop, supplied |
 | Content | 1 houses to supply, 1 moving places, 2 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5549,7 +5549,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, solve, order, season, knows |
 | Content | 1 activities, 1 makers to order, 1 baths, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5567,7 +5567,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, guess, solve, order, ride, knows, gift |
 | Content | 5 activities, 1 makers to order, 1 rides, 2 new people, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5585,7 +5585,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, grow, order, gift |
 | Content | 2 activities, 1 makers to order, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5603,7 +5603,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, bench, order, rooms, water |
 | Content | 1 activities, 1 makers to order, 1 inns, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5621,7 +5621,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, changed, ride, serves, knows, gift |
 | Content | 1 activities, 1 rides, 1 new people, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5700,7 +5700,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Battlefield of fallen gods
 
@@ -5713,7 +5713,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, judge, guess, dwell, knows, bench |
 | Content | 2 activities, 1 libraries, 5 books, 2 things to know, 1 grounds to sit at, 1 eyes to train, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5731,7 +5731,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, dwell, again, knows |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 5 new things |
 | Models | needs small drum sticks on a grave; a plank set in like a keel; spoons on a grave |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5749,7 +5749,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | choose, rooms, ride, supply, gift, changed |
 | Content | 3 activities, 1 rides, 1 inns, 1 houses to supply, 2 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5763,11 +5763,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 3 things, 4 activities |
-| Improvements | a ladder of five Pangs (ring). the whole drill against the clock (form). holding the left wing against eight shields (hold). a board of names and of your own best (slate). your name under the roll (names). Pang Shuihua, who teaches real fighting sense (shuihua) |
+| Improvements | a ladder of five Pangs (ring). the whole drill on the beat, four tiers (form; hand: tap; it was a race against the clock). holding the left wing against eight shields (hold). a board of names and of your own best (slate). your name under the roll (names). Pang Shuihua, who teaches real fighting sense (shuihua) |
 | Code | spar, course, records, knows |
 | Content | 2 activities, 1 ladders of opponents, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the terrace, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under a house, so it is cut deep into the hill; steep: the ground falls 5 m under the terrace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5781,11 +5781,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 3 things, 3 activities |
-| Improvements | telling what can be mended, what is gone, what is false and what is awake (finds). Straightener Luo, who mends with your iron and never with found iron (mend). whose comb it was (comb). bog iron comes back if one leaves some (ren) |
+| Improvements | telling what can be mended, what is gone, what is false and what is awake (finds). Straightener Luo, who mends with your iron and never with found iron (mend). whose comb it was; selling it weighs on karma, the best answer lightens it by one (comb). bog iron comes back if one leaves some (ren) |
 | Code | judge, order, marks, choose, knows |
 | Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5799,11 +5799,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 6 things, 3 activities |
-| Improvements | seven more rooms, twelve in all (timber, bunks, bake, sick, lamps, sump, gap). which prop has gone quiet (prop). twelve rooms without a lamp (dark). three folded maps (maps). sitting under the road, four depths (chapel). a truck on rails to the Iron Line (truck). the oven works (bake) |
+| Improvements | seven more rooms, twelve in all (timber, bunks, bake, sick, lamps, sump, gap). which prop has gone quiet (prop). twelve rooms without a lamp (dark). three folded maps, for an insight into earth and no karma (maps). sitting under the road, four depths (chapel). a truck on rails to the Iron Line (truck). the oven works (bake) |
 | Code | guess, course, records, solve, dwell, ride, knows, bench |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 1 rides, 8 new things |
 | Models | needs bunk bed, three high; low oven; two-handled pump; truck on wooden rails; tunnel prop |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5821,7 +5821,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, choose, show, knows |
 | Content | 1 activities, 1 new things |
 | Models | needs a shallow boat-shaped hollow |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5839,7 +5839,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, contest, records |
 | Content | 1 activities, 1 contests |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5853,11 +5853,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 3 things, 2 activities |
-| Improvements | what the water says of whose it was, each day (find). the owners come for their shirts (owners). the shirt on the twelfth hook (hooks) |
+| Improvements | what the water says of whose it was, each day (find). the owners come for their shirts (owners). the shirt on the twelfth hook (hooks). a thirteenth hook, three ways to end it (thirteen), only after rollCall.missing |
 | Code | guess, again, marks |
-| Content | 2 activities |
+| Content | 3 activities |
 | Models | needs a shirt on a hook that lifts its arms |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5875,7 +5875,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | give, marks, rooms, bench, changed |
 | Content | 4 activities, 1 inns, 4 new things, 2 lasting changes |
 | Models | needs a bell with two ropes |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5893,7 +5893,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, show, knows, gift |
 | Content | 2 activities, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5911,7 +5911,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, ride, order, gift, stop |
 | Content | 3 activities, 1 rides, 1 moving places |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5929,7 +5929,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, marks, choose, show, season, bench, gift, changed |
 | Content | 2 activities, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5947,7 +5947,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, care, marks, knows, bond |
 | Content | 2 activities, 1 kept animals, 3 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5965,7 +5965,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, guess, order, dwell, gift |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -5983,7 +5983,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | borrow, supply, order, marks, solve, knows |
 | Content | 1 activities, 1 makers to order, 1 lenders, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs a wall map sewn from tablecloths |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6001,7 +6001,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, order, supply, bench, knows |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 1 new people, 1 new things |
 | Models | needs a clay furnace as high as a man |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6019,7 +6019,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, solve, give, order, knows, gift, changed |
 | Content | 4 activities, 2 new things, 3 lasting changes |
 | Models | needs six shields lying as a lid (shieldLid) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6098,7 +6098,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 2 of them wait for a topic of the land’s second layer, and are not told before that has shipped |
+| Remaining work | The topic behind 2 of them is taught in the land’s second layer; they are told once that has shipped |
 
 ## The southern wilds
 
@@ -6111,7 +6111,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, course, spar, rooms, order, ride, care, stop, knows |
 | Content | 1 activities, 1 ladders of opponents, 1 makers to order, 1 kept animals, 1 contests, 1 rides, 1 inns, 1 moving places, 1 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6129,7 +6129,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, solve, dwell, knows |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6147,7 +6147,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, solve, order, supply, rooms, ride, care, gift, craft |
 | Content | 3 activities, 1 makers to order, 1 kept animals, 1 rides, 1 inns, 1 houses to supply, 1 new people, 2 new things |
 | Models | needs a rock that shows at low water |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6165,7 +6165,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, solve, guess, dwell, depth, knows |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 6 new things |
 | Models | needs a slab with sand figures; a pool with rings; thin stone straws |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 24 m is heaped up for it) |
+| Layout | flagged, reached by knowledge (all water here: an islet of 24 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6183,7 +6183,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, give, care, choose, dwell, season, changed |
 | Content | 3 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | needs a very large sea turtle, and one on her back |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6201,7 +6201,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, study, guess, care, supply, dwell, craft, knows, standing |
 | Content | 2 activities, 1 libraries, 5 books, 1 things to know, 1 kept animals, 1 grounds to sit at, 1 houses to supply, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 7 m under the vine gate, so it is cut deep into the hill; steep: the ground falls 5 m under the pen, so it is cut deep into the hill; steep: the ground falls 14 m under the pen, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 7 m under the vine gate, so it is cut deep into the hill; steep: the ground falls 5 m under the pen, so it is cut deep into the hill; steep: the ground falls 14 m under the pen, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6219,7 +6219,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | marks, nextDay, choose, dwell, knows, season |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the hollow tree, so it is cut deep into the hill) |
+| Layout | flagged, reached by knowledge (steep: the ground falls 8 m under the hollow tree, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6233,11 +6233,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 4 things, 2 activities |
-| Improvements | the tally book read by its margins (ledger). five more buildings to look into (bunk, smithy, stable, foreman, drying). what becomes of the yard: a nursery, a shelter, or nothing (after). beds in the nursery (nursery). planks thirty years late for Cordhaven (planks). a bench for windfall (bench) |
-| Code | marks, choose, grow, bench, seat, changed |
+| Improvements | the tally book read by its margins (ledger). five more buildings to look into (bunk, smithy, stable, foreman, drying). what becomes of the yard: a nursery, a shelter, or nothing (after). beds in the nursery (nursery). planks thirty years late for Cordhaven (planks). a bench for windfall (bench). what the ledger shows in spring, and to whoever knows which way the wood goes (book) |
+| Code | marks, choose, grow, bench, seat, changed, season, knows |
 | Content | 3 activities, 7 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6251,11 +6251,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 6 people, 3 things, 4 activities |
-| Improvements | all eight bridges with a pot of soup (bridges). a basket line to Redcord, the Hall and the honey gorge (line). three kinds of bed (inn). carvers who work to order (carvers). a hanging basket of one’s own (water, garden). a doctor, a gardener and a letter runner (suyi, qing, zhou). errands between the trees (brush, honeyed). lying on the deck, three depths (moon) |
+| Improvements | all eight bridges with a pot of soup (bridges). a basket line to Redcord, the Hall and the honey gorge (line). three kinds of bed (inn). carvers who work to order (carvers). a hanging basket of one’s own (water, garden). a doctor, a gardener and a letter runner (suyi, qing, zhou). an errand between the trees (brush), and somebody with a bad heart taken up two hundred and twelve steps, for a duck (honeyed). lying on the deck, three depths (moon) |
 | Code | course, records, ride, rooms, order, grow, gift, dwell, knows |
 | Content | 5 activities, 1 makers to order, 1 grounds to sit at, 1 rides, 1 inns, 3 new people, 3 new things |
 | Models | needs a small basket hanging on a string line |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6273,7 +6273,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | solve, order, craft, judge, marks, choose, gift |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6291,7 +6291,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, marks, solve, dwell, knows |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 4 new things, 1 lasting changes |
 | Models | needs eleven painted hands; a row of dotted bones |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6309,7 +6309,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, marks, choose, dwell, season |
 | Content | 2 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6323,11 +6323,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | old, young, glass or cooked (amber). the piece that is warmer (warm). Second Uncle Aju’s polishing shed (aju, polish) |
-| Code | judge, marks, nextDay, choose, order, bench, gift, season |
-| Content | 1 activities, 1 makers to order, 1 eyes to train, 1 new people, 1 new things |
+| Improvements | the peddler of the evening: three of his pieces tried, and what becomes of him; he stays, and is another man (peddler). the piece that is warmer (warm). Second Uncle Aju’s polishing shed (aju, polish) |
+| Code | marks, nextDay, choose, order, bench, gift, season, chose |
+| Content | 2 activities, 1 makers to order, 2 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6345,7 +6345,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | roams, marks, solve, dwell, stop, knows |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 moving places, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the walk tree a, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the walk tree a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6359,11 +6359,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 0 people, 4 things, 3 activities |
-| Improvements | reading her cloth week by week (cloth). the bed of leaves and the store room, so four rooms (leaves, larder). fresh leaves for him (bed). the Paper Procession was here (white, paperChair). her loom works for you (loom) |
-| Code | judge, marks, choose, craft, knows, changed |
-| Content | 2 activities, 1 eyes to train, 3 new things, 1 lasting changes |
+| Improvements | the dance that she wove into it, tapped out on her loom by hand, best kept (dance). the bed of leaves and the store room, so four rooms (leaves, larder). fresh leaves for him (bed). the Paper Procession was here (white, paperChair). her loom works for you (loom) |
+| Code | marks, choose, craft, knows, changed, course |
+| Content | 3 activities, 3 new things, 1 lasting changes |
 | Models | needs forty paper cups; a slate |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6377,11 +6377,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 2 things, 3 activities |
-| Improvements | packing the smoke pot (pot). five combs along the ledge (cliff). nine leaves: who gets what (share). honey for Upperleaf and for the Watch (upperleaf.honeyed, yam). friendship with Yan Shan (yan) |
-| Code | solve, course, records, order, craft, gift, season |
+| Improvements | packing the smoke pot (pot). five combs along the ledge (cliff). nine leaves: who gets what (share). the dark honey goes into a dumpling for the forest: laid on the last post, and one does not turn round (yam). friendship with Yan Shan (yan) |
+| Code | solve, course, records, craft, gift, season, next day |
 | Content | 3 activities, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6395,11 +6395,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 people, 3 things, 2 activities |
-| Improvements | the tide goes out twice a day and comes back (stake). nine racks before the water is back (racks). what a pearl went round (pearls). forty with pepper for the cove (smoke). three sisters to supply (netmend). the raft (raft) |
-| Code | course, records, judge, order, supply, ride, gift, season, knows |
-| Content | 2 activities, 1 eyes to train, 1 rides, 1 houses to supply, 1 new things |
+| Improvements | the tide goes out twice a day and comes back (stake). nine racks before the water is back (racks). what rattles in the crooked pearl: three sisters, three secrets, and a choice (rattle). forty with pepper for the cove (smoke). three sisters to supply (netmend). the raft (raft) |
+| Code | course, records, order, supply, ride, gift, season, knows, choose, chose |
+| Content | 3 activities, 1 rides, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; reach must be 83 (it is 82)) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the long house, so it is cut deep into the hill; reach must be 83 (it is 82)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6417,7 +6417,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | guess, marks, borrow, supply, order, ride, knows, season |
 | Content | 2 activities, 1 makers to order, 1 lenders, 1 rides, 1 houses to supply, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6433,9 +6433,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 1 people, 1 things, 1 activities |
 | Improvements | handcarts as ships, against the harbour master’s watch (berth). a parcel for the next harbour, and an answer (freight). the packet boat (packet). a cargo book (cargo). Captain Dough: bakery and a counter (baker, galley). berths one to seven are taken (quay) |
 | Code | course, records, marks, choose, ride, supply, order, trade, gift |
-| Content | 2 activities, 1 makers to order, 1 contests, 1 rides, 1 houses to supply, 1 new people, 1 new things, 2 lasting changes |
+| Content | 2 activities, 1 makers to order, 1 contests, 1 rides, 1 houses to supply, 2 new people, 1 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6449,18 +6449,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | what four hundred frogs mean (frogs). the right tuft (cut). who washes the bowl (bowl). four quarters of the mere, and spring when nobody cuts (plots). Mrs Sang: mats, bamboo work, supplies, a punt (sangwife, mats, shed, punt) |
-| Code | judge, guess, marks, choose, order, craft, supply, ride, season |
-| Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 rides, 1 houses to supply, 1 new people, 1 new things |
+| Improvements | what four hundred frogs mean (frogs). the right tuft, in the winter only, when the sickle on the stake has its cork off (sickle, cut). who washes the bowl (bowl). four quarters of the mere, and spring when nobody cuts (plots). Mrs Sang: mats, bamboo work, supplies, a punt (sangwife, mats, shed, punt) |
+| Code | judge, guess, marks, choose, order, craft, supply, ride, season, hidden |
+| Content | 2 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 rides, 1 houses to supply, 1 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | reeds can still be cut for the task in spring; only the words forbid it |
+| Remaining work | Unity, seeing it, the packed game |
 
 ### 358. The night of the moon
 
@@ -6503,18 +6503,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | A market on the meadow, a race of six vessels round the pumpkin (regatta), passengers and freight from then on. A carter who sails on land, and what she sells. once round the pumpkin, against four vessels (regatta). the roadstead full of visitors, the cove’s cart among them (roadstead) |
+| Improvements | A market on the meadow, a race of six vessels round the pumpkin (regatta), passengers and freight from then on. A carter who sails on land, and what she sells. once round the pumpkin, against four vessels (regatta). the roadstead full of visitors, the cove’s cart among them (roadstead). a counter for that one day, with goods that the town has at no other time (awning) |
 | Code | spots/more/southernWilds.ts, people, trade, contest, event, course |
 | Content | - |
 | Models | none missing |
-| Layout | cartSailor by the quay; a raft on wheels, a felt wagon and a cart with a black sail on the meadow |
+| Layout | cartSailor by the quay; a raft on wheels, a felt wagon and a cart with a black sail on the meadow; Spots for: awning, baker, roadstead, fleet, keelLaid; Marks for the new tasks: castOff, point, swell, pumpkin, poles, cow, berth, fast, load, cove |
 | Interactions | - |
 | Tests | living.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | a wider market for that one day: a counter needs a person, and the day’s own people belong to the days’ helper |
+| Remaining work | passengers of the day are only told of |
 
 ### 361. Southern Wilds rumours
 
@@ -6532,7 +6532,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Scorched ember wastes
 
@@ -6545,7 +6545,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, bench, order, course, records, gift, contest |
 | Content | 2 activities, 1 makers to order, 1 libraries, 4 books, 1 things to know, 1 contests, 2 new people |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under the sleeping hall, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under the sleeping hall, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6563,7 +6563,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, dwell, bench, topic, changed |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the furnace, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the furnace, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6581,7 +6581,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, topic, course, dwell, records |
 | Content | 3 activities, 1 libraries, 3 books, 1 things to know, 1 grounds to sit at, 3 new things |
 | Models | needs salamanderNest: a black salamander as long as a boat, red in its cracks, with nine eggs behind a step |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the cinder gate old, so it is cut deep into the hill; steep: the ground falls 15 m under the ember gate top, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the cinder gate old, so it is cut deep into the hill; steep: the ground falls 15 m under the ember gate top, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6599,7 +6599,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, season |
 | Content | 2 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6613,11 +6613,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | Telling what an ash was, nine bowls (ashPaintersHouse.ashes). Finding the grey that is missing, paid with ink. Ink pressed to order. A portrait for a mother who cannot climb, carried to her door. What the wet wall shows of his brother, after which the wall changes |
-| Code | judge, order, delivery, changed text |
-| Content | 3 activities, 1 makers to order, 1 eyes to train |
+| Improvements | The hill in one line: seven points with a steady hand, over the wet paper, and three tiers (ashPaintersHouse.ridge); at the last one’s own sheet hangs by the wall. Finding the grey that is missing, paid with ink. Ink pressed to order. A portrait for a mother who cannot climb, carried to her door. What the wet wall shows of his brother, after which the wall changes |
+| Code | order, delivery, changed text, course, records, changed |
+| Content | 4 activities, 1 makers to order, 1 lasting changes |
 | Models | needs wallBoys: a white wall with two small charcoal boys in the middle and a sea begun round them |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6635,7 +6635,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, dwell, topic, changed |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by realm |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6653,7 +6653,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, rooms, gift, bond |
 | Content | 2 grounds to sit at, 1 inns, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: one in 2.2 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 6 m under the hall, so it is cut deep into the hill; steep: one in 2.2 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6671,7 +6671,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, season, knows, changed |
 | Content | 2 activities, 1 kept animals, 1 new things, 3 lasting changes |
 | Models | needs craneChicks: three grey ash crane chicks in a nest of slag and twigs; cranesFlying: a long line of ash cranes going up |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6689,7 +6689,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, pool, knows |
 | Content | 2 activities, 1 baths, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6703,11 +6703,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 3 activities |
-| Improvements | The camp moves between three places every five days (ashenWanderersFire.camp), with people met at only one of them. Four opponents by the log, who practise stopping somebody (ashenWanderersFire.log). The fire as a bench for cooking; gifts for Gan. The eight names; reading tracks from the ridge. The drums of the Southern Wilds |
+| Improvements | The camp moves between three places every five days (ashenWanderersFire.camp), with people met at only one of them. Four opponents by the log, who practise stopping somebody (ashenWanderersFire.log). The fire as a bench for cooking; gifts for Gan. The eight names; down to the water past a sleeping salamander, standing still whenever Old Pan’s arm is up (ashenWanderersFire.signs, no longer a guess). The drums of the Southern Wilds |
 | Code | roams, spar, bench, gift, knows, stop |
 | Content | 2 activities, 1 ladders of opponents, 1 moving places, 2 new people, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6725,7 +6725,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, dwell, rooms |
 | Content | 1 activities, 1 grounds to sit at, 1 inns, 1 baths |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under a hot pool, so it is cut deep into the hill; steep: the ground falls 8 m under a hot pool, so it is cut deep into the hill; steep: one in 2.6 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under a hot pool, so it is cut deep into the hill; steep: the ground falls 8 m under a hot pool, so it is cut deep into the hill; steep: one in 2.6 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6739,11 +6739,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 3 things, 3 activities |
-| Improvements | Qu Jing teaches the tea craft after a first batch has been made well; the bushes give the leaf, the loft is a bench. Cloths over the bushes before the ash. Pouring a cup. Bi Yun puts things up to order; the village buys what the tea travels in. Ash carried to the roots, in what Qu Jing says and what the sheds want |
+| Improvements | Qu Jing teaches the tea craft after a first batch has been made well; the bushes give the leaf, the loft is a bench. Cloths over the bushes before the ash, so quietly that nothing is rustled. Pouring a cup. Bi Yun puts things up to order; the village buys what the tea travels in. Ash carried to the roots, in what Qu Jing says and what the sheds want |
 | Code | craft, raw, order, supply |
 | Content | 3 activities, 2 makers to order, 1 houses to supply, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6757,11 +6757,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 people, 2 things, 2 activities |
-| Improvements | Eight lights at sea, and which of them lies (falseLightShore.lights). The lamp is moved to where the channel is, in the right order; it stays there. Fetching people out of the surf |
-| Code | judge, changed |
-| Content | 2 activities, 1 eyes to train, 1 new things, 3 lasting changes |
+| Improvements | Working the shutter for a ship: nine, and three, by rhythm (falseLightShore.shutter); a skipper then comes in by it one day in three. The lamp is moved to where the channel is, in the right order; it stays there. Fetching people out of the surf |
+| Code | changed, course |
+| Content | 3 activities, 1 new people, 1 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 63 m is heaped up for it) |
+| Layout | flagged, reached by path (all water here: an islet of 63 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6779,7 +6779,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, supply, supplied |
 | Content | 1 eyes to train, 1 houses to supply, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6793,11 +6793,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | Who goes in first, eight patients (pillSick.bench). Medicine to order. Walking with a disciple to the window |
-| Code | judge, order, topic |
-| Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 new people |
+| Improvements | One bed, and three on the bench: whom to give it to, and in the morning one sees what came of it (pillSick.bed); the stoker among them is met again, changed by the answer. Medicine to order. Walking with a disciple to the window. The night round with a shaded lamp, bed to bed on the breath (pillSick.lamp) |
+| Code | order, topic, choose, nextDay, course |
+| Content | 3 activities, 1 makers to order, 1 things to know, 2 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6815,7 +6815,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, contest, rooms, gift |
 | Content | 2 activities, 1 contests, 1 inns, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6833,7 +6833,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | bench, borrow, lent, order, dwell, judge |
 | Content | 1 makers to order, 1 grounds to sit at, 1 eyes to train, 1 lenders, 1 new people |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 13 m under the pill furnace tower, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 13 m under the pill furnace tower, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6847,11 +6847,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 people, 2 things, 2 activities |
-| Improvements | A bed of one’s own after the water has been let down rightly, and a warm bed after the mats. Seven steps of water; mats before the ash |
-| Code | grow, hidden, changed |
+| Improvements | A bed of one’s own after the water has been let down rightly, and a warm bed after the mats. Seven steps of water; mats before the ash. Su Heban wants to hear of books read elsewhere, in Azure Cloud and at the Hall of Small Names, and reads them to the beds |
+| Code | grow, hidden, changed, studied |
 | Content | 2 activities, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 9 m under a house, so it is cut deep into the hill; steep: the ground falls 7 m under the pill terrace a, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 9 m under a house, so it is cut deep into the hill; steep: the ground falls 7 m under the pill terrace a, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6869,7 +6869,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6887,7 +6887,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | order, dwell, gift, bond |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6905,7 +6905,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, course, records, knows, sectRank |
 | Content | 1 activities, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 5 m under a cottage, so it is cut deep into the hill; steep: the ground falls 11 m under the pill flame vault, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
+| Layout | flagged, reached by path (steep: the ground falls 5 m under a cottage, so it is cut deep into the hill; steep: the ground falls 11 m under the pill flame vault, so it is cut deep into the hill; steep: one in 2.4 across the whole of it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6923,7 +6923,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | contest, order, bench, ride, rooms, supply, course, records |
 | Content | 3 activities, 1 makers to order, 1 contests, 1 rides, 1 inns, 1 houses to supply, 4 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6937,11 +6937,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Eight slags to read (townSlagfoot.reading). A hearth to use, ore smelted to order. What the old heap still holds, paid with ore. Iron from a bog, for those who know of it |
-| Code | judge, bench, order, knows |
-| Content | 1 activities, 1 makers to order, 1 eyes to train |
+| Improvements | A heat of one’s own: what the old heap tells, laid in order, and then tapped in time (townSlagfoot.heat). A hearth to use, ore smelted to order. What the old heap still holds, paid with ore. Iron from a bog, for those who know of it |
+| Code | bench, order, knows, solve |
+| Content | 2 activities, 1 makers to order |
 | Models | needs slagHeapWall: a small wall of blue slag round two leeks |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6955,11 +6955,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Three places in the cold water. Towel and hat to borrow. Cooling somebody down in the right order. Cold water carried to Cinderforge |
-| Code | pool, borrow, delivery, water |
-| Content | 2 activities, 1 lenders, 1 baths |
+| Improvements | Three places in the cold water. Towel and hat to borrow. Cooling somebody down in the right order. Cold water carried to Cinderforge. The second place on the rock, in three depths; the last for whoever has sat in the snow at the hermitage (townCoolingFord.rock) |
+| Code | pool, borrow, delivery, water, dwell |
+| Content | 2 activities, 1 grounds to sit at, 1 lenders, 1 baths |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6973,11 +6973,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | The green lamp to borrow, and eight things it shows on a wall (townEmberhook.wall). Milking for the valley; antidotes to order |
-| Code | borrow, lent, judge, order, topic |
-| Content | 1 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 lenders |
+| Improvements | The green lamp to borrow; a scorpion behind the pot that comes to trust one, and teaches what claws mean (townEmberhook.mother). Milking for the valley; antidotes to order |
+| Code | borrow, lent, order, topic, care, hidden |
+| Content | 1 activities, 1 makers to order, 1 things to know, 1 kept animals, 1 lenders, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -6991,11 +6991,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | The third pan backwards, as far as it holds (townSaltash.back). Which heap may go on the table. Whose tracks cross the pan at night, over two days; two lanterns stand there afterwards. What the salt sheds want |
-| Code | course, records, supply, changed |
-| Content | 3 activities, 1 houses to supply, 1 lasting changes |
+| Improvements | The third pan backwards, as far as it holds (townSaltash.back). Which heap may go on the table, bought and tasted at Little Yan’s shop (townSaltash.grade, no longer a guess). Whose tracks cross the pan at night, over two days; two lanterns stand there afterwards. What the salt sheds want. The buyer from the coast stays on after his night on the pan, and knows a good shutter hand when he has sailed by it |
+| Code | course, records, supply, changed, trade |
+| Content | 3 activities, 1 houses to supply, 1 new people, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7074,7 +7074,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## Leviathan coast
 
@@ -7087,7 +7087,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | grow, leave, changed |
 | Content | 3 activities, 3 new things, 1 lasting changes |
 | Models | needs slatGate: a gap in a stone wall hung with eleven black wooden slats on pins, four shut and seven loose; and the same with all shut (slatsWhole) |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7105,7 +7105,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, craft, bench, order, supply, supplied, changed |
 | Content | 2 activities, 1 makers to order, 1 eyes to train, 1 houses to supply, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7123,7 +7123,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, library, dwell, topic, knows, gift |
 | Content | 3 activities, 1 libraries, 2 books, 1 things to know, 1 grounds to sit at, 1 inns, 4 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7141,7 +7141,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, blessing |
 | Content | 1 activities, 1 grounds to sit at, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by flight |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7159,7 +7159,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, borrow, bench, gift, topic |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 lenders |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7177,7 +7177,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, gift, seen |
 | Content | 1 activities, 1 libraries, 3 books, 1 new people |
 | Models | needs turfRoof: a low roof of growing turf for the six houses |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7195,7 +7195,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, dwell, bond, knows |
 | Content | 1 activities, 1 kept animals, 1 grounds to sit at, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7213,7 +7213,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | dwell, knows, every third day |
 | Content | 1 activities, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7231,7 +7231,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, library, topic, knows |
 | Content | 3 activities, 1 libraries, 2 books, 1 things to know, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7249,7 +7249,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, spar, topic, dwell |
 | Content | 2 activities, 1 ladders of opponents, 1 things to know, 1 grounds to sit at, 1 eyes to train |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7263,11 +7263,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 2 activities |
-| Improvements | Nine signs of the sky: run, put up the flag, or let them fish (blueFireOnThePines.signs). Fetching somebody off the ridge in a storm, round by the hollow. Between the light and the thunder, three depths. Warning Gullwatch and sitting it out are there already |
-| Code | judge, dwell, topic, changed |
-| Content | 1 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 lasting changes |
+| Improvements | Old Shan has been wrong nineteen times and no longer dares: look at four signs for him, and decide about the flag; five boats answer in the morning, and he is another man afterwards (blueFireOnThePines.twentieth). Fetching somebody off the ridge in a storm, round by the hollow, paid with the branch that came down. Between the light and the thunder, three depths. Warning Gullwatch and sitting it out are there already |
+| Code | dwell, topic, changed, choose, next day, chose |
+| Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 lasting changes |
 | Models | needs blueFlames: small blue lights on the tips of the pines, in a storm |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7285,7 +7285,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, craft, knows, gift |
 | Content | 1 activities, 1 rides |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7301,9 +7301,9 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Existing | 2 people, 1 things, 2 activities |
 | Improvements | The coaster to six places; a pilot, a chandler, an innwife, a man who has been leaving for two years. Fishing from the pier and a stove as benches. Three rooms, a guest book. Meals and boat goods to order; what ships are short of (townTidewatch.quay). Bringing in a ship without a light |
 | Code | ride, bench, rooms, order, supply, trade, knows |
-| Content | 1 activities, 2 makers to order, 1 contests, 1 rides, 1 inns, 1 houses to supply, 5 new people |
+| Content | 1 activities, 2 makers to order, 1 contests, 1 rides, 1 inns, 1 houses to supply, 5 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7321,7 +7321,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, order, delivery, dwell |
 | Content | 2 activities, 1 makers to order, 1 grounds to sit at, 2 new things |
 | Models | needs streetBoard: a small board, “Grandmother Street” |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7335,11 +7335,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Letting salt water out below and sweet in above (townDewfield.gate), after which there is a pond of one’s own. Snails by lantern, paid with a dew lotus. Leaves carried to Cook Barnacle. Lotus food and medicine to order |
-| Code | grow, order, delivery, topic |
-| Content | 3 activities, 1 makers to order, 1 things to know, 1 new things |
+| Improvements | Letting salt water out below and sweet in above (townDewfield.gate), after which there is a pond of one’s own. Snails by lantern, paid with a dew lotus. Leaves carried to Cook Barnacle. Lotus food and medicine to order. Three ducks come on trial once the gate and the snails are done; there are eleven in summer (ducks) |
+| Code | grow, order, delivery, topic, season, after |
+| Content | 3 activities, 1 makers to order, 1 things to know, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7353,11 +7353,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Out to the bucket and back, against the clock (townSaltgrass.stakes). Nine finds: pot, hens, sick or sea (townSaltgrass.eat). Cooking on the step, and to order. Whoever can tell a tide reads the stakes. Widow Ning lives here once the apology is carried, and wants a rope |
-| Code | course, records, judge, bench, order, knows |
-| Content | 2 activities, 1 makers to order, 1 eyes to train, 1 new people |
+| Improvements | Out to the bucket and back, against the clock (townSaltgrass.stakes). A pinch of salt down a hole, and quick: razor shells, seven holes, best kept (townSaltgrass.razors). Cooking on the step, and to order. Whoever can tell a tide reads the stakes. Widow Ning lives here once the apology is carried, and wants a rope |
+| Code | course, records, bench, order, knows |
+| Content | 3 activities, 1 makers to order, 1 new people |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7375,7 +7375,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, raw, judge, supply, topic, knows |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7389,11 +7389,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 1 things, 1 activities |
-| Improvements | Nine things at sea: bell, lamp, boat or nothing (townGullwatch.ships). Rowing out in a storm, counted out and in. Whose the light in the south is, with a choice; a lamp answers it afterwards. A rock that is only a guess, for whoever can read a mended map |
-| Code | judge, changed, topic, knows |
-| Content | 2 activities, 1 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
+| Improvements | “When did you see him last?”: somebody has not come home, and he is found out of seven lines of the look-out’s book, by the gulls (townGullwatch.seen); it teaches why gulls are written down. Rowing out in a storm, counted out and in; nobody is paid for that. Whose the light in the south is, with a choice; a lamp answers it afterwards. A rock that is only a guess, for whoever can read a mended map |
+| Code | changed, topic, knows, solve |
+| Content | 3 activities, 1 things to know, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7443,18 +7443,18 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | The long table on the pier, by one’s fishing (table), and a merchant with something under a cloth. Four boxes of the night’s catch, one of them old, another one each time (fresh). A trader off a strange boat, with small fish. Telling the old box is in the day’s own drafts. The long table: a fishing contest with three decisions and five rivals on that morning (townTidewatch.table). A merchant with something under a cloth comes with the market |
-| Code | spots/more/leviathanCoast.ts, people, trade, things, tasks: guess, contest, event |
+| Improvements | The long table on the pier, by one’s fishing (table), and a merchant with something under a cloth. Four boxes of the night’s catch, one of them old, another one each time (fresh). A trader off a strange boat, with small fish. Telling the old box is in the day’s own drafts. The long table: a fishing contest with three decisions and five rivals on that morning (townTidewatch.table). A merchant with something under a cloth comes with the market. What lies on the long table is another catch in each season (nightCatch) |
+| Code | spots/more/leviathanCoast.ts, people, trade, things, tasks: guess, contest, event, season |
 | Content | - |
 | Models | needs longTable: a table forty steps long on the pier, laid with fish |
-| Layout | eastBoat and nightCatch by the pier; Spot for the merchant by the pier |
+| Layout | eastBoat and fourBoxes (was nightCatch) by the pier; Spot for the merchant by the pier; Spots for: pilot, chandler, innwife, waiting, elephant, nightCatch; Marks for the new tasks: cast, ship, bar1, bar2, berth |
 | Interactions | - |
 | Tests | living.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | What lies on the table does not change by the day |
+| Remaining work | The catch changes by season, not from one market to the next |
 
 ### 413. Leviathan Coast rumours
 
@@ -7472,7 +7472,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 2 of them wait for a topic of the land’s second layer, and are not told before that has shipped |
+| Remaining work | The topic behind 2 of them is taught in the land’s second layer; they are told once that has shipped |
 
 ## Mirage sands
 
@@ -7485,7 +7485,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | library, judge, topic, course, hidden, gift, bond, changed |
 | Content | 5 activities, 1 libraries, 6 books, 2 things to know, 1 eyes to train, 3 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by knowledge |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7503,7 +7503,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, sense, hidden, dwell, grow, gift, bond |
 | Content | 1 activities, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7521,7 +7521,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, bench, chose, knows |
 | Content | 3 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 8 m under the nine chain kiln, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 8 m under the nine chain kiln, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7539,7 +7539,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, care, supply, topic, gift, bond, knows, changed |
 | Content | 3 activities, 2 things to know, 1 kept animals, 1 rides, 1 houses to supply, 2 new things, 2 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7557,7 +7557,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, leave, order, dwell, topic, eye |
 | Content | 2 activities, 1 makers to order, 1 things to know, 1 grounds to sit at, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 12 m under the glass field, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 12 m under the glass field, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7575,7 +7575,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, topic, dwell, bench, gift, bond, knows, changed |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7593,7 +7593,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, contest, weather, knows |
 | Content | 2 activities, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7611,7 +7611,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | rooms, leave, gift, bond, contest, judge |
 | Content | 3 activities, 1 eyes to train, 1 contests, 1 inns, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (steep: the ground falls 10 m under the caravanserai, so it is cut deep into the hill) |
+| Layout | flagged, reached by path (steep: the ground falls 10 m under the caravanserai, so it is cut deep into the hill) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7629,7 +7629,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, bond, hidden, topic, knows, changed |
 | Content | 2 activities, 1 things to know, 1 kept animals, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (reach must be 23 (it is 21)) |
+| Layout | flagged, reached by knowledge (reach must be 23 (it is 21)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7647,7 +7647,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, records, topic, hidden, water, chose, knows, changed |
 | Content | 4 activities, 1 things to know, 1 rides, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7665,7 +7665,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | judge, order, topic, bond, knows, changed |
 | Content | 3 activities, 1 makers to order, 2 things to know, 1 eyes to train, 1 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7683,7 +7683,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | newPeople, borrow, rooms, trade, topic, chose |
 | Content | 4 activities, 2 things to know, 1 lenders, 1 inns, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7701,7 +7701,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, newPeople, knows, changed |
 | Content | 2 activities, 1 rides, 1 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7719,7 +7719,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, leave, supply, task order, knows, changed |
 | Content | 1 activities, 1 makers to order, 1 houses to supply, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7737,7 +7737,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | raw, judge, topic, task order, made |
 | Content | 2 activities, 1 things to know, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7755,7 +7755,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, course, records, season, lent, knows |
 | Content | 1 activities, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7773,7 +7773,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | chose, changed, grow, hidden |
 | Content | 2 activities, 2 new things, 3 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7834,7 +7834,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | There is no board on which pieces are moved. That would be a game of its own in the client, and the owner should say whether it is wanted |
+| Remaining work | There is no board on which pieces are moved. What it would take: a new kind of work (board) beside the sixteen there are; a definition for a position (nine files by ten ranks, whose turn, what counts as won); rules for the legal moves of the seven kinds of piece, check, and the two generals facing; an opponent that looks two or three moves ahead, with a strength for each of Peng, Madam Dong and the five of the day; a place in the save for a game left standing, with a migration; and in Unity a board one can point at, with pieces to pick up. The nine positions of the eye could be used on it as they are. The owner should say whether it is wanted |
 
 ### 434. Mirage Sands rumours
 
@@ -7852,7 +7852,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 1 of them waits for a topic of the land’s second layer, and is not told before that has shipped |
+| Remaining work | The topic behind 1 of them is taught in the land’s second layer; it is told once that has shipped |
 
 ## The thousand isles
 
@@ -7865,7 +7865,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, topic, ride, supply, gift, lent, knows |
 | Content | 2 activities, 1 things to know, 1 rides, 1 houses to supply |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7883,7 +7883,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, order, supply, trade, rooms, newPeople, owns, knows, changed |
 | Content | 5 activities, 1 makers to order, 1 inns, 1 houses to supply, 1 new people, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 94 m is heaped up for it) |
+| Layout | flagged, reached by boat (all water here: an islet of 94 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7901,7 +7901,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, course, borrow, ride, gift, bond, hidden |
 | Content | 3 activities, 1 things to know, 1 lenders, 1 rides, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7919,7 +7919,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | hidden, knows, library, keep |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7937,7 +7937,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | care, gift, bond, days, hidden |
 | Content | 2 activities, 1 kept animals, 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (reach must be 16 (it is 13)) |
+| Layout | flagged, reached by boat (reach must be 16 (it is 13)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7955,7 +7955,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, records, judge, topic, supply, hidden, did |
 | Content | 1 activities, 1 things to know, 1 eyes to train, 1 houses to supply, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7973,7 +7973,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | course, stop, trade, newPeople, bench |
 | Content | 2 activities, 1 moving places, 3 new people, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7987,11 +7987,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 3 activities |
-| Improvements | All nine posts against the clock, and the coach has something else to say at every step of it (ninePosts.line). The same in rain and wind, by how far one gets (ninePosts.blow). What the moon has to do with it (ninePosts.moon). Results on a slate; gifts for the coach |
-| Code | course, records, topic, weather, gift, lent, knows |
+| Improvements | All nine posts against the clock, and the coach has something else to say at every step of it (ninePosts.line). The same in rain and wind, by how far one gets (ninePosts.blow). What the moon has to do with it: a rag tied to the sixth post on three evenings, at the same bell, and whether the pupils are to be told (ninePosts.moon); the coach shouts something else afterwards. Results on a slate; gifts for the coach |
+| Code | course, records, topic, weather, gift, lent, knows, next day, choose, chose |
 | Content | 3 activities, 1 things to know, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8005,29 +8005,29 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 1 people, 2 things, 2 activities |
-| Improvements | A chick is put back into the right nest (tenThousandWings.fell), and can be visited afterwards (tenThousandWings.chick). How they find their own (tenThousandWings.whose). A screen from which one watches without disturbing them. A gentleman from the Board: three answers, and none of them is simply right (tenThousandWings.inspector) |
-| Code | care, topic, season, chose, lent |
-| Content | 3 activities, 1 things to know, 1 kept animals, 1 new things |
+| Improvements | A chick is put back into the right nest (tenThousandWings.fell), and can be visited afterwards (tenThousandWings.chick). How they find their own (tenThousandWings.whose). A screen from which one watches without disturbing them. A gentleman from the Board: three answers, and none of them is simply right (tenThousandWings.inspector). In spring there is an egg that is not one of theirs: three evenings under one’s coat, and what becomes of it (tenThousandWings.egg) |
+| Code | care, topic, season, chose, lent, next day |
+| Content | 4 activities, 1 things to know, 1 kept animals, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (all water here: an islet of 21 m is heaped up for it) |
+| Layout | flagged, reached by boat (all water here: an islet of 21 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | first words: waiting; new: waiting |
-| Remaining work | How so many birds are drawn is the client’s. The flying egg once a season that the plan names is not built |
+| Remaining work | How so many birds are drawn is the client’s. The egg is an event and not goods: it is not sold, and is no beast of one’s own |
 
 ### 444. The Lung
 
 | | |
 | --- | --- |
 | Existing | 0 people, 2 things, 2 activities |
-| Improvements | Where the air goes, and a second way to breathe if one stays too long (lung.draught). A place for a fifth line (lung.fifth). The hollow in the last chamber, in three depths (lung.breath). Whoever knows how a tide is told sees it at the mouth |
-| Code | topic, dwell, hidden, knows |
+| Improvements | Where the air goes: a candle followed to where it leans, against the breath of the cave (lung.draught), and a second way to breathe if one stays too long. A place for a fifth line (lung.fifth). The hollow in the last chamber, in three depths (lung.breath). Whoever knows how a tide is told sees it at the mouth |
+| Code | topic, dwell, hidden, knows, within |
 | Content | 2 activities, 1 things to know, 1 grounds to sit at, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8045,7 +8045,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | topic, hidden, dwell, knows, keep, changed |
 | Content | 3 activities, 1 things to know, 1 grounds to sit at, 3 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8059,11 +8059,11 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 people, 2 things, 4 activities |
-| Improvements | Nine knots against the clock (schoolOfNineSails.rail). A storm on dry land (schoolOfNineSails.dry). Three papers and a night at sea (schoolOfNineSails.bearings, .voyage), and the nine questions at the end (schoolOfNineSails.nine). A ladder of eight helms, up to Master Hongfan (schoolOfNineSails.tillers). Would you go out? a judged eye for the weather (schoolOfNineSails.go). The land’s one full library: six books on three floors (schoolOfNineSails.library). A board on which one’s own paper boat moves up |
-| Code | spar, judge, course, records, library, topic, bench, gift, days, knows |
+| Improvements | Nine knots against the clock (schoolOfNineSails.rail). A storm on dry land, worked with one’s own hands while a bucket runs dry (schoolOfNineSails.dry). Three papers and a night at sea (schoolOfNineSails.bearings, .voyage), and the nine questions at the end (schoolOfNineSails.nine). A ladder of eight helms, up to Master Hongfan (schoolOfNineSails.tillers). Would you go out? a judged eye for the weather (schoolOfNineSails.go). The land’s one full library: six books on three floors (schoolOfNineSails.library). A board on which one’s own paper boat moves up |
+| Code | spar, judge, course, records, library, topic, bench, gift, days, knows, within |
 | Content | 5 activities, 1 ladders of opponents, 1 libraries, 6 books, 1 things to know, 1 eyes to train, 1 contests, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by boat |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8081,7 +8081,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | used, hidden, newPeople, seat |
 | Content | 1 new things |
 | Models | none missing |
-| Layout | flagged, reached by [object Object] (a boat on open water 26 m deep: whoever is here stands in the boat, and one comes by boat) |
+| Layout | flagged, reached by boat (a boat on open water 26 m deep: whoever is here stands in the boat, and one comes by boat) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8099,7 +8099,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | newPeople, judge, order, supply, ride, topic, bench |
 | Content | 4 activities, 1 makers to order, 1 things to know, 1 eyes to train, 1 contests, 1 rides, 1 houses to supply, 3 new people, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8117,7 +8117,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | boat, task order, chose, changed, grow, supply |
 | Content | 2 activities, 1 houses to supply, 2 new things, 1 lasting changes |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8135,7 +8135,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, judge, trade, did |
 | Content | 2 activities, 1 eyes to train, 1 new things |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8153,7 +8153,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | ride, grow, dwell, gift, knows |
 | Content | 2 activities, 1 grounds to sit at, 1 rides |
 | Models | none missing |
-| Layout | clean, reached by [object Object] |
+| Layout | clean, reached by path |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -8185,36 +8185,36 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | Where the current is, and then a row to the line with the class (current). A captain who was a pupil here. A banner by the charts that stays. The race on the day: a crew, a current and a last stretch to decide on, against five boats that come back every year (schoolOfNineSails.race). What counts is how far one has got on the ladder of helms |
+| Improvements | Where the current is, and then a row to the line with the class (current). A captain who was a pupil here. A banner by the charts that stays. The race itself against five crews is the contest of the School of Nine Sails; the day speaks of small boats first and long boats after. The race on the day: a crew, the second form in the water, and a last stretch to decide on, against five boats that come back every year (schoolOfNineSails.race); the current belongs to the twelve oars of the day’s own task. What counts is how far one has got on the ladder of helms |
 | Code | people, things, tasks: guess, marks with a clock, leaves, contest, event, spar |
 | Content | - |
 | Models | none missing |
-| Layout | oldPupil and noseBanner by the charts, spareOar on the deck; Marks post, turn, line on the water; Turning marks round the isle |
+| Layout | oldPupil and noseBanner by the charts, spareOar on the deck; Marks post, turn, line on the water; Turning marks round the isle; Spots for: board; Marks for the new tasks: k1, k2, k3, k4, k5, k6, k7, k8, k9, stormSail, stormHatch, stormHelm, stormHeads, jetty, ring, reef, posts, home |
 | Interactions | - |
 | Tests | living.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Results against rivals want a contest in the place’s own row. It is decided in words and by skill; it is not steered by hand |
+| Remaining work | It is decided in words and by skill; it is not steered by hand |
 
 ### 454. The morning of the split shells
 
 | | |
 | --- | --- |
 | Existing | a day with its people |
-| Improvements | How one looks at a pearl (cloth). A buyer from Deepmoor, and the oddest thing the children found. On the morning: ten shells against the clock (townPearlhaven.split). Grading at the black cloth against five others (townPearlhaven.table). The splitter and her basket are with the days’ helper |
-| Code | people, tasks: solve, asks, contest, course, records, event, hidden |
+| Improvements | A pearl has rolled off along the quay: three places to look, and then the cat (cloth). Grading pearls is Grader Fu’s, and is not done twice. A buyer from Deepmoor who leaves the grading to Fu, and the oddest thing the children found. On the morning: ten shells against the clock (townPearlhaven.split). Grading at the black cloth against five others (townPearlhaven.table). The splitter and her basket are with the days’ helper |
+| Code | people, tasks: marks, asks, contest, course, records, event, hidden |
 | Content | - |
 | Models | none missing |
-| Layout | pearlBuyer by the quay; A spot for the long table |
+| Layout | pearlBuyer by the quay; Marks rolledPlank, rolledMat, rolledBucket, rolledRope, rolledCat on the quay; A spot for the long table |
 | Interactions | - |
 | Tests | living.test |
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Judging pearls as something to get better at is the place’s own row. Nothing found there can be sold, since no pearl is an item |
+| Remaining work | Nothing found there can be sold, since no pearl is an item |
 
 ### 455. Thousand Isles rumours
 
@@ -8232,7 +8232,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | 2 of them wait for a topic of the land’s second layer, and are not told before that has shipped |
+| Remaining work | The topic behind 2 of them is taught in the land’s second layer; they are told once that has shipped |
 
 ## Shared building types
 
@@ -8241,7 +8241,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 things |
-| Improvements | Counter (counter of rooms.py shop): buy herbs, buy pills, sell herbs, have a wound or a poison seen to for the town doctor’s fee, have medicine made up (five remedies). Each is a button of its own. In the wet lands also venom coatings to order, in the cold lands also medicine against the cold. Drawers (cabinet of furniture.py): put a name to a leaf (ten lots), ask where the herbs of this land grow, look up what each is good for, what grows when, and in the wet and the snow. Scales (scales on the shop counter): weigh out the day’s packets, weigh one by hand, bring what the shop is short of. Furnace (furnace of sectcraft.py): work at alchemy, read up on the fire, find what went wrong with a pill. The furnace is hers: she lends it once the town’s families have known you for six days, for nothing. New kind alchemist (words alchemist, pillShop, alchemyShop): pill counter, pill cabinet, a furnace lent to anybody, and what the furnace eats. New kind clinic (words clinic, doctor): doctor’s table, beds behind screens to take for a night, medicine cabinet. Beds from furniture.py, screens from furniture.py |
+| Improvements | Counter (counter of rooms.py shop): buy herbs, buy pills, sell herbs, have a wound or a poison seen to for the town doctor’s fee, have medicine made up (five remedies). Each is a button of its own. In the wet lands also venom coatings to order, in the cold lands also medicine against the cold. Drawers (cabinet of furniture.py): put a name to a leaf (ten lots), ask where the herbs of this land grow, look up what each is good for, what grows when, and in the wet and the snow. Scales (scales on the shop counter): weigh out the day’s packets, weigh one by hand, bring what the shop is short of. Furnace (furnace of sectcraft.py): work at alchemy, read up on the fire, find what went wrong with a pill. The furnace is hers: she lends it once the town’s families have known you for six days, for nothing. New kind alchemist (words alchemist, pillShop, alchemyShop): pill counter, pill cabinet, a furnace lent to anybody, and what the furnace eats. New kind clinic (words clinic, doctor): doctor’s table, beds behind screens to take for a night, medicine cabinet. Beds from furniture.py, screens from furniture.py. An alchemist and a doctor have a second cupboard, for whoever the town has known for three days: salve, eye drops, ginseng extract, two better pills (backMedicine) |
 | Code | order, judge, supply, rooms, bench |
 | Content | - |
 | Models | needs scales; pillCabinet; wristCushion |
@@ -8259,7 +8259,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 things |
-| Improvements | A cloth shop sews, a pot shop fires, a mixed shop makes lamps: each has its own list to order from, its own eye to train at the shelves and its own back room to supply. What the caravans brought and what other towns sell can be asked at the counter and the shelves. The goods and prices of the market follow the town already. New kinds, each with things of its own (drafts/tradeKinds.ts): talismanShop, formationShop, beastShop, bank (moneychanger), strongroom (warehouse), antiques (and pawnshop, which has a different question), tailor, jeweller, joinery (carpenter, furniture), potter, paperShop, guild (merchants), fishShop. Existing models: counters, shelves, cabinets, chests, tables, desks, bolts, jars, loom and rug from furniture.py; pottery, jade, talismans, fabric and fish from market.py; notice board, puppet bench from streetlife.py; sacks and steelyard from granary.py |
+| Improvements | A cloth shop sews, a pot shop fires, a mixed shop makes lamps: each has its own list to order from, its own eye to train at the shelves and its own back room to supply. What the caravans brought and what other towns sell can be asked at the counter and the shelves. The goods and prices of the market follow the town already. New kinds, each with things of its own (drafts/tradeKinds.ts): talismanShop, formationShop, beastShop, bank (moneychanger), strongroom (warehouse), antiques (and pawnshop, which has a different question), tailor, jeweller, joinery (carpenter, furniture), potter, paperShop, guild (merchants), fishShop. Existing models: counters, shelves, cabinets, chests, tables, desks, bolts, jars, loom and rug from furniture.py; pottery, jade, talismans, fabric and fish from market.py; notice board, puppet bench from streetlife.py; sacks and steelyard from granary.py. Every kind of trade has one thing more that opens when the town’s families have known you for three days, or for six. It is seen before that, shut, and says why: a second list to order from, the back drawer to judge, a shelf of road books, a shy animal to win over, a lesson, or a night in an empty house |
 | Code | order, judge, supply |
 | Content | - |
 | Models | needs counterGrille; strongCage; potterWheel; kilnDoor; jadeWheel; pulpVat; sandTray; beastPen; threadBox; planingBench |
@@ -8277,7 +8277,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 2 things |
-| Improvements | Twelve stalls by their wares (market.py, WARES): produce, fabric, steamers, fish, talismans, lanterns, weapons, tea, jade, herbs, spices, pottery. The counter opens at that table of the market, or takes an order (dishes, lanterns, pots, talismans). The goods can be looked at: a leaf, a tin of tea, a fish, cloth, jade, brushwork, ore or an old pot to judge, or what is in season and at which feast. Where it all comes from, who else is on the road and how the roads are can be asked. Travelling sellers are the merchant the game has; prices follow the town already |
+| Improvements | Twelve stalls by their wares (market.py, WARES): produce, fabric, steamers, fish, talismans, lanterns, weapons, tea, jade, herbs, spices, pottery. The counter opens at that table of the market, or takes an order (dishes, lanterns, pots, talismans). The goods can be looked at: a leaf, a tin of tea, a fish, cloth, jade, brushwork, ore or an old pot to judge, or what is in season and at which feast. Where it all comes from, who else is on the road and how the roads are can be asked. Travelling sellers are the merchant the game has; prices follow the town already. Under the table of a general, lantern or pottery stall: lamps for the way home (known three days) |
 | Code | order, judge |
 | Content | - |
 | Models | none missing |
@@ -8295,7 +8295,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 5 things |
-| Improvements | What is for sale: the weapons on the wall, the tools, an order for the smith (ten pieces, copper and iron ingots among them: that is the smelting), selling old gear. Anvil: forging, the bellows to work once a day, ore to tell apart, bins to fill, where which ore lies and how forging is done. Bench: enchanting, a weapon made to order, one’s own ring. Vats: ink, cinnabar and ash to order, cloth to tell apart. Glue pot: arrows, flags and joints to order. A dyer and a lantern maker have orders of their own at the counter and no weapons. New kinds: refinery (artifacts), armourer, weaponShop, shipyard. Existing models: forge, vat and rack from furniture.py and rooms.py, crucible, bench, mould and tools from sectcraft.py, weapons from market.py, ship_slip from coast.py |
+| Improvements | What is for sale: the weapons on the wall, the tools, an order for the smith (ten pieces, copper and iron ingots among them: that is the smelting), selling old gear. Anvil: forging, the bellows to work once a day, ore to tell apart, bins to fill, where which ore lies and how forging is done. Bench: enchanting, a weapon made to order, one’s own ring. Vats: ink, cinnabar and ash to order, cloth to tell apart. Glue pot: arrows, flags and joints to order. A dyer and a lantern maker have orders of their own at the counter and no weapons. New kinds: refinery (artifacts), armourer, weaponShop, shipyard. Existing models: forge, vat and rack from furniture.py and rooms.py, crucible, bench, mould and tools from sectcraft.py, weapons from market.py, ship_slip from coast.py. A lesson beside the smith in three depths (smithLesson; known three days, then by realm; also at the armourer’s). What does not hang on the wall: a better staff, whip and fan, a knife and a leash (backIron; known six days) |
 | Code | order, judge, supply, bench |
 | Content | - |
 | Models | needs bellows; armourStand; measuringBlock; whetstone; hullOnSlip |
@@ -8306,14 +8306,14 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Unity (RoomThings.cs) sends "shop" for every trade: it must send the trade’s own word (rooms/run.ts, CALLED), or every house of the kind stays the plain one. Repair: nothing in the game wears out, so there is nothing to repair. Lessons from a smith are the book at the anvil and the day’s practice of the eyes, not a teacher |
+| Remaining work | Unity (RoomThings.cs) sends "shop" for every trade: it must send the trade’s own word (rooms/run.ts, CALLED), or every house of the kind stays the plain one. Repair: nothing in the game wears out, so there is nothing to repair |
 
 ### 460. Inn
 
 | | |
 | --- | --- |
 | Existing | 5 things |
-| Improvements | Rooms to take until tomorrow, in four sorts by the land: plain, round the stove in the cold lands, over the water, round the yard in the sand. Three rooms each, for 1, 3 or 8 times the price of a bed; in the quiet ones one can sit and cultivate, in all of them sleep till morning. A guest book of six to eight entries for each sort, which is read at the counter, the bed and the book itself. Stove: cook, the cookery book, a dish made to order, what the kitchen is short of. Table: sit, listen to the next table, ask the carters about the road. The bed for one night is as it was. New kinds: eatery (restaurant, spiritKitchen) with the noodle day every tenth day, brewery. Existing models: inn_room, beds, stove from lodging.py and furniture.py; restaurant and its counter from eatery.py; the vat from furniture.py |
+| Improvements | Rooms to take until tomorrow, in four sorts by the land: plain, round the stove in the cold lands, over the water, round the yard in the sand. Three rooms each, for 1, 3 or 8 times the price of a bed; in the quiet ones one can sit and cultivate, in all of them sleep till morning. A guest book of six to eight entries for each sort, which is read at the counter, the bed and the book itself. Stove: cook, the cookery book, a dish made to order, what the kitchen is short of. Table: sit, listen to the next table, ask the carters about the road. The bed for one night is as it was. New kinds: eatery (restaurant, spiritKitchen) with the noodle day every tenth day, brewery. Existing models: inn_room, beds, stove from lodging.py and furniture.py; restaurant and its counter from eatery.py; the vat from furniture.py. What the cook eats, for whoever is no stranger any more (backKitchen) |
 | Code | rooms, order, supply, contest |
 | Content | - |
 | Models | needs guestBook; vatRow; slate |
@@ -8331,7 +8331,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 things |
-| Improvements | Table: tea with its good (as it was), only sitting, and telling what is in the cup (eight lots). Counter: what there is, one’s own leaves brewed to order, the old maps, what the regulars argue about, which is the Daos. Stage: the talk of the day, the lantern riddles between the acts, what is played at which feast |
+| Improvements | Table: tea with its good (as it was), only sitting, and telling what is in the cup (eight lots). Counter: what there is, one’s own leaves brewed to order, the old maps, what the regulars argue about, which is the Daos. Stage: the talk of the day, the lantern riddles between the acts, what is played at which feast. Going behind the counter and brewing for oneself, once the regulars know you (three days) |
 | Code | judge, order |
 | Content | - |
 | Models | needs stage |
@@ -8342,14 +8342,14 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Brewing by oneself is the cooking bench: there is none in the teahouse. Cultivators passing through are people of the towns, not of this |
+| Remaining work | Cultivators passing through are people of the towns, not of this |
 
 ### 462. Auction house
 
 | | |
 | --- | --- |
 | Existing | 4 things |
-| Improvements | Catalogue: the lots, putting something into the sale, and a guess at the year of a lot. Rostrum: the sale, what has been sold, what the hall knows of one’s name, what stones are worth. Gallery: sit, and ask who won. All of it is the one auction the game has. Viewing room: say whether a lot is true, mended or a copy (nine lots), and jade by the light. New kind appraiser: the table by the north window, the book of prices, the shelf of true things. Existing models: rostrum, pedestal, private_box and upper_gallery from cityrooms.py |
+| Improvements | Catalogue: the lots, putting something into the sale, and a guess at the year of a lot. Rostrum: the sale, what has been sold, what the hall knows of one’s name, what stones are worth. Gallery: sit, and ask who won. All of it is the one auction the game has. Viewing room: say whether a lot is true, mended or a copy (nine lots), and jade by the light. New kind appraiser: the table by the north window, the book of prices, the shelf of true things. Existing models: rostrum, pedestal, private_box and upper_gallery from cityrooms.py. What was taken out of the sale: nine things to judge (backDrawer; known six days) |
 | Code | judge |
 | Content | - |
 | Models | needs northTable |
@@ -8367,7 +8367,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 4 things |
-| Improvements | Board: what the town wants done, and what the guard is short of. Map: what threatens the town, the roads, the sixteen terrors, the places without a road. Records: towns, sects, and the permits to go through with the clerk (seven). Weapon rack: nothing can be taken from it. One counts it with the guard once a day, or asks how such things are made. New kinds: bounty (wall, counter, old cases), courier (letters to read, runners), ferryOffice (whether to put out), property (deeds, one’s own home, the little town). Existing models: notice_board from streetlife.py, seat_of_office, registry and archive from cityrooms.py, rack and desk from furniture.py |
+| Improvements | Board: what the town wants done, and what the guard is short of. Map: what threatens the town, the roads, the sixteen terrors, the places without a road. Records: towns, sects, and the permits to go through with the clerk (seven). Weapon rack: nothing can be taken from it. One counts it with the guard once a day, or asks how such things are made. New kinds: bounty (wall, counter, old cases), courier (letters to read, runners), ferryOffice (whether to put out), property (deeds, one’s own home, the little town). Existing models: notice_board from streetlife.py, seat_of_office, registry and archive from cityrooms.py, rack and desk from furniture.py. The guard lends a lantern and a horn for four days each (officeRack), and takes you round at night in three depths that use them (nightRound; known three days) |
 | Code | judge, supply |
 | Content | - |
 | Models | needs pigeonholes; ticketWindow; townModel; mooringRopes |
@@ -8378,14 +8378,14 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Permits open nothing: no gate of the game asks for one. Equipment is not lent out by the guard. Unity (RoomThings.cs) sends "shop" for every trade: it must send the trade’s own word (rooms/run.ts, CALLED), or every house of the kind stays the plain one |
+| Remaining work | Permits open nothing: no gate of the game asks for one. No weapon is lent, only the lantern and the horn. Unity (RoomThings.cs) sends "shop" for every trade: it must send the trade’s own word (rooms/run.ts, CALLED), or every house of the kind stays the plain one |
 
 ### 464. Cultivators’ halls
 
 | | |
 | --- | --- |
 | Existing | 4 things |
-| Improvements | Desk: the unions, the Tally Exchange, what each craft is good for. Table: the examination, and a practice paper of ten questions. Benches: formations, talismans, glyphs, puppets. Every fourteenth day everybody makes the same thing, one nail: a contest that goes by the skill of forging. Shelf: the books of the crafts, and the Daos. Existing models: desk, books and bench from furniture.py and sectcraft.py |
+| Improvements | Desk: the unions, the Tally Exchange, what each craft is good for. Table: the examination, and a practice paper of ten questions. Benches: formations, talismans, glyphs, puppets. Every fourteenth day everybody makes the same thing, one nail: a contest that goes by the skill of forging. Shelf: the books of the crafts, and the Daos. Existing models: desk, books and bench from furniture.py and sectcraft.py. The hour with the old examiner in three depths, by realm (hallLesson; known three days) |
 | Code | judge, contest, bench |
 | Content | - |
 | Models | needs nailBoard |
@@ -8396,7 +8396,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | Teachers for single crafts are people and are not here. Commissions of a union are its rolls and the town’s board, as before |
+| Remaining work | One teacher for every craft; a teacher for each single craft is a person of a town and is not here. Commissions of a union are its rolls and the town’s board, as before |
 
 ### 465. Halls called arenas
 
@@ -8439,7 +8439,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | | |
 | --- | --- |
 | Existing | 3 things |
-| Improvements | Twenty books of three to five pages on three floors, of all thirteen kinds, beside the game’s own shelves; twenty-seven in all houses together. The middle floor asks for Qi Refining, the one under the roof for Core Formation; the rope says so, and lets them up when it is so. Two damaged books that can be mended, one chained. Books that teach something of use elsewhere, a few with insight or a craft. Reading, a mark at the page, studying, copying, borrowing, looking by kind and asking the keeper are the library’s own pages. A scripture tower has the sect’s own shelf as well, with two ranks. New kinds: Dao pavilion (a question in four depths, cards), examination hall (written paper, stone, a day of examination) |
+| Improvements | Twenty-two books of three to five pages on three floors, of all thirteen kinds, beside the game’s own shelves; more in the other houses. The middle floor asks for Qi Refining, the one under the roof for Core Formation; the rope says so, and lets them up when it is so. Two damaged books that can be mended, one chained. Books that teach something of use elsewhere, a few with insight or a craft. Reading, a mark at the page, studying, copying, borrowing, looking by kind and asking the keeper are the library’s own pages. A scripture tower has the sect’s own shelf as well, with two ranks. New kinds: Dao pavilion (a question in four depths, cards), examination hall (written paper, stone, a day of examination). A book that teaches a technique of the first realm: the gate keeper’s staff (gateStaff, middle floor). A book that teaches how an antidote is made (untilHerbalist, ground floor) |
 | Code | library, dwell, judge, contest, slip |
 | Content | - |
 | Models | needs a post with a hung card for the pavilion (noticeBoard stands in); a jar of question slips (waterVat stands in); a tall dark stone, smooth at hand height (rankStone stands in) |
@@ -8450,7 +8450,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Visual check | not seen |
 | Packed build | not packed |
 | Approval | waiting |
-| Remaining work | No book teaches a technique. Five books teach something that places of the lands define: those places have to ship with the library, or their definitions with it |
+| Remaining work | Five books teach something that places of the lands define: those places have to ship with the library, or their definitions with it |
 
 ### 468. Sect halls
 
