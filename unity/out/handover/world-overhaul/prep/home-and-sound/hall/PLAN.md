@@ -10,7 +10,7 @@ The hall is a room cut into the mountain: a wooden floor, red posts, pale walls,
 
 The room starts with the furniture you have on the website. Walk up to a piece to move it, turn it or put it away, or set down one from your Storage Ring. What you change shows on the website too, and the other way round. All 41 kinds of furniture already have a model, so nothing has to be made or bought.
 
-First comes the hall alone. The other 12 rooms, your trophies and your beasts at home would come later. In a mask, the page says you cannot come home, yet the button still works, as on the website.
+First comes the hall alone. The other 12 rooms, your trophies and your beasts at home would come later. In a mask, the page says you cannot come home, and the button then says that you may only look in and arrange it.
 
 A first drawing is `hall-drafted.png`, in plain colours and without furniture. You see the real hall in Blender before it goes in. It makes the game about 60 MB bigger, on 4.4 GB.
 
@@ -99,16 +99,16 @@ The new picture size reaches a picture when it is imported. The cushion and the 
 
 ## The patches
 
-All three fit today's main (`54545d1c`), alone and together. Order: 1, 1b, 2.
+`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`.
 
 | Patch | What |
 | --- | --- |
 | `home-1-engine` | unchanged, cleared before |
-| `home-1b-button` | **new.** "Go home" first on the page "Your home", and a test. Without `home-2-unity` the button only shows the page again, so the two go in together |
-| `home-2-unity` | **cut again, to be read again** |
+| `home-1b-button` | **new.** "Go home" first on the page "Your home", and two tests. In a mask the button says "You may look in and arrange it". Without `home-2-unity` the button only shows the page again, so the two go in together |
+| `home-2-unity` | **cut again twice, the second time after cleanup-1-4's reading** |
 
 What changed in `home-2-unity`:
-- The button on the cultivation card is gone. `Folk.cs` takes the press on the home's page and sends them home.
+- The button on the cultivation card is gone. `Folk.cs` takes the press on the home's page and sends them home, and like every other button it waits out the page's first moment, so a quick second press takes nobody home unread.
 - "You are at home" when pressed at home. Refused while working or while somebody waits for an answer, as well as in the air, on a mount, on a boat, in a fight or in a cave.
 - `AbodeHall.cs` no longer builds plain boxes. It takes the kit's hall, and makes nothing and says why in `unity/out/abode-hall.txt` if the hall is missing or its door is in the wrong place.
 - Small furniture and the cauldron have a limit on their picture size (`ModelTextures.cs`).
@@ -118,7 +118,7 @@ What changed in `home-2-unity`:
 
 1. Copy `hall/abode.py` to `art/blender/steamkit/`, apply `build-set.patch`. Not while Unity is building.
 2. Blender, on lands-13-16's turn: `build.py -- --set abode`. The kit's notes say about half a minute a set. Pictures of it for the owner, who looks before anything goes on.
-3. Apply 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
+3. Apply `doors-mend-A` if it is not in yet, then 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
 4. *Make the rooms again*, *Check the caverns*, *Make the cave abode*. No land is built.
 5. Pack, then the checks below, on a test account and never the owner's save.
 
@@ -128,10 +128,10 @@ What changed in `home-2-unity`:
 1. `hall_check.py` passes on paper: room free, way free, nowhere to look out of the rock. Passed today, and it fails on four halls spoiled on purpose.
 2. *Check the caverns*: `cavernAbode` ok, both places walked to.
 3. `abode-hall.txt`: 41 kinds, 0 with no model.
-4. Engine tests: `src/steam/abode.test.ts`, `doorHome.test.ts`, `doors.test.ts`. 35 passed today, in a copy with patches 1 and 1b on.
+4. Engine tests: `src/steam/abode.test.ts`, `doorHome.test.ts`, `doors.test.ts`. 37 passed today, in a copy with all the patches on.
 
 **In the game**
-5. "Go home" stands only on "Your home", reached by "What is yours". Before the home is unlocked it is not there.
+5. Press "Your home" twice, quickly: the page stays, and nobody is taken home. "Go home" stands only on "Your home", reached by "What is yours". Before the home is unlocked it is not there.
 6. Go home from a town, a slope and a pier. Come out by the door and by the menu, each time where you left.
 7. Press it in the air, mounted, on a boat, in a fight, in a cave, at work, and at home: refused, with the reason. Press it, then mount, fly or begin a fight at once: you stay, and are told why.
 8. Move, turn and set down a lantern. Quit, open the save with `npm run crossplay`: it stands there. Set down and put away a piece from the ring: the count is right.

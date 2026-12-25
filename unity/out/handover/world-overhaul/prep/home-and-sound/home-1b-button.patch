@@ -1,8 +1,8 @@
 diff --git a/src/steam/doorHome.test.ts b/src/steam/doorHome.test.ts
-index c5e4ea9..8f7a3c3 100644
+index c5e4ea9..fcdbccf 100644
 --- a/src/steam/doorHome.test.ts
 +++ b/src/steam/doorHome.test.ts
-@@ -147,6 +147,21 @@ describe('the home of a cultivator in the Steam world', () => {
+@@ -147,6 +147,29 @@ describe('the home of a cultivator in the Steam world', () => {
      expect(state().bank).toEqual(before.bank);
    });
  
@@ -12,7 +12,7 @@ index c5e4ea9..8f7a3c3 100644
 +    });
 +    expect(home().buttons).toEqual([]);
 +    open();
-+    expect(home().buttons[0]).toMatchObject({ id: 'go', label: 'Go home', can: true });
++    expect(home().buttons[0]).toMatchObject({ id: 'go', label: 'Go home', under: 'Stand in your hall, and arrange it', can: true });
 +    const before = state();
 +    // The client takes them there itself: to the engine the press is nothing, and the page comes back.
 +    expect(answer('go')).toMatchObject({ toast: '', page: { title: 'Your home' } });
@@ -21,11 +21,19 @@ index c5e4ea9..8f7a3c3 100644
 +    expect(listed.buttons[0].id).toBe('home>go');
 +  });
 +
++  it('in a mask the hall can be looked at, as on the website, and the button promises no more', () => {
++    open((s) => {
++      s.renown = { ...s.renown!, mask: { name: 'Nobody', on: true, lands: {}, exposed: false, relations: null } };
++    });
++    expect(home().notes.join(' ')).toContain('In a mask you cannot come home');
++    expect(home().buttons[0]).toMatchObject({ id: 'go', under: 'You may look in and arrange it', can: true });
++  });
++
    it('says what each room asks and what they hold of it, and builds nothing that cannot be paid for', () => {
      open((s) => {
        s.spiritStones = 499;
 diff --git a/src/steam/doorHome.ts b/src/steam/doorHome.ts
-index 546ef51..2fa5bcc 100644
+index 546ef51..0838977 100644
 --- a/src/steam/doorHome.ts
 +++ b/src/steam/doorHome.ts
 @@ -73,6 +73,8 @@ export function homeHome(g: Game): Page {
@@ -33,7 +41,7 @@ index 546ef51..2fa5bcc 100644
      ],
      buttons: [
 +      // The client's own (Folk.cs): it takes them there. Pressed where that is not known, the page comes back.
-+      button('go', 'Go home', 'Stand in your hall, and arrange it'),
++      button('go', 'Go home', masked(s) ? 'You may look in and arrange it' : 'Stand in your hall, and arrange it'),
        ...(raid && raid.leavesAt !== null ? [button('defence', 'Raiders are in your home', `Go home and face ${raiderKind(raid).leader}`)] : []),
        ...(next ? [button(`room:${next.id}`, `Next to build up: ${named(next.id)}`, next.ok ? 'You have all it takes' : (next.reason ?? ''))] : []),
        // Without one no egg hatches: it is told of here until it stands.

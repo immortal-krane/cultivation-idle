@@ -443,15 +443,16 @@ index 0e1a220..8a73eaf 100644
              yield return new KeyValuePair<string, InputAction>("Map", Map);
              yield return new KeyValuePair<string, InputAction>("Settings", Settings);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
-index 4ddeba0..bdaee3c 100644
+index 68d1ea0..9fcd6b7 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DoorTour.cs
-@@ -161,7 +161,7 @@ namespace AscendantDao.Game
+@@ -185,7 +185,8 @@ namespace AscendantDao.Game
                  things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { said.Add("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
                  yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { said.Add("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
                  yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
--                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave"); if (on != null) { on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
-+                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go"); // going home is AbodeHome's own check if (on != null) { on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
+-                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
++                // Not "Go home": the home has its own checks.
++                var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go"); if (on != null) { yield return Read(); on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
                  k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
              }
              yield return new WaitForSeconds(3f); Done(file, null);
@@ -485,11 +486,11 @@ index 630e2d1..bd0bfc5 100644
                  words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                  places = !(api.GetProperty("place") is Undefined);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
-index 11fa15b..1e0418b 100644
+index 87803ec..c323312 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
-@@ -406,8 +406,12 @@ namespace AscendantDao.Game
-             if (!back) { var leave = hud.Button(sheet, t.kind == "cast" || t.kind == "traveller" ? "Walk on" : "Close", () => { page = null; hud.Close(); }); leave.name = "leave"; }
+@@ -424,9 +424,14 @@ namespace AscendantDao.Game
+             if (same != null) same.Select();
          }
  
 +        /// <summary>"Go home", on the page of the cultivator's home (doorHome.ts), come to by itself or through the list of what is theirs. The one press here that is a way to go and not a word to say (AbodeHome.cs).</summary>
@@ -497,10 +498,13 @@ index 11fa15b..1e0418b 100644
 +
          void Answer(Thing t, string button)
          {
-+            if (Homeward(t, button)) { if (busy) return; page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
-             if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
-             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); });
+-            if (!Listens) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
++            if (!Listens) return; // the way home too: it is the first button of its page
++            if (Homeward(t, button)) { page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
++            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
+             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t, page == null || page != on); });
          }
+     }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 index f4ad5fb..6d1ec3a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs

@@ -21,8 +21,8 @@ Written 2026-12-24 by `cleanup-1-4`, on paper; "In short", C3 with what follows,
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
 | `home-and-sound/home-1-engine` | **not asked by name** | cleared | pack only | C3. Fits today's files and the doors branch |
-| `home-and-sound/home-1b-button` | **not asked by name** | **cleared** 24 December, by reading | goes in with `home-2-unity` | C3. New, 24 December: "Go home" on the page "Your home" |
-| `home-and-sound/home-2-unity` | **not asked by name** | cut again 24 December, read: **not cleared**, two small mends (`REVIEW-HOME-AND-SOUND.md`, at the end) | the mends, the hall in Blender, then a pack | C3. **After `faults/doors-mend-A`,** which changes the same lines: cut again on it. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
+| `home-and-sound/home-1b-button` | **not asked by name** | cleared 24 December; since then one line under the button in a mask, and its test, **to be read** | goes in with `home-2-unity` | C3. New, 24 December: "Go home" on the page "Your home" |
+| `home-and-sound/home-2-unity` | **not asked by name** | both mends made and cut again on `faults/doors-mend-A`, 24 December; **to be read again, only what changed** | the hall in Blender, then a pack | C3. **After `faults/doors-mend-A`,** which changes the same lines: cut again on it. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
 | `faults/exact-paths` | no question | **not cleared** | a word of its own, then a land | Leave out. As it is, it would move paths in four other lands |
 
 ## What is still to be written
@@ -184,7 +184,7 @@ Written anew 24 December, 22:45. **Both halves wait for the owner's yes** (quest
 | | Step | Time |
 | --- | --- | --- |
 | 1 | C2's checks have passed and it is pushed. **Not before:** otherwise nobody can tell whose fault a fault is | |
-| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` is cut again on top of the doors, with "Go home" on the home's own page (and `home-1b-button` with it); read, two small mends to make | on paper, tonight |
+| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` is cut again on top of the doors, with "Go home" on the home's own page (and `home-1b-button` with it); the two mends made, to be read once more | on paper, tonight |
 | 3 | The hall in Blender, and looked at. Its script is written and tried on paper, not in Blender (`home-and-sound/hall/PLAN.md`) | **not known**; no hall like it was timed |
 | 4 | **Before fights 6 goes in, measure the fights as they are**, by hand and by the balance report. Without a "before" it cannot be judged | 20 min *est.* |
 | 5 | Drafts in, one at a time, 0 errors after each; the movement tried in a copy without a pack | 40 min *est.* |
