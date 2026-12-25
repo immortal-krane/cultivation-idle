@@ -44,9 +44,38 @@ Shader "AscendantDao/FarLand"
             #pragma multi_compile_fog
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
+            #include "Breeze.hlsl"
             float N(float3 p) { return RockNoise(p); }
             float4 _AirFar; // the sky higher up, at this hour (DayLight.cs)
             static const float3 Painted = float3(0.0452, 0.1878, 0.3015); // FarWater (FoothillsFar.cs), as the mesh holds it
+            float _WaterHour; // how far the water has gone over to its evening colours (DayLight.cs)
+
+            // The water of Water.shader as it is some hundreds of metres off, where only its long swell still shows: the same colours,
+            // the same sky and the same sun in it, so that no edge shows where the one takes over from the other. Change them together.
+            float SeaSwell(float2 p, float t)
+            {
+                float2 bend = float2(BreezeNoise(p / 47), BreezeNoise(p / 47 + 19.7)) * 14;
+                float a = sin((dot(p + bend, float2(0.94, 0.34)) / 11 + t * 0.55)), b = sin((dot(p - bend, float2(-0.42, 0.91)) / 17 - t * 0.4));
+                return pow(a * 0.5 + 0.5, 2) * 0.62 + pow(b * 0.5 + 0.5, 2) * 0.38;
+            }
+            float3 AtHour(float3 day) { return SRGBToLinear(day * lerp(float3(1, 1, 1), float3(0.28, 0.3, 0.42), _WaterHour)); } // FoothillsLight.cs WaterSwatches
+            float3 Water(float3 p, float depth, float sea, Light sun, out float covers)
+            {
+                float3 view = normalize(_WorldSpaceCameraPos - p); float far = TransformWorldToHClip(p).w, swell = 0.4; float2 slope = 0;
+                if (sea > 0)
+                {
+                    float s = SeaSwell(p.xz, _Time.y); swell = lerp(0.4, s, sea);
+                    slope = float2(SeaSwell(p.xz + float2(0.8, 0), _Time.y) - s, SeaSwell(p.xz + float2(0, 0.8), _Time.y) - s) / 0.8 * 1.5 * saturate(1 - far / 1600) * sea;
+                }
+                float3 n = normalize(float3(-slope.x, 1, -slope.y)), shallow = AtHour(float3(0.43, 0.69, 0.70)), deep = AtHour(float3(0.13, 0.35, 0.44));
+                float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), p); lent.rgb *= LandLight(shallow) / 0.376;
+                float3 water = lerp(lerp(shallow, lent.rgb, lent.a), lerp(deep, lent.rgb * 0.35, lent.a), saturate(depth / 2.5)) * (0.55 + 0.45 * saturate(sun.direction.y)) * (1 + (swell - 0.4) * 0.22);
+                float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 4.5); float3 back = reflect(-view, normalize(float3(n.x * 0.6, n.y, n.z * 0.6)));
+                float3 sky = lerp(unity_FogColor.rgb, _AirFar.a > 0 ? _AirFar.rgb : float3(0.448, 0.604, 0.747), saturate(abs(back.y) * 1.7));
+                float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 220) * 1.6;
+                covers = saturate(max(saturate(0.3 + depth / 1.5), fresnel * 0.92) * 0.95 + 0.05) * smoothstep(0, 0.035, depth);
+                return lerp(water, sky, fresnel * 0.9) + glint * sun.color;
+            }
             half4 Frag(V i) : SV_Target
             {
                 float3 p = i.ws, n = normalize(i.n);
@@ -72,26 +101,18 @@ Shader "AscendantDao/FarLand"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = away < 110 ? sun.shadowAttenuation : 1;
                 float3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * shade + SampleSH(n));
-                // Rivers and lakes are painted on the ground here. They are lit as the real water is far off (Water.shader), or a lake
-                // changed its colour along a straight line where the tiles close by end.
-                float lake = smoothstep(0.07, 0.03, distance(i.c.rgb, Painted)) * (1 - smoothstep(0.2, 0.5, slope));
-                if (lake > 0)
+                // Rivers and lakes are painted on the ground here, and the sea, the great lakes and the marshes lie over ground that is under
+                // the waterline: the water itself is only drawn near by. Both are given its look as it is far off, at its face, not at its bed.
+                float lake = smoothstep(0.07, 0.03, distance(i.c.rgb, Painted)) * (1 - smoothstep(0.2, 0.5, slope)), haze = i.land.z;
+                if (lake > 0 || p.y < 0)
                 {
-                    float4 w = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), p); w.rgb *= LandLight(float3(0.1551, 0.4339, 0.4479)) / 0.376;
-                    float hour = lerp(0.3, 1, saturate(LandLight(sun.color) * 1.2)), up = saturate((_WorldSpaceCameraPos.y - p.y) / max(away, 1));
-                    float3 deep = lerp(float3(0.0152, 0.1006, 0.1626), w.rgb * 0.35, w.a) * hour * (0.55 + 0.45 * saturate(sun.direction.y));
-                    float3 sky = lerp(unity_FogColor.rgb, _AirFar.a > 0 ? _AirFar.rgb : float3(0.448, 0.604, 0.747), saturate(up * 1.7));
-                    lit = lerp(lit, lerp(deep, sky, (0.03 + 0.97 * pow(1 - up, 4.5)) * 0.9), lake);
+                    float3 eye = _WorldSpaceCameraPos, face = p; float depth = 9; bool under = p.y < 0;
+                    if (under && eye.y > 0.05) { face = lerp(eye, p, eye.y / (eye.y - p.y)); depth = (TransformWorldToHClip(p).w - TransformWorldToHClip(face).w) * saturate(normalize(eye - face).y + 0.15); }
+                    float covers; float3 look = Water(face, depth, smoothstep(3.2, 5, -p.y), sun, covers); // a marsh and its river are shallower than that, and have no swell
+                    if (under) haze = ComputeFogFactor(TransformWorldToHClip(face).z);
+                    lit = lerp(lit, look, under ? max(covers, lake) : lake);
                 }
-                // Under the waterline: the sea's and the marsh's own water is only drawn near by, so here the ground itself is it.
-                float wet = smoothstep(0.02, -0.18, p.y);
-                if (wet > 0)
-                {
-                    float4 w = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), p); float3 deep = lerp(float3(0.05, 0.16, 0.2), w.rgb * 0.45, w.a);
-                    float low = 1 - saturate((_WorldSpaceCameraPos.y - p.y) / max(away, 1)); float3 sky = SampleSH(float3(0, 1, 0));
-                    lit = lerp(lit, lerp(deep * (sun.color * saturate(sun.direction.y) * 0.8 + sky), sky * 0.9, 0.08 + 0.7 * low * low * low * low), wet);
-                }
-                return half4(MixFog(lit, i.land.z), 1);
+                return half4(MixFog(lit, haze), 1);
             }
             ENDHLSL
         }
