@@ -48,9 +48,9 @@ The expansion never moves. By its places as written, nothing I give a place stan
 ## What the check afterwards must show
 
 1. The report's lines "set down by the plan" and the two rings' lines. "NO ROOM FOR" lists what was left out. Expect a few in the city, whose lanterns and carts are not in the ground data I had.
-2. Each slag channel: it starts at the side of the smelter's gutter and the glow runs **into** the basin, with no gap at either end. Their turn is worked out, not seen.
+2. Each slag channel: it starts at the side of the smelter's gutter and the glow runs **into** the basin, with no gap at either end. Their turn is worked out, not seen. Look at one from close by: the gutter's stone edge is 0.4 m high where the channel begins, so the slag may seem to come through a wall. The basin at the crater's edge is tight against the footpath; if it has no room the report says so.
 3. The lift hangs over the drop, not over the ground.
-4. The warm spring lies level: no edge in the air, no grass through the water. The report's "levelled under" line says how uneven the ground was.
+4. The warm spring lies level: no edge in the air, no grass through the water. The report's "levelled under" line gives the worst place: over about 1.5 m, move the piece.
 5. Walk the last 200 m of ash toward Kunlun. The steps must read as recovery, not as a row of props. If they do read as a row, take out every second one.
 6. Doors, ways and villages: no more faults than before.
 7. Frame time in Cinderforge and at Slagfoot, against the last build: the channels glow.
