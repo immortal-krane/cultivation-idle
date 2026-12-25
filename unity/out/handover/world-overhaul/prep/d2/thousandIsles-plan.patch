@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
-index 13434ced..7ee8e886 100644
+index 13434ced..3b500861 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
-@@ -1,5 +1,53 @@
+@@ -1,5 +1,62 @@
  {
    "land": "thousandIsles",
 +  "spots": ["all"],
@@ -51,28 +51,39 @@ index 13434ced..7ee8e886 100644
 +      {"what":"tidePool","at":[9484,-2274.2],"face":200},
 +      {"what":"tidePool","at":[9556.5,-2217.6],"face":120},
 +      {"what":"tidePool","at":[9690,-3240],"face":110}
++    ] },
++    { "set": "shells grown on Pearl Quay", "why": "L2223: on its two long sides, at the water's edge", "things": [
++      {"what":"barnaclesA","at":[9208.22,-2130],"face":90,"wet":0},
++      {"what":"barnaclesB","at":[9208.22,-2132.4],"face":90,"wet":0.12},
++      {"what":"barnaclesA","at":[9208.22,-2139.5],"face":90,"wet":0.05},
++      {"what":"barnaclesB","at":[9208.22,-2141.8],"face":90,"wet":-0.1},
++      {"what":"barnaclesA","at":[9201.78,-2133],"face":270,"wet":0.05},
++      {"what":"barnaclesB","at":[9201.78,-2136.1],"face":270,"wet":0.1},
++      {"what":"barnaclesA","at":[9201.78,-2141],"face":270,"wet":0}
 +    ] }
 +  ],
    "town": {"name": "Pearlhaven", "at": [9202, -2003], "reach": 170, "arrive": [9199.1, -2103.2], "facing": 0},
    "about": "The Thousand Isles (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): green limestone islands in a turquoise sea. Pearlhaven lies round its horseshoe harbour under a golden palace, its bell on a rock at the mouth. No road comes here: boats cross from the Leviathan Coast and the Mirage Sands, and smaller ones go between the islands.",
    "edgeKeep": 96,
-@@ -36,7 +84,8 @@
+@@ -36,7 +93,9 @@
      {"at": [9150, -3018], "radius": 9, "level": 0.4, "ease": 22, "why": "more of them"},
      {"at": [9690, -3262], "radius": 11, "level": 0.5, "ease": 26, "why": "a bar of sand, out to an island that breathes"},
      {"at": [9700, -3288], "radius": 11, "level": 0.4, "ease": 26, "why": "and on"},
 -    {"at": [9680, -3238], "radius": 14, "level": 0.6, "ease": 20, "why": "joins the bar to the ring island, so one can walk out to the seat across from the island"}
 +    {"at": [9680, -3238], "radius": 14, "level": 0.6, "ease": 20, "why": "joins the bar to the ring island, so one can walk out to the seat across from the island"},
-+    {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "why": "the shelf the cliff pagoda stands on"}
++    {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "why": "the shelf the cliff pagoda stands on"},
++    {"at": [9397, -2157], "radius": 17, "level": 22, "ease": 16, "why": "the shelf the sea fort stands on, over the way into Pearlhaven's harbour"}
    ],
    "marsh": {"areas": [], "cuts": [{"points": [[9147.5, -2159.4], [9159.7, -2149.1], [9173.7, -2141.4], [9189.1, -2136.6], [9205.0, -2135.0], [9220.9, -2136.6], [9236.3, -2141.4], [9250.3, -2149.1], [9262.5, -2159.4]], "half": 15, "deep": 2.6, "why": "the water comes up to the quay"}]},
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
-@@ -52,11 +101,13 @@
+@@ -52,11 +111,14 @@
        {"id": "cove", "name": "the path in the cove", "kind": "lane", "points": [[8496, -2602], [8474, -2640], [8450, -2688], [8400, -2712]]},
        {"id": "ringRoad", "name": "the ring road", "kind": "lane", "points": [[9790, -3110], [9730, -3150], [9660, -3160], [9575, -3150], [9572, -3106], [9566, -3074]]},
        {"id": "palaceWay", "name": "the palace forecourt", "kind": "lane", "points": [[9200, -1863], [9200, -1858], [9200, -1853]], "why": "from the stair to the palace steps: a tree grew in the middle of it"},
 -      {"id": "goldPierLane", "name": "the lane to the ring boat's pier", "kind": "lane", "points": [[9708, -2088], [9733, -2094]], "why": "from the back street of Goldsteps to its pier"}
 +      {"id": "goldPierLane", "name": "the lane to the ring boat's pier", "kind": "lane", "points": [[9708, -2088], [9733, -2094]], "why": "from the back street of Goldsteps to its pier"},
-+      {"id": "cliffLane", "name": "the way to the cliff stair", "kind": "lane", "points": [[9281, -1619], [9287, -1618], [9294, -1620]], "why": "from the north road to the foot of the stair"}
++      {"id": "cliffLane", "name": "the way to the cliff stair", "kind": "lane", "points": [[9281, -1619], [9287, -1618], [9294, -1620]], "why": "from the north road to the foot of the stair"},
++      {"id": "fortLane", "name": "the way up to the sea fort", "kind": "lane", "points": [[9404, -2287], [9405, -2262], [9403, -2240], [9407, -2229], [9409, -2219], [9415, -2209], [9412, -2199], [9409, -2192], [9405, -2185], [9401, -2179], [9406, -2174], [9411, -2167], [9411, -2158]], "why": "from the east road up the flank of the headland to the fort's gate"}
      ]
    },
    "stairs": [
@@ -82,7 +93,25 @@ index 13434ced..7ee8e886 100644
    ],
    "layout": {
      "lookout": 0.2,
-@@ -180,7 +231,9 @@
+@@ -156,6 +218,7 @@
+     {"model": "coralViolet", "at": [9660, -3290], "facing": 232, "pool": 9},
+     {"model": "coralPink", "at": [9640, -3270], "facing": 269, "pool": 9},
+     {"id": "wreckPool", "name": "the Wreck Pool", "model": "pearlWreck", "at": [9530, -3020], "facing": 300, "keeps": "wreckPool", "pool": 14},
++    {"id": "wreckHold", "name": "the wreck's holds", "model": "hullDoor", "at": [9530.24, -3016.39], "facing": 30, "prop": true, "over": 0.3},
+     {"id": "hpTurtleIsle", "name": "the Island That Breathes", "model": "turtleIsle", "at": [9774, -3294], "facing": 20, "keeps": "hpTurtleIsle", "pool": 27},
+     {"id": "terror_thousandIsles", "name": "Grandfather Reef", "model": "grandfatherReef", "at": [9118, -3026], "facing": 80, "keeps": "terror_thousandIsles", "pool": 21}
+   ],
+@@ -170,7 +233,8 @@
+     {"id": "bellWalk", "name": "the bell walk", "points": [[9266.4, -2133.5], [9284, -2176], [9291, -2212], [9289, -2251]], "deck": 1.7, "wide": 3.4, "red": true},
+     {"id": "bellEast", "name": "the walk under the headland", "points": [[9300, -2266], [9322, -2276], [9350, -2281]], "deck": 1.7, "red": true},
+     {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
+-    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8691.5, -2509], [8654.3, -2516]], "deck": 1.66}
++    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8691.5, -2509], [8654.3, -2516]], "deck": 1.66},
++    {"id": "wreckWalk", "name": "the planks along the wreck", "points": [[9522.9, -3010.4], [9533, -3016.2]], "deck": 0.3, "ends": [0.45, 0.3]}
+   ],
+   "ferries": [
+     {"id": "isleWest", "at": [9149.1, -2155.0], "facing": 317, "to": "coastIsles", "where": "the Leviathan Coast", "over": [9114, -750]},
+@@ -180,7 +244,9 @@
      {"id": "isleCove", "at": [8764, -2000], "facing": 90, "to": "cove", "where": "the Pirate Cove", "over": [8522, -2600]},
      {"id": "cove", "at": [8520, -2600], "facing": 270, "to": "isleCove", "where": "Netmend", "over": [8764, -2000]},
      {"id": "goldRing", "at": [9748, -2094], "facing": 270, "to": "ringGold", "where": "the ring island", "over": [9804, -3110]},
@@ -93,7 +122,7 @@ index 13434ced..7ee8e886 100644
    ],
    "afloat": [
      {"model": "junkReefed", "at": [9144.4, -2165.9], "facing": 317},
-@@ -211,9 +264,9 @@
+@@ -211,9 +277,9 @@
    "places": [
      {"id": "lotusPavilion", "name": "the pavilion in the ring", "model": "lakePagoda", "size": [13, 13, 14], "near": [9576, -2998], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180, "clear": 3},
      {"id": "pearlPalace", "name": "the Pearl Palace", "model": "pearlPalace", "use": "throne", "size": [44, 34, 22], "near": [9200, -1834], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180, "clear": 6, "about": [{"what": "bannerOchre", "at": [-13, 19.6]}, {"what": "bannerOchre", "at": [13, 19.6]}, {"what": "potBlue", "at": [-8.5, 19]}, {"what": "potBlue", "at": [8.5, 19]}, {"what": "stoneLantern", "at": [-17.5, 19]}, {"what": "stoneLantern", "at": [17.5, 19]}]},
@@ -105,13 +134,14 @@ index 13434ced..7ee8e886 100644
      {"id": "pagodaEast", "name": "the pagoda over the steps", "model": "peakPagoda", "size": [11, 13, 19], "near": [9560, -1860], "to": 120, "rise": 5, "on": "hill", "clear": 4, "grade": 0.24, "path": 500, "about": [{"what": "stoneLantern", "at": [-6.4, 4.4]}, {"what": "stoneLantern", "at": [-7.2, 4.0]}, {"what": "stoneBench", "at": [8.2, 4], "turn": 90}, {"what": "trees/seaPalm", "at": [-7.6, -5.6], "height": 9}]},
      {"id": "pagodaNorth", "name": "the pagoda on the north isle", "model": "peakPagoda", "size": [11, 13, 19], "near": [10250, -1450], "to": 110, "rise": 6, "on": "hill", "clear": 3, "about": [{"what": "stoneLantern", "at": [-3.4, 8.6]}, {"what": "stoneLantern", "at": [3.4, 8.6]}, {"what": "stoneBench", "at": [-8.0, 4.4], "turn": 90}, {"what": "trees/seaPalm", "at": [9.4, -5], "height": 9}]},
      {"id": "pavilionEast", "name": "the pavilion on the east isle", "model": "sectPavilion", "size": [6, 6, 5], "near": [10680, -2130], "to": 110, "rise": 5, "on": "hill", "clear": 3, "about": [{"what": "stoneLantern", "at": [4.6, 4.4]}, {"what": "potClay", "at": [-4.6, 4.2]}, {"what": "trees/fanPalm", "at": [-6.4, -4.4], "height": 3}]},
-@@ -222,7 +275,8 @@
+@@ -222,7 +288,9 @@
      {"id": "northPavilion", "name": "the pavilion on the north sand", "model": "sectPavilion", "size": [6, 6, 5], "near": [9040, -1660], "to": 120, "rise": 2, "on": "level", "clear": 4, "path": 200, "about": [{"what": "stoneLantern", "at": [-4.6, 4.4]}, {"what": "potClay", "at": [4.6, 4.2]}, {"what": "trees/fanPalm", "at": [6.4, -5], "height": 3}]},
      {"id": "haltNetmend", "name": "the boatmen's halt by the cove boat", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [8798, -2026], "to": 3, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.6, 3.6]}, {"what": "goodsBaskets", "at": [7.2, 2.6]}, {"what": "stoneBench", "at": [6.6, -1.6]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]},
      {"id": "haltNorth", "name": "the halt on the north shore", "model": "waysideShrine", "size": [5, 5, 4], "near": [9400, -1602], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentB", "at": [-7.8, 2.5]}, {"what": "stoneTable", "at": [7.4, 1.6]}, {"what": "potBlue", "at": [7.8, -2]}, {"what": "stoneLantern", "at": [4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]},
 -    {"id": "haltRing", "name": "the halt off the ring boat", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [9745, -3135], "to": 30, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.8, 1.8]}, {"what": "handCart", "at": [7.8, 0.2], "turn": -20}, {"what": "goodsJars", "at": [7.6, -3]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.2, 3.2]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]}
 +    {"id": "haltRing", "name": "the halt off the ring boat", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [9745, -3135], "to": 30, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.8, 1.8]}, {"what": "handCart", "at": [7.8, 0.2], "turn": -20}, {"what": "goodsJars", "at": [7.6, -3]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.2, 3.2]}, {"what": "trees/seaPalm", "at": [-8.8, -6], "height": 9}]},
-+    {"id": "cliffPagoda", "name": "the cliff pagoda", "model": "lakePagoda", "size": [13, 13, 14], "near": [9309, -1682], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348, "clear": 3, "about": [{"what": "stoneLantern", "at": [-4.6, 8.6]}, {"what": "stoneLantern", "at": [4.6, 8.6]}, {"what": "stoneBench", "at": [7.6, 7.4], "turn": 0}]}
++    {"id": "cliffPagoda", "name": "the cliff pagoda", "model": "lakePagoda", "size": [13, 13, 14], "near": [9309, -1682], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348, "clear": 3, "about": [{"what": "stoneLantern", "at": [-4.6, 8.6]}, {"what": "stoneLantern", "at": [4.6, 8.6]}, {"what": "stoneBench", "at": [7.6, 7.4], "turn": 0}]},
++    {"id": "seaFort", "name": "the sea fort", "model": "seaFort", "size": [26.6, 21, 11], "near": [9397, -2157], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 90, "clear": 3, "about": [{"what": "bannerOchre", "at": [-3.4, 11.8]}, {"what": "bannerOchre", "at": [3.4, 11.8]}, {"what": "goodsCrates", "at": [6.6, 12.4], "turn": 15}]}
    ],
    "hunts": {"coralShallows": [9600, -2210], "pirateCove": [8440, -2650]},
    "banks": [

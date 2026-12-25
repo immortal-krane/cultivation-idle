@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
-index c4da3443..03552997 100644
+index c4da3443..883bfc8e 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/leviathanCoast.json
-@@ -1,5 +1,93 @@
+@@ -1,5 +1,122 @@
  {
    "land": "leviathanCoast",
 +  "spots": ["all"],
@@ -87,6 +87,35 @@ index c4da3443..03552997 100644
 +      {"what":"driftwoodA","at":[9171.7,-716.2],"face":152},
 +      {"what":"tideLine","at":[9193.3,-718.3],"face":220},
 +      {"what":"driftwoodB","at":[9215,-719],"face":176}
++    ] },
++    { "set": "huts of bone and hide by the ribs", "why": "L2210: open to the land, their backs to the sea", "things": [
++      {"what":"boneHut","at":[10761,846],"face":270},
++      {"what":"boneHut","at":[10760,868],"face":262}
++    ] },
++    { "set": "bones the sand has half taken back", "why": "L2198, L2228: they bring their own black sand", "things": [
++      {"what":"bonesSunkA","at":[10768,880],"face":100},
++      {"what":"bonesSunkB","at":[10757,742],"face":40},
++      {"what":"bonesSunkB","at":[10772,905],"face":150}
++    ] },
++    { "set": "the carver's bench", "why": "L2212: in the yard by the shed", "things": [
++      {"what":"boneBench","at":[10706.5,858],"face":270}
++    ] },
++    { "set": "a sail being mended at Tidewatch", "why": "L2216", "things": [
++      {"what":"sailFrame","at":[9926.9,291.6],"face":140}
++    ] },
++    { "set": "a raft that lifts what the sea keeps", "why": "L2213: over the deep end of the Drowning Reach, seen from the hull", "things": [
++      {"what":"salvageRaft","at":[10694,536],"face":300,"wet":0}
++    ] },
++    { "set": "shells grown in the Sea Gate", "why": "L2223: inside the passage, at the water's edge, where every boat goes by", "things": [
++      {"what":"barnaclesA","at":[10153.58,61.22],"face":229,"wet":0},
++      {"what":"barnaclesB","at":[10155.16,59.41],"face":229,"wet":0.12},
++      {"what":"barnaclesA","at":[10157.65,56.55],"face":229,"wet":0.05},
++      {"what":"barnaclesA","at":[10146.74,53.95],"face":49,"wet":0.05},
++      {"what":"barnaclesB","at":[10148.71,51.68],"face":49,"wet":-0.1},
++      {"what":"barnaclesA","at":[10150.41,49.72],"face":49,"wet":0}
++    ] },
++    { "set": "sand and stain at the leviathan's ribs", "why": "L2228: on the ribs' own spot", "things": [
++      {"what":"ribSands","at":[10735,850],"on":"leviathanRibs"}
 +    ] }
 +  ],
 +  "views": [
@@ -96,7 +125,7 @@ index c4da3443..03552997 100644
    "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9928, 267], "facing": 108},
    "about": "Leviathan Coast (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black cliffs and black sand, a deep blue sea that breaks white on stacks of basalt, and on the beach the bones of something that came out of it. Tidewatch lies round a sheltered basin with a gate across its mouth.",
    "atStreet": [{"at": [9900, 335], "radius": 150}],
-@@ -73,7 +161,7 @@
+@@ -73,7 +190,7 @@
    "courses": [
      {"id": "goldFall", "points": [[9385, 1232, 5, 188], [9432, 1228, 6, 182], [9462, 1236, 8, 60], [9486, 1262, 12, 4.2], [9540, 1330, 11, 3.4], [9620, 1392, 10, 2.8], [9720, 1432, 10, 2.4], [9850, 1468, 10, 2.0], [9990, 1488, 11, 1.6], [10150, 1524, 11, 1.2], [10320, 1582, 12, 0.8], [10470, 1620, 15, 0.4], [10570, 1640, 20, 0.05]], "why": "off Kunlun's gold plateau in two leaps, and out to sea past Saltgrass"}
    ],
@@ -105,7 +134,7 @@ index c4da3443..03552997 100644
    "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
    "rivers": {"keepOut": 0.5},
    "roads": {
-@@ -86,7 +174,8 @@
+@@ -86,7 +203,8 @@
        {"id": "isles", "name": "the ferry road", "kind": "country", "points": [[9903.0, 190.0], [9890, 128], [9868, 60], [9840, -10], [9806, -80], [9770, -135], [9716, -212], [9650, -296], [9584, -368], [9480, -470], [9390, -556], [9290, -632], [9200, -676], [9140, -700]]},
        {"id": "beach", "name": "the beach road", "kind": "country", "points": [[9972, 1190], [10070, 1196], [10180, 1206], [10300, 1196], [10420, 1170], [10530, 1130], [10610, 1060], [10662, 960], [10680, 870], [10672, 790], [10650, 720]]},
        {"id": "southRoad", "name": "the road under the hills", "kind": "country", "points": [[8000, -256], [8040, -350], [8125, -400], [8238, -462], [8290, -565], [8330, -645], [8430, -680], [8520, -690], [8620, -700], [8720, -706], [8820, -706], [8920, -700], [9020, -694], [9140, -700]]},
@@ -115,7 +144,7 @@ index c4da3443..03552997 100644
      ]
    },
    "layout": {
-@@ -196,8 +285,8 @@
+@@ -196,8 +314,9 @@
      {"id": "southPavilion", "name": "the pavilion over the Isles' water", "model": "sectPavilion", "size": [6, 6, 5], "near": [8480, -670], "to": 170, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.6, 3.4]}, {"what": "stoneBench", "at": [-5.4, 2.4], "turn": 90}, {"what": "nature/rock2", "at": [5.6, -3], "size": 0.9}]},
      {"id": "northTower", "name": "the north tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10185, 85], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "clear": 3, "about": [{"what": "nature/rock3", "at": [-8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [3.4, 6.2]}, {"what": "goodsJars", "at": [-6.4, -2]}]},
      {"id": "southTower", "name": "the south tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10119, 27], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "clear": 3, "about": [{"what": "nature/rock3", "at": [8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [-8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [-3.4, 6.2]}, {"what": "waterVat", "at": [6.4, -2]}]},
@@ -123,6 +152,7 @@ index c4da3443..03552997 100644
 -    {"id": "greatJaw", "name": "the Great Jaw", "model": "greatJaw", "size": [17, 27, 13], "near": [10728, 790], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 170, "keeps": "leviathanJaw", "clear": 4, "about": [{"what": "stoneLantern", "at": [-6, 17.5]}, {"what": "stoneLantern", "at": [6, 17.5]}, {"what": "potClay", "at": [-7.2, 18.4]}, {"what": "potClay", "at": [7.4, 18.2]}, {"what": "nature/rock3", "at": [12.5, -6], "size": 1.3}, {"what": "nature/rock3", "at": [-12.5, -9], "size": 1}]},
 +    {"id": "leviathanRibs", "name": "the leviathan's ribs", "model": "leviathanRibs", "size": [66, 30, 18], "near": [10735, 850], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 90, "clear": 4, "about": [{"what": "markBand", "at": [0, 17]}, {"what": "nature/rock3", "at": [-24, 17.5], "size": 1.2}, {"what": "nature/rock3", "at": [27, -17], "size": 1.5}, {"what": "nature/rock2", "at": [-30, -17], "size": 1}, {"what": "landStake", "at": [-12, 16.5]}, {"what": "landStake", "at": [12, 16.5]}, {"what": "driftShrine", "at": [20, 0], "turn": -90}, {"what": "stoneLantern", "at": [19, -2.6]}, {"what": "stoneLantern", "at": [19, 2.6]}, {"what": "paperOnStick", "at": [17.6, -1.5]}, {"what": "paperOnStick", "at": [17.4, 1.2], "turn": 40}, {"what": "paperScraps", "at": [16, 0.4]}, {"what": "potClay", "at": [18.4, 0.9]}, {"what": "clothTornRed", "at": [-14, 5], "turn": 25}, {"what": "driftwoodA", "at": [-6, -5], "turn": 20}, {"what": "weedLine", "at": [6, -6], "turn": 8}, {"what": "tideLine", "at": [-20, 3], "turn": 10}]},
 +    {"id": "greatJaw", "name": "the Great Jaw", "model": "greatJaw", "size": [17, 27, 13], "near": [10728, 790], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 170, "keeps": "leviathanJaw", "clear": 4, "about": [{"what": "stoneLantern", "at": [-6, 17.5]}, {"what": "stoneLantern", "at": [6, 17.5]}, {"what": "potClay", "at": [-7.2, 18.4]}, {"what": "potClay", "at": [7.4, 18.2]}, {"what": "nature/rock3", "at": [12.5, -6], "size": 1.3}, {"what": "nature/rock3", "at": [-12.5, -9], "size": 1}, {"what": "paperOnStick", "at": [-5.2, 18.6]}, {"what": "paperOnStick", "at": [5.4, 18.8], "turn": 30}]},
++    {"id": "jawCave", "name": "the cave under the Great Jaw", "model": "mouthJaw", "size": [7.4, 9.8, 4.4], "near": [10727, 795.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 170},
      {"id": "tailBones", "name": "the leviathan's tail", "model": "tailBones", "size": [33, 12, 4], "near": [10744, 912], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 84, "clear": 2, "about": [{"what": "nature/rock2", "at": [-18, 4], "size": 0.9}, {"what": "nature/rock3", "at": [18.5, -3], "size": 1.1}]},
      {"id": "tideBell", "name": "the Tide Bell", "model": "tideBell", "size": [10, 10, 9], "near": [10868, 1060], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 270, "clear": 3, "keeps": "tideBell"},
      {"id": "shipSlip", "name": "the shipwright's slip", "model": "shipSlip", "size": [12, 20, 7], "near": [10620, 1330], "to": 130, "rise": 2, "on": "shore", "clear": 4, "grade": 0.16, "path": 300, "about": [{"what": "goodsBaskets", "at": [-8.4, -6]}, {"what": "campTentA", "at": [10.6, -8.5]}, {"what": "waterVat", "at": [8.6, -3.4]}, {"what": "handCart", "at": [-9.4, -10], "turn": 30}, {"what": "goodsJars", "at": [8.8, 1.6]}, {"what": "postLanternRed", "at": [-7.6, -11.6]}]},

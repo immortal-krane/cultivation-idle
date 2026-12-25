@@ -4,18 +4,11 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Must exist first, for structures
 
-None of these is in the patch, so the land can be built without them; each needs its line there once it is built. Best first.
+All built (sets four and five) and now in the patch.
 
-| Piece | Row | What waits for it |
-| --- | --- | --- |
-| Houses that lean on the ribs (`boneHut`) | L2210 | A few by Ribstead; the expansion's street of ribs comes first |
-| Ribs stained and worn, some sunk, with sand heaped at their feet | L2228 | The Leviathan's Ribs |
-| `boneBench`, half-sunk bones | L2212, L2200 | The carver's yard has a mat and loose bones until then |
-| `salvageRaft` | L2213 | The hull in Drowning Reach |
-| `sailFrame` | L2216 | Tidewatch |
-| A cave under the Great Jaw | L2240 | The jaw |
+**Two things second-look-1-5 writes must be in first:** the key `"on"` in [land-stands.patch](land-stands.patch) (`ribSands` stands on the spot of `leviathanRibs`; without the key it is told under "NO ROOM FOR"), and the line for `mouthJaw` and `cavernJaw` in `Behind` (-2.4, 0.6). Without that line the way in under the jaw is a dark hole that leads nowhere.
 
-**Must be in Unity's kit before the build:** from main `wreckBow`, `wreckStern`, `wreckRibs`, `tidePool`, `tideLine`, `weedLine`, `driftwoodA`, `driftwoodB`, `saltPan`, `saltShed`, `paperOnStick`, `paperScraps`, `clothTornRed`, `roadShelter`, `hmCoastShed`; from the expansion `driftShrine`, `crabPot`, `netRack`, `saltHeaps`, `brineTubPan`, `woodPile`.
+**Must be in Unity's kit before the build:** from main `wreckBow`, `wreckStern`, `wreckRibs`, `tidePool`, `tideLine`, `weedLine`, `driftwoodA`, `driftwoodB`, `saltPan`, `saltShed`, `paperOnStick`, `paperScraps`, `clothTornRed`, `roadShelter`, `hmCoastShed`, `boneHut`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `barnaclesA`, `barnaclesB`, `mouthJaw` with its room `cavernJaw`; from the expansion `driftShrine`, `crabPot`, `netRack`, `saltHeaps`, `brineTubPan`, `woodPile`.
 
 **Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [leviathanCoast-plan.patch](leviathanCoast-plan.patch), which also switches the expansion on in this land (`"spots": ["all"]`). **`prep/faults/tidewatch-channel` is inside this patch: do not put it on as well.**
 
@@ -29,9 +22,16 @@ None of these is in the patch, so the land can be built without them; each needs
 | L1386, L2198, L2225 | Weed, driftwood and tide lines along the black sand, Tide Flats, Ribstead and the ferry shore | Mainly 722 to 1250 north; ferry shore 9150 to 9215, 717 S |
 | L2224 | Five rock pools | 10783, 690; 10787, 972; 10778, 1010; 10790, 1026; 10807, 837, all north |
 | L2218 | A salt works at Saltgrass: four pans, a shed, two heaps, a tub, wood | 10440 to 10492, 1585 north |
+| L2240 | A cave under the Great Jaw: one walks in between the teeth and down at the back of the skull | 10727, 796 north |
+| L2210 | Two huts of bone and hide by the ribs, open to the land | 10761, 846 and 10760, 868, both north |
+| L2228 | Sand heaped at each rib's foot, and the stains of the tide on it | On the ribs, 10735, 850 north |
+| L2212 | The carver's bench with a half-made comb, in the yard by the shed | 10707, 858 north |
+| L2213 | A raft with a winch and what it has lifted, in water one can wade | 10694, 536 north, 32 m from the hull |
+| L2216 | A sail on a frame, half mended | Tidewatch, 9927, 292 north |
+| L2223 | Shells grown in the Sea Gate's passage, six patches at the water's edge | 10152, 56 north |
 | L2221 | A roof on the open sand with a fire, for whoever is caught by weather | 10768, 752 north |
 
-**Partly:** L2212 and L2200, the carver's yard at 10700, 866 north has a place but nobody at work (a pack). L2249, a hull with crates at 10676, 563 north, with no salvage raft. L2220, bales by the Third Tide Cave at 10554, 435 north.
+**Partly:** L2200, three lots of half-sunk bones (10768, 880; 10757, 742; 10772, 905, all north) and the yard at 10700, 866 north, but nobody at work (a pack). L2249, a hull with crates at 10676, 563 north; its tale is a pack. L2220, bales by the Third Tide Cave at 10554, 435 north.
 
 **Comes with the expansion, so not planned again:** Ribstead's street of ribs, the weighing house, the ship on the hill, the shed skins' pools, the Third Tide Cave and the boat of the man who owes.
 
@@ -47,6 +47,8 @@ The expansion never moves. My pieces keep at least 2 m from its lanes; the new l
 4. "NO ROOM FOR" in both "set down by the plan" lines, and the line that says what ground was levelled.
 5. The hunts, seats and marks in the same places as before.
 6. The salt works: four pans level, not stepped, and Saltgrass's people still reach their doors.
-7. Ways, roads, villages and cameras with no more faults than before.
+7. **The cave under the jaw:** the rock is hidden by the skull from outside, one walks in and comes out again on the sand, and the chest at 10724, 786 north can still be reached. If not, take out `jawCave`.
+8. The new pieces: no hut across the lane beside the bones, the raft level on the water with its deck in reach from it, the shells flat on the gate's stone and no boat caught there, the sail's frame in nobody's yard.
+9. Ways, roads, villages and cameras with no more faults than before.
 
-**Still open:** barnacles on posts (L2223; the cards exist, but each post must be measured in Unity). People at work (L2215, L2200), a pack. The straight cut in the foam (L1377, L5600), code. L5598 and L5601 need only pictures. A moving tide (L2242): the owner said not now.
+**Still open:** barnacles on the stacks and on wooden posts (round and uneven, so each must be measured in Unity). People at work (L2215, L2200), a pack. The straight cut in the foam (L1377, L5600), code. L5598 and L5601 need only pictures. A moving tide (L2242): the owner said not now.

@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
-index bd7c6514..86d792e6 100644
+index bd7c6514..380b4bb0 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
-@@ -1,5 +1,67 @@
+@@ -1,5 +1,81 @@
  {
    "land": "venomJungle",
 +  "spots": ["all"],
@@ -58,6 +58,20 @@ index bd7c6514..86d792e6 100644
 +      {"what":"trapBroken","at":[7070,-5065.2],"face":30},
 +      {"what":"secretBones","at":[7112,-5067],"face":200},
 +      {"what":"driftwoodB","at":[7122,-5060],"face":20}
++    ] },
++    { "set": "orchids that look like something else", "why": "L2384: one here and one there beside the trails, never in rows", "things": [
++      {"what":"orchidSpider","at":[4653.6,-5840],"face":69},
++      {"what":"orchidMask","at":[4696.2,-6069],"face":284},
++      {"what":"orchidMask","at":[6465,-5388.1],"face":36},
++      {"what":"orchidSpider","at":[6573.3,-5453.7],"face":253},
++      {"what":"orchidMask","at":[6671.4,-5146.1],"face":25},
++      {"what":"orchidMask","at":[6828.2,-5114.3],"face":208},
++      {"what":"orchidSpider","at":[5805.5,-5038.9],"face":37},
++      {"what":"orchidMask","at":[3961.7,-6558.8],"face":348},
++      {"what":"orchidMask","at":[4167.2,-5507.8],"face":183}
++    ] },
++    { "set": "the hollow tree's crown", "why": "L2368: on the tree's own spot, 42 m high", "things": [
++      {"what":"hollowTreeCrown","at":[7154,-5058],"on":"hollowTree"}
 +    ] }
 +  ],
 +  "views": [
@@ -70,7 +84,7 @@ index bd7c6514..86d792e6 100644
    "town": {"name": "Nineleaf Camp", "at": [4800, -5392], "reach": 105, "arrive": [4788.4, -5395], "facing": 98},
    "about": "Myriad Venom Jungle (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a high green table cut by two gorges and ending over the sea. Halls with green roofs stand in the great trees, joined by rope bridges; wisteria hangs off everything; beasts are kept in round pens; and in the west the ground has pools in it that nobody drinks from.",
    "edgeKeep": 96,
-@@ -119,7 +181,8 @@
+@@ -119,7 +195,8 @@
        {"id": "seaTrail", "name": "the trail down to the sea", "kind": "mountain", "points": [[6680, -5530], [6640, -5660], [6660, -5820], [6620, -5980], [6640, -6140], [6600, -6300], [6560, -6440], [6540, -6560]]},
        {"id": "pens", "name": "the pen road", "kind": "mountain", "points": [[5210, -4340], [5300, -4420], [5370, -4520], [5440, -4640], [5510, -4770], [5600, -4880], [5720, -4970], [5860, -5040], [6000, -5110], [6130, -5180]]},
        {"id": "garden", "name": "the garden trail", "kind": "mountain", "points": [[6230, -5220], [6330, -5300], [6450, -5370], [6570, -5450], [6680, -5530], [6770, -5600]]},
@@ -80,7 +94,16 @@ index bd7c6514..86d792e6 100644
      ]
    },
    "layout": {
-@@ -192,18 +255,18 @@
+@@ -176,7 +253,7 @@
+     {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}]},
+     {"id": "mothersNest", "name": "the Mother's Nest", "model": "mothersNest", "size": [22, 20, 14], "near": [4760, -6232], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 300, "clear": 4, "path": 200, "about": [{"what": "secretBones", "at": [-7, 12]}, {"what": "nature/mossyBoulder", "at": [9, 12.4], "size": 1.2}, {"what": "nature/fern", "at": [-10.4, 12], "size": 0.9}]},
+     {"id": "hangingGarden", "name": "the Hanging Garden", "model": "hangingGarden", "size": [32, 24, 14], "near": [6792, -5652], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 330, "keeps": "hpHangedGarden", "clear": 4, "path": 160, "about": [{"what": "stoneBench", "at": [-7, 14.4], "turn": 180}, {"what": "stoneLantern", "at": [7, 14]}]},
+-    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 5, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},
++    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 8, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},
+     {"id": "coiledIdol", "name": "the Coiled Idol", "model": "coiledIdol", "size": [13, 13, 14], "near": [3900, -5330], "to": 170, "rise": 4, "on": "level", "facing": 40, "keeps": "coiledIdol", "clear": 8, "grade": 0.24, "path": 600, "about": [{"what": "potClay", "at": [-4, 8.4]}, {"what": "potBlue", "at": [4, 8.4]}, {"what": "stoneLantern", "at": [-7.6, 7.6]}, {"what": "stoneLantern", "at": [7.6, 7.6]}, {"what": "nature/fern", "at": [-8.6, -4], "size": 0.9}]},
+     {"id": "vineGate", "name": "the Vine-Eaten Gate", "model": "vineGate", "size": [16, 6, 16], "near": [3620, -4990], "to": 150, "rise": 4, "on": "level", "facing": 0, "keeps": "vineEatenGate", "clear": 5, "path": 400, "about": [{"what": "nature/mossyBoulder", "at": [-10, 2.4], "size": 1.2}, {"what": "nature/mossyBoulder", "at": [10.4, -2], "size": 1.4}, {"what": "nature/fern", "at": [-9.6, 5], "size": 0.9}, {"what": "nature/fern", "at": [6.6, 5.4], "size": 0.9}]},
+     {"id": "penA", "name": "the beast pens above the camp", "model": "beastPen", "size": [34, 26, 4], "near": [4600, -5190], "to": 170, "rise": 4, "on": "level", "facing": 200, "clear": 3, "path": 300, "about": [{"what": "waterVat", "at": [-12, 14.8]}, {"what": "hayStack", "at": [13, 16]}, {"what": "handCart", "at": [8, 15.4], "turn": 20}]},
+@@ -192,18 +269,18 @@
      {"id": "endPavilion", "name": "the pavilion where the trail ends", "model": "sectPavilion", "size": [6, 6, 5], "near": [6560, -6520], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 4.4]}, {"what": "trees/seaPalm", "at": [-7, -4], "height": 9}]},
      {"id": "idleGate", "name": "an arch the wood has not closed yet", "model": "paleArch", "size": [11, 5, 10], "near": [6620, -6060], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "about": [{"what": "nature/mossyBoulder", "at": [-7.4, 2], "size": 1.2}, {"what": "nature/fern", "at": [7, 2.6], "size": 0.9}, {"what": "waystone", "at": [7.6, -1.6]}]},
      {"id": "seaPavilion", "name": "the pavilion over the shore", "model": "sectPavilion", "size": [6, 6, 5], "near": [4760, -6420], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 400, "about": [{"what": "stoneLantern", "at": [4.4, 4.4]}, {"what": "trees/fanPalm", "at": [-6.4, -4], "height": 3.5}]},
