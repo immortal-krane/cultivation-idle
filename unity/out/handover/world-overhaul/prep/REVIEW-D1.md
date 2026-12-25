@@ -119,7 +119,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **41 to 43:** cut again on 40. 42 now fails on more than 100 MB an hour in the middle land, and says so when two stays are too near to judge by.
 - **44:** the ground is looked at once, before the first mote. At a seat its check reads the ground and not what is drawn, so it passes with `-plainqi` too: the pictures `site-<seat>-signs` have to show the difference. Nobody has counted beforehand whether the Foothills' seats have the 3 kinds the check wants.
 - **45:** only in caves and great halls, nine rays twice a second. The checks read the numbers and hear nothing.
-- **46, 47:** trees and stones are now asked of `Wilds` itself (`Wilds.Grown`, comes with 46), however far off. The day of 46 is still laid out once: at the edge of a tile that is not in yet a place could be missed.
+- **46, 47:** trees and stones are now asked of `Wilds` itself (`Wilds.Grown`, comes with 46), however far off. The search of 46 waits until every tile round the person is in, and is tried again at the next coming in, three times in all (`9e9ffe2e`).
 - **48:** the small one is not in `Herd.all`, so no blow finds it and it is worth nothing. The lines that make a beast come or run are asked first and are untouched. **What changes for a hunter:** a far weaker beast walks off at 1.2 m/s for 3.5 s, so up to 4 m further to go, once in 25 s.
 
 ## Gone back to the author
