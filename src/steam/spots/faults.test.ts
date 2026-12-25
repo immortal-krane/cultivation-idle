@@ -85,7 +85,7 @@ describe('the checker of the places', () => {
     ['a task in another land', (_, t) => { t[0].land = 'kunlun'; }, 'says it is in kunlun'],
     ['a sect that is none', (x) => { x.people[0].lines[1].when = [{ sect: 'lampSect' }]; }, 'there is no sect "lampSect"'],
     ['a rank no sect has', (x) => { x.people[0].lines[1].when = [{ sectRank: 9 }]; }, 'a sect’s ranks are 1 to 8'],
-    ['a craft that is none', (x) => { put(x.people[0], 'works', [{ is: 'craft', craft: 'weaving' }]); }, 'there is no craft "weaving"'],
+    ['a craft that is none', (x) => { put(x.people[0], 'works', [{ is: 'craft', craft: 'juggling' }]); }, 'there is no craft "juggling"'],
     ['a piece that is no bench’s', (x) => { x.people[0].works = [{ is: 'craft', craft: 'clay', pieces: ['clay.vase'] }]; }, '"clay.vase" is nothing that is made at a bench of clay'],
     ['two things left at one spot', (x) => { x.people[2].works = [{ is: 'leave', kind: 'pot', as: 'pot' }, { is: 'leave', kind: 'pot', as: 'pot' }]; }, 'two things are left at "pot"'],
     ['a flower no hive knows', (x) => { x.people[2].works = [{ is: 'leave', kind: 'hive', as: 'hive', what: ['rose'] }]; }, '"rose" is nothing for a hive'],

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// @ts-expect-error a plain script, run by hand as `node scripts/ship-map.mjs`
 import { readMap, text } from '../../scripts/ship-map.mjs';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { REALMS } from '../data/realms';
