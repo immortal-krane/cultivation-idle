@@ -21,9 +21,9 @@ Written 2026-12-24 by `cleanup-1-4`, on paper; "In short", C3 with what follows,
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
 | 16 drafts in `faults/`, listed in `REVIEW-C2B.md` | mends | **cleared** 24 December, by reading | pack only | C2b, tonight. **Twenty by 23:20**, order at the end of `REVIEW-C2B.md` |
-| `home-and-sound/home-1-engine` | yes, 25 December (`ledger/QUESTIONS.md`, part 2) | **cut again 25 December, to be read** | pack only | C3. Fits main at `d213ae3f` |
+| `home-and-sound/home-1-engine` | yes, 25 December (`ledger/QUESTIONS.md`, part 2) | cut again 25 December, **cleared** | pack only | C3. Fits main at `d213ae3f` |
 | `home-and-sound/home-1b-button` | yes, 25 December (`ledger/QUESTIONS.md`, part 2) | **cleared** 24 December, with its line for a mask, by reading | goes in with `home-2-unity` | C3. New, 24 December: "Go home" on the page "Your home" |
-| `home-and-sound/home-2-unity` | yes, 25 December (`ledger/QUESTIONS.md`, part 2) | **cut again 25 December, to be read** | the reading, the owner's look at `hall/hall.jpg`, then a pack | C3. Fits main at `d213ae3f` after 1 and 1b. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
+| `home-and-sound/home-2-unity` | yes, 25 December (`ledger/QUESTIONS.md`, part 2) | cut again 25 December, **cleared** | the owner's look at `hall/hall.jpg`, then a pack | C3. Fits main at `d213ae3f` after 1 and 1b. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
 | `faults/exact-paths` | no question | **not cleared** | a word of its own, then a land | Leave out. As it is, it would move paths in four other lands |
 
 ## What is still to be written

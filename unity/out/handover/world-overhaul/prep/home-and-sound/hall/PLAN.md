@@ -1,6 +1,6 @@
 # The home hall: it has its yes
 
-By structures, 24 December, brought up to date on the 25th. **The owner's yes:** "for the questions you can just use your recommendation" (`ledger/QUESTIONS.md`, part 2: the hall first, and a picture of it before it goes into a pack). **The picture: `hall.jpg`.** Tried: the hall in Blender, in a copy; its check on paper; the patches on today's main; the engine's three test files in a copy, 37 of 37. **Not tried:** Unity's compiler, the game. The model is not in the kit yet: it goes in after the owner has seen the picture.
+By structures, 24 December, brought up to date on the 25th. **The owner's yes:** "for the questions you can just use your recommendation" (`ledger/QUESTIONS.md`, part 2: the hall first, and a picture of it before it goes into a pack). **The picture: `hall.jpg`.** Tried: the hall in Blender, in a copy; its check on paper; the patches on today's main; the engine's three test files in a copy, 37 of 37. **Not tried:** the game. The model is not in the kit yet: it goes in after the owner has seen the picture.
 
 ## For the owner
 
@@ -25,7 +25,7 @@ First comes the hall alone. The other 12 rooms, your trophies and your beasts at
 | Later rooms | their doors can go in the porch. None is drawn |
 | Window | round, 2.3 m across, in the middle of the back wall. The default layout leaves that place free; a tall shelf put there would cover it |
 | Light | three lanterns in the hall, one lamp at the way out, daylight in the garden and at the porch's end |
-| Weight | 6,202 triangles, 7 solid boxes |
+| Weight | 8,108 triangles, 7 solid boxes |
 
 **From the kit:** the rock and its cutting (`cave_parts.hew`), the way out with its red lanterns, posts, beams, plaster, boards, hanging lanterns, loose stones. **Not in the kit, so drawn in the script:** the round window, the small pine, the garden's stone lantern. No new Unity material that I know of.
 
@@ -97,7 +97,7 @@ The new picture size reaches a picture when it is imported. The cushion and the 
 
 ## The patches
 
-`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **All of that is in main now. Both were cut again on 25 December on `d213ae3f`; put on 1, 1b, 2, nothing before them.** To be read by cleanup-1-4.
+`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **All of that is in main now. Both were cut again on 25 December on `d213ae3f`; put on 1, 1b, 2, nothing before them.** **Read and cleared by cleanup-1-4 on 25 December; they compile outside Unity as game, editor and pack, 0 errors** (`prep/REVIEW-D1.md`, at the end).
 
 New in that cut, all of it for things that came in with C2b and D1:
 - `engine.ts`: an error while arranging is undone and said, as every other press has it since `doors-mend-D`. One test more.
@@ -125,7 +125,7 @@ What changed in `home-2-unity`:
 
 1. Copy `hall/abode.py` to `art/blender/steamkit/`, apply `build-set.patch`. Not while Unity is building.
 2. Blender, on lands-13-16's turn: `build.py -- --set abode`. The kit's notes say about half a minute a set. Pictures of it for the owner, who looks before anything goes on.
-3. `home-1-engine` and `home-2-unity` have been read (see "The patches"). Apply 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
+3. The patches are read and cleared (see "The patches"). Apply 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
 4. *Make the rooms again*, *Check the caverns*, *Make the cave abode*. No land is built.
 5. Pack, then the checks below, on a test account and never the owner's save.
 

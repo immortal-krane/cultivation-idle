@@ -55,7 +55,9 @@ def panels(c):
             c.m.box((s, p, z0) if along_x else (p, s, z0), (t, q, z1) if along_x else (q, t, z1), m)
         grain = 'X' if along_x else 'Y'
         for s, t in ((a, -gap), (gap, b)) if gap else ((a, b),):
-            bar(s, t, 0.09, OUT, 0.0, RAIL, plaster)
+            cuts = [s] + [q for q in sorted({k * q for k in (-1, 1) for q in (POSTS_X if along_x else POSTS_Y)}) if s + 0.3 < q < t - 0.3] + [t]
+            for p, q in zip(cuts, cuts[1:]):  # from post to post: `lay` gives each bay its own piece of the plaster
+                bar(p, q, 0.09, OUT, 0.0, RAIL, plaster)
             for z0, z1, out in ((0.0, 0.16, 0.03), (SILL, SILL + 0.09, 0.05), (RAIL - 0.1, RAIL, 0.04)):
                 bar(s, t, out, 0.1, z0, z1, dark[grain])
             bar(s, t, 0.02, OUT, RAIL, RAIL + 0.05, dark[grain])  # the shelf
@@ -91,12 +93,14 @@ def beams(c):
 
 
 def boards(c):
-    """The floor: its top at 0, every other board a hair lower."""
+    """The floor: its top at 0, every other board a hair lower, in lengths whose ends never lie side by side."""
     brown, x0, x1 = P.timber(P.WOOD)['Y'], -W - OUT, W + OUT
     n = round((x1 - x0) / 0.3)
     b = (x1 - x0) / n
     for k in range(n):
-        c.m.box((x0 + k * b + 0.004, -D - OUT, -0.05), (x0 + (k + 1) * b - 0.004, D + OUT, -0.004 if k % 2 else 0.0), brown, skip=('bottom',))
+        ends = [-D - OUT] + [y for y in (-D - OUT + (k * 1.37) % 2.9 + 2.9 * j for j in range(5)) if -D < y < D] + [D + OUT]
+        for p, q in zip(ends, ends[1:]):
+            c.m.box((x0 + k * b + 0.004, p + 0.002, -0.05), (x0 + (k + 1) * b - 0.004, q - 0.002, -0.004 if k % 2 else 0.0), brown, skip=('bottom',))
     c.cols.append([x0, -D - OUT - 0.05, -0.4, x1, D + OUT, 0.0])
 
 
@@ -209,6 +213,22 @@ def hall(c):
     # The website's way in is at (0, -3.8).
     c.spot('arrive', I, 0, -3.8, 180)
     c.spot('leave', I, 0, -7.7, 0)
+
+
+def lay(mat, at, look):
+    """Where on its texture a face begins (build.py asks): each board its own stretch of the grain, each bay of a wall its own piece
+    of the plaster, or the same marks come back in rows. None: as every other piece has it."""
+    if mat == 'timber' + P.WOOD.lstrip('#') + 'Y':
+        n = round((2 * W + 2 * OUT) / 0.3)
+        k = int((at.x + W + OUT) / (2 * W + 2 * OUT) * n)
+        j = math.floor((at.y + D + OUT - (k * 1.37) % 2.9) / 2.9)
+        return ((k * 0.618 + j * 0.377) % 1.0, (k * 0.414 + j * 0.733) % 1.0)
+    if mat == 'flat' + P.PLASTER.lstrip('#'):
+        side = 0 if abs(at.y) > D and abs(at.x) < W else 1  # along x, or along y
+        s, posts = (at.x, POSTS_X + tuple(-x for x in POSTS_X)) if side == 0 else (at.y, POSTS_Y)
+        k = sum(s > p for p in posts) + 7 * side + 13 * ((at.y if side == 0 else at.x) > 0)
+        return ((k * 0.618) % 1.0, (k * 0.29) % 1.0)
+    return None
 
 
 caverns.PLANS['abode'] = hall
