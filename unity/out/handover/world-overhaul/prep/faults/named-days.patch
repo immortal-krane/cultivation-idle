@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
 new file mode 100644
-index 0000000..38ce492
+index 0000000..fb3be93
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Day.cs
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,99 @@
 +// The named people do not stand in one spot from one day to the next. In the morning they are a few steps to one side, by
 +// day at their own place, in the late afternoon a few steps to the other, and through the night at their own place again,
 +// where they kneel and cultivate. They walk from one to the next; where nobody sees, they are simply there.
@@ -22,7 +22,7 @@ index 0000000..38ce492
 +        static bool Still { get { return still ?? (still = Route.Flag("-nodays")).Value; } } static bool? still;
 +
 +        /// <summary>One person's day: their own place first, then the morning's and the evening's where there are such.</summary>
-+        internal sealed class Day { public readonly Vector3[] at = new Vector3[3]; public readonly float[] yaw = new float[3]; public readonly bool[] has = { true, false, false }; public int spot; public bool walks, via; }
++        internal sealed class Day { public readonly Vector3[] at = new Vector3[3]; public readonly float[] yaw = new float[3]; public readonly bool[] has = { true, false, false }; public int spot, looked; public bool walks, via; }
 +
 +        /// <summary>For the checks: how many places somebody has, which of them they are to be at, and whether they are there.</summary>
 +        public static int PlacesOf(Person p) { int n = 0; if (p.day != null) foreach (var h in p.day.has) if (h) n++; return n; }
@@ -35,15 +35,18 @@ index 0000000..38ce492
 +        void Begin(Person p)
 +        {
 +            if (Still || p.kind != "cast" || p.from != p.until) return;
-+            if (p.day == null)
++            if (p.day == null) { p.day = new Day(); p.day.at[0] = p.at; p.day.yaw[0] = p.yaw; }
++            // What was not found is looked for again when they next come in, three times in all; and not while a tile beside them is still on its way: nobody can stand there yet.
++            var d = p.day; var world = TileStreamer.World;
++            if (d.looked < 3 && !(d.has[1] && d.has[2]) && (world == null || world.ReadyRound(d.at[0], Far_ + 3f)))
 +            {
-+                var d = p.day = new Day(); d.at[0] = p.at; d.yaw[0] = p.yaw; float first = Mathf.Repeat(p.at.x * 7.3f + p.at.z * 3.1f, 360f), kept = 0f;
++                d.looked++; float first = Mathf.Repeat(d.at[0].x * 7.3f + d.at[0].z * 3.1f, 360f);
 +                for (int k = 1; k < 3; k++)
 +                    for (int n = 0; n < 36 && !d.has[k]; n++)
 +                    {
-+                        float turn = first + (n % 12) * 30f, far = Far_ - 0.9f * (n / 12); if (k == 2 && d.has[1] && Mathf.Abs(Mathf.DeltaAngle(turn, kept)) < 70f) continue;
++                        float turn = first + (n % 12) * 30f, far = Far_ - 0.9f * (n / 12); if (d.has[3 - k] && Mathf.Abs(Mathf.DeltaAngle(turn, d.yaw[3 - k])) < 70f) continue;
 +                        Vector3 at; if (!Open(d.at[0], turn, far, out at)) continue;
-+                        d.has[k] = true; d.at[k] = at; d.yaw[k] = turn; if (k == 1) kept = turn; // looking out, away from where they were
++                        d.has[k] = true; d.at[k] = at; d.yaw[k] = turn; // looking out, away from where they were
 +                    }
 +            }
 +            p.day.spot = Due(p.day, keeper.clock.hour); p.day.walks = false; p.at = p.day.at[p.day.spot]; p.yaw = p.day.yaw[p.day.spot];

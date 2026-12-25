@@ -92,10 +92,10 @@ index 0000000..7e4f4ca
 +fileFormatVersion: 2
 +guid: 3fd2a96c0b7e41f58e14c7d05a6b92e7
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-index 32a33e7..70021c5 100644
+index 32a33e7..776e035 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-@@ -1,12 +1,13 @@
+@@ -1,12 +1,14 @@
  // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
  //
 -//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats] [-shots]
@@ -107,10 +107,11 @@ index 32a33e7..70021c5 100644
  //   gulls  the small gulls: over open water at the Coast and the Isles by day, in clear air, gone by night, in rain and inland
  //   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
 +//   return  a place found before has a few stones beside it when they come back, and has none on the visit it is found
++//           Throwaway account only: it finds secrets for good.
  using System;
  using System.Collections;
  using System.Collections.Generic;
-@@ -40,9 +41,32 @@ namespace AscendantDao.Game
+@@ -40,9 +42,32 @@ namespace AscendantDao.Game
              if (only == null || only == "road") yield return Road();
              if (only == null || only == "gulls") yield return SmallGulls();
              if (only == null || only == "boats") yield return Boats();

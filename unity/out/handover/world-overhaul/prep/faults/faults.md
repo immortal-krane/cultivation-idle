@@ -1121,3 +1121,5 @@ The very first mine after a start takes longer, as the code itself is made ready
 - **Trees far off.** Both now ask the wilds' own lists. New `Wilds.Grown` in `Wilds.cs` (it comes with `named-days`): whether a trunk or a stone stands on a straight way, however far off the cultivator is. A morning or evening place, the way to it, and the stones beside a found place all keep clear of them.
 - **No answer.** `second-visit` asks the engine again every five seconds while none has come, but not within 20 m of the place, so that a find made on this very visit still gets no stones.
 - **Order.** After numbers 1 to 40: `named-days`, then `second-visit` (it needs `Wilds.Grown`), then `herd-young`: 0 errors after each with Unity's compiler (game only). Not run and not seen in the game.
+- **Looked for more than once** (`named-days`). The places are looked for only once every tile within 8.6 m of their own place is in. What was not found is looked for again when they next come in, three times in all.
+- **Throwaway account only** for `-savecheck wonders -only return`: it finds secrets for good. The head of `WonderTour.cs` now says so.
