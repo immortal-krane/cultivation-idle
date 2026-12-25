@@ -1,23 +1,20 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-index 8c14ceb2..20db5005 100644
+index 8c14ceb2..f5893e55 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/cloudpiercer.json
-@@ -1,5 +1,175 @@
+@@ -1,5 +1,172 @@
  {
    "land": "cloudpiercer",
 +  "spots": ["all"],
 +  "stands": [
-+    { "set": "the landings of the Long Stair", "why": "somewhere to sit on the way up, and a roof twice; small pines beside the upper ones", "things": [
++    { "set": "the landings of the Long Stair", "why": "somewhere to sit on the way up, and a roof twice; a small pine on two of them", "things": [
 +      {"what":"stoneBench","at":[8478.4,3036],"face":90,"paved":1},
 +      {"what":"roadShelter","at":[8577.4,3078],"face":270,"paved":1},
 +      {"what":"stoneBench","at":[8479.4,3121],"face":90,"paved":1},
 +      {"what":"roadShelter","at":[8579.4,3162],"face":270,"paved":1},
 +      {"what":"stoneBench","at":[8491,3210.4],"face":180,"paved":1},
-+      {"what":"trees/huangshanPine","at":[8590,3174.4],"face":0,"height":3.2},
-+      {"what":"trees/huangshanPine","at":[8592,3150],"face":90,"height":2.6},
-+      {"what":"trees/huangshanPine","at":[8470,3130],"face":40,"height":4},
-+      {"what":"trees/huangshanPine","at":[8469.6,3108],"face":200,"height":3.4},
-+      {"what":"trees/huangshanPine","at":[8506,3223.6],"face":10,"height":2.4}
++      {"what":"trees/huangshanPine","at":[8482,3126],"face":40,"paved":1,"height":3},
++      {"what":"trees/huangshanPine","at":[8577,3155.4],"face":90,"paved":1,"height":2.6}
 +    ] },
 +    { "set": "stones at the needles' feet", "why": "what has come down lies where the road goes by", "things": [
 +      {"what":"nature/rock1","at":[6828.7,2665.1],"face":0,"size":1.6},
@@ -178,7 +175,7 @@ index 8c14ceb2..20db5005 100644
    "town": {"name": "Cloudsaddle", "at": [8480, 2915], "reach": 160, "arrive": [8480, 2895], "facing": 0},
    "about": "Cloudpiercer Peaks (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): needle peaks standing out of a sea of cloud. A farming town on the saddle between the basins, and from its north gate the Long Stair, in five flights, to a gold-roofed monastery on its own mountain, with chain bridges on to the pillars round it. What lies under the cloud can be walked to, down the gentler sides.",
    "edgeKeep": 96,
-@@ -86,7 +256,8 @@
+@@ -86,7 +253,8 @@
      {"at": [10142, 2832], "radius": 9, "level": 206, "ease": 12.15, "rough": 1},
      {"at": [10012, 2875], "radius": 13, "level": 200, "ease": 13.55, "rough": 1},
      {"at": [7342, 2371], "radius": 9, "level": 161, "ease": 12.15, "rough": 1},

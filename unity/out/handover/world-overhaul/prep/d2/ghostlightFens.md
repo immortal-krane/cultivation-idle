@@ -37,7 +37,7 @@ Nothing of the expansion moves. The nearest new piece is 66 m from one of its bu
 
 1. **The pale grass.** By day, in rain and at dusk it must read as marsh grass, not as snow or sand. Look at country1, country2, seat-arches and causeway-air.
 2. The shore with the water drawn back: is the white edge gone?
-3. The drowned houses: the roof and some wall above the water, no floor hanging in the air, and no boat passing through them.
+3. The drowned houses: the roof and some wall above the water, no floor hanging in the air, and no boat passing through them. The pieces were made for the sea's floor, so weed up to 1.2 m long stands straight up from the roofs: does that look wrong in the air?
 4. Reeds do not hide the way along the walks, and none grow through the pool's kerb.
 5. The report says nothing of `NO ROOM FOR` or `NOT IN THE KIT`.
 

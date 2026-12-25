@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
-index 7ba31031..7f5dde18 100644
+index 7ba31031..977c59f6 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/southernWilds.json
 @@ -1,5 +1,121 @@
@@ -8,8 +8,8 @@ index 7ba31031..7f5dde18 100644
 +  "spots": ["all"],
 +  "stands": [
 +    { "set": "trunks over the water", "why": "great trees that fell across two streams: one can walk over", "things": [
-+      {"what":"trunkBridge","at":[9788,-5580],"face":90,"wet":0.2},
-+      {"what":"trunkBridge","at":[9268,-4708],"face":210,"wet":0.2}
++      {"what":"trunkBridge","at":[8584,-5007],"face":90,"wet":0.2},
++      {"what":"trunkBridge","at":[9286,-4719],"face":135,"wet":0.2}
 +    ] },
 +    { "set": "fallen giants and stumps", "why": "old wood by the roads and trails, mushrooms on it, a seat by two of them", "things": [
 +      {"what":"trunkLong","at":[8014.8,-5227.7],"face":275},

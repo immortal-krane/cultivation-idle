@@ -26,7 +26,7 @@ None of these is in the patch, so the land can be built without them. Best first
 | --- | --- | --- |
 | L2655, L2627 | The furrow the god ploughed as he fell: about 170 m long, up to 6 m deep where it cuts the ring round him, with trees blown down beside it | From 1989, -3669 south-west to where he lies |
 | L2636 | A trench one can walk through, 150 m long and about 1.5 m deep, with two bends and a slope up at each end | 2260, -3105 to 2260, -3255 |
-| L2646 | Nine craters, 16 to 40 m across, 2 to 4 m deep, dry | 2348, -3016; 2038, -3286; 1980, -3390; 2420, -3524; 1458, -4038; 2168, -4072; 1234, -3644; 3420, -3402; 1474, -4466 |
+| L2646 | Nine craters, 16 to 40 m across, 2 to 5 m deep, dry | 2348, -3016; 2038, -3286; 1980, -3390; 2420, -3524; 1458, -4038; 2168, -4072; 1234, -3644; 3420, -3402; 1474, -4466 |
 | L2635, L2640 | Two fronts that hold together: walls with rows of shields and spears between them | East: 3524, -3232 to -3334. West: 1314, -3738 to -3806 |
 | L2625 | Ash, old earth and burnt straw in bands in place of one red | Eight patches in `look` |
 | L2638, L2641 | One burnt camp on each side; stakes and overturned carts before both camps and along the trench | 1270, -4290 and 3590, -3670 |
@@ -43,7 +43,7 @@ Nothing of the expansion moves. The new ground ends 33 m or more from its buildi
 
 ## What the check afterwards must show, the riskiest first
 
-1. **The new ground.** Walk in and out of the trench, two craters and the furrow, on foot and riding. Worked out on paper, the steepest slope is 42 degrees in the furrow, 41 in the trench and 34 in the craters; nobody may get stuck. Foes must cross them too, above all near the Revenant Lines (2227, -3411).
+1. **The new ground.** Walk in and out of the trench, two craters and the furrow, on foot and riding. Worked out on paper, the steepest slope is 43 degrees in the furrow, 41 in the trench and 35 in the craters, and from every bottom there is a way out no steeper than 34; nobody may get stuck. Foes must cross them too, above all near the Revenant Lines (2227, -3411).
 2. No wall of the god's ring hangs over the furrow, and he still lies on level ground.
 3. The trench reads as dug, not as a ditch of steps: it is made of 59 small round pieces of ground.
 4. The crowns of the blown trees point away from the god (which end is the crown was read from the kit's notes, not seen).

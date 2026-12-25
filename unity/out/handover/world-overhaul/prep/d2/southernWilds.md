@@ -21,7 +21,7 @@ None of these is in the patch, so the land can be built without them. Best first
 | --- | --- | --- |
 | L2796, L2819, L1282 | The stone ring, the Last Red Cord and the idol are seen from the road, with no tree between | Three `views` |
 | L2800 | An older wood: more giants and banyans, fewer fan palms | Whole land, `woods.mix` |
-| L2812, L2814, L1359, L1360 | Fallen giants by the roads, two of them across streams so one can walk over; stumps, mushrooms, litter | Over the water: 9788, -5580 and 9268, -4708. Twelve by the ways; `floor` 0.8 |
+| L2812, L2814, L1359, L1360 | Fallen giants by the roads, two of them across streams so one can walk over; stumps, mushrooms, litter | Over the water: 8584, -5007 and 9286, -4719. Twelve by the ways; `floor` 0.8 |
 | L2839 | A quiet grove past the last cord, with no path: old bent trees in a ring, flowers, a bench. No find, no words | 9326, -5432, 257 m from the cord |
 | L2820 | Three small altars of cord where hunters leave the trail | 9101, -5496; 8129, -4586; 8386, -4689 |
 | L1361 | Rings of root standing out of the ground | Six places |
@@ -41,7 +41,7 @@ Nothing of the expansion moves. The nearest new piece is 10 m from one of its bu
 ## What the check afterwards must show, the riskiest first
 
 1. **The wood's new mix.** Giants and banyans are the heaviest trees here (the land has about 246,000 trees): measure the frame time at country1 to country5 and in town-air against the last build. It must be no worse than now by more than the pack's usual spread.
-2. Walk over both trunks and swim under them: they lie on both banks, about half a metre over the ground, and one can step up.
+2. Walk over both trunks and swim under them: each lies across its stream at a narrow place (water 8 to 9 m wide, 1.4 m deep), both ends on dry bank about 0.3 m over the water, and one can step up at either end.
 3. The three views, from the points in `prep/views/southernWilds.txt`.
 4. The grove cannot be seen from the trail, and can be found by walking on past the cord.
 5. The driftwood lies on sand, not in the surf.
