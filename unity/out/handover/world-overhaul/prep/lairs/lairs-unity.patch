@@ -92,7 +92,7 @@ index 9bf634b..3859227 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
-index 531b8e5..6f274c1 100644
+index 531b8e5..458bd3f 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 @@ -153,6 +153,9 @@ namespace AscendantDao.Game
@@ -100,7 +100,7 @@ index 531b8e5..6f274c1 100644
          }
  
 +        /// <summary>For the check that walks into every cavern: the beasts go home and none comes until it is let. Two mouths have a terror before them (HuntsTour.cs tries those with it awake).</summary>
-+        public void Quiet_(bool on) { if (on) Sleep(); enabled = !on; }
++        public void Quiet_(bool on) { if (on) { Sleep(); Hush(); } enabled = !on; }
 +
          void Sleep()
          {
