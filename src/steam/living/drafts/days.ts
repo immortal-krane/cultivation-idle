@@ -54,7 +54,7 @@ export const DAYS: Record<string, MoreDay> = {
     tasks: [
       task(`${ROPEWATER}.boards`, 'A dry landing', [6, 18], {
         asks: ['“She is tied up until the evening!” shouts Lei Dashou, who is standing beside you. “It is the only day that I can see the landing! Three boards! The nails are in my mouth!” They are, too.'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'plank', marks: [at('near', 'The old one comes up with a sigh. Something underneath says “oh”, and swims away.'), at('middle', 'Pi Xiaoyu sits on the other end, so that it does not get away. She weighs as much as a cat.'), at('far', 'You jump on it. It does not mind.', { after: 5 })], spoilt: { down: 'It has gone into the river, and it floats very well. That is a good sign. There are more.' } }],
+        parts: [{ is: 'marks', inOrder: true, holding: 'plank', marks: [at('boardNear', 'The old one comes up with a sigh. Something underneath says “oh”, and swims away.'), at('boardMiddle', 'Pi Xiaoyu sits on the other end, so that it does not get away. She weighs as much as a cat.'), at('boardFar', 'You jump on it. It does not mind.', { after: 5 })], spoilt: { down: 'It has gone into the river, and it floats very well. That is a good sign. There are more.' } }],
         end: 'Lei Dashou walks up and down on it. She does it again in her heavy boots. “I have been wet up to the ankle for eleven years!” she tells the whole of the opposite bank.',
       }),
     ],

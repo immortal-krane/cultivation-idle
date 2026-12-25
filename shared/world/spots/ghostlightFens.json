@@ -4885,7 +4885,17 @@
     "crowd": [],
     "out": {
      "strayed": [-4204.96, -5095.63]
-    }
+    },
+    "voices": [
+     {
+      "of": "fall",
+      "spot": "gap",
+      "pitch": 1.6,
+      "near": 2,
+      "reach": 22,
+      "loud": 0.3
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -6801,6 +6811,162 @@
       "model": "lampHungLit",
       "at": [-2128.23, -5109.98],
       "facing": 122
+     }
+    ],
+    "motions": [
+     {
+      "piece": "pole1Out",
+      "model": "lampRoadUnlit",
+      "at": [-2067.21, -5114.37],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole1"
+     },
+     {
+      "piece": "pole1Lit",
+      "model": "lampRoadLit",
+      "at": [-2067.21, -5114.37],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole1"
+     },
+     {
+      "piece": "pole1Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole5Out",
+      "model": "lampRoadUnlit",
+      "at": [-2092.82, -5145.15],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole5"
+     },
+     {
+      "piece": "pole5Lit",
+      "model": "lampRoadLit",
+      "at": [-2092.82, -5145.15],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole5"
+     },
+     {
+      "piece": "pole5Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole10Out",
+      "model": "lampRoadUnlit",
+      "at": [-2113.72, -5150.45],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole10"
+     },
+     {
+      "piece": "pole10Lit",
+      "model": "lampRoadLit",
+      "at": [-2113.72, -5150.45],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole10"
+     },
+     {
+      "piece": "pole10Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole15Out",
+      "model": "lampRoadUnlit",
+      "at": [-2163.91, -5112.36],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole15"
+     },
+     {
+      "piece": "pole15Lit",
+      "model": "lampRoadLit",
+      "at": [-2163.91, -5112.36],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole15"
+     },
+     {
+      "piece": "pole15Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole20Out",
+      "model": "lampRoadUnlit",
+      "at": [-2162.4, -5117.37],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole20"
+     },
+     {
+      "piece": "pole20Lit",
+      "model": "lampRoadLit",
+      "at": [-2162.4, -5117.37],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole20"
+     },
+     {
+      "piece": "pole20Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole25Out",
+      "model": "lampRoadUnlit",
+      "at": [-2116.24, -5059.76],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole25"
+     },
+     {
+      "piece": "pole25Lit",
+      "model": "lampRoadLit",
+      "at": [-2116.24, -5059.76],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole25"
+     },
+     {
+      "piece": "pole25Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
+     },
+     {
+      "piece": "pole30Out",
+      "model": "lampRoadUnlit",
+      "at": [-2145.11, -5063.15],
+      "facing": 0,
+      "how": "hide",
+      "while": "did:pole30"
+     },
+     {
+      "piece": "pole30Lit",
+      "model": "lampRoadLit",
+      "at": [-2145.11, -5063.15],
+      "facing": 0,
+      "how": "show",
+      "while": "did:pole30"
+     },
+     {
+      "piece": "pole30Lit",
+      "how": "glow",
+      "by": 0.15,
+      "every": 4
      }
     ]
    },

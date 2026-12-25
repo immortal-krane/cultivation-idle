@@ -12,5 +12,31 @@
   "marks": {"reed1": {"at": [-8.0, -34.0], "reach": 1.6}, "reed2": {"at": [-11.6, -36.0], "reach": 1.6}, "reed3": {"at": [-15.2, -38.0], "reach": 1.6}, "reed4": {"at": [-18.8, -40.0], "reach": 1.6}, "reed5": {"at": [-22.4, -42.0], "reach": 1.6}, "reed6": {"at": [-26.0, -44.0], "reach": 1.6}, "reed7": {"at": [-29.6, -46.0], "reach": 1.6}, "reed8": {"at": [-33.2, -48.0], "reach": 1.6}},
   "eyes": [{"id": "sentinel", "beast": "cloudCrane", "tall": 1.6, "hours": [4, 10], "walk": [[-882, -5530], [-889, -5535]], "pace": 0.5, "does": "walks", "sees": 14, "wide": 100}],
   "beasts": [{"id": "flock", "beast": "cloudCrane", "tall": 1.5, "n": [11, 11], "hours": [4, 10], "at": [-886, -5531], "how": "about", "apart": 2.4, "does": "grazes"}]
+ },
+ "unlitQuarter": {
+  "voices": [{"of": "fall", "spot": "gap", "pitch": 1.6, "near": 2, "reach": 22, "loud": 0.3}]
+ },
+ "townLampwick": {
+  "motions": [{"piece": "pole1Out", "model": "lampRoadUnlit", "at": [-2067.21, -5114.37], "facing": 0, "how": "hide", "while": "did:pole1"},
+   {"piece": "pole1Lit", "model": "lampRoadLit", "at": [-2067.21, -5114.37], "facing": 0, "how": "show", "while": "did:pole1"},
+   {"piece": "pole1Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole5Out", "model": "lampRoadUnlit", "at": [-2092.82, -5145.15], "facing": 0, "how": "hide", "while": "did:pole5"},
+   {"piece": "pole5Lit", "model": "lampRoadLit", "at": [-2092.82, -5145.15], "facing": 0, "how": "show", "while": "did:pole5"},
+   {"piece": "pole5Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole10Out", "model": "lampRoadUnlit", "at": [-2113.72, -5150.45], "facing": 0, "how": "hide", "while": "did:pole10"},
+   {"piece": "pole10Lit", "model": "lampRoadLit", "at": [-2113.72, -5150.45], "facing": 0, "how": "show", "while": "did:pole10"},
+   {"piece": "pole10Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole15Out", "model": "lampRoadUnlit", "at": [-2163.91, -5112.36], "facing": 0, "how": "hide", "while": "did:pole15"},
+   {"piece": "pole15Lit", "model": "lampRoadLit", "at": [-2163.91, -5112.36], "facing": 0, "how": "show", "while": "did:pole15"},
+   {"piece": "pole15Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole20Out", "model": "lampRoadUnlit", "at": [-2162.4, -5117.37], "facing": 0, "how": "hide", "while": "did:pole20"},
+   {"piece": "pole20Lit", "model": "lampRoadLit", "at": [-2162.4, -5117.37], "facing": 0, "how": "show", "while": "did:pole20"},
+   {"piece": "pole20Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole25Out", "model": "lampRoadUnlit", "at": [-2116.24, -5059.76], "facing": 0, "how": "hide", "while": "did:pole25"},
+   {"piece": "pole25Lit", "model": "lampRoadLit", "at": [-2116.24, -5059.76], "facing": 0, "how": "show", "while": "did:pole25"},
+   {"piece": "pole25Lit", "how": "glow", "by": 0.15, "every": 4},
+   {"piece": "pole30Out", "model": "lampRoadUnlit", "at": [-2145.11, -5063.15], "facing": 0, "how": "hide", "while": "did:pole30"},
+   {"piece": "pole30Lit", "model": "lampRoadLit", "at": [-2145.11, -5063.15], "facing": 0, "how": "show", "while": "did:pole30"},
+   {"piece": "pole30Lit", "how": "glow", "by": 0.15, "every": 4}]
  }
 }

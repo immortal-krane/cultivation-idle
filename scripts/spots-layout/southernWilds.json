@@ -17,5 +17,11 @@
  },
  "barrowOfTheWoodsBride": {
   "items": {"brideBarrow#1": [5.7, -4, 315]}
+ },
+ "drumHoles": {
+  "voices": [{"of": "beat", "spot": "mouth", "every": [5, 8], "near": 8, "reach": 90},
+   {"of": "beat", "inside": "drumHoles", "spot": "hole1", "every": [5, 8], "near": 6, "reach": 60},
+   {"of": "hum", "inside": "drumHoles", "spot": "hoard", "near": 2, "reach": 14},
+   {"of": "still", "inside": "drumHoles", "spot": "ledge", "r": 6}]
  }
 }

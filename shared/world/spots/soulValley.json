@@ -233,6 +233,78 @@
       "facing": 345,
       "of": "farmHouseA"
      }
+    ],
+    "motions": [
+     {
+      "piece": "false1",
+      "kind": "light",
+      "at": [-1424.2, 299.8],
+      "up": 1.4,
+      "how": "wander",
+      "by": 6,
+      "every": 80
+     },
+     {
+      "piece": "false1",
+      "how": "show",
+      "hours": [19, 5]
+     },
+     {
+      "piece": "false2",
+      "kind": "light",
+      "at": [-1445.2, 303.8],
+      "up": 1.4,
+      "how": "wander",
+      "by": 6,
+      "every": 93
+     },
+     {
+      "piece": "false2",
+      "how": "show",
+      "hours": [19, 5]
+     },
+     {
+      "piece": "false3",
+      "kind": "light",
+      "at": [-1412.2, 309.8],
+      "up": 1.4,
+      "how": "wander",
+      "by": 6,
+      "every": 71
+     },
+     {
+      "piece": "false3",
+      "how": "show",
+      "hours": [19, 5]
+     },
+     {
+      "piece": "false4",
+      "kind": "light",
+      "at": [-1459.46, 270.15],
+      "up": 1.4,
+      "how": "wander",
+      "by": 6,
+      "every": 87
+     },
+     {
+      "piece": "false4",
+      "how": "show",
+      "hours": [19, 5]
+     },
+     {
+      "piece": "false5",
+      "kind": "light",
+      "at": [-1466.46, 242.15],
+      "up": 1.4,
+      "how": "wander",
+      "by": 6,
+      "every": 77
+     },
+     {
+      "piece": "false5",
+      "how": "show",
+      "hours": [19, 5]
+     }
     ]
    },
    "reachBy": {
@@ -2044,6 +2116,13 @@
       "at": [-2924.39, 1015.24],
       "facing": 49
      }
+    ],
+    "motions": [
+     {
+      "piece": "sixthBedInFlower",
+      "how": "show",
+      "hours": [19, 5]
+     }
     ]
    },
    "reachBy": {
@@ -2646,7 +2725,72 @@
       "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "voices": [
+     {
+      "of": "warbler",
+      "spot": "river",
+      "hours": [5, 12],
+      "every": [12, 30]
+     },
+     {
+      "of": "thrush",
+      "spot": "alder",
+      "hours": [5, 20],
+      "every": [25, 60]
+     },
+     {
+      "of": "wren",
+      "spot": "hedge",
+      "hours": [5, 20],
+      "every": [25, 60]
+     },
+     {
+      "of": "robin",
+      "spot": "nettles",
+      "hours": [5, 20],
+      "every": [25, 60]
+     },
+     {
+      "of": "thrush",
+      "spot": "river",
+      "on": [
+       "say:twice",
+       "say:snail",
+       "say:evening"
+      ],
+      "loud": 0.5
+     },
+     {
+      "of": "wren",
+      "spot": "river",
+      "on": [
+       "say:loud",
+       "say:mouse",
+       "say:feather"
+      ],
+      "loud": 0.5
+     },
+     {
+      "of": "robin",
+      "spot": "river",
+      "on": [
+       "say:spade",
+       "say:winter",
+       "say:quarrel"
+      ],
+      "loud": 0.5
+     },
+     {
+      "of": "warbler",
+      "spot": "river",
+      "on": [
+       "say:four",
+       "say:reed"
+      ],
+      "loud": 0.5
+     }
+    ]
    },
    "reachBy": {
     "is": "knowledge",
@@ -3148,7 +3292,16 @@
     "crowd": [],
     "out": {
      "wet": [-3211.0, 1334.5]
-    }
+    },
+    "motes": [
+     {
+      "how": "settle",
+      "at": [-3181.66, 1308.89],
+      "n": 26,
+      "wide": 5,
+      "hours": [18, 4]
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -3262,19 +3415,6 @@
      },
      {
       "id": "doorOfTheGhostKing4",
-      "name": "the stone official03",
-      "of": "doorOfTheGhostKing",
-      "model": "stoneOfficial03",
-      "size": [1.9, 2.5, 2.9],
-      "near": [-3423.74, 1496.82],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 266.0
-     },
-     {
-      "id": "doorOfTheGhostKing5",
       "name": "the stone official04",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial04",
@@ -3287,7 +3427,7 @@
       "facing": 86.0
      },
      {
-      "id": "doorOfTheGhostKing6",
+      "id": "doorOfTheGhostKing5",
       "name": "the stone official05",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial05",
@@ -3300,20 +3440,7 @@
       "facing": 266.0
      },
      {
-      "id": "doorOfTheGhostKing7",
-      "name": "the stone official06",
-      "of": "doorOfTheGhostKing",
-      "model": "stoneOfficial06",
-      "size": [1.9, 2.5, 2.9],
-      "near": [-3432.39, 1500.03],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 86.0
-     },
-     {
-      "id": "doorOfTheGhostKing8",
+      "id": "doorOfTheGhostKing6",
       "name": "the stone official07",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial07",
@@ -3326,20 +3453,7 @@
       "facing": 266.0
      },
      {
-      "id": "doorOfTheGhostKing9",
-      "name": "the stone official08",
-      "of": "doorOfTheGhostKing",
-      "model": "stoneOfficial08",
-      "size": [1.9, 2.5, 2.9],
-      "near": [-3432.65, 1503.82],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 86.0
-     },
-     {
-      "id": "doorOfTheGhostKing10",
+      "id": "doorOfTheGhostKing7",
       "name": "the stone official09",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial09",
@@ -3352,7 +3466,7 @@
       "facing": 266.0
      },
      {
-      "id": "doorOfTheGhostKing11",
+      "id": "doorOfTheGhostKing8",
       "name": "the stone official10",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial10",
@@ -3365,20 +3479,7 @@
       "facing": 86.0
      },
      {
-      "id": "doorOfTheGhostKing12",
-      "name": "the stone official11",
-      "of": "doorOfTheGhostKing",
-      "model": "stoneOfficial11",
-      "size": [1.9, 2.5, 2.9],
-      "near": [-3424.8, 1511.98],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 266.0
-     },
-     {
-      "id": "doorOfTheGhostKing13",
+      "id": "doorOfTheGhostKing9",
       "name": "the stone official12",
       "of": "doorOfTheGhostKing",
       "model": "stoneOfficial12",
@@ -3391,7 +3492,7 @@
       "facing": 86.0
      },
      {
-      "id": "doorOfTheGhostKing14",
+      "id": "doorOfTheGhostKing10",
       "name": "the official plinth empty",
       "of": "doorOfTheGhostKing",
       "model": "officialPlinthEmpty",
@@ -3557,6 +3658,44 @@
       "at": [-3443.91, 1483.63],
       "facing": 28
      }
+    ],
+    "motions": [
+     {
+      "piece": "official03",
+      "model": "stoneOfficial03",
+      "at": [-3423.74, 1496.82],
+      "facing": 266,
+      "how": "watch",
+      "by": 25,
+      "unseen": true
+     },
+     {
+      "piece": "official06",
+      "model": "stoneOfficial06",
+      "at": [-3432.39, 1500.03],
+      "facing": 86,
+      "how": "watch",
+      "by": 25,
+      "unseen": true
+     },
+     {
+      "piece": "official08",
+      "model": "stoneOfficial08",
+      "at": [-3432.65, 1503.82],
+      "facing": 86,
+      "how": "watch",
+      "by": 25,
+      "unseen": true
+     },
+     {
+      "piece": "official11",
+      "model": "stoneOfficial11",
+      "at": [-3424.8, 1511.98],
+      "facing": 266,
+      "how": "watch",
+      "by": 25,
+      "unseen": true
+     }
     ]
    },
    "reachBy": {
@@ -3665,11 +3804,6 @@
        },
        {
         "what": "wayMark",
-        "at": [-18.74, -5.95],
-        "turn": 81.9
-       },
-       {
-        "what": "wayMark",
         "at": [-12.9, -9.39],
         "turn": 85.6
        },
@@ -3747,11 +3881,6 @@
         "what": "wayMark",
         "at": [-7.24, -17.14],
         "turn": 141.1
-       },
-       {
-        "what": "wayMark",
-        "at": [-8.77, -21.95],
-        "turn": 144.8
        },
        {
         "what": "wayMark",
@@ -3840,11 +3969,6 @@
        },
        {
         "what": "wayMark",
-        "at": [4.92, -19.17],
-        "turn": 211.5
-       },
-       {
-        "what": "wayMark",
         "at": [6.95, -20.54],
         "turn": 215.2
        },
@@ -3927,11 +4051,6 @@
         "what": "wayMark",
         "at": [9.15, -6.07],
         "turn": 274.4
-       },
-       {
-        "what": "wayMark",
-        "at": [12.61, -5.07],
-        "turn": 278.1
        },
        {
         "what": "wayMark",
@@ -4226,6 +4345,44 @@
       "model": "secretStone",
       "at": [-3998.98, 1324.49],
       "facing": 349
+     }
+    ],
+    "motions": [
+     {
+      "piece": "row1",
+      "model": "wayMark",
+      "at": [-4000.02, 1313.44],
+      "facing": 181,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     },
+     {
+      "piece": "row2",
+      "model": "wayMark",
+      "at": [-4014.17, 1325.91],
+      "facing": 244,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     },
+     {
+      "piece": "row3",
+      "model": "wayMark",
+      "at": [-4009.17, 1338.94],
+      "facing": 311,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     },
+     {
+      "piece": "row4",
+      "model": "wayMark",
+      "at": [-3994.0, 1344.22],
+      "facing": 18,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
      }
     ]
    },
@@ -5912,7 +6069,15 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "voices": [
+     {
+      "of": "voices",
+      "spot": "cups",
+      "near": 5,
+      "reach": 32
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -7037,7 +7202,19 @@
        }
       ]
      }
-    }
+    },
+    "voices": [
+     {
+      "of": "brush",
+      "at": [-4185.15, 321.36],
+      "hours": [6.5, 17.3]
+     },
+     {
+      "of": "brush",
+      "at": [-4187.94, 329.61],
+      "hours": [17.3, 21.5]
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -8510,6 +8687,25 @@
       "model": "openBook",
       "at": [-2698.33, 2314.85],
       "facing": 255
+     }
+    ],
+    "motions": [
+     {
+      "piece": "ringStand",
+      "model": "sightingRingStand",
+      "at": [-2711.94, 2329.07],
+      "facing": 300,
+      "how": "show"
+     },
+     {
+      "piece": "ring",
+      "model": "sightingRing",
+      "at": [-2711.94, 2329.07],
+      "up": 2.2,
+      "facing": 300,
+      "how": "turn",
+      "axis": "x",
+      "every": 90
      }
     ]
    },
@@ -11584,7 +11780,27 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "gather": [
+     {
+      "way": [
+       [-3203.5, 2245.05],
+       [-3203.5, 2234.55],
+       [-3201.5, 2232.55],
+       [-3201.5, 2220.55],
+       [-3200.5, 2217.05],
+       [-3200.0, 2216.55],
+       [-3190.5, 2207.05],
+       [-3182.0, 2169.05],
+       [-3180.5, 2164.05],
+       [-3179.0, 2159.05]
+      ],
+      "n": 20,
+      "pace": 1.0,
+      "hours": [4, 6],
+      "lantern": true
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -15575,7 +15791,20 @@
       "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "motions": [
+     {
+      "piece": "bridge",
+      "model": "loosetopBridge10",
+      "at": [-3252, 2807],
+      "up": 0.05,
+      "facing": 285,
+      "how": "sway",
+      "axis": "x",
+      "by": 3,
+      "tread": true
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -16686,7 +16915,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: lanterns (The lanterns under the eaves)",
-    "marks with no thing to be at, set by the script: bench, bend, eaveOne, eaveThree, eaveTwo, edge, street"
+    "marks with no thing to be at, set by the script: bench, bend, eaveOne, eaveThree, eaveTwo, street"
    ],
    "wrong": [],
    "entries": {},
@@ -16751,7 +16980,7 @@
       "reach": 2.2
      },
      "bank": {
-      "at": [-2604.32, 1968.33],
+      "at": [-2623.5, 1990.45],
       "reach": 2.2
      }
     },
@@ -16793,20 +17022,20 @@
       "reach": 1.8
      },
      "edge": {
-      "at": [-2602.15, 1993.88],
+      "at": [-2622.0, 1989.24],
       "reach": 1.8
      },
      "set": {
-      "at": [-2602.15, 1993.88],
+      "at": [-2622.0, 1989.24],
       "reach": 1.8,
       "leave": 6,
-      "facing": 228
+      "facing": 210
      },
      "letGo": {
-      "at": [-2602.15, 1993.88],
+      "at": [-2622.0, 1989.24],
       "reach": 1.8,
       "leave": 6,
-      "facing": 228
+      "facing": 210
      }
     },
     "crowd": [],
@@ -16845,10 +17074,114 @@
           "does": "stands"
          }
         ]
+       },
+       {
+        "id": "unasked",
+        "name": "A guest who has not been given a room",
+        "look": "oldWoman",
+        "day": [
+         {
+          "hours": [19, 23],
+          "at": [-2603.02, 1968.2],
+          "facing": 273,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }
-    }
+    },
+    "motions": [
+     {
+      "piece": "restPond",
+      "model": "pondLarge",
+      "at": [-2623.65, 1986.38],
+      "facing": 30,
+      "how": "show"
+     },
+     {
+      "piece": "lamp1",
+      "model": "lampFloatLit",
+      "at": [-2621.93, 1985.96],
+      "up": 0.11,
+      "how": "wander",
+      "by": 0.35,
+      "every": 64
+     },
+     {
+      "piece": "lamp1",
+      "how": "show",
+      "hours": [19, 24],
+      "while": "restLampA"
+     },
+     {
+      "piece": "lamp2",
+      "model": "lampFloatLit",
+      "at": [-2623.67, 1985.35],
+      "up": 0.06,
+      "how": "wander",
+      "by": 0.35,
+      "every": 71
+     },
+     {
+      "piece": "lamp2",
+      "how": "show",
+      "hours": [19, 24],
+      "while": "restLampA"
+     },
+     {
+      "piece": "lamp3",
+      "model": "lampFloatLit",
+      "at": [-2623.86, 1987.42],
+      "up": 0.24,
+      "how": "wander",
+      "by": 0.35,
+      "every": 58
+     },
+     {
+      "piece": "lamp3",
+      "how": "show",
+      "hours": [19, 24],
+      "while": "restLampA"
+     },
+     {
+      "piece": "lamp4",
+      "model": "lampFloatLit",
+      "at": [-2625.36, 1987.02],
+      "up": 0.22,
+      "how": "wander",
+      "by": 0.35,
+      "every": 77
+     },
+     {
+      "piece": "lamp4",
+      "how": "show",
+      "hours": [19, 24],
+      "while": "restLampA"
+     },
+     {
+      "piece": "lamp5",
+      "model": "lampFloatLit",
+      "at": [-2623.87, 1986.39],
+      "up": 0.16,
+      "how": "wander",
+      "by": 0.35,
+      "every": 90
+     },
+     {
+      "piece": "lamp5",
+      "how": "show",
+      "hours": [19, 24],
+      "while": "restLampA"
+     }
+    ],
+    "voices": [
+     {
+      "of": "brush",
+      "at": [-2604.26, 1969.39],
+      "hours": [9, 19]
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

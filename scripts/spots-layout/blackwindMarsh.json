@@ -33,5 +33,18 @@
  "moonIsland": {
   "why": "the second long hall stands on the same islet",
   "items": {"bloodLongHall#2": [-38, -10, 90]}
+ },
+ "moonPool": {
+  "why": "the pool house stands 4 m nearer, so that the court keeps within the 51 m of places.json",
+  "items": {"poolHouse#1": [-28, 25, 83]}
+ },
+ "quietLoomHouse": {
+  "voices": [{"of": "looms", "spot": "loom", "through": true, "hours": [7, 20], "near": 6, "reach": 45}]
+ },
+ "moonTower": {
+  "motes": [{"how": "lean", "at": "soulTower#1", "house": true, "wide": 3.1, "n": 300, "up": [4.8, 8.6, 12.2, 15.8]}]
+ },
+ "tombOfTheNinthSerpent": {
+  "beasts": [{"id": "python", "beast": "blackwindPython", "n": 7, "inside": "tombOfTheNinthSerpent", "does": "lies"}]
  }
 }

@@ -1141,6 +1141,19 @@
           "does": "stands"
          }
         ]
+       },
+       {
+        "id": "lastYear",
+        "name": "The winner of the last time",
+        "look": "discipleFemale",
+        "day": [
+         {
+          "hours": [8, 18],
+          "at": [6694.95, -1589.02],
+          "facing": 78,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }
@@ -2498,6 +2511,18 @@
       "up": 1.2,
       "facing": 312,
       "of": "wtDustHouseA"
+     }
+    ],
+    "voices": [
+     {
+      "of": "brush",
+      "at": [7335.03, -1578.59],
+      "hours": [5.5, 17]
+     },
+     {
+      "of": "brush",
+      "at": [7327.78, -1576.46],
+      "hours": [17, 21.5]
      }
     ]
    },
@@ -3910,6 +3935,13 @@
         "facing": 171
        }
       ],
+      "things": {
+       "flatRock": {
+        "at": [6925.75, -698.28],
+        "facing": 316,
+        "reach": 2.2
+       }
+      },
       "people": [
        {
         "id": "smith",
@@ -3918,8 +3950,8 @@
         "day": [
          {
           "hours": [3, 8],
-          "at": [6925.75, -698.28],
-          "facing": 316,
+          "at": [6922.89, -694.71],
+          "facing": 146,
           "does": "stands"
          }
         ]
@@ -3931,15 +3963,80 @@
         "day": [
          {
           "hours": [3, 8],
-          "at": [6922.89, -694.71],
-          "facing": 146,
+          "at": [6925.56, -699.83],
+          "facing": 336,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "fromAway",
+        "name": "A woman with a feather in her hat",
+        "look": "townswoman",
+        "day": [
+         {
+          "hours": [3, 8],
+          "at": [6939.84, -697.91],
+          "facing": 252,
           "does": "stands"
          }
         ]
        }
-      ]
+      ],
+      "marks": {
+       "hide": {
+        "at": [6924.16, -696.62],
+        "reach": 2.2
+       },
+       "ridge": {
+        "at": [6915.0, -709.0],
+        "reach": 1.8
+       },
+       "below": {
+        "at": [6935.2, -693.0],
+        "reach": 1.8
+       }
+      }
      }
-    }
+    },
+    "beasts": [
+     {
+      "id": "rising1",
+      "beast": "cloudCrane",
+      "tall": 1.5,
+      "n": 12,
+      "how": "about",
+      "apart": 3.2,
+      "does": "flies",
+      "up": 7,
+      "walk": [
+       [6960.4, -669.1],
+       [6918.1, -695.9],
+       [6771.2, -771.2]
+      ],
+      "pace": 9,
+      "hours": [6.0, 6.38],
+      "after": "cranesRising"
+     },
+     {
+      "id": "rising2",
+      "beast": "cloudCrane",
+      "tall": 1.5,
+      "n": 12,
+      "how": "about",
+      "apart": 3.2,
+      "does": "flies",
+      "up": 11,
+      "walk": [
+       [6968.0, -683.2],
+       [6921.9, -703.0],
+       [6778.8, -785.3]
+      ],
+      "pace": 9,
+      "hours": [6.05, 6.43],
+      "after": "cranesRising"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -6898,7 +6995,22 @@
         "facing": 158,
         "reach": 2.2
        }
-      }
+      },
+      "people": [
+       {
+        "id": "teaClerk",
+        "name": "A clerk who has come for the tribute",
+        "look": "scholar",
+        "day": [
+         {
+          "hours": [6, 16],
+          "at": [7796.18, -563.71],
+          "facing": 273,
+          "does": "stands"
+         }
+        ]
+       }
+      ]
      }
     }
    },

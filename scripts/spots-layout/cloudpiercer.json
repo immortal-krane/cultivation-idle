@@ -14,5 +14,9 @@
  "porterWithTheStove": {
   "goes": ["goodsStove"],
   "stops": {"inn": {"at": [6352, 2866], "turn": 0}, "dew": {"at": [8030, 2732], "turn": 0}, "silver": {"at": [7738, 2744], "turn": 0}, "pavilion": {"at": [7720, 3010], "turn": 0}}
+ },
+ "townPinegate": {
+  "voices": [{"of": "saw", "at": [6665.11, 2647.23], "hours": [6, 14.6]},
+   {"of": "saw", "at": [6705.04, 2663.7], "hours": [14.6, 18]}]
  }
 }

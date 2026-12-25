@@ -5233,7 +5233,124 @@
     "out": {
      "lost": [-3133.52, -2428.73],
      "strayed": [-3061.38, -2408.8]
-    }
+    },
+    "motions": [
+     {
+      "piece": "cane1",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3097.32, -2419.79],
+      "facing": 20,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 6.5
+     },
+     {
+      "piece": "cane2",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3121.93, -2433.05],
+      "facing": 75,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 7.4
+     },
+     {
+      "piece": "cane3",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3142.62, -2388.2],
+      "facing": 140,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 8.1
+     },
+     {
+      "piece": "cane4",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3108.69, -2357.15],
+      "facing": 205,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 6.9
+     },
+     {
+      "piece": "cane5",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3056.38, -2411.8],
+      "facing": 260,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 7.8
+     },
+     {
+      "piece": "cane6",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3063.51, -2418.66],
+      "facing": 310,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 7.1
+     },
+     {
+      "piece": "cane7",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3127.66, -2436.49],
+      "facing": 35,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 8.4
+     },
+     {
+      "piece": "cane8",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3136.49, -2373.34],
+      "facing": 160,
+      "how": "sway",
+      "axis": "x",
+      "by": 4,
+      "every": 6.7
+     },
+     {
+      "piece": "still1",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3132.39, -2433.94],
+      "facing": 10,
+      "how": "show"
+     },
+     {
+      "piece": "still2",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3117.98, -2362.3],
+      "facing": 55,
+      "how": "show"
+     },
+     {
+      "piece": "still3",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3062.3, -2382.02],
+      "facing": 100,
+      "how": "show"
+     },
+     {
+      "piece": "still4",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3082.02, -2437.7],
+      "facing": 190,
+      "how": "show"
+     },
+     {
+      "piece": "still5",
+      "model": "node_cut_purple_bamboo",
+      "at": [-3137.7, -2417.98],
+      "facing": 285,
+      "how": "show"
+     }
+    ]
    },
    "reachBy": {
     "is": "knowledge",
@@ -8005,6 +8122,16 @@
       "up": 0.0,
       "facing": 68,
       "of": "wtReedCottage"
+     }
+    ],
+    "waters": [
+     {
+      "inside": "sluiceUnderTheDyke",
+      "spot": "crabs",
+      "r": 62,
+      "low": -0.2,
+      "up": 0.7,
+      "high": [5, 17]
      }
     ]
    },

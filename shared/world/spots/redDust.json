@@ -6201,6 +6201,31 @@
       "at": [4436.27, -1938.33],
       "facing": 358
      }
+    ],
+    "motions": [
+     {
+      "piece": "pipeRibbons",
+      "how": "sway",
+      "axis": "z",
+      "by": 14,
+      "every": 3
+     }
+    ],
+    "voices": [
+     {
+      "of": "pipes",
+      "spot": "pipes",
+      "near": 14,
+      "reach": 130
+     },
+     {
+      "of": "pipes",
+      "spot": "ox",
+      "pitch": 0.5,
+      "near": 4,
+      "reach": 40,
+      "loud": 0.4
+     }
     ]
    },
    "reachBy": {
@@ -10952,6 +10977,16 @@
       "at": [2596.49, 85.94],
       "facing": 71
      }
+    ],
+    "voices": [
+     {
+      "of": "looms",
+      "at": [2598.56, 88.17],
+      "hours": [6, 20],
+      "near": 4,
+      "reach": 32,
+      "loud": 0.35
+     }
     ]
    },
    "reachBy": {
@@ -11083,6 +11118,13 @@
       "model": "goodsStove",
       "at": [2345.17, -1961.74],
       "facing": 120
+     }
+    ],
+    "voices": [
+     {
+      "of": "potWheel",
+      "at": [2332.75, -1955],
+      "hours": [7, 21]
      }
     ]
    },

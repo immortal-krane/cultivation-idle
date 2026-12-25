@@ -943,7 +943,22 @@
        }
       }
      }
-    }
+    },
+    "gather": [
+     {
+      "at": [2878.85, -3155.56],
+      "n": 6,
+      "hours": [7, 17],
+      "after": "sweepJars"
+     },
+     {
+      "at": [2852, -3168],
+      "n": 8,
+      "around": 4,
+      "hours": [7, 17],
+      "after": "sweepTable"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -4365,7 +4380,89 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "motions": [
+     {
+      "piece": "strawMan1",
+      "model": "strawSoldier",
+      "at": [4235.85, -3287.7],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man1"
+     },
+     {
+      "piece": "strawMan2",
+      "model": "strawSoldier",
+      "at": [4232.63, -3285.22],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man2"
+     },
+     {
+      "piece": "strawMan3",
+      "model": "strawSoldier",
+      "at": [4230.06, -3279.84],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man3"
+     },
+     {
+      "piece": "strawMan4",
+      "model": "strawSoldier",
+      "at": [4231.96, -3273.62],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man4"
+     },
+     {
+      "piece": "strawMan5",
+      "model": "strawSoldier",
+      "at": [4238.67, -3272.02],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man5"
+     },
+     {
+      "piece": "strawMan6",
+      "model": "strawSoldier",
+      "at": [4243.63, -3272.3],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man6"
+     },
+     {
+      "piece": "strawMan7",
+      "model": "strawSoldier",
+      "at": [4247.98, -3274.31],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man7"
+     },
+     {
+      "piece": "strawMan8",
+      "model": "strawSoldier",
+      "at": [4248.57, -3281.53],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man8"
+     },
+     {
+      "piece": "strawMan9",
+      "model": "strawSoldier",
+      "at": [4246.78, -3285.41],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man9"
+     },
+     {
+      "piece": "strawMan10",
+      "model": "strawSoldier",
+      "at": [4241.33, -3287.98],
+      "facing": 300,
+      "how": "hide",
+      "while": "did:man10"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -5124,6 +5221,16 @@
       "at": [2068.29, -2723.62],
       "facing": 25,
       "does": "stands"
+     }
+    ],
+    "voices": [
+     {
+      "of": "voices",
+      "spot": "slope",
+      "hours": [17, 20],
+      "near": 8,
+      "reach": 70,
+      "loud": 0.25
      }
     ]
    },

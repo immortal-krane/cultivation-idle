@@ -20,5 +20,19 @@
  },
  "blueFireOnThePines": {
   "sky": [{"kind": "storm", "strength": 0.6, "hours": [20, 23], "after": "stormFlag"}]
+ },
+ "driftrow": {
+  "motions": [
+   {"piece": "frame1", "model": "raiseHouse1", "at": "newHouse", "facing": 0, "how": "show", "hours": [8, 11], "while": "frameFlag+not:newHouse"},
+   {"piece": "frame2", "model": "raiseHouse2", "at": "newHouse", "facing": 0, "how": "show", "hours": [11, 15], "while": "frameFlag+not:newHouse"},
+   {"piece": "frame3", "model": "raiseHouse3", "at": "newHouse", "facing": 0, "how": "show", "hours": [15, 20], "while": "frameFlag+not:newHouse"}
+  ]
+ },
+ "thirdTideCave": {
+  "why": "the floor climbs to 4 m, so the cradle and the ledge stay dry, and at the mouth one can wade at any hour",
+  "waters": [{"inside": "thirdTideCave", "spot": "mouth", "r": 40, "low": -0.3, "up": 1.0, "high": [5, 17]}]
+ },
+ "shipOnTheHill": {
+  "days": {"crewAboard": {"lead": [5.6, -1.2], "pumps": [2.1, -4.7], "lamp": [-1.1, -7.9], "rail": [-4.3, -11]}}
  }
 }

@@ -18,5 +18,25 @@
  },
  "townLotusRing": {
   "rides": [{"id": "round", "kind": "boat", "name": "Sit in the boat", "line": [[9724, -3179], [9742, -3193], [9732, -3224], [9726, -3258], [9728, -3303], [9698, -3328], [9660, -3323], [9644, -3276], [9620, -3242], [9604, -3220], [9598, -3210], [9611, -3200]], "seconds": 130, "back": true}]
+ },
+ "lampNobodyLit": {
+  "motions": [{"piece": "lampLit", "how": "beam", "pivot": 3, "every": 24}]
+ },
+ "keelrest": {
+  "why": "the new ship lies afloat beside the slips on launch day, and goes twenty metres out once she is let go",
+  "motions": [
+   {"piece": "newShip", "model": "junk", "at": [7953.3, -1103.7], "facing": 147, "on": "water", "how": "slide", "axis": "z", "by": 20, "every": 25, "while": "launched"},
+   {"piece": "newShip", "how": "show", "while": "launchRed"}
+  ]
+ },
+ "tideLockTomb": {
+  "why": "to the hips and no higher: the first line on the wall is at 1.6 m, and there the door one came in by would be under water",
+  "waters": [{"inside": "tideLockTomb", "spot": "lock", "r": 42, "low": -0.2, "up": 1.0, "high": [5, 17]}]
+ },
+ "schoolOfNineSails": {
+  "days": {"classRace": {"post": [-32, 8], "turn": [-38, -5], "line": "jetty"}}
+ },
+ "townPearlhaven": {
+  "days": {"pearlMorning": {"rolledCat": [26, -7]}}
  }
 }

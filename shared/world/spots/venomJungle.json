@@ -4177,15 +4177,41 @@
         "model": "bannerBlue",
         "at": [3090.7, -5040.6],
         "facing": 346
+       },
+       {
+        "id": "dryLanding",
+        "model": "boardwalk",
+        "at": [3089.11, -5035.24],
+        "facing": 161
        }
       ],
       "things": {
        "oldRope": {
-        "at": [3088.74, -5035.98],
-        "facing": 146,
+        "at": [3090.27, -5035.6],
+        "facing": 186,
+        "reach": 2.2
+       },
+       "landingBoards": {
+        "at": [3091.47, -5035.49],
+        "facing": 211,
         "reach": 2.2
        }
       },
+      "people": [
+       {
+        "id": "waiting",
+        "name": "Somebody who has to get over",
+        "look": "merchant",
+        "day": [
+         {
+          "hours": [7, 18],
+          "at": [3038.06, -5052.54],
+          "facing": 299,
+          "does": "stands"
+         }
+        ]
+       }
+      ],
       "marks": {
        "hup1": {
         "at": [3094.35, -5045.06],
@@ -4205,6 +4231,18 @@
        "post": {
         "at": [3097.87, -5028.62],
         "facing": 213,
+        "reach": 1.8
+       },
+       "boardNear": {
+        "at": [3091.0, -5042.0],
+        "reach": 1.8
+       },
+       "boardMiddle": {
+        "at": [3091.0, -5038.0],
+        "reach": 1.8
+       },
+       "boardFar": {
+        "at": [3091.0, -5034.0],
         "reach": 1.8
        }
       }
@@ -11444,7 +11482,26 @@
       "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "motes": [
+     {
+      "how": "run",
+      "line": [
+       [7495.33, -4766.95],
+       [7479.7, -4733.8],
+       [7528.5, -4773.9],
+       [7521.6, -4747.5],
+       [7521.5, -4791.6],
+       [7479.6, -4805.1]
+      ],
+      "n": 108,
+      "wide": 1.2,
+      "pace": 1.4,
+      "apart": 60,
+      "rain": true,
+      "hours": [20, 5]
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -14513,20 +14570,20 @@
    "name": "The Head’s Court",
    "status": "flagged",
    "shape": "court",
-   "at": [4650, -5230],
+   "at": [4650, -5240],
    "reach": 47,
-   "needsReach": 56,
-   "slope": 0.07,
-   "falls": 9.3,
-   "wayIn": 27,
-   "near": "beastKennels 75 m, beastKennels 12 m",
+   "needsReach": 47,
+   "slope": 0.1,
+   "falls": 10.1,
+   "wayIn": 230,
+   "near": "beastKennels 84 m, beastKennels 19 m",
    "flags": [
-    "reach must be 56 (it is 47)",
     "steep: cut into the hill, up to 13 m, under the beast idol, the hall: it wants a wall or a bank at its back"
    ],
    "unity": [
     "things with nothing at their spot to be seen: court (Lines painted on the courtyard), idol (The beast by the door)",
-    "marks with no thing to be at, set by the script: hounds, mat, pillar, wall, well"
+    "marks with no thing to be at, set by the script: hounds, mat, pillar, wall, well",
+    "it lies 10 m from where places.json has it: the middle of the court, which lies south of its first spot: the halls stand where they stood, and are all within 47 m now"
    ],
    "wrong": [],
    "entries": {
@@ -14695,8 +14752,8 @@
        },
        {
         "hours": [18.4, 22],
-        "at": [4657.59, -5240.64],
-        "facing": 24,
+        "at": [4664.12, -5240.12],
+        "facing": 228,
         "does": "stands"
        },
        {
@@ -14709,40 +14766,40 @@
     ],
     "things": {
      "court": {
-      "at": [4667.34, -5242.73],
+      "at": [4653.71, -5233.33],
       "reach": 2.2
      },
      "idol": {
-      "at": [4647.56, -5240.59],
+      "at": [4667.33, -5243.52],
       "reach": 2.2
      }
     },
     "marks": {
      "wall": {
-      "at": [4633.19, -5255.39],
+      "at": [4678.63, -5222.56],
       "reach": 1.8
      },
      "well": {
-      "at": [4641.51, -5210.34],
+      "at": [4678.76, -5252.19],
       "reach": 1.8
      },
      "pillar": {
-      "at": [4685.05, -5219.66],
+      "at": [4650.68, -5272.11],
       "reach": 1.8
      },
      "mat": {
-      "at": [4676.74, -5263.21],
+      "at": [4632.48, -5229.98],
       "reach": 1.8
      },
      "hounds": {
-      "at": [4669.17, -5254.82],
+      "at": [4643.25, -5228.28],
       "reach": 1.8
      },
      "plate": {
-      "at": [4633.19, -5255.39],
+      "at": [4678.63, -5222.56],
       "reach": 1.8,
       "leave": 6,
-      "facing": 66
+      "facing": 78
      }
     },
     "crowd": []
@@ -14750,7 +14807,7 @@
    "reachBy": {
     "is": "path",
     "why": "nobody has written how one comes there",
-    "m": 0
+    "m": 16
    }
   },
   "beastPerch": {

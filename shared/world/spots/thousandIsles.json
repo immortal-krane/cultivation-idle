@@ -1333,10 +1333,42 @@
           "does": "stands"
          }
         ]
+       },
+       {
+        "id": "returned",
+        "name": "The crew of the last one",
+        "look": "fisherman",
+        "day": [
+         {
+          "hours": [8, 18],
+          "at": [7885.0, -1058.53],
+          "facing": 358,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }
-    }
+    },
+    "motions": [
+     {
+      "piece": "newShip",
+      "model": "junk",
+      "at": [7953.3, -1103.7],
+      "facing": 147,
+      "on": "water",
+      "how": "slide",
+      "axis": "z",
+      "by": 20,
+      "every": 25,
+      "while": "launched"
+     },
+     {
+      "piece": "newShip",
+      "how": "show",
+      "while": "launchRed"
+     }
+    ]
    },
    "reachBy": {
     "is": "boat",
@@ -2077,7 +2109,17 @@
     "down": {
      "at": [10271.8, -3504.52],
      "facing": 270
-    }
+    },
+    "waters": [
+     {
+      "inside": "tideLockTomb",
+      "spot": "lock",
+      "r": 42,
+      "low": -0.2,
+      "up": 1.0,
+      "high": [5, 17]
+     }
+    ]
    },
    "reachBy": {
     "is": "boat",
@@ -2502,6 +2544,14 @@
       "model": "postLanternCream",
       "at": [10470.21, -1080.89],
       "facing": 189
+     }
+    ],
+    "motions": [
+     {
+      "piece": "lampLit",
+      "how": "beam",
+      "pivot": 3,
+      "every": 24
      }
     ]
    },
@@ -4634,8 +4684,50 @@
         "model": "bannerGreen",
         "at": [10031.94, -1400.59],
         "facing": 139
+       },
+       {
+        "id": "noseBanner",
+        "model": "bannerBlue",
+        "at": [10034.45, -1399.97],
+        "facing": 194
        }
-      ]
+      ],
+      "things": {
+       "spareOar": {
+        "at": [10043.81, -1389.09],
+        "facing": 48,
+        "reach": 2.2
+       }
+      },
+      "people": [
+       {
+        "id": "oldPupil",
+        "name": "A captain with grey in his beard",
+        "look": "porter",
+        "day": [
+         {
+          "hours": [9, 17],
+          "at": [10035.31, -1404.42],
+          "facing": 319,
+          "does": "stands"
+         }
+        ]
+       }
+      ],
+      "marks": {
+       "post": {
+        "at": [10028.0, -1392.0],
+        "reach": 1.8
+       },
+       "turn": {
+        "at": [10022.0, -1405.0],
+        "reach": 1.8
+       },
+       "line": {
+        "at": [10051.85, -1363.46],
+        "reach": 1.8
+       }
+      }
      }
     },
     "out": {
@@ -4854,7 +4946,7 @@
       "reach": 2.2
      },
      "cloth": {
-      "at": [9206.03, -1991.15],
+      "at": [9209.59, -1992.21],
       "reach": 2.2
      }
     },
@@ -5014,8 +5106,47 @@
           "does": "stands"
          }
         ]
+       },
+       {
+        "id": "pearlBuyer",
+        "name": "A buyer from Deepmoor",
+        "look": "scholar",
+        "day": [
+         {
+          "hours": [8, 13],
+          "at": [9205.24, -1990.84],
+          "facing": 127,
+          "does": "stands"
+         }
+        ]
        }
-      ]
+      ],
+      "marks": {
+       "rolledPlank": {
+        "at": [9214.25, -1989.12],
+        "facing": 247,
+        "reach": 1.8
+       },
+       "rolledMat": {
+        "at": [9214.32, -1996.98],
+        "facing": 322,
+        "reach": 1.8
+       },
+       "rolledBucket": {
+        "at": [9205.65, -1988.12],
+        "facing": 127,
+        "reach": 1.8
+       },
+       "rolledRope": {
+        "at": [9206.68, -1984.21],
+        "facing": 157,
+        "reach": 1.8
+       },
+       "rolledCat": {
+        "at": [9228.0, -2010.0],
+        "reach": 1.8
+       }
+      }
      }
     }
    },

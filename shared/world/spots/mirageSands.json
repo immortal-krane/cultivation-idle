@@ -1237,6 +1237,80 @@
       "sag": 1.5,
       "model": "kilnChain"
      }
+    ],
+    "voices": [
+     {
+      "of": "chain",
+      "spot": "chain1",
+      "on": [
+       "chain1"
+      ],
+      "pitch": 1
+     },
+     {
+      "of": "chain",
+      "spot": "chain2",
+      "on": [
+       "chain2"
+      ],
+      "pitch": 1.125
+     },
+     {
+      "of": "chain",
+      "spot": "chain3",
+      "on": [
+       "chain3"
+      ],
+      "pitch": 1.2656
+     },
+     {
+      "of": "chain",
+      "spot": "chain4",
+      "on": [
+       "chain4"
+      ],
+      "pitch": 1.5
+     },
+     {
+      "of": "chain",
+      "spot": "chain5",
+      "on": [
+       "chain5"
+      ],
+      "pitch": 1.6369
+     },
+     {
+      "of": "chain",
+      "spot": "chain6",
+      "on": [
+       "chain6"
+      ],
+      "pitch": 2
+     },
+     {
+      "of": "chain",
+      "spot": "chain7",
+      "on": [
+       "chain7"
+      ],
+      "pitch": 2.25
+     },
+     {
+      "of": "chain",
+      "spot": "chain8",
+      "on": [
+       "chain8"
+      ],
+      "pitch": 2.5313
+     },
+     {
+      "of": "chain",
+      "spot": "chain9",
+      "on": [
+       "chain9"
+      ],
+      "pitch": 3
+     }
     ]
    },
    "reachBy": {
@@ -2069,6 +2143,21 @@
         "model": "goodsMat",
         "at": [4909.72, -3520.66],
         "facing": 265
+       }
+      ],
+      "people": [
+       {
+        "id": "saltCousin",
+        "name": "A cousin from Saltferry",
+        "look": "merchant",
+        "day": [
+         {
+          "hours": [8, 12],
+          "at": [4909.1, -3521.7],
+          "facing": 290,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }
@@ -3230,13 +3319,35 @@
         "id": "chessMat",
         "model": "goodsMat",
         "inside": "coolCellar"
+       },
+       {
+        "id": "chessSlate",
+        "model": "noticeBoard",
+        "inside": "coolCellar"
        }
       ],
+      "things": {
+       "cornerBoard": {
+        "inside": "coolCellar"
+       }
+      },
       "people": [
        {
         "id": "loser",
         "name": "A camel driver, losing",
         "look": "farmer",
+        "day": [
+         {
+          "hours": [10, 17],
+          "inside": "coolCellar",
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "girlPlayer",
+        "name": "A girl with a slate",
+        "look": "childGirl",
         "day": [
          {
           "hours": [10, 17],
@@ -4392,8 +4503,8 @@
       "day": [
        {
         "hours": [6, 18],
-        "at": [6557.1, -3861.23],
-        "facing": 0,
+        "at": [6558.16, -3861.66],
+        "facing": 45,
         "does": "stands"
        }
       ]
@@ -4405,8 +4516,8 @@
       "day": [
        {
         "hours": [6.0, 21.5],
-        "at": [6558.16, -3861.66],
-        "facing": 45,
+        "at": [6558.16, -3863.79],
+        "facing": 135,
         "does": "stands"
        }
       ]
@@ -4418,8 +4529,8 @@
       "day": [
        {
         "hours": [16, 23],
-        "at": [6558.16, -3863.79],
-        "facing": 135,
+        "at": [6557.1, -3864.23],
+        "facing": 180,
         "does": "stands"
        }
       ]
@@ -4432,11 +4543,11 @@
       "on": "sundial#1"
      },
      "wellRow": {
-      "at": [6557.1, -3863.73],
+      "at": [6557.1, -3861.73],
       "reach": 2.2
      },
      "cloth": {
-      "at": [6556.1, -3862.73],
+      "at": [6556.39, -3863.43],
       "reach": 2.2
      }
     },
@@ -4558,6 +4669,11 @@
         "at": [6555.83, -3864.64],
         "facing": 33,
         "reach": 2.2
+       },
+       "flatPeople": {
+        "at": [6554.86, -3862.19],
+        "facing": 103,
+        "reach": 2.2
        }
       },
       "people": [
@@ -4568,8 +4684,21 @@
         "day": [
          {
           "hours": [18, 23],
-          "at": [6554.86, -3862.19],
-          "facing": 103,
+          "at": [6556.84, -3860.44],
+          "facing": 173,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "fromTheDune",
+        "name": "A caravan’s cook, on a cushion",
+        "look": "oldWoman",
+        "day": [
+         {
+          "hours": [18, 23],
+          "at": [6559.28, -3863.45],
+          "facing": 288,
           "does": "stands"
          }
         ]
@@ -4780,6 +4909,13 @@
       "model": "goodsJars",
       "at": [6750.91, -3545.95],
       "facing": 257
+     }
+    ],
+    "voices": [
+     {
+      "of": "potWheel",
+      "at": [6734.4, -3567.76],
+      "hours": [5, 11]
      }
     ]
    },

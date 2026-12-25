@@ -76,7 +76,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Tomb of Eleven Swords | Valley of Wailing Souls | -1080, 3000 | no | **Make:** a sunk court, 50 m across. puzzle, lesson |
 | Court of the Kang Family | Frostpeak Range | 2000, 1300 | in part | choice, carry, lesson |
 | The Door of the Frozen Sky | Frostpeak Range | 2160, 3360 | in part | realm page, puzzle |
-| The Elder's Larder | Frostpeak Range | 4240, 1808 | in part | herd, stealth, carry |
+| The Elder's Larder | Frostpeak Range | 4238, 2086 | in part | herd, stealth, carry |
 | The Field of Unreturned Swords | Frostpeak Range | 1365, 1400 | in part | puzzle |
 | The Fourth Wall | Frostpeak Range | 3184, 2416 | in part | course, lesson |
 | The Hollow of the Xiong | Frostpeak Range | 2816, 2192 | in part | chore, carry, choice |
@@ -100,7 +100,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Apes' Winery | Cloudpiercer Peaks | 8448, 2352 | in part | herd, chore, trade |
 | The Dew Garden | Cloudpiercer Peaks | 8032, 2768 | in part | chore, carry |
 | The Leopard's Three Doors | Cloudpiercer Peaks | 8752, 1952 | in part | track |
-| The Man on the Last Step | Cloudpiercer Peaks | 8500, 3250 | in part | master page |
+| The Man on the Last Step | Cloudpiercer Peaks | 8546, 3260 | in part | master page |
 | The Needle Roost | Cloudpiercer Peaks | 7248, 2176 | in part | herd, visits |
 | The Nine Gaps | Cloudpiercer Peaks | 6736, 2240 | in part | course |
 | Old Cloudsaddle | Cloudpiercer Peaks | 7648, 2032 | in part | track |
@@ -328,7 +328,7 @@ Every place’s words are drafts until the owner has read them (`read` in `share
 | The Water Under the Sand | Mirage Sands | 5900, -3300 | no | **Make:** 2 km of water tunnels. chore, choice, gate: favour |
 | Yongsha, the City Under | Mirage Sands | 4300, -2440 | no | **Make:** a buried city, made in stages. puzzle, gate: puzzle |
 | The House of the Quiet Oar | The Thousand Isles | 8238, -1550 | in part | boat, carry, visits, gate: boat, gate: favour |
-| The Isle with No Name | The Thousand Isles | 11357, -2703 | in part | master page, boat, gate: boat |
+| The Isle with No Name | The Thousand Isles | 11396, -2692 | in part | master page, boat, gate: boat |
 | Keelrest | The Thousand Isles | 7888, -1060 | in part | chore, boat, event |
 | The Lamp Nobody Lit | The Thousand Isles | 10478, -1081 | in part | boat, choice |
 | The Lashed Market | The Thousand Isles | 10192, -2516 | in part | boat, event, trade, gate: boat |

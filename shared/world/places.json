@@ -4378,7 +4378,7 @@
       "group": 5,
       "at": [10768, 2112],
       "height": 6,
-      "reach": 12,
+      "reach": 52,
       "map": {"depth": 3, "known": "found"},
       "buildings": {"wayMark": 12, "hmCoastShed": 1, "stoneBench": 1},
       "needs": [],

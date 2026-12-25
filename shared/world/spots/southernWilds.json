@@ -1532,6 +1532,12 @@
         "model": "campFire",
         "at": [7437.01, -6943.99],
         "facing": 29
+       },
+       {
+        "id": "ringPole",
+        "model": "marketPoleOchre",
+        "at": [7435.13, -6943.9],
+        "facing": 54
        }
       ],
       "people": [
@@ -1542,8 +1548,21 @@
         "day": [
          {
           "hours": [10, 19],
-          "at": [7436.5, -6942.89],
-          "facing": 54,
+          "at": [7436.29, -6942.55],
+          "facing": 64,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "smithsBoy",
+        "name": "The smith’s boy",
+        "look": "youthMale",
+        "day": [
+         {
+          "hours": [10, 19],
+          "at": [7440.02, -6943.11],
+          "facing": 314,
           "does": "stands"
          }
         ]
@@ -3458,7 +3477,37 @@
       "by": "cave5"
      }
     },
-    "crowd": []
+    "crowd": [],
+    "voices": [
+     {
+      "of": "beat",
+      "spot": "mouth",
+      "every": [5, 8],
+      "near": 8,
+      "reach": 90
+     },
+     {
+      "of": "beat",
+      "inside": "drumHoles",
+      "spot": "hole1",
+      "every": [5, 8],
+      "near": 6,
+      "reach": 60
+     },
+     {
+      "of": "hum",
+      "inside": "drumHoles",
+      "spot": "hoard",
+      "near": 2,
+      "reach": 14
+     },
+     {
+      "of": "still",
+      "inside": "drumHoles",
+      "spot": "ledge",
+      "r": 6
+     }
+    ]
    },
    "reachBy": {
     "is": "knowledge",
@@ -6160,6 +6209,30 @@
         "at": [8528.78, -5341.23],
         "facing": 172,
         "up": 10.0
+       }
+      ],
+      "things": {
+       "moonBowl": {
+        "at": [8529.99, -5341.32],
+        "facing": 197,
+        "up": 10.0,
+        "reach": 2.2
+       }
+      },
+      "people": [
+       {
+        "id": "visitorTree",
+        "name": "A family from the fifth tree",
+        "look": "townswoman",
+        "day": [
+         {
+          "hours": [18, 23],
+          "at": [8531.86, -5342.77],
+          "facing": 44,
+          "up": 10.0,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }
@@ -8948,8 +9021,8 @@
       "day": [
        {
         "hours": [5, 20],
-        "at": [10558.47, -4820.07],
-        "facing": 312,
+        "at": [10560.7, -4818.58],
+        "facing": 0,
         "does": "stands"
        }
       ]
@@ -9028,8 +9101,8 @@
      {
       "id": "fleet",
       "model": "goodsCartSacks",
-      "at": [10560.38, -4817.2],
-      "facing": 176
+      "at": [10563.93, -4818.41],
+      "facing": 221
      },
      {
       "id": "keelLaid",
@@ -9070,6 +9143,19 @@
           "hours": [8, 14],
           "at": [10561.26, -4819.85],
           "facing": 194,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "cartSailor",
+        "name": "A carter with a sail",
+        "look": "staffFemale",
+        "day": [
+         {
+          "hours": [8, 14],
+          "at": [10557.98, -4819.87],
+          "facing": 129,
           "does": "stands"
          }
         ]

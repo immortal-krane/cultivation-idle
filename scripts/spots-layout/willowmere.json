@@ -18,5 +18,27 @@
  },
  "twoLanternCrossing": {
   "rides": [{"id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [[-2621, 146], [-2615, 145.5], [-2609, 145], [-2602, 144]], "seconds": 20, "back": true}]
+ },
+ "whistlingCanes": {
+  "why": "what the wind has sways; what is not quite there stands still: by the four upright marks and the still cane",
+  "motions": [
+   {"piece": "cane1", "model": "node_cut_purple_bamboo", "at": "grove 6 9", "facing": 20, "how": "sway", "axis": "x", "by": 4, "every": 6.5},
+   {"piece": "cane2", "model": "node_cut_purple_bamboo", "at": "note3 5 -4", "facing": 75, "how": "sway", "axis": "x", "by": 4, "every": 7.4},
+   {"piece": "cane3", "model": "node_cut_purple_bamboo", "at": "note4 -4 3", "facing": 140, "how": "sway", "axis": "x", "by": 4, "every": 8.1},
+   {"piece": "cane4", "model": "node_cut_purple_bamboo", "at": "note5 3 5", "facing": 205, "how": "sway", "axis": "x", "by": 4, "every": 6.9},
+   {"piece": "cane5", "model": "node_cut_purple_bamboo", "at": "note1 5 -3", "facing": 260, "how": "sway", "axis": "x", "by": 4, "every": 7.8},
+   {"piece": "cane6", "model": "node_cut_purple_bamboo", "at": "oldMan 4 4", "facing": 310, "how": "sway", "axis": "x", "by": 4, "every": 7.1},
+   {"piece": "cane7", "model": "node_cut_purple_bamboo", "at": "child -5 -4", "facing": 35, "how": "sway", "axis": "x", "by": 4, "every": 8.4},
+   {"piece": "cane8", "model": "node_cut_purple_bamboo", "at": "elder -4 4", "facing": 160, "how": "sway", "axis": "x", "by": 4, "every": 6.7},
+   {"piece": "still1", "model": "node_cut_purple_bamboo", "at": "stillCane 1.9 2.4", "facing": 10, "how": "show"},
+   {"piece": "still2", "model": "node_cut_purple_bamboo", "at": "upright1 0 2.4", "facing": 55, "how": "show"},
+   {"piece": "still3", "model": "node_cut_purple_bamboo", "at": "upright2 2.4 0", "facing": 100, "how": "show"},
+   {"piece": "still4", "model": "node_cut_purple_bamboo", "at": "upright3 0 -2.4", "facing": 190, "how": "show"},
+   {"piece": "still5", "model": "node_cut_purple_bamboo", "at": "upright4 -2.4 0", "facing": 285, "how": "show"}
+  ]
+ },
+ "sluiceUnderTheDyke": {
+  "why": "measured at the lowest floor: the round and the way out stay dry, the low rooms are waded",
+  "waters": [{"inside": "sluiceUnderTheDyke", "spot": "crabs", "r": 62, "low": -0.2, "up": 0.7, "high": [5, 17]}]
  }
 }

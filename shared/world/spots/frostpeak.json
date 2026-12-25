@@ -1095,7 +1095,16 @@
       "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "voices": [
+     {
+      "of": "blade",
+      "spot": "answering",
+      "hours": [17, 20],
+      "near": 2,
+      "reach": 24
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -6723,6 +6732,35 @@
       "facing": 348,
       "does": "sits"
      }
+    ],
+    "voices": [
+     {
+      "of": "fall",
+      "spot": "lip",
+      "near": 12,
+      "reach": 160
+     },
+     {
+      "of": "bell",
+      "spot": "bell",
+      "pitch": 0.75,
+      "every": [45, 75],
+      "hours": [17, 21],
+      "loud": 0.3,
+      "near": 6,
+      "reach": 70
+     },
+     {
+      "of": "bell",
+      "spot": "strike1",
+      "on": [
+       "strike1",
+       "strike2",
+       "strike3",
+       "strike4"
+      ],
+      "pitch": 0.75
+     }
     ]
    },
    "reachBy": {
@@ -8897,7 +8935,16 @@
     "crowd": [],
     "out": {
      "fell": [5502.16, 2312.34]
-    }
+    },
+    "motes": [
+     {
+      "how": "blow",
+      "at": [5500.63, 2307.11],
+      "n": 30,
+      "wide": 8,
+      "up": 1.6
+     }
+    ]
    },
    "reachBy": {
     "is": "flight",
@@ -11629,7 +11676,105 @@
       "facing": 209
      }
     },
-    "crowd": []
+    "crowd": [],
+    "voices": [
+     {
+      "of": "bell",
+      "spot": "bigBell",
+      "on": [
+       "bigBell"
+      ],
+      "pitch": 0.5
+     },
+     {
+      "of": "bell",
+      "spot": "midBells",
+      "on": [
+       "midBells"
+      ],
+      "pitch": 1
+     },
+     {
+      "of": "bell",
+      "spot": "smallBell",
+      "on": [
+       "smallBell"
+      ],
+      "pitch": 2
+     },
+     {
+      "of": "bell",
+      "on": [
+       "say:long"
+      ],
+      "pitch": 0.84,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bellTin",
+      "on": [
+       "say:thin"
+      ],
+      "pitch": 1.4,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bellCrack",
+      "on": [
+       "say:buzz"
+      ],
+      "pitch": 1,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bellIron",
+      "on": [
+       "say:dull"
+      ],
+      "pitch": 1,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bell",
+      "on": [
+       "say:warm"
+      ],
+      "pitch": 0.63,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bellTin",
+      "on": [
+       "say:glass"
+      ],
+      "pitch": 2,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "bellCrack",
+      "on": [
+       "say:short"
+      ],
+      "pitch": 0.75,
+      "spot": "mould",
+      "near": 10
+     },
+     {
+      "of": "chain",
+      "on": [
+       "say:anvil"
+      ],
+      "pitch": 2,
+      "spot": "mould",
+      "near": 10
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -12970,8 +13115,8 @@
      {
       "id": "poolDrained",
       "model": "emptyBasin",
-      "at": [5017.41, 2799.9],
-      "facing": 55
+      "at": [5018.84, 2808.16],
+      "facing": 145
      },
      {
       "id": "boTowel",
@@ -12988,12 +13133,18 @@
         "model": "goodsJars",
         "at": [5021.97, 2806.1],
         "facing": 174
+       },
+       {
+        "id": "herbBaskets",
+        "model": "goodsBaskets",
+        "at": [5022.04, 2800.52],
+        "facing": 4
        }
       ],
       "things": {
        "emptyPool": {
-        "at": [5022.08, 2801.02],
-        "facing": 4,
+        "at": [5021.12, 2801.31],
+        "facing": 29,
         "reach": 2.2
        }
       },
@@ -13005,8 +13156,21 @@
         "day": [
          {
           "hours": [7, 14],
-          "at": [5020.64, 2801.67],
-          "facing": 44,
+          "at": [5019.98, 2803.69],
+          "facing": 99,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "herbSeller",
+        "name": "A woman with sacks of needles",
+        "look": "oldWoman",
+        "day": [
+         {
+          "hours": [10, 19],
+          "at": [5020.75, 2805.06],
+          "facing": 139,
           "does": "stands"
          }
         ]
@@ -13019,8 +13183,8 @@
         "reach": 1.8
        },
        "east": {
-        "at": [5021.46, 2798.62],
-        "facing": 4,
+        "at": [5019.54, 2799.01],
+        "facing": 19,
         "reach": 1.8
        },
        "south": {

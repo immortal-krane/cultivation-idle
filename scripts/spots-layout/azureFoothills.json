@@ -4,5 +4,31 @@
  },
  "townCloudrest": {
   "later": {"allowedStall": [-4, -19, 118]}
+ },
+ "eighthPeaksFooting": {
+  "voices": [{"of": "still", "at": [68.01, 1088.04], "r": 40},
+   {"of": "hum", "spot": "hum", "near": 5, "reach": 60}]
+ },
+ "townMining": {
+  "voices": [{"of": "stonePipes", "spot": "gallery", "pitch": [0.6, 2.2], "every": [9, 28], "near": 4, "reach": 22, "while": "galleryLine"},
+   {"of": "rock", "on": ["eastLow"], "spot": "eastLow", "pitch": 0.7},
+   {"of": "rock", "on": ["eastMid"], "spot": "eastMid", "pitch": 1},
+   {"of": "rock", "on": ["eastHigh"], "spot": "eastHigh", "pitch": 1.4},
+   {"of": "rock", "spot": "cage", "on": ["say:late"], "pitch": 0.55, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:bright"], "pitch": 1.6, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:quick"], "pitch": 1, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:itself"], "pitch": 2.4, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:taste"], "pitch": 0.6, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:props"], "pitch": 1.45, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:fern"], "pitch": 0.8, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:dull"], "pitch": 0.95, "near": 12, "reach": 60},
+   {"of": "rock", "spot": "cage", "on": ["say:two"], "pitch": 1.5, "near": 12, "reach": 60}]
+ },
+ "blueBowlKiln": {
+  "voices": [{"of": "potWheel", "at": [-278.59, 650.95], "hours": [5.5, 17]}]
+ },
+ "azureInner": {
+  "voices": [{"of": "brush", "at": [780.77, 964.77], "hours": [9, 17.6]},
+   {"of": "brush", "at": [808.01, 920.11], "hours": [17.6, 21]}]
  }
 }

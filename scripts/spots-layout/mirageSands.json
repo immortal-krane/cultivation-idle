@@ -8,5 +8,19 @@
  "houseOfUnpouredGlass": {
   "why": "the field of glass lies at the back of the house, and not beyond it",
   "items": {"glassField#1": [29, 4, 260], "glassCells#1": [-21, -1, 80]}
+ },
+ "nineChainKiln": {
+  "voices": [{"of": "chain", "spot": "chain1", "on": ["chain1"], "pitch": 1},
+   {"of": "chain", "spot": "chain2", "on": ["chain2"], "pitch": 1.125},
+   {"of": "chain", "spot": "chain3", "on": ["chain3"], "pitch": 1.2656},
+   {"of": "chain", "spot": "chain4", "on": ["chain4"], "pitch": 1.5},
+   {"of": "chain", "spot": "chain5", "on": ["chain5"], "pitch": 1.6369},
+   {"of": "chain", "spot": "chain6", "on": ["chain6"], "pitch": 2},
+   {"of": "chain", "spot": "chain7", "on": ["chain7"], "pitch": 2.25},
+   {"of": "chain", "spot": "chain8", "on": ["chain8"], "pitch": 2.5313},
+   {"of": "chain", "spot": "chain9", "on": ["chain9"], "pitch": 3}]
+ },
+ "townPottersShade": {
+  "voices": [{"of": "potWheel", "at": [6734.4, -3567.76], "hours": [5, 11]}]
  }
 }

@@ -14,5 +14,16 @@
  "walkingMedicineCart": {
   "goes": ["goodsCartPots"],
   "stops": {"saltvine": {"at": [4542, -6634], "turn": 0}, "temple": {"at": [2442, -6614], "turn": 90}, "ropewater": {"at": [3010, -5114], "turn": 180}}
+ },
+ "beastHead": {
+  "put": [4650, -5240],
+  "why": "the middle of the court, which lies south of its first spot: the halls stand where they stood, and are all within 47 m now",
+  "items": {"sectHallGreen#1": [-15.41, -29.71, 27], "sectHallSideGreen#1": [23.69, -5.5, 117], "sectHallSideGreen#2": [34.11, -16.2, 297], "sectHallSideGreen#3": [-31.32, -10.97, 117], "beastIdol#1": [37.47, 6.43, 297], "beastIdol#2": [-15.01, -8.93, 117], "reedShrine#1": [18.12, -19.85, 307.0]}
+ },
+ "glowingRain": {
+  "motes": [{"how": "run", "line": ["firstCap", "rootPlate", "longLog", "splitTrunk", "mossBridge", "ridgeEnd"], "n": 108, "wide": 1.2, "pace": 1.4, "apart": 60, "rain": true, "hours": [20, 5]}]
+ },
+ "ropewater": {
+  "days": {"newRope": {"boardNear": [-9, -7], "boardMiddle": [-9, -3], "boardFar": [-9, 1]}}
  }
 }

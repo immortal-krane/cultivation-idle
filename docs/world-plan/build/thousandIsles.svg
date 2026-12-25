@@ -605,6 +605,7 @@
 <circle cx="393.8" cy="140.7" r="2.4" fill="#d86ab0"/>
 <circle cx="388.7" cy="142.7" r="2.4" fill="#d86ab0"/>
 <circle cx="400.6" cy="149.8" r="2.4" fill="#d86ab0"/>
+<circle cx="382.3" cy="149.0" r="2.4" fill="#d86ab0"/>
 <circle cx="395.9" cy="143.4" r="2.4" fill="#c0392b"/>
 <circle cx="397.6" cy="148.6" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="382.1" cy="141.1" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
@@ -2329,6 +2330,9 @@
 <circle cx="1485.7" cy="510.1" r="2.4" fill="#2b4c9b"/>
 <circle cx="1498.8" cy="485.3" r="2.4" fill="#d86ab0"/>
 <circle cx="1472.6" cy="507.3" r="2.4" fill="#d86ab0"/>
+<circle cx="1476.6" cy="506.3" r="2.4" fill="#d86ab0"/>
+<circle cx="1491.7" cy="488.8" r="2.4" fill="#d86ab0"/>
+<circle cx="1478.0" cy="513.4" r="2.4" fill="#d86ab0"/>
 <circle cx="1475.5" cy="509.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="1449.4" cy="534.6" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="1463.4" cy="486.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
@@ -3752,11 +3756,16 @@
 <circle cx="467.9" cy="787.0" r="2.4" fill="#d86ab0"/>
 <circle cx="465.9" cy="785.1" r="2.4" fill="#d86ab0"/>
 <circle cx="462.3" cy="788.4" r="2.4" fill="#d86ab0"/>
+<circle cx="462.8" cy="786.7" r="2.4" fill="#d86ab0"/>
+<circle cx="473.3" cy="784.7" r="2.4" fill="#d86ab0"/>
+<circle cx="473.3" cy="793.8" r="2.4" fill="#d86ab0"/>
+<circle cx="463.3" cy="783.5" r="2.4" fill="#d86ab0"/>
+<circle cx="464.5" cy="779.0" r="2.4" fill="#d86ab0"/>
 <circle cx="464.9" cy="786.5" r="2.4" fill="#c0392b"/>
 <circle cx="466.2" cy="787.0" r="2.4" fill="#c0392b"/>
 <circle cx="466.7" cy="788.3" r="2.4" fill="#c0392b"/>
 <circle cx="463.8" cy="788.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
-<circle cx="463.7" cy="787.0" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
+<circle cx="467.8" cy="788.3" r="2.4" fill="#e3b505" stroke="#222" stroke-width=".4"/>
 <circle cx="434.5" cy="713.5" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="511.2" cy="804.8" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>
 <circle cx="448.1" cy="903.2" r="3" fill="none" stroke="#1d7a3a" stroke-width="1.4"/>

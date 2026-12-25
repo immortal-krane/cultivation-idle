@@ -655,6 +655,13 @@
         "facing": 152
        }
       ],
+      "things": {
+       "nextRam": {
+        "at": [5814.48, 1286.14],
+        "facing": 222,
+        "reach": 2.2
+       }
+      },
       "people": [
        {
         "id": "cousin",
@@ -663,13 +670,42 @@
         "day": [
          {
           "hours": [6, 18],
-          "at": [5814.48, 1286.14],
-          "facing": 222,
+          "at": [5813.22, 1286.71],
+          "facing": 187,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "wife",
+        "name": "Somebody who has married in",
+        "look": "youthFemale",
+        "day": [
+         {
+          "hours": [6, 18],
+          "at": [5811.26, 1264.76],
+          "facing": 311,
           "does": "stands"
          }
         ]
        }
-      ]
+      ],
+      "marks": {
+       "hold": {
+        "at": [5814.48, 1286.14],
+        "reach": 1.8
+       },
+       "side": {
+        "at": [5814.48, 1286.14],
+        "reach": 1.8,
+        "leave": 6
+       },
+       "ears": {
+        "at": [5814.48, 1286.14],
+        "reach": 1.8,
+        "leave": 6
+       }
+      }
      }
     }
    },
@@ -2507,16 +2543,6 @@
         "turn": 250
        },
        {
-        "what": "bowSentinel",
-        "at": [22.05, -9.4],
-        "turn": 27
-       },
-       {
-        "what": "bowSentinel",
-        "at": [21.82, 0.77],
-        "turn": 164
-       },
-       {
         "what": "seatCushion",
         "at": [19.81, -11.16],
         "turn": 301
@@ -2661,7 +2687,27 @@
     "crowd": [],
     "out": {
      "fell": [8643.85, 1258.01]
-    }
+    },
+    "motions": [
+     {
+      "piece": "sentinel1",
+      "model": "bowSentinel",
+      "at": [8633.6, 1219.8],
+      "facing": 314,
+      "how": "watch",
+      "by": 60,
+      "unseen": true
+     },
+     {
+      "piece": "sentinel2",
+      "model": "bowSentinel",
+      "at": [8623.95, 1222.99],
+      "facing": 91,
+      "how": "watch",
+      "by": 60,
+      "unseen": true
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -2981,12 +3027,18 @@
         "model": "bannerRed",
         "at": [6065.98, 1006.55],
         "facing": 50
+       },
+       {
+        "id": "ribbonAtCrown",
+        "model": "bannerBlue",
+        "at": [6068.84, 1005.63],
+        "facing": 345
        }
       ],
       "things": {
        "start": {
-        "at": [6061.36, 1007.21],
-        "facing": 290,
+        "at": [6061.19, 1006.85],
+        "facing": 300,
         "reach": 2.2
        }
       },
@@ -2998,8 +3050,21 @@
         "day": [
          {
           "hours": [8, 17],
-          "at": [6060.35, 1006.01],
-          "facing": 330,
+          "at": [6058.8, 1005.73],
+          "facing": 10,
+          "does": "stands"
+         }
+        ]
+       },
+       {
+        "id": "timer",
+        "name": "An uncle with a leaking bucket",
+        "look": "farmer",
+        "day": [
+         {
+          "hours": [8, 17],
+          "at": [6067.53, 1006.12],
+          "facing": 15,
           "does": "stands"
          }
         ]
@@ -3017,8 +3082,8 @@
         "reach": 1.8
        },
        "third": {
-        "at": [6059.34, 1003.95],
-        "facing": 324,
+        "at": [6052.51, 1011.15],
+        "facing": 129,
         "reach": 1.8
        },
        "fourth": {
@@ -5272,6 +5337,21 @@
         "model": "postLanternRed",
         "at": [7096.03, 879.03],
         "facing": 28
+       }
+      ],
+      "people": [
+       {
+        "id": "sealCutter",
+        "name": "A cutter of small seals",
+        "look": "oldMan",
+        "day": [
+         {
+          "hours": [8, 14],
+          "at": [7095.5, 880.12],
+          "facing": 53,
+          "does": "stands"
+         }
+        ]
        }
       ]
      }

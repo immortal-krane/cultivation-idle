@@ -4,5 +4,16 @@
  },
  "townRedDustCity": {
   "later": {"homePennant": [-26, 1, 297], "caravanCity": [134, -109, 297], "suo": [129.6, -109]}
+ },
+ "redOrgan": {
+  "voices": [{"of": "pipes", "spot": "pipes", "near": 14, "reach": 130},
+   {"of": "pipes", "spot": "ox", "pitch": 0.5, "near": 4, "reach": 40, "loud": 0.4}],
+  "motions": [{"piece": "pipeRibbons", "how": "sway", "axis": "z", "by": 14, "every": 3}]
+ },
+ "townKilnrow": {
+  "voices": [{"of": "potWheel", "at": [2332.75, -1955], "hours": [7, 21]}]
+ },
+ "townMapleford": {
+  "voices": [{"of": "looms", "at": [2598.56, 88.17], "hours": [6, 20], "near": 4, "reach": 32, "loud": 0.35}]
  }
 }

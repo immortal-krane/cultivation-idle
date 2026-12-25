@@ -21,5 +21,29 @@
   "later": {"cen": [-46, 8, 120]},
   "marks": {"cenTable": {"at": [-48, 9], "reach": 1.8}, "underWindow": {"at": [-18, -11.5], "reach": 1.8}, "coatHook": {"at": [-12, 13.4], "reach": 1.8}, "cenDoor": {"at": [-44, 6], "reach": 1.8}},
   "turns": {"nuan": [{"hours": [5, 18.7], "at": [4033.3, 2795.79], "facing": 52, "does": "stands"}, {"hours": [18.7, 24], "at": [4053.17, 2811.12], "facing": 215, "does": "watches", "sees": 12, "wide": 100}]}
+ },
+ "fieldOfUnreturnedSwords": {
+  "voices": [{"of": "blade", "spot": "answering", "hours": [17, 20], "near": 2, "reach": 24}]
+ },
+ "templeOfTheFallingWater": {
+  "voices": [{"of": "fall", "spot": "lip", "near": 12, "reach": 160},
+   {"of": "bell", "spot": "bell", "pitch": 0.75, "every": [45, 75], "hours": [17, 21], "loud": 0.3, "near": 6, "reach": 70},
+   {"of": "bell", "spot": "strike1", "on": ["strike1", "strike2", "strike3", "strike4"], "pitch": 0.75}]
+ },
+ "thunderBells": {
+  "voices": [{"of": "bell", "spot": "bigBell", "on": ["bigBell"], "pitch": 0.5},
+   {"of": "bell", "spot": "midBells", "on": ["midBells"], "pitch": 1},
+   {"of": "bell", "spot": "smallBell", "on": ["smallBell"], "pitch": 2},
+   {"of": "bell", "on": ["say:long"], "pitch": 0.84, "spot": "mould", "near": 10},
+   {"of": "bellTin", "on": ["say:thin"], "pitch": 1.4, "spot": "mould", "near": 10},
+   {"of": "bellCrack", "on": ["say:buzz"], "pitch": 1, "spot": "mould", "near": 10},
+   {"of": "bellIron", "on": ["say:dull"], "pitch": 1, "spot": "mould", "near": 10},
+   {"of": "bell", "on": ["say:warm"], "pitch": 0.63, "spot": "mould", "near": 10},
+   {"of": "bellTin", "on": ["say:glass"], "pitch": 2, "spot": "mould", "near": 10},
+   {"of": "bellCrack", "on": ["say:short"], "pitch": 0.75, "spot": "mould", "near": 10},
+   {"of": "chain", "on": ["say:anvil"], "pitch": 2, "spot": "mould", "near": 10}]
+ },
+ "rocsSill": {
+  "motes": [{"how": "blow", "at": "tufts", "n": 30, "wide": 8, "up": 1.6}]
  }
 }
