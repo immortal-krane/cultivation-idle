@@ -271,3 +271,12 @@ I looked for a way and found none for the player. They cannot step off a slab in
 - **Cloudpiercer:** the ground under the temple's middle is 6 m below its floor, so the builder does take the height the plan gives. The rock rises behind it and falls away under the gallery. The three stones stand on level landings, the four pines 9 to 11 m from the roads.
 - **Wilds:** the five new lengths are as long as the old and meet their neighbours. The two leaning ones lean outward, up to 1 m at the top, and stand straight at both ends.
 - **Fens:** the three candle racks stand on level, dry ground, off the road.
+
+### Read again, `6bc32a5e`: the island is cleared on paper
+- **The south shore is out.** The bank and its shallows run from 36 to 215 m past the first slab and end 5 m south of the rock; the new limits are 216 m and 20 m. The south shore begins past them.
+- **A beast really does stay where it was left.** Nothing pulls it down and it moves only when called or crowded, so its place holds while its tile is gone. It is moved to its rider when they are set down somewhere or land from the sword; walking away does neither. So the new look for it is needed, and it comes in time: the tile is in long before the rider is near. A beast wading beside a slab does not count.
+- **Set down in play:** all pieces are up and firm before the rig looks for a footing. Where the order within one frame is the other way round, the rig tries the same spot again for half a second, or puts them on the bank, which raises the slabs.
+- **The causeway's end** no longer holds the first slab.
+- The check's new cases ask for the right things: each looks first that nothing is up. `light-isle.patch` goes on `steam-lore` after `land-stands.patch`, the check on main. I compiled nothing, and the check has never run.
+
+With this, everything sent for the sixteen lands so far is cleared on paper. The pirates' village waits for the coordinator and the owner.
