@@ -1,25 +1,27 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
-index 085078e..f9c7d3b 100644
+index 085078e..6e637bc 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 @@ -130,6 +130,7 @@ namespace AscendantDao.Game
                  InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); int shown = -1, shot = 0; float end = Time.realtimeSinceStartup + 40f;
                  while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end) { if (hands.Landed != shown && shot < 4) { shown = hands.Landed; yield return Shot("field-" + i + "-hand" + shot++); } yield return null; }
                  InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); if (hands.LetGo == 0) bad += " nothing came of holding the key;"; var got = Place("got");
-+                if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands on a bed, in them or in something;";
++                yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f); if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands on a bed, in them or in something;";
                  yield return Until(() => acts.At == null, 6f); if (acts.At != null) bad += " does not get up when it is done;"; yield return new WaitForSeconds(1f); yield return Shot("field-" + i + "-done");
                  if (k.Engine.View["cultivating"].Bool != was) bad += " took the place of what they were doing;"; if ((i == 0) != (got.Length > 0)) bad += " tells of " + got + ";";
                  said.Add((bad == "" ? "PASS " : "FAIL ") + "field bed " + i + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
-@@ -210,6 +211,7 @@ namespace AscendantDao.Game
+@@ -210,6 +211,9 @@ namespace AscendantDao.Game
                  }
                  if (Place("got").Length == 0) bad += " nothing came of it;";
              }
++            // Somebody may be passing, or it on its way aside: three seconds to be clear.
++            yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f);
 +            if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands in them or in something, " + Flat(k.rig.mount.transform.position, w.transform.position).ToString("0.0") + " m off;";
              var got = Place("got") + how; yield return Shot(s.id + "-work");
              if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
-index b0ba662..424f39b 100644
+index b0ba662..a326187 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
 @@ -140,6 +140,55 @@ namespace AscendantDao.Game
@@ -50,7 +52,7 @@ index b0ba662..424f39b 100644
 +
 +        bool Put(Vector3 p, float turned, Vector3 you)
 +        {
-+            Vector3 at; if (!Fits(p, turned, you, out at) && !Fits(p + Vector3.down * 1.8f, turned, you, out at) || House(at) != null) return false;
++            Vector3 at; if (!Fits(p, turned, you, out at) && !Fits(p + Vector3.down * 1.8f, turned, you, out at) || House(at) != null || Barred(at + Vector3.right * 99f, at)) return false;
 +            transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; standing.Forget(); posing = null; amount = 0f; return true;
 +        }
 +
@@ -104,7 +106,7 @@ index b0ba662..424f39b 100644
              bool inTheWay = busy && !stepped && Time.time - began < 3f && Mathf.Abs(Vector3.Dot(off, right)) < 1.7f && Vector3.Dot(off, ahead) < 3f;
              if (!inside && !inTheWay) nowhere = false; if (crowded < 2 && !inTheWay || Time.time < rested) return;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
-index fa36fd7..1861f39 100644
+index fa36fd7..3cc3769 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 @@ -171,7 +171,7 @@ namespace AscendantDao.Game
@@ -112,16 +114,18 @@ index fa36fd7..1861f39 100644
              {
                  Vector3 side;
 -                if (!mount.Beside(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
-+                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
++                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
              }
              if (beast != null) beast.SetActive(true);
              capsule.enabled = true;
-@@ -261,7 +261,7 @@ namespace AscendantDao.Game
+@@ -261,8 +261,8 @@ namespace AscendantDao.Game
              if (flew && !walker.Flying && mount != null && !mount.Ridden)
              {
                  Vector3 side;
 -                if (!mount.Beside(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
+-                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
 +                if (!mount.Park(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
-                     if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
++                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
              }
              flew = walker.Flying;
+             string why;

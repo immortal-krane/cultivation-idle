@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
-index b3d2e87..aa24507 100644
+index b3d2e87..df57511 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 @@ -64,6 +64,7 @@ namespace AscendantDao.Game
@@ -40,7 +40,7 @@ index b3d2e87..aa24507 100644
                      }
                  }
                  pool[i].enabled = pool[i].intensity > 0f;
-@@ -278,6 +279,42 @@ namespace AscendantDao.Game
+@@ -278,6 +279,44 @@ namespace AscendantDao.Game
              return low ? new Vector3(at.x, hit.point.y + 0.9f, at.z) : at;
          }
  
@@ -64,8 +64,10 @@ index b3d2e87..aa24507 100644
 +            share = 1f; float least = OffWall; var away = Vector3.zero; RaycastHit hit;
 +            for (int k = 0; k < 8; k++) if (Wall(at, k * Mathf.PI * 0.25f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }
 +            if (away == Vector3.zero) return at;
-+            float go = OffWall - least; if (Physics.Raycast(at, away, out hit, go + 0.3f, Walls, QueryTriggerInteraction.Ignore)) go = Mathf.Max(0f, hit.distance - 0.3f);
-+            share = Mathf.Min(1f, OnWall * (least + go) * (least + go) / strength); return at + away * go;
++            // In a narrow lane half way between its walls; and what it gives is reckoned from the nearest wall where it ends up, which in a corner is another.
++            float go = OffWall - least; if (Wall(at, Mathf.Atan2(away.x, away.z), 2f * OffWall - least, out hit)) go = Mathf.Max(0f, (hit.distance - least) * 0.5f);
++            at += away * go; least = OffWall; for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) least = hit.distance;
++            share = Mathf.Min(1f, OnWall * least * least / strength); return at;
 +        }
 +
 +        /// <summary>For the checks: the most that any wall within twelve metres of there gets from one lantern (its strength over the square of the distance).</summary>

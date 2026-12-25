@@ -42,3 +42,7 @@ By prep-code. Drafts against main as it is after C2b. **Nothing here has been se
 - **Check:** FolkTour, as for the bell: offered, one pull a press, none for a second press at once.
 - **Unproven:** the sound, and whether the strip offered (4.4 to 7.4 m before the cliff's middle, 21 m wide) feels right. The sword itself does not move: it is part of the cliff's model.
 - The three lines are new small words, not story.
+
+## Cut again after the reading (`REVIEW-AFTER-C2B.md`)
+- **Mount:** the fallback ends the getting-off as well, so it does not slide back; it is never put in a doorway or on a stair; the check gives it three seconds to be clear before it judges.
+- **Lanterns:** in a lane the light stands half way between the walls, and its strength is reckoned from the nearest wall where it ends up. So a lantern in a tight corner is dim: half a metre from the second wall it gives under a fifth of its light. Look at one in the first pictures.
