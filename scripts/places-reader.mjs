@@ -20,6 +20,9 @@ const OUT = 'unity/out/world-plan/reader.html';
 /** The two lands that were written and read first, then the plan's own groups, emptiest land first. */
 const ORDER = ['willowmere', 'azureFoothills', 'redDust', 'soulValley', 'frostpeak', 'cloudpiercer', 'venomJungle', 'blackwindMarsh', 'ghostlightFens', 'kunlun', 'fallenBattlefield', 'southernWilds', 'emberWastes', 'leviathanCoast', 'mirageSands', 'thousandIsles'];
 
+/** The short list to begin with: with these the Tipsy Heron, which has its yes, can be done to the end (docs/world-plan/improve/APPROVAL-ORDER.md). */
+const FIRST = ['willowmere:roofsBelow', 'willowmere:gooseBlueClayPits', 'willowmere:rainCupSpring', 'willowmere:heronwatch', 'azureFoothills:yusBeeCliff', 'azureFoothills:coldPineHollow', 'azureFoothills:blueBowlKiln', 'azureFoothills:halfwayKettle'];
+
 const safe = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (x) => safe(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
 /** The little of Markdown that the pages use: headings, paragraphs, lists and numbered steps with lists in them. */
@@ -110,6 +113,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const lands = ORDER.map((id) => ({ id, name: REGIONS.find((r) => r.id === id)?.name ?? (id === 'houses' ? 'Ordinary houses, in every land' : id) }));
   const base = (p) => p.id.replace(/^more:/, ''), said = new Set(places.filter((p) => p.yes).map((p) => p.id));
   places.sort((a, b) => ORDER.indexOf(a.land) - ORDER.indexOf(b.land) || a.kind - b.kind || Number(said.has(base(b))) - Number(said.has(base(a))));
+  const first = FIRST.filter((id) => places.some((p) => p.id === id && !p.yes));
+  if (FIRST.some((id) => !places.some((p) => p.id === id))) { console.error('a place of the short list is not there'); process.exit(1); }
+  if (first.length) lands.unshift({ id: 'first', name: 'Read these first', ids: first });
   const data = JSON.stringify({ lands, places }).replace(/</g, '\\u003c');
   const file = readFileSync(join(ROOT, 'scripts/places-reader.html'), 'utf8').replace('/*DATA*/', () => data);
   mkdirSync(dirname(join(ROOT, OUT)), { recursive: true });

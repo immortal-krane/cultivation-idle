@@ -67,12 +67,12 @@ for(const p of D.places){const d=document.createElement('div');d.innerHTML=p.htm
 /** An answer to words that have changed since is not an answer to these. */
 const ans=(p)=>p.yes?{yes:true}:A[p.id]&&A[p.id].mark===p.mark?A[p.id]:{};
 const state=(p)=>{const a=ans(p);return p.yes?['approved','yes']:a.change?['changes','chg']:a.yes?['yes','yes']:[mins(p.n)+' min','']};
-let cur=D.places.find((p)=>p.id===A.at)||D.places.find((p)=>!p.yes),shut={};
+let cur=D.places.find((p)=>p.id===A.at)||D.places.find((p)=>p.id===D.lands[0].ids?.[0])||D.places.find((p)=>!p.yes),shut={};
 function list(){
   const q=$('find').value.trim().toLowerCase(),box=$('list');box.textContent='';let any=0;
   for(const l of D.lands){
-    const mine=D.places.filter((p)=>p.land===l.id),shown=q?mine.filter((p)=>p.text.includes(q)):mine;if(!shown.length)continue;any++;
-    const d=document.createElement('details');d.open=q?true:(shut[l.id]??l.id===cur.land);d.ontoggle=()=>{if(!q)shut[l.id]=d.open};
+    const mine=l.ids?l.ids.map((i)=>D.places.find((p)=>p.id===i)):D.places.filter((p)=>p.land===l.id),shown=q?mine.filter((p)=>p.text.includes(q)):mine;if(!shown.length)continue;any++;
+    const d=document.createElement('details');d.open=q?true:(shut[l.id]??(!!l.ids||l.id===cur.land));d.ontoggle=()=>{if(!q)shut[l.id]=d.open};
     const s=document.createElement('summary');s.textContent=l.name;const n=document.createElement('span');n.textContent=mine.filter((p)=>state(p)[1]).length+' of '+mine.length;s.append(n);d.append(s);
     KIND.forEach((k,i)=>{const some=shown.filter((p)=>p.kind===i);if(!some.length)return;const h=document.createElement('div');h.className='kind';h.textContent=k;d.append(h);
       for(const p of some){const b=document.createElement('button');b.className='go';b.setAttribute('aria-current',p===cur);const t=document.createElement('b');t.textContent=p.name;const e=document.createElement('i');[e.textContent,e.className]=state(p);b.append(t,e);b.onclick=()=>show(p);d.append(b)}});
@@ -87,7 +87,7 @@ function show(p){cur=p;shut[p.land]=true;A.at=p.id;save();const art=$('art');art
   const h=document.createElement('h2');h.textContent=p.name;const w=document.createElement('p');w.className='where';w.textContent=landName[p.land]+(p.does?' · '+p.does+(p.does===1?' thing':' things')+' to do':'')+' · '+mins(p.n)+' min to read';art.append(h,w);
   if(p.why){const y=document.createElement('p');y.className='where';y.textContent='Why it is there: '+p.why;art.append(y)}
   const b=document.createElement('div');b.innerHTML=p.html;art.append(b);bar();list();$('main').scrollTop=0;if(innerWidth<=820)$('main').scrollIntoView();document.querySelector('.go[aria-current=true]')?.scrollIntoView({block:'nearest'})}
-const step=(n)=>{const p=D.places[D.places.indexOf(cur)+n];if(p)show(p)};
+const step=(n)=>{const f=D.lands[0].ids||[],i=f.indexOf(cur.id),q=i<0?null:f[i+n],p=q?D.places.find((x)=>x.id===q):D.places[D.places.indexOf(cur)+n];if(p)show(p)};
 $('yes').onclick=()=>{const a=ans(cur);A[cur.id]={mark:cur.mark,yes:!a.yes};save();bar();list()};
 $('chg').oninput=()=>{const t=$('chg').value;A[cur.id]={mark:cur.mark,change:t.trim()?t:'',yes:false};save();$('yes').classList.remove('on');$('yes').setAttribute('aria-pressed',false);list()};
 $('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('find').oninput=list;
