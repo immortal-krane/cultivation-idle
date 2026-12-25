@@ -99,7 +99,7 @@ The new picture size reaches a picture when it is imported. The cushion and the 
 
 ## The patches
 
-`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **Once C2b is in main, one line of `Rig.cs` must be cut again** (`faults/use-key-in-the-dark` changes it too): `else if (!Curtain.Closing && !AbodeHome.Press() && !Ferry.Sailing && ...`, with `Curtain.Closing` first.
+`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **Once C2b is in main, `home-1-engine` and `home-2-unity` must be cut again and read** (`home-1b-button` still goes on; `REVIEW-C2B.md`, at the end). `home-1-engine`: `src/steam/engine.ts` near line 415, where `doors-mend-D` rewrote `speak` and `answer`. `home-2-unity`: `DoorTour.cs` near line 185, where the new `doors-mend-A` split the tour into parts, and the use-key line of `Rig.cs`, which `faults/use-key-in-the-dark` changes too: `else if (!Curtain.Closing && !AbodeHome.Press() && !Ferry.Sailing && ...`, with `Curtain.Closing` first.
 
 | Patch | What |
 | --- | --- |
@@ -118,7 +118,7 @@ What changed in `home-2-unity`:
 
 1. Copy `hall/abode.py` to `art/blender/steamkit/`, apply `build-set.patch`. Not while Unity is building.
 2. Blender, on lands-13-16's turn: `build.py -- --set abode`. The kit's notes say about half a minute a set. Pictures of it for the owner, who looks before anything goes on.
-3. Cut the use-key line of `Rig.cs` again (see "The patches"). Apply `doors-mend-A` if it is not in yet, then 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
+3. `home-1-engine` and `home-2-unity` have been cut again after C2b and read (see "The patches"). Apply `doors-mend-A` if it is not in yet, then 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
 4. *Make the rooms again*, *Check the caverns*, *Make the cave abode*. No land is built.
 5. Pack, then the checks below, on a test account and never the owner's save.
 
