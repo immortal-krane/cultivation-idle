@@ -97,17 +97,17 @@ export const MORE: More[] = [
         course: { by: 'marks', tiers: [{ name: 'As far as the lizard', marks: 3 }, { name: 'Past hut five, and said good night', marks: 5 }, { name: 'Out at the far end, unoffended', marks: 8, gives: { skill: 'beastTaming' } }] },
       },
       {
-        id: `${CAMP}.whose`, title: 'What do they want down there?', land: L, again: true, when: { hours: [6, 22] },
-        asks: ['“It is making that noise again,” says Lei Xiaohu. He is lying on his stomach with his ear to the boards. “They all look at me now. Because of the boar. They think that I speak it.” He moves over. “What do you think it wants?”'],
-        parts: [{ is: 'guess', says: 'Listen through the floor. What is the matter?', tries: 2, wrong: 'You try it. The noise goes on, only slower, as one speaks to foreigners.', among: [
-          { id: 'thirst', label: 'The water has run out', tell: 'Something is being pushed about in the mud, something of tin, and it rings hollow.' },
-          { id: 'itch', label: 'An itch between the shoulders', tell: 'The whole floor shudders, stops, and shudders again, a hand’s breadth further to the left.' },
-          { id: 'boot', label: 'Your boot has fallen down', tell: 'There is a thump, and a pause, and a thump. Somebody is throwing it back up, and is not tall enough.' },
-          { id: 'cold', label: 'They would like the fire basket', tell: 'All of them have moved over to one post, the one that the chain runs down. It is very quiet, and there is a sound of teeth.' },
-          { id: 'song', label: 'Nobody has sung tonight', tell: 'It is a low humming, out of tune, that stops after every line, as if it were waiting for somebody to go on.' },
+        id: `${CAMP}.whose`, title: 'What do they want down there?', land: L, again: true, when: { hours: [18, 23] },
+        asks: ['“They are making those noises again,” says Lei Xiaohu. He is lying on his stomach with his ear to the boards. “They all look at me now. Because of the boar. They think that I speak it.” He moves over. “I can hear that it is five different ones. You go and see to them, and I will tell you from up here when it stops.”'],
+        parts: [{ is: 'marks', marks: [
+          at('trough', 'Something of tin is being pushed about in the mud, and it rings hollow. You fill it. There is a long sound of drinking, and then of somebody else waiting for his turn.'),
+          at('itch', 'Under hut four the whole floor shudders. You take the broom by the wrong end, and scratch. “Left!” calls Lei Xiaohu, through the boards. It leans on the broom until the broom bends.'),
+          at('boot', 'Thump, and a pause, and thump. A boot comes up out of the dark, and falls back. Somebody is returning it, and is not tall enough. You lean down, and take it from him, and say thank you.'),
+          at('chain', 'They have all moved to the one post, and there is a sound of teeth. You let down the fire basket by two links. The teeth stop, one after another.'),
+          at('verse', 'A low humming, out of tune, that breaks off after every line. Nobody has sung tonight. You sit down on the ladder, and go on where it stopped. It is the one about the pig.'),
         ] }],
-        end: 'There is a sigh from below that comes up through the cracks and lifts the straw. “That was it,” says Lei Xiaohu. “I would have said that, too.” He puts his cheek back on the boards.',
-        later: { asks: ['“Again,” says Lei Xiaohu, with his ear to the floor. “It has not said please, but one can hear that it was going to.”'], ends: ['It is quiet. Then the fire basket swings, though there is no wind, twice. That will have been thank you.', '“I am going to be a doctor,” says Lei Xiaohu. “Or a cook. Or whatever this is.”', 'It was that. In the morning there is half a fish on the top rung, chewed from the left.'] },
+        end: 'A sigh comes up through the cracks, and lifts the straw. “That was all five,” says Lei Xiaohu. “I would have done it like that, too.”',
+        later: { asks: ['“Five again,” says Lei Xiaohu, with his ear to the floor. “They have not said please, but one can hear that they were going to.”'], ends: ['It is quiet. Then the fire basket swings, though there is no wind, twice. That will have been thank you.', '“I am going to be a doctor,” says Lei Xiaohu. “Or a cook. Or whatever this is.”', 'They have joined in with the last verse. In the morning there is half a fish on the top rung, chewed from the left.'] },
       },
     ],
   },
@@ -115,7 +115,13 @@ export const MORE: More[] = [
   {
     id: KENNELS,
     people: {
-      lai: { works: [{ is: 'order', maker: `${KENNELS}.trough`, label: 'Have him mix some feed' }, { is: 'judge', eye: `${KENNELS}.bowls`, label: 'Fill the bowls with him' }] },
+      lai: { offers: [`${KENNELS}.full`], works: [{ is: 'order', maker: `${KENNELS}.trough`, label: 'Have him mix some feed' }],
+        lines: [
+          { says: 'I fill two bowls for the two of them, and in the morning one is empty and the other has been pushed over to him. He is to have both until the leg is right. I have not told her to. I should have forgotten.', when: [{ chose: `${KENNELS}.full`, as: 'old' }] },
+          { says: 'She goes to the gate with every rider now, and stands there until he is round the bend, and comes back in and eats. I have written “gate” behind her name. It is not a complaint.', when: [{ chose: `${KENNELS}.full`, as: 'gate' }] },
+          { says: 'There is a dent in the straw next to hers, about as wide as you are. I rake round it. If you should be here for the night, it is free.', when: [{ chose: `${KENNELS}.full`, as: 'stay' }] },
+        ],
+        asks: [{ id: 'street', ask: 'Do they all get the same?', says: 'They all get enough. But look HOW. That one stands in his bowl. Her in the corner I soak it for, it is her teeth, and she thinks that I do not know. And he was a street dog, so he gets half now and half at night, or he eats until he falls over. He still thinks that each one is the last.' }] },
       musui: { works: [{ is: 'gift', likes: ['mountain_plum', 'lotus_seed_cake', 'dew_lotus'], says: 'She breaks it in two, and takes one half, and carries the other to the end pen. “She will be hungry when she gets in,” says Granny Mu Sui.' }] },
     },
     newThings: [
@@ -145,23 +151,23 @@ export const MORE: More[] = [
       makes: [{ what: 'beast_feed', n: 8, uses: [['spirit_rice', 6], ['spirit_grass', 6]], hours: 2 }, { what: 'spirit_beast_feed', n: 1, uses: [['beast_meat', 3], ['jade_ginseng', 1]], hours: 6 }, { what: 'bone_broth', n: 1, uses: [['beast_meat', 5], ['spirit_grass', 5]], hours: 8, bond: 1 }],
       done: '“It wants salt,” says Fang Lai, chewing. “I mean, I should want salt. They have not asked for any.”',
     }],
-    eyes: [{
-      id: `${KENNELS}.bowls`, place: KENNELS, name: 'Sixty bowls, and no two alike', skill: 'beastTaming',
-      says: 'Sixty bowls stand in a row, and Fang Lai has a ladle in each hand. “They all get enough,” he says. “That is the easy part. But HOW they get it. Look at him. What would you do with him?”',
-      answers: [{ id: 'plain', label: 'As it comes' }, { id: 'broth', label: 'Warm it, and soak it' }, { id: 'small', label: 'Half now, and half at night' }, { id: 'company', label: 'Set the bowl next to somebody' }],
-      lots: [
-        { id: 'grin', says: 'He is standing in the bowl.', right: 'plain', why: 'One could give him the ladle. He would thank one.' },
-        { id: 'jaw', says: 'She takes a piece, and turns it over, and puts it down, and takes it up again on the other side. Her muzzle is white.', right: 'broth', why: 'It is her teeth. She will not tell anybody. She was the best jaw in the kennel for nine years.' },
-        { id: 'gulp', says: 'It is gone. It was gone before you had let go of the bowl. In a minute it will be back again.', right: 'small', why: 'He was a street dog. He still thinks that each one is the last. By next year he may leave a little.' },
-        { id: 'alone', says: 'She lies in the last kennel but one with a full bowl, and looks across at the empty one next to it. Her brother went out with a rider this morning.', right: 'company', why: 'Put her beside the old one. He has seen eleven brothers go out, and all but one come back.' },
-        { id: 'puppy', says: 'He is ten weeks old, and as round as a drum, and is asleep with his nose in it.', right: 'small', why: 'He ate until he fell over. If he wakes up and it is still there he will do it again.' },
-        { id: 'cold', says: 'He came in from the marsh, wet through. He drinks and drinks, and looks at the meat as if it had been described to him once.', right: 'broth', why: 'He is cold inside. First that, and then he will remember what meat is.' },
-        { id: 'shy', says: 'She waits until you have turned round. When you look back she has not touched it, and there is a very small pawmark next to the bowl.', right: 'company', why: 'She thinks that it is somebody else’s. If she sees another one eat, she will believe it.' },
-        { id: 'boss', says: 'She has walked along all the bowls, looked into each, and come back to her own, which she eats, sitting upright.', right: 'plain', why: 'She was only checking. If yours is ever the wrong size, you will be told.' },
-      ],
-      ranks: ['Has not been bitten', 'Trusted with a ladle', 'The bowls are pushed towards you'], gives: [undefined, { skill: 'beastTaming' }, undefined],
-    }],
     tasks: [{
+      id: `${KENNELS}.full`, title: 'One bowl is still full', land: L, gives: { skill: 'beastTaming' }, when: { hours: [15, 23], done: [`${KENNELS}.supper`] },
+      asks: ['Sixty bowls, and fifty-nine have been licked clean. In the last kennel but one lies a brown bitch with her supper in front of her, and looks across at the empty place next to it. “They are brother and sister,” says Fang Lai. “He went out with a rider yesterday. They ought to have been in by noon.” He takes up the ladle, and puts it down again. “I can only cook,” he says.'],
+      parts: [
+        { is: 'marks', inOrder: true, marks: [
+          at('fullBowl', 'You push it a little nearer. She is a well brought up dog, so she takes one piece, and holds it in her mouth, and when she thinks that you are not looking she lays it in the empty bowl next door.'),
+          at('gateAsk', 'You ask at the gate. The rider was to go as far as the Green Eye. It has rained there. “They will be sitting under something,” says the gate, and does not look at you either.'),
+        ] },
+        { is: 'choose', nextDay: true, says: 'In the morning both of the bowls are full, hers and his. Nobody has come. She has not slept.', options: [
+          { id: 'old', label: 'Take her over to the old one', says: 'He has seen eleven brothers go out. He smells her all over, and sighs, and lies down across her feet, so that she has to stay where she is. After a time she eats some of what is in HIS bowl. That does not count, it seems.' },
+          { id: 'gate', label: 'Open the kennel, and go with her', says: 'She goes as far as the gate, and sits down in the middle of it, facing out. You bring her bowl there. She eats without taking her eyes off the road, as one eats at one’s work.' },
+          { id: 'stay', label: 'Lie down in the empty place', says: 'It is short, and it smells of him. She looks at you with great attention. It is not right, but it is somebody. About midnight she eats, quite quickly, and puts her chin on your ankle.' },
+        ] },
+        { is: 'marks', nextDay: true, says: 'On the third day something comes up the road. Sixty heads are over sixty doors. Go down to the gate.', marks: marks('road') },
+      ],
+      end: 'A rider, on foot, with a brown dog round his neck like a collar. “He held my sleeve until I had got hold of a root,” he says. “It is his leg.” She walks round them, twice. Then she goes in, and one hears a bowl being pushed over the stones.',
+    }, {
       id: `${KENNELS}.knead`, title: 'Sixty suppers in one trough', land: L, again: true, pay: { itemId: 'beast_feed' }, when: { hours: [14, 19] },
       asks: ['“With your fists, and from the shoulder,” says Fang Lai, “and turn it over like somebody who has fallen asleep in the wrong place.” The dough is grey, and lukewarm, and has bits in it. Sixty noses have come to the edge of the yard, and are lying in a row, breathing in.'],
       parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'push', says: 'It gives way, and closes over your wrists. It does not seem to want to be food.' }, { id: 'turn', after: 8, says: 'Over it goes, with a slap. Sixty heads come up.' }, { id: 'push2', after: 8, says: 'Now it pushes back a little. Your knuckles have found some old hollows in the wood, and gone into them.' }, { id: 'rest', after: 8 }], spoilt: { dry: 'It has gone to crumbs. Somebody behind you groans, and somebody else, all down the row. A ladle of broth, says Fang Lai, and once more, from the shoulder.' } }],
@@ -178,22 +184,13 @@ export const MORE: More[] = [
     },
     things: { rail: { works: [{ is: 'records', courses: [`${TRACK}.rings`, `${CAMP}.walk`, `${TREES}.boughs`], label: 'See what is burnt in under your name' }] } },
     newThings: [
-      { id: 'oxShed', by: 'kang', name: 'The big stall in the infirmary', use: 'Go in, if she will have you', works: [{ is: 'care', beast: `${TRACK}.ox`, label: 'Visit the striped ox', when: [{ did: `${TRACK}.walk` }] }], text: [
+      { id: 'oxShed', by: 'kang', name: 'The big stall in the infirmary', use: 'Go in, if she will have you', offers: [`${TRACK}.side`], text: [
         { says: ['It was built for something with wings, and the striped ox fills it. Over the door hangs a board, with a chart, and on the chart, day after day, in the doctor’s hand: “Ate. Spat. Ate.”'] },
-        { says: ['On the board over the door the last entry is: “Well. Will not leave.” The door has been taken off, so that there shall be no misunderstanding. She stands in it, and looks out, and chews, and stays.'], when: [{ bond: `${TRACK}.ox`, of: 3 }] },
+        { says: ['On the board over the door the last entry is: “Well. Will not leave.” The door has been taken off, so that there shall be no misunderstanding. She stands in it, and looks out, and chews, and stays.'], when: [{ did: `${TRACK}.walk` }] },
+        { says: ['There is a second board now under the first. “NIGHT NURSE”, it says, and the hours. She has eaten a corner of it. When you come in she looks at you, and spits, a hand’s breadth to the side. Doctor Kang Lian says that that is as good as a chair.'], when: [{ did: `${TRACK}.side` }] },
       ] },
       { id: 'startBell', by: 'rail', name: 'The bell for the shed race', use: 'See who is running', works: [{ is: 'contest', contest: `${TRACK}.shed` }], text: [{ says: ['Once in ten days they open all the sheds at the same time, and whoever is first round the track and back at the feed cart has won. It was not anybody’s idea. It happened once, by accident, and they enjoyed it.'] }, { says: ['You have the whistle in your pocket. You take it out, only to look at it, and blow the dust off. All along the sheds, forty heads come up over forty doors. The pig has arrived as well. You put it back, and look at the sky.'], when: [{ lent: `${HEAD}.whistle` }] }] },
     ],
-    beasts: [{
-      id: `${TRACK}.ox`, place: TRACK, name: 'The striped ox', kind: 'striped ox', eats: ['spirit_grass', 'beast_feed', 'bloodvine'], likes: 'spirit_grass',
-      says: [
-        { of: 0, says: 'She looks at the door, sees you, and spits. Doctor Kang Lian says that it is the good sort.' }, { of: 1, says: 'She holds out her head, to have the place behind the horn seen to. If you do the wrong horn she waits.' },
-        { of: 2, says: 'She has leaned on you. You leaned back. The wall behind you leaned too, a little. All three of you have been through this before.' }, { of: 3, says: 'She walks round the yard with you in the evening, once, slowly, in the old direction. It is only that neither of you sleeps so well since.' },
-        { of: 4, says: 'She has begun to walk the others. When a colic is brought in at night, she gets up by herself, and goes and stands on the side where they want to fall.' },
-      ],
-      does: { feed: 'She chews it forty times, looking at you. She is not in a hurry. She has been in a hurry once, and it did not agree with her.', groom: 'You do the black stripes, and then the yellow ones. She knows if you leave one out.', sit: 'You sit in the straw against her side. Inside there is a sound like a mill, a long way off, that has plenty of water.' },
-      gives: [{ of: 2, gain: { piece: 'beasts.night' } }],
-    }],
     contests: [{
       id: `${TRACK}.shed`, place: TRACK, name: 'The shed race', on: { every: 10, day: 4 }, by: { course: `${TRACK}.rings` },
       says: 'You do not choose. You stand in front of the sheds with everybody else, the doors go up, and you get on to whatever stops for you. What you know from the rings will be of some use. Not much, says Hu Yanzi. Some.',
@@ -223,6 +220,17 @@ export const MORE: More[] = [
       last: 'You come in on foot, leading her. She had seen a butterfly. When you are nearly there somebody starts to clap, and then it is everybody, and the pig.',
     }],
     tasks: [{
+      id: `${TRACK}.side`, title: 'On the side where they want to fall', land: L, gives: { piece: 'beasts.night' }, when: { hours: [20, 4], done: [`${TRACK}.walk`] },
+      asks: ['A mule has been brought in with the colic. It wants to lie down, and must not. You know how that goes. You have got your coat off already when the straw moves behind you, and the striped ox is standing there. She has got up by herself. Doctor Kang Lian holds up the lamp. “Leave her,” she says. “You do the doors.”'],
+      parts: [{ is: 'marks', inOrder: true, holding: 'lantern', marks: [
+        at('stallDoor', 'You take the bar out. The ox goes round to the mule’s left, and leans. It had been going to fall to the left. You would have stood on the right.'),
+        at('yardDoor', 'Hold it wide, and stand behind it. They come through as one goes through a door with a wardrobe.'),
+        { id: 'corner', after: 10, says: 'At the corner the mule stops, and begins to fold up at the knees. The ox breathes in. There is no room to lie down in, with an ox who has breathed in.' },
+        { id: 'thirdRound', after: 15, says: 'The third time round. You have nothing to do but to go in front with the lamp and to move a bucket. It is harder than walking an ox.' },
+        { id: 'noise', after: 15 },
+      ], spoilt: { helped: 'You took hold of the halter, to help. The mule turned towards you, away from the ox, and sat down. The ox looks at you for some time. It takes five people to get it up again. Begin at the stall, and do the doors.' } }],
+      end: 'There is a noise. One does not describe it. All three of you stand and listen to it with the greatest joy. Then the ox goes back into the straw, and lies down with a groan, and you see that she has left half of it free.',
+    }, {
       id: `${TRACK}.rings`, title: 'Seven rings and a plank', land: L, again: true, when: { hours: [6, 19], done: [`${TRACK}.twice`] },
       asks: ['“That was sitting,” says Hu Yanzi. “This is going together.” Seven rings hang over the sand, and each is a little smaller than the last. The beast goes through, and you go with it, and whoever lets go of the other has lost. “You are the one who can count,” she says. “She is the one who can jump.”'],
       parts: [{ is: 'marks', inOrder: true, marks: marks('ring1', 'ring2', 'ring3', 'ring4', 'plank', 'ring5', 'ring6', 'ring7', 'cart'), spoilt: { parted: 'She is through. You are sitting in the sand on this side of it, with your arms still round something. She comes back, puts her head through the ring, and looks at you, more in sorrow. Begin at the first.' } }],
@@ -308,10 +316,10 @@ export const MORE: More[] = [
       done: '“It is not finished,” says Fan Shugen. “I should be sorry if it were.” He takes the string off, and puts it in his pocket, for the next one.',
     }],
     tasks: [{
-      id: `${TREES}.boughs`, title: 'By the boughs, with the soup', land: L, again: true, when: { hours: [6, 20] },
-      asks: ['Eight boughs, from the first house to the last, and no hand free: that is the point of it. You are given a pot, with a lid, half full. “If you look at the pot you fall,” says somebody at a window, “and if you look at your feet you spill it. Look at where you are going to be.”'],
-      parts: [{ is: 'marks', inOrder: true, holding: 'soupPot', marks: marks('bough1', 'bough2', 'fork', 'bough3', 'landing', 'bough4', 'springy', 'lastDoor'), spoilt: { spilt: 'You have still got the lid. Below you somebody says “Leek?” and somebody else says “Again?” A child lets down a rope for the pot. It is a thing that they all know how to do.' } }],
-      course: { by: 'marks', tiers: [{ name: 'As far as the fork, with soup', marks: 3 }, { name: 'As far as the crane’s landing', marks: 5 }, { name: 'To the last door, and it was still hot', marks: 8, gives: { insight: 'wood' } }] },
+      id: `${TREES}.boughs`, title: 'By the boughs, and do not wake her', land: L, again: true, when: { hours: [6, 20] },
+      asks: ['Eight boughs, from the first house to the last, and no hand free: that is the point of it. You are given a basket, and there is a very small girl in it, asleep. “She goes to her aunt at this time,” says the mother. “Everybody has carried her. If you stop, she wakes up, and if you run, she wakes up. She likes it to go on as if it had always been going on.”'],
+      parts: [{ is: 'marks', inOrder: true, holding: 'basket', marks: marks('bough1', 'bough2', 'fork', 'bough3', 'landing', 'bough4', 'springy', 'lastDoor'), spoilt: { woke: 'One eye. Then the other. Then the whole wood knows of it. Heads come out at eleven windows, and each of them sings something else. When she is asleep again, she and you are back at the first house, and the mother says that it was the fork. It is always the fork.' } }],
+      course: { by: 'marks', tiers: [{ name: 'As far as the fork, asleep', marks: 3 }, { name: 'Past the crane, who held her breath', marks: 5 }, { name: 'Lifted out at the last door, and still asleep', marks: 8, gives: { insight: 'wood' } }] },
     }],
   },
   // ==== 226. The Head's Court: the land's one ladder
@@ -490,10 +498,13 @@ export const MORE: More[] = [
     id: FERN,
     people: { pole: {
       works: [{ is: 'ride', line: `${FERN}.boats`, label: 'Go with one of her boats' }], offers: [`${FERN}.under`],
-      asks: [{ id: 'name', ask: 'What is he called?', says: 'He has not got a name, he is a bilge snake. All right. He is called Papa. Do not tell anybody. It is because he goes round the whole boat every night before he lies down, and tries whether the hatch is shut.', when: [{ bond: `${FERN}.bilge`, of: 3 }] }],
+      asks: [{ id: 'name', ask: 'What is he called?', says: 'He has not got a name, he is a bilge snake. All right. He is called Papa. Do not tell anybody. It is because he goes round the whole boat every night before he lies down, and tries whether the hatch is shut.', when: [{ did: `${FERN}.leak` }] }, { id: 'polite', ask: 'Tell her how a serpent becomes polite', says: '“They have a TEMPLE for it?” says Tutu. She looks under the bench, and lowers her voice. “With monks?” He has laid his chin on the peg, and is not listening, very plainly. “He has never been taught anything,” says Tutu. “He moved in when I was four. He used to go round my bed first, and then round the boat.” She thinks about it. “Tell them that they can come and look,” she says. “One at a time. And they are to take off their shoes.”', when: [{ knows: `${L}:templeOfTheKindSerpent.serpents` }] }],
     } },
     newThings: [
-      { id: 'bilge', by: 'pole', name: 'The boat with the bilge snake', use: 'Look under the bench', works: [{ is: 'care', beast: `${FERN}.bilge`, label: 'Look after the bilge snake', when: [{ did: `${FERN}.boat` }] }], text: [{ says: ['It is a narrow boat, very clean, with no water in it and no rats. Under the left-hand side of the bench lies the reason, in a coil, with his chin on top.'] }] },
+      { id: 'bilge', by: 'pole', name: 'The boat with the bilge snake', use: 'Look under the bench', offers: [`${FERN}.leak`], text: [
+        { says: ['It is a narrow boat, very clean, with no water in it and no rats. Under the left-hand side of the bench lies the reason, in a coil, with his chin on top.'] },
+        { says: ['He lies under the left-hand side of the bench. Since that night there is a peg in the bottom of the boat with a turn of blue thread round it, so that one can find it in the dark. He has laid himself so that his chin is on the peg.', 'You sit down on the right. The boat, which had been leaning a little, is level.'], when: [{ did: `${FERN}.leak` }] },
+      ] },
       { id: 'jetty', by: 'ferns', name: 'The end of the jetty', use: 'Let your feet hang down', works: [{ is: 'bench', craft: 'fishing', label: 'Fish under the ferns' }], text: [{ says: ['The water is brown, and quite clear, like tea. There is always something down there, looking up. From below you are only a pair of feet, and it is wondering about you.'] }], seat: 'Drops fall off the ferns into the water, all round your feet, each with its own ring.' },
     ],
     rides: [{
@@ -506,17 +517,19 @@ export const MORE: More[] = [
         'Something large keeps up with the boat for a while, underneath. The one under the bench lifts his head, and listens, and lays it down again. So that is all right.',
       ],
     }],
-    beasts: [{
-      id: `${FERN}.bilge`, place: FERN, name: 'The bilge snake', kind: 'water snake', eats: ['stream_minnow', 'bait_worms', 'mud_eel'], likes: 'mud_eel',
-      says: [
-        { of: 0, says: 'He knows your ankles. The rest of you is hearsay.' }, { of: 1, says: 'He has moved over by a hand’s breadth. There is now a middle, and it belongs to neither of you.' },
-        { of: 2, says: 'He puts his chin on your boot when you row, and takes it off when you stop. You had not known that you stop so often.' }, { of: 3, says: 'At night he goes round the whole boat once, along the edge, and tries the hatch. Since last week he also goes round you.' },
-        { of: 4, says: 'You were asleep in the boat, and it began to leak. You were woken by something very cool that lay down across your face, and stayed there, until you got up and saw to it.' },
-      ],
-      does: { feed: 'It is a good while going down. He keeps his eyes on you the whole time, as one does with one’s mouth full.', groom: 'You wipe him down with a wet cloth, from the front to the back. It takes longer than one thinks. There is always more.', sit: 'You sit on the right. He lies on the left. The boat, which had been leaning a little, is level.' },
-      gives: [{ of: 2, gain: { skill: 'beastTaming' } }],
-    }],
     tasks: [{
+      id: `${FERN}.leak`, title: 'Something cool across your face', land: L, gives: { skill: 'fishing' }, when: { hours: [20, 4], done: [`${FERN}.boat`] },
+      asks: ['You may sleep in the boat, if you like, says Tutu. It is dry, and nobody has ever been bitten in it. So you lie down on the right-hand side. Far into the night you are woken by something heavy and very cool, that has lain down across your face, and does not mean to go away until you have got up. Your back is wet.'],
+      parts: [
+        { is: 'marks', inOrder: true, within: 120, marks: [
+          at('sitUp', 'There is water in the boat, to the ankles. He has moved off your face, and is swimming about in it, in a businesslike way.'),
+          at('hatchBoard', 'He stops at the third board, and lies along it, dead straight, like a finger pointing. You take up the board. There it is: a hole where a knot has gone, and the river standing in it as thick as a thumb.'),
+          at('peg', 'You have not got a cork. You have your own heel, for the moment, and one hand free, and with that one you find a peg in the box under the bench.'),
+          { id: 'bail' },
+        ], spoilt: { shouted: 'You shouted. All three of Tutu’s cousins came with lamps, and trod about in it, and by the time that everybody had stopped being helpful the boat was sitting on the bottom. They have it up again by the evening. Begin where you were woken.' } },
+      ],
+      end: 'Twenty bowls over the side. He goes round the edge once, and tries the hatch, and then he goes round you. In the morning Tutu looks at the peg, and then under the bench, and says one word, very low. It was not a name that one would have expected.',
+    }, {
       id: `${FERN}.under`, title: 'Who is that down there?', land: L, again: true, when: { hours: [6, 18] },
       asks: ['“I have to know who is in the channel, before I take somebody’s grandmother through,” says Boat Girl Tutu. She has shipped the oars, and lies on her stomach in the bow. “Do not put your hand in. Look at the top of the water. It says everything on top.”'],
       parts: [{ is: 'guess', says: 'Who is it?', tries: 2, wrong: 'You both look. It comes up, for a moment, and it is not that at all. It seems a little hurt.', among: [
@@ -534,12 +547,17 @@ export const MORE: More[] = [
   {
     id: MIST,
     people: { pen: {
-      works: [{ is: 'judge', eye: `${MIST}.breath`, label: 'Tell them by their breath' }],
-      asks: [{ id: 'shy', ask: 'Has it ever been in any book?', says: 'I wrote to the Mountain. They sent a scholar. It stood quite still for him, for an hour, and when he looked at his paper he had drawn a very good picture of the fence. He said that that sort of thing happened. He did not say how often.', when: [{ did: `${MIST}.ninth` }] }],
+      lines: [{ says: 'Listen. Short puffs by the ground, that is the boar, he is turning the trough over to see whether there is anything under it. A big flat one, and then nothing for a long time: the toad. Two side by side, the ox. And there is the high one. I have got so that I say good morning at the ninth, and not before.', hours: [5, 8], when: [{ did: `${MIST}.page` }] }],
+      asks: [{ id: 'shy', ask: 'Has it ever been in any book?', says: 'I wrote to the Mountain. They sent a scholar. It stood quite still for him, for an hour, and when he looked at his paper he had drawn a very good picture of the fence. He said that that sort of thing happened. He did not say how often.', when: [{ did: `${MIST}.ninth` }] }, { id: 'watcher', ask: 'Tell him what the first watcher wrote', says: '“A big one and a small one,” says Pen Keeper Dugu after you, slowly. “And the small one was tired.” He leans on the fence. “So he did not write down how long it was,” he says, “or how many teeth. He wrote down that it was tired.” Over his head the mist is quite still. “That is somebody who has sat with a sick calf,” says Dugu. “You can tell him from me that it is a good entry.” You say that he has been dead for some time. “Then tell the book,” he says.', when: [{ did: `${MIST}.ninth` }, { knows: `${PERCH}.dragons` }] }],
     } },
     newThings: [
       { id: 'ninthPen', by: 'pens', name: 'The ninth pen', use: 'Go up to the fence', works: [{ is: 'care', beast: `${MIST}.guest`, label: 'Keep it company', when: [{ did: `${MIST}.ninth` }] }], text: [{ says: ['The gate is shut, and the latch is on the inside. The straw has been shaken, and laid in the one corner that is out of the wind. It has asked for nothing, so that one goes on thinking of things that it might like.'] }] },
-      { id: 'table', by: 'pen', name: 'The book under the table leg', use: 'Lift the table', works: [{ is: 'library', library: `${MIST}.four`, label: 'Read what it does say' }], text: [{ says: ['“FOUR HUNDRED BEASTS, WITH TEETH.” It is a very good book, and just the right thickness. In the evening he takes it out, and holds the table with his knee, and looks again.'] }] },
+      { id: 'table', by: 'pen', name: 'The book under the table leg', use: 'Lift the table', offers: [`${MIST}.page`], works: [{ is: 'library', library: `${MIST}.four`, label: 'Read what it does say' }], text: [
+        { says: ['“FOUR HUNDRED BEASTS, WITH TEETH.” It is a very good book, and just the right thickness. In the evening he takes it out, and holds the table with his knee, and looks again.'] },
+        { says: ['“FOUR HUNDRED BEASTS, WITH TEETH.” It is thicker than it was, by one leaf, and the table leans. He has not done anything about it. The leaf is all about what it does, and there is not one word of what it looks like. A scholar has written from the Mountain to ask whether he might have a copy.'], when: [{ chose: `${MIST}.page`, as: 'does' }] },
+        { says: ['“FOUR HUNDRED BEASTS, WITH TEETH.” It is thicker than it was, by one leaf, and the table leans. “It could, and does not,” the leaf begins, and there are eleven lines of it. When people have read it, they go to the fence, and take off their hats, and he need not say anything to them.'], when: [{ chose: `${MIST}.page`, as: 'could' }] },
+        { says: ['“FOUR HUNDRED BEASTS, WITH TEETH.” After the last of them is a white leaf with a number on it, and nothing else. If one holds it against the light one sees that it is damp, about in the middle, in the shape of a breath.'], when: [{ chose: `${MIST}.page`, as: 'blank' }] },
+      ] },
     ],
     topics: [{ id: `${MIST}.notBook`, place: MIST, name: 'How to write down an unknown beast', says: 'Write down what it does, and what it lets be. Leave the name until last, and ask it.' }],
     libraries: [{ id: `${MIST}.four`, place: MIST, name: 'Under the table leg', says: 'One book, and a sheaf of his own that he keeps inside the back cover, and says is nothing.', floors: [{ name: 'The table', books: [`${MIST}.beasts`, `${MIST}.own`] }] }],
@@ -574,21 +592,22 @@ export const MORE: More[] = [
       does: { feed: 'It waits until the others have had something. Then it eats, and leaves a little, in case somebody should come by.', groom: 'You take the burrs out. There were only three. It must have gone and got them, you think, so as not to stand there with nothing for you to do.', sit: 'You sit down against the fence. The mist comes and goes. Now and then there is a very large warm breath on the back of your neck, which means nothing, or means: still here.' },
       gives: [{ of: 3, gain: { insight: 'mist' } }],
     }],
-    eyes: [{
-      id: `${MIST}.breath`, place: MIST, name: 'Nine small clouds', skill: 'beastTaming',
-      says: 'It is so thick that one cannot see the fence that one is leaning on. “I count them by their breath, first thing,” says Pen Keeper Dugu. “If I go in, they all get up. Look there. Who is that? And is he all right?”',
-      answers: [{ id: 'boar', label: 'The boar' }, { id: 'toad', label: 'The toad' }, { id: 'ox', label: 'The wool ox' }, { id: 'ninth', label: 'That is the ninth' }],
-      lots: [
-        { id: 'puffs', says: 'Short puffs, one behind another, down by the ground. Between them something is being turned over that was perfectly all right as it was.', right: 'boar', why: 'That is the water trough. He does it every morning, to see whether there is anything under it. There never is.' },
-        { id: 'flat', says: 'A broad flat cloud, as big as a tablecloth, that comes out slowly, and lies there. Then for a long time there is nothing at all.', right: 'toad', why: 'Twice in a minute is right for him. When one is new, one goes in and shakes him. One does it once.' },
-        { id: 'two', says: 'Two clouds, side by side, thick and white, and then a sound as if somebody had put down a sofa.', right: 'ox', why: 'One for each nostril. She has lain down again. She has had a look at the day.' },
-        { id: 'high', says: 'One, very fine, high up, over all the rest. It is in no hurry to come apart.', right: 'ninth', why: 'He takes his hat off. He does not know that he does it.' },
-        { id: 'snore', says: 'It goes in with a whistle and comes out with a rattle, and the fence joins in.', right: 'boar', why: 'He lies against the post. If the post is not there he cannot sleep. They tried it once, and nobody slept.' },
-        { id: 'smell', says: 'It has hardly any colour, but it smells of wet wool and of hay, and is as warm as a kitchen when it reaches you.', right: 'ox', why: 'One can stand in it, on cold mornings. There are two hens there already.' },
-        { id: 'shape', says: 'It rises over the others, and stops. Then the other eight, all together, go up straight, as smoke does when the wind drops.', right: 'ninth', why: 'It does something to the air. They all sleep better on that side. He has put the sick pen there.' },
-        { id: 'bubble', says: 'It is not a cloud. It is one large bubble, that comes up out of the wet, and shines, and bursts, and there is an eye there.', right: 'toad', why: 'He is awake, and is in the pond, and wishes it to be known.' },
+    tasks: [{
+      id: `${MIST}.page`, title: 'The four hundred and first', land: L, when: { done: [`${MIST}.ninth`] },
+      keep: 'a very good drawing of a fence', use: { is: 'shelf', line: 'You had meant to draw what was behind it. If one looks for some time, and thinks of something else, it is a drawing of a fence with somebody standing at it.' },
+      asks: ['“I can count them by their breath, and I can feed them,” says Pen Keeper Dugu, “and I cannot write.” He has cut a sheet to the size of the book, and written a number at the top of it, and that was in the spring. “It never stands there when I look. It stands there when I am doing something. So somebody else would have to do the looking, and at different times.”'],
+      parts: [
+        { is: 'marks', says: 'Three times, then, and never for long. Take the bucket with you, as if you had come about that.', marks: [
+          { id: 'morning', hours: [5, 9], says: 'Nine clouds of breath over the fence. The ninth is high up, and in no hurry to come apart. When it rises, the other eight go up straight, as smoke does when the wind drops.' },
+          { id: 'midday', hours: [11, 15], says: 'The toad is stuck under the trough. The mist by the trough gets thicker, and then the trough is standing a hand’s breadth to the left, and nobody has moved it. The toad looks offended. It is not the toad that you were to look at, of course.' },
+          { id: 'night', hours: [21, 3], says: 'The boar dreams, and kicks. There is somebody standing on his side of the fence. You can see the stars through it, only they are a little warmer. You draw it, quickly. In the lamplight it is a drawing of a fence.' },
+        ] },
+        { is: 'choose', nextDay: true, says: 'He has dipped the brush for you. The sheet is as white as on the first day. What goes under the number?', options: [
+          { id: 'does', label: 'What it does', says: '“It moves what somebody is stuck under. It stands on the side where the bad dream is.” He reads it out over the fence, slowly, with his finger under the words. Up there in the mist something inclines itself. It might have been a nod. He has to sit down on the bucket.' },
+          { id: 'could', label: 'What it could do, and does not', says: 'You begin with the fence. It is as high as your chest, and it has never been any sort of fence to somebody of that size. By the eleventh line neither of you is saying anything. The latch is on the inside. It has always been on the inside.' },
+          { id: 'blank', label: 'Nothing. Hold it over the fence', says: 'You hold out the sheet in both hands, and shut your eyes. It gets warm, and then a little heavier. When you look there is nothing on it. Pen Keeper Dugu takes it from you by the edges. “It has signed,” he says.' },
+        ] },
       ],
-      ranks: ['Can count to eight', 'Can count to nine', 'They do not get up for you'], gives: [undefined, { skill: 'beastTaming' }, undefined],
     }],
   },
   // ==== 231. Saltvine

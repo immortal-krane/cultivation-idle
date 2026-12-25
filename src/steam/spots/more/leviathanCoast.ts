@@ -548,39 +548,44 @@ export const MORE: More[] = [
   {
     id: BLUE,
     people: { shan: {
-      lines: [{ says: 'You called it, and I had not even smelt it yet. I went down in no hurry at all. I lit the lamp, and sat on the step, and thought, so this is what it is like to be early.', when: [{ eye: `${BLUE}.signs`, of: 2 }] }],
+      lines: [
+        { says: 'I put it up last market for a smell, and nothing came. That is twenty. My daughter took in her nets, and shouted up, “Never mind, Father, I had to wash the boat!” So now I have been wrong twenty times, and I have never slept so well.', when: [{ chose: `${BLUE}.twentieth`, as: 'up' }] },
+        { says: 'They have made a rule of it, down there. When the flag goes up they come in, and nobody asks. And when it was nothing, each of them owes me one fish, for the fright. I have told them that it ought to be the other way about. They will not have it.', when: [{ chose: `${BLUE}.twentieth`, as: 'ask' }] },
+        { says: 'I put it up myself, did you see? You only stood there. I have gone over it, and you did not do anything at all. I should like you to come and do that again some time.', when: [{ chose: `${BLUE}.twentieth`, as: 'wait' }] },
+      ],
       asks: [{ id: 'danger', ask: 'What does one do up here in a storm?', says: 'Not the tallest tree. Not the lone one. Not the ridge. Iron out of your sleeves. If your hair stands up, sit on your heels and make yourself small. And if somebody is on the ridge with a basket, then never mind all that, and go and get them.' }],
-      offers: [`${BLUE}.ridge`], works: [{ is: 'judge', eye: `${BLUE}.signs`, label: 'Look at the sky with him' }],
+      offers: [`${BLUE}.twentieth`, `${BLUE}.ridge`],
     } },
     things: { tree: { works: [{ is: 'dwell', ground: `${BLUE}.between`, label: 'Sit where he sits' }] } },
-    changed: [{ id: 'stormFlag', when: [{ eye: `${BLUE}.signs`, of: 1 }], model: 'bannerRed', by: 'tree' }],
-    eyes: [{
-      id: `${BLUE}.signs`, place: BLUE, name: 'What the sky is about to do', ranks: ['Has got wet', 'May touch the flag', 'Is early'],
-      says: 'Old Shan has a red flag and no knees. If the flag goes up in time they see it from Gullwatch, and nobody need run. If it goes up for nothing, five boats have lost a day’s fish. “I have been wrong nineteen times,” he says. “I can tell you all of them. What do you say?”',
-      answers: [{ id: 'now', label: 'Run: it is here' }, { id: 'flag', label: 'Put up the flag' }, { id: 'none', label: 'Leave them to fish' }],
-      lots: [
-        lot('blue', 'now', 'There is a small blue flame on the third tree. There is one on the fifth. They hiss.', 'That is no longer a sign. That is it, clearing its throat.'),
-        lot('ants', 'flag', 'The ants are shutting their doors. They do it with a grain of sand each, from inside. It is a fine warm morning.', 'They feel it in the ground, hours before. They have never been wrong. But then they have no fish to lose.'),
-        lot('red', 'none', 'The sky in the west is red all over, like a stove. The gulls sit on the water, all facing different ways.', 'Red in the evening, and the gulls not minding: that is only a sunset. One may look at those as well.'),
-        lot('knees', 'flag', 'It is quite clear. Old Shan is rubbing his left knee, and has not noticed that he is.', 'That knee has an opinion. When it is both, I lie down.'),
-        lot('hush', 'now', 'The rain has stopped. It has not grown less, it has stopped, like somebody who has heard a step on the stairs. The hair on your arms is getting up.', 'Down. Heels. Small. I shall explain it to you afterwards.'),
-        lot('anvil', 'flag', 'Far out there is one cloud, white, with a flat top, like a smith’s block. The wind at your back is blowing toward it.', 'It is breathing in. It will take it until the afternoon, and then it breathes out.'),
-        lot('haze', 'none', 'It is grey all over, and low, and drizzles. There is no edge to it anywhere. It has been like that since last market.', 'That is not weather. That is the coast.'),
-        lot('ring', 'flag', 'There is a ring round the moon, wide, with one star in it.', 'Tomorrow, then. My wife says that it is only pretty. She takes in the washing all the same.'),
-        lot('smell', 'none', 'It smells of storm, sharp and burnt. The needles are dry. Down on the slope somebody is tarring a boat.', 'That is Uncle Fu, and his pot. That was number eleven of my nineteen.'),
-      ],
-      gives: [{ topic: `${BLUE}.calm` }, { skill: 'divination' }],
-    }],
+    changed: [{ id: 'stormFlag', when: [{ did: `${BLUE}.twentieth` }], model: 'bannerRed', by: 'tree' }],
     topics: [{ id: `${BLUE}.calm`, place: BLUE, name: 'The quarter of an hour before', says: 'It does not get louder. It gets quiet, and everything light leans the same way.' }],
     grounds: [ground(`${BLUE}.between`, 'Between the light and the thunder', 'lightning', 'element', 'It need not be storming. The tree has had it so often that something of it has stayed. One sits in the seat of an old man, with one’s back to the bark, and waits for what is not coming today.',
       depth('Pitch', 6, 'Your fingers smell of pitch, and it hums at your back, as a jar hums when somebody has just gone out of the room and shut the door.', FIRST),
       depth('Small', 12, 'You had thought that courage would be large. It is about the size of somebody sitting on their heels. In there it is quite roomy.', 'You have not been here when it mattered. Sit through one, with him, up to the end.', [{ did: `${BLUE}.sit` }]),
       depth('What it was looking for', 18, 'It does not come down. You had that wrong. Something goes up first, thin as a thread, out of the grass, out of the tree, out of you, and says: here. Every blade of grass on the ridge says it. It takes the one that has said it as though it meant it.', 'You know what goes before it only by hearsay. Learn to see it coming on a fine day.', [{ knows: `${BLUE}.calm` }, { realm: 4 }]))],
     tasks: [{
-      id: `${BLUE}.ridge`, title: 'Somebody with a basket', land: L, sub: 'Old Shan, the lookout', again: true, pay: { stones: 12 }, when: { realm: 3, sky: ['storm'] },
+      id: `${BLUE}.twentieth`, title: 'The twentieth time', land: L, sub: 'Old Shan, the lookout', gives: { topic: `${BLUE}.calm` }, when: { hours: [6, 17] },
+      asks: ['There is a red flag. If it goes up in time they see it from the water, and nobody need run. Old Shan has it under his arm, rolled up, and tied. “I have been wrong nineteen times,” he says. “Each time it was five boats, and a day’s fish. They have never said anything. That is the worst of it.” It is a fine warm morning. “I thought that I had smelt something,” he says. “And then I thought: twenty.”'],
+      parts: [
+        { is: 'marks', says: 'Go and look at it for him. You have not been wrong yet.', marks: [
+          at('ants', 'The ants are shutting their doors. They do it from inside, with a grain of sand each. They have no fish to lose, and can say what they think.'),
+          at('anvil', 'Far out there is one cloud, white, with a flat top like a smith’s block. The wind at your back is blowing toward it. It is breathing in.'),
+          at('tarPot', 'So that is the smell. Down on the slope somebody is tarring a boat. That is Uncle Fu, and his pot. He was number eleven of the nineteen, as well.'),
+          at('knee', 'Old Shan is sitting under the third tree and rubbing his left knee. He has not noticed that he is.'),
+        ] },
+        { is: 'choose', says: 'That is three for it, and one pot of tar. “Well?” says Old Shan. He does not untie the flag. One can see the five boats from here, quite small, and one can see that they are getting something.', options: [
+          { id: 'up', label: 'Take one end of the flag, and pull', says: 'He holds the other end. He could have let go. It goes up with a crack, and down on the water five sails come round, one after another. Nobody shakes a fist. It takes you both a while to see that they are not going to.' },
+          { id: 'ask', label: 'Go down, and let them say', says: 'You wade out to the first of them. “He has not put it up,” she says, “since the spring. We look every hour. We thought that he was ill.” It is his daughter. She has the anchor in already. “Nineteen?” she says. “Who has been counting?”' },
+          { id: 'wait', label: 'Stand beside him, and say nothing', says: 'It is a long hour. He looks at the cloud, and at the boats, and at you, and you look at the flag. Then he says a word that you had not expected of him, and unties it with his teeth.' },
+        ] },
+        { is: 'marks', nextDay: true, says: 'In the night a wind goes over the ridge, and is gone again. Whether that was it, or was only a wind, one cannot tell. Come up in the morning.', marks: marks('flagpole') },
+      ],
+      end: 'On the pole, under the flag, somebody has hung up five fish by the gills, one from each. There is no message. Old Shan has walked round it several times. “They have not even been gutted,” he says, quite hoarse, and sits down.',
+    }, {
+      id: `${BLUE}.ridge`, title: 'Somebody with a basket', land: L, sub: 'Old Shan, the lookout', again: true, pay: { itemId: 'spirit_wood' }, when: { realm: 3, sky: ['storm'] },
       asks: ['“There is somebody on the RIDGE,” says Old Shan. There is. It is a woman from Gullwatch, with a basket. The best bark is up there after a storm, and she has thought that she would be first. The blue is on all the trees. “She is deaf on the one side,” says Old Shan. “She has it turned to us.”'],
       parts: [{ is: 'marks', inOrder: true, within: 140, marks: [{ id: 'lastTree' }, at('hollow', 'You go by the hollow, and not by the top. It is further, and that is why there are still people who can tell you so.'), at('woman', 'You touch her on the arm. She turns round, and sees your hair, which is standing up. She drops the basket.'), at('down', 'You are both sitting on your heels, in the hollow, very small. Then it is white.')], spoilt: { ridge: 'You took the short way, along the top. Every hair you have got up and pulled you down again by your own collar. Back, and round by the hollow.' } }],
-      end: 'When you can hear again, she is talking. Where she had stood it is smoking, and there lies the finest piece of bark that either of you has ever seen. Neither of you goes to get it.',
+      end: 'When you can hear again, she is talking. Where she had stood it is smoking. A branch has come down by your boots, with the finest bark on it that either of you has ever seen. She takes the bark. You may have the wood.',
       later: { asks: ['“Not AGAIN,” says Old Shan. This time there are two on the ridge. They have come up from inland, he says, to look at the pretty lights.'], ends: ['They are very pale, and very polite, and hold hands all the way down. They have had a look at the pretty lights.', 'It is a goat. You sit on your heels in the hollow, the two of you. It is the first time that anyone has explained it to her.'] },
     }],
   },
@@ -644,6 +649,13 @@ export const MORE: More[] = [
         { says: 'It was a goose. I should not tell you that. But you came back, and one gets tired of the cloth. So does she.', when: [{ met: 'elephant', days: 2 }] },
       ] },
     ],
+    newThings: [{ id: 'nightCatch', by: 'pier', name: 'What lies on the long table', use: 'Walk along it', hidden: { until: [{ event: 'fishMorning' }] }, text: [
+      { says: ['It is forty steps long. There are red ones, and blue ones, and one that is flat and has both its eyes on the same side, and seems to be holding it against you. Nobody has a scale. People say “hm”, and walk on.'] },
+      { says: ['It is spring, and everything on the table is thin, and has roe. Every third fish has a leaf laid over it. Those go back in the water at noon, all of them together, and the whole pier watches them go.'], when: [{ season: 'spring' }] },
+      { says: ['It is summer. They have laid the fish on wet weed, and a boy walks up and down with a can. At the end by the land stands a tub with one very old turtle in it. She is not for sale. She has come to look.'], when: [{ season: 'summer' }] },
+      { says: ['It is autumn, and one cannot see the wood of the table. The herring has come. There is so much of it that the four net menders are laying it in rows, singing, to have done with it.'], when: [{ season: 'autumn' }] },
+      { says: ['It is winter. There are eleven fish on forty steps of table, with a good deal of room between them. Each has a name lying by it, and people take off their caps, to the fish or to whoever was out there for it.'], when: [{ season: 'winter' }] },
+    ] }],
     inns: [{ id: `${TIDE}.dryBed`, place: TIDE, name: 'The Dry Bed', rooms: [
       { id: 'bunk', name: 'A bunk among the crews', price: 1, says: 'There are eight bunks, and nine kinds of snoring. In the night they all turn over at once, when the tide does.' },
       { id: 'view', name: 'The room with the view', price: 3, says: 'You see masts, and between the masts the Reach, and a lamp going out to it. You lie there, and wait until it has come back.' },
@@ -751,7 +763,11 @@ export const MORE: More[] = [
       asks: [{ id: 'ducks', ask: 'What about the ducks?', says: 'We used to have seven ducks. They ate the snails, and the snails did not eat the lotus. Now I pick off the snails by hand, at night, with a lantern. If you should meet a fox, then tell it from me that I am not angry, only tired.' }],
       offers: [`${DEW}.gate`, `${DEW}.snails`, `${DEW}.leaves`], works: [{ is: 'order', maker: `${DEW}.kitchen`, label: 'Ask what the lotus is good for' }],
     } },
-    newThings: [{ id: 'sidePond', by: 'pond', name: 'A small pond of your own', use: 'Kneel down on the bank', hidden: { until: [{ did: `${DEW}.gate` }], hint: 'Beside the big pond there is a small one, with nothing in it but sky. It has salt on its edges.' }, works: [{ is: 'grow', as: 'sidePond', label: 'See to your pond', crops: ['dewLotus', 'spiritRice'] }], text: [{ says: ['It is three steps across. The sweet water comes in on top, by a reed, a finger’s breadth of it at a time. “You must not lean over it,” says a slip on a stick. Under it, in smaller letters: “You may. A little.”'] }] }],
+    newThings: [{ id: 'ducks', by: 'pond', name: 'Three ducks, on trial', use: 'Look at the slip on the gate', hidden: { until: [{ did: `${DEW}.gate` }, { did: `${DEW}.snails` }, { met: 'lian', days: 3 }] }, text: [
+      { says: ['“They are here on trial,” it says on a slip. “They are not to run.” They do not know that it is about them. They go along the bank in a row, very quickly, with their heads down, and you can hear snails. Behind them stands a man who has slept.'] },
+      { says: ['There are eleven. The slip has been changed. “They are here,” it says. The small ones cannot walk yet without falling over, and get up, and have a snail in their beak each time, as though they had only gone down for that.'], when: [{ season: 'summer' }] },
+      { says: ['The pond is bare, and shines. The ducks stand on the bank with one foot up, and look at where the lotus was. On the slip somebody has added: “It comes back. We have told them.”'], when: [{ season: 'winter' }] },
+    ] }, { id: 'sidePond', by: 'pond', name: 'A small pond of your own', use: 'Kneel down on the bank', hidden: { until: [{ did: `${DEW}.gate` }], hint: 'Beside the big pond there is a small one, with nothing in it but sky. It has salt on its edges.' }, works: [{ is: 'grow', as: 'sidePond', label: 'See to your pond', crops: ['dewLotus', 'spiritRice'] }], text: [{ says: ['It is three steps across. The sweet water comes in on top, by a reed, a finger’s breadth of it at a time. “You must not lean over it,” says a slip on a stick. Under it, in smaller letters: “You may. A little.”'] }] }],
     topics: [{ id: `${DEW}.sweet`, place: DEW, name: 'Sweet water on salt', says: 'It lies on top, if nobody stirs. One lets it in slowly, and takes it from the bottom.' }],
     makers: [{ id: `${DEW}.kitchen`, place: DEW, who: 'lian', name: 'All of it is good for something', says: 'The seed is for the heart, he says, and the root for the stomach, and the leaf to wrap it in, and the flower is for looking at, and that is for the heart as well. His wife does the boiling. She is the only one who may run in this village, and she does it on the landward side.', done: 'It is wrapped in a leaf, and the leaf is tied with a stem. There is dew on it still. It runs about on the leaf like a small animal that has lost its way.', makes: [made('lotus_seed_cake', 1, 1, [['dew_lotus', 3], ['spirit_rice', 1]]), made('lotus_root_congee', 1, 1, [['dew_lotus', 2], ['spirit_rice', 1]]), made('calm_qi_pill', 1, 3, [['spirit_grass', 2], ['dew_lotus', 2]]), made('minor_healing_pill', 2, 1, [['spirit_grass', 2], ['dew_lotus', 1]])] }],
     tasks: [
@@ -781,34 +797,24 @@ export const MORE: More[] = [
   {
     id: GRASS,
     people: { twig: {
-      lines: [{ says: 'You held it up and said, “That one if you are angry.” I had to turn away. My mother used to say that, just like that. I got it from her. Now you have got it.', when: [{ eye: `${GRASS}.eat`, of: 2 }] }],
-      asks: [{ id: 'out', ask: 'Tell her about the drowned register', says: 'She does not take her eyes off the birds. “With their aprons full of shells,” says Auntie Samphire. She says nothing for a time. “When it goes further than the last stake,” she says then, “I ring the pot. Everybody goes up the dune, with the children, and sits there and feels foolish. We have felt foolish eleven times. I shall ring it a bit louder.”', when: [{ knows: `${STREET}.out` }] }],
-      works: [{ is: 'judge', eye: `${GRASS}.eat`, label: 'Go through the basket with her' }, { is: 'bench', craft: 'cuisine', label: 'Cook what is in it' }, { is: 'order', maker: `${GRASS}.pans`, label: 'Ask what she makes of it' }],
+      lines: [{ says: 'Five, and not one of them broken! My mother did it with her eyes shut. She said that one had only to be a little sorry for them, and then a little quicker than that.', when: [{ course: `${GRASS}.razors`, tier: 2 }] }],
+      asks: [{ id: 'out', ask: 'Tell her about the drowned register', says: 'She does not take her eyes off the birds. “With their aprons full of shells,” says Auntie Samphire. She says nothing for a time. “When it goes further than the last stake,” she says then, “I ring the pot. Everybody goes up the dune, with the children, and sits there and feels foolish. We have felt foolish eleven times. I shall ring it a bit louder.”', when: [{ knows: `${STREET}.out` }] }, { id: 'crab', ask: 'And what does one do with the crab?', says: 'With HIM? He is all shell and bad temper. I give him to the hens, and he plays with them for a morning, and generally wins, and then he walks home. I have had him in the basket eleven times. I know him by the claw. The other one he left in my thumb.' }],
+      offers: [`${GRASS}.razors`], works: [{ is: 'bench', craft: 'cuisine', label: 'Cook what is in it' }, { is: 'order', maker: `${GRASS}.pans`, label: 'Ask what she makes of it' }],
     } },
     things: { stakes: { offers: [`${GRASS}.stakes`], works: [{ is: 'records', courses: [`${GRASS}.stakes`], label: 'Read the board by the first stake' }], text: [{ says: ['They go out over the flats in a line, and stop. You look at yesterday’s wet, and at where the moon was, and at the grass, which is leaning inland. You have until the shadow of the first stake touches the bucket. It does not say so anywhere. You have worked it out.'], when: [{ knows: `${WATER}.tides` }] }] } },
     newPeople: [{ id: 'ning', by: 'twig', name: 'Widow Ning', who: 'She lent somebody a boat for an afternoon.', look: 'townswoman', hours: [6, 20], seen: [{ did: `${BOAT}.owner` }], offers: [`${GRASS}.rope`], lines: [
       { says: 'He had such a hat on. A straw one. I saw it for a long time, getting smaller. And then I thought, I ought to have told him about that rope.' },
       { says: 'He comes by on fine days, and knocks, and asks whether he may borrow it. It lies in front of my door. He built it. He asks every time.', when: [{ did: `${BOAT}.float` }] },
     ] }],
-    eyes: [{
-      id: `${GRASS}.eat`, place: GRASS, name: 'What one can eat', skill: 'herbGathering', ranks: ['Eats what he is given', 'May bring the basket', 'Is asked by the pot'],
-      says: 'Auntie Samphire has tipped out the basket on the step. It all looks like something that one walks on. “There are four heaps,” she says. “For the pot, for the hens, for the sick, and for the sea. Hold it up. Smell it. No, do not lick it until I have looked.”',
-      answers: [{ id: 'pot', label: 'For the pot' }, { id: 'hens', label: 'For the hens' }, { id: 'sick', label: 'For the sick' }, { id: 'sea', label: 'Back to the sea' }],
-      lots: [
-        lot('green', 'pot', 'It is green, with joints, like a very small bamboo that has been filled with water. It snaps. A drop runs down your finger, and it is salt.', 'That is what I am called after. Young, and picked before it is red. Butter.'),
-        lot('red', 'hens', 'It is the same plant, but red to the tips. When you bend it there is a thread in the middle, like wire.', 'That is a grandmother. One does not eat grandmothers. The hens have no such feelings.'),
-        lot('mussel', 'pot', 'A blue shell, shut. You put it down, and knock on it. It shuts a little more.', 'It is at home, and does not wish to be disturbed. That is just how one wants it.'),
-        lot('gaping', 'sea', 'A blue shell, open by a finger’s breadth. You knock. Nothing. You knock again.', 'Nobody is at home. Put it back, and wash your hands, and do not tell the pot.'),
-        lot('moss', 'sick', 'It is brown, in curls, and as slippery as an eel. In warm water it swells up, and the water gets thick.', 'For a cough, with honey. I take some over to a man who says that he has not got one.'),
-        lot('jelly', 'sea', 'It is clear as glass with a violet edge, and beautiful, and quivers. It is lying on the net as if it had been poured there.', 'NOT with your hand. There. That will be better by the tenth. Now you know that one.'),
-        lot('beet', 'pot', 'It has a thick dark leaf that shines, with a red rib. A snail has been at it.', 'Sea beet. If the snail is still well, then so shall we be.'),
-        lot('worm', 'sick', 'It is a grey plant, silvery, like a leaf that has been dusted. It smells so bitter that your mouth waters at the wrong end.', 'Wormwood. A pinch, for a stomach. Two pinches, for an enemy. I have never had to use the second.'),
-        lot('crab', 'hens', 'It is a small green crab with one claw. It is holding on to everything else in the basket.', 'It is all shell, and bad temper. The hens will give him a game, and he generally wins.'),
-      ],
-      gives: [{ skill: 'herbGathering' }, { skill: 'cuisine' }],
-    }],
     makers: [{ id: `${GRASS}.pans`, place: GRASS, who: 'twig', name: 'Auntie Samphire’s step', says: 'She cooks on the step, with the door open, facing the flats, so that she can see the birds. If they fly up she leaves everything as it is. It has only burnt twice, she says, and neither time was she sorry.', done: 'It tastes green, and of salt, and of something behind it that you know, and cannot place. It is the wind, says Auntie Samphire. One cannot leave it out.', makes: [made('smoked_perch', 1, 1, [['willow_perch', 1], ['spirit_wood', 1]]), made('steamed_spirit_rice', 1, 1, [['spirit_rice', 3]]), made('beast_feed', 2, 1, [['spirit_rice', 2], ['lake_crab', 1]]), made('plain_antidote', 1, 2, [['spirit_grass', 2], ['rice_vinegar', 1], ['medicine_jar', 1]])] }],
     tasks: [
+      {
+        id: `${GRASS}.razors`, title: 'A pinch of salt', land: L, sub: 'Auntie Samphire', again: true, when: { hours: [6, 18], done: [`${GRASS}.tide`] },
+        asks: ['There are holes in the wet sand, shaped like a key. “Somebody lives there,” says Auntie Samphire. She gives you the salt box. A pinch goes down the hole. “Then he thinks that the sea has come back, and puts his head out to see. He is a hand long, and as sharp as a razor, and you have hold of him. Not too soon, or he has gone down for good. And not too late, for the same reason.”'],
+        parts: [{ is: 'marks', inOrder: true, holding: 'basket', marks: marks('hole1', 'hole2', 'hole3', 'hole4', 'hole5', 'hole6', 'hole7'), spoilt: { gone: 'You have a pinch of wet sand, and he has gone to tell the others. All over the flats, one after another, the holes close with a small sound, like people who have seen a visitor from the window. In the basket is what you had.' } }],
+        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Supper for one', marks: 3 }, { name: 'Supper for two', marks: 5 }, { name: 'The neighbours may come', marks: 7, gives: { skill: 'cuisine' } }] },
+        end: 'They lie in the basket, side by side, like something out of a drawer. “Butter,” says Auntie Samphire. “And do not count them. He at the bottom is only a stick.”',
+      },
       {
         id: `${GRASS}.stakes`, title: 'Out to the bucket and back', land: L, sub: 'The white stakes', again: true, when: { hours: [6, 18], done: [`${GRASS}.tide`] },
         asks: ['Every child in Saltgrass has done it, and has been smacked for it, and has a time. Out along the stakes to the bucket, touch the lid, and home. The mud is soft on the left and softer on the right. “I have not seen you,” says Auntie Samphire. She has turned her chair round to have a better view. “If the birds go up, you turn, and never mind the bucket.”'],
@@ -905,39 +911,37 @@ export const MORE: More[] = [
     id: GULL,
     people: { jin: {
       lines: [
-        { says: 'You said “sail”, and it was a sail, and you said which. I have written it into the book in red. My father has asked whether you would like the bed by the window.', when: [{ eye: `${GULL}.ships`, of: 2 }] },
+        { says: 'I put down the gulls with a number now, and what they are doing. My father came up and read it, a whole page, standing. “Forty, sitting,” he read. “On what?” Then he asked for a pen of his own.', when: [{ did: `${GULL}.seen` }] },
         { says: 'It was HIM. All those nights. I had put it down as “I do not know” forty-one times. He has got a glass as well. We wave at eight now, and at nine if there is fog.', when: [{ did: `${GULL}.light` }] },
       ],
       asks: [
         { id: 'chart', ask: 'Tell him how a mended map is read', says: 'He gets the chart down off the wall, and takes it to the window. “A shade browner,” says Look-out Jin. There is a rock off the point, very neatly drawn. It is a shade browner. “My father has steered round that rock for thirty years,” he says. He looks through the glass. There is water. “I shall tell him,” he says. “Not at supper.”', when: [{ knows: 'redDust:mapMendersRoof.grid' }] },
         { id: 'book', ask: 'What is in the book?', says: 'Everything that went by. When somebody does not come home, they come up here and ask when I saw them last. So one has to write it down properly, even the gulls. One does not know beforehand who is going to be the last one.' },
       ],
-      offers: [`${GULL}.light`, `${GULL}.boat`], works: [{ is: 'judge', eye: `${GULL}.ships`, label: 'Take the glass' }],
+      offers: [`${GULL}.seen`, `${GULL}.light`, `${GULL}.boat`],
     } },
     newThings: [{ id: 'nightBook', by: 'glass', name: 'The night book', use: 'Turn the pages', text: [
       { says: ['It lies under the day book, and is thinner. “Quiet.” “Quiet.” “Light in the south, low. I do not know.” “Quiet.” “Light in the south. I do not know.” There are forty-one of those.'] },
       { says: ['After the forty-one there is a line in a different ink. “Light in the south. It is Old Wen, on the far point. He says good evening.” Below that, every night: “Wen. Good evening.” Once it says, “Wen has a cold.”'], when: [{ did: `${GULL}.light` }] },
     ] }],
     changed: [{ id: 'answerLamp', when: [{ did: `${GULL}.light` }], model: 'postLanternCream', by: 'glass' }],
-    eyes: [{
-      id: `${GULL}.ships`, place: GULL, name: 'Who that is, out there', ranks: ['Says “gull”', 'Says “sail”', 'Says which'],
-      says: 'Look-out Jin gives you the glass, and holds the book ready. It is quite small, out there, and goes up and down. Four things can be done from up here, and they all begin with looking. “What do I do?” he says. “Bell, lamp, boat, or nothing?”',
-      answers: [{ id: 'nothing', label: 'Nothing: write it down' }, { id: 'lamp', label: 'Light the lamp for her' }, { id: 'boat', label: 'Send out the boat' }, { id: 'bell', label: 'Ring the bell' }],
-      lots: [
-        lot('coaster', 'nothing', 'She is broad and brown, and somebody on the shore is waving a shirt at her. She turns in.', 'That is the coaster. She is early. No, she is yesterday’s.'),
-        lot('pump', 'boat', 'She sits low, and lists. On the lee side water comes out, stops, comes out, stops.', 'That is the pump. They are tired. You can see how it stops for longer and longer. Boat!'),
-        lot('home', 'lamp', 'It is getting dark. There are three small sails in a row, and the last is a good way behind. They are heading a little too far to the north.', 'They have lost the point. It only wants the lamp, and then they will find it by themselves, and need not be ashamed.'),
-        lot('birds', 'nothing', 'There is a great white cloud of birds, low down, screaming, and under it the water boils.', 'It is herring. I shall write it down, and then I shall tell my brother, and in that order.'),
-        lot('oars', 'bell', 'It is long and black, with many oars, and has no flag. It is keeping behind the point, and has sent up a man to look.', 'Whoever is coming to buy fish does not hide behind the point. The bell, and go on ringing.'),
-        lot('hat', 'boat', 'There is a small boat, and nobody is in it. It is turning round and round. Something light is floating beside it. It is a hat.', 'Then the head is not far off. Boat! Boat!'),
-        lot('flat', 'bell', 'It is quite empty. It is flat as a plate, from here to the Reach, and it is pulling back from the beach, further than it ought to.', 'There is nobody there. That is just it. Ring until they are all up here, and count them.'),
-        lot('drop', 'lamp', 'A big ship has let go her anchor outside the bar, and shows two lights, one over the other. Then she covers up the lower one, and shows it again.', 'She is asking whether she may come in. One answers. It is only polite.'),
-        lot('left', 'nothing', 'It is a very wide boat, with one man rowing, and one leaning. It is going round to the left.', 'That is in order. That is Ruan.'),
-      ],
-      gives: [{ topic: `${GULL}.last` }, { karma: 1 }],
-    }],
     topics: [{ id: `${GULL}.last`, place: GULL, name: 'Why a look-out writes down the gulls', says: 'One does not know beforehand which of them will have been the last.' }],
     tasks: [
+      {
+        id: `${GULL}.seen`, title: 'When did you see him last?', land: L, sub: 'Look-out Jin the Younger', gives: { topic: `${GULL}.last` }, when: { hours: [6, 20], done: [`${GULL}.watch`] },
+        asks: ['There is a woman in the lookout, with her shawl on inside out. Bo went out for crabs yesterday, by himself, in the small boat. He takes his supper with him, so she had not thought anything of it. “When did you see him last?” she says. Look-out Jin has opened the book, and cannot find the place, because his hands are shaking. He holds it out to you.'],
+        parts: [
+          { is: 'marks', says: 'It is all in there. It is only that there is so much sea in between.', marks: [
+            at('dayPage', '“Small boat, one hat, going south along the edge.” “Gull.” “Gull.” “Big sail, far out, did not turn.” “Noon. Forty gulls. Sitting.” He has put a small mark after that, as one does when something itches.'),
+            at('nightPage', '“Quiet.” “High water. Gulls up, all at once, screaming. One can hear it from here.” “Low light in the south.” “Low water. Forty gulls, sitting again. Same place.”'),
+          ] },
+          { is: 'solve', says: 'Three lines out of the seven are about Bo, though only one of them says so. Read them out to her, in the order in which they happened.', right: ['hat', 'sitting', 'up'], wrong: 'She shakes her head. “That is not Bo,” she says. “Bo does not do anything that one could see from far off.” Begin again, with the hat.', turns: [
+            { id: 'sail', label: 'The big sail that did not turn' }, { id: 'up', label: 'Gulls up, screaming, at high water' }, { id: 'hat', label: 'One hat, going south' }, { id: 'light', label: 'The low light in the south' }, { id: 'sitting', label: 'Forty gulls, sitting, at noon' },
+          ] },
+          { is: 'marks', inOrder: true, says: '“But there is nothing there to sit ON,” says Look-out Jin. Then he shuts his mouth. There is, for as long as the tide is out. A bank. And at high water there is a hand’s breadth left of it, with forty gulls, and with whoever else is there. The boat!', marks: marks('slip', 'bar') },
+        ],
+        end: 'He is standing on his crab pot, with his hat on. The boat has drifted off, he says. The gulls were quite nice about it, until it got crowded. His wife puts her shawl round him, the right way out, and hits him with the end of it.',
+      },
       {
         id: `${GULL}.light`, title: 'I do not know, forty-one times', land: L, sub: 'Look-out Jin the Younger', when: { hours: [19, 4], done: [`${GULL}.watch`] },
         asks: ['There is a light in the south at night, low, and it goes on and off. “It is not a ship,” says Look-out Jin. “It does not move. It is not a harbour, there is none there. My father says that it is the blue fire. Old Shan says that it is not, and he would know.” He would like somebody to go along the cliffs and look, while he stays here and keeps his eye on it. He would like that very much, he says, and does not move.'],
@@ -952,7 +956,7 @@ export const MORE: More[] = [
         end: 'You go home along the cliff. Behind you it goes on, and off, and is answered. It does not say anything in particular. It is what people say to each other over a hedge.',
       },
       {
-        id: `${GULL}.boat`, title: 'Count them when you come back', land: L, sub: 'Look-out Jin the Younger', again: true, pay: { stones: 12 }, when: { realm: 1, sky: ['storm'], done: [`${GULL}.watch`] },
+        id: `${GULL}.boat`, title: 'Count them when you come back', land: L, sub: 'Look-out Jin the Younger', again: true, gives: { karma: 1 }, when: { realm: 1, sky: ['storm'], done: [`${GULL}.watch`] },
         asks: ['“Boat!” shouts Look-out Jin. It is the first time today, and it is not a gull. There are three of them out there on something, and it is getting smaller. The Gullwatch boat takes four at the oars, and there are three. They look at you. The old man at the slip puts his hand on your head as you go by, and says a number. It is “four”.'],
         parts: [{ is: 'marks', inOrder: true, within: 190, marks: [{ id: 'slip' }, at('bar', 'She stands on end. Then she stands on the other end. “PULL,” says somebody, and it is you.'), at('wreck', 'One. Two. The third does not want to let go of his basket. You take him with the basket.'), at('back', 'You have the lamp behind you, then you have it in front of you. You have never been so fond of anything.'), at('count', 'The old man touches each of your heads. “Seven,” he says. Then he says it again.')], spoilt: { swamped: 'She has filled. You are all of you back on the shingle, coughing, and the old man counts. Four. “Again?” he says. Nobody has sat down.' } }],
         end: 'In the lookout seven people sit round one stove, steaming. In the basket there is a cat. Look-out Jin has written “three” in the book, and draws a line under it, right across the page.',

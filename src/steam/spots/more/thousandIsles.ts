@@ -551,6 +551,9 @@ export const MORE: More[] = [
         offers: [`${POSTS}.line`, `${POSTS}.blow`, `${POSTS}.moon`],
         works: [{ is: 'gift', likes: ['rabbit_fur', 'honey_salve', 'roast_beast_meat', 'wine_plum_year'], says: '“For ME?” shouts Coach Tan Lu. He stops shouting. He does not know where to put it. It is a very small post.' }],
         lines: [
+          { when: [chose(`${POSTS}.moon`, 'tell')], says: 'They ask me now what the moon is doing! Before breakfast! I had to get up and LOOK!' },
+          { when: [chose(`${POSTS}.moon`, 'rags')], says: 'I have had to tie on new rags! They had worn out the old ones with LOOKING at them! It is the finest thing that I ever taught anybody, and I did not say a WORD!' },
+          { when: [chose(`${POSTS}.moon`, 'jump')], says: 'She with my hat falls in on purpose now, at the high water and the low, and says a number when she comes up! She is always RIGHT! I want the hat back!' },
           { when: [tier(`${POSTS}.line`, 1)], says: 'You got there! Yes! You jumped like somebody getting out of a bath! The knees! They are not luggage, you can BEND them!' },
           { when: [tier(`${POSTS}.line`, 2)], says: 'Better! You have stopped saying goodbye to the post before you leave it! Now stop saying hello to the next!' },
           { when: [tier(`${POSTS}.line`, 3)], says: 'I have nothing to shout. I have been standing here and thinking of something. Your left foot. No. Your left foot was all right.' },
@@ -564,6 +567,7 @@ export const MORE: More[] = [
       id: 'marks', by: 'bell', name: 'Two lines on the sixth post', use: 'Feel along them', hidden: { until: [did(`${POSTS}.cross`)] },
       text: [
         { says: ['One is high up and green. One is low down and white with shells. In between it is as tall as you are. So it is not that the sixth post is easier some days. It is that there is less of it.'] },
+        { when: [did(`${POSTS}.moon`)], says: ['There are three rags on it, red, yellow and blue, a hand’s breadth and a half apart, like buttons. The gull has taken a thread out of the yellow one. Below them somebody has begun to tie on a fourth, and has lost count, and tied a bow.'] },
         { when: [knows(`${POSTS}.moon`)], says: ['The green one is the full moon and the new. The white one is the half. You lay your hand in between, where it stands today, and know what day it is, and what they are having for supper in Netmend.'] },
         { when: [knows('leviathanCoast:standingWater.tides')], says: ['Somebody has scratched a small table under the lines, with the moon on one side and the wind on the other. You check it by what you know, and it is right, apart from one place. There it says: “Do not go by this. Go by the gull.”'] },
       ],
@@ -587,10 +591,15 @@ export const MORE: More[] = [
         id: `${POSTS}.moon`, title: 'How tall is a post?', land: L, sub: 'Coach Tan Lu, for once in a low voice', gives: { topic: `${POSTS}.moon` }, when: { realm: 3, hours: [18, 23], done: [`${POSTS}.cross`] },
         asks: ['“The sixth is a different post every day,” says Coach Tan Lu. “They think that I shout louder on some days because I am in a temper. I shout louder because it is further DOWN.” He looks round. “It is the moon. We do not say it to people from ashore. They always ask whether it does something to us as well.” He pulls his hat down. It is nearly full tonight.'],
         parts: [
-          { is: 'marks', says: 'Go and see for yourself. He will hold the lantern.', inOrder: true, marks: [{ id: 'weedLine', says: 'The weed on the sixth post is wet up to your chin. It is dry above that. Yesterday it was wet up to your hat.' }, { id: 'shells', says: 'Lower down there are the small white ones that cannot bear to be dry. The line of them is as straight as a ruler. They have worked it out.' }, { id: 'moonRise', after: 10, says: 'The moon comes up over the bell. You are holding your hand on the stone, at the edge of the water. After a time the water has got hold of a finger.' }] },
-          { is: 'solve', says: '“Well?” says Coach Tan Lu. “In what order? If you want to know today what the sixth will be like tomorrow?”', right: ['moon', 'later', 'wind'], wrong: '“Then you would be in the SEA!” he shouts. Out by the ninth post the gull gets up. He puts his hand over his mouth.', turns: [{ id: 'wind', label: 'Take off what the wind says' }, { id: 'dream', label: 'Ask how the crabs slept' }, { id: 'moon', label: 'Look how fat the moon is' }, { id: 'later', label: 'Put it an hour later than today' }] },
+          { is: 'marks', says: 'He gives you three strips of rag, red, yellow and blue. “When it rings from Netmend,” he says. “Three evenings, and always when it rings. Tie one on where the water stands.”', marks: [{ id: 'ragRed', says: 'It is ringing. The water stands at your hip. You tie the red one round the sixth post, and it floats there, and looks foolish.' }] },
+          { is: 'marks', nextDay: true, marks: [{ id: 'ragYellow', says: 'It is ringing. The red one is dry. You have to kneel down for the yellow. So the water is not late by a little, it is late by most of an hour.' }] },
+          { is: 'marks', nextDay: true, marks: [{ id: 'ragBlue', says: 'You lie on your stomach on the sixth post, and tie on the blue one at arm’s length. On this day thirty pupils have fallen off it. They had jumped quite well. It was only not there.' }] },
+          { is: 'choose', says: '“They all think that it is them,” says Coach Tan Lu. He has not shouted for three evenings. It is not good for him. “Do I say it to them?”', options: [
+            { id: 'tell', label: '“Say it to them.”', says: 'He says it to them in the morning. It is so quiet afterwards that one hears the gull. “So on Netmend’s fish day it is HIGH?” says a small one. By noon they have a table, scratched on the shelter, and nobody weeps any more on the low days. They weep on the high ones.' },
+            { id: 'rags', label: '“Leave the rags where they are.”', says: 'He leaves them. On the second day somebody asks what they are for. “WHAT DO YOU THINK?” shouts Coach Tan Lu, and is happy again. It takes them until the new moon. The one who found it out has told all the others, and has not told him that she has.' },
+            { id: 'jump', label: '“Let them fall. Then ask why.”', says: 'There are six in the water at once. “WHY?” he shouts at each head that comes up. The fourth of them says, “It was too far down?” He helps her out himself. He gives her his hat to hold.' },
+          ] },
         ],
-        end: '“And does it?” you ask. “Do what?” says Coach Tan Lu. “Something to you as well.” He looks at the moon. He looks at the second post. “More than anybody ashore will admit,” he says.',
       },
     ],
     topics: [{ id: `${POSTS}.moon`, place: POSTS, name: 'What the moon has to do with it', says: 'More than anybody ashore will admit. Full or new, and the water goes furthest both ways, and every day it is an hour later. Then ask the wind.' }],
@@ -605,12 +614,18 @@ export const MORE: More[] = [
         lines: [
           { when: [{ season: 'spring' }], says: 'They are sitting. All of them. Do not say anything beginning with “egg”. I have got to seven hundred, and I am breathing through one side only.' },
           { when: [did(`${WINGS}.inspector`)], says: 'I dream of him now and then. In the dream he counts, and I count, and we both get the same. I wake up quite wet.' },
+          { when: [did(`${WINGS}.egg`)], says: 'One more! I look up now, when I count. I had never looked up. There is a good deal going on up there, and nobody has asked me for the number of it.' },
         ],
         asks: [{ id: 'soles', when: [{ lent: `${OAR}.felt` }], ask: 'Walk past him in felt soles', says: 'You go upright. You go right through the middle, past four hundred of them, and not one head comes round. Uncle Shu is watching with his pencil in the air. When you are back he counts, from the beginning, all the way to the end, for the first time in years. Then he looks at what he has got, and tears it into very small pieces, and you help him.' }],
       },
     },
     things: { ledge: { offers: [`${WINGS}.whose`], works: [{ is: 'care', beast: `${WINGS}.chick`, label: 'See how the small one is', when: [did(`${WINGS}.fell`)] }] } },
     newThings: [{
+      id: 'bigEgg', by: 'ledge', name: 'An egg that is not one of theirs', use: 'Bend down to it', hidden: { until: [{ season: 'spring' }, did(`${WINGS}.whose`)] }, offers: [`${WINGS}.egg`], text: [
+        { says: ['It is lying at the end of the ledge, where nobody sits. It is twice too big, and grey as a cloud, and when you put your hand near it your hand feels lighter. They have all moved up by one place, to be on the safe side.'] },
+        { when: [did(`${WINGS}.egg`)], says: ['There is a dent in the grass, as large as a soup plate, and half a shell in it, grey as a cloud. You blow on it. It goes up, and does not come down again for some time.'] },
+      ],
+    }, {
       id: 'screen', by: 'ledge', name: 'A screen of grass with a slit in it', use: 'Look through the slit', seat: 'They have forgotten you. It takes about as long as it takes to get pins and needles.',
       text: [
         { says: ['He has woven it himself, and it is as tall as a man who is sitting down. From here you see them as they are when nobody is there. They quarrel. They yawn. One of them has laid down a pebble in front of another, and is looking the other way with great unconcern.'] },
@@ -618,6 +633,20 @@ export const MORE: More[] = [
       ],
     }],
     tasks: [
+      {
+        id: `${WINGS}.egg`, title: 'Twice too big', land: L, sub: 'Uncle Shu, behind his hand', gives: { skill: 'beastTaming' }, when: { realm: 3, hours: [5, 20], done: [`${WINGS}.whose`] },
+        asks: ['“It comes every few years,” whispers Uncle Shu. “Something flies over in the night, and in the morning there is one of THOSE. I never see who. I have never put it down, because what would I write?” No one here will sit on it. It is getting cold. “It wants three evenings,” he says. “My knees will not do it.” He looks at your coat.'],
+        parts: [
+          { is: 'marks', says: 'Sit down with your back to the wind, and take it in under your coat.', marks: [{ id: 'warmEgg', after: 15, says: 'It weighs nothing at all. You keep a hand on it so that it does not get out at the collar. Something in there turns over, and lies the other way.' }] },
+          { is: 'marks', nextDay: true, says: 'Uncle Shu has sat up with a hot brick, and is asleep on his feet.', marks: [{ id: 'nameEgg', after: 15, says: 'You know how they do it here. You say your name to it, once, quite low. After a while, from inside, there is a knock.' }] },
+          { is: 'choose', nextDay: true, says: 'On the third evening there is a crack in it, and in the crack an eye. It looks at you, and out over the sea, and at you.', options: [
+            { id: 'up', label: 'Carry it to the top of the stack', says: 'It climbs out on your hand. It is all wings, and has forgotten to bring a bird. Up here there is nothing but wind. It lets go of your thumb, one toe at a time, and does not fall.' },
+            { id: 'bent', label: 'Put it under the bent tail', says: 'She looks at it. She looks at you, and you can see that you are getting a name for this. Then she puts it away under her, as far as it will go. In a week it is feeding her.' },
+            { id: 'wait', label: 'Sit there, and see who comes', says: 'Nobody comes. It gets dark. Then there are no stars for a moment, all across the sky, without a sound. When they are back your lap is empty, and somebody has breathed on your hair.' },
+          ] },
+        ],
+        end: 'Uncle Shu has opened his book. He turns the pencil round. In the end he writes, very small, at the edge, where the Board does not look: “One more.”',
+      },
       {
         id: `${WINGS}.fell`, title: 'One of them has come down', land: L, sub: 'Uncle Shu, who counts', when: { realm: 3, hours: [5, 19], done: [`${WINGS}.low`] },
         asks: ['It is sitting at the foot of the second stack. It is grey, and it is furious, and it is about as large as a bun. “It has come down over the edge,” whispers Uncle Shu. “There are eleven nests up there. If I put it in the wrong one she will throw it out again, and she would be quite right.” He holds out his hat to you. “You have to listen. There is one who has stopped quarrelling.”'],
@@ -644,11 +673,11 @@ export const MORE: More[] = [
       },
       {
         id: `${WINGS}.inspector`, title: 'A gentleman from the Board', land: L, sub: 'Uncle Shu, very pale', when: { realm: 3, hours: [8, 18], done: [`${WINGS}.count`, `${WINGS}.whose`] },
-        asks: ['He has clean shoes, and a machine that says “click” if one presses it. He is a pleasant young man. “It is always just under,” he says. “Thirty-three years. It is a remarkable thing.” He is not here to find fault. He has got a mother in Pearlhaven, and in Pearlhaven eggs are dear, and there are children there who have not had one this year. Uncle Shu sits on the bench, and looks at his hands. Click, says the machine. Click.'],
+        asks: ['He has clean shoes, and a small brass thing that says “click” if one presses it. He is a pleasant young man. “It is always just under,” he says. “Thirty-three years. It is a remarkable thing.” He is not here to find fault. He has got a mother in Pearlhaven, and in Pearlhaven eggs are dear, and there are children there who have not had one this year. Uncle Shu sits on the bench, and looks at his hands. Click, it says. Click.'],
         parts: [{ is: 'choose', says: 'He has got to four thousand, and he is good at it.', options: [
-          { id: 'up', label: 'Clap your hands', says: 'There is no sky. When it comes back he is sitting on the ground with an egg on his hat, and the machine says nought. “I had four thousand and eleven,” he says. Uncle Shu sits down beside him. “Yes,” he says. “That is how it goes.” He writes “just under”. On the way to the boat he laughs. The eggs in Pearlhaven are as dear as they were.' },
-          { id: 'tell', label: 'Tell him what would happen', says: 'You show him the rule, and you show him the one with the bent tail. He listens to it all. He looks at the machine for a long time. “My mother would like an egg,” he says. In the end he writes down a number, and does not show it to you. Nobody has come so far with baskets. Uncle Shu gets up every morning, and looks at the sea.' },
-          { id: 'both', label: 'Ask what a true number is worth', says: 'So all three of you sit there until it is dark. In the end it says in the report: “Above ten thousand. Eggs may be taken from the west stack, before the first of May, by hand, by Shu.” Forty children had one. The west stack was very loud, and then it was quiet, and the next year they had moved. Uncle Shu still does not know. You do not know either.' },
+          { id: 'up', label: 'Clap your hands', says: 'There is no sky. When it comes back he is sitting on the ground with an egg on his hat, and the brass thing says nought. “I had four thousand and eleven,” he says. Uncle Shu sits down beside him. “Yes,” he says. “That is how it goes.” He writes “just under”. On the way to the boat he laughs. The eggs in Pearlhaven are as dear as they were.' },
+          { id: 'tell', label: 'Tell him what would happen', says: 'You show him the rule, and you show him the one with the bent tail. He listens to it all. He looks at the brass thing for a long time. “My mother would like an egg,” he says. In the end he writes down a number, and does not show it to you. Nobody has come so far with baskets. Uncle Shu gets up every morning, and looks at the sea.' },
+          { id: 'both', label: 'Ask what a true number is worth', says: 'So all three of you sit there until it is dark. In the end it says in the report: “Above ten thousand. Eggs may be taken from the west stack, before the first chick is out, by hand, by Shu.” Forty children had one. The west stack was very loud, and then it was quiet, and the next year they had moved. Uncle Shu still does not know. You do not know either.' },
         ] }],
       },
     ],
@@ -682,12 +711,12 @@ export const MORE: More[] = [
       {
         id: `${LUNG}.draught`, title: 'Where the air goes', land: L, when: { realm: 3, done: [`${LUNG}.in`] },
         asks: ['It has struck you only on the way home. The water comes in, and fills it up to the roof of the second chamber, and you do not burst. So the air that was in there must be going somewhere. You have a candle, and as much time as there is between two breaths.'],
-        parts: [{ is: 'guess', tries: 2, says: 'The sea is on its way in. Your ears click. Where is it getting out?', wrong: 'The flame stands up straight, and is no help at all, and then your feet are wet. It breathes out. You have another go.', among: [
-          { id: 'roof', label: 'Up in the roof', tell: 'The drops on the ceiling all hang still and wait. In one place they have run together, in a row, uphill.' },
-          { id: 'floor', label: 'Down by the floor', tell: 'There is fine sand on the ledge, with ripples in it, as on a beach. But the ripples do not point at the sea.' },
-          { id: 'left', label: 'Behind the pillar on the left', tell: 'There is weed everywhere, brown, up to the height of your chest. On the pillar it stops short, as at a clean parting.' },
-          { id: 'back', label: 'Under the third ledge', tell: 'It whistles. It is so high that you had taken it for your own ears. It gets louder when you bend down to do up your shoe.' },
-        ] }],
+        parts: [{ is: 'marks', inOrder: true, within: 100, holding: 'lantern', says: 'The sea is on its way in. Your ears click. Hold the candle low, go where it leans, and keep it alight.', marks: [
+          { id: 'sill', says: 'It leans inland, like somebody listening at a door. So it is not the roof, where you had wanted to look.' },
+          { id: 'pillar', says: 'There is weed everywhere, brown, up to your chest. On this pillar it stops short, as at a clean parting. The flame goes round it to the left, and takes your eyebrow with it.' },
+          { id: 'ledge3', says: 'It whistles. It is so high that you had taken it for your own ears. It gets louder when you bend down.' },
+          { id: 'crack' },
+        ], spoilt: { out: 'It is out. It is quite astonishingly dark. You sit down where you are, and hold on to the rock, and it breathes over you, and has a good deal of salt on its breath. Then there is light at the mouth again, and you begin from there.' } }],
         end: 'The flame lies down flat and points. There is a crack there as wide as a hand, and it is sucking at the candle like a child at a straw. You put your ear to it. A very long way up a gull says something, and it comes out down here like an old man.',
       },
       {
@@ -837,7 +866,12 @@ export const MORE: More[] = [
       {
         id: `${SAILS}.dry`, title: 'Sinking on dry land', land: L, sub: 'The first form, all at once', again: true, when: { realm: 3, hours: [8, 17], done: [`${SAILS}.knots`] },
         asks: ['“You be the captain!” they say. “We are going to have a storm!” There are ten of them, and they have rehearsed it. She stands on her blocks in the grass, a buttercup is growing by the rudder, and she is sunk three times a week. “You have to shout it in the right order. If you shout it wrong we all fall down.” They are looking forward to that.'],
-        parts: [{ is: 'solve', says: '“IT IS BLOWING!” shouts the lookout. Little Tou throws a bucket of water over you. That is his job.', right: ['reef', 'hatches', 'head', 'count'], wrong: '“AAAH!” They all fall down, very thoroughly. It takes some time until the last of them has stopped rolling. The lookout has gone down with one hand at her cap.', turns: [{ id: 'head', label: '“Bring her nose round into it!”' }, { id: 'reef', label: '“Take in sail!”' }, { id: 'anchor', label: '“Drop the anchor!”' }, { id: 'count', label: '“Count heads!”' }, { id: 'hatches', label: '“Shut the hatches!”' }, { id: 'swim', label: '“Everybody swim!”' }] }],
+        parts: [{ is: 'marks', inOrder: true, within: 45, says: '“IT IS BLOWING!” shouts the lookout. Little Tou throws a bucket of water over you. That is his job. Sail, hatches, helm, and then the heads: that is yours, and you have as long as the bucket needs to run dry.', marks: [
+          { id: 'stormSail', says: '“SAIL!” They hang on to it, all five, and it is a bed sheet.' },
+          { id: 'stormHatch', says: '“HATCHES!” Bang. Somebody has shut in his own plait.' },
+          { id: 'stormHelm', says: '“ROUND INTO IT!” She stands on blocks, and does not move, and everybody leans over to the left.' },
+          { id: 'stormHeads' },
+        ], spoilt: { late: '“AAAH!” They all fall down, very thoroughly. It takes some time until the last of them has stopped rolling. The lookout has gone down with one hand at her cap.' } }],
         end: '“...eight, nine, ten,” they count. “All there, Captain!” They are quite disappointed, and quite proud. Then one of them says, “And you?” They had left you out. They write it down, on a slate, for next time: count the captain.',
         later: { ends: ['They have been saved again. “Tomorrow with a whale,” says the lookout.', 'You forgot nothing. Little Tou throws the second bucket anyway. It had been filled.', 'Somebody has hidden in the hold so as to be one too few. It took you four minutes to find out. She is delighted with you.'] },
       },
@@ -884,17 +918,17 @@ export const MORE: More[] = [
     }],
     contests: [{
       id: `${SAILS}.race`, place: SAILS, name: 'Pupils against masters', on: { event: 'classRace' }, by: { ladder: `${SAILS}.tillers` },
-      says: 'Once a year they go right round the isle, and everybody has a crew. You have been given four, two reds and two greens, and one of them has never been in a boat before, and they are all looking at you. “It is nothing to do with winning,” says Master Hongfan. She has not slept.',
+      says: 'Once a year they go right round the isle, and everybody has a crew. You have been given four, two reds and two greens, and one of them has never been in a boat before, and they are all looking at you. “It is nothing to do with winning,” says Master Hongfan. She has not slept. The long boats, with twelve oars, are for afterwards.',
       turns: [
         { says: 'They want to know who is to do what. There is the quick one, the strong one, the one who has never been out, and Xun.', options: [
           { id: 'xun', label: 'Xun at the bow, looking', by: 14, says: '“A bit to the left,” she says. Nobody asks why. The new one gets the bailer, and bails like an angel.' },
           { id: 'strong', label: 'The strong one everywhere', by: -4, says: 'He does it all. By the first rock he is purple, and the others are holding his coat.' },
           { id: 'lots', label: 'Let them draw lots', by: 3, says: 'It is fair. The quick one has got the anchor. He would so much like to be quick with it.' },
         ] },
-        { says: 'At the north end two ways lead round. Outside there is wind. Inside is a dark strip on the water, as wide as a cart, and the masters’ boat has just gone in there without anybody so much as pulling a rope.', options: [
-          { id: 'inside', label: 'In after them, on the current', by: 14, says: 'It takes hold of you from below, like a big hand. “So THAT is it!” shouts the quick one. In the other boat a hat is lifted.' },
-          { id: 'outside', label: 'Outside, where the wind is', by: 4, says: 'It is splendid out there. You throw up a wave like a wedding. It is also half as far again.' },
-          { id: 'stop', label: 'Ask them how they do it', by: -6, says: '“You have had a year to ask!” they shout back, quite kindly, and get smaller.' },
+        { says: 'At the north end the second form has gone down, tub and all, at the same place as every year. There are eight heads in the water, in a row, and they wave to you, very politely.', options: [
+          { id: 'take', label: 'Take them all aboard', by: 14, says: 'There are thirteen of you now, in a boat for five. She sits so deep that the wind cannot do a thing with her, and eight of them are rowing with their hands.' },
+          { id: 'rope', label: 'Throw them a rope', by: 4, says: 'They hold on to it, one behind the other, and sing. It is like sailing with a wet carpet. But it is a brave carpet.' },
+          { id: 'call', label: 'Call that the masters are coming', by: -6, says: '“They always are!” the second form calls back. You look round, to see how near they are. You do it five times, and one cannot steer in that direction.' },
         ] },
         { says: 'It is the last stretch, against the tide. The new one has turned green. The masters are half a length ahead. On the jetty seventy people are screaming, and one ladle.', options: [
           { id: 'song', label: 'Let them sing', by: 12, says: 'You begin, and it is the wrong tune. They all come in. It pulls together, all of a sudden, as if there had only been one oar the whole time.' },
@@ -910,7 +944,7 @@ export const MORE: More[] = [
         { name: 'The six masters', strength: 94, says: 'Five of them are rowing. The sixth has a hat over his face, and is steering.' },
       ],
       gives: { item: 'boat_sail' },
-      won: 'You are in by half a nose. For a moment nobody understands. Then seventy pupils jump into the water in their clothes. “We never tell them about the current,” says Master Hongfan. She is quite pale. “Somebody has gone and LOOKED.” She gives you the sail, folded, and shakes hands with your crew one after another, and with the green one twice.',
+      won: 'You are in by half a nose. For a moment nobody understands. Then seventy pupils jump into the water in their clothes. “We tell them every year that one does not win by stopping,” says Master Hongfan. She is quite pale. “I shall have to leave off saying it.” She gives you the sail, folded, and shakes hands with your crew one after another, and with the green one twice.',
       placed: 'There was one ahead of you, and it was not by much. Your crew would like to go round again at once. There is soup. She has asked what is in it, and today everybody shouts something, and it is all of it right.',
       last: 'When you come in they have lit the lanterns. They have all waited. “Fifth,” says the new one, in wonder. He has never been fifth at sea before.',
     }],
@@ -990,7 +1024,7 @@ export const MORE: More[] = [
       lots: [
         { id: 'roofs', right: 'stay', says: 'There is not a breath. The sea is like a plate. All the gulls are sitting on the boat house with their heads drawn in, and all of them are facing south.', why: 'They have had the news already. A gull does not stay at home on a fine day for her pleasure.' },
         { id: 'fog', right: 'hour', says: 'There is a shower over the ring, a dark one, with a sharp edge. Behind it it is blue, right down to the water. It is coming this way at a walk.', why: 'It has an edge, and there is an end to it. Let it go over, dry your seat, and go out behind it.' },
-        { id: 'mares', right: 'stay', says: 'High up there are long white feathers, all combed one way. It is lovely. Last night there was a ring round the moon, and your knee is reading the newspaper.', why: 'Feathers, a ring, and a knee: that makes three. It will be here by evening, and so would you, half way.' },
+        { id: 'mares', right: 'stay', says: 'High up there are long white feathers, all combed one way. It is lovely. Last night there was a ring round the moon, and your knee has something to say.', why: 'Feathers, a ring, and a knee: that makes three. It will be here by evening, and so would you, half way.' },
         { id: 'breeze', right: 'go', says: 'There are small quick waves, and here and there a white one, all of the same size. The flag stands straight out, and hardly flutters. The smoke from the kitchen lies down, and stays down.', why: 'It is steady, and it means it. It will not be better than this. What are you still doing here?' },
         { id: 'tide', right: 'hour', says: 'The wind is good. The sky is good. But at the harbour mouth the waves are standing still, and are quite steep, and have got their backs up.', why: 'The tide is running out there against the wind. In an hour it turns round, and then they will both be going your way, and lie down.' },
         { id: 'dew', right: 'go', says: 'It is grey early in the morning, and dripping, and one cannot see across. Every spider’s web on the rail is hung with drops. The swallows are flying so high that you hear them, and do not see them.', why: 'Dew on the webs and swallows up under the roof. Go at once, and by the first rock you will have to take off your coat.' },
