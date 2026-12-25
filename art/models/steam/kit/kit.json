@@ -11136,9 +11136,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 7870,
-    "LOD1": 6224,
-    "LOD2": 4282
+    "LOD0": 8062,
+    "LOD1": 6416,
+    "LOD2": 4474
    },
    "sockets": {
     "doors": [],
@@ -11153,14 +11153,14 @@
    },
    "materials": {
     "glow_e8d9b4": 160,
-    "mm_darkTimber": 1350,
+    "mm_darkTimber": 1398,
     "mm_darkTimber_96673a": 6,
-    "mm_plaster": 40,
+    "mm_plaster": 88,
     "mm_roofTiles": 1424,
     "mm_stoneFoundation_cbc8be": 64,
     "mm_stoneFoundation_dedbd1": 443
    },
-   "bytes": 1145688
+   "bytes": 1185876
   },
   {
    "name": "riceMother",
@@ -70635,9 +70635,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 8348,
-    "LOD1": 6702,
-    "LOD2": 4282
+    "LOD0": 8540,
+    "LOD1": 6894,
+    "LOD2": 4474
    },
    "sockets": {
     "doors": [
@@ -70788,14 +70788,14 @@
    },
    "materials": {
     "glow_e8d9b4": 160,
-    "mm_darkTimber": 1474,
+    "mm_darkTimber": 1522,
     "mm_darkTimber_96673a": 9,
-    "mm_plaster": 40,
+    "mm_plaster": 88,
     "mm_roofTiles": 1544,
     "mm_stoneFoundation_cbc8be": 64,
     "mm_stoneFoundation_dedbd1": 443
    },
-   "bytes": 1263328
+   "bytes": 1303496
   },
   {
    "name": "stiltHouseAOpen",
@@ -98426,7 +98426,7 @@
     "glow_8ff0d2": 532,
     "glow_ffcf7a": 2218
    },
-   "bytes": 1438424,
+   "bytes": 1502660,
    "sheet": "steamKit_fens"
   },
   {

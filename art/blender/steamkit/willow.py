@@ -195,16 +195,23 @@ def lake_pagoda(spec, lod=0):
             m.box((x - 0.16, y - 0.16, z), (x + 0.16, y + 0.16, z + 3.5), look.frame['Z'], skip=('bottom',))
             cols.append(((x - 0.16, y - 0.16, z), (x + 0.16, y + 0.16, z + 3.5)))
     m.box((-a - 0.2, -a - 0.2, z + 3.4), (a + 0.2, a + 0.2, z + 3.6), look.wood['X'])
-    L._hip(m, look, (0, 0), (a, a), z + 3.6, 1.5, 1.25, lod, top=(2.75, 2.75), lift=0.5)
+    under = L._hip(m, look, (0, 0), (a, a), z + 3.6, 1.5, 1.25, lod, top=(2.75, 2.75), lift=0.5), 2.75
     floors = ((2.6, z + 4.5, 2.3), (1.95, z + 7.7, 2.1))
     for i, (h, z0, tall) in enumerate(floors):
+        # The roof below ends short of this storey's foot: a skirt of wall closes it, on a timber that lies on the roof's edge.
+        for r1, za, zb, mat in ((under[1] + 0.05, under[0] - 0.12, under[0] + 0.07, look.frame['X']), (h + 0.05, under[0] - 0.05, z0 + 0.04, look.wall)):
+            r0 = h - 0.12
+            for s in (-1, 1):
+                q0, q1 = sorted((s * r0, s * r1))
+                m.box((-r1, q0, za), (r1, q1, zb), mat)
+                m.box((q0, -r0, za), (q1, r0, zb), mat)
         P.shell(m, -h, h, -h, h, z0, z0 + tall, look.wall, look.frame, post=0.12, round_posts=False, beam=0.2, posts_x=[-h / 3, h / 3], posts_y=[-h / 3, h / 3], sill=lod == 0)
         if lod < 2:
             for face in (0, 90, 180, 270):
                 c = kit.rot_z(face) @ Vector((0, -h - 0.02, z0 + tall * 0.52))
                 P.panel(m, look.window, tuple(c), h * 0.95, 1.15, face=face)
         last = i == len(floors) - 1
-        L._hip(m, look, (0, 0), (h, h), z0 + tall, 1.25 - 0.1 * i, 2.1 if last else 1.0, lod, top=None if last else (2.05, 2.05), lift=0.45, ball=last)
+        under = L._hip(m, look, (0, 0), (h, h), z0 + tall, 1.25 - 0.1 * i, 2.1 if last else 1.0, lod, top=None if last else (2.05, 2.05), lift=0.45, ball=last), 2.05
     if lod == 0:
         for sx in (-1, 1):
             for sy in (-1, 1):
