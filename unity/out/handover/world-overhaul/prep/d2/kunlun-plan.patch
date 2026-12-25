@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
-index f45d0b37..1ff68b6b 100644
+index f45d0b37..d0cd6498 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
 @@ -1,5 +1,123 @@
@@ -40,7 +40,7 @@ index f45d0b37..1ff68b6b 100644
 +      {"what":"wallStumpB","at":[7908,1060],"face":270},
 +      {"what":"wallStumpA","at":[8092,985],"face":90},
 +      {"what":"wallStumpA","at":[8092,1003],"face":90},
-+      {"what":"wallStumpB","at":[8092,1024],"face":90},
++      {"what":"wallStumpB","at":[8092,1019.5],"face":90},
 +      {"what":"wallStumpA","at":[8092,1058],"face":90},
 +      {"what":"wallStumpB","at":[8092,1074],"face":90},
 +      {"what":"wallStumpA","at":[7950,1118],"face":0},

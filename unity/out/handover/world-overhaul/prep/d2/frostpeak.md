@@ -24,7 +24,7 @@ None of these is in the patch, so the land can be built without them; each needs
 
 | Rows | What the player finds | Where |
 | --- | --- | --- |
-| L1207, L1209, L1214.1, L1218 | The bell is reached by the lane that already climbs to it gently, not by the 45% footpath beside it. The lane now ends before the doors, and the bank that hid the bell is level ground | The knoll is flat for 38 m instead of 30, and its sides steeper. The lane goes on from 4185, 2948 round the temple's corner to 4140, 2931 |
+| L1207, L1209, L1214.1, L1218 | The bell is reached by the lane that already climbs to it gently, not by the 45% footpath beside it. The lane now ends before the doors, and the bank that hid the bell is level ground | The knoll is flat for 38 m instead of 30, and its sides steeper. The lane no longer climbs to 4185, 2948; from 4228, 2918 it goes by 4174, 2934 round the temple's corner to 4141, 2929. **The temple is held where it stands** (`"near": [4150.34, 2959.93], "to": 0`) |
 | L2005, L1973 | Three whole cairns along the high road, then three broken ones close to Whitefang's den | 2757, 2571 to 2936, 2592; then 3008, 2665, 2992, 2671 and 3000, 2687 |
 | L1971 | A fire with a bench and a wood pile at nine places | Five settlements, the Wolf Pass, the bell's gate, the east and west gates |
 | L1978, F114 | A smithy with anvil and water, and a yard of cut stone with an ore heap and cart | Coldforge: 2829, 2571 and 2761, 2570 |
@@ -33,7 +33,7 @@ None of these is in the patch, so the land can be built without them; each needs
 | L1990.2 | Two cairns where one turns off to the Frozen Sage | 2485, 2557 and 2495, 2554 |
 | L1360 | Stumps, felled trunks and a wood pile at both ends of Pinewatch | 1631 to 1644 and 1774 to 1796 east |
 | L1335 | No green bushes, ferns or low plants in the wild snow | `"bushes": 0`, beside the plan's `"bare"` |
-| L1214.2 | A marker where the lane leaves the town, two lanterns where it comes out before the bell | 4065, 2888; 4187, 2943 and 4180, 2952 |
+| L1214.2 | A marker where the lane leaves the town, two lanterns where it comes out before the bell | 4065, 2888; 4176, 2938 and 4173, 2929 |
 
 **Partly:** L1949.2 has drifts at houses, not yet at fences and rocks. What is said at the cairns (L2005) is for a pack.
 
@@ -52,7 +52,7 @@ The expansion never moves. No piece of mine is within 4 m of one of its building
 
 ## What the check afterwards must show
 
-1. **The bell, the riskiest part.** The report's "the way up to the bell" at 22% or less, and no long "path to the Bell". Walk the lane round the temple's corner: about 5 m lie between the corner and the edge. If the temple has moved more than 2 m, or the lane cuts the corner, take the three new points out of the lane and build on.
+1. **The bell, the riskiest part.** The report's "the way up to the bell" at 22% or less, and no long "path to the Bell". Walk the lane round the temple's corner: the lane's middle should pass 4 m or more from it. **The report must say "the Bell of Frostpeak: 4150 E, 2960 N".** `ring-the-bell` hangs the bell there (`Wonders.cs:103`, checked in `FolkTour.cs:208`), and with one spot to try, a lane that touched the footprint would leave no temple at all. If the line is missing, give the lane its old end (4185, 2948) back in place of the three new points, and build again.
 2. The stand `bell` in `views/frostpeak.txt` (4171.4, 2931.4) shows the whole temple. The knoll's south side is steeper than before: look at it from the town square.
 3. "NO ROOM FOR" in both "set down by the plan" lines. Yards' fences are not in the numbers I worked from, so the smithy and the cut stone may be refused.
 4. Every drift has its back to a wall. If the new places have shifted a village's houses, its drifts stand in the open: take out that village's.

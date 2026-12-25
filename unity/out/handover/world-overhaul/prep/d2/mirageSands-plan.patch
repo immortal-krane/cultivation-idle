@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
-index a13fe51c..ed4ae549 100644
+index a13fe51c..fbd924c9 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
-@@ -1,10 +1,146 @@
+@@ -1,10 +1,147 @@
  {
    "land": "mirageSands",
 +  "spots": ["all"],
@@ -36,9 +36,10 @@ index a13fe51c..ed4ae549 100644
 +      {"what":"walnutBell","at":[5383.8,-2480.2],"face":80},
 +      {"what":"cartWheelRoll","at":[5216.9,-2572.9],"face":130}
 +    ] },
-+    { "set": "three stones to the shut valley", "why": "L2166: from the caravan on, where no road goes", "things": [
-+      {"what":"wayMark","at":[4989.7,-2705.3],"face":57},
-+      {"what":"wayMark","at":[4882.4,-2773.3],"face":57},
++    { "set": "four stones to the shut valley", "why": "L2166: from the caravan on, where no road goes", "things": [
++      {"what":"wayMark","at":[4984,-2712],"face":57},
++      {"what":"wayMark","at":[4954,-2802],"face":57},
++      {"what":"wayMark","at":[4784,-2874],"face":57},
 +      {"what":"wayMark","at":[4737,-2866],"face":57}
 +    ] },
 +    { "set": "in the shut valley", "why": "L2166: three palms and what somebody left; no find is promised", "things": [
@@ -150,7 +151,7 @@ index a13fe51c..ed4ae549 100644
    "hills": {"jag": 2, "ridge": 3, "from": 60, "full": 200, "scale": 200},
    "erosion": {"drops": 60000, "steps": 64, "erode": 0.08, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 1.0, "maxFill": 1.0},
    "grain": {"broad": 0.9, "fine": 0.1, "rock": 2.2},
-@@ -22,7 +158,22 @@
+@@ -22,7 +159,22 @@
      {"at": [6560, -3503], "radius": 13, "level": 0.8, "ease": 14, "why": "a low beach on the far shore"},
      {"at": [6484.3, -3441.5], "radius": 26, "level": 3.4, "ease": 24, "why": "level ground on the lake's far shore"},
      {"at": [7060, -2560], "radius": 26, "level": 25, "ease": 34, "why": "the sundial's own level"},

@@ -24,7 +24,7 @@ None of these is in the patch, so the land can be built without them; each needs
 | Rows | What the player finds | Where |
 | --- | --- | --- |
 | L2122, L2123 | Five stretches of dunes twice as high, with a steep lee side, in step with the low ones round them | Middles 5740, 2720 S; 5200, 2880 S; 7520, 3400 S; 7540, 2460 S; 4400, 3400 S. 155 to 205 m each way |
-| L2166 | A small valley sunk in a red hill, with one narrow way in, found by following three way stones | Valley 4692, 2880 S, 36 m wide, floor at 27 m. Stones at 4990, 2705 S; 4882, 2773 S; 4737, 2866 S |
+| L2166 | A small valley sunk in a red hill, with one narrow way in, found by following four way stones, each seen from the one before but the last, which is seen from the brow | Valley 4692, 2880 S, 36 m wide, floor at 27 m. Stones at 4984, 2712 S; 4954, 2802 S; on the crest 4784, 2874 S; 4737, 2866 S |
 | L2129 | Seven cloths over two streets of Ninewells | Lamp Street 4, Dyers' Street 3. Bazaar Street is 7 m wide, too wide for the piece |
 | L2147 | One broken cart, one overturned, two half sunk, strewn along the way the caravan came; no tree behind them | 5024 to 5049, 2638 to 2655 S |
 | L2114 | Six groups of wall tops, gate posts, paving and a column, in line from the Buried Court to the Half-Buried Gate and to the sundial | 5942, 3090 S; 5805, 3273 S; 5640, 3492 S; 6283, 2866 S; 6556, 2752 S; 6838, 2645 S |
@@ -54,7 +54,7 @@ The expansion never moves. Each stretch of high dunes ends at least 20 m short o
 
 ## What the check afterwards must show
 
-1. **The dunes and the valley, the riskiest part.** "Ground over 40 degrees" was 0.6% of the land and should stay under 2%. Walk down a lee side and up again. Walk into the valley and out by the same gap: nobody may be caught inside. If the gap cannot be walked, take out the valley's four mounds, its three stones and its set.
+1. **The dunes and the valley, the riskiest part.** "Ground over 40 degrees" was 0.6% of the land and should stay under 2%. Walk down a lee side and up again. Walk into the valley and out by the same gap: nobody may be caught inside. If the gap cannot be walked, take out the valley's four mounds, its four stones and its set.
 2. The dry bed: eleven hollows must read as one bed, not as a row of bowls, and the pale strip must show (it may be too narrow for the ground's colours). If not, take out its mounds and patch.
 3. The cloths: a cart and a rider pass under them, and no post stands in a doorway.
 4. "NO ROOM FOR" in both "set down by the plan" lines.

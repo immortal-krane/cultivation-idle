@@ -49,6 +49,6 @@ The expansion never moves, and its nearest place is over 500 m from the sect. Th
 4. "NO ROOM FOR" in both "set down by the plan" lines.
 5. Ways, roads, villages and cameras with no more faults than before (0 cut short, 0 without a way home).
 6. The steps, by the report's own list, as the expansion's build order asks.
-7. The places named in `dial-stone` and `sect-last-day` read again from the new report: sword court 7985, 1009, hall 7993, 1094.
+7. The places named in `dial-stone` and `sect-last-day` read again from the new report: the sword court 7985, 1009, and the west lesser hall 7926, 1042, which is the hall of the first vows.
 
 **Still open:** vines on the ruins (L1353) hang from a top edge whose height I cannot read on paper. The room under the sword court (L2069) needs a cavern and the owner's word on what it gives. The sect's last day waits for the owner's yes.
