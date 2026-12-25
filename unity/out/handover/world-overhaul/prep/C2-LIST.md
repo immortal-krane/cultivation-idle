@@ -7,7 +7,7 @@ Short list, 24 December, by lands-13-16. The steps and times are in `RUN-LIST-AF
 - Together they compile outside Unity, game, editor and pack, 0 errors; each comes out again alone (`together.cjs`, ALL PASS). Shaders are not covered by that.
 - Dry runs of the three lands before and after: no kept place moved, gone or new (75, 69, 64); bridges, stairs and borders the same, so Blender has nothing to build. Azure 34 of 167 houses brought to their street, the Coast 31 of 109. One new steep bank, 2.2 m at 9961 E, 408 N, as foretold.
 - `sync-shared.mjs --fresh` has run: save version 170, the shared content unchanged. Run it again if `src/` changes.
-- **Not in:** `faults/shelter-check-seat` (the shelter check's false alarm), with cleanup-1-4 to read. Fights 2 and 6 and the home: the owner has not said yes.
+- The shelter check's false alarm at the bench is mended too (`faults/shelter-check-seat`, read and cleared by cleanup-1-4). **Not in:** fights 2 and 6 and the home, as the owner has not said yes.
 
 ## Before the pack
 1. Open Unity, 0 errors. Run `unity/out/overhaul/c2/lands.cs` as one call: Azure, Blackwind, the Coast, the join and their checks (log: `lands.log` beside it).
