@@ -41,13 +41,13 @@ namespace AscendantDao.Game
             End(file);
         }
 
-        void End(string file) { Press(); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
+        void End(string file) { Press(); if (Wilds.Proving) Say(Wilds.Proved > 100 && Wilds.ProvedMost > 0 && Wilds.Wrong == 0, "the trees near by are the same as counted afresh: " + Wilds.Proved + " pictures, up to " + Wilds.ProvedMost + " trees and stones, " + Wilds.Wrong + " of them wrong"); Wilds.Proving = false; File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
 
         // ------------------------------------------------------------ on foot
 
         IEnumerator Steps()
         {
-            yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
+            Wilds.Proving = true; yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
             // The key is heard a frame or so after it is pressed: the time runs from the first movement.
             yield return Until(() => Flat(w.transform.position - at) > 0.002f, 2f); began = Time.time - Time.deltaTime; last = at; bool first = true; float leap = 0f;
             for (float end = Time.time + 1f; Time.time < end;)

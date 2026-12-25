@@ -107,7 +107,22 @@ namespace AscendantDao.Game
                 if (grass < 10) continue; shown = true; Say(TileStreamer.HereId == land && life.Butterflies + life.Fireflies == 0, "in " + land + ", with room for them in " + grass + " of 300 spots: " + Both(life)); break;
             }
             if (!shown) said.Add("LOOK no barren land with grass by its first place, so only the list says that they stay away");
-            yield return End(file);
+            yield return Midges(life, sky); yield return End(file);
+        }
+
+        /// <summary>The swarms over still water: in the marsh, by a bank, at five in the afternoon and not at midnight.</summary>
+        IEnumerator Midges(SmallLife life, Weather sky)
+        {
+            Say(SmallLife.Swarming("blackwindMarsh") && !SmallLife.Swarming("azureFoothills") && !SmallLife.Swarming("emberWastes"), "midges are for the wet lands only");
+            var to = Array.Find(k.places, q => q.region == "blackwindMarsh"); if (to == null) { Say(false, "the marsh has a place to arrive at"); yield break; }
+            sky.Hold("clear"); k.clock.hour = 17f; yield return Put(to.at, to.facing); yield return Until(() => TileStreamer.HereId == "blackwindMarsh", 20f); Vector3 at = Vector3.zero;
+            var sites = Sites.Here; int tried = 0; if (sites != null) foreach (var s in sites.sites) { if (s.kind != "fish" || tried >= 5) continue; tried++; yield return Put(s.stand, s.yaw); yield return Until(() => life.Swarms >= 2, 20f); if (life.Swarms >= 2) break; }
+            yield return new WaitForSeconds(3f); int all = 0, dry = 0; bool hot; float nearest = 99f; Vector3 best = Vector3.zero;
+            for (int i = 0; i < 64; i++) { if (!life.Swarm(i, out at)) continue; all++; if (Mathf.Abs(Waters.Over(at, out hot) - at.y) > 0.05f || hot) dry++; float d = Vector3.Distance(at, w.transform.position); if (d < nearest) { nearest = d; best = at; } }
+            Say(all >= 1 && dry == 0, "in the marsh at five: " + all + " swarms after " + tried + " fishing banks, " + dry + " of them not over water"); if (all == 0) yield break;
+            var follow = k.rig.follow; var mid = best + Vector3.up * 1.3f; var off = w.transform.position - best; off.y = 0f; follow.enabled = false; follow.transform.SetPositionAndRotation(mid + off.normalized * 3.2f + Vector3.up * 0.3f, Quaternion.LookRotation(mid - (mid + off.normalized * 3.2f + Vector3.up * 0.3f))); yield return new WaitForSeconds(0.6f); yield return Shot("5-midges"); yield return Shot("5-midges-2"); follow.enabled = true;
+            yield return Frames(); float with = middle; life.none = true; yield return Until(() => life.Swarms == 0, 8f); Say(life.Swarms == 0, "none are left when there should be none: " + life.Swarms); yield return Frames(); life.none = false; yield return Again("in the marsh", with, () => life.Swarms >= 1);
+            k.clock.hour = 23.5f; yield return Until(() => life.Swarms == 0, 15f); Say(life.Swarms == 0, "in the dark the midges are gone: " + life.Swarms);
         }
 
         IEnumerator End(string file) { File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); yield break; }

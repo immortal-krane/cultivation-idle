@@ -24,7 +24,7 @@ Shader "AscendantDao/Marks"
             float4 _MarkAt[MOST];   // the middle, and half its size (less than nothing: a left foot)
             float4 _MarkWay[MOST];  // which way it points, and when it was made
             float4 _MarkUp[MOST];   // away from the ground, and how long it lasts
-            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle), how soft the soil is, how strong, seconds to fade
+            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle, 4 a wet foot, 5 a keel's furrow), how soft the soil is, how strong, seconds to fade
             float _MarkNow;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -42,10 +42,11 @@ Shader "AscendantDao/Marks"
             {
                 Varyings o = (Varyings)0; int i = (int)(v.uv.x + 0.5);
                 float4 at = _MarkAt[i], way = _MarkWay[i], up = _MarkUp[i], more = _MarkMore[i]; float age = _MarkNow - way.w, size = abs(at.w);
-                float much = more.z * (1 - smoothstep(up.w - more.w, up.w, age)) * step(age, up.w); bool print = more.x < 1.5;
+                float much = more.z * (1 - smoothstep(up.w - more.w, up.w, age)) * step(age, up.w); bool print = more.x < 1.5, damp = more.x > 3.5;
                 if (much > 0 && print) much *= max(LandSnow(at.xyz, up.xyz, 0.72), more.y) * (1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos)));
+                if (damp) much *= 1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos));
                 if (much < 0.03) { o.positionCS = float4(0, 0, 0, 1); return o; } // nothing to see: the box is one point
-                float3 side = cross(up.xyz, way.xyz); float high = print ? 0.12 : 0.35;
+                float3 side = cross(up.xyz, way.xyz); float high = print || damp && more.x < 4.5 ? 0.12 : 0.35;
                 float3 p = at.xyz + (side * v.positionOS.x + way.xyz * v.positionOS.z) * size + up.xyz * v.positionOS.y * high;
                 o.positionCS = TransformWorldToHClip(p); o.at = at; o.side = float4(side, more.x); o.up = float4(up.xyz, much); o.way = float4(way.xyz, age); o.high = high; return o;
             }
@@ -99,6 +100,13 @@ Shader "AscendantDao/Marks"
                 float much = i.up.w * (1 - smoothstep(i.high * 0.5, i.high, abs(up))) * smoothstep(0.35, 0.65, abs(dot(face, i.up.xyz)) / max(length(face), 1e-9));
                 if (max(abs(q.x), abs(q.y)) > 1 || much < 0.01) discard;
                 float kind = i.side.w;
+                if (kind > 3.5)
+                {
+                    // Water that soaked in: a dark shape with a ragged rim, drying from the rim inwards. A furrow is long and narrow, deepest where the bow lay.
+                    if (i.at.w < 0) q.x = -q.x; float rag = SnowNoise(p.xz * 31) - 0.5;
+                    float wet = kind > 4.5 ? (1 - abs(q.x) / 0.075) * smoothstep(1, 0.7, abs(q.y)) + rag * 0.5 : Boot(q) + rag * 0.35 - (1 - saturate(i.up.w)) * 0.3; wet = smoothstep(0, 0.22, wet); if (wet < 0.01) discard;
+                    return half4(0, 0, 0, wet * (kind > 4.5 ? 0.42 : 0.38) * saturate(much * 1.4));
+                }
                 if (kind > 2.5) return Circle(q, i.way.w) * much;
                 if (kind > 1.5) return Char(q, frac(i.at.xz * 0.37) * 50, i.way.w) * much;
                 if (i.at.w < 0) q.x = -q.x;

@@ -112,12 +112,16 @@ namespace AscendantDao.Game
             Hearts(p);
         }
 
+        float[] nearest;
+
         void Hearts(Vector3 p)
         {
+            // Once over all the tiles, and not once for every land.
+            if (nearest == null || nearest.Length != lands.Length) nearest = new float[lands.Length]; for (int i = 0; i < nearest.Length; i++) nearest[i] = float.MaxValue;
+            if (nearest.Length > 0) foreach (var t in tiles) nearest[t.land] = Mathf.Min(nearest[t.land], Distance(t, p));
             for (int i = 0; i < lands.Length; i++)
             {
-                var l = lands[i]; float d = float.MaxValue;
-                foreach (var t in tiles) if (t.land == i) d = Mathf.Min(d, Distance(t, p));
+                var l = lands[i]; float d = nearest[i];
                 if (l.state == 0 && d < heartRadius)
                 {
                     l.state = 1; l.coming = Open(l.scene);

@@ -35,6 +35,7 @@ Shader "AscendantDao/Grass"
             #include "Trail.hlsl"
 
             float _GrassWide; // how much wider the far tufts are, where fewer stand (NearGrass.cs)
+            float4 _GrassClear; // round the player's own beds none grows (Fields.cs): where, east and north, and how far; 0: nowhere
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 float _Bright, _Far;
@@ -58,6 +59,7 @@ Shader "AscendantDao/Grass"
 
                 // Each tuft sinks away at a distance of its own, so no edge is seen to travel with you.
                 float far = distance(root, _WorldSpaceCameraPos), stand = 1 - smoothstep(0.55, 1, far / (_Far * (0.72 + 0.28 * own)));
+                if (_GrassClear.z > 0) { float kept = smoothstep(_GrassClear.z, _GrassClear.z + 0.6, distance(root.xz, _GrassClear.xy) + own * 0.4); stand *= kept; p.y -= 0.3 * (1 - kept); }
                 p.y -= tall * (1 - stand); p.xz += (p.xz - root.xz) * _GrassWide * smoothstep(12, 45, far);
 
                 float gust = Gust(root.xz), sway = sin(_Time.y * (2.2 + own * 1.6) + own * 40) * 0.25 + 0.75;

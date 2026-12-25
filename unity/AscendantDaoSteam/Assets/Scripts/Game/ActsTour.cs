@@ -119,7 +119,8 @@ namespace AscendantDao.Game
         {
             var plot = land.sites.Find("land_azureFoothills_0"); if (plot == null) { said.Add("FAIL field: no land kept for a home in this build"); yield break; }
             yield return Put(plot.stand, plot.yaw); yield return Until(() => Fields.Sites.Count >= 2, 10f); if (Fields.Sites.Count < 2) { said.Add("FAIL field: no beds on " + plot.name); yield break; }
-            yield return Shot("field"); var acts = Acts.Here;
+            yield return Shot("field"); var acts = Acts.Here; var clear = Shader.GetGlobalVector("_GrassClear");
+            foreach (var s in Fields.Sites) if (Vector2.Distance(new Vector2(clear.x, clear.y), new Vector2(s.at.x, s.at.z)) + 0.7f > clear.z) { said.Add("FAIL field: the wild grass stands on " + s.id); break; }
             for (int i = 0; i < 2; i++)
             {
                 var s = Fields.Sites[i]; var bad = ""; var was = k.Engine.View["cultivating"].Bool; yield return Put(s.stand, s.yaw); yield return Until(() => acts.Says && acts.Beside != null && acts.Beside.id == s.id, 5f);
@@ -232,6 +233,7 @@ namespace AscendantDao.Game
                         if (hands.ByItself) { bad += " took no notice of the key;"; break; }
                     }
                     if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
+                    var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
                     // Left alone: it goes on and comes to as much.
                     int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
                     if (hands.LetGo <= gone) bad += " does not go on by itself;"; else if (!hands.ByItself) bad += " went on before it was left alone;"; how += ", " + (hands.Landed - struck) + " by itself";

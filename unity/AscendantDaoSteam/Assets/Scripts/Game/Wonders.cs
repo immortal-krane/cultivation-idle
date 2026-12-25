@@ -108,6 +108,8 @@ namespace AscendantDao.Game
         public IEnumerable<string> Awake_ { get { foreach (var w in awake) yield return w.Key; } }
         /// <summary>For the checks: every one this land has wakes at once, however far.</summary>
         public static bool WakeAll;
+        /// <summary>For the checks: how many wet footprints lie at the Shrine in the Reeds, and whether a boat's furrow does; -1 while it sleeps.</summary>
+        public int ReedPrints(out bool keel) { keel = false; foreach (var w in awake.Values) { var s = w as ReedShrine; if (s != null) return s.Wet(out keel); } return -1; }
 
         readonly Dictionary<string, Wonder> awake = new Dictionary<string, Wonder>();
         readonly List<string> gone = new List<string>(); readonly HashSet<string> seen = new HashSet<string>();
@@ -632,10 +634,10 @@ namespace AscendantDao.Game
 
         // ================================================================ the Shrine in the Reeds (Blackwind Marsh)
 
-        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again.</summary>
+        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again. Till noon the stone keeps their wet footprints, and the bank the furrow of a boat.</summary>
         sealed class ReedShrine : Wonder
         {
-            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f;
+            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f, again; readonly int[] wet = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
             public override float Reach { get { return 220f; } }
 
             public override void Begin()
@@ -653,10 +655,45 @@ namespace AscendantDao.Game
                     trimmed = Time.time; // the keeper comes by water: nobody is seen, only the ring where the pole went in
                     all.bits.Throw(HandBits.Sort.Rings, new Vector3(stand.x, Top(stand) + 0.05f, stand.z), Vector3.zero, 0f, 1f, 3.2f, 5f, new Color(1f, 0.9f, 0.7f, 0.5f), new Color(0.9f, 0.9f, 0.9f, 0.4f), Top(stand));
                 }
-                lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
+                Prints(hour); lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
                 float flick = 0.86f + 0.1f * Mathf.PerlinNoise(Time.time * 5.3f, 2.1f) + 0.04f * Mathf.Sin(Time.time * 17f);
                 lamp.intensity = Mathf.Lerp(1.6f, 6f, Dark(hour)) * flick * out_;
                 flame.gameObject.SetActive(out_ > 0.02f); flame.localScale = new Vector3(1f, 0.8f + 0.5f * flick, 1f) * out_; Shine(flame, new Color(1f, 0.72f, 0.3f) * (5f * flick));
+            }
+
+            public override void End() { foreach (int m in wet) Marks.Fade(m, 0.5f); }
+
+            /// <summary>For the checks: how many of the prints lie there, and whether the furrow does.</summary>
+            public int Wet(out bool keel) { int n = 0; for (int i = 0; i < 8; i++) if (Marks.Lies(wet[i])) n++; keel = Marks.Lies(wet[8]); return n; }
+
+            /// <summary>From three, when the lamp has been filled, until noon: up from the water to the lamp and back again, one foot after the other, paler as the morning goes.</summary>
+            void Prints(float hour)
+            {
+                bool time = hour >= 3f && hour < 12f && Time.time - trimmed > 14f; if (!time) { for (int i = 0; i < wet.Length; i++) if (wet[i] >= 0) { Marks.Fade(wet[i], 1f); wet[i] = -1; } again = 0f; return; }
+                if (Time.time < again) return; again = Time.time + 4f; bool keel; if (Wet(out keel) == 8 && keel) return;
+                var clock = DayClock.Now; float left = Mathf.Max(20f, (12f - hour) * (clock != null ? clock.HourSeconds : 60f)), strength = Mathf.Lerp(1f, 0.45f, (hour - 3f) / 9f); var fore = Fore(); var side = new Vector3(fore.z, 0f, -fore.x);
+                for (int i = 0; i < 8; i++)
+                {
+                    if (Marks.Lies(wet[i])) continue; bool back = i >= 4, foot = (i & 1) == 0;
+                    var p = at + fore * Steps[i] + side * ((back ? 0.34f : -0.2f) + (foot ? -0.1f : 0.1f)); p.y = Floor(new Vector3(p.x, Top(at), p.z), 2.6f);
+                    wet[i] = Marks.Damp(p, back ? fore : -fore, foot, false, 0.15f, strength, left, left * 0.6f);
+                }
+                Vector3 bank; if (!keel && Bank(fore, out bank)) wet[8] = Marks.Damp(bank, -fore, false, true, 1.3f, strength, left, left * 0.6f);
+            }
+
+            /// <summary>How far before the shrine's middle each foot came down (its stone reaches 2.6 m, the lamp stands at 0.9): in, and out again.</summary>
+            static readonly float[] Steps = { 2.4f, 1.95f, 1.45f, 1.25f, 1.3f, 1.4f, 2f, 2.45f };
+
+            /// <summary>Just up from the water's edge, on the way from where one stands towards the shrine.</summary>
+            bool Bank(Vector3 fore, out Vector3 bank)
+            {
+                bank = stand; bool hot; RaycastHit hit; float far = Flat(stand, at);
+                for (float d = -2f; d < far - 3f; d += 0.25f)
+                {
+                    var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                    if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) return d > -2f; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
+                }
+                return false;
             }
         }
 

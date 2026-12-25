@@ -10,10 +10,20 @@ namespace AscendantDao.Game
         /// <summary>The height of what stands before them to work on; a small table is put there if nothing does.</summary>
         protected Vector3 Table(float ahead, float least = 0.55f, float most = 1.15f)
         {
+            brought = false;
             Vector3 f, p = From(ahead, 0f, 0f); if (HandWork.Floor(p, out f, 1.45f, 1f)) { float high = f.y - Body.position.y; if (high > least && high < most) return f; p = high < 0.4f ? f : p; }
-            var t = w.Put("Table", HandMesh.Get("bench table", h => { var c = Ink(Haft); h.Box(new Vector3(0, 0.71f, 0), new Vector3(0.9f, 0.045f, 0.5f), c); for (int i = 0; i < 4; i++) h.Rod(new Vector3(((i & 1) * 2 - 1) * 0.39f, 0, ((i >> 1) * 2 - 1) * 0.19f), new Vector3(((i & 1) * 2 - 1) * 0.37f, 0.7f, ((i >> 1) * 2 - 1) * 0.18f), 0.022f, 0.026f, Dim(c, 0.85f)); }));
+            brought = true; var t = w.Put("Table", HandMesh.Get("bench table", h => { var c = Ink(Haft); h.Box(new Vector3(0, 0.71f, 0), new Vector3(0.9f, 0.045f, 0.5f), c); for (int i = 0; i < 4; i++) h.Rod(new Vector3(((i & 1) * 2 - 1) * 0.39f, 0, ((i >> 1) * 2 - 1) * 0.19f), new Vector3(((i & 1) * 2 - 1) * 0.37f, 0.7f, ((i >> 1) * 2 - 1) * 0.18f), 0.022f, 0.026f, Dim(c, 0.85f)); }));
             t.SetPositionAndRotation(p, Quaternion.Euler(0, Body.eulerAngles.y, 0)); return p + Vector3.up * 0.735f;
         }
+
+        /// <summary>The table is the small one brought along (0.9 by 0.5).</summary>
+        protected bool brought;
+        /// <summary>Whether the table reaches this far aside of its middle, so that something may lie there.</summary>
+        protected bool Reaches(Vector3 top, float right) { Vector3 f; return brought || HandWork.Floor(top + Body.right * right, out f, 0.3f, 0.3f) && Mathf.Abs(f.y - top.y) < 0.03f; }
+        /// <summary>For the checks: what of the work cannot be seen past the one who does it; nothing when it can.</summary>
+        public virtual string Lacks { get { return ""; } }
+        /// <summary>It stands out beside whoever is at work, seen from behind them.</summary>
+        protected bool Beside(Transform t) { return t != null && t.gameObject.activeInHierarchy && Mathf.Abs(Vector3.Dot(t.position - Body.position, Body.right)) > 0.24f; }
 
         protected Vector3 Ground(float ahead, float right) { Vector3 f, p = From(ahead, right, 0f); return HandWork.Floor(p, out f, 0.8f, 1.2f) ? f : p; }
         protected Quaternion Facing { get { return Quaternion.Euler(0, Body.eulerAngles.y, 0); } }
@@ -198,7 +208,8 @@ namespace AscendantDao.Game
     public sealed class PuppetScene : BenchScene
     {
         static readonly Vector3[] Seats = { new Vector3(0.075f, 0.03f, 0.07f), new Vector3(-0.075f, 0.03f, 0.07f), new Vector3(0.035f, 0.03f, -0.1f), new Vector3(-0.035f, 0.03f, -0.1f), new Vector3(0, 0.035f, 0.145f) };
-        Vector3 top; Transform body; readonly Transform[] limb = new Transform[5]; int fitted; float alive = -1f, pulse;
+        Vector3 top; Transform body, propped; readonly Transform[] limb = new Transform[5], laid = new Transform[5]; int fitted; float alive = -1f, pulse;
+        public override string Lacks { get { return Beside(propped) ? "" : "no puppet to be seen at the bench"; } }
         public override HandRound Round() { return new HandRound(1, sec < 4f ? 1 : sec < 8f ? 3 : 5, false, false, 0.45f); }
         public override string Word(HandRound.Phase p) { return p == HandRound.Phase.Ready ? "Set out the body" : p == HandRound.Phase.Finish ? "Wind the thread" : fitted < limb.Length ? "Fit a joint" : "Try the joints"; }
 
@@ -206,6 +217,13 @@ namespace AscendantDao.Game
         {
             top = Table(0.6f); var wood = Ink("#b08a5c"); body = w.Put("Puppet", HandMesh.Get("puppet body", h => h.Box(new Vector3(0, 0.03f, 0.01f), new Vector3(0.11f, 0.055f, 0.15f), wood).Box(new Vector3(0, 0.03f, -0.085f), new Vector3(0.1f, 0.05f, 0.05f), Dim(wood, 0.85f)).Lump(new Vector3(0, 0.062f, 0.03f), Vector3.one * 0.026f, Ink("#8fe0c8", 1f), 2)));
             for (int i = 0; i < limb.Length; i++) { bool head = i == 4; limb[i] = w.Put("Limb", head ? HandMesh.Get("puppet head", h => h.Box(Vector3.zero, new Vector3(0.07f, 0.065f, 0.075f), wood, Quaternion.identity, 0.85f, 0.85f).Lump(new Vector3(0.016f, 0.035f, 0.01f), Vector3.one * 0.012f, Ink(Dark), 1).Lump(new Vector3(-0.016f, 0.035f, 0.01f), Vector3.one * 0.012f, Ink(Dark), 2)) : HandMesh.Get(i < 2 ? "puppet arm" : "puppet leg", h => { float l = i < 2 ? 0.075f : 0.09f; h.Lump(Vector3.zero, Vector3.one * 0.032f, Ink(Iron), 4).Rod(Vector3.zero, new Vector3(0, 0, -l), 0.014f, 0.012f, wood).Lump(new Vector3(0, 0, -l), Vector3.one * 0.026f, Ink(Iron), 5).Rod(new Vector3(0, 0, -l), new Vector3(0, 0, -l * 1.9f), 0.012f, 0.015f, Dim(wood, 0.9f)); }), body); limb[i].localPosition = Seats[i]; }
+            // To one side the parts that are still to be fitted, to the other one that is half made, sitting up: these are seen past whoever works.
+            if (Reaches(top, -0.36f)) for (int i = 0; i < laid.Length; i++) { laid[i] = w.Put("Part", limb[i].GetComponent<MeshFilter>().sharedMesh); laid[i].SetPositionAndRotation(top + Facing * new Vector3(i == 4 ? -0.3f : -0.41f + 0.045f * i, i == 4 ? 0.035f : 0.018f, i == 4 ? -0.13f : 0.13f), Facing); }
+            if (Reaches(top, 0.36f))
+            {
+                propped = w.Put("Half made", body.GetComponent<MeshFilter>().sharedMesh); propped.SetPositionAndRotation(top + Facing * new Vector3(0.34f, 0.17f, 0.06f), Facing * Quaternion.Euler(-78f, 14f, 0f)); propped.localScale = Vector3.one * 1.5f;
+                foreach (int i in new[] { 0, 2, 3, 4 }) { var part = w.Put("Part", limb[i].GetComponent<MeshFilter>().sharedMesh, propped); part.localPosition = Seats[i]; if (i == 2 || i == 3) part.localRotation = Quaternion.Euler(80f, 0f, 0f); } // one arm is not on yet
+            }
             var tool = w.Put("Mallet", HandMesh.Get("mallet", h => h.Rod(new Vector3(0, -0.08f, 0), new Vector3(0, 0.16f, 0), 0.009f, 0.009f, Ink(Haft)).Rod(new Vector3(0, 0.17f, -0.035f), new Vector3(0, 0.17f, 0.045f), 0.022f, 0.022f, Ink("#6b4a3c")))); w.arms.right.tool = tool; w.toolLength = 0.17f; w.toolJut = 0.045f; InHand(tool); body.gameObject.SetActive(false); HandSound.Ready(HandSound.Of.Tap, HandSound.Of.Reel, HandSound.Of.Chime);
         }
 
@@ -228,6 +246,7 @@ namespace AscendantDao.Game
 
         public override void Frame(float dt)
         {
+            for (int i = 0; i < laid.Length; i++) if (laid[i] != null && laid[i].gameObject.activeSelf != (i >= fitted || alive > 1.9f)) laid[i].gameObject.SetActive(i >= fitted || alive > 1.9f);
             pulse = Mathf.MoveTowards(pulse, 0.15f, dt * 1.5f); Glow(body, Hot("#8fe0c8", pulse)); if (alive < 0f || !body.gameObject.activeSelf) return; alive += dt; bool lives = w.Fell > 0; float k = Mathf.Clamp01(alive / 0.6f);
             // It sits up and moves its limbs, then is put away.
             if (lives) { body.rotation = Facing * Quaternion.Euler(-70f * Mathf.SmoothStep(0f, 1f, k), 0, 0); body.position = top + Vector3.up * (0.1f * k); for (int i = 0; i < 4; i++) limb[i].localRotation = Quaternion.Euler(Mathf.Sin(alive * 9f + i * 2f) * 28f * k, 0, 0); limb[4].localRotation = Quaternion.Euler(0, Mathf.Sin(alive * 6f) * 22f * k, 0); }
@@ -241,6 +260,8 @@ namespace AscendantDao.Game
     public sealed class BowlScene : BenchScene
     {
         Vector3 at; Transform dough; readonly Transform[] balls = new Transform[5]; float full, press, out_ = -1f; int count; Mesh grain; bool Bait { get { return site.kind == "fish"; } }
+        Transform trough, feed; float filled = 0.35f;
+        public override string Lacks { get { return Bait || trough != null && trough.gameObject.activeInHierarchy ? "" : "no trough to be seen at the yard"; } }
         public override string Pose { get { return "Kneel"; } }
         public override HandRound Round() { return new HandRound(sec < 4f ? 1 : 2, sec < 4f ? 1 : sec < 8f ? 2 : 4, false, false, 0.45f); }
         public override string Word(HandRound.Phase p) { return p == HandRound.Phase.Ready ? (Bait ? "Put in the bait" : "Tip in the meal") : p == HandRound.Phase.Finish ? (Bait ? "Roll it up" : "Shape the feed") : "Knead it"; }
@@ -250,14 +271,33 @@ namespace AscendantDao.Game
             at = Ground(0.74f, 0f); w.Put("Bowl", HandMesh.Get("bowl", h => h.Turned(Vector3.zero, Ink(Haft), 12, new Vector2(0, 0.004f), new Vector2(0.11f, 0f), new Vector2(0.2f, 0.11f), new Vector2(0.21f, 0.12f), new Vector2(0.185f, 0.11f), new Vector2(0.1f, 0.02f), new Vector2(0, 0.02f)))).position = at; at += Vector3.up * 0.05f;
             var c = Ink(Bait ? "#8a6248" : "#c2a25e"); dough = w.Put("Dough", HandMesh.Get(Bait ? "bait dough" : "feed dough", h => h.Lump(Vector3.zero, new Vector3(0.25f, 0.11f, 0.25f), c, 6))); dough.position = at + Vector3.up * 0.02f; dough.localScale = Vector3.zero; grain = HandMesh.Get(Bait ? "bait grain" : "feed grain", h => h.Lump(Vector3.zero, new Vector3(0.02f, 0.014f, 0.018f), c, 3));
             for (int i = 0; i < balls.Length; i++) { balls[i] = w.Put("Ball", HandMesh.Get(Bait ? "bait ball" : "feed ball", h => h.Lump(Vector3.zero, Vector3.one * (Bait ? 0.04f : 0.075f), c, 7))); balls[i].gameObject.SetActive(false); } HandSound.Ready(HandSound.Of.Rustle, HandSound.Of.Plop);
+            if (!Bait) Trough();
         }
+
+        /// <summary>The beasts' trough beyond the bowl, wide enough to be seen on both sides of whoever kneels there. What is made goes on top of what lies in it.</summary>
+        void Trough()
+        {
+            Vector3 f = From(1.3f, 0f, 0f); if (!HandWork.Floor(f, out f, 0.8f, 1.2f) || Mathf.Abs(f.y - Body.position.y) > 0.3f) f = From(1.3f, 0f, 0f);
+            trough = w.Put("Trough", HandMesh.Get("feed trough", h =>
+            {
+                Color wood = Ink("#7a5c3e"), dark = Ink("#5c452f"); const float W = 1.7f, D = 0.46f;
+                h.Box(new Vector3(0, 0.14f, 0), new Vector3(W, 0.05f, D - 0.06f), dark);
+                for (int i = 0; i < 2; i++)
+                {
+                    float s = i * 2 - 1; h.Box(new Vector3(0, 0.27f, s * D * 0.5f), new Vector3(W + 0.06f, 0.26f, 0.045f), wood); h.Box(new Vector3(s * W * 0.5f, 0.25f, 0), new Vector3(0.05f, 0.24f, D - 0.04f), dark);
+                    h.Box(new Vector3(s * W * 0.34f, 0.06f, 0), new Vector3(0.1f, 0.12f, D + 0.12f), dark);
+                }
+            })); trough.SetPositionAndRotation(f, Facing);
+            feed = w.Put("Feed", HandMesh.Get("feed in the trough", h => { for (int i = 0; i < 17; i++) h.Lump(new Vector3(-0.72f + 0.09f * i, 0.1f + 0.02f * (i * 7 % 3), 0.09f * (i * 5 % 3 - 1)), new Vector3(0.17f, 0.13f, 0.16f), Ink(i % 4 == 1 ? "#a98a4a" : "#c2a25e"), i); }), trough); Fill();
+        }
+        void Fill() { feed.localPosition = Vector3.up * (0.1f + 0.1f * filled); }
 
         public override HandWork.Stroke Do(HandRound.Phase p) { return new HandWork.Stroke { act = p == HandRound.Phase.Ready ? Act.AddLow : p == HandRound.Phase.Finish ? Act.Give : Act.Knead, left = p != HandRound.Phase.Work, to = at + Vector3.up * (p == HandRound.Phase.Ready ? 0.22f : 0.06f) }; }
         public override void Land(HandRound.Phase p, int n, bool sure)
         {
             if (p == HandRound.Phase.Ready) { full = Mathf.Min(1f, full + 0.5f); since = 0f; for (int i = 0; i < 6; i++) w.loose.Drop(grain, at + Vector3.up * 0.18f + Random.insideUnitSphere * 0.05f, Random.rotation, Random.insideUnitSphere * 0.2f, at.y, 1f); HandSound.Play(HandSound.Of.Rustle, 0.35f, 0.9f); return; }
             if (n == 0) { press = 1f; HandSound.Play(HandSound.Of.Plop, sure ? 0.28f : 0.2f, 0.6f); return; }
-            full = 0f; out_ = 0f; count = Mathf.Clamp(w.Fell, 0, balls.Length); HandSound.Play(HandSound.Of.Rustle, 0.35f, 1.2f); if (count == 0) Smoke(at);
+            full = 0f; out_ = 0f; count = Mathf.Clamp(w.Fell, 0, balls.Length); if (feed != null && count > 0) { filled = Mathf.Min(1f, filled + 0.12f); Fill(); } HandSound.Play(HandSound.Of.Rustle, 0.35f, 1.2f); if (count == 0) Smoke(at);
         }
         public override void Frame(float dt)
         {

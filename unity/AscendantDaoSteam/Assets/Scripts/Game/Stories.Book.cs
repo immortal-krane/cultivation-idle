@@ -13,6 +13,8 @@ namespace AscendantDao.Game
     public sealed partial class Stories
     {
         const string End = "A tale of this land";
+        /// <summary>The loose stone in the floor of the Dead King's Sundial: 7.2 m out from its middle (7060, -2560), where the dial's own shadow lies at noon (DayHours.cs, the sun of the day).</summary>
+        static readonly Vector2 DialStoneAt = new Vector2(7056.4f, -2553.8f);
 
         internal static readonly Story[] Book =
         {
@@ -186,6 +188,7 @@ namespace AscendantDao.Game
             new Story { id = "noonTomb", land = "mirageSands", title = "Noon at the Tomb", beats = new[]
             {
                 new Beat { name = "noon", site = "deadKingsDial", within = 12f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", line = "Noon. The ring goes quiet. Something in it pulls at you, west and a little south, toward nothing you can see." },
+                new Beat { name = "stone", point = true, en = DialStoneAt, within = 2.4f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", verb = "look", ask = "Lift the stone in the shadow", line = "It comes up easily. Three marks are cut underneath: a sun, a road going west and a little south, and a door." },
                 new Beat { name = "midnight", site = "deadKingsDial", within = 12f, from = 23.75f, until = 0.5f, needs = "landmark|deadKingsDial", line = "No sun, and still the stones throw shadows. Tonight they point somewhere else." },
                 new Beat { name = "tomb", site = "terror_mirageSands", within = 30f, from = 11.5f, until = 13f, after = "noon", line = "This is where noon was pulling. A tomb mouth, open in the sand. In an hour, they say, you would not find it.", note = End },
             } },
@@ -194,6 +197,18 @@ namespace AscendantDao.Game
                 new Beat { name = "told", spoke = "towns", needs = "secret|sandBones", unless = "secret|sandChest", line = "Tomb guards drink at the third well. So do the robbers. Nobody asks, and the water does not tell." },
                 new Beat { name = "ferry", spoke = "towns", point = true, en = new Vector2(7985f, -2830f), within = 200f, after = "told", unless = "secret|sandChest", line = "Robbers? They come over from Ninewells with nothing and go back with nothing. Whatever they carry, they put it down along the shore, south-east of here." },
                 new Beat { name = "end", found = "sandChest", line = "Down in the reeds, where no guard wades. A bundle, with a lucky charm on top.", note = End },
+            } },
+            new Story { id = "nineWells", land = "mirageSands", title = "The Nine Wells", beats = new[] // where the wells stand in the built land; the numbers are the plan's (Regions/mirageSands.json, well1 to well9)
+            {
+                new Beat { name = "first", point = true, en = new Vector2(6420.3f, -3742.7f), within = 5f, verb = "look", ask = "Drink from the first well", line = "Soft water. It tastes like the inside of a teapot that never held tea." },
+                new Beat { name = "second", point = true, en = new Vector2(6623.5f, -3752.6f), within = 5f, verb = "look", ask = "Drink from the second well", line = "The rope has worn nine grooves in the kerb. Yours falls into the deepest one by itself." },
+                new Beat { name = "third", point = true, en = new Vector2(6308.6f, -3757.7f), within = 5f, verb = "look", ask = "Drink from the third well", line = "Good water. Two people at the edge are taking great care not to look at each other." },
+                new Beat { name = "fourth", point = true, en = new Vector2(6550.5f, -3770f), within = 5f, verb = "look", ask = "Drink from the fourth well", line = "Flat, and warm from the sun. The people of the bazaar drink it all day and praise the others." },
+                new Beat { name = "fifth", point = true, en = new Vector2(6723.3f, -3797.6f), within = 5f, verb = "look", ask = "Drink from the fifth well", line = "This one is for the camels. It is the best of the nine. The camels watch you find out." },
+                new Beat { name = "sixth", point = true, en = new Vector2(6277.6f, -3622.9f), within = 5f, verb = "look", ask = "Drink from the sixth well", line = "The bucket comes up with a date leaf in it. Everybody here says that brings luck. There are a great many leaves." },
+                new Beat { name = "seventh", point = true, en = new Vector2(6343.2f, -3563.7f), within = 5f, verb = "look", ask = "Drink from the seventh well", line = "Iron, and cellar, and a little of violets. Somebody is watching from a window. You smile." },
+                new Beat { name = "eighth", point = true, en = new Vector2(6715.6f, -3522.2f), within = 5f, verb = "look", ask = "Drink from the eighth well", line = "So cold that it aches behind your ears. People walk across the whole town for this one." },
+                new Beat { name = "ninth", point = true, en = new Vector2(6715.9f, -3605.9f), within = 5f, verb = "look", ask = "Drink from the ninth well", line = "The furthest down. You count to nine before the bucket touches water." },
             } },
             new Story { id = "facesOasis", land = "mirageSands", title = "Faces to the Oasis", beats = new[]
             {

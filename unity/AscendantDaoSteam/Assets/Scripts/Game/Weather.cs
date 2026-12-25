@@ -12,6 +12,9 @@
 // Over a border on foot, astride or in the air the one weather turns softly into the other. After a jump (an array, a
 // ferry, a save come back to) the new land's own stands at once, and `Settled` tells the clouds, the crowd and the sound.
 //
+// In sand and in lying snow the wind also carries some of it along the ground and off the crests (Resources/Drift.shader): a little on any
+// day, a great deal in a sandstorm. -nodrift leaves that out, and the sandstorm is the thinner one it was before.
+//
 // -weather rain, or violent:rain, holds one kind. Without a cultivator (a -bench run) the sky is clear.
 using System;
 using AscendantDao.Crossplay;
@@ -62,6 +65,9 @@ namespace AscendantDao.Game
         /// <summary>How often the weather has stood there at once, in full, as after a jump to another land. Whatever follows it slowly looks whether this has changed.</summary>
         public int Settled { get; private set; }
 
+        /// <summary>How much sand or snow is being carried along the ground now, 0 to 1.</summary>
+        public float Drifting { get; private set; }
+
         const float Turn = 40f; // seconds from one weather to another
         const int Overhead = ~(1 << 2 | 1 << 7); // the camera's own shapes too: they are the roofs, awnings and stalls' cloths
         const int Cells = 64, Rays = 96;
@@ -72,7 +78,11 @@ namespace AscendantDao.Game
 
         Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
 
-        void Awake() { Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
+        const float DriftBox = 52f; // Drift.shader's
+        static readonly int DriftId = Shader.PropertyToID("_DriftHow"), DriftTintId = Shader.PropertyToID("_DriftTint");
+        Material drift; Mesh wisps; Vector2 carried; Vector3 surveyed; static readonly bool still = Route.Flag("-nodrift");
+
+        void Awake() { var s = Resources.Load<Shader>("Drift"); if (s != null) drift = new Material(s) { name = "Drift" }; Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
 
         /// <summary>Keeps to one kind from now on, already in full: "rain", "violent:rain".</summary>
         public void Hold(string kind)
@@ -88,7 +98,7 @@ namespace AscendantDao.Game
         {
             if (Here == this) Here = null;
             Shader.SetGlobalFloat(WetId, 0f); Shader.SetGlobalFloat(RainId, 0f); Wetten(0f); // leave the project's own materials as they were
-            if (ceiling != null) Destroy(ceiling); if (mesh != null) Destroy(mesh);
+            if (drift != null) Destroy(drift); if (wisps != null) Destroy(wisps); if (ceiling != null) Destroy(ceiling); if (mesh != null) Destroy(mesh);
         }
 
         // ------------------------------------------------------------------ which weather
@@ -104,7 +114,7 @@ namespace AscendantDao.Game
                 case "storm": return new Look(kind, 1f, 0.3f, violent ? 1f : 0.7f, Falls.Rain, s);
                 case "snow": return new Look(kind, 0.5f + 0.3f * s, violent ? 0.65f : 0.3f * s, violent ? 1f : 0.2f * s, Falls.Snow, s);
                 case "ash": return new Look(kind, 0.5f + 0.3f * s, 0.3f * s, 0.15f, Falls.Ash, s * 0.5f);
-                case "dust": return new Look(kind, 0.35f, (violent ? 0.8f : 0.4f) * s, 0.5f + 0.5f * s, Falls.Dust, s);
+                case "dust": return new Look(kind, 0.35f, (still ? violent ? 0.8f : 0.4f : violent ? 0.92f : 0.5f) * s, 0.5f + 0.5f * s, Falls.Dust, s);
                 case "motes": return new Look(kind, 0.15f, 0.12f, 0f, Falls.Motes, s * 0.3f);
                 default: float c = Mathf.Repeat(Mathf.Sin(day * 12.9898f + 4.1f) * 43758.547f, 1f); return new Look("clear", c * c * 0.6f, 0f, 0.1f * c, Falls.Nothing, 0f); // some clear days have more cloud than others
             }
@@ -157,13 +167,40 @@ namespace AscendantDao.Game
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
             bool below = Underground.Now != null;
             float falls = Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))); // a wonder may hold the fall back for a moment (Wonders.cs)
-            var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) return;
-            Survey(eye.transform.position);
+            var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) { Drift(eye, below, dt, false); return; }
+            Survey(eye.transform.position, Rays); Drift(eye, below, dt, true);
             if (mesh == null) mesh = Build(Settings.Preset == 0 ? 24000 : 9000);
-            fall.SetFloat(FallId, falls); var gust = new Vector3(4f, 0, 3f) * Wind; blown += gust * dt; blown.x = Mathf.Repeat(blown.x, Box); blown.z = Mathf.Repeat(blown.z, Box);
+            fall.SetFloat(FallId, falls); var gust = new Vector3(4f, 0, 3f) * (falling == Falls.Dust && !still ? Wind * 2.4f : Wind); blown += gust * dt; blown.x = Mathf.Repeat(blown.x, Box); blown.z = Mathf.Repeat(blown.z, Box);
             fall.SetVector(WindId, gust); fall.SetVector(BlownId, blown); // how far it has been carried: the wind changes, and nothing may jump
             var p = new RenderParams(fall) { worldBounds = new Bounds(eye.transform.position, Vector3.one * 60f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(p, mesh, 0, Matrix4x4.identity);
+        }
+
+        /// <summary>What the wind carries along the ground. mapped: whether the map of what is overhead has been kept up this frame already.</summary>
+        void Drift(Camera eye, bool below, float dt, bool mapped)
+        {
+            string here = TileStreamer.HereId ?? region; bool snow = here == "frostpeak", sand = here == "mirageSands" || here == "redDust"; float much = 0f;
+            if (falling == Falls.Dust) { snow = false; much = Falling; }
+            else if (falling != Falls.Rain || Falling < 0.05f) much = sand ? 0.18f + FeltWind : snow ? 0.15f + FeltWind : 0f; // the wind the grass feels (Breeze.cs); what is wet does not fly
+            Drifting = Mathf.Clamp01(much * (1f - Wet)); if (still || drift == null || eye == null || below || Drifting < 0.02f) return;
+            if (!mapped) Survey(eye.transform.position, Rays / 3);
+            if (wisps == null) wisps = Wisps(Settings.Preset == 0 ? 1500 : 600);
+            float speed = 3f + 9f * FeltWind; carried += new Vector2(0.8f, 0.6f) * (speed * dt); float round = DriftBox * 4f; carried.x = Mathf.Repeat(carried.x, round); carried.y = Mathf.Repeat(carried.y, round); // four rounds: each quad goes at a quarter's multiple of it
+            drift.SetVector(DriftId, new Vector4(Drifting, snow ? 1f : 0f, carried.x, carried.y)); drift.SetColor(DriftTintId, snow ? new Color(0.93f, 0.96f, 1f, 0.5f) : new Color(0.87f, 0.68f, 0.44f, 0.55f));
+            var p = new RenderParams(drift) { worldBounds = new Bounds(eye.transform.position, Vector3.one * 60f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            Graphics.RenderMesh(p, wisps, 0, Matrix4x4.identity);
+        }
+
+        /// <summary>Loose quads for Drift.shader: a seed in position, the corner in uv.</summary>
+        static Mesh Wisps(int count)
+        {
+            var rnd = new System.Random(11); var at = new Vector3[count * 4]; var uv = new Vector2[count * 4]; var tri = new int[count * 6];
+            for (int i = 0; i < count; i++)
+            {
+                var s = new Vector3((float)rnd.NextDouble(), (float)rnd.NextDouble(), (float)rnd.NextDouble()); for (int c = 0; c < 4; c++) { at[i * 4 + c] = s; uv[i * 4 + c] = new Vector2(c & 1, c >> 1); }
+                int v = i * 4, t = i * 6; tri[t] = v; tri[t + 1] = v + 2; tri[t + 2] = v + 1; tri[t + 3] = v + 1; tri[t + 4] = v + 2; tri[t + 5] = v + 3;
+            }
+            var m = new Mesh { name = "Drift" }; m.SetVertices(at); m.SetUVs(0, uv); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f); m.UploadMeshData(true); return m;
         }
 
         /// <summary>The look of what is falling: how fast (m/s), how wide and long (m), how much it wanders, and its colour.</summary>
@@ -173,7 +210,7 @@ namespace AscendantDao.Game
             switch (falling)
             {
                 case Falls.Snow: look = new Vector4(1.5f, 0.018f, 0.036f, 0.5f); tint = new Color(1f, 1f, 1f, 0.85f); break;
-                case Falls.Dust: look = new Vector4(0.6f, 0.012f, 0.4f, 0.9f); tint = new Color(0.87f, 0.7f, 0.46f, 0.3f); break;
+                case Falls.Dust: look = still ? new Vector4(0.6f, 0.012f, 0.4f, 0.9f) : new Vector4(0.6f, 0.016f, 0.55f, 0.9f); tint = new Color(0.87f, 0.7f, 0.46f, still ? 0.3f : 0.42f); break;
                 case Falls.Ash: look = new Vector4(0.9f, 0.018f, 0.04f, 0.8f); tint = new Color(0.32f, 0.3f, 0.3f, 0.8f); break;
                 case Falls.Motes: look = new Vector4(-0.25f, 0.015f, 0.03f, 1.2f); tint = new Color(0.75f, 0.95f, 1f, 0.9f); break; // they drift the wrong way
                 default: look = new Vector4(11f, 0.011f, 0.55f, 0f); tint = new Color(0.82f, 0.88f, 0.94f, 0.34f); break;
@@ -192,15 +229,15 @@ namespace AscendantDao.Game
         static int Cell(int x, int z) { return (z & Cells - 1) * Cells + (x & Cells - 1); }
 
         /// <summary>A few more cells of the map of what is overhead, all of it again about every three quarters of a second.</summary>
-        void Survey(Vector3 eye)
+        void Survey(Vector3 eye, int rays)
         {
-            int ex = Mathf.FloorToInt(eye.x), ez = Mathf.FloorToInt(eye.z); bool first = high == null;
+            int ex = Mathf.FloorToInt(eye.x), ez = Mathf.FloorToInt(eye.z); bool first = high == null, whole = first || (eye - surveyed).sqrMagnitude > 400f; surveyed = eye; // after a jump nothing of the old map holds
             if (first)
             {
                 high = new float[Cells * Cells]; ceiling = new Texture2D(Cells, Cells, TextureFormat.RFloat, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, name = "Ceiling" };
                 Shader.SetGlobalTexture(CeilId, ceiling);
             }
-            for (int n = first ? Cells * Cells : Rays; n > 0; n--)
+            for (int n = whole ? Cells * Cells : rays; n > 0; n--)
             {
                 next = (next + 1) % (Cells * Cells); int cx = next % Cells, cz = next / Cells;
                 int x = ex - Cells / 2 + (cx - (ex - Cells / 2) & Cells - 1), z = ez - Cells / 2 + (cz - (ez - Cells / 2) & Cells - 1);
