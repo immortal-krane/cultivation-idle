@@ -1021,3 +1021,34 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Needs a pack only.** Compiled in a private copy: 0 errors. Applies with `ore-in-the-rock` and `cavern-time`. **Not seen in the game.**
 **Look for, after the pack:** `gaits-*-way-back-0` to `-2` (one calm pale line, still easy to see on pale ground), `-7` and the flight pictures (as before); the line coming and going as the sword turns; the sword's shadow while it is thin; and a thin blade against low mist at dawn, where it could be lost.
 **Cleared by cleanup-1-4, 24 December,** by reading only. If the line is seen to blink with the sword held still, let it come back only from about 2.8 points and go at 2.5.
+
+# Round D1, `living-world`
+
+## Sitting on any stool or bench: `sit-anywhere.patch` (drafted 2026-12-25, L3268)
+**What the player gets.** Stop beside a free stool or bench, press the use key, and they sit: tea tables in the street, stone benches, stools and benches in houses, inns and halls, the bench of a road shelter. Walking, or the key again, gets them up. It pays nothing and tells the engine nothing; whatever they were doing goes on. Seats to cultivate at are untouched and have the key first.
+
+**How.** New file `Rest.cs`. It needs no list from the builder and no new world: each kind of seat is solid in a box of its own size. In `kit.json` a box of 0.34 x 0.34 x 0.50 is always a stool (1,469 of them) and one 0.30 deep and 0.46 high always a bench. The players have **no sitting clip** (only the townsfolk have), so the legs are bent by code after the resting clip, as in the saddle. The body stays standing beside the seat; only the figure goes over and sits.
+
+**Limits, known.** The key speaks to a person first, so beside somebody at a full table one is asked to talk, not to sit. A seat somebody has is not offered; who comes to their own place while the player sits there gets it, and the player stands up. By a seat the key sits down and no longer calls the mount: a step away it does. Kunlun's and other seats of odd sizes (logs, rocks, chairs of the great) are not in it.
+
+**The expansion (`steam-lore`).** It has no sitting of this kind: its `Acts.Sit` settles to cultivate, kneeling. Its lines and these do not touch in `Acts.cs`. When it is merged, its "Sit down and cultivate" on a stool can be shown by `Rest` too; until then the two stand side by side.
+
+**Files.** `Rest.cs` new; one line each in `Rig.cs` (the key, last before the mount) and `SaveKeeper.cs` (the foot of the screen); a question "is anybody here" in `Crowd.cs`, `Household.cs`, `Doorway.cs`; the check in `ActsTour.cs`. **Base:** today's main; goes on after numbers 1 to 7 of `REVIEW-D1.md` as well. No save, no world build: a pack only.
+**Check.** `-savecheck acts -only rest`: a stool of the teahouse and a stone bench: hips on the seat, both feet on the floor, the work goes on, up again without mounting. With `-noseats` both lines must say FAIL.
+**Cost.** A look round four times a second, only while they stand still; nothing kept from frame to frame. **Not measured:** compare with `-noseats`.
+**Pictures.** `acts-rest-stool-0` to `-2`, `acts-rest-stone-0` to `-2`. Look for: robe through the seat, knees through the table, hands off the thighs, the step across from the body to the seat.
+
+## Mining the ore underground: `mine-below.patch` (drafted 2026-12-25, L3220)
+**What the player gets.** In the mines of the lands the seams can be worked by hand like the rocks above, with the land's own ore.
+
+**No new income, and why.** A seam has no id of its own: it goes by the id of a vein of the same ore that the land already has above ground (`spot_<land>_<n>`). To the engine they are one vein, so level, time and yield are the same, and the hand's find is had once in three days **up there or down here, not both**. All seams of one ore in a mine are the same vein. The engine is not changed. Its own test covers it: `places.test.ts`, "one find, however often one comes back to it".
+
+**Left out.** Kunlun's quarry stone and Kilnrow's clay are no ore. One seam of the Battlefield's mine has a miner standing at it. A land with no such vein above gets no seam.
+
+**Also mended for it.** A rock standing straight over a mine was taken for the seam below it, as `GatherNode.By` did not look at height.
+
+**Files.** `Acts.cs`, `Underground.cs`, `MineOre.cs`, `HandScenes.cs`, `GatherNode.cs`, `CavernTour.cs`. **Base:** today's main, with or without the others. No new words, no save, a pack only. Nothing is done each frame that was not before.
+**Check.** `-savecheck under`: at each seam one is asked to mine it, by the id of a real vein of that ore; where the level allows it is begun and laid down again; and one is not asked at what is no ore. Without the change every mine says FAIL. The account needs mining open, or only the asking is tried.
+**Pictures.** `under-*-mine-*-dig`. Look for: the pick meets the wall, the seam's lumps lie on the rock.
+
+**Both:** apply alone and together, 0 errors with Unity's compiler (game, as in the editor and as packed; the editor's own code was not compiled). **Not run and not seen in the game.**
