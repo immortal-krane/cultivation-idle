@@ -6,7 +6,7 @@ import type { Ask } from '../types';
 
 const L = 'azureFoothills';
 const PEAK = `${L}:eighthPeaksFooting`, PINE = `${L}:coldPineHollow`, KETTLE = `${L}:halfwayKettle`, KILN = `${L}:blueBowlKiln`, BONE = `${L}:witheredBoneGate`, BEES = `${L}:yusBeeCliff`;
-const at = (id: string, says: string): Mark => ({ id, says });
+const at = (id: string, says: string, after?: number): Mark => ({ id, says, ...(after ? { after } : {}) });
 const did = (task: string): Ask => ({ did: task });
 const knows = (topic: string): Ask => ({ knows: topic });
 const stop = (of: string): Ask => ({ stop: `${KETTLE}.ring`, at: of });
@@ -230,7 +230,7 @@ export const MORE: More[] = [
         { id: 'own', name: 'Your room', price: 1, when: [{ standing: 4 }], quiet: true, says: 'It is not on the board. There is a hook with nothing on it, a blanket that was not bought, and on the sill a row of things that you have left behind, one from every time.' },
       ],
       book: [
-        '“Came for one night. The bed was honest. Stayed for three because of a card game that I was not in.”', '“The mistress was right about my boots.” Below it: “OF COURSE SHE WAS.”', '“A goat looked at me until morning. I have decided to go home and apologise to my brother.”', '“To whoever has the room over mine: she will not marry you. You have practised it eleven times. Ask her differently.” And beneath: “I did. She will.”',
+        '“Came for one night. The bed was honest. Stayed for three because of a card game that I was not in.”', '“The mistress was right about my boots.” Below it: “OF COURSE SHE WAS.”', '“A goat looked at me until morning. I have decided to go home and apologise to my brother.”', '“To whoever has the room over mine: she will not marry you. You have practised it a hundred times. Ask her differently.” And beneath: “I did. She will.”',
         '“Nothing happened here, and I should like to thank everybody for it.” It is signed by a captain of the border guard.', '“I counted the stairs. There are thirty-one.” In a child’s hand, further down: “I KNOW.”', '“Do not eat what is on the stove for the man who left in a temper. He came back.”', '“I have slept in palaces.” The rest of the page is empty. Somebody has drawn a very small bowl of noodles on it.',
       ],
     }],
@@ -306,7 +306,7 @@ export const MORE: More[] = [
         asks: ['Nine heats on the terraces, and the fourth is empty there. Ten doors on this hill, and the fourth has a broom in it. It is too hot for biscuit and too cool for glaze. “It is good for nothing,” says the potter. “Unless there is something that nobody has thought of. I have had forty years, and I have not thought of it.”'],
         parts: [
           { is: 'marks', inOrder: true, says: 'Take out the broom, and put in one cup with nothing on it.', marks: [{ id: 'fourthDoor' }, at('stack', 'You set it in the middle. It looks as if it were waiting to be called in.'), { id: 'hold', after: 30, says: 'Neither straw nor cherry. It is the colour of the inside of an eyelid. You keep it there. It wants to go either way.' }] },
-          { is: 'choose', nextDay: true, says: 'It is black all through, and you can hold it with tea in it that is boiling. The potter turns it over eleven times. “And what do we call that?” she says.', options: [
+          { is: 'choose', nextDay: true, says: 'It is black all through, and you can hold it with tea in it that is boiling. The potter turns it over six times. “And what do we call that?” she says.', options: [
             { id: 'sulk', label: 'The sulker', says: '“It was not sulking,” says the potter. “It was thinking.” She writes it over the door all the same. Now nobody will use it for pickles.' },
             { id: 'mother', label: 'Her mother’s heat', says: 'She does not say anything. She goes up the hill and stands in front of the fourth door with her arms hanging. Then she comes back and wants to know how long you held it, exactly.' },
             { id: 'nothing', label: 'It need not be called anything', says: '“You sound like him,” she says. Her husband has the cup at his ear. “It does not sing,” he says. “It hums, with its mouth shut.”' },
@@ -411,10 +411,20 @@ export const MORE: More[] = [
         ],
         asks: [{ id: 'open', ask: 'Ask when it opens', says: 'Every six hours by the clock, for an hour and a half. The seal says it better than I can. When the lines on the stone stand apart, one goes in. When they close up, one ought to have come out.' }],
       },
-      fang: { works: [{ is: 'judge', eye: `${BONE}.packs`, label: 'Help him to look through the packs' }] },
+      fang: { offers: [`${BONE}.kit`], lines: [{ says: 'They have begun to come to me with their packs open. They hold them out, like children with their hands before supper. I have not asked for that. Somebody has been talking.', when: [{ did: `${BONE}.kit` }] }] },
       que: { asks: [{ id: 'need', ask: 'Ask what one really needs', says: 'Something for a cut. Something for when your head goes round. A light, dear, because it is a bone, and a bone is dark. And you eat before, not in there. People sit down to eat in there. It is very quiet, and they feel that they are being watched, and they are.' }] },
     },
     newPeople: [
+      { id: 'boots', by: 'bench', name: 'Pan Yi, in new boots', who: 'He has three swords and is waiting to be let in. He has written a poem, in case.', look: 'swordMale', hours: [6, 20], lines: [
+        { says: 'Third from the front, today! I have been third from the front since the day before yesterday. I keep letting people past. One ought to be polite.' },
+        { says: 'It was darker than it is. I mean that it was darker than dark. And I had a light! There were four from Reedmoor sitting on a stair in there, holding hands. They had had one too, and dropped it. I came out with four people on my belt. I have not drawn one of the swords.', when: [{ chose: `${BONE}.kit`, as: 'light' }] },
+        { says: 'Look, that is where it was, from there to there. “Clean cloth,” I said, quite loudly, and wound it round, and was so pleased with myself that I forgot to faint. Que says that it will leave a line. I hope so. I have only the one.', when: [{ chose: `${BONE}.kit`, as: 'cloth' }] },
+        { says: 'I got as far as the first stair, and something growled, and it was not me. For the first time in three days it was not me! So I turned round and came out. I should never have heard it. I am going in again on the eighth, after breakfast.', when: [{ chose: `${BONE}.kit`, as: 'rice' }] },
+        { says: 'I did not go in. I held the string. An old woman showed me how. Do you know that one can feel them through it? One was frightened, at about noon, and I gave it a small pull, and he pulled back. He came and shook my hand afterwards. I am holding it tomorrow as well.', when: [{ chose: `${BONE}.kit`, as: 'string' }] },
+      ], asks: [
+        { id: 'poem', ask: 'Ask about the poem', says: '“O mother, when the” is how it begins. In the third verse I am lying in my blood, and thinking of her. She has read it. She says that the metre limps, and have I got a clean shirt.' },
+        { id: 'poemAfter', ask: 'Ask whether there is a fifth verse', says: 'There is. It has soup in it. My mother says that it is the first one that she believes.', when: [{ did: `${BONE}.kit` }] },
+      ] },
       { id: 'soup', by: 'bench', name: 'A man with a soup barrow', who: 'He follows whatever opens at regular hours.', look: 'townsman', hours: [6, 20], comes: { oneIn: 3 }, serves: ['trade'], goods: ['steamed_spirit_rice', 'roast_beast_meat', 'bone_broth', 'vitality_pill'], lines: [
         { says: 'Before or after? Before is rice. After is broth. If you do not know yet which of the two you are, sit down.' },
         { says: 'I do two gates, a tide and an execution of a tax. This is the friendliest. They come out so hungry, and so pleased to see a barrow.', when: [{ met: 'soup', days: 2 }] },
@@ -437,13 +447,35 @@ export const MORE: More[] = [
       ] },
     ],
     tasks: [{
+      id: `${BONE}.kit`, title: 'One thing more, and then he goes in', land: L, sub: 'Fang Ren', gives: { item: 'minor_healing_pill' }, when: { hours: [6, 20], done: [`${BONE}.list`] },
+      asks: ['“They all have everything,” says Fang Ren. “Ask them. So I do not ask them any more, I look.” He nods toward a tall one in new boots, who has let everybody past him since the day before yesterday. “He will go in tomorrow, because by then it will embarrass him not to. There is room for one more thing in that pack. I should like somebody else to say which, for once. I have been right for thirty years, and it is lonely.”'],
+      parts: [
+        { is: 'marks', says: 'Have a good look at him first.', marks: [
+          at('packOpen', 'Three swords, a sack for the bones, and a poem to his mother in four verses. He holds the pack open for you, and looks away, as one does at the doctor’s.'),
+          at('packFace', 'There is a growl. His hand goes to one of the swords. It was his own stomach. He was too excited for breakfast, he says, and for the supper before it.'),
+          at('packSeam', 'He shows you how he will go in: three steps, very straight, chin up. He walks into the bench. It is standing in full sunshine.'),
+        ] },
+        { is: 'choose', says: 'There is room for one thing. Which?', options: [
+          { id: 'light', label: 'A lamp, with the wick trimmed', says: '“I can see in the dark,” says Pan Yi. Fang Ren only looks at the bench. Pan Yi takes the lamp.' },
+          { id: 'cloth', label: 'Clean cloth, as long as his arm', says: '“I do not intend to be hit,” says Pan Yi. “Nobody intends it,” says Fang Ren, and lays it on the very top, over the poem.' },
+          { id: 'rice', label: 'Rice, and he eats it here', says: 'He eats it standing. Then he eats it sitting down. By the second bowl his hands have stopped shaking, and he looks at them. “I thought that I was a coward,” he says.' },
+          { id: 'string', label: 'Nothing. Let him hold the string', says: 'It is quite still. Pan Yi goes red, and then he goes white. Then, very slowly, his shoulders come down from beside his ears. “Is that allowed?” he asks.' },
+        ] },
+        { is: 'marks', nextDay: true, says: 'The lines on the stone stand apart. Wait with the others.', inOrder: true, marks: [
+          at('waitSeal', 'One goes in, and another. Lu Ke writes. After that there is only the stone, and everybody looks at it.'),
+          at('waitBench', 'Fang Ren is counting under his breath. He does not count the time. He counts people.', 10),
+          at('waitOut', 'The lines draw together. “All,” says Fang Ren, and sits down.', 6),
+        ] },
+      ],
+      end: 'He gives you the pill that he carries for the last one out. Nobody needed it. “He is sitting over there,” he says. “Go and ask him.”',
+    }, {
       id: `${BONE}.before`, title: 'The list before the list', land: L, when: { done: [`${BONE}.rib`] },
       asks: ['Lu Ke’s list begins eighty years ago, with a blot. He has always wondered what people did before that. You have crawled into the rib with his lamp, as far as your belt, and it seems that they did exactly the same.'],
       parts: [
         { is: 'marks', inOrder: true, holding: 'lamp', says: 'Read it from the bottom to the top.', marks: [
           at('lowest', '“Six went in. Six came out. One of them says that he left his courage in there and will fetch it tomorrow.” Below: “Fetched.”'),
           at('middle', 'Here for some years there are no words, only strings with knots, pressed into wet clay. One knot for in, one for out. In one string there is a knot too few. The clay has been smoothed there, by a good many different thumbs.'),
-          at('upper', '“Nobody today. It snowed. I sat here all the same, in case.” It says so eleven times, and each time in another hand.'),
+          at('upper', '“Nobody today. It snowed. I sat here all the same, in case.” It says so fourteen times, and each time in another hand.'),
           { id: 'last', after: 6, says: 'The last line is as fresh as if it had been cut this morning. “The rib is full. Somebody ought to begin a book.”' },
         ] },
         { is: 'choose', says: 'Outside, Lu Ke is sharpening his brush. What do you do about it?', options: [
@@ -462,23 +494,6 @@ export const MORE: More[] = [
         { name: 'The one who draws', when: [{ sense: 90 }], hint: 'The third has something in its hands that you cannot make out. Keener eyes might.', minutes: 10, says: 'It is a bow. The string has been worn away. So they shot kneeling, from the threshold, over the backs of those who were coming out. All the others in the row have their heads down, and now you know for whom.' },
         { name: 'The one who waits', when: [{ realm: 3 }, did(`${BONE}.list`)], hint: 'The last one does nothing. That is the hard one, and it is for somebody who has stood on this side with the list.', minutes: 15, says: 'It kneels and looks at the gate, and that is all. You do it until your legs are asleep. It is not for fighting. It is for the ones who are not let in any more, and it is how they get through the hour.' },
       ],
-    }],
-    eyes: [{
-      id: `${BONE}.packs`, place: BONE, name: 'What this one has forgotten',
-      says: 'They put their packs in a row before Fang Ren, and he looks at the people and not at the packs. “They all have everything,” he says. “Ask them. So I do not ask them. Tell me what this one has forgotten.”',
-      answers: [{ id: 'light', label: 'A light' }, { id: 'wound', label: 'Something for a wound' }, { id: 'food', label: 'To eat something first' }, { id: 'ready', label: 'Nothing. Let this one go.' }],
-      lots: [
-        { id: 'map', right: 'light', says: 'She has a map of the first three floors, copied out very fine, in brown ink on brown paper. She shows you how small she can write.', why: 'It is a beautiful map, and it is dark in there.' },
-        { id: 'belly', right: 'food', says: 'Pills, lamp, bandage, all in order. Something growls. He looks round, very fierce, with his hand on his sword.', why: 'That was not a beast. He was too excited for breakfast.' },
-        { id: 'sword', right: 'wound', says: 'Three swords, a lamp, a second lamp, a sack for the bones. “I do not intend to be hit,” he says.', why: 'Nobody intends it. Three swords, and not a hand’s breadth of clean cloth.' },
-        { id: 'plain', right: 'ready', says: 'A lamp with the wick trimmed. A small jar that has been opened before. Crumbs on her collar. She has nothing to say, and is looking at the ground in front of the gate to see where one trips.', why: 'She has eaten, she can see, she can bleed. And she is looking at the right thing.' },
-        { id: 'poem', right: 'wound', says: 'He has written a poem for his mother, in case. He has a lamp and a lunch. The poem has four verses, and in the third he is lying in his blood and thinking of her.', why: 'If he has thought as far as the blood, he might have thought of a bandage.' },
-        { id: 'glow', right: 'light', says: '“I can see in the dark,” says the tall one. He bumps into the bench, which is standing in full sunshine, and begs its pardon.', why: 'He could not see it by day.' },
-        { id: 'shake', right: 'food', says: 'Everything is there, twice over. His hands are trembling, and so he thinks that he is afraid. He has been up since three, he says, checking it.', why: 'It is not fear, or not only. He has checked everything but himself.' },
-        { id: 'old', right: 'ready', says: 'A pack so small that you take it for a purse. In it a stub of candle, a roll of linen, the end of a loaf with a bite out of it. “My brother went last week,” he says. “He told me what he had carried for nothing.”', why: 'What is left over when somebody has carried all of it once.' },
-        { id: 'charm', right: 'wound', says: 'Eleven charms against being hurt, on eleven strings, and a lantern as large as her head. She clinks.', why: 'She has something against being hurt. She has nothing for afterwards.' },
-      ],
-      ranks: ['Reads the packs', 'Reads the faces', 'Is asked by Fang Ren'], gives: [{ item: 'minor_healing_pill' }],
     }],
     lenders: [{
       id: `${BONE}.box`, place: BONE, who: 'luKe', name: 'Lu Ke’s box',
@@ -533,7 +548,7 @@ export const MORE: More[] = [
         { of: 1, says: 'The old guard walks up and down in front of the door and lets you stand there. If you breathe out hard, she stops.' },
         { of: 2, says: 'Nobody stops for you any more. They fly round your head as they would round a post. You have found out how to breathe here, and you do it before you are through the gate.' },
         { of: 3, says: 'You may lift the lid. It is dark and warm in there, and smells of every summer since Old Yu had hair. They go on with what they were doing.' },
-        { of: 4, says: 'When it is cool they come and sit on your sleeve, eleven or twelve of them, and warm their feet. Then they go back to work. You have learned to keep that arm still, whatever the other one is doing.' },
+        { of: 4, says: 'When it is cool they come and sit on your sleeve, a dozen of them, and warm their feet. Then they go back to work. You have learned to keep that arm still, whatever the other one is doing.' },
       ],
       does: { feed: 'You put it on the flat stone. The old guard tastes it first, by herself, and goes in. There is a pause. Then they all come.', groom: 'You brush the leaves off the roof, and leave the moss. It is what holds it together.', sit: 'You sit beside it until you can no longer hear the hum. Then you get up, and there it is again.' },
       gives: [{ of: 2, gain: { topic: `${BEES}.bees` } }, { of: 4, gain: { item: 'furn_waxCandle' } }],

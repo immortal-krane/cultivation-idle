@@ -8,7 +8,7 @@ import type { Ask } from '../types';
 const L = 'azureFoothills', S = `${L}:azure`;
 const GATE = `${S}Gate`, SHELVES = `${S}Shelves`, INNER = `${S}Inner`, SWORD = `${S}Sword`, CRAFTS = `${S}Crafts`, TRIAL = `${S}Trial`, SUPREME = `${S}Supreme`, SPUR = `${S}Spur`, SHUT = `${S}Seclusion`;
 const CITY = `${L}:townCloudrest`, RIVER = `${L}:townRiverside`, TRADE = `${L}:townMerchant`, FARM = `${L}:townFarming`, HUNT = `${L}:townHunter`, MOUNT = `${L}:townMountain`, MINE = `${L}:townMining`;
-const at = (id: string, says: string): Mark => ({ id, says });
+const at = (id: string, says: string, after?: number): Mark => ({ id, says, ...(after ? { after } : {}) });
 const did = (task: string): Ask => ({ did: task });
 const chose = (task: string, as: string): Ask => ({ chose: task, as });
 const knows = (topic: string): Ask => ({ knows: topic });
@@ -79,6 +79,7 @@ export const MORE: More[] = [
       },
       junior: {
         works: [{ is: 'rooms', inn: `${SHELVES}.beds`, label: 'Ask about a bed' }, { is: 'gift', likes: ['furn_caneMat', 'honey_cake', 'mountain_plum', 'rabbit_fur'], says: 'He thanks you, and bows, and has already thought of who needs it more. You see him think it. Then he puts it into his own sleeve after all. “Only until tonight,” he says.' }],
+        offers: [`${SHELVES}.lastRound`],
         asks: [{ id: 'chores', ask: 'Ask what there is to do', says: 'Pots before the sun is up. Row nine, if there is a gap. Letters, at the gate. Books want carrying back, and nobody ever carries them back. We call it contribution up here. At home it was called helping.', when: [OURS] }],
       },
       tie: { works: [{ is: 'borrow', lender: `${SHELVES}.store`, label: 'Ask for something from the drill store' }] },
@@ -130,7 +131,7 @@ export const MORE: More[] = [
       ], study: { hours: 8, gives: { art: 'cat_jian_willowLeafSwordForms' }, says: 'You let it hang from the elbow. The third form you do not understand. You put a slip of paper in there, with your age on it.' } },
       { id: `${SHELVES}.unsent`, place: SHELVES, title: 'Letters That Were Not Sent', by: 'the middle shelf', kind: 'letters', chained: true, pages: [
         '“Dear Father, I have been here for a month and I am the best in my row.” Crossed out: “the best”. Above it: “in my row”. That is where it stops.',
-        '“Dear Mother, please do not send any more hats. I have eleven. I have given them to the others, and now the whole of row four looks as if you had made it. Yesterday Instructor Tie asked who was in command of us. Send one more. There is a new boy.”',
+        '“Dear Mother, please do not send any more hats. I have nine. I have given them to the others, and now the whole of row four looks as if you had made it. Yesterday Instructor Tie asked who was in command of us. Send one more. There is a new boy.”',
         '“To whom it may concern. I am leaving in the night. It is nobody’s fault. I have left my blanket for bed twelve, and the broom is behind the water butt.” Below, on the same sheet: “It rained. I shall go tomorrow.” There are nine of these sheets. On the last it says only: “Bed twelve has asked me how one holds the broom.”',
       ], study: { hours: 2, gives: { karma: 1 }, says: 'You put them back in their order. Somebody has laid a clean handkerchief in at the back, for the next one.' } },
       { id: `${SHELVES}.children`, place: SHELVES, title: 'The Book of the Children’s House', by: 'whoever was on duty', kind: 'records', chained: true, pages: [
@@ -140,17 +141,29 @@ export const MORE: More[] = [
       ], study: { hours: 3, topic: `${SPUR}.children`, says: 'You count the ticks. There are thirty-two. You think of somebody going back down the row with a lantern to look once more.' } },
       { id: `${SHELVES}.edges`, place: SHELVES, title: 'On Standing on Edges', by: 'Lin Tian, for himself', kind: 'sword', pages: [
         'It holds you up. That is not the difficulty. The difficulty is that you do not believe it, and stand on it as one stands on ice, with all your weight in your ears. Stand on it as on a doorstep when you are talking to somebody.',
-        'It goes where you look. So do not look at the pine. Everybody looks at the pine. I have hit that pine eleven times. Look at the gap beside it. There is far more gap than pine, if one thinks about it, and up there one does not think about it.',
+        'It goes where you look. So do not look at the pine. Everybody looks at the pine. I have hit that pine seventeen times. Look at the gap beside it. There is far more gap than pine, if one thinks about it, and up there one does not think about it.',
         'Getting off. Nobody has written about this. You step off while it is still moving, forwards, with the left foot, as from a cart. If you wait until it has stopped you have waited too long, and are standing on a sword in front of people.',
       ], study: { hours: 6, topic: `${SWORD}.edges`, says: 'You stand on the threshold for a while, as if you were talking to somebody. Book Sister Tan asks whether you are coming in or going out.' } },
       { id: `${SHELVES}.heads`, place: SHELVES, title: 'What the Heads of the Sect Were Asked', by: 'their secretaries', kind: 'history', pages: [
         'The first was asked what a sword was for. He said that he had made one, and should now have to find out. The second was asked how the first had been. “Loud,” she said.',
-        'The fourth was asked for a decision, on eleven separate occasions. The answers are bound in a volume of their own. It is empty, and very well bound. In his time, nevertheless, there was no war, and the roofs were mended.',
+        'The fourth was asked for a decision, on thirty separate occasions. The answers are bound in a volume of their own. It is empty, and very well bound. In his time, nevertheless, there was no war, and the roofs were mended.',
         'Lu Changfeng was asked on the day of his choosing why he does not draw. He said, “When I do you will wish that you had not asked.” The secretary has added that he said it kindly, that he was holding a saucer at the time, and that he was looking into the scabbard.',
       ], study: { hours: 5, topic: `${SUPREME}.heads`, says: 'You have the order of them now, and what each was afraid of. It would be of use to somebody who had to dust them.' } },
     ],
     topics: [],
     tasks: [{
+      id: `${SHELVES}.lastRound`, title: 'The last round', land: L, sub: 'A duty of the Inner Court', again: true, pay: { itemId: 'spirit_rice' }, when: { sect: 'azureCloud', sectRank: 2, hours: [21, 24], done: [`${SHELVES}.blankets`] },
+      asks: ['At ten the lamps are put out in all the dormitories, and somebody from the Inner Court goes round to see that they are. It is a duty. Most of them stamp, so as not to have to find anybody. “Take the felt shoes,” whispers Old Junior. “They are by the door. If you hear something, you have heard it. You need not have seen it.”'],
+      parts: [{ is: 'marks', inOrder: true, holding: 'shadedLamp', marks: [
+        at('roundOne', 'Dormitory one. Twenty people are breathing much too evenly. You count to thirty in the doorway. Somebody giggles into a pillow.', 4),
+        at('roundTwo', 'In dormitory two there is a light under a blanket. It is somebody with “Letters That Were Not Sent”. You put one more finger’s breadth of oil beside the bed.'),
+        at('roundThree', 'Dormitory three has a window open and an empty bed. The rope is quite new. You leave the window as it is, and bolt nothing.'),
+        at('roundFour', 'In four somebody is crying, quietly, as one does it who is good at it. You sit down on the end of the bed. You say nothing at all. After a while there is only breathing.', 8),
+        at('roundYard', 'And over the yard. Two thousand pairs of hollows are full of moonlight.'),
+      ], spoilt: { stamped: 'A board creaked. In all four dormitories there is at once a tremendous silence. There is no point any more. You go out, and wait until they have begun to live again.' } }],
+      end: 'In the book by the door you write, as everybody does, “All quiet.” The page is full of it, back to the first year. You wonder for the first time what they had all heard.',
+      later: { asks: ['The felt shoes are by the door. Old Junior has warmed them.'], ends: ['“All quiet,” you write. The empty bed in three has somebody in it again, with grass on his feet.', 'In two they have put out a cushion at the end of the bed, in case you should want to read as well.', 'You find that somebody has written under your last “All quiet”: “Thank you.” It has been rubbed out, but not very hard.'] },
+    }, {
       id: `${SHELVES}.returned`, title: 'Books that are late', land: L,
       asks: ['“Three are out that should be in,” says Book Sister Tan. “I know where they are. I can hear where they are. But if I go myself they all stand up and apologise, and it takes the whole afternoon.”'],
       parts: [{ is: 'marks', holding: 'book', says: 'Bring back the three books.', marks: [
@@ -262,10 +275,10 @@ export const MORE: More[] = [
         ] },
       ],
       rivals: [
-        { name: 'A boy with a list of questions', strength: 26, says: 'He has eleven, and has numbered them. He loses his place at the third.' },
+        { name: 'A boy with a list of questions', strength: 26, says: 'He has forty, and has numbered them. He loses his place at the third.' },
         { name: 'Senior Brother Wei', strength: 48, says: 'He speaks very well. Afterwards nobody can say about what.' },
         { name: 'The girl of twelve', strength: 66, says: 'She has only the one question. She asks it of everybody.' },
-        { name: 'Shu Mian', strength: 82, says: 'She stays sitting for longer than anybody, and says eleven words.' },
+        { name: 'Shu Mian', strength: 82, says: 'She stays sitting for longer than anybody, and says six words.' },
       ],
       gives: { skill: 'enchanting' },
       won: 'When you look up the light has gone round to the other wall. “That was the quarter of an hour,” says Lecturer Guo. It was two hours. They go out without talking. You hear them begin on the stair, all at once.',
@@ -333,7 +346,7 @@ export const MORE: More[] = [
     id: CRAFTS,
     people: {
       cuihua: {
-        works: [{ is: 'order', maker: `${CRAFTS}.mending`, label: 'Have something made up out of yours' }], offers: [`${CRAFTS}.why`],
+        works: [{ is: 'order', maker: `${CRAFTS}.mending`, label: 'Have something made up out of yours' }], offers: [`${CRAFTS}.why`, `${CRAFTS}.stamp`],
         lines: [{ says: 'You ask what a thing has been through. The others ask what it costs. I have told the forge that you may use the small anvil, and that it is not to be admired.', when: [did(`${CRAFTS}.why`)] }],
       },
       qiao: {
@@ -342,6 +355,11 @@ export const MORE: More[] = [
       },
     },
     things: {
+      heap: { text: [
+        { says: ['Among the halves on the heap there are some with a small cup on them, under the guard. All of them have gone at the same place, as clean as a biscuit. The cat has begun to sleep at that end.'], when: [{ chose: `${CRAFTS}.stamp`, as: 'cup' }] },
+        { says: ['Among the halves on the heap there are some with a small “9” on them, under the guard. The people from row nine have found out. They fight one another for them, and are proud of every one that breaks.'], when: [{ chose: `${CRAFTS}.stamp`, as: 'nine' }] },
+        { says: ['Among the halves on the heap there are thirty that have nothing under the guard, where a mark should be. “Those are yours,” says Ren Cuihua. Everybody on the peak can tell them by it.'], when: [{ chose: `${CRAFTS}.stamp`, as: 'none' }] },
+      ] },
       span: { text: [{ says: ['Halfway out, under the bench, an iron cramp goes across a crack like a hand across a mouth. It is not a beautiful piece of work. It is yours. Whoever sits down there has it between their heels.'], when: [did(`${CRAFTS}.fifthStone`)] }], works: [{ is: 'bench', craft: 'formations', label: 'Look after the lines under the stones', when: [did(`${CRAFTS}.fifthStone`)] }] },
     },
     newThings: [{ id: 'anvil', by: 'heap', name: 'The small anvil', use: 'Work at it', works: [{ is: 'bench', craft: 'forging', label: 'Work at the forge' }, { is: 'bench', craft: 'enchanting', label: 'Cut glyphs' }], text: [
@@ -349,6 +367,24 @@ export const MORE: More[] = [
     ] }],
     changed: [{ id: 'spanCramp', when: [did(`${CRAFTS}.fifthStone`)], model: 'bridgeCramp', by: 'span' }],
     tasks: [
+      {
+        id: `${CRAFTS}.stamp`, title: 'Thirty with your name on', land: L, sub: 'A duty of the Core', gives: { skill: 'forging' }, when: { sect: 'azureCloud', sectRank: 3, hours: [7, 19], done: [`${CRAFTS}.break`] },
+        asks: ['“Core,” says Ren Cuihua, and hands you an apron. “Up to now other people have answered for your sword. From now on it is the other way about.” Whoever goes into the Core files one batch, thirty of them, and puts a mark on it. If one of those breaks where it should not, it is brought to you, and so is the arm. “Most of them stop talking,” she says, “at about the fourth.”'],
+        parts: [
+          { is: 'marks', says: 'File the notch in the first three. After that your hand will know.', inOrder: true, holding: 'notchFile', marks: [
+            at('fileOne', 'The first. You measure it twice, and file, and measure it again. It is a notch. It is astonishing how much it looks like a mistake.', 4),
+            at('fileTwo', 'The second is a hair deeper. You hold it up. Ren Cuihua takes it out of your hand, breaks it over her knee, and lays the halves on the heap. “Again,” she says.', 4),
+            at('fileThree', 'The third. You do not think of the sword. You think of a wrist, about as thick as that, that belongs to somebody in row nine.', 4),
+          ] },
+          { is: 'choose', says: 'There are thirty. She lays the punches in front of you. Which mark?', options: [
+            { id: 'cup', label: 'A cup', says: '“Because one can break it?” she asks. “Because one drinks out of it afterwards,” you say. She gives a snort. She has set it straighter than the others.' },
+            { id: 'nine', label: 'A nine, for the row', says: '“Tie will pretend not to have seen it,” says Ren Cuihua. In the evening Instructor Tie is standing at the rack, and pretends it for quite some time.' },
+            { id: 'none', label: 'None at all', says: '“Then nobody can bring them back to you.” “Then I shall have to come and look for them,” you say. She turns the punch over in her fingers, and puts it back in its place, and does not say anything.' },
+          ] },
+          { is: 'marks', nextDay: true, says: 'They went out this morning. Go and look at Trial Peak.', marks: [at('firstBreak', 'A clean, high crack. A girl of fourteen looks at the half in her hand, and moves her fingers, one after another. All of them are there. She goes to fetch another.')] },
+        ],
+        end: '“One,” says Ren Cuihua, and makes a stroke on the forge wall. “Twenty-nine to go.”',
+      },
       {
         id: `${CRAFTS}.why`, title: 'What it died of', land: L, again: true, when: { hours: [7, 19] }, pay: { itemId: 'iron_ore' },
         asks: ['A sword comes in on a cushion, in two halves, with its owner behind it. “It simply broke,” they say. “They always simply break,” says Ren Cuihua. She sends them out for tea. “So. Before I mend it. What was it?”'],
@@ -397,8 +433,11 @@ export const MORE: More[] = [
     id: TRIAL,
     people: {
       kuang: {
-        offers: [`${TRIAL}.before`], works: [{ is: 'contest', contest: `${TRIAL}.assessment`, label: 'Put your name down for the assessment' }],
+        offers: [`${TRIAL}.before`, `${TRIAL}.table`], works: [{ is: 'contest', contest: `${TRIAL}.assessment`, label: 'Put your name down for the assessment' }],
         lines: [
+          { says: 'Hou was here. He walked up to the north gate and stood on his left foot, all by himself, for as long as it takes to eat an egg. He says that an elder wrote that he could. I raked round him.', when: [{ chose: `${TRIAL}.table`, as: 'can' }] },
+          { says: 'Hou has it in his belt, folded small. “He will hurt somebody, out of kindness.” He takes it out before every bout. He has begun to hit people properly. They come out with whole noses, and thank him.', when: [{ chose: `${TRIAL}.table`, as: 'plain' }] },
+          { says: 'Hou came and asked me what the elder had meant by it. I said, what does it say? He said, “Who are you apologising to?” He went and sat by the coppersmith’s. He was back on the next day, and he was a good deal quieter.', when: [{ chose: `${TRIAL}.table`, as: 'ask' }] },
           { says: 'You have been assessed. I raked it as slowly as I could. There is a place by the north gate where you turned round. I went round it.', when: [{ won: `${TRIAL}.assessment` }] },
         ],
         asks: [{ id: 'when', ask: 'Ask about the assessment', says: 'One day in ten. Three wardens, one ring, and nobody wins against anybody. They write down how you fight, and read it to you. Most people would rather be hit.' }],
@@ -419,6 +458,23 @@ export const MORE: More[] = [
           { id: 'p1' }, { id: 'p2' }, { id: 'p3', says: 'The third is the short one. It has been cut off by a warden who wanted to teach people something.' }, { id: 'p4' }, { id: 'p5', says: 'The sacks have changed over. He does that without a word.' }, { id: 'p6' }, { id: 'p7', says: 'The last. You stand there. Below, the crank goes “clack”.' }, { id: 'back1' }, { id: 'back2', says: 'Backwards it is another walk altogether.' }, { id: 'back3' },
         ], spoilt: { sack: 'It was not a hard sack. It came from the side on which you had just been admiring yourself.', ground: 'You are down. The sand has your shape in it. Warden Kuang goes round it with the rake, looks, and says, “Left foot.”' } }],
         course: { by: 'marks', tiers: [{ name: 'Slow', marks: 4 }, { name: 'Middling', marks: 7 }, { name: 'The other', marks: 10, gives: { skill: 'puppetry' } }] },
+      },
+      {
+        id: `${TRIAL}.table`, title: 'The brush in the middle', land: L, sub: 'A duty of the elders', when: { sect: 'azureCloud', sectRank: 4, hours: [8, 17], done: [`${TRIAL}.before`] },
+        asks: ['There are three chairs at the table, and the one in the middle is empty. “She has gone to see her sister,” says Warden Kuang. “An elder has to sit there. It is a rule. You hold the brush. You do not say who has won.” He pulls out the chair. It has been sat in for so long that it has a left and a right.'],
+        parts: [
+          { is: 'marks', says: 'Four people one after another, and Iron Hou is the last. Watch him from all three chairs.', marks: [
+            at('chairLeft', 'From the left you see his fist. It is a coppersmith’s, and it is very good, and he pulls it back by a hand’s breadth every time before it lands. So it lands crooked. That is what breaks the noses.'),
+            at('chairRight', 'From the right you see his face. “Sorry,” it says, before anything has happened at all.'),
+            at('chairMiddle', 'From the middle you see the other one, who is waiting for the “sorry”, and goes in under it. So Hou is hit as well. He looks relieved.'),
+          ] },
+          { is: 'choose', says: 'The warden on the left has written “sound”. The one on the right has written “apologises”. Both of them look at you.', options: [
+            { id: 'can', label: '“He can stand still. Begin with that.”', says: 'They read it out to him. He looks down at his feet. It seems that nobody has ever told him about something that he can do.' },
+            { id: 'plain', label: '“He will hurt somebody, out of kindness.”', says: 'It gets quiet. Hou has gone as red as copper. Then he bows, a little too low, and asks whether he may keep the paper.' },
+            { id: 'ask', label: '“Who are you apologising to?”', says: '“That is not an assessment,” says the warden on the left. “No,” says the one on the right, and blots it.' },
+          ] },
+        ],
+        end: 'You wash the brush. On the underside of the table, where one’s knees are, somebody has cut in small letters: “They remember it for thirty years. So do you.”',
       },
       {
         id: `${TRIAL}.before`, title: 'Read it beforehand', land: L, when: { hours: [6, 18], done: [`${TRIAL}.sand`] }, gives: { topic: `${TRIAL}.sand` },
@@ -459,7 +515,7 @@ export const MORE: More[] = [
       rivals: [
         { name: 'Yin Ling', strength: 30, says: 'She has tied her belt once.' },
         { name: 'Iron Hou', strength: 52, says: 'They have written that he apologises in the middle. He has apologised for it.' },
-        { name: 'Senior Sister Bai Ruo', strength: 71, says: 'She has been read out eleven times, and it has been the same every time. She finds that restful.' },
+        { name: 'Senior Sister Bai Ruo', strength: 71, says: 'She has been read out eight times, and it has been the same every time. She finds that restful.' },
         { name: 'A warden, to keep her hand in', strength: 88, says: 'She has written her own beforehand, and wants to see whether they agree.' },
       ],
       gives: { body: true },
@@ -546,7 +602,7 @@ export const MORE: More[] = [
     },
     newThings: [
       { id: 'fifthHouse', by: 'post', name: 'The fifth house', use: 'Look at the toys', hidden: { until: [did(`${SPUR}.fifth`)] }, text: [
-        { says: ['The shelves are as high as your knee. A horse with three legs, a boat, eleven tops, and a dragon made out of a sleeve. Everything stands where it was put, in the evening, by somebody who said, “Tidy up first.”'] },
+        { says: ['The shelves are as high as your knee. A horse with three legs, a boat, five tops, and a dragon made out of a sleeve. Everything stands where it was put, in the evening, by somebody who said, “Tidy up first.”'] },
         { says: ['You know now that it was a game, and that whoever was quiet won. So that is why nobody cried for the horse. They all thought that they would be back in the morning.'], when: [knows(`${SPUR}.children`)] },
       ] },
     ],
@@ -682,7 +738,7 @@ export const MORE: More[] = [
     },
     newPeople: [
       { id: 'crowd', by: 'arch', name: 'People with their heads back', who: 'All of them have nearly got it.', look: 'townswoman', hours: [17, 23], seen: [riddles], lines: [
-        { says: '“Do not tell me,” says a woman. “Do not tell me. Is it soup?” Her husband says that it has not been soup for eleven years. “One day it will be,” she says.' },
+        { says: '“Do not tell me,” says a woman. “Do not tell me. Is it soup?” Her husband says that it has not been soup for eight years. “One day it will be,” she says.' },
         { says: 'They make room for you under the lantern. “You had the difficult one,” says somebody with a child on his shoulders. “The one about the tenth. We have lived here all our lives, and had to go and look.”', when: [did(`${CITY}.riddleHard`)] },
       ] },
       { id: 'kites', by: 'notices', name: 'A family of seven with one lantern', who: 'They take turns at holding it. There is a list.', look: 'childBoy', hours: [17, 22], seen: [riddles], lines: [
@@ -791,13 +847,30 @@ export const MORE: More[] = [
       smokehouse: { works: [{ is: 'order', maker: `${RIVER}.rail`, label: 'Hang something on your rail', when: [did(`${RIVER}.smoke`)] }] },
     },
     newPeople: [{
-      id: 'gao', by: 'boat', name: 'Ferrywoman Gao', who: 'Hers does go out. She does not rub it in.', look: 'washerwoman', hours: [5, 20], works: [{ is: 'ride', line: `${RIVER}.punt`, label: 'Ask where she is going' }, { is: 'rooms', inn: `${RIVER}.loft`, label: 'Ask about the loft over the nets' }],
+      id: 'gao', by: 'boat', name: 'Ferrywoman Gao', who: 'Hers does go out. She does not rub it in.', look: 'washerwoman', hours: [5, 20], offers: [`${RIVER}.chicken`], works: [{ is: 'ride', line: `${RIVER}.punt`, label: 'Ask where she is going' }, { is: 'rooms', inn: `${RIVER}.loft`, label: 'Ask about the loft over the nets' }],
       lines: [
         { says: 'Get in, sit down, and hold the chicken. It is not my chicken. It goes across twice a day, and I have never found out whose it is.' },
         { says: 'She looks over to Old Xu’s boat, as she does every time. “He has had the oars out,” says Ferrywoman Gao. “I did not say anything. I only made a bit of room beside me on the slip.”', when: [did(`${RIVER}.boat`)] },
+        { says: 'It got in this morning with a ribbon round its foot, and got out at the other side, and I said, good morning, both of you. I take half a fare from each of them now. They think that it is for the hen.', when: [{ chose: `${RIVER}.chicken`, as: 'tell' }] },
+        { says: 'You know whose it is. I can see it. You have had it in the corner of your mouth all week. Do not tell me. I have half my life of wondering in that hen, and I should not know what to put in the place.', when: [{ chose: `${RIVER}.chicken`, as: 'keep' }] },
       ],
     }],
     tasks: [{
+      id: `${RIVER}.chicken`, title: 'Twice a day, there and back', land: L, sub: 'Ferrywoman Gao', gives: { karma: 1 }, when: { realm: 2, hours: [6, 15], done: [`${RIVER}.stool`] },
+      asks: ['“It gets in at seven, and gets out over there,” says Ferrywoman Gao. “At four it is standing on the other bank. I cannot leave the boat. You have good legs, and you are getting to the point where one can walk behind a hen without its noticing. That takes a certain realm. I should only like to know.”'],
+      parts: [
+        { is: 'marks', says: 'Go after it. It must not think that it is being followed.', inOrder: true, marks: [
+          at('henBank', 'It steps out before the boat has touched. It does not look round. It walks up the bank as somebody walks who has an office.'),
+          at('henBlind', 'There is a hut, and an old man on the step, who is blind. “Seven,” he says, “good girl,” and puts out his hand, and the hen gets into it. “My wife had her from a chick. She has not laid since. She only comes to sit.”', 5),
+          at('henLoft', 'And at four, on this side, up the outside stair of the net house. An old woman has the door open already. “She was my sister’s,” she says. “She is out all day. I suppose that she has her own affairs.”', 5),
+        ], spoilt: { noticed: 'It has stopped. It looks at you with one eye, and then with the other. It turns round, and goes back to the boat, and sits down there as if it had only wanted some air.' } },
+        { is: 'choose', says: 'They live two hundred paces apart, and each believes that the hen goes for walks.', options: [
+          { id: 'tell', label: 'Tell the two of them', says: 'It turns out that the wife and the sister were one person. There had been a quarrel about a table. The old woman does not say anything for a time. Then she asks whether he still takes too much salt. On the next day two get into the boat at seven.' },
+          { id: 'keep', label: 'Say nothing to anybody', says: 'You go down to the slip. “Well?” says Ferrywoman Gao. “She has an office,” you say. She thinks about it all evening, and is very content with it.' },
+        ] },
+      ],
+      end: 'The hen is sitting in the bow, with the wind in her feathers. She is the only one in Riverside who has never been asked about it.',
+    }, {
       id: `${RIVER}.stool`, title: 'Which fish for whom', land: L, again: true, when: { hours: [4, 12] }, pay: { itemId: 'stream_minnow' },
       asks: ['“Sit there,” says Fishwife Lian, and has got you by the shoulders. It is the stool. “I have got to go and shout at the ice man. They all say ‘something nice’. You look at them, and give them the right one. If they come back I shall hear about it, and then you will.”'],
       parts: [{ is: 'guess', says: 'Which one do you wrap for this one?', tries: 2, wrong: 'They open the paper a little and look in. “Hm,” they say. It is a very polite “hm”. You take it back.', among: [
@@ -829,8 +902,8 @@ export const MORE: More[] = [
     id: TRADE,
     people: {
       qiao: {
-        offers: [`${TRADE}.register`], works: [{ is: 'judge', eye: `${TRADE}.worth`, label: 'Sit down at the table for appraisals' }, { is: 'supply', house: `${TRADE}.loads`, label: 'Ask what loads are still short' }],
-        lines: [{ says: 'They have asked me who you are. The salt people, and the paper people. I said that you were four sacks of rice on the ninth, when you had said the ninth. They nodded. There is nothing better that one can be.', when: [{ supplied: `${TRADE}.loads`, of: 2 }] }],
+        offers: [`${TRADE}.register`, `${TRADE}.attic`, `${TRADE}.heft`], works: [{ is: 'records', courses: [`${TRADE}.heft`], label: 'Ask how good your arm is' }, { is: 'supply', house: `${TRADE}.loads`, label: 'Ask what loads are still short' }],
+        lines: [{ says: 'He has been back. He had asked his grandmother. There never was a war. There was a play about one, and the old man was the third soldier, and got a clap. The boy has sold the sword to nobody. He wants to be in a play.', when: [{ chose: `${TRADE}.attic`, as: 'plain' }] }, { says: 'He came by on a mule, with that sword on his back, and saluted. I ask myself every day whether it was right. And then I think: it weighs two pounds and a half, whatever he believes. I am only responsible for the two pounds and a half.', when: [{ chose: `${TRADE}.attic`, as: 'kind' }] }, { says: 'They have asked me who you are. The salt people, and the paper people. I said that you were four sacks of rice on the ninth, when you had said the ninth. They nodded. There is nothing better that one can be.', when: [{ supplied: `${TRADE}.loads`, of: 2 }] }],
         asks: [{ id: 'agree', ask: 'Ask how one makes a bargain here', says: 'You say what you have, and I say what it weighs. Then you both look at the scale, and not at each other. Then you say a day. The day is the bargain. The rest is only goods.' }],
       },
     },
@@ -845,14 +918,46 @@ export const MORE: More[] = [
         { says: '“We only stop where somebody brings what they have promised,” says the one. “She wrote you down,” says the other. “I did NOT,” says the one. She did.', when: [{ supplied: `${TRADE}.loads`, of: 2 }] },
       ] },
       { id: 'inspector', by: 'scales', name: 'Inspector Tong', who: 'She has her own weights with her, in a case with velvet, and carries it as one carries a baby.', look: 'swordFemale', hours: [8, 17], seen: [weighDay], offers: [`${TRADE}.dispute`], works: [{ is: 'contest', contest: `${TRADE}.guessing`, label: 'Guess weights against the others' }], lines: [
-        { says: 'Everybody is very friendly to me today. I have been given eleven cups of tea. I have weighed them.' },
+        { says: 'Everybody is very friendly to me today. I have been given fourteen cups of tea. I have weighed them.' },
         { says: 'You were right about the sack. I have put it in my report, under “remarks”. It is the first time that there has been a remark.', when: [did(`${TRADE}.dispute`)] },
       ] },
     ],
-    newThings: [{ id: 'dayTable', by: 'scales', name: 'The table of short weights', use: 'See what is on it', hidden: { until: [weighDay] }, works: [{ is: 'order', maker: `${TRADE}.short`, label: 'Swap for something from the table' }], text: [
+    newThings: [{ id: 'thirdSoldier', by: 'yard', name: 'A sword on two nails', use: 'Read the slip', hidden: { until: [{ chose: `${TRADE}.attic`, as: 'hang' }] }, text: [
+      { says: ['It is all over rust, as evenly as flour on a cake, and in the grooves of the grip there is none. The slip says, in Weigher Qiao’s hand: “Painted. Two and a half pounds. Left by a boy until he has asked his grandmother.”'] },
+      { says: ['Under the slip there is a second one, in a child’s writing. “I have asked. He was in a play. He was the third soldier. You can keep it up, but write that he was good.” Below that, in ink, it says that he was good.'], when: [{ chose: `${TRADE}.attic`, as: 'hang' }, { did: `${TRADE}.heft` }] },
+    ] }, { id: 'dayTable', by: 'scales', name: 'The table of short weights', use: 'See what is on it', hidden: { until: [weighDay] }, works: [{ is: 'order', maker: `${TRADE}.short`, label: 'Swap for something from the table' }], text: [
       { says: ['Whatever has been found too light today lies here, with a slip that says by how much. It may not be sold. It may only be swapped, for something that weighs what it says. By evening the table is always empty, and nobody can say why it is so popular.'] },
     ] }],
     tasks: [
+      {
+        id: `${TRADE}.heft`, title: 'What the arm knows', land: L, sub: 'Weigher Qiao', again: true, when: { hours: [6, 19], done: [`${TRADE}.weights`] },
+        asks: ['“On the great day nobody may touch it,” says Weigher Qiao. “So one ought to have touched everything beforehand.” Seven things stand along the wall of the yard. You are to lift each of them to the height of the belt, hold it there quite still until the arm has spoken, and only then go on to the next.'],
+        parts: [{ is: 'marks', inOrder: true, marks: [
+          at('heftSalt', 'Salt. It is exactly as heavy as it looks. That is what it is there for.'), at('heftTea', 'Tea. You nearly throw it over your shoulder.'), at('heftNails', 'A box of nails, as large as a loaf. Your arm says one thing, and your eye goes on saying the other.'), at('heftWater', 'A bucket. It wants to go on when you have stopped.'),
+          at('heftGoose', 'A goose, alive. She is four pounds, and an opinion.'), at('heftLead', 'A small grey lump. Everybody bends down to it with one hand, says Qiao, and then fetches the other.'), at('heftBrass', 'The brass five, from the top of the set. You hold it out, and it lies there as if it had been on a table. “Put it down,” says Qiao softly. “It is five. So are you.”'),
+        ], spoilt: { shook: 'It wobbled. “Now you are weighing yourself,” says Weigher Qiao. “Put it down, shake it out, and begin with the salt.”' } }],
+        end: 'You carry it all back to where it belongs. Now every door handle weighs something, and every cup. It wears off by evening.',
+        later: { asks: ['The seven stand along the wall again. The goose is another one. The last has been sold, by weight.'], ends: ['“Good,” says Qiao. “Now forget it, until you need it.”', 'The stable girl has been doing it after you, with a bale in each hand. She was better at the goose.'] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Knows salt from tea', marks: 2 }, { name: 'Is not taken in by nails', marks: 4 }, { name: 'A straight arm', marks: 6, gives: { skill: 'mining' } }, { name: 'A set of weights', marks: 7 }] },
+      },
+      {
+        id: `${TRADE}.attic`, title: 'What was in the attic', land: L, sub: 'Weigher Qiao', when: { hours: [6, 19], done: [`${TRADE}.weights`] },
+        asks: ['One day in the week people come with what was in the attic. They would like to know what it is worth, and they would like it to be a great deal. “I say what it weighs,” says Weigher Qiao. “Today there are four, and my throat is bad. Look at what they have. Then somebody has got to tell the last one something, and I should prefer it to be somebody who is going to leave town.”'],
+        parts: [
+          { is: 'marks', says: 'Take them as they stand in line.', inOrder: true, marks: [
+            at('atticBowl', 'A plain bowl, worn in a ring by a spoon, on one side only. Forty years of soup, by somebody left-handed. “That was she,” says the man. He had wanted to know only whether one could see it.'),
+            at('atticHorse', 'A wooden horse without a tail. He puts it down, and does not take his hand off it. “Worth nothing,” you say, “and not to be sold.” He breathes out, and runs off with it.'),
+            at('atticLetter', 'A letter in a frame, from a general. It asks whether the hens are laying, and is signed “Papa”. She turns it to the wall. She will hang it up at home, she says, the other way about.'),
+            at('atticSword', 'A boy of twelve, with his grandfather’s sword from the war. There is rust all over it, evenly, and none at all in the grooves. Rust begins in the grooves. Somebody painted that on, and was in a hurry.'),
+          ] },
+          { is: 'choose', says: '“He was at the front,” says the boy. “Is it a good one?” Weigher Qiao has found something to do at the scales.', options: [
+            { id: 'plain', label: '“It is painted. Ask your grandmother.”', says: 'He looks at the grip for a long time. “He had very clean hands,” he says at last, “for somebody at the front.” He is not crying. He is thinking, which is worse to watch.' },
+            { id: 'kind', label: '“It is your grandfather’s.”', says: '“I know that,” says the boy, and beams, and has heard something else. Weigher Qiao drops a weight. He never drops weights.' },
+            { id: 'hang', label: '“Leave it here until you have asked.”', says: '“Asked whom?” “Whoever knew him.” The boy thinks it over. He bargains for a receipt, and gets it. Weigher Qiao knocks two nails into the wall of the yard himself.' },
+          ] },
+        ],
+        end: '“They always ask what it is worth,” says Weigher Qiao, “and never what it is.” He has quite got his voice back.',
+      },
       {
         id: `${TRADE}.register`, title: 'A ring in the wall', land: L, when: { hours: [6, 19], done: [`${TRADE}.weights`] },
         keep: 'a brass tag with a nine on it', use: { is: 'opens', at: `${TRADE}.yard`, says: 'You hang it beside the ninth ring. It turns round once, and lies flat. A mule that is standing at the eighth looks at it, and then at you, and moves over by half a step.' },
@@ -882,24 +987,6 @@ export const MORE: More[] = [
         later: { asks: ['There are two more at the scale, with another sack. “It was full,” says the one. Inspector Tong looks at you over their heads.'], ends: ['They shake hands. It takes a while before they let go.', '“Next time I shall look underneath,” says the one. “Next time I shall,” says the other.', '“I had thought so,” says Inspector Tong, “but I am not allowed to.”'] },
       },
     ],
-    eyes: [{
-      id: `${TRADE}.worth`, place: TRADE, name: 'The table for appraisals',
-      says: 'People bring what was in the attic. They would like to know what it is worth, and they would like it to be a great deal. “You need not say a figure,” says Weigher Qiao. “Say what it is. The figure comes by itself, and mostly it is a small one.”',
-      answers: [{ id: 'old', label: 'Old, and what it says it is' }, { id: 'made', label: 'New, and made to look old' }, { id: 'parts', label: 'Two things made into one' }, { id: 'dear', label: 'Worth nothing, and not to be sold' }],
-      lots: [
-        { id: 'sword', right: 'made', says: 'A sword “from the war”. There is rust all over it, evenly, like flour on a cake. In the grooves of the grip there is none at all.', why: 'Rust begins in the grooves. This was painted on by somebody who was in a hurry.' },
-        { id: 'bowl', right: 'old', says: 'A plain bowl with a chip. It is worn on the inside, in a ring, by a spoon. It is worn on one side only.', why: 'Forty years of soup, by somebody left-handed. Nobody goes to that much trouble to deceive.' },
-        { id: 'clock', right: 'parts', says: 'A fine water clock with a dragon. The dragon has sea shells for scales. The case has the mark of a joiner in the mountains.', why: 'They were married late in life. Each of them was worth more alone.' },
-        { id: 'horse', right: 'dear', says: 'A wooden horse without a tail. He puts it down. He does not take his hand off it.', why: 'He had only wanted somebody to tell him so.' },
-        { id: 'scroll', right: 'made', says: 'A scroll, “three hundred years old”, brown and brittle. It smells very faintly of tea.', why: 'It has been bathed in it. Three hundred years smell of mice.' },
-        { id: 'ring', right: 'old', says: 'A ring, very thin at the back, thick at the front. Inside there was once some writing. One can feel it, but no longer read it.', why: 'Skin does that, if one leaves it time. One cannot buy that.' },
-        { id: 'vase', right: 'parts', says: 'A vase. The neck is a slightly colder blue than the belly. When you run a nail down it there is a step, as thin as paper.', why: 'Two broken vases, and somebody clever, with glue.' },
-        { id: 'letter', right: 'dear', says: 'A letter in a frame. “It is from a general,” she says. You read it. It is from a general. It is about whether the hens are laying, and he signs it “Papa”.', why: 'The general is worth a little. “Papa” is not for sale.' },
-        { id: 'chest', right: 'made', says: 'A chest with worm holes. You put a straw into one, and it goes straight in. You put a straw into another. That one goes straight in as well.', why: 'A worm has never yet gone straight. That was a drill.' },
-        { id: 'weight', right: 'old', says: 'A stone five, with a hole bored in the bottom, and lead in the hole. The lead is grey and dull. “It is a false one,” they say.', why: 'It is a real one, from Red Dust, that somebody has made honest. The lead is as old as the quarrel.' },
-      ],
-      ranks: ['May say something', 'Is asked beforehand', 'They put it back in the attic'],
-    }],
     supplies: [{
       id: `${TRADE}.loads`, place: TRADE, name: 'The loads of the caravan yard',
       says: 'A board hangs in the yard, with a cart drawn on it for every one that leaves this week. Where something is missing there is a white patch. “They pay with thanks,” says Weigher Qiao, “and with the next question. After a year you will find that you live on the next question.”',
@@ -918,7 +1005,7 @@ export const MORE: More[] = [
       { what: 'spirit_ink', n: 2, uses: [['spirit_inkstick', 1], ['talisman_paper', 1]], hours: 1 }, { what: 'twisted_rope', n: 2, uses: [['lake_reed', 3]], hours: 1 }, { what: 'array_flag', n: 1, uses: [['iron_parts', 1]], hours: 1 },
     ], done: 'It is wrapped, and on the slip there is what it really weighs. Somebody has drawn a face beside it. It looks relieved.' }],
     contests: [{
-      id: `${TRADE}.guessing`, place: TRADE, name: 'Guessing against the great scales', on: { event: 'weighDay' }, by: { eye: `${TRADE}.worth` },
+      id: `${TRADE}.guessing`, place: TRADE, name: 'Guessing against the great scales', on: { event: 'weighDay' }, by: { course: `${TRADE}.heft` },
       says: 'Something is brought in, and nobody may touch it. Everybody writes a weight on a slip. Then it goes on the scales, and it gets so quiet in the yard that one can hear the beam. It is not for money. There was money in it once, and then somebody fed his ox stones.',
       turns: [
         { says: 'A sheep. It has not been shorn. It looks at you as if it had been asked before.', options: [

@@ -647,7 +647,7 @@ export const MORE: More[] = [
         works: [{ is: 'contest', contest: `${DUNE}.letters`, label: 'Ask about the letter race', when: [did(`${DUNE}.bell`)] }],
         lines: [{ when: [tier(`${DUNE}.run`, 3)], says: 'I was as quick as that once. I had forgotten what it looks like. It looks as though somebody were late.' }],
         asks: [
-          { id: 'steep', when: [knows(`${READER}.dunes`)], ask: 'Tell him how a dune is read', says: '“The steep side is tomorrow,” says Old Kuai after you. He looks up at it. “I have been carrying the bench after it for eleven years,” he says. “Behind it! Every morning!” He gets up. He takes the one end of the bench, and you take the other, and you put it down on the far side, and sit, and wait for it to come. He gives you a cup on the house.' },
+          { id: 'steep', when: [knows(`${READER}.dunes`)], ask: 'Tell him how a dune is read', says: '“The steep side is tomorrow,” says Old Kuai after you. He looks up at it. “I have been carrying the bench after it for twenty-two years,” he says. “Behind it! Every morning!” He gets up. He takes the one end of the bench, and you take the other, and you put it down on the far side, and sit, and wait for it to come. He gives you a cup on the house.' },
           { id: 'spectacles', when: [{ lent: `${NINE}.smoked` }], ask: 'Let him try the smoked glasses', says: 'He puts them on, and looks at the dune, and says nothing. He looks at the road. He looks at you. “It is evening,” says Old Kuai, “and nobody is thirsty.” He gives them back at once. “Take them away,” he says. “They would ruin me.”' },
         ],
       },
@@ -858,7 +858,7 @@ export const MORE: More[] = [
       },
       {
         id: 'den', by: 'court', name: 'A gap as wide as a hat', use: 'Go in on your elbows', hidden: { until: [bond(`${FOXES}.small`, 3)], hint: 'The small one keeps looking at a gap in the rock, and then at you, and then at the ceiling. It is not sure of you yet.' }, offers: [`${FOXES}.bell`],
-        text: [{ says: ['It is their treasury. There are eleven left gloves, a thimble, a very good spoon, the moon off the top of somebody’s sign, and a heap of arrow heads, sorted by whom they missed.', 'Right at the back, on a cushion of its own, there is a camel bell. Nobody has ever tried it on.'] }],
+        text: [{ says: ['It is their treasury. There are seven left gloves, a thimble, a very good spoon, the moon off the top of somebody’s sign, and a heap of arrow heads, sorted by whom they missed.', 'Right at the back, on a cushion of its own, there is a camel bell. Nobody has ever tried it on.'] }],
       },
     ],
     changed: [{ id: 'bowOverDoor', when: [did(`${FOXES}.hunter`)], model: 'emptyHookPost', by: 'court' }],
@@ -1002,7 +1002,7 @@ export const MORE: More[] = [
       },
       scholar: {
         offers: [`${CAMP}.tablet`],
-        asks: [{ id: 'signs', when: [knows(`${YONGSHA}.underStreets`)], ask: 'Tell him what the feet and hands mean', says: '“Down?” says Yan Shouyi. “It means DOWN?” He has eleven of those stones. He has written forty pages about them. He had taken it for a cult of the foot. He sits down in the sand and laughs until he has to take his glasses off. “It is so much better,” he says. “They were only trying to help people get home.”' }],
+        asks: [{ id: 'signs', when: [knows(`${YONGSHA}.underStreets`)], ask: 'Tell him what the feet and hands mean', says: '“Down?” says Yan Shouyi. “It means DOWN?” He has thirty of those stones. He has written forty pages about them. He had taken it for a cult of the foot. He sits down in the sand and laughs until he has to take his glasses off. “It is so much better,” he says. “They were only trying to help people get home.”' }],
       },
       niu: {
         works: [{ is: 'order', maker: `${CAMP}.tiny`, label: 'Order one of his, as his', when: [did(`${CAMP}.real`)] }],
@@ -1198,7 +1198,7 @@ export const MORE: More[] = [
     inns: [{
       id: `${NINE}.roof`, place: NINE, name: 'Down by day, up by night',
       rooms: [
-        { id: 'row', name: 'A mat in the row on the roof', price: 1, says: 'There are eleven of you, under one sky. Somebody snores, and somebody tells him, and somebody tells her to be quiet. Then the stars come out, and nobody says anything.' },
+        { id: 'row', name: 'A mat in the row on the roof', price: 1, says: 'There are a good many of you, under one sky. Somebody snores, and somebody tells him, and somebody tells her to be quiet. Then the stars come out, and nobody says anything.' },
         { id: 'corner', name: 'The corner with the wind tower', price: 3, quiet: true, says: 'There is a wet cloth hanging in the shaft. What comes down is as cool as a hand. It was the grandfather who built it. He had it from a book, and had never seen one that worked.' },
       ],
       book: [
@@ -1230,7 +1230,7 @@ export const MORE: More[] = [
       id: 'waiting', by: 'gatePalms', name: 'A woman with two bundles', who: 'One is hers. The other is tied the way a man ties it.', look: 'townswoman', hours: [6, 22],
       lines: [
         { says: 'He went to see to the girths, and I was to go on ahead with the bags. That was the day before yesterday. He is never late. He is very often early, and stands about.' },
-        { when: [did(`${PALM}.missing`)], says: 'We are staying on for a bit. He goes in and out between the palms, to get used to it. This morning he did it eleven times. The camels have begun to greet him.' },
+        { when: [did(`${PALM}.missing`)], says: 'We are staying on for a bit. He goes in and out between the palms, to get used to it. This morning he did it eight times. The camels have begun to greet him.' },
       ],
     }],
     newThings: [{
