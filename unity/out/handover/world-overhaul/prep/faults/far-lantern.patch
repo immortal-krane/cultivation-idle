@@ -107,21 +107,14 @@ index 0000000..63d3431
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-index 32a33e7..ec51ad5 100644
+index 776e035..596111b 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
-@@ -38,11 +38,29 @@ namespace AscendantDao.Game
-             k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
-             if (only == null || only == "pool") yield return Pool();
-             if (only == null || only == "road") yield return Road();
-+            if (only == null || only == "far") yield return Far();
-             if (only == null || only == "gulls") yield return SmallGulls();
-             if (only == null || only == "boats") yield return Boats();
-             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
-         }
- 
-+        // ---------------------------------------------------------------- somebody with a lantern, far off (FarLantern.cs)
-+
+@@ -26,6 +26,22 @@ namespace AscendantDao.Game
+         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "wonder-" + what + ".png")); yield return new WaitForSecondsRealtime(0.6f); }
+         IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1f); }
+         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
++        /// <summary>Somebody with a lantern on a height, far off (FarLantern.cs): none by day, there at dusk in more than one land, gone when one comes near.</summary>
 +        IEnumerator Far()
 +        {
 +            var far = FarLantern.Here; if (far == null) { Say(false, "somebody far off: there is nobody to look for them"); yield break; } k.clock.hour = 12f; far.Soon(); yield return new WaitForSeconds(4f); Say(!far.Stands, "far off, by day, nobody stands with a lantern");
@@ -137,6 +130,14 @@ index 32a33e7..ec51ad5 100644
 +            Say(seen >= 2, "somebody with a lantern on a height at dusk, in " + seen + " of 3 lands:" + where + others); k.clock.hour = 10f;
 +        }
 +
-         // ---------------------------------------------------------------- the Pool Without a Reflection
- 
-         IEnumerator Pool()
+         /// <summary>A kept place of a land, once that land and the ground there are in.</summary>
+         IEnumerator Go(string land, string id, Action<Sites.Site> found)
+         {
+@@ -38,6 +54,7 @@ namespace AscendantDao.Game
+         {
+             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Route.Flag("-shots"); string only = Route.Arg("-only");
+             k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
++            if (only == null || only == "far") yield return Far();
+             if (only == null || only == "pool") yield return Pool();
+             if (only == null || only == "road") yield return Road();
+             if (only == null || only == "gulls") yield return SmallGulls();
