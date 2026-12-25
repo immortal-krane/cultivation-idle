@@ -1,6 +1,13 @@
 {
  "why": "The islet of the Lung is 15 m wide, so the rock with the hole in it is laid along it by hand.",
- "lung": {"items": {"caveSpring#1": [2, -4, 270]}},
- "tenThousandWings": {"items": {"seaStackA#2": [-22, -20, 40]}},
- "isleWithNoName": {"put": [11396, -2692], "why": "on the strand on the east side of its isle: the top is 30 m up with cliffs all round, and no steps hold there"}
+ "lung": {
+  "items": {"caveSpring#1": [2, -4, 270]}
+ },
+ "tenThousandWings": {
+  "items": {"seaStackA#2": [-22, -20, 40]}
+ },
+ "isleWithNoName": {
+  "put": [11396, -2692],
+  "why": "on the strand on the east side of its isle: the top is 30 m up with cliffs all round, and no steps hold there"
+ }
 }

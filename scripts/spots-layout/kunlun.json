@@ -1,0 +1,5 @@
+{
+ "ramWithTheMedicineBag": {
+  "stops": {"hut": {"at": [7326, 170], "turn": 0}, "halt": {"at": [9044, 600], "turn": 0}, "pit": {"at": [5750, 618], "turn": 0}, "mound": {"at": [6092, 1010], "turn": 0}}
+ }
+}

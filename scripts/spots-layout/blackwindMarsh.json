@@ -1,18 +1,33 @@
 {
  "why": "The Court of the Head has one dry stretch wide enough for its hall, so the hall is put there by hand; the Outer Quarter comes out whole only along a bent lane.",
- "stakeField": { "at": [0, -20], "items": { "fenceBamboo#1": [14, -26, 240] } },
- "moonPiles": { "shape": "bent" },
- "moonCourt": { "items": { "bloodHall#1": [-2, -13, 180] } },
-  "baskingBanks": {
-    "why": "Old Sunken-Eye keeps watch here at night (order 11): out of the reeds, into the stump, and up on the second-best bank. Blind on the left, so he lies with the mark on that side. In land metres, like all of a run.",
-    "eyes": [
-      { "id": "oldEye", "beast": "blackwaterCrocKing", "long": 8.5, "day": [
-        { "hours": [23, 23.5], "walk": [[-3447.9, -3477.0], [-3444.1, -3473.2], [-3440.7, -3469.6]], "does": "walks", "sees": 18, "wide": 130, "looks": 70 },
-        { "hours": [23.5, 23.8], "at": [-3440.7, -3469.6], "facing": 43, "does": "stands", "sees": 18, "wide": 130, "looks": 70 },
-        { "hours": [23.8, 0.2], "walk": [[-3440.7, -3469.6], [-3440.9, -3472.6], [-3437.8, -3475.8]], "does": "walks", "sees": 18, "wide": 130, "looks": 70 },
-        { "hours": [0.2, 4.6], "at": [-3437.8, -3475.8], "facing": 149, "does": "lies", "sees": 18, "wide": 130, "looks": 70 },
-        { "hours": [4.6, 5], "walk": [[-3437.8, -3475.8], [-3443.0, -3475.6], [-3447.9, -3477.0]], "does": "walks", "sees": 18, "wide": 130, "looks": 70 }
-      ] }
-    ]
-  }
+ "stakeField": {
+  "at": [0, -20],
+  "items": {"fenceBamboo#1": [14, -26, 240]},
+  "gives": [{"at": "stake1 > stake20 .35", "up": 1.2, "kind": "post"}, {"at": "stake1 > stake20 .65", "up": 1.2, "kind": "post"}, {"at": "stake20 > stake40 .5", "up": 1.2, "kind": "post"}, {"at": "stake40 > stake65 .3", "up": 1.2, "kind": "post"}, {"at": "stake65 > stake90 .6", "up": 1.2, "kind": "post"}, {"at": "stake90 > stake120 .5", "up": 1.2, "kind": "post"}, {"at": "stake120 > stake150 .4", "up": 1.2, "kind": "post"}]
+ },
+ "moonPiles": {
+  "shape": "bent"
+ },
+ "moonCourt": {
+  "items": {"bloodHall#1": [-2, -13, 180]}
+ },
+ "baskingBanks": {
+  "why": "Old Sunken-Eye keeps watch here at night (order 11): out of the reeds, into the stump, and up on the second-best bank. Blind on the left, so he lies with the mark on that side. In land metres, like all of a run.",
+  "eyes": [{"id": "oldEye", "beast": "blackwaterCrocKing", "long": 8.5, "day": [{"hours": [23, 23.5], "walk": [[-3447.9, -3477.0], [-3444.1, -3473.2], [-3440.7, -3469.6]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.5, 23.8], "at": [-3440.7, -3469.6], "facing": 43, "does": "stands", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.8, 0.2], "walk": [[-3440.7, -3469.6], [-3440.9, -3472.6], [-3437.8, -3475.8]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [0.2, 4.6], "at": [-3437.8, -3475.8], "facing": 149, "does": "lies", "sees": 18, "wide": 130, "looks": 70}, {"hours": [4.6, 5], "walk": [[-3437.8, -3475.8], [-3443.0, -3475.6], [-3447.9, -3477.0]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}]}]
+ },
+ "eelLanternMarket": {
+  "why": "Its boats and lamps lie at each of the four waters its round names; the widest near the Dry Boot is 400 m to the west of it.",
+  "goes": ["ferryBoat", "fenLantern"],
+  "stops": {"eelgrass": {"at": [-1840, -4088], "turn": 0, "on": "water"}, "stakes": {"at": [-1393, -3036], "turn": 90, "on": "water"}, "landing": {"at": [-1528, -3444], "turn": 0, "on": "water"}, "boot": {"at": [-420, -4408], "turn": 45, "on": "water"}}
+ },
+ "boatWithNoOars": {
+  "rides": [{"id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [[-3536, -4236], [-3538.2, -4244], [-3542.5, -4259.5], [-3545.6, -4270.5], [-3549, -4283]], "seconds": 40, "back": true}]
+ },
+ "stubbornHollow": {
+  "changed": [{"id": "roofNew", "kind": "roof"}]
+ },
+ "bloodMoonOutpost": {
+  "rounds": {"lantern": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"], "fifth": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"]},
+  "marks": {"waterGate": {"at": [6, 24], "reach": 2.2}}
+ }
 }

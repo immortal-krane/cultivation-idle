@@ -149,7 +149,7 @@ export const SAILS: { id: string; ends: [Pier, Pier] }[] = [
   { id: 'mirageIsles', ends: [{ land: 'mirageSands', mark: 'mirageFerry', at: [8163, -2860] }, { land: 'thousandIsles', mark: 'eastPier', at: [9261, -2155] }] },
   { id: 'isleDivers', ends: [{ land: 'thousandIsles', mark: 'pearlQuay', at: [9203, -2135] }, { land: 'thousandIsles', mark: 'diversHouse', at: [8690, -2487] }] },
   { id: 'isleCove', ends: [{ land: 'thousandIsles', mark: 'netmendPier', at: [8764, -2000] }, { land: 'thousandIsles', mark: 'covePier', at: [8520, -2600] }] },
-  { id: 'goldRing', ends: [{ land: 'thousandIsles', mark: 'town:goldsteps', at: [9690, -2140] }, { land: 'thousandIsles', mark: 'ringPier', at: [9804, -3110] }] },
+  { id: 'goldRing', ends: [{ land: 'thousandIsles', mark: 'town:goldsteps', at: [9748, -2094] }, { land: 'thousandIsles', mark: 'ringPier', at: [9804, -3110] }] },
 ];
 export type High = [east: number, north: number, up: number];
 /** The great stairs (the client's plans, `stairs`), each by the marks beside it: one that nobody has stood at is not told of. */

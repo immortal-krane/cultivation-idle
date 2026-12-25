@@ -1,4 +1,18 @@
 {
  "why": "One raft of the oyster beds lay ashore for want of room: it is put out where the water is three metres deep.",
- "oysterRacks": {"items": {"fishPens#5": [18, 42, 70]}}
+ "oysterRacks": {
+  "items": {"fishPens#5": [18, 42, 70]},
+  "waters": [{"at": [8545, -3420], "r": 45, "low": -0.3, "up": 0.6, "high": [0, 12]}]
+ },
+ "tentsOfLongGrass": {
+  "goes": ["campTentPlain", "hitchRail", "beastPen", "seatCushion"],
+  "stops": {"shore": {"at": [7410, -6900], "turn": 0}, "river": {"at": [8196, -6334], "turn": 90}, "rings": {"at": [8048, -6910], "turn": 180}, "black": {"at": [7454, -6598], "turn": 270}}
+ },
+ "walkingGrove": {
+  "goes": ["walkTreeA", "walkTreeB", "walkTreeC", "turnedEarth"],
+  "stops": {"flat": {"at": [7580, -6560], "turn": 0}, "stream": {"at": [8002, -6824], "turn": 60}, "slope": {"at": [7486, -6454], "turn": 150}, "crest": {"at": [7772, -6256], "turn": 240}}
+ },
+ "galleryOfHands": {
+  "changed": [{"id": "handOnWall", "kind": "hand"}, {"id": "grassOnWall", "kind": "grass"}]
+ }
 }

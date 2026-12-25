@@ -1,3 +1,19 @@
 {
- "eldersLarder": {"put": [4238, 2086], "why": "on the ledge north of it, 307 m up: the old one was ringed by cliffs on every side, and no steps hold there"}
+ "eldersLarder": {
+  "put": [4238, 2086],
+  "why": "on the ledge north of it, 307 m up: the old one was ringed by cliffs on every side, and no steps hold there"
+ },
+ "lotusSteps": {
+  "changed": [{"id": "not:gongMoved", "kind": "gong", "at": "gongMoved"}, {"id": "gongAtDoor", "kind": "gong"}]
+ },
+ "sledOfLittleBells": {
+  "why": "Turned at each stop so that the sled still runs downhill.",
+  "goes": ["bellSled", "sledTrack", "sledTrackSpur"],
+  "stops": {"pond": {"at": [3952, 598], "turn": 120}, "inn": {"at": [434, 1810], "turn": 165}, "wood": {"at": [1706, 2322], "turn": 345}, "steps": {"at": [-212, 2062], "turn": 45}}
+ },
+ "nineHundredthStep": {
+  "why": "The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.",
+  "marks": {"step100": {"at": [-14, 300], "reach": 3, "away": "theWay"}, "step200": {"at": [-26, 246], "reach": 3, "away": "theWay"}, "step300": {"at": [-54, 186], "reach": 3, "away": "theWay"}, "step400": {"at": [-54, 142], "reach": 3, "away": "theWay"}, "step500": {"at": [-50, 110], "reach": 3, "away": "theWay"}, "step600": {"at": [-54, 86], "reach": 3, "away": "theWay"}, "step700": {"at": [-52, 56], "reach": 3, "away": "theWay"}, "step800": {"at": [-22, 29], "reach": 2.5, "away": "theWay"}, "step900": {"at": [-14.9, 5.3], "reach": 2.5, "away": "theWay"}},
+  "heavy": {"step100": 0.1, "step200": 0.2, "step300": 0.3, "step400": 0.4, "step500": 0.5, "step600": 0.6, "step700": 0.7, "step800": 0.8, "step900": 0.9}
+ }
 }

@@ -1,0 +1,8 @@
+{
+ "azureSeclusion": {
+  "later": {"terraceSteps": [20, 10, 30]}
+ },
+ "townCloudrest": {
+  "later": {"allowedStall": [-4, -19, 118]}
+ }
+}

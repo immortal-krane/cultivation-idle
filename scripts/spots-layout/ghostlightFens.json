@@ -1,0 +1,10 @@
+{
+ "townLastLight": {
+  "drifts": [{"kind": "boat", "n": 2, "pace": 0.9, "back": true, "hours": [17, 22], "line": [[-757, -5890], [-721, -6031]]}]
+ },
+ "barrowThatFloats": {
+  "why": "It drifts: where it lies at each stop of its RoamDef. At the first, the shallows, it lies where it was laid out.",
+  "changed": [{"id": "stop:cranes", "moves": "floatingBarrow", "at": [-970, -5492], "facing": 90, "on": "water"}, {"id": "stop:roofs", "moves": "floatingBarrow", "at": [-3690, -4728], "facing": 300, "on": "water"}, {"id": "stop:tallow", "moves": "floatingBarrow", "at": [-392, -5360], "facing": 200, "on": "water"}],
+  "later": {"landingPlank": [15, 31, 120]}
+ }
+}

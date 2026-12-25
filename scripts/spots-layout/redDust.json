@@ -1,0 +1,8 @@
+{
+ "dustDevilsParliament": {
+  "drifts": [{"kind": "devil", "n": 5, "pace": 1.6, "line": [[2981.7, -2345.7], [2956.3, -2279.7], [3022.3, -2254.3], [3047.7, -2320.3], [2981.7, -2345.7]]}]
+ },
+ "townRedDustCity": {
+  "later": {"homePennant": [-26, 1, 297], "caravanCity": [134, -109, 297], "suo": [129.6, -109]}
+ }
+}

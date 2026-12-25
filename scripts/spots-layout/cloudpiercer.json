@@ -1,11 +1,18 @@
 {
  "why": "The Man on the Last Step was given a spot in the cliff under the summit that no stair comes near (written before the Long Stair was built). He sits now where the stair ends.",
- "manOnTheLastStep": { "put": [8546, 3260], "why": "at the head of the Long Stair, one step under the summit" },
-  "leopardsThreeDoors": {
-    "why": "The leopardess keeps watch from one of her three doors by day (order 11) and changes door every three quarters of an hour. Three metres out from the middle of each cave. In land metres, like all of a run.",
-    "eyes": [
-      { "id": "leopardess", "beast": "snowLeopard", "hours": [6, 20], "does": "lies", "sees": 13, "wide": 100, "stays": 0.75, "behind": 4,
-        "doors": [{ "at": [8749.97, 1953.28], "facing": 120.6 }, { "at": [8753.41, 1938.66], "facing": 80.6 }, { "at": [8765.47, 1948.05], "facing": 160.6 }] }
-    ]
-  }
+ "manOnTheLastStep": {
+  "put": [8546, 3260],
+  "why": "at the head of the Long Stair, one step under the summit"
+ },
+ "leopardsThreeDoors": {
+  "why": "The leopardess keeps watch from one of her three doors by day (order 11) and changes door every three quarters of an hour. Three metres out from the middle of each cave. In land metres, like all of a run.",
+  "eyes": [{"id": "leopardess", "beast": "snowLeopard", "hours": [6, 20], "does": "lies", "sees": 13, "wide": 100, "stays": 0.75, "behind": 4, "doors": [{"at": [8749.97, 1953.28], "facing": 120.6}, {"at": [8753.41, 1938.66], "facing": 80.6}, {"at": [8765.47, 1948.05], "facing": 160.6}]}]
+ },
+ "stillrainMonastery": {
+  "sky": [{"after": "stormMats", "kind": "storm", "below": 60, "strength": 1}]
+ },
+ "porterWithTheStove": {
+  "goes": ["goodsStove"],
+  "stops": {"inn": {"at": [6352, 2866], "turn": 0}, "dew": {"at": [8030, 2732], "turn": 0}, "silver": {"at": [7738, 2744], "turn": 0}, "pavilion": {"at": [7720, 3010], "turn": 0}}
+ }
 }

@@ -30,6 +30,7 @@ line below about what happens on screen is what it is written to do.
 | `Core/Posts.cs` | One person to a post, best first, the next best when it is taken, out of reach or missing |
 | `Core/WayNet.cs` | One net of all the ways the world builder laid. A step nobody walked before is tried on the ground first |
 | `Core/Care.cs` | How much is done for whom, and where the clock has those far off |
+| `Game/Crowd.Stall.cs`, `Core/Bargain.cs` | A customer at a stall: looks, asks, is answered, pays, walks off or is called back |
 | `Core/Regard.cs` | Who greets, thanks and looks, and how seldom |
 | `Core/RoomReach.cs` | Whether a body can get to a bed |
 | `Core/SectDay.cs` | What each sect asks of a disciple's day |

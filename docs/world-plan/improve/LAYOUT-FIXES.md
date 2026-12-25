@@ -105,9 +105,7 @@ It turns its head first (from a third of the way to being sure) and makes its wa
 nearest, running steps are heard behind its back within 5 m. `after` and `before` may stand on people's turns and on things too. A `changed` id may be `not:x` (there until x) and joined: `a+not:b`.
 
 - By hand, written now: `blackwindMarsh.json` `baskingBanks.eyes` (sees to his right only) and `cloudpiercer.json` `leopardsThreeDoors.eyes` (three doors, 45 minutes at each).
-- **Not in the shipped layout yet.** `scripts/spots-layout.py` passes over keys it does not know. Beside `if self.days: run['events'] = self.days` (about line 1781) it wants:
-  `for k in ('eyes', 'beasts', 'gather', 'gives', 'drifts', 'sky'):` / `    if self.spec.get(k): run[k] = self.spec[k]`, and its note "nobody keeps watch here" has to count `eyes`. Then the tool has to be run for those two lands.
-- `bloodMoonOutpost` (`round`, `sacks`) still has nobody to see one: two of its people want `does: "watches"`.
+- In the shipped layout now, with `beasts` and `gather`. The guards of `bloodMoonOutpost` that came later see one: the patrol (`lantern`, `fifth`) walks its round (`rounds` in `blackwindMarsh.json`), the man on the landing stands.
 - **Crowds on the 47 event days**: in `Editor/LandInsides.cs`, `Days(run)`, before `run.Remove("events")`, one `gather` for each day: `after` its first `changed` id, `at` its own `at`.
 
 **Order 12. What gives, what drifts, a sky of its own, and boats** (client: `School.Adrift.cs`, `Rides.cs`). Same rules.
@@ -119,13 +117,17 @@ nearest, running steps are heard behind its back within 5 m. `after` and `before
 "rides":  [ { "id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [bank, water, ..., water, bank], "seconds": 40, "back": true } ] // no oars, no rope
 ```
 
-Ready to paste (positions from the shipped layout, not seen):
-- `redDust:dustDevilsParliament`: `"drifts": [ { "kind": "devil", "n": 5, "pace": 1.6, "line": [[2981.7,-2345.7],[2956.3,-2279.7],[3022.3,-2254.3],[3047.7,-2320.3],[2981.7,-2345.7]] } ]`
-- `cloudpiercer:stillrainMonastery`: `"sky": [ { "after": "stormMats", "kind": "storm", "below": 60, "strength": 1 } ]`
-- `blackwindMarsh:stakeField`: `gives` on the way between its marks. The marks themselves (`stake1`, `stake40`, ...) must not give: a task ends there.
-- Lamps and boats want a line on the river: `willowmere:shrineOfTheJoiningWaters` (lamps), `willowmere:ninePaddleLanding`, `ghostlightFens:townLastLight` (boats, `back: true`), the Water Lamps day. `blackwindMarsh:boatWithNoOars` wants its two banks.
+All of these are in the shipped layout now (`scripts/spots-layout/<land>.json`), positions worked out and not seen: the five dust devils, the storm under Stillrain, seven stakes that give between the marks of the Stake Field,
+lamps at the Joining Waters (five on any evening, 26 on the Water Lamps day), boats at Nine-Paddle Landing and Last Light, and the boat with no oars over the narrow water beside it.
 
-**Order 13. The ten lasting changes.** The rows are in `LASTING.md`, "What the client can do now".
+**Stops.** Twelve places move: nine have `stops` and take their loose pieces along (`goes`), so nothing of a camp is left where it was laid out while it is elsewhere. What comes by what was done has the id `stop:river+maskBowl`.
+The Barrow That Floats has its moorings as `moves` rows with the ids `stop:cranes`, `stop:roofs`, `stop:tallow` (Drift.cs already asks for them), and no `stops`, or it would be shifted twice. Caravan Rest has none on purpose: the caravan comes by the other towns' own rows.
+Two have no change of place at all (`halfwayKettle`, `lashedMarket`). For the C#:
+- The event days of a moving place are laid out at its first stop only.
+- `windmaneFlats` cannot move as a whole, only its herd: `School.Beasts.cs`, `Holds` wants `Shows(p.name, after) == 1` instead of `p.there.Contains(after)`, so that `after: "stop:reeds"` works. There is no creature for a horse either, so no row was written.
+- The market's stop at the Dry Boot is 400 m west of the inn: no water nearer is wide enough for its boats.
+
+**Order 13. The ten lasting changes.** The rows are in `LASTING.md`, "What the client can do now", and in the shipped layout.
 
 **Order 14. Water to swim in, tides, flags and heavy ways** (client: `School.Waters.cs`, `Errand.Slips.cs`, sums in `Core/Bargain.cs`). Same rules; `waters` belongs in the list of keys in order 11.
 
@@ -140,11 +142,11 @@ Ready to paste (positions from the shipped layout, not seen):
 
 The outer quarter of a tide's circle slopes away, so `r` wants to be a third more than what is to be covered. Keep `up` under 1.1 where one must still wade. A course by time needs no `flag`: all its marks are.
 
-Ready to paste (positions from the shipped layout, depth and hours not seen):
-- `leviathanCoast:standingWater`: `"waters": [ { "at": [10775, 2110], "r": 40, "swim": true } ]`, for "Swim out with a brush". All its posts lie on **one spot** in the layout (`post1` to `post12` at 10771, 2119): they want to go out in a row, each deeper than the last.
-- `leviathanCoast:townSaltgrass`: `"waters": [ { "at": [10403, 1525], "r": 60, "low": -0.3, "up": 0.5, "high": [6, 18] } ]`. Its stakes task may be asked for from 6 to 17: above 0.75 m a mark might count as gone under.
-- `southernWilds:oysterRacks`: `"waters": [ { "at": [8545, -3420], "r": 45, "low": -0.3, "up": 0.6, "high": [0, 12] } ]`. Its stake says twice a day and gives no hours; these leave the racks dry at six in the morning and in the evening.
-- `frostpeak:nineHundredthStep`: `"heavy"` 0.1 at `step100`, 0.1 more at each, 0.9 at `step900`. No `flag`: the words want it done in one.
+In the shipped layout now, hours and depths not seen:
+- `standingWater` is moved 146 m along the shore (its old spot is 14 m up, over 3 m of water): the twelve posts go out in one row from 0.3 to 1.7 m deep, and one may swim beyond the ninth.
+- `townSaltgrass` and `oysterRacks` have their tides as given above. No water lies within 66 m of Saltgrass: its tide comes over dry ground, so look whether it runs into houses.
+- `nineHundredthStep`: the nine marks go up the way to it, and the load grows by a tenth at each.
+- `flag`: every third mark of a course by marks that is walked and has more than seven marks, set by the tool.
 
 ## 3. How the ways are found, and what counts as found
 
@@ -155,6 +157,9 @@ Trees and rocks are not known to it. Water that boards can stand in is crossed o
 
 Which way a place is reached is taken from `access` in `places.json`; where the place itself says something else, `REACH` in `scripts/spots_pieces.py` has it with the reason.
 
+By hand, a place's `run` takes `waters`, `eyes`, `beasts`, `gather`, `gives`, `drifts`, `sky`, `rides`, `arrive`, `kept`, `changed` (over the row of that id), `turns` (somebody's whole day), `moves` (somebody stands elsewhere once a change is true), `stops` with `goes`,
+`rounds` (a patrol from mark to mark) and `heavy`; `later` gives a second-layer person or piece its spot in metres from the place. A point is `[east, north]` on the land, or `"mark"`, `"mark 2 -3"`, `"mark > mark 0.5"`. The tool holds them against the words, kinds and creatures in the client's own source and says WRONG.
+
 By hand, in `scripts/spots-layout/<land>.json`: `put: [e, n]` with `why` moves a place; `wide` lets the walk look further round it; `marks`, `things`, `people` and `items` as before.
 In `scripts/spots_pieces.py`: `DIG` (the hollows), `SET` (what stands up on something), `ON_WALL` (second-layer pieces that hang), and in `AT` the new form `on <piece> ~<right>,<back>,<up>`.
 
@@ -162,15 +167,15 @@ In `scripts/spots_pieces.py`: `DIG` (the hollows), `SET` (what stands up on some
 
 `src/steam/spots/more/*.ts` is read with the rest. A new person or thing stands beside whom or what `by` names; the marks of its tasks are found as all others are;
 a `changed` with a `model` stands there with room round it, or hangs on the wall, or lies up on the deck; one without a model is smoke, light, door, water or something small by its name.
-What was laid out before does not move. The wishes in the records' `layout` rows ("three hives of the third row") are **not** read: each wants a line in `AT`.
+What was laid out before does not move. The wishes in the records' `layout` rows were read by hand: nearly all name a spot the tool finds by its id; those of the last round that a player would notice have a line in `AT`. Rows about rooms under the ground and kits are not the layout's.
 
 ## 5. Where it stands
 
-- Before: 392 places, 308 clean, 84 flagged. After: 316 clean, 76 flagged, none impossible. No flag about a way in is left. What is left is steep ground cut into a hill, islets heaped up, one boat on open water, and reach.
+- First 308 of 392 places clean, then 316, now 327; 65 flagged, none impossible. No flag about a way in is left. Each flag is one plain line for Unity: 38 places on steep ground that must be cut, 19 islets to be heaped up, 10 that want a wider reach.
 - `reachBy`: 323 by path, 39 by knowledge, 16 by boat, 8 by flight, 6 by realm.
-- Reach in `places.json` is too small for four: `courtOfSmallFoxes` 21 to 23, `oysterRacks` 82 to 83, `isleWithNoName` 13 to 16, `gooseDroverAtNight` 12 to 14. The layout has it as `needsReach`.
+- Reach in `places.json` is too small for these (the layout has it as `needsReach`): `moonIsland` 60 to 140, `ashCraneRookery` 16 to 17, `pillTerrace` 60 to 81, `strawArmy` 27 to 34, `standingWater` 12 to 52, `secondOasis` 21 to 23, `houseOfUnpouredGlass` 44 to 55, `starGarden` 60 to 169, `barrowOfTheWoodsBride` 21 to 25, `beastHead` 47 to 69. The large ones spread because the ground near them is taken or too steep; look at them before giving them that much.
 - Moved, as no steps held where they were: `manOnTheLastStep` (47 m), `eldersLarder` (278 m, to a ledge at 307 m), `isleWithNoName` (41 m, from the top of its rock to the strand). `places.json` has the old spots still.
-- The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and six pieces found no room beside what they belong to. Each is named in `unity` of its place.
-- Three places of the second layer have a task that is lost by being seen, and nobody there to see in the shipped layout: `baskingBanks` (oldEye), `bloodMoonOutpost` (round, sacks), `leopardsThreeDoors` (across). The first and the last have their watcher by hand now, see order 11.
+- The second layer has a spot for every new person, thing and mark. 25 of its models are not in the kit yet, and every piece has room. Each is named in `unity` of its place.
+- Three tasks are lost by being seen or heard, and nobody is there to see: `townFrostmarch` (coat), `craneFlats` (near: the cranes), `woodThatLiesDown` (under: the bamboo children). They can be done but not spoilt until somebody gets `eyes`.
 - Opening hours: every task was held against the hours of whoever offers it, and none was wrong. The hours of the shops the client deals out itself were not looked at.
 - The dry runs of the Azure Foothills, the Blackwind Marsh and the Leviathan Coast are newer than those the first count was made on.

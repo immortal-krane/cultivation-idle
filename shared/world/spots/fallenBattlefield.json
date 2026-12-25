@@ -964,7 +964,7 @@
    "near": "rollCall 731 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: first (A flat stone), shed (The tool shed), bowl (The covered bowl)",
+    "things with nothing at their spot to be seen: first (A flat stone), shed (The tool shed), bowl (The covered bowl), edge (The edge of the newest one)",
     "marks with no thing to be at, set by the script: begin, boats, both, drums, row1, row2, spade, spears, spoons"
    ],
    "wrong": [],
@@ -1192,8 +1192,8 @@
       "name": "the open grave",
       "of": "gravediggerGeneralsRows",
       "model": "openGrave",
-      "size": [3.6, 3.1, 0.8],
-      "near": [1316.5, -2767.56],
+      "size": [4.2, 3.2, 0.8],
+      "near": [1316.05, -2766.82],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1307,10 +1307,9 @@
       "reach": 2.2
      },
      "edge": {
-      "reach": 2.4,
-      "at": [1317.36, -2768.77],
-      "on": "openGrave",
-      "facing": 329
+      "at": [1328.24, -2764.84],
+      "reach": 2.2,
+      "facing": 20
      },
      "rowDrums": {
       "at": [1332.65, -2763.42],
@@ -1329,7 +1328,7 @@
       "reach": 2.2
      },
      "rowBoth": {
-      "at": [1318.36, -2768.77],
+      "at": [1328.24, -2763.84],
       "reach": 2.2
      }
     },
@@ -2343,68 +2342,32 @@
   },
   "pangDrillYard": {
    "name": "The Pang Drill Yard",
-   "status": "flagged",
-   "shape": "court",
+   "status": "clean",
+   "shape": "row",
    "at": [3290, -3650],
    "reach": 44,
    "needsReach": 44,
    "slope": 0.0,
    "falls": 3.0,
-   "wayIn": 26,
+   "wayIn": 146,
    "near": "letterCart 357 m",
-   "flags": [
-    "steep: the ground falls 6 m under a house, so it is cut deep into the hill",
-    "steep: the ground falls 5 m under the terrace, so it is cut deep into the hill"
-   ],
+   "flags": [],
    "unity": [
-    "second layer: guestStrip wants the piece wtNoticeBoard, which the kit has not got",
     "things with nothing at their spot to be seen: armoury (The armoury), mark (The left end of the line)",
     "marks with no thing to be at, set by the script: back, back1, back2, boy, close, close1, close2, forward, forward1, forward2, kneel, kneel1, kneel2, push1, stand, stand1, stand2, turn, turn1, turn2"
    ],
    "wrong": [],
    "entries": {
-    "mounds": [
+    "sites": [
      {
-      "at": [3287.14, -3630.28],
-      "radius": 6.3,
-      "level": 46.1,
-      "ease": 14.9,
-      "why": "a level floor at The Pang Drill Yard"
-     },
-     {
-      "at": [3272.28, -3686.14],
-      "radius": 6.3,
-      "level": 44.7,
-      "ease": 3.0,
-      "why": "a level floor at The Pang Drill Yard"
-     },
-     {
-      "at": [3297.49, -3687.11],
-      "radius": 6.3,
-      "level": 44.9,
-      "ease": 3.0,
-      "why": "a level floor at The Pang Drill Yard"
-     },
-     {
-      "at": [3281.91, -3649.76],
-      "radius": 7.5,
-      "level": 45.6,
-      "ease": 5.3,
-      "why": "a level floor at The Pang Drill Yard"
-     },
-     {
-      "at": [3285.21, -3680.63],
-      "radius": 10.2,
-      "level": 44.6,
-      "ease": 3.0,
-      "why": "a level floor at The Pang Drill Yard"
-     },
-     {
-      "at": [3259.8, -3649.05],
-      "radius": 14.3,
-      "level": 45.4,
-      "ease": 12.3,
-      "why": "a level floor at The Pang Drill Yard"
+      "id": "pangDrillYard",
+      "name": "The Pang Drill Yard",
+      "kind": "spot",
+      "at": [3295.5, -3659.53],
+      "radius": 40.6,
+      "height": 45.0,
+      "ease": 16.6,
+      "why": "level enough for its houses"
      }
     ],
     "places": [
@@ -2413,13 +2376,20 @@
       "name": "The Pang Drill Yard",
       "model": "hmFieldHall",
       "size": [16.0, 8.0, 6.5],
-      "near": [3285.21, -3680.63],
+      "near": [3291.63, -3684.13],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 26.0,
-      "room": "main"
+      "facing": 129.1,
+      "room": "main",
+      "about": [
+       {
+        "what": "scoreWall",
+        "at": [-2.01, 8.78],
+        "turn": 0.0
+       }
+      ]
      },
      {
       "id": "pangDrillYard1",
@@ -2427,40 +2397,40 @@
       "of": "pangDrillYard",
       "model": "hmFieldLongHouse",
       "size": [12.0, 6.5, 6.0],
-      "near": [3277.42, -3661.81],
+      "near": [3306.25, -3676.39],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 116.0,
+      "facing": 152.1,
       "room": "house2"
      },
      {
       "id": "pangDrillYard2",
-      "name": "the long house",
+      "name": "a house",
       "of": "pangDrillYard",
-      "model": "hmFieldLongHouse",
-      "size": [12.0, 6.5, 6.0],
-      "near": [3304.83, -3675.18],
+      "model": "hmFieldHouseA",
+      "size": [8.4, 5.6, 5.5],
+      "near": [3317.25, -3668.28],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 296.0,
+      "facing": 153.2,
       "room": "house3"
      },
      {
       "id": "pangDrillYard3",
-      "name": "the deep house",
+      "name": "a house",
       "of": "pangDrillYard",
-      "model": "hmFieldDeepHouse",
-      "size": [8.4, 9.0, 6.5],
-      "near": [3281.91, -3649.76],
+      "model": "hmFieldHouseA",
+      "size": [8.4, 5.6, 5.5],
+      "near": [3263.61, -3670.1],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 116.0,
+      "facing": 120.6,
       "room": "house4"
      },
      {
@@ -2469,12 +2439,12 @@
       "of": "pangDrillYard",
       "model": "hmFieldHouseA",
       "size": [8.4, 5.6, 5.5],
-      "near": [3310.04, -3663.48],
+      "near": [3278.2, -3666.52],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 296.0,
+      "facing": 124.3,
       "room": "house5"
      },
      {
@@ -2483,12 +2453,12 @@
       "of": "pangDrillYard",
       "model": "hmFieldHouseA",
       "size": [8.4, 5.6, 5.5],
-      "near": [3287.14, -3630.28],
+      "near": [3292.69, -3662.75],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 116.0,
+      "facing": 135.6,
       "room": "house6"
      },
      {
@@ -2497,61 +2467,54 @@
       "of": "pangDrillYard",
       "model": "hmFieldHouseA",
       "size": [8.4, 5.6, 5.5],
-      "near": [3314.86, -3653.59],
+      "near": [3301.72, -3654.35],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 296.0,
+      "facing": 149.2,
       "room": "house7"
      },
      {
       "id": "pangDrillYard7",
-      "name": "a house",
+      "name": "the deep house",
       "of": "pangDrillYard",
-      "model": "hmFieldHouseA",
-      "size": [8.4, 5.6, 5.5],
-      "near": [3272.28, -3686.14],
+      "model": "hmFieldDeepHouse",
+      "size": [8.4, 9.0, 6.5],
+      "near": [3311.1, -3644.99],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 26.0,
+      "facing": 159.9,
       "room": "house8"
      },
      {
       "id": "pangDrillYard8",
-      "name": "a house",
-      "of": "pangDrillYard",
-      "model": "hmFieldHouseA",
-      "size": [8.4, 5.6, 5.5],
-      "near": [3297.49, -3687.11],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 26.0,
-      "room": "house9",
-      "about": [
-       {
-        "what": "scoreWall",
-        "at": [6.18, 6.3],
-        "turn": 0.0
-       }
-      ]
-     },
-     {
-      "id": "pangDrillYard9",
       "name": "the terrace",
       "of": "pangDrillYard",
       "model": "terraceWide",
       "size": [22.0, 14.0, 1.2],
-      "near": [3259.8, -3649.05],
+      "near": [3273.58, -3653.72],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 26.0
+      "facing": 134.6
+     },
+     {
+      "id": "pangDrillYard9",
+      "name": "the long house",
+      "of": "pangDrillYard",
+      "model": "hmFieldLongHouse",
+      "size": [12.0, 6.5, 6.0],
+      "near": [3297.18, -3631.15],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 157.7,
+      "room": "house9"
      },
      {
       "id": "pangDrillYard10",
@@ -2559,12 +2522,12 @@
       "of": "pangDrillYard",
       "model": "compoundGate",
       "size": [4.4, 4.0, 5.4],
-      "near": [3302.85, -3632.09],
+      "near": [3311.83, -3684.03],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 26.0
+      "facing": 146
      }
     ]
    },
@@ -2572,15 +2535,15 @@
     "spot": "fallenBattlefield:pangDrillYard",
     "land": "fallenBattlefield",
     "rooms": {
-     "main": [3285.21, -3680.63],
-     "house2": [3277.42, -3661.81],
-     "house3": [3304.83, -3675.18],
-     "house4": [3281.91, -3649.76],
-     "house5": [3310.04, -3663.48],
-     "house6": [3287.14, -3630.28],
-     "house7": [3314.86, -3653.59],
-     "house8": [3272.28, -3686.14],
-     "house9": [3297.49, -3687.11]
+     "main": [3291.63, -3684.13],
+     "house2": [3306.25, -3676.39],
+     "house3": [3317.25, -3668.28],
+     "house4": [3263.61, -3670.1],
+     "house5": [3278.2, -3666.52],
+     "house6": [3292.69, -3662.75],
+     "house7": [3301.72, -3654.35],
+     "house8": [3311.1, -3644.99],
+     "house9": [3297.18, -3631.15]
     },
     "people": [
      {
@@ -2590,14 +2553,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [3294.02, -3662.92],
-        "facing": 26,
+        "at": [3299.0, -3665.01],
+        "facing": 146,
         "does": "drills"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [3294.07, -3655.36],
-        "facing": 161,
+        "at": [3305.53, -3668.82],
+        "facing": 281,
         "does": "stands"
        },
        {
@@ -2614,14 +2577,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [3299.85, -3661.89],
-        "facing": 299,
+        "at": [3296.99, -3670.57],
+        "facing": 59,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [3290.26, -3660.83],
-        "facing": 76,
+        "at": [3302.69, -3662.29],
+        "facing": 195,
         "does": "stands"
        },
        {
@@ -2638,14 +2601,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [3298.7, -3654.69],
-        "facing": 214,
+        "at": [3303.79, -3673.17],
+        "facing": 334,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [3296.46, -3665.61],
-        "facing": 351,
+        "at": [3295.8, -3666.13],
+        "facing": 109,
         "does": "stands"
        },
        {
@@ -2663,8 +2626,8 @@
        {
         "hours": [7, 20],
         "walk": [
-         [3287.5, -3675.53],
-         [3282.0, -3664.03]
+         [3296.0, -3687.53],
+         [3308.5, -3680.53]
         ],
         "does": "walks"
        },
@@ -2682,8 +2645,8 @@
       "day": [
        {
         "hours": [8, 18],
-        "at": [3286.22, -3660.86],
-        "facing": 0,
+        "at": [3303.69, -3663.71],
+        "facing": 90,
         "does": "stands"
        },
        {
@@ -2696,255 +2659,254 @@
     ],
     "things": {
      "names": {
-      "at": [3295.15, -3677.8],
+      "at": [3297.99, -3691.89],
       "reach": 2.2,
       "on": "scoreWall#1"
      },
      "armoury": {
-      "at": [3286.22, -3662.36],
+      "at": [3302.19, -3663.71],
       "reach": 2.2
      },
      "mark": {
-      "at": [3300.35, -3651.13],
+      "at": [3303.39, -3671.78],
       "reach": 2.2
      },
      "slate": {
-      "at": [3295.15, -3676.8],
+      "at": [3298.7, -3691.19],
       "reach": 2.2
      }
     },
     "marks": {
      "stand": {
-      "at": [3269.1, -3656.63],
+      "at": [3324.56, -3648.25],
       "reach": 1.8
      },
      "forward": {
-      "at": [3289.35, -3633.68],
+      "at": [3319.8, -3679.06],
       "reach": 1.8
      },
      "kneel": {
-      "at": [3314.7, -3641.42],
+      "at": [3291.8, -3691.4],
       "reach": 1.8
      },
      "turn": {
-      "at": [3317.56, -3665.4],
+      "at": [3266.94, -3670.81],
       "reach": 1.8
      },
      "close": {
-      "at": [3300.19, -3680.76],
+      "at": [3271.2, -3640.0],
       "reach": 1.8
      },
      "back": {
-      "at": [3276.18, -3677.1],
+      "at": [3300.26, -3625.72],
       "reach": 1.8
      },
      "daoshan": {
-      "at": [3298.7, -3654.69],
+      "at": [3303.79, -3673.17],
       "reach": 2.4,
       "who": "daoshan"
      },
      "jinhua": {
-      "at": [3294.02, -3662.92],
+      "at": [3299.0, -3665.01],
       "reach": 2.4,
       "who": "jinhua"
      },
      "jiulao": {
-      "at": [3299.85, -3661.89],
+      "at": [3296.99, -3670.57],
       "reach": 2.4,
       "who": "jiulao"
      },
      "boy": {
-      "at": [3310.95, -3632.01],
+      "at": [3318.22, -3656.14],
       "reach": 1.8
      },
      "stand1": {
-      "at": [3265.65, -3631.04],
+      "at": [3263.83, -3652.55],
       "reach": 1.8
      },
      "forward1": {
-      "at": [3282.89, -3621.67],
+      "at": [3274.45, -3639.1],
       "reach": 1.8
      },
      "kneel1": {
-      "at": [3303.51, -3620.44],
+      "at": [3285.32, -3630.06],
       "reach": 1.8
      },
      "turn1": {
-      "at": [3321.98, -3627.18],
+      "at": [3303.32, -3628.3],
       "reach": 1.8
      },
      "close1": {
-      "at": [3333.36, -3646.92],
+      "at": [3316.93, -3635.97],
       "reach": 1.8
      },
      "back1": {
-      "at": [3330.13, -3666.9],
+      "at": [3326.14, -3650.96],
       "reach": 1.8
      },
      "stand2": {
-      "at": [3319.87, -3681.64],
+      "at": [3326.11, -3665.44],
       "reach": 1.8
      },
      "forward2": {
-      "at": [3303.39, -3691.55],
+      "at": [3317.88, -3681.57],
       "reach": 1.8
      },
      "kneel2": {
-      "at": [3287.49, -3693.61],
+      "at": [3305.68, -3688.99],
       "reach": 1.8
      },
      "turn2": {
-      "at": [3269.73, -3688.66],
+      "at": [3288.34, -3692.3],
       "reach": 1.8
      },
      "close2": {
-      "at": [3257.64, -3672.13],
+      "at": [3275.07, -3683.08],
       "reach": 1.8
      },
      "back2": {
-      "at": [3255.18, -3655.32],
+      "at": [3268.26, -3667.7],
       "reach": 1.8
      },
      "push1": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8
      },
      "push2": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push3": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push4": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push5": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push6": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push7": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      },
      "push8": {
-      "at": [3271.08, -3643.15],
+      "at": [3318.82, -3659.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 124
+      "facing": 244
      }
     },
     "crowd": [
      {
       "look": "drillMale",
       "hours": [5.5, 17.5],
-      "at": [3290.41, -3655.48],
-      "facing": 26,
+      "at": [3307.25, -3665.6],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillMale",
       "hours": [6.0, 18.3],
-      "at": [3302.29, -3659.05],
-      "facing": 26,
+      "at": [3298.22, -3674.1],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillMale",
       "hours": [6.5, 19.1],
-      "at": [3290.61, -3664.68],
-      "facing": 26,
+      "at": [3299.19, -3661.17],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillMale",
       "hours": [7.0, 19.9],
-      "at": [3295.63, -3652.15],
-      "facing": 26,
+      "at": [3307.53, -3671.28],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillMale",
       "hours": [7.5, 17.5],
-      "at": [3300.56, -3665.25],
-      "facing": 26,
+      "at": [3293.72, -3669.51],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillFemale",
       "hours": [5.5, 18.3],
-      "at": [3287.65, -3658.7],
-      "facing": 26,
+      "at": [3305.84, -3661.6],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillFemale",
       "hours": [6.0, 19.1],
-      "at": [3302.04, -3654.69],
-      "facing": 26,
+      "at": [3302.12, -3674.06],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillFemale",
       "hours": [6.5, 19.9],
-      "at": [3293.9, -3667.73],
-      "facing": 26,
+      "at": [3297.06, -3663.75],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "drillFemale",
       "hours": [7.0, 17.5],
-      "at": [3291.02, -3652.21],
-      "facing": 26,
+      "at": [3309.78, -3667.76],
+      "facing": 146,
       "does": "drills"
      },
      {
       "look": "oldMan",
       "hours": [7.5, 18.3],
-      "at": [3303.96, -3661.95],
-      "facing": 286,
+      "at": [3294.87, -3674.1],
+      "facing": 46,
       "does": "stands"
      },
      {
       "look": "oldWoman",
       "hours": [5.5, 19.1],
-      "at": [3287.44, -3663.55],
-      "facing": 64,
+      "at": [3301.75, -3658.99],
+      "facing": 184,
       "does": "stands"
      },
      {
       "look": "childGirl",
       "hours": [6.0, 19.9],
-      "at": [3298.8, -3650.93],
-      "facing": 201,
+      "at": [3305.74, -3671.88],
+      "facing": 311,
       "does": "stands"
      }
     ],
     "changed": [
      {
       "id": "guestStrip",
-      "kind": "small",
-      "up": 1.4,
-      "wants": "wtNoticeBoard",
-      "at": [3295.15, -3677.8]
+      "model": "wtNoticeBoard",
+      "at": [3298.19, -3692.85],
+      "facing": 348
      }
     ]
    },
@@ -2963,7 +2925,7 @@
    "needsReach": 33,
    "slope": 0.12,
    "falls": 5.1,
-   "wayIn": 229,
+   "wayIn": 289,
    "near": "townIronLine 765 m",
    "flags": [],
    "unity": [
@@ -2974,59 +2936,59 @@
    "entries": {
     "mounds": [
      {
-      "at": [398.27, -2814.07],
-      "radius": 3.3,
+      "at": [405.37, -2795.66],
+      "radius": 4.8,
+      "level": 20.5,
+      "ease": 3.0,
+      "why": "a level floor at Pickers' Row"
+     },
+     {
+      "at": [397.53, -2793.69],
+      "radius": 4.8,
+      "level": 20.4,
+      "ease": 3.3,
+      "why": "a level floor at Pickers' Row"
+     },
+     {
+      "at": [415.42, -2810.49],
+      "radius": 4.8,
+      "level": 21.2,
+      "ease": 3.0,
+      "why": "a level floor at Pickers' Row"
+     },
+     {
+      "at": [408.62, -2808.15],
+      "radius": 4.8,
+      "level": 20.3,
+      "ease": 3.0,
+      "why": "a level floor at Pickers' Row"
+     },
+     {
+      "at": [399.67, -2809.19],
+      "radius": 4.8,
       "level": 19.0,
       "ease": 3.0,
       "why": "a level floor at Pickers' Row"
      },
      {
-      "at": [400.19, -2793.54],
-      "radius": 4.8,
-      "level": 20.6,
-      "ease": 4.1,
-      "why": "a level floor at Pickers' Row"
-     },
-     {
-      "at": [406.43, -2802.71],
-      "radius": 4.8,
-      "level": 19.9,
-      "ease": 3.0,
-      "why": "a level floor at Pickers' Row"
-     },
-     {
-      "at": [393.78, -2796.85],
-      "radius": 4.8,
-      "level": 19.5,
-      "ease": 3.7,
-      "why": "a level floor at Pickers' Row"
-     },
-     {
-      "at": [411.35, -2796.58],
-      "radius": 4.8,
-      "level": 21.1,
-      "ease": 3.0,
-      "why": "a level floor at Pickers' Row"
-     },
-     {
-      "at": [411.13, -2807.4],
-      "radius": 4.8,
-      "level": 20.8,
-      "ease": 3.0,
-      "why": "a level floor at Pickers' Row"
-     },
-     {
-      "at": [392.76, -2773.33],
+      "at": [398.95, -2825.82],
       "radius": 5.5,
-      "level": 21.7,
-      "ease": 3.0,
+      "level": 18.4,
+      "ease": 3.9,
       "why": "a level floor at Pickers' Row"
      },
      {
-      "at": [388.6, -2784.21],
-      "radius": 7.6,
-      "level": 20.4,
+      "at": [408.66, -2826.57],
+      "radius": 5.9,
+      "level": 19.4,
       "ease": 5.1,
+      "why": "a level floor at Pickers' Row"
+     },
+     {
+      "at": [419.25, -2780.38],
+      "radius": 5.9,
+      "level": 22.1,
+      "ease": 3.0,
       "why": "a level floor at Pickers' Row"
      }
     ],
@@ -3036,29 +2998,12 @@
       "name": "Pickers' Row",
       "model": "stallB",
       "size": [3.3, 2.3, 2.9],
-      "near": [398.89, -2805.27],
+      "near": [395.5, -2802.02],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 138.8,
-      "about": [
-       {
-        "what": "teaAwning",
-        "at": [8.7, -7.97],
-        "turn": 0.0
-       },
-       {
-        "what": "teaAwning",
-        "at": [7.36, 3.05],
-        "turn": 0.0
-       },
-       {
-        "what": "teaAwning",
-        "at": [1.7, -9.7],
-        "turn": 0.0
-       }
-      ]
+      "facing": 199
      },
      {
       "id": "pickersRow1",
@@ -3066,17 +3011,27 @@
       "of": "pickersRow",
       "model": "stallB",
       "size": [3.3, 2.3, 2.9],
-      "near": [401.59, -2809.11],
+      "near": [400.56, -2804.0],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 138.8,
+      "facing": 199,
       "about": [
        {
         "what": "teaAwning",
-        "at": [8.3, 4.99],
-        "turn": 180.0
+        "at": [1.83, -9.46],
+        "turn": 0
+       },
+       {
+        "what": "teaAwning",
+        "at": [8.97, 1.3],
+        "turn": 180
+       },
+       {
+        "what": "teaAwning",
+        "at": [0.84, 5.19],
+        "turn": 180
        }
       ]
      },
@@ -3086,12 +3041,19 @@
       "of": "pickersRow",
       "model": "stallA",
       "size": [3.0, 2.2, 2.9],
-      "near": [388.08, -2805.51],
+      "near": [389.29, -2792.4],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 138.8
+      "facing": 199,
+      "about": [
+       {
+        "what": "teaAwning",
+        "at": [8.2, -1.47],
+        "turn": 0
+       }
+      ]
      },
      {
       "id": "pickersRow3",
@@ -3099,12 +3061,12 @@
       "of": "pickersRow",
       "model": "stallA",
       "size": [3.0, 2.2, 2.9],
-      "near": [384.47, -2808.67],
+      "near": [384.75, -2790.84],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 138.8
+      "facing": 199
      },
      {
       "id": "pickersRow4",
@@ -3112,12 +3074,12 @@
       "of": "pickersRow",
       "model": "stallB",
       "size": [3.3, 2.3, 2.9],
-      "near": [395.3, -2810.53],
+      "near": [394.1, -2806.95],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 318.8
+      "facing": 19
      },
      {
       "id": "pickersRow5",
@@ -3125,12 +3087,12 @@
       "of": "pickersRow",
       "model": "stallB",
       "size": [3.3, 2.3, 2.9],
-      "near": [398.27, -2814.07],
+      "near": [390.02, -2800.58],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 318.8
+      "facing": 19
      },
      {
       "id": "pickersRow6",
@@ -3138,12 +3100,12 @@
       "of": "pickersRow",
       "model": "stallA",
       "size": [3.0, 2.2, 2.9],
-      "near": [390.48, -2813.11],
+      "near": [385.48, -2798.63],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 318.8
+      "facing": 19
      },
      {
       "id": "pickersRow7",
@@ -3151,30 +3113,30 @@
       "of": "pickersRow",
       "model": "stallA",
       "size": [3.0, 2.2, 2.9],
-      "near": [388.22, -2818.08],
+      "near": [380.79, -2797.46],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 318.8
+      "facing": 19
      },
      {
       "id": "pickersRow8",
-      "name": "the dugout b",
+      "name": "the tarp street",
       "of": "pickersRow",
-      "model": "dugoutB",
-      "size": [6.3, 7.8, 2.7],
-      "near": [412.71, -2777.05],
+      "model": "tarpStreet",
+      "size": [11.0, 6.8, 2.9],
+      "near": [426.56, -2803.43],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8,
+      "facing": 289,
       "about": [
        {
-        "what": "stoneTable",
-        "at": [-2.85, 5.54],
-        "turn": 0.0
+        "what": "teaAwning",
+        "at": [0.5, 8.23],
+        "turn": 270
        }
       ]
      },
@@ -3183,90 +3145,92 @@
       "name": "the dugout b",
       "of": "pickersRow",
       "model": "dugoutB",
-      "size": [6.3, 7.8, 2.7],
-      "near": [424.63, -2795.61],
+      "size": [6.2, 7.4, 2.7],
+      "near": [418.35, -2819.75],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8,
+      "facing": 289,
       "about": [
        {
         "what": "teaAwning",
-        "at": [-8.01, 3.42],
-        "turn": 90.0
-       },
-       {
-        "what": "teaAwning",
-        "at": [-8.01, 10.62],
-        "turn": 90.0
+        "at": [-7.8, 5.78],
+        "turn": 90
        }
       ]
      },
      {
       "id": "pickersRow10",
-      "name": "the dugout c",
+      "name": "the dugout b",
       "of": "pickersRow",
-      "model": "dugoutC",
-      "size": [7.6, 5.4, 2.7],
-      "near": [400.2, -2774.13],
+      "model": "dugoutB",
+      "size": [6.2, 7.4, 2.7],
+      "near": [425.6, -2791.57],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8
+      "facing": 289,
+      "about": [
+       {
+        "what": "stoneTable",
+        "at": [5.98, 2.23],
+        "turn": 0
+       }
+      ]
      },
      {
       "id": "pickersRow11",
       "name": "the dugout c",
       "of": "pickersRow",
       "model": "dugoutC",
-      "size": [7.6, 5.4, 2.7],
-      "near": [425.12, -2806.58],
+      "size": [7.4, 5.4, 2.7],
+      "near": [408.66, -2826.57],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8
+      "facing": 289
      },
      {
       "id": "pickersRow12",
-      "name": "the dugout a",
+      "name": "the dugout c",
       "of": "pickersRow",
-      "model": "dugoutA",
-      "size": [6.5, 5.4, 2.7],
-      "near": [390.93, -2774.93],
+      "model": "dugoutC",
+      "size": [7.4, 5.4, 2.7],
+      "near": [419.25, -2780.38],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8
+      "facing": 289
      },
      {
       "id": "pickersRow13",
       "name": "the dugout a",
       "of": "pickersRow",
       "model": "dugoutA",
-      "size": [6.5, 5.4, 2.7],
-      "near": [421.89, -2816.53],
+      "size": [6.4, 5.4, 2.7],
+      "near": [398.95, -2825.82],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 228.8
+      "facing": 289
      },
      {
       "id": "pickersRow14",
-      "name": "the tarp street",
+      "name": "the dugout a",
       "of": "pickersRow",
-      "model": "tarpStreet",
-      "size": [10.7, 6.7, 2.9],
-      "near": [388.6, -2784.21],
+      "model": "dugoutA",
+      "size": [6.4, 5.4, 2.7],
+      "near": [411.05, -2773.82],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 148.8
+      "facing": 289
      }
     ],
     "roads": [
@@ -3311,14 +3275,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [402.68, -2797.44],
-        "facing": 226,
+        "at": [403.55, -2801.05],
+        "facing": 286,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [400.41, -2803.69],
-        "facing": 354,
+        "at": [396.04, -2799.93],
+        "facing": 91,
         "does": "stands"
        }
       ]
@@ -3330,14 +3294,14 @@
       "day": [
        {
         "hours": [8, 18.1],
-        "at": [400.27, -2806.85],
-        "facing": 139,
+        "at": [394.82, -2804.0],
+        "facing": 199,
         "does": "stands"
        },
        {
         "hours": [18.1, 22],
-        "at": [396.91, -2795.64],
-        "facing": 145,
+        "at": [401.81, -2794.4],
+        "facing": 198,
         "does": "stands"
        }
       ]
@@ -3349,8 +3313,8 @@
       "day": [
        {
         "hours": [9, 18],
-        "at": [389.43, -2807.06],
-        "facing": 139,
+        "at": [388.62, -2794.34],
+        "facing": 199,
         "does": "stands"
        }
       ]
@@ -3362,7 +3326,7 @@
       "day": [
        {
         "hours": [8, 20],
-        "at": [396.73, -2800.98],
+        "at": [396.23, -2796.9],
         "facing": 0,
         "does": "stands"
        }
@@ -3371,31 +3335,31 @@
     ],
     "things": {
      "tents": {
-      "at": [397.8, -2796.91],
+      "at": [401.33, -2796.12],
       "reach": 2.2
      },
      "shelf": {
-      "at": [405.13, -2779.9],
+      "at": [419.6, -2795.83],
       "reach": 2.2,
       "on": "stoneTable#1"
      },
      "pit": {
-      "at": [396.73, -2802.48],
+      "at": [396.23, -2798.4],
       "reach": 2.2
      }
     },
     "marks": {
      "recordHouse": {
-      "at": [395.9, -2794.32],
+      "at": [406.96, -2799.26],
       "reach": 1.8
      },
      "luo": {
-      "at": [396.73, -2800.98],
+      "at": [396.23, -2796.9],
       "reach": 2.4,
       "who": "luo"
      },
      "oldWell": {
-      "at": [397.13, -2806.39],
+      "at": [395.88, -2796.34],
       "reach": 1.8
      }
     },
@@ -3404,18 +3368,8 @@
       "look": "porter",
       "hours": [18.5, 4.0],
       "walk": [
-       [409.0, -2805.5],
-       [405.5, -2807.0],
-       [402.5, -2806.5],
-       [400.0, -2806.5],
-       [398.5, -2808.0],
-       [389.5, -2808.0],
-       [380.0, -2817.5],
-       [389.5, -2808.0],
-       [398.5, -2808.0],
-       [400.0, -2806.5],
-       [402.5, -2806.5],
-       [405.5, -2807.0]
+       [404.0, -2799.5],
+       [374.5, -2791.0]
       ],
       "does": "walks"
      },
@@ -3423,14 +3377,16 @@
       "look": "porter",
       "hours": [19.0, 3.5],
       "walk": [
-       [403.5, -2811.0],
-       [400.5, -2811.5],
-       [398.0, -2810.0],
-       [396.0, -2808.0],
-       [390.0, -2807.5],
-       [396.0, -2808.0],
-       [398.0, -2810.0],
-       [400.5, -2811.5]
+       [399.5, -2806.0],
+       [398.0, -2804.5],
+       [398.0, -2801.5],
+       [397.5, -2801.0],
+       [397.0, -2800.5],
+       [388.5, -2795.0],
+       [397.0, -2800.5],
+       [397.5, -2801.0],
+       [398.0, -2801.5],
+       [398.0, -2804.5]
       ],
       "does": "walks"
      },
@@ -3438,24 +3394,30 @@
       "look": "porter",
       "hours": [19.5, 4.0],
       "walk": [
-       [414.0, -2789.0],
-       [380.0, -2817.5]
+       [416.5, -2807.0],
+       [374.5, -2791.0]
       ],
       "does": "walks"
      },
      {
       "look": "porter",
       "hours": [18.5, 3.5],
-      "at": [404.63, -2800.12],
-      "facing": 271,
-      "does": "stands"
+      "walk": [
+       [395.0, -2804.5],
+       [393.0, -2803.0],
+       [393.0, -2800.5],
+       [391.0, -2798.0],
+       [393.0, -2800.5],
+       [393.0, -2803.0]
+      ],
+      "does": "walks"
      },
      {
       "look": "porter",
       "hours": [19.0, 4.0],
       "walk": [
-       [386.5, -2816.0],
-       [380.0, -2817.5]
+       [381.5, -2795.0],
+       [374.5, -2791.0]
       ],
       "does": "walks"
      },
@@ -3463,14 +3425,16 @@
       "look": "porter",
       "hours": [19.5, 3.5],
       "walk": [
-       [399.0, -2775.5],
-       [411.0, -2791.5],
-       [415.0, -2795.5],
-       [415.5, -2796.0],
-       [423.5, -2808.0],
-       [415.5, -2796.0],
-       [415.0, -2795.5],
-       [411.0, -2791.5]
+       [420.5, -2790.0],
+       [420.0, -2794.0],
+       [416.5, -2797.5],
+       [416.0, -2798.0],
+       [411.5, -2811.5],
+       [404.5, -2825.0],
+       [411.5, -2811.5],
+       [416.0, -2798.0],
+       [416.5, -2797.5],
+       [420.0, -2794.0]
       ],
       "does": "walks"
      },
@@ -3478,29 +3442,29 @@
       "look": "porter",
       "hours": [18.5, 4.0],
       "walk": [
-       [420.5, -2818.0],
-       [400.5, -2818.0],
-       [390.5, -2817.5],
-       [388.5, -2815.5],
-       [380.0, -2817.5],
-       [388.5, -2815.5],
-       [390.5, -2817.5],
-       [400.5, -2818.0]
+       [395.0, -2824.5],
+       [388.5, -2808.0],
+       [380.0, -2799.5],
+       [378.5, -2798.0],
+       [374.5, -2791.0],
+       [378.5, -2798.0],
+       [380.0, -2799.5],
+       [388.5, -2808.0]
       ],
       "does": "walks"
      },
      {
       "look": "merchant",
       "hours": [18.5, 4.0],
-      "at": [386.87, -2816.54],
-      "facing": 319,
+      "at": [381.46, -2795.52],
+      "facing": 19,
       "does": "stands"
      },
      {
       "look": "merchant",
       "hours": [19.0, 3.5],
-      "at": [400.27, -2805.85],
-      "facing": 113,
+      "at": [395.82, -2804.0],
+      "facing": 171,
       "does": "stands"
      }
     ]
@@ -3534,8 +3498,8 @@
       "id": "sappersTown",
       "name": "The Sappers' Town",
       "model": "dugoutC",
-      "size": [7.6, 5.4, 2.7],
-      "near": [974.1, -4514.96],
+      "size": [7.4, 5.4, 2.7],
+      "near": [973.73, -4512.55],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -3544,7 +3508,7 @@
       "about": [
        {
         "what": "listeningJar",
-        "at": [-3.5, 2.37],
+        "at": [-3.4, 4.85],
         "turn": 0.0
        }
       ]
@@ -3554,8 +3518,8 @@
       "name": "the dugout a",
       "of": "sappersTown",
       "model": "dugoutA",
-      "size": [6.5, 5.4, 2.7],
-      "near": [996.67, -4509.58],
+      "size": [6.4, 5.4, 2.7],
+      "near": [995.91, -4507.26],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -3568,7 +3532,7 @@
       "of": "sappersTown",
       "model": "tunnelMouth",
       "size": [5.0, 5.0, 3.3],
-      "near": [983.9, -4506.06],
+      "near": [983.8, -4505.62],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -3698,7 +3662,8 @@
      },
      "drum": {
       "inside": "sappersTown",
-      "by": "timber"
+      "by": "timber",
+      "flag": true
      },
      "mess": {
       "inside": "sappersTown",
@@ -3710,7 +3675,8 @@
      },
      "bunks": {
       "inside": "sappersTown",
-      "by": "duty"
+      "by": "duty",
+      "flag": true
      },
      "tally": {
       "inside": "sappersTown"
@@ -3720,7 +3686,8 @@
       "by": "tally"
      },
      "letters": {
-      "inside": "sappersTown"
+      "inside": "sappersTown",
+      "flag": true
      },
      "sick": {
       "inside": "sappersTown",
@@ -3916,16 +3883,18 @@
   },
   "strawArmy": {
    "name": "The Straw Army",
-   "status": "clean",
-   "shape": "yard",
+   "status": "flagged",
+   "shape": "row",
    "at": [4240, -3280],
    "reach": 27,
-   "needsReach": 27,
+   "needsReach": 34,
    "slope": 0.06,
-   "falls": 5.0,
+   "falls": 5.1,
    "wayIn": 300,
    "near": "townLastWell 818 m",
-   "flags": [],
+   "flags": [
+    "reach must be 34 (it is 27)"
+   ],
    "unity": [
     "things with nothing at their spot to be seen: ranks (Three hundred straw soldiers), racks (The racks of wooden arms), match (A plank nailed to the barn)",
     "marks with no thing to be at, set by the script: fallen1, fallen2, fallen3, fallen4, fallen5, go, man1, man10, man2, man3, man4, man5, man6, man7, man8, man9, officer1, officer2, officer3, officer4, officer5, officer6, officer7, officer8, officer9, rank1, rank10, rank2, rank3, rank4, rank5, rank6, rank7, rank8, rank9"
@@ -3938,9 +3907,9 @@
       "name": "The Straw Army",
       "kind": "spot",
       "at": [4240.0, -3280.0],
-      "radius": 28.1,
-      "height": 43.2,
-      "ease": 16.3,
+      "radius": 35.2,
+      "height": 43.5,
+      "ease": 16.4,
       "why": "level enough for its houses"
      }
     ],
@@ -3948,47 +3917,153 @@
      {
       "id": "strawArmy",
       "name": "The Straw Army",
-      "model": "hmFieldBarn",
-      "size": [9.0, 6.2, 5.4],
-      "near": [4247.47, -3284.27],
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4241.44, -3274.08],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 299.7
-     },
-     {
-      "id": "strawArmy1",
-      "name": "the spear line",
-      "of": "strawArmy",
-      "model": "spearLine",
-      "size": [10.0, 3.0, 3.6],
-      "near": [4242.04, -3272.95],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 219.7,
+      "facing": 352.7,
       "about": [
        {
         "what": "woodenArmsRack",
-        "at": [7.48, -2.48],
-        "turn": 80.0
-       },
-       {
-        "what": "woodenArmsRack",
-        "at": [-2.7, 4.61],
-        "turn": 80.0
+        "at": [-1.92, 2.73],
+        "turn": 0.0
        }
       ]
      },
      {
+      "id": "strawArmy1",
+      "name": "the barn",
+      "of": "strawArmy",
+      "model": "hmFieldBarn",
+      "size": [9.0, 6.2, 5.4],
+      "near": [4244.15, -3279.56],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
       "id": "strawArmy2",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4225.63, -3268.53],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy3",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4265.99, -3276.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy4",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4243.35, -3285.06],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy5",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4240.93, -3287.69],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy6",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4216.59, -3283.0],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy7",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4251.2, -3291.87],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7
+     },
+     {
+      "id": "strawArmy8",
+      "name": "the straw rank",
+      "of": "strawArmy",
+      "model": "strawRank",
+      "size": [14.0, 0.6, 1.7],
+      "near": [4234.74, -3293.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 352.7,
+      "about": [
+       {
+        "what": "woodenArmsRack",
+        "at": [1.25, 8.38],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "strawArmy9",
       "name": "the spear line",
       "of": "strawArmy",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [4241.14, -3299.97],
+      "near": [4252.54, -3265.08],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 219.7
+     },
+     {
+      "id": "strawArmy10",
+      "name": "the spear line",
+      "of": "strawArmy",
+      "model": "spearLine",
+      "size": [10.0, 3.0, 3.6],
+      "near": [4241.15, -3300.26],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -3996,12 +4071,12 @@
       "facing": 356.7
      },
      {
-      "id": "strawArmy3",
+      "id": "strawArmy11",
       "name": "the spear line",
       "of": "strawArmy",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [4227.23, -3264.45],
+      "near": [4220.55, -3256.74],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -4009,121 +4084,17 @@
       "facing": 133.7
      },
      {
-      "id": "strawArmy4",
+      "id": "strawArmy12",
       "name": "the spear line",
       "of": "strawArmy",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [4260.0, -3280.26],
+      "near": [4263.58, -3284.79],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
       "facing": 270.7
-     },
-     {
-      "id": "strawArmy5",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4233.68, -3284.97],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 47.7
-     },
-     {
-      "id": "strawArmy6",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4241.65, -3260.06],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 184.7
-     },
-     {
-      "id": "strawArmy7",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4253.89, -3295.15],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 321.7
-     },
-     {
-      "id": "strawArmy8",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4219.8, -3277.63],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 98.7
-     },
-     {
-      "id": "strawArmy9",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4256.95, -3267.19],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 235.7
-     },
-     {
-      "id": "strawArmy10",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4232.5, -3303.19],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 12.7
-     },
-     {
-      "id": "strawArmy11",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4228.03, -3258.3],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 149.7
-     },
-     {
-      "id": "strawArmy12",
-      "name": "the straw rank",
-      "of": "strawArmy",
-      "model": "strawRank",
-      "size": [13.7, 0.4, 1.7],
-      "near": [4263.58, -3287.63],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 286.7
      }
     ],
     "roads": [
@@ -4156,7 +4127,7 @@
        [4254.0, -3486.0],
        [4266.0, -3474.0],
        [4254.0, -3462.0],
-       [4254.0, -3314.0]
+       [4254.0, -3322.0]
       ],
       "why": "on foot, by the ground as it lies"
      }
@@ -4174,14 +4145,14 @@
       "day": [
        {
         "hours": [6, 16.1],
-        "at": [4243.95, -3282.26],
-        "facing": 120,
+        "at": [4243.63, -3275.55],
+        "facing": 173,
         "does": "works"
        },
        {
         "hours": [16.1, 20],
-        "at": [4243.29, -3280.69],
-        "facing": 282,
+        "at": [4242.13, -3275.8],
+        "facing": 305,
         "does": "stands"
        }
       ]
@@ -4189,25 +4160,25 @@
     ],
     "things": {
      "ranks": {
-      "at": [4242.56, -3276.03],
+      "at": [4241.37, -3269.95],
       "reach": 2.2
      },
      "racks": {
-      "at": [4241.18, -3285.01],
+      "at": [4240.2, -3276.51],
       "reach": 2.2
      },
      "match": {
-      "at": [4235.72, -3277.14],
+      "at": [4235.56, -3271.32],
       "reach": 2.2
      }
     },
     "marks": {
      "man1": {
-      "at": [4238.0, -3269.21],
+      "at": [4238.0, -3270.71],
       "reach": 1.8
      },
      "man2": {
-      "at": [4243.84, -3271.31],
+      "at": [4243.84, -3271.81],
       "reach": 1.8
      },
      "man3": {
@@ -4215,11 +4186,11 @@
       "reach": 1.8
      },
      "man4": {
-      "at": [4249.45, -3279.47],
+      "at": [4249.45, -3280.97],
       "reach": 1.8
      },
      "man5": {
-      "at": [4249.67, -3287.84],
+      "at": [4247.08, -3285.84],
       "reach": 1.8
      },
      "man6": {
@@ -4227,7 +4198,7 @@
       "reach": 1.8
      },
      "man7": {
-      "at": [4236.16, -3288.69],
+      "at": [4236.16, -3287.69],
       "reach": 1.8
      },
      "man8": {
@@ -4243,11 +4214,11 @@
       "reach": 1.8
      },
      "rank1": {
-      "at": [4245.12, -3289.65],
+      "at": [4244.76, -3287.88],
       "reach": 1.8
      },
      "rank2": {
-      "at": [4238.94, -3290.04],
+      "at": [4238.73, -3289.33],
       "reach": 1.8
      },
      "rank3": {
@@ -4263,11 +4234,11 @@
       "reach": 1.8
      },
      "rank6": {
-      "at": [4235.94, -3271.41],
+      "at": [4234.94, -3271.41],
       "reach": 1.8
      },
      "rank7": {
-      "at": [4241.77, -3268.67],
+      "at": [4241.06, -3269.96],
       "reach": 1.8
      },
      "rank8": {
@@ -4275,15 +4246,15 @@
       "reach": 1.8
      },
      "rank9": {
-      "at": [4251.65, -3276.79],
+      "at": [4250.48, -3277.74],
       "reach": 1.8
      },
      "rank10": {
-      "at": [4251.31, -3284.88],
+      "at": [4250.23, -3285.18],
       "reach": 1.8
      },
      "fallen1": {
-      "at": [4235.73, -3285.57],
+      "at": [4234.48, -3290.23],
       "reach": 1.8
      },
      "fallen2": {
@@ -4295,11 +4266,11 @@
       "reach": 1.8
      },
      "fallen4": {
-      "at": [4246.41, -3278.48],
+      "at": [4251.37, -3274.4],
       "reach": 1.8
      },
      "fallen5": {
-      "at": [4248.0, -3290.87],
+      "at": [4247.82, -3288.89],
       "reach": 1.8
      },
      "go": {
@@ -4311,15 +4282,15 @@
       "reach": 1.8
      },
      "officer2": {
-      "at": [4234.31, -3268.47],
+      "at": [4236.33, -3268.08],
       "reach": 1.8
      },
      "officer3": {
-      "at": [4244.68, -3267.87],
+      "at": [4244.63, -3268.39],
       "reach": 1.8
      },
      "officer4": {
-      "at": [4250.2, -3272.83],
+      "at": [4244.99, -3275.15],
       "reach": 1.8
      },
      "officer5": {
@@ -4327,19 +4298,19 @@
       "reach": 1.8
      },
      "officer6": {
-      "at": [4243.28, -3284.12],
+      "at": [4245.02, -3283.4],
       "reach": 1.8
      },
      "officer7": {
-      "at": [4243.08, -3292.11],
+      "at": [4244.21, -3291.61],
       "reach": 1.8
      },
      "officer8": {
-      "at": [4238.82, -3286.86],
+      "at": [4238.95, -3286.28],
       "reach": 1.8
      },
      "officer9": {
-      "at": [4229.43, -3286.67],
+      "at": [4234.88, -3284.24],
       "reach": 1.8
      }
     },
@@ -4348,8 +4319,8 @@
    "reachBy": {
     "is": "path",
     "why": "open",
-    "dry": 743,
-    "m": 743
+    "dry": 735,
+    "m": 735
    }
   },
   "washingStone": {
@@ -4473,6 +4444,16 @@
       "wait": 5,
       "facing": 239
      },
+     "gapHook": {
+      "at": [1009.72, -5857.0],
+      "reach": 1.6
+     },
+     "dryShirt": {
+      "at": [1009.72, -5857.0],
+      "reach": 1.6,
+      "leave": 6,
+      "facing": 2
+     },
      "first": {
       "at": [1011.84, -5845.28],
       "reach": 1.8,
@@ -4514,8 +4495,8 @@
    "reach": 32,
    "needsReach": 32,
    "slope": 0.01,
-   "falls": 2.0,
-   "wayIn": 308,
+   "falls": 2.1,
+   "wayIn": 314,
    "near": "sappersTown 583 m",
    "flags": [],
    "unity": [
@@ -4529,8 +4510,8 @@
       "id": "shrineOfBothArmies",
       "name": "The Shrine of Both Armies",
       "kind": "spot",
-      "at": [1548.87, -4427.69],
-      "radius": 28.0,
+      "at": [1546.93, -4430.35],
+      "radius": 29.6,
       "height": 43.2,
       "ease": 9.0,
       "why": "level enough for its houses"
@@ -4545,7 +4526,7 @@
        [1472, -4356],
        [1524, -4408]
       ],
-      "why": "on foot from the nearest road, 107 m"
+      "why": "on foot from the nearest road, 109 m"
      }
     ],
     "places": [
@@ -4554,17 +4535,17 @@
       "name": "The Shrine of Both Armies",
       "model": "hmFieldHall",
       "size": [16.0, 8.0, 6.5],
-      "near": [1560.55, -4436.93],
+      "near": [1557.59, -4440.75],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 308.4,
+      "facing": 314.3,
       "room": "main",
       "about": [
        {
         "what": "twinAltars",
-        "at": [-7.7, 6.55],
+        "at": [-7.7, 6.6],
         "turn": 0.0
        }
       ]
@@ -4575,12 +4556,12 @@
       "of": "shrineOfBothArmies",
       "model": "hmFieldHall",
       "size": [16.0, 8.0, 6.5],
-      "near": [1557.7, -4415.55],
+      "near": [1556.97, -4419.19],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 218.4,
+      "facing": 224.3,
       "room": "house2"
      },
      {
@@ -4589,12 +4570,12 @@
       "of": "shrineOfBothArmies",
       "model": "hmFieldHouseA",
       "size": [8.4, 5.6, 5.5],
-      "near": [1542.81, -4440.49],
+      "near": [1539.58, -4442.47],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 38.4,
+      "facing": 44.3,
       "room": "house3"
      },
      {
@@ -4603,12 +4584,12 @@
       "of": "shrineOfBothArmies",
       "model": "hmFieldHouseA",
       "size": [8.4, 5.6, 5.5],
-      "near": [1545.35, -4407.31],
+      "near": [1545.53, -4409.72],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 218.4,
+      "facing": 224.3,
       "room": "house4"
      },
      {
@@ -4617,12 +4598,12 @@
       "of": "shrineOfBothArmies",
       "model": "waysideShrine",
       "size": [5.0, 5.0, 5.1],
-      "near": [1535.7, -4434.48],
+      "near": [1533.13, -4435.76],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 38.4
+      "facing": 44.3
      },
      {
       "id": "shrineOfBothArmies5",
@@ -4630,16 +4611,16 @@
       "of": "shrineOfBothArmies",
       "model": "waysideShrine",
       "size": [5.0, 5.0, 5.1],
-      "near": [1535.2, -4409.31],
+      "near": [1535.32, -4408.9],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 218.4,
+      "facing": 224.3,
       "about": [
        {
         "what": "goodsStove",
-        "at": [5.07, 3.24],
+        "at": [2.2, 4.65],
         "turn": 0.0
        }
       ]
@@ -4650,12 +4631,12 @@
       "of": "shrineOfBothArmies",
       "model": "frozenBell",
       "size": [8.0, 8.0, 1.9],
-      "near": [1530.56, -4425.78],
+      "near": [1532.84, -4424.63],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 308.4
+      "facing": 314.3
      }
     ]
    },
@@ -4663,10 +4644,10 @@
     "spot": "fallenBattlefield:shrineOfBothArmies",
     "land": "fallenBattlefield",
     "rooms": {
-     "main": [1560.55, -4436.93],
-     "house2": [1557.7, -4415.55],
-     "house3": [1542.81, -4440.49],
-     "house4": [1545.35, -4407.31]
+     "main": [1557.59, -4440.75],
+     "house2": [1556.97, -4419.19],
+     "house3": [1539.58, -4442.47],
+     "house4": [1545.53, -4409.72]
     },
     "people": [
      {
@@ -4676,14 +4657,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [1556.66, -4432.86],
-        "facing": 316,
+        "at": [1554.05, -4436.3],
+        "facing": 321,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [1537.01, -4416.8],
-        "facing": 5,
+        "at": [1533.38, -4415.47],
+        "facing": 9,
         "does": "sits"
        },
        {
@@ -4700,14 +4681,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [1551.86, -4429.85],
-        "facing": 306,
+        "at": [1549.69, -4432.82],
+        "facing": 312,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [1544.49, -4428.19],
-        "facing": 83,
+        "at": [1542.52, -4430.41],
+        "facing": 89,
         "does": "stands"
        },
        {
@@ -4724,14 +4705,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [1536.01, -4417.13],
-        "facing": 28,
+        "at": [1532.34, -4415.84],
+        "facing": 32,
         "does": "sits"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [1552.1, -4423.95],
-        "facing": 221,
+        "at": [1550.53, -4426.97],
+        "facing": 227,
         "does": "stands"
        },
        {
@@ -4744,114 +4725,114 @@
     ],
     "things": {
      "altars": {
-      "at": [1537.81, -4431.82],
+      "at": [1535.51, -4433.32],
       "reach": 2.2,
       "on": "waysideShrine#1"
      },
      "pot": {
-      "at": [1536.33, -4416.05],
+      "at": [1532.7, -4414.73],
       "reach": 2.2,
       "on": "goodsStove#1"
      },
      "porch": {
-      "at": [1542.27, -4421.67],
+      "at": [1540.99, -4423.69],
       "reach": 2.2,
-      "facing": 132
+      "facing": 138
      },
      "hillAltar": {
-      "at": [1538.81, -4431.82],
+      "at": [1536.51, -4433.32],
       "reach": 2.2
      },
      "riverAltar": {
-      "at": [1538.87, -4430.76],
+      "at": [1536.57, -4432.26],
       "reach": 2.2
      },
      "bell": {
-      "at": [1542.27, -4420.67],
+      "at": [1540.99, -4422.69],
       "reach": 2.2
      },
      "cake": {
-      "at": [1538.87, -4432.88],
+      "at": [1536.57, -4434.38],
       "reach": 2.2
      }
     },
     "marks": {
      "qi": {
-      "at": [1551.86, -4429.85],
+      "at": [1549.69, -4432.82],
       "reach": 2.4,
       "who": "qi"
      },
      "tu": {
-      "at": [1536.01, -4417.13],
+      "at": [1532.34, -4415.84],
       "reach": 2.4,
       "who": "tu"
      },
      "doorway": {
-      "at": [1564.24, -4428.49],
+      "at": [1563.22, -4432.26],
       "reach": 1.8
      },
      "three": {
-      "at": [1564.24, -4428.49],
+      "at": [1563.22, -4432.26],
       "reach": 1.8,
       "leave": 6,
-      "facing": 273
+      "facing": 277
      },
      "hillAltar": {
-      "at": [1538.81, -4431.82],
+      "at": [1536.51, -4433.32],
       "reach": 2.2
      },
      "steam": {
-      "at": [1538.81, -4431.82],
+      "at": [1536.51, -4433.32],
       "reach": 2.2,
       "leave": 6,
-      "facing": 68
+      "facing": 74
      },
      "riverAltar": {
-      "at": [1538.87, -4430.76],
+      "at": [1536.57, -4432.26],
       "reach": 2.2
      },
      "still": {
-      "at": [1538.87, -4430.76],
+      "at": [1536.57, -4432.26],
       "reach": 2.2,
       "leave": 6,
-      "facing": 73
+      "facing": 80
      },
      "rope": {
-      "at": [1566.64, -4430.49],
+      "at": [1564.33, -4435.2],
       "reach": 1.8
      },
      "pulled": {
-      "at": [1566.64, -4430.49],
+      "at": [1564.33, -4435.2],
       "reach": 1.8,
       "leave": 6,
-      "facing": 279
+      "facing": 286
      },
      "waited": {
-      "at": [1566.64, -4430.49],
+      "at": [1564.33, -4435.2],
       "reach": 1.8,
       "leave": 6,
-      "facing": 279
+      "facing": 286
      },
      "answered": {
-      "at": [1566.64, -4430.49],
+      "at": [1564.33, -4435.2],
       "reach": 1.8,
       "leave": 6,
-      "facing": 279
+      "facing": 286
      },
      "measure": {
-      "at": [1566.74, -4438.74],
+      "at": [1565.87, -4442.06],
       "reach": 1.8
      },
      "cut": {
-      "at": [1537.81, -4445.56],
+      "at": [1535.22, -4449.29],
       "reach": 1.8
      },
      "hillPiece": {
-      "at": [1530.99, -4416.63],
+      "at": [1527.99, -4418.64],
       "reach": 1.8
      },
      "riverPiece": {
-      "at": [1559.92, -4409.81],
+      "at": [1558.64, -4411.41],
       "reach": 1.8
      }
     },
@@ -4859,36 +4840,36 @@
      {
       "look": "monk",
       "hours": [5.5, 17.5],
-      "at": [1537.84, -4430.78],
-      "facing": 210,
+      "at": [1535.54, -4432.29],
+      "facing": 215,
       "does": "kneels"
      },
      {
       "look": "monk",
       "hours": [6.0, 18.3],
-      "at": [1533.06, -4412.01],
-      "facing": 38,
+      "at": [1532.91, -4411.37],
+      "facing": 44,
       "does": "kneels"
      },
      {
       "look": "monk",
       "hours": [6.5, 19.1],
-      "at": [1549.02, -4433.08],
-      "facing": 358,
+      "at": [1546.53, -4435.74],
+      "facing": 4,
       "does": "sits"
      },
      {
       "look": "monk",
       "hours": [7.0, 19.9],
-      "at": [1536.59, -4430.78],
-      "facing": 193,
+      "at": [1534.4, -4432.17],
+      "facing": 199,
       "does": "kneels"
      },
      {
       "look": "oldWoman",
       "hours": [7.5, 17.5],
-      "at": [1544.83, -4423.52],
-      "facing": 136,
+      "at": [1543.34, -4425.79],
+      "facing": 142,
       "does": "stands"
      }
     ],
@@ -4896,14 +4877,14 @@
      {
       "id": "hillBowl",
       "model": "goodsJars",
-      "at": [1540.08, -4431.67],
-      "facing": 263
+      "at": [1538.33, -4432.54],
+      "facing": 247
      },
      {
       "id": "riverBowl",
       "model": "goodsJars",
-      "at": [1540.54, -4428.65],
-      "facing": 218
+      "at": [1538.44, -4430.34],
+      "facing": 224
      }
     ],
     "events": {
@@ -4912,20 +4893,20 @@
        {
         "id": "cakeTable",
         "model": "teaTable",
-        "at": [1537.54, -4429.03],
-        "facing": 175
+        "at": [1535.53, -4430.52],
+        "facing": 180
        },
        {
         "id": "cakeLampA",
         "model": "postLanternCream",
-        "at": [1539.4, -4429.51],
-        "facing": 215
+        "at": [1537.32, -4431.19],
+        "facing": 220
        },
        {
         "id": "cakeLampB",
         "model": "postLanternCream",
-        "at": [1545.07, -4421.78],
-        "facing": 272
+        "at": [1543.76, -4424.09],
+        "facing": 278
        }
       ]
      }
@@ -4934,7 +4915,7 @@
    "reachBy": {
     "is": "path",
     "why": "open",
-    "m": 107
+    "m": 110
    }
   },
   "rollCall": {
@@ -5114,8 +5095,7 @@
    "near": "pangDrillYard 357 m",
    "flags": [],
    "unity": [
-    "marks with no thing to be at, set by the script: address, captain, gou, inn, jiulao, signed, stone1, stone3, stone5, stone8, wrote",
-    "its chief thing is a prop (letterCart) standing as a place of its own: no plan does that yet"
+    "marks with no thing to be at, set by the script: address, captain, gou, inn, jiulao, signed, stone1, stone3, stone5, stone8, wrote"
    ],
    "wrong": [],
    "entries": {
@@ -5133,27 +5113,6 @@
        [3412, -3994]
       ],
       "why": "on foot from the nearest road, 265 m"
-     }
-    ],
-    "places": [
-     {
-      "id": "letterCart",
-      "name": "The Letter Cart",
-      "model": "letterCart",
-      "size": [1.9, 2.9, 2.0],
-      "near": [3405.29, -3998.33],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 322.0,
-      "about": [
-       {
-        "what": "goodsCartSacks",
-        "at": [3.64, 8.74],
-        "turn": 137.0
-       }
-      ]
      }
     ]
    },
@@ -5251,7 +5210,83 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "stops": {
+     "pang": {
+      "at": [3400, -3990],
+      "turn": 0
+     },
+     "well": {
+      "at": [3862, -4054],
+      "turn": 90
+     },
+     "rest": {
+      "at": [2472, -3894],
+      "turn": 180
+     },
+     "order": {
+      "at": [2902, -3226],
+      "turn": 45
+     }
+    },
+    "changed": [
+     {
+      "id": "letterCart#1",
+      "stop": "pang",
+      "model": "letterCart",
+      "at": [3404.96, -3997.91],
+      "facing": 322
+     },
+     {
+      "id": "goodsCartSacks#1",
+      "stop": "pang",
+      "model": "goodsCartSacks",
+      "at": [3397.03, -3993.7],
+      "facing": 99
+     },
+     {
+      "id": "letterCart#1",
+      "stop": "well",
+      "model": "letterCart",
+      "at": [3854.09, -4058.96],
+      "facing": 52
+     },
+     {
+      "id": "goodsCartSacks#1",
+      "stop": "well",
+      "model": "goodsCartSacks",
+      "at": [3858.3, -4051.03],
+      "facing": 189
+     },
+     {
+      "id": "letterCart#1",
+      "stop": "rest",
+      "model": "letterCart",
+      "at": [2467.04, -3886.09],
+      "facing": 142
+     },
+     {
+      "id": "goodsCartSacks#1",
+      "stop": "rest",
+      "model": "goodsCartSacks",
+      "at": [2474.97, -3890.3],
+      "facing": 279
+     },
+     {
+      "id": "letterCart#1",
+      "stop": "order",
+      "model": "letterCart",
+      "at": [2899.91, -3235.1],
+      "facing": 7
+     },
+     {
+      "id": "goodsCartSacks#1",
+      "stop": "order",
+      "model": "goodsCartSacks",
+      "at": [2897.29, -3226.51],
+      "facing": 144
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -5322,7 +5357,14 @@
       "on": "level",
       "exact": true,
       "facing": 1.9,
-      "room": "house2"
+      "room": "house2",
+      "about": [
+       {
+        "what": "spearFence",
+        "at": [-2.38, 6.28],
+        "turn": 37.1
+       }
+      ]
      },
      {
       "id": "secondPlanting2",
@@ -5339,7 +5381,7 @@
       "about": [
        {
         "what": "spearFence",
-        "at": [-2.34, 7.45],
+        "at": [-2.34, 7.5],
         "turn": 0.0
        }
       ]
@@ -5359,18 +5401,13 @@
       "about": [
        {
         "what": "spearFence",
-        "at": [-3.63, 3.39],
+        "at": [-3.65, 3.44],
         "turn": 13.699999999999989
        },
        {
         "what": "spearFence",
-        "at": [2.0, 3.25],
+        "at": [2.0, 3.3],
         "turn": 0.0
-       },
-       {
-        "what": "spearFence",
-        "at": [-4.1, 5.97],
-        "turn": 50.69999999999999
        }
       ]
      },
@@ -5389,12 +5426,12 @@
       "about": [
        {
         "what": "armourScarecrow",
-        "at": [0.06, -5.78],
+        "at": [0.11, -5.78],
         "turn": 260.8
        },
        {
         "what": "spearFence",
-        "at": [-5.97, -0.27],
+        "at": [-5.92, -0.28],
         "turn": 260.8
        }
       ]
@@ -5405,7 +5442,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1133.69, -5019.08],
+      "near": [1133.69, -5019.06],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5418,7 +5455,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1141.57, -5057.82],
+      "near": [1141.58, -5057.83],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5437,12 +5474,12 @@
        },
        {
         "what": "plantingBed",
-        "at": [-7.36, -7.3],
+        "at": [-7.35, -7.3],
         "turn": 8.0
        },
        {
         "what": "plantingBed",
-        "at": [11.41, -5.0],
+        "at": [11.42, -5.0],
         "turn": 8.0
        },
        {
@@ -5463,7 +5500,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1109.46, -5033.26],
+      "near": [1109.44, -5033.26],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5476,7 +5513,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1148.58, -5029.7],
+      "near": [1148.6, -5029.69],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5489,7 +5526,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1123.44, -5060.2],
+      "near": [1123.43, -5060.22],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5498,17 +5535,17 @@
       "about": [
        {
         "what": "plantingBed",
-        "at": [-8.67, 3.03],
+        "at": [-8.69, 3.03],
         "turn": 317.0
        },
        {
         "what": "plantingBed",
-        "at": [-7.61, -7.12],
+        "at": [-7.63, -7.11],
         "turn": 317.0
        },
        {
         "what": "plantingBed",
-        "at": [-2.81, -6.3],
+        "at": [-2.83, -6.3],
         "turn": 317.0
        }
       ]
@@ -5519,7 +5556,7 @@
       "of": "secondPlanting",
       "model": "spearLine",
       "size": [10.0, 3.0, 3.6],
-      "near": [1121.02, -5020.75],
+      "near": [1121.01, -5020.73],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5543,7 +5580,7 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [1132.33, -5063.1],
+        "at": [1132.34, -5063.13],
         "facing": 155,
         "does": "works"
        },
@@ -5607,7 +5644,11 @@
         "hours": [16.4, 20],
         "walk": [
          [1136.0, -5040.0],
-         [1131.0, -5046.0]
+         [1132.5, -5042.5],
+         [1131.5, -5043.5],
+         [1131.0, -5046.0],
+         [1131.5, -5043.5],
+         [1132.5, -5042.5]
         ],
         "does": "walks"
        },
@@ -5641,69 +5682,69 @@
     },
     "marks": {
      "spears": {
-      "at": [1141.41, -5017.37],
+      "at": [1141.42, -5017.36],
       "reach": 1.8
      },
      "helmet": {
-      "at": [1152.63, -5051.41],
+      "at": [1152.64, -5051.42],
       "reach": 1.8
      },
      "pot": {
-      "at": [1118.59, -5062.63],
+      "at": [1118.58, -5062.64],
       "reach": 1.8
      },
      "soldier": {
-      "at": [1107.37, -5028.59],
+      "at": [1107.36, -5028.58],
       "reach": 1.8
      },
      "stone": {
-      "at": [1143.54, -5027.14],
+      "at": [1143.55, -5027.13],
       "reach": 1.8
      },
      "beds": {
-      "at": [1149.72, -5054.02],
+      "at": [1149.72, -5054.04],
       "reach": 1.8
      },
      "look": {
-      "at": [1115.37, -5051.61],
+      "at": [1115.36, -5051.61],
       "reach": 1.8
      },
      "sit": {
-      "at": [1118.15, -5053.26],
+      "at": [1118.14, -5053.26],
       "reach": 1.8
      },
      "steps": {
-      "at": [1118.15, -5053.26],
+      "at": [1118.14, -5053.26],
       "reach": 1.8,
       "leave": 6,
       "facing": 42
      },
      "fence": {
-      "at": [1118.15, -5053.26],
+      "at": [1118.14, -5053.26],
       "reach": 1.8,
       "leave": 6,
       "facing": 42
      },
      "rows": {
-      "at": [1118.15, -5053.26],
+      "at": [1118.14, -5053.26],
       "reach": 1.8,
       "leave": 6,
       "facing": 42
      },
      "barn": {
-      "at": [1147.56, -5033.64],
+      "at": [1147.57, -5033.63],
       "reach": 1.8
      },
      "boatHollow": {
-      "at": [1126.73, -5058.39],
+      "at": [1126.73, -5058.4],
       "reach": 1.8
      },
      "riverList": {
-      "at": [1115.71, -5027.98],
+      "at": [1115.7, -5027.97],
       "reach": 1.8
      },
      "kitchen": {
-      "at": [1113.67, -5030.95],
+      "at": [1113.66, -5030.94],
       "reach": 1.8
      }
     },
@@ -5711,7 +5752,7 @@
      {
       "look": "townsman",
       "hours": [5.5, 17.5],
-      "at": [1131.12, -5063.67],
+      "at": [1131.13, -5063.69],
       "facing": 123,
       "does": "works"
      },
@@ -5748,13 +5789,13 @@
      {
       "id": "bedsUp",
       "model": "plantingBed",
-      "at": [1133.24, -5065.05],
+      "at": [1133.25, -5065.07],
       "facing": 335
      },
      {
       "id": "bedsPloughed",
       "model": "vegBed",
-      "at": [1150.45, -5055.6],
+      "at": [1150.46, -5055.62],
       "facing": 335
      },
      {
@@ -5824,7 +5865,7 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 191.5,
+      "facing": 191.6,
       "about": [
        {
         "what": "wayMark",
@@ -5839,7 +5880,7 @@
       "of": "dogsOfTheLeftWing",
       "model": "villageWall",
       "size": [6.3, 1.1, 3.2],
-      "near": [3473.85, -2734.77],
+      "near": [3473.84, -2734.78],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -5852,12 +5893,12 @@
       "of": "dogsOfTheLeftWing",
       "model": "villageWall",
       "size": [6.3, 1.1, 3.2],
-      "near": [3486.83, -2743.05],
+      "near": [3486.83, -2743.06],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 148.6
+      "facing": 148.7
      },
      {
       "id": "dogsOfTheLeftWing3",
@@ -5870,7 +5911,7 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 319.3,
+      "facing": 319.2,
       "about": [
        {
         "what": "pawStone",
@@ -5973,7 +6014,7 @@
       "on": "wayMark#1"
      },
      "kennel": {
-      "at": [3480.36, -2745.55],
+      "at": [3480.36, -2745.56],
       "reach": 2.2,
       "on": "villageWall#1"
      },
@@ -5982,17 +6023,17 @@
       "reach": 2.2
      },
      "bones": {
-      "at": [3481.36, -2745.55],
+      "at": [3481.36, -2745.56],
       "reach": 2.2
      },
      "pack": {
-      "at": [3480.36, -2746.55],
+      "at": [3480.36, -2746.56],
       "reach": 2.2
      }
     },
     "marks": {
      "wall": {
-      "at": [3472.3, -2734.6],
+      "at": [3472.3, -2734.61],
       "reach": 1.8
      },
      "ford": {
@@ -6004,7 +6045,7 @@
       "reach": 2.2
      },
      "kennel": {
-      "at": [3480.36, -2745.55],
+      "at": [3480.36, -2745.56],
       "reach": 2.2,
       "on": "villageWall#1"
      },
@@ -6014,7 +6055,8 @@
      },
      "thorn": {
       "at": [3469.7, -2776.4],
-      "reach": 2.2
+      "reach": 2.2,
+      "flag": true
      },
      "rocking": {
       "at": [3440.0, -2778.2],
@@ -6026,7 +6068,8 @@
      },
      "overhang": {
       "at": [3426.1, -2714.9],
-      "reach": 2.2
+      "reach": 2.2,
+      "flag": true
      },
      "shelf": {
       "at": [3446.3, -2687.8],
@@ -6038,7 +6081,8 @@
      },
      "smell": {
       "at": [3511.0, -2683.0],
-      "reach": 2.2
+      "reach": 2.2,
+      "flag": true
      },
      "falls": {
       "at": [3520.1, -2708.5],
@@ -6072,19 +6116,19 @@
      {
       "id": "watchPole",
       "model": "bannerBlue",
-      "at": [3472.98, -2746.62],
+      "at": [3472.98, -2746.63],
       "facing": 301
      },
      {
       "id": "matForYou",
       "model": "goodsMat",
-      "at": [3481.73, -2747.43],
+      "at": [3481.72, -2747.43],
       "facing": 324
      },
      {
       "id": "dogsAtEase",
       "kind": "people",
-      "at": [3478.09, -2732.85],
+      "at": [3478.08, -2732.85],
       "up": 1.6,
       "facing": 124,
       "of": "pawStone"
@@ -6092,7 +6136,7 @@
      {
       "id": "dogsOnWatch",
       "kind": "people",
-      "at": [3480.48, -2744.96],
+      "at": [3480.48, -2744.97],
       "up": 1.6,
       "facing": 192,
       "of": "villageWall"
@@ -6107,8 +6151,41 @@
      }
     ],
     "out": {
-     "lost": [3472.3, -2734.6]
-    }
+     "lost": [3472.3, -2734.61]
+    },
+    "beasts": [
+     {
+      "id": "ease",
+      "beast": "greyWolf",
+      "long": 1.15,
+      "n": [6, 7],
+      "after": "dogsAtEase",
+      "how": "about",
+      "at": [3478.3, -2730.14],
+      "does": "lies"
+     },
+     {
+      "id": "watch",
+      "beast": "greyWolf",
+      "long": 1.15,
+      "n": [6, 7],
+      "after": "dogsOnWatch",
+      "how": "row",
+      "at": [3472.98, -2746.63],
+      "does": "stands",
+      "facing": 301
+     },
+     {
+      "id": "you",
+      "beast": "greyWolf",
+      "long": 1.15,
+      "n": [6, 7],
+      "after": "dogsByYou",
+      "how": "ring",
+      "at": [3481.72, -2747.43],
+      "does": "lies"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -6163,7 +6240,7 @@
       "about": [
        {
         "what": "contractShrine",
-        "at": [-7.7, 6.2],
+        "at": [-7.7, 6.15],
         "turn": 0.0
        }
       ]
@@ -6270,7 +6347,7 @@
       "of": "houseOfTheNinthWick",
       "model": "compoundGate",
       "size": [4.4, 4.0, 5.4],
-      "near": [610.0, -5820.31],
+      "near": [610.0, -5820.32],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -6388,7 +6465,7 @@
       "on": "changed lampAtHome"
      },
      "contract": {
-      "at": [634.59, -5836.43],
+      "at": [634.56, -5836.53],
       "reach": 2.2,
       "on": "contractShrine#1"
      },
@@ -6762,7 +6839,6 @@
    "near": "letterCart 460 m, shop 22 m",
    "flags": [],
    "unity": [
-    "second layer: wellLid wants the piece shieldLid, which the kit has not got",
     "things with nothing at their spot to be seen: well (The last well)",
     "marks with no thing to be at, set by the script: crack, first, hill1, hill2, hill3, last, names, river1, river2, river3, signed, step, steps, stone, wall"
    ],
@@ -6897,23 +6973,22 @@
     "crowd": [],
     "changed": [
      {
+      "id": "wellLid",
+      "model": "shieldLid",
+      "at": [3856.06, -3987.51],
+      "facing": 284
+     },
+     {
       "id": "wellBucketTwo",
       "model": "waterTrough",
-      "at": [3854.39, -3987.98],
-      "facing": 307
+      "at": [3853.0, -3989.56],
+      "facing": 352
      },
      {
       "id": "sieveJars",
       "model": "goodsJars",
       "at": [3851.92, -3985.53],
       "facing": 149
-     },
-     {
-      "id": "wellLid",
-      "kind": "small",
-      "up": 1.4,
-      "wants": "shieldLid",
-      "at": [3852.58, -3986.63]
      }
     ]
    },

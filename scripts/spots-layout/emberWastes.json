@@ -1,0 +1,27 @@
+{
+ "emberVents": {
+  "changed": [{"id": "not:boothFourEmpty", "kind": "light", "at": "boothFour", "up": 1.6}],
+  "moves": {"wen": {"when": "boothFourEmpty", "at": "boothFour 3.4 -4.6", "facing": 157}}
+ },
+ "ashenWanderersFire": {
+  "why": "The camp stands at the three places its RoamDef names, and nothing of it is left where it was laid out.",
+  "goes": ["campTentRed", "campTentPlain", "campFire", "maskString"],
+  "changed": [{"id": "not:maskGone", "kind": "mask", "at": "masks", "up": 1.7}],
+  "stops": {"river": {"at": [4632, 138], "turn": 120}, "ridge": {"at": [4866, -226], "turn": 60}, "ford": {"at": [4819, 48], "turn": 240}}
+ },
+ "falseLightShore": {
+  "changed": [{"id": "not:emptyStore", "model": "goodsCrates", "at": "openStore"}, {"id": "not:emptyStore", "kind": "shirt", "at": "heads", "up": 1.3}],
+  "later": {"trueLight": [4, 14, 0]}
+ },
+ "ashCraneRookery": {
+  "later": {"nestsEmpty": [7, 8, 60]}
+ },
+ "pillFurnaces": {
+  "why": "turned any other way, it and the Terrace beside it run into one another",
+  "turn": 217
+ },
+ "pillTerrace": {
+  "why": "any other way round it spreads to 105 m",
+  "turn": 259
+ }
+}

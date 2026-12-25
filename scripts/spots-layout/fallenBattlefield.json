@@ -1,0 +1,9 @@
+{
+ "letterCart": {
+  "goes": ["letterCart", "goodsCartSacks"],
+  "stops": {"pang": {"at": [3400, -3990], "turn": 0}, "well": {"at": [3862, -4054], "turn": 90}, "rest": {"at": [2472, -3894], "turn": 180}, "order": {"at": [2902, -3226], "turn": 45}}
+ },
+ "dogsOfTheLeftWing": {
+  "beasts": [{"id": "ease", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsAtEase", "how": "about", "at": "matInSun", "does": "lies"}, {"id": "watch", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsOnWatch", "how": "row", "at": "watchPole", "does": "stands", "facing": 301}, {"id": "you", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsByYou", "how": "ring", "at": "matForYou", "does": "lies"}]
+ }
+}

@@ -1,5 +1,19 @@
 {
  "why": "The three spots of the groove under the point can be waded at (looked at on the ground: 0.6 to 0.9 m of water).",
- "shrineOfTheWhisker": {"marks": {"step": {"at": [20, -20], "reach": 1.8, "wade": true}, "ring": {"at": [36, -20], "reach": 1.8, "wade": true}, "groove": {"at": [-4, -32], "reach": 1.8, "wade": true}}},
- "hoofmarshStud": {"marks": {"ride.ford": {"at": [-30, 20.5], "reach": 3}, "ride.deep": {"at": [-30, 30], "reach": 3, "wade": true}}}
+ "shrineOfTheWhisker": {
+  "marks": {"step": {"at": [20, -20], "reach": 1.8, "wade": true}, "ring": {"at": [36, -20], "reach": 1.8, "wade": true}, "groove": {"at": [-4, -32], "reach": 1.8, "wade": true}}
+ },
+ "hoofmarshStud": {
+  "marks": {"ride.ford": {"at": [-30, 20.5], "reach": 3}, "ride.deep": {"at": [-30, 30], "reach": 3, "wade": true}}
+ },
+ "shrineOfTheJoiningWaters": {
+  "drifts": [{"kind": "lamp", "n": 5, "pace": 0.4, "hours": [19, 23], "line": [[-424, -1089], [-311, -976]]}, {"kind": "lamp", "n": 26, "pace": 0.4, "hours": [18, 24], "after": "waterLampTable", "line": [[-424, -1089], [-311, -976]]}]
+ },
+ "ninePaddleLanding": {
+  "drifts": [{"kind": "boat", "n": 3, "pace": 1.1, "back": true, "hours": [6, 19], "line": [[-3780, -2193], [-3634, -2154]]}],
+  "later": {"raceCrowdStand": [-41, 52, 150]}
+ },
+ "heronwatch": {
+  "later": {"feastBoats": [-15, -3, 0], "feastSkiff": [-12, -2, 0]}
+ }
 }

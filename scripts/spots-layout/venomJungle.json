@@ -1,4 +1,18 @@
 {
  "why": "The Green Eye is a hole with a lake in it (DIG in spots_pieces.py): what is on its rim, on its ledge and at its shore is put there by hand.",
- "greenEye": {"at": [15.5, -10.5], "turn": 125, "marks": {"lip": {"at": [35.8, -25.1], "reach": 3, "facing": 305}, "fernLedge": {"at": [19.9, -23.7], "reach": 2}, "hangingRoot": {"at": [23.6, -10.4], "reach": 2}, "wetLedge": {"at": [17.2, -6.4], "reach": 2}, "shore": {"at": [13.8, -10.2], "reach": 2.4, "facing": 305}, "ledge": {"at": [23.8, -16.6], "reach": 2.2, "facing": 305}}, "things": {"lip": {"at": [35.8, -25.1], "reach": 3, "facing": 305}, "ledge": {"at": [23.8, -16.6], "reach": 2.2, "facing": 305}}, "people": {"angler": {"at": [21.4, -19.6], "facing": 305}}, "wide": 36}
+ "greenEye": {
+  "at": [15.5, -10.5],
+  "turn": 125,
+  "marks": {"lip": {"at": [35.8, -25.1], "reach": 3, "facing": 305}, "fernLedge": {"at": [19.9, -23.7], "reach": 2}, "hangingRoot": {"at": [23.6, -10.4], "reach": 2}, "wetLedge": {"at": [17.2, -6.4], "reach": 2}, "shore": {"at": [13.8, -10.2], "reach": 2.4, "facing": 305}, "ledge": {"at": [23.8, -16.6], "reach": 2.2, "facing": 305}},
+  "things": {"lip": {"at": [35.8, -25.1], "reach": 3, "facing": 305}, "ledge": {"at": [23.8, -16.6], "reach": 2.2, "facing": 305}},
+  "people": {"angler": {"at": [21.4, -19.6], "facing": 305}},
+  "wide": 36
+ },
+ "greenEar": {
+  "changed": [{"id": "not:jarTaken", "model": "potBlue", "inside": "greenEar", "by": "jarShelf"}]
+ },
+ "walkingMedicineCart": {
+  "goes": ["goodsCartPots"],
+  "stops": {"saltvine": {"at": [4542, -6634], "turn": 0}, "temple": {"at": [2442, -6614], "turn": 90}, "ropewater": {"at": [3010, -5114], "turn": 180}}
+ }
 }
