@@ -6,8 +6,11 @@ import { BOOKS_LENT_MOST, LOANS_MOST, ORDERS_MOST, PLOTS_MOST } from '../../../d
 /** A name this store takes, longer than those of known.ts: a town's, a house's and a thing's in a row. */
 const NAME = /^[A-Za-z][\w:.-]{0,89}$/;
 export const isKey = (x: unknown): x is string => typeof x === 'string' && NAME.test(x) && !(x in Object.prototype);
-/** So many names at the most in each list: more than the world has. */
-export const WORLD_MOST = 1500;
+/**
+ * So many names at the most in each list: more than the world has. What stands in every house of a kind writes a name for each town
+ * and each kind that has it, and the eyes of the houses alone could come to about 4,000 (src/steam/checks/room.test.ts counts them).
+ */
+export const WORLD_MOST = 6000;
 
 export interface MadeOrder {
   maker: string;
@@ -39,7 +42,8 @@ export interface WorldKept {
   plots: Plot[];
   /** `since`: they sit there now, by the world's clock. 0 is not. */
   grounds: Record<string, { depth: number; since: number }>;
-  eyes: Record<string, { right: number; seen: number; day: number; today: number }>;
+  /** `day` and `today` stand only with what was looked at on the last day (eye.ts takes the others away): there are thousands of these. */
+  eyes: Record<string, { right: number; seen: number; day?: number; today?: number }>;
   loans: { lender: string; thing: string; day: number }[];
   contests: Record<string, { day: number; times: number; won: number; best: number }>;
   stay: { inn: string; room: string; until: number } | null;
@@ -77,7 +81,7 @@ export function repairWorld(raw: unknown, now: number): WorldKept {
     topics: names(r.topics),
     plots: plots.filter((p, i) => plots.findIndex((q) => q.at === p.at) === i),
     grounds: table(r.grounds, (v) => ({ depth: int(v.depth, 7), since: typeof v.since === 'number' && v.since > 0 ? since(v.since) : 0 })),
-    eyes: table(r.eyes, (v) => ({ right: int(v.right), seen: int(v.seen), day: int(v.day), today: int(v.today, 99) })),
+    eyes: table(r.eyes, (v) => ({ right: int(v.right), seen: int(v.seen), ...(int(v.today) ? { day: int(v.day), today: int(v.today, 99) } : {}) })),
     loans: rows(r.loans, (v) => (isKey(v.lender) && isKey(v.thing) ? { lender: v.lender, thing: v.thing, day: int(v.day) } : null), LOANS_MOST),
     contests: table(r.contests, (v) => ({ day: int(v.day), times: int(v.times), won: int(v.won), best: int(v.best, 99) })),
     stay: isKey(stay.inn) && isKey(stay.room) ? { inn: stay.inn, room: stay.room, until: num(stay.until) } : null,

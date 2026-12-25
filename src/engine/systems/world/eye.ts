@@ -17,8 +17,8 @@ export function hashOf(text: string): number {
   return Math.imul(h, 2246822519) >>> 0;
 }
 
-type Kept = WorldKept['eyes'][string];
-export const eyeOf = (s: GameState, key: string): Kept => (Object.hasOwn(s.kept.world.eyes, key) ? s.kept.world.eyes[key] : { right: 0, seen: 0, day: 0, today: 0 });
+type Kept = Required<WorldKept['eyes'][string]>;
+export const eyeOf = (s: GameState, key: string): Kept => ({ right: 0, seen: 0, day: 0, today: 0, ...(Object.hasOwn(s.kept.world.eyes, key) ? s.kept.world.eyes[key] : {}) });
 /** 0 none yet, 1 to 3 as the eye names them. */
 export const eyeRank = (right: number): number => EYE_AT.filter((n) => right >= n).length;
 const seenToday = (s: GameState, key: string): number => { const e = eyeOf(s, key); return e.day >= walkDay(s) ? e.today : 0; };
@@ -45,7 +45,10 @@ export function tellLot(g: GameContext, key: string, def: EyeDef, lotId: string,
   if (!lot || lot.id !== lotId || !def.answers.some((a) => a.id === answer)) return null;
   const had = eyeOf(s, key), today = seenToday(s, key), right = lot.right === answer;
   const now = had.right + (right ? 1 : 0), rank = eyeRank(now) > eyeRank(had.right) ? eyeRank(now) : 0;
-  s.kept.world.eyes[key] = { right: now, seen: had.seen + 1, day: Math.max(had.day, walkDay(s)), today: today + 1 };
+  const day = Math.max(had.day, walkDay(s));
+  // A day that is over counts for nothing any more, and there is a row for every house of a kind in every town.
+  for (const e of Object.values(s.kept.world.eyes)) if (e.day !== undefined && e.day < day) { delete e.day; delete e.today; }
+  s.kept.world.eyes[key] = { right: now, seen: had.seen + 1, day, today: today + 1 };
   const said: string[] = [];
   // The day's lesson in its profession. One that is still closed says so with the first lot, and not with all three.
   if (right && def.skill && (!today || isUnlocked(s, `skill:${def.skill}`))) said.push(...gainAt(g, `${def.id}.lot`, { skill: def.skill }));

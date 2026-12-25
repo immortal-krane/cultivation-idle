@@ -28,6 +28,12 @@ function makers(g: Game, c: Ctx, def: MakerDef): string[] {
 }
 const views = (g: Game, c: Ctx, def: MakerDef): OrderView[] => makers(g, c, def).flatMap((m) => ordersAt(g.state, m));
 const soonest = (all: OrderView[]): number => Math.min(...all.filter((v) => !v.ready).map((v) => v.nextSec));
+/** So many of a thing, as a button says it. What does not fit goes by its own name, without that of its kind: "Formation Disc: ". */
+const LABEL = 42;
+function labelOf(m: MadeDef): string {
+  const all = `${m.n > 1 ? `${m.n} ` : ''}${itemName(m.what)}`;
+  return all.length > LABEL ? all.replace(/[^:]*: /, m.n > 1 ? `${m.n} ` : '') : all;
+}
 const known = (bond: number): string => (bond >= 5 ? 'Only for family' : `Only for ${bond === 1 ? 'an' : 'a'} ${BOND_NAMES[bond].toLowerCase()}`);
 
 function home(g: Game, c: Ctx, def: MakerDef, page: number, says = def.says): Page {
@@ -41,7 +47,7 @@ function home(g: Game, c: Ctx, def: MakerDef, page: number, says = def.says): Pa
     ],
     buttons: [
       ...(ready.length ? [button('take', ready.length > 1 ? 'Fetch what is ready' : 'Fetch it')] : []),
-      ...shown.map((m) => button(`pick:${m.what}`, `${m.n > 1 ? `${m.n} ` : ''}${itemName(m.what)}`, bond < (m.bond ?? 0) ? known(m.bond!) : `${fmtInt(priceOf(m))} spirit stones, ${about(m.hours * 3600)}`)),
+      ...shown.map((m) => button(`pick:${m.what}`, labelOf(m), bond < (m.bond ?? 0) ? known(m.bond!) : `${fmtInt(priceOf(m))} spirit stones, ${about(m.hours * 3600)}`)),
       ...more,
     ],
   };

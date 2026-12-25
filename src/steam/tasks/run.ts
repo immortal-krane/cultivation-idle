@@ -179,9 +179,15 @@ export const HAND_LEAST: Record<CourseHand, number> = { aim: 0.8, breath: 1.5, s
 /** The client says a mark was reached, or gives the word for what ended it. */
 export function report(g: Game, t: Task, word: string, hour: number): Told {
   const s = g.state;
-  const d = s.known.doing;
+  let d = s.known.doing;
   const p = t.parts[partNow(s, t)];
   if (!d || !inHand(s, t) || p.is !== 'marks') return told('');
+  // Begun later than it is now: the clock was put back since. That is no fast run, and nobody waits until it has caught up.
+  if (d.since > Date.now() && p.marks.some((m) => m.id === word)) {
+    if (running(p, d.marks) || (t.course?.by === 'time' && d.marks.length)) return again(g, 'The clock was put back. Begin again.');
+    d = { ...d, since: Date.now() };
+    g.setDoing(d);
+  }
   if (p.spoilt && Object.hasOwn(p.spoilt, word)) return t.course?.by === 'marks' && d.marks.length ? ran(g, t, d.marks.length, p.spoilt[word]) : again(g, p.spoilt[word]);
   if (lateBy(p, d.marks, d.since)) return again(g, 'Too slow. Begin again.');
   const mark = open(p, d.marks).find((m) => m.id === word);
@@ -263,8 +269,9 @@ export function hand(s: GameState, t: Task): Hand | null {
   if (p.is !== 'marks') return { ...base, left: [], did: 0, of: 0, holding: '', seconds: -1, spoils: [], opens: {} };
   const late = lateBy(p, d.marks, d.since);
   const did = late ? [] : d.marks;
-  const seconds = running(p, did) ? Math.max(0, Math.ceil(p.within! - (Date.now() - d.since) / 1000)) : -1;
-  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds, spoils: Object.keys(p.spoilt ?? {}), opens: Object.fromEntries(p.marks.filter((m) => m.hours).map((m) => [m.id, m.hours!])), ...(t.course?.by === 'time' && { gone: did.length ? (Date.now() - d.since) / 1000 : -1 }) };
+  const gone = Math.max(0, Date.now() - d.since) / 1000;
+  const seconds = running(p, did) ? Math.max(0, Math.ceil(p.within! - gone)) : -1;
+  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds, spoils: Object.keys(p.spoilt ?? {}), opens: Object.fromEntries(p.marks.filter((m) => m.hours).map((m) => [m.id, m.hours!])), ...(t.course?.by === 'time' && { gone: did.length ? gone : -1 }) };
 }
 
 const NAME = /^[A-Za-z][\w.-]{0,29}$/;

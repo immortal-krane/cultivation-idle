@@ -7,6 +7,7 @@ import { setClock } from '../../clock';
 import { Game } from '../../game';
 import { createInitialState, type GameState } from '../../state';
 import { eyeOf, eyeWhy, lotNow, lotsLeft, tellLot } from './eye';
+import { repairWorld } from './state';
 
 let now = 0;
 let g: Game;
@@ -27,6 +28,15 @@ const nextDay = (): void => { s().time.worldSec += WALK_DAY_SEC; };
 const tell = (right = true, key = K) => { const lot = lotNow(s(), key, FISH)!; return tellLot(g, key, FISH, lot.id, right ? lot.right : lot.right === 'good' ? 'bad' : 'good'); };
 
 describe('an eye', () => {
+  it('keeps the day only of what was looked at today, for there is a row for every house of a kind in every town', () => {
+    tell(); tell(); tell(true, 'redDust:other.fish');
+    nextDay();
+    tell(true, 'redDust:other.fish');
+    expect(s().kept.world.eyes).toEqual({ [K]: { right: 2, seen: 2 }, 'redDust:other.fish': { right: 2, seen: 2, day: 11, today: 1 } });
+    expect(repairWorld(JSON.parse(JSON.stringify(s().kept.world)), s().time.worldSec)).toEqual(s().kept.world);
+    expect([lotsLeft(s(), K), eyeOf(s(), K).right]).toEqual([LOTS_A_DAY, 2]);
+  });
+
   it('has three lots a day, and tells why whether it was right or wrong', () => {
     expect(tell(true)).toMatchObject({ right: true, rank: 0 });
     expect(tell(false)).toMatchObject({ right: false, why: expect.stringContaining('Because') });
