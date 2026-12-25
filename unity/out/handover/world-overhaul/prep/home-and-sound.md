@@ -10,6 +10,8 @@ By lands-9-12, 2026-12-22. **On paper only: nothing here is in the game, compile
 
 ## Part 1. Home
 
+**Newer, 24 December: `home-and-sound/hall/PLAN.md`.** It has the hall itself, the patches cut again, where "Go home" sits now, the furniture, the pack's size and the checks. Where this part says otherwise, that one counts.
+
 ### What today's code says
 
 | Fact | Where |

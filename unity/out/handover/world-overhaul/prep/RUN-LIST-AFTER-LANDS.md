@@ -21,7 +21,8 @@ Written 2026-12-24 by `cleanup-1-4`, on paper; "In short", C3 with what follows,
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
 | `home-and-sound/home-1-engine` | **not asked by name** | cleared | pack only | C3. Fits today's files and the doors branch |
-| `home-and-sound/home-2-unity` | **not asked by name** | cleared as it was | the hall in Blender, then a pack | C3. **No longer fits:** `Rig.cs` today, and `Cultivation.cs` and `EngineHost.cs` too once the doors are in. To be cut again after them, and read again |
+| `home-and-sound/home-1b-button` | **not asked by name** | not yet read | goes in with `home-2-unity` | C3. New, 24 December: "Go home" on the page "Your home" |
+| `home-and-sound/home-2-unity` | **not asked by name** | **cut again 24 December, to be read again** | the hall in Blender, then a pack | C3. Fits today's main with the doors in. Steps, sizes and checks: `home-and-sound/hall/PLAN.md` |
 | `faults/exact-paths` | no question | **not cleared** | a word of its own, then a land | Leave out. As it is, it would move paths in four other lands |
 
 ## What is still to be written
@@ -183,13 +184,13 @@ Written anew 24 December, 22:45. **Both halves wait for the owner's yes** (quest
 | | Step | Time |
 | --- | --- | --- |
 | 1 | C2's checks have passed and it is pushed. **Not before:** otherwise nobody can tell whose fault a fault is | |
-| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` no longer fits and is cut again on top of the doors, whose menu already has a page for the home: "Go home" belongs there | on paper, tonight |
-| 3 | The hall in Blender, and looked at. As drafted it is plain boxes, not fit to show | **not known**; no hall like it was timed |
+| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` is cut again on top of the doors, with "Go home" on the home's own page (and `home-1b-button` with it); it still has to be read | on paper, tonight |
+| 3 | The hall in Blender, and looked at. Its script is written and tried on paper, not in Blender (`home-and-sound/hall/PLAN.md`) | **not known**; no hall like it was timed |
 | 4 | **Before fights 6 goes in, measure the fights as they are**, by hand and by the balance report. Without a "before" it cannot be judged | 20 min *est.* |
 | 5 | Drafts in, one at a time, 0 errors after each; the movement tried in a copy without a pack | 40 min *est.* |
 | 6 | `sync-models.mjs`, `sync-shared.mjs --fresh`, "Make the cave abode" (`unity/out/abode-hall.txt` names no kind without a model), `shelter-roads.mjs --check` | 15 min *est.* |
-| 7 | Pack. **Compare its size:** the furniture is some 69 MB of masters | 26 to 40 min |
-| 8 | Checks: older saves, the four fight runs against the "before", animals, doors, people, movement, stories; the home's ten checks in `home-and-sound.md`, a controller among them, on a test account | 1 h 30 *est.* |
+| 7 | Pack. **Compare its size:** the home should add about 60 MB | 26 to 40 min |
+| 8 | Checks: older saves, the four fight runs against the "before", animals, doors, people, movement, stories; the home's checks in `home-and-sound/hall/PLAN.md`, a controller among them, on a test account | 1 h 30 *est.* |
 | 9 | Frame times, in quiet, with the moment the hall comes in | 25 min |
 | 10 | Look, mend, record | 45 min *est.* |
 
