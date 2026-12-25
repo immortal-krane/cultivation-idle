@@ -10,7 +10,7 @@ By `cleanup-1-4`, by reading. Nothing was compiled, run or seen by me. All five 
 | `mount-driven-off` | **cleared**; its last hole is mended in `mount-clear-of-things` (1 below) |
 | `planted-swords` | **cleared** |
 
-**`doors-check-guard`** (a check only, from lands-13-16): the cause it names is right, but **turning alone is not enough on open ground**. The camera hangs 6.5 m behind the player and they stand 3.2 m before the guard, so he is then 3.3 m before the lens and still in the picture. It passed in the try most likely because something behind him holds the camera close. Asked for: set down about 5.5 m before him with the camera at 2.5 m, and its distance put back afterwards.
+**`doors-check-guard` and `folk-check-wait`** (checks only, from lands-13-16): **both cleared.** The first sets the player down 9 m before the guard, back to him, until he is shown: the camera, 6.5 m behind the player, then has him 2.5 m behind it, on open ground too. (Turning round at 3.2 m, as it first was, left him in the picture.) The second gives a land's first talk up to 4 s more, as `StoryTour` does; if the line still FAILs, it is a real fault. Their try on a copy of C2b is told in `C2-LIST.md`.
 
 ## To mend (all four done in `25b4c831`)
 **`mount-clear-of-things`**
