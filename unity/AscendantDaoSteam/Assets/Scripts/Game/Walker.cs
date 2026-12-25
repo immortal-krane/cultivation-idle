@@ -414,6 +414,7 @@ namespace AscendantDao.Game
             if (step.sqrMagnitude < 1e-10f) return true;
             var from = transform.position; var to = from + step.normalized * 0.45f; RaycastHit hit;
             if (Physics.Raycast(to + Vector3.up * 0.9f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) to.y = hit.point.y; else to.y -= 5f;
+            from.y += GroundOffset; // the body hangs a hair over the bed, and `to` is on it
             return !Waters.TooDeep(from, to, riding != null ? Waters.Ride : Waters.Wade);
         }
 
