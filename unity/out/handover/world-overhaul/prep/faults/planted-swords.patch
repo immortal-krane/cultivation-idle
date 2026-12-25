@@ -1,0 +1,64 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index 3ed675a..f23e50d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -185,6 +185,14 @@ namespace AscendantDao.Game
+                 Say(offered && one == 1 && two == 1 && w.riding == null, "the Bell of Frostpeak: " + (offered ? "offered" : "not offered, " + (w.transform.position - under).magnitude.ToString("0.0") + " m off") + ", " + one + " stroke for a press, " + (two - one) + " more for a second one at once");
+                 yield return Shot("frostpeak-bell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 9f); Say(Wonders.Here.Offered.Length > 0, "the bell is offered again when its note has gone");
+             }
++            // The Sword-Planted Cliff: a sword can be pulled at, one pull a press, and it pays nothing.
++            if (k.Spot("kunlun", SaveKeeper.Arrival) != null)
++            {
++                var foot = new Vector3(-7650.4f, 194.6f, -1016.6f); k.clock.hour = 10f; yield return Put(foot, 180f); yield return Until(() => Wonders.Here != null && Wonders.Here.Offered == "Pull at a sword", 60f);
++                bool offered = Wonders.Here.Offered == "Pull at a sword"; int was = Wonders.Here.Strikes; yield return Tap(Key.E, 0.5f); int one = Wonders.Here.Strikes - was; yield return Tap(Key.E, 0.5f); int two = Wonders.Here.Strikes - was;
++                Say(offered && one == 1 && two == 1 && w.riding == null && !k.Hud.MenuOpen, "a sword of the cliff: " + (offered ? "offered" : "not offered, " + (w.transform.position - foot).magnitude.ToString("0.0") + " m off, " + (f.Says ? "the words are " + f.Near_ : "no words")) + ", " + one + " pull for a press, " + (two - one) + " more for a second one at once");
++                yield return Shot("kunlun-sword");
++            }
+             var view = k.rig.follow; Say(view.talks > 0 && view.hid == 0, "whoever speaks is not hidden behind the player: " + view.talks + " words had, " + view.hid + " behind their back, " + view.noRoom + " with no room to step aside");
+             yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
+             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 359c310..85982ec 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -94,7 +94,7 @@ namespace AscendantDao.Game
+             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
+             { "hpHermitsCave", () => new HermitsTea() },
+             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
+-            { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
++            { "swordCliff", () => new PlantedSwords() }, { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
+         };
+ 
+         /// <summary>Things that are not kept places: the land they stand in and where (east and north as the plans write them, metres up).</summary>
+@@ -314,6 +314,31 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        // ================================================================ the Sword-Planted Cliff (Kunlun)
++
++        /// <summary>One may take hold of a sword at the cliff's foot and pull. It does not come out: a few words, a note of steel, and nothing else. Nothing is kept.</summary>
++        sealed class PlantedSwords : Wonder
++        {
++            /// <summary>The nine that stand at its foot: this far before its middle, and as far to both sides (art/blender/steamkit/highland.py, sword_cliff).</summary>
++            const float From = 4.4f, To = 7.4f, Wide = 10.5f, Wait = 3.5f;
++            static readonly string[] Lines = { "It does not come out.", "It hums under the hand, and stays where it is.", "It does not give. Whoever left it meant it to stay." };
++            AudioSource voice; float pulled = -100f; int pulls;
++
++            public override void Begin() { voice = Voice(Tone.Bell("planted-sword", 3.2f, 311f, 1f), 2f, 28f, false); }
++            public override void Tick(float dt, float near, float hour) { }
++            public override string Ask(Vector3 feet)
++            {
++                var out_ = Fore(); var d = feet - at; if (Mathf.Abs(d.y) > 4f) return null; d.y = 0f; float ahead = Vector3.Dot(d, out_);
++                return ahead > From && ahead < To && Mathf.Abs(Vector3.Dot(d, new Vector3(out_.z, 0, -out_.x))) < Wide ? "Pull at a sword" : null;
++            }
++            public override bool Ready { get { return Time.time - pulled >= Wait; } }
++            public override void Struck(Vector3 feet)
++            {
++                pulled = Time.time; voice.PlayOneShot(voice.clip, 0.45f);
++                var folk = Folk.Here; if (folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[Mathf.Min(pulls, Lines.Length - 1)], Wait); pulls++;
++            }
++        }
++
+         // ================================================================ the Miller's Silent Wheel (Willowmere)
+ 
+         /// <summary>The wheel turns with no water (Editor/LandPlaces.cs hangs it). Inside, the stones grind: heard from the lane, and a little flour drifts from the door.</summary>

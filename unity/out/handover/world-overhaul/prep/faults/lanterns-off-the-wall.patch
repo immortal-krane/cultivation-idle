@@ -1,0 +1,98 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index b3d2e87..aa24507 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -64,6 +64,7 @@ namespace AscendantDao.Game
+         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
+         Vector4[] held;
+         bool[] used;
++        float[] part; // of its strength, for a light that hangs by a wall
+ 
+         void Awake()
+         {
+@@ -230,7 +231,7 @@ namespace AscendantDao.Game
+         {
+             if (pool == null)
+             {
+-                pool = new Light[most]; held = new Vector4[most]; used = new bool[most];
++                pool = new Light[most]; held = new Vector4[most]; used = new bool[most]; part = new float[most];
+                 for (int i = 0; i < most; i++)
+                 {
+                     var l = new GameObject("Lantern light " + i, typeof(Light)).GetComponent<Light>();
+@@ -245,7 +246,7 @@ namespace AscendantDao.Game
+             {
+                 int k = pool[i].intensity > 0f ? chosen.IndexOf(held[i]) : -1;
+                 if (k >= 0) used[k] = true;
+-                float now = Mathf.Lerp(pool[i].intensity, k >= 0 ? Full(held[i]) : 0f, ease);
++                float now = Mathf.Lerp(pool[i].intensity, k >= 0 ? Full(held[i]) * part[i] : 0f, ease);
+                 pool[i].intensity = k < 0 && now < 0.05f ? 0f : now;
+             }
+             int next = 0;
+@@ -258,9 +259,9 @@ namespace AscendantDao.Game
+                     {
+                         used[next] = true;
+                         held[i] = chosen[next];
+-                        bool low; pool[i].transform.position = OffTheGround(held[i], out low);
++                        bool low; pool[i].transform.position = OffTheWall(OffTheGround(held[i], out low), out part[i]);
+                         pool[i].range = low ? range * 1.5f : range;
+-                        pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * ease);
++                        pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * part[i] * ease);
+                     }
+                 }
+                 pool[i].enabled = pool[i].intensity > 0f;
+@@ -278,6 +279,42 @@ namespace AscendantDao.Game
+             return low ? new Vector3(at.x, hit.point.y + 0.9f, at.z) : at;
+         }
+ 
++        const float OffWall = 1f, OnWall = 3.5f; // metres a light keeps from a wall, and the most of it a wall is to get
++        const int Walls = FollowCamera.Solid & ~(1 << 2);
++
++        /// <summary>
++        /// A lantern by a door hangs a hand's breadth from the wall, and light grows with the square of nearness: the wall burned white, brighter
++        /// than the paper itself. Its light stands a metre out from the wall instead, and gives no more than the wall can take. A post is no wall:
++        /// what is hit must be as broad as the lantern is.
++        /// </summary>
++        static bool Wall(Vector3 at, float turned, float far, out RaycastHit hit)
++        {
++            var way = new Vector3(Mathf.Sin(turned), 0, Mathf.Cos(turned)); if (!Physics.Raycast(at, way, out hit, far, Walls, QueryTriggerInteraction.Ignore)) return false;
++            var n = hit.normal; n.y = 0f; if (n.sqrMagnitude < 0.25f) return false; n.Normalize(); var side = new Vector3(n.z, 0, -n.x) * 0.35f; float deep = hit.distance + 0.3f; RaycastHit by;
++            return Physics.Raycast(at + side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore) && Physics.Raycast(at - side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore);
++        }
++
++        Vector3 OffTheWall(Vector3 at, out float share)
++        {
++            share = 1f; float least = OffWall; var away = Vector3.zero; RaycastHit hit;
++            for (int k = 0; k < 8; k++) if (Wall(at, k * Mathf.PI * 0.25f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }
++            if (away == Vector3.zero) return at;
++            float go = OffWall - least; if (Physics.Raycast(at, away, out hit, go + 0.3f, Walls, QueryTriggerInteraction.Ignore)) go = Mathf.Max(0f, hit.distance - 0.3f);
++            share = Mathf.Min(1f, OnWall * (least + go) * (least + go) / strength); return at + away * go;
++        }
++
++        /// <summary>For the checks: the most that any wall within twelve metres of there gets from one lantern (its strength over the square of the distance).</summary>
++        public float Glare(Vector3 near)
++        {
++            float most_ = 0f; RaycastHit hit; if (pool == null) return 0f;
++            foreach (var l in pool)
++            {
++                if (l == null || !l.enabled || (l.transform.position - near).sqrMagnitude > 144f) continue;
++                for (int k = 0; k < 16; k++) if (Wall(l.transform.position, k * Mathf.PI * 0.125f, 2f, out hit)) most_ = Mathf.Max(most_, l.intensity / Mathf.Max(0.0025f, hit.distance * hit.distance));
++            }
++            return most_;
++        }
++
+         /// <summary>A lantern's full strength now: more for a few hung together.</summary>
+         float Full(Vector4 l) { return strength * evening * Mathf.Sqrt(Mathf.Min(l.w, 4f)); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index 603951c..f025dc1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -197,6 +197,8 @@ namespace AscendantDao.Game
+                     // Evening while one stands there: nobody walks into the cultivator, nor two of them into each other.
+                     k.clock.hour = 20f; float near = 99f, pair = 99f, since = Time.time; while (Time.time < since + 4f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
+                     if (near < 99f || pair < 99f) Say(near > 0.8f && pair > 0.4f, "(new) " + d.title + " at 20:00: " + (near < 99f ? "the nearest came " + N(near) + " m from the cultivator" : "nobody came nearer") + (pair < 99f ? ", two on foot " + N(pair) + " m from each other" : "")); else said.Add("LOOK " + d.title + " at 20:00: nobody moved");
++                    // And no lantern by the door burns its wall white.
++                    var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most");
+                     k.clock.hour = 10f; yield return new WaitForSeconds(0.5f);
+                 }
+                 if (fault == null && ramp != null)
