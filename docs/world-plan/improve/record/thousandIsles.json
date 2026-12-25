@@ -112,7 +112,7 @@
    "A small way out at the top, among the gulls"
   ],
   "left": [
-   "Code: a tide in a cavern: School.Waters.cs has tides only in the open air"
+   "Unity: the tide in the tomb: it rises and falls inside the cavern"
   ],
   "approval": "words"
  },
@@ -168,7 +168,7 @@
    "Spots for the shelf in the oil room and for the rail on the land side"
   ],
   "left": [
-   "Code: a beam that goes round: the lit lamp is a lantern that stands still"
+   "Unity: the beam of the lamp that goes round"
   ],
   "approval": "words"
  },
@@ -484,7 +484,7 @@
    "A path for the boat right round the ring, with the ring on the left"
   ],
   "left": [
-   "Code: only a row is missing: `rides` of kind boat (Rides.cs) goes along a line and could go round the ring; now the round is told on the dark (Crossing.cs)"
+   "Unity: the boat that goes round the ring"
   ],
   "approval": "words"
  },
@@ -508,7 +508,7 @@
    "A spot for the greased planks"
   ],
   "left": [
-   "Code: the ship going down the slip"
+   "Unity: the new ship that slides down the slip once"
   ],
   "approval": "words"
  },

@@ -98,7 +98,7 @@
    "Marks push, current, eddy, farBank from the pier to the other bank; mark deep is gone"
   ],
   "left": [
-   "Code: only a row is missing: `rides` of kind boat (Rides.cs) goes from bank to bank, and the layout has none here"
+   "Unity: the boat that goes over and back"
   ],
   "approval": "words"
  },
@@ -243,7 +243,7 @@
    "A spot for the cane with the thread, at the edge of the wood"
   ],
   "left": [
-   "Code: the true canes standing still while the rest sway, for whoever cannot hear"
+   "Unity: the true canes that stand still while the others sway"
   ],
   "approval": "words"
  },
@@ -408,7 +408,7 @@
    "A spot for the gauge and the fourth step, in the first tunnel"
   ],
   "left": [
-   "Code: a tide in a cavern: School.Waters.cs has tides only in the open air"
+   "Unity: the water under the dyke, which rises and falls inside"
   ],
   "approval": "words"
  },

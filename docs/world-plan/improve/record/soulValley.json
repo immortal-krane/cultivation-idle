@@ -24,7 +24,7 @@
       "New, and each beside what is named: stringless (by shrine), root (by burrow)"
     ],
     "left": [
-      "Code: false lights that move and mislead: the lights stand still",
+      "Unity: false lights that wander, and go out when one follows the wrong one",
       "Unity: the cub (Kept.cs): is it a fox, and small enough?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -236,7 +236,7 @@
       "tiles: tileBird, tileWren, tileRobin, tileLast"
     ],
     "left": [
-      "Code: the calls of the birds of the glen: no recordings. Each can be told by what is seen",
+      "Unity: the four birds of the glen, by their calls (made by code): can they be told apart?",
       "Unity: sit down among the nettles: is the body on the mat, and not in the leaves?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -270,7 +270,7 @@
       "reel: end, fifty, hundred, two, three, last, bare, all at the wheel under the first tree"
     ],
     "left": [
-      "Code: a swarm that settles on whoever sits still",
+      "Unity: moths that come down on whoever sits still, and go up when one moves",
       "Unity: the loom and the cocoons after dusk: is there light enough to work by?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -299,7 +299,7 @@
     ],
     "left": [
       "Unity: the door ajar (tombDoorAjar): is it dark behind it, and does one see the difference from the sill?",
-      "Code: the guardians stand still"
+      "Unity: the guardians, whose heads follow one"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
   },
@@ -333,7 +333,7 @@
     ],
     "left": [
       "Unity: walk all nine rows: can the marks be found, and the wrong way be told from the right?",
-      "Code: the rows shift in the words only"
+      "Unity: the rows of the array that shift"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
   },
@@ -460,7 +460,7 @@
       "New, and each beside what is named: sand (by cups), slate (by tan)"
     ],
     "left": [
-      "Code: the voices on the lip: no recordings. The saucer of sand shows them",
+      "Unity: the voices on the lip, as murmuring without words (made by code)",
       "Unity: the wall and the saucer at night: can one read the page there?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -644,7 +644,7 @@
       "grease: bearingMoon, bearingSun, bearingLadle, bearingYear, bearingGreat; nameColumn by suyu"
     ],
     "left": [
-      "Code: rings that turn, and stop for the grease: only the mills turn (Turning.cs)",
+      "Unity: the rings of the terraces that turn",
       "Unity: the tin lid seat and the reading table: does one sit, and does one face the rings?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -816,7 +816,7 @@
       "middle: gate, bendTwo, bridge, stepsTop"
     ],
     "left": [
-      "Code: twenty people walking together: `gather` (School.Beasts.cs) lets a crowd stand, not go up a road",
+      "Unity: twenty people going up the Lamp Road together",
       "Unity: the odd lamp at night: is it seen on the road, and does somebody seem to carry it?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
@@ -1012,7 +1012,7 @@
       "lampwright by view; ear: morning, door, left at the stool; shed, lid, quietAfter in the lamp yard"
     ],
     "left": [
-      "Code: a bridge that swings",
+      "Unity: the bridge that sways underfoot",
       "Unity: the chain bridge: is there a floor under every step, and a real gap at the missing plank?"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE. The old sect stays nameless, and nobody says who came that night."
@@ -1246,7 +1246,7 @@
       "release: edge"
     ],
     "left": [
-      "Code: lamps on the water that night: only a row is missing, `drifts` (School.Adrift.cs)"
+      "Unity: the lamps on the pond that night: they show themselves and drift"
     ],
     "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
   },

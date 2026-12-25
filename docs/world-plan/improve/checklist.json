@@ -25,7 +25,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: yes; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -55,7 +55,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: yes; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the straw mat, so it is cut deep into the hill"
   ]
@@ -86,7 +86,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -114,9 +114,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: only a row is missing: `rides` of kind boat (Rides.cs) goes from bank to bank, and the layout has none here",
+   "Unity: the boat that goes over and back",
    "Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the tall house, so it is cut deep into the hill; steep: the ground falls 6 m under the tall house, so it is cut deep into the hill; steep: the ground falls 23 m under the master tower, so it is cut deep into the hill"
   ]
  },
@@ -149,7 +149,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: of the 26 houses only a few have people of their own",
    "Not seen in Unity; its layout now says clean"
@@ -181,7 +181,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the whisker turns in the words only",
    "Not seen in Unity; its layout now says clean"
@@ -211,7 +211,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: swimming in a cavern: School.Waters.cs lets one swim only in the open air. The dive itself is done by hand (Errand.Hand.cs)",
    "Not seen in Unity; its layout now says flagged: steep: the ground falls 6 m under the roc nest crag, so it is cut deep into the hill"
@@ -243,7 +243,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -273,9 +273,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the true canes standing still while the rest sway, for whoever cannot hear",
+   "Unity: the true canes that stand still while the others sway",
    "Not seen in Unity; its layout now says flagged: steep: the ground falls 8 m under the thunder storm watch, so it is cut deep into the hill; steep: the ground falls 36 m under the thunder rod terrace, so it is cut deep into the hill; steep: one in 2.1 across the whole of it"
   ]
  },
@@ -306,7 +306,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -338,7 +338,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -367,7 +367,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -397,7 +397,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says flagged: steep: the ground falls 7 m under the long house, so it is cut deep into the hill; steep: the ground falls 7 m under the hall, so it is cut deep into the hill; steep: the ground falls 18 m under the hall, so it is cut deep into the hill"
   ]
@@ -427,7 +427,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -457,9 +457,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a tide in a cavern: School.Waters.cs has tides only in the open air",
+   "Unity: the water under the dyke, which rises and falls inside",
    "Not seen in Unity; its layout now says clean"
   ]
  },
@@ -491,7 +491,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Not seen in Unity; its layout now says clean"
   ]
@@ -522,7 +522,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -551,7 +551,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "The digging is code: LAYOUT-FIXES.md, orders 1 and 2"
   ]
@@ -582,7 +582,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "The digging: order 2"
   ]
@@ -612,7 +612,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "The digging: order 2"
   ]
@@ -643,7 +643,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: src/data/hiddenPlaces.ts still says of the Miller’s Silent Wheel that it “turns without water”, and the web game shows it"
   ]
@@ -675,7 +675,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -815,9 +815,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a sound for one place alone (SoundPlaces.cs has lands, SoundLandmarks.cs eight fixed spots): the hum inside the ring, and all birds and wind silent there",
+   "Unity: the hum inside the ring, and that birds and wind fall silent there (voices, made by code): is it heard, and not too loud?",
    "Kilnrow’s tall kiln: order 7"
   ]
  },
@@ -847,7 +847,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the green line at Cold Pine Hollow: is it seen through the water, by day and by night?"
   ]
@@ -876,7 +876,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Blank boards: order 8"
   ]
@@ -906,7 +906,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Beds and doors nobody can reach: order 8"
   ]
@@ -936,7 +936,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the gate’s lines and bells that move with its opening hours; the hours themselves are in the words"
   ]
@@ -967,7 +967,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -994,7 +994,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "The wishes in the records’ `layout` rows are not read"
   ]
@@ -1025,7 +1025,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Its reach in places.json has to be 16, not 13"
   ]
@@ -1053,7 +1053,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: two figures that cut behind the lit screen"
   ]
@@ -1080,7 +1080,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the six marks of the ride round the peak lie at one spot (the tool puts a mark with `after` where the last one is); they want to go round the peak, as rings high up",
    "Unity: the ride round the peak on the sword (Errand.Course.cs takes a ring in the saddle or on the sword), once its marks lie apart"
@@ -1109,7 +1109,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1137,7 +1137,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1162,7 +1162,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1187,7 +1187,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1214,7 +1214,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1241,7 +1241,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1268,7 +1268,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1297,7 +1297,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1323,7 +1323,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1350,7 +1350,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1376,7 +1376,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1402,9 +1402,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the tones of rock and stone pipes, which no recording has; the lots are told in words"
+   "Unity: the ring of twelve rocks and the stone pipes, each with a tone of its own (made by code): can they be told apart?"
   ]
  },
  {
@@ -1543,7 +1543,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1569,7 +1569,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a needle that turns in the hand"
   ]
@@ -1600,7 +1600,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1628,7 +1628,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1657,7 +1657,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1687,7 +1687,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: an escort beside real wagons: the contracts are errands"
   ]
@@ -1716,7 +1716,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1745,7 +1745,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: climbing: the marks of the high track and of the fall (iceFall) are gone to on foot"
   ]
@@ -1773,7 +1773,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1799,9 +1799,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the sound of the pipes, and strips that lift with the wind (pipeRibbons hang still)"
+   "Unity: the sound of the pipes (made by code), and ribbons that lift with the wind"
   ]
  },
  {
@@ -1829,7 +1829,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1856,7 +1856,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1883,7 +1883,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1913,7 +1913,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -1940,7 +1940,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the clay saints move in the words only"
   ]
@@ -1971,7 +1971,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: ride the ring and roll the hoop: are 75, 56, 46 and 38 seconds fair?"
   ]
@@ -2001,7 +2001,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2027,7 +2027,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the five dust devils at noon (School.Adrift.cs, `drifts`): thick enough to be seen, loose enough to see through?"
   ]
@@ -2058,7 +2058,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: pole the boat over: are 110, 80 and 60 seconds fair?"
   ]
@@ -2086,7 +2086,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2117,7 +2117,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2145,7 +2145,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2172,7 +2172,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2199,7 +2199,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2226,7 +2226,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2255,7 +2255,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2285,7 +2285,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -2421,9 +2421,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: false lights that move and mislead: the lights stand still",
+   "Unity: false lights that wander, and go out when one follows the wrong one",
    "Unity: the cub (Kept.cs): is it a fox, and small enough?"
   ]
  },
@@ -2452,7 +2452,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the wall of boards: does it look like two hundred?"
   ]
@@ -2480,7 +2480,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the arrows from below and among them: do they hang, and can one sit under them? Do they want to stir?"
   ]
@@ -2508,7 +2508,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the two goats and the terrace: are they on the ground, and can the hollow be found?",
    "Code: the household has its hours and no daily round"
@@ -2537,7 +2537,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the pit under its boards, then turfed (pitTurfed): does one see that it is closed?",
    "Code: the trench does not get deeper"
@@ -2565,7 +2565,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: flowers that open by night: the sixth bed flowers by day as well",
    "Unity: the beds: do seedling and ripe orchid look different (Kept.cs)?"
@@ -2594,7 +2594,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: your lamp on the road (yourLampOnTheRoad) after dark: does one see it from the bend?",
    "Code: the shed burns down in the words only"
@@ -2622,9 +2622,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the calls of the birds of the glen: no recordings. Each can be told by what is seen",
+   "Unity: the four birds of the glen, by their calls (made by code): can they be told apart?",
    "Unity: sit down among the nettles: is the body on the mat, and not in the leaves?"
   ]
  },
@@ -2651,9 +2651,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a swarm that settles on whoever sits still",
+   "Unity: moths that come down on whoever sits still, and go up when one moves",
    "Unity: the loom and the cocoons after dusk: is there light enough to work by?"
   ]
  },
@@ -2680,10 +2680,10 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the door ajar (tombDoorAjar): is it dark behind it, and does one see the difference from the sill?",
-   "Code: the guardians stand still"
+   "Unity: the guardians, whose heads follow one"
   ]
  },
  {
@@ -2709,10 +2709,10 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: walk all nine rows: can the marks be found, and the wrong way be told from the right?",
-   "Code: the rows shift in the words only"
+   "Unity: the rows of the array that shift"
   ]
  },
  {
@@ -2738,7 +2738,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the smoke that stops (kilnsOut) and the lamp in the cold kiln: does it look finished, and not broken?"
   ]
@@ -2766,7 +2766,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: ten bouts in the ring: is there room to give way between the graves?"
   ]
@@ -2794,7 +2794,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the four rooms: which bed has the lantern, and does the door open at night?"
   ]
@@ -2820,7 +2820,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: climbing: the ledges of the rungs are marks to reach on foot. The rock and the night are done by hand (Errand.Hand.cs)",
    "Unity: up by the rungs against the clock: is there a way on foot from mark to mark?"
@@ -2848,9 +2848,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the voices on the lip: no recordings. The saucer of sand shows them",
+   "Unity: the voices on the lip, as murmuring without words (made by code)",
    "Unity: the wall and the saucer at night: can one read the page there?"
   ]
  },
@@ -2876,7 +2876,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: an echo of the name that was typed",
    "Unity: the small lamp on the road below (bucketLight): is it seen from the lip?"
@@ -2905,7 +2905,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the vat, the screen and the drying walls: do hands and paper meet?"
   ]
@@ -2933,7 +2933,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the market after dark: can one find each mat by its light?"
   ]
@@ -2960,7 +2960,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the hall and the kitchen with all five in them: is there room to walk?",
    "Code: the household has eleven people in the words and five on their feet"
@@ -2992,7 +2992,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: low down on each of the four gates: are the signs where the page says?"
   ]
@@ -3020,9 +3020,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: rings that turn, and stop for the grease: only the mills turn (Turning.cs)",
+   "Unity: the rings of the terraces that turn",
    "Unity: the tin lid seat and the reading table: does one sit, and does one face the rings?"
   ]
  },
@@ -3051,7 +3051,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: eighty-two bowls carried through the refectory: is the way clear at supper?"
   ]
@@ -3078,7 +3078,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: hedges that move. The way is told at each turning",
    "Unity: the nine gates: can they be found in their order, with hedges that stand still?"
@@ -3106,7 +3106,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the works with people at the benches: does each face what they work at?"
   ]
@@ -3135,7 +3135,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the five floors: can one climb to each, and does a shut one look shut?"
   ]
@@ -3163,7 +3163,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the slot and the tray: does the page open from the bottom step?"
   ]
@@ -3190,9 +3190,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: twenty people walking together: `gather` (School.Beasts.cs) lets a crowd stand, not go up a road",
+   "Unity: twenty people going up the Lamp Road together",
    "Unity: the odd lamp at night: is it seen on the road, and does somebody seem to carry it?"
   ]
  },
@@ -3218,7 +3218,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: twelve lamps against the bell: can they be reached in time at a run?"
   ]
@@ -3246,7 +3246,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the shelf of lamps and the tray of finds: is there something on them to look at?"
   ]
@@ -3274,7 +3274,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the mat and the eight doors: the doors are done by hand now (steady). Is leaning a good stand-in for walking past?"
   ]
@@ -3302,7 +3302,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the legs on the trestle (walkerLegs): do they stand at the bench and not in it?"
   ]
@@ -3330,7 +3330,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: six cups carried to the ward: do they sit in the hands, and is the way free of steps?"
   ]
@@ -3356,7 +3356,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: an opponent with the player’s own figure and clothes: the bout is with a stranger",
    "Unity: the bench outside: does one sit on it, and face the hall?"
@@ -3385,9 +3385,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a bridge that swings",
+   "Unity: the bridge that sways underfoot",
    "Unity: the chain bridge: is there a floor under every step, and a real gap at the missing plank?"
   ]
  },
@@ -3414,7 +3414,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the great lamp trimmed (landing, wick): does the light change?"
   ]
@@ -3441,7 +3441,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the way from the third door to the bench: twelve steps, and nobody standing in it?"
   ]
@@ -3470,7 +3470,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the ground at a low sun: are the chalk lines (chalkLines), the seven signs (signHooks) and the steps to the larder where the page says?"
   ]
@@ -3498,7 +3498,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the painter’s lanterns: do they hang at the inn, and not in the air?"
   ]
@@ -3526,7 +3526,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the basket and the six ledges: is each a place to stand?"
   ]
@@ -3554,7 +3554,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the trees and the jars: does one see which trees are ripe?"
   ]
@@ -3582,7 +3582,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the dog with the bell (Kept.cs): is he a hound, and does the bell sit on his neck?"
   ]
@@ -3615,7 +3615,7 @@
   "packed": "not packed",
   "approval": "waiting",
   "left": [
-   "Code: lamps on the water that night: only a row is missing, `drifts` (School.Adrift.cs)"
+   "Unity: the lamps on the pond that night: they show themselves and drift"
   ]
  },
  {
@@ -3726,7 +3726,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Nine Hundredth Step: is the last stretch slow and not tiresome?"
   ]
@@ -3754,9 +3754,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a sound for one place alone: the hum of one blade"
+   "Unity: the hum of the one blade (made by code)"
   ]
  },
  {
@@ -3782,7 +3782,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -3808,7 +3808,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a horse of the Kangs to ride (no body for a horse); one’s own mount goes round the ring, and so does one on foot"
   ]
@@ -3834,7 +3834,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Owner: seven snowy days in the first task (tasks/lands/frostpeak.ts, rains) may be long; three would do, with its first, sixth and last parts. The first layer is not changed without a yes"
   ]
@@ -3862,7 +3862,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -3890,7 +3890,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -3917,7 +3917,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -3943,7 +3943,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -3968,7 +3968,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Owner: moving monkeys: a body of their own would have to be made with Meshy, and only if wanted (cliffApe made small could stand in)"
   ]
@@ -3995,7 +3995,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4021,7 +4021,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4047,9 +4047,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a sound for one place alone: the falling water and its bell"
+   "Unity: the falling water and its bells (made by code)"
   ]
  },
  {
@@ -4076,7 +4076,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4103,7 +4103,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4129,7 +4129,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4157,7 +4157,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4182,9 +4182,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: tufts of down that show the wind"
+   "Unity: tufts of down on the wind above the sill: do they show where it comes from?"
   ]
  },
  {
@@ -4208,7 +4208,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4234,7 +4234,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4259,7 +4259,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4284,7 +4284,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4312,7 +4312,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the sled goes down its slope with one on it (Rides.cs): the bells, the speed, the two deer"
   ]
@@ -4341,7 +4341,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4368,7 +4368,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4394,7 +4394,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of thunderIron.posts lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -4423,9 +4423,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the tones of eight bells to be told apart; they are told in words"
+   "Unity: the bells and the chain, each with its own tone (made by code): can they be told apart?"
   ]
  },
  {
@@ -4451,7 +4451,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4478,7 +4478,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4504,7 +4504,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4532,7 +4532,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4559,7 +4559,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4586,7 +4586,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4612,7 +4612,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4638,7 +4638,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4776,7 +4776,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4804,7 +4804,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4833,7 +4833,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4859,7 +4859,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4886,7 +4886,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Second Cup: the ninth fire, the window seat, and the marks of the guests’ things"
   ]
@@ -4915,7 +4915,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4942,7 +4942,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: Old Cloudsaddle: do its doors open, and do the rooms look left behind and not lived in?"
   ]
@@ -4971,7 +4971,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -4997,7 +4997,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the winery: the log over the first vat and the ledge behind the ninth"
   ]
@@ -5026,7 +5026,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5052,7 +5052,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5080,7 +5080,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5105,7 +5105,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5130,7 +5130,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5155,7 +5155,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5181,7 +5181,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5209,7 +5209,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5236,7 +5236,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: swimming inside a cavern (`waters` are for the open air): going under the sill is a course held with steady hands, and told"
   ]
@@ -5264,7 +5264,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5290,7 +5290,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5316,7 +5316,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5343,7 +5343,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5368,7 +5368,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5502,7 +5502,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5528,7 +5528,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5553,7 +5553,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the shaft from the sea side and from below: is it as large as the words make it?"
   ]
@@ -5583,7 +5583,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5610,7 +5610,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5635,7 +5635,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5661,7 +5661,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5688,7 +5688,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5713,7 +5713,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5739,7 +5739,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the hole and its lake, which are dug by code now (LandDug.cs, greenEyeHole): is there water at the bottom, deep enough for greenEye.under, and a way down to it?"
   ]
@@ -5769,7 +5769,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5795,7 +5795,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5822,7 +5822,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5848,7 +5848,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5875,7 +5875,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the sound of the mended bell"
   ]
@@ -5904,7 +5904,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5931,7 +5931,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5957,7 +5957,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -5985,7 +5985,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6010,7 +6010,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: rings in the puddle, by which the drop out of step can be seen"
   ]
@@ -6039,7 +6039,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6066,7 +6066,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6093,7 +6093,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6119,9 +6119,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the light that runs along the ridge, to be raced; the clock runs without it"
+   "Unity: the light that runs along the ridge with the clock: can one race it?"
   ]
  },
  {
@@ -6147,7 +6147,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6172,7 +6172,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6198,7 +6198,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6224,7 +6224,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6250,7 +6250,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6277,7 +6277,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6298,13 +6298,13 @@
   "content": "1 activities, 1 ladders of opponents, 1 lenders",
   "code": "spar, sectRank, borrow, lent, craft",
   "models": "needs a very old small beast with a ring on its foot",
-  "layout": "flagged, reached by path (reach must be 56 (it is 47); steep: cut into the hill, up to 13 m, under the beast idol, the hall: it wants a wall or a bank at its back)",
+  "layout": "flagged, reached by path (steep: cut into the hill, up to 13 m, under the beast idol, the hall: it wants a wall or a bank at its back)",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6331,7 +6331,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6356,7 +6356,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6382,7 +6382,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6409,7 +6409,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6436,7 +6436,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6569,7 +6569,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6595,7 +6595,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Basking Banks at midnight: his size, his belly on the ground, blind on the left (CLIENT.md, step 13)"
   ]
@@ -6624,7 +6624,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6651,7 +6651,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6679,7 +6679,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6707,7 +6707,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6736,7 +6736,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the round of the Outpost: does the patrol walk it without a jerk, and can one follow behind the fifth man unseen?"
   ]
@@ -6766,7 +6766,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6793,9 +6793,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: beasts inside a cavern (`beasts` is for the open air): the pythons on the stairs of the tomb"
+   "Unity: the pythons inside the tomb, once its cavern has been built again with their spots: do they lie on the stairs, and turn their heads?"
   ]
  },
  {
@@ -6822,7 +6822,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6849,7 +6849,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6877,7 +6877,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6904,7 +6904,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6931,7 +6931,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Stake Field: is the trembling seen in time, and does one fall cleanly? (CLIENT.md, step 16)"
   ]
@@ -6959,7 +6959,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -6985,7 +6985,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a gust that can be seen coming over the reeds, and a kite in the air on its string (Breeze.cs has one wind for everything)"
   ]
@@ -7014,9 +7014,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the sound of a loom, eleven of them through a floor: there is no recording"
+   "Unity: the looms through the floor (made by code)"
   ]
  },
  {
@@ -7043,7 +7043,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7071,7 +7071,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7098,7 +7098,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the town in the water that differs from the real one (a known gap of CLIENT.md); eight differences are told in the lots"
   ]
@@ -7126,7 +7126,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: guards or a gate that stop somebody (a known gap of CLIENT.md); doors are shut by talk and by things that are hidden"
   ]
@@ -7155,7 +7155,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7183,7 +7183,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7203,13 +7203,13 @@
   "content": "1 activities, 1 baths, 1 new things",
   "code": "pool, task",
   "models": "needs poolHouseBaths: five basins in a row, each a little redder, with a board by each",
-  "layout": "flagged, reached by path (reach must be 54 (it is 51))",
+  "layout": "clean, reached by path",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7235,9 +7235,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the three hundred lights that lean (a known gap of CLIENT.md)"
+   "Unity: the lamps of the Soul Tower that lean toward whoever comes: at the right height, and do they follow?"
   ]
  },
  {
@@ -7264,7 +7264,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7290,7 +7290,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7316,7 +7316,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Owner: Ye Wushuang as a figure on the step: a body of their own would have to be made with Meshy, and only if wanted"
   ]
@@ -7345,7 +7345,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7372,7 +7372,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7398,7 +7398,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7425,7 +7425,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7563,7 +7563,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the water that goes down once the sluices are open: `waters` with after (School.Waters.cs), and a `changed` id for the sluices"
   ]
@@ -7593,7 +7593,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a lamp in the hand that goes out, and burns in another colour afterwards"
   ]
@@ -7622,7 +7622,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the movement of throwing at a wheel"
   ]
@@ -7651,7 +7651,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: nets that hang in the water where one has set them"
   ]
@@ -7681,7 +7681,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7707,7 +7707,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7735,9 +7735,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: whoever saved on the barrow and comes back when it lies elsewhere stands over open water; they should wake at the post (SaveKeeper.cs knows only the caverns’ mouths)",
+   "Unity: save on board, and come back on another day: does one wake by the post? Steer it, and wait nine days: does it stay?",
    "Code: it goes on drifting after `steer`: Moorings.cs takes the last id that came true, so a stop of the day wins over mooredLastLight, mooredEelward and mooredOpen. Once one of these is true the stops must not count, in Drift.cs and in roam.ts (roamsNow, for the map and the words)"
   ]
  },
@@ -7764,7 +7764,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: boots that are seen to be wet or dry"
   ]
@@ -7792,7 +7792,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a sound for the wall and a rumble in the hand on a knot (nothing in the client makes a controller rumble), and the cord in the settings",
    "Unity: the Unlit Quarter: how dark is it, and does one find along the wall?"
@@ -7821,7 +7821,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the flock that lifts its heads: `eyes` with cloudCrane (School.Beasts.cs turns the head before it is sure)",
    "Layout: the marks of craneFlats.near lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
@@ -7851,7 +7851,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7880,7 +7880,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: mist that thickens as one goes along the line (a place’s own `sky` is the same all over)"
   ]
@@ -7907,7 +7907,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a spade in the hand and a hole that stays"
   ]
@@ -7935,7 +7935,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -7960,7 +7960,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: forty paper people who walk with their lanterns"
   ]
@@ -7989,9 +7989,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: lamps that stay lit behind one, pole by pole"
+   "Unity: lamps that light pole by pole behind one, and are out again for a new round"
   ]
  },
  {
@@ -8017,7 +8017,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the poles of Paleford: is one set down in the water when one falls, and does one get out?"
   ]
@@ -8045,7 +8045,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: wax that is seen to set"
   ]
@@ -8074,7 +8074,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the boats of Last Light: do they lie on the water, and are two enough for five?"
   ]
@@ -8184,7 +8184,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8210,7 +8210,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8240,7 +8240,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8267,7 +8267,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8293,7 +8293,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8318,9 +8318,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: sentinels that move"
+   "Unity: the sentinels, whose heads follow one"
   ]
  },
  {
@@ -8346,7 +8346,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8371,7 +8371,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the wind of a whole land that stops by a deed (a place’s own `sky` is for that place alone); it is told"
   ]
@@ -8398,7 +8398,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8425,7 +8425,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: a room in the rock behind the seam: there is no cavern for it in the kit (bed, shelf, chair, a window as large as a plate), so the first layer’s door leads to the old cave"
   ]
@@ -8454,7 +8454,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8480,7 +8480,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8507,7 +8507,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8534,7 +8534,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8562,7 +8562,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: masons at work in the yard: `gather` by the hour, up to 14, at the blocks"
   ]
@@ -8589,7 +8589,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a herd of tame rams that is driven and gives way"
   ]
@@ -8617,7 +8617,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: hand signs, a movement for the figures"
   ]
@@ -8645,7 +8645,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the road at Seafoot: how deep is the trench in the built land, and does the mended road lie right in it?"
   ]
@@ -8786,7 +8786,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the bearers’ round of the 24 buildings: `rounds` as at the Outpost of the Blood Moon"
   ]
@@ -8814,7 +8814,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Rows from the gate: does one see row by row over the whole field?"
   ]
@@ -8844,7 +8844,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8873,7 +8873,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8900,7 +8900,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8930,7 +8930,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the sappers’ town with no lamp: can the twelve knots of the dark course be told apart, and are the twelve rooms rooms?"
   ]
@@ -8958,7 +8958,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -8984,9 +8984,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the thirty that fall together"
+   "Unity: straw men that are gone when they have been struck; the thirty fall one by one, not together"
   ]
  },
  {
@@ -9012,7 +9012,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: shirts that move on their hooks by themselves"
   ]
@@ -9040,7 +9040,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9066,9 +9066,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the calling: a sound for one place alone, and a recording of names"
+   "Unity: the calling of the names, as murmuring without words (made by code)"
   ]
  },
  {
@@ -9094,7 +9094,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9122,7 +9122,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9149,7 +9149,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9176,7 +9176,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9205,7 +9205,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9233,7 +9233,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9261,7 +9261,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9290,7 +9290,7 @@
   "packed": "not packed",
   "approval": "waiting",
   "left": [
-   "Code: a crowd of forty that sweeps: seven stand there, and none of the people has the movement of sweeping"
+   "Unity: the crowd at the Level Grave on its day: fourteen stand there, and none has the movement of sweeping"
   ]
  },
  {
@@ -9398,7 +9398,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9424,7 +9424,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9454,7 +9454,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9482,9 +9482,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: what the five caves answer, as sounds: there are none. All of it can be read by eye"
+   "Unity: what the five caves answer, as beats and hums (made by code)"
   ]
  },
  {
@@ -9512,7 +9512,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9542,7 +9542,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9569,7 +9569,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9599,7 +9599,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9631,7 +9631,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9658,7 +9658,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9685,7 +9685,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the painting that moves with the lamp"
   ]
@@ -9714,7 +9714,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the firm places stay where they are, though the words let them wander"
   ]
@@ -9742,7 +9742,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9770,7 +9770,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9797,7 +9797,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9825,7 +9825,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9853,7 +9853,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the tide at the racks (`waters`, School.Waters.cs): does the water go out and come back at the hours that the words say, with mud between?"
   ]
@@ -9884,7 +9884,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9913,7 +9913,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -9940,7 +9940,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10081,7 +10081,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the Pill Terraces from below: do they look like a sect on five steps?"
   ]
@@ -10111,7 +10111,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10139,7 +10139,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of salamandersEmberTomb.stair lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -10168,7 +10168,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10196,7 +10196,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10221,7 +10221,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of throat.posts lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -10248,7 +10248,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: snow and ash falling side by side (Weather.cs has one kind at a time, and so has a place’s own `sky`)"
   ]
@@ -10276,7 +10276,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10302,7 +10302,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of barefootMile.walk lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -10332,7 +10332,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10358,7 +10358,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10386,7 +10386,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10411,7 +10411,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: boats that come in by the light at night: `drifts` of kind boat past the channel’s light, 19 to 5 o’clock"
   ]
@@ -10439,7 +10439,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10465,7 +10465,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10492,7 +10492,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10519,7 +10519,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10544,7 +10544,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10570,7 +10570,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10596,7 +10596,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10621,7 +10621,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of pillVault.near lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -10653,7 +10653,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10679,7 +10679,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10707,7 +10707,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10731,7 +10731,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: scorpions on the walls by night: `beasts` with emberScorpion, small, does clings"
   ]
@@ -10761,7 +10761,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Layout: the marks of townSaltash.back lie at one spot (the tool puts a mark with `after` where the last one is); they want 4 m between them"
   ]
@@ -10820,7 +10820,7 @@
   "packed": "not packed",
   "approval": "waiting",
   "left": [
-   "Code: the cranes going up (cranesRising)",
+   "Unity: the cranes that go up at about six: twenty-four of the forty",
    "Layout: cranes that fly on the morning they leave: the piece cranesFlying is not in the kit; `beasts` with cloudCrane, does flies, after cranesRising, would do it"
   ]
  },
@@ -10900,7 +10900,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10928,7 +10928,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -10954,7 +10954,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: go into the junk on the hill (junkRoom0): are the hammocks, the shelf and the hold in it, and does nothing in it float?"
   ]
@@ -10982,7 +10982,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11010,7 +11010,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11035,7 +11035,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the leviathan’s eye at the launch: the page tells it, nothing is seen"
   ]
@@ -11063,7 +11063,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11089,9 +11089,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a tide in a cavern: School.Waters.cs has tides only in the open air. Until then the way is open by the day, and a clock runs"
+   "Unity: the tide in the cave: it rises and falls inside"
   ]
  },
  {
@@ -11118,7 +11118,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: swimming in a cavern: School.Waters.cs lets one swim only in the open air. The course on one breath is done by hand (Errand.Hand.cs)"
   ]
@@ -11141,13 +11141,13 @@
   "content": "2 activities, 1 ladders of opponents, 1 things to know, 1 grounds to sit at, 1 eyes to train",
   "code": "course, records, judge, spar, topic, dwell",
   "models": "none missing",
-  "layout": "flagged, reached by path (reach must be 52 (it is 12))",
+  "layout": "clean, reached by path",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11173,7 +11173,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: blue lights on the tips of the pines, an effect; and lightning over the ridge, for which School.Adrift.cs has `sky` and the layout no row"
   ]
@@ -11202,7 +11202,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11230,7 +11230,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11257,7 +11257,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11284,7 +11284,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11312,7 +11312,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11340,7 +11340,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11366,9 +11366,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: only a row is missing: `drifts` (School.Adrift.cs) can send a boat in from the sea, and the layout has none here"
+   "Unity: the boat that comes in from the sea in the afternoon"
   ]
  },
  {
@@ -11399,8 +11399,7 @@
   "packed": "not packed",
   "approval": "waiting",
   "left": [
-   "Code: the house growing on the day: raiseHouse1 to 3 are in the kit, and a day’s pieces do not change by the hour",
-   "Code: the house growing on the day: raiseHouse1 to 3 are in the kit, and a day’s pieces do not change by the hour. Afterwards the whole house stands there (newHouse, raiseHouse3)"
+   "Unity: the frame of the house, which grows at 8, at 11 and at 15 o'clock on its day, and stays afterwards"
   ]
  },
  {
@@ -11514,7 +11513,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: how many of the forty rooms of cavern_yongsha can one walk into? The drafts use the three streets, the mint, the library and the king’s room"
   ]
@@ -11543,7 +11542,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11570,9 +11569,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the sound of nine chains: SoundLandmarks.cs has none, and there is no recording. The tuning can be read by eye"
+   "Unity: the nine chains, each with its own tone (made by code)"
   ]
  },
  {
@@ -11599,7 +11598,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11627,7 +11626,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: do the pieces look like glass (shardGarden, unpouredPot, glassBedFrame), and can one see through them?"
   ]
@@ -11656,7 +11655,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11682,7 +11681,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: sand that carries one down: the words say so, and the ground holds still"
   ]
@@ -11712,7 +11711,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11738,7 +11737,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the twelve foxes of the court: do they go about like small animals, and not like something that hunts?"
   ]
@@ -11768,7 +11767,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: water that flows: CaveWater.cs makes it dark and still"
   ]
@@ -11797,9 +11796,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: the drum of the winch stands still, though the lift itself goes up and down (Rides.cs)"
+   "Unity: the drum of the winch, which turns as the lift goes"
   ]
  },
  {
@@ -11825,7 +11824,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11851,7 +11850,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11880,7 +11879,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11906,7 +11905,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11932,7 +11931,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -11957,7 +11956,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the furrow, the twelfth peg and the lamps after the judgment (furrowOut, twelfthPeg, nightLamps): does one notice them, with fields that stay as green as they were?"
   ]
@@ -12110,7 +12109,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the crossing by night: is it dark enough that the seven rocks are met by ear? The boat’s way is told on the dark (Crossing.cs)"
   ]
@@ -12141,7 +12140,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12170,7 +12169,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12196,9 +12195,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a tide in a cavern: School.Waters.cs has tides only in the open air"
+   "Unity: the tide in the tomb: it rises and falls inside the cavern"
   ]
  },
  {
@@ -12226,7 +12225,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Unity: the cat, who is a small snow leopard (Kept.cs): does she pass for one? She is seen only at the last rung"
   ]
@@ -12254,9 +12253,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: a beam that goes round: the lit lamp is a lantern that stands still"
+   "Unity: the beam of the lamp that goes round"
   ]
  },
  {
@@ -12284,7 +12283,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12310,7 +12309,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: wind that pushes in the jump"
   ]
@@ -12340,7 +12339,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: birds by the thousand: Birds.cs has a few at a time"
   ]
@@ -12368,7 +12367,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: a tide in a cavern: School.Waters.cs has tides only in the open air. The tasks work with waiting"
   ]
@@ -12396,7 +12395,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: swimming in a cavern: School.Waters.cs lets one swim only in the open air",
    "Unity: the older activity of the three songs with the sound off: can it be done by the words alone?"
@@ -12428,7 +12427,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the race is decided as the other ladders are, and nobody steers (asked for)"
   ]
@@ -12456,7 +12455,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
    "Code: the bell of Pearlhaven with one stroke fewer: no sound counts what was done here"
   ]
@@ -12488,7 +12487,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12514,7 +12513,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12542,7 +12541,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": []
  },
  {
@@ -12568,9 +12567,9 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "first words: waiting; new: waiting",
+  "approval": "first words: yes; new: yes",
   "left": [
-   "Code: only a row is missing: `rides` of kind boat (Rides.cs) goes along a line and could go round the ring; now the round is told on the dark (Crossing.cs)"
+   "Unity: the boat that goes round the ring"
   ]
  },
  {
@@ -12600,7 +12599,7 @@
   "packed": "not packed",
   "approval": "waiting",
   "left": [
-   "Code: the ship going down the slip"
+   "Unity: the new ship that slides down the slip once"
   ]
  },
  {
