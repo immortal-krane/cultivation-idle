@@ -21,6 +21,7 @@ export function moreWork(w, find, names) {
     case 'judge': return `try your eye (${n('eyes', w.eye)})`;
     case 'borrow': return `borrow something (${n('lenders', w.lender)})`;
     case 'contest': return `take part (${n('contests', w.contest)})`;
+    case 'board': return `play chess (${n('boards', w.board)}${w.who ? `, with ${find('boards', w.board)?.players.find((x) => x.id === w.who)?.name ?? w.who}` : ''})`;
     case 'ride': return `be taken somewhere (${n('rides', w.line)})`;
     case 'rooms': return `take a room (${n('inns', w.inn)})`;
     case 'pool': return `bathe (${n('pools', w.pool)})`;
@@ -38,6 +39,7 @@ export function moreAsk(a, find, names, person) {
   if ('rung' in a) return `once you have beaten ${a.of} of ${find('ladders', a.rung)?.name ?? a.rung}`;
   if ('depth' in a) return `once you have understood ${find('grounds', a.depth)?.name ?? a.depth} as far as “${find('grounds', a.depth)?.depths[a.of - 1]?.name ?? a.of}”`;
   if ('eye' in a) return `once you are “${find('eyes', a.eye)?.ranks[a.of - 1] ?? a.of}” at ${find('eyes', a.eye)?.name ?? a.eye}`;
+  if ('board' in a) return `once you have beaten ${a.who ? `${find('boards', a.board)?.players.find((x) => x.id === a.who)?.name ?? a.who}${a.of > 1 ? ` ${a.of} times` : ''}` : `${a.of} of those who play at ${find('boards', a.board)?.name ?? a.board}`}`;
   if ('lent' in a) return `while you have ${find('lent', a.lent)?.name ?? a.lent} on loan`;
   if ('studied' in a) return `once you have studied “${find('writings', a.studied)?.title ?? a.studied}”`;
   if ('won' in a) return `once you have won ${find('contests', a.won)?.name ?? a.won}`;
@@ -93,6 +95,18 @@ export function defsPage(defs, { find, names, ask, gain }) {
     head(d.name, `A contest, ${'event' in d.on ? `on the day of “${names.events?.[d.on.event] ?? d.on.event}”` : `one day in ${d.on.every}`}`); p(d.says);
     for (const t of d.turns) { li(t.says); for (const o of t.options) out.push(`   - **${dot(o.label)}** ${o.says}`); }
     for (const r of d.rivals) li(`*${r.name}:* ${r.says}`); li(`*Won:* ${d.won}${gives(d.gives)}`); li(`*Placed:* ${d.placed}`); li(`*Last:* ${d.last}`); end();
+  });
+  each('boards', (d) => {
+    const SAID = { open: 'As a game begins', take: 'Taking something', lose: 'Losing something', check: 'Giving check', checked: 'In check', slip: 'When you have made a mistake', wins: 'Winning', loses: 'Losing the game', drawn: 'A draw', refuse: 'Asked for a draw, and not willing', back: 'When you come back to the game' };
+    const HANDS = { even: 'nothing', horse: 'a horse', cannon: 'a cannon', wagon: 'a wagon', horses: 'both horses' };
+    head(d.name, 'Chess, played out on a board'); p(d.says);
+    for (const x of d.players) {
+      li(`**${dot(x.name)}**${when(x.when)} ${x.who} ${x.tell}${x.gives?.length ? ` *Offers to play without ${x.gives.map((h) => HANDS[h]).join(' or ')}.*` : ''}${gives(x.first)}${x.shut ? ` *Until then:* ${x.shut}` : ''}`);
+      for (const [k, v] of Object.entries(x.says)) out.push(`   - *${SAID[k]}:* ${v.join(' / ')}`);
+    }
+    for (const x of d.studies ?? []) li(`*A game left standing, “${x.name}”:* ${x.says} *${'mate' in x.goal ? `To be won in ${x.goal.mate}` : `To be held for ${x.goal.hold} moves`}.* *Done:* ${x.done} *Not done:* ${x.again}`);
+    if (d.day) { li(`**${dot(d.day.name)}** ${d.day.says} *She plays without ${HANDS[d.day.without]}. One’s place is by how many moves one lasts.*`.replace('She plays', 'They play')); for (const r of d.day.rivals) out.push(`   - *${r.name}, ${r.lasts} moves:* ${r.says}`); li(`*First:* ${d.day.won}${gives(d.day.first)}`); li(`*Placed:* ${d.day.placed}`); li(`*Last:* ${d.day.last}`); }
+    li(`*What they call you there:* ${d.names.map((x) => `“${x.name}” after ${x.beaten} beaten with nothing given`).join(', ')}.`); end();
   });
   each('rides', (d) => { head(d.name, `${BY[d.by] ?? 'A ride'}${d.fare ? `, for ${d.fare} spirit stone${d.fare > 1 ? 's' : ''}` : ', for nothing'}`.replace(/^b/, 'B')); p(d.says); for (const s of d.stops) li(`**${dot(s.name)}** To ${names.places?.(s.place) ?? s.place}${when(s.when)}.${s.shut ? ` *Until then:* ${s.shut}` : ''}`); for (const t of d.talk) li(`*On the way:* ${t}`); end(); });
   each('inns', (d) => { head(d.name, 'Rooms to let'); for (const r of d.rooms) li(`**${dot(r.name)}**${when(r.when)} ${r.says} *${r.price === 1 ? 'The price of a bed' : `${r.price} times the price of a bed`}${r.quiet ? ', and quiet enough to cultivate in' : ''}.*`); for (const t of d.book) li(`*In the guest book:* ${t}`); end(); });

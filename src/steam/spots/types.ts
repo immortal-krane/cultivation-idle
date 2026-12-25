@@ -32,6 +32,7 @@ export type Ask =
   | { rung: string; of: number }    // so many opponents of this ladder beaten
   | { depth: string; of: number }   // a ground understood so deep
   | { eye: string; of: number }     // an eye of this rank: 1 to 3
+  | { board: string; of: number; who?: string } // so many of those who play at this board beaten once, or `who` of them so many times
   | { lent: string }                // has this lent thing now
   | { studied: string }             // a book studied to its end
   | { won: string }                 // has won this contest at least once

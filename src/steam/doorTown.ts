@@ -226,7 +226,7 @@ function menuPage(g: Game, door: TownDoor, n: number): Page {
   const { shown, more } = part([...dishes.keys()], n, (page) => `menu:${page}`);
   return {
     title: 'The kitchen', sub: door.town.name, text: [], notes: [purse(s), ...mealNow(s)],
-    buttons: [...shown.map((id) => button(`dish:${id}`, `${itemName(id)}, ${stones(dishes.get(id)!)}`)), ...more],
+    buttons: [...shown.map((id) => button(`dish:${id}`, itemName(id), stones(dishes.get(id)!))), ...more],
   };
 }
 

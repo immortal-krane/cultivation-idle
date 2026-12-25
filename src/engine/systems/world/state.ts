@@ -1,7 +1,7 @@
 // What the save keeps of the second layer of the Steam world (data/steamWorks.ts): one store inside `kept`, so that the save did
 // not change shape a second time (it is all part of 172, which has not shipped). Each part belongs to one file beside this one.
 // The shapes and the repair stand here because the state is made with this file, and those files need the state.
-import { BOOKS_LENT_MOST, LOANS_MOST, ORDERS_MOST, PLOTS_MOST } from '../../../data/steamWorks';
+import { BOARD_LONGEST, BOOKS_LENT_MOST, LOANS_MOST, ORDERS_MOST, PLOTS_MOST } from '../../../data/steamWorks';
 
 /** A name this store takes, longer than those of known.ts: a town's, a house's and a thing's in a row. */
 const NAME = /^[A-Za-z][\w:.-]{0,89}$/;
@@ -48,9 +48,17 @@ export interface WorldKept {
   contests: Record<string, { day: number; times: number; won: number; best: number }>;
   stay: { inn: string; room: string; until: number } | null;
   supply: Record<string, { times: number; week: number }>;
+  /** Games at a board, by the board and who sat across (steam/works/board/run.ts). */
+  boards: Record<string, BoardSeat>;
 }
+/**
+ * `even`: games won with nothing given; `fine`: what good games have brought of their regard, `pleased` on which day the last of it, or for
+ * a board's own day (".day") the best place; `today`: how many were begun on `day`. `now`: the game that stands there, "horse:r:512:h2e2h9g7", or empty.
+ */
+export interface BoardSeat { won: number; even: number; lost: number; drawn: number; fine: number; pleased: number; day: number; today: number; now: string }
+const GAME = new RegExp(`^[a-zA-Z0-9]{1,24}:[rb]:\\d{1,9}:(?:[a-i]\\d[a-i]\\d){0,${BOARD_LONGEST}}$`);
 export const newWorld = (): WorldKept => ({
-  bonds: {}, courses: {}, rungs: {}, orders: [], shelf: { marks: {}, studied: [], copied: [], mended: [], lent: [], at: null }, topics: [], plots: [], grounds: {}, eyes: {}, loans: [], contests: {}, stay: null, supply: {},
+  bonds: {}, courses: {}, rungs: {}, orders: [], shelf: { marks: {}, studied: [], copied: [], mended: [], lent: [], at: null }, topics: [], plots: [], grounds: {}, eyes: {}, loans: [], contests: {}, stay: null, supply: {}, boards: {},
 });
 
 const num = (x: unknown, most = 1e12): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(most, Math.max(0, x)) : 0);
@@ -86,11 +94,14 @@ export function repairWorld(raw: unknown, now: number): WorldKept {
     contests: table(r.contests, (v) => ({ day: int(v.day), times: int(v.times), won: int(v.won), best: int(v.best, 99) })),
     stay: isKey(stay.inn) && isKey(stay.room) ? { inn: stay.inn, room: stay.room, until: num(stay.until) } : null,
     supply: table(r.supply, (v) => ({ times: int(v.times), week: int(v.week) })),
+    boards: table(r.boards, (v) => ({ won: int(v.won), even: int(v.even), lost: int(v.lost), drawn: int(v.drawn), fine: int(v.fine, 99), pleased: int(v.pleased), day: int(v.day), today: int(v.today, 99), now: typeof v.now === 'string' && GAME.test(v.now) ? v.now : '' })),
   };
 }
 
 /** What the next life keeps: records, what was understood, copies and beds of earth. People, lent things and rooms belonged to the old one. */
 export function worldAfterRebirth(old: WorldKept): WorldKept {
   const w = structuredClone(old);
+  // Whoever sat across was somebody of the old life: the score is kept, the game that stood there is not.
+  for (const [k, b] of Object.entries(w.boards)) Object.assign(b, { now: '', today: 0 }, k.endsWith('.day') ? {} : { fine: 0, pleased: 0 });
   return { ...w, bonds: {}, loans: [], stay: null, shelf: { ...w.shelf, lent: [], at: null } };
 }

@@ -5,7 +5,7 @@
 // (APPROVED_EVENTS and APPROVED_RUMOURS there). Then run
 // `npm test -- src/steam/spots/gate.test.ts`.
 //
-//   node scripts/ship-spots.mjs            write it, and say what is missing
+//   node scripts/ship-spots.mjs            write it, and say what is held back, for whom, and which yes would free most of it
 //   node scripts/ship-spots.mjs --check    say only what would be written
 import { writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -70,13 +70,14 @@ export const SHIPPED_TELLERS: string[] = ${JSON.stringify(tellers, null, 2)};
 `;
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [drafts, list, living] = await readDrafts(['src/steam/spots/list.ts', 'src/steam/living/list.ts']);
+  const [drafts, list, living, close] = await readDrafts(['src/steam/spots/list.ts', 'src/steam/living/list.ts', 'src/steam/spots/close.ts']);
   const broken = drafts.flatMap((d) => d.broken);
   const layer = await list.loadMore();
   const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks), more: layer.flatMap((m) => m.more) };
   const unread = layer.filter((m) => m.broken.length).flatMap((m) => m.broken);
   if (unread.length && list.APPROVED_MORE.length) { console.error(unread.join('\n'), '\nnothing was written.'); process.exit(1); }
-  const ship = list.approvedOf(all);
+  // Whatever wants something that has no yes yet is held back, the piece alone (src/steam/spots/close.ts).
+  const { ship } = close.settle(all);
   const missing = list.APPROVED.filter((id) => !ship.spots.some((x) => x.id === id));
   // A land its writer has not finished keeps no other land back, unless something of it is approved.
   const half = drafts.filter((d) => d.broken.length && d.spots.some((x) => list.APPROVED.includes(x.id))).length > 0;
@@ -85,10 +86,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error([...broken, ...missing.map((id) => `${id} is approved, and no writer has written it`)].join('\n'), `\n${OUT} was not written.`);
     process.exit(1);
   }
-  for (const x of list.waitsFor(all)) console.log(`note: ${x}`);
-  const rooms = list.approvedRooms(), days = living.approvedLiving();
+  for (const x of close.waitsFor(all)) console.log(`note: ${x}`);
+  for (const x of close.promises(all, ship)) console.log(`read: ${x.at} speaks of ${x.names} (${x.from}), which is not in the game: “${x.says}”`);
+  const next = close.freesMost(all);
+  if (next.length) console.log(`A yes that would let most of it through:\n${next.map((x) => `  ${x.frees} with ${x.yes}`).join('\n')}`);
+  const { rooms, living: days } = ship;
   for (const x of living.livingWaits()) console.log(`note: ${x}`);
-  if (!process.argv.includes('--check')) { writeFileSync(join(ROOT, OUT), text(ship)); writeFileSync(join(ROOT, ROOMS_OUT), roomText(rooms)); writeFileSync(join(ROOT, LIVING_OUT), livingText(days)); writeFileSync(join(ROOT, DEFS_OUT), defsText(list.shippedDefs(all.more, rooms))); }
+  if (!process.argv.includes('--check')) { writeFileSync(join(ROOT, OUT), text(ship)); writeFileSync(join(ROOT, ROOMS_OUT), roomText(rooms)); writeFileSync(join(ROOT, LIVING_OUT), livingText(days)); writeFileSync(join(ROOT, DEFS_OUT), defsText(ship.defs)); }
   console.log(`${process.argv.includes('--check') ? 'would ship' : `${OUT}:`} ${ship.spots.length} of ${all.spots.length} places, ${ship.tasks.length} activities, ${ship.tunes.length} tunes, ${rooms.length} kinds of building, ${days.events.length} days, hearsay of ${days.rumours.length} places`);
   process.exit(0);
 }

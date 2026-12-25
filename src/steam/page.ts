@@ -8,7 +8,21 @@ import type { GameState } from '../engine/state';
 import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
 
 export interface Button { id: string; label: string; under: string; can: boolean }
-export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[] }
+export interface Page { title: string; sub: string; text: string[]; notes: string[]; buttons: Button[]; /** There is a board on it, and the client draws it (Game/BoardTable.cs). */ board?: BoardView }
+/**
+ * A game of chess as it stands. `at`: ninety letters, nine to a rank from red's side: K A B N R C P are red's general, guard, elephant,
+ * horse, wagon, cannon and soldier, small letters are black's, a full stop is an empty point. A move is "b2e2". What they may do is
+ * `legal`, and it is pressed as `press` and the move after it. `think`: the button to press, again and again, for as long as it is there: the
+ * other is thinking. Both are ids of this page like those of its buttons, and stand behind the same ">".
+ */
+export interface BoardView {
+  who: string; you: 'red' | 'black'; turn: 'you' | 'them' | ''; at: string; legal: string[]; press: string; think: string;
+  /** The move that was made last, and whether the general whose turn it is stands in check. */
+  last: string; check: boolean;
+  over: '' | 'won' | 'lost' | 'drawn';
+  /** How many moves there have been, and what was taken, in the letters of `at`. */
+  moves: number; took: string;
+}
 /** What stands before them. `key`: the use key does something. `line` empty: nothing to say here. */
 export interface Near { line: string; under: string; key: boolean; done: boolean }
 /** What came of a press: words across the screen, words under the prompt (what somebody said), a page to read or answer. */

@@ -29,8 +29,8 @@ for (const f of readdirSync(join(ROOT, 'shared/world/spots')).filter((x) => x.en
 
 const faults = [], out = [];
 const both = (row, more) => ({ ...row, ...Object.fromEntries(['did', 'how', 'needsModel', 'layout', 'left'].map((k) => [k, [...new Set([row, ...more].flatMap((x) => x[k] ?? []))]])) });
-const LISTS = ['tasks', 'ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams', 'newPeople', 'newThings', 'changed'];
-const NAMED = { tasks: 'activities', ladders: 'ladders of opponents', makers: 'makers to order', libraries: 'libraries', writings: 'books', topics: 'things to know', beasts: 'kept animals', grounds: 'grounds to sit at', eyes: 'eyes to train', lenders: 'lenders', contests: 'contests', rides: 'rides', inns: 'inns', pools: 'baths', supplies: 'houses to supply', roams: 'moving places', newPeople: 'new people', newThings: 'new things', changed: 'lasting changes' };
+const LISTS = ['tasks', 'ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams', 'boards', 'newPeople', 'newThings', 'changed'];
+const NAMED = { tasks: 'activities', ladders: 'ladders of opponents', makers: 'makers to order', libraries: 'libraries', writings: 'books', topics: 'things to know', beasts: 'kept animals', grounds: 'grounds to sit at', eyes: 'eyes to train', lenders: 'lenders', contests: 'contests', rides: 'rides', inns: 'inns', pools: 'baths', supplies: 'houses to supply', roams: 'moving places', boards: 'boards to play at', newPeople: 'new people', newThings: 'new things', changed: 'lasting changes' };
 for (const e of asked) {
   // What was done to where a place lies (layout.json) is added to the row of its land.
   const ways = rows.filter((r) => r.n === e.n && r.file === 'layout.json'), all = rows.filter((r) => r.n === e.n && r.file !== 'layout.json'), living = all.find((r) => r.file === 'living.json');

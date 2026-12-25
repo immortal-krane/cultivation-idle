@@ -6,10 +6,12 @@
 //   2. run `node scripts/ship-spots.mjs`;
 //   3. run `npm test -- src/steam/spots/gate.test.ts`.
 // A word changed after the yes makes gate.test.ts fail, and needs a new yes before step 2 is done again.
+//
+// What wants something that has no yes yet is held back by itself, that piece alone, and comes by itself later (close.ts). Step 2 says
+// what, for whom, and which yes would let most of it through.
 import { ROOM_KINDS } from '../rooms/uses';
 import type { RoomKind } from '../rooms/types';
 import { DRAFTS } from '../tasks/drafts';
-import { usesOf } from '../tasks/keeps';
 import type { Task } from '../tasks/types';
 import { FLUTE, TUNES } from '../tunes';
 import type { Tune } from '../tunes.types';
@@ -48,7 +50,10 @@ export const APPROVED_ROOMS: string[] = [
 ];
 export const approvedRooms = (all: RoomKind[] = ROOM_KINDS, approved: string[] = APPROVED_ROOMS): RoomKind[] => all.filter((k) => approved.includes(k.id));
 
-/** Of the definitions of the houses, those that these kinds lead to, and those that these lead to in their turn. */
+/**
+ * Of the definitions of the houses, those that these kinds lead to, and those that these lead to in their turn. A book that teaches
+ * the topic of a land is among them, and close.ts lets it out with that land.
+ */
 export function defsFor(kinds: RoomKind[], all: Defs = ROOM_DEFS): Defs {
   const out = emptyDefs();
   for (let text = JSON.stringify(kinds), grew = true; grew;) {
@@ -57,13 +62,6 @@ export function defsFor(kinds: RoomKind[], all: Defs = ROOM_DEFS): Defs {
   }
   return out;
 }
-/** Everything defined that may ship: of places with both their yeses, and of the kinds of house. */
-export function shippedDefs(more: More[], rooms: RoomKind[] = approvedRooms()): Defs {
-  const out = approvedDefs(more), house = defsFor(rooms);
-  for (const k of DEF_LISTS) (out[k] as unknown[]).push(...house[k]);
-  return out;
-}
-
 /** One land as its writer left it. `broken`: why a file of it could not be read at all. */
 export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken: string[] }
 
@@ -143,20 +141,3 @@ export const approvedOf = (all: { spots: Spot[]; tasks: Task[]; tunes?: Tune[]; 
   tunes: (all.tunes ?? TUNES).filter((t) => approved.includes(t.place)),
   flute: approved.includes(placeOf(FLUTE)) ? FLUTE : '',
 });
-/** What approved places ask for that has no yes yet: until it has, nobody can do it, and what waits for it stays shut. */
-export function waitsFor(all: { spots: Spot[]; tasks: Task[] }, approved: string[] = APPROVED): string[] {
-  const ship = approvedOf(all, approved);
-  const here = new Set(ship.tasks.map((t) => t.id));
-  const later = new Set(all.tasks.map((t) => t.id).filter((id) => !here.has(id)));
-  const out: string[] = [];
-  for (const x of [...ship.spots, ...ship.tasks, ...ship.tunes]) {
-    for (const id of new Set([...JSON.stringify(x).matchAll(/"([A-Za-z]+:[\w.]+)"/g)].map((m) => m[1]))) if (later.has(id)) out.push(`${x.id} asks for ${id}, whose place has no yes yet`);
-  }
-  const homes = new Set(ship.spots.map((x) => x.id));
-  // A keepsake is shown, used or points somewhere (tasks/keeps.ts).
-  for (const t of ship.tasks) for (const [, u] of usesOf(t)) {
-    const where = u.is === 'show' ? placeOf(u.to) : u.is === 'opens' ? placeOf(u.at) : u.is === 'map' ? u.place : '';
-    if (where && !homes.has(where)) out.push(`${t.id} leaves something for ${where}, whose place has no yes yet`);
-  }
-  return out;
-}

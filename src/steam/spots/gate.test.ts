@@ -5,12 +5,12 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLUTE, TUNES } from '../tunes';
 import { YARD, YARD_ID, YARD_TASKS } from './invented';
-import { approvedLiving } from '../living/list';
 import { SHIPPED_EVENTS, SHIPPED_RUMOURS, SHIPPED_TELLERS } from '../living/shipped';
 import { SHIPPED_ROOMS } from '../rooms/shipped';
 import { ROOM_KINDS } from '../rooms/uses';
 import { SHIPPED_DEFS } from '../works/shipped';
-import { APPROVED, APPROVED_MORE, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, loadMore, shippedDefs, waitsFor } from './list';
+import { settle, waitsFor } from './close';
+import { APPROVED, APPROVED_MORE, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, loadMore } from './list';
 import { SHIPPED_FLUTE, SHIPPED_SPOTS, SHIPPED_TASKS, SHIPPED_TUNES } from './shipped';
 
 /** Every file a build from here takes in, by its imports. One that brings only types is left out, as the build leaves it out. */
@@ -31,7 +31,7 @@ function reach(entry: string): Map<string, string> {
   }
   return seen;
 }
-const DRAFT = /^src\/steam\/(rooms\/(more|drafts)|spots\/(lands\/|more\/|list|faults|invented)|works\/(faults|merge)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
+const DRAFT = /^src\/steam\/(rooms\/(more|drafts)|checks\/|spots\/(lands\/|more\/|list|close|faults|invented)|works\/(faults|merge)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
 
 describe('what the owner has not read is not in the game', () => {
   it('a draft would be found, however far down it is imported', () => {
@@ -51,23 +51,25 @@ describe('what the owner has not read is not in the game', () => {
     const drafts = await loadDrafts();
     const more = (await loadMore()).flatMap((m) => m.more);
     const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks), more };
-    expect(SHIPPED_DEFS).toEqual(JSON.parse(JSON.stringify(shippedDefs(more))));
+    const { ship } = settle(all);
+    expect(SHIPPED_DEFS).toEqual(JSON.parse(JSON.stringify(ship.defs)));
     expect(APPROVED_MORE.filter((id) => !APPROVED.includes(id) || !more.some((m) => m.id === id))).toEqual([]);
-    expect({ spots: SHIPPED_SPOTS, tasks: SHIPPED_TASKS, tunes: SHIPPED_TUNES, flute: SHIPPED_FLUTE }).toEqual(JSON.parse(JSON.stringify(approvedOf(all))));
+    expect({ spots: SHIPPED_SPOTS, tasks: SHIPPED_TASKS, tunes: SHIPPED_TUNES, flute: SHIPPED_FLUTE }).toEqual(JSON.parse(JSON.stringify({ spots: ship.spots, tasks: ship.tasks, tunes: ship.tunes, flute: ship.flute })));
     expect(SHIPPED_SPOTS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED)].sort());
-    expect(SHIPPED_ROOMS).toEqual(approvedRooms());
+    expect(SHIPPED_ROOMS).toEqual(JSON.parse(JSON.stringify(ship.rooms)));
     expect(SHIPPED_ROOMS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED_ROOMS)].sort());
-    expect({ events: SHIPPED_EVENTS, rumours: SHIPPED_RUMOURS, tellers: SHIPPED_TELLERS }).toEqual(JSON.parse(JSON.stringify(approvedLiving())));
+    expect({ events: SHIPPED_EVENTS, rumours: SHIPPED_RUMOURS, tellers: SHIPPED_TELLERS }).toEqual(JSON.parse(JSON.stringify(ship.living)));
     expect(approvedRooms(ROOM_KINDS, ['inn']).map((x) => x.id)).toEqual(['inn']);
   });
 
   it('one line lets in a place, all that is done there and the tune it answers, and nothing else', () => {
-    const other = { ...YARD, id: 'redDust:inventedWell' };
+    const other: typeof YARD = { id: 'redDust:inventedWell', people: [], things: [{ id: 'well', name: 'The well', use: 'Look down', text: [{ says: ['It is deep.'] }], offers: ['redDust:inventedWell.rope'] }] };
     const all = { spots: [YARD, other], tasks: [...YARD_TASKS, { ...YARD_TASKS[0], id: `${other.id}.rope`, when: { done: [YARD_TASKS[1].id] } }] };
     expect(approvedOf(all, [])).toEqual({ spots: [], tasks: [], tunes: [], flute: '' });
     expect(approvedOf(all, [YARD_ID])).toEqual({ spots: [YARD], tasks: YARD_TASKS, tunes: [], flute: '' });
-    expect(waitsFor(all, [YARD_ID])).toEqual([]);
-    expect(waitsFor(all, [other.id])).toContain(`${other.id}.rope asks for ${YARD_TASKS[1].id}, whose place has no yes yet`);
+    const yes = (...places: string[]) => ({ places, second: [], rooms: [], events: [], hearsay: [] });
+    expect(waitsFor(all, yes(YARD_ID, other.id)).filter((x) => x.includes(`${other.id}.rope`))).toEqual([]);
+    expect(waitsFor(all, yes(other.id)).find((x) => x.startsWith(`task ${other.id}.rope`))).toBe(`task ${other.id}.rope is held back. It waits for the deed ${YARD_TASKS[1].id}, which would come with a yes to ${YARD_ID}`);
     const canes = approvedOf(all, [TUNES[0].place]);
     expect([canes.tunes, canes.flute]).toEqual([[TUNES[0]], FLUTE]);
   });

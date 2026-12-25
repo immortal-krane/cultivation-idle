@@ -23,6 +23,7 @@ import type { Task } from '../tasks/types';
 import { SHIPPED_SPOTS } from './shipped';
 import type { Ask, Line, Spot, SpotPerson, SpotThing } from './types';
 import { DEF } from '../works/defs';
+import { boardAsk } from '../works/board/run';
 import { bondStage } from '../works/bonds';
 import { stopNow } from '../living/roam';
 
@@ -69,6 +70,7 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('rung' in a) return (own(w.rungs, a.rung)?.rung ?? 0) >= a.of;
   if ('depth' in a) return (own(w.grounds, a.depth)?.depth ?? 0) >= a.of;
   if ('eye' in a) return EYE_AT.filter((n) => (own(w.eyes, a.eye)?.right ?? 0) >= n).length >= a.of;
+  if ('board' in a) return boardAsk(s, a.board, a.of, a.who);
   if ('lent' in a) return w.loans.some((x) => x.thing === a.lent);
   if ('studied' in a) return w.shelf.studied.includes(a.studied);
   if ('won' in a) return (own(w.contests, a.won)?.won ?? 0) > 0;
@@ -145,6 +147,7 @@ export function askWords(s: GameState, spot: Spot, a: Ask): string {
   if ('course' in a) { const t = TASK_BY_ID.get(a.course); return t?.course ? `reach ${t.course.tiers[a.tier - 1]?.name ?? ''} in ${inside(t.title)}` : ''; }
   if ('rung' in a) return DEF.ladders.get(a.rung) ? `beat ${a.of} of ${inside(DEF.ladders.get(a.rung)!.name)}` : '';
   if ('eye' in a) return DEF.eyes.get(a.eye) ? `have the eye for ${inside(DEF.eyes.get(a.eye)!.name)}` : '';
+  if ('board' in a) { const d = DEF.boards.get(a.board), p = d?.players.find((x) => x.id === a.who); return p ? `beat ${inside(p.name)} at chess` : d ? `beat ${a.of} of those who play chess here` : ''; }
   if ('studied' in a) return DEF.writings.get(a.studied) ? `study ${DEF.writings.get(a.studied)!.title}` : '';
   if ('won' in a) return DEF.contests.get(a.won) ? `win ${inside(DEF.contests.get(a.won)!.name)}` : '';
   if ('season' in a) return `come in ${a.season}`;

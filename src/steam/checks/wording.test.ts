@@ -82,7 +82,7 @@ describe('every page as the engine puts it together', () => {
   beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); setClock(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  /** `town`: the market, the kitchen, the feasts and the other pages of a town's own, which open here as they do there. Their dates are those of the player's own wall, and their lengths have tests of their own (doors.test.ts, doorFeast.test.ts). */
+  /** `town`: the market, the kitchen, the feasts and the other pages of a town's own, which open here as they do there. Their dates are those of the player's own wall, and how long their pages are has tests of its own (doors.test.ts, doorFeast.test.ts). */
   const read = (at: string, c: Came, out: Set<string>, town = false): void => {
     const say = (t: string, what: string) => { const no = wrong(t); if (no && !(town && no.startsWith('names'))) out.add(`${at}: ${what} ${no} in “${short(t)}”`); };
     say(c.toast, 'what is told'); say(c.says, 'what is said');
@@ -92,7 +92,7 @@ describe('every page as the engine puts it together', () => {
     for (const t of [p.title, p.sub, ...p.text, ...p.notes]) say(t, 'a page');
     const long = p.text.join('').length;
     if (long > PAGE && !town) out.add(`${at}: a page of ${long} letters, and ${PAGE} fit: “${short(p.text.join(''))}”`);
-    for (const b of p.buttons) { say(b.label, 'a button'); say(b.under, 'under a button'); if (b.label.length > LABEL && !town && !/give:/.test(b.id)) out.add(`${at}: a button of ${b.label.length} letters, and ${LABEL} fit: “${b.label}”`); }
+    for (const b of p.buttons) { say(b.label, 'a button'); say(b.under, 'under a button'); if (b.label.length > LABEL && !/give:/.test(b.id)) out.add(`${at}: a button of ${b.label.length} letters, and ${LABEL} fit: “${b.label}”`); }
   };
   /** Somebody new who has nothing, and somebody who has everything: each opens every page and presses each of its buttons once. */
   it.each(LANDS)('%s', (land) => {

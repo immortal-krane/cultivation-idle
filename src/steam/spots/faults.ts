@@ -205,7 +205,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         const key = JSON.stringify(a);
         if (seen.has(key)) bad(at, `asks the same twice: ${key}`);
         seen.add(key);
-        if (Object.keys(a).filter((k) => !['days', 'as', 'rank', 'of', 'tier', 'at'].includes(k)).length !== 1) { bad(at, `asks for one thing at a time, not ${key}`); continue; }
+        if (Object.keys(a).filter((k) => !['days', 'as', 'rank', 'of', 'tier', 'at', 'who'].includes(k)).length !== 1) { bad(at, `asks for one thing at a time, not ${key}`); continue; }
         if ('met' in a) {
           if (!spot.people.some((p) => p.id === a.met)) bad(at, `nobody here is called "${a.met}"`);
           if (!(Number.isInteger(a.days) && a.days > 0 && a.days <= 60)) bad(at, 'asks for a number of days that is none');
@@ -231,6 +231,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if ('rung' in a) { const l = defs.ladders.find((x) => x.id === a.rung); if (!l || !(a.of >= 1 && a.of <= l.rungs.length)) bad(at, `there is no ladder "${a.rung}" with ${a.of} rungs`); }
         else if ('depth' in a) { const l = defs.grounds.find((x) => x.id === a.depth); if (!l || !(a.of >= 1 && a.of <= l.depths.length)) bad(at, `there is no ground "${a.depth}" so deep as ${a.of}`); }
         else if ('eye' in a) { if (!defs.eyes.some((x) => x.id === a.eye) || ![1, 2, 3].includes(a.of)) bad(at, `there is no eye "${a.eye}" of rank ${a.of}: 1 to 3`); }
+        else if ('board' in a) { const b = defs.boards.find((x) => x.id === a.board); if (!b || !(a.of >= 1 && a.of <= (a.who ? 9 : b.players.length)) || (a.who && !b.players.some((x) => x.id === a.who))) bad(at, `there is no board "${a.board}" with ${a.who ?? a.of} at it`); }
         else if ('lent' in a) { if (!defs.lenders.some((l) => l.things.some((x) => x.id === a.lent))) bad(at, `nobody lends "${a.lent}"`); }
         else if ('studied' in a) { if (!defs.writings.some((x) => x.id === a.studied && x.study)) bad(at, `there is no book "${a.studied}" to study`); }
         else if ('won' in a) { if (!defs.contests.some((x) => x.id === a.won)) bad(at, `there is no contest "${a.won}"`); }
