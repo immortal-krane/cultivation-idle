@@ -2,6 +2,23 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-25, parts C1, the doors, C2 and the twenty mends together, pack C2b of 00:49 (Claude Opus 5.6)
+How one moves; the doors (trade, requests, teahouse, sects); three lands built again; shelters, animals, water; twenty mends (`407d7868` to `5d45cde7`) and the Keeper of Legacies (`b95fbb35`). Packed from `c912a064`: 4,361 MB, 0 errors, 3,164 joined meshes, none torn. Not deployed. Results in `unity/out/overhaul/c2b/` (a run is `<name>.txt.log`); what C2 itself showed is in `unity/out/overhaul/c2/`. No other game ran beside any check, and no exception stood in any run's log.
+**This settles C1's unfinished list below**, but for the parts named under "Not checked".
+- **Movement** (`moves`) 42 pass, 0 fail, five of the mends among them. With the new movement off (`moves-plain2`) every new line fails, as it must. Not tried: sliding along a bank, slowing low over a full street.
+- **Doors** (`doors`) 46 pass, 1 FAIL "a guard stands in the town": the check, which stares at the empty place. With the check mended (`doors3`, a copy of the pack in which only two checks differ) 53 pass, 0 fail, and a quick second press no longer answers the next page. With townspeople (`doors-folk`) 132 pass, 0 fail.
+- **Rooms** (`rooms-gate`, `-hillside`, `-bloodTower`, `-tidewatch`, `-wilds`, `-each`: a door of every kind) 197 pass, 8 FAIL, all of one kind: the camera is too near to show the cultivator for 0.2 to 0.6 s. The line is stricter than it was (0.15 s). Where an older run can be compared it is no worse: country store 1.1 s before, now 0.2; tall dust house 0.6 to 0.7, now 0.6; cross tower 0.3 both. See `KNOWN-ISSUES.md`.
+- **Town life** (`life`) 10 pass, 1 FAIL: of five people two walked through the waiting mount. Better is drafted for D1 (`round-the-mount-2`).
+- **Animals** (`herdlife`) 14, and in the Fens (`herdlife-toads`) 7 with one FAIL that is no fault, since nothing there lies down. In the Foothills a rabbit lies asleep at eleven at night. **No animal will be seen drinking:** the grounds with water in reach hold only swimmers and people (`c2/water-probe.txt`).
+- **Shelters** 15 in the Foothills and 15 in Red Dust. `shelter-out` is the counter-check with the shelters switched off: its five new lines fail, as they must.
+- **Stories:** 20 runs, four lands as a mortal and all 16 at Qi Refining. Two FAIL, `generalStands/laid` and `stairBreaker/after`, which wait for a slain terror; both came on C1's pack with the terror slain first.
+- **People** 136, **weather** 17, **gaits** 16, **map** 13 of 13, **older saves** 9, **fights** 29, **the terror's lair** 10, **its perch** 17: all pass. **Walks** in Willowmere and Kunlun, towns and borders: clear both ways.
+- **Crafts** 25 of 26: the same stove as since B3a. One "goes on after they walk away"; read, not proven: the tester is stopped by the kitchen's own walls and never gets away.
+- **Lighter picture and calm view:** two view runs, written as numbers and pictures.
+- **Frame times** (`c2b/ft.txt`; 29 places, a window of 1600 by 900 on the main PC, nobody at it and nothing else working, against `World-b3b` by turns, three runs each, one cold run thrown away): 4.64 ms on average against 4.58; 99 of 100 pictures under 5.70 against 5.55. Steadily slower by 0.3 ms: Pearl Quay in the Isles, the arrival in Soul Valley, the saddle in Cloudpiercer. Worst single frame about 33 ms against 31. No slower PC was tried. The doorway camera was not timed indoors by itself.
+- **Seen by me, on sheets:** doors, movement, life, animals, shelters, map, fights, lair, people, weather, every fifth picture of rooms and crafts; water, lava and ice at full size. The lava's and the ice falls' fine zigzags are gone. **No sub-agent looked at C2b's pictures.**
+- **Not checked:** sounds; anything by hand; mounting in a lane between two houses; "What is yours" closed with Tab; the map's filters at large text; the words of a sect that submits, and an error on a page (tests only, not seen in the game); the mines again (30 pass on C1's pack, their code unchanged since).
+
 ## 2026-12-24, part C1, how one moves, run c1, pack of 14:29 (Claude Opus 5.6). NOT FINISHED
 Walking and camera, flying, the called mount, shelters, ore, the thin sword, far water. 0 errors, 3,154 joined meshes, whole. Not pushed, not deployed. The doors are not in this pack. Results in `unity/out/overhaul/c1/`.
 - **Movement** 35 pass, 0 fail. With the new movement off (`-plainmoves`) every new line fails, as it must. Not tried: sliding along a bank (none within 230 m of the start), slowing low over a full street.

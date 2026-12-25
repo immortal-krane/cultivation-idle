@@ -2,6 +2,16 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## C1, the doors, C2 and the mends (pack C2b, 25 December 2026, 00:49)
+**Closed by this pack:** a quick second press answered the next page unread; the use key pressed in a flinch did nothing; one slipped into a house at night behind its people; the mount stayed unseen after one got off by a wall; F twice in shallow water; no way back to shore from deep water; Ember's lava fall in zigzags; the shelter check's "under the ground".
+**Open:**
+- In the loft house, the tall houses (Red Dust, the Wilds), the country store, poor shop B and the cross tower the camera is so near for 0.2 to 0.6 s that one's own figure is not drawn. At the loft and tall houses it is the corner by the stove.
+- Some people still walk through the waiting mount where the street is narrow (2 of 5 in Cloudrest). `round-the-mount-2` is for D1. Round the mount they may step off a quay for a moment.
+- No animal will be seen drinking, though the code is in: no ground with water in reach has one that drinks. The check's hint "try -land willowmere" is wrong.
+- The sun's glitter on the open sea, from some 250 m up, breaks into large squares; the same in C1 (`c2/water/wilds-south-high.png`).
+- The use key can speak through a thin wall at a shop. Two people coming in together may stand 0.34 m apart in `resRichARoom1` and `sectHallSideRoom8` (read in the code, not seen).
+- Places inside that cannot be reached: Azure 8 houses, Blackwind 14, the Coast 3, as before.
+
 ## Part C1 (2026-12-24, run c1, pack of 14:29; its checks still run, this list grows)
 **Open:**
 - **Far water is only half mended** (land mend 6 is in; better than before). Two spots are left, both from about 200 m up or more: a step in Willowmere's western lake (2833 W, 1335 S, looking west), and one long diagonal line in the sea off the north coast (10900 E, 3420 N) and off the Leviathan Coast (10462 E, 1565 N). From low down lakes and sea look right, and so do the Fens from 110 m. The cure is drafted for C2, not seen in the game: `prep/land-mends/8-far-water-edges.patch`. In C2 look at the same spots from the same heights, at noon and at dusk.

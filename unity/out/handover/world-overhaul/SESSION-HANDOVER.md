@@ -1,5 +1,12 @@
 # Session handover
 
+## C1, the doors, C2 and twenty mends (2026-12-25, session lands-13-16, Claude Opus 5.6): packed as C2b, checked, NOT deployed
+Pack of 00:49 from `c912a064`, in `unity/Builds/World`, kept as `World-c2b` when D1 is packed. Checks: top of `TEST-RESULTS.md`; open: top of `KNOWN-ISSUES.md`. Save version 170, no change of shape.
+**Do not apply again**: everything named under "Part C1" below, the doors, the twenty mends `407d7868` to `5d45cde7`, what `prep/C2-LIST.md` names.
+**One thing the owner may want to know**: movement, shelters and the animals' ways stand in the run list as waiting for the owner's own yes; they went in on the coordinating session's word.
+**How to repeat**: `unity/out/overhaul/c2/run-b2.sh`, about 3.5 hours; the fights wait until nobody is at the PC.
+**Next**: D1, by `prep/REVIEW-D1.md`.
+
 ## Part C1 (2026-12-24, session lands-13-16, Claude Opus 5.6): how one moves. Packed; CHECKS NOT FINISHED, not pushed, not deployed
 Walking and camera, flying, the called mount, shelters in a storm, ore in the rock, the thin sword, far water. Pack of 14:29 in `unity/Builds/World`; the last good one before it is `World-b3b`. Checks so far: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape.
 **Do not apply again**: `5-walking-and-camera`, `6-flying`, `7-mount-called`, `living-world/5-shelter-from-the-storm`, the third ore draft, `cavern-time`, `blade-bare`, `land-mends` 6. The mend to the waiting mount's tail (`cff68223`) is in no patch file; it is measured for the 1.7 m mount, so measure again for a bigger or another one.
