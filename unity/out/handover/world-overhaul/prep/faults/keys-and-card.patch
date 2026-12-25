@@ -1,0 +1,156 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 261dc9e..7d5419a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -76,15 +76,37 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
+-        public void HelpWorld(bool menu, bool flying)
++        public void HelpWorld(bool menu, bool flying, string use)
+         {
+             if (help == null || controls == null) return;
++            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
+             var c = controls;
+             if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
+-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
++            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
+         }
+ 
+-        public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }
++        bool inWorld, helpMenu, helpFlying, asked; string helpUse;
++        /// <summary>The prompt offers something the use key does.</summary>
++        bool Asking { get { return prompt != null && prompt.gameObject.activeSelf && !string.IsNullOrEmpty(saidKey); } }
++        /// <summary>The line of keys and the lines of the card, as they are written now (the check asks).</summary>
++        public string Helped { get { return help != null ? help.text : ""; } }
++        public string Carded { get { return cardLines != null ? cardLines.text : ""; } }
++
++        const float CardRests = 12f;
++        string cardSaid; float cardSince;
++
++        /// <summary>
++        /// Who they are, always; where they are, what they are at and when it was saved for twelve seconds after any of it has changed or a page
++        /// was closed. Numbers that only count on change nothing. What is wrong with the save stays, and so does all of it with `stay`.
++        /// </summary>
++        public void SetCard(string title, string lines, string sync, bool stay = false)
++        {
++            var plain = new System.Text.StringBuilder(title).Append('\n'); foreach (char c in lines) if (!char.IsDigit(c)) plain.Append(c); var says = plain.ToString();
++            if (says != cardSaid) { cardSaid = says; cardSince = Time.unscaledTime; }
++            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n');
++            cardTitle.text = title; cardLines.text = rests && first >= 0 ? lines.Substring(0, first) : lines; syncLine.text = sync;
++            bool shown = !rests || !well; if (syncLine.gameObject.activeSelf != shown) syncLine.gameObject.SetActive(shown);
++        }
+ 
+         public void Prompt(string text)
+         {
+@@ -96,12 +118,15 @@ namespace AscendantDao.Game
+         {
+             bool show = !string.IsNullOrEmpty(line) && !MenuOpen;
+             if (prompt.gameObject.activeSelf != show) prompt.gameObject.SetActive(show);
+-            if (!show) return;
++            if (!show) { Reask(); return; }
+             var press = !key ? "" : controls != null ? controls.Label(controls.Interact) : "E";
+-            if (written != null && line == saidLine && under == saidUnder && press == saidKey) return; // asked on every picture: put together only when something in it is new
+-            saidLine = line; saidUnder = under; saidKey = press; Write((key ? press + "   " : "") + line, under);
++            if (written != null && line == saidLine && under == saidUnder && press == saidKey) { Reask(); return; } // asked on every picture: put together only when something in it is new
++            saidLine = line; saidUnder = under; saidKey = press; Write((key ? press + "   " : "") + line, under); Reask();
+         }
+ 
++        /// <summary>The line of keys is written again as a prompt comes or goes, and not only at the next look round.</summary>
++        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse); }
++
+         string written, saidLine, saidUnder, saidKey;
+         void Write(string line, string under)
+         {
+@@ -168,7 +193,7 @@ namespace AscendantDao.Game
+             if (!MenuOpen) return;
+             var top = open.Pop(); Gone(top); Destroy(top);
+             if (MenuOpen) return;
+-            controls.MenuOpen(false);
++            controls.MenuOpen(false); cardSince = Time.unscaledTime;
+             if (onMenu != null) onMenu(false);
+             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+             Cursor.lockState = CursorLockMode.Locked;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+index d381ded..2dd4406 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -37,7 +37,7 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
+             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
+             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
+-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Mends();
++            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends();
+             End(file);
+         }
+ 
+@@ -68,6 +68,24 @@ namespace AscendantDao.Game
+             Say(slid < 0.02f, "held still by a blow or a page they do not slide on: " + N(slid) + " m"); yield return Stand();
+         }
+ 
++        /// <summary>The line of keys says what the use key does here, and the card falls silent when nothing in it is new.</summary>
++        IEnumerator Words()
++        {
++            var m = k.rig.mount; if (m == null) Look("no mount here: the line of keys was not tried");
++            else
++            {
++                var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; string near, on, off, asked;
++                yield return Stand(); yield return Until(() => !m.Coming, 26f); m.transform.SetPositionAndRotation(from + way * 2.5f + Quaternion.Euler(0, yaw, 0) * Vector3.right * 1.6f, Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(1.1f); near = k.Hud.Helped;
++                k.Hud.Say("Something to use", null, true); asked = k.Hud.Helped; k.Hud.Say(null, null, true); bool again = k.Hud.Helped == near; k.Hud.Say("Something to use", null, true); again &= k.Hud.Helped == asked; k.Hud.Say(null, null, true);
++                m.Ride(w); yield return new WaitForSeconds(1.1f); on = k.Hud.Helped; m.Leave(); yield return new WaitForSeconds(1f);
++                yield return Stand(); m.transform.position = from + way * 14f + Vector3.up * 0.05f; yield return new WaitForSeconds(1.1f); off = k.Hud.Helped;
++                Say(near.Contains(" ride ") && on.Contains(" get off ") && off.Contains(" call your mount "), "the line of keys, beside the mount: " + near + " | on it: " + on + " | far from it: " + off);
++                Say(!asked.Contains(" ride ") && again, "with something else to use it leaves the key to the prompt: " + asked);
++            }
++            Func<int> lines = () => k.Hud.Carded.Split('\n').Length; yield return Stand(); yield return Until(() => lines() == 1, 60f); int few = lines(); yield return Shot("card-rests");
++            k.Hud.OpenMenu("Check"); yield return new WaitForSeconds(0.5f); k.Hud.Close(); yield return new WaitForSeconds(1.1f); int many = lines(); yield return Shot("card-full"); Say(few == 1 && many > 1, "the card at rest has " + few + " line under the name, and " + many + " after a page was closed");
++        }
++
+         IEnumerator Roofs()
+         {
+             yield return Stand(); if (eye.indoors) { Look("there is a roof over the level way: beam and roof not tried"); yield break; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index fa36fd7..9640de6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -295,6 +295,18 @@ namespace AscendantDao.Game
+             return roofed;
+         }
+ 
++        /// <summary>What the use key does when nothing stands before them to be used, in a word or two; "" when it does nothing.</summary>
++        public string UseSays
++        {
++            get
++            {
++                if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off";
++                if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
++                if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
++                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
++            }
++        }
++
+         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>
+         public bool ToggleMount()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index 4d562bb..96d8cce 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -208,7 +208,7 @@ namespace AscendantDao.Game
+             var note = Session.TakeNote();
+             if (note != null) Hud.Toast(note, 10f);
+             Card();
+-            Hud.HelpWorld(Living, rig.walker.Flying);
++            Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
+             if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says)) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
+             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+@@ -293,7 +293,7 @@ namespace AscendantDao.Game
+             var place = standing ? In(firm) : null;
+             var where = place != null ? place.title : regionName;
+             if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
+-            else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line());
++            else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line(), true);
+             else if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
+         }
+ 
