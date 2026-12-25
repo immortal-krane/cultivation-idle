@@ -202,11 +202,13 @@ Shader "AscendantDao/Water"
                 float lace = BreezeNoise(p * 2.1 + t * 0.6) * 0.6 + BreezeNoise(p * 5.3 - t) * 0.4, lap = 0.16 + 0.07 * sin(_Time.y * 0.8 + BreezeNoise(p * 0.3) * 9);
                 float shore = (1 - smoothstep(lap * 0.4, lap, depth)) * smoothstep(0.25, 0.6, lace) + (1 - smoothstep(0.02, 0.05, abs(depth - lap * 1.9))) * smoothstep(0.5, 0.75, lace) * 0.6;
                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+                // How the bed leans: over a shelf all of one depth a line of surf has no way to run, and the whole of it turned white at once (Heronwatch).
+                float lies = max(0, scene - far) * max(0.02, abs(view.y)), leans = length(float2(ddx(lies), ddy(lies))) / max(1e-4, length(fwidth(p)));
                 if (sea > 0.5)
                 {
                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
-                    float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
-                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+                    float still = max(0, lies - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15) * smoothstep(0.012, 0.045, leans);
                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
                     foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
                 }

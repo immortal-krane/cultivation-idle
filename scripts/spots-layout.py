@@ -1984,10 +1984,12 @@ class Laid(Place):
             j.update(model=o['model'], size=[r1(o['w']), r1(o['d']), r1(o['h'])], near=ab(*nought(o)), to=0, rise=0, on='level', exact=True, facing=round(o['f'], 1) % 360)
             if self.nodes: j['y'] = r1(self.high if o['key'] not in self.nodes or not ALOFT[self.key]['ground'] else self.base); j.pop('on')
             if o.get('roomkey'): j['room'] = o['roomkey']
+            own = own_(self, o); j.update({k: v for k, v in own.items() if k in ('model', 'size')})   # another house on the same plot, by hand
             o['entry'] = j; e['places'].append(j); main = False
         for o in loose:
             h = min(stands, key=lambda s: math.hypot(s['x'] - o['x'], s['y'] - o['y'])) ; fx, fy = way(h['f']); a, b = nought(o), nought(h); dx, dy = a[0] - b[0], a[1] - b[1]
             h['entry'].setdefault('about', []).append(dict(what=o['model'], at=[r2(-fy * dx + fx * dy), r2(fx * dx + fy * dy)], turn=round(o['f'] - h['f'], 1) % 360, **({'up': r2(o['up'])} if o.get('up') else {})))
+        for o in stands: o['entry'].setdefault('about', []).extend(dict(q) for q in own_(self, o).get('more', [])) if own_(self, o).get('more') else None
         for o in self.placed:
             if o['kit'] == 'missing': e['waiting'].append(dict(model=o['model'], what=o['what'], size=[o['w'], o['d'], o['h']], near=ab(*nought(o)), facing=round(o['f'], 1) % 360, on='water' if wet(o) else 'ground')); continue
             if wet(o):
@@ -2518,6 +2520,7 @@ out.errands = ((await from('src/steam/tasks/list.ts')).LORE_TASKS ?? []).map((t)
 process.stdout.write(JSON.stringify(out));"""
 # spots that a cavern has in its recipe (art/blender/steamkit/cave_*.py) and not yet in the built file; to be taken out once it is built again
 LATER_SPOTS = {}
+def own_(spot, o): return spot.spec.get('built', {}).get(o['key']) or {}
 BY_HAND = ('motions', 'motes', 'voices', 'waters', 'eyes', 'beasts', 'gather', 'gives', 'drifts', 'sky', 'rides', 'arrive', 'kept', 'changed', 'turns', 'moves', 'stops')
 def client(had={}):
     """The words that the game itself reads out of a place's `run`, its creatures and the kinds of change, out of its own source."""

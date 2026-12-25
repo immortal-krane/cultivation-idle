@@ -126,7 +126,7 @@ namespace AscendantDao.EditorTools
         static void Exactly(JsonValue j)
         {
             var c = U(EN(j["near"])); var size = Floats(j["size"]); var front = (U(Bearing(Num(j, "facing", 180))) - U(Vector2.zero)).normalized;
-            var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = size[0], d = size[1], height = size[2], roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + j["model"].AsString() };
+            var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = size[0], d = size[1], height = size[2], roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = (Older(j["model"].AsString()) ? "" : Drawn) + j["model"].AsString() };
             if (j["y"] != null) { f.aloft = Num(j, "y", f.y) > f.y + 2.5f; if (f.aloft || Mathf.Abs(Num(j, "y", f.y) - f.y) < 1f) f.y = Num(j, "y", f.y); } // up in the trees (LandTrees.cs); a tree itself stands on the ground there is
             if (j["use"] != null) f.use = j["use"].AsString(); feet.Add(f); Put(j["id"].AsString(), j["name"].AsString(), f, front);
         }

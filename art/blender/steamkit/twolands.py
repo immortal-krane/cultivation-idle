@@ -697,12 +697,22 @@ def hive_cliff(spec, lod=0):
     quads = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(nz) for i in range(nx)]
     m.add(v, [q for k, q in enumerate(quads) if (k * 7) % 5], stone, smooth=False, hint=(0, -1, 0.15))
     m.add(v, [q for k, q in enumerate(quads) if not (k * 7) % 5], shade_, smooth=False, hint=(0, -1, 0.15))
-    top = grid[-1]
-    m.add([tuple(p) for p in top] + [(p.x * 0.98, p.y + 1.9, p.z + 0.15) for p in top] + [(p.x * 1.08, 6.5, -0.8) for p in top],
-          [(i, i + 1, nx + 2 + i, nx + 1 + i) for i in range(nx)] + [(nx + 1 + i, nx + 2 + i, 2 * nx + 3 + i, 2 * nx + 2 + i) for i in range(nx)], green, smooth=False, hint=(0, 0.5, 1))
+    # Its back: green only on the top; below that the same rock, broken into three steps that lean out to the foot, with grass on their treads.
+    top, nb = grid[-1], (9, 5, 3)[lod]
+    back = [[Vector((p.x * 0.98, p.y + 1.9, p.z + 0.15)) for p in top]]
+    for j in range(1, nb + 1):
+        t = j / nb
+        out_ = 2.0 + 4.4 * t + 0.55 * math.sin(t * 9.4)
+        back.append([Vector((p.x * (0.98 + 0.1 * t) + rnd.uniform(-0.15, 0.15) * (j < nb), 0.35 * p.y + out_ + (0.5 * math.sin(p.x * 1.1 + j) + 0.3 * math.sin(p.x * 2.7 - j * 1.7)) * (1 if j < nb else 0.4),
+                             H * (1 - t) - 0.8 * t + rnd.uniform(-0.2, 0.2) * (j < nb))) for p in top])
+    m.add([tuple(p) for p in top] + [tuple(p) for p in back[0]], [(i, i + 1, nx + 2 + i, nx + 1 + i) for i in range(nx)], green, smooth=False, hint=(0, 0.2, 1))
+    bv = [tuple(p) for r in back for p in r]
+    bq = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(nb) for i in range(nx)]
+    for paint_, mine in ((stone, lambda k: k % 5 > 1), (shade_, lambda k: k % 5 == 1), (green, lambda k: k % 5 == 0)):
+        m.add(bv, [q for k, q in enumerate(bq) if mine((k * 7 + k // nx * 3) % 11 % 5)], paint_, smooth=False, hint=(0, 1, 0.3))
     for i, s in ((0, -1), (nx, 1)):
         edge = [tuple(grid[j][i]) for j in range(nz + 1)]
-        m.add(edge + [(top[i].x * 0.98, top[i].y + 1.9, top[i].z + 0.15), (top[i].x * 1.08, 6.5, -0.8)], [tuple(range(nz + 3))], shade_, smooth=False, hint=(s, 0, 0))
+        m.add(edge + [tuple(r[i]) for r in back], [tuple(range(nz + 1 + nb + 1))], shade_, smooth=False, hint=(s, 0, 0))
     cols.append(((-half, 0.3, -0.8), (half, 5.5, H - 0.3)))
     pts, k = [], 0
     honey = P.flat('#c98a2e', name='honeyRun')

@@ -6813,8 +6813,8 @@
      {
       "id": "tipsyHeron",
       "name": "The Tipsy Heron",
-      "model": "wtMerchantHall",
-      "size": [16.0, 8.0, 6.8],
+      "model": "inn",
+      "size": [14.4, 8.6, 9.0],
       "near": [-1529.1, -390.9],
       "to": 0,
       "rise": 0,
@@ -6827,6 +6827,12 @@
         "what": "goodsJars",
         "at": [-12.3, -0.28],
         "turn": 270.0
+       },
+       {
+        "what": "signCup",
+        "at": [2.35, 2.06],
+        "turn": 0.0,
+        "up": 3.3
        }
       ]
      },
@@ -8260,6 +8266,24 @@
       "reach": 1.8
      }
     },
+     "beasts": [
+      {
+       "id": "geese",
+       "beast": "willowGoose",
+       "tall": 0.8,
+       "n": 8,
+       "how": "about",
+       "apart": 1.5,
+       "day": [
+        {
+         "hours": [20, 24],
+         "at": [-2410, -254],
+         "facing": 80,
+         "does": "stands"
+        }
+       ]
+      }
+     ],
     "crowd": [],
     "changed": [
      {

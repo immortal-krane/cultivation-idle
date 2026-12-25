@@ -3,6 +3,11 @@
   "spots": ["all"],
   "wayside": true,
   "openGround": [[-2403, -255, 15]],
+  "worn": [
+    { "points": [[-960, -1146], [-963, -1133], [-963, -1110], [-960, -1098]], "half": 1.6, "soil": 0.95, "why": "from the gate of Willow Staff Hall to its door, past the posts" },
+    { "at": [-955, -1120], "half": 8.5, "soil": 0.9, "why": "the eight posts: they train there every day" },
+    { "points": [[-968, -1100], [-952, -1100]], "half": 3.4, "soil": 0.8, "why": "before the hall" }
+  ],
   "landing": { "near": [-1846, -1400], "name": "the washing steps by the south bridge" },
   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
   "stands": [

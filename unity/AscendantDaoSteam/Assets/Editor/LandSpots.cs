@@ -59,7 +59,9 @@ namespace AscendantDao.EditorTools
             ready.Clear(); string path = "../../art/models/steam/kit/kit.json"; if (!File.Exists(path)) return;
             foreach (var v in JsonValue.Parse(File.ReadAllText(path))["variants"].Items) ready[v["name"].AsString()] = new Vector3(Num(v, "w", 6f), Num(v, "d", 6f), Mathf.Max(1f, Num(v, "storeys", 1f)) * 3.6f);
         }
-        static bool Made(string model) { return ready.Count == 0 || ready.ContainsKey(model); }
+        static bool Made(string model) { return ready.Count == 0 || ready.ContainsKey(model) || Older(model); }
+        /// <summary>The houses from before the kit, which a place may name too: the inn has a counter, a gallery and guests of its own.</summary>
+        static bool Older(string model) { return model == "inn" || model == "teahouse" || model == "restaurant"; }
 
         /// <summary>One of the three lists of what the seven sects, the towns and the small orders are to have in this land, by id.</summary>
         static Dictionary<string, JsonValue> Listed(string file, string id)
@@ -160,6 +162,42 @@ namespace AscendantDao.EditorTools
         {
             if (!HasSpots) return; OnPosts(); Boardwalks(); WalkSteps();
             if (land.plan["places"] != null) foreach (var j in land.plan["places"].Items) if (j["exact"] != null) Exactly(j);
+        }
+
+        /// <summary>
+        /// Ground worn bare by feet: from the end of a new place's own lane to its doors, and before each door; and what the plan calls worn ("worn": [{ "points" or "at", "half": how wide to
+        /// each side, "soil": how bare, 0 to 1 }]). An inn everybody comes to stood in an unbroken lawn, and the path to a school ended behind its gate.
+        /// </summary>
+        static void WornGround()
+        {
+            int doors = 0; float metres = 0f; var plans = land.plan["worn"];
+            if (HasSpots) foreach (var p in land.plan[Joined].Items)
+                {
+                    var e = p["entries"]; if (e == null || e["places"] == null) continue; var from = new List<Vector2>();
+                    if (e["roads"] != null) foreach (var r in e["roads"].Items) { var pts = r["points"].Items; if (pts.Count > 0) from.Add(U(EN(pts[pts.Count - 1]))); }
+                    foreach (var j in e["places"].Items)
+                    {
+                        if (j["room"] == null || j["y"] != null) continue; var c = U(EN(j["near"])); var front = (U(Bearing(Num(j, "facing", 180))) - U(Vector2.zero)).normalized; float deep = Floats(j["size"])[1] * 0.5f; bool chief = j["of"] == null;
+                        var door = c + front * (deep + 1f); Wear(door, door + front * 1.5f, chief ? 3.2f : 1.8f, chief ? 0.9f : 0.7f); doors++; if (from.Count == 0) continue;
+                        var near = from.OrderBy(q => (q - door).sqrMagnitude).First(); float far = Vector2.Distance(near, door); if (far > 60f) continue; Wear(near, door + front, chief ? 1.5f : 0.9f, chief ? 0.9f : 0.65f); metres += far;
+                    }
+                }
+            if (plans != null) foreach (var j in plans.Items)
+                {
+                    float half = Num(j, "half", 1.5f), soil = Num(j, "soil", 0.9f); if (j["at"] != null) { var c = U(EN(j["at"])); Wear(c, c, half, soil); continue; }
+                    var pts = j["points"].Items; for (int i = 1; i < pts.Count; i++) { Vector2 a = U(EN(pts[i - 1])), b = U(EN(pts[i])); Wear(a, b, half, soil); metres += Vector2.Distance(a, b); }
+                }
+            if (doors > 0 || plans != null) report.Add("  ground worn bare before " + doors + " doors of the new places, and " + metres.ToString("0") + " m of footpath to them");
+        }
+        /// <summary>A strip of it, its edge uneven. Never on a road, in water, or where a bed or a field is.</summary>
+        static void Wear(Vector2 a, Vector2 b, float half, float soil)
+        {
+            float far = half + 1.6f; Vector2 lo = Vector2.Min(a, b), hi = Vector2.Max(a, b);
+            for (float x = Mathf.Floor(lo.x - far); x <= hi.x + far; x++) for (float z = Mathf.Floor(lo.y - far); z <= hi.y + far; z++)
+                {
+                    int k = Cell(x, z); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f) continue; var q = new Vector2(x, z);
+                    float off = SegDist(q, a, b) + (Mathf.PerlinNoise(x / 2.7f + 11f, z / 2.7f + 5f) - 0.5f) * 1.4f, w = soil * (1f - Mathf.SmoothStep(0, 1, (off - half * 0.7f) / (half * 0.3f + 1f))); if (w > soilAt[k]) soilAt[k] = w;
+                }
         }
 
         /// <summary>What the game reads of them while it runs.</summary>

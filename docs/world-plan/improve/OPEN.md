@@ -44,3 +44,22 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - The map draws rough roads for Azure when `unity/out/azureFoothills-roads.txt` is missing.
 - Willowmere: Yu's Bee Cliff shows a large green slab at its back; the goose drover has no geese in sight; the path at Willow Staff Hall fades in the grass.
 - Mended, and to watch in every land after these: a wild grove before a new place's door (`OpenSpots`), and a place that is a road or a meadow and lies in a wood (`openGround` in the land's plan).
+
+### Mended on paper after the first pictures (25 December, afternoon)
+
+**None of this has been seen in Unity yet.** Each line says what to look at when Azure and Willowmere are built again.
+
+1. The Tipsy Heron, outside: its great house is now the game's `inn` (14.4 x 8.6, two storeys), so it no longer looks like Willow Staff Hall; a cup on an iron arm hangs beside its door as the sign. `WornGround` (LandSpots.cs) wears the ground bare from the end of a new place's lane to its doors and before each door, in every land. **Look:** that the inn stands, that the sign hangs on the wall and not in the air (its place is reckoned, not measured), and that the footpaths of the other places look right.
+2. The Tipsy Heron, inside: the inn's room has a counter, tables, stairs and beds, and is lived in as an inn (a keeper, guests from morning till late). **Look:** a picture at eight in the evening.
+3. Willow Staff Hall: bare ground from the gate past the posts to the door, round the eight posts, and before the hall (`worn` in the land's plan).
+4. The goose drover: eight geese beside him, from eight in the evening till midnight, when he is there. **Look:** by night. By day neither he nor his geese are there, so a picture by day shows the meadow only.
+5. Yu's Bee Cliff: the slab was the back of our own model `hiveCliff`, one flat green sheet from the top edge to the ground. Its back is now rock in broken steps, green on top. **Still to do:** the model has to be built again in Blender (`twolands.py` is changed, the shipped model is not).
+6. Heronwatch, the white patch: the likely cause is shore foam on a shelf. Between the left houses the bed lies level, at about half a metre under the water, and there the line of surf turned the whole shelf white at once. The levelled pads under the houses there are at the same height as the bed was before, so they are not the cause. `Water.shader` now draws surf only where the bed leans. **Look:** the same picture again, and an ordinary beach, which must keep its surf.
+7. "Merchant town", "Riverside town" and "Mountain village" are main's own names of today (`foothills.json`), not ours and not placeholders.
+
+**The four wrong insides in Azure:** only one of them was tried on both sides: farmHouseC at -105/-680 passed in the overhaul's own round (D1), where somebody walked in and out; ours finds one bed of six that cannot be reached. The inn, shopCommonA and shopPoorB at our places are not in D1's log. Main's last room check (24 December) is of another land and does not have these houses. shopPoorB at 131/75 was wrong on main too on 16 December, with the same four of six places, so that one is an old fault. The other three are to be looked at when Azure is built.
+
+**The 37 sect buildings without a room to stand:** the Foot of the Stair 2, the Three Shelves 2, the Inner Court 17, Sword Peak 2, Artifact Peak and its bridges 4, Trial Peak 3, Supreme Peak 2, the Seclusion Terrace 5. They are not built at all, so no door stands shut.
+
+**Rooms as caves:** a cave gives no stones and no things, only what one understands there and a day's lesson in mining or beast taming. All of that is had once by a cultivator (the lessons once a day) over all caves together, so the cave behind the fall and the mill cellar add nothing to what a land gives. `src/steam/rooms/caves.test.ts` holds it: a second cave, and saving and opening again, give nothing twice.
+
