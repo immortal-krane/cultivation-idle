@@ -1,7 +1,7 @@
 // The animals of one hunting ground, moving. The rules are the website's (src/world3d/herd.ts, its numbers from the engine):
 // roam, see you, stand a moment, come, draw back and strike; too far from its ground, or left behind, it goes home and heals;
 // fallen, another comes after a while, and a king after a longer one. What is added is what a real country asks: ground to
-// stand on, water to keep out of or swim in, trees and walls to go round, and each kind its own way of passing the time.
+// stand on, water to keep out of or swim in, trees and walls to go round, and each kind its own way of passing the time (Herd.Life.cs).
 //
 // It says where they are and when a blow comes down. Whether it lands, what it takes and what is left of anyone is the
 // engine's (Hunts.cs).
@@ -27,6 +27,9 @@ namespace AscendantDao.Game
         public float Baffled { get { return lost; } }
         public bool LetsBe { get { return wary; } }
         internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
+        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill; // what it is at while nobody hunts it (Herd.Life.cs)
+        /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
+        public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
         public Vector3 At { get { return beast.transform.position; } }
         public bool Alive { get { return beast != null && mode != Mode.Dead; } }
         public bool Fights { get { return Alive && (mode == Mode.Chase || mode == Mode.Wind || mode == Mode.Recover); } }
@@ -39,7 +42,7 @@ namespace AscendantDao.Game
         }
     }
 
-    public sealed class Herd
+    public sealed partial class Herd
     {
         public readonly List<Quarry> all = new List<Quarry>();
         public readonly Sites.Site ground, lair; // the lair: the king's, or null
@@ -307,14 +310,14 @@ namespace AscendantDao.Game
 
         public void Fell(Quarry q)
         {
-            q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
+            Startle(q); Rouse(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
             if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
         }
 
         /// <summary>Struck and still standing: it knows where you are now.</summary>
         public void Wounded(Quarry q, float stunned)
         {
-            q.beast.Flinch();
+            q.beast.Flinch(); if (q.part < q.felt) { q.felt = q.part; Startle(q); } // Hunts says so of a miss too: nobody starts at that
             // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
             if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
             q.wary = false; q.provoked = true; Fresh(q);
@@ -338,7 +341,7 @@ namespace AscendantDao.Game
             if (you.HasValue) last = you;
             if (Time.time >= look)
             {
-                look = Time.time + 0.2f; // one at a time, so a whole ground never wakes in one frame
+                look = Time.time + 0.2f; LookForWater(); // one at a time, so a whole ground never wakes in one frame
                 int live = 0; foreach (var q in all) if (!q.breed.king && q.mode != Quarry.Mode.Dead) live++;
                 for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
                 if (lair != null && Time.time >= kingAt && !all.Exists(q => q.breed.king))
@@ -363,19 +366,21 @@ namespace AscendantDao.Game
         {
             float pace = q.breed.king ? KingPace : 1f, toYou = you.HasValue ? q.Edge(you.Value) + Bodies : 9999f; var yours = you ?? Vector3.zero;
             if (you.HasValue && Mathf.Abs(yours.y - q.At.y) > 6f + q.beast.tall) toYou = 9999f;
-            bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt;
+            bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt; if (q.part > q.felt) q.felt = q.part;
             if (q.wary && you.HasValue) Reconsider(q, yours, toYou, dt);
+            if (q.mode != Quarry.Mode.Roam && q.doing != Doing.Nothing) Rouse(q);
             switch (q.mode)
             {
                 case Quarry.Mode.Roam:
                     if (hunts && !q.wary && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; Fresh(q); q.timer = Alert; q.beast.Alert(); break; }
                     if (!hunts && toYou < 7f) { q.mode = Quarry.Mode.Flee; break; }
+                    if (q.doing != Doing.Nothing && Lives(q, dt)) break;
                     if (q.timer > 0f) { q.beast.Travel(0f, q.feeds); break; }
                     // There, or no way there, or long enough about it.
                     if (Step(q, q.goal, Roam * pace * Amble(q.beast), dt) < 0.3f || q.timer < -GiveUp)
                     {
                         Vector3 at, up; if (Within(q.beast, q.home, q.breed.king ? Mathf.Min(6f, q.room) : q.room * 0.85f, out at, out up)) q.goal = at;
-                        Rest(q);
+                        Rest(q); Begins(q);
                     }
                     break;
                 case Quarry.Mode.Flee:

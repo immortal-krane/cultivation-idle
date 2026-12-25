@@ -247,6 +247,7 @@ namespace AscendantDao.Game
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
+            if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
             if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }

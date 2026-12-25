@@ -26,7 +26,7 @@ namespace AscendantDao.Game
                 var was = o.mode; o.mode = q.mode; float before = o.part; o.part = q.part;
                 if (q.mode == Quarry.Mode.Dead) { if (was != Quarry.Mode.Dead) Say(q, o, "die", SoundBook.Rank.Fight); continue; }
                 if (q.part < before - 0.0001f && Time.time >= o.hurt) { o.hurt = Time.time + 0.7f; Say(q, o, "hurt", SoundBook.Rank.Beast); }
-                if (q.mode == was) { if (q.mode == Quarry.Mode.Roam && Time.time >= o.idle) { o.idle = Time.time + Random.Range(9f, 28f); if (Time.time >= idleNext && Say(q, o, "idle", SoundBook.Rank.Beast)) idleNext = Time.time + 2.5f; } continue; }
+                if (q.mode == was) { if (q.mode == Quarry.Mode.Roam && !q.Hushed && Time.time >= o.idle) { o.idle = Time.time + Random.Range(9f, 28f); if (Time.time >= idleNext && Say(q, o, "idle", SoundBook.Rank.Beast)) idleNext = Time.time + 2.5f; } continue; }
                 if (q.mode == Quarry.Mode.Wind) Say(q, o, "attack", SoundBook.Rank.Fight);
                 else if (q.mode == Quarry.Mode.Chase && (was == Quarry.Mode.Roam || was == Quarry.Mode.Home)) { Say(q, o, "warn", SoundBook.Rank.Fight); if (q.beast.plan == Beast.Plan.Wings && q.beast.Weight > 0.9f) SoundBook.At("wings.beat", q.At, SoundBook.Rank.Beast, 1f, 1f, q.beast.transform); }
                 else if (q.mode == Quarry.Mode.Flee) Say(q, o, "warn", SoundBook.Rank.Beast);
