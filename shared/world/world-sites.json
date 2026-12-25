@@ -1404,7 +1404,7 @@
   {
    "id": "soulValley",
    "name": "Valley of Wailing Souls",
-   "realmReq": 3,
+   "realmReq": 2,
    "danger": 4,
    "terrain": "A valley where the qi runs the wrong way",
    "neighbours": [

@@ -18317,7 +18317,7 @@
   {
    "id": "soulValley",
    "name": "Valley of Wailing Souls",
-   "realmReq": 3,
+   "realmReq": 2,
    "travelDays": 5,
    "neighbours": [
     "willowmere",
