@@ -13,10 +13,16 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 5 | `planted-swords` | prep-code | `Wonders.cs`, `FolkTour.cs` | cleared; its three lines wait for the owner to read them |
 | 6 | `doors-check-guard` | lands-13-16 | `DoorTour.cs` | cleared (check only) |
 | 7 | `folk-check-wait` | lands-13-16 | `FolkTour.cs` | cleared (check only) |
+| 8 | `round-the-mount-2` | prep-code | `Crowd.cs` | cleared, see below |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
-**Tried together** (`together.cjs`, the drafts in this order): 1 to 7 go on, compile outside Unity as game, editor and pack with 0 errors, and each comes out again alone (25 December, on `1758a1c6`). Shaders are not covered by that.
+**Tried together** (`together.cjs`, the drafts in this order): 1 to 8 go on, compile outside Unity as game, editor and pack with 0 errors, and each comes out again alone (25 December, on `1758a1c6`). Shaders are not covered by that.
+
+**8, `round-the-mount-2`** (`5a82cee2`): people keep one side round the waiting mount. Read, and its walk tried again on models of my own.
+- Nobody can be held for good: while somebody waits, their leg and way stay as they are, and the body comes up at least 1.1 m/s faster than the side moves. The longest hold was 0.5 s, 0.9 s with walls that come and go.
+- The corner rule is right, also when somebody turns home on their way: the side is turned round once, not twice.
+- With one stall or wall beside the line some still walk through the mount, on my flat model 11 of 100, today 18. So the life check can still say FAIL in a narrow street: then look where it was before calling it a fault of this draft.
 
 ## Gone back to the author
 **`cloud-banks`** (prep-13-16; `SkyClouds.cs`, `CloudSea.cs`, `SaveCheck.cs`, new `LastLandsTour`). Read 25 December. The change to the game is right; its check is not whole yet. It goes on after 1 to 7.
@@ -27,7 +33,7 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - All later drafts of prep-13-16 need its `LastLandsTour.cs`, so it goes on before them.
 
 ## Two drafts in one file
-Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5).
+Drafts for these files are cut on the ones above, or they will not go on: `FolkTour.cs` (4, 5, 7), `Mount.cs` (1, 2), `Wonders.cs` (5), `Crowd.cs` (8).
 
 ## What each draft must bring
 Its base (which numbers above it stands on), the line in a check that fails without it, the switch if it costs time, the cost, the place for its picture, and `<name>.words.md` if anybody reads or hears new words. A shader must be compiled by its author, and says so.
@@ -36,6 +42,7 @@ Its base (which numbers above it stands on), the line in a check that fails with
 - **3:** a door lantern in a narrow lane and one in a tight corner, at 20:00. The white patch is gone; the corner one may now be too dim.
 - **2:** the mount outside a small house when the game opens in it, and beside a bench or a field.
 - **5:** the Sword-Planted Cliff on foot: is "Pull at a sword" offered where one would try it? The sound is the owner's to judge.
+- **8:** Cloudrest, the street near (-36, -29), the mount waiting in it. Life check: nobody through it.
 - **4:** the stranger at Leviathan Coast, clear of the fish rack.
 
 - **`cloud-banks`, when cleared:** besides its own five views, one from the seat at the edge of the cloud (8852 E, 3094 N) and one from Cloudsaddle's street. A bank's puffs reach down to the ground, some 75 m under its middle, so at dawn they may hide the view that seat is for, or grey the hunting ground under the Long Stair (8576 E, 3012 N).
