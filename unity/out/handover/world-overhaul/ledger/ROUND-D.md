@@ -65,3 +65,14 @@ Their words: "theres still a week left so manage the usage responsibly." The wee
 - The D2 land plans go one or two sessions at a time, not four, and in the order in which the lands are built.
 - Sonnet does the small jobs. Pictures small and on one sheet first, full size only where something is in doubt.
 - No normal check is left out to save usage.
+
+## Where it stands, 25 December, 11:50, and the order from here
+
+- **D1** is played through (`prep/D1-LIST.md`): nothing stops it. Left: frame times with the costly drafts on and off, hunts once more, the two-hour check, all in quiet. Then its records and the push.
+- **All 16 land plans** (`prep/d2/`) are cleared on paper (`prep/REVIEW-D2.md`), with the kit of sets one to seven (up to `f72fd91c`). Held back until the owner answers: Ember's scorch-iron workings, the round room under Soul Valley's Circle, the people and words of the pirates' village (rock and houses may stand), the false map and the other tales.
+- **Pirates' village:** the way in on foot is a bank of sand, not a boardwalk.
+
+1. The expansion ends its turn with Azure Foothills and Willowmere, closes Unity, and shows its pictures.
+2. Quiet: D1's measurements (about an hour), then the two-hour check. Meanwhile, without load: E1's patches go on in the main checkout, and the expansion merges main's kit and code into `steam-lore` (never the other way).
+3. E1 is packed and checked (`prep/faults/E1-ORDER.md`, the home's three patches, Fights 6, the two lines in 14 lands). The rooms' patch for Whitefang and the noon tomb goes with their lands.
+4. The lands are built again one by one on `steam-lore`: the expansion merged with main, then `land-stands.patch` and `rooms.patch` once, then each land's own plan patch. First Azure and Willowmere, looked at by the coordinator before the third.

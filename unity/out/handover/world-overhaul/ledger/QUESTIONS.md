@@ -26,6 +26,7 @@ Answer:
 - `lantern.words.md`, the shy lamplighter (advice: yes). Answer:
 - `lands-6-8.words.md`, the sect's last day at Kunlun (advice: hold it beside your main story first). Answer:
 - `stories-1-5.words.md`, ten side stories of lands 1 to 5 (say which numbers). Answer:
+- `../d2/pirates-village.words.md`, six quiet people and a trader in the hidden village behind the Pirate Cove (advice: yes; the village itself is in your brief). Answer:
 
 **7. Motions for townspeople.** You pick them, no credits: `unity/out/models/motions.html`. Sweeping, hammering and a seated flute are missed most.
 Answer:
