@@ -15,7 +15,7 @@ for s in (1, -1):
 
 def watch(h, r):
     way = [(3.05, -3.0), (2.75, -1.3)]
-    bed(r, r.at(3.45, 2.25, Z), w=0.9, cloth='kitCloth4f6470')
+    bed(r, r.at(3.45, 2.25, Z), w=0.9, cloth='kitCloth4f6470', way=way + [(3.1, 0.6)])
     chest(r, r.at(3.68, 0.5, Z, -90), w=0.9)
     bench(r, r.at(3.7, -0.8, Z, -90), 1.1)
     r.spot('stand', r.at(2.7, 0.2, Z), 0, 0, 0, way=way, look='guard')

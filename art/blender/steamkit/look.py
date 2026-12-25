@@ -1,7 +1,7 @@
 """Pictures of models that are already built, to look them over. Reads the .glb files; changes none of them.
 
     blender --background --factory-startup --python art/blender/steamkit/look.py -- --kit <folder with kit.json or a set's .json> --to <folder>
-        [--sheet steamKit_dunes] [--names a,b,c] [--res 300] [--back] [--lods]
+        [--sheet steamKit_dunes] [--names a,b,c] [--res 300] [--back] [--lods] [--az -35] [--el 14]
 
 One picture a model, <name>.png: its near model from the front corner, as a person comes to it (rooms: from above, cut open).
 The near materials (mm_...) are drawn in their plain colour here; in Unity they wear the Material Maker textures.
@@ -85,7 +85,7 @@ for v in rows:
         bm.to_mesh(near.data)
         kit.preview(os.path.join(TO, v['name'] + '.png'), near, az=-20, el=58, res=RES)
     else:
-        kit.preview(os.path.join(TO, v['name'] + '.png'), near, az=-35, el=14, res=RES)
+        kit.preview(os.path.join(TO, v['name'] + '.png'), near, az=float(arg('--az', -35)), el=float(arg('--el', 14)), res=RES)
         if '--back' in A:
             kit.preview(os.path.join(TO, v['name'] + '~back.png'), near, az=145, el=14, res=RES)
         if '--lods' in A:

@@ -96,8 +96,9 @@ def tea_things(r, M, h=0.76, cups=3):
 
 # -- to sleep in, and to keep things in ------------------------------------------------------------------------
 
-def bed(r, M, w=1.3, cloth='kitCloth5f6e7a', canopy=False, way=(), both=False):
-    """A timber bed 2.05 m long, its head to the wall (+y), a quilt over it. `both`: it sleeps two."""
+def bed(r, M, w=1.3, cloth='kitCloth5f6e7a', canopy=False, way=(), both=False, closer=(0.0, 0.0)):
+    """A timber bed 2.05 m long, its head to the wall (+y), a quilt over it. `both`: it sleeps two; `closer`: metres the left and the
+    right one lie nearer the middle. Whoever lies by a wall is reached over the other, and in a house set wider that is further."""
     t, m, y0, y1 = r.dark, r.m, -1.025, 1.025
     for sx in (-1, 1):
         x = sx * (w / 2 - 0.05)
@@ -120,7 +121,7 @@ def bed(r, M, w=1.3, cloth='kitCloth5f6e7a', canopy=False, way=(), both=False):
             m.box((sx * w / 2 - 0.02, y1 - 0.5, 0.55), (sx * w / 2 + 0.02, y1 - 0.06, 2.0), q, M=M)
     r.solid(M, (-w / 2, y0, 0), (w / 2, y1, 0.6))
     for sx in ((-1, 1) if both else (0,)):
-        r.spot('sleep', M, sx * w / 4, y1 - 0.2, 0, z=0.5, way=way)
+        r.spot('sleep', M, sx * (w / 4 - closer[sx > 0]), y1 - 0.2, 0, z=0.5, way=way)
 
 
 def chest(r, M, w=0.9, d=0.48, h=0.5, woods=None):

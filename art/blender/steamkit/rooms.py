@@ -268,7 +268,8 @@ def home(spec, sockets, r, plaster):
     a, b = sorted((edge + s * 0.1, s * X))
     wall(r, a, b, yq - 0.05, yq + 0.05, z2, t2 - 0.02, [(gap, 1.0)], plaster)
     up = [(dx, y0 + 0.4), (dx, y0 + 1.07), ((hx0 + hx1) / 2 - s * 0.3, y0 + 1.07), ((hx0 + hx1) / 2, y0 + 0.5), ((hx0 + hx1) / 2, hy0)]  # round the altar
-    bed(r, r.at(s * (X - 0.75), y1 - 1.06, z2), w=1.35, way=up, both=True, canopy=True)
+    by_wall = 0.12 if (w, d) == (8.2, 9.0) else 0.0  # resCommonG and the water town's of its size stand up to a fifth wider in some lands: 1.6 m was just passed
+    bed(r, r.at(s * (X - 0.75), y1 - 1.06, z2), w=1.35, way=up, both=True, canopy=True, closer=(by_wall, 0.0) if s < 0 else (0.0, by_wall))
     cabinet(r, r.at(s * (X - 2.3), y1 - 0.28, z2))
     table(r, r.at(s * (X - 1.3), yq + 1.1, z2), w=0.8, d=0.8, seats=2, woods=r.dark)
     bed(r, r.at(s * (X - 1.06), y0 + 0.75, z2, -90 * s), w=0.95, cloth='kitCloth8f6a4a', way=up)

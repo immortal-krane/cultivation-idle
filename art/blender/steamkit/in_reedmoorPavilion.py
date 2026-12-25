@@ -116,8 +116,9 @@ def moot(h, r):
     M = r.at(3.45, 0.2, F1, 90)
     desk(r, M)
     # .. the left: two beds for those the fog has kept
+    up = [(0.0, -1.3), (-1.19, -1.19), (-1.19, 1.19), (1.19, 1.19), (1.19, -1.19), (-1.19, -1.19), (-1.19, 1.4)]  # round the square, five flights
     for y in (-0.2, 1.55):
-        bed(r, r.at(-B + 1.08, y, F1, 90), w=1.0)
+        bed(r, r.at(-B + 1.08, y, F1, 90), w=1.0, way=up + [(-2.2, 1.4)] + ([(-2.2, 0.68)] if y < 0 else []))
     chest(r, r.at(-B + 0.3, 0.68, F1, 90), w=0.55)
     lamp(r, -3.3, -0.9, CEIL1 - 0.02, reach=5.5)
     # .. the front: nets, stores, a seat to watch the water from

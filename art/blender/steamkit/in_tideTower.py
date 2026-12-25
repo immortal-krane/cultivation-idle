@@ -40,7 +40,7 @@ def furnish(h, r):
 
 def beds(h, r):
     for x in (-2.0, 0.0):
-        bed(r, r.at(x, -1.4, UP, 180), w=0.9, cloth='kitCloth3f5873')
+        bed(r, r.at(x, -1.4, UP, 180), w=0.9, cloth='kitCloth3f5873', way=[(2.05, 1.95), (2.05, 0.8), (x + 0.9, -0.1)])
     M = r.at(1.8, -1.6, UP)
     table(r, M, w=0.9, d=0.9, only=(1,), seats=4)
     tea_things(r, M)

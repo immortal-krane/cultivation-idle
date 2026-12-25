@@ -128,7 +128,7 @@ def bellHall(h):
     tea_things(r, h.at(-7.5, h.b - 1.3), cups=4)
     stores(r, h.at(-5.4, h.b - 0.4), w=1.5)
     for k in range(2):  # who has the night watch sleeps here
-        bed(r, h.at(h.X - 1.08, h.f + 2.0 + 2.6 * k, -90), w=1.0, cloth='kitCloth5f6e7a')
+        bed(r, h.at(h.X - 1.08, h.f + 2.0 + 2.6 * k, -90), w=1.0, cloth='kitCloth5f6e7a', way=h.way + [[(0.72, h.f + 1.7), (6.4, h.f + 1.5), (6.6, h.f + 1.8)], [(0.72, h.f + 3.15), (6.6, h.f + 4.4)]][k])
     chest(r, h.at(5.4, h.b - 0.35), w=1.0)
     h.lamps((-7.2, h.f + 3.4), (-2.4, h.f + 2.6), (2.4, h.f + 2.6), (7.2, h.f + 3.4))
 

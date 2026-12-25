@@ -61,7 +61,8 @@ def great(h, r):
     lamp(r, -1.6, -8.9, TOP, drop=0.3, reach=6.0)
     lamp(r, 2.4, -9.6, TOP, drop=0.3, reach=6.0)
     # .. the loft
-    bed(r, r.at(-cx + 1.06, f1 + 0.6, U, 90), w=1.0, cloth='kitCloth5d6b4a')
+    bed(r, r.at(-cx + 1.06, f1 + 0.6, U, 90), w=1.0, cloth='kitCloth5d6b4a',
+        way=way + [(-2.0, -8.4), (-2.8, -7.9), (-2.8, -7.13), (2.45, -7.13), (2.45, -8.2), (-0.8, -8.4), (-1.6, -8.4)])  # the stair's foot and head, and round its rail
     chest(r, r.at(cx - 0.32, f1 + 0.6, U, -90))
     table(r, r.at(0.6, f1 + 0.36, U), w=1.0, d=0.55, h=0.45, seats=0)
     lamp(r, 0.6, f1 + 0.4, UTOP, drop=0.2, reach=5.0)
@@ -87,7 +88,7 @@ def side(s):
 def watch(s):
     def furnish(h, r):
         x, z = s * 28.4, K
-        bed(r, r.at(x + s * 1.15, -3.8 + 0.18, z, 180), w=0.9, cloth='kitCloth5d6b4a')
+        bed(r, r.at(x + s * 1.15, -3.8 + 0.18, z, 180), w=0.9, cloth='kitCloth5d6b4a', way=[(s * 27.1, -3.8), (s * 28.6, -3.8)])
         chest(r, r.at(x - s * 0.2, -5.04 + 0.28, z, 180), w=0.8)
         r.spot('stand', r.at(x - s * 0.3, -3.5, z, -90 * s), 0, 0, 0, way=[(s * 27.1, -3.8)], look='guard')
         lamp(r, x + s * 1.2, -4.7, z + 2.1, drop=0.1, reach=4.5)

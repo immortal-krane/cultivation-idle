@@ -110,7 +110,8 @@ def furnish(r, still):
         r.m.box((-0.3, -0.3, 1.2), (0.3, 0.3, 1.24), mat('straw'), M=M)
     r.solid(M, (-0.76, -0.76, 0), (0.76, 0.76, 1.35))
     sacks(r, -1.9, 1.36, G1, 2 if not still else 1)
-    bed(r, r.at(-X + 1.08, -2.9, G1, 90), w=1.0, cloth='kitCloth5d6b55')
+    bed(r, r.at(-X + 1.08, -2.9, G1, 90), w=1.0, cloth='kitCloth5d6b55',
+        way=[*way, (3.24, -2.95), (3.24, 0.95), (2.25, 0.95), (1.6, -1.4), (-1.2, -1.6), (-2.2, -2.1)])  # the stair's foot and head, and round the stones
     chest(r, r.at(-X + 0.3, -1.7, G1, 90), w=0.75)
     if not still:
         sacks(r, -X + 0.32, 0.6, G1, 3, 90)

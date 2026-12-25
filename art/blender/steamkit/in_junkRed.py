@@ -14,7 +14,7 @@ h.windows = [[s * 2.42, 10.5 * (0.55 + 0.15 * k), 2.45, 1.0, 0.9, s * 90 % 360] 
 
 def furnish(h, r):
     way = [(0, 5.4), (0, 6.6)]
-    bed(r, r.at(-1.9, 8.65, Z), w=0.9, cloth='kitCloth7a3b34')
+    bed(r, r.at(-1.9, 8.65, Z), w=0.9, cloth='kitCloth7a3b34', way=way + [(-1.0, 7.5)])
     desk(r, r.at(0.6, 8.6, Z, 180), way=way)
     r.spots[-1]['look'] = 'clerk'
     rack(r, r.at(2.15, 6.4, Z, -90), 1.7, 'cloth', h=1.7, levels=3)

@@ -147,8 +147,8 @@ def pavilion(h, r):
     r.spot('sit', M, 0, -0.05, 0, way=[*way, (1.4, -0.4), (1.7, 0.1)], look='petitioner')
     lamp(r, 0.0, 1.2, 4.75, drop=5.5, reach=8.0)
     # .. the right tent: beds
-    for x, y, f in ((6.2, 3.05, 90), (6.2, 0.55, 90)):
-        bed(r, r.at(x, y, Z, f), w=0.85, cloth='kitCloth5f6e7a')
+    for x, y, f, to in ((6.2, 3.05, 90, (5.2, 2.3)), (6.2, 0.55, 90, (5.2, 1.4))):
+        bed(r, r.at(x, y, Z, f), w=0.85, cloth='kitCloth5f6e7a', way=[*way, (1.4, -0.4), (1.7, 0.1), (2.6, 1.0), (3.6, 2.0), (4.9, 2.0), to])
     chest(r, r.at(7.95, 1.8, Z, -90), w=0.7)
     lamp(r, 6.4, 1.8, 3.2, drop=1.7, reach=4.5)
     # .. the left tent: what has no name yet

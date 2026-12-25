@@ -17,7 +17,7 @@ h.windows += [[2.55, -2.6 + s * 1.0, Z + 1.2, 0.7, 1.25, 90] for s in (-1, 1)]  
 
 def furnish(h, r):
     z, way = Z, [(2.0, -2.6), (1.2, -2.6)]
-    bed(r, r.at(-1.75, -2.0, z), w=1.0, cloth='kitCloth5d6b4a')
+    bed(r, r.at(-1.75, -2.0, z), w=1.0, cloth='kitCloth5d6b4a', way=way + [(-0.8, -2.5)])
     stove(r, r.at(0.35, -1.42, z), w=1.3, way=way)
     r.spots[-1]['look'] = 'pilgrim'
     chest(r, r.at(-1.75, -3.95, z, 180), w=0.9)

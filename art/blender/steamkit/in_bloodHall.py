@@ -118,7 +118,7 @@ def ground(h, r):
     # .. the disciples' beds
     way = door + [(0, -0.9), (-3.4, -0.2), (-3.4, 4.1), (-6.0, 4.6), (-6.0, 7.2)]
     for k, x in enumerate((-9.9, -6.9, -3.2, -0.2)):  # along the wall: the room is too narrow for them to stand out into it
-        bed(r, r.at(x, y1 - 0.58, z, 90), w=0.95, cloth=CLOTH, way=way if k < 3 else ())
+        bed(r, r.at(x, y1 - 0.58, z, 90), w=0.95, cloth=CLOTH, way=way if k < 3 else way + [(-1.0, 7.75)])
         if k < 3:
             r.spots[-1]['look'] = r.spots[-1].get('look') or 'disciple'
     for x in (-8.4, -5.05, -1.7):
@@ -154,7 +154,7 @@ def over(h, r):
     for x in (-4.4, -1.4):
         lamp(r, x, 0.9, UTOP - 0.2, drop=0.3, reach=6.5, paper=LAMP)
     # .. where the elder sleeps
-    bed(r, r.at(6.4, 2.6, z), w=1.4, cloth=CLOTH, canopy=True)
+    bed(r, r.at(6.4, 2.6, z), w=1.4, cloth=CLOTH, canopy=True, way=way + [(-4.5, 4.4), (5.9, 4.4)])
     screen(r, r.at(5.2, 3.1, z, 90), w=1.5)
     cabinet(r, r.at(2.2, 3.5, z))
     desk(r, r.at(3.6, -0.2, z, 180))

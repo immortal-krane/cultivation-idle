@@ -13,7 +13,7 @@ h.space(-2.0, 2.0, -1.0, 2.0, Z, Z + 2.12, wall='planked7d6145_0.34', dark=True)
 
 def furnish(h, r):
     z, way = Z, [(0.5, -0.6), (0.5, 0.4)]
-    bed(r, r.at(-1.5, 0.95, z), w=0.9, cloth='kitCloth5d6b4a')
+    bed(r, r.at(-1.5, 0.95, z), w=0.9, cloth='kitCloth5d6b4a', way=way + [(-0.6, 0.5)])
     stove(r, r.at(0.5, 1.55, z), w=1.2, way=way)
     r.spots[-1]['look'] = 'petitioner'
     rack(r, r.at(1.75, 0.35, z, -90), 1.3, 'basket', h=1.6, levels=3)

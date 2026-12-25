@@ -19,7 +19,7 @@ def furnish(h, r):
     z, way = Z, [(2.0, -2.6), (1.2, -2.6)]
     loom(r, r.at(-1.6, -1.75, z), way=way)
     r.spots[-1]['look'] = 'pilgrim'
-    bed(r, r.at(0.2, -3.75, z, 90), w=0.9, cloth='kitCloth7a3b34')
+    bed(r, r.at(0.2, -3.75, z, 90), w=0.9, cloth='kitCloth7a3b34', way=way + [(1.2, -2.8)])
     rack(r, r.at(0.9, -1.2, z), 1.5, 'cloth', h=1.7, levels=3)
     lamp(r, -1.6, -3.6, Z + 2.15, drop=0.1, reach=5.0)
 

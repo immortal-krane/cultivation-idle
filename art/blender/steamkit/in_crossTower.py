@@ -194,8 +194,8 @@ def watch(h, r):
     for q in r.spots[-2:]:
         q['look'] = 'guard'
     tea_things(r, T)
-    for y in (-3.4, -1.2, 1.0):
-        bed(r, r.at(A - 1.06, y, z, -90), w=0.95, cloth='kitCloth7a3b34')
+    for y, to in ((-3.4, (3.8, -2.5)), (-1.2, (3.3, -1.1)), (1.0, (3.8, 0.2))):
+        bed(r, r.at(A - 1.06, y, z, -90), w=0.95, cloth='kitCloth7a3b34', way=way + [(3.0, -3.0), (3.2, -1.2), to])
     r.spot('stand', r.at(-1.6, -5.0, z, 180), 0, 0, 0, way=way, look='guard')
     chest(r, r.at(-1.4, -0.4, z, 90))
     stores(r, r.at(-3.6, A - 0.35, z), w=1.8)
@@ -203,10 +203,11 @@ def watch(h, r):
         lamp(r, x, y, W1TOP - 0.2, drop=1.2, reach=7.0)
     # .. the keeper of the tower
     z = W2
+    up = way + [(-2.2, -2.5), (-2.4, 2.5), (-3.2, 3.85), (3.9, 3.85)]  # the stair along the back, foot and head
     desk(r, r.at(0.4, -2.6, z, 0))
     r.spots[-1]['look'] = 'sword'
     books(r, r.at(-B + 0.2, -1.0, z, 90), w=2.0, h=2.0)
-    bed(r, r.at(-B + 1.06, -3.7, z, 90), w=1.1, cloth='kitCloth4f6470')
+    bed(r, r.at(-B + 1.06, -3.7, z, 90), w=1.1, cloth='kitCloth4f6470', way=up + [(3.9, 1.2), (-1.6, 0.4), (-2.9, -1.2), (-3.1, -2.7)])
     cabinet(r, r.at(3.2, -B + 0.28, z, 180))
     screen(r, r.at(-2.2, -2.9, z, 90), w=1.6)
     rug(r, r.at(0.4, -0.4, z + 0.016), 2.6, 1.8)

@@ -161,7 +161,7 @@ def palace_floor(h, r):
     way = hall + [(-8.5, 0), (-8.5, F - 0.9)]
     sword_rack(r, r.at(-10.4, -8.1, z, 180), w=2.0, n=6)
     for y in (-7.0, -4.6):
-        bed(r, r.at(-ax + 1.06, y, z, 90), w=0.95, cloth='kitCloth7a3b34')
+        bed(r, r.at(-ax + 1.06, y, z, 90), w=0.95, cloth='kitCloth7a3b34', way=way + [(-9.6, y + 0.85)])
     M = r.at(-7.6, -5.2, z)
     table(r, M, w=1.3, d=1.1, woods=r.dark, only=(0, 1, 2), sitters=[(1, way)])
     r.spots[-1]['look'] = 'guard'
@@ -193,7 +193,7 @@ def palace_floor(h, r):
     stores(r, r.at(-10.0, ay - 0.35, z), w=1.6)
     lamp(r, -10.2, 4.8, TOP - 0.2, drop=3.5, reach=6.0)
     way = hall + [(10.2, 0), (10.2, 2.4)]
-    bed(r, r.at(ax - 0.8, ay - 1.1, z), w=1.1, cloth='kitCloth4f6470')
+    bed(r, r.at(ax - 0.8, ay - 1.1, z), w=1.1, cloth='kitCloth4f6470', way=way + [(11.0, 5.5)])
     desk(r, r.at(9.2, 3.5, z, 90), way=way)
     r.spots[-1]['look'] = 'governor'
     cabinet(r, r.at(ax - 0.28, 3.4, z, -90))
@@ -271,7 +271,8 @@ def upstairs(h, r):
 
     # .. the lord's own rooms
     z = T
-    bed(r, r.at(-cx + 1.1, -1.5, z, 90), w=1.6, cloth='kitCloth7a3b34', canopy=True)
+    up = [(1.0, 4.05), (-4.7, 4.05), (-4.7, 2.12), (3.95, 2.12)]  # through the passage, and the stair's foot and head
+    bed(r, r.at(-cx + 1.1, -1.5, z, 90), w=1.6, cloth='kitCloth7a3b34', canopy=True, way=up + [(3.9, 0.6), (-1.9, 0.4), (-2.1, -0.6)])
     desk(r, r.at(2.9, -1.6, z, -90))
     r.spots[-1]['look'] = 'sword'
     cabinet(r, r.at(-3.4, cy - 0.28, z))

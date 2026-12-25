@@ -192,7 +192,7 @@ def upper(h, r):
     for s in (-1, 1):
         lamp(r, s * 2.4, -1.0, UTOP - 0.2, drop=0.6, reach=6.5)
     # .. the bedroom
-    bed(r, r.at(-bx + 1.1, -1.9, z, 90), w=1.7, cloth='kitCloth3f5873', canopy=True)
+    bed(r, r.at(-bx + 1.1, -1.9, z, 90), w=1.7, cloth='kitCloth3f5873', canopy=True, way=[(9.4, 4.3), (0, 4.3), (0, 2.2), (-4.3, -2.0), (-8.5, -2.0)])
     chest(r, r.at(-8.0, -by + 0.3, z, 180), w=1.2)
     chest(r, r.at(-6.5, -by + 0.3, z, 180), w=1.2)
     cabinet(r, r.at(-10.5, 2.5, z))
@@ -200,8 +200,8 @@ def upper(h, r):
     rug(r, r.at(-7.9, -1.9, z + 0.016), 1.8, 2.4, cloth=SEA)
     lamp(r, -7.8, -1.0, UTOP - 0.2, drop=0.6, reach=7.0, paper='#efe2c0')
     # .. the attendants', and the linen past it
-    for y in (-0.6, 1.6):
-        bed(r, r.at(B * 1.5 + 0.6, y - 0.6, z), w=0.9, cloth='kitCloth4f6470')
+    for y, way in ((-0.6, [(9.4, 4.3), (0, 4.3), (0, 2.2), (4.4, 0.2), (4.7, -0.1)]), (1.6, [(9.4, 4.3), (7.1, 3.3), (6.3, 2.5)])):
+        bed(r, r.at(B * 1.5 + 0.6, y - 0.6, z), w=0.9, cloth='kitCloth4f6470', way=way)
     chest(r, r.at(5.7, -by + 0.3, z, 180))
     lamp(r, 6.7, -1.2, UTOP - 0.2, drop=0.6, reach=5.0)
     rack(r, r.at(bx - 0.26, -4.2, z, -90), 1.9, 'cloth', h=1.9)

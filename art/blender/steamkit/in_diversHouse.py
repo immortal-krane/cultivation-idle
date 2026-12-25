@@ -27,7 +27,7 @@ def family(h, r):
     stove(r, r.at(-7.35, 0.9, z, 90), w=1.5, way=way)
     r.spots[-1]['look'] = 'petitioner'
     for x in (-7.35, -5.35):
-        bed(r, r.at(x, 3.7, z), w=0.9, cloth='kitCloth4f6470' if x < -6.5 else 'kitCloth3f5873')
+        bed(r, r.at(x, 3.7, z), w=0.9, cloth='kitCloth4f6470' if x < -6.5 else 'kitCloth3f5873', way=way + [(-6.7, 2.2) if x < -6.5 else (-5.0, 2.0)])
     M = r.at(-2.8, 1.6, z)
     table(r, M, w=1.0, d=1.0, only=(0, 1), sitters=[(1, way)])
     tea_things(r, M)

@@ -15,7 +15,7 @@ h.windows = [[s * A * 0.66, Y0, F + 1.45, 0.8, 0.9, 0] for s in (-1, 1)] + [[s *
 def furnish(h, r):
     z, way = F, [(0, Y0 + 0.6), (0, Y0 + 1.9)]
     for x in (-2.8, -0.95):
-        bed(r, r.at(x, 2.1, z), w=0.9, cloth='kitCloth3f5873' if x < -2 else 'kitCloth4f6470')
+        bed(r, r.at(x, 2.1, z), w=0.9, cloth='kitCloth3f5873' if x < -2 else 'kitCloth4f6470', way=way + [(-1.9, 0.8) if x < -2 else (-0.2, 0.7)])
     stove(r, r.at(0.85, 2.75, z), w=1.4, way=way)
     r.spots[-1]['look'] = 'petitioner'
     M = r.at(2.3, 0.4, z)
