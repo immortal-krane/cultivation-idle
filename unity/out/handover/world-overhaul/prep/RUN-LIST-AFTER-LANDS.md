@@ -185,7 +185,7 @@ Written anew 24 December, 22:45. **Both halves wait for the owner's yes** (quest
 | | Step | Time |
 | --- | --- | --- |
 | 1 | C2's checks have passed and it is pushed. **Not before:** otherwise nobody can tell whose fault a fault is | |
-| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` is cut again on top of the doors, with "Go home" on the home's own page (and `home-1b-button` with it); read; one line to cut again after C2b. Fights 6 is read too (`fights-and-movement/REVIEW-FIGHTS-6.md`): two small mends | on paper, tonight |
+| 2 | Drafts cut on today's files and read by somebody else. Fights 6 is cut **on top of** the animals, which went in first. `home-2-unity` is cut again on top of the doors, with "Go home" on the home's own page (and `home-1b-button` with it); read; one line to cut again after C2b. Fights 6 is read too (`fights-and-movement/REVIEW-FIGHTS-6.md`), mended and **cleared** | on paper, tonight |
 | 3 | The hall in Blender, and looked at. Its script is written and tried on paper, not in Blender (`home-and-sound/hall/PLAN.md`) | **not known**; no hall like it was timed |
 | 4 | **Before fights 6 goes in, measure the fights as they are**, by hand and by the balance report. Without a "before" it cannot be judged | 20 min *est.* |
 | 5 | Drafts in, one at a time, 0 errors after each; the movement tried in a copy without a pack | 40 min *est.* |

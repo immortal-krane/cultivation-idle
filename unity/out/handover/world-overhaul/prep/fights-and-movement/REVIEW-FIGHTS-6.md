@@ -4,7 +4,9 @@ By `cleanup-1-4`, by reading. Nothing was compiled, run or seen by me. **The own
 
 **Verdict: `1-kinds` reads right, with one small mend to make. `2-terrors-habits` reads right but for one mend. Both go on after tonight's sixteen drafts (tried on a throwaway index).**
 
-## To mend
+**Later (`d593367e`): both mends are made and right. Both patches are cleared, by reading, and still go on after tonight's sixteen drafts. They wait for the owner's yes.**
+
+## To mend (done)
 1. **`2-terrors-habits`: venom before the first blow.** `terrorHabit` drains vitality from the moment the terror comes at them, but `engaged` is only set by the first blow, on either side. Somebody who keeps away for most of a minute falls under half their vitality with `engaged` still false, and the rule asked at the door ("whole enough") can then turn them away in the middle of the fight. *Way out:* set `engaged = true` where the venom first takes something.
 2. **`1-kinds`: `owed` has no upper end.** A beast that waits its turn is paid all of the wait back, at most down to 0.3 s between blows. By the numbers the wait is short, but a pack held up for some seconds pays it back in a row of quick blows. *Way out:* never owe more than one `every`.
 
