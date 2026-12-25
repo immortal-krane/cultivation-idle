@@ -1,6 +1,6 @@
-# The home hall, ready for the owner's yes
+# The home hall: it has its yes
 
-By structures, 24 December. **On paper only. The owner has not said yes**, so nothing here is built, in the game or in a pack. What was tried: the hall's script with stand-ins for Blender (not Blender itself), its check, the patches against today's main, and the engine's three test files in a copy. **Not tried:** Blender, Unity's compiler, the game.
+By structures, 24 December, brought up to date on the 25th. **The owner's yes:** "for the questions you can just use your recommendation" (`ledger/QUESTIONS.md`, part 2: the hall first, and a picture of it before it goes into a pack). **The picture: `hall.jpg`.** Tried: the hall in Blender, in a copy; its check on paper; the patches on today's main; the engine's three test files in a copy, 37 of 37. **Not tried:** the game. **In the kit since 25 December**, after the owner's "Yes, use it" to `hall.jpg`. Not synced into Unity: whoever makes E1 does that, once D1's checks are through.
 
 ## For the owner
 
@@ -12,9 +12,7 @@ The room starts with the furniture you have on the website. Walk up to a piece t
 
 First comes the hall alone. The other 12 rooms, your trophies and your beasts at home would come later. In a mask, the page says you cannot come home, and the button then says that you may only look in and arrange it.
 
-A first drawing is `hall-drafted.png`, in plain colours and without furniture. You see the real hall in Blender before it goes in. It makes the game about 60 MB bigger, on 4.4 GB.
-
-**The question: may you go home to a hall you can furnish?** My advice is yes.
+`hall.jpg` shows it in Blender with the furniture every cultivator starts with. The picture's lamps throw no shadows, as Unity's underground lamps do not. The light in the game will still differ. The walls, boards and ceiling are the hall's own colours, clean; no other piece uses them. The boards have no shine of their own: everything on one colour sheet shines alike, so that would need a material of its own in Unity. It makes the game about 60 MB bigger, on 4.4 GB.
 
 ## The hall
 
@@ -27,7 +25,7 @@ A first drawing is `hall-drafted.png`, in plain colours and without furniture. Y
 | Later rooms | their doors can go in the porch. None is drawn |
 | Window | round, 2.3 m across, in the middle of the back wall. The default layout leaves that place free; a tall shelf put there would cover it |
 | Light | three lanterns in the hall, one lamp at the way out, daylight in the garden and at the porch's end |
-| Weight | 4,610 triangles, 7 solid boxes |
+| Weight | 16,268 triangles, 7 solid boxes; about 9,000 of them are the garden |
 
 **From the kit:** the rock and its cutting (`cave_parts.hew`), the way out with its red lanterns, posts, beams, plaster, boards, hanging lanterns, loose stones. **Not in the kit, so drawn in the script:** the round window, the small pine, the garden's stone lantern. No new Unity material that I know of.
 
@@ -99,13 +97,22 @@ The new picture size reaches a picture when it is imported. The cushion and the 
 
 ## The patches
 
-`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **Once C2b is in main, `home-1-engine` and `home-2-unity` must be cut again and read** (`home-1b-button` still goes on; `REVIEW-C2B.md`, at the end). `home-1-engine`: `src/steam/engine.ts` near line 415, where `doors-mend-D` rewrote `speak` and `answer`. `home-2-unity`: `DoorTour.cs` near line 185, where the new `doors-mend-A` split the tour into parts, and the use-key line of `Rig.cs`, which `faults/use-key-in-the-dark` changes too: `else if (!Curtain.Closing && !AbodeHome.Press() && !Ferry.Sailing && ...`, with `Curtain.Closing` first.
+`faults/doors-mend-A` goes on first: it mends what is already in the pack, and changes the same lines. Then 1, 1b, 2. Tried in that order on today's main, with and without `doors-mend-B` and `C`. `home-2-unity` does not fit without `doors-mend-A`. **All of that is in main now. Both were cut again on 25 December on `d213ae3f`; put on 1, 1b, 2, nothing before them.** **Read and cleared by cleanup-1-4 on 25 December; they compile outside Unity as game, editor and pack, 0 errors** (`prep/REVIEW-D1.md`, at the end).
+
+New in that cut, all of it for things that came in with C2b and D1:
+- `engine.ts`: an error while arranging is undone and said, as every other press has it since `doors-mend-D`. One test more.
+- `Rig.cs`: the use key as agreed, `Curtain.Closing` first. `DoorTour.cs`: "Go home" left out, its remark on a line of its own.
+- `SaveKeeper.cs`: the words over the use key are left alone at home. Otherwise they were wiped and written again on every picture.
+- `Rest.cs`: no "Sit down" at home, where the use key arranges. `AbodeHome.cs`: who sits is asked to get up first.
+- `Echoes.cs`: the hall rings like a hall of timber, not like a cave.
+
+Before that cut:
 
 | Patch | What |
 | --- | --- |
-| `home-1-engine` | unchanged, cleared before |
+| `home-1-engine` | cut again 25 December: `arrange` undoes an error |
 | `home-1b-button` | **new.** "Go home" first on the page "Your home", and two tests. In a mask the button says "You may look in and arrange it". Without `home-2-unity` the button only shows the page again, so the two go in together |
-| `home-2-unity` | **cut again twice, the second time after cleanup-1-4's reading** |
+| `home-2-unity` | **cut again 25 December** |
 
 What changed in `home-2-unity`:
 - The button on the cultivation card is gone. `Folk.cs` takes the press on the home's page and sends them home, and like every other button it waits out the page's first moment, so a quick second press takes nobody home unread.
@@ -114,11 +121,11 @@ What changed in `home-2-unity`:
 - Small furniture and the cauldron have a limit on their picture size (`ModelTextures.cs`).
 - No surf is heard at home on the coast (`SoundPlaces.cs`). The doors' check does not press "Go home" (`DoorTour.cs`).
 
-## The day the owner says yes
+## Now that the yes is there
 
-1. Copy `hall/abode.py` to `art/blender/steamkit/`, apply `build-set.patch`. Not while Unity is building.
-2. Blender, on lands-13-16's turn: `build.py -- --set abode`. The kit's notes say about half a minute a set. Pictures of it for the owner, who looks before anything goes on.
-3. `home-1-engine` and `home-2-unity` have been cut again after C2b and read (see "The patches"). Apply `doors-mend-A` if it is not in yet, then 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
+1. Done: `abode.py` and its line are in `art/blender/steamkit/`.
+2. Done: `build.py -- --set abode`. No other piece changed. `kit.json` was put back in its old order.
+3. The patches are read and cleared (see "The patches"). Apply 1, 1b, 2. `node unity/tools/sync-models.mjs`, then `node unity/tools/sync-shared.mjs --fresh`. Unity compiles with 0 errors.
 4. *Make the rooms again*, *Check the caverns*, *Make the cave abode*. No land is built.
 5. Pack, then the checks below, on a test account and never the owner's save.
 
@@ -146,7 +153,8 @@ What changed in `home-2-unity`:
 
 ## Weak spots
 
-- Nobody has seen the hall in Blender or in Unity. The lamps' strength is a guess until then.
+- Nobody has seen the hall in Unity. The lamps' strength is a guess until then.
+- One cannot sit on one's own cushion yet: the use key arranges. A "Sit down" in the list of what can be done would mend it, later.
 - It lies 400 m below the sea, which no cave has tried.
 - What stops you is a piece's footprint, so a thin piece may feel wider than it looks.
 - The 41 patterns come in with the hall at once. If check 15 is bad, bring in only the kinds that stand there or lie in the ring.

@@ -91,6 +91,17 @@ SETS['dustthings'] = ()  # what the Fallen Battlefield and the Red Dust still mi
 SETS['farthings'] = ()  # what the Soul Valley, the coast and the wilds still missed (farthings.py)
 SETS['junglethings'] = ()  # what the Venom Jungle still missed (junglethings.py)
 SETS['court'] = ()  # the buried court (court.py)
+SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
+SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
+SETS['abode'] = ()  # the player's own hall (abode.py)
+SETS['lairs'] = ()  # behind two mouths where a terror lives (lairs.py)
+SETS['byways'] = ()  # what the first five lands still want by the way (byways.py)
+SETS['hollows'] = ()  # what waits behind a fall, under a mill and a willow, and what wind, fire and war left (hollows.py)
+SETS['yonder'] = ()  # what the land plans name as missing, best first (yonder.py)
+SETS['steeps'] = ()  # Kunlun, the Coast, a temple on posts (steeps.py)
+SETS['delves'] = ()  # four rooms under what stands, and their ways in (delves.py)
+SETS['crests'] = ()  # what makes five places known from far off, and a fort (crests.py)
+SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -192,6 +203,7 @@ if SET:
     own = importlib.import_module(SET)
     VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]] + [('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in getattr(own, 'PROPS', [])]
     VARIANTS += [('cavern', n, w, d, 1, 0, x) for n, w, d, x in getattr(own, 'CAVERNS', [])]
+    VARIANTS += getattr(own, 'HOUSES', [])  # whole houses of the kits' own frame (weathered.py): kind, name, w, d, storeys, wealth, more
     VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
     GUESTS = {row[1] for row in insides.opened(SET)}
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
@@ -254,6 +266,7 @@ def _tinted(base, hexcol, size, axis=None):
 CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
         'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
 CAVE.update(getattr(sys.modules.get(SET), 'ROCK', {}))  # a set's own rocks, by the same rule (undergrounds.py)
 
@@ -265,6 +278,8 @@ def material_target(name):
         return ('mm_plaster', 3.0, None)
     if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
         return _tinted('plaster', 'b39268', 3.0)
+    if name.startswith('wornWall'):  # plaster gone damp or bleached (weathered.py)
+        return _tinted('plaster', name[8:14], 3.0)
     if name.startswith('timber') and name[-1] in AXES:
         hexcol = name[6:12]
         return _tinted('redLacquer' if hexcol == '9c3027' else 'darkTimber', hexcol, 1.0, AXES[name[-1]])

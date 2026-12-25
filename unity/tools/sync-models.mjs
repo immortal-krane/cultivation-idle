@@ -51,6 +51,9 @@ for (const m of [
   // The marsh benchmark's foe.
   'monsters/marshToad',
 ]) want.add(m);
+// Every piece of the cave abode's furniture (Editor/AbodeHall.cs): the website's own models. The cauldron is the towns' one.
+for (const f of readdirSync(join(SRC, 'furniture'))) if (f.endsWith('.glb')) want.add(`furniture/${f.slice(0, -4)}`);
+want.add('buildings/cauldron');
 // Every monster of the hunting grounds (Editor/Monsters.cs).
 for (const f of readdirSync(join(SRC, 'monsters'))) if (f.endsWith('.glb')) want.add(`monsters/${f.slice(0, -4)}`);
 // The people with a name (Editor/Cast.cs).

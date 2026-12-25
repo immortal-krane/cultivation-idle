@@ -51,6 +51,8 @@ namespace AscendantDao.Game
         public bool Loaded { get { return plan != null; } }
         public RoomPlan Plan { get { return plan; } }
         /// <summary>The cavern's own frame.</summary>
+        /// <summary>The cavern that came, by its own name: `cavernMine`, `cavern_kunlun`.</summary>
+        public string Room { get { return came; } }
         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
         /// <summary>Where a save made down there stands: before the mouth.</summary>
         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }
@@ -119,7 +121,7 @@ namespace AscendantDao.Game
             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); CaveLamps.Dress(plan, prefab.name); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
@@ -155,6 +157,9 @@ namespace AscendantDao.Game
         string ores = "";
         /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
         public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
+
+        /// <summary>The ore of one of its seams, as the engine calls the work; null for what is no ore, and in a cave that is no land's mine.</summary>
+        public string Ore(RoomPlan.Place p) { return Mine ? MineOre.At(LandId, p) : null; }
 
         /// <summary>For the checks: its water mirrors the day's sky (CaveWater.cs).</summary>
         public bool WaterAmiss { get { return plan != null && CaveWater.Amiss(plan); } }
@@ -198,6 +203,11 @@ namespace AscendantDao.Game
             yield return Curtain.Draw(0f, Fade);
             moving = false;
         }
+
+        /// <summary>On the way in or out, behind the fade.</summary>
+        public bool Moving { get { return moving; } }
+        /// <summary>In, or out again, without walking there (the way home, AbodeHome.cs, which first asks whether they may). False when it cannot be now.</summary>
+        public bool Pass(bool down) { if (plan == null || moving || (down ? Now != null : Now != this)) return false; StartCoroutine(Go(down)); return true; }
 
         void Put(Vector3 at, float facing)
         {

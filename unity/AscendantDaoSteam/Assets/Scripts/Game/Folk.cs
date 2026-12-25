@@ -15,7 +15,7 @@ using UnityEngine.UI;
 namespace AscendantDao.Game
 {
     [DefaultExecutionOrder(-53)] // after Acts (-55) and Hunts (-54), before Rig (-50), which asks all three what a key is for
-    public sealed class Folk : MonoBehaviour
+    public sealed partial class Folk : MonoBehaviour
     {
         public static Folk Here { get; private set; }
 
@@ -88,7 +88,7 @@ namespace AscendantDao.Game
         public sealed class Person
         {
             public string kind, id, look; public Vector3 at; public float yaw, from, until;
-            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
+            public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen, kneels; internal Day day;
             // Of a school (School.cs): how high over the ground their floor is, for one whose place the plan has exactly; the clip they rest in; and whether they stay as they are when you come up.
             internal float level = float.NaN; internal string rest; internal bool still; internal object turn; /* just there, on a floor that is known */ internal bool exact;
         }
@@ -199,16 +199,16 @@ namespace AscendantDao.Game
                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
                 if (p.exact) at = p.at; else if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !(p.kind == "spot" ? School.About(p.at, p.level, out at) : School.Level(p.at, p.level, out at))) return; // the ground there is not in yet
                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
-                p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
+                p.at = at; Begin(p); p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, p.at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
                 if (p.figure != null) p.figure.BeginLoop(Rest(p), Mathf.Repeat(p.at.x * 0.37f, 1f));
                 return;
             }
             if (far > Hides || !here && OutOfSight(p.at, you)) { Away(p); return; }
-            if (far > 40f) return;
+            bool walks = Stroll(p, you, far); if (far > 40f && !walks && (p.figure == null || p.figure.TargetClip != "Walk")) return;
             // They look round at whoever comes up to them, and back to what they were at when left.
             var d = you - p.go.transform.position; d.y = 0f; bool faces = !p.still && far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
             p.turned = Mathf.LerpAngle(p.turned, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime)); p.go.transform.rotation = Quaternion.Euler(0, p.turned, 0);
-            if (p.figure != null && !p.figure.Busy) { string clip = Time.unscaledTime < p.talks && p.figure.Has("Talk") && !p.still ? "Talk" : Rest(p); if (p.figure.TargetClip != clip) p.figure.Loop(clip, 0.35f); }
+            if (p.figure != null && !p.figure.Busy) { string clip = walks && p.figure.Has("Walk") ? "Walk" : Time.unscaledTime < p.talks && p.figure.Has("Talk") && !p.still ? "Talk" : Idle(p, far); if (p.figure.TargetClip != clip || clip == "Kneel") p.figure.Loop(clip, 0.35f); }
             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
         }
 
@@ -479,11 +479,15 @@ namespace AscendantDao.Game
             if (same != null) same.Select();
         }
 
+        /// <summary>"Go home", on the page of the cultivator's home (doorHome.ts), come to by itself or through the list of what is theirs. The one press here that is a way to go and not a word to say (AbodeHome.cs).</summary>
+        static bool Homeward(Thing t, string button) { return t.kind == "self" && (t.id == "home" && button == "go" || t.id == "all" && button == "home>go"); }
+
         void Answer(Thing t, string button)
         {
             // The second of two quick presses was meant for the page before, and must not answer this one unread: that can give something up for good.
             if (!Listens) return;
-            // Nobody is taken anywhere or sits down in a fight, and a fare must not be paid for it: so it is not asked at all.
+            if (!Listens) return; // the way home too: it is the first button of its page
+            if (Homeward(t, button)) { page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
             if ((t.kind == "spot" || t.kind == "room") && (button.StartsWith("work:", StringComparison.Ordinal) || button.StartsWith("do:", StringComparison.Ordinal)) && Hunts.Here != null && Hunts.Here.Threatened) { keeper.Hud.Toast("Not while something is after you."); return; }
             busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
             Engine.Reply(t.kind, t.id, button, v =>

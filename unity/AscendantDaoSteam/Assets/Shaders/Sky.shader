@@ -30,6 +30,7 @@ Shader "AscendantDao/Sky"
                 float _CloudCover, _Disc, _Stars;
                 float4 _SunAt;
             CBUFFER_END
+            float _Shower, _GreatMoon; // Scripts/Game/Heavens.cs; 0 on most nights
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 dir : TEXCOORD0; };
             Varyings Vert(float4 p : POSITION)
@@ -62,7 +63,15 @@ Shader "AscendantDao/Sky"
                 // Warm towards the sun, low in the sky most of all.
                 float towards = saturate(dot(d, s));
                 c += _Glow.rgb * (pow(towards, 6) * 0.22 * pow(1 - up, 2) + pow(towards, 60) * 0.25) * smoothstep(0.0, 0.07, d.y); // not in the haze band, where the last hills melt away
-                c += _Glow.rgb * _Disc * smoothstep(0.99955, 0.99985, towards);
+                if (_GreatMoon > 0.001)
+                {
+                    // The moon of Mid-Autumn: nearly twice as wide, pale gold, with its dim seas and a ring of light in the air.
+                    float3 side = normalize(cross(s, float3(0, 1, 0.01))); float2 face = float2(dot(d, side), dot(d, cross(side, s))) * 75;
+                    float seas = smoothstep(0.42, 0.7, Fbm(face * 0.9 + 4.3)) * 0.34; float3 gold = lerp(_Glow.rgb, float3(1, 0.9, 0.68), _GreatMoon);
+                    c += gold * _Disc * (1 - seas * _GreatMoon) * smoothstep(lerp(0.99955, 0.9986, _GreatMoon), lerp(0.99985, 0.99882, _GreatMoon), towards);
+                    c += gold * _Disc * _GreatMoon * (pow(towards, 260) * 0.16 + pow(towards, 40) * 0.05);
+                }
+                else c += _Glow.rgb * _Disc * smoothstep(0.99955, 0.99985, towards);
                 if (_Stars > 0.01 && d.y > 0.03)
                 {
                     // Stars: one in some of the squares of a net over the sky, each with its own size and its own slow flicker.
@@ -70,6 +79,20 @@ Shader "AscendantDao/Sky"
                     float3 at = cell + 0.5 + 0.3 * (float3(Hash(cell.yz + 3.1), Hash(cell.zx + 5.7), Hash(cell.xy + 9.2)) - 0.5);
                     float big = step(0.972, h) * (0.35 + 0.65 * frac(h * 913.7)), twinkle = 0.8 + 0.2 * sin(_Time.y * (1.3 + 3 * frac(h * 77)) + h * 400);
                     c += float3(0.85, 0.92, 1) * big * twinkle * _Stars * exp(-dot(q - at, q - at) * 26) * smoothstep(0.03, 0.3, d.y) * 1.5;
+                }
+                if (_Shower * _Stars > 0.01 && d.y > 0.06)
+                {
+                    // Falling stars, all out of one place in the sky: each of three runs its own few seconds, and burns for less than one.
+                    const float3 out_ = float3(0.29, 0.83, -0.48);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float t = _Time.y / (2.7 + 1.3 * k) + k * 0.37, f = frac(t) / 0.26; float2 n = float2(fmod(floor(t), 509) * 0.0137, k * 0.31 + 0.11);
+                        if (f >= 1 || Hash(n) < 0.3) continue;
+                        float turn = Hash(n + 0.23) * 6.2832, high = lerp(0.5, 1.25, Hash(n + 0.57)), len = lerp(0.2, 0.42, Hash(n + 0.71));
+                        float3 a = float3(cos(high) * cos(turn), sin(high), cos(high) * sin(turn)), v = normalize(a - out_ * dot(a, out_) + 0.0001);  v = normalize(v - a * dot(v, a));
+                        float across = dot(d, cross(a, v)) / 0.0016, back = len * f - atan2(dot(d, v), dot(d, a)); // back: how far behind its head
+                        c += float3(0.9, 0.95, 1) * exp(-across * across) * smoothstep(-0.004, 0, back) * saturate(1 - back / 0.13) * sin(f * 3.1416) * _Shower * _Stars * smoothstep(0.06, 0.25, d.y) * 1.8;
+                    }
                 }
                 if (d.y > 0.02)
                 {

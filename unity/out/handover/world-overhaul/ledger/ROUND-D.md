@@ -19,6 +19,8 @@ C2b is packed and being checked; nothing here goes into it.
 7. Best first, whole rather than many. What proves larger than thought goes back into the ledger with its reason.
 8. When a patch is cleared, its rows get `next=packed with D1, then <check or picture>`.
 
+9. Small, clear jobs go to Sonnet 5.6 (Agent tool with `model: "sonnet"`), and often: running a check and reading its log, looking through pictures against a list, counting, lists and records, a mend whose cause is known, pins and other plain lines. Opus keeps design, saves, balance, new lore, reviews and anything unclear, and looks at what Sonnet hands back before it counts. The limits on helpers at once and on what runs on the PC stay.
+
 ## Who drafts what in D1 (best first)
 
 | Session | Things | Files it may change |
@@ -34,3 +36,43 @@ C2b is packed and being checked; nothing here goes into it.
 | structures | D2: one list of all kit pieces the rows ask for, merged with what the expansion has built, with sizes, lands and order; then the kit code, unrun | kit code of new pieces |
 
 Where two want the same file, the one named for it writes, the other sends the lines.
+
+## The pack after D1 (called E1, no land is built again)
+
+1. What D1's checks send back, mended.
+2. The home hall (the owner's yes, 25 December): the hall into the kit, the three home patches, the engine packed anew, "Make the cave abode".
+3. Beasts fight in their own ways, then the terrors as their pages say (`fights-6` drafts), with the damage of a minute measured before and after.
+4. The two lines in each of 14 lands once its terror is dead.
+
+The rooms behind Whitefang's den and the noon tomb go with the rebuild of Frostpeak and Mirage (D2).
+
+## The usage must last the week (owner, 25 December, 7:25)
+
+Their words: "theres still a week left so manage the usage responsibly." The weekly limit starts again on 1 January at 2:00. 10% was gone at 7:27 on the 25th, most of it in one busy night.
+
+| At 2:00 on | Not more than |
+| --- | --- |
+| 26 Dec | 20% |
+| 27 Dec | 33% |
+| 28 Dec | 46% |
+| 29 Dec | 59% |
+| 30 Dec | 72% |
+| 31 Dec | 85% |
+| 1 Jan | what is left is for the last checks and for the owner |
+
+- The coordinator looks at the usage before starting or waking a session. Over the line: only what is already running goes on, nothing new begins.
+- At most three sessions think at once: one with Unity, one with the packed game, one on paper or in Blender. Builds and checks cost nothing while they run, so end the turn and wait for the notice; do not look in between.
+- The D2 land plans go one or two sessions at a time, not four, and in the order in which the lands are built.
+- Sonnet does the small jobs. Pictures small and on one sheet first, full size only where something is in doubt.
+- No normal check is left out to save usage.
+
+## Where it stands, 25 December, 11:50, and the order from here
+
+- **D1** is played through (`prep/D1-LIST.md`): nothing stops it. Left: frame times with the costly drafts on and off, hunts once more, the two-hour check, all in quiet. Then its records and the push.
+- **All 16 land plans** (`prep/d2/`) are cleared on paper (`prep/REVIEW-D2.md`), with the kit of sets one to seven (up to `f72fd91c`). Held back until the owner answers: Ember's scorch-iron workings, the round room under Soul Valley's Circle, the people and words of the pirates' village (rock and houses may stand), the false map and the other tales.
+- **Pirates' village:** the way in on foot is a bank of sand, not a boardwalk.
+
+1. The expansion ends its turn with Azure Foothills and Willowmere, closes Unity, and shows its pictures.
+2. Quiet: D1's measurements (about an hour), then the two-hour check. Meanwhile, without load: E1's patches go on in the main checkout, and the expansion merges main's kit and code into `steam-lore` (never the other way).
+3. E1 is packed and checked (`prep/faults/E1-ORDER.md`, the home's three patches, Fights 6, the two lines in 14 lands). The rooms' patch for Whitefang and the noon tomb goes with their lands.
+4. The lands are built again one by one on `steam-lore`: the expansion merged with main, then `land-stands.patch` and `rooms.patch` once, then each land's own plan patch. First Azure and Willowmere, looked at by the coordinator before the third.

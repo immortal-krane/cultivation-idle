@@ -8,6 +8,7 @@
 //
 // Built into one script by scripts/build-steam-engine.mjs; global name `AscendantEngine`.
 import { said, STORAGE_KEY } from './shims';
+import { arrangeHome, homeView, type Arranging } from './abode';
 import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
 import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
@@ -15,6 +16,7 @@ import { byArray, byRoad, landPage, mapShort } from './travel';
 import { mapGuide } from './mapMarks';
 import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+import { terrorHabit } from './terror';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
 import { spotsNow } from './doorSpot';
 import { handMore, landMore } from './clientMore';
@@ -47,6 +49,8 @@ import { canPerform, effectiveInterval, isSkillCapped, nextLevelEta, skillLevel 
 import { isUnlocked } from '../engine/systems/tutorial';
 import { xpForLevel } from '../engine/xp';
 import { calendar } from '../engine/systems/time';
+import { festivalNow } from '../engine/systems/festivals';
+import { wallClock } from '../engine/clock';
 import { fateSummary, wandererWords } from '../ui/fate';
 import { LAND } from '../world3d/regions';
 import { weatherAt } from '../world3d/sky';
@@ -396,14 +400,15 @@ function cardNow(): string {
 
 /**
  * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
- * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
+ * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's. `feast` is the
+ * festival on today, or nothing: the night sky of the walk shows the great moon of Mid-Autumn.
  */
 export function sky(regionId: string, hour: number): string {
   return safe('sky', () => JSON.stringify({ kind: 'clear', strength: 0, label: 'Clear', day: 0, season: 'spring' }), () => {
     const s = need().state;
     const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
     const { season } = calendar(s);
-    return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+    return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season, feast: festivalNow(wallClock())?.def.id ?? '' });
   }, true);
 }
 
@@ -481,6 +486,12 @@ export function struck(uid: string, monster: string): string {
   });
 }
 
+/** `sec` more seconds of a terror's fight: what its habit does now. Empty when there is none. */
+export function habit(uid: string, monster: string, sec: number): string {
+  const told = terrorHabit(need(), uid, monster, sec);
+  return told ? JSON.stringify(told) : '';
+}
+
 /** An animal has gone home whole, or all of them have (empty). */
 export const calm = (uid: string): void => press('calm', () => calmFoe(uid));
 
@@ -536,6 +547,37 @@ export function answer(kind: string, id: string, pressed: string): string {
     if (!thinks || !pressed.includes('>think:')) wantsSave = true;
     return JSON.stringify(told);
   }, false, `${kind} ${id} ${pressed}`);
+}
+
+// ---- The player's home (abode.ts).
+
+/** A room of the cave abode as it stands. Empty for one that is not built. */
+export function home(room: string): string {
+  const told = homeView(need(), room);
+  return told ? JSON.stringify(told) : '';
+}
+
+const FELL = 'Something went wrong there, and nothing was changed. Please tell the developer.';
+
+/**
+ * Move, turn, set down or put away a piece (an Arranging, as text). Without `commit`: only whether it may be, asked many times a
+ * second, so only the press itself keeps what was before it. An error is undone and said, as in `pressed`.
+ */
+export function arrange(what: string, commit: boolean): string {
+  const g = need();
+  const before = commit ? JSON.stringify(g.state) : '';
+  try {
+    const told = arrangeHome(g, JSON.parse(what) as Arranging, commit);
+    if (told.done) wantsSave = true;
+    return JSON.stringify(told);
+  } catch (e) {
+    if (before) {
+      g.state = JSON.parse(before) as GameState;
+      g.invalidate();
+    }
+    console.error(`Exception in arranging the home, which was undone: ${what}`, e);
+    return JSON.stringify({ why: FELL, x: 0, z: 0, rot: 0, done: false });
+  }
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

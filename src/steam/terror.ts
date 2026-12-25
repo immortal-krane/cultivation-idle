@@ -6,20 +6,23 @@
 // systems/combat.ts, onTerrorSlain). A blow is rolled as the hunt on foot rolls one (systems/hunt.ts) and as the raid at the
 // gate does for a foe that is no hunted animal (systems/raid.ts). What they were doing idle goes on, and is not changed by the
 // kill. How much of it is left is kept here, so the kill is the engine's word. Nothing new in the save.
-import { MONSTERS } from '../data/combat';
+import { BACKLASH_WINDOW_SEC, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS } from '../data/bossHabits';
+import { MONSTERS, PATHS } from '../data/combat';
 import { BURST, FOE_REACH, FOE_WINDUP_SEC, GROUND_RADIUS, AGGRO_RADIUS, HERD_RETURN_SEC, STRIKE_REACH, STRIKE_SEC } from '../data/hunt';
 import { ITEMS } from '../data/items';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { realmStageName, realmTitle } from '../data/realms';
 import { TERROR_BY_REGION, TERROR_MIN_HP, TERROR_STUDIED_HP, isTerror } from '../data/terrors';
-import type { MonsterDef } from '../data/types';
+import type { DamageType, MonsterDef } from '../data/types';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import { addStat } from '../engine/state';
 import { skinSoftens } from '../engine/systems/bodyRoad';
-import { blowAt, blowFrom, killExperience, killSpoils } from '../engine/systems/combat';
+import { claimFamiliar } from '../engine/systems/carryRecords';
+import { backlashOf, blowAt, blowFrom, fightHabit, killExperience, killSpoils } from '../engine/systems/combat';
 import { turnDefeatAside } from '../engine/systems/favours';
-import { burstCost, castByHand, type HandArt, type HandBlow } from '../engine/systems/hunt';
+import { beltArt, burstCost, castByHand, type HandArt, type HandBlow } from '../engine/systems/hunt';
+import { healings } from '../engine/systems/inventory';
 import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
 import { duelPower, powerAgainst } from '../engine/systems/power';
 import { monsterDuelStats } from '../engine/systems/quickFight';
@@ -43,6 +46,13 @@ let lair: string | null = null;
 let fight: { uid: string; hp: number } | null = null;
 /** They went in whole enough: the website's rule of half their vitality is asked at the door, not in the middle of the fight. */
 let engaged = false;
+/**
+ * Its habit (data/bossHabits.ts), as its page promises it and as the Combat page plays it, by the fight's own seconds, which
+ * the client tells (terrorHabit): they stand still while a page is open over the fight.
+ */
+interface Habit { clock: number; timer: number; stacks: number; shell: number; cracked: number; lastCast: number; undone: boolean; healed: number; at: number }
+let habit: Habit | null = null;
+let said: string[] = [];
 let strikeAt = 0;
 let burstAt = 0;
 let skinAt: number | null = null;
@@ -50,7 +60,7 @@ let skinAt: number | null = null;
 /** Another cultivator is opened: nothing of the last one's lair is theirs. */
 export function forgetTerror(): void {
   lair = null;
-  fight = null;
+  fight = habit = null;
   engaged = false;
   strikeAt = burstAt = 0;
   skinAt = null;
@@ -58,7 +68,7 @@ export function forgetTerror(): void {
 
 export function leaveLair(): void {
   lair = null;
-  fight = null;
+  fight = habit = null;
   engaged = false;
 }
 
@@ -99,7 +109,7 @@ export function lairGround(g: Game, id: string): object | null {
   const m = MONSTERS[id];
   if (!t || !m) return null;
   if (lair !== land) {
-    fight = null;
+    fight = habit = null;
     engaged = false;
   }
   lair = land;
@@ -171,7 +181,7 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
     s.action = action;
     s.combat = combat;
   }
-  fight = null;
+  fight = habit = null;
   engaged = false;
   g.invalidate();
   g.emit();
@@ -181,6 +191,78 @@ function slay(g: Game, m: MonsterDef): { got: string; lines: string[] } {
   const earned = s.spiritStones - stones;
   const got = [...(earned > 0 ? [`${amount(earned)} spirit ${earned === 1 ? 'stone' : 'stones'}`] : []), ...items.map((x) => `${amount(x.qty)} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].join(', ');
   return { got, lines: [`The roads into ${regionName(land_)} are quieter for the rest of this life.`] };
+}
+
+const habitNow = (g: Game): Habit => (habit ??= { clock: 0, timer: 0, stacks: 0, shell: 0, cracked: 0, lastCast: -Infinity, undone: false, healed: healings.get(g.state) ?? 0, at: Date.now() });
+
+/** A Familiar Opponent: the first showing of its habit in this life comes to nothing. */
+function undo(g: Game, m: MonsterDef): boolean {
+  const h = habitNow(g);
+  if (h.undone || !claimFamiliar(g.state, m.id)) return false;
+  h.undone = true;
+  said.push('You have seen this before: its habit comes to nothing.');
+  return true;
+}
+
+/**
+ * `sec` more seconds of the fight have gone by, no page open over it. What its habit is doing now, for the screen: `on` while it
+ * shows, `word` what to do about it, `quick` how many times as fast it strikes. Null when there is no such fight, or no habit.
+ */
+export function terrorHabit(g: Game, uid: string, monster: string, sec: number): { on: boolean; word: string; quick: number; said: string[] } | null {
+  if (wrong(g, uid, monster)) return null;
+  const s = g.state;
+  const m = MONSTERS[monster];
+  const id = fightHabit(m, s);
+  if (!id) return null;
+  const h = habitNow(g);
+  const now = Date.now();
+  // The client's word for how long, and never more than has really gone by.
+  const dt = Math.max(0, Math.min(sec, (now - h.at) / 1000 + 0.1, 2));
+  h.at = now;
+  h.clock += dt;
+  let on = false;
+  let word = '';
+  let quick = 1;
+  if (id === 'venomTide') {
+    const healed = healings.get(s) ?? 0;
+    if (healed !== h.healed) h.stacks = 0;
+    h.healed = healed;
+    for (h.timer += dt; h.timer >= TIDE_EVERY_SEC; h.timer -= TIDE_EVERY_SEC) if (!undo(g, m) && h.stacks < TIDE_MAX_STACKS) h.stacks++;
+    if (h.stacks > 0) {
+      engaged = true; // its venom has taken something: that is the fight begun, though no blow has met anyone yet
+      const p = s.player;
+      p.hp = Math.max(Math.min(p.hp, 1), p.hp - playerStats(s, g.mods()).maxHp * (TIDE_DRAIN_PCT / 100) * h.stacks * dt);
+      g.emit();
+    }
+    on = h.stacks > 0;
+    word = `Its venom is in you, ${h.stacks} of ${TIDE_MAX_STACKS}. A healing pill or a dish washes it out.`;
+  } else if (id === 'stoneShell') {
+    h.shell = Math.max(0, h.shell - dt);
+    for (h.timer += dt; h.timer >= SHELL_EVERY_SEC; h.timer -= SHELL_EVERY_SEC) if (h.clock >= h.cracked && !undo(g, m)) h.shell = SHELL_SEC;
+    on = h.shell > 0;
+    word = 'Its shell has hardened. Wait it out, or crack it: a stun, or an art that breaks armour.';
+  } else if (id === 'soulBacklash') {
+    on = h.clock - h.lastCast < BACKLASH_WINDOW_SEC;
+    word = 'It is listening: another art now strikes back at you.';
+  } else if (fight && fight.hp > 0 && fight.hp < m.hp * LAST_STAND_BELOW && !h.undone && !undo(g, m)) {
+    on = true;
+    quick = LAST_STAND_SPEED;
+    word = 'Its last stand: it strikes faster. Finish it, or stun it.';
+  }
+  return { on, word: on ? word : '', quick, said: habitSaid() };
+}
+
+/** What its habit has just done, in words. Once. */
+export function habitSaid(): string[] {
+  const out = said;
+  said = [];
+  return out;
+}
+
+/** Through its shell, while it is hard: the share of a blow that the Combat page lets through. */
+function shelled(blows: HandBlow[], type: DamageType): HandBlow[] {
+  if (!habit || habit.shell <= 0) return blows;
+  return blows.map((b) => (b.hit ? { ...b, amount: Math.max(1, Math.round(b.amount * SHELL_TAKES[type])) } : b));
 }
 
 /** The blade meets it. `burst`: the heavy blow, paid in qi. As systems/hunt.ts strikes, and systems/raid.ts for a raider. */
@@ -197,7 +279,7 @@ export function strikeTerror(g: Game, uid: string, monster: string, burst: boole
     s.player.qi -= cost;
   }
   const mult = (STRIKE_SEC / Math.max(STRIKE_SEC, stats.attackIntervalSec)) * (burst ? BURST.mult : 1);
-  const blow = blowAt(g, MONSTERS[monster], mult);
+  const [blow] = shelled([blowAt(g, MONSTERS[monster], mult)], PATHS[s.player.activePath].damageType);
   strikeAt = now + STRIKE_SEC * 1000;
   if (burst) burstAt = now + BURST.cooldownSec * 1000;
   g.invalidate();
@@ -212,7 +294,30 @@ export function terrorTarget(g: Game, uid: string, monster: string): MonsterDef 
 
 /** An art from the belt at it, paid and rolled as by hand at any foe (systems/hunt.ts, castByHand). */
 export function castAtTerror(g: Game, slot: number, monster: string): HandArt | null {
-  const r = castByHand(g, slot, MONSTERS[monster]);
+  const m = MONSTERS[monster];
+  const art = beltArt(g.state, slot);
+  const r = castByHand(g, slot, m);
+  if (r && art) {
+    const h = habitNow(g);
+    const id = fightHabit(m, g.state);
+    if (id === 'stoneShell') {
+      r.blows = shelled(r.blows, art.damageType ?? PATHS[art.path].damageType);
+      const breaks = r.blows.some((b) => b.hit) ? Math.max(r.stunSec, art.shred?.sec ?? 0) : 0;
+      if (breaks > 0) {
+        if (h.shell > 0) said.push('Its shell cracks.');
+        h.shell = 0;
+        h.cracked = Math.max(h.cracked, h.clock + breaks);
+      }
+    } else if (id === 'soulBacklash') {
+      if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC && !undo(g, m)) {
+        const took = backlashOf(g, m);
+        const p = g.state.player;
+        p.hp = Math.max(Math.min(p.hp, 1), p.hp - took);
+        said.push(`Your art strikes back at you for ${amount(took)}.`);
+      }
+      h.lastCast = h.clock;
+    }
+  }
   g.invalidate();
   g.emit();
   return r;
@@ -248,7 +353,7 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
     s.player.hp = 1;
     addStat(s, 'huntDefeats');
     g.log(`${m.name} drives you out of its lair. You come to where you arrived, with nothing left in you.`, 'danger');
-    fight = null;
+    fight = habit = null;
     engaged = false;
   }
   g.invalidate();
@@ -262,8 +367,8 @@ export function terrorStrikes(g: Game, uid: string, monster: string): { hit: boo
 
 /** It has gone back into its lair: whole again, and the fight over. Empty: whatever there was. */
 export function calmTerror(uid: string): void {
-  if (!uid || fight?.uid === uid) {
-    fight = null;
+  if (!uid || !fight || fight.uid === uid) {
+    fight = habit = null;
     engaged = false;
   }
 }

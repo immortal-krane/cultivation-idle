@@ -50,8 +50,8 @@ namespace AscendantDao.Game
 
         static bool Out(Stage s) { return s == Stage.Trip || s == Stage.Visit || s == Stage.Return; }
         bool AtPlace(int i) { return way[i].stage == Stage.Work || way[i].stage == Stage.Visit; }
-        Vector3 Spot(int i) { return people[way[i].stage == Stage.Visit ? outing[i].post : i].path[0]; }
-        float Faces(int i) { return people[way[i].stage == Stage.Visit ? outing[i].post : i].yaw; }
+        Vector3 Spot(int i) { return people[way[i].stage == Stage.Visit ? outing[i].post : PostOf(i)].path[0]; }
+        float Faces(int i) { return people[way[i].stage == Stage.Visit ? outing[i].post : PostOf(i)].yaw; }
         bool Child(int i) { return trade[i] == Trade.Child; }
 
         /// <summary>Whoever stands where the one they are talking to belongs, or -1.</summary>

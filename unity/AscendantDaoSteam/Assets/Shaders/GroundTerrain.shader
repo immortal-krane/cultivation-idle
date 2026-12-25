@@ -110,6 +110,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
+            #include "Banks.hlsl"
             #include "Shade.hlsl"
             float _Wet; // Weather.cs
             float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
@@ -135,6 +136,17 @@ Shader "AscendantDao/GroundTerrain"
                 return turf;
             }
 
+            // The way the ground itself looks here, without the bumps of what is laid on it.
+            half3 GroundFacing(Varyings IN)
+            {
+                #if defined(ENABLE_TERRAIN_PERPIXEL_NORMAL)
+                    float2 at = (IN.uvMainAndLM.xy / _TerrainHeightmapRecipSize.zw + 0.5f) * _TerrainHeightmapRecipSize.xy;
+                    return TransformObjectToWorldNormal(normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, at).rgb * 2 - 1));
+                #else
+                    return normalize(IN.normal.xyz);
+                #endif
+            }
+
             half4 GroundFragment(Varyings IN) : SV_Target
             {
                 #ifdef _ALPHATEST_ON
@@ -148,18 +160,21 @@ Shader "AscendantDao/GroundTerrain"
                 SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splat, weight, diffuse, shine, normalTS);
                 // Earth and sand: the picture's half-metre blotches are what repeat as a grid from afar, so past a few metres
                 // they are evened out, and the land's own broad patches take their place. Near, the picture is as it was.
+                half3 facing = GroundFacing(IN); half steep = BankSteep(facing); float3 dx = ddx(IN.positionWS), dy = ddy(IN.positionWS);
                 if (splat.a > 0.02)
                 {
                     float level = log2(max(_Splat3_TexelSize.z, 1)), even = smoothstep(4, 16, distance(IN.positionWS, _WorldSpaceCameraPos));
-                    half3 fine = SAMPLE_TEXTURE2D(_Splat3, sampler_Splat0, IN.uvSplat23.zw).rgb;
+                    half3 laid = SAMPLE_TEXTURE2D(_Splat3, sampler_Splat0, IN.uvSplat23.zw).rgb, fine = laid;
+                    [branch] if (steep > 0.01) fine = lerp(laid, BankEarth(IN.positionWS, facing, dx, dy), steep); // on a bank it is laid on from the side
                     half blot = dot(SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, IN.uvSplat23.zw, level - 3).rgb, half3(0.299, 0.587, 0.114));
-                    half3 average = SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, IN.uvSplat23.zw, level).rgb; half whole = dot(average, half3(0.299, 0.587, 0.114));
+                    half3 average = SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, IN.uvSplat23.zw, level).rgb; half whole = dot(average, half3(0.299, 0.587, 0.114)); blot = lerp(blot, whole, steep);
                     float far = smoothstep(25, 70, distance(IN.positionWS, _WorldSpaceCameraPos)); // from the air even the grain repeats: only its average is kept
                     half broad = 0.93 + 0.14 * (SnowNoise(IN.positionWS.xz * 0.05) * 0.65 + SnowNoise(IN.positionWS.xz * 0.013 + 7) * 0.35);
-                    diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - fine);
+                    diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - laid);
                 }
                 half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
                 half3 turf = Turf(IN.positionWS, splat.r + splat.g); albedo *= turf.x; normalTS = normalize(normalTS + half3(turf.yz, 0));
+                normalTS.xy *= 1 - steep; // bumps laid on from above are drawn out into streaks down a bank, and the rock took its own shape from them
                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);
                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
@@ -176,7 +191,8 @@ Shader "AscendantDao/GroundTerrain"
                 // Snow: trodden thin on the roads, and only on the ledges of a cliff.
                 float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a));
                 albedo = lerp(albedo, SnowWhite, white); occlusion = lerp(occlusion, 1, white * 0.7);
-                albedo *= lerp(1, 0.72, _Wet * (1 - white)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), _Wet * saturate(input.normalWS.y)); // wet earth and rock darken and shine, wet grass darkens
+                half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white);
+                albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, 0.6, shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
                 if (steps > 0.001) input.normalWS = StepNormal(input.normalWS, _MainLightPosition.xyz, steps * (1 - white));
                 half4 color = UniversalFragmentPBR(input, albedo, 0, half3(0, 0, 0), smoothness, occlusion, half3(0, 0, 0), 1);

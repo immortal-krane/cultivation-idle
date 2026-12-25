@@ -15,7 +15,7 @@ namespace AscendantDao.Game
         public Material ink;
 
         const int Most = 128, Prints = 96, Ground = FollowCamera.Solid & ~(1 << 2);
-        const int Boot = 0, Paw = 1, Char = 2, Ring = 3;
+        const int Boot = 0, Paw = 1, Char = 2, Ring = 3, Wet = 4, Keel = 5;
         static readonly int AtId = Shader.PropertyToID("_MarkAt"), WayId = Shader.PropertyToID("_MarkWay"), UpId = Shader.PropertyToID("_MarkUp"), MoreId = Shader.PropertyToID("_MarkMore"), NowId = Shader.PropertyToID("_MarkNow");
         readonly Vector4[] at = new Vector4[Most], way = new Vector4[Most], up = new Vector4[Most], more = new Vector4[Most];
         readonly int[] turn = new int[Most]; // how often each place was used, so an old number cannot change a new mark
@@ -41,6 +41,16 @@ namespace AscendantDao.Game
 
         /// <summary>A circle of qi on the ground, drawn once round. It stays until it is let go (Fade), or two minutes.</summary>
         public static int Circle(Vector3 where, float across) { return Here != null ? Here.Put(Ring, where, across * 0.5f, 1f, 120f, 4f) : -1; }
+
+        /// <summary>The wet print of a foot on stone or boards, or with `keel` the furrow a boat's keel left in the mud (`half` its half length). It dries over the last `fade` of its `seconds`. -1 where there is nothing to lie on.</summary>
+        public static int Damp(Vector3 where, Vector3 forward, bool left, bool keel, float half, float strength, float seconds, float fade)
+        {
+            RaycastHit hit; if (Here == null || !On || !Physics.Raycast(where + Vector3.up * 0.6f, Vector3.down, out hit, 1.6f, Ground, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return -1;
+            return Here.Lay(Prints + Here.other++ % (Most - Prints), keel ? Keel : Wet, hit.point, hit.normal, forward, left ? -half : half, 1f, strength, seconds, fade);
+        }
+
+        /// <summary>Whether the mark with this number still lies there, not written over nor gone. For the checks too.</summary>
+        public static bool Lies(int mark) { if (Here == null || mark < 0) return false; int i = mark % Most; return Here.turn[i] == mark / Most && Time.time - Here.way[i].w < Here.up[i].w; }
 
         /// <summary>The mark with this number goes, over so many seconds.</summary>
         public static void Fade(int mark, float over)

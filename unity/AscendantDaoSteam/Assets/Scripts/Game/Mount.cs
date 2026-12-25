@@ -126,6 +126,8 @@ namespace AscendantDao.Game
         public bool Beside(Vector3 you, float yaw)
         {
             Vector3 at; float turned; if (!Find(you, yaw, true, out at, out turned)) return false;
+            // Set down here while they were still getting off: the rest of that walk would take it back to where they got off.
+            posing = null; amount = 0f;
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; standing.Forget(); return true;
         }
 
@@ -140,6 +142,55 @@ namespace AscendantDao.Game
             at = you; turned = yaw; return false;
         }
 
+        /// <summary>From a house's door, metres along the wall and out from it: beside the way in, never on it.</summary>
+        static readonly Vector2[] AtDoor = { new Vector2(2.6f, 2.2f), new Vector2(-2.6f, 2.2f), new Vector2(3.4f, 3.6f), new Vector2(-3.4f, 3.6f), new Vector2(4.6f, 2.4f), new Vector2(-4.6f, 2.4f), new Vector2(1.8f, 5f), new Vector2(-1.8f, 5f), new Vector2(0f, 6.5f) };
+
+        /// <summary>The small house somebody is in, or null: a great hall has room for a beast, a teahouse has not.</summary>
+        static Doorway House(Vector3 at) { foreach (var d in Doorway.All) if (!d.Great && (d.transform.position - at).sqrMagnitude < 3600f && d.Inside(at)) return d; return null; }
+
+        /// <summary>
+        /// Stands it by them wherever they are put down: beside them if there is room, before the door if they are in a small house, and else at
+        /// the nearest clear place round about. False only where there is none within twelve metres.
+        /// </summary>
+        public bool Park(Vector3 you, float yaw)
+        {
+            var house = House(you); if (house == null && Beside(you, yaw)) { posing = null; amount = 0f; return true; }
+            if (house != null)
+            {
+                var forth = house.Outward; forth.y = 0f; forth.Normalize(); var wall = new Vector3(forth.z, 0, -forth.x);
+                foreach (var s in AtDoor) if (Put(house.DoorAt + wall * s.x + forth * s.y, Mathf.Atan2(forth.x, forth.z) * Mathf.Rad2Deg, you)) return true;
+            }
+            foreach (float far in new[] { 4.5f, 6.5f, 9f, 12f }) for (int k = 0; k < 12; k++) if (Put(you + Quaternion.Euler(0, yaw + 90f + k * 30f, 0) * Vector3.forward * far, yaw, you)) return true;
+            return false;
+        }
+
+        bool Put(Vector3 p, float turned, Vector3 you)
+        {
+            Vector3 at; if (!Fits(p, turned, you, out at) && !Fits(p + Vector3.down * 1.8f, turned, you, out at) || House(at) != null || Barred(at + Vector3.right * 99f, at)) return false;
+            transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; standing.Forget(); posing = null; amount = 0f; return true;
+        }
+
+        /// <summary>For the checks: it stands in nothing, on no bed of the field, in no small house, and wholly clear of them, tail and wings too.</summary>
+        public bool Clear(Vector3 you)
+        {
+            var along = transform.forward; along.y = 0f; along.Normalize(); var across = new Vector3(along.z, 0, -along.x);
+            return House(transform.position) == null && !Inside(transform.position, along, across, you, 0.6f) && !Reaches(you - transform.position, along, across);
+        }
+
+        /// <summary>Whether its tail or its wings, which are swept back, come to somebody there.</summary>
+        static bool Reaches(Vector3 d, Vector3 along, Vector3 across)
+        {
+            float ahead = Vector3.Dot(d, along), aside = Mathf.Abs(Vector3.Dot(d, across));
+            return Mathf.Abs(d.y) < 2f && (aside < 0.9f && ahead > -2.5f && ahead < 1.7f || aside < 1.35f && ahead > -1.5f && ahead < 0.5f);
+        }
+
+        /// <summary>On a bed of their field: it has no body of its own to be touched.</summary>
+        static bool OnBed(Vector3 floor, Vector3 along)
+        {
+            foreach (var s in Fields.Sites) for (int k = -1; k <= 1; k++) { var d = floor + along * (k * 0.9f) - s.at; d.y = 0f; if (d.sqrMagnitude < 1.1f * 1.1f) return true; }
+            return false;
+        }
+
         /// <summary>No wall between them and it.</summary>
         static bool Open(Vector3 you, Vector3 at) { return !Physics.Linecast(you + Vector3.up * 1.2f, at + Vector3.up * 1.2f, Fixed, QueryTriggerInteraction.Ignore); }
 
@@ -149,13 +200,14 @@ namespace AscendantDao.Game
             floor = p; float y, a, b; var along = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var across = new Vector3(along.z, 0, -along.x);
             if (!Floor(p, out y) || !Floor(p + along * 1.1f, out a) || !Floor(p - along * 1.1f, out b) || Mathf.Abs(a - y) > 0.6f || Mathf.Abs(b - y) > 0.6f) return false;
             floor.y = y; bool hot; float deep = Waters.Over(floor, out hot) - y; if (deep > (hot ? -0.05f : 0.8f)) return false;
-            return !Inside(floor, along, across, you, 1f);
+            return !Inside(floor, along, across, you, 1f) && !Reaches(you - floor, along, across);
         }
 
         /// <summary>Whether anybody or anything is in it there; `part` 1 for the whole of it, less for its middle only. The ground and low steps do not count.</summary>
         bool Inside(Vector3 floor, Vector3 along, Vector3 across, Vector3 you, float part)
         {
             var d = you - floor; if (Mathf.Abs(d.y) < 2f) { float ahead = Vector3.Dot(d, along), aside = Vector3.Dot(d, across); ahead -= Mathf.Clamp(ahead, -(HalfLong - Body) * part, (HalfLong - Body) * part); if (ahead * ahead + aside * aside < (Body + 0.35f) * (Body + 0.35f) * part * part) return true; }
+            if (OnBed(floor, along)) return true;
             var mid = floor + Vector3.up * 0.95f; var ends = along * (HalfLong - Body) * part; if (Touches(mid - ends, mid + ends, Body * part)) return true;
             mid = floor + Vector3.up * 1.35f; ends = across * (Wing - 0.3f); return part >= 1f && Touches(mid - ends, mid + ends, 0.3f);
         }
@@ -195,6 +247,8 @@ namespace AscendantDao.Game
             var eye = Camera.main; bool busy = eye != null && Busy; var right = busy ? eye.transform.right : master.transform.right; right.y = 0f; right.Normalize(); var ahead = Vector3.Cross(right, Vector3.up);
             // Asked only as a craft or a talk begins, and one walk for each: looking round afterwards does not send it to and fro.
             if (busy) { if (Time.time - lastBusy > 2f) { began = Time.time; stepped = false; } lastBusy = Time.time; }
+            // While they work or speak it keeps its tail and wings off them as well; walking up to mount, they may come as near as they like.
+            if (busy && !going && Reaches(-off, along, new Vector3(along.z, 0, -along.x))) { inside = true; crowded = Mathf.Max(crowded, 2); }
             if (going) return;
             bool inTheWay = busy && !stepped && Time.time - began < 3f && Mathf.Abs(Vector3.Dot(off, right)) < 1.7f && Vector3.Dot(off, ahead) < 3f;
             if (!inside && !inTheWay) nowhere = false; if (crowded < 2 && !inTheWay || Time.time < rested) return;

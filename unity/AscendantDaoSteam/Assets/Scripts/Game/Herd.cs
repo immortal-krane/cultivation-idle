@@ -27,7 +27,13 @@ namespace AscendantDao.Game
         public float Baffled { get { return lost; } }
         public bool LetsBe { get { return wary; } }
         internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
-        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill; // what it is at while nobody hunts it (Herd.Life.cs)
+        internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill, givesTill, givesNext; // what it is at while nobody hunts it (Herd.Life.cs)
+        /// <summary>The blow it told last (HerdWays.cs): how, how long it draws back, how far it lands, and its lane if it has one.</summary>
+        public FightWay way; public float winds = 0.55f, lands; public bool lane; public Vector3 laneFrom, laneWay; public float laneLong, laneHalf; public int blows;
+        /// <summary>On its way along that lane now.</summary>
+        public bool runs; internal bool told, stunned, thin; internal float ran, spent, owed, lookAt; internal int turns;
+        /// <summary>How many times as fast it strikes as its kind does: a terror's last stand.</summary>
+        public float hastes = 1f;
         /// <summary>Asleep, or creeping up on something: it has nothing to say (SoundBeasts.cs).</summary>
         public bool Hushed { get { return mode == Mode.Roam && (doing == Herd.Doing.Sleeps || doing == Herd.Doing.Creeps); } }
         public Vector3 At { get { return beast.transform.position; } }
@@ -68,7 +74,8 @@ namespace AscendantDao.Game
         /// <summary>How far from its side to the middle of whoever it strikes a blow lands: what the ring on the ground shows (BlowRings.cs).</summary>
         public float Lands { get { return rules.foeReach + Slack - Bodies; } }
         /// <summary>Further off than this a beast is too small to be seen arriving; nearer than Close, it does not appear even behind their back.</summary>
-        const float Notice = 140f, Close = 20f;
+        const float Notice = 140f, Close = 20f, Behind = 8f; // Behind: how near it may stand at its place, unseen, once no way in has been found for 20 s
+        static readonly bool NoRoad = Route.Flag("-noroad"); // for the checks: as if there were no way in anywhere
 
         public Herd(Sites.Site ground, Sites.Site lair, Rules rules, List<Breed> breeds, float kingIn)
         {
@@ -78,7 +85,7 @@ namespace AscendantDao.Game
             foreach (var b in breeds) b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id);
         }
 
-        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
+        public void Leave() { foreach (var q in all) if (q.beast != null) Breeze.Leaves(q.beast.transform); Lose(); all.Clear(); if (root != null) UnityEngine.Object.Destroy(root.gameObject); root = null; }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
@@ -255,22 +262,51 @@ namespace AscendantDao.Game
             }
             var q = new Quarry { uid = (next++).ToString(), breed = b, home = middle, room = room, yaw = UnityEngine.Random.value * 360f, goal = at, timer = UnityEngine.Random.value * 2f };
             q.beast = UnityEngine.Object.Instantiate(made, at, Quaternion.Euler(0, q.yaw, 0), root); if (q.beast.hover <= 0f) Breeze.Walks(q.beast.transform, q.beast.half + 0.3f);
-            all.Add(q); return q;
+            all.Add(q); Bear(q); return q;
         }
 
         /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
-        bool Seen(Vector3 at, float tall)
+        bool Seen(Vector3 at, float tall) { return InView(at + Vector3.up * Mathf.Max(0.6f, tall * 0.6f)); }
+
+        bool InView(Vector3 p)
         {
             if (cam == null) cam = Camera.main; if (cam == null) return false;
-            var from = cam.transform.position; var p = at + Vector3.up * Mathf.Max(0.6f, tall * 0.6f); if (Flat(p, from) > Notice) return false;
+            var from = cam.transform.position; if (Flat(p, from) > Notice) return false;
             var v = cam.WorldToViewportPoint(p); if (v.z <= 0f || v.x < -0.1f || v.x > 1.1f || v.y < -0.1f || v.y > 1.1f) return false;
             return !Physics.Linecast(from, p, Solid, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>How far any of it may lie from its middle, whichever way it is turned: its half and deep are less than the body is.</summary>
+        static float Reach(Beast b) { return Mathf.Max(b.half * 1.6f, b.deep * 0.6f, b.tall * 0.5f); }
+
+        DayLight day;
+        /// <summary>Whether any of it, or of its shadow, would be seen there, not only its middle: close by, a tail or a wing comes into the picture first.</summary>
+        bool Glimpsed(Vector3 at, Beast b)
+        {
+            float r = Reach(b);
+            for (int i = 0; i < 9; i++) for (int j = 0; j < 3; j++) if (InView(at + (i == 0 ? Vector3.zero : Quaternion.Euler(0, i * 45f, 0) * Vector3.forward * r) + Vector3.up * (0.2f + j * 0.5f * b.tall))) return true;
+            // Its shadow: of its top, of the middle of it, and of both its sides.
+            if (day == null) day = UnityEngine.Object.FindAnyObjectByType<DayLight>(); var light = day != null ? day.sun : null; if (light == null || !light.isActiveAndEnabled || light.intensity < 0.02f || light.shadowStrength < 0.02f) return false;
+            var ray = light.transform.forward; if (ray.y > -0.01f) return false; var side = Vector3.Cross(Vector3.up, ray).normalized * r;
+            for (int i = 0; i < 5; i++)
+            {
+                RaycastHit hit; var p = at + Vector3.up * (b.tall * (i == 1 ? 0.66f : i == 2 ? 0.33f : 1f)) + (i == 3 ? side : i == 4 ? -side : Vector3.zero);
+                if (Physics.Raycast(p, ray, out hit, 200f, Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && InView(hit.point + hit.normal * 0.1f)) return true;
+            }
+            return false;
+        }
+
+        // Why it has not come yet, counted since it was first due: of the places it might have come from, and of its own place.
+        const int NoGround = 0, TooNear = 1, Watched = 2, NoFooting = 3, Roadless = 4, HereBare = 5, HereNear = 6, HereSeen = 7; readonly int[] no = new int[8];
+        /// <summary>For the log and the checks.</summary>
+        public string Sought { get { return "places to come from: " + no[NoGround] + " without ground, " + no[TooNear] + " too near them, " + no[Watched] + " in their sight, " + no[NoFooting] + " where it cannot stand, " + no[Roadless] + " with no way on foot to its lair; its own place: " + no[HereBare] + " times nowhere to stand, " + no[HereNear] + " times they were within " + Behind.ToString("0") + " m, " + no[HereSeen] + " times in their sight"; } }
+        void Came() { kingTried = 0f; Array.Clear(no, 0, no.Length); }
+
         /// <summary>
         /// The king, or a lair's terror, is never seen to appear. It is at its place when that cannot be seen from where
         /// they stand: behind a ridge, behind them, or too far off to make out. If they are watching the place, or standing
-        /// in it, it comes home to it on its own feet from somewhere out of their sight.
+        /// in it, it comes home to it on its own feet from somewhere out of their sight. Where no way in is found for
+        /// 20 s, it is at its place as soon as none of that can be seen and they are 8 m off: behind their back, then.
         /// </summary>
         void King(Breed k, Vector3 you)
         {
@@ -279,24 +315,36 @@ namespace AscendantDao.Game
             float room = Mathf.Clamp(lair.room, 8f, rules.radius);
             if (Flat(lair.at, you) >= Close && !Seen(lair.at, made.tall))
             {
-                if (Come(k, lair.at, room, null) != null) { kingTried = 0f; Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(lair.at, you).ToString("0") + " m from them and not in their sight"); }
+                if (Come(k, lair.at, room, null) != null) { Came(); Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(lair.at, you).ToString("0") + " m from them and not in their sight"); }
                 else if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] no ground at its place for " + k.name + " to stand on, at " + lair.at.ToString("0")); }
                 return;
             }
+            if (Time.time - kingTried > 20f)
+            {
+                Vector3 spot, lie; if (cam == null) cam = Camera.main;
+                if (!Within(made, lair.at, 3f, out spot, out lie)) no[HereBare]++;
+                else if (Flat(spot, you) < Behind + Reach(made) || cam != null && Flat(spot, cam.transform.position) < 2f + Reach(made)) no[HereNear]++;
+                else if (Glimpsed(spot, made)) no[HereSeen]++;
+                else
+                {
+                    var there = Come(k, spot, 0f, null);
+                    if (there != null) { there.room = room; there.home = lair.at; Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(spot, you).ToString("0") + " m from them and not in their sight, for no way in was found; " + Sought); Came(); return; }
+                }
+            }
             float out_ = Time.time - kingTried > 8f ? 95f : 60f; // nowhere near to come from: from further off
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 8 && !NoRoad; i++)
             {
                 var from = lair.at + Quaternion.Euler(0, UnityEngine.Random.value * 360f, 0) * Vector3.forward * UnityEngine.Random.Range(28f, out_); RaycastHit hit;
-                if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
-                from.y = hit.point.y; if (Flat(from, you) < 30f || Seen(from, made.tall)) continue;
+                if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) { no[NoGround]++; continue; }
+                from.y = hit.point.y; if (Flat(from, you) < 30f) { no[TooNear]++; continue; } if (Seen(from, made.tall)) { no[Watched]++; continue; }
                 // Only from where it can walk the whole way: one set down behind a cliff stood there for good, 36 m short of its lair.
                 // And from the very spot it is set down on: up to 3 m beside the one tried, it stood in a pocket behind its own cave.
-                Vector3 foot, slope; if (!Within(made, from, 3f, out foot, out slope)) continue; var road = Road(made, foot, lair.at, 2f + room * 0.4f); if (road == null) continue;
+                Vector3 foot, slope; if (!Within(made, from, 3f, out foot, out slope)) { no[NoFooting]++; continue; } var road = Road(made, foot, lair.at, 2f + room * 0.4f); if (road == null) { no[Roadless]++; continue; }
                 var q = Come(k, foot, 0f, null); if (q == null) continue; q.room = room;
-                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; q.road = road; q.along = 0; kingTried = 0f;
+                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; q.road = road; q.along = 0; Came();
                 Debug.Log("[Hunts] " + k.name + " comes home to its place from out of their sight, " + Flat(q.At, you).ToString("0") + " m from them"); return;
             }
-            if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(lair.at, you).ToString("0") + " m from its place"); }
+            if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(lair.at, you).ToString("0") + " m from its place; " + Sought); }
         }
 
         /// <summary>The first of a ground's creatures are the commonest, the king apart: 3, 2, 1.</summary>
@@ -310,7 +358,7 @@ namespace AscendantDao.Game
 
         public void Fell(Quarry q)
         {
-            Startle(q); Rouse(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
+            Startle(q); Rouse(q); Breaks(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
             if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
         }
 
@@ -321,14 +369,14 @@ namespace AscendantDao.Game
             // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
             if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
             q.wary = false; q.provoked = true; Fresh(q);
-            if (stunned > 0f) { q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
+            if (stunned > 0f) { Breaks(q); q.stunned = true; q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
             else if (q.mode == Quarry.Mode.Roam || q.mode == Quarry.Mode.Flee || q.mode == Quarry.Mode.Home) { q.mode = Quarry.Mode.Chase; q.timer = 0f; }
             else if (q.mode == Quarry.Mode.Chase) q.timer = Mathf.Min(q.timer, 0f);
         }
 
         /// <summary>Everything goes home and heals: you were driven off, or left.</summary>
         public void Calm() { foreach (var q in all) if (q.Alive && (q.Fights || q.part < 1f)) Homeward(q); }
-        void Homeward(Quarry q) { q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
+        void Homeward(Quarry q) { Breaks(q); q.blows = 0; q.hastes = 1f; q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
 
         // ------------------------------------------------------------ a moment of it
 
@@ -360,6 +408,7 @@ namespace AscendantDao.Game
                 }
                 One(q, dt, you);
             }
+            if (!held) Follow(dt, you); else if (young != null && young.beast != null) young.beast.Travel(0f, false);
         }
 
         void One(Quarry q, float dt, Vector3? you)
@@ -369,11 +418,13 @@ namespace AscendantDao.Game
             bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt; if (q.part > q.felt) q.felt = q.part;
             if (q.wary && you.HasValue) Reconsider(q, yours, toYou, dt);
             if (q.mode != Quarry.Mode.Roam && q.doing != Doing.Nothing) Rouse(q);
+            if (q.thin && !q.runs && toYou > 1.4f) Body(q, true);
             switch (q.mode)
             {
                 case Quarry.Mode.Roam:
                     if (hunts && !q.wary && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; Fresh(q); q.timer = Alert; q.beast.Alert(); break; }
                     if (!hunts && toYou < 7f) { q.mode = Quarry.Mode.Flee; break; }
+                    if (you.HasValue && Minded(q, yours, toYou, dt)) break;
                     if (q.doing != Doing.Nothing && Lives(q, dt)) break;
                     if (q.timer > 0f) { q.beast.Travel(0f, q.feeds); break; }
                     // There, or no way there, or long enough about it.
@@ -391,24 +442,18 @@ namespace AscendantDao.Game
                 case Quarry.Mode.Chase:
                     if (toYou > LoseSight || Flat(q.At, q.home) > leash) { Homeward(q); break; }
                     if (q.timer > 0f) { Face(q, yours, dt); break; }
-                    if (toYou <= rules.foeReach - 0.3f)
-                    {
-                        Fresh(q);
-                        if (Mathf.Abs(Mathf.DeltaAngle(q.yaw, Yaw(yours - q.At))) > 50f) { Face(q, yours, dt); break; } // it turns to you first
-                        q.mode = Quarry.Mode.Wind; q.timer = rules.windup; q.beast.Wind(rules.windup, q.breed.king); break;
-                    }
+                    if (you.HasValue && Draws(q, yours, toYou, dt)) break;
                     if (Step(q, yours, Chase * pace, dt) <= 0f) Face(q, yours, dt);
                     if (NoWay(q, yours, toYou, dt)) LetBe(q, yours);
                     break;
                 case Quarry.Mode.Wind:
-                    q.beast.Travel(0f, false);
-                    if (q.timer > 0f) break;
-                    q.beast.Strike(); q.mode = Quarry.Mode.Recover; q.timer = Mathf.Max(0.3f, q.breed.every - rules.windup);
-                    Blow?.Invoke(q, toYou <= rules.foeReach + Slack);
+                    if (q.lane) Face(q, q.laneFrom + q.laneWay * 20f, dt); else q.beast.Travel(0f, false);
+                    if (q.timer <= 0f) Falls(q, you);
                     break;
                 case Quarry.Mode.Recover:
-                    q.beast.Travel(0f, false); if (you.HasValue && q.timer < 0.6f) Face(q, yours, dt);
-                    if (q.timer <= 0f) q.mode = Quarry.Mode.Chase;
+                    if (q.runs) { Runs(q, dt, you); break; }
+                    Waits(q, dt, you, toYou);
+                    if (q.timer <= 0f) { q.stunned = false; q.mode = Quarry.Mode.Chase; }
                     break;
                 case Quarry.Mode.Home:
                     bool on = Homewards(q, Chase * pace, dt); float left = on ? Flat(q.At, q.home) : 0f, there = 3f + q.room * 0.4f;

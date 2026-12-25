@@ -171,7 +171,7 @@ namespace AscendantDao.Game
             if (good && beast != null)
             {
                 Vector3 side;
-                if (!mount.Beside(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
+                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
             }
             if (beast != null) beast.SetActive(true);
             capsule.enabled = true;
@@ -251,7 +251,7 @@ namespace AscendantDao.Game
                     firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
                 }
             }
-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (OwnBoat.Press() || Flute.Out) { } else if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Curtain.Closing && !Hunts.Press() && !Rides.Press() && !Errand.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (OwnBoat.Press() || Flute.Out) { } else if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Curtain.Closing && !AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Rides.Press() && !Errand.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press() && !Rest.Press()) ToggleMount(); }
             if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike() && !Errand.Strike()
                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
             {
@@ -261,8 +261,8 @@ namespace AscendantDao.Game
             if (flew && !walker.Flying && mount != null && !mount.Ridden)
             {
                 Vector3 side;
-                if (!mount.Beside(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
-                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
+                if (!mount.Park(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
+                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
             }
             flew = walker.Flying;
             string why;
@@ -293,6 +293,18 @@ namespace AscendantDao.Game
             if ((over && open < 2) == roofed) { changing = 0f; changed = 0; return roofed; }
             changing += Time.deltaTime; if (++changed >= 5 && changing >= 0.15f) { roofed = !roofed; changing = 0f; changed = 0; }
             return roofed;
+        }
+
+        /// <summary>What the use key does when nothing stands before them to be used, in a word or two; "" when it does nothing.</summary>
+        public string UseSays
+        {
+            get
+            {
+                if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off"; if (Rest.Seated) return "get up";
+                if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
+                if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
+                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
+            }
         }
 
         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>

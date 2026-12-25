@@ -107,6 +107,13 @@ namespace AscendantDao.Game
             return null;
         }
 
+        /// <summary>Whether somebody of a house near by is there (Rest.cs).</summary>
+        public static bool Anyone(Vector3 at, float within)
+        {
+            foreach (var d in All) if (d.family != null && d.plan != null && d.plan.Shown && (d.transform.position - at).sqrMagnitude < 3600f && d.family.Anyone(at, within)) return true;
+            return false;
+        }
+
         /// <summary>For the check: Household.Closest.</summary>
         public void Closest(Vector3 you, float seconds, ref float near, ref float pair) { if (family != null) family.Closest(you, seconds, ref near, ref pair); }
 

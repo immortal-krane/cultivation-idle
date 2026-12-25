@@ -129,6 +129,9 @@ namespace AscendantDao.Game
         public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
         public void Cast(int slot, string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("cast", slot, uid, monster), then); }
         public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
+        volatile bool habits;
+        /// <summary>So many more seconds of a terror's fight: what its habit does now (src/steam/terror.ts). An engine packed before it says nothing.</summary>
+        public void Habit(string uid, string monster, float sec, Action<JsonValue> then) { if (habits) AskThen(() => Text("habit", uid, monster, (double)sec), then); }
         public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
 
         // ---- The people, landmarks and secrets of a land (folk.ts, Folk.cs). Answered on the main thread by Answer, as the hunts are.
@@ -152,6 +155,16 @@ namespace AscendantDao.Game
         volatile bool spots;
         /// <summary>The new places of a land as they are at this hour of today: who is there, what shows, what has changed (doorSpot.ts). An engine packed before knows of none.</summary>
         public void Spots(string land, float at, Action<JsonValue> then) { if (spots) FolkThen(() => Text("changed", land, (double)at), then); }
+
+        // ---- The player's home (abode.ts, AbodeHome.cs). Answered on the main thread by Answer.
+
+        volatile bool homes;
+        /// <summary>This engine knows the cave abode's rooms. One packed before does not, and nobody is offered the way home.</summary>
+        public bool Homes { get { return homes; } }
+        public void Home(string room, Action<JsonValue> then) { HomeThen(() => Text("home", room), then); }
+        /// <summary>Move, turn, set down or put away a piece. Without `commit`: only whether it may be.</summary>
+        public void Arrange(string what, bool commit, Action<JsonValue> then) { HomeThen(() => Text("arrange", what, commit), then); }
+        void HomeThen(Func<string> ask, Action<JsonValue> then) { if (homes) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
@@ -195,6 +208,8 @@ namespace AscendantDao.Game
                 hands = !(api.GetProperty("inHand") is Undefined); spots = !(api.GetProperty("changed") is Undefined);
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
+                habits = !(api.GetProperty("habit") is Undefined);
+                homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);

@@ -14,7 +14,7 @@ namespace AscendantDao.Game
     {
         public readonly InputActionMap World = new InputActionMap("World");
         public readonly InputActionMap Menus = new InputActionMap("Menus");
-        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise;
+        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise, Turn;
         public readonly InputAction IdleMenu, Map, Settings, Back;
         /// <summary>For a fight (Hunts.cs): the heavy blow, a step aside, and the four arts on the belt.</summary>
         public readonly InputAction Burst, Dodge;
@@ -73,6 +73,11 @@ namespace AscendantDao.Game
                 Notes[i].AddBinding("<Keyboard>/" + (i + 1));
                 Notes[i].AddBinding("<Gamepad>/" + holes[i]);
             }
+
+            // A piece of furniture in hand (AbodeHome.cs). The step aside in a fight is on the same button: nobody fights at home.
+            Turn = World.AddAction("Turn", InputActionType.Button);
+            Turn.AddBinding("<Keyboard>/r");
+            Turn.AddBinding("<Gamepad>/buttonWest");
 
             Zoom = World.AddAction("Zoom", InputActionType.Value);
             Zoom.AddBinding("<Mouse>/scroll/y").WithProcessor("scale(factor=0.01)");
@@ -134,6 +139,7 @@ namespace AscendantDao.Game
             yield return new KeyValuePair<string, InputAction>("Step aside in a fight", Dodge);
             yield return new KeyValuePair<string, InputAction>("Run", Run);
             yield return new KeyValuePair<string, InputAction>("Play your flute, once you have one", Flute);
+            yield return new KeyValuePair<string, InputAction>("Turn furniture", Turn);
             yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
             yield return new KeyValuePair<string, InputAction>("Map", Map);
             yield return new KeyValuePair<string, InputAction>("Settings", Settings);

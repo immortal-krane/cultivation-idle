@@ -37,17 +37,25 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Mends();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends(); yield return Wooded();
             End(file);
         }
 
-        void End(string file) { Press(); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
+        /// <summary>To the Southern Wilds, where trees stand all round: over a town there is nothing for the counting (Wilds.Proving) to get wrong.</summary>
+        IEnumerator Wooded()
+        {
+            Press(); var place = Array.Find(k.places, q => q.region == "southernWilds"); if (place == null) { Say(false, "no place in the Southern Wilds to count trees at"); yield break; }
+            k.rig.ReturnNear(place.at, place.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => w.world == null || w.world.ReadyRound(place.at, 120f), 60f); yield return new WaitForSeconds(2f);
+            int was = Wilds.Proved; for (int i = 0; i < 8; i++) { eye.yaw += 45f; yield return new WaitForSeconds(0.5f); } Say(Wilds.Proved > was, "trees were counted in a forest: " + (Wilds.Proved - was) + " pictures there");
+        }
+
+        void End(string file) { Press(); if (Wilds.Proving) Say(Wilds.Proved > 100 && Wilds.ProvedMost > 0 && Wilds.Wrong == 0, "the trees near by are the same as counted afresh: " + Wilds.Proved + " pictures, up to " + Wilds.ProvedMost + " trees and stones, " + Wilds.Wrong + " of them wrong"); Wilds.Proving = false; File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
 
         // ------------------------------------------------------------ on foot
 
         IEnumerator Steps()
         {
-            yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
+            Wilds.Proving = true; yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
             // The key is heard a frame or so after it is pressed: the time runs from the first movement.
             yield return Until(() => Flat(w.transform.position - at) > 0.002f, 2f); began = Time.time - Time.deltaTime; last = at; bool first = true; float leap = 0f;
             for (float end = Time.time + 1f; Time.time < end;)
@@ -66,6 +74,24 @@ namespace AscendantDao.Game
             float led = Flat(w.transform.position - at) / Mathf.Max(0.01f, Time.time - began); w.steerTo = null; Say(led > w.runSpeed * 0.93f, "led, as in a fight, they are at " + N(led, "0.0") + " m/s from the first moment");
             Press(Key.W, Key.LeftShift); yield return new WaitForSeconds(0.6f); w.frozen = true; yield return null; at = w.transform.position; yield return new WaitForSeconds(0.2f); float slid = Flat(w.transform.position - at); w.frozen = false;
             Say(slid < 0.02f, "held still by a blow or a page they do not slide on: " + N(slid) + " m"); yield return Stand();
+        }
+
+        /// <summary>The line of keys says what the use key does here, and the card falls silent when nothing in it is new.</summary>
+        IEnumerator Words()
+        {
+            var m = k.rig.mount; if (m == null) Look("no mount here: the line of keys was not tried");
+            else
+            {
+                var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; string near, on, off, asked;
+                yield return Stand(); yield return Until(() => !m.Coming, 26f); m.transform.SetPositionAndRotation(from + way * 2.5f + Quaternion.Euler(0, yaw, 0) * Vector3.right * 1.6f, Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(1.1f); near = k.Hud.Helped;
+                k.Hud.Say("Something to use", null, true); asked = k.Hud.Helped; k.Hud.Say(null, null, true); bool again = k.Hud.Helped == near; k.Hud.Say("Something to use", null, true); again &= k.Hud.Helped == asked; k.Hud.Say(null, null, true);
+                m.Ride(w); yield return new WaitForSeconds(1.1f); on = k.Hud.Helped; m.Leave(); yield return new WaitForSeconds(1f);
+                yield return Stand(); m.transform.position = from + way * 14f + Vector3.up * 0.05f; yield return new WaitForSeconds(1.1f); off = k.Hud.Helped;
+                Say(near.Contains(" ride ") && on.Contains(" get off ") && off.Contains(" call your mount "), "the line of keys, beside the mount: " + near + " | on it: " + on + " | far from it: " + off);
+                Say(!asked.Contains(" ride ") && again, "with something else to use it leaves the key to the prompt: " + asked);
+            }
+            Func<int> lines = () => k.Hud.Carded.Split('\n').Length; yield return Stand(); yield return Until(() => lines() == 1, 60f); int few = lines(); yield return Shot("card-rests");
+            k.Hud.OpenMenu("Check"); yield return new WaitForSeconds(0.5f); k.Hud.Close(); yield return new WaitForSeconds(1.1f); int many = lines(); yield return Shot("card-full"); Say(few == 1 && many > 1, "the card at rest has " + few + " line under the name, and " + many + " after a page was closed");
         }
 
         IEnumerator Roofs()
@@ -211,6 +237,10 @@ namespace AscendantDao.Game
                 yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits"); yield return new WaitForSeconds(5f); yield return new WaitForEndOfFrame(); float later = low();
                 Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f && Mathf.Abs(later - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were, and " + N(later - up) + " five seconds on");
             }
+            // Driven off while riding (Rig.Return): it is set down with them, and is not drawn back to where they got off.
+            yield return Stand(); m.transform.SetPositionAndRotation(from + Quaternion.Euler(0, yaw, 0) * Vector3.right * 2f + Vector3.up * 0.05f, Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(0.3f); yield return Use(); yield return new WaitForSeconds(0.8f); bool rode = w.riding == m;
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = from + way * 14f + Vector3.up * 0.05f, facing = yaw } }); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(1.2f);
+            if (!rode) Look("could not mount (" + k.rig.note + "), so being driven off while riding was not tried"); else Say(Flat(m.transform.position - w.transform.position) < 5f, "(new) driven off while riding, the mount is " + N(Flat(m.transform.position - w.transform.position), "0.0") + " m from them");
             k.rig.tell = before; yield return Stand();
         }
 

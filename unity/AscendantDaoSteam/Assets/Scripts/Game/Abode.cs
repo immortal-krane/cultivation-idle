@@ -65,6 +65,68 @@ namespace AscendantDao.Game
             if (kept != null && kept.IsArray) foreach (var l in kept.Items) layouts.Add(l["name"]?.AsString() ?? "a layout");
         }
 
+        // ---- At home in the streamed world (AbodeHome.cs): what stands here is what the engine says, piece for piece.
+
+        readonly List<BoxCollider> open = new List<BoxCollider>();
+
+        /// <summary>Stand the room's pieces, in the engine's own order. A piece put back where somebody now stands holds nobody until they have stepped out of it.</summary>
+        public void Stand(JsonValue pieces, Vector3 who)
+        {
+            foreach (var g in stood) if (g != null) Destroy(g);
+            stood.Clear();
+            open.Clear();
+            foreach (var p in pieces.Items)
+            {
+                var go = Shape(p["kind"].AsString());
+                stood.Add(go); // a kind this build does not know keeps its place in the line
+                if (go == null) continue;
+                Put(go.transform, p["x"].Number, p["z"].Number, p["rot"].Number, 0f);
+                open.AddRange(go.GetComponents<BoxCollider>());
+            }
+            Pieces = stood.Count;
+            Shut(who);
+        }
+
+        /// <summary>Every piece nobody stands in stops them again.</summary>
+        public void Shut(Vector3 who)
+        {
+            const float Body = 0.45f;
+            for (int i = open.Count - 1; i >= 0; i--)
+            {
+                var c = open[i];
+                if (c != null)
+                {
+                    var at = c.transform.InverseTransformPoint(who) - c.center;
+                    if (Mathf.Abs(at.x) < c.size.x * 0.5f + Body && Mathf.Abs(at.z) < c.size.z * 0.5f + Body) continue;
+                    c.enabled = true;
+                }
+                open.RemoveAt(i);
+            }
+        }
+
+        /// <summary>One of a kind, in nobody's way yet. Null for a kind this build does not know.</summary>
+        public GameObject Shape(string kind)
+        {
+            int i = System.Array.IndexOf(kinds, kind);
+            if (i < 0 || templates[i] == null) return null;
+            var go = Instantiate(templates[i], room);
+            go.name = kind;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true; // RoomPlan.Show may have put its pattern out
+            go.SetActive(true);
+            return go;
+        }
+
+        /// <summary>A web point and turn, seen through the mirror on x.</summary>
+        public static void Put(Transform t, double x, double z, double rot, float up)
+        {
+            t.localPosition = new Vector3((float)-x, up, (float)z);
+            t.localRotation = Quaternion.Euler(0, (float)(-rot * Mathf.Rad2Deg), 0);
+        }
+
+        /// <summary>The piece is in hand: it is not standing there meanwhile.</summary>
+        public void Hide(int index) { if (index < stood.Count && stood[index] != null) stood[index].SetActive(false); }
+
         /// <summary>What the room holds, in a line or two: said when you look it over.</summary>
         public string Summary()
         {

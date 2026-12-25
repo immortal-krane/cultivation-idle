@@ -64,6 +64,7 @@ namespace AscendantDao.Game
                 yield return Once(s, e[1]);
             }
             if (only == null || "stove".Contains(only)) yield return Stove();
+            if (only == null || "rest".Contains(only)) yield return Rests();
             foreach (var e in new[] { new[] { "talismans", "ins_paper" }, new[] { "study", "arr_flag" }, new[] { "armoury", "ench_keen_1" }, new[] { "refectory", "cook_rice" } })
                 if (only == null || e[0].Contains(only)) yield return Hall(land, e[0], e[1]);
             if (only == null || "field".Contains(only)) yield return Field(land);
@@ -118,7 +119,8 @@ namespace AscendantDao.Game
         {
             var plot = land.sites.Find("land_azureFoothills_0"); if (plot == null) { said.Add("FAIL field: no land kept for a home in this build"); yield break; }
             yield return Put(plot.stand, plot.yaw); yield return Until(() => Fields.Sites.Count >= 2, 10f); if (Fields.Sites.Count < 2) { said.Add("FAIL field: no beds on " + plot.name); yield break; }
-            yield return Shot("field"); var acts = Acts.Here;
+            yield return Shot("field"); var acts = Acts.Here; var clear = Shader.GetGlobalVector("_GrassClear");
+            foreach (var s in Fields.Sites) if (Vector2.Distance(new Vector2(clear.x, clear.y), new Vector2(s.at.x, s.at.z)) + 0.7f > clear.z) { said.Add("FAIL field: the wild grass stands on " + s.id); break; }
             for (int i = 0; i < 2; i++)
             {
                 var s = Fields.Sites[i]; var bad = ""; var was = k.Engine.View["cultivating"].Bool; yield return Put(s.stand, s.yaw); yield return Until(() => acts.Says && acts.Beside != null && acts.Beside.id == s.id, 5f);
@@ -130,6 +132,7 @@ namespace AscendantDao.Game
                 InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); int shown = -1, shot = 0; float end = Time.realtimeSinceStartup + 40f;
                 while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end) { if (hands.Landed != shown && shot < 4) { shown = hands.Landed; yield return Shot("field-" + i + "-hand" + shot++); } yield return null; }
                 InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); if (hands.LetGo == 0) bad += " nothing came of holding the key;"; var got = Place("got");
+                yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f); if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands on a bed, in them or in something;";
                 yield return Until(() => acts.At == null, 6f); if (acts.At != null) bad += " does not get up when it is done;"; yield return new WaitForSeconds(1f); yield return Shot("field-" + i + "-done");
                 if (k.Engine.View["cultivating"].Bool != was) bad += " took the place of what they were doing;"; if ((i == 0) != (got.Length > 0)) bad += " tells of " + got + ";";
                 said.Add((bad == "" ? "PASS " : "FAIL ") + "field bed " + i + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
@@ -162,6 +165,33 @@ namespace AscendantDao.Game
             if (q.act == null) { said.Add("FAIL stove: no range in " + d.title); yield break; }
             var at = d.transform.TransformPoint(q.at);
             yield return Once(new Sites.Site { id = "stove_", kind = "bench", look = "cuisine", stand = at, at = at, yaw = w.transform.eulerAngles.y }, "cook_rice");
+        }
+
+        /// <summary>Sitting only to sit (Rest.cs): on a stool of the teahouse and on a stone bench out of doors. Down on it with both feet on the floor, whatever they were doing goes on, and up again.</summary>
+        IEnumerator Rests()
+        {
+            Doorway d = null; foreach (var p in k.places) { if (p.region != "azureFoothills") continue; d = Doorway.All.FirstOrDefault(o => o.kind == Doorway.Kind.Teahouse); if (d != null) break; yield return Put(p.at, p.facing); }
+            if (d == null) said.Add("FAIL rest: no teahouse found in the Foothills");
+            else { yield return Before(d); yield return Until(() => d.Plan != null, 20f); yield return Put(d.transform.TransformPoint(d.door) - d.Outward * 1.6f, w.transform.eulerAngles.y); yield return SitOn("stool", 9f); }
+            Rest.Seat s; bool bench = Rest.Near(w.transform.position, 40f, out s, "stone");
+            foreach (var p in k.places) { if (bench) break; if (p.region != "azureFoothills") continue; yield return Put(p.at, p.facing); bench = Rest.Near(w.transform.position, 40f, out s, "stone"); }
+            yield return SitOn("stone", 40f);
+        }
+
+        IEnumerator SitOn(string kind, float round)
+        {
+            Rest.Seat s; if (Rest.Here == null || !Rest.Near(w.transform.position, round, out s, kind)) { said.Add("FAIL rest: no free seat (" + kind + ") found round " + SaveCheck.At(w.transform.position)); yield break; }
+            bool room = false; Vector3 floor = s.at; for (int i = 0; i < 12 && !room; i++) room = HandWork.Floor(new Vector3(s.at.x, s.floor, s.at.z) + Quaternion.Euler(0f, i * 30f, 0f) * s.face * 0.8f, out floor) && Mathf.Abs(floor.y - s.floor) < 0.3f && HandWork.Room(floor);
+            if (!room) { said.Add("FAIL rest: nowhere to stand by the " + kind + " at " + SaveCheck.At(s.at)); yield break; }
+            yield return Put(floor, Quaternion.LookRotation(Vector3.ProjectOnPlane(s.at - floor, Vector3.up)).eulerAngles.y); yield return Until(() => Rest.Here.Offers, 4f); if (!Rest.Here.Offers) { said.Add("FAIL rest: the " + kind + " at " + SaveCheck.At(s.at) + " is not offered"); yield break; }
+            string bad = "", doing = k.Engine.View?["doing"]?.AsString() ?? ""; yield return Tap(Key.E); yield return Until(() => Rest.Here.Down >= 1f, 3f); yield return new WaitForSeconds(0.3f); yield return new WaitForEndOfFrame();
+            s = Rest.Here.On; float size = w.figure.transform.lossyScale.y; Vector3 hip = (Figure.Find(w.figure.transform, "LeftUpLeg").position + Figure.Find(w.figure.transform, "RightUpLeg").position) * 0.5f; var off = hip - s.at; float high = off.y; off.y = 0f;
+            if (!Rest.Seated) bad += " did not sit;"; if (off.magnitude > 0.15f || high < 0f || high > 0.2f) bad += " the hips are " + off.magnitude.ToString("0.00") + " m beside it and " + high.ToString("0.00") + " over it;";
+            foreach (var foot in new[] { "LeftFoot", "RightFoot" }) { float over = Figure.Find(w.figure.transform, foot).position.y - s.floor - 0.112f * size; if (Mathf.Abs(over) > 0.05f) bad += " the " + foot + " is " + over.ToString("0.00") + " m off the floor;"; }
+            if ((k.Engine.View?["doing"]?.AsString() ?? "") != doing) bad += " what they were doing did not go on;"; if (w.riding != null) bad += " mounted;";
+            for (int i = 0; i < 3; i++) { k.rig.follow.yaw = Quaternion.LookRotation(-s.face).eulerAngles.y + (i - 1) * 60f; yield return new WaitForSeconds(0.4f); yield return Shot("rest-" + kind + "-" + i); }
+            yield return Tap(Key.E); yield return Until(() => Rest.Here.Down <= 0f, 3f); if (Rest.Seated || Rest.Here.Down > 0f) bad += " did not get up;"; if (w.riding != null) bad += " mounted on getting up;";
+            said.Add((bad == "" ? "PASS" : "FAIL") + " rest: a " + kind + " at " + SaveCheck.At(s.at) + (bad == "" ? ": sat, both feet on the floor, went on with what they did, and got up" : ":" + bad));
         }
 
         /// <summary>Come to it, begin, see what comes, walk off, come back and go on.</summary>
@@ -203,6 +233,7 @@ namespace AscendantDao.Game
                         if (hands.ByItself) { bad += " took no notice of the key;"; break; }
                     }
                     if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
+                    var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
                     // Left alone: it goes on and comes to as much.
                     int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
                     if (hands.LetGo <= gone) bad += " does not go on by itself;"; else if (!hands.ByItself) bad += " went on before it was left alone;"; how += ", " + (hands.Landed - struck) + " by itself";
@@ -210,6 +241,9 @@ namespace AscendantDao.Game
                 }
                 if (Place("got").Length == 0) bad += " nothing came of it;";
             }
+            // Somebody may be passing, or it on its way aside: three seconds to be clear.
+            yield return Until(() => k.rig.mount == null || k.rig.mount.Clear(w.transform.position), 3f);
+            if (k.rig.mount != null && !k.rig.mount.Clear(w.transform.position)) bad += " the mount stands in them or in something, " + Flat(k.rig.mount.transform.position, w.transform.position).ToString("0.0") + " m off;";
             var got = Place("got") + how; yield return Shot(s.id + "-work");
             if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
 

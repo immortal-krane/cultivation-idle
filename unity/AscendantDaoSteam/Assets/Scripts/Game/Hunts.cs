@@ -70,11 +70,25 @@ namespace AscendantDao.Game
             herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
             if (there) Hand(you); else if (dodging >= 0f || swing != null) Loose();
-            Greet(you); Tell(you);
+            Greet(you); Tell(you); Habit();
             if (prey != null && (!prey.Alive && Time.time > preyUntil || prey.Alive && !prey.Fights && Time.time > preyUntil)) prey = null;
             // With the sword out, what they come up to is told at the head of the screen instead of at its foot.
             var at = prey ?? (there && walker.Drawn ? Near(you) : null); hud.Show(Engine.View?["hunt"], at, herd, Threatened || at != null);
         }
+
+        /// <summary>What a terror's page says it does, it does here too (src/steam/terror.ts): told twice a second how long the fight has gone on, but for the time a page lay over it.</summary>
+        void Habit()
+        {
+            var q = ground != null && ground.kind == "lair" ? herd.all.Find(o => o.breed.king && o.Fights) : null;
+            if (q == null) { fought = 0f; hud.habit = ""; return; } if (herd.held) return;
+            fought += Time.deltaTime; if (fought < 0.5f) return; float sec = fought; fought = 0f;
+            Engine.Habit(q.uid, q.breed.id, sec, v =>
+            {
+                if (v == null || !q.Fights) return; q.hastes = Mathf.Max(1f, F(v, "quick")); var word = S(v, "word"); foreach (var l in v["said"].Items) hud.Word(l.AsString());
+                if (word != hud.habit && word.Length > 0 && Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.25f, 0.6f); hud.habit = word;
+            });
+        }
+        float fought;
 
         // ------------------------------------------------------------ which ground
 

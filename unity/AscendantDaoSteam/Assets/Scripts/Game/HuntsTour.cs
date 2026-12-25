@@ -15,9 +15,33 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace AscendantDao.Game
 {
+    /// <summary>A page that comes up by itself in the middle of a fight: under it neither side strikes, and a check that does not see it finds a beast that only stands. It fails by the page's name, and the page is shut so that the rest can be tried.</summary>
+    internal sealed class PageWatch
+    {
+        /// <summary>The check has opened a page itself; whether any fight was watched; the pages found.</summary>
+        public bool own, fought; public readonly List<string> found = new List<string>();
+        static bool Fighting(Hunts h, Vector3 you) { if (h == null || h.Herd == null) return false; foreach (var q in h.Herd.all) if (q.Alive && (q.Fights || q.breed.king && q.Edge(you) < 30f)) return true; return false; }
+
+        public IEnumerator Run(SaveKeeper k, Action<string> note)
+        {
+            while (true)
+            {
+                yield return null; if (own || !Fighting(Hunts.Here, k.rig.walker.transform.position)) continue; fought = true; if (!k.Hud.MenuOpen) continue;
+                var page = k.Hud.Page; if (!found.Contains(page)) { found.Add(page); note("FAIL a page opened in the middle of a fight, and under it neither side strikes: \"" + page + "\""); } k.Hud.CloseAll();
+            }
+        }
+
+        /// <summary>What to say at the end, or null.</summary>
+        public string Clean { get { return fought && found.Count == 0 ? "PASS no page opened by itself in the middle of a fight" : null; } }
+    }
+
     public sealed class HuntsTour : MonoBehaviour
     {
+        /// <summary>`-lair <land>`, with -den or -perch: that land's terror instead of the Foothills' (lairs-check.py).</summary>
+        static readonly string home = Route.Arg("-lair") ?? "azureFoothills"; static bool elsewhere { get { return Route.Arg("-lair") != null; } }
         SaveKeeper k; Walker w; Hunts h; string dir; bool shots; readonly List<string> said = new List<string>();
+
+        readonly PageWatch pages = new PageWatch();
 
         static IEnumerator Tap(Key key, float after = 0.5f)
         {
@@ -59,6 +83,35 @@ namespace AscendantDao.Game
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
 
+        /// <summary>Wait for a terror, looking at its place; after 25 s, looking away from it. Where there is no way in for it, it comes only behind their back (Herd.King).</summary>
+        internal static IEnumerator Await(SaveKeeper k, Func<bool> there, float seconds)
+        {
+            float began = Time.realtimeSinceStartup; bool turned = false;
+            while (!there() && Time.realtimeSinceStartup - began < seconds) { if (!turned && Time.realtimeSinceStartup - began > 25f) { turned = true; k.rig.follow.yaw += 180f; } yield return null; }
+        }
+
+        /// <summary>Whether any of a body, or of its shadow, is in the picture: by points all through what is drawn, not by those the game itself asked (Herd.Glimpsed). What is in it, or null.</summary>
+        static string InPicture(Beast b)
+        {
+            var cam = Camera.main; if (cam == null) return null; int solid = FollowCamera.Solid & ~(1 << 2); var day = FindAnyObjectByType<DayLight>(); var light = day != null ? day.sun : null;
+            bool shines = light != null && light.isActiveAndEnabled && light.intensity >= 0.02f && light.shadowStrength >= 0.02f;
+            Func<Vector3, bool> seen = p => { var v = cam.WorldToViewportPoint(p); return v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && !Physics.Linecast(cam.transform.position, p, solid, QueryTriggerInteraction.Ignore); };
+            foreach (var r in b.GetComponentsInChildren<Renderer>())
+            {
+                var skin = r as SkinnedMeshRenderer; if (!r.enabled || skin == null && !(r is MeshRenderer)) continue;
+                var box = r.localBounds; var turn = skin != null && skin.rootBone != null ? skin.rootBone.localToWorldMatrix : r.localToWorldMatrix; // a skin's box is its root bone's
+                int up = 0; for (int i = 1; i < 3; i++) if (Mathf.Abs(((Vector3)turn.GetColumn(i)).normalized.y) > Mathf.Abs(((Vector3)turn.GetColumn(up)).normalized.y)) up = i; // which of the box's own ways stands upright: a bone may lie on its side
+                for (int i = 0; i < 5; i++) for (int j = 0; j < 3; j++) for (int l = 0; l < 5; l++)
+                {
+                    float x = i * 0.5f - 1f, z = l * 0.5f - 1f; if (x * x + z * z > 1.001f) continue; // the box's corners are empty: no body fills them
+                    var at = Vector3.zero; at[up] = j - 1f; at[(up + 1) % 3] = x; at[(up + 2) % 3] = z; var p = turn.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents, at));
+                    if (seen(p)) return r.name; RaycastHit hit;
+                    if (shines && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off && Physics.Raycast(p, light.transform.forward, out hit, 200f, solid, QueryTriggerInteraction.Ignore) && seen(hit.point + hit.normal * 0.1f)) return "the shadow of " + r.name;
+                }
+            }
+            return null;
+        }
+
         /// <summary>Somewhere near a place one can stand: the ground itself, a step to each side if it is taken.</summary>
         static Vector3 Beside(Vector3 at, Vector3 from, float far) { var d = Flat(from - at); if (d.sqrMagnitude < 1f) d = Vector3.forward; return at + d.normalized * far; }
 
@@ -92,9 +145,11 @@ namespace AscendantDao.Game
             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; h = Hunts.Here;
             if (h == null || !k.Engine.Hunts) { Done(file, "FAIL this build's engine does not know the hunts: applyhuntsengine.py was not run before it was packed"); yield break; }
-            var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
-            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 90f);
-            var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
+            StartCoroutine(pages.Run(k, said.Add));
+            var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
+            var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
+            if (land != null && land.sites != null && elsewhere) { if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) yield return Perch(file, land, null); else yield return Den(file, land, gate.at, gate.facing); yield break; }
             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
             Say(h.Herd == null, "no animals away from a ground");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
@@ -190,6 +245,7 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the den: what a fight cannot be got out of
         //
+        //   python lairs-check.py [--lairs <land>,...]   the same at the other lands' lairs
         //   python hunts-check.py -den [-shots]     on a save with the Foothills' lair found and a cultivator fit to fight its terror
         //
         // Nothing wakes for one who flies over; the terror walks home; a page opened over its blow does not begin the blow
@@ -203,7 +259,7 @@ namespace AscendantDao.Game
         IEnumerator WatchRings(Quarry q)
         {
             var rings = BlowRings.Here; if (rings == null) yield break; var was = h.Herd.Blow; float full = 0f; bool known = false;
-            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = q.Edge(w.transform.position) <= h.Herd.Lands; if (inside != near) unlike++; } was(b, near); };
+            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = h.Herd.InBlow(q, w.transform.position); if (inside != near && !(q.lane && q.way.run > 0f)) unlike++; } was(b, near); };
             while (q.Alive && h.Herd != null)
             {
                 if (q.mode != Quarry.Mode.Wind) { yield return null; continue; }
@@ -211,11 +267,11 @@ namespace AscendantDao.Game
                 while (q.Alive && q.mode == Quarry.Mode.Wind && h.Herd != null)
                 {
                     paged |= k.Hud.MenuOpen; bool up = rings.Showing(q, out part, out reach); shown |= up;
-                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - h.Herd.Lands) > 0.01f) wrongReach++; }
+                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - (q.lane ? q.laneHalf : q.lands)) > 0.01f) wrongReach++; }
                     yield return new WaitForEndOfFrame();
                 }
                 if (!shown) unshown++; full = Time.time - began; if (paged || q.mode != Quarry.Mode.Recover || h.Herd == null || last < 0.5f) continue; // cut short: no length to hold it to
-                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - h.Herd.rules.windup) > 0.12f) wrongTime++;
+                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - q.winds) > 0.12f) wrongTime++;
             }
         }
 
@@ -237,7 +293,7 @@ namespace AscendantDao.Game
 
         IEnumerator Den(string file, Land land, Vector3 gateAt, float gateFacing)
         {
-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
             var fwd = Quaternion.Euler(0, den.yaw, 0) * Vector3.forward; var out_ = Flat(gateAt - den.stand).normalized; System.Func<float> now = () => Time.realtimeSinceStartup;
 
             // Nothing wakes for somebody passing overhead.
@@ -266,10 +322,17 @@ namespace AscendantDao.Game
             // On their feet at the lair, it wakes; and its terror, never seen to appear, walks home.
             foreach (var off in new[] { -fwd, fwd, Quaternion.Euler(0, 90f, 0) * fwd, Quaternion.Euler(0, -90f, 0) * fwd })
             { yield return Put(den.stand + off * 14f, Yaw(-off)); float d = Flat(w.transform.position - den.stand).magnitude; if (d > 8f && d < 19.5f) break; }
-            Quarry terror = null; float till = now() + 45f;
-            while (terror == null && now() < till) { if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); yield return null; }
+            // Looked at for 25 s, then with their back to it: read in the very frame it comes, before the picture moves on. -noroad: as if it had no way in, so that this can be tried at any lair.
+            Quarry terror = null; float till = now() + 60f, turn = now() + 25f; bool turned = false, placed = false; string shown = null;
+            while (terror == null && now() < till)
+            {
+                if (!turned && now() > turn) { turned = true; k.rig.follow.yaw += 180f; }
+                if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); if (terror != null) { placed = terror.mode != Quarry.Mode.Home; shown = InPicture(terror.beast); break; } yield return null;
+            }
+            if (placed) Say(shown == null, "(new) " + terror.breed.name + " is at its place, " + Flat(terror.At - w.transform.position).magnitude.ToString("0") + " m from them, and when it came " + (shown == null ? "nothing of it or its shadow was in the picture" : shown + " was in the picture"));
+            if (terror != null && Route.Flag("-noroad")) { if (!placed) Say(false, "(new) with no way in, it came on its feet all the same"); else if (turned) Say(true, "(new) with no way in, it came once their back was to its place"); else said.Add("LOOK with no way in, it came before they turned their back: something hides its place from where they stood"); }
             Say(h.Herd != null, "on their feet " + Flat(w.transform.position - den.stand).magnitude.ToString("0") + " m from the lair, it wakes");
-            if (terror == null) { Done(file, "FAIL no terror came to the lair in 45 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield break; }
+            if (terror == null) { Done(file, "FAIL no terror came to the lair in 60 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "") + (h.Herd != null ? "; " + h.Herd.Sought : "")); yield break; }
             var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); }; StartCoroutine(WatchRings(terror));
             {
                 bool home = terror.mode == Quarry.Mode.Home; float first = Flat(terror.At - den.stand).magnitude, you = Flat(terror.At - w.transform.position).magnitude, jump = 0f, walked = 0f, next = 0f, t0 = now(); var last = terror.At; int n = 0;
@@ -289,10 +352,10 @@ namespace AscendantDao.Game
             while (!tried && terror.Alive && h.DrivenOff == off0 && now() < endC)
             {
                 if (terror.mode != Quarry.Mode.Wind) { w.steerTo = terror.Edge(w.transform.position) > 1.3f ? terror.At : (Vector3?)null; yield return null; continue; }
-                w.steerTo = null; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Tab)); yield return Until(() => k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind, 0.5f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
-                if (!k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind) { yield return new WaitForSeconds(0.3f); k.Hud.CloseAll(); continue; } // the blow came first: the next one, then
+                w.steerTo = null; pages.own = true; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.Tab)); yield return Until(() => k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind, 0.5f); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+                if (!k.Hud.MenuOpen || terror.mode != Quarry.Mode.Wind) { yield return new WaitForSeconds(0.3f); k.Hud.CloseAll(); pages.own = false; continue; } // the blow came first: the next one, then
                 tried = true; int had = blows; yield return Shot("page-over-blow"); yield return new WaitForSeconds(3f);
-                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer; k.Hud.CloseAll(); float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
+                bool waits = terror.mode == Quarry.Mode.Wind && blows == had; float kept = terror.timer + (terror.lane && terror.way.run > 0f ? terror.laneLong / terror.way.run : 0f); k.Hud.CloseAll(); pages.own = false; float shut = now(); yield return Until(() => blows > had || !terror.Alive, 3f); float took = now() - shut;
                 Say(waits && blows > had && took < kept + 0.25f, "a page held open 3.5 s over " + terror.breed.name + "'s blow: " + (waits ? "it waits, drawn back" : "it did not wait (" + terror.mode + ", " + (blows - had) + " blows fell)") + ", and comes down " + took.ToString("0.00") + " s after the page shuts, with " + kept.ToString("0.00") + " s of it left (drawn back anew, as it once was, it would take " + (0.4f + h.Herd.rules.windup).ToString("0.00") + " s and more)");
             }
             w.steerTo = null; if (!tried) said.Add("LOOK no blow of the terror's was caught under a page (" + (h.DrivenOff > off0 ? "driven off first" : terror.Alive ? "it never drew back" : "it fell") + ")");
@@ -377,11 +440,11 @@ namespace AscendantDao.Game
 
         IEnumerator Perch(string file, Land land, Sites.Site near)
         {
-            yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
-            yield return Until(() => hunter() != null, 60f); var one = hunter(); if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
-            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            if (near != null) yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
+            if (near != null) yield return Until(() => hunter() != null, 60f); var one = near != null ? hunter() : null; if (near == null) said.Add("LOOK only the terror here: the hunter on a block is the Foothills' own check"); else if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
+            var den = land.sites.Find("terror_" + home); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
             yield return Put(den.stand - Quaternion.Euler(0, den.yaw, 0) * Vector3.forward * 14f, den.yaw); System.Func<Quarry> terror = () => h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.mode != Quarry.Mode.Home);
-            yield return Until(() => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
+            yield return Await(k, () => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
             Done(file, null);
         }
 
@@ -445,7 +508,7 @@ namespace AscendantDao.Game
             yield return Put(gate, gateYaw); yield return Until(() => h.Herd == null, 20f); Say(h.Herd == null, "nothing hunts them while the bodies are looked at"); yield return Kinds(lands, windup);
             // Against the terror, which stands over two hundred blows: the terraces' beasts fall to this cultivator in one or two, and too few followed on each other to judge by.
             if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
-            yield return Put(den.stand + Quaternion.Euler(0, den.yaw, 0) * Vector3.back * 14f, den.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Any(q => q.breed.king && q.Alive && q.mode != Quarry.Mode.Home), 60f);
+            yield return Put(den.stand + Quaternion.Euler(0, den.yaw, 0) * Vector3.back * 14f, den.yaw); yield return Await(k, () => h.Herd != null && h.Herd.all.Any(q => q.breed.king && q.Alive && q.mode != Quarry.Mode.Home), 60f);
             if (h.Herd == null || !h.Herd.all.Any(q => q.breed.king)) { Done(file, "FAIL the terror did not come"); yield break; }
 
             var bare = new List<float>(); var felt = new List<float>(); float stood = 0f, stop = 0f, push = 0f; int bites = h.Bites;
@@ -552,6 +615,6 @@ namespace AscendantDao.Game
             t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
         }
 
-        void Done(string file, string instead) { if (instead != null) said.Add(instead); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
+        void Done(string file, string instead) { if (instead != null) said.Add(instead); if (pages.Clean != null) said.Add(pages.Clean); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
     }
 }

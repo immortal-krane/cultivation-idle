@@ -128,6 +128,8 @@ namespace AscendantDao.Game
             for (int i = 0; i < crowd.people.Length; i++) if (of(crowd, i) && crowd.Free(i)) { float d = Flat(crowd.Where(i) - from).sqrMagnitude; if (d < most) { most = d; by = i; } }
             if (by < 0) { found(false); yield break; }
             var p = crowd.people[by]; var front = Quaternion.Euler(0, p.yaw, 0) * Vector3.forward;
+            // First further off, with their back to them: the crowd brings nobody in where one is looking (Crowd.cs, Bring), so whoever stares at the empty place waits for good.
+            if (crowd.Shown(by) == null) { yield return Put(crowd.Where(by) + front * 9f, p.yaw); yield return Until(() => crowd.Shown(by) != null, 20f); }
             yield return Put(crowd.Where(by) + front * 3.2f, p.yaw + 180f); yield return Until(() => crowd.Shown(by) != null, 20f); yield return Up(() => crowd.Where(by), 1.7f, 12f);
             found(crowd.Shown(by) != null && f.Near_.StartsWith("towns|", StringComparison.Ordinal));
         }
@@ -242,7 +244,8 @@ namespace AscendantDao.Game
             things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { Note("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
             yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { Note("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
             yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
-            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave");
+            // Not "Go home": the home has its own checks.
+            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go");
             if (on != null) { string deep = on.name; on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + deep + ")"); yield return Shot("own-" + name + "-deeper"); }
             k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
         }

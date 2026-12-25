@@ -147,6 +147,29 @@ describe('the home of a cultivator in the Steam world', () => {
     expect(state().bank).toEqual(before.bank);
   });
 
+  it('offers the way home first, and says nothing of it before there is a home', () => {
+    open((s) => {
+      s.player.stage = 7;
+    });
+    expect(home().buttons).toEqual([]);
+    open();
+    expect(home().buttons[0]).toMatchObject({ id: 'go', label: 'Go home', under: 'Stand in your hall, and arrange it', can: true });
+    const before = state();
+    // The client takes them there itself: to the engine the press is nothing, and the page comes back.
+    expect(answer('go')).toMatchObject({ toast: '', page: { title: 'Your home' } });
+    expect(state().abode).toEqual(before.abode);
+    const listed = (JSON.parse(steam.answer('self', 'all', 'home')) as Came).page!;
+    expect(listed.buttons[0].id).toBe('home>go');
+  });
+
+  it('in a mask the hall can be looked at, as on the website, and the button promises no more', () => {
+    open((s) => {
+      s.renown = { ...s.renown!, mask: { name: 'Nobody', on: true, lands: {}, exposed: false, relations: null } };
+    });
+    expect(home().notes.join(' ')).toContain('In a mask you cannot come home');
+    expect(home().buttons[0]).toMatchObject({ id: 'go', under: 'You may look in and arrange it', can: true });
+  });
+
   it('says what each room asks and what they hold of it, and builds nothing that cannot be paid for', () => {
     open((s) => {
       s.spiritStones = 499;

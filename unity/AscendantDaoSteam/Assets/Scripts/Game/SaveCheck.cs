@@ -238,27 +238,37 @@ namespace AscendantDao.Game
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
+            if (mode == "keep") { yield return gameObject.AddComponent<KeepTour>().Run(k, file); yield break; }
             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
+            if (mode == "wonders") { yield return gameObject.AddComponent<WonderTour>().Run(k, file); yield break; }
             if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
+            if (mode == "prints") { yield return gameObject.AddComponent<PrintsTour>().Run(k, file); yield break; }
             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
             if (mode == "herdlife") { yield return gameObject.AddComponent<HerdLifeTour>().Run(k, file); yield break; }
+            if (mode == "fights") { yield return gameObject.AddComponent<FightTour>().Run(k, file); yield break; }
             if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
+            if (mode == "heat") { yield return gameObject.AddComponent<HeatTour>().Run(k, file); yield break; }
             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
+            if (mode == "journey") { yield return gameObject.AddComponent<JourneyTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
+            if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+            if (mode == "lastlands") { yield return gameObject.AddComponent<LastLandsTour>().Run(k, file); yield break; }
             if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
             if (mode == "dao") { yield return Dao(k, file); yield break; }
+            if (mode == "long") { yield return gameObject.AddComponent<LongTour>().Run(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
+            if (mode == "sway") { yield return gameObject.AddComponent<SwayTour>().Run(k, file); yield break; }
             if (mode == "moves") { yield return gameObject.AddComponent<MoveTour>().Run(k, file); yield break; }
             if (mode == "shelter") { yield return gameObject.AddComponent<ShelterTour>().Run(k, file); yield break; }
             if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }

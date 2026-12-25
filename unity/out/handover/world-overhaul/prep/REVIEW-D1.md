@@ -56,6 +56,8 @@ By `cleanup-1-4`, begun 25 December 2026. The plan and its eight rules: `../ledg
 | 48 | `herd-young` | living-world | `Herd.Life.cs`, `Herd.Young.cs`, `Herd.cs`, `HerdLifeTour.cs` | cleared, see below |
 | 49 | `one-who-learns` | prep-code | `Crowd.cs`, `LifeTour.cs` | cleared; stands on 8 |
 | 50 | `far-lantern` | prep-code | new `FarLantern.cs`; `WonderTour.cs` | cleared; stands on 47 |
+| 51 | `night-sky` | living-world | new `Heavens.cs`; `Sky.shader`, `WonderTour.cs`, `src/steam/engine.ts` and its test | cleared; stands on 47. **The engine's script has to be built anew with it** |
+| 52 | `trades` | living-world | new `Crowd.Trades.cs`; `Crowd.cs`, `LifeTour.cs`, `HandForge.cs`, `HandSound.cs` | cleared; stands on 46 and 49 |
 
 How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 
@@ -68,6 +70,8 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 **1 to 45 together:** the same, 0 errors (25 December). With `far-lantern` and `one-who-learns` in it too: also 0 errors.
 
 **1 to 50 together:** the same, 0 errors (25 December); the three held stories still go on after them.
+
+**1 to 52 together:** the same, 0 errors (25 December). The change in `engine.ts` is not covered by that; its author ran its one test case.
 
 **To measure before they are kept** (same pack, with and without the switch):
 - **20** at the forest edge: `-ground 0` against none. Over 0.1 ms: leave the rock (first number) off, or send it back.
@@ -125,6 +129,8 @@ How 1 to 7 were read: `REVIEW-AFTER-C2B.md`.
 - **48:** the small one is not in `Herd.all`, so no blow finds it and it is worth nothing. The lines that make a beast come or run are asked first and are untouched. **What changes for a hunter:** a far weaker beast walks off at 1.2 m/s for 3.5 s, so up to 4 m further to go, once in 25 s.
 - **49:** the learner loses count only at the fourth cut of the form, so never stands for more than one beat; its check counts that. The old check of the sword class is untouched.
 - **50:** out of its hours it asks for the hour and no more. It asks the lists of trees along the whole line, but bare trunks and low bushes can still stand in the way: look at `wonder-far-*`. Nobody has shown beforehand that two of the three lands have a height that will do. Its light and one more figure are to be measured with `-nofarlantern`.
+- **51:** looks only. What kind of night it is, is settled once at dusk. With an old engine script there are falling stars but no great moon, and the check says so. The festival goes by the real calendar. To measure: the TIME line of `-savecheck wonders -only sky`.
+- **52:** the smith's step to the anvil is back, and the check now holds them to it (0.76 m, and facing it). The blow is the first sword cut: only the pictures `life-forge-0` to `-5` can say whether it looks like hammering. If not, `Beat` can be left out and the rest kept. To measure in a full town with and without `-notrades`.
 
 ## Gone back to the author
 Nothing at the moment.
@@ -178,3 +184,12 @@ Its base (which numbers above it stands on), the line in a check that fails with
 ## To be heard or felt, by no picture
 - **11:** the bell on the summit, three strokes.
 - **1:** driven off while riding, the mount comes along and does not slide back (move check).
+
+## After the round
+**1 to 52 are in main** (25 December, `42480e4f` to `ba256bbf`): drafts from here on are cut on today's main.
+
+**The home, the hall first** (structures, `home-and-sound/`, as cut in `9b973a50`): read again and cleared. `home-1-engine`, `home-1b-button`, `home-2-unity` go on in that order on `9b973a50` and compile together as game, editor and pack with 0 errors. The engine's tests were run by the author (37 of 37), not by me. Nothing seen in the game.
+- An error in arranging is undone and said; asking alone changes nothing. No save changes its shape: it writes the website's own `abode.placed`.
+- What came with this round knows the hall: no seat is offered in it, no cave drip or sea, no cave echo, no birds, boats or lanterns while one is down there.
+- The engine's script has to be built anew (`sync-shared.mjs --fresh`), the hall built in the kit, and then "Make the cave abode", or "Go home" only says that the hall could not be opened.
+- **For the picture (`hall.jpg`):** the pale patches on the floor and the stains on the walls repeat in plain sight. The owner sees the picture before the hall goes into a pack.

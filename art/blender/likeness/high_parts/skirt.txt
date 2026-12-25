@@ -1,0 +1,174 @@
+def pendants(s, M):
+    if s.male:      # the narrow sash ends in an ivory cord and a gold headed tassel
+        X_ = float(s.X(249.0)); g_ = hang(s, ('skirt_mid', 'skirt_sash'), X_, .004); zz = np.linspace(292, 338, 24); dd = np.array([g_(y) for y in zz]); dd = np.where(np.isnan(dd), np.nanmin(dd), dd); dd = np.minimum.accumulate(dd[::-1])[::-1]; pt = lambda y: np.array([X_, float(np.interp(y, zz, dd)), s.Z(y)]); W_ = solid(s, ('Hips', 1.)); V, F, U = join([tube(np.stack([pt(y) for y in np.linspace(293, 324, 14)]), .0012, 7), ball(pt(300), .0030), ball(pt(323), .0036)]); s.add('pendant_sash_cord', V, F, U, M['goldthread'], W_(len(V)), 0); tassel(s, 'pendant_sash_tassel', pt(324), 13.5 * s.mm, .0040, .0066, dict(thread=M['satinpale']), 60, W_)
+    """two carved jade tablets on gold knots, one each side of the buckle"""
+    c = s.c; mm = s.mm; hip = solid(s, ('Hips', 1.))
+    for x, y0, yk, j0, j1, bd in c['pendants']:
+        X = float(s.X(x)); f = hang(s, ('skirt_front_L', 'skirt_front_R', 'skirt_mid', 'belt'), X, .007); z = np.linspace(y0 - 3, bd + 6, 40); d = np.array([f(y) for y in z]); d = np.where(np.isnan(d), np.nanmin(d), d); d = np.minimum.accumulate(d)
+        for _ in range(8): d[1:-1] = (d[:-2] + 2 * d[1:-1] + d[2:]) / 4
+        at = lambda dx, y, up=0: np.array([X + dx * mm, float(np.interp(y, z, d)) - up, s.Z(y)]); m = []; fi = np.linspace(0, 2 * math.pi, 49); kr = 5.4; n_ = 7
+        for i in range(n_): y = y0 - 1 + (yk - kr - y0 + 1) * i / (n_ - 1); m.append(tube(at(0, y) + np.stack([np.cos(fi) * .0026 * (i % 2 == 0), -np.cos(fi) * .0026 * (i % 2 == 1), np.sin(fi) * .0052], -1), .0011, 6))
+        for a_ in range(4): cx_, cy_ = .54 * kr * math.cos(a_ * math.pi / 2), .54 * kr * math.sin(a_ * math.pi / 2); m.append(tube(np.stack([at(cx_ + .5 * kr * math.cos(q), yk + cy_ + .5 * kr * math.sin(q), .0018 * (a_ % 2)) for q in fi]), .0020, 9))
+        m.append(ball(at(0, yk, .001), .0034)); m.append(tube(np.stack([at(0, y) for y in np.linspace(yk + kr, j0, 8)]), .0011, 7)); m += [ball(at(0, yk + kr + 2.4), .0030), ball(at(0, j0 - 2.4), .0042), ball(at(0, j0 - .4), .0030), ball(at(0, j1 + 1.2), .0042), ball(at(0, bd - 1.2), .0032)]
+        jw, jh, jc = 5.2, (j1 - j0) / 2, (j0 + j1) / 2; dr = (np.abs(np.cos(fi)) ** 5 + np.abs(np.sin(fi)) ** 5) ** (-1 / 5); out_ = np.c_[jw * np.cos(fi) * dr, jh * np.sin(fi) * dr]; out_ *= (1 - np.maximum(np.abs(out_[:, 0]) / jw + np.abs(out_[:, 1]) / jh - 1.70, 0) * .4)[:, None]; m.append(tube(np.stack([at(x_, jc + y_, .0014) for x_, y_ in out_]), .0021, 9)); k = np.linspace(0, 1, 26); B = np.stack([np.stack([at(x_ * k_ * .97, jc + y_ * k_ * .97, .0016 + .0048 * math.sqrt(max(0, 1 - k_ ** 5))) for x_, y_ in out_[:-1]]) for k_ in k]); xx = (B[..., 0] - X) / mm; zz = (s.Z(jc) - B[..., 2]) / mm; car = np.minimum(np.abs(np.hypot(xx - .3, zz + 6.) - 2.4), np.minimum(np.abs(np.hypot(xx + .3, zz - 5.4) - 2.6), np.abs(xx - 2. * np.sin(zz * .5)))); B[..., 1] += .0011 * np.exp(-(car / .4) ** 2) * (np.abs(xx) < jw * .75) * (np.abs(zz) < jh * .82)
+        nm = 'R' if x < c['ax'] else 'L'; s.add('pendant_jade_' + nm, B.reshape(-1, 3), grid(B, True), np.stack([B[..., 0], B[..., 2]], -1).reshape(-1, 2), M['jade2'], hip(B.size // 3), 0, 1, dict(shade=np.zeros(B.size // 3))); V, F, U = join(m); s.add('pendant_gold_' + nm, V, F, U, M['gold'], hip(len(V)), 0)
+def frontpx(s, r, xc=None, k=(1., 1.), xf=None):
+    """sheet px on a front panel. xc given: distances from that line are laid out flat on the cloth, k times as wide, so a figure keeps its build on a curved side"""
+    c = s.c; n, m = r.P.shape[:2]; X = r.P[:, :, 0] / s.mm + c['ax']; A = r.arc / s.mm
+    def place(x, y):
+        x, y = np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float)); q = np.full(len(x), .5); v = q * 0
+        for _ in range(4):
+            v = np.clip((y - r.top) / (np.interp(q, r.q, r.hh) - r.top), 0, .995); i = np.clip((v * (n - 1)).astype(int), 0, n - 1)
+            for j in range(len(x)): row = X[i[j]]; q[j] = np.interp(x[j], row, r.q) if xc is None else np.interp(np.interp(np.interp(xc if xf is None else xf, row, r.q), r.q, A[i[j]]) + (x[j] - xc) * k[int(x[j] > xc)], A[i[j]], r.q)
+        return on(r, q, v)
+    return place
+_d = lambda L: [([(228 + (x - 1523) * .1193, 270 + y * .1193) for x, y in p], w) for p, w in L]
+MIDART = _d([([(1755, 440), (1790, 400), (1830, 345)], 1.), ([(1830, 345), (1820, 400), (1800, 440), (1835, 440)], 1.), ([(1835, 440), (1795, 500), (1835, 500), (1810, 550), (1840, 545)], 1.1), ([(1840, 590), (1800, 600), (1785, 630), (1810, 650), (1845, 635), (1835, 610)], 1.2), ([(1845, 650), (1815, 680), (1860, 700), (1825, 725), (1860, 755)], 1.1), ([(1735, 730), (1775, 700), (1810, 690)], .9), ([(1640, 745), (1665, 715), (1700, 735), (1695, 770), (1660, 780), (1645, 765), (1670, 750)], 1.3), ([(1640, 800), (1680, 790), (1720, 780), (1735, 805), (1715, 830)], 1.2), ([(1645, 830), (1690, 830), (1720, 860), (1745, 900)], 1.2), ([(1645, 870), (1680, 900), (1700, 935), (1725, 890), (1690, 860)], 1.2),
+ ([(1755, 850), (1790, 880), (1800, 920)], 1.2), ([(1865, 800), (1830, 840), (1870, 860), (1820, 870)], 1.2), ([(1700, 1000), (1740, 1010), (1790, 960), (1840, 940), (1870, 910)], 1.4), ([(1700, 1000), (1720, 970), (1760, 965), (1800, 920), (1850, 905)], 1.3), ([(1640, 990), (1670, 1020), (1680, 1060), (1700, 1080)], 1.3), ([(1720, 1080), (1760, 1030), (1820, 1020), (1860, 980), (1880, 950)], 1.4), ([(1770, 1080), (1800, 1045), (1850, 1060), (1875, 1010)], 1.3), ([(1645, 1040), (1660, 1070)], 1.), ([(1790, 20), (1765, 60), (1800, 90), (1770, 130), (1800, 160)], .9), ([(1810, 130), (1770, 190), (1800, 220), (1760, 250), (1785, 290)], .9), ([(1740, 480), (1770, 470), (1790, 440)], .9), ([(1740, 520), (1765, 540), (1790, 520)], .9)])
+def figure(s, T, place, gold, cloud):
+    """one drawn beast: padded scaled body, padded head, its curls in gold, the clouds round it in ivory"""
+    gold += dragon(s, T, place)
+    for b in T.get('more', ()): gold += dragon(s, dict(body=b, curls=[], scale=2.4, plain=1, tall=T.get('htall', .16)), place)
+    hb = T.get('hup', 0.)
+    for key_, up_, sh_ in (('over', .0032 + hb, 0.), ('dark', .0036 + hb, 1.)): gold += [(*x[:3], np.full(len(x[0]), sh_)) for x in strokes([(p_, w_ * 1.3) for p_, w_ in T.get(key_, ())], place, s.mm, up_, .5)] if T.get(key_) else []
+    cloud += [(*x[:3], np.full(len(x[0]), .45)) for x in strokes([(p_, w_ * 1.75) for p_, w_ in T['cloud']], place, s.mm, .0006, .22)] + [(*x[:3], np.zeros(len(x[0]))) for x in strokes([(p_, w_ * 1.05) for p_, w_ in T['cloud']], place, s.mm, .0016, .60)]; gold += [(*x[:3], np.zeros(len(x[0]))) for x in strokes([([(a_ + .9, b_ + 1.5) for a_, b_ in p_], .7) for p_, w_ in T['cloud'] if w_ > 2.3] + [x for x in beside(T['cloud'], 2.0)] and [(q_, .8) for q_, _ in beside(T['cloud'], 2.0) + beside(T['cloud'], -2.0)], place, s.mm, .0018, .6)]
+def placer(s, r, fr, turned, back, blend=.45):
+    """the sheet's own px on a panel: the drawn field's edges lie on the panel's edges (as mid.drawn does it)"""
+    xs, xi, hm = np.array(fr['slit'], float)[:, ::-1], np.array(fr['inn'], float)[:, ::-1], np.array(fr['hem'], float); qq = np.linspace(0, 1, len(r.q)); lo = int(len(r.P) * .5); x = r.P[lo:, :, 0]; x = x[:, ::-1] if turned else x; x = (x[:, :1] - x) / (x[:, :1] - x[:, -1:]); g = np.linspace(0, 1, 201); f_ = np.polyval(np.polyfit(np.tile(qq, len(x)), x.ravel(), 5 if back else 3), g); f_ = np.maximum.accumulate((f_ - f_[0]) / (f_[-1] - f_[0])) + g * 1e-6; pr = lambda a: np.interp(a, f_, g); ex = lambda T, y: T[0, 0] + (T[-1, 0] - T[0, 0]) * (y - T[0, 1]) / (T[-1, 1] - T[0, 1]); dy = s.c['sheet']['back'][1] - s.c['sole'] if back else 0.; h = hm[np.argsort(hm[:, 0])]
+    def place(x, y): a = np.clip((x - ex(xs, y)) / (ex(xi, y) - ex(xs, y)), 0, 1); hq = np.interp(x, h[:, 0], h[:, 1]) - dy; q = blend * pr(a) + (1 - blend) * a; q = 1 - q if turned else q; return on(r, q, (y - dy - r.top) / (hq - r.top))
+    return place
+def skirts(s, M):
+    from high_emb import DRAGON_H
+    c = s.c; s.laid = []; S = c['skirt']; tuck_ = lambda T: [(T[0][0], T[0][1] - 1.8, T[0][2] + 1.8, T[0][3] - 1.8), (T[0][0] + 4, T[0][1] + .2, T[0][2] - .2, T[0][3] - .6)] + T[1:]; S, low = tuck_(S), tuck_(c['low']); top = S[0][0]; d1, rt = c['trim']; rt *= s.mm; tr, thin, gold, cloud = [], [], [], []
+    k0, k1 = ang(s, low, 412, c['cut'][1] - c['ax'])[0], ang(s, low, 412, c['cut'][0] - c['ax'])[0]; E_ = lambda tab, T: [(y, ang(s, tab, y, x - c['ax'])[0]) for y, x in T]; soft = lambda k, a, ph: (lambda q, v: a * ss(.04, .45, v) * np.tanh(2.2 * np.sin(q * 2 * math.pi * k + .6 * np.sin(q * 31 + ph))))
+    un = sorted([(a, y) for a, y in c['under']] + [(360 - a, y) for a, y in c['under'][1:]]); r = panel(s, 'under', low, flat2(k0), flat2(360 + k1), [(max(k0, min(360 + k1, a)), y) for a, y in un], -.0070, 51, M['silkplain'], amp=.0025, wave=soft(13, .0085, 0), sim=False); thin.append(border(s, r, 'ab', .4, .9, 330))
+    was_ = list(s.laid); r = panel(s, 'in', low, flat2(k1 - 7), flat2(k0 + 7), [(k1 - 7, 420), (0, 417.4), (k0 + 7, 420)], -.0130, 53, M['silkplain'], n=5, amp=.0025, wave=soft(4, .0060, 1), sim=False); s.laid[:] = was_; o_ = s.parts['skirt_in']; import bmesh; bm_ = bmesh.new(); bm_.from_mesh(o_.data); bmesh.ops.delete(bm_, geom=[v_ for v_ in bm_.verts if v_.co.z > s.Z(c['side']['hem'][1] - 12)], context='VERTS'); bmesh.ops.translate(bm_, verts=bm_.verts[:], vec=(0, .012, 0)); bm_.to_mesh(o_.data); bm_.free()
+    # ivory: two plain side lengths, the brocade panel over them with its gold hem, the narrow green sash
+    q = c['side']; a, b = E_(low, q['a']), E_(low, q['b']); panel(s, 'side', low, a, b, [(a[-1][1], q['hem'][0]), (0, 368), (b[-1][1], q['hem'][1])], -.0030, 59, M['taupe'], n=5, amp=.0030, wave=soft(3.5, .0032, 2), sim=False)
+    q = c['mid']; a, b = E_(low, q['a']), E_(low, q['b']); r = panel(s, 'mid', low, a, b, [(a[-1][1], q['hem']), (b[-1][1], q['hem'])], .0010, 58, M['brocade'], n=5, amp=.0016, gather=.0020, sim=False); tr += [(border(s, r, 'ab', .5, .8, top + 3), .8), (border(s, r, 'ab', 1.7, 2.6, 300), .55)]; rm = r
+    v_ = np.linspace(.06, .965, 260); cols = [on(rm, np.full(260, x_), v_) for x_ in np.linspace(.16, .84, 9)]; from ink_high import INK; em = strokes(INK + [(p_, w_ * 1.05) for p_, w_ in MIDART if p_[0][1] > 330], frontpx(s, rm), s.mm, .0007, .5)
+    cords(s, 'skirt_emb_mid', em, M['midgold'])
+    q = c['sash']; a, b = E_(low, q['a']), E_(low, q['b']); r = panel(s, 'sash', low, a, b, [(a[-1][1], q['hem']), (b[-1][1], q['hem'])], .0058, 60, M['sashgreen'], n=3, amp=.0006, gather=.0006, sim=False); thin.append(border(s, r, 'ab', .25, .4, top + 3))
+    # back: one broad panel, pointed in the middle
+    bo = c['back']; dy = c['sheet']['back'][1] - c['sole']; xb = c['sheet']['back'][0]; al = lambda y, x: 180 - ang(s, S, y - dy, xb - x)[0]; e0 = [(top, al(top + dy, bo['out'][0][1] + 6))] + [(y - dy, al(y, x)) for y, x in bo['out']]; e1 = [(top, al(top + dy, bo['inn'][0][1] - 6))] + [(y - dy, al(y, x)) for y, x in bo['inn']]; rb = panel(s, 'back', S, e0, e1, [(al(y, x), y - dy) for x, y in bo['hem']], .0010, 54, M['silkback'], n=9, amp=.0040, gather=.0045, sim=False, wave=lambda q, v: .0030 * ss(.02, .6, v) * np.sin(2 * math.pi * 3.2 * q + .4 + .9 * v))
+    for d_, h_, r_ in ((d1, 1.3, 1.25), (2.9, 3.4, .8)): tr.append((border(s, rb, 'ab', d_, h_, top + 3), r_))
+    figure(s, DRAGON_H['B'], placer(s, rb, c['frames']['B'], False, True), gold, cloud)
+    for p, sx, key in (('R', -1, 'right'), ('L', 1, 'left')):
+        q = c[key]; ie, se = E_(S, q['inn']), [(y, sx * a_) for y, a_ in q['deg']]; hm = [(sx * a_, y) for a_, y in q['corner']] + [(ang(s, S, y, x - c['ax'])[0], y) for x, y in q['hem']]; r = panel(s, 'front_' + p, S, se if sx < 0 else ie, ie if sx < 0 else se, hm, .0045, 56 + sx, M['silk'], n=9, amp=.0016, gather=.0012, sim=False, wave=lambda q, v: .0032 * ss(.02, .6, v) * np.sin(2 * math.pi * 2.1 * q + .6 + .8 * v)); s.__dict__.setdefault('fronts', {})[p] = r
+        for d_, h_, r_ in ((d1, 1.3, 1.7), (2.9, 3.4, .8)): tr.append((border(s, r, 'ab', d_, h_, top + 3), r_))
+        figure(s, DRAGON_H[p], frontpx(s, r, *((208.5, (1.50, 1.06), 207.) if sx < 0 else (303., (1.06, 1.50), 304.5))), gold, cloud)
+        # the small winged flap over the hip
+        t = c['tasset']; a0, a1 = t['a']; hm = [(sx * a_, y) for a_, y in t['hem']] + [(sx * a1, t['hem'][-1][1])]; r = panel(s, 'tasset_' + p, S, flat2(sx * a0) if sx > 0 else flat2(-a1), flat2(sx * a1) if sx > 0 else flat2(-a0), hm, .0135, 63 + sx, M['cape'], n=3, amp=.0004, gather=.0004, sim=False); s.laid.pop(); tr += [(border(s, r, 'ab', .3, .5, top + 1), 1.3), (border(s, r, 'ab', 1.8, 2.0, top + 1), .7)]; ww = np.linspace(.06, .94, 120); cols = [on(r, ww, np.full(120, x_)) for x_ in np.linspace(.20, .80, 7)]; gold += [(*x_, np.zeros(len(x_[0]))) for x_ in vine(np.stack([x_[0] for x_ in cols], 1), np.stack([x_[1] for x_ in cols], 1), (1, 119), .9, .030, 1.5, s.mm, scroll)]
+    z = np.linspace(.03, .995, 120); V, F, U = join([tube(P + N * .0018, rt * r_, 8) for (P, N), r_ in tr]); s.add('skirt_trim', V, F, U, M['trim'], None, 0); V, F, U = join([tube(P + N * .0010, .0011, 6) for P, N in thin]); s.add('skirt_hems', V, F, U, M['goldthread'], None, 0); sew(s, 'skirt_emb', gold, M['gilt'] if s.male else M['satin']); sew(s, 'skirt_emb_cloud', cloud, M['cloud'])
+def skirtw(s, V):
+    y = s.y(V); hy = float(s.y(s.f.J['LeftUpLeg'][None])[0]); leg = ss(hy - 16, hy + 30, y); side = ss(-.065, .065, V[:, 0]); W = np.zeros((len(V), len(s.names))); W[:, s.names.index('Hips')] = 1 - leg; W[:, s.names.index('LeftUpLeg')] = leg * side; W[:, s.names.index('RightUpLeg')] = leg * (1 - side); return W
+def leaf(s, T, E, n_, seed, avoid, sx, depth=4.2, nv=84, clear_=.010, hug=.36):
+    """one leaf of gauze: every thread falls from its place on T to its place on the gold edge E. T, E: rows (px out from the axis, profile x, y)"""
+    mm = s.mm; E = np.array(E, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))]; L_ = d[-1]; nu = max(40, int(L_ * .92)); g = np.linspace(0, 1, nu); E = pc(np.c_[d, E], g * L_); A = pc(np.c_[np.linspace(0, 1, len(T)), np.array(T, float)], g); v = np.linspace(0, 1, nv)[:, None]; h = np.random.default_rng(seed).random(8) * 6.28; b0, b1, b2 = (1 - v) ** 2, 2 * v * (1 - v), v ** 2; X = b0 * A[:, 0] + b1 * (A[:, 0] * (1 - hug) + E[:, 0] * hug) + b2 * E[:, 0]; Pp = b0 * A[:, 1] + b1 * (A[:, 1] * .55 + E[:, 1] * .45) + b2 * E[:, 1]; Y = b0 * A[:, 2] + b1 * (A[:, 2] * .48 + E[:, 2] * .52) + b2 * E[:, 2]; drop = ss(10, 70, E[:, 2] - A[:, 2])
+    sm = lambda Z, k: np.stack([np.convolve(np.pad(a_, k, mode='edge'), np.hanning(2 * k + 3)[1:-1] / np.hanning(2 * k + 3).sum(), 'valid') for a_ in Z.T], -1); tn = np.gradient(sm(E[:, :2], 12), axis=0); tn = sm(tn / np.linalg.norm(tn, axis=1, keepdims=True).clip(1e-6), 10); tn /= np.linalg.norm(tn, axis=1, keepdims=True).clip(1e-6); nx, npp = -tn[:, 1], tn[:, 0]
+    f_ = ss(.06, .62, v) * (1 - .30 * ss(.85, 1, v)) * drop * np.sin(np.pi * np.clip(g * 1.06 - .03, 0, 1)) ** .35; w_ = np.sin(2 * np.pi * L_ / 36. * g + h[0] + 1.5 * np.sin(5 * g + h[1]) + 1.1 * np.sin(2.6 * v + h[4]) * (.5 + g)); w2 = np.sin(2 * np.pi * L_ / 15. * g + h[2] + 1.6 * np.sin(8 * g + h[5]) + 3.2 * v * np.sin(6 * g + h[3])); fold = (depth * np.sign(w_) * np.abs(w_) ** .8 * (1 - .42 * ss(.70, 1, v)) + .36 * depth * w2 * (1 - ss(.55, .97, v))) * f_; X = X + fold * nx; Pp = Pp + fold * npp
+    crest = ((ss(.90, 1, np.abs(w_)) * (.62 + .38 * np.sin(5 * v + 17 * g + h[7])) + .5 * ss(.93, 1, np.abs(w2)) * ss(-.3, .8, np.sin(4 * v + 23 * g + h[1]))) * ss(.05, .35, v) * (.4 + .6 * drop)).clip(0, 1); Q = np.stack([sx * X * mm, s.Y(Pp), s.Z(Y)], -1)
+    for tr_, gap in avoid:
+        D = s.out(Q.reshape(-1, 3), gap, tr_).reshape(Q.shape) - Q; D *= np.minimum(1, .03 / np.linalg.norm(D, axis=-1, keepdims=True).clip(1e-6))
+        for _ in range(12): D[1:-1] = (D[:-2] + 2 * D[1:-1] + D[2:]) / 4; D[:, 1:-1] = (D[:, :-2] + 2 * D[:, 1:-1] + D[:, 2:]) / 4
+        Q = Q + D * 1.15
+    ar = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q[-1], axis=0), axis=1))]; ex = dict(shade=.30 * (1 - ss(0, .10, v)) * np.ones(nu), crease=crest * np.ones((nv, nu)), leaf_u=np.broadcast_to(n_ + .02 + .96 * g, Y.shape), leaf_v=np.broadcast_to(v, Y.shape)); uv = np.stack(np.broadcast_arrays(ar[None] + n_ * .31, s.Z(Y)), -1).reshape(-1, 2); i0 = int(nv * .5); path = np.concatenate([Q[i0:-1, 0], Q[-1], Q[-2:i0:-1, -1]]); return Q, uv, {k: x.ravel() for k, x in ex.items()}, (path, np.interp(np.linspace(0, 1, len(path)), [0, .06, .90, 1], [.0012, .0028, .0028, .0012]))
+def veins(Q, k, seed):
+    """shining threads drawn into the gauze: each runs down the cloth in short broken turns and forks"""
+    rg = np.random.default_rng(seed); nv, nu = Q.shape[:2]; o = []
+    def run(i, j, n, r):
+        P = [(i, j)]; d = rg.normal(0, .5)
+        for _ in range(n): d = .45 * d + rg.normal(0, .9); i += rg.uniform(3.2, 6.2); j += d * nu * .028; P.append((i, j))
+        P = np.array(P); P = P[(P[:, 0] < nv - 1.5) & (P[:, 1] > .5) & (P[:, 1] < nu - 1.5)]
+        if len(P) < 3: return P
+        u = np.linspace(0, len(P) - 1, len(P) * 7); q = np.stack([np.interp(u, np.arange(len(P)), P[:, a]) for a in (0, 1)], -1); q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; o.append(tube(pick(q[:, 0], q[:, 1], Q), r * np.interp(u / u[-1], [0, .2, .7, 1], [.3, 1, .8, .1]), 5)); return P
+    for m in range(k):
+        P = run(rg.uniform(.38, .62) * nv, (m + rg.uniform(.25, .75)) / k * nu, 9, .00085)
+        for q in P[2:-1:2]: run(q[0], q[1], 3, .00055)
+    return o
+def hipveil(s, M):
+    """his gauze: three leaves a side from under the belt, swept back round the skirt"""
+    c = s.c; S = c['skirt']; ty = S[0][0] + 3; avoid = [(tree_of(s.parts[n]), g) for n, g in (('skirt_under', .009), ('skirt_back', .009), ('skirt_front_R', .009), ('skirt_front_L', .009), ('skirt_tasset_R', .004), ('skirt_tasset_L', .004)) if n in s.parts]
+    for p, sx in (('L', 1), ('R', -1)):
+        C, G, WG, VE = [], [], [], []
+        for n_, E in enumerate(c['leaves']):
+            a = np.linspace((52, 60, 70)[n_], (112, 118, 122)[n_], 9); q = ring(s, S, np.full(9, ty + 2 * n_), a * RAD, 2.2); q = q + radial(q, s) * (.010 - .002 * n_); T = np.c_[np.abs(q[:, 0]) / s.mm, c['pax'] - q[:, 1] / s.mm, s.y(q)]; Q, uv, ex, e = leaf(s, T, E, n_, 40 + n_ + (7 if p == 'R' else 0), avoid, sx); C.append((Q.reshape(-1, 3), grid(Q), uv, ex)); G.append(tube(*e, 6)); VE += veins(Q, 5, 90 + n_ + (9 if p == 'R' else 0))
+        V, F, U = join([x[:3] for x in C]); s.add('veil_' + p, V, F, U, M['gauze'], skirtw(s, V), 0, 1, {k: np.concatenate([x[3][k] for x in C]) for k in C[0][3]}); V, F, U = join(G); s.add('veil_edge_' + p, V, F, U, M['goldthread'], skirtw(s, V), 0); V, F, U = join(VE); s.add('veil_vein_' + p, V, F, U, M['vein'], skirtw(s, V), 0)
+def scale_mat(name, pale, dark):
+    """lacquered shell: pale in the middle, dark where one scale goes under the next"""
+    k = Nodes(name); c = k.n('ShaderNodeNewGeometry'); ns = k.n('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 70.; ns.inputs['Detail'].default_value = 5; k.t.links.new(c.outputs['Position'], ns.inputs['Vector']); g = k.mix(k.span(ns.outputs[0], .35, .65, 0., 1., True), tuple(x * .62 for x in pale), pale); g = k.mix(k.attr('shade'), g, dark); return k.done(k.worn(g, .8, .006, .4), k.bump(ns.outputs[0], .0008, .4), Roughness=.52, Specular_IOR_Level=.3, Coat_Weight=.06)
+def gilt(name):
+    """gilded thread on a padded beast: bright where it stands up, brown where one scale goes under the next"""
+    k = Nodes(name); k.uv(); st = k.M('SINE', k.M('MULTIPLY', k.M('ADD', k.u, k.M('MULTIPLY', k.v, .35)), 2 * math.pi / .00085)); g = k.mix(k.tex(500, 40, 1., 2), (.58, .37, .16), (1., .77, .46)); gp = k.n('ShaderNodeNewGeometry'); sp = k.n('ShaderNodeSeparateXYZ'); k.t.links.new(gp.outputs['Position'], sp.inputs[0]); g = k.mix(k.span(sp.outputs[1], .0, .04, 0., 1., True), g, k.mix(k.tex(500, 40, 1., 2), (.78, .52, .25), (1., .86, .56)))      # the sheet draws the back dragon in a paler gold
+    g = k.mix(k.span(k.attr('shade'), .05, .62), g, (.060, .030, .012)); return k.done(k.worn(g, 1., .006, .3), k.bump(st, .0003, .4), Roughness=.40, Metallic=.62, Specular_IOR_Level=.5)
+def fade_gauze(name, ramp, al_):
+    """gauze dyed from deep pine at the belt to pale jade at the hem, with drifting lighter streaks"""
+    k = Nodes(name); k.uv(); lw = k.n('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; f = 2 * math.pi / .0016; v = k.attr('leaf_v'); wv = k.M('MULTIPLY', k.M('SINE', k.M('MULTIPLY', k.u, f)), k.M('SINE', k.M('MULTIPLY', k.v, f))); soft = k.tex(60, 1.2, 1., 3); big = k.tex(9, 5, 1., 5); r = k.n('ShaderNodeValToRGB'); k.put(k.M('ADD', v, k.M('MULTIPLY', k.M('SUBTRACT', big, .5), .55)), r.inputs[0]); e = r.color_ramp.elements
+    while len(e) < len(ramp): e.new(.5)
+    for q, (p_, c_) in zip(e, ramp): q.position = p_; q.color = (*c_, 1)
+    a0 = k.M('ADD', al_[0], k.M('MULTIPLY', k.span(v, .25, .95, 0., 1., True), al_[2] - al_[0])); al = k.M('MINIMUM', k.M('ADD', k.M('ADD', a0, k.M('MULTIPLY', lw.outputs['Facing'], .40)), k.M('ADD', k.M('MULTIPLY', wv, .05), k.M('ADD', k.M('MULTIPLY', k.M('SUBTRACT', soft, .5), .4), k.M('MULTIPLY', k.attr('crease'), .35 if al_[0] > .6 else .55)))), .97); st = k.M('MULTIPLY', k.span(k.tex(26, 5, 1., 4), .56, .74, 0., .8, True), k.span(v, .35, .8, 0., .75, True)); pale = tuple(min(.95 if al_[0] < .6 else .85, x * 1.5) for x in ramp[-1][1])
+    g = k.mix(k.M('MULTIPLY', k.attr('crease'), .55), r.outputs[0], pale); g = k.mix(st, g, pale); g = k.mix(k.attr('shade'), g, (.35, .4, .37) if al_[0] > .6 else (.62, .66, .62), 'MULTIPLY'); p = k.n('ShaderNodeBsdfPrincipled'); k.put(g, p.inputs['Base Color']); p.inputs['Roughness'].default_value = .5; p.inputs['Specular IOR Level'].default_value = .25; p.inputs['Sheen Weight'].default_value = .2; tl = k.n('ShaderNodeBsdfTranslucent'); k.put(g, tl.inputs[0]); m1 = k.n('ShaderNodeMixShader'); m1.inputs[0].default_value = .5; k.t.links.new(p.outputs[0], m1.inputs[1]); k.t.links.new(tl.outputs[0], m1.inputs[2]); tp = k.n('ShaderNodeBsdfTransparent'); m2 = k.n('ShaderNodeMixShader'); k.put(al, m2.inputs[0]); k.t.links.new(tp.outputs[0], m2.inputs[1]); k.t.links.new(m1.outputs[0], m2.inputs[2]); k.t.links.new(m2.outputs[0], k.n('ShaderNodeOutputMaterial').inputs[0]); return k.m
+def pale_(name, col, glow=.10):
+    """the fine rolled edge of the gauze: silk thread, neither metal nor shadowed"""
+    k = Nodes(name); k.uv(); p = k.n('ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value = (*col, 1); p.inputs['Roughness'].default_value = .5; p.inputs['Specular IOR Level'].default_value = .3; p.inputs['Emission Color'].default_value = (*col, 1); p.inputs['Emission Strength'].default_value = glow; tl = k.n('ShaderNodeBsdfTranslucent'); tl.inputs[0].default_value = (*col, 1); m1 = k.n('ShaderNodeMixShader'); m1.inputs[0].default_value = .4; k.t.links.new(p.outputs[0], m1.inputs[1]); k.t.links.new(tl.outputs[0], m1.inputs[2]); k.t.links.new(m1.outputs[0], k.n('ShaderNodeOutputMaterial').inputs[0]); return k.m
+def cloths(sex):
+    m = sex == 'male'; k = lambda c, f: tuple(min(.85, x * f) for x in c); g = (.0165, .0255, .0215) if m else (.0290, .0440, .0350); li = k(g, 2.6 if m else 3.6); iv = (.60, .505, .425); gd = (.58, .40, .21)
+    return dict(silk=silk('silk_pine', g, li, .8), silkmid=silk('silk_pine_mid', k(g, 1.3), li, .8), silkback=silk('silk_pine_back', k(g, 1.15), li, .8), silkplain=silk('silk_seam', k(g, .8), li, .0), band=silk('silk_band', k(g, 1.1), li, .4), band2=silk('silk_collar', k(g, 2.2), li, .5), cape=silk('silk_plate', k(g, .8), li, .8), bracer=silk('silk_bracer', k(g, .75), li, .6), sash=silk('silk_sash', k(g, .8), li, .6), sashgreen=silk('silk_ribbon', (.035, .080, .062), (.09, .16, .13), .3), ivory=linen('linen_ivory', k(iv, .97), .92, .0008, mottle=.12, ridge=.5), ivoryband=linen('linen_ivory_band', iv, .92, .0008, mottle=.10, ridge=.5, rows=(-.0125,)),
+        brocade=fade_silk('silk_brocade', [(0, k(iv, 1.06)), (1, k(iv, 1.06))], (.74, .57, .36), .75), brocadeband=silk('silk_brocade_band', k(iv, 1.0), (.62, .44, .26), .55, .16), taupe=silk('silk_taupe', (.36, .30, .245), (.42, .33, .24), .25, .3), dark=linen('linen_black', (.0150, .0140, .0128), .6, .0014, sheen=.04, mottle=1.1),
+        trim=satin('piping_gold', k(gd, .95)), trim2=metal('gold_rims', (.80, .58, .32), .40), satin=satin('satin_gold', gd), satinpale=satin('satin_gold_pale', (.58, .43, .27)), cloud=satin('satin_cloud', (.74, .66, .53)), cloudpale=satin('satin_cloud_pale', (.72, .63, .50)), midgold=satin('satin_gold_mid', (.50, .315, .14)), vein=pale_('gauze_vein', (.74, .80, .58), .12), bright=satin('satin_bright', k(gd, 1.15)), goldthread=thread_('gold_thread', (.84, .66, .40) if m else (.93, .85, .71)), thread=satin('tassel_ivory', (.62, .52, .40)), thread2=satin('tassel_green', (.33, .42, .30)), gilt=gilt('gilt_thread'), bootgold=metal('boot_gold', (.72, .52, .28), .46), gold=metal('gold', (.83, .60, .32), .30), gold2=metal('gold_thread_metal', (.94, .71, .42), .42),
+        scale=scale_mat('scale_pearl', (.36, .34, .20), (.016, .036, .027)), scalelow=scale_mat('scale_gold', (.70, .50, .27), (.050, .044, .024)), leather=leather('boot_leather', (.0190, .0160, .0138) if m else (.020, .038, .029)), sole=leather('boot_sole', (.0125, .0104, .0090), .6), welt=leather('welt_thread', (.06, .052, .044), .7),
+        jade=jade_('jade_buckle', (.07, .24, .16) if m else (.30, .44, .36), (.24, .44, .32) if m else (.50, .62, .52)), jade2=jade_('jade_pendant', (.12, .28, .20), (.32, .47, .36)), jadepale=jade_('jade_pale', (.26, .40, .32), (.52, .62, .52)), enamel=scale_mat('enamel_teal', (.13, .42, .37), (.03, .10, .09)), feather=feather_mat('feather', (1., .89, .73), (.93, .92, .79)), shaft=satin('feather_edge', (.72, .56, .34)), chiffon=fade_silk('silk_ivory', [(0, (.78, .67, .545)), (1, (.86, .75, .615))], (.95, .86, .73), 1.3), ivorysilk=silk('silk_swag', (.62, .57, .46), (.80, .74, .62), .1), ribbon=silk('silk_strip', (.055, .115, .115), (.10, .20, .19), .3), teal_silk=silk('silk_teal', (.045, .235, .215), (.12, .38, .34), .2), silkmain=fade_silk('silk_main', [(0, (.022, .046, .038)), (.36, (.035, .088, .074)), (.58, (.085, .200, .172)), (.74, (.25, .45, .38)), (.88, (.60, .70, .59)), (1, (.92, .87, .73))], (.09, .15, .12), thin=.42), silkover=fade_silk('silk_over', [(0, (.019, .036, .030)), (.45, (.026, .060, .051)), (.70, (.060, .145, .126)), (.86, (.17, .34, .295)), (1, (.46, .64, .56))], (.09, .16, .13), 1.1, thin=.40), silver=metal('silver', (.66, .60, .52), .30), pearl=leather('pearl', (.60, .55, .48), .25), gauze=fade_gauze('gauze', [(0, (.028, .100, .086)), (.42, (.055, .235, .200)), (.75, (.125, .400, .345)), (1, (.36, .62, .53))] if m else [(0, (.98, .93, .82)), (.40, (.93, .93, .83)), (.75, (.85, .90, .80)), (1, (.68, .82, .73))], (.88, .74, .50) if m else (.23, .19, .16)), paleedge=pale_('gauze_edge', (.98, .92, .78)), hemgold=pale_('hem_gold', (.86, .70, .46), .06), gauze2=gauze('gauze_under', (.40, .50, .43), .5))
+def cover(s):
+    """skin the clothes hide is masked, never deleted"""
+    y = s.y(s.V); W = s.W; arm = sum(W[:, i] for i, n in enumerate(s.names) if 'Arm' in n or 'Hand' in n); J = s.f.J; t = np.full(len(y), 9.)
+    for p, sx in (('Left', 1), ('Right', -1)): u = J[p + 'Hand'] - J[p + 'ForeArm']; m = s.V[:, 0] * sx > 0; t[m] = 1 + (s.V[m] - J[p + 'ForeArm']) @ u / (u @ u)
+    nk = J['Neck'][1]; y_ = y + (0 if s.male else 10); m = np.where(arm > .5, t < s.c['ivory'][1] - .05, (y_ > 122) | ((y_ > 103) & (s.V[:, 1] > nk + .02)) | ((y_ > 104) & (np.abs(s.V[:, 0]) > .085))); b = getattr(s.f, 'body', None)
+    if b is None: return
+    g = b.vertex_groups.new(name='under_clothes'); g.add(np.where(m)[0].tolist(), 1, 'REPLACE'); q = b.modifiers.new('hide under clothes', 'MASK'); q.vertex_group = g.name; q.invert_vertex_group = True
+def belted(s):
+    """belt and the robe's lower end turn with the hips, fading above into each piece's own weights"""
+    top = s.c['belt'][0][0]; hip = s.names.index('Hips')
+    for n, o in s.parts.items():
+        if not n.startswith(('belt', 'coat_body', 'coat_band', 'coat_trim', 'coat_seams', 'shirt_', 'robe_', 'emb_robe')) or n == 'coat_trim_cuffs': continue
+        V = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); y = s.y(V); k = np.ones(len(y)) if n.startswith('belt') else ss(top - 34, top + 2, y) * ((np.abs(V[:, 0]) < .19) * 1.); W = np.zeros((len(y), len(s.names))); ix = [s.names.index(g.name) for g in o.vertex_groups]
+        for v in o.data.vertices:
+            for g in v.groups: W[v.index, ix[g.group]] = g.weight
+        W = W / W.sum(1, keepdims=True).clip(1e-6) * (1 - k[:, None]); W[:, hip] += k; weigh(s, o, W)
+def tuck_(s):
+    """his crossed collars stay under what covers them: cloth nobody can see is left out, the rest is pressed below the layer above"""
+    import bmesh; from mathutils.kdtree import KDTree
+    P_ = s.parts; co = lambda o: (lambda q: (o.data.vertices.foreach_get('co', q), q.reshape(-1, 3).copy())[1])(np.empty(len(o.data.vertices) * 3)); moved = None
+    for n, tops in (('robe_band', ('coat_body', 'coat_band')), ('robe_front', ('coat_body', 'coat_band', 'robe_band')), ('robe_under', ('coat_body', 'coat_band', 'robe_band')), ('shirt_band', ('coat_body', 'coat_band', 'robe_band')), ('shirt_front', ('coat_body', 'coat_band', 'robe_band', 'shirt_band')), ('shirt_under', ('coat_body', 'coat_band', 'robe_band', 'shirt_band'))):
+        o = P_[n]; V = co(o); T = [tree_of(P_[t]) for t in tops]; new = V.copy(); cov = np.zeros(len(V), bool); low_ = 0
+        for i, v in enumerate(V):
+            v = Vector(v); h = s.skin.find_nearest(v); sk, nn = h[0], h[1]; best = None
+            for t in T:
+                r = t.ray_cast(v - nn * .016, nn, .040)
+                if r[0] is not None: d = (r[0] - v).dot(nn); best = d if best is None else min(best, d)
+            if best is not None:
+                cov[i] = True
+                if best < .0032: new[i] = np.array(v + nn * max(best - .0032, .0008 - (v - sk).dot(nn))); low_ += 1
+        d_ = new - V; F_ = [p.vertices[:] for p in o.data.polygons]; tri = np.array([(f[0], f[k], f[k + 1]) for f in F_ for k in range(1, len(f) - 1)]); keep_ = relax(d_, tri, 3); d_ = np.where((np.linalg.norm(d_, axis=1) > np.linalg.norm(keep_, axis=1))[:, None], d_, keep_); o.data.vertices.foreach_set('co', (V + d_).astype(np.float32).ravel()); o.data.update()
+        if n == 'robe_band': moved = (V, d_)
+        op = np.where(~cov)[0]; kd = KDTree(max(1, len(op))); [kd.insert(Vector(V[i]), int(i)) for i in op]; kd.balance(); far = np.array([cov[i] and kd.find(Vector(V[i]))[2] > .010 for i in range(len(V))]) if len(op) else np.zeros(len(V), bool)
+        b = bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); gone = [f for f in b.faces if all(far[q.index] for q in f.verts)]; k = len(b.faces); bmesh.ops.delete(b, geom=gone, context='FACES'); b.to_mesh(o.data); b.free(); o.data.update(); print('  TUCK', n, 'points', len(V), 'covered', int(cov.sum()), 'pressed down', low_, 'most mm', round(float(np.linalg.norm(d_, axis=1).max()) * 1000, 1), 'hidden faces left out', len(gone), 'of', k, flush=True)
+    o = P_['coat_trim']; V = co(o); kd = KDTree(len(moved[0])); [kd.insert(Vector(v), i) for i, v in enumerate(moved[0])]; kd.balance(); hit = [kd.find(Vector(v)) for v in V]; m = np.array([h[2] < .0042 for h in hit]); V[m] += moved[1][[h[1] for h in hit]][m]; o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update()
+ORDER = (('coat', bodice), ('bracers', bracers), ('trousers', pants), ('skirt', skirts), ('belt', belt), ('pendants', pendants), ('armour', armour), ('boots', boots), ('bootemb', lambda s, M: boots_(s, M)), ('veil', hipveil))
+ORDER_F = (('coat', bodice), ('bracers', bracers), ('trousers', pants), ('skirt', her_skirts), ('belt', belt), ('pendants', drops), ('armour', her_shoulders), ('feathers', feathers), ('boots', boots), ('bootemb', lambda s, M: boots_(s, M)), ('veil', sleeveveil))
+def dress(f, only=None, rest=True):
+    c = CUT_H[f.sex]; f.stand = p = Pose(f, c['pose']); V0, J0 = f.V, f.J; W = full(f); f.V = p.go(V0, W, f.wt[0]); f.J = p.J; s = Tailor(f); s.sex = f.sex; s.c = c; s.mm = c['mm'] / 1000; s.M = M = cloths(f.sex)
+    for q_ in ('gold', 'gold2', 'trim2'): [n_.inputs['Metallic'].__setattr__('default_value', .72) for n_ in M[q_].node_tree.nodes if n_.type == 'BSDF_PRINCIPLED']      # full metal only mirrors the dark room
+   
+    for n, g in ORDER if f.sex == 'male' else ORDER_F:
+        t0 = time.time(); go_ = only is None or n in only; go_ and g(s, M); go_ and print('  MADE', f.sex, n, round(time.time() - t0, 1), flush=True)
+    follow(s); belted(s)
+    if s.male and 'robe_band' in s.parts: tuck_(s)
+    if rest:
+        for o in s.parts.values():
+            n = len(o.data.vertices); w = np.zeros((n, len(s.names))); ix = [s.names.index(g.name) for g in o.vertex_groups]
+            for v in o.data.vertices:
+                for g in v.groups: w[v.index, ix[g.group]] = g.weight
+            q = np.empty(n * 3); o.data.vertices.foreach_get('co', q); o.data.vertices.foreach_set('co', p.back(q.reshape(-1, 3), w, s.names).astype(np.float32).ravel()); o.data.update()
+    cover(s)
+    if rest: f.V, f.J = V0, J0
+    return s

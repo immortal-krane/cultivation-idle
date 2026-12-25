@@ -24,6 +24,8 @@ namespace AscendantDao.Game
         public Controls controls;
         public Action<bool> onMenu;
         public bool MenuOpen { get { return open.Count > 0; } }
+        /// <summary>The title of the page on top, or nothing (for the checks).</summary>
+        public string Page { get { return open.Count > 0 && open.Peek() != null ? open.Peek().name : ""; } }
         /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
         public bool mustAnswer;
 
@@ -76,15 +78,37 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
-        public void HelpWorld(bool menu, bool flying)
+        public void HelpWorld(bool menu, bool flying, string use)
         {
             if (help == null || controls == null) return;
+            inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
             var c = controls;
             if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
+            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
         }
 
-        public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }
+        bool inWorld, helpMenu, helpFlying, asked; string helpUse;
+        /// <summary>The prompt offers something the use key does.</summary>
+        bool Asking { get { return prompt != null && prompt.gameObject.activeSelf && !string.IsNullOrEmpty(saidKey); } }
+        /// <summary>The line of keys and the lines of the card, as they are written now (the check asks).</summary>
+        public string Helped { get { return help != null ? help.text : ""; } }
+        public string Carded { get { return cardLines != null ? cardLines.text : ""; } }
+
+        const float CardRests = 12f;
+        string cardSaid; float cardSince;
+
+        /// <summary>
+        /// Who they are, always; where they are, what they are at and when it was saved for twelve seconds after any of it has changed or a page
+        /// was closed. Numbers that only count on change nothing. What is wrong with the save stays, and so does all of it with `stay`.
+        /// </summary>
+        public void SetCard(string title, string lines, string sync, bool stay = false)
+        {
+            var plain = new System.Text.StringBuilder(title).Append('\n'); foreach (char c in lines) if (!char.IsDigit(c)) plain.Append(c); var says = plain.ToString();
+            if (says != cardSaid) { cardSaid = says; cardSince = Time.unscaledTime; }
+            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n');
+            cardTitle.text = title; cardLines.text = rests && first >= 0 ? lines.Substring(0, first) : lines; syncLine.text = sync;
+            bool shown = !rests || !well; if (syncLine.gameObject.activeSelf != shown) syncLine.gameObject.SetActive(shown);
+        }
 
         public void Prompt(string text)
         {
@@ -96,11 +120,14 @@ namespace AscendantDao.Game
         {
             bool show = !string.IsNullOrEmpty(line) && !MenuOpen;
             if (prompt.gameObject.activeSelf != show) prompt.gameObject.SetActive(show);
-            if (!show) return;
+            if (!show) { Reask(); return; }
             var press = !key ? "" : controls != null ? controls.Label(controls.Interact) : "E";
-            if (written != null && line == saidLine && under == saidUnder && press == saidKey) return; // asked on every picture: put together only when something in it is new
-            saidLine = line; saidUnder = under; saidKey = press; Write((key ? press + "   " : "") + line, under);
+            if (written != null && line == saidLine && under == saidUnder && press == saidKey) { Reask(); return; } // asked on every picture: put together only when something in it is new
+            saidLine = line; saidUnder = under; saidKey = press; Write((key ? press + "   " : "") + line, under); Reask();
         }
+
+        /// <summary>The line of keys is written again as a prompt comes or goes, and not only at the next look round.</summary>
+        void Reask() { if (Asking == asked) return; asked = !asked; if (inWorld) HelpWorld(helpMenu, helpFlying, helpUse); }
 
         string written, saidLine, saidUnder, saidKey;
         void Write(string line, string under)
@@ -171,7 +198,7 @@ namespace AscendantDao.Game
             if (!MenuOpen) return;
             var top = open.Pop(); Gone(top); Destroy(top);
             if (MenuOpen) return;
-            controls.MenuOpen(false);
+            controls.MenuOpen(false); cardSince = Time.unscaledTime;
             if (onMenu != null) onMenu(false);
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             locks = true;

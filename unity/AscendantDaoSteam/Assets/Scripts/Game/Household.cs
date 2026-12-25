@@ -282,6 +282,9 @@ namespace AscendantDao.Game
             return title;
         }
 
+        /// <summary>Whether any of them is that near, or on the way to sit down there.</summary>
+        public bool Anyone(Vector3 at, float within) { foreach (var p in people) if (p.go != null && p.go.activeSelf && (Flat(p.go.transform.position, at) < within || p.going >= 0 && Flat(World(plan.places[p.going].at), at) < within)) return true; return false; }
+
         /// <summary>The room is going: whoever was held in it may go out to work again.</summary>
         public void Gone() { foreach (var p in people) { if (p.id >= 0) crowd.kept.Remove(p.id); if (p.go != null) Object.Destroy(p.go); } people.Clear(); }
 

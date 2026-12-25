@@ -952,6 +952,12 @@ function undoHabit(g: GameContext, m: MonsterDef): boolean {
   return true;
 }
 
+/** What a soul backlash takes, weighed as a blow at you is: for a terror fought by hand too (steam/terror.ts). */
+export function backlashOf(g: GameContext, m: MonsterDef): number {
+  const s = g.state;
+  return Math.max(1, Math.round(m.attack * BACKLASH_SHARE * (1 - turned(playerCombatant(s, playerStats(s, g.mods())), 'soul'))));
+}
+
 /** Soul backlash: an art cast too soon after the last one strikes back, softened by your soul defence. */
 function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
   const s = g.state;

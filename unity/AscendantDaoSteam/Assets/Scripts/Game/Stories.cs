@@ -49,6 +49,8 @@ namespace AscendantDao.Game
             public bool dry, alone;
             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
             public string who = "", line = "", note = "";
+            /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
+            internal Vector3 cave;
             internal string key, story, land; internal int place;
         }
 
@@ -92,6 +94,7 @@ namespace AscendantDao.Game
 
         void Awake()
         {
+            NameCaves();
             foreach (var s in Book)
             {
                 byId[s.id] = s;
@@ -120,7 +123,7 @@ namespace AscendantDao.Game
             if (land.Length == 0) return;
             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
             Sights(hour);
-            if (here.Count == 0) return;
+            if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
 
             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
@@ -181,6 +184,7 @@ namespace AscendantDao.Game
                 if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
                 Later(b, 0f);
             }
+            ask = Below(rig, you) ?? ask; // underground, what is before them there
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
 
@@ -283,7 +287,7 @@ namespace AscendantDao.Game
         /// <summary>By the id of the kept place, as Wonders.ByPlace: made when the player is within its reach, let go when away.</summary>
         static readonly Dictionary<string, Func<Wonders.Wonder>> SightBy = new Dictionary<string, Func<Wonders.Wonder>>
         {
-            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() },
+            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() }, { "deadKingsDial", () => new DialStone() },
         };
 
         readonly Dictionary<string, Wonders.Wonder> sights = new Dictionary<string, Wonders.Wonder>();
@@ -320,6 +324,33 @@ namespace AscendantDao.Game
             var p = w.at + f * ahead + right * side; RaycastHit hit;
             if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) p.y = hit.point.y; else p.y = w.at.y;
             return p;
+        }
+
+        // ---- The stone in the shadow (Mirage Sands): one slab of the sundial's floor is loose. Lifted at noon it stands open, with three marks under it, until one has gone away.
+        sealed class DialStone : Wonders.Wonder
+        {
+            Transform slab; Quaternion flat; float up;
+            public override float Reach { get { return 90f; } }
+            public override void Begin()
+            {
+                if (TileStreamer.World == null || !TileStreamer.World.ReadyRound(at, 20f)) throw new Exception("its ground is not in"); // asked again in a moment
+                var p = Unity(DialStoneAt); p.y = at.y; p.y = Floor(p, 2.5f); var inward = new Vector3(at.x - p.x, 0f, at.z - p.z).normalized; flat = Quaternion.LookRotation(inward);
+                slab = Thing("loose stone", HandMesh.Get("story-dial-stone", h => h.Box(new Vector3(0f, 0.08f, 0.45f), new Vector3(1.2f, 0.08f, 0.9f), HandMesh.Ink("#cbb78f"))), p - inward * 0.45f, new Color(0f, 0f, 0f)); slab.rotation = flat;
+                Thing("under the stone", HandMesh.Get("story-dial-marks", Marks), p - inward * 0.45f, new Color(0f, 0f, 0f)).rotation = flat;
+            }
+            static void Marks(HandMesh h)
+            {
+                var gold = HandMesh.Ink("#c9973f"); h.Box(new Vector3(0f, 0.025f, 0.45f), new Vector3(1.06f, 0.02f, 0.76f), HandMesh.Ink("#4a3f33"));
+                h.Turned(new Vector3(-0.34f, 0.034f, 0.45f), gold, 12, new Vector2(0.09f, 0f), new Vector2(0.09f, 0.006f), new Vector2(0f, 0.006f));
+                h.Box(new Vector3(0f, 0.037f, 0.45f), new Vector3(0.36f, 0.006f, 0.03f), gold);
+                foreach (float x in new[] { 0.27f, 0.41f }) h.Box(new Vector3(x, 0.037f, 0.45f), new Vector3(0.03f, 0.006f, 0.24f), gold);
+                h.Box(new Vector3(0.34f, 0.037f, 0.56f), new Vector3(0.17f, 0.006f, 0.03f), gold);
+            }
+            public override void Tick(float dt, float near, float hour)
+            {
+                bool open = Here != null && Here.shown.Contains("noonTomb/stone"); if (up == (open ? 1f : 0f)) return;
+                up = Mathf.MoveTowards(up, open ? 1f : 0f, dt * 0.8f); slab.rotation = flat * Quaternion.Euler(-68f * Mathf.SmoothStep(0f, 1f, up), 0f, 0f);
+            }
         }
 
         // ---- The first bowl (Willowmere): at first light a bowl of rice at the Rice Mother's feet; before and after, none.

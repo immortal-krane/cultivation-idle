@@ -1,0 +1,4 @@
+import sharp from 'sharp'
+const S=process.argv[2]
+for(const q of ['m','f']){const {data:d,info:i}=await sharp(`${S}/cmp_${q}.jpg`).removeAlpha().raw().toBuffer({resolveWithObject:true});const at=(x,y,r)=>{x=Math.round(x*1.156);y=Math.round(y*1.156);let s=[0,0,0],n=0,l=[];for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const o=((y+b)*i.width+x+a)*3;for(let c=0;c<3;c++)s[c]+=d[o+c];l.push(d[o]);n++}l.sort((a,b)=>a-b);return s.map(v=>Math.round(v/n)).join(',')+` [${l[n*.1|0]}-${l[n*.9|0]}]`}
+for(const [n,x,y,r] of [['forehead',257,245,12],['cheekL',185,375,10],['cheekR',330,375,10],['chin',257,495,8],['neck',240,540,6],['hairtop',257,130,22],['hairside',110,250,14],['bun',255,30,14],['iris',q=='m'?203:200,320,5],['white',q=='m'?188:186,322,2],['back',30,60,10]])console.log(q,n.padEnd(9),'ref',at(x,y,r).padEnd(26),'mine',at(x+515,y,r))}

@@ -165,4 +165,126 @@ describe('a terror fought by hand in its lair', () => {
     });
     expect(ground('terror_willowmere').refused).toMatch(/^You have not made the journey to Willowmere Plains\. .*go into its lair\.$/);
   });
+
+  // ---- What its page says it does (data/bossHabits.ts), it does in the fight by hand.
+
+  const SHELL = 'terror_redDust';
+  const SOUL = 'terror_mirageSands';
+  const LAST = 'terror_emberWastes';
+  const habit = (id: string, sec: number) => JSON.parse(steam.habit('1', id, sec) || 'null') as { on: boolean; word: string; quick: number; said: string[] } | null;
+  /** That many seconds of the fight, half a second at a time as the client tells them. */
+  function goOn(id: string, sec: number) {
+    let r = habit(id, 0);
+    for (let i = 0; i < sec * 2; i++) {
+      wait(500);
+      r = habit(id, 0.5);
+    }
+    return r!;
+  }
+  /** At the lair of another land, strong and whole. */
+  function at(id: string, more: (s: GameState) => void = () => {}) {
+    const land = id.slice('terror_'.length);
+    const change = (s: GameState) => {
+      mighty(0)(s);
+      s.wilds.terrors[land] = { tracks: TERROR_LAIR };
+      s.map.regionId = land;
+      more(s);
+    };
+    open(change);
+    ground(id);
+    const most = Number((JSON.parse(steam.view()) as { hunt: { hp: { text: string } } }).hunt.hp.text.split(' / ')[1].replace(/[^0-9.]/g, ''));
+    open((s) => {
+      change(s);
+      s.player.hp = most;
+    });
+    expect(ground(id).refused).toBe('');
+  }
+
+  it('venom tide: it rises every 8 s, drains, never kills alone, stands still under a page, and healing washes it out', () => {
+    whole((s) => {
+      mighty(TERROR_LAIR)(s);
+      s.bank.steamed_spirit_rice = 1;
+    });
+    ground(LAIR);
+    expect(goOn(LAIR, 7).on).toBe(false);
+    const before = state().player.hp;
+    expect(goOn(LAIR, 5)).toMatchObject({ on: true, word: expect.stringContaining('1 of 5') as string });
+    expect(state().player.hp).toBeLessThan(before);
+    // A page open for a minute: the client tells no seconds, and nothing is taken.
+    const kept = state().player.hp;
+    wait(60_000);
+    habit(LAIR, 0);
+    expect(state().player.hp).toBe(kept);
+    // Any healing swallowed washes it out: a dish here.
+    steam.use('steamed_spirit_rice');
+    expect(habit(LAIR, 0)!.on).toBe(false);
+    goOn(LAIR, 600);
+    expect(state().player.hp).toBeGreaterThanOrEqual(1);
+  });
+
+  it('venom before the first blow is a fight begun: under half their vitality they are not turned away', () => {
+    whole(mighty(TERROR_LAIR));
+    ground(LAIR);
+    goOn(LAIR, 60);
+    const hp = (JSON.parse(steam.view()) as { hunt: { hp: { part: number } } }).hunt.hp;
+    expect(hp.part).toBeLessThan(0.5);
+    expect(ground(LAIR).refused).toBe('');
+    expect(hunt()!.refused).toBe('');
+  });
+
+  it('stone shell: every 12 s for 4 s a blow does less', () => {
+    at(SHELL);
+    const hits = (n: number) => {
+      let sum = 0;
+      let landed = 0;
+      for (let i = 0; i < n; i++) {
+        wait(600);
+        const r = strike('1', SHELL);
+        if (r.hit) landed++;
+        sum += r.hit ? Number(r.amount.replace(/[^0-9.]/g, '')) : 0;
+      }
+      return sum / Math.max(1, landed);
+    };
+    expect(habit(SHELL, 0)!.on).toBe(false);
+    const soft = hits(12);
+    calmAll();
+    ground(SHELL);
+    expect(goOn(SHELL, 12.5)).toMatchObject({ on: true });
+    const hard = hits(12);
+    expect(hard).toBeLessThan(soft * 0.6);
+    expect(goOn(SHELL, 5).on).toBe(false);
+  });
+
+  it('last stand: under three tenths of its life it strikes half as fast again', () => {
+    at(LAST);
+    let r: Told | null = null;
+    expect(habit(LAST, 0.5)).toMatchObject({ on: false, quick: 1 });
+    for (let i = 0; i < 20000 && (!r || r.part >= 0.3); i++) {
+      wait(600);
+      r = strike('1', LAST);
+    }
+    expect(r!.fell).toBe(false);
+    expect(habit(LAST, 0.5)).toMatchObject({ on: true, quick: 1.5 });
+  });
+
+  it('soul backlash: a second art too soon strikes back, and one after a pause does not', () => {
+    at(SOUL);
+    const slots = (JSON.parse(steam.view()) as { hunt: { arts: { slot: number }[] } }).hunt.arts.map((a) => a.slot);
+    const cast = (slot: number) => JSON.parse(steam.cast(slot, '1', SOUL)) as Told;
+    goOn(SOUL, 1);
+    expect(cast(slots[0]).lines.join(' ')).not.toMatch(/strikes back/);
+    goOn(SOUL, 1);
+    // The same art again, its wait over but the fight's own clock only a second on.
+    wait(120_000);
+    const hp = state().player.hp;
+    const r = cast(slots[0]);
+    expect(r.refused).toBe('');
+    expect(r.lines.join(' ')).toMatch(/strikes back at you/);
+    expect(state().player.hp).toBeLessThan(hp);
+    goOn(SOUL, 4);
+    wait(120_000);
+    expect(cast(slots[0]).lines.join(' ')).not.toMatch(/strikes back/);
+  });
+
+  const calmAll = () => steam.calm('');
 });

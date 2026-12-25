@@ -45,6 +45,7 @@ Shader "AscendantDao/Water"
             float _RainOnWater; // Weather.cs
             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
+            float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
             struct Varyings
@@ -144,6 +145,13 @@ Shader "AscendantDao/Water"
                     swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600);
                 }
                 float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
+                float drawn = 0, boil = 0;
+                if (_Stirred.z > 0.01 && abs(v.positionWS.y - _StirredHow.z) < 1.5)
+                {
+                    float2 off = p - _Stirred.xy; float d = length(off), within = 1 - smoothstep(_Stirred.z * 0.4, _Stirred.z, d);
+                    float ring = cos(d * 2.4 - _StirredHow.w * 3.4) * 0.34 * _StirredHow.x * within * calm; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
+                    drawn = _Stirred.w * within; boil = _StirredHow.y * (1 - smoothstep(_Stirred.z * 0.08, _Stirred.z * 0.3, d));
+                }
                 if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
                 {
                     float near = _RainOnWater * saturate(1 - far / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
@@ -152,7 +160,7 @@ Shader "AscendantDao/Water"
 
                 // How much water is under this point, along the look, then roughly straight down.
                 float2 uv = v.screen.xy / far; float scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-                float depth = max(0, scene - far) * saturate(abs(view.y) + 0.15);
+                float depth = max(0, scene - far) * saturate(abs(view.y) + 0.15); depth = max(0, depth - drawn); // drawn back: the bed lies bare where little stood on it
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.positionWS), v.positionWS, 1); half shade = lerp(0.72, 1, sun.shadowAttenuation);
                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), v.positionWS); lent.rgb *= LandLight(_Shallow.rgb) / 0.376; // the region's water, as bright as the hour leaves it
@@ -197,11 +205,12 @@ Shader "AscendantDao/Water"
                 if (sea > 0.5)
                 {
                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
-                    float still = max(0, scene - far) * max(0.02, abs(view.y)), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                    float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
                     foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
                 }
+                if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
                 colour = lerp(colour, pale, foam);
                 float alpha = max(max(saturate(0.3 + depth / (_Clear * 0.6)), fresnel * 0.92), foam);
                 float haze = ComputeFogFactor(TransformWorldToHClip(v.positionWS).z); // here, not at the corners: the open sea is laid in pieces kilometres long, and one with all its corners past the haze was drawn as pale as the sky

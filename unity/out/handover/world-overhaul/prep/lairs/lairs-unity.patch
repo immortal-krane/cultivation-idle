@@ -1,0 +1,178 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+index b073a16..f1883e8 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+@@ -80,6 +80,9 @@ namespace AscendantDao.EditorTools
+         static bool Leads(string name, out KeyValuePair<string, Vector2> to)
+         {
+             if (Behind.TryGetValue(name, out to)) return true;
++            // Two mouths where a terror lives (lairs.py). It is met outside; nobody goes in while it fights them (Underground.cs).
++            if (name == "iceDen") { to = new KeyValuePair<string, Vector2>("cavernIceDen", new Vector2(-1.6f, 0.9f)); return kitVars != null && kitVars.Exists(v => v.name == "cavernIceDen"); }
++            if (name == "tombMouth") { to = new KeyValuePair<string, Vector2>("cavernNoonTomb", new Vector2(-0.2f, 2.4f)); return kitVars != null && kitVars.Exists(v => v.name == "cavernNoonTomb"); }
+             to = new KeyValuePair<string, Vector2>("cavernCourt", new Vector2(-11f, -8f));
+             return name == "buriedCourt" && kitVars != null && kitVars.Exists(v => v.name == "cavernCourt");
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 9bf634b..3859227 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -42,13 +42,35 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        /// <summary>The noon tomb by the clock: at this hour one stands in its doorway and is not taken in. It has to be the hour that keeps them out: the cavern is there, and nothing is on them.</summary>
++        IEnumerator Shut(SaveKeeper k, Underground u, float hour, System.Action<string> wrong)
++        {
++            var w = k.rig.walker; k.clock.hour = hour; float yaw = u.transform.eulerAngles.y + 180f; string when = N(hour) + " h";
++            w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), yaw); k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1.5f);
++            float stood = 0f, end = Time.realtimeSinceStartup + 30f; w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z)));
++            while (stood < 1.5f && Underground.Now == null && Time.realtimeSinceStartup < end)
++            {
++                if (u.Loaded && !w.Flying && u.entry.Contains(u.transform.InverseTransformPoint(w.transform.position + Vector3.up * 0.5f))) stood += Time.deltaTime;
++                yield return null;
++            }
++            w.steerTo = null; yield return new WaitForSeconds(1f); var h = Hunts.Here;
++            if (Underground.Now != null)
++            {
++                wrong(" at " + when + " it is shut, and it took them in;"); var leave = System.Array.Find(u.Plan.places, o => o.act == "leave"); // and out again, for what comes after
++                w.steerTo = u.Plan.transform.TransformPoint(leave.at + Vector3.forward * 1.2f); yield return Until(() => Underground.Now == null, 20f); w.steerTo = null; yield return new WaitForSeconds(1.2f);
++            }
++            else if (stood < 1.5f) wrong(" at " + when + " they never stood in its doorway (" + N(stood) + " s), so it was not tried;");
++            else if (h != null && h.Threatened) wrong(" at " + when + " a beast was on them, so the hour was not tried;");
++        }
++
+         public IEnumerator Run(SaveKeeper k, string file)
+         {
+             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
+-            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
++            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; var been = new List<string>();
+             foreach (var p in k.places)
+             {
+                 if (!p.underground) continue;
++                k.clock.hour = 10f; if (Hunts.Here != null) Hunts.Here.Quiet_(true); // a terror before the mouth is the hunts' check
+                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
+                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
+                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
+@@ -58,11 +80,13 @@ namespace AscendantDao.Game
+                 if (u.Mine && u.RockOf != rock) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): in the rock of " + (u.RockOf == "" ? "the Foothills" : u.RockOf) + ", and it lies in " + p.region); }
+                 if (u.OreAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its seams are not its land's own ore"); }
+                 if (u.WaterAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its water mirrors the day's sky"); }
++                var fault = ""; bool noon = u.room.EndsWith("cavernNoonTomb"); been.Add(u.room);
++                if (noon) { yield return Shut(k, u, 11f, f => fault += f); yield return Shut(k, u, 13.5f, f => fault += f); k.clock.hour = 12f; } // and now it is open
+                 w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
+                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
+                 w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
+-                if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
+-                var fault = ""; if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }
++                if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in" + (noon ? " at noon;" + fault : "")); continue; }
++                if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }
+                 float least = 99f, most = 0f, narrow = 99f, broad = 0f; int n = 0; var ms = new List<float>();
+                 foreach (var place in u.Plan.places)
+                 {
+@@ -80,15 +104,20 @@ namespace AscendantDao.Game
+                 }
+                 if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
+                 yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
++                if (noon) k.clock.hour = 13.5f; // the sand is back over the door: out one comes all the same
+                 RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
+                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
+                 w.steerTo = u.Plan.transform.TransformPoint(outt.at + Vector3.forward * 1.2f); yield return Until(() => Underground.Now == null, 40f); w.steerTo = null; yield return new WaitForSeconds(1.2f);
+                 if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
+                 yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;"; if (Echoes.Here != null) { yield return Until(() => Echoes.Here.Rings <= 0f, 4f); if (Echoes.Here.Rings > 0f) fault += " it still echoes out of doors;"; }
+                 ms.Sort(); if (fault != "") bad++;
+-                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
++                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? (noon ? " shut at 11:00 and 13:30;" : "") + " in" + (noon ? " at noon" : "") + ", past " + n + " places, and out" + (noon ? " after the door had shut" : "") : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
+                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+             }
++            if (Hunts.Here != null) Hunts.Here.Quiet_(false);
++            // The two mouths where a terror lives have a way in, wherever their land is in the game.
++            foreach (var two in new[] { new[] { "frostpeak", "cavernIceDen" }, new[] { "mirageSands", "cavernNoonTomb" } })
++                if (System.Array.Exists(k.places, q => q.region == two[0]) && !been.Exists(r => r.EndsWith(two[1]))) { bad++; said.Add("FAIL no way into " + two[1] + " in " + two[0]); }
+             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 531b8e5..458bd3f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -153,6 +153,9 @@ namespace AscendantDao.Game
+             b.id = S(a, "id"); b.name = S(a, "name"); b.rank = S(a, "rank"); b.strength = S(a, "strength"); b.leaves = S(a, "leaves"); b.king = B(a, "king"); b.shy = B(a, "shy"); b.danger = (int)F(a, "danger"); b.realm = (int)F(a, "realm"); b.every = F(a, "every"); return b;
+         }
+ 
++        /// <summary>For the check that walks into every cavern: the beasts go home and none comes until it is let. Two mouths have a terror before them (HuntsTour.cs tries those with it awake).</summary>
++        public void Quiet_(bool on) { if (on) { Sleep(); Hush(); } enabled = !on; }
++
+         void Sleep()
+         {
+             if (herd == null) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+index bd02a65..06bf981 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+@@ -307,6 +307,8 @@ namespace AscendantDao.Game
+             if (u == null) said.Add("LOOK no cave mouth within 60 m of the lair");
+             else
+             {
++                // The noon tomb is shut at ten: at noon it is the terror that keeps them out, and nothing else.
++                if (u.room.EndsWith("cavernNoonTomb")) k.clock.hour = 12f;
+                 yield return Until(() => u.Loaded, 10f); float inside = 0f, endD = now() + 25f; bool went = false, pinned = false; var mouth = u.transform.TransformPoint(new Vector3(0, 0, -9f)); int fell0 = h.Felled; string state = "";
+                 // It must be on them first: walked up to until it comes for them.
+                 float endA = now() + 30f; while (now() < endA && !h.Threatened && h.DrivenOff == off0 && terror.Alive) { w.steerTo = terror.Edge(w.transform.position) > 1.3f ? terror.At : (Vector3?)null; yield return null; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
+index ef48721..60de907 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
+@@ -1,7 +1,8 @@
+ // The tomb in the Mirage Sands that shows at noon. Its doorway lies under sand; as noon comes near the sand runs down and the black door
+ // stands open to be seen, and an hour after it is covered again.
+ //
+-// Looks only, and it can keep nobody from anything. The door behind the sand is a shut one and there is no room in it: nobody can be inside.
++// It keeps nobody from anything but the rooms behind the door (lairs.py), which are there to see and to read: those let one in from half
++// past eleven until one (Noon, asked by Underground.cs), and out again at any hour.
+ // The sand has no body, so it stops nobody and pushes nobody; and where somebody stands in the doorway it sinks away from them and stays
+ // down until they have stepped out. The place is found, its terror comes, and it is fought at any hour, as before. The story that asks for
+ // the tomb "open" asks from half past eleven until one (Stories.Book.cs, noonTomb): the sand is all the way down for the whole of that time.
+@@ -29,6 +30,9 @@ namespace AscendantDao.Game
+ 
+         void OnDestroy() { if (dust != null) dust.Forget(); if (Here == this) Here = null; }
+ 
++        /// <summary>Whether its door lets one in. By the clock and not by the sand, which sinks for whoever stands in the doorway at any hour.</summary>
++        public static bool Noon { get { return Hour >= From && Hour <= Until; } }
++
+         /// <summary>1 while it shows; before and after, how far the sand has run.</summary>
+         public static float Shows(float hour) { return Mathf.SmoothStep(0f, 1f, (hour - (From - Slow)) / Slow) * (1f - Mathf.SmoothStep(0f, 1f, (hour - Until) / Slow)); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+index c402d01..ea4da37 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -61,6 +61,16 @@ namespace AscendantDao.Game
+                 See("guard", -2.12f, 20.6f, 0f, 1.9f, "Look at the guard", "Stone, down to the folds of the robe. There are eight of them, four to a side."),
+                 See("tomb", 0f, 42.2f, 0f, 2.6f, "Look into the tomb", "Empty. The lid lies where it was thrown down."),
+                 See("rope", 3.7f, 38.6f, 0f, 1.9f, "Look at the rope", "A rope, a basin and a lamp. Whoever broke in here left them.") } },
++            { "cavernIceDen", new[] {
++                See("wall", 3.6f, 9f, 0.1f, 2f, "Look at the wall", "Rubbed smooth on both sides, as high as your shoulder. Something goes in and out here, and it only just fits."),
++                See("ring", 0f, 22.6f, -0.6f, 2.6f, "Look at the ring in the ice", "Its own weight wore this into the ice, turn upon turn. It lies down in the same place every winter."),
++                See("skin", -3.8f, 26.4f, 0f, 1.8f, "Look at the skin", "Last year's skin, shed whole and torn in two places. You could crawl through it."),
++                See("cairn", -12.4f, 17.6f, 0.2f, 1.9f, "Look at the cairn", "A pack, a rope, two staffs, and a cairn as high as your hip. This is the last one. They built it in here.") } },
++            { "cavernNoonTomb", new[] {
++                See("jars", 4.4f, 13f, -1.8f, 1.9f, "Look into the jars", "Water jars, more than thirty of them. Every one is dry."),
++                See("skins", -3f, 17.3f, -1.8f, 1.9f, "Look at the water skins", "Caravan skins, hung up in a row. Not one of them has a hole in it."),
++                See("walk", 2.6f, 23.7f, -1.8f, 1.6f, "Look at the floor", "A path worn into the stone, round and round the dry basin. One pair of feet made it."),
++                See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
+         };
+ 
+         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index a5cf1f4..59c6332 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -76,7 +76,7 @@ namespace AscendantDao.Game
+             float far = Vector3.Distance(you, transform.position);
+             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
+             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
+-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
++            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !(room.EndsWith("cavernNoonTomb") && !NoonTomb.Noon) && !Hunts.Pinned()) StartCoroutine(Go(true)); // the noon tomb lets one in at noon, and out at any hour
+         }
+ 
+         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }

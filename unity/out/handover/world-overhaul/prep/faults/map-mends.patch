@@ -1,0 +1,84 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
+index 7080a31..87c51b3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Compass.cs
+@@ -54,7 +54,7 @@ namespace AscendantDao.Game
+             {
+                 if (!File.Exists(file)) return; var w = File.ReadAllText(file).Split('\t'); float e, n;
+                 if (w.Length != 5 || !float.TryParse(w[2], NumberStyles.Float, CultureInfo.InvariantCulture, out e) || !float.TryParse(w[3], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) return;
+-                var p = keeper.Spot(w[0], w[1]); if (p != null) { e = -p.at.x; n = -p.at.z; }
++                var p = keeper.Spot(w[0], w[1]); if (p != null) { e = -p.centre.x; n = -p.centre.z; } // its middle, as on the map; `at` is only where one is set down
+                 Goal = new MapMark { region = w[0], id = w[1], east = e, north = n, title = w[4] }; Show();
+             }
+             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("[Compass] the last mark cannot be read: " + e.Message); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
+index a41115f..fd4edab 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapPlan.cs
+@@ -61,10 +61,14 @@ namespace AscendantDao.Game
+             return false;
+         }
+ 
+-        /// <summary>For the check: names written under the screen's own words. The place picked out is named wherever it lies.</summary>
++        /// <summary>A mark under a button or the help cannot be read or pressed: it is not drawn, and comes out as the map is moved.</summary>
++        bool Covered(MapMark m) { return Under(m.x - 9f, m.y - 9f, m.x + 9f, m.y + 9f); }
++
++        /// <summary>For the check: marks and names under the screen's own words. The place picked out is shown wherever it lies.</summary>
+         public int Hidden(MapLand[] lands, MapMark[] marks)
+         {
+             int n = 0; float t = NameTall * 0.5f - 1f;
++            foreach (var m in marks) if (m.shown && !m.chosen && Covered(m)) n++;
+             foreach (var m in marks) if (m.shown && m.named && !m.chosen) { float x = m.align < 0 ? m.nameX : m.align > 0 ? m.nameX - m.wide : m.nameX - m.wide * 0.5f; if (Under(x, m.nameY - t, x + m.wide, m.nameY + t)) n++; }
+             foreach (var l in lands) if (l.shown && Under(l.x - l.wide * 0.5f, l.y - LandTall * 0.5f + 1f, l.x + l.wide * 0.5f, l.y + LandTall * 0.5f - 1f)) n++;
+             return n;
+@@ -104,7 +108,7 @@ namespace AscendantDao.Game
+             foreach (var m in marks)
+             {
+                 m.x = X(m.east); m.y = Y(m.north); m.named = false;
+-                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind)) && On(m.x, m.y, 20);
++                m.shown = m.state != MarkState.Unknown && (m.chosen || scale <= MarkFrom(m.kind) && !Covered(m)) && On(m.x, m.y, 20);
+                 if (m.shown) Take(m.x - 10, m.y - 10, m.x + 10, m.y + 10);
+             }
+             // Then the names, the ones that matter most first: the one picked out, the lands, towns, villages, places.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index bfc58db..5ef50d7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -74,7 +74,7 @@ namespace AscendantDao.Game
+             yield return Choose("redDust", SaveKeeper.Arrival); bool built = k.Spot("redDust", SaveKeeper.Arrival) != null; Say(built || !map.Offers, "a land that is not built is not offered: " + map.Words); yield return Shot("unbuilt");
+             yield return Choose("soulValley", SaveKeeper.Arrival); said.Add("NOTE the Valley of Wailing Souls: " + map.Words); yield return Shot("valley");
+ 
+-            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words); yield return Goal();
++            var before = k.Engine.View["map"]["here"].AsString(); yield return Choose("willowmere", SaveKeeper.Arrival); yield return Until(() => map.Offers, 5f); yield return Shot("go"); said.Add("NOTE " + map.Words); yield return Goal(); yield return Marks();
+             if (!map.Offers) { Done(file, "FAIL there is no way to Willowmere: " + map.Words); yield break; }
+             yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(2f);
+             var to = k.Spot("willowmere", SaveKeeper.Arrival); var at = k.rig.walker.transform.position; var now = k.Engine.View["map"]["here"].AsString();
+@@ -84,7 +84,7 @@ namespace AscendantDao.Game
+             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
+         }
+ 
+-        void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " names under the heading, the help or the filters"); }
++        void Clear(string when) { Say(map.Hidden == 0, "(new) " + when + ": " + map.Hidden + " marks and names under the heading, the help or the filters"); }
+ 
+         /// <summary>A place set on the compass is there again after a start, and one taken off is not.</summary>
+         IEnumerator Goal()
+@@ -94,6 +94,19 @@ namespace AscendantDao.Game
+             yield return Tap(Key.F); bool off = dial.Goal == null; dial.Anew(); yield return new WaitForSecondsRealtime(0.3f); Say(off && dial.Goal == null, "(new) and taken off it stays off");
+         }
+ 
++        /// <summary>One place of each kind, the one whose middle lies farthest from where one is set down there: after a start its mark is where it was.</summary>
++        IEnumerator Marks()
++        {
++            var dial = map.compass; var before = dial.Goal; var far = new Dictionary<MarkKind, NamedPlace>(); Func<NamedPlace, float> off = p => Vector2.Distance(new Vector2(p.at.x, p.at.z), new Vector2(p.centre.x, p.centre.z));
++            foreach (var p in k.places) { var m = map.Find(p.region, p.id); NamedPlace had; if (m != null && (!far.TryGetValue(m.kind, out had) || off(p) > off(had))) far[m.kind] = p; }
++            foreach (var one in far)
++            {
++                var m = map.Find(one.Value.region, one.Value.id); dial.Mark(m); dial.Anew(); yield return new WaitForSecondsRealtime(0.2f); var g = dial.Goal; float moved = g == null ? 9999f : Mathf.Abs(g.east - m.east) + Mathf.Abs(g.north - m.north);
++                Say(moved < 1f, "(new) after a start the mark of a " + one.Key + " is where it was: " + m.title + ", moved " + N(moved, "0.0") + " m (one is set down " + N(off(one.Value), "0") + " m from its middle)");
++            }
++            Say(far.Count > 2, "(new) marks of " + far.Count + " kinds were tried"); dial.Mark(before);
++        }
++
+         void Twin(string region, string id, bool want)
+         {
+             var p = k.Spot(region, id); Say(p != null && k.Found(p) == want, region + "'s " + id + (p == null ? " is not in this build" : want ? " is found" : " is not found"));

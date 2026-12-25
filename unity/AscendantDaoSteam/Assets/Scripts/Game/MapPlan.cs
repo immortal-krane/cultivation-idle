@@ -70,6 +70,31 @@ namespace AscendantDao.Game
         /// <summary>Marks nearer than this to one another, in dots, are one.</summary>
         public const float Near = 25f;
 
+        readonly float[] kept = new float[4 * 4]; int keeps;
+
+        /// <summary>Where words and buttons of the screen itself lie, in dots from its middle: no name goes under them.</summary>
+        public void KeepNone() { keeps = 0; }
+        public void Keep(float x0, float y0, float x1, float y1) { if (keeps == 4) return; int k = keeps++ * 4; kept[k] = x0; kept[k + 1] = y0; kept[k + 2] = x1; kept[k + 3] = y1; }
+
+        bool Under(float x0, float y0, float x1, float y1)
+        {
+            for (int k = 0; k < keeps * 4; k += 4) if (x0 < kept[k + 2] && x1 > kept[k] && y0 < kept[k + 3] && y1 > kept[k + 1]) return true;
+            return false;
+        }
+
+        /// <summary>A mark under a button or the help cannot be read or pressed: it is not drawn, and comes out as the map is moved.</summary>
+        bool Covered(MapMark m) { return Under(m.x - 9f, m.y - 9f, m.x + 9f, m.y + 9f); }
+
+        /// <summary>For the check: marks and names under the screen's own words. The place picked out is shown wherever it lies.</summary>
+        public int Hidden(MapLand[] lands, MapMark[] marks)
+        {
+            int n = 0; float t = NameTall * 0.5f - 1f;
+            foreach (var m in marks) if (m.shown && !m.chosen && Covered(m)) n++;
+            foreach (var m in marks) if (m.shown && m.named && !m.chosen) { float x = m.align < 0 ? m.nameX : m.align > 0 ? m.nameX - m.wide : m.nameX - m.wide * 0.5f; if (Under(x, m.nameY - t, x + m.wide, m.nameY + t)) n++; }
+            foreach (var l in lands) if (l.shown && Under(l.x - l.wide * 0.5f, l.y - LandTall * 0.5f + 1f, l.x + l.wide * 0.5f, l.y + LandTall * 0.5f - 1f)) n++;
+            return n;
+        }
+
         readonly MapLabels room = new MapLabels(); MapDot[] dots = new MapDot[0]; MapMark[] marksOf = new MapMark[0]; readonly List<MapMark> seen = new List<MapMark>();
         /// <summary>Names lying over something: none, ever. For the checks.</summary>
         public int Clashes { get { return room.Clashes; } }
@@ -102,11 +127,12 @@ namespace AscendantDao.Game
                 marksOf[n] = m; dots[n++] = new MapDot { X = m.east / scale, Y = m.north / scale, Rank = m.Rank, First = m.chosen || m.goal, Lone = m.vague };
             }
             MapGather.Run(dots, n, Near); seen.Clear();
-            for (int i = 0; i < n; i++) { var m = marksOf[i]; if (dots[i].Into != i) { m.into = marksOf[dots[i].Into]; continue; } m.with = dots[i].With; if (On(m.x, m.y, m.vague ? 250f / scale : 20f)) seen.Add(m); }
+            for (int i = 0; i < n; i++) { var m = marksOf[i]; if (dots[i].Into != i) { m.into = marksOf[dots[i].Into]; continue; } m.with = dots[i].With; if (On(m.x, m.y, m.vague ? 250f / scale : 20f) && (m.chosen || !Covered(m))) seen.Add(m); }
             // Those that matter most, as many as there is a use for.
             seen.Sort(Before); if (seen.Count > MapZoom.Marks(zoom)) seen.RemoveRange(MapZoom.Marks(zoom), seen.Count - MapZoom.Marks(zoom));
 
-            room.Clear(width, height); room.Block(youX - 17, youY - 17, youX + 17, youY + 17);
+            room.Clear(width, height); for (int k = 0; k < keeps * 4; k += 4) room.Block(kept[k], kept[k + 1], kept[k + 2], kept[k + 3]);
+            room.Block(youX - 17, youY - 17, youX + 17, youY + 17);
             // The marks themselves first, with what is drawn beside them: a name may go anywhere but over one of them.
             foreach (var m in seen)
             {

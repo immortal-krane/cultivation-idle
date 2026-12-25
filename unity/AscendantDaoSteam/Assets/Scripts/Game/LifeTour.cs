@@ -4,6 +4,7 @@
 //
 // Six to ten minutes. savecheck-life.txt: PASS, FAIL, LOOK (a picture or a person has to judge) or TIME for each: heads turn for a drawn sword and
 // nobody flees from it, a cut sends those with a door of their own home at a run, keepers and guards stay, nobody jumps or
+// (at the end: the iron beaten at the forge, goods seen to and guards changing over, Crowd.Trades.cs; with -notrades the lines marked (trades) must FAIL)
 // vanishes in front of you, runs close by you or comes out while it lasts, they come out again after it, and a downpour sends people home at a run too.
 using System;
 using System.Collections;
@@ -98,6 +99,58 @@ namespace AscendantDao.Game
             if (tried == 0) said.Add("LOOK nobody walked past the mount, so that was not tried"); else Say(through == 0, "(new) " + tried + " walked past the waiting mount, " + through + " through it; the nearest passed " + least.ToString("0.0") + " m from its middle line");
         }
 
+        /// <summary>`round`: from which side, in degrees from the way they face.</summary>
+        IEnumerator To(int who, float off, float hour, float round = 35f)
+        {
+            k.clock.hour = hour; crowd.SettleAll(); var at = crowd.Where(who); var p = crowd.people[who]; k.rig.ReturnNear(at + Quaternion.Euler(0f, p.yaw + round, 0f) * Vector3.forward * off, p.yaw + round + 180f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => crowd.Shown(who) != null, 15f); yield return new WaitForSeconds(2f);
+        }
+
+        /// <summary>The iron, the goods and the guards (Crowd.Trades.cs).</summary>
+        IEnumerator Trades()
+        {
+            int smith = -1, keeper = -1, guard = -1; Sites.Site forge = null; if (Sites.Here != null) forge = Array.Find(Sites.Here.sites, s => s.look == "forging");
+            for (int i = 0; i < crowd.people.Length; i++)
+            {
+                var p = crowd.people[i]; if (guard < 0 && crowd.Mate(i) >= 0) guard = i; if (p.act != Crowd.Act.Keep) continue;
+                if (forge != null && crowd.looks[p.look].name == "discipleMale" && Flat(p.path[0], forge.at) < 14f && (smith < 0 || Flat(p.path[0], forge.at) < Flat(crowd.people[smith].path[0], forge.at))) smith = i; else if (keeper < 0 && p.with < 0) keeper = i;
+            }
+            if (smith < 0) said.Add("LOOK (trades) nobody at a forge in this land: run it with a save in the Foothills");
+            else
+            {
+                yield return To(smith, 4.5f, crowd.people[smith].from + 2f, 140f); /* from the open side: before them stands the furnace, and hides them */ int before = crowd.Blows; yield return new WaitForSeconds(20f); Say(crowd.Beats(smith) && crowd.Blows - before >= 6, "(trades) at the forge the iron is beaten: " + (crowd.Blows - before) + " blows in twenty seconds; " + crowd.Sought(smith));
+                float off, past; bool there = crowd.AtAnvil(smith, out off, out past); Say(there && Mathf.Abs(off - 0.76f) < 0.15f && past < 15f, "(trades) the smith stands at the anvil and faces it: " + off.ToString("0.00") + " m from it (0.76 is right), " + past.ToString("0") + " degrees past it");
+                for (int i = 0; i < 6; i++) { yield return Shot("forge-" + i); yield return new WaitForSeconds(0.37f); }
+            }
+            if (keeper < 0) said.Add("LOOK (trades) no keeper stands alone here");
+            else
+            {
+                Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); Crowd.wishTend = false;
+            }
+            if (guard < 0) Say(false, "(trades) two guards keep one gate somewhere in this land");
+            else
+            {
+                int o = crowd.Mate(guard); yield return To(guard, 7f, 12f); yield return Until(() => crowd.Shown(o) != null, 10f); bool was = crowd.Over(guard); Crowd.wishChange = true; yield return Until(() => crowd.Marches(guard), 3f); Crowd.wishChange = false; bool went = crowd.Marches(guard); int jumped = 0; float closest = 99f, end = Time.realtimeSinceStartup + 60f;
+                Vector3 a = Vector3.zero, b = a; bool first = true, shot = false;
+                while (Time.realtimeSinceStartup < end && (crowd.Marches(guard) || crowd.Marches(o)) && crowd.Shown(guard) != null && crowd.Shown(o) != null)
+                {
+                    var x = crowd.Shown(guard).position; var y = crowd.Shown(o).position; if (!first && Mathf.Max(Flat(x, a), Flat(y, b)) > 0.1f + 2f * Mathf.Min(Time.deltaTime, 0.1f)) jumped++; first = false; a = x; b = y; closest = Mathf.Min(closest, Flat(x, y)); if (!shot && closest < 1.6f) { shot = true; yield return Shot("guards-meet"); first = true; } yield return null;
+                }
+                if (!went) said.Add("LOOK (trades) the way between these two guards is not clear, or this is run with -notrades: they stay"); else Say(crowd.Over(guard) != was && !crowd.Marches(guard) && !crowd.Marches(o) && jumped == 0 && closest > 0.55f, "(trades) two guards changed over: " + jumped + " jumps, never nearer than " + closest.ToString("0.0") + " m"); yield return Shot("guards-after");
+            }
+        }
+
+        /// <summary>In every class at the sect the third one is still learning (Crowd.cs): out of step now, and with the others after enough hours.</summary>
+        IEnumerator Class()
+        {
+            if (!Array.Exists(crowd.people, q => q.act == Crowd.Act.Drill)) { said.Add("LOOK no class in this land: the one who learns was not looked for (run it with a save in the Foothills)"); yield break; }
+            int classes = 0, one = -1; for (int i = 0; i < crowd.people.Length; i++) if (Crowd.Learns(crowd.people[i], i)) { classes++; one = i; }
+            Func<float, int> slips = by => { int n = 0; for (int i = 0; i < 400; i++) if (!Crowd.Breath(i) && Crowd.Slip(i, by) > 0) n++; return n; }; int first = slips(0f), half = slips(0.5f), last = slips(1f);
+            Say(classes > 0 && first > 120 && half < first * 0.7f && half > 40 && last == 0 && Crowd.Behind(1f) == 0f, classes + " classes have one who learns: of 350 cuts " + first + " go wrong at first, " + half + " half way, " + last + " at the end");
+            int run = 0, longest = 0, fewest = 4; for (int i = 0; i < 4000; i++) { bool stands = Crowd.Breath(i) || Crowd.Slip(i, 0f) == 2; run = stands ? run + 1 : 0; longest = Mathf.Max(longest, run); int cuts = 0; for (int j = i; j < i + 4; j++) if (!Crowd.Breath(j) && Crowd.Slip(j, 0f) != 2) cuts++; fewest = Mathf.Min(fewest, cuts); }
+            Say(longest == 1 && fewest >= 3, "and never looks frozen: at most " + longest + " beat standing, at least " + fewest + " cuts in any four beats"); if (one < 0) yield break;
+            k.clock.hour = crowd.people[one].from + 0.5f; crowd.SettleAll(); k.rig.ReturnNear(crowd.Where(one) + Vector3.right * 6f, 270f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(6f); var body = crowd.Shown(one); Say(body != null, "and is there to be seen, " + (Crowd.Learned * 100f).ToString("0") + " in 100 learned"); for (int i = 0; i < 3; i++) { yield return Shot("class-" + i); yield return new WaitForSeconds(1.3f); } k.clock.hour = 10f;
+        }
+
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
@@ -162,6 +215,8 @@ namespace AscendantDao.Game
                 yield return Until(calm, 120f); if (!calm()) said.Add("FAIL somebody was still in a fright before the rain");
                 Watch(); sky.Hold("violent:rain"); yield return Until(() => ran.Count >= 2, 90f); yield return Shot("5-rain"); yield return new WaitForSeconds(20f); Told("the rain"); sky.Hold("clear");
             }
+            yield return Trades();
+            yield return Class();
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
         }
     }

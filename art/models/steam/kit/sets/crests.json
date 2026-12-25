@@ -1,0 +1,546 @@
+{
+ "atlas": "steamKit_crests.png",
+ "atlasSlots": 54,
+ "materialMakerOverrides": [],
+ "materials": {
+  "godStone": [
+   0,
+   0,
+   512
+  ],
+  "godDark": [
+   512,
+   0,
+   512
+  ],
+  "godPlate": [
+   1024,
+   0,
+   512
+  ],
+  "woodLeaf3f6f35": [
+   1536,
+   0,
+   512
+  ],
+  "woodBark6a5d48": [
+   0,
+   512,
+   512
+  ],
+  "crEarth5a5145": [
+   512,
+   512,
+   512
+  ],
+  "woodLeaf4f813a": [
+   1024,
+   512,
+   512
+  ],
+  "godGilt": [
+   1536,
+   512,
+   512
+  ],
+  "crag868b82": [
+   0,
+   1024,
+   512
+  ],
+  "frostIce": [
+   512,
+   1024,
+   512
+  ],
+  "crSnowe6ebee": [
+   1024,
+   1024,
+   512
+  ],
+  "crYard8b8066": [
+   1536,
+   1024,
+   512
+  ],
+  "woodBark8d7c5e": [
+   0,
+   1536,
+   256
+  ],
+  "woodLeaf659445": [
+   256,
+   1536,
+   256
+  ],
+  "crIceDeep7ea9c4": [
+   512,
+   1536,
+   256
+  ],
+  "crLog8a6a48": [
+   768,
+   1536,
+   256
+  ],
+  "crLoga07c54": [
+   1024,
+   1536,
+   256
+  ],
+  "crShutter8a6244": [
+   1280,
+   1536,
+   256
+  ],
+  "tileCap48525e": [
+   1536,
+   1536,
+   256
+  ],
+  "stone8f8a7c_0.95_0.42_0": [
+   1792,
+   1536,
+   128
+  ],
+  "stonea59f90_1.4_0.6_0": [
+   1920,
+   1536,
+   128
+  ],
+  "woodStingb48a42": [
+   1792,
+   1664,
+   128
+  ],
+  "tile48525e": [
+   1920,
+   1664,
+   128
+  ],
+  "timber4d3829Y": [
+   0,
+   1792,
+   128
+  ],
+  "timber6a4a36Z": [
+   128,
+   1792,
+   128
+  ],
+  "flate6dfcd": [
+   256,
+   1792,
+   128
+  ],
+  "roofUnder6f4827": [
+   384,
+   1792,
+   128
+  ],
+  "timber6a4a36Y": [
+   512,
+   1792,
+   128
+  ],
+  "timber4d3829Z": [
+   640,
+   1792,
+   128
+  ],
+  "timber7a5a3cX": [
+   768,
+   1792,
+   128
+  ],
+  "planked5b4433_0.3": [
+   896,
+   1792,
+   128
+  ],
+  "timber9c3027Z": [
+   1024,
+   1792,
+   128
+  ],
+  "timber4d3829X": [
+   1152,
+   1792,
+   128
+  ],
+  "timber7a5a3cY": [
+   1280,
+   1792,
+   128
+  ],
+  "godCrack": [
+   1408,
+   1792,
+   128
+  ],
+  "tilePan48525e": [
+   1536,
+   1792,
+   128
+  ],
+  "hoopIron": [
+   1664,
+   1792,
+   128
+  ],
+  "timber46352aZ": [
+   1792,
+   1792,
+   128
+  ],
+  "crMoss6f8a4e": [
+   1920,
+   1792,
+   128
+  ],
+  "timber7a5a3cZ": [
+   0,
+   1920,
+   128
+  ],
+  "timber46352aX": [
+   128,
+   1920,
+   128
+  ],
+  "roofFascia6f4827": [
+   256,
+   1920,
+   128
+  ],
+  "crPennon3f6486": [
+   384,
+   1920,
+   128
+  ],
+  "timber46352aY": [
+   512,
+   1920,
+   128
+  ],
+  "crPane3a3a35": [
+   640,
+   1920,
+   128
+  ],
+  "crHole2a2017": [
+   768,
+   1920,
+   128
+  ],
+  "timber6a4a36X": [
+   896,
+   1920,
+   128
+  ],
+  "crFelt7c4437": [
+   1024,
+   1920,
+   128
+  ],
+  "crWater2c3d42": [
+   1152,
+   1920,
+   128
+  ],
+  "crScore39444d": [
+   1280,
+   1920,
+   128
+  ],
+  "lanternPaperefe2c0": [
+   1408,
+   1920,
+   128
+  ],
+  "lanternCap6f4827": [
+   1536,
+   1920,
+   128
+  ],
+  "crCordb39a6c": [
+   1664,
+   1920,
+   128
+  ],
+  "crRimedbe7ee": [
+   1792,
+   1920,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "frostDressA",
+   "kit": "land",
+   "w": 10.6,
+   "d": 9.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2743,
+    "LOD1": 588,
+    "LOD2": 141
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.73
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 120,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 274292
+  },
+  {
+   "name": "frostDressB",
+   "kit": "land",
+   "w": 12.2,
+   "d": 9.4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2856,
+    "LOD1": 572,
+    "LOD2": 147
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.93
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 44,
+    "mm_darkTimber_6a4a36": 44
+   },
+   "bytes": 285092
+  },
+  {
+   "name": "frostDressD",
+   "kit": "land",
+   "w": 8.6,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2224,
+    "LOD1": 466,
+    "LOD2": 96
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.52
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 96,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 221632
+  },
+  {
+   "name": "frostDressLong",
+   "kit": "land",
+   "w": 14.0,
+   "d": 10.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3418,
+    "LOD1": 784,
+    "LOD2": 159
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.31
+   },
+   "materials": {
+    "mm_darkTimber_46352a": 120,
+    "mm_darkTimber_6a4a36": 59
+   },
+   "bytes": 344516
+  },
+  {
+   "name": "iceDenFront",
+   "kit": "land",
+   "w": 22.6,
+   "d": 18.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2505,
+    "LOD1": 1667,
+    "LOD2": 889
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.5
+   },
+   "materials": {},
+   "bytes": 394968
+  },
+  {
+   "name": "hollowTreeCrown",
+   "kit": "land",
+   "w": 46.4,
+   "d": 47.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5300,
+    "LOD1": 2036,
+    "LOD2": 1755
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 43
+   },
+   "materials": {},
+   "bytes": 643216
+  },
+  {
+   "name": "godKnee",
+   "kit": "land",
+   "w": 82.0,
+   "d": 36.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5156,
+    "LOD1": 2252,
+    "LOD2": 674
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 52
+   },
+   "materials": {},
+   "bytes": 594688
+  },
+  {
+   "name": "seaFort",
+   "kit": "land",
+   "w": 26.6,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8380,
+    "LOD1": 5622,
+    "LOD2": 1876
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11
+   },
+   "materials": {
+    "glow_efe2c0": 80,
+    "mm_darkTimber": 280,
+    "mm_darkTimber_4d3829": 563,
+    "mm_darkTimber_7a5a3c": 542,
+    "mm_plaster": 6,
+    "mm_redLacquer": 40,
+    "mm_roofTiles": 1283,
+    "mm_stoneFoundation_8f8a7c": 302,
+    "mm_stoneFoundation_a59f90": 156
+   },
+   "bytes": 1123172
+  }
+ ],
+ "mmMaterials": [
+  "glow_efe2c0",
+  "mm_darkTimber",
+  "mm_darkTimber_46352a",
+  "mm_darkTimber_4d3829",
+  "mm_darkTimber_6a4a36",
+  "mm_darkTimber_7a5a3c",
+  "mm_plaster",
+  "mm_redLacquer",
+  "mm_roofTiles",
+  "mm_stoneFoundation_8f8a7c",
+  "mm_stoneFoundation_a59f90"
+ ],
+ "seconds": {
+  "build": 2.2,
+  "atlasBake": 4.1,
+  "export": 1.0
+ },
+ "sheet": "steamKit_crests",
+ "size": 2048
+}

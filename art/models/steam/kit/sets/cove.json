@@ -1,0 +1,325 @@
+{
+ "atlas": "steamKit_cove.png",
+ "atlasSlots": 45,
+ "materialMakerOverrides": [],
+ "materials": {
+  "isleLime2": [
+   0,
+   0,
+   512
+  ],
+  "isleLime0": [
+   512,
+   0,
+   512
+  ],
+  "isleLime1": [
+   1024,
+   0,
+   512
+  ],
+  "isleLeaf0": [
+   1536,
+   0,
+   512
+  ],
+  "coSand6f7a66": [
+   0,
+   512,
+   512
+  ],
+  "isleLeaf1": [
+   512,
+   512,
+   512
+  ],
+  "planked8a7458_0.3": [
+   1024,
+   512,
+   512
+  ],
+  "planked7c6a55_0.34": [
+   1536,
+   512,
+   512
+  ],
+  "planked75604b_0.3": [
+   0,
+   1024,
+   512
+  ],
+  "planked857055_0.3": [
+   512,
+   1024,
+   512
+  ],
+  "planked5f4d40_0.3": [
+   1024,
+   1024,
+   512
+  ],
+  "coSail8d8470": [
+   1536,
+   1024,
+   512
+  ],
+  "logged5f4d40_0.24": [
+   0,
+   1536,
+   512
+  ],
+  "coPatha39c86": [
+   512,
+   1536,
+   256
+  ],
+  "coStep96907c": [
+   768,
+   1536,
+   256
+  ],
+  "timber46352aX": [
+   1024,
+   1536,
+   256
+  ],
+  "isleReed": [
+   1280,
+   1536,
+   256
+  ],
+  "coRopea8905f": [
+   1536,
+   1536,
+   256
+  ],
+  "timber574737Z": [
+   1792,
+   1536,
+   128
+  ],
+  "isleLeaf2": [
+   1920,
+   1536,
+   128
+  ],
+  "timber8d7350Y": [
+   1792,
+   1664,
+   128
+  ],
+  "planked6d5846_0.3": [
+   1920,
+   1664,
+   128
+  ],
+  "planked7d6850_0.3": [
+   512,
+   1792,
+   128
+  ],
+  "logged6d5846_0.24": [
+   640,
+   1792,
+   128
+  ],
+  "timber8d7350Z": [
+   768,
+   1792,
+   128
+  ],
+  "planked5b4433_0.25": [
+   896,
+   1792,
+   128
+  ],
+  "timber8d7350X": [
+   1024,
+   1792,
+   128
+  ],
+  "coFlag201d1f": [
+   1152,
+   1792,
+   128
+  ],
+  "coVine3d5a34": [
+   1280,
+   1792,
+   128
+  ],
+  "timber46352aZ": [
+   1408,
+   1792,
+   128
+  ],
+  "coVine4c6e3c": [
+   1536,
+   1792,
+   128
+  ],
+  "coVine5b7f42": [
+   1664,
+   1792,
+   128
+  ],
+  "timber574737X": [
+   1792,
+   1792,
+   128
+  ],
+  "coAwning7c3f36": [
+   1920,
+   1792,
+   128
+  ],
+  "lanternPapere8c98a": [
+   512,
+   1920,
+   128
+  ],
+  "hoopIron": [
+   640,
+   1920,
+   128
+  ],
+  "planked5f7f86_0.2": [
+   768,
+   1920,
+   128
+  ],
+  "lanternPaperb8402e": [
+   896,
+   1920,
+   128
+  ],
+  "lanternPaperefe2c0": [
+   1024,
+   1920,
+   128
+  ],
+  "coCloth8c3b32": [
+   1152,
+   1920,
+   128
+  ],
+  "coCloth5f7f86": [
+   1280,
+   1920,
+   128
+  ],
+  "coClothd9d0b8": [
+   1408,
+   1920,
+   128
+  ],
+  "lanternCap6f4827": [
+   1536,
+   1920,
+   128
+  ],
+  "timber46352aY": [
+   1664,
+   1920,
+   128
+  ],
+  "coBrassb08a3c": [
+   1792,
+   1920,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "pirateRock",
+   "kit": "land",
+   "w": 72.0,
+   "d": 68.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 12811,
+    "LOD1": 7649,
+    "LOD2": 2024
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 31
+   },
+   "materials": {},
+   "bytes": 1656492
+  },
+  {
+   "name": "pirateVillage",
+   "kit": "land",
+   "w": 36.0,
+   "d": 54.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 14978,
+    "LOD1": 4814,
+    "LOD2": 872
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15
+   },
+   "materials": {
+    "glow_b8402e": 240,
+    "glow_e8c98a": 36,
+    "glow_efe2c0": 240,
+    "mm_darkTimber_46352a": 482,
+    "mm_darkTimber_574737": 1041,
+    "mm_darkTimber_8d7350": 1179
+   },
+   "bytes": 1557520
+  }
+ ],
+ "mmMaterials": [
+  "glow_b8402e",
+  "glow_e8c98a",
+  "glow_efe2c0",
+  "mm_darkTimber_46352a",
+  "mm_darkTimber_574737",
+  "mm_darkTimber_8d7350"
+ ],
+ "seconds": {
+  "build": 2.5,
+  "atlasBake": 4.0,
+  "export": 1.0
+ },
+ "sheet": "steamKit_cove",
+ "size": 2048
+}

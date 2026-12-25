@@ -43,6 +43,11 @@ namespace AscendantDao.Game
                 bool met = Physics.Raycast(eye, aim - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
                 at = met ? hit.point : aim; if (met) off = hit.normal;
             }
+            else if (Underground.Now != null) // the seam in a mine's wall (Acts.Seam)
+            {
+                RaycastHit hit; bool met = Physics.Raycast(eye, site.at - eye, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController) && hit.point.y > low + 0.1f;
+                at = met ? hit.point : site.at; if (met) off = hit.normal;
+            }
             var lit = ore; lit.a = shines ? 0.5f : 0f;
             lump = HandMesh.Get("lump " + act, h => h.Lump(Vector3.zero, sharp ? new Vector3(0.1f, 0.2f, 0.1f) : new Vector3(0.16f, 0.12f, 0.14f), lit, 5, sharp));
             seam = w.Put("Seam", HandMesh.Get("seam " + act, h =>

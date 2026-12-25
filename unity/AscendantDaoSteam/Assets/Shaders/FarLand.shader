@@ -86,7 +86,8 @@ Shader "AscendantDao/FarLand"
                 float rock = smoothstep(0.6, 0.92, slope + (mid - 0.5) * 0.45 + (fine - 0.5) * 0.3);
                 float3 bumped = n; float crack = 0.5; float3 stone = 0;
                 if (rock > 0.01) { stone = LandStone(RockLook(p, n, away, i.land.y, bumped, crack), p) * (0.9 + 0.2 * fine); n = normalize(lerp(n, bumped, rock)); }
-                float3 c = i.c.rgb * (0.9 + 0.2 * mid) * (0.95 + 0.1 * fine);
+                float4 grass = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p);
+                float3 c = i.c.rgb * lerp(1, LandPatch(grass.rgb, p), grass.a) * (0.9 + 0.2 * mid) * (0.95 + 0.1 * fine);
                 // Woods: dark between the crowns, thinning with the slope and toward the snow.
                 float snowAt = i.land.x + (broad - 0.5) * 110 + (mid - 0.5) * 70;
                 float wood = smoothstep(0.35, 0.65, i.c.a + (mid - 0.5) * 0.5 + (fine - 0.5) * 0.35) * smoothstep(1.25, 0.8, slope) * smoothstep(20, -70, p.y - snowAt);

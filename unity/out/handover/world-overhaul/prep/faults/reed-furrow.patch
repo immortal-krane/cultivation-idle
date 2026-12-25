@@ -1,0 +1,19 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 5ba1c8a..54981a1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -687,11 +687,12 @@ namespace AscendantDao.Game
+             /// <summary>Just up from the water's edge, on the way from where one stands towards the shrine.</summary>
+             bool Bank(Vector3 fore, out Vector3 bank)
+             {
+-                bank = stand; bool hot; RaycastHit hit; float far = Flat(stand, at);
++                bank = stand; bool hot, dry = false; RaycastHit hit; float far = Flat(stand, at);
+                 for (float d = -2f; d < far - 3f; d += 0.25f)
+                 {
+                     var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+-                    if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) return d > -2f; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
++                    if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) { if (dry) return true; continue; } // one stands on a strip of mud three steps wide, with water behind it too
++                    dry = true; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
+                 }
+                 return false;
+             }

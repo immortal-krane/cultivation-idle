@@ -1,0 +1,131 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+index bd7c6514..ec866ee7 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -1,5 +1,81 @@
+ {
+   "land": "venomJungle",
++  "spots": ["all"],
++  "stands": [
++    { "set": "fallen trunks by the jungle roads", "why": "L1359: across the grass beside the way, never on it", "things": [
++      {"what":"trunkLong","at":[4646.6,-5780.9],"face":275},
++      {"what":"treeBlownDown","at":[4679.3,-5942.5],"face":240},
++      {"what":"trunkShort","at":[4671.8,-6090.7],"face":337},
++      {"what":"treeSnapped","at":[6649.1,-5672],"face":249},
++      {"what":"trunkLong","at":[6667.4,-5876.9],"face":279},
++      {"what":"trunkShort","at":[6610.1,-6075.3],"face":221},
++      {"what":"trunkLong","at":[6347.8,-5324.2],"face":259},
++      {"what":"trunkShort","at":[6559,-5494.4],"face":274},
++      {"what":"treeSnapped","at":[6589.3,-5177.6],"face":119},
++      {"what":"trunkLong","at":[6741.6,-5141.6],"face":208},
++      {"what":"trunkShort","at":[6881.3,-5103.1],"face":155},
++      {"what":"trunkLong","at":[5599.7,-4888.2],"face":237},
++      {"what":"treeBlownDown","at":[5752.9,-4993],"face":190},
++      {"what":"trunkShort","at":[5937.2,-5092.5],"face":247},
++      {"what":"treeSnapped","at":[3335.8,-4857],"face":180},
++      {"what":"trunkLong","at":[3658.7,-4916.7],"face":179},
++      {"what":"trunkShort","at":[3875.8,-4923.1],"face":186},
++      {"what":"trunkShort","at":[3616.2,-6580.6],"face":359},
++      {"what":"treeSnapped","at":[5003.6,-4918.4],"face":77},
++      {"what":"trunkLong","at":[5057.5,-4741],"face":122},
++      {"what":"trunkShort","at":[4289.4,-5503.9],"face":318},
++      {"what":"trunkLong","at":[4090.7,-5523.2],"face":331}
++    ] },
++    { "set": "fires and lamps in the tamers' camp", "why": "L1418, L2392: Nineleaf is dark at night; smoke keeps the biters off", "things": [
++      {"what":"postLanternCream","at":[4814.6,-5387.3],"face":191},
++      {"what":"beastFireBasket","at":[4837.5,-5404.7],"face":14},
++      {"what":"postLanternCream","at":[4804.8,-5379.8],"face":108},
++      {"what":"beastFireBasket","at":[4810.7,-5353.5],"face":275},
++      {"what":"postLanternCream","at":[4784.1,-5399.3],"face":5},
++      {"what":"beastFireBasket","at":[4765.5,-5383.2],"face":200},
++      {"what":"postLanternCream","at":[4804.7,-5408.1],"face":272},
++      {"what":"beastFireBasket","at":[4788.7,-5426.2],"face":103},
++      {"what":"campFire","at":[4777,-5410],"face":0},
++      {"what":"campFire","at":[4824,-5376.8],"face":0}
++    ] },
++    { "set": "lamps in the smaller villages", "why": "L1418", "things": [
++      {"what":"beastFireBasket","at":[6164.4,-5204],"face":0},
++      {"what":"beastFireBasket","at":[6200,-5196],"face":0},
++      {"what":"beastFireBasket","at":[4984,-5004],"face":0},
++      {"what":"beastFireBasket","at":[4960,-5018],"face":0},
++      {"what":"beastFireBasket","at":[4590,-6611.2],"face":0},
++      {"what":"beastFireBasket","at":[4534.6,-6604.8],"face":0}
++    ] },
++    { "set": "what is left on the way to the hollow tree", "why": "L2419: along the last hundred steps; shed shells and stingers wait for the kit", "things": [
++      {"what":"clothTornRed","at":[6996,-5075],"face":40},
++      {"what":"secretBones","at":[7024,-5067],"face":10},
++      {"what":"lanternFallen","at":[7046,-5074.8],"face":80},
++      {"what":"trapBroken","at":[7070,-5065.2],"face":30},
++      {"what":"secretBones","at":[7112,-5067],"face":200},
++      {"what":"driftwoodB","at":[7122,-5060],"face":20}
++    ] },
++    { "set": "orchids that look like something else", "why": "L2384: one here and one there beside the trails, never in rows", "things": [
++      {"what":"orchidSpider","at":[4653.6,-5840],"face":69},
++      {"what":"orchidMask","at":[4696.2,-6069],"face":284},
++      {"what":"orchidMask","at":[6468,-5393],"face":36},
++      {"what":"orchidSpider","at":[6573.3,-5453.7],"face":253},
++      {"what":"orchidMask","at":[6671.4,-5146.1],"face":25},
++      {"what":"orchidMask","at":[6828.2,-5114.3],"face":208},
++      {"what":"orchidSpider","at":[5805.5,-5038.9],"face":37},
++      {"what":"orchidMask","at":[3961.7,-6558.8],"face":348},
++      {"what":"orchidMask","at":[4167.2,-5507.8],"face":183}
++    ] },
++    { "set": "the hollow tree's crown", "why": "L2368: on the tree's own spot, 42 m high", "things": [
++      {"what":"hollowTreeCrown","at":[7154,-5058],"on":"hollowTree"}
++    ] }
++  ],
++  "views": [
++    {"from": [6752, -5586], "to": [6792, -5652], "half": 24},
++    {"from": [4664, -6212], "to": [4760, -6232], "half": 20},
++    {"from": [3810, -5610], "to": [3718, -5640], "half": 34},
++    {"from": [7070, -5072], "to": [7154, -5058], "half": 26}
++  ],
++  "floor": 0.8,
+   "town": {"name": "Nineleaf Camp", "at": [4800, -5392], "reach": 105, "arrive": [4788.4, -5395], "facing": 98},
+   "about": "Myriad Venom Jungle (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a high green table cut by two gorges and ending over the sea. Halls with green roofs stand in the great trees, joined by rope bridges; wisteria hangs off everything; beasts are kept in round pens; and in the west the ground has pools in it that nobody drinks from.",
+   "edgeKeep": 96,
+@@ -119,7 +195,8 @@
+       {"id": "seaTrail", "name": "the trail down to the sea", "kind": "mountain", "points": [[6680, -5530], [6640, -5660], [6660, -5820], [6620, -5980], [6640, -6140], [6600, -6300], [6560, -6440], [6540, -6560]]},
+       {"id": "pens", "name": "the pen road", "kind": "mountain", "points": [[5210, -4340], [5300, -4420], [5370, -4520], [5440, -4640], [5510, -4770], [5600, -4880], [5720, -4970], [5860, -5040], [6000, -5110], [6130, -5180]]},
+       {"id": "garden", "name": "the garden trail", "kind": "mountain", "points": [[6230, -5220], [6330, -5300], [6450, -5370], [6570, -5450], [6680, -5530], [6770, -5600]]},
+-      {"id": "grandmother", "name": "the trail nobody keeps up", "kind": "lane", "points": [[6330, -5300], [6460, -5240], [6600, -5180], [6760, -5130], [6920, -5090], [7090, -5070]]}
++      {"id": "grandmother", "name": "the trail nobody keeps up", "kind": "lane", "points": [[6330, -5300], [6460, -5240], [6600, -5180], [6760, -5130], [6920, -5090], [7090, -5070]]},
++      {"id": "gateToTomb", "name": "the way the gate's marks point", "kind": "lane", "points": [[3563, -4927], [3563, -4912], [3552, -4896], [3544, -4880], [3528, -4860], [3508, -4840], [3488, -4820], [3480, -4800], [3480, -4780], [3478, -4760], [3464, -4740], [3470, -4720], [3460, -4700], [3454, -4680], [3460, -4660], [3468, -4642], [3488, -4628], [3508, -4617], [3528, -4610], [3548, -4611], [3562, -4609]], "why": "from the Vine-Eaten Gate north to the Tomb with Its Door Outside"}
+     ]
+   },
+   "layout": {
+@@ -176,7 +253,7 @@
+     {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}]},
+     {"id": "mothersNest", "name": "the Mother's Nest", "model": "mothersNest", "size": [22, 20, 14], "near": [4760, -6232], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 300, "clear": 4, "path": 200, "about": [{"what": "secretBones", "at": [-7, 12]}, {"what": "nature/mossyBoulder", "at": [9, 12.4], "size": 1.2}, {"what": "nature/fern", "at": [-10.4, 12], "size": 0.9}]},
+     {"id": "hangingGarden", "name": "the Hanging Garden", "model": "hangingGarden", "size": [32, 24, 14], "near": [6792, -5652], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 330, "keeps": "hpHangedGarden", "clear": 4, "path": 160, "about": [{"what": "stoneBench", "at": [-7, 14.4], "turn": 180}, {"what": "stoneLantern", "at": [7, 14]}]},
+-    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 5, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},
++    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 8, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},
+     {"id": "coiledIdol", "name": "the Coiled Idol", "model": "coiledIdol", "size": [13, 13, 14], "near": [3900, -5330], "to": 170, "rise": 4, "on": "level", "facing": 40, "keeps": "coiledIdol", "clear": 8, "grade": 0.24, "path": 600, "about": [{"what": "potClay", "at": [-4, 8.4]}, {"what": "potBlue", "at": [4, 8.4]}, {"what": "stoneLantern", "at": [-7.6, 7.6]}, {"what": "stoneLantern", "at": [7.6, 7.6]}, {"what": "nature/fern", "at": [-8.6, -4], "size": 0.9}]},
+     {"id": "vineGate", "name": "the Vine-Eaten Gate", "model": "vineGate", "size": [16, 6, 16], "near": [3620, -4990], "to": 150, "rise": 4, "on": "level", "facing": 0, "keeps": "vineEatenGate", "clear": 5, "path": 400, "about": [{"what": "nature/mossyBoulder", "at": [-10, 2.4], "size": 1.2}, {"what": "nature/mossyBoulder", "at": [10.4, -2], "size": 1.4}, {"what": "nature/fern", "at": [-9.6, 5], "size": 0.9}, {"what": "nature/fern", "at": [6.6, 5.4], "size": 0.9}]},
+     {"id": "penA", "name": "the beast pens above the camp", "model": "beastPen", "size": [34, 26, 4], "near": [4600, -5190], "to": 170, "rise": 4, "on": "level", "facing": 200, "clear": 3, "path": 300, "about": [{"what": "waterVat", "at": [-12, 14.8]}, {"what": "hayStack", "at": [13, 16]}, {"what": "handCart", "at": [8, 15.4], "turn": 20}]},
+@@ -192,18 +269,18 @@
+     {"id": "endPavilion", "name": "the pavilion where the trail ends", "model": "sectPavilion", "size": [6, 6, 5], "near": [6560, -6520], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 4.4]}, {"what": "trees/seaPalm", "at": [-7, -4], "height": 9}]},
+     {"id": "idleGate", "name": "an arch the wood has not closed yet", "model": "paleArch", "size": [11, 5, 10], "near": [6620, -6060], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "about": [{"what": "nature/mossyBoulder", "at": [-7.4, 2], "size": 1.2}, {"what": "nature/fern", "at": [7, 2.6], "size": 0.9}, {"what": "waystone", "at": [7.6, -1.6]}]},
+     {"id": "seaPavilion", "name": "the pavilion over the shore", "model": "sectPavilion", "size": [6, 6, 5], "near": [4760, -6420], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 400, "about": [{"what": "stoneLantern", "at": [4.4, 4.4]}, {"what": "trees/fanPalm", "at": [-6.4, -4], "height": 3.5}]},
+-    {"id": "perch1", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4690, -5300], "to": 46, "rise": 4, "on": "level", "facing": 150, "clear": 2},
+-    {"id": "perch2", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4800, -5270], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
+-    {"id": "perch3", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4910, -5290], "to": 46, "rise": 4, "on": "level", "facing": 210, "clear": 2},
++    {"id": "perch1", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4690, -5300], "to": 46, "rise": 4, "on": "level", "facing": 150, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, 0], "turn": -90, "up": 4.5}, {"what": "vineHangB", "at": [5.75, 0], "turn": 90, "up": 4.5}]},
++    {"id": "perch2", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4800, -5270], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, 1], "turn": -90, "up": 3.7}, {"what": "vineHangA", "at": [5.75, -1], "turn": 90, "up": 3.7}]},
++    {"id": "perch3", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4910, -5290], "to": 46, "rise": 4, "on": "level", "facing": 210, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, -1], "turn": -90, "up": 4.5}, {"what": "vineHangB", "at": [5.75, 1], "turn": 90, "up": 4.5}]},
+     {"id": "perch4", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4930, -5470], "to": 46, "rise": 4, "on": "level", "facing": 300, "clear": 2},
+-    {"id": "perch5", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4810, -5520], "to": 46, "rise": 4, "on": "level", "facing": 0, "clear": 2},
++    {"id": "perch5", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4810, -5520], "to": 46, "rise": 4, "on": "level", "facing": 0, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, 1], "turn": -90, "up": 4.5}, {"what": "vineHangB", "at": [5.75, -1], "turn": 90, "up": 4.5}]},
+     {"id": "perch6", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4650, -5420], "to": 46, "rise": 4, "on": "level", "facing": 90, "clear": 2},
+     {"id": "perch7", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4620, -5490], "to": 46, "rise": 4, "on": "level", "facing": 60, "clear": 2},
+-    {"id": "perch8", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6110, -5110], "to": 46, "rise": 4, "on": "level", "facing": 140, "clear": 2},
+-    {"id": "perch9", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [6250, -5160], "to": 46, "rise": 4, "on": "level", "facing": 240, "clear": 2},
++    {"id": "perch8", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6110, -5110], "to": 46, "rise": 4, "on": "level", "facing": 140, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, 1], "turn": -90, "up": 3.7}, {"what": "vineHangA", "at": [5.75, -1], "turn": 90, "up": 3.7}]},
++    {"id": "perch9", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [6250, -5160], "to": 46, "rise": 4, "on": "level", "facing": 240, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, -1], "turn": -90, "up": 4.5}, {"what": "vineHangB", "at": [5.75, 1], "turn": 90, "up": 4.5}]},
+     {"id": "perch10", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [3720, -6500], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
+     {"id": "perch11", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [3250, -6470], "to": 46, "rise": 4, "on": "level", "facing": 170, "clear": 2},
+-    {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2},
++    {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2, "about": [{"what": "vineHangA", "at": [-5.75, -1], "turn": -90, "up": 3.7}, {"what": "vineHangA", "at": [5.75, 1], "turn": 90, "up": 3.7}]},
+     {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "use": "beastHall", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260, "about": [{"what": "bannerGreen", "at": [-9, 11.4]}, {"what": "bannerGreen", "at": [9, 11.4]}, {"what": "stoneLantern", "at": [-5, 11.8]}, {"what": "stoneLantern", "at": [5, 11.8]}]},
+     {"id": "mbYard", "name": "the Myriad Beast kennels", "model": "beastYard", "size": [18, 13, 4.3], "near": [4582, -5180], "to": 14, "rise": 3, "on": "level", "facing": 90, "clear": 3},
+     {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "use": "dorm", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3},

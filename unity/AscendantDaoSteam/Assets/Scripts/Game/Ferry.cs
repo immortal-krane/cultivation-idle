@@ -86,7 +86,7 @@ namespace AscendantDao.Game
             return !Physics.Raycast(new Vector3(p.x, level + 7f, p.z), Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
         }
 
-        static Transform Build()
+        internal static Transform Build()
         {
             var mesh = HandMesh.Get("ferry-skiff", h =>
             {

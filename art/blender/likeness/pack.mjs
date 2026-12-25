@@ -1,0 +1,17 @@
+// node pack.mjs <raw.glb> <out.glb>: pictures to WebP, geometry packed as the game's own models are, then read back and listed
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dedup, prune, textureCompress, meshopt } from '@gltf-transform/functions'
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import sharp from 'sharp'; import { statSync } from 'node:fs'
+const [,, src, out] = process.argv; await MeshoptEncoder.ready; await MeshoptDecoder.ready
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), doc = await io.read(src)
+// Blender's export thins the clips, so they are thrown away and the game's own are copied in key for key; only where a joint sits differs, by the same step as in the new body
+const sex = /female/.test(src) ? 'female' : 'male', game = (await io.read(new URL(`../../models/player-${sex}.glb`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1'))).getRoot(), buf = doc.getRoot().listBuffers()[0], node = new Map(doc.getRoot().listNodes().map(n => [n.getName(), n])), old = doc.getRoot().listAnimations().length
+for (const a of doc.getRoot().listAnimations()) { for (const c of a.listChannels()) c.dispose(); for (const x of a.listSamplers()) x.dispose(); a.dispose() }
+const same = new Map(), copy = x => { if (!same.has(x)) same.set(x, doc.createAccessor(x.getName(), buf).setType(x.getType()).setArray(x.getArray().slice()).setNormalized(x.getNormalized())); return same.get(x) }
+for (const a of game.listAnimations()) { const b = doc.createAnimation(a.getName()); for (const c of a.listChannels()) { const q = c.getSampler(), g = c.getTargetNode(), n = node.get(g.getName()), way = c.getTargetPath(); if (!n) throw Error('no joint ' + g.getName())
+  let o = q.getOutput(); if (way === 'translation') { const f = n.getTranslation().map((v, k) => v - g.getTranslation()[k]), e = [], A = new Float32Array(o.getCount() * 3); for (let i = 0; i < o.getCount(); i++) { o.getElement(i, e); A.set(e.map((v, k) => v + f[k]), i * 3) } o = doc.createAccessor('', buf).setType('VEC3').setArray(A) } else o = copy(o)
+  const m = doc.createAnimationSampler().setInput(copy(q.getInput())).setOutput(o).setInterpolation(q.getInterpolation()); b.addSampler(m).addChannel(doc.createAnimationChannel().setSampler(m).setTargetNode(n).setTargetPath(way)) } }
+if (doc.getRoot().listAnimations().length !== old) throw Error('clips ' + old)
+await doc.transform(dedup(), prune({ keepLeaves: true }), textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /baseColor/, quality: 82 }), textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /normal/, quality: 74, resize: [1024, 1024] }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 10 }))
+await io.write(out, doc); const back = await io.read(out), r = back.getRoot(); let tri = 0
+for (const m of r.listMeshes()) for (const p of m.listPrimitives()) { const n = p.getIndices() ? p.getIndices().getCount() / 3 : p.getAttribute('POSITION').getCount() / 3; tri += n; console.log('MESH', m.getName(), p.getMaterial()?.getName(), n, 'tris', 'targets', p.listTargets().length) }
+console.log('READBACK', out.split(/[\\/]/).pop(), (statSync(out).size / 1e6).toFixed(2), 'MB', tri, 'tris', 'joints', r.listSkins().map(s => s.listJoints().length), 'clips', r.listAnimations().length, 'pictures', r.listTextures().map(t => `${t.getName()} ${t.getMimeType()} ${t.getSize()}`))

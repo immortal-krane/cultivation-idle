@@ -1,6 +1,6 @@
 // What cultivation looks like from outside (Shaders/Qi.shader): when the engine says qi is being gathered and they stand
 // still, a few motes come in to them; when a breakthrough is tried the air rushes in, and if it held, a ring runs out over
-// the ground. Signs only: the engine decides everything, and nothing here changes what is earned.
+// the ground. How the motes come is the ground's: up out of hot rock, down with the snow, low over the dead lands' earth. Signs only: the engine decides everything, and nothing here changes what is earned.
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -18,17 +18,54 @@ namespace AscendantDao.Game
         /// <summary>How still they have been, and how many motes there are now (for the checks).</summary>
         public float Showing { get { return many; } }
 
+        /// <summary>One way of coming: its colour, how fast; how high over the body's middle (0.9 m up) they set out, over how much height, how far out, how much they turn.</summary>
+        struct Way { public string ground; public Vector4 tint, from; public float pace; public Way(string ground, float r, float g, float b, float pace, float low, float tall, float wide, float spin) { this.ground = ground; this.pace = pace; tint = new Vector4(r, g, b, 1f); from = new Vector4(low, tall, wide, spin); } }
+        static readonly Way[] Ways =
+        {
+            new Way("", 0f, 0f, 0f, 1f, 0f, 0f, 1f, 1f) { tint = Vector4.zero },
+            new Way("fire", 1.9f, 0.8f, 0.3f, 1.15f, -0.85f, 0.15f, 0.8f, 0.45f),    // sparks, straight up out of the ground
+            new Way("snow", 1.2f, 1.45f, 1.75f, 0.8f, 1.2f, 1.4f, 1.1f, 0.7f),       // down, as flakes come
+            new Way("spirits", 0.85f, 0.95f, 1.3f, 0.6f, -0.8f, 0.25f, 1.9f, 0.25f), // slowly, from far, along the ground
+            new Way("water", 0.55f, 1.3f, 1.7f, 0.9f, -0.85f, 0.5f, 1.2f, 1.6f),     // low, in rings
+            new Way("height", 1.15f, 1.5f, 1.4f, 1.35f, -0.2f, 1.2f, 2.2f, 2f),      // blown round them in wide turns
+            new Way("stone", 1.3f, 1.2f, 0.85f, 0.65f, 1.4f, 0.8f, 0.6f, 0.3f),      // sinking out of the dark overhead
+        };
+        static readonly int Tint = Shader.PropertyToID("_QiTint"), From = Shader.PropertyToID("_QiFrom");
+        static readonly bool Plain = Route.Flag("-plainqi"); // as it was before, to compare
+        int way;
+        /// <summary>For the pictures: as if qi were gathered wherever they stand still.</summary>
+        [System.NonSerialized] public bool Always;
+
+        /// <summary>What ground a place is, by what is there: "fire", "snow", "spirits", "water", "height", "stone", or "" for any other.</summary>
+        public static string Ground(Vector3 p) { return Ways[WayAt(p)].ground; }
+
+        static int WayAt(Vector3 p)
+        {
+            string land = TileStreamer.HereId; bool below = Underground.Now != null, wet = false; if (below) return land == "emberWastes" ? 1 : 6;
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 4f, r = i < 8 ? 7f : 18f; bool hot; var q = new Vector3(p.x + Mathf.Sin(a) * r, p.y, p.z + Mathf.Cos(a) * r); float at = Waters.Over(q, out hot); if (Mathf.Abs(at - p.y) > (hot ? 12f : 4f)) continue;
+                if (hot) return 1; if (i < 8) wet = true;
+            }
+            if (LandColours.Snowy(p)) return 2; if (land == "fallenBattlefield" || land == "soulValley" || land == "ghostlightFens") return 3; if (wet) return 4;
+            var world = TileStreamer.World; if (world == null) return 0; float round = 0f; for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; round += world.CoarseHeight(p.x + Mathf.Sin(a) * 90f, p.z + Mathf.Cos(a) * 90f) / 8f; }
+            return p.y - round > 15f ? 5 : 0; // over the ground 90 m round it: a knoll of the Foothills has 16 to 19
+        }
+
         void Start() { walker = GetComponent<Walker>(); keeper = FindAnyObjectByType<SaveKeeper>(); block = new MaterialPropertyBlock(); }
 
         /// <summary>A breakthrough was just tried.</summary>
-        public void Tried(bool success) { SoundBook.Play("act.breakthrough"); tried = 0f; held = success; rang = false; Marks.Fade(circle, 0.5f); circle = Marks.Circle(transform.position, 5.2f); }
+        public void Tried(bool success) { SoundBook.Play("act.breakthrough"); if (many < 0.01f) Look(); tried = 0f; held = success; rang = false; Marks.Fade(circle, 0.5f); circle = Marks.Circle(transform.position, 5.2f); }
+
+        /// <summary>Only while there is nothing to see: a mote does not change its way in the air.</summary>
+        void Look() { way = Plain ? 0 : WayAt(transform.position); }
 
         void LateUpdate()
         {
             if (qi == null || walker == null) return; float dt = Time.deltaTime;
             still = walker.Speed > 0.3f || walker.Flying || walker.riding != null || walker.Drawn ? 0f : still + dt;
             var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
-            float want = still > 2.5f && g != null && g.Bool ? 0.3f : 0f, ring = -1f, bright = 1f;
+            float want = still > 2.5f && (Always || g != null && g.Bool) ? 0.3f : 0f, ring = -1f, bright = 1f;
             if (tried >= 0f)
             {
                 tried += dt; float t = tried / Rush;
@@ -37,10 +74,11 @@ namespace AscendantDao.Game
                         if (!SoundBook.Play("act.breakthrough.hold") && Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.35f, 0.6f); } }
                 else { if (!held) { SoundBook.Play("act.breakthrough.fail"); many *= 0.2f; Marks.Fade(circle, 0.7f); Marks.Scorch(transform.position, 1.6f); } tried = -1f; } // it did not hold: the air lets go
             }
+            if (many <= 0f && want > 0f) Look();
             many = Mathf.MoveTowards(many, want, dt * (tried >= 0f ? 1.5f : 0.25f));
             if (many <= 0.002f && ring < 0f) return;
             if (mesh == null) mesh = Build();
-            block.SetVector(Id, new Vector4(many, 1f, ring, bright));
+            block.SetVector(Id, new Vector4(many, Ways[way].pace, ring, bright)); block.SetVector(Tint, Ways[way].tint); block.SetVector(From, Ways[way].from);
             Graphics.DrawMesh(mesh, Matrix4x4.Translate(transform.position + Vector3.up * 0.9f), qi, gameObject.layer, null, 0, block, false, false);
         }
 

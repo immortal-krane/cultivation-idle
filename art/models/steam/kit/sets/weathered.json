@@ -1,0 +1,442 @@
+{
+ "atlas": "steamKit_weathered.png",
+ "atlasSlots": 36,
+ "materialMakerOverrides": [],
+ "materials": {
+  "flat7b786f": [
+   0,
+   0,
+   512
+  ],
+  "wornWallcfc8b4": [
+   512,
+   0,
+   256
+  ],
+  "roofUnder6f4827": [
+   768,
+   0,
+   256
+  ],
+  "wornWallefe6d0": [
+   1024,
+   0,
+   256
+  ],
+  "stone8d8a80_0.85_0.3_0": [
+   1280,
+   0,
+   256
+  ],
+  "tile45484a": [
+   1536,
+   0,
+   256
+  ],
+  "timber4a2f22X": [
+   1792,
+   0,
+   256
+  ],
+  "tile8a7f6e": [
+   512,
+   256,
+   256
+  ],
+  "timber8a6238X": [
+   768,
+   256,
+   256
+  ],
+  "tile3d434b": [
+   1024,
+   256,
+   256
+  ],
+  "timber4a2f22Z": [
+   1280,
+   256,
+   256
+  ],
+  "stone8a857a_0.7_0.32_0": [
+   1536,
+   256,
+   256
+  ],
+  "timber4a2f22Y": [
+   1792,
+   256,
+   256
+  ],
+  "timber8a6238Z": [
+   0,
+   512,
+   256
+  ],
+  "roofFascia6f4827": [
+   256,
+   512,
+   256
+  ],
+  "timber8a6238Y": [
+   512,
+   512,
+   256
+  ],
+  "kitLattice": [
+   768,
+   512,
+   256
+  ],
+  "wornWall8f8a76": [
+   1024,
+   512,
+   256
+  ],
+  "timber96673aX": [
+   1280,
+   512,
+   256
+  ],
+  "kitDoor": [
+   1536,
+   512,
+   256
+  ],
+  "kitBars": [
+   1792,
+   512,
+   256
+  ],
+  "kitShutter": [
+   0,
+   768,
+   256
+  ],
+  "flat6f4827": [
+   256,
+   768,
+   256
+  ],
+  "plankedb98a52_0.12": [
+   512,
+   768,
+   256
+  ],
+  "planked96673a_0.14": [
+   768,
+   768,
+   256
+  ],
+  "flat3d3a36": [
+   1024,
+   768,
+   256
+  ],
+  "wornWallb39268": [
+   1280,
+   768,
+   256
+  ],
+  "kitSign": [
+   1536,
+   768,
+   256
+  ],
+  "kitDoorPoor": [
+   1792,
+   768,
+   256
+  ],
+  "jar5a2f24": [
+   0,
+   1024,
+   256
+  ],
+  "wickera6824a": [
+   256,
+   1024,
+   256
+  ],
+  "flatc9b48a": [
+   512,
+   1024,
+   256
+  ],
+  "lanternPaperefe2c0": [
+   768,
+   1024,
+   256
+  ],
+  "jarLida83a2a": [
+   1024,
+   1024,
+   256
+  ],
+  "wickerb88f4f": [
+   1280,
+   1024,
+   256
+  ],
+  "lanternCap6f4827": [
+   1536,
+   1024,
+   256
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "wtDampHouse",
+   "kit": "res",
+   "w": 8.4,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 1,
+   "triangles": {
+    "LOD0": 5146,
+    "LOD1": 3552,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -4.5,
+      "z": 0.45,
+      "w": 1.1,
+      "h": 2.3
+     }
+    ],
+    "storeys": [
+     0.45
+    ],
+    "bays": [
+     3,
+     3
+    ],
+    "roofTop": 6.754
+   },
+   "materials": {
+    "mm_darkTimber": 448,
+    "mm_darkTimber_4a2f22": 1003,
+    "mm_doorsShutters": 25,
+    "mm_plaster_8f8a76": 158,
+    "mm_plaster_cfc8b4": 20,
+    "mm_roofTiles_45484a": 936,
+    "mm_stoneFoundation": 15
+   },
+   "bytes": 536332
+  },
+  {
+   "name": "wtDampCottage",
+   "kit": "res",
+   "w": 9.4,
+   "d": 5.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2070,
+    "LOD1": 1284,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -2.9,
+      "z": 0.3,
+      "w": 1.1,
+      "h": 2.3
+     }
+    ],
+    "storeys": [
+     0.3
+    ],
+    "bays": [
+     3,
+     2
+    ],
+    "roofTop": 5.667
+   },
+   "materials": {
+    "mm_darkTimber": 256,
+    "mm_darkTimber_4a2f22": 371,
+    "mm_doorsShutters": 5,
+    "mm_plaster_8f8a76": 137,
+    "mm_plaster_cfc8b4": 50,
+    "mm_roofTiles_3d434b": 136,
+    "mm_stoneFoundation_8a857a": 10
+   },
+   "bytes": 218976
+  },
+  {
+   "name": "wtDampShop",
+   "kit": "shop",
+   "w": 6.0,
+   "d": 11.0,
+   "storeys": 1,
+   "wealth": 1,
+   "triangles": {
+    "LOD0": 8780,
+    "LOD1": 1374,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 2.4,
+      "y": -5.5,
+      "z": 0.315,
+      "w": 1.2,
+      "h": 2.6
+     }
+    ],
+    "storeys": [
+     0.315
+    ],
+    "bays": [
+     1,
+     3
+    ],
+    "roofTop": 7.067
+   },
+   "materials": {
+    "glow_efe2c0": 80,
+    "mm_darkTimber": 272,
+    "mm_darkTimber_4a2f22": 522,
+    "mm_darkTimber_96673a": 23,
+    "mm_doorsShutters": 22,
+    "mm_plaster_8f8a76": 137,
+    "mm_plaster_cfc8b4": 45,
+    "mm_roofTiles_45484a": 100,
+    "mm_stoneFoundation": 10
+   },
+   "bytes": 596996
+  },
+  {
+   "name": "wtBleachedHouse",
+   "kit": "res",
+   "w": 10.0,
+   "d": 6.0,
+   "storeys": 1,
+   "wealth": 1,
+   "triangles": {
+    "LOD0": 4249,
+    "LOD1": 3106,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.0,
+      "z": 0.45,
+      "w": 1.8,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.45
+    ],
+    "bays": [
+     3,
+     2
+    ],
+    "roofTop": 5.957
+   },
+   "materials": {
+    "mm_darkTimber": 406,
+    "mm_darkTimber_8a6238": 823,
+    "mm_doorsShutters": 25,
+    "mm_plaster_b39268": 9,
+    "mm_plaster_efe6d0": 20,
+    "mm_roofTiles_8a7f6e": 824,
+    "mm_stoneFoundation": 15
+   },
+   "bytes": 449676
+  },
+  {
+   "name": "wtBleachedCottage",
+   "kit": "res",
+   "w": 7.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 1,
+   "triangles": {
+    "LOD0": 2148,
+    "LOD1": 1244,
+    "LOD2": 28
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": -1.75,
+      "y": -2.5,
+      "z": 0.45,
+      "w": 1.1,
+      "h": 2.3
+     }
+    ],
+    "storeys": [
+     0.45
+    ],
+    "bays": [
+     2,
+     2
+    ],
+    "roofTop": 5.684
+   },
+   "materials": {
+    "mm_darkTimber": 200,
+    "mm_darkTimber_8a6238": 667,
+    "mm_doorsShutters": 15,
+    "mm_plaster_b39268": 8,
+    "mm_plaster_efe6d0": 50,
+    "mm_roofTiles_8a7f6e": 104,
+    "mm_stoneFoundation": 15
+   },
+   "bytes": 219340
+  }
+ ],
+ "mmMaterials": [
+  "glow_efe2c0",
+  "mm_darkTimber",
+  "mm_darkTimber_4a2f22",
+  "mm_darkTimber_8a6238",
+  "mm_darkTimber_96673a",
+  "mm_doorsShutters",
+  "mm_plaster_8f8a76",
+  "mm_plaster_b39268",
+  "mm_plaster_cfc8b4",
+  "mm_plaster_efe6d0",
+  "mm_roofTiles_3d434b",
+  "mm_roofTiles_45484a",
+  "mm_roofTiles_8a7f6e",
+  "mm_stoneFoundation",
+  "mm_stoneFoundation_8a857a"
+ ],
+ "seconds": {
+  "build": 1.9,
+  "atlasBake": 3.8,
+  "export": 0.7
+ },
+ "sheet": "steamKit_weathered",
+ "size": 2048
+}

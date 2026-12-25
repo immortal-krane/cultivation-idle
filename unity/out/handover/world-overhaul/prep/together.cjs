@@ -44,7 +44,7 @@ function compile(dir, label) {
       else if (what === 'editor' && /AscendantDao\.Game\.ref\.dll/.test(l)) lines.push('-r:"' + slash(path.join(dir, 'game.ref.dll')) + '"'); else lines.push(l);
     }
     const files = scripts(path.join(dir, 'unity/AscendantDaoSteam/Assets', sub)); lines = lines.concat(files.map(f => '"' + f + '"')); fs.writeFileSync(dll + '.rsp', lines.join('\n')); wait();
-    const r = spawnSync(sdk + '/dotnet.exe', [csc, '-noconfig', '@' + dll + '.rsp'], { cwd: project, encoding: 'utf8', maxBuffer: 1e8 }), errors = [...new Set((r.stdout + r.stderr).split(/\r?\n/).filter(l => /error/i.test(l)))];
+    const r = spawnSync(sdk + '/dotnet.exe', [csc, '-noconfig', '@' + dll + '.rsp'], { cwd: project, encoding: 'utf8', maxBuffer: 1e8 }), errors = [...new Set((r.stdout + r.stderr).split(/\r?\n/).filter(l => /\berror\b/i.test(l)))];
     const made = fs.existsSync(dll + '.dll'), ok = r.status === 0 && !errors.length && made; good = good && ok;
     console.log('   ' + what + ': ' + files.length + ' files, ' + (ok ? '0 errors' : 'FAIL, ' + errors.length + ' errors' + (made ? '' : ', nothing made'))); errors.slice(0, 8).forEach(e => console.log('      ' + e.slice(0, 300)));
   }

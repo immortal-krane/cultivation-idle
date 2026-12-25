@@ -1,12 +1,12 @@
 # D2: every kit piece the finish checklist asks for, once
 
-By the structures session, 25 December 2026. **On paper: nothing here is built, and Blender has not been run.** Sizes and triangles are what I aim at, not measured.
+By the structures session, 25 December 2026. **The first twenty are built in Blender: 60 of their 61 models stand in `art/models/steam/kit`** (last part). They are not in Unity yet. The rest is on paper, and sizes and triangles in the tables are what I aimed at.
 
 Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece, a model or a build, and the land rows that want one), the kit's list on main (1,489 models) and the expansion's (2,335, branch `steam-lore`, with MODELS.md and COVERS.md). 462 open rows had no `next=` when I read it, most of them the F-rows prep-6-8 is filling in; what they add comes in when they are done.
 
 ## In short
 
-- **57 pieces in 133 models.** The first twenty are 61 models, about 37,190 triangles near by in all; the rest 72 models, about 53,440.
+- **57 pieces in 133 models.** The first twenty were planned as 61 models (60 built), about 37,190 triangles near by in all; the rest 72 models, about 53,440.
 - **32 rows need no new model:** the kit or the expansion has one (third table).
 - **38 rows are mends of models that stand** (second list). Each means building an older set again, so they go with their land's rebuild.
 - **44 rows are caves, insides or things the owner has to say yes to** and are left out.
@@ -22,8 +22,8 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | 2 | Broken carts for the roadside | `cartBroken` 2.6 x 1.8 x 1.2, 700; `cartOverturned` 2.8 x 1.9 x 1.5, 750; `cartHalfSunk` 2.4 x 1.6 x 0.9, 520 | 7: Azure, Willowmere, Red Dust, Ember, Mirage, Battlefield, Wilds | L1301, L2147, L2641 | `oreCart` and the goods carts stand whole; `buriedCaravan` is one block of 27 m |
 | 3 | Stumps | `stumpFresh` 0.9 x 0.9 x 0.5, 220; `stumpOld` 1.2 x 1.1 x 0.6, 320 | 7: Azure, Willowmere, Frostpeak, Venom, Cloudpiercer, Wilds, Fens | L1360 | `eldestStump` is a landmark. `chopBlock` is a yard piece |
 | 4 | Fallen mossy trunks, one that bridges a stream | `trunkShort` 3.2 x 1 x 0.8, 420; `trunkLong` 6.5 x 1.3 x 1, 640; `trunkBridge` 14 x 2.2 x 1.5, 980 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1359, L2814 | None in either kit |
-| 5 | Twigs, leaves, bark on the wood floor | `litterTwigs` 1 x 1 x 0.1, 120; `litterLeaves` 1.1 x 1.1 x 0.06, 130; `litterBark` 0.8 x 0.8 x 0.08, 90 | 6: Azure, Willowmere, Marsh, Venom, Cloudpiercer, Wilds | L1328, L4697 | None. Sown by FoothillsWilds.cs, whose list holds 32 kinds and has 31: raise the limit first |
-| 6 | Mushroom clusters, floor and log | `mushroomsFloor` 0.6 x 0.6 x 0.25, 260; `mushroomsLog` 0.7 x 0.4 x 0.5, 240 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1356 | The gathered lingzhi are for picking. The caps get a name of their own, so that code can light them after dark (L2383). Same limit of 32 kinds |
+| 5 | Twigs, leaves, bark on the wood floor | `litterTwigs` 1 x 1 x 0.1, 120; `litterLeaves` 1.1 x 1.1 x 0.06, 130; `litterBark` 0.8 x 0.8 x 0.08, 90 | 6: Azure, Willowmere, Marsh, Venom, Cloudpiercer, Wilds | L1328, L4697 | None. Sown by FoothillsWilds.cs, whose list has 31 kinds and may hold 64 (see The code, 4) |
+| 6 | Mushroom clusters, floor and log | `mushroomsFloor` 0.6 x 0.6 x 0.25, 260; `mushroomsLog` 0.7 x 0.4 x 0.5, 240 | 6: Azure, Marsh, Venom, Cloudpiercer, Wilds, Fens | L1356 | The gathered lingzhi are for picking. The caps get a name of their own, so that code can light them after dark (L2383). Sown the same way |
 | 7 | Rubble, wall stumps, broken paving, gate posts | `rubbleHeap` 2.6 x 2.2 x 0.9, 420; `wallStumpA` 4 x 0.9 x 1.5, 380; `wallStumpB` 3 x 0.9 x 0.9, 300; `pavingBroken` 4 x 4 x 0.25, 360; `gatePostStump` 1.1 x 1.1 x 2, 180 | 6: Marsh, Kunlun, Mirage, Soul Valley, Battlefield, Cloudpiercer | L2033, L2035, L2059, L1707, L2282, L2114 | `cutBlocks` are neat quarry blocks; `towerStump` (expansion) is one tower; `sunkWall` stands in water |
 | 8 | Broken pillars | `pillarBroken` 1.6 x 1.6 x 3.4, 420; `pillarDrums` 9 x 2.4 x 1.9, 760; `pillarBaseGiant` 5 x 5 x 1.7, 520 | 5: Kunlun, Mirage, Soul Valley, Battlefield, Fens | L2046, L2037, L2082 | `sandColumns`, `fenColumns` and `colonnade` are whole groups in their own stone |
 | 9 | Damp and sun-bleached town houses | `wtDampHouse` 8.4 x 9 x 6, 2400; `wtDampCottage` 9.4 x 5.8 x 5, 2200; `wtDampShop` 6 x 11 x 5, 2600; `wtBleachedHouse` 10 x 6 x 5, 2300; `wtBleachedCottage` 7 x 5 x 5, 1900 | 4: Azure, Marsh, Red Dust, Mirage | L1446, L1442, L5604, L5605, L1430 | The plaster is tinted by its colour's name, so no new picture is needed: a pale or grey tint, a stain of ragged edge from the ground up, worn patches. Not for Willowmere while question 18 is open |
@@ -44,17 +44,17 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | No. | Piece | Models: width x depth x height in metres, triangles near by | Lands | Rows | What there is already |
 | --- | --- | --- | --- | --- | --- |
 | 21 | Chime under the eaves | `eaveChime` 0.2 x 0.2 x 0.6, 160 | all 16 | L4419.2 | None. The owner has to hear it (question 4); so not among the first |
-| 22 | Trees snapped or blown down, burnt trunks | `treeSnapped` 7 x 2.4 x 2.6, 700; `treeBlownDown` 11 x 4 x 2.6, 1100; `trunkBurnt` 1.2 x 1.2 x 5, 320 | 4: Ember, Frostpeak, Battlefield, Cloudpiercer | L1975, L2655, L2647, L1860 | L2647 says burnt trees exist: the third only if they are too few |
-| 23 | Small stone altar with cord | `cordAltar` 1.2 x 1 x 1.1, 420 | 2: Wilds, Venom | L2820 | `driftShrine` (expansion) is of driftwood; `roadShrine` is roofed |
+| 22 | **Built.** Trees snapped or blown down, burnt trunks | `treeSnapped` 7 x 2.4 x 2.6, 700; `treeBlownDown` 11 x 4 x 2.6, 1100; `trunkBurnt` 1.2 x 1.2 x 5, 320 | 4: Ember, Frostpeak, Battlefield, Cloudpiercer | L1975, L2655, L2647, L1860 | L2647 says burnt trees exist: the third only if they are too few |
+| 23 | **Built.** Small stone altar with cord | `cordAltar` 1.2 x 1 x 1.1, 420 | 2: Wilds, Venom | L2820 | `driftShrine` (expansion) is of driftwood; `roadShrine` is roofed |
 | 24 | Rope between posts on high ways | `ropePost` 0.4 x 0.4 x 1.3, 160 | 2: Frostpeak, Cloudpiercer | L1974 | `guideRopePost` and `ropeLength` (expansion): try them first; the post falls away if they fit |
-| 25 | Salt pans and boiling shed | `saltPan` 6 x 4 x 0.4, 260; `saltShed` 6 x 5 x 4, 1500 | 2: Coast, Mirage | L2218, L2127 | `saltHeaps`, `brineTubPan` (expansion) go with it |
+| 25 | **Built.** Salt pans and boiling shed | `saltPan` 6 x 4 x 0.4, 260; `saltShed` 6 x 5 x 4, 1500 | 2: Coast, Mirage | L2218, L2127 | `saltHeaps`, `brineTubPan` (expansion) go with it |
 | 26 | Cloths across a street for shade | `streetShade` 7 x 9 x 4.4, 420 | 2: Mirage, Red Dust | L2129 | `awningRow` stands before a wall and does not span a street |
-| 27 | Barnacle crust | `barnaclesA` 1.2 x 0.3 x 0.8, 420; `barnaclesB` 0.6 x 0.2 x 0.5, 220 | 2: Coast, Isles | L2223 | None. Clusters, to set on stacks, piers and bones |
-| 28 | Paper strips and burnt paper | `paperScraps` 1.6 x 1.2 x 0.1, 200; `paperOnStick` 0.3 x 0.3 x 1.2, 160 | 2: Soul Valley, Fens | L2303 | `paperStrip` (expansion) is one strip on a wall |
-| 29 | Torn red cloth and fallen lanterns | `clothTornRed` 1.6 x 0.4 x 1.4, 220; `lanternFallen` 0.7 x 0.6 x 0.4, 200 | 2: Fens, Soul Valley | L2561, L2282 | None |
+| 27 | **Built.** Barnacle crust | `barnaclesA` 1.2 x 0.3 x 0.8, 420; `barnaclesB` 0.6 x 0.2 x 0.5, 220 | 2: Coast, Isles | L2223 | None. Clusters, to set on stacks, piers and bones |
+| 28 | **Built.** Paper strips and burnt paper | `paperScraps` 1.6 x 1.2 x 0.1, 200; `paperOnStick` 0.3 x 0.3 x 1.2, 160 | 2: Soul Valley, Fens | L2303 | `paperStrip` (expansion) is one strip on a wall |
+| 29 | **Built.** Torn red cloth and fallen lanterns | `clothTornRed` 1.6 x 0.4 x 1.4, 220; `lanternFallen` 0.7 x 0.6 x 0.4, 200 | 2: Fens, Soul Valley | L2561, L2282 | None |
 | 30 | Boardwalk with missing planks, sunk rope, broken trap | `boardwalkGap` 6 x 2.4 x 1.2, 900; `trapBroken` 1.4 x 1 x 0.7, 360; `ropeIntoWater` 2 x 0.5 x 0.8, 200; `postBitten` 0.5 x 0.5 x 1.6, 220 | 2: Marsh, Willowmere | L1700, L1737, L1651 | `marshPlank`, `reedStepBroken`, `barrowOar`, `ferryBell`, `fishPens` cover the rest |
-| 31 | Burnt tent, ash ring, stakes, open tent | `tentBurnt` 5 x 5 x 2.2, 480; `ashRing` 2 x 2 x 0.2, 180; `stakesRow` 5 x 1.4 x 1.3, 420; `tentSick` 7 x 5 x 3, 700 | 1: Battlefield | L2638, L2641, L2639 | `campTentRed`, `campTentPlain`, `spearFence` stay as they are |
-| 32 | Two sides told apart by cloth | `campTentBlue` 6 x 6 x 3.4, 332; `bannerSideA` 0.2 x 0.9 x 3, 134; `bannerSideB` 0.2 x 0.9 x 3, 134 | 1: Battlefield | L2651 | Same shapes in a second colour |
+| 31 | **Built.** Burnt tent, ash ring, stakes, open tent | `tentBurnt` 5 x 5 x 2.2, 480; `ashRing` 2 x 2 x 0.2, 180; `stakesRow` 5 x 1.4 x 1.3, 420; `tentSick` 7 x 5 x 3, 700 | 1: Battlefield | L2638, L2641, L2639 | `campTentRed`, `campTentPlain`, `spearFence` stay as they are |
+| 32 | **`campTentBlue` built.** The banner sides are not. Two sides told apart by cloth | `campTentBlue` 6 x 6 x 3.4, 332; `bannerSideA` 0.2 x 0.9 x 3, 134; `bannerSideB` 0.2 x 0.9 x 3, 134 | 1: Battlefield | L2651 | Same shapes in a second colour |
 | 33 | Torn pavilion with two seats and a board | `pavilionTorn` 5 x 5 x 3.6, 900 | 1: Battlefield | L2667 | `cellarChess` (expansion) has the board; its story is for the owner to read |
 | 34 | Six trade posts by the gates of Red Dust | `tradePostSalt` 0.4 x 1 x 3.4, 260; `tradePostCinnabar` 0.4 x 1 x 3.4, 260; `tradePostBrick` 0.4 x 1 x 3.4, 260; `tradePostCloth` 0.4 x 1 x 3.4, 260; `tradePostOre` 0.4 x 1 x 3.4, 260; `tradePostGrain` 0.4 x 1 x 3.4, 260 | 1: Red Dust | L1780 | Made from the shop signs' shapes; the goods and carts exist |
 | 35 | Money changer's front | `moneyFront` 4 x 2 x 3, 900 | 1: Red Dust | L1788 | `strongCage`, `counterGrille`, `nailBoard` (expansion) do nearly all: only the front is new, and `redDust:pawnshop` may share it |
@@ -62,23 +62,23 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | 37 | Slag channel with a glowing crust and its basin | `slagChannel` 8 x 1.6 x 0.7, 620; `slagBasin` 3 x 3 x 0.9, 380 | 1: Ember | L1873 | None |
 | 38 | Cages on a pole, wicker and iron, empty | `cageWicker` 1.2 x 1.2 x 3.4, 520; `cageIron` 1.2 x 1.2 x 3.6, 560 | 1: Marsh | L1704 | None |
 | 39 | Traces of an old sitter | `seatHollow` 1.2 x 1 x 0.1, 160; `wallMarks` 1.2 x 0.05 x 0.9, 200 | 1: Azure | L1546 | The second bowl is `supperBowl` or `stoneCupLarge` (expansion) |
-| 40 | Ice arch over the river, walkable | `iceArch` 14 x 5 x 6, 1300 | 1: Frostpeak | L1966 | `iceFall` (expansion) is a climb |
-| 41 | Jade cutter's yard blocks | `jadeBlocks` 3.6 x 2.6 x 1.4, 420 | 1: Frostpeak | L1978 | The forge itself is the open smithy front |
+| 40 | **Built.** Ice arch over the river, walkable | `iceArch` 14 x 5 x 6, 1300 | 1: Frostpeak | L1966 | `iceFall` (expansion) is a climb |
+| 41 | **Built.** Jade cutter's yard blocks | `jadeBlocks` 3.6 x 2.6 x 1.4, 420 | 1: Frostpeak | L1978 | The forge itself is the open smithy front |
 | 42 | Old mats in a ring, one standing stone, stone foot of the bell terrace | `matRing` 6 x 6 x 0.1, 420; `hourStone` 1.2 x 0.8 x 2.6, 200; `terraceFoot` 8 x 2 x 3, 380 | 1: Frostpeak | L1992, L1994, L1953 | `strawMat` (expansion) would do for the ring, eight times; then it falls away |
-| 43 | Cut rock: a split boulder, long clean cuts, name niches, worn stones | `boulderSplit` 5 x 4 x 3, 480; `cragCut` 10 x 6 x 7, 900; `nameNiches` 6 x 0.8 x 3, 620; `nameStone` 1.2 x 0.5 x 1.6, 240 | 1: Kunlun | L2056, L2055, L2057, L2077 | `swordCliff` stays as it is |
-| 44 | Plank walk along the cliff to a ledge | `cliffWalk` 12 x 2 x 2.6, 1200; `cliffLedge` 6 x 4 x 2, 520 | 1: Kunlun | L2071, L2067 | `haft`, `needleLedge` (expansion): look at them first, they may do |
-| 45 | Second lesser hall | `lesserHallB` 16 x 12 x 11, 5000 | 1: Kunlun | L2045 | `lesserHall` with another front and a fallen corner |
-| 46 | Domed water store | `waterDome` 5 x 5 x 4, 900 | 1: Mirage | L2132 | None |
-| 47 | Mud watchtower | `mudTower` 5 x 5 x 9, 1100 | 1: Mirage | L2135 | `watchTower` is of wood |
-| 48 | Bridle and bell in the sand | `bridleInSand` 0.7 x 0.5 x 0.1, 260 | 1: Mirage | L2149 | `cartWheelRoll` and `walnutBell` (expansion) are the other two finds |
-| 49 | Bone carver's bench, sail frame, salvage raft, whalebone hut | `boneBench` 2.4 x 1 x 1.2, 620; `sailFrame` 7 x 3 x 4.6, 700; `salvageRaft` 7 x 5 x 3.6, 1400; `boneHut` 6 x 5 x 3, 1200 | 1: Coast | L2212, L2216, L2213, L2221 | None. Four pieces, one work with the ribs of L2206 |
-| 50 | Judge's court where the magistrate rises | `judgeSeat` 5 x 3 x 3, 900; `kneelStone` 0.8 x 0.6 x 0.3, 60 | 1: Soul Valley | L2335 | Gate and drums exist (`soulGate`, `drumStand`) |
-| 51 | Two orchids of odd shape | `orchidMask` 0.4 x 0.3 x 0.5, 260; `orchidSpider` 0.4 x 0.3 x 0.5, 260 | 1: Venom | L2384 | Gathered orchids look like garden ones |
-| 52 | Small sea fort | `seaFort` 26 x 20 x 11, 7000 | 1: Isles | L2471 | Walls and towers of coast.py in the isles' stone; dear, one place |
-| 53 | Candle racks | `candleRack` 2.2 x 0.8 x 1.7, 700 | 1: Fens | L2557 | `vatRow` (expansion) for the vats |
-| 54 | Pale slabs that rise, and their island | `riseSlab` 1.6 x 1.4 x 0.3, 80; `lightIsland` 12 x 10 x 2.4, 700 | 1: Fens | L2577 | None. Owner's question 11 is about this island: draw it after the yes |
-| 55 | Temple on posts against a cliff | `cliffTemple` 16 x 9 x 14, 6500 | 1: Cloudpiercer | L2734 | `cliffHermitage` is small; dear, one place |
-| 56 | Two more wall pieces | `stockadeMended` 6 x 1.4 x 5, 700; `stockadeLeaning` 6 x 2 x 4.6, 700 | 1: Wilds | L2802.1 | `stockadeWall` in another state |
+| 43 | **Built.** Cut rock: a split boulder, long clean cuts, name niches, worn stones | `boulderSplit` 5 x 4 x 3, 480; `cragCut` 10 x 6 x 7, 900; `nameNiches` 6 x 0.8 x 3, 620; `nameStone` 1.2 x 0.5 x 1.6, 240 | 1: Kunlun | L2056, L2055, L2057, L2077 | `swordCliff` stays as it is |
+| 44 | **Built.** Plank walk along the cliff to a ledge | `cliffWalk` 12 x 2 x 2.6, 1200; `cliffLedge` 6 x 4 x 2, 520 | 1: Kunlun | L2071, L2067 | `haft`, `needleLedge` (expansion): look at them first, they may do |
+| 45 | **Built.** Second lesser hall | `lesserHallB` 16 x 12 x 11, 5000 | 1: Kunlun | L2045 | `lesserHall` with another front and a fallen corner |
+| 46 | **Built.** Domed water store | `waterDome` 5 x 5 x 4, 900 | 1: Mirage | L2132 | None |
+| 47 | **Built.** Mud watchtower | `mudTower` 5 x 5 x 9, 1100 | 1: Mirage | L2135 | `watchTower` is of wood |
+| 48 | **Built.** Bridle and bell in the sand | `bridleInSand` 0.7 x 0.5 x 0.1, 260 | 1: Mirage | L2149 | `cartWheelRoll` and `walnutBell` (expansion) are the other two finds |
+| 49 | **Built.** Bone carver's bench, sail frame, salvage raft, whalebone hut | `boneBench` 2.4 x 1 x 1.2, 620; `sailFrame` 7 x 3 x 4.6, 700; `salvageRaft` 7 x 5 x 3.6, 1400; `boneHut` 6 x 5 x 3, 1200 | 1: Coast | L2212, L2216, L2213, L2221 | None. Four pieces, one work with the ribs of L2206 |
+| 50 | **Built.** Judge's court where the magistrate rises | `judgeSeat` 5 x 3 x 3, 900; `kneelStone` 0.8 x 0.6 x 0.3, 60 | 1: Soul Valley | L2335 | Gate and drums exist (`soulGate`, `drumStand`) |
+| 51 | **Built.** Two orchids of odd shape | `orchidMask` 0.4 x 0.3 x 0.5, 260; `orchidSpider` 0.4 x 0.3 x 0.5, 260 | 1: Venom | L2384 | Gathered orchids look like garden ones |
+| 52 | Small sea fort | `seaFort` 26 x 20 x 11, 7000 | 1: Isles | L2471 | Walls and towers of coast.py in the isles' stone; dear, one place. **Built in the sixth set, 8,380 triangles** |
+| 53 | **Built.** Candle racks | `candleRack` 2.2 x 0.8 x 1.7, 700 | 1: Fens | L2557 | `vatRow` (expansion) for the vats |
+| 54 | **Built.** Pale slabs that rise, and their island | `riseSlab` 1.6 x 1.4 x 0.3, 80; `lightIsland` 12 x 10 x 2.4, 700 | 1: Fens | L2577 | None. Owner's question 11 is about this island: draw it after the yes |
+| 55 | **Built.** Temple on posts against a cliff | `cliffTemple` 16 x 9 x 14, 6500 | 1: Cloudpiercer | L2734 | `cliffHermitage` is small; dear, one place |
+| 56 | **Built.** Two more wall pieces | `stockadeMended` 6 x 1.4 x 5, 700; `stockadeLeaning` 6 x 2 x 4.6, 700 | 1: Wilds | L2802.1 | `stockadeWall` in another state |
 | 57 | Old bones sitting at a board | `bonesSitting` 0.9 x 0.8 x 1.1, 700 | 1: Cloudpiercer | L3369, L4327 | `cellarChess` (expansion) is the board. Ask the owner first if skeletons count as people |
 | 58 | Broken pieces for a paper workshop | none | 1: Fens | L2556 | `paperRopes`, `pulpVat`, `longVat` (expansion) in a house we have: nothing new |
 
@@ -91,7 +91,7 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 | L1438 | Arch stones down to the ground | kits.py `gate_base` | Azure |
 | L1441, L5595, L5617 | campPavilion: the awning out of the wall; line of light on the red tent | fallen.py | Battlefield |
 | L1491 | Two roof colours a ward | styles as in watertown.py, new copies | Azure |
-| L1964, L1969, L1976 | Frostpeak houses: icicles, frosted panes, wood under the eaves, porches, shutters | landhomes, set homesFrost | Frostpeak |
+| L1964, L1969, L1976 | Frostpeak houses: icicles, frosted panes, wood under the eaves, porches, shutters. **Done in the sixth set as four pieces that stand with the houses (`frostDress…`); the houses are unchanged** | landhomes, set homesFrost | Frostpeak |
 | L2007 | Whitefang: ice and rougher rock outside only | frost.py `iceDen` | Frostpeak |
 | L2048 | Broken steps with a line up | highland.py `fallenGate` | Kunlun |
 | L2130 | Pillared walk in the yard | dunes.py `caravanserai` | Mirage |
@@ -148,5 +148,297 @@ Read from `ledger/rows.json` (the 270 open rows whose `next=` names a kit piece,
 1. **One new set, `wayside`,** with its own sheet. The shared sheet is full: one new colour there would lay it out afresh, and every land would have to be built again. So the forge fire stands in front of the old board and no old model changes.
 2. A land that uses one piece loads that sheet (one more texture of the size the other sets have). Damp and bleached houses are a second set, `weathered`, as houses are heavier and only four lands need them.
 3. Names are checked against both kits: none is taken. The expansion adds its sets to the same place in `build.py`, so mine are two lines and come last.
-4. Litter, stumps and mushrooms are sown by the hundred. They are kept under 330 triangles, and `FoothillsWilds.cs` must take more than 32 kinds first.
+4. Litter, stumps and mushrooms are sown by the hundred. They are kept under 350 triangles. `FoothillsWilds.cs` has room for them (The code, 4).
 5. Order: C2b checked, then the character models, then `wayside` and `weathered` in Blender on lands-13-16's turn, then a sheet of pictures, then each land with its own rebuild.
+
+## The code of the first twenty
+
+In [kit-d2/](kit-d2/), and the first three rows now also in `art/blender/steamkit/`:
+
+| File | What |
+| --- | --- |
+| `wayside.py` | 55 pieces: numbers 1 to 8 and 10 to 20, without `weedRock` |
+| `weathered.py` | the five houses, number 9 |
+| `build-sets.patch` | what `build.py` needs: the two set names, one line that lets a set hold whole houses, two that tint the plaster. It is in `build.py` now |
+| `try.sh`, `check.py` | builds all 60 with stand-ins for Blender, checks them, and with `look` draws them |
+
+1. **Checked on paper:** all 60 build at every distance, none has a point out of place, a box outside itself or a far model heavier than its near one, and none is more than a quarter over its aim (a house: over the standing house it is made from). `wayside` is 20,404 triangles near by in all, `weathered` 22,393. **Built and looked at in Blender** (next part). **Not checked:** the look in the game.
+2. **The houses are heavier than I first wrote** (2,070 to 8,780 triangles, not 1,900 to 2,600). I had guessed too low: each weighs about what the standing house it is made from weighs, or less, and stands on the same plot.
+3. **For the lands:** signs hang from zero at the wall. The ditch lies in a trench 0.7 m deep and 2 m wide at the top, which the land must dig. The fires stand at the face of the old board, at its foot. `rootRingA` goes round a trunk of about 0.45 m radius, `rootRingB` 0.9 m. `trunkBridge` lies level with both banks and is walked on, 0.68 m wide. Paving, pools, roots, snowdrifts and litter stop nobody.
+4. **The limit of 32 sown plants is only an old remark.** It stands in `Assets/Editor/FoothillsWilds.cs`, line 23 ("At most 32"). What the game holds is 64: `Assets/Scripts/Game/Wilds.cs`, lines 143 and 144, and `Assets/Shaders/WildFar.shader`, line 26. So the remark becomes 64 and each new kind is one line in the list below it. The running code and the shader stay.
+   - **Memory:** none for these. 31 kinds and the 7 new ones (three litter, two stumps, two mushrooms) make 38, and the two sheets of far pictures already have room for 40. The 41st kind would double both sheets, worked out at about 21 MB more each, 43 MB in all, in every land built after that.
+   - **Time:** a kind costs something only near the player, one more drawing call for each of its materials. I have not measured it. Building a land bakes 24 more pictures for each kind.
+   - The list wants a kind's true height. The litter is 3 to 5 cm high.
+
+## Built and looked at, 25 December
+
+All 60 in one picture: [kit-d2/built.jpg](kit-d2/built.jpg). I looked at each from two sides, at its far versions, and beside a standing house or barrels and a person's height. Colours in these pictures follow Unity's tint rule, but the light is Blender's.
+
+- **Nothing old changed.** Of all files under `art/models/steam` and `art/blender`, only `build.py` (5 new lines) and `kit.json` differ, and all 1,489 old entries of `kit.json` are the same and in the same order. 60 new entries stand at the end. The 60 models are 3.8 MB.
+- **The next set build puts `kit.json` in the builder's own order again.** That moves old entries about without changing them. I put the old order back by hand.
+- **Good:** the six signs, stumps, twigs and leaves, both mushrooms, rubble, wall stumps, paving, gate post, all pillars, fallen and half-sunk statue, driftwood, tide pool, vines, snow, both fires, ditches, sluice, smithy, the three carts, short trunk and trunk bridge, bow and stern of the wreck, root rings, and the five houses.
+- **Good enough, plain when seen close:** `statueFeet` (the toes are two lumps), `trunkLong` (few torn-up roots), `wreckRibs` (thin, reads best in a group with bow or stern), `litterBark`, `tideLine` (small), `bladesInGround`, `bladeRackRusted` (its timber is a little blue).
+- **Left out:** `weedRock`. After two mends the weed still looked like a cap with straps on it. L2224 and L2225 have `weedLine` and `tidePool`.
+
+### The second twenty (rows 26, 30, 34 to 39, and `trunkBurnt` of row 22), 25 December
+
+In the kit as the set `byways` with its own sheet. All in one picture: [kit-d2/second/built.jpg](kit-d2/second/built.jpg). The code is `art/blender/steamkit/byways.py`, the paper check `kit-d2/second/try.sh`.
+
+- **Nothing old changed:** 1,552 old entries of `kit.json` are the same and in the same order, 20 new ones stand after them. No old model or sheet differs.
+- **Heavier than the list's first guess:** `trapBroken` 669 triangles, `cageWicker` 811, `moneyFront` 1,302, `streetShade` 1,328. All 20 together: 10,331.
+- **Plain when seen close:** `wallMarks` (strokes only), `postBitten` (the head is a simple round end).
+- **Not seen in Unity or in the game.** The boxes a player bumps into are checked on paper only.
+
+| Piece | What the land does |
+| --- | --- |
+| `boardwalkGap` | stands for one 4 m length of a marsh walk without a rail, boards at the walk's height. The sound way is at its -X side, 0.9 m wide; at the +X side one falls through, so only where the water is shallow or a way out is near |
+| `ropeIntoWater` | on a bank's edge, the rope runs to -Y and 1.1 m down; the edge lies 0.45 m before its middle |
+| `postBitten`, `trapBroken` | by the same bank |
+| `cageWicker`, `cageIron` | the cage hangs 1.4 m over the ground on the -Y side |
+| `wallMarks`, `seatHollow` | on the cave's wall by the mat, zero is the wall's face; the slab beside the mat |
+| `tradePost*` | one at each gate, the banner to the street (-Y) |
+| `moneyFront` | its back to a wall, the counter to the street |
+| `streetShade` | over a street at most 6 m wide that runs along Y; several in a row 8.6 m apart |
+| `slagChannel`, `slagBasin` | glow runs from -X to +X; the basin's middle 5.6 m beyond the channel's, dug in 0.45 m so that its lip meets the glow; steam over it from Unity |
+| `coalBay` | open to -Y, by a smelter |
+| `trunkBurnt` | alone or in a loose stand, turned and scaled |
+
+### The third twenty: what Azure and Willowmere wait for, then rows 22, 23, 25, 27, 28, 29, 31, 25 December
+
+18 pieces and 2 rooms, in the kit as the set `hollows` with its own sheet. The pieces have 11,397 triangles in all, the cave 3,155 and the cellar 9,322 since its walls are cut stones. All 1,572 older entries in the kit are the same as before. Pictures: [kit-d2/third/built.jpg](kit-d2/third/built.jpg) and [kit-d2/third/rooms.jpg](kit-d2/third/rooms.jpg). The code is `art/blender/steamkit/hollows.py`, the paper check `kit-d2/third/try.sh`.
+
+- **Not seen in Unity or in the game.** The ways in and out of the two rooms are walked on paper only.
+- **Two old models mended in the same go, their own commit:** `poolOfLights` (72 boxes for its kerb, same look) and `lakePagoda` with its open twin (a skirt of wall under each upper storey, 192 triangles more).
+- **Two roof colours a ward (L1491) need no model:** [kit-d2/roofs/ward-roofs.patch](kit-d2/roofs/ward-roofs.patch) (Unity code, compiled outside Unity, not put on). Four pairs out of the five clay tiles the houses wear already; no ward has the pair of the one beside it. Green and reed roofs stay. Each tile's report says how many closed houses changed.
+- **To read by the owner,** one plain line for each room's find: for the river stones (L1551), "River stones, laid in a row from small to great. One is missing, and its place is clean."; for the miller's mark (L1638), "The miller's mark, on the wall and on the sacks. Four sacks are left, and all of them are dry."
+
+| Piece | What the land does |
+| --- | --- |
+| `fallMouth`, room `cavernFall` | at `twinFallsEast` (720, 672), the lower of the two by the ground data (its water at about 47 m, the west one's at about 50 m). On paper: in the rock on the pool's west side, round (707, 664), front to the east; it climbs there from 46 to 56 m within about 6 m, and the east side is too flat. Keep clear of the expansion's marks at (726, 681), (735, 682) and (750, 689). It stands in the rock beside or behind the fall's pool, its sill above the water, so that the water hides it from the front. A line in `Behind` (`FoothillsPlaces.cs`): `{ "fallMouth", ("cavernFall", (-2.4, 0.6)) }`. The trigger `Cavern` lays there is 3.4 m wide; the way in is 1.7 m |
+| `millTrap`, room `cavernMillCellar` | on the canal mill's floor at x 1.55, y -1.2, z 0.75 of the mill: the street's half, away from the canal, clear of the stair's foot. One steps in from the street side. The mouth there is the trapdoor, so it wants its own small trigger (1 x 1 m) and a way out 1.1 m before it. It is not a building of the layout, so `KitTile` does not see it: the open mill has to set it down |
+| `willowHollow` | at Grandmother Willow's foot, its back in her trunk: the trunk's middle is 2.15 m behind its zero. Not across the kerb of `willowBough` |
+| `treeSnapped`, `treeBlownDown` | the crown lies to +X; turn them all roughly one way, as one wind did it. Not steeper than a gentle slope |
+| `cordAltar` | by a path, front to it |
+| `saltPan`, `saltShed` | two or three pans side by side and one shed near the shore; steam over the pan from Unity |
+| `barnaclesA`, `barnaclesB` | on stacks, piers and bones below the tide line, zero is the face, turned at will |
+| `paperScraps`, `paperOnStick` | by graves and altars |
+| `clothTornRed`, `lanternFallen` | among ruins; the cloth blows to +X |
+| `ashRing`, `tentBurnt`, `stakesRow`, `tentSick` | the camps. The stakes point to -Y, the long tent is open to -Y |
+
+**Already built, only to be placed:**
+- **The sect forge's coals (L3224):** `mouthFire` in `artifactForge` at x 2.7, y 1.24, z 0.9 of the forge, front to -Y. It covers the flat board.
+- **The hermit's traces (L1546):** in `cavernHermit`: `seatHollow` at (1.9, 21.4, 1.6) beside the mat; `wallMarks` on the wall at (4.2, 18.4, 3.1), looking to the room's middle; a second bowl (`supperBowl` or `stoneCupLarge`) at (1.9, 20.6, 1.6). The wall is rough there, so look in Unity whether the marks lie on it.
+
+### The fourth set: what the land plans name as missing, 25 December
+
+24 pieces, 21,791 triangles near by, in the kit as the set `yonder` with its own sheet. Picture: [kit-d2/fourth/built.jpg](kit-d2/fourth/built.jpg). The code is `art/blender/steamkit/yonder.py`, the paper check `kit-d2/fourth/try.sh`. With it the mill cellar (`cavernMillCellar`, set `hollows`) got the noon tomb's cut stones; its picture in `kit-d2/third/rooms.jpg` is the new one.
+
+- **Not seen in Unity or in the game.** No land has any of these yet.
+- None of the pieces the sixteen plans ask for is in the expansion's kit by name.
+
+| Piece | How it stands | The plan's patch |
+| --- | --- | --- |
+| `walkBay` | zero is the deck; the walk runs in front, its middle 2.9 m from the bay's | names it |
+| `ruinStairSunk` | zero is half a metre over the water; it goes down to the front | names it |
+| `stockPen` | gate in the middle of the front, swung outward: 1.5 m clear before it | names it |
+| `ashDrift`, `lavaCrack`, `slagHeap`, `oreHeapRust` | on level ground; the crack lies 1 cm over it, so not on a slope | names them |
+| `oreHeapRed`, `oreCartRed`, `brickStack` | on level ground | names them |
+| `lotsBoard` | front to the buyers | **needs its line** (Red Dust 2370, -1079, in place of the `noticeBoard`; Azure's auction) |
+| `loadingRamp` | its back, +Y, against a store's wall; carts come up from -X | **needs its line** (Red Dust) |
+| `terraceFoot` | 8 m, end to end along X; the earth behind it, its foot 1.2 m deep | **needs its line** (Frostpeak, the bell's knoll) |
+| `iceArch` | along X, 14 m from bank to bank, zero is both banks' ground, the way over it 3.5 m wide and 2.3 m high in the middle; steepest 32 degrees, at its ends | **needs its line** (Frostpeak) |
+| `jadeBlocks` | Coldforge's yard | **needs its line** (Frostpeak) |
+| `waterDome`, `mudTower` | buildings, with far versions; doors to the front, shut | **need their lines** (Mirage) |
+| `ridgeSandA`, `ridgeSandB` | in line with the wall tops, turned a little against each other | **need their lines** (Mirage) |
+| `boneHut` | on the open black sand, its open front away from the sea; one can go in | **needs its line** (Coast) |
+| `lightIsland`, `riseSlab` | zero is the water's face | **need their lines** and the code that shows them on some nights (Fens) |
+| `stockadeMended`, `stockadeLeaning` | as long as `stockadeWall` and closed the same way: put in place of two or three of the 36. The leaning one wants 2.6 m of free ground outside | **need their lines** (Wilds) |
+
+**From the third set, still without a line in any patch:** `treeSnapped` and `treeBlownDown` (Frostpeak, Cloudpiercer), `saltPan` and `saltShed` (Mirage), `barnaclesA` and `barnaclesB` (Coast, Isles), `fallMouth` (Azure), `willowHollow` and `millTrap` (Willowmere).
+
+**Left out: changes to models that stand.** The plans put these first in their lands: icicles, porches and shutters on Frostpeak's houses (L1964, L1969, L1976); Whitefang's outer ice (L2007); Kunlun's `fallenGate` with broken steps (L2048); a pillared walk in `caravanserai` (L2130); the ribs' stains (L2228); the hollow tree's crown (L2368); something of the Fallen God that stands high (L2653). They wait for the coordinator's word: new models beside the old, or the old ones changed.
+
+**Next, in the plans' order:** `cliffTemple`, `lesserHallB`, `boulderSplit`, `cragCut`, `nameNiches`, `nameStone`, `boneBench`, `sailFrame`, `salvageRaft`, `judgeSeat`, `kneelStone`, `candleRack`, `campTentBlue`, `bridleInSand`, the orchids; then the rooms (cold furnace, scorch-iron cavern, customs passage, jade cleft, the wreck's holds, the jaw's cave).
+
+### The fifth set: Kunlun, the Coast, a temple on posts and four rooms, 25 December
+
+Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by) and `delves` (four rooms and their four ways in). Pictures: [kit-d2/fifth/built.jpg](kit-d2/fifth/built.jpg) and [kit-d2/fifth/rooms.jpg](kit-d2/fifth/rooms.jpg). The code is `art/blender/steamkit/steeps.py` and `delves.py`, the paper check `kit-d2/fifth/try.sh`.
+
+- **Not seen in Unity or in the game.** No land has any of these yet, and no plan's patch names one: every line below is still to be written.
+- No old piece was changed. Four things the plans wanted as changes to old models are new pieces that stand with the old one.
+
+| Piece | How it stands | Needs its line in |
+| --- | --- | --- |
+| `cliffTemple` | zero is the lower deck, the path comes to it from -X, the rock is at +Y; its posts go 7 m down | Cloudpiercer |
+| `lesserHallB` | a hall as `lesserHall`, another front, one corner fallen | Kunlun |
+| `gateStairBroken` | 12 m wide, climbs 2.4 m to +Y, zero is the lower ground; whole enough to walk only a little left of the middle. For `fallenGate` (L2048) | Kunlun |
+| `boulderSplit`, `cragCut`, `nameNiches` | on level ground, fronts to -Y | Kunlun |
+| `nameStone` | worn strokes, no name | Kunlun, Cloudpiercer |
+| `cliffWalk` | 12 m along X, the rock at +Y, lengths join; at its end the expansion's `needleLedge` | Kunlun |
+| `boneBench`, `sailFrame` | on level ground | Coast |
+| `bonesSunkA`, `bonesSunkB` | bring their own black sand | Coast |
+| `salvageRaft` | zero is the water's face | Coast |
+| `ribSands` | same spot and same turn as `leviathanRibs`: the sand heaped round each rib and the stains (L2228) | Coast |
+| `yardWalk` | two of them, one each side of the arch inside `caravanserai`, backs to the front wall, close its ring (L2130) | Mirage |
+| `bridleInSand` | on sand | Mirage |
+| `judgeSeat`, `kneelStone` | the stone 3 m before the seat, both facing each other | Soul Valley |
+| `candleRack` | beside the vats | Fens |
+| `orchidMask`, `orchidSpider` | on the ground, never in rows | Venom |
+| `campTentBlue` | as `campTentRed`, the other side's camp; nothing inside | Battlefield |
+
+**The rooms.** A room needs its way in placed in the land and one line in `Behind` (`FoothillsPlaces.cs`), where the numbers are the same kind as the others there:
+
+| Room | Its way in, and where | The line's numbers |
+| --- | --- | --- |
+| `cavernColdFurnace` (L1906): a low vault, a furnace long dead, one crack that still glows | `mouthFurnace`, between the feet of the Ash Colossus | -2.4, 0.6 |
+| `cavernCustoms` (L1813): 27 m from a hatch to a fall of rock, half way the counting room | `hatchCustoms`, on the customs house's floor or in its yard | as `millTrap`: its own small trigger, 1 x 1 m, and a way out 1.1 m before it |
+| `cavernWreckHold` (L2497): two holds, day through the seams, water in the after one | `hullDoor`, against the wreck's side | 0.1, 1.6 (reckoned: the hole has no depth, the wreck's hull is right behind it) |
+| `cavernJaw` (L2240): the roots of the teeth, a pool, somebody's old mat | `mouthJaw`, under the Great Jaw | -2.4, 0.6 |
+
+- **Held back, in no kit and in no table (`kit-d2/fifth/held.py`):**
+  - The scorch-iron workings (L1908): a new mine, waits for the owner's answer to question 3 of `ledger/QUESTIONS.md`, part 1.
+  - The round room under the Inward Circle (L2324), working name `circle_room`. It is not the jade cleft: that one is the mine at Gorgehead (`cavern_soulValley`), and the owner's yes of 22 December is for the mine. No yes for this room is written down anywhere. **A wish for code, if it comes:** it opens only when all thirteen stones are found.
+- The customs passage ends at a fall of rock. If its other end is planned one day, the rock goes and a way out takes its place.
+- Nothing in the rooms can be taken, and nothing in them tells a story of the world. Their finds have no words yet.
+
+**Every line that is still missing, by land** (sets three to seven; the coordinator hands them out):
+
+| Land | Pieces without a line |
+| --- | --- |
+| Azure | `fallMouth`, `lotsBoard` |
+| Willowmere | `willowHollow`, `millTrap` |
+| Red Dust | `lotsBoard`, `loadingRamp`, `hatchCustoms` |
+| Ember | `mouthFurnace` |
+| Frostpeak | `terraceFoot`, `iceArch`, `jadeBlocks`, `treeSnapped`, `treeBlownDown`, `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong`, `iceDenFront` |
+| Kunlun | `lesserHallB`, `gateStairBroken`, `boulderSplit`, `cragCut`, `nameNiches`, `nameStone`, `cliffWalk` |
+| Mirage | `waterDome`, `mudTower`, `ridgeSandA`, `ridgeSandB`, `saltPan`, `saltShed`, `yardWalk`, `bridleInSand` |
+| Coast | `boneHut`, `barnaclesA`, `barnaclesB`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `mouthJaw` |
+| Soul Valley | `judgeSeat`, `kneelStone` |
+| Venom | `orchidMask`, `orchidSpider`, `hollowTreeCrown` |
+| Isles | `barnaclesA`, `barnaclesB`, `hullDoor`, `seaFort`, `pirateRock`, `pirateVillage` |
+| Fens | `lightIsland`, `riseSlab`, `candleRack` |
+| Battlefield | `campTentBlue`, `godKnee` |
+| Wilds | `stockadeMended`, `stockadeLeaning` |
+| Cloudpiercer | `treeSnapped`, `treeBlownDown`, `cliffTemple`, `nameStone` |
+
+**Old models that would stand nowhere after their land's rebuild:** none so far. Every new piece stands beside its old one or joins it.
+
+### The sixth set: what is seen from far off, and a fort, 25 December
+
+`crests.py`, its own sheet, 8 pieces, 32,582 triangles. In the real kit; no older piece changed but the two rooms below. Pictures: `kit-d2/sixth/built.jpg` and `rooms.jpg`. Nothing seen in Unity yet.
+
+| Piece | Where it stands | Land |
+| --- | --- | --- |
+| `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong` | same spot and same turn as `hmFrostHouseA`, `hmFrostHouseB`, `hmFrostHouseD`, `hmFrostLongHouse`: snow on the thatch, icicles, split wood under the gable; on all but B a storm porch and shutters. The door stays free, so the open house and its room go on working. Only these four fit; the hipped houses have another roof (L1964, L1969, L1976) | Frostpeak |
+| `iceDenFront` | same spot and same turn as `iceDen`; 22.6 x 18 m, so the ground must be free 11 m to each side. The mouth and the way to it stay open (L2007) | Frostpeak |
+| `hollowTreeCrown` | same spot and same turn as `hollowTree`; its limbs begin 5.4 m up, its top is at 42 m (L2368, L2421). It reaches 24 m each way: no other tall thing under it | Venom |
+| `godKnee` | on its own ground at the end of the god's body: his length runs along X with the head at -X, so the knee's middle is **88 m along his +X, same turn**. 50 m high, 76 m long. Under the knee one can walk through (L2653) | Battlefield |
+| `seaFort` | zero is the yard, the gate looks to -Y, the sea lies at +Y; its foot goes 4 m down. One can walk up and once round the walls (L2471) | Isles |
+
+- **The two mended rooms:** `cavernCustoms` is packed earth in layers with the strokes of the tool, darker, on a grey-brown floor. `cavernWreckHold` has calm boards in three near shades; salt only under the open seams and at the foot of the walls. Their size, way and finds are as before.
+- **Walked on paper:** `kit-d2/sixth/round.py` walks over a piece by its solid boxes: the fort's walls are reached and there is a way back from every fall.
+- **The fort is heavier than its row** (8,380 against 7,000 planned): the walk and its rails.
+
+### The seventh set: the pirates' village inside a rock, 25 December
+
+`cove.py`, its own sheet (L2499). Pictures: `kit-d2/seventh/built.jpg`. Nothing seen in Unity yet.
+
+- **Two pieces, same spot, same turn, always together.** `pirateRock` (72 x 68 m, 34 m high) is the limestone with the pool, the gate, the ledges and the stairs. `pirateVillage` is what stands on it: six houses, three rope bridges, rails, lamps, stores, and the flag on the stump in the middle of the pool. From outside it is one more rock with trees; creepers hang before the gate.
+- **Zero is the water's face.** The gate looks to -Y. It is 8.6 m wide and 6.6 m high, and 5 to 6 m of it is water, so a boat comes in.
+- **The way in on foot** is a ledge on the gate's west side, 0.6 m over the water. Its outer end is at x -4.4, y -30.5. The land's author joins it to the shore with a boardwalk or a sandbank.
+- **The ground under it must lie deeper than 1.2 m.** The rock brings its own bed, 0.9 m under the water, in the pool and through the gate. Two flights of steps lead out of the pool.
+- **Walked on paper** (`round.py`): every ledge, house front and bridge is reached on foot, and from every place one can fall to there is a way back. With the pool's steps taken away the check finds the fault. Outside the gate the sea is the land's own: there the author sees to a way out.
+- **For the land's author, later:** the people, one trader and the words. The trader's place is the open shed on the quay (behind the counter, about x -10.6, y -13.0, height 0.6). The other five houses are shut and have no rooms.
+
+| Place | Height | What is there |
+| --- | --- | --- |
+| Quay, south-west | 0.6 | the open shed, crates, steps into the pool |
+| West ledge | 3.4 | two houses; bridge to the stump |
+| Stump | 4.4 | the flag; bridge on to the cranny |
+| Cranny, east | 4.6 | the house under the ledge; stairs down to the landing |
+| North ledge | 6.2 | the long house, washing |
+| East ledge | 9.0 | the captain's house under a turned-over hull; bridge to the watch |
+| Watch, over the gate | 8.4 | a glass on a stand |
+
+**Next:** rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
+
+### What each land must do
+
+Every land: take the pieces only with its own rebuild. First the kit is synced to Unity, then the land loads the sheet `wayside` (and `weathered` for the houses). Which lands want which piece stands in the first table.
+
+| Piece | What the land does |
+| --- | --- |
+| Signs | hang them on a wall, zero is the wall |
+| `mouthFire`, `mouthFireLow` | at the foot of the old forge board, against its face |
+| `ditchLength`, `ditchBend`, `ditchEnd` | dig a trench 0.7 m deep and 2 m wide at the top |
+| `fieldSluice` | stand it across the ditch |
+| `snowDriftA`, `snowDriftB` | back against a wall, as the back is open |
+| `snowDriftCorner` | in a corner with walls on its +X and +Y sides, as both are open |
+| `rootRingA`, `rootRingB` | round a trunk of about 0.45 m and 0.9 m radius, never alone |
+| `mushroomsLog` | against a trunk or log, never alone |
+| `trunkBridge` | level with both banks; it is walked on, 0.68 m wide |
+| `cartHalfSunk` | on sand only, as it brings its own sand |
+| `statueHalfSunk` | sink its foot into the ground |
+| `vineHangA`, `vineHangB` | from an edge or branch, zero is the top |
+| Litter, stumps, `mushroomsFloor` | sow them: one line each in the list in `FoothillsWilds.cs` |
+| Damp and bleached houses | in place of a standing house, on the same plot |
+
+## Two rooms underground: Whitefang's cave and the noon tomb
+
+**Read and agreed by the coordinator on 25 December, and built in a copy: `prep/lairs/PLAN.md` says how it stands.** What follows is the plan as it was read. The owner's yes: `ledger/QUESTIONS.md`, part 2 ("Rooms in Whitefang's cave and behind the noon tomb"). Rows L2157.2 and the ice cave in BRIEF-CHECK.
+
+Both mouths stand in the game with nothing behind them. The older plan said such rooms "need fighting underground". They do not, if the terror stays outside, as at the Wolf's Den: it is met before the mouth, nobody can go in while it fights them, and the room is where it lives. So **no new hunting rule**, and nothing below makes anyone stronger: no ore, no chest, no reward. One goes in to see and to read.
+
+One new set, `lairs` (`lairs.py`, its own sheet), two models. Aims:
+
+| Model | Way through | Triangles, aim | Lamps |
+| --- | --- | --- | --- |
+| `cavernIceDen` | about 45 m | 14,000 (the Wolf's Den has 14,054) | 6 |
+| `cavernNoonTomb` | about 38 m | 14,000 (the Buried Court has 22,399) | 7 |
+
+### Whitefang's cave (Frostpeak, behind `iceDen`)
+
+From the terror's own tale: a wyrm that sleeps under the pass all winter and wakes hungry the day the snow first thaws.
+
+1. **The run,** 14 m, 3.4 m wide, 2.6 m high, one bend so that the end is not seen from the mouth. The rock is rubbed smooth on both sides at the height of a wyrm's flank. Spears of ice hang where it does not pass.
+2. **The sleeping hall,** 17 by 14 m, 7 m high. In the floor a ring worn into the ice, 9 m across and 0.4 m deep, the shape of something that lies curled there every winter. Blue daylight comes down one shaft through the ice. A shed skin lies half round the ring.
+3. **A side hollow,** 5 m across: what climbers left. A pack, two staffs, a coil of rope, a lamp gone out, and a small cairn. No bodies.
+4. **The frozen fall** at the far end, 5 m high, with a dark shape of old ice inside it.
+
+To read, four things: the rubbed wall, the ring, the skin, the climbers' cairn. The cairn answers the story "Where the Cairns End" and the row L2005.
+
+### The noon tomb (Mirage Sands, behind `tombMouth`)
+
+From its tale: caravans find their water skins dry each morning, and footprints round the camp that are not theirs. It must not look like the Buried Court, so there are no guards, no seat and no robbers' tunnel.
+
+1. **The way down,** 3 m wide, 9 m long, falling 1.8 m in low steps, with sand lying in its corners.
+2. **The hall of jars,** 11 by 8 m, 4.2 m high. Water jars in rows along both sides, about forty, every one dry and on its side or open. Drained water skins hang on a line across the end wall.
+3. **The noon room,** eight-sided, 11 m across, 6 m high. A narrow shaft in its roof lets one beam down onto a stone basin. The basin is dry. A path is worn into the floor round it, by one pair of feet.
+4. **The cell** behind, 4 by 5 m: a stone bed with its lid pushed off from the inside.
+
+To read, four things: the jars, the skins, the worn path, the lid.
+
+**When it is open:** the sand is down from 11:30 to 13:00, and only then can one go in (`NoonTomb.Open`). One can always come out: the sand already sinks away from somebody in the doorway. The beam is the sky's own light, so it is there because one came at noon.
+
+### What it needs in the game
+
+| Where | What |
+| --- | --- |
+| `Editor/FoothillsPlaces.cs`, the list `Behind` | two lines. Reckoned from the models, to be measured: `iceDen` in at -2.6 and out at 0.4; `tombMouth` in at -0.2 and out at 2.4 |
+| `Underground.cs`, where it lets one in | one condition: at `tombMouth` only while the sand is down |
+| `Stories.Below.cs`, the list `Caves` | eight short lines. The coordinator reads them; none adds to the story of the world beyond the two tales above |
+| The lands | the way in is laid when a land is built: **Frostpeak and Mirage must be built again.** They need that for other pieces too |
+
+### Checks
+
+- On paper before Blender: both are walked end to end, nothing to see out of, every lamp and every thing to read can be reached (`walk.py` and the caverns' own check).
+- *Check the caverns* in Unity, then in the game: refused while the terror fights, let in after; the tomb at 11:00, 12:00 and 13:30, and coming out after 13:00.
+- `every-lair` still finds both terrors where they stood.
+
+### What could go wrong
+
+- The dark at `iceDen` is a painted cup, not a hole. The fade must begin before one sees that it is round; if not, the mouth needs a small mend, and that is an old model.
+- The door in `tombMouth` is a black wall 0.8 m behind the pillars. One is taken in just before it, so the way in is short. If it feels like walking into a wall, the entry goes 0.4 m further out.
+- Sand in the doorway has no body. Before noon one can walk through it to the wall, as today, and nothing happens there.
+
+**Order:** your reading, then the script and the paper check, then Blender, pictures, and the two lands' rebuilds.

@@ -13,6 +13,8 @@ namespace AscendantDao.Game
     public sealed partial class Stories
     {
         const string End = "A tale of this land";
+        /// <summary>The loose stone in the floor of the Dead King's Sundial: 7.2 m out from its middle (7060, -2560), where the dial's own shadow lies at noon (DayHours.cs, the sun of the day).</summary>
+        static readonly Vector2 DialStoneAt = new Vector2(7056.4f, -2553.8f);
 
         internal static readonly Story[] Book =
         {
@@ -186,14 +188,27 @@ namespace AscendantDao.Game
             new Story { id = "noonTomb", land = "mirageSands", title = "Noon at the Tomb", beats = new[]
             {
                 new Beat { name = "noon", site = "deadKingsDial", within = 12f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", line = "Noon. The ring goes quiet. Something in it pulls at you, west and a little south, toward nothing you can see." },
+                new Beat { name = "stone", point = true, en = DialStoneAt, within = 2.4f, from = 11.75f, until = 12.5f, needs = "landmark|deadKingsDial", verb = "look", ask = "Lift the stone in the shadow", line = "It comes up easily. Three marks are cut underneath: a sun, a road going west and a little south, and a door." },
                 new Beat { name = "midnight", site = "deadKingsDial", within = 12f, from = 23.75f, until = 0.5f, needs = "landmark|deadKingsDial", line = "No sun, and still the stones throw shadows. Tonight they point somewhere else." },
-                new Beat { name = "tomb", site = "terror_mirageSands", within = 30f, from = 11.5f, until = 13f, after = "noon", line = "This is where noon was pulling. A tomb mouth, open in the sand. In an hour, they say, you would not find it.", note = End },
+                new Beat { name = "tomb", site = "terror_mirageSands", unless = "lair|terror_mirageSands", within = 30f, from = 11.5f, until = 13f, after = "noon", line = "This is where noon was pulling. A tomb mouth, open in the sand. In an hour, they say, you would not find it.", note = End },
             } },
             new Story { id = "sameWell", land = "mirageSands", title = "Same Well, Both Sides", beats = new[]
             {
                 new Beat { name = "told", spoke = "towns", needs = "secret|sandBones", unless = "secret|sandChest", line = "Tomb guards drink at the third well. So do the robbers. Nobody asks, and the water does not tell." },
                 new Beat { name = "ferry", spoke = "towns", point = true, en = new Vector2(7985f, -2830f), within = 200f, after = "told", unless = "secret|sandChest", line = "Robbers? They come over from Ninewells with nothing and go back with nothing. Whatever they carry, they put it down along the shore, south-east of here." },
                 new Beat { name = "end", found = "sandChest", line = "Down in the reeds, where no guard wades. A bundle, with a lucky charm on top.", note = End },
+            } },
+            new Story { id = "nineWells", land = "mirageSands", title = "The Nine Wells", beats = new[] // where the wells stand in the built land; the numbers are the plan's (Regions/mirageSands.json, well1 to well9)
+            {
+                new Beat { name = "first", point = true, en = new Vector2(6420.3f, -3742.7f), within = 5f, verb = "look", ask = "Drink from the first well", line = "Soft water. It tastes like the inside of a teapot that never held tea." },
+                new Beat { name = "second", point = true, en = new Vector2(6623.5f, -3752.6f), within = 5f, verb = "look", ask = "Drink from the second well", line = "The rope has worn nine grooves in the kerb. Yours falls into the deepest one by itself." },
+                new Beat { name = "third", point = true, en = new Vector2(6308.6f, -3757.7f), within = 5f, verb = "look", ask = "Drink from the third well", line = "Good water. Two people at the edge are taking great care not to look at each other." },
+                new Beat { name = "fourth", point = true, en = new Vector2(6550.5f, -3770f), within = 5f, verb = "look", ask = "Drink from the fourth well", line = "Flat, and warm from the sun. The people of the bazaar drink it all day and praise the others." },
+                new Beat { name = "fifth", point = true, en = new Vector2(6723.3f, -3797.6f), within = 5f, verb = "look", ask = "Drink from the fifth well", line = "This one is for the camels. It is the best of the nine. The camels watch you find out." },
+                new Beat { name = "sixth", point = true, en = new Vector2(6277.6f, -3622.9f), within = 5f, verb = "look", ask = "Drink from the sixth well", line = "The bucket comes up with a date leaf in it. Everybody here says that brings luck. There are a great many leaves." },
+                new Beat { name = "seventh", point = true, en = new Vector2(6343.2f, -3563.7f), within = 5f, verb = "look", ask = "Drink from the seventh well", line = "Iron, and cellar, and a little of violets. Somebody is watching from a window. You smile." },
+                new Beat { name = "eighth", point = true, en = new Vector2(6715.6f, -3522.2f), within = 5f, verb = "look", ask = "Drink from the eighth well", line = "So cold that it aches behind your ears. People walk across the whole town for this one." },
+                new Beat { name = "ninth", point = true, en = new Vector2(6715.9f, -3605.9f), within = 5f, verb = "look", ask = "Drink from the ninth well", line = "The furthest down. You count to nine before the bucket touches water." },
             } },
             new Story { id = "facesOasis", land = "mirageSands", title = "Faces to the Oasis", beats = new[]
             {
@@ -291,7 +306,7 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "lan", spoke = "cast|lanRuoxi", needs = "cast|lanRuoxi", unless = "lair|terror_venomJungle", who = "Lan Ruoxi", line = "Something bit her by the hollow tree. Small, fast, gone. One of the grandchildren, the kennel elder says." },
                 new Beat { name = "shan", spoke = "elder|shanHu", after = "lan", who = "Shan Hu", line = "That one's grandmother bit a Core Formation once, and he lived. Barely. Every sting in this jungle comes from her in the end." },
-                new Beat { name = "tree", site = "terror_venomJungle", within = 35f, after = "shan", line = "The hollow tree. Small things move in the bark, all of them going in.", note = End },
+                new Beat { name = "tree", site = "terror_venomJungle", unless = "lair|terror_venomJungle", within = 35f, after = "shan", line = "The hollow tree. Small things move in the bark, all of them going in.", note = End },
             } },
             new Story { id = "wentDeep", land = "venomJungle", title = "The Body Cultivator Who Went Deep", beats = new[]
             {
@@ -360,7 +375,7 @@ namespace AscendantDao.Game
             new Story { id = "areYouHim", land = "ghostlightFens", title = "Are You Him?", beats = new[]
             {
                 new Beat { name = "bride", site = "terror_ghostlightFens", within = 35f, from = 19f, until = 5f, unless = "lair|terror_ghostlightFens", line = "At the edge of the lights, a woman in red. She turns to you as if she has been waiting. Are you him?" },
-                new Beat { name = "no", site = "terror_ghostlightFens", within = 12f, from = 19f, until = 5f, verb = "look", ask = "Shake your head", after = "bride", line = "She looks past you, down the causeway, and goes on waiting.", note = End },
+                new Beat { name = "no", site = "terror_ghostlightFens", unless = "lair|terror_ghostlightFens", within = 12f, from = 19f, until = 5f, verb = "look", ask = "Shake your head", after = "bride", line = "She looks past you, down the causeway, and goes on waiting.", note = End },
             } },
             new Story { id = "faceLooksUp", land = "ghostlightFens", title = "The Face That Looks Up", beats = new[]
             {
@@ -449,13 +464,85 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "idol", found = "beastAncestorIdol", line = "An antlered head, older than the wood. Fresh meat in the baskets at its feet. The beasts never take it." },
                 new Beat { name = "dawn", site = "beastAncestorIdol", within = 12f, from = 5f, until = 7.5f, needs = "landmark|beastAncestorIdol", line = "Dawn. Last night's meat is gone. The tracks round the idol are not a beast's, and they are not a man's." },
-                new Beat { name = "stump", site = "terror_southernWilds", within = 35f, after = "dawn", line = "The stump of the eldest tree. The same tracks, bigger, going round and round it.", note = End },
+                new Beat { name = "stump", site = "terror_southernWilds", unless = "lair|terror_southernWilds", within = 35f, after = "dawn", line = "The stump of the eldest tree. The same tracks, bigger, going round and round it.", note = End },
             } },
             new Story { id = "elderGiven", land = "southernWilds", title = "What the Elder Is Given", beats = new[]
             {
                 new Beat { name = "seat", seat = "the seat before the Elder", sat = 12f, unless = "secret|wildsHollow", line = "Nobody cuts so much as a twig from her. In return the wilds leave the outpost alone. That is the whole bargain." },
                 new Beat { name = "tree", found = "elderOfTrees", unless = "secret|wildsHollow", line = "Hunters' knots low on the bark, six generations of them, each one over a hollow in the roots." },
                 new Beat { name = "end", found = "wildsHollow", line = "Six generations of shares. One day, leave yours.", note = End },
+            } },
+
+            // ================================================================ When a land's terror is gone (prep/fights-and-movement/words-terrors.md)
+            new Story { id = "gone_azureFoothills", land = "azureFoothills", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_azureFoothills", line = "New moon tonight. My brother is walking home by it. Nobody told him he could. Nobody told him he couldn't." },
+                new Beat { name = "lair", site = "terror_azureFoothills", within = 30f, needs = "lair|terror_azureFoothills", line = "The den behind the falls. It smells of old wolf, and less than it did." },
+            } },
+            new Story { id = "gone_willowmere", land = "willowmere", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_willowmere", line = "The ferry sits higher in the water, my father says. It doesn't. He just looks down less." },
+                new Beat { name = "lair", site = "terror_willowmere", within = 30f, needs = "lair|terror_willowmere", line = "The deepest bend. The river goes over the old ferry, and nothing comes up from it." },
+            } },
+            new Story { id = "gone_blackwindMarsh", land = "blackwindMarsh", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_blackwindMarsh", line = "My grandmother's sword took that eye. We never got the sword back. You can stop looking for it, she says." },
+                new Beat { name = "lair", site = "terror_blackwindMarsh", within = 30f, needs = "lair|terror_blackwindMarsh", line = "The drowned shrine. A frog is calling in it. None would have, before." },
+            } },
+            new Story { id = "gone_redDust", land = "redDust", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_redDust", line = "I had a page in that book. I had been wondering what I owed." },
+                new Beat { name = "lair", site = "terror_redDust", within = 30f, needs = "lair|terror_redDust", line = "The gutted watchtower. Nobody is adding anything up." },
+            } },
+            new Story { id = "gone_emberWastes", land = "emberWastes", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_emberWastes", line = "The ash came down white this morning. It has been grey since I was born." },
+                new Beat { name = "lair", site = "terror_emberWastes", within = 30f, needs = "lair|terror_emberWastes", line = "The crater still burns. Nothing lies beside it." },
+            } },
+            new Story { id = "gone_frostpeak", land = "frostpeak", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_frostpeak", line = "First thaw, and I left the shutters open. My wife got up and closed them. Habit." },
+                new Beat { name = "lair", site = "terror_frostpeak", within = 30f, needs = "lair|terror_frostpeak", line = "The ice cave above the last cairn. Your breath is the only breath in it." },
+            } },
+            new Story { id = "gone_kunlun", land = "kunlun", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_kunlun", line = "They say the robe came down like washing off a line. I hope whoever wore it felt that." },
+                new Beat { name = "lair", site = "terror_kunlun", within = 30f, needs = "lair|terror_kunlun", line = "The broken hall. No sword is drawn when you step in. You notice you had been waiting for it." },
+            } },
+            new Story { id = "gone_mirageSands", land = "mirageSands", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_mirageSands", line = "Full skins, five mornings running. I keep getting up in the night to look." },
+                new Beat { name = "lair", site = "terror_mirageSands", within = 30f, needs = "lair|terror_mirageSands", line = "The tomb mouth. Your water skin is as heavy as when you came." },
+            } },
+            new Story { id = "gone_leviathanCoast", land = "leviathanCoast", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_leviathanCoast", line = "The boats go over the trench now. The old men still take their hats off." },
+                new Beat { name = "lair", site = "terror_leviathanCoast", within = 30f, needs = "lair|terror_leviathanCoast", line = "Off the black sand the water comes in, goes out, and does not wait." },
+            } },
+            new Story { id = "gone_soulValley", land = "soulValley", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_soulValley", line = "My uncle was sentenced there, after he died. We burned him a letter to say he can go home." },
+                new Beat { name = "lair", site = "terror_soulValley", within = 30f, needs = "lair|terror_soulValley", line = "The ruined yamen. The bench is empty, and the qi still runs the wrong way." },
+            } },
+            new Story { id = "gone_venomJungle", land = "venomJungle", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_venomJungle", line = "The little ones still sting. They don't seem to know what for." },
+                new Beat { name = "lair", site = "terror_venomJungle", within = 30f, needs = "lair|terror_venomJungle", line = "The hollow tree. Small things move in the bark, and now they are coming out." },
+            } },
+            new Story { id = "gone_thousandIsles", land = "thousandIsles", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_thousandIsles", line = "I have drawn the chart again. It is the first one I have had to draw only once." },
+                new Beat { name = "lair", site = "terror_thousandIsles", within = 30f, needs = "lair|terror_thousandIsles", line = "The island is where the chart says it is. It was there yesterday, too." },
+            } },
+            new Story { id = "gone_ghostlightFens", land = "ghostlightFens", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_ghostlightFens", line = "Somebody left a red cord on the causeway. We have all agreed not to ask who." },
+                new Beat { name = "lair", site = "terror_ghostlightFens", within = 30f, from = 19f, until = 5f, needs = "lair|terror_ghostlightFens", line = "The lights are still here. Nobody stands at the edge of them." },
+            } },
+            new Story { id = "gone_southernWilds", land = "southernWilds", title = "What Is Gone", beats = new[]
+            {
+                new Beat { name = "towns", spoke = "towns", needs = "lair|terror_southernWilds", line = "No axes in the eastern grove. Nobody made it a rule. You go and stand there and see if you want to." },
+                new Beat { name = "lair", site = "terror_southernWilds", within = 30f, needs = "lair|terror_southernWilds", line = "The stump of the eldest tree. No tracks go round it this morning but your own." },
             } },
         };
     }

@@ -46,6 +46,9 @@ namespace AscendantDao.Game
             switch (p.look) { case "copper": return own[0]; case "iron": return own[1]; case "jade": return own[2]; case "blackIron": return "mine_black_iron"; default: return null; }
         }
 
+        /// <summary>The ore of a place in a land's mine, or null (Underground.Ore).</summary>
+        public static string At(string land, RoomPlan.Place p) { string[] own; return gives.TryGetValue(land, out own) ? Of(own, p) : null; }
+
         /// <summary>Whether a land's mine has seams to be made its own.</summary>
         public static bool Asked(RoomPlan plan, string land) { string[] own; return gives.TryGetValue(land, out own) && System.Array.Exists(plan.places, p => Of(own, p) != null); }
 

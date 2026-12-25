@@ -1134,3 +1134,16 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Pictures.** `wonder-sky-1-moon-as-ever`, `wonder-sky-2-great-moon`, `wonder-sky-3-falling-00` to `-11`: a falling star has to be seen in one of the twelve.
 **Cost.** On most nights and by day two comparisons a point of sky. Under falling stars **not measured**: the check writes a TIME line.
 **Not run and not seen in the game.**
+
+## Hammering, arranging goods, guards changing over: `trades.patch` (drafted 2026-12-25, L1521, L1523, L1527)
+**What the player gets.** (1) The disciple who already stands at the anvil of the sect's forge beats the iron: seven blows, then a pause, with a hammer in hand and the ring of it from there. (2) Every minute or so a keeper with nobody to serve bends to the goods at their side, lifts something and turns back. (3) At six in the morning and at six in the evening the two guards of a gate walk to each other's post, and half way stop for a word.
+
+**With the motions there are.** The hammer blow is the first cut of the disciples' sword form. On the clip itself (worked out from the model's file, not seen) the hand goes straight up over the head and comes down in front in a third of a second; a hammer's head ends 0.95 m up and 0.74 m ahead, so they stand 0.76 m from the anvil. The player's own hammer is used. Ordinary townsfolk have no such clip, so **Kilnrow and Ember's smiths do not hammer**: that waits for the owner's clip.
+**Guards.** The checklist speaks of a second guard who comes and a first who goes home. That needs new people and ways home in the world build; here the two change places instead. It happens only where the ground between them is even and clear, and only when both are drawn.
+
+**What stays.** Nobody new comes and nobody goes. Whoever steps up to a keeper or the smith is turned to and served as ever; a guard on the way waits when somebody stands before them.
+**How.** New `Crowd.Trades.cs`; few lines in `Crowd.cs`; `Hammer` and `Clip` may now be used from outside in `HandForge.cs` and `HandSound.cs`. Switch: `-notrades`. No words, no save, no world build.
+**Base.** Numbers 1 to 51: 0 errors with Unity's compiler (game only).
+**Check.** `-savecheck life` with a save in the Foothills: the lines marked (trades); with `-notrades` they must FAIL. One line holds the smith to 0.76 m from the anvil (0.15 either way) and facing it. **Mended after the review:** a lost line break had put the step to the anvil inside a comment; and a guard who waits on the way is solid again.
+**Pictures.** `life-forge-0` to `-5` (does the hammer come down on the anvil, and lie right in the hand?), `life-goods-down`, `life-goods-lift`, `life-guards-meet`, `life-guards-after`. If the blow looks like a sword cut, leave out `Beat` and keep the rest.
+**Cost.** For those drawn only; **not measured**. **Not run and not seen in the game.**

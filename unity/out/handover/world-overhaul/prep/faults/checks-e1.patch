@@ -1,0 +1,112 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index a4a5593..c0a42a8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -30,6 +30,22 @@ namespace AscendantDao.Game
+         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+ 
++        /// <summary>How near a spot is to the straight ways between somebody's places.</summary>
++        static float Near(Folk.Person who, Vector3 at)
++        {
++            float best = float.MaxValue; var own = Folk.OwnPlace(who); if (who.day == null) return Flat(at - own).magnitude;
++            for (int i = 0; i < who.day.at.Length; i++) { if (!who.day.has[i]) continue; var way = Flat(who.day.at[i] - own); var to = Flat(at - own); float t = way.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(to, way) / way.sqrMagnitude) : 0f; best = Mathf.Min(best, (to - way * t).magnitude); }
++            return best;
++        }
++
++        /// <summary>Eight metres off, on the side farthest from every way they go.</summary>
++        static Vector3 Aside(Folk.Person who)
++        {
++            var own = Folk.OwnPlace(who); var best = own; float most = -1f;
++            for (int i = 0; i < 12; i++) { var p = own + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * 8f; float n = Near(who, p); if (n > most + 0.05f) { most = n; best = p; } }
++            return best + Vector3.up * 0.3f;
++        }
++
+         /// <summary>The named people through a day: by day at their own place; at five in the afternoon they walk a few steps on, in reach and on the ground, and at ten they are back.</summary>
+         IEnumerator Days()
+         {
+@@ -42,6 +58,7 @@ namespace AscendantDao.Game
+                     if (Folk.PlacesOf(who) < 2) { said.Add("LOOK " + p.Key + " has no other place to go to in " + l); continue; }
+                     if (off > 6f) { Say(false, p.Key + " is not at their own place at ten"); continue; }
+                     if (Flat(w.transform.position - who.at).magnitude < 5f) yield return Put(who.at + new Vector3(-6f, 0.3f, 6f), 135f);
++                    if (Near(who, w.transform.position) < 5f) { var aside = Aside(who); yield return Put(aside, Yaw(Flat(Folk.OwnPlace(who) - aside))); } // who stands in their way stops them
+                     var own = Folk.OwnPlace(who); bool legs = false; float end = Time.realtimeSinceStartup + 25f; k.clock.hour = 8f; yield return null; yield return null; bool early = Folk.Walks(who) || Flat(who.at - own).magnitude > 2f; if (!early) k.clock.hour = 17f; yield return null;
+                     while (Time.realtimeSinceStartup < end) { yield return null; if (Folk.Walks(who) && who.go.GetComponentInChildren<Figure>().TargetClip == "Walk") legs = true; if (!Folk.Walks(who) && Flat(who.at - own).magnitude > 1.5f) break; }
+                     float far = Flat(who.at - own).magnitude; RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; yield return Shot("day-" + p.Key);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
+index 230f022..73582d0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Wood.cs
+@@ -16,6 +16,7 @@ namespace AscendantDao.Game
+             var s = Land.Of("southernWilds").sites.Find("terror_southernWilds"); if (s == null) { Say(false, "wood: no stump"); yield break; }
+             yield return Put(s.stand, s.yaw); yield return Until(() => a.Level > 0.9f, 60f); float near = a.Level, sky = Weather.Here.SeenCloud, wind = Weather.Here.FeltWind; yield return Shot("wood-angry");
+             Say(far == 0f && near > 0.9f && sky > 0.8f && wind > 0.7f, "wood: " + far.ToString("0.0") + " by the town, " + near.ToString("0.0") + " at the stump, cloud " + sky.ToString("0.00") + ", wind " + wind.ToString("0.00"));
++            if (near <= 0.9f) { Say(false, "wood: it was never angry, so whether it grows quiet is not known"); yield break; }
+             var herd = Hunts.Here.Herd; if (herd == null) { Say(false, "wood: the beast was gone before it could fall"); yield break; } foreach (var q in herd.all.ToArray()) if (q.Alive) herd.Fell(q);
+             yield return Until(() => a.Level <= 0f, 20f); yield return new WaitForSeconds(1f); Say(a.Level <= 0f && Weather.Here.darkens <= 0f && Weather.Here.SeenCloud < 0.5f, "wood: quiet again once it has fallen (" + a.Level.ToString("0.0") + ")"); yield return Shot("wood-after");
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+index b62082c..e7387b8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+@@ -28,8 +28,22 @@ namespace AscendantDao.Game
+         /// <summary>A picture from a place of its own, east and north as the map says them, looking at another. Whoever plays stays where they are.</summary>
+         IEnumerator From(Vector3 eye, Vector3 to, string what)
+         {
+-            if (!shots) yield break; var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f); yield return Shot(what); follow.enabled = true; yield return null;
++            if (!shots) yield break; eye = Clear(eye, to, what); var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(3f); yield return Shot(what); follow.enabled = true; yield return null;
+         }
++        /// <summary>The place asked for, or the nearest about it and above from where nothing solid and no crown stands before what is to be seen.</summary>
++        Vector3 Clear(Vector3 eye, Vector3 to, string what)
++        {
++            for (int i = 0; i < 31; i++)
++            {
++                var p = i == 0 ? eye : eye + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * (2f + 2f * ((i - 1) / 6)) + Vector3.up * (1f + 3f * ((i - 1) / 6)); var way = to - p; float far = way.magnitude; way /= Mathf.Max(0.01f, far);
++                int mask = FollowCamera.Solid & ~(1 << 2); // no people, and not the cultivator: some pictures begin at their own eyes
++                if (Array.Exists(Physics.OverlapSphere(p, 0.4f, mask, QueryTriggerInteraction.Ignore), c => !(c is CharacterController)) || Array.Exists(Physics.RaycastAll(p, way, Mathf.Max(0.1f, far - 5f), mask, QueryTriggerInteraction.Ignore), h => !(h.collider is CharacterController))) continue;
++                bool leaves = false; foreach (var l in Land.All) if (l != null && l.wilds != null) for (float d = 0f; d < Mathf.Min(24f, far - 5f) && !leaves; d += 1.5f) leaves = l.wilds.InCrown(p + way * d);
++                if (!leaves) return p;
++            }
++            said.Add("LOOK " + what + ": no clear place was found for the picture"); return eye;
++        }
++
+         static Vector3 EN(float east, float up, float north) { return new Vector3(-east, up, -north); }
+         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 5f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
+         /// <summary>With, without, and with again: the machine's own drift shows in the third. The camera stays at `eye`, looking `to` the thing, for all three.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+index ed81479..62c552d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -37,10 +37,18 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
+             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
+             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
+-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends();
++            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called(); yield return Words(); yield return Mends(); yield return Wooded();
+             End(file);
+         }
+ 
++        /// <summary>To the Southern Wilds, where trees stand all round: over a town there is nothing for the counting (Wilds.Proving) to get wrong.</summary>
++        IEnumerator Wooded()
++        {
++            Press(); var place = Array.Find(k.places, q => q.region == "southernWilds"); if (place == null) { Say(false, "no place in the Southern Wilds to count trees at"); yield break; }
++            k.rig.ReturnNear(place.at, place.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => w.world == null || w.world.ReadyRound(place.at, 120f), 60f); yield return new WaitForSeconds(2f);
++            int was = Wilds.Proved; for (int i = 0; i < 8; i++) { eye.yaw += 45f; yield return new WaitForSeconds(0.5f); } Say(Wilds.Proved > was, "trees were counted in a forest: " + (Wilds.Proved - was) + " pictures there");
++        }
++
+         void End(string file) { Press(); if (Wilds.Proving) Say(Wilds.Proved > 100 && Wilds.ProvedMost > 0 && Wilds.Wrong == 0, "the trees near by are the same as counted afresh: " + Wilds.Proved + " pictures, up to " + Wilds.ProvedMost + " trees and stones, " + Wilds.Wrong + " of them wrong"); Wilds.Proving = false; File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
+ 
+         // ------------------------------------------------------------ on foot
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+index 2beadd0..b832bb0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WonderTour.cs
+@@ -217,7 +217,7 @@ namespace AscendantDao.Game
+         /// <summary>What the second eye sees now, a quarter as fine.</summary>
+         IEnumerator Look(StillPool pool, Action<Color[]> seen)
+         {
+-            yield return new WaitForEndOfFrame(); var big = pool.Picture; int x = big.width / 4, y = big.height / 4; var small = RenderTexture.GetTemporary(x, y, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); Graphics.Blit(big, small);
++            yield return new WaitForEndOfFrame(); var big = pool.Picture; int x = big.width / 2, y = big.height / 2; /* at a quarter of its size the cultivator was 23 points in all, too few to tell by */ var small = RenderTexture.GetTemporary(x, y, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear); Graphics.Blit(big, small);
+             var was = RenderTexture.active; RenderTexture.active = small; var t = new Texture2D(x, y, TextureFormat.RGBAFloat, false, true); t.ReadPixels(new Rect(0, 0, x, y), 0, 0); RenderTexture.active = was; RenderTexture.ReleaseTemporary(small);
+             seen(t.GetPixels()); Destroy(t);
+         }

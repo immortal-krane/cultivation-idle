@@ -1,0 +1,5 @@
+// node ruler.mjs <sheet> <x,y,w,h> <zoom> <out> [step]   a crop with a ruler: a thin line every <step> px, numbers every second line
+import sharp from 'sharp'; const [,, i, r, z, o, st = '10'] = process.argv, [x, y, w, h] = r.split(',').map(Number), k = +z, s = +st
+let g = ''; for (let a = Math.ceil(x / s) * s; a < x + w; a += s) { const p = (a - x) * k; g += `<line x1="${p}" y1="0" x2="${p}" y2="${h * k}" stroke="#ff0" stroke-opacity="${a % (s * 2) ? .22 : .5}"/>` + (a % (s * 2) ? '' : `<text x="${p + 2}" y="11" font-size="12" fill="#ff0">${a}</text>`) }
+for (let a = Math.ceil(y / s) * s; a < y + h; a += s) { const p = (a - y) * k; g += `<line x1="0" y1="${p}" x2="${w * k}" y2="${p}" stroke="#0ff" stroke-opacity="${a % (s * 2) ? .22 : .5}"/>` + (a % (s * 2) ? '' : `<text x="2" y="${p - 2}" font-size="12" fill="#0ff">${a}</text>`) }
+await sharp(i).extract({ left: x, top: y, width: w, height: h }).resize(w * k, h * k, { kernel: 'cubic' }).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * k}" height="${h * k}">${g}</svg>`) }]).jpeg({ quality: 88 }).toFile(o)

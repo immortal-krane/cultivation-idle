@@ -80,6 +80,9 @@ namespace AscendantDao.Game
 
         static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
 
+        /// <summary>What a terror's habit does now and what answers it, under its name. Empty when it does nothing.</summary>
+        internal string habit = "";
+
         public void Show(JsonValue v, Quarry q, Herd herd, bool fight)
         {
             if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
@@ -89,7 +92,7 @@ namespace AscendantDao.Game
             if (want)
             {
                 if (last != q) { last = q; nextKind = 0f; shown = q.part; name_.text = "<b>" + q.breed.name + "</b>"; blow.text = ""; }
-                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "."; } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
+                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "." + (habit.Length > 0 ? "\n" + habit : ""); } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
                 if (now > blowAt + 1.6f) blow.text = "";
             }
             if (now > wordAt + 1.6f && word.text.Length > 0) word.text = "";

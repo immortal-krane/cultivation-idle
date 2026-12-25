@@ -1,0 +1,30 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index f892eb7..9250d8f 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -64,6 +64,8 @@ SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
+ SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
+ SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
+ SETS['court'] = ()  # the buried court (court.py)
++SETS['wayside'] = ()  # what lies and stands by the way, in every land (wayside.py)
++SETS['weathered'] = ()  # town houses gone damp or bleached by the sun (weathered.py)
+ SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
+ LATER = {r: s for s, regions in SETS.items() for r in regions}
+ 
+@@ -165,6 +167,7 @@ if SET:
+     own = importlib.import_module(SET)
+     VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]] + [('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in getattr(own, 'PROPS', [])]
+     VARIANTS += [('cavern', n, w, d, 1, 0, x) for n, w, d, x in getattr(own, 'CAVERNS', [])]
++    VARIANTS += getattr(own, 'HOUSES', [])  # whole houses of the kits' own frame (weathered.py): kind, name, w, d, storeys, wealth, more
+     VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
+     GUESTS = {row[1] for row in insides.opened(SET)}
+ RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
+@@ -237,6 +240,8 @@ def material_target(name):
+         return ('mm_plaster', 3.0, None)
+     if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
+         return _tinted('plaster', 'b39268', 3.0)
++    if name.startswith('wornWall'):  # plaster gone damp or bleached (weathered.py)
++        return _tinted('plaster', name[8:14], 3.0)
+     if name.startswith('timber') and name[-1] in AXES:
+         hexcol = name[6:12]
+         return _tinted('redLacquer' if hexcol == '9c3027' else 'darkTimber', hexcol, 1.0, AXES[name[-1]])

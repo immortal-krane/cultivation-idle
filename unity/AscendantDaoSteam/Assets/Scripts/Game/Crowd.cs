@@ -78,6 +78,13 @@ namespace AscendantDao.Game
             return best;
         }
 
+        /// <summary>Whether anybody drawn is that near, sitting or on their feet (Rest.cs).</summary>
+        public bool Anyone(Vector3 at, float within)
+        {
+            foreach (var l in live) { var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < within * within) return true; }
+            return false;
+        }
+
         /// <summary>Whoever stands behind a counter within reach, or -1: they are never the nearest while somebody is buying (Folk.cs).</summary>
         public int Keeping(Vector3 at, float within)
         {
@@ -103,7 +110,7 @@ namespace AscendantDao.Game
         }
 
         sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
-        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen, asked; public string clip; public float rate = 1f, heedFrom, heed, speaks, owed; public bool glides; /* before a stall, or behind it (Crowd.Stall.cs) */ public float deal, lasts, serves; public Bargain.Ends ends; public Live keeper; public bool paid, answers; public Transform served; public Vector3 from, to; public Quaternion fromTurn, toTurn; }
+        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen, asked; public string clip; public float rate = 1f, heedFrom, heed, speaks, owed; public bool glides; /* before a stall, or behind it (Crowd.Stall.cs) */ public float deal, lasts, serves; public Bargain.Ends ends; public Live keeper; public bool paid, answers; public Transform served; public Vector3 from, to; public Quaternion fromTurn, toTurn; public int round; public Vector3 right; /* the side by which they go round the mount, 0 none; and which way was right a moment ago */ }
         struct Way { public int leg; public float along; public Stage stage; }
 
         readonly List<Live> live = new List<Live>();
@@ -228,7 +235,7 @@ namespace AscendantDao.Game
             if (focus == null) return;
             if (eye == null) eye = Camera.main;
             me = focus.position;
-            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); }
+            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); Change(); }
             Bring(Time.time - began < 4f ? 6 : 1);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             for (int i = live.Count - 1; i >= 0; i--) Step(live[i], dt);
@@ -444,7 +451,7 @@ namespace AscendantDao.Game
 
         void Away(Live l)
         {
-            See(l, true);
+            See(l, true); PutDown(l);
             l.body.go.SetActive(false);
             pool[people[l.id].look].Push(l.body);
             liveOf[l.id] = null;
@@ -548,13 +555,14 @@ namespace AscendantDao.Game
             if (way[i].stage == Stage.Home) return; // the next look round takes them away
             var p = people[i]; var t = l.body.go.transform;
             bool moving = Moving(i);
-            if (l.body.solid.enabled == moving) l.body.solid.enabled = !moving; // you walk round those who stand; those who walk step round you
+            bool marching = Marches(i) && !moving, passes = moving || marching && !Waits(l, Flat(me - t.position)); if (l.body.solid.enabled == passes) l.body.solid.enabled = !passes; // you walk round those who stand; those who walk step round you
             if (eye != null) See(l, (eye.transform.position - t.position - Vector3.up * 1.2f).sqrMagnitude > 0.9f); // never the inside of a head
             var at = t.position; var toMe = me - at; toMe.y = 0; float near = toMe.magnitude;
             if (Off(i)) { toMe.y = me.y - at.y; MoveOff(l, p, t, toMe, near, dt); return; }
-            if (moving) { Walk(l, p, t, toMe, near, dt); return; }
+            if (moving) { PutDown(l); Walk(l, p, t, toMe, near, dt); return; }
 
-            l.side = 0f; var act = Acting(i); int partner = Partner(i);
+            l.side = 0f; if (marching) { March(l, t, near, dt); return; }
+            var act = Acting(i); int partner = Partner(i);
             t.position = Vector3.MoveTowards(at, Spot(i), dt);
             float want = Faces(i);
             if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, Time.time < l.speaks ? "Talk" : "Stand"); }
@@ -566,7 +574,7 @@ namespace AscendantDao.Game
                 if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
                 if (act == Act.Drill || act == Act.Spar) Practise(l, p);
                 else if (partner >= 0) Together(l, act, partner);
-                else
+                else if (!Busy(l, p, ref want))
                 {
                     Do(l, act == Act.SitTalk ? "Sit" : Resting(i));
                     if ((act == Act.Keep || act == Act.Lift) && Time.time > l.until)
@@ -595,13 +603,34 @@ namespace AscendantDao.Game
         static readonly string[] Form = { "SwordCut1", "SwordCut2", "SwordCut3", "SwordCut4", "SwordThrust", "SwordCut1", "SwordCut3", null };
         static readonly string[] Recover = { "SwordRecover1", "SwordRecover2", "SwordRecover3", "SwordRecover4", null, "SwordRecover1", "SwordRecover3", null };
 
+        /// <summary>How far the one who learns in every class has come, 0 to 1: with the hours that have been played, twenty of them for all of it.</summary>
+        public static float Learned { get; private set; }
+        float learnedAt = -99f; SaveKeeper keeper;
+        const float Hours = 20f;
+
+        void Learn()
+        {
+            if (Time.unscaledTime < learnedAt + 30f) return; learnedAt = Time.unscaledTime; if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>();
+            var h = keeper != null && keeper.Session != null ? keeper.Session.Hero : null; if (h != null) Learned = Mathf.Clamp01((float)(h.PlaySec / 3600.0) / Hours);
+        }
+
+        /// <summary>The third of a class is the one who learns.</summary>
+        public static bool Learns(Person p, int id) { return p.act == Act.Drill && p.with >= 0 && id == p.with + 2; }
+        /// <summary>At one beat of theirs: 0 done right, 1 the wrong cut, 2 they lose count and stand. How often goes down with what they have learned, to nothing. They lose count at the fourth cut of the form or not at all: three cuts lie between that and the breath at its end, so they never look frozen.</summary>
+        public static int Slip(int beat, float learned) { float by = Mathf.Repeat(Mathf.Sin(beat * 12.9898f) * 43758.55f, 1f), bad = 1f - learned; return beat % Form.Length == 3 && by < 0.5f * bad ? 2 : by < 0.5f * bad ? 1 : 0; }
+        /// <summary>Whether that beat of the form is the breath at its end.</summary>
+        public static bool Breath(int beat) { return Form[beat % Form.Length] == null; }
+        /// <summary>And how long behind the others, seconds.</summary>
+        public static float Behind(float learned) { return 0.55f * (1f - learned); }
+
         /// <summary>A class goes through its form on one count, a cut a beat and a breath at the end; two in a bout cut and parry by turns.</summary>
         void Practise(Live l, Person p)
         {
             Do(l, "SwordReady", 0.2f);
             bool bout = Acting(l.id) == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
-            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); int n = Mathf.FloorToInt(time); float into = (time - n) * beat;
+            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); bool learns = Learns(p, l.id); if (learns) { Learn(); time -= Behind(Learned) / beat; } int n = Mathf.FloorToInt(time); if (n < 0) return; float into = (time - n) * beat;
             bool strikes = !bout || n / 2 % 2 == 0 == (l.id == first), alone = bout && way[p.with].stage != Stage.Work; int k = bout ? (n % 7 == 6 ? 7 : (n * 3 + n / 4) % 4) : n % Form.Length;
+            if (learns && Form[k] != null) { int slip = Slip(n, Learned); if (slip == 2) return; if (slip == 1) k = (k + 1) % 5; }
             if (Form[k] == null || alone) return;
             int part = into < (strikes ? 0.02f : 0.12f) ? 0 : strikes && Recover[k] != null && into > 0.52f ? 2 : 1, turn = n * 3 + part;
             if (part == 0 || turn == l.turn) return;
@@ -623,18 +652,27 @@ namespace AscendantDao.Game
             return person.scale * Mathf.Lerp(lift[a], lift[(a + 1) % lift.Length], k - (int)k);
         }
 
-        /// <summary>The waiting mount in their way: round it, on the side where less of it is, or the other if a wall is there. `you`: how far ahead the cultivator is, who comes first if nearer.</summary>
-        static float RoundBeast(Vector3 at, Vector3 fwd, Vector3 right, float side, float aside, float you)
+        /// <summary>
+        /// The waiting mount in their way: round it, by the side they are on already, else by the one they turn to next, or the other if a wall is
+        /// there. The side is kept until they are past: chosen anew each moment it went to and fro when the beast stood right on their line, and
+        /// they walked through it. `line`: where their round has them now; `you`: how far ahead the cultivator is, who comes first if nearer.
+        /// </summary>
+        float RoundBeast(Live l, Vector3 at, Vector3 line, Vector3 fwd, Vector3 right, float aside, float you)
         {
+            int was = l.round; bool corner = Vector3.Dot(l.right, right) < 0.7f; l.round = 0; l.right = right;
             var beast = Mount.Here; if (beast == null || beast.Ridden) return aside;
             var d = beast.transform.position - at; if (Mathf.Abs(d.y) > 1.5f || d.sqrMagnitude > 36f) return aside;
             float ahead = Vector3.Dot(d, fwd), turned = Mathf.Abs(Vector3.Dot(beast.transform.forward, fwd)), across = Mathf.Abs(Vector3.Dot(beast.transform.forward, right));
             float deep = 1.3f * turned + 0.9f * across, broad = 1.3f * across + 0.9f * turned + 0.35f; // it is 2.6 m long, and near 2 over the wings
             if (ahead < -deep - 0.3f || ahead > deep + 3f || aside != 0f && you > 0f && you < ahead) return aside;
-            float lane = Vector3.Dot(d, right) + side; if (Mathf.Abs(lane) >= broad) return aside;
-            float one = lane > 0f ? lane - broad : lane + broad, other = lane > 0f ? lane + broad : lane - broad; var middle = at - right * side + Vector3.up;
-            if (Walled(middle, right, one)) { if (Walled(middle, right, other)) return aside; one = other; }
-            return one;
+            float lane = Vector3.Dot(beast.transform.position - line, right); if (Mathf.Abs(lane) >= broad) return aside;
+            float mine = -Vector3.Dot(d, right), turn = 0f; // how far to the right of it they are, and to which side they turn at the next corner
+            if (was == 0) for (int k = 1; k < 5 && Mathf.Abs(turn) <= 0.3f; k++) { var leg = Point(l.id, way[l.id].leg + k + 1) - Point(l.id, way[l.id].leg + k); leg.y = 0f; turn = Vector3.Dot(leg.normalized, right); }
+            int by = Mathf.Abs(mine) > 0.4f ? (mine < 0f ? -1 : 1) : was != 0 ? was : Mathf.Abs(turn) > 0.3f ? (turn < 0f ? -1 : 1) : mine < 0f ? -1 : 1;
+            var middle = line + Vector3.up;
+            if (Walled(middle, right, lane + by * broad)) { if (Walled(middle, right, lane - by * broad)) return aside; by = -by; }
+            l.round = by; if (corner && was != 0 && by * l.side < 0f) l.side = -l.side; // turned about beside it: what was their right is their left now
+            return lane + by * broad;
         }
 
         static bool Walled(Vector3 from, Vector3 right, float to) { RaycastHit hit; return Physics.Raycast(from, right * Mathf.Sign(to), out hit, Mathf.Abs(to) + 0.35f, Ways, QueryTriggerInteraction.Ignore) && (Mount.Here == null || !hit.transform.IsChildOf(Mount.Here.transform)); }
@@ -685,7 +723,8 @@ namespace AscendantDao.Game
                 float lane = Vector3.Dot(toMe, right) + l.side;
                 if (Mathf.Abs(lane) < room) aside = lane > 0 ? lane - room : lane + room;
             }
-            aside = RoundBeast(t.position, fwd, right, l.side, aside, Vector3.Dot(toMe, fwd));
+            var line = Place(i);
+            aside = RoundBeast(l, t.position, line, fwd, right, aside, Vector3.Dot(toMe, fwd));
             for (int k = 0; k < live.Count && !held; k++)
             {
                 var o = live[k]; if (o == l) continue;
@@ -700,7 +739,9 @@ namespace AscendantDao.Game
             }
             l.side = Mathf.MoveTowards(l.side, aside, dt * (quick || rushing && aside != 0f ? 2.2f : 1.1f));
             bool ended = false;
-            bool passed = !held && Advance(i, Speed(i) * dt, out ended);
+            // Round a corner with the beast in it they finish stepping round before they go on.
+            var lag = line + right * l.side - t.position; lag.y = 0f; bool behind = l.round != 0 && lag.sqrMagnitude > 0.16f;
+            bool passed = !held && !behind && Advance(i, Speed(i) * dt, out ended);
             if (ended) { Arrive(i); return; }
             if (quick && !p.slow) Do(l, "Run", 0.25f, Speed(i) / stride[p.look]); else Do(l, held ? "Wait" : Resting(i), 0.25f);
             if (passed && working && !quick && p.act != Act.Play && (Point(i, way[i].leg + 1) - Point(i, way[i].leg)).sqrMagnitude > 0.5f) // not on a stair or halfway round a post
