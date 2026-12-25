@@ -64,13 +64,14 @@ namespace AscendantDao.Game
                     if (back > 0f) said.Add(t[0] + ": the eye stood in something; stepped back " + back.ToString("0") + " m");
                 }
                 var ms = new List<float>(); float over = Time.realtimeSinceStartup + 3f; while (Time.realtimeSinceStartup < over) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
+                if (more.TryGetValue("steam", out s)) { int steam = Hearths.Here != null ? Hearths.Here.Steaming : 0; said.Add(t[0] + ": " + (steam >= (int)Number(s) ? "PASS" : "FAIL") + " steam from " + steam + " places of a hot spring, at least " + s + " asked"); }
                 for (int i = 0; i < burst; i++)
                 {
                     string shot = t[0] + (burst > 1 ? "-" + i.ToString("00") : "") + ".png"; float next = Time.realtimeSinceStartup + every; ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot)); yield return null; yield return null;
                     while (Time.realtimeSinceStartup < next) yield return null;
                 }
                 yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
-                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said());
+                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
             }
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
         }

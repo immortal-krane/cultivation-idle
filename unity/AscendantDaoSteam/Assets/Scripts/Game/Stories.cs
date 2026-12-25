@@ -49,6 +49,8 @@ namespace AscendantDao.Game
             public bool dry, alone;
             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
             public string who = "", line = "", note = "";
+            /// <summary>A thing in a cavern (Stories.Below.cs): where, in the cavern's own frame.</summary>
+            internal Vector3 cave;
             internal string key, story, land; internal int place;
         }
 
@@ -92,6 +94,7 @@ namespace AscendantDao.Game
 
         void Awake()
         {
+            NameCaves();
             foreach (var s in Book)
             {
                 byId[s.id] = s;
@@ -120,7 +123,7 @@ namespace AscendantDao.Game
             if (land.Length == 0) return;
             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
             Sights(hour);
-            if (here.Count == 0) return;
+            if (here.Count == 0 && below.Length == 0 && Underground.Now == null) return;
 
             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
@@ -181,6 +184,7 @@ namespace AscendantDao.Game
                 if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
                 Later(b, 0f);
             }
+            ask = Below(rig, you) ?? ask; // underground, what is before them there
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
 

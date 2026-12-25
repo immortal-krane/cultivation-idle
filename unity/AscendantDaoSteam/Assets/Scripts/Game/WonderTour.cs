@@ -1,11 +1,12 @@
 // Whether the hidden places do what is told of them, in the packaged game (Wonders.cs and the files beside it):
 //
-//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls] [-shots]
+//   AscendantDao.exe -savecheck wonders -account <dir> -out <dir> [-only pool|road|gulls|boats] [-shots]
 //
 // One to three minutes a place. savecheck-wonders.txt: PASS or FAIL for each thing a place should do, TIME for the frames with and without it.
 //   pool  the Pool Without a Reflection: its mirror opens near it and is shut far off; the cultivator is not in it, and would be if they were let
 //   road  the lights on the funeral road: lit by night, out beside the cultivator and lit again behind them, none by day or in another land
 //   gulls  the small gulls: over open water at the Coast and the Isles by day, in clear air, gone by night, in rain and inland
+//   boats  the fishing boats of Tidewatch and Pearlhaven: nothing stands in their way out, they go at first light and are home by dark, one lies out at night with a lamp
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,6 +39,7 @@ namespace AscendantDao.Game
             if (only == null || only == "pool") yield return Pool();
             if (only == null || only == "road") yield return Road();
             if (only == null || only == "gulls") yield return SmallGulls();
+            if (only == null || only == "boats") yield return Boats();
             if (said.Count == 0) Say(false, "there is no place called " + only); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
         }
 
@@ -117,6 +119,34 @@ namespace AscendantDao.Game
                 yield return Until(() => near() >= 4, 90f); here = near(); k.clock.hour = 22f; yield return Until(() => g.Flying == 0, 20f); Say(here >= 4 && g.Flying == 0, "by day " + here + ", at ten at night " + g.Flying);
             }
             k.clock.hour = 10f; var home = Array.Find(k.places, q => q.region == "azureFoothills"); if (home != null) { yield return Put(home.at, home.facing); yield return new WaitForSeconds(15f); Say(g.Flying == 0, "none in the Azure Foothills: " + g.Flying); }
+        }
+
+        // ---------------------------------------------------------------- the fishing boats
+
+        IEnumerator Boats()
+        {
+            var b = FishingBoats.Here; Say(b != null, "the fishing boats are in this world"); if (b == null) yield break; int mask = FollowCamera.Solid & ~(1 << 2); Vector3 p, q; float u;
+            foreach (var land in new[] { "leviathanCoast", "thousandIsles" })
+            {
+                string spot = land == "leviathanCoast" ? "tidewatchPier" : "pearlQuay"; Sites.Site s = null; k.clock.hour = 12f; yield return Go(land, spot, x => s = x); if (s == null) { Say(false, spot + " has a place"); continue; }
+                k.clock.hour = 23f; yield return new WaitForSeconds(10f); yield return Until(() => b.Tried > 100f, 30f); Say(b.Tried > 100f && b.Blocked < 0f, land + ": the way out is " + b.Length.ToString("0") + " m, " + b.Tried.ToString("0") + " of it tried, " + (b.Blocked < 0f ? "nothing in it" : "something in it after " + b.Blocked.ToString("0") + " m"));
+                bool one = b.Where(0, out p, out u) && u < 0.001f, two = b.Where(1, out q, out u) && u < 0.001f; b.Where(2, out q, out u); Say(one && two && u > 0.999f && b.Lit(2) && !b.Lit(0), land + " at eleven at night: two at their berths and dark, the third " + (100f * u).ToString("0") + " in 100 out with its lamp " + (b.Lit(2) ? "lit" : "out"));
+                var f = k.rig.follow; b.Where(2, out q, out u); f.enabled = false; f.transform.rotation = Quaternion.LookRotation(q - f.transform.position); yield return null; yield return Shot("boats-" + land + "-1-night");
+                // Out at first light, by the clock as it runs.
+                b.Where(0, out p, out u); k.clock.hour = 5.35f; k.clock.running = true; float end = Time.realtimeSinceStartup + 50f, fastest = 0f; int solid = 0, looked = 0; Vector3 last = p; float at = Time.time; bool shot = false, manned = false;
+                while (Time.realtimeSinceStartup < end)
+                {
+                    yield return new WaitForSeconds(0.5f); b.Where(0, out q, out u); float went = Vector3.Distance(q, last) / Mathf.Max(0.01f, Time.time - at); fastest = Mathf.Max(fastest, went); last = q; at = Time.time; looked++; manned |= b.Manned(0);
+                    if (Physics.CheckCapsule(q + Vector3.up * 1.4f, q + Vector3.up * 4.2f, 0.9f, mask, QueryTriggerInteraction.Ignore)) solid++; f.transform.rotation = Quaternion.LookRotation(q + Vector3.up * 1.5f - f.transform.position);
+                    if (!shot && Vector3.Distance(p, q) > 35f) { shot = true; yield return Shot("boats-" + land + "-2-dawn"); }
+                }
+                k.clock.running = false; f.enabled = true; float far = Vector3.Distance(p, q); Say(far > 60f && fastest < 9f && solid == 0, land + ": at first light the first is " + far.ToString("0") + " m out after 50 s, at most " + fastest.ToString("0.0") + " m a second, in something solid " + solid + " of " + looked + " times");
+                Say(manned, land + ": somebody stands in it"); k.clock.hour = 12f; yield return new WaitForSeconds(1.5f); b.Where(0, out q, out u); bool out0 = u > 0.999f; b.Where(1, out q, out u); bool out1 = u > 0.999f; b.Where(2, out q, out u); Say(out0 && out1 && u < 0.001f, land + " at noon: two out at sea, the third home");
+                k.clock.hour = 20.5f; yield return new WaitForSeconds(1.5f); b.Where(0, out q, out u); bool in0 = u < 0.001f; b.Where(1, out q, out u); Say(in0 && u < 0.001f, land + " at half past eight in the evening: both are home");
+                if (land != "leviathanCoast") continue; k.clock.hour = 12f; yield return Frames(); float with = middle; b.none = true; yield return new WaitForSeconds(2f); bool any = false; for (int i = 0; i < FishingBoats.Many; i++) any |= b.Where(i, out q, out u); Say(!any, "switched off, there are none"); yield return Frames(); b.none = false;
+                said.Add("TIME with the boats: middle frame " + with.ToString("0.00") + " ms, " + middle.ToString("0.00") + " ms without");
+            }
+            k.clock.hour = 10f;
         }
 
         /// <summary>What the second eye sees now, a quarter as fine.</summary>

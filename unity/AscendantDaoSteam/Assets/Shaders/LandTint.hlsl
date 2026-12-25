@@ -8,6 +8,10 @@ TEXTURE2D(_LandGrass); TEXTURE2D(_LandEarth); TEXTURE2D(_LandRock); TEXTURE2D(_L
 TEXTURE2D(_LandSnow); // red: the height snow begins to lie at, over 512 m; alpha: how much of it
 TEXTURE2D(_LandClouds); // the seas of cloud (CloudSea.cs); red: how high one stands, over 512 m; alpha: how far into one a place is
 float4 _LandMap; // the world's corner, and one over its size; all 0 until set
+#ifndef ASCENDANT_GROUND_HOW
+#define ASCENDANT_GROUND_HOW
+float4 _GroundHow; // GroundHow.cs: x rock and banks close to, y the wet shore, z patches in red country; all 0: as before
+#endif
 
 float4 LandColour(TEXTURE2D_PARAM(map, s), float3 p)
 {
@@ -17,6 +21,18 @@ float4 LandColour(TEXTURE2D_PARAM(map, s), float3 p)
 float2 LandClouds(float3 p) { return LandColour(TEXTURE2D_ARGS(_LandClouds, sampler_LinearClamp), p).ra * float2(512, 1); } // its height, and its cover
 float LandLight(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
+float SnowNoise(float2 p);
+// Red country runs on in one red for a kilometre (the Battlefield): here dry straw and grey ash lie in it in patches of some thirty to
+// eighty metres. What the land's grass colour is multiplied by; 1 wherever the grass is not so red. Asked by the ground, its blades and the
+// far land alike, so that a patch is the same in all three.
+float3 LandPatch(float3 grass, float3 p)
+{
+    float red = _GroundHow.z * smoothstep(2.1, 2.8, grass.r / max(grass.g, 0.01)); [branch] if (red < 0.004) return 1;
+    float broad = SnowNoise(p.xz * 0.017 + 3.1) * 0.6 + SnowNoise(p.xz * 0.07 + 11.7) * 0.25 + SnowNoise(p.xz * 0.45) * 0.15, other = SnowNoise(p.xz * 0.009 + 23.3);
+    float3 to = lerp(float3(0.330, 0.215, 0.092), float3(0.135, 0.105, 0.082), smoothstep(0.38, 0.62, other)); // straw, ash
+    return lerp(1, to / max(grass, 0.01), red * 0.62 * smoothstep(0.42, 0.7, broad));
+}
+
 // The ground's painted layers (grass, meadow, rock, earth): their own light and dark kept, the colour the land's.
 float3 LandGround(float3 albedo, float4 splat, float3 p)
 {
@@ -24,6 +40,7 @@ float3 LandGround(float3 albedo, float4 splat, float3 p)
     if (g.a < 0.004 || all < 0.01) return albedo;
     float4 e = LandColour(TEXTURE2D_ARGS(_LandEarth, sampler_LinearClamp), p);
     float grain = clamp(LandLight(albedo) / (splat.r * 0.197 + splat.g * 0.357 + splat.b * 0.22 + splat.a * 0.2 + 0.001), 0.55, 1.5);
+    g.rgb *= LandPatch(g.rgb, p);
     return lerp(albedo, (g.rgb * (splat.r + splat.g * 1.12) + e.rgb * splat.a) / all * grain, g.a);
 }
 

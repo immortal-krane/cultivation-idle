@@ -41,6 +41,8 @@ namespace AscendantDao.Game
         public bool Loaded { get { return plan != null; } }
         public RoomPlan Plan { get { return plan; } }
         /// <summary>The cavern's own frame.</summary>
+        /// <summary>The cavern that came, by its own name: `cavernMine`, `cavern_kunlun`.</summary>
+        public string Room { get { return came; } }
         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
         /// <summary>Where a save made down there stands: before the mouth.</summary>
         public Vector3 Mouth { get { return transform.TransformPoint(outside); } }

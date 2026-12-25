@@ -18,6 +18,30 @@ namespace AscendantDao.Game
 
         IEnumerator Until(System.Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
 
+        /// <summary>Every thing there is to look at (Stories.Below.cs): from somewhere one can stand beside it, it is asked, and the use key gives its words, once.</summary>
+        IEnumerator Reads(SaveKeeper k, Underground u, string shot, System.Action<string> wrong)
+        {
+            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Caves.TryGetValue(u.Room, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
+            var w = k.rig.walker; w.enabled = true;
+            foreach (var b in things)
+            {
+                var thing = u.Plan.transform.TransformPoint(b.cave); bool asked = false; int tried = 0;
+                for (int i = 0; i < 36 && !asked && tried < 6; i++)
+                {
+                    var way = Quaternion.Euler(0f, i % 12 * 30f, 0f) * Vector3.forward; var from = thing + way * b.within * (0.9f - 0.2f * (i / 12)) + Vector3.up * 1.3f; RaycastHit h;
+                    if (!Physics.Raycast(from, Vector3.down, out h, 2.6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || h.normal.y < 0.7f || Mathf.Abs(h.point.y - thing.y) > 1.2f) continue;
+                    if (Physics.CheckCapsule(h.point + Vector3.up * 0.5f, h.point + Vector3.up * 1.4f, 0.3f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
+                    tried++; var face = Quaternion.LookRotation(-way).eulerAngles.y; w.Teleport(h.point + Vector3.up * 0.1f, face); k.rig.follow.yaw = face;
+                    yield return Until(() => st.Asking_ == b.key, 1.2f); asked = st.Asking_ == b.key;
+                }
+                if (!asked) { wrong(" one is not asked to look at the " + b.name + " (" + tried + " places tried, asked " + (st.Asking_ == "" ? "nothing" : st.Asking_) + ");"); continue; }
+                Stories.Before(); yield return Until(() => st.Telling_ == b.key, 2f); if (st.Telling_ != b.key) wrong(" the " + b.name + " says nothing;");
+                yield return new WaitForSeconds(0.8f); if (st.Asking_ == b.key) wrong(" the " + b.name + " is asked again at once;");
+                if (shot != null) { ScreenCapture.CaptureScreenshot(shot + b.name + ".png"); yield return new WaitForSeconds(0.4f); }
+                yield return Until(() => !st.Busy_, 14f);
+            }
+        }
+
         public IEnumerator Run(SaveKeeper k, string file)
         {
             string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
@@ -53,6 +77,7 @@ namespace AscendantDao.Game
                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
                     n++;
                 }
+                if (k.Living) yield return Reads(k, u, shots ? Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-read-") : null, f => fault += f);
                 yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
                 RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
                 w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);

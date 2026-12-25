@@ -72,7 +72,7 @@ Shader "AscendantDao/Grass"
                 float bent = min(1.35, length(lean)); lean *= bent / max(0.0001, length(lean));
                 p.xz += lean / max(0.0001, bent) * sin(bent) * tall * up * stand; p.y -= tall * up * (1 - cos(bent)) * stand; // a blade keeps its length
 
-                float4 lent = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), root);
+                float4 lent = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), root); lent.rgb *= LandPatch(lent.rgb, root);
                 float broad = BreezeNoise(root.xz * 0.11 + 7) - 0.5;
                 half3 c = lerp(_BaseColor.rgb, lent.rgb * _Bright, lent.a);
                 c *= 1 + broad * 0.22 + (own - 0.5) * 0.2; c = lerp(c, c * half3(1.22, 1.06, 0.72), saturate(broad * 1.6)); // a drier patch here and there
