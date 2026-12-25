@@ -197,7 +197,7 @@ export const MORE: More[] = [
   {
     id: FIELDS,
     people: { dew: {
-      offers: [`${FIELDS}.jar`],
+      offers: [`${FIELDS}.jar`, `${FIELDS}.uncle`],
       works: [{ is: 'gift', likes: ['honey_cake', 'dew_lotus', 'lotus_seed_cake'], says: 'She wipes her hand, takes it, and looks round to see where the goat is. Then she puts it under her hat.' }],
       asks: [
         { id: 'where', ask: 'What is above here, and what is below?', says: '“The stair is above, and nobody up there drinks. On our level are the brothers with the nets. They catch it out of the air. We say that is cheating. Below is all the water in the world.” She points down over the edge with her chin. “You can see it from here. It is very salt.”' },
@@ -214,8 +214,24 @@ export const MORE: More[] = [
       { id: 'goatTrough', by: 'dew', name: 'A trough, and a goat', use: 'Wait your turn', hidden: { until: [{ chose: `${FIELDS}.jar`, as: 'goat' }], hint: 'An old trough, upside down. The goat is standing on it.' }, text: [{ says: ['The trough is the right way up, and there is water in it. The goat no longer gets up before the sun. She is not quite sure what to do with her mornings.'] }] },
       { id: 'wayCup', by: 'dew', name: 'A cup on a string by the road', use: 'Drink', hidden: { until: [{ chose: `${FIELDS}.jar`, as: 'road' }], hint: 'A post stands by the road with a hook on it. Something used to hang there.' }, text: [{ says: ['A small jar, a cup on a string, and a board: “One mouthful. Then you may talk.” Pilgrims stand round it in a ring with full cheeks.'] }] },
     ],
-    changed: [{ id: 'greenTerrace', when: [{ chose: `${FIELDS}.jar`, as: 'terraces' }], model: 'plantingBed', by: 'channel' }],
+    changed: [{ id: 'uncleStone', when: [{ did: `${FIELDS}.uncle` }], model: 'handBoulder', by: 'terrace' }, { id: 'greenTerrace', when: [{ chose: `${FIELDS}.jar`, as: 'terraces' }], model: 'plantingBed', by: 'channel' }],
     tasks: [{
+      id: `${FIELDS}.uncle`, title: 'He only went to look', land: LAND, when: { realm: 4, done: [`${FIELDS}.jar`, id('stairThatGoesDown', 'broom')], hours: [5, 14] },
+      asks: ['The strip at the top had belonged to an uncle. “He went over to look at the stair,” says Dew Aunt Meng Xia. “The one that goes down. He took his broom, because he never went anywhere without it. That is thirty years ago.” She has a small jar in her hands, with a cloth tied over it. “You go there,” she says. “I do not ask anything. I only thought, one does get thirsty.”'],
+      parts: [
+        { is: 'marks', inOrder: true, holding: 'jar', says: 'Take it, and look at the strip before you go.', marks: [
+          at('topStrip', 'The stones along the edge are laid by size, largest to smallest, and the smallest is no bigger than a bean. There is a gap in the row. It is at the place for a flat one, as long as a hand.'),
+          at('pathEast', 'Here the path goes off to the stair. You set the jar down on the landing that evening, on the clean side of the middle. You did not wait. It would not have been polite.'),
+        ], spoilt: { spilt: 'You have spilt it. She does not scold you. She looks at the wet place on the ground, and begins to spread out a cloth. You help her. It takes until the next morning.' } },
+        { is: 'marks', nextDay: true, says: 'Go up to the strip again in the morning.', marks: [at('topStrip', 'The gap in the row has gone. The stone in it is flat, and as long as a hand, and rubbed smooth on one side. There are no footprints. But the path has been swept.')] },
+        { is: 'choose', says: 'Down by the houses she is wringing out cloths. She does not look round. She says, “Did you find somewhere to put it?”', options: [
+          { id: 'show', label: 'Take her up to the strip', says: 'She looks at the row of stones for as long as one looks at a letter. She does not touch it. “He always did leave the last one lying,” says Dew Aunt Meng Xia, “and said that he would do it tomorrow.”' },
+          { id: 'drunk', label: '“It has been drunk”', says: 'She goes on wringing. She wrings that one cloth until it is bone dry. “Good,” she says then. “It was from the fourth hour.” In the evening there is a second small jar on the wall, with a cloth on it, by the first.' },
+          { id: 'swept', label: '“The path has been swept”', says: '“Has it,” she says. She walks up there by herself. When she comes down again her shoes are in her hand. She did not like to tread on it, she says.' },
+        ] },
+      ],
+      end: 'Nobody has seen anybody. Nobody says anything else. Only the cloth that they had spread out over the top strip that night was wrung out in the morning, and folded, and had been hung on the line with four pegs, as he used to do it. One needs two.',
+    }, {
       id: `${FIELDS}.jar`, title: 'A finger below the line', land: LAND, when: { hours: [6, 14], done: [`${FIELDS}.cloth`, id('oldCloudsaddle', 'jars')] },
       asks: ['“It is a dry year,” says Dew Aunt Meng Xia. The great jar stands a finger lower than it did last month. “We take a little less, and then it will be all right.” You have been in a house where the rings went down one after the other. They will have said that there, too.'],
       parts: [
@@ -259,6 +275,10 @@ export const MORE: More[] = [
     people: { miner: {
       offers: [`${SILVER}.tap`, `${SILVER}.seam`],
       works: [{ is: 'bench', craft: 'mining', label: 'Take a place at the face' }, { is: 'order', maker: `${SILVER}.draw`, label: 'Have it drawn out' }, { is: 'borrow', lender: `${SILVER}.hooks`, label: 'Borrow something for the dark' }],
+      lines: [
+        { says: 'We are on the other side now. It is thinner. Nobody has given anything a name yet. One wants to wait and see what it does.', when: [{ did: `${SILVER}.seam` }] },
+        { says: 'Mind the third prop. That is to say, you cannot miss it. Put your hand out.', when: [{ chose: `${SILVER}.seam`, as: 'cut' }] },
+      ],
       asks: [
         { id: 'where', ask: 'What is above here, and what is below?', says: '“Above us is where it comes from,” he says, and points with the pick. “There is somebody up there on a needle who writes down when one falls. She sends us a slip. ‘One, small, towards you.’ And we send her one back. ‘Got it.’ The rest is on the level. Below I have only ever been in here.”' },
         { id: 'names', ask: 'Tell him the names of the seven', says: 'You say them over to him, from the Ox to the Legs. He holds his pick quite still. “The one with four in a square, by the third prop,” he says, “I have always called Table.” He looks up, and in through the curtain, and up again. “Encampment,” he says. “Well. They will have been hungry there, too.”', when: [{ knows: STARS }] },
@@ -284,11 +304,20 @@ export const MORE: More[] = [
         later: { asks: ['“At once is good, mumbling is rotten, twice is hollow, and late is silver,” says Night Foreman Xing. “Here. This one.”'], ends: ['He scratches it in. There is already the same sign under it, from somebody who has been dead for forty years. He had knocked here too.', 'Further along somebody has been listening as well. “Mm,” says the dark, in agreement.', '“You closed your eyes to do that,” says Night Foreman Xing. You ask how he can tell. “Everybody does,” he says.'] },
       },
       {
-        id: `${SILVER}.seam`, title: 'Along the seam', land: LAND, again: true, when: { hours: [19, 5], done: [`${SILVER}.dark`] },
-        asks: ['“Go along it as far as it goes,” says Night Foreman Xing. “Do not look at it. Look beside it, then it lets you. And do not look round at the curtain. Somebody always comes in.” It goes off in front of you at the height of your knee, as thin as the edge of a door with light behind it.'],
-        parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'thread' }, { id: 'branch' }, at('prop3', 'The third prop. Four bright points in a square. Somebody has laid a crust of bread on the ledge below it.'), { id: 'low' }, at('step', 'Here a step goes down. You know that because the seam has a step in it.'), { id: 'arch' }, at('pool', 'It goes into a puddle, and there it is a second time, upside down.'), { id: 'end' }], spoilt: { looked: 'You looked round, and somebody was just coming in through the third curtain. For a long while there is only that curtain, in green, wherever you look. You sit it out on the bench.' } }],
-        end: 'It ends in a point. You put your finger on it, and the finger has a little light on it, all the way back. Night Foreman Xing brushes it off into his palm. “That stays here,” he says.',
-        course: { by: 'marks', tiers: [{ name: 'As far as Table', marks: 3 }, { name: 'Down the step', marks: 5 }, { name: 'To the point of it', marks: 8 }] },
+        id: `${SILVER}.seam`, title: 'What becomes of Table', land: LAND, when: { hours: [19, 5], done: [`${SILVER}.dark`] },
+        asks: ['“Go along it as far as it goes,” says Night Foreman Xing. “Do not look at it. Look beside it, then it lets you. I want somebody to see it who has never had to earn by it.” It goes off in front of you at the height of your knee, as thin as the edge of a door with light behind it. He sounds as if he had a cold, or something to decide.'],
+        parts: [
+          { is: 'marks', inOrder: true, marks: [
+            { id: 'thread' }, at('prop3', 'The third prop. Four bright points in a square. Somebody has laid a crust of bread on the ledge below it, and the crust is fresh.', 8), at('step', 'Here a step goes down. You know that because the seam has a step in it.'),
+            at('pool', 'It goes into a puddle, and there it is a second time, upside down.', 6), at('end', 'It ends in a point. You put your finger on it, and the finger has a little light on it, all the way back.'),
+          ], spoilt: { looked: 'You looked round, and somebody was just coming in through the third curtain. For a long while there is only that curtain, in green, wherever you look. You sit it out on the bench.' } },
+          { is: 'choose', nextDay: true, says: '“That is the end of it, then,” he says. “So the only silver left on this side is Table.” All the picks have stopped. “My father cut round it. He said that it was holding the roof up. It is not. I looked. I have cut round it as well.” He holds something out in the dark, and it is a pick. “You say.”', options: [
+            { id: 'leave', label: 'Cut round it', says: 'Nobody says anything. Then a long way off a pick begins, and then all of them, and they are all going round. Somebody sets down something soft on the ledge. It is another crust.' },
+            { id: 'cut', label: 'Take it, and tell the roof', says: 'He does it himself, in four blows. Then it is dark by the third prop. In the morning there is a thread of it drawn out, no thicker than a hair, and he has wound it nine times round the prop, at the height of a hand. One can feel it as one goes by.' },
+            { id: 'one', label: 'Take three. Leave one to steer by', says: '“Three,” he says. He is quite a while about it. “That one, then,” he says at last. “It was always the one that I looked for.” The others come up, one by one, to see how it looks by itself.' },
+          ] },
+        ],
+        end: 'Night Foreman Xing brushes the light off your finger into his palm. “That stays here,” he says, and claps you on the back so that you find yourself outside. It is the whole sky, with all the lamps on. You had forgotten how badly it is put away.',
       },
     ],
   },

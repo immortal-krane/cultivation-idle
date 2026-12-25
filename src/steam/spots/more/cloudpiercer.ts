@@ -41,22 +41,22 @@ export const MORE: More[] = [
       ],
     }],
     eyes: [{
-      id: id('lowcloudLanding', 'cargo'), place: id('lowcloudLanding'), name: 'What is waiting to go up',
-      says: 'Each load stands on the scale with its paper tied to it. “I read the paper,” says Officer Xi, “and I look at the thing. In nineteen years they have hardly ever disagreed. But I should like to be there when they do.” If the weight is odd, it is weighed again. If the inside is odd, it is opened. All the rest goes up.',
-      answers: [{ id: 'up', label: 'Send it up' }, { id: 'again', label: 'Weigh it again' }, { id: 'open', label: 'Have it opened' }],
+      id: id('lowcloudLanding', 'cargo'), place: id('lowcloudLanding'), name: 'How it hangs',
+      says: '“The paper says what is in it,” says Officer Xi. “The rope says how it feels.” You stand by the wheel with your head back, and a load goes up over you, a hand’s breadth at a time. As far as the cloud there is time to say something. After that it is somebody else’s business.',
+      answers: [{ id: 'well', label: 'All is well: let it go up' }, { id: 'moved', label: 'Something inside it has moved' }, { id: 'holds', label: 'Somebody is holding on to it' }, { id: 'knot', label: 'It is slipping: bring it down' }],
       lots: [
-        { id: 'rice', says: 'The paper says: rice, four sacks. There are four sacks. They sit flat, and a little has run out at one corner, and it is rice.', right: 'up', why: 'Rice that is rice. It does happen, and somebody has to notice that as well.' },
-        { id: 'oil', says: 'The paper says: lamp oil, two jars, sealed. Both seals are whole. One of the jars is wet all round the foot.', right: 'open', why: 'A sound seal and a wet foot: the jar was cracked. It would have let go over somebody’s head.' },
-        { id: 'feathers', says: 'The paper says: feathers, one bale, half a barrel. Two porters have brought it, and both of them are rubbing their backs.', right: 'again', why: 'Feathers do not do that to a porter. They had been out in the rain, and weighed two barrels.' },
-        { id: 'cabbage', says: 'The paper says: cabbages, twenty. You count twenty, green side up. One of them sneezes.', right: 'open', why: 'It was a boy who wanted to see the top. He was given a cabbage, and sent home with it.' },
-        { id: 'monk', says: 'The paper says: one stone sage, a barrel and a half. The basket has sunk to the ring where it sinks for a grown body.', right: 'up', why: 'A grown body is a barrel and a half, and so was he. The weight was right, and one could see what he was.' },
-        { id: 'salt', says: 'The paper says: salt, one barrel, dry. The lid is tight. When it is rolled, something inside it rolls as well, a moment later.', right: 'open', why: 'Salt goes round with its barrel. This was a smaller barrel, with plum wine in it, and a greeting for Old Shao.' },
-        { id: 'jars', says: 'The paper says: eight empty jars, half a barrel. They stood out on the quay all night with their lids off. It rained.', right: 'again', why: 'They were not empty any more. Nobody had done anything wrong but the sky.' },
-        { id: 'candles', says: 'The paper says: candles for the monastery, one box. The knots are the chandler’s own, the wax over them is whole, and it smells of candles.', right: 'up', why: 'Knot, seal and smell all said the same. Three witnesses are enough for a box of candles.' },
-        { id: 'goose', says: 'The paper says: one goose, alive, a quarter of a barrel. One goose is looking at you over the edge of its crate. The basket has sunk to the ring for two barrels.', right: 'again', why: 'It was the crate. Somebody had built it out of ship’s oak, to be on the safe side.' },
-        { id: 'clothes', says: 'The paper says: old clothes, one chest. It is tied with nine knots, and whoever brought it has asked twice whether it will be opened.', right: 'open', why: 'It was old clothes. They had looked poor to him, and he had not wanted anybody to see. Xi shut it again himself, with ten knots.' },
+        { id: 'rice', says: 'Four sacks of rice. They swing out once as they leave the quay, and come back, and after that only the rope moves.', right: 'well', why: 'One swing is only manners. It has said good day, and now it is on its way.' },
+        { id: 'sage', says: 'A stone sage for the monastery. He turns a quarter, until he is facing the sea. Then he turns back again, and faces the cliff.', right: 'well', why: 'The wind turns a load and gives it back. What has moved inside does not give anything back.' },
+        { id: 'goose', says: 'A goose, in a crate. The whole crate jerks twice, and says something. Then it hangs quite straight.', right: 'well', why: 'That was the goose. She is allowed to. She is on the paper.' },
+        { id: 'jars', says: 'Eight jars in straw. As far as the second ring they go up like a prayer. Then there is a small sound, and it begins to turn, slowly, and goes on, always the same way round.', right: 'moved', why: 'One of them had got tired of standing. Seven came down whole.' },
+        { id: 'salt', says: 'A barrel of salt. It hangs with one shoulder lower than it did on the quay.', right: 'moved', why: 'There was a smaller barrel inside it, and that had come adrift. There was plum wine in the smaller one. He has paid for both.' },
+        { id: 'chest', says: 'A chest of old clothes. There is nothing to be seen. But the rope was humming one note, and now it is humming two.', right: 'moved', why: 'All of it had gone over to one side, so that two strands were doing what three are for. Clothes do not do that. Copper pans do.' },
+        { id: 'cabbage', says: 'Twenty cabbages. There is a wind, and the crate on the other rope is spinning like a top. This one hangs as still as a picture.', right: 'holds', why: 'It was a boy who wanted to see the top. He had both his arms round the ring. He was given a cabbage, and sent home with it.' },
+        { id: 'carpet', says: 'One carpet, rolled up. It leaves the quay without the least swing. At the first ring it draws in its feet.', right: 'holds', why: 'It was a novice who had been told to stay down for his cough. He was let off the last part of it, and got the carpet.' },
+        { id: 'candles', says: 'A box of candles. It hangs very nicely. But the tail of the knot over it was as long as a hand, down on the quay, and now it is as long as a finger.', right: 'knot', why: 'A knot does not eat its tail in one bite. It leaves you just the time to notice.' },
+        { id: 'oil', says: 'Two jars of lamp oil. Gao is winding evenly, and they go up in small jerks all the same. A little dust is coming down on your face, and it is hemp.', right: 'knot', why: 'The strands were going, one after another. He let it down again as one carries a full cup. The rope has been given to the children, for a swing, near the ground.' },
       ],
-      ranks: ['A second pair of eyes', 'Hard to surprise', 'The other customs man'],
+      ranks: ['Stands with the head back', 'Hears the second note', 'Gao looks round at them first'],
       gives: [{ topic: LOADS }, undefined, { item: 'boat_lantern' }],
     }],
     people: {
@@ -64,18 +64,18 @@ export const MORE: More[] = [
         works: [{ is: 'ride', line: id('lowcloudLanding', 'baskets'), label: 'Step into a basket' }],
         asks: [
           { id: 'heights', ask: 'What is above me here, and what is below?', says: '“From here? Everything is above. You are standing on the bottom. A hundred and six up is the tableland, with the monks and the robes and Cloudsaddle, all on one level, so that once you are up you can put your neck away. The Cloudfall is where that breaks off, a little lower. And on a needle, three times as high as my rope, sits an old woman with a ring. I do not go there. I have not got the rope.”' },
-          { id: 'cargo', ask: 'Ask what he looks for in a load', says: '“I do not look at it. I look at the rope. If it turns, something in there has moved. If it does not turn at all, somebody is holding on. I tell Xi, and he writes it down, and it is in the book now as ‘The Turning, see Gao’.”', when: [{ eye: id('lowcloudLanding', 'cargo'), of: 1 }] },
+          { id: 'cargo', ask: 'Ask what he looks for in a load', says: '“I do not look at it. I look at the rope. If it turns, something in there has moved. If it does not turn at all, somebody is holding on. I tell Xi, and he writes it down, and it is in the book now as ‘The Turning, see Gao’.”' },
         ],
       },
       xi: {
-        works: [{ is: 'judge', eye: id('lowcloudLanding', 'cargo'), label: 'Help him look over the cargo' }],
+        works: [{ is: 'judge', eye: id('lowcloudLanding', 'cargo'), label: 'Stand by the wheel with him, and look up' }],
         lines: [{ says: 'I found something yesterday, by myself. It was a second paper, under the first, and it said the same. I have thought about it all night. Why two?', when: [{ eye: id('lowcloudLanding', 'cargo'), of: 2 }] }],
       },
     },
     things: { lift: { works: [{ is: 'ride', line: id('lowcloudLanding', 'baskets'), label: 'Get into the one called Coming' }] } },
     newThings: [
       { id: 'callBell', by: 'lift', name: 'The bell at the foot of the lift', use: 'Ring for a basket', works: [{ is: 'ride', line: id('lowcloudLanding', 'baskets'), label: 'Ring once, for up' }], text: [{ says: ['One pull is for up. Two are for a goat. Three are for Gao’s lunch, and he comes at once.', 'It hangs at the height of a hand, and there is another at the height of a child’s, because they will ring it anyway.'] }] },
-      { id: 'scale', by: 'lift', name: 'The cargo scale', use: 'Look at what is waiting', works: [{ is: 'judge', eye: id('lowcloudLanding', 'cargo'), label: 'Look the loads over' }], text: [{ says: ['A platform of planks with a painted post beside it. The post has rings on it, one for every half barrel, and somebody has drawn Gao beside the ring that is his.', 'The loads stand in a line with their papers on. They look like people waiting for a doctor.'] }] },
+      { id: 'scale', by: 'lift', name: 'The cargo scale', use: 'Look at what is going up', works: [{ is: 'judge', eye: id('lowcloudLanding', 'cargo'), label: 'Watch how the loads hang' }], text: [{ says: ['A platform of planks with a painted post beside it. The post has rings on it, one for every half barrel, and somebody has drawn Gao beside the ring that is his.', 'The loads stand in a line with their papers on. They look like people waiting for a doctor.'] }] },
     ],
   },
 
@@ -167,7 +167,7 @@ export const MORE: More[] = [
         ],
         lines: [{ says: 'Shoes in pairs, please, left of the door. You may sit where you sat last time. I have not let anybody have it.', when: [{ event: 'stormGuests' }, { did: id('stillrainMonastery', 'storm') }] }],
       },
-      mu: { offers: [id('stillrainMonastery', 'snow')] },
+      mu: { offers: [id('stillrainMonastery', 'snow')], lines: [{ says: 'I have sent down eleven things now. They sent up a sock. We think that it was by mistake, but Brother Jue has let me hang it up.', when: [{ did: id('stillrainMonastery', 'bang') }, { met: 'mu', days: 4 }] }] },
       sheng: { asks: [{ id: 'dew', ask: 'Ask what he boils his herbs in', says: '“Dew, when I can get it. Caught at midnight, for a fever, because it is already cold when it goes in. Caught at dawn, for people who cannot get up. If it says ‘noon’ on the jar I use it for the floor.”', when: [{ knows: HOURS }] }] },
     },
     things: { rail: { works: [{ is: 'dwell', ground: id('stillrainMonastery', 'below'), label: 'Sit, and look down into it' }], offers: [id('stillrainMonastery', 'bang')] } },
@@ -184,7 +184,7 @@ export const MORE: More[] = [
         { says: 'I went home and told them that it does not mean it. They said, tell that to the tiles. So I have come up again. I do find that I nail differently.', when: [{ met: 'roofer', days: 1 }] },
       ],
     }],
-    changed: [{ id: 'extraCushion', when: [{ depth: id('stillrainMonastery', 'below'), of: 2 }], model: 'seatCushion', by: 'rail' }],
+    changed: [{ id: 'longString', when: [{ did: id('stillrainMonastery', 'bang') }], model: 'cordSpool', by: 'rail' }, { id: 'extraCushion', when: [{ depth: id('stillrainMonastery', 'below'), of: 2 }], model: 'seatCushion', by: 'rail' }],
     tasks: [
       {
         id: id('stillrainMonastery', 'snow'), title: 'Snow in the cistern', land: LAND, again: true, pay: { itemId: 'dew_lotus' }, when: { realm: 1, hours: [6, 18], sky: ['snow'] },
@@ -200,16 +200,21 @@ export const MORE: More[] = [
         later: { asks: ['It is snowing, and the cistern is low. “The board first,” says the novice. “And the big roof last, from the ends.”'], ends: ['Two hands deep. Fu Niang sends up word that she has had a lie-in, and that it did not suit her.', 'There was a bird’s nest in the gutter, empty. You put it on the sill of the infirmary, where it is out of the way of science.', 'The abbot has walked across the yard while it snowed. There is a line of footprints, and he is quite dry.'] },
       },
       {
-        id: id('stillrainMonastery', 'bang'), title: 'Between the light and the bang', land: LAND, again: true, when: { realm: 1, every: { days: 5, on: 3 } },
-        asks: ['“If you count between the light and the bang,” whispers Novice Mu, “you know how far down it is. Close is when it comes into your feet. Then there is one breath. Then there is three. And then there is the one that does not come at all, because it has gone round the mountain.”'],
-        parts: [{ is: 'guess', says: 'The whole ceiling goes white. How far is it below you?', tries: 2, wrong: 'The next one comes at once, as if to say so. The novice holds up his fingers, and they are other fingers than yours.', among: [
-          { id: 'close', label: 'Just under the floor', tell: 'The tea in your cup has a ring on it before you have thought of counting.' },
-          { id: 'breath', label: 'One breath down', tell: 'You breathe in, and there it is, before you can do anything about breathing out.' },
-          { id: 'three', label: 'Three breaths down', tell: 'You have had time to look at the lady opposite, and she at you, and both of you to look away.' },
-          { id: 'gone', label: 'Gone round the mountain', tell: 'You wait. The whole row waits. Somebody turns a page.' },
-        ] }],
-        end: 'He writes it on the board by the rail, under the others. By evening there is a line of numbers there that goes in and out like something asleep.',
-        later: { asks: ['“In your feet is close,” whispers Novice Mu. “Then one breath, then three. And if it does not come, it has gone round.”'], ends: ['“That is what I had,” he says, and shows you the inside of his sleeve.', 'A guest asks what the numbers are for. “So that somebody was counting,” says the novice.', 'He has you do the next one with your eyes shut. You both get it, and neither of you mentions it.'] },
+        id: id('stillrainMonastery', 'bang'), title: 'Something on a string', land: LAND, gives: { insight: 'cloud' }, when: { realm: 1, hours: [6, 18] },
+        asks: ['Novice Mu has a string. It is the whole house’s string, from every parcel in eleven years, with knots in it, and it is wound on a rolling pin. “It is as long as down,” he whispers. “I have worked it out. I have never been down. I thought that I would let something go there first, and see whether it comes back.”'],
+        parts: [
+          { is: 'choose', says: 'He has laid three things on the mat. “It has to be something that they can tell it is from here,” he says.', options: [
+            { id: 'pebble', label: 'A pebble out of the rain hall', says: '“It has never been wet,” he says to the pebble. “You are going to be so surprised.”' },
+            { id: 'bun', label: 'Half of his bun', says: 'He ties it in, and then unties it, and takes one more bite. “They will want to know that it is a good one,” he says.' },
+            { id: 'question', label: 'A note: “Is it raining?”', says: 'He writes it himself. It takes him a long time, because he wants the “r” to be good. Under it he draws a box to tick, and then a second, for no.' },
+          ] },
+          { is: 'marks', inOrder: true, says: 'Let it down over the rail, hand under hand.', marks: [
+            at('string', 'The cloud closes over it, as a cat closes over a mouse. The knots go through your fingers, and every one of them was somebody’s parcel.'),
+            at('pull', 'All at once it weighs nothing. It has arrived. You look at each other. Down there, somewhere, somebody is looking up.', 20),
+          ], spoilt: { snagged: 'It has caught on something, and you pull up a wet string and a great many leaves. “That is a tree!” whispers the novice. “It has been in a TREE!” He puts one of the leaves in his sleeve. Then you begin again.' } },
+          { is: 'marks', nextDay: true, says: 'It has hung there all night, tied to the rail with a bow. It is heavier than it was. The novice holds out both hands under it, without knowing that he does.', marks: [{ id: 'string' }] },
+        ],
+        end: 'A cabbage leaf, tied up. In it are a smoked eel, a radish with a face cut in it, and a scrap of sacking with writing in tar: “YES. SEND ANOTHER.” The novice reads it four times. Then he wants to know which of the two is a person.',
       },
     ],
   },
@@ -353,7 +358,7 @@ export const MORE: More[] = [
       ],
     }],
     contests: [{
-      id: id('secondCup', 'climbingDay'), place: id('secondCup'), name: 'The day for climbing', on: { event: 'highNinth' }, by: { course: id('secondCup', 'steps') },
+      id: id('secondCup', 'climbingDay'), place: id('secondCup'), name: 'The day for climbing', on: { event: 'highNinth' }, by: { body: true },
       says: 'On this day everybody goes up something. Whoever would like it to be written down goes up the little stair behind the inn, three times before the lamps are lit. There is a cup at the first bench, a cup at the turn, and somebody at the top who tells you that you look well. “It is not a race,” says Host Hui, and holds the sand glass up against the light.',
       turns: [
         { says: 'It is early, and there is a table with everything on it. The others are already tying their shoes. What do you take?', options: [
@@ -400,13 +405,13 @@ export const MORE: More[] = [
         ],
       },
       bao: { works: [{ is: 'bench', craft: 'cuisine', label: 'Cook something on his ninth fire' }] },
-      pu: { asks: [{ id: 'little', ask: 'Ask whether he has tried the little stair', says: '“This morning! As far as the second bench. I had only gone out to see whether my shoes were dry.” He looks at them with a kind of wonder. “There is quite a view. I think that I shall go again tomorrow. That is to say, I think that I shall go again.”', when: [{ course: id('secondCup', 'steps'), tier: 2 }] }] },
+      pu: { asks: [{ id: 'little', ask: 'Ask whether he has been up again', says: '“This morning! By myself. I had only gone out to see whether my shoes were dry.” He looks at them with a kind of wonder. “There is quite a view. I think that I shall go again tomorrow. That is to say, I think that I shall go again.”', when: [{ did: id('secondCup', 'steps') }] }] },
     },
     things: {
-      board: { works: [{ is: 'records', courses: [id('secondCup', 'steps'), id('secondCup', 'goats'), STAIR], label: 'See who was how fast' }] },
+      board: { works: [{ is: 'records', courses: [STAIR], label: 'See who got how far' }] },
       platform: { offers: [id('secondCup', 'steps'), id('secondCup', 'goats')] },
     },
-    changed: [{ id: 'ninthFire', when: [{ did: id('secondCup', 'stove') }], model: 'goodsStove', by: 'hui' }],
+    changed: [{ id: 'ninthFire', when: [{ did: id('secondCup', 'stove') }], model: 'goodsStove', by: 'hui' }, { id: 'puStick', when: [{ did: id('secondCup', 'steps') }], model: 'walkingSticks', by: 'pu' }],
     tasks: [
       {
         id: id('secondCup', 'tea'), title: 'Which pot for whom', land: LAND, again: true, gives: { skill: 'cuisine' },
@@ -435,18 +440,45 @@ export const MORE: More[] = [
         end: 'He goes straight past you, and lays his hand on the stove. It ticks. “Up or down?” says Old Ge. “Down,” says Host Hui, and sits, for the first time that anybody can remember, on the side where the guests sit.',
       },
       {
-        id: id('secondCup', 'steps'), title: 'The little stair, by the rail', land: LAND, again: true,
-        asks: ['Behind the inn a stair goes up to a knoll, about as high as three houses. It was built by a host before Hui, for guests who wished to know beforehand what their legs would say. There is a rail, and a bench, and at the top a flat stone with a bell.'],
-        parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'start' }, { id: 'bench' }, at('turn', 'A cup stands on the wall at the turn. It is for you, and it is still hot.'), { id: 'rail' }, { id: 'bell' }] }],
-        end: 'You ring. Down on the platform somebody lifts a hand without turning round. They have heard that bell before.',
-        course: { by: 'time', tiers: [{ name: 'Back in time for supper', within: 240 }, { name: 'Before the tea was cold', within: 150 }, { name: 'The pot had not boiled', within: 95 }] },
+        id: id('secondCup', 'steps'), title: 'Tomorrow, today', land: LAND, when: { hours: [6, 18] },
+        asks: ['“Tomorrow,” says Brother Pu. He has one shoe on. Behind the inn a stair goes up to a knoll, about as high as three houses. A host before Hui built it, for guests who wished to know beforehand what their legs would say. “That is not the stair,” you say. “That is only the one behind the house.” He looks at it. “Oh,” he says, “well, that one,” and puts on the other shoe.'],
+        parts: [
+          { is: 'marks', inOrder: true, says: 'Go up in front of him, and not too fast.', marks: [
+            at('start', 'He tells you about the first step of the Long Stair, and how one ought to take it. While he is telling you he has taken this one.'),
+            at('bench', 'The first bench. He would like to mention his shoes. You both look at them. They are quite dry.', 12),
+            at('turn', 'A cup stands on the wall at the turn. It is for him, and it is still hot. “How did Ge know?” he says. Down on the platform Old Ge is looking at something else.', 12),
+            at('rail', 'He has stopped talking. You hear him behind you, one hand on the rail, breathing like somebody who is doing a thing.'),
+          ], spoilt: { ran: 'You were quick, and he is sitting on the first bench with his shoe off again. He says that it was the lace. You begin again, side by side.' } },
+          { is: 'choose', says: 'Three steps below the top he stands still. “Is that all of it?” says Brother Pu. “It looked a great deal more from the table.”', options: [
+            { id: 'after', label: 'After you', says: 'You stand against the rock and let him by. He goes past you sideways, with great politeness, and is at the top before he has noticed that it is the top.' },
+            { id: 'hand', label: 'Give him a hand', says: 'He looks at your hand, and takes it. You could not say afterwards which of you did the pulling. It is a small hand, and it has never carried anything but a cup.' },
+            { id: 'sit', label: 'Sit down where you are', says: 'You both sit on the third step from the end, and look out. After a time he gets up to see whether there is a better view from higher up. There is.' },
+          ] },
+          { is: 'marks', marks: [at('bell', 'He rings it. He rings it a second time, in case the first had been somebody else.')] },
+        ],
+        end: 'Down on the platform somebody lifts a hand without turning round. Then they do turn round. One after another they all come out: Hui with his cloth, Old Ge, Cook Bao with a lid in his hand. Nobody says a word. “It was on the way,” says Brother Pu.',
       },
       {
-        id: id('secondCup', 'goats'), title: 'The little stair, by the goats', land: LAND, again: true, when: { hours: [6, 19] },
-        asks: ['On the other side there is no stair. There are ledges, and there are goats on them, looking down, as if you had been expected and were late. It is much shorter. Everybody sees how far you got, because after that you are sitting in the hay.'],
-        parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'hay' }, { id: 'thorn' }, { id: 'lip' }, at('kid', 'A kid is standing where you had meant to stand. It moves up by one hoof.'), { id: 'crack' }, { id: 'thistle' }, { id: 'bell' }], spoilt: { fell: 'Hay. High up a goat puts its head over the edge, to see how it is done.' } }],
-        end: 'You ring the bell from the wrong side. A goat answers.',
-        course: { by: 'marks', tiers: [{ name: 'As far as the thorn', marks: 2 }, { name: 'Past the kid', marks: 4 }, { name: 'A goat has nodded', marks: 7, gives: { body: true } }] },
+        id: id('secondCup', 'goats'), title: 'The hat of Host Hui', land: LAND, gives: { skill: 'beastTaming' }, when: { hours: [6, 19] },
+        asks: ['Host Hui has no hat on. It hung outside on the hook, he says, and he will say nothing further. Above the inn, on the side where there is no stair, there are ledges with goats on them. They are looking down, as if you had been expected and were late. One of them is wearing a hat.'],
+        parts: [
+          { is: 'marks', inOrder: true, says: 'Find something that a goat would rather have than a hat.', holding: 'hay', marks: [
+            at('hay', 'You hold up some hay. They look at you as one looks at somebody who has brought water to a river.'),
+            at('thorn', 'A twig of the thorn, picked with care. That goes round quickly, but to the wrong goat.'),
+            at('thistle', 'A thistle. Every one of them has stopped chewing.'),
+          ] },
+          { is: 'marks', inOrder: true, says: 'Now go up to her with it, and stand still when she looks.', holding: 'thistle', marks: [
+            at('lip', 'She looks. You take an interest in the view.', 10),
+            at('kid', 'A kid is standing where you had meant to stand. It moves up by one hoof.', 8),
+            at('crack', 'She stretches out her neck. The hat comes too. For the space of a breath you are holding one end of a thistle and she the other.', 10),
+          ], spoilt: { fell: 'You put out your hand for the hat. Then you are sitting in the hay, and high up a goat has put its head over the edge, to see how that is done.' } },
+          { is: 'choose', nextDay: true, says: 'In the morning the hat hangs on its hook. Nobody saw it come. There is a small bite out of the brim, very even. What do you tell Host Hui?', options: [
+            { id: 'goat', label: 'That the goat has returned it', says: '“Returned,” says Host Hui. He puts it on, takes it off, and looks through the bite at the sky. “She will have found that it did not suit her,” he says.' },
+            { id: 'paid', label: 'That he owes a goat a thistle', says: 'He nods slowly. He is a man who knows what he owes. From that day on there is a thistle on the hook in the evening, and in the morning there is none.' },
+            { id: 'nothing', label: 'Nothing. He is already wearing it', says: 'He wears it all morning, with the bite to the back. Every guest sees it. Every guest finds that he has something to look at in his soup.' },
+          ] },
+        ],
+        end: 'On the third ledge she is standing with nothing on her head, and looks as if somebody had moved a mountain a little to one side.',
       },
     ],
   },
@@ -709,7 +741,7 @@ export const MORE: More[] = [
     id: id('nineGaps'),
     topics: [{ id: WIND, place: id('nineGaps'), name: 'How a mountain wind turns', says: 'It comes back round the second corner, never the first. So one has just about the time to be wrong.' }],
     contests: [{
-      id: id('nineGaps', 'ribbons'), place: id('nineGaps'), name: 'The day of the ribbons', on: { every: 18, day: 9 }, by: { course: id('nineGaps', 'sixth') },
+      id: id('nineGaps', 'ribbons'), place: id('nineGaps'), name: 'The day of the ribbons', on: { every: 18, day: 9 }, by: { course: id('nineGaps', 'line') },
       says: 'Every eighteenth day whoever has been practising comes, and does the first six in front of the others. Shuo ties a ribbon to the flag that each of them did best. “Anybody can be good at six flags,” he says. “I want to see at which one you were enjoying yourself.”',
       turns: [
         { says: 'You may choose when you go. The wind sock by the hut hangs straight down, and has done so for some time.', options: [
@@ -742,8 +774,8 @@ export const MORE: More[] = [
         { id: 'where', ask: 'What is above here, and what is below?', says: '“These nine tops are on one level with Pinegate, and with everything else on the table. What is above you are the three pagodas without a bridge. What is below you is straw. After that, if you miss the straw, comes the river flat, a hundred metres down. Nobody has missed the straw. It is very good straw.”' },
       ],
     } },
-    things: { board: { works: [{ is: 'records', courses: [id('nineGaps', 'line'), id('nineGaps', 'sixth'), id('nineGaps', 'long'), id('needleRoost', 'ring')], label: 'Look for your own ribbon' }] } },
-    changed: [{ id: 'yourRibbon', when: [{ course: id('nineGaps', 'line'), tier: 2 }], model: 'ribbonBlue', by: 'board' }],
+    things: { board: { works: [{ is: 'records', courses: [id('nineGaps', 'line'), id('needleRoost', 'ring')], label: 'Look for your own ribbon' }] } },
+    changed: [{ id: 'yourRibbon', when: [{ course: id('nineGaps', 'line'), tier: 2 }], model: 'ribbonBlue', by: 'board' }, { id: 'tenthFlag', when: [{ did: id('nineGaps', 'long') }], model: 'racePennantRed', by: 'board' }],
     tasks: [
       {
         id: id('nineGaps', 'line'), title: 'As far as you get', land: LAND, again: true, when: { realm: 2, hours: [6, 18], done: [id('nineGaps', 'straw')] },
@@ -753,18 +785,38 @@ export const MORE: More[] = [
         course: { by: 'marks', tiers: [{ name: 'Three, and still upright', marks: 3 }, { name: 'The first six', marks: 6, gives: { topic: WIND } }, { name: 'Past the seventh', marks: 7 }, { name: 'All nine', marks: 9 }] },
       },
       {
-        id: id('nineGaps', 'sixth'), title: 'The first six, again and better', land: LAND, again: true, when: { realm: 2, hours: [6, 18], done: [id('nineGaps', 'six')] },
-        asks: ['“You can do the six,” says Shuo. “Good. Now find out how. The first two are for the feet. The third is for the eyes. Four and five are for whatever it is that you do when you think that nobody is looking. And the sixth is for not bowing.” He turns over a sand glass, a small one.'],
-        parts: [{ is: 'marks', inOrder: true, marks: ['flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6'].map((x): Mark => ({ id: x })) }],
-        end: 'He lays the glass on its side, to stop it, and holds it against the light with one eye shut.',
-        course: { by: 'time', tiers: [{ name: 'You did it', within: 70 }, { name: 'You did it well', within: 48 }, { name: 'You were not thinking about it', within: 34 }, { name: 'One line', within: 26 }] },
+        id: id('nineGaps', 'sixth'), title: 'The boy from Pinegate', land: LAND, when: { realm: 2, hours: [6, 18], done: [id('nineGaps', 'six')] },
+        asks: ['A boy from Pinegate is sitting on the start platform with his arms round his knees. He came up at breakfast. It is no longer breakfast. “I can show him how one falls,” says Shuo, quite low. “That is not what he wants to know. He wants to know what one does when one is standing there. I have forgotten that. You have not, or not so long ago.”'],
+        parts: [
+          { is: 'choose', says: 'You sit down beside him, and let your legs hang over. He looks at them. “Were you frightened?” he says.', options: [
+            { id: 'yes', label: 'Yes', says: '“Oh,” he says. He thinks about it for some time. One of his arms has come away from his knees. “And then you did it frightened,” he says.' },
+            { id: 'straw', label: 'I still look for the straw first', says: 'He leans over and looks for the straw. It is there. It is there under every one of them. He counts, and it comes to nine.' },
+            { id: 'whose', label: 'Whose idea was it that you should come?', says: '“Mine,” he says, and hears himself say it. It is a while before he goes on. “My brother said that I would not.” Then he says, “But it was mine before that.”' },
+          ] },
+          { is: 'marks', inOrder: true, says: 'Go in front of him, and at each flag wait until he is there.', marks: [
+            { id: 'flag1' }, at('flag2', 'He lands beside you with both hands on your sleeve. He leaves one of them there.', 6), at('flag3', '“That was a bee,” he says. You both let it go by.', 6),
+            at('flag4', 'You turn round, and he has already jumped.', 4), at('flag5', 'He takes the hand off your sleeve, to scratch his nose. It does not come back.', 4), at('flag6', 'He gets there before you. You could not swear that you had hurried.', 4),
+          ], spoilt: { fell: 'Straw. You dig yourself out, and he is hanging over the edge above you with a face like the moon. “Are you all right?” he shouts. “It IS good straw!” He has never been less afraid in his life. Begin again from the first.' } },
+        ],
+        end: 'He does not bow. He looks back over the six tops, and then at you, and then he goes all the way back again, alone, because his bag is there. Shuo has his hand over his eyes. “Tell me when he is across,” he says. “Which one did he enjoy?”',
       },
       {
-        id: id('nineGaps', 'long'), title: 'One long line', land: LAND, again: true, when: { realm: 3, hours: [6, 18], done: [id('nineGaps', 'nine')] },
-        asks: ['“Nine flags, and you have done them,” says Shuo. “Now leave out everything that you do not need. The man who taught me left out so much, in the end, that one could hardly see him.” He has brought the large glass, and a bun, for himself.'],
-        parts: [{ is: 'marks', inOrder: true, marks: ['flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6', 'flag7', 'flag8', 'flag9'].map((x): Mark => ({ id: x })) }],
-        end: 'He has not touched the bun.',
-        course: { by: 'time', tiers: [{ name: 'Nine flags', within: 100 }, { name: 'Nine flags and one line', within: 72 }, { name: 'One could hardly see you', within: 52 }] },
+        id: id('nineGaps', 'long'), title: 'The tenth flag', land: LAND, when: { realm: 4, hours: [6, 18], done: [id('nineGaps', 'nine')] },
+        asks: ['“There ought to be a tenth,” says Instructor Shuo. He has been sewing. It is red, and the seams are very bad. “It is not for my school. Whoever has the nine wants to be told that it is over, and I do not like to say that to anybody. So I need somebody to hang it up who sees further than I do. My flag, your place.”'],
+        parts: [
+          { is: 'marks', inOrder: true, says: 'Fly out past the ninth with the pole on your back, and look at what there is.', holding: 'pole', marks: [
+            at('flag9', 'From the ninth you see three things: a needle of rock out in the sea of cloud, the underside of the seventh, and the start.'),
+            at('farRock', 'The needle. It is as wide as a table. Nobody has ever stood here. There is a thrush’s nest on it, so that is not quite so.', 8),
+            at('under7', 'Under the seventh, where the wind goes when it has pushed somebody off. In here it is perfectly still. It is where it lives.', 8),
+            at('start', 'And the start platform, with the bench on it, and a man who is pretending to shake out a net.'),
+          ], spoilt: { fell: 'The pole wanted to go left. There is straw in the flag, and flag in the straw. “It was a good place!” shouts Shuo. “It was only not there!”' } },
+          { is: 'choose', says: 'You have the pole in your hand. Where does it go?', options: [
+            { id: 'far', label: 'Out on the needle of rock', says: 'You put it two hands away from the nest. From the ninth it is so small that one has to want it. The thrush comes back, and sits on the pole, and then it looks as if it had been put there for her.' },
+            { id: 'under', label: 'Under the seventh, where it is still', says: 'It hangs quite straight down. Nobody will ever see it who has not been thrown there. Then they will be lying in the wind’s own room, and find that somebody has been here before them, and left a light on.' },
+            { id: 'start', label: 'By the bench at the start', says: 'You plant it at his elbow. So whoever has done all nine has to come back to where they began, and sit down beside the next one. Shuo looks up at it for a long time.' },
+          ] },
+        ],
+        end: 'On the board of ribbons there is a tenth nail that evening. It is empty. “That one is not for counting,” says Shuo. “I only want to see who asks.”',
       },
     ],
   },
@@ -946,13 +998,30 @@ export const MORE: More[] = [
       landing: { works: [{ is: 'dwell', ground: id('stairThatGoesDown', 'between'), label: 'Stay between the two' }] },
       door: { text: [{ says: ['Stone, without a handle or a hinge. The dust on this side is as thick as ever, and they have swept up to it and left it alone.', 'In the dust, low down, is the print of a back. It is about as wide as yours. You do not remember having leaned there. You have a look at your shoulders, and they are clean.'], when: [{ depth: id('stairThatGoesDown', 'between'), of: 3 }] }] },
     },
+    changed: [{ id: 'pebbleRow', when: [{ did: id('stairThatGoesDown', 'bad') }], model: 'handBoulder', by: 'landing' }],
     newThings: [{ id: 'ninthStep', by: 'first', name: 'The ninth step', use: 'Look at it before you use it', text: [{ says: ['It is a hand higher than the eighth, and slopes outwards. Somebody was learning. There is a chisel mark across it where he lost his temper.', 'On the wall beside it, at the height of a hand, the rock is smooth. Everybody holds on here. You are a hundred metres above the sea, and the land is above you, and that is all the guidance that there is.'] }, { says: ['“Mind the ninth,” the tablet says. So this is the ninth. You put a foot on it, and think of nineteen men, standing round it with their hands on their hips.'], when: [{ did: id('stairThatGoesDown', 'tablet') }] }] }],
     tasks: [{
-      id: id('stairThatGoesDown', 'bad'), title: 'Mind the ninth', land: LAND, again: true, when: { realm: 4, done: [id('stairThatGoesDown', 'tablet')] },
-      asks: ['“Some of the steps are bad,” they wrote, and they did not write which. You will have to find that out with your feet. A bad one gives a little, and clicks, and a good way further down somebody stops sweeping. How far do you get without being heard?'],
-      parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'top' }, at('eighth', 'The eighth is a good one. It is so good that one does not look at the ninth.'), { id: 'tenth' }, { id: 'sixteenth' }, at('twentieth', 'Twenty. You do not turn round. You think about it very clearly.'), { id: 'twentyninth' }, at('thirtythird', 'Somebody has laid a flat pebble under the thirty-third, to stop it from clicking. It was laid from below.'), { id: 'landing' }], spoilt: { clicked: 'It clicked. Below you the sweeping has stopped. You stand on one leg and wait, and after a while it goes on again, a little more slowly, as when somebody is smiling.' } }],
-      end: 'You are on the landing, and it is still being swept somewhere, stroke after stroke. You have not disturbed anybody. A broom is leaning on the wall. It is damp, and it is still swaying a little.',
-      course: { by: 'marks', tiers: [{ name: 'Past the ninth', marks: 3 }, { name: 'Halfway, and did not turn round', marks: 5 }, { name: 'They did not stop sweeping', marks: 8 }] },
+      id: id('stairThatGoesDown', 'bad'), title: 'Under the bad ones', land: LAND, when: { realm: 4, done: [id('stairThatGoesDown', 'tablet')] },
+      asks: ['“Some of the steps are bad,” they wrote, and they did not write which. You find one with your foot. It gives a little, and clicks, and a good way further down somebody stops sweeping. You stand on one leg. After a while it goes on again. It must be a great nuisance to somebody who works by ear.'],
+      parts: [
+        { is: 'marks', inOrder: true, says: 'Go down with a pocketful of flat pebbles, and put one under every step that clicks.', holding: 'stone', marks: [
+          at('tenth', 'Not the ninth. The ninth only looks bad. It is the tenth, which looks as if it had never done anything.'),
+          at('sixteenth', 'One pebble is too thin, and two are too many. You rub one of them on the wall until it is right. The sweeping has stopped, but not as it does for a noise.', 10),
+          at('twentieth', 'Twenty. You think very clearly about not turning round, and lay a pebble.'),
+          at('twentyninth', 'You lie on your stomach and look into the crack. It is clean in there. It has been swept with something about as wide as a feather.', 8),
+          at('thirtythird', 'Under the thirty-third there is a pebble already. It is flat, and rubbed to fit, and it was laid from below.'),
+        ], spoilt: { clicked: 'It clicked. Below you there is silence, and then one single stroke of the broom, like somebody clearing their throat. You go back up, and begin again on the sides of your feet.' } },
+        { is: 'marks', nextDay: true, inOrder: true, says: 'Go down again, and listen.', marks: [
+          at('top', 'You go down, and nothing clicks. You are so quiet that you can hear how quiet it is.'),
+          at('landing', 'On the landing, just off the middle, five pebbles lie in a row. They are flat, and rubbed on one side. Somebody has seen that you were running out.', 6),
+        ] },
+        { is: 'choose', says: 'You have never seen them, and they have never seen you. Do you leave something?', options: [
+          { id: 'one', label: 'Leave one of the pebbles, for them', says: 'You take four, and leave the best. When you look back from the fortieth step there are still five in the row. You count again. You are quite sure that you have four in your hand.' },
+          { id: 'cup', label: 'Leave them a cup of tea', says: 'You pour it from your flask, and go up. Halfway you hear something being set down very carefully on stone. The next time the cup is there, upside down, and it has been dried.' },
+          { id: 'sweep', label: 'Sweep the landing yourself, once', says: 'You take the broom, and do it from the left, as the twigs are bent. Below you there is no sound at all. It is the silence of somebody who is sitting down for a moment, for the first time since it was built.' },
+        ] },
+      ],
+      end: 'From that day on nobody down there stops when you come. They go on sweeping, stroke after stroke, as one goes on with one’s work when the person who has come in is from the house.',
     }],
   },
 
@@ -1043,7 +1112,7 @@ export const MORE: More[] = [
     }],
     people: {
       cao: {
-        offers: [id('undercliff', 'loads'), id('undercliff', 'sections'), id('undercliff', 'splice')],
+        offers: [id('undercliff', 'sections'), id('undercliff', 'splice')],
         works: [{ is: 'ride', line: id('undercliff', 'smallRope'), label: 'Go up by the small rope' }, { is: 'judge', eye: id('undercliff', 'strands'), label: 'Learn about rope' }],
         asks: [
           { id: 'heights', ask: 'What is above here, and what is below?', says: '“Below is the ground, and I should like to keep it so. We are at the bottom of two cliffs. North, that is up to Ramstone, by the great rope. South is up to the Peaks, by the small one: Pinegate, the Gaps, and what used to be Cloudsaddle. And there is a river that goes in under the south side, on our own level, to the west. Nobody has asked me for a rope there. It goes sideways.”' },
@@ -1055,20 +1124,13 @@ export const MORE: More[] = [
       lei: { offers: [id('undercliff', 'crate')] },
       shitou: { asks: [{ id: 'song', ask: 'Ask him what he is counting', says: '“Baskets. There were thirty-one before the bell, and since you mended the splice there have been thirty-eight. I am not supposed to look out of the window. But it is geography,” he says. “It is trade.”', when: [{ did: id('undercliff', 'splice') }] }] },
     },
-    things: { rope: { offers: [id('undercliff', 'loads')], works: [{ is: 'judge', eye: id('undercliff', 'strands'), label: 'Feel your way along it' }] } },
+    things: { rope: { works: [{ is: 'judge', eye: id('undercliff', 'strands'), label: 'Feel your way along it' }] } },
     newThings: [{ id: 'smallStation', by: 'cao', name: 'The foot of the small rope', use: 'Look up along it', works: [{ is: 'ride', line: id('undercliff', 'smallRope'), label: 'Get in, for up' }], text: [
       { says: ['A post, a wheel no larger than a table, and a single basket with a cushion in it. A board has three names on it, one under the other, each with an arrow, and all the arrows point up. The lowest name has been painted over.'] },
       { says: ['A post, a wheel, and a basket with a cushion in it. A board has three names on it, and all the arrows point up. The lowest, “The old town”, has been painted in again, and the paint is still a little tacky.'], when: [{ did: id('undercliff', 'splice') }] },
     ] }],
     changed: [{ id: 'oldTownLine', when: [{ did: id('undercliff', 'splice') }], model: 'goodsPylon', by: 'smallStation' }],
     tasks: [
-      {
-        id: id('undercliff', 'loads'), title: 'Hold it level', land: LAND, again: true, when: { hours: [6, 18] },
-        asks: ['“You take the tail rope,” says Cao. “What goes up wants to swing. You hold it so that it does not want to. When the wind comes, give. When it goes, take. If you pull when it pulls, then I have two people in the air.” Overhead hangs a chest of drawers, looking down on you.'],
-        parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'off' }, at('roofs', 'Over the roofs. A woman takes in her washing without looking up. She has done it before.'), { id: 'bees' }, at('line', 'Now it is over the line where the wind begins. You feel it in your elbows.'), { id: 'crack' }, { id: 'wheel' }, at('hands', 'High up somebody has taken hold of it. Your rope goes slack, and your arms float up by themselves.')], spoilt: { swung: 'It swung. It goes past you, and comes back past you, and all the drawers open. “Socks!” shouts somebody up there. It is raining socks.' } }],
-        end: '“They have it,” says Cao. He puts his ear to the rope to be quite sure. “Not one drawer,” he says.',
-        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Over the roofs', marks: 2 }, { name: 'Over the line of the wind', marks: 4 }, { name: 'Not one drawer', marks: 7, gives: { body: true } }] },
-      },
       {
         id: id('undercliff', 'crate'), title: 'A crate for up there', land: LAND, again: true, order: {}, when: { hours: [6, 17] },
         asks: ['A crate has been standing under the notice board since the spring, with an address in Ramstone. “It cannot go by the rope,” says Guard Lei. “It says ‘This side up’ on all six sides. The rope master says that he will not be made a fool of. So it wants somebody with arms, and patience.”'],

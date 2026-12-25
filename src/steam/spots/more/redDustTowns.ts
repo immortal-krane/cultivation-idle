@@ -3,7 +3,7 @@
 import type { Mark } from '../../tasks/types';
 import type { More } from '../../works/types';
 
-const at = (id: string, says: string): Mark => ({ id, says });
+const at = (id: string, says: string, after?: number): Mark => (after ? { id, says, after } : { id, says });
 const L = 'redDust';
 const CITY = `${L}:townRedDustCity`, OCHRE = `${L}:townOchreWells`, MAPLE = `${L}:townMapleford`, KILN = `${L}:townKilnrow`;
 const CUT = `${L}:townCinnabarCut`, SALT = `${L}:townSaltgate`, REST = `${L}:townCaravanRest`;
@@ -124,7 +124,7 @@ export const MORE: More[] = [
     id: OCHRE,
     people: {
       chang: {
-        offers: [`${OCHRE}.crust`, `${OCHRE}.seventh`],
+        offers: [`${OCHRE}.crust`, `${OCHRE}.seventh`, `${OCHRE}.below`],
         lines: [{ says: 'We go over to her in the evening now and lift the lid a little, so that she can hear what is going on. My son says that she sounds pleased. He says it with his mouth quite straight.', when: [{ did: `${OCHRE}.seventh` }] }],
         asks: [{ id: 'fall', ask: 'Tell him how gently water can run', says: 'You tell him: a finger’s breadth to forty paces. “As little as that?” says Well Warden Chang. He goes along the row from the first well to the seventh, with his eyes on the ground, and counts. “Two hundred and eighty paces,” he says. “Seven fingers.” He looks at the lid. “Then she is the lowest,” he says. “Then she is not resting. Then they are all lying on top of her!”', when: [{ knows: FALL }] }],
       },
@@ -162,6 +162,22 @@ export const MORE: More[] = [
     }],
     tasks: [
       {
+        id: `${OCHRE}.below`, title: 'Where all of them go', land: L, sub: 'Well Warden Chang', gives: { insight: 'water' }, when: { realm: 3, done: [`${OCHRE}.seventh`], hours: [9, 16] },
+        asks: ['“A well is a hole into something,” says Well Warden Chang, for the hundredth time. Then he looks at you, and measures the seventh kerb with his arm, and your shoulders with the same arm. “I am too old for it,” he says, “and my son is too fat. You have got yourself a good deal more breath than you had when you first came.” He has the rope there already.'],
+        parts: [
+          { is: 'marks', inOrder: true, holding: 'lantern', marks: [
+            at('kerb', 'You go over the edge. Seven faces look down at you, and then six, and then it is one round coin of sky.'),
+            at('ledgeSix', 'Six holes come out here in the wall, in a ring, and out of each runs a thread of water. One is brown, one is singing, one is so cold that it smokes. You could greet them all by name.'),
+            at('poolBelow', 'And here they stop being six. It is a room, as large as the square up there, and quite full, and as black as an eye.', 6),
+          ], spoilt: { lamp: 'Aunt Sour got the lamp. It is very dark in here all at once, and somebody is whispering. You give the rope two pulls, and are hauled up like a bucket, and are looked at by each of them in turn to see what you taste of.' } },
+          { is: 'choose', says: 'You are to call something, so that they can hear up there which well it comes out of. What do you call?', options: [
+            { id: 'chang', label: 'Chang’s name', says: 'You call it. It goes round the room once, and up. Out of all seven of them at once somebody is calling an old man by his name. He takes his hat off. He says, “Yes?” He says it seven times, along the row.' },
+            { id: 'soup', label: '“Soup!”', says: 'All over Ochre Wells people come out of their doors with bowls. They stand round the wells, and look in, and then at each other. In the end somebody has to make some. It turns into quite a long evening.' },
+            { id: 'nothing', label: 'Nothing. Hum, very low', says: 'You find the note at the third try, and the room takes it off your hands. Up there the water in seven buckets shivers in rings. A child puts her ear to the ground. “She is purring,” says the child.' },
+          ] },
+        ],
+        end: 'They pull you up. “Well?” says Chang. You tell him: there is only one. She has seven doors. He sits down on the kerb of the seventh, and strokes it. “I have been introducing her to people as if she were a family,” he says.',
+      }, {
         id: `${OCHRE}.crust`, title: 'What they leave in the kettle', land: L, sub: 'Well Warden Chang', gives: { skill: 'mining' }, when: { done: [`${OCHRE}.which`], hours: [5, 20] },
         asks: ['“A well is a hole into something,” says Well Warden Chang, “and I have always wanted to know into what. But I am too old to go down. So I thought, let it come up.” He has three old kettles, and has never once let anybody scrub them.'],
         parts: [
@@ -415,7 +431,7 @@ export const MORE: More[] = [
         id: 'panner', by: 'gate', name: 'Salt Merchant Hu', who: 'He sells four sorts. He will let you taste, and then watches you look for water.', look: 'merchant', hours: [6, 19], offers: [`${SALT}.salt`],
         lines: [
           { says: 'White for the rich, grey for the pot, pink for people who have been somewhere. The black one I do not sell. It is for my own egg.' },
-          { says: 'There, now you can taste it! Most people only taste that it is salt. That is as if one went to a wedding and noticed that there were people.', when: [{ did: `${SALT}.salt` }] },
+          { says: 'There, now you can taste it! It wants to be alone with some water, now and then, and to think. Then it comes back, and it is itself again. I have a sister like that.', when: [{ did: `${SALT}.salt` }] },
         ],
       },
       {
@@ -438,17 +454,19 @@ export const MORE: More[] = [
     changed: [{ id: 'caravanSalt', when: [{ stop: CARAVAN, at: 'saltGate' }], model: 'campTentRed', by: 'suo' }],
     eyes: [{
       id: `${SALT}.carts`, place: SALT, name: 'Anything to declare',
-      says: 'A cart draws up. The older sister goes round it once, with her hands on her back. “Do not look at the driver,” she says. “They practise their faces, all the way from the ridge. Look at the cart. Carts do not practise.”',
-      answers: [{ id: 'pass', label: 'It is as he says: let it by' }, { id: 'heavy', label: 'There is more in it than he says' }, { id: 'floor', label: 'It has a false floor' }, { id: 'other', label: 'It is something else than he says' }],
+      says: 'A cart draws up. “The board says what one pays,” says the older sister. “The board has never looked at anybody. You look at the cart, because carts do not practise. Then you look at who has brought it. And then you say what we do.”',
+      answers: [{ id: 'toll', label: 'The toll, and a good journey' }, { id: 'open', label: 'Open it, please' }, { id: 'free', label: 'No toll. Drive on' }, { id: 'tea', label: 'Put the kettle on first' }],
       lots: [
-        { id: 'hay', right: 'heavy', says: '“Hay,” says the driver. It is hay. The wheels have gone in up to the second nail, and the ox is steaming.', why: 'Hay does not make an ox think about its life. There were forty bars of iron in it.' },
-        { id: 'pots', right: 'pass', says: '“Pots,” says a man with a grey apron. Straw sticks out everywhere. He has already begun to lift them down for you, one after another, and shows you where each of them has a flaw.', why: 'Nobody who is hiding something shows you his mistakes. Let him go, or we shall be here till evening.' },
-        { id: 'melons', right: 'floor', says: '“Melons.” They lie there, one layer, very handsome. You look at the cart from the side. The boards come up to your belt. The melons begin at your chest.', why: 'Between the belt and the chest there was tea.' },
-        { id: 'coffin', right: 'other', says: '“My uncle,” says the driver, and takes off his hat. There is a coffin on the cart. There is a dog sitting behind the cart with its eyes shut and its nose up, dribbling.', why: 'One does not dribble at an uncle. It was hams.' },
-        { id: 'coffinTrue', right: 'pass', says: '“My aunt,” says the driver. He has not taken off his hat. He has forgotten that he is wearing it. The reins are lying on the ground, and the horse has been finding the way by itself.', why: 'No toll. No questions. My sister has gone in to put on the kettle.' },
-        { id: 'salt', right: 'other', says: '“Salt, for the city.” White sacks. It has rained this morning, and the sacks are wet, and not one of them has got any smaller.', why: 'Salt would have wept. It is sand. He is going to sell it by night, to somebody who deserves it.' },
-        { id: 'chicken', right: 'heavy', says: '“Twelve hens,” says a girl. You count twelve. Then the cart is quiet for a moment, and from below, quite close together, there come eleven small noises.', why: 'She did not know herself. We have written “twelve hens, and joy”.' },
-        { id: 'books', right: 'floor', says: '“Books,” says a scholar. They are books. You rap on the side of the cart: it sounds like a table. You rap lower down, and it sounds like a drum.', why: 'Underneath there were more books. Those were the ones that he would have been ashamed of.' },
+        { id: 'hay', right: 'open', says: '“Hay,” says the driver. It is hay. The wheels have gone in up to the second nail, and the ox is steaming.', why: 'Hay does not make an ox think about its life. There were forty bars of iron in it.' },
+        { id: 'pots', right: 'toll', says: '“Pots,” says a man with a grey apron. Straw sticks out everywhere. He has already begun to lift them down for you, one after another, and shows you where each of them has a flaw.', why: 'Nobody who is hiding something shows you his mistakes. Take the toll, or we shall be here till evening.' },
+        { id: 'melons', right: 'open', says: '“Melons.” They lie there, one layer, very handsome. You look at the cart from the side. The boards come up to your belt. The melons begin at your chest.', why: 'Between the belt and the chest there was tea.' },
+        { id: 'coffin', right: 'open', says: '“My uncle,” says the driver, and takes off his hat. There is a coffin on the cart. There is a dog sitting behind the cart with its eyes shut and its nose up, dribbling.', why: 'One does not dribble at an uncle. It was hams.' },
+        { id: 'coffinTrue', right: 'free', says: '“My aunt,” says the driver. He has not taken off his hat. He has forgotten that he is wearing it. The reins are lying on the ground, and the horse has been finding the way by itself.', why: 'No toll. No questions. And you hold the gate open with your own hand, and not with the bar.' },
+        { id: 'chicken', right: 'free', says: '“Twelve hens,” says a girl, and has the toll for twelve in her fist. You count twelve. Then from below, quite close together, there come eleven small noises, and she goes white.', why: 'She did not know herself, and she has not got it. We have written “twelve hens, and joy”.' },
+        { id: 'books', right: 'toll', says: '“Books,” says a scholar. They are books. He has been walking beside the cart, so that the ox should have less to pull. He has the toll ready, counted, in a twist of paper.', why: 'He had saved it up. One must let people pay, when they have saved it up.' },
+        { id: 'boy', right: 'tea', says: '“Nails,” says the driver. They are nails. He is about twelve. He has come over the ridge by himself, in the dark, and is holding the reins as if there were nothing else on the end of them.', why: 'Nails can wait. His father was two days behind, with a bad foot. He went to sleep with the cup in his hand.' },
+        { id: 'pair', right: 'tea', says: '“Pickles,” say two people at once, and then neither of them says anything more. One is looking out to the left, and the other to the right. The cart is quite in order.', why: 'We know that one, my sister and I. You put the pot down between them, and go out and count the wheels for a while.' },
+        { id: 'salt', right: 'open', says: '“Salt, for the city.” White sacks. It has rained this morning, and the sacks are wet, and not one of them has got any smaller.', why: 'Salt would have wept. It is sand. He is going to sell it by night, to somebody who deserves it.' },
       ],
       ranks: ['Stands by the gate', 'Holds the bar', 'Could be a cousin of the Yuns'],
       gives: [undefined, { item: 'spirit_inkstick' }, { item: 'spirit_jade' }],
@@ -471,19 +489,19 @@ export const MORE: More[] = [
         end: 'He asks what it costs. The older says two. The younger, from the other side, calls out that the floor in the toll house creaks. That evening one can hear it as far as the ridge.',
       },
       {
-        id: `${SALT}.salt`, title: 'The one with the bitter end', land: L, sub: 'Salt Merchant Hu', pay: { stones: 6 }, again: true, when: { hours: [6, 19] },
-        asks: ['A buyer from the city has sent one of his sacks back. “He says that it is not what he paid for,” says Salt Merchant Hu, “and I say that I know my own salt. But I have had a cold for a week, and could not tell it from sugar. What is in the sack?”'],
-        parts: [{ is: 'guess', says: 'What has he been sent?', tries: 2, wrong: '“Then I should be eating it in my soup,” says Hu, and blows his nose. “Have another look. And drink some water, you are quite white.”', among: [
-          { id: 'sea', label: 'Salt from the coast', tell: 'The grains are flat, like tiny scales, and damp, and there is a thread of something green among them. It tastes of a windy day.' },
-          { id: 'rock', label: 'Salt out of the hill', tell: 'It is pink, and comes in splinters with sharp edges, and does not give between your teeth. It is quite dry, and has been for a long time.' },
-          { id: 'pan', label: 'Salt from the red pans', tell: 'Fine as flour, and at the bottom of it is a breath of rust. First it is salt, and then after a while it is bitter, like somebody remembering something.' },
-          { id: 'cut', label: 'Salt that has been stretched with chalk', tell: 'It is very white. You put it in a glass of water, and most of it goes away, and the rest lies down on the bottom and stays there.' },
-        ] }],
-        end: 'He writes it on the sack, and under it what he would like to say to somebody. That he crosses out again. “One loses customers like that,” says Salt Merchant Hu. “I had one left.”',
-        later: { ends: [
-          'It was the right one after all. The buyer had only been expecting it to be like his mother’s.',
-          'He tips it back, and gives the man the good one, and two pinches of the black, for his egg.',
-          '“I shall have to put a label on it,” says Hu. He has been saying so for thirty years. He likes to be asked.',
+        id: `${SALT}.salt`, title: 'What the buyer was sent', land: L, sub: 'Salt Merchant Hu', pay: { stones: 6 }, again: true, when: { hours: [6, 17] },
+        asks: ['A buyer from the city has sent one of his sacks back. “He says that it is white,” says Salt Merchant Hu. “Of course it is white. It is too white.” He has bitten on it, and it was like biting on a school. “Somebody has stretched it with chalk, between here and there. It is good salt, all the same, if one can get it to let go.”'],
+        parts: [{ is: 'marks', inOrder: true, holding: 'bowl', marks: [
+          at('tub', 'Into the tub with it, and water on it. You stir. It looks like milk, and it tastes like a slate.'),
+          at('settle', 'Now nobody is to touch it. The salt has gone into the water. The chalk would like to, and cannot, and lies down.', 14),
+          at('pour', 'You pour off the clear part, over the lip, with your tongue between your teeth. At the last finger’s breadth you stop. That is the hard bit.', 5),
+          at('pan', 'And into the pan with it, over a small fire. For a long time there is nothing there.'), { id: 'skin', after: 10, says: 'Then there is a skin on the nothing, and the skin has corners.' },
+        ], spoilt: { stirred: 'You knocked against the tub, and all of it has got up again. “That is what I always do,” says Hu, and is glad of the company. You wait for it once more.' } }],
+        end: 'It is two thirds of a sack, and grey, and it is salt. He puts some on his egg, and shuts his eyes. “There you are,” he says to it. The chalk goes to the buyer, with his compliments, for his school.',
+        later: { asks: ['“Another white one,” says Salt Merchant Hu. “They are getting better at it. This time I very nearly liked it.”'], ends: [
+          'There was sand in this one too. He has never been so insulted, and puts it by for the path.',
+          'He gives the man the good one, and two pinches of the black, for his egg.',
+          '“I shall have to put a seal on it,” says Hu. He has been saying so for thirty years. He likes to be asked.',
         ] },
       },
     ],

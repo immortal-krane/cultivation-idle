@@ -270,11 +270,16 @@ export const MORE: More[] = [
     things: { lantern: { text: [{ when: [did(`${CROSS}.lanterns`)], says: ['“LIGHT BOTH OR NEITHER.” “He forgets.” “I do not.” Under that there is room for one more line, and somebody has begun it with a nail, and has only got as far as “They”.', 'The glass is clean on the inside, where you did it, and on the outside, where you did not.'] }] } },
     changed: [{ id: 'bothLanterns', when: [did(`${CROSS}.lanterns`)], model: 'crossingLanternLit', by: 'lantern' }],
     tasks: [{
-      id: `${CROSS}.stroke`, title: 'Bank to bank', land: L, again: true, when: { hours: [6, 20], done: [`${CROSS}.rope`] },
-      asks: ['“She does it in fewer strokes than I do,” says Cen Da. “She has never said so. She only looks at the pole when I get in.” He holds it out to you. “I want to know whether it is the boat.”'],
-      parts: [{ is: 'marks', inOrder: true, holding: 'pole', marks: [{ id: 'push', says: 'Off. From the hip, he says, not from the pride.' }, { id: 'deep' }, { id: 'current', says: 'Here it wants you to go to the lake. Lean, and be somebody who is not going to the lake.' }, { id: 'eddy' }, { id: 'farBank', says: 'She bumps. A good bump is one that nobody says anything about.' }], spoilt: { turned: 'You are facing the way you came. It is a nice view of it. Begin again from the bank.' } }],
-      course: { by: 'time', tiers: [{ name: 'Got there', within: 150 }, { name: 'As quick as he is', within: 100 }, { name: 'As quick as she is', within: 70, gives: { skill: 'fishing' } }] },
-      end: '“Hm,” says Cen Da. He is looking over your head, at the near bank, where somebody ought to be asleep at this hour and is holding a bowl.',
+      id: `${CROSS}.stroke`, title: 'A dog, a goose and a sack', land: L, gives: { skill: 'beastTaming' }, when: { hours: [6, 20], done: [`${CROSS}.rope`] },
+      asks: ['On the bank stand a dog, a goose, a sack of barley, and a small girl to whom all three belong. “I can take one,” says Cen Da. “I have been over and back since breakfast, and it has not got any less.” He holds out the pole to you. “You have got a head,” he says. “I have only got arms.”'],
+      parts: [
+        { is: 'solve', says: 'The dog cannot be left with the goose, and the goose cannot be left with the barley. The boat takes you, and one of them. What do you do, from the first?', right: ['goose', 'dog', 'barley', 'again'], wrong: 'In the middle of the river you look round. On one of the banks there is a great deal of noise, and then there is none. You pole back, and everybody is put where they were, and is crosser.', turns: [
+          { id: 'dogFirst', label: 'Over with the dog, and back alone' }, { id: 'goose', label: 'Over with the goose, and back alone' }, { id: 'barley', label: 'Over with the barley, and back alone' },
+          { id: 'both', label: 'Over with the barley, back with the dog' }, { id: 'dog', label: 'Over with the dog, back with the goose' }, { id: 'again', label: 'Over with the goose, once more' },
+        ] },
+        { is: 'marks', inOrder: true, holding: 'pole', says: 'That is how it has to go. Now go.', marks: [{ id: 'push', says: 'Off. From the hip, says Cen Da, not from the pride. The goose sits in the bow and looks ahead, like an admiral.' }, { id: 'current', says: 'Here it wants you to go to the lake. Lean, and be somebody who is not going to the lake.' }, { id: 'eddy', says: 'Behind the big stone it turns you round, if you let it. The goose has turned her head already, to be ready for it.' }, { id: 'farBank' }], spoilt: { turned: 'You are facing the way you came. It is a nice view of it. Begin again from the bank.' } },
+      ],
+      end: 'She bumps. On the far side the girl puts the goose in the empty end of the sack, with its head out, and the dog lies down beside it. “It only minds when it can walk,” she says. “You did not ask me,” she says. Cen Da is studying the river.',
     }],
     rides: [
       {
@@ -519,18 +524,20 @@ export const MORE: More[] = [
       { id: 'plain', when: [knows(`${CAMPHOR}.plain`)], ask: 'Tell her where the street once went', says: '“To a tree?” she says. You tell her how it ran, out at the end and through the grass. She looks out of the window, along the bottom of the lake. “Then people came home on it,” she says. “From weddings.”' },
       { id: 'sixth', when: [knows(`${MILL}.sixth`)], ask: 'Tell her what else turns on the sixth day', says: '“A mill?” She begins to laugh, and holds the oil can away from herself so as not to spill it. “He wrote that nobody but him had noticed. He was so proud of it. And all the time there was a miller somewhere who thought that it was ghosts.”' },
     ] } },
-    things: { waterStair: { offers: [`${ROOFS}.depths`], text: [{ when: [tier(`${ROOFS}.depths`, 2)], says: ['There is a rope now from the landing down along the wall, with a knot at each place where there is air. You tied it. The knots are at the height of your own hand. The fish has already learned to come up along it.'] }] } },
+    things: { waterStair: { offers: [`${ROOFS}.depths`], text: [{ when: [did(`${ROOFS}.depths`)], says: ['There is a rope now from the landing down along the wall, with a knot at each place where there is air. You tied it. The knots are at the height of your own hand. The fish has already learned to come up along it.'] }] } },
     newThings: [{
       id: 'table', by: 'dryRoom', name: 'A copy of the seven leaves', use: 'Sit down with them', hidden: { until: [did(`${ROOFS}.sutra`)] }, works: [{ is: 'library', library: `${ROOFS}.shelf`, label: 'Read them in their order' }],
       text: [{ says: ['The seven leaves lie on the floor, where you put them. This is a copy. Shu Yin has made it, in the evenings, and sewn it down one side with lamp wick. It lies on the table, and the kettle has had to move up.'] }, { when: [{ studied: `${ROOFS}.leaves` }], says: ['It falls open by itself at the last leaf now. There is a ring on the cover. You did put the kettle on it, once. The real ones have one as well.'] }],
     }],
-    changed: [{ id: 'guideRope', when: [tier(`${ROOFS}.depths`, 2)], model: 'guideRopePost', by: 'waterStair' }],
+    changed: [{ id: 'guideRope', when: [did(`${ROOFS}.depths`)], model: 'guideRopePost', by: 'waterStair' }],
     tasks: [{
-      id: `${ROOFS}.depths`, title: 'From air to air', land: L, again: true, when: { realm: 2, done: [`${ROOFS}.stair`] },
-      asks: ['You know the way to the lower door. After that it is a matter of how long one breath is, and yours was not long enough yesterday. In each house the air has stayed in one corner, up under the beams. It is old air. It tastes of somebody’s supper.'],
-      parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'landing' }, { id: 'street', says: 'The street. The clay dogs look straight ahead, all of them, as if you had come in late.' }, { id: 'lowerDoor' }, { id: 'shop', says: 'Air. You take one breath of it, and leave the rest.' }, { id: 'school' }, { id: 'kitchen', says: 'Air, and onions.' }, { id: 'square', says: 'You are in the open, with the whole lake over you. It is lighter than you thought. It is only a great deal of it.' }, { id: 'farHouse', says: 'The seventh house. An old man on a bench once told you about it, or he will. There is a cup on the windowsill, standing the right way up.' }], spoilt: { breath: 'That was all of it. You come up between two roofs, and a duck says what it thinks.' } }],
-      course: { by: 'marks', hand: 'breath', tiers: [{ name: 'As far as the door', marks: 3 }, { name: 'One breath further', marks: 5 }, { name: 'Has crossed the square', marks: 7 }, { name: 'Has seen the cup', marks: 8 }] },
-      end: 'You do not touch the cup. You look at it for as long as you can, and then you go all the way back, from air to air, and come up on the stair as somebody comes home.',
+      id: `${ROOFS}.depths`, title: 'A knot wherever there is air', land: L, gives: { body: true }, when: { realm: 2, done: [`${ROOFS}.stair`] },
+      asks: ['You know the way to the lower door. After that it is a matter of how long one breath is, and yours is one house long. In each house the air has stayed in a corner, up under the beams. One could find it in the dark, if there were a rope down there, with a knot in it wherever one may breathe. There is no such rope. You have brought one.'],
+      parts: [
+        { is: 'marks', inOrder: true, holding: 'rope', marks: [{ id: 'landing', says: 'You make it fast to the ring on the landing. It has held boats that nobody remembers.' }, { id: 'lowerDoor' }, { id: 'shop', says: 'Air. You take one breath of it, and leave the rest, and tie a knot. It is old air. It tastes of somebody’s supper.' }, { id: 'school', says: 'On the wall is a row of hooks, low down. You tie the second knot to the last of them, and that is as far as it goes today.' }], spoilt: { breath: 'That was all of it. You come up between two roofs, and a duck says what it thinks.' } },
+        { is: 'marks', nextDay: true, inOrder: true, holding: 'rope', says: 'Go on from where you tied it.', marks: [{ id: 'kitchen', says: 'Air, and onions. You laugh, and it costs you a good deal of it.' }, { id: 'square', says: 'You are in the open, with the whole lake over you. There is nothing to tie a knot to. You go across with the rope in your teeth.' }, { id: 'farHouse' }], spoilt: { breath: 'You turned back too late, and then not at all, and then you were up. It was the rope that brought you. You had not noticed that you were holding it.' } },
+      ],
+      end: 'The last house. A cup stands on the windowsill, the right way up. You do not touch it. You look at it for as long as you can, and tie the last knot, and go back from hand to hand, and come up on the stair as somebody comes home.',
     }],
     topics: [{ id: `${ROOFS}.seven`, place: ROOFS, name: 'The seven pages of the drowned house', says: 'What the seven pages say of breathing, once they lie in their order: let all of it go, and do not run after it.' }],
     libraries: [{
@@ -581,7 +588,7 @@ export const MORE: More[] = [
     }],
     things: { raceBoard: {
       text: [{ when: [{ won: `${PADDLE}.raceDay` }], says: ['There is a new line at the top, in gold: “The Porters. Went straight.” Somebody has gilded the full stop as well.', 'Next to it hangs a slate, and there the times are written in chalk, everybody’s. A child has worked out how far you would be by now if you had never stopped.'] }],
-      works: [{ is: 'records', courses: [`${PADDLE}.pace`, `${CROSS}.stroke`, `${STUD}.gallop`, `${HERON}.down`, `${SLUICE}.round`], label: 'Read the slate beside it' }],
+      works: [{ is: 'records', courses: [`${PADDLE}.pace`, `${STUD}.gallop`, `${HERON}.down`, `${SLUICE}.round`], label: 'Read the slate beside it' }],
     } },
     newThings: [{
       id: 'warehouse', by: 'office', name: 'The long warehouse', use: 'Go in between the stacks', hidden: { until: [{ eye: `${PADDLE}.crates`, of: 2 }], hint: 'It is locked. “It is not that I do not trust you,” says Clerk Ning through the crack. “It is that I am not certain.”' }, offers: [`${PADDLE}.stack`],

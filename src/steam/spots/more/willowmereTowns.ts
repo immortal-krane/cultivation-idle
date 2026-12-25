@@ -36,7 +36,9 @@ export const MORE: More[] = [
       },
       liao: { asks: [{ id: 'waters', when: [knows(`${SPRING}.waters`)], ask: 'Tell her which water is for what', says: '“The slow one for the blood,” Granny Liao repeats. She looks for something to write it down on that is not damp. In the end she writes it on the mushroom. “And the warm one,” she says, “I shall tell people that it is for the damp. Then for once it will be true that I have something.”' }] },
       dai: { asks: [{ id: 'seam', when: [knows(`${PITS}.seam`)], ask: 'Talk about clay with him', says: 'He throws you a broken tile, and you break it again and look at the edge. “Too much blue in it,” you say. Tiler Dai sits down on his ladder. “It was,” he says. “They had run out of brown. It is the row over the school. I have never told anybody that. It lets in the light.”' }] },
-      teacher: { lines: [
+      teacher: { offers: [`${TOWN}.lesson`], lines: [
+        { when: [chose(`${TOWN}.lesson`, 'thieves')], says: 'I have had a pear in my pocket since the day before yesterday. I am not saying anything. I am going to put it into Elder Wen’s.' },
+        { when: [chose(`${TOWN}.lesson`, 'lights')], says: 'They still do it. I go home along it. I live in the last house.' },
         { when: [chose(`${TOWN}.box`, 'chairs'), days('teacher', 3)], says: 'Thirty-one. All of them sat down at once, and it was as quiet as in a temple, and then nobody could remember what we had been taking turns for. I have had to begin subtraction all over again.' },
       ] },
       hua: { lines: [{ when: [did(`${TOWN}.box`), days('hua', 7)], hours: [4, 8], says: 'Sit on your wall. The first ones are for the lock, the second for the school, and these are the ones that did not come out round. I always save you the ones that did not come out round. They have more edge.' }] },
@@ -54,11 +56,32 @@ export const MORE: More[] = [
     }],
     changed: [
       { id: 'schoolBenches', when: [chose(`${TOWN}.box`, 'chairs')], model: 'stoneBench', by: 'teacher' },
+      { id: 'leafLamps', when: [chose(`${TOWN}.lesson`, 'lights')], model: 'handBoulder', by: 'teacher' },
       { id: 'newGateBeam', when: [chose(`${TOWN}.box`, 'gate')], model: 'lockGateBeam', by: 'pei' },
       { id: 'palePlank', when: [chose(`${TOWN}.box`, 'plank')], model: 'marshPlank', by: 'bridge' },
       { id: 'elevenDoors', when: [chose(`${SLUICE}.gates`, 'town'), did(`${TOWN}.papers`)], model: 'framedLetter', by: 'wetBeam' },
     ],
     tasks: [{
+      id: `${TOWN}.lesson`, title: 'A question from the back row', land: L, when: { realm: 3, hours: [8, 14], done: [`${TOWN}.box`] },
+      asks: ['Teacher Meng is standing in the door of the school with chalk on her nose. “They have heard that you have been somewhere,” she says. “I have been nowhere, and I have told them all of it. You need not teach them anything. They will ask, and you are to say what is so. That is much harder.” Behind her it is as quiet as before thunder.'],
+      parts: [
+        { is: 'choose', says: 'Thirty-one hands are up. She points to a very small one. “Can you fly?” it says.', options: [
+          { id: 'yes', label: 'Say how it is', says: '“Mostly one is cold,” you say, “and has got something in one’s eye.” There is a great sigh. Somebody writes down “goggles”.' },
+          { id: 'fall', label: 'Tell them how one learns to fall', says: 'You show them. They all try it, from the bench. Downstairs plaster comes off the ceiling, and Elder Su looks up from her papers, and says, “Against.”' },
+          { id: 'you', label: 'Ask what they would do with it', says: 'They have all of them thought about it already. One would visit her grandmother. One would sit on the roof of the hall. One would like to look into the baker’s chimney, and see whether it is true.' },
+        ] },
+        { is: 'choose', says: 'The next one has had her hand up from the beginning, and is holding it up with the other. “Were you ever frightened?” she says.', options: [
+          { id: 'often', label: 'Yes. Quite often', says: 'Nobody laughs. A boy by the window, who hits people, looks at you for the first time.' },
+          { id: 'when', label: 'Tell them of the last time', says: 'You tell it as it was, and leave out nothing but the smell. “And then?” they say. “Then I was hungry,” you say. They nod. It seems to be just what they had thought.' },
+        ] },
+        { is: 'choose', says: 'And then, from the back row, where they stand: “What ought we to play?” Teacher Meng opens her mouth, and shuts it.', options: [
+          { id: 'ferry', label: 'Getting a goose over a river', says: 'It wants a goose, a dog, a sack, and a good deal of shouting. By noon the whole yard is a river, and nobody may step in it. The goose is played by the boy by the window. He is a very good goose.' },
+          { id: 'lights', label: 'Lighting lamps for people who are late', says: 'It has no winner. She says that they will be bored with it by tomorrow. They are not. In the evening there is a row of stones along the canal, each with a leaf on it for a flame, as far as the last house.' },
+          { id: 'thieves', label: 'Thieves who take things back', says: 'One has to put something into somebody’s pocket, and not be caught at it. For a week everyone in the town finds chestnuts in his coat. Elder Su has found two. She has not told anybody.' },
+        ] },
+      ],
+      end: 'You stand in the street afterwards, and your knees are shaking a little. “I have thirty-one of those,” says Teacher Meng, “every day.” She gives you the chalk that you had in your hand. You had not noticed. She says that this is how it begins.',
+    }, {
       id: `${TOWN}.box`, title: 'What the box is for', land: L, when: { hours: [8, 18], done: [`${TOWN}.squeak`, `${TOWN}.lock`] },
       asks: ['There is a box in the elders’ hall, and for once there is something in it. It is enough for one thing. “I am for all three,” says Elder Wen. “I am against all three,” says Elder Su. They have both turned round and are looking at you. “You have no roof here,” she says. “So nobody can say that it is yours that leaks.”'],
       parts: [
@@ -343,6 +366,12 @@ export const MORE: More[] = [
       third: { text: [{ when: [did(`${MILL}.count`)], says: ['The whole mill hums. You lay your forehead against the beam and count, and it is what you thought: they go up by half a tone each time that the first mill’s wheel comes round. They have been keeping time with it for twelve years.', 'It is not that the third mill stands still. It has only been handed over.'] }] },
     },
     newThings: [{
+      id: 'queue', by: 'mill', name: 'Carts, all the way up the hill', use: 'Find the end of it', hidden: { until: [did(`${MILL}.start`), { season: 'autumn' }], hint: 'The road down to the mill is as wide as four carts. One wonders what for. “You wait until the autumn,” says Mrs Hao.' }, offers: [`${MILL}.queue`],
+      text: [
+        { says: ['Horses, oxen, two men who are pulling theirs themselves, and a goat. They have hung lanterns on the shafts already. By the look of it they were here last year too, in the same order, and have not finished talking.'] },
+        { when: [did(`${MILL}.queue`)], says: ['White ones in front, brown ones after them, the grey, and at the very end the pigs’ beans. Nobody has had to say anything. They have sorted themselves on the road. The man with the beans has a chair on his cart, and offers it to people.'] },
+      ],
+    }, {
       id: 'sacks', by: 'mill', name: 'The sacks by the chute', use: 'Look at the labels', hidden: { until: [did(`${MILL}.start`)] },
       text: [
         { says: ['One sack for each house that has brought something. There are no names on them. Each has been tied with that house’s knot, and Miller Hao can tell them by feeling. There is one with a bow. “That one is the baker’s,” says Mrs Hao. “He would.”'] },
@@ -352,6 +381,21 @@ export const MORE: More[] = [
     changed: [{ id: 'fullSacks', when: [did(`${MILL}.start`)], model: 'goodsCartSacks', by: 'sacks' }],
     tasks: [
       {
+        id: `${MILL}.queue`, title: 'Everybody’s harvest at once', land: L, gives: { skill: 'cuisine' }, when: { hours: [5, 19], done: [`${MILL}.start`] },
+        asks: ['The carts are standing up the hill and round the corner. Each of them was here first. “He has only the one stone for it,” says Mrs Hao, “and what goes through leaves something behind for the next one, and last year the baker had buckwheat in his wedding cake, and he said nothing, he only brought it round and stood there with it. You have got no cousin in the queue. You say who goes when.”'],
+        parts: [
+          { is: 'marks', says: 'Go along the carts, and put your hand in the sacks.', marks: [
+            { id: 'cartRice', says: 'Rice, for cakes. It is so white that it makes your hand look dirty. The woman on the cart says that a speck in it is a speck in a marriage.' },
+            { id: 'cartBarley', says: 'Barley. It is pale brown, and does not mind anything. The farmer does not, either. He has brought a chair.' },
+            { id: 'cartBuckwheat', says: 'Buckwheat. It is grey, with black in it. It gets into everything, and stays there for a day.' },
+            { id: 'cartBeans', says: 'Beans, for the pigs. They are damp. One smells them before one sees them. “My pigs are not particular,” he says, and he is quite hurt that nobody contradicts him.' },
+          ] },
+          { is: 'solve', says: 'Each leaves something of itself on the stone for the one after. So who goes first, and who goes last?', right: ['rice', 'barley', 'buckwheat', 'beans'], wrong: 'Miller Hao holds his hand under the chute, and holds it out to the next customer. They both look at it. “NO,” says Miller Hao, very kindly.', turns: [
+            { id: 'beans', label: 'The beans' }, { id: 'rice', label: 'The rice' }, { id: 'buckwheat', label: 'The buckwheat' }, { id: 'barley', label: 'The barley' },
+          ] },
+        ],
+        end: 'It is dark before the last one rolls away. The man with the beans has waited since morning. “It is quite right,” he says. “I should not like to be before anybody.” The other three have left him something on the cart: a cake, a chair, and a bag of buckwheat. He sits down on the chair, and eats the cake.',
+      }, {
         id: `${MILL}.hair`, title: 'By a hair, and by another hair', land: L, again: true, when: { hours: [5, 19], done: [`${MILL}.start`] },
         asks: ['He has had the top stone off, and has gone over all the grooves with a small hammer. Now she runs again, and the stone has to come down. He holds up a hair. It is one of his own, and he has not got many. “As near as that,” says Mrs Hao, “and if they touch, get your head out of the way.”'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'hair1' }, { id: 'hair2', says: 'Out of the chute comes something that a horse would eat.' }, { id: 'hair3' }, { id: 'hair4', says: 'Now it is flour. It is honest, and rather brown.' }, { id: 'hair5' }, { id: 'hair6', says: 'It has gone quiet. It runs over your hand like water, and is warm.' }, { id: 'hair7', says: 'You blow on it, and there is none. It is in the air. It is on his eyebrows.' }], spoilt: { spark: 'A spark, and a smell like a struck match. He has pulled up the stone before you knew that he was standing there. He is not angry. He holds up the hair, and then two.' } }],
@@ -406,6 +450,12 @@ export const MORE: More[] = [
       ] },
     },
     newThings: [{
+      id: 'cheeping', by: 'wall', name: 'A basket that cheeps', use: 'Lift the cloth', hidden: { until: [did(`${GOOSE}.feathers`), { season: 'spring' }], hint: 'A flat basket, with hay in it, and nobody at home. “That is for the spring,” says Douzi. “You will see. No. You had better not see.”' }, offers: [`${GOOSE}.goslings`],
+      text: [
+        { says: ['Six of them, yellow, and drying. They have only been out of the egg since breakfast. All six are looking up at you, and one can see that something has been decided.'] },
+        { when: [did(`${GOOSE}.goslings`)], says: ['Six new ones. Douzi has hung a picture of the General over them, on the inside of the cloth. “So that it does not happen again,” he says. They look at it. Then they look at your boots.'] },
+      ],
+    }, {
       id: 'washing', by: 'wall', name: 'The washing place', use: 'Sit on the lowest step',
       text: [
         { says: ['Four flat stones in the river, and each family has had the same one for ever. The geese go through between them, in the middle, like people who have a right to be there. Everybody here knows everything by noon.'] },
@@ -418,6 +468,23 @@ export const MORE: More[] = [
       { id: 'candleInWindow', when: [bond('daughter', 1)], model: 'lampStand', by: 'daughter' },
     ],
     tasks: [{
+      id: `${GOOSE}.goslings`, title: 'They think that it is you', land: L, gives: { skill: 'beastTaming' }, when: { hours: [6, 18] },
+      asks: ['There is a basket on the wall, with a cloth over it, and it cheeps. “Do not look in,” says Douzi. “Whoever they see first, that is their mother. My uncle looked in. He was a soldier. He could not go home until the autumn.” You have looked in. Six of them are looking back.'],
+      parts: [
+        { is: 'marks', inOrder: true, says: 'They have to learn the way to the water, and there is only one person who can show them.', marks: [
+          { id: 'wall', says: 'You lift them down. You take a step. Behind you there are twelve feet. You stop, and there are still ten.' },
+          { id: 'gate', says: 'One of them has seen a beetle, and it is the most important beetle in the world. You all wait.', after: 6 },
+          { id: 'whiteOne', says: 'The General has come out to look at this. She looks at them. She looks at you. She walks along behind the last one, and says nothing, and nobody else is going to say anything either.', after: 5 },
+          { id: 'lowestStep', says: 'The water. They stop. They look at it, and then at you. You see what they mean.' },
+        ], spoilt: { lost: 'You were too quick. There are five. The sixth is standing in the middle of the road, and is telling everybody. You go back for her, and they all go back with you.' } },
+        { is: 'choose', says: 'So somebody has to go in first.', options: [
+          { id: 'in', label: 'Go in, with your boots on', says: 'It is as cold as you had thought. Behind you there are six small splashes. They swim round you in a ring, and go up and down, and think that you are doing it very well.' },
+          { id: 'sit', label: 'Sit down on the step, and put a hand in', says: 'They walk down your arm. From the hand it is only a very little way, and then they are all in, and look surprised that it was so easy. One stays on your hand a little longer. She is the one with the beetle.' },
+          { id: 'general', label: 'Look at the General', says: 'She goes past you into the water, as one goes past somebody who is holding a door. Six follow her. Then they turn round, in the middle, and look for you. You wave. It is only a very small pain.' },
+        ] },
+      ],
+      end: '“I told you,” says Douzi. He gives you half his bread for them. “You must come by now and then. They forget one’s face, but they do not forget one’s boots.” All summer long, when you go through Goosewater, there are six geese walking behind you, and people make room.',
+    }, {
       id: `${GOOSE}.feathers`, title: 'What they have dropped', land: L, again: true, when: { hours: [6, 18] }, gives: { skill: 'beastTaming' },
       asks: ['“One must not pull them out,” says Douzi. “One goes behind, and waits until they do not want them any more.” He has got a basket. “And if one of them looks round, then you were not picking anything up. You were tying your shoe.”'],
       parts: [{ is: 'marks', need: 5, holding: 'basket', marks: [{ id: 'bank' }, { id: 'willow', says: 'There is one in the willow, quite high up. Neither of you can explain that.' }, { id: 'step' }, { id: 'trough', says: 'The General has looked round. You tie your shoe.' }, { id: 'nettles', says: 'It is right in the middle of the nettles. They do that on purpose.' }, { id: 'gate' }, { id: 'puddle' }], spoilt: { hissed: 'Other Cloud has seen the basket. She has told the rest. You are both sitting on the wall with your feet up. When they have finished, begin again.' } }],

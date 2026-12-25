@@ -6,7 +6,7 @@
   "did": [
    "The lift is a ride: Stillrain, the Empty Robes and the Cloudfall, each named as above you; the stair that goes down from Nascent Soul on; six things that happen among the passengers",
    "A bell at the foot of the lift, at the height of a hand and of a child’s, so that it can be called without finding Gao",
-   "Cargo inspection with Officer Xi: ten loads to send up, weigh again or have opened, three ranks; it teaches how a load hangs, which Undercliff uses",
+   "How a load hangs: ten loads, each to be told by the way it sits on the rope, three ranks; it teaches what Undercliff uses, and is open from the first day",
    "Gao says what is above and what is below"
   ],
   "how": [
@@ -32,7 +32,7 @@
   "did": [
    "The land’s one full library: the rain by the day, nine clouds from behind, and a bucket with quarrels in the margin that has to be mended",
    "Meditation at the rail in four depths; the third needs what the cloud book teaches, the fourth the upper cell",
-   "Snow swept into the cistern, only while it really snows; counting between light and bang on storm days",
+   "Snow swept into the cistern, only while it really snows; and something on a long string that is let down into a storm, once, with one of three things on it (bang)",
    "The head of the lift, and a soup basket to the Star Needle by night",
    "A line that ends a joke begun in Kunlun’s library on the rope"
   ],
@@ -41,17 +41,18 @@
    "dwell",
    "ride",
    "marks",
-   "guess",
    "knows",
-   "hidden"
+   "hidden",
+   "choose",
+   "changed"
   ],
   "needsModel": [],
   "layout": [
-   "liftHead, soupRope, shelves, mats; marks board, lowRoof, longRoof, bigRoof, steps"
+   "liftHead, soupRope, shelves, mats; marks board, lowRoof, longRoof, bigRoof, steps",
+   "Marks string and pull at the rail; a spot for longString"
   ],
   "left": [
-   "Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here",
-   "Brother Jue’s line waits for kunlun:ropeBasketLibrary.notes, which only Kunlun can teach"
+   "Cloudpiercer has only clear sky and snow, so the rain is always below, as the place has it; nothing waits for rain up here"
   ],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
  },
@@ -123,20 +124,23 @@
    "Four teas, and whom each is for; it practises cooking",
    "Host Hui on the four things to know about the stair; Old Ge on where the porter is today",
    "Minding the stove, so that Hui can go up his third time: he comes back, and it is told",
-   "The little stair by the rail against the glass, by the goats as far as you get, and a board of your own times"
+   "Brother Pu, walked up the little stair one turn a day (steps), and the inn’s hat, which a goat has eaten or has not (goats): each once. The climb against others is kept for its day"
   ],
   "how": [
    "rooms",
    "guess",
-   "course",
    "records",
    "bench",
    "knows",
-   "stop"
+   "stop",
+   "marks",
+   "choose",
+   "changed"
   ],
   "needsModel": [],
   "layout": [
-   "A knoll behind the inn, as high as three houses, with a stair and a rail on one side and ledges on the other; marks start, bench, turn, rail, bell, hay, thorn, lip, kid, crack, thistle"
+   "A knoll behind the inn, as high as three houses, with a stair and a rail on one side and ledges on the other; marks start, bench, turn, rail, bell, hay, thorn, lip, kid, crack, thistle",
+   "A spot for puStick at the top of the little stair; the goats’ marks are hay, thorn, thistle, lip, kid, crack"
   ],
   "left": [
    "Nothing here has been seen in Unity"
@@ -283,22 +287,26 @@
   "id": "cloudpiercer:nineGaps",
   "decision": "build",
   "did": [
-   "As far as you get, in four steps from three flags to all nine; the sixth teaches how the wind turns",
-   "The first six against the glass in four steps, which is what they are for once you can do them",
-   "All nine in one line, in three steps",
+   "A boy from Pinegate, talked to and walked as far as the sixth flag, once (sixth)",
+   "From Nascent Soul on, where a tenth flag ought to stand (long)",
+   "All nine in one line, in four steps (line); six of them teach how the wind turns",
    "A board of your own bests, and every eighteenth day a contest over the six"
   ],
   "how": [
    "course",
    "topic",
    "records",
-   "contest"
+   "contest",
+   "choose",
+   "realm",
+   "changed"
   ],
   "needsModel": [
    "ribbonBlue: a blue ribbon on a flag pole, moving"
   ],
   "layout": [
-   "flag1 to flag9 as in the first layer, and the straw"
+   "flag1 to flag9 as in the first layer, and the straw",
+   "Marks farRock, under7 and start; a spot for tenthFlag"
   ],
   "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -387,17 +395,19 @@
   "id": "cloudpiercer:stairThatGoesDown",
   "decision": "build",
   "did": [
-   "The bad steps, found with your feet, by marks as far as the landing",
+   "Pebbles laid under the bad steps and changed overnight by somebody who is not seen (bad), over two days",
    "The ninth step, which the tablet warns of",
    "The landing in three depths. Nobody is told who sweeps, or what is behind the door"
   ],
   "how": [
-   "course",
-   "dwell"
+   "dwell",
+   "marks",
+   "choose",
+   "changed"
   ],
   "needsModel": [],
   "layout": [
-   "marks eighth to thirtythird on the steps as numbered from the top, and the landing"
+   "Marks tenth, sixteenth, twentieth, twentyninth, thirtythird, top and landing; eighth is gone; a spot for pebbleRow"
   ],
   "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -434,22 +444,20 @@
   "decision": "build",
   "did": [
    "The small rope to the Peaks as a ride: the Nine Gaps, Pinegate, and the old town once its line is spliced",
-   "Holding a load level as it goes up, by marks",
    "What a rope will tell you: ten lengths, three ranks",
    "Nan Ying lends a hook and gloves; the hook opens a sill in the Sunken Stream",
    "A crate for Ramstone, over the border"
   ],
   "how": [
    "ride",
-   "course",
    "judge",
    "borrow",
    "order"
   ],
   "needsModel": [],
   "layout": [
-   "smallStation by the goods pylon; marks off, roofs, bees, line, crack, wheel, hands",
-   "A mark ramstone in Kunlun’s layout"
+   "A mark ramstone in Kunlun’s layout",
+   "smallStation by the goods pylon; marks off, roofs, bees, line, crack, wheel and hands are gone"
   ],
   "left": [
    "A ride may not leave its land, so the great rope to Ramstone is told and not ridden",
@@ -547,18 +555,22 @@
   "did": [
    "A strip on the top terrace",
    "The great jar that is going dry: found by what the old town taught, stopped with resin, and then the village has water to spare for the first time. You say where it goes, and it stays so",
-   "Dew lifted in cloths before the sun is there already (first layer)"
+   "Dew lifted in cloths before the sun is there already (first layer)",
+   "The uncle who went to look at the stair: a jar put down for him, from Nascent Soul on and for whoever knows the broom there (uncle). Nobody says who drank it"
   ],
   "how": [
    "grow",
    "marks",
    "give",
    "choose",
-   "changed"
+   "changed",
+   "realm",
+   "did"
   ],
   "needsModel": [],
   "layout": [
-   "greatJar in a house of its own, channel, goatTrough, wayCup, terrace"
+   "greatJar in a house of its own, channel, goatTrough, wayCup, terrace",
+   "Marks topStrip on the strip and pathEast where the way to the stair begins; a spot for uncleStone"
   ],
   "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -570,21 +582,23 @@
   "did": [
    "A place at the face",
    "What the wall says when you knock: practises mining, and needs what the Sunken Stream teaches",
-   "Along the seam in the dark, by marks, spoilt by looking round",
+   "What becomes of the prop called Table, over two days, with the miners’ answer to it (seam)",
    "Starsilver drawn into thread, and a flag for friends",
    "Felt shoes and a lidded lamp to borrow; the lamp shows what is written on the wall"
   ],
   "how": [
    "bench",
    "guess",
-   "course",
    "order",
    "borrow",
-   "lent"
+   "lent",
+   "choose"
   ],
-  "needsModel": [],
+  "needsModel": [
+   "A spot for hookWall"
+  ],
   "layout": [
-   "thread, branch, prop3, low, step, arch, pool, end along the seam; hookWall"
+   "Marks thread, prop3, step, pool, end along the seam; branch, low and arch are gone"
   ],
   "left": [],
   "approval": "A draft until the owner has read it and written the place into APPROVED_MORE."
@@ -620,11 +634,10 @@
   "decision": "build",
   "did": [
    "On the day, a contest over the little stair: three choices, five others, a cup at the bench and one at the turn",
-   "Two routes, by the rail and by the goats, each with its own best kept on the board, on that day and any other"
+   "The best climb of the day kept on the board; the goats’ side is no longer a race"
   ],
   "how": [
    "contest",
-   "course",
    "records",
    "event"
   ],

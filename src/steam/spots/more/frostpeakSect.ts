@@ -5,7 +5,6 @@ import type { Mark } from '../../tasks/types';
 
 const L = 'frostpeak';
 const at = (id: string, says: string, after?: number): Mark => ({ id, says, ...(after ? { after } : {}) });
-const marks = (...ids: string[]): Mark[] => ids.map(id => ({ id }));
 const FOOT = `${L}:thunderFoot`, CELLS = `${L}:thunderCells`, IRON = `${L}:thunderIron`, BELLS = `${L}:thunderBells`, GARDEN = `${L}:thunderGarden`, ABBOT = `${L}:thunderAbbot`, RODS = `${L}:thunderRods`;
 const HOLD = `${L}:townFrostmarch`, PINE = `${L}:townPinewatch`, COLD = `${L}:townColdforge`, WARM = `${L}:townWarmwater`, MELT = `${L}:townSnowmelt`;
 const SECT = 'heavenlyThunder';
@@ -20,12 +19,12 @@ export const MORE: More[] = [
       maliang: {
         offers: [`${FOOT}.glass`, `${FOOT}.breath`],
         works: [{ is: 'ride', line: `${FOOT}.chair` }],
-        lines: [{ says: 'I turned the glass over, and looked up, and you were there already. I have shaken it. I have held it to my ear. I am going to say that it was the glass.', when: [{ course: `${FOOT}.glass`, tier: 3 }] }],
+        lines: [{ says: 'I go up without anybody now and then. On my day off. I do not tell them that it is my day off. I say that I am testing the bench.', when: [{ did: `${FOOT}.glass` }] }],
         asks: [{ id: 'where', ask: 'What is where, up there?', says: 'First the cells, where the small ones are, and the kitchen. Left of that somebody is being hit: the Iron Hall. Right, and you will hear it: the bells. Then the garden, and you go round it, never through it. Then the abbot. And right at the top the rods, and there you go nowhere without being asked.' }],
       },
       shulan: { offers: [`${FOOT}.who`], asks: [{ id: 'tomorrow', ask: 'Who has been going up tomorrow?', says: 'Mr Fei. Since the thaw. He has his boots on every morning, and then it looks like snow. He has mended my roof meanwhile, and my gutter, and he does the breakfasts. I have not asked him whether he would like to stay. I am afraid that he would think that he had to go up first.' }] },
     },
-    newThings: [{ id: 'sign', by: 'steps', name: 'The board at the gate', use: 'Read the way', works: [{ is: 'records', courses: [`${FOOT}.glass`] }], text: [
+    newThings: [{ id: 'sign', by: 'steps', name: 'The board at the gate', use: 'Read the way', text: [
       { says: ['“CELLS, KITCHEN, BOOKS: straight on. IRON HALL: left, and say thank you. BELLS: follow the noise. GARDEN: go round. ABBOT: he is generally in. RODS: no. (Third rank and above: yes, but tell Brother Chen Mo.)”', 'Below that hangs a list of times in Porter Ma Liang’s writing. It is headed “NOT A LIST OF TIMES”.'] },
       { says: ['“CELLS, IRON HALL, BELLS, GARDEN, ABBOT, RODS.” Under “RODS: no” somebody has written your name, and “may”.', 'Below that hangs the list that is not a list of times.'], when: [{ sect: SECT }, { sectRank: 3 }] },
     ] }],
@@ -46,10 +45,21 @@ export const MORE: More[] = [
         end: 'You go through the rest of the day like that, on the flat, in for two and out for three. By evening you have been overtaken by nobody, and are not tired.',
       },
       {
-        id: `${FOOT}.glass`, title: 'Against the sand glass', land: L, again: true, when: { hours: [6, 18], done: [`${FOOT}.run`] },
-        asks: ['Porter Ma Liang has three sand glasses now, a big one, a middling one and one for eggs. He has set them in a row on the bottom step. “It is not a race,” he says. “They would be very angry with me if it were a race.” He has his hand on all three.'],
-        parts: [{ is: 'marks', inOrder: true, marks: marks('gate', 'first', 'bench', 'turn', 'last', 'top'), spoilt: { sat: 'You sat down on the bench. Only for a moment. It has been worn into exactly the shape of that moment, by six hundred years of people. Down again.' } }],
-        course: { by: 'time', tiers: [{ name: 'Before the big glass', within: 240 }, { name: 'Before the middling glass', within: 195, gives: { body: true } }, { name: 'Before the egg was hard', within: 150 }] },
+        id: `${FOOT}.glass`, title: 'The bench he put there', land: L, gives: { body: true }, when: { hours: [6, 18], done: [`${FOOT}.run`] },
+        asks: ['“Do you see the bench?” Porter Ma Liang says to everybody whom he carries. “I put that there. I have never sat on it.” He says it facing the mountain, so nobody has ever seen his face. The chair is standing by the steps, and he has gone in for his tea. It would fit you. The straps have only been let out for somebody broader.'],
+        parts: [
+          { is: 'marks', inOrder: true, says: 'Get him up as far as the bench. He weighs more than a pilgrim. He has an opinion.', marks: [
+            at('gate', '“No,” says Porter Ma Liang. “Out of the question. What would people say.” He has sat down in it, to show you how absurd it would look.'),
+            at('first', '“In for two,” he says behind you, facing the wrong way. “Out for three. You are leaning. I never lean.” Then he does not say anything for ninety steps, and you suppose that he is looking at where he has been.', 8),
+            at('bench', 'You turn round, and let him down in front of it. He stands there. He takes off his hat to it.', 10),
+          ], spoilt: { tipped: 'He leaned out to look at something. You both sit on the step. “I have told people about that for thirty years,” says Porter Ma Liang. “I did not know that it was so interesting.” From the gate, once more.' } },
+          { is: 'choose', says: 'He sits. It creaks a little, on one side. The whole valley is in front of him, and he has carried nine thousand people past it.', options: [
+            { id: 'quiet', label: 'Sit down beside him, and say nothing', says: 'You sit. The bench has been worn into two shapes by six hundred years of people, no, by thirty: he only put it there when he was young. “That one is higher,” he says, about a mountain. He had always thought it was the other.' },
+            { id: 'pilgrim', label: 'Tell him that he may talk now', says: '“They always do stop talking, by here,” he says. “I thought that it was the breath.” He looks for a while longer. “It is not the breath,” he says.' },
+            { id: 'carry', label: 'Leave him there, and take the next pilgrim', says: 'A lady is waiting at the gate with a hatbox. You take her up. She is no lighter for having paid. As you go by the bench she nods to the man on it, very kindly, and he holds on to his hat, and laughs until he has to put his feet up.' },
+          ] },
+        ],
+        end: 'He carries the chair down himself. He would not hear of anything else. In the evening there is a cushion on the bench, tied on with porter’s knots, and he says that he knows nothing about it.',
       },
       {
         id: `${FOOT}.who`, title: 'Four people on the first step', land: L, again: true, pay: { itemId: 'steamed_spirit_rice' }, when: { hours: [7, 17] },
@@ -274,15 +284,12 @@ export const MORE: More[] = [
       {
         id: `${BELLS}.round`, title: 'Eleven bells, and an oil can', land: L, again: true, pay: { stones: 6 }, when: { hours: [6, 18] },
         asks: ['“They hang in the snow, and they swing, and nobody ever asks them how they are,” says Brother Yinhe. He gives you a can of oil and a mallet with felt on it. “A drop at the pin, and then you knock, and listen. If one of them says something new, tell Mistress Jin. Do not tell the others.”'],
-        parts: [
-          { is: 'marks', inOrder: true, holding: 'oilCan', marks: [at('bigBell', 'The big one. It says what it has said since the monastery was built.'), at('midBells', 'The middle ones, one after another, like people answering their names.'), at('smallBell', 'The small one. You oil the pin, and it swings all by itself, for joy.')], spoilt: { rang: 'You used the wrong side of the mallet. In the refectory a hundred and twenty people stand up, look at one another, and sit down again. Begin again, softly.' } },
-          { is: 'guess', tries: 2, says: 'One of them was not as it ought to be. Which?', wrong: 'You knock on it again. It is perfectly well, and slightly offended.', among: [
-            { id: 'ice', label: 'The big one has ice in it', tell: 'The big one said its word, and after it something slid, a long way up, and dropped into the snow.' }, { id: 'strap', label: 'The small one has a worn strap', tell: 'The small one has been swinging a little to the left all the time. There is a crumb of leather on the ground under it.' },
-            { id: 'nest', label: 'The third has a nest in it', tell: 'When you knocked on the third there was an answer.' }, { id: 'pin', label: 'The seventh has a dry pin', tell: 'The seventh creaked before it rang, as an old man does before he says something.' },
-          ] },
-        ],
-        end: 'You see to it. At noon they ring all eleven, and you stand below, and listen only for that one. There it is. Nobody else notices anything at all, and that is just how it ought to be.',
-        later: { ends: ['At noon all eleven of them are there. Brother Yinhe holds up a thumb to you out of the third row.', 'You see to it. Your arms smell of oil, and there is a hum in your teeth until evening.', 'They ring. Far down on the stair you see somebody stop, with one foot in the air.'] },
+        parts: [{ is: 'marks', inOrder: true, holding: 'oilCan', marks: [
+          at('bigBell', 'The big one. It says what it has said since the monastery was built.'), at('midBells', 'The middle ones, one after another, like people answering their names.', 6),
+          at('smallBell', 'The small one swings a little to the left, all by itself. There is a crumb of leather on the ground under it. The strap is nearly through.'), at('strap', 'You hold her in your arms while you put on a new one. She hums the whole time, like a child in a bath.', 6),
+        ], spoilt: { rang: 'You used the wrong side of the mallet. In the refectory a hundred and twenty people stand up, look at one another, and sit down again. Begin again, softly.' } }],
+        end: 'At noon they ring all eleven, and you stand below, and listen only for the small one. There she is. Nobody else notices anything, and that is how it ought to be.',
+        later: { ends: ['When you knocked on the third there was an answer. It is a nest. You oil round it. Mistress Jin puts it down in the book as “occupied”.', 'The big one had ice in it. It slid, a long way up, and came down beside you, in the shape of the inside of a bell.', 'They ring. Far down on the stair you see somebody stop, with one foot in the air.'] },
       },
       {
         id: `${BELLS}.clay`, title: 'The hole in the middle', land: L, when: { hours: [6, 19], done: [`${BELLS}.spoon`] },
@@ -299,14 +306,14 @@ export const MORE: More[] = [
   {
     id: GARDEN,
     people: { mingxue: {
-      offers: [`${GARDEN}.drop`],
+      offers: [`${GARDEN}.line`],
       lines: [
         { says: 'It is summer, and it is gravel. It has lain as I left it for nine days. I find that I go out in the evening and tread on it a little.', when: [{ season: 'summer' }] },
-        { says: 'You were not here. I mean, you were sitting there, and I raked all round you, and I thought: that is a good rock.', when: [{ course: `${GARDEN}.drop`, tier: 3 }] },
+        { says: 'You were not here. I mean, you were sitting there, and I raked all round you, and I thought: that is a good rock.', when: [{ depth: `${GARDEN}.white`, of: 4 }] },
       ],
       asks: [{ id: 'seven', ask: 'Why seven rocks?', says: 'There are eight. From wherever you stand you can only see seven. I have been asked where one can see them all. There is a place. It is where the eighth is.' }],
     } },
-    things: { sill: { works: [{ is: 'dwell', ground: `${GARDEN}.white` }], offers: [`${GARDEN}.drop`] } },
+    things: { sill: { works: [{ is: 'dwell', ground: `${GARDEN}.white` }], offers: [`${GARDEN}.line`] } },
     newThings: [
       { id: 'beds', by: 'garden', name: 'Two beds under the south wall', use: 'Brush off the snow', works: [{ is: 'grow', as: 'bed', crops: ['jadeGinseng', 'spiritGrass', 'bloodvine'], label: 'See to the medicine bed', when: [{ did: `${GARDEN}.rake` }] }], text: [{ says: ['The bath house is on the other side of the wall, and so there is always a strip here that does not freeze. They grow what the infirmary needs in it. The labels are for the monks and not for the plants: “This one is asleep. Do not help.”'] }] },
       { id: 'track', by: 'garden', name: 'What went across in the night', use: 'Read it', text: [
@@ -321,18 +328,28 @@ export const MORE: More[] = [
       depths: [
         { name: 'The lines', hint: 'Sit down. Mind the thread on the latch.', minutes: 4, says: 'You follow one of them with your eyes, round the tall rock and back. When you arrive you are not quite the person who set out. You go round again, to see who it was.' },
         { name: 'The spaces', when: [{ did: `${GARDEN}.rake` }], hint: 'You are looking at what somebody has drawn. Take the rake once yourself, while it lies still.', minutes: 6, says: 'It is not the lines. Those are only the edges of it. It is what has been left lying between them, which nobody has touched, and which is the same snow as on the roof, and over the pass, and on the hat of somebody whom you have not met.' },
-        { name: 'It begins to fall', when: [{ realm: 3 }, { course: `${GARDEN}.drop`, tier: 2 }], hint: 'A flake comes down on the best line, and you are annoyed. So it is too early. Learn to sit still under a drip, with a better foundation, and then come back.', minutes: 8, says: 'The first one comes down on the best line. You look at it. It is not spoiling anything. It has come from very far up, in order to be the next thing. You could make room for it. You find that there is room.' },
+        { name: 'It begins to fall', when: [{ realm: 3 }, { did: `${GARDEN}.line` }], hint: 'A flake comes down on the best line, and you are annoyed. So it is too early. Draw a line of your own, and lose it, and come back with a better foundation.', minutes: 8, says: 'The first one comes down on the best line. You look at it. It is not spoiling anything. It has come from very far up, in order to be the next thing. You could make room for it. You find that there is room.' },
         { name: 'The eighth rock', when: [{ realm: 5 }], hint: 'From here one sees seven. You have an idea that it is not a matter of where one sits, but of how much of you is still sitting there. That takes a strong core.', minutes: 12, says: 'Evening. Somebody comes by with a rake and goes round you, at the proper distance, with great care, and leaves you a line. You count the rocks. There are eight.' },
       ],
     }],
     tasks: [{
-      id: `${GARDEN}.drop`, title: 'Under the gutter', land: L, again: true, when: { hours: [6, 19], done: [`${GARDEN}.rake`] },
-      asks: ['The gutter of the quiet house has a hole in it, and there is a stone beneath the hole, and one sits on the stone. “Nobody is making you,” says Brother Mingxue. “It drips on your head. It does not do it regularly. That is what is so interesting about it.”'],
-      parts: [{ is: 'marks', inOrder: true, marks: [
-        at('sit', 'You sit down. Nothing happens. You wait for it.'), { id: 'first', after: 9, says: 'There. It goes down the back of your neck.' }, { id: 'second', after: 17, says: 'You had begun to count. It came on the seven. So that is no good.' }, { id: 'third', after: 6, says: 'Two, one right after the other! That was not fair. You notice that you have thought “fair”.' },
-        { id: 'fourth', after: 24, says: 'It does not come. It does not come. You are leaning towards it, with your entire head.' }, { id: 'fifth', after: 12, says: 'It has dripped. You could not say when. You had been listening to somebody rake.' },
-      ], spoilt: { looked: 'You looked up. It got you in the eye. Brother Mingxue has not turned round, but his shoulders are shaking.' } }],
-      course: { by: 'marks', tiers: [{ name: 'Waited for it', marks: 2 }, { name: 'Stopped counting', marks: 4, gives: { insight: 'wisdom' } }, { name: 'Did not notice', marks: 6 }] },
+      id: `${GARDEN}.line`, title: 'One line', land: L, gives: { insight: 'wisdom' }, when: { hours: [6, 19], done: [`${GARDEN}.rake`] },
+      asks: ['“You have done all of it once,” says Brother Mingxue. “That was sweeping. Now do one line. Only the one. I shall leave everything else as it is, and it can lie there next to mine, and we shall see what the two of them have to say to each other.” He gives you the rake, and goes away, so as not to look.'],
+      parts: [
+        { is: 'choose', says: 'You stand at the edge with the rake. There are seven rocks, and a great deal of white. Where does it go?', options: [
+          { id: 'round', label: 'Round the smallest rock', says: 'Nobody ever looks at the smallest one. You go round it closely, and come back to where you began, and the two ends do not quite meet. Now it is what one looks at first.' },
+          { id: 'across', label: 'Straight across, from wall to wall', says: 'Halfway over you want to look back, and you do not. It is straight as far as that. After that it is as straight as somebody can be who has thought of it.' },
+          { id: 'short', label: 'Two steps long, and then stop', says: 'You put the rake down, and pull, and lift it. That is all. It is astonishing how long it takes you to lift it.' },
+        ] },
+        { is: 'marks', inOrder: true, says: 'Put away the rake, and sit where one sits.', marks: [{ id: 'sit' }, at('look', 'It is terrible. One can see that you wanted it to be good. You go on looking. Towards evening it has stopped being yours, and then it is only a line.', 20)] },
+        { is: 'marks', nextDay: true, says: 'Go and see it in the morning, before he rakes.', marks: [at('look', 'Something has walked along it. They are small feet, two and two, exactly on the line, from one end to the other. It has not snowed, and nobody has said anything.')] },
+        { is: 'choose', says: 'Brother Mingxue is standing beside you with the rake. “Well,” he says. “Does it stay?”', options: [
+          { id: 'stay', label: 'It stays until it snows', says: '“That will be tonight,” he says. He looks at the sky, and you look at the sky. You notice that you are both a little sorry, and that this is quite in order.' },
+          { id: 'go', label: 'Rake it out', says: 'He gives you the rake. It is gone in four strokes. You know exactly where it was. You will always know that. “Yes,” says Brother Mingxue. “That is where I keep mine, too.”' },
+          { id: 'hare', label: 'Ask the hare', says: '“I do not talk to him,” says Brother Mingxue. “I only read what he writes.” He rakes round it, that day and the next, at the proper distance, as one does with a rock.' },
+        ] },
+      ],
+      end: 'It snowed in the night. In front of the porch it is all white, with seven rocks in it, and there is nothing there that anybody has done. You look at it for quite a time. It is a good line.',
     }],
   },
 
@@ -341,7 +358,7 @@ export const MORE: More[] = [
     id: ABBOT,
     people: { zhu: { asks: [{ id: 'in', ask: 'May one see the abbot?', says: 'He has no hours. I tried to give him some, I am used to a list. But he goes about on the sides of his feet, early, and if you have something to mend in your hands and are not in a hurry, he will generally come and stand next to you. The petitioners in the hall have never seen him. They have been asking me who the old man is.' }] } },
     newPeople: [{
-      id: 'kong', by: 'staff', name: 'Abbot Kong Jue', who: 'He has come out to look for his other sandal. He has them both on.', look: 'sectElder', hours: [5, 10], seen: [{ did: `${ABBOT}.soles` }], offers: [`${ABBOT}.stool`, `${ABBOT}.errand`, `${ABBOT}.last`], lines: [
+      id: 'kong', by: 'staff', name: 'Abbot Kong Jue', who: 'He has come out to look for his other sandal. He has them both on.', look: 'sectElder', hours: [5, 10], seen: [{ did: `${ABBOT}.soles` }], offers: [`${ABBOT}.soldier`, `${ABBOT}.stool`, `${ABBOT}.errand`, `${ABBOT}.last`], lines: [
         { says: 'Somebody has put felt on them. Outside, on the edge. I have not said anything. If I said something, he would stop doing it so that I should not notice.' },
         { says: 'You are one of ours. Then I have to be a little stricter with you. I shall begin next week. Have you had breakfast?', when: [{ sect: SECT }] },
         { says: 'Ah. You have sat in all the draughts that we have. There is a book over the bath house which says it better than I can, and there is nothing in it. I am glad that you have come to see me about something else.', when: [{ did: `${ABBOT}.last` }] },
@@ -353,6 +370,19 @@ export const MORE: More[] = [
     }],
     things: { hall: { text: [{ says: ['“Core disciples, with an elder.” The door is ajar. There are a great many candles, and the roof is old. One of the elders is asleep on a ladder, with a bucket. He opens one eye, sees the badge at your belt, and hands you the bucket.'], when: [{ sect: SECT }, { sectRank: 3 }] }] } },
     tasks: [
+      {
+        id: `${ABBOT}.soldier`, title: 'He stayed for the winter', land: L, when: { realm: 2, hours: [5, 10], done: [`${ABBOT}.soles`, `${L}:fourthWall.square`] },
+        asks: ['You tell him about the wall, and the nine posts, and a sergeant who is still waiting to hear whether his letters came down. Abbot Kong Jue stands on one leg for a while. “There was a soldier here,” he says. “It is a thing that we tell the small ones. He taught us how to stand, for soup. I had always thought that somebody had made him up.”'],
+        parts: [
+          { is: 'marks', says: 'If he was here for a whole winter he will have left something lying about.', marks: [
+            at('practicePost', 'The practice post in the court. Before it two feet have been worn into the stone, the left one forward. Four hundred years of novices have stood in them. You have stood in them yourself, up there, on a wall.'),
+            at('oldBowl', 'At the back of the shelf in the hall, behind the bowls for the dead, is one of tin. A square is scratched in the bottom, with a notch in it. It has been washed every day with the others, and nobody knows why it is there.'),
+            at('gutterStone', 'Under the eaves, where it is dry, somebody has scratched strokes for the days. There are ninety-one. After the fortieth it says: “He would say that these are crooked.”'),
+          ] },
+          { is: 'marks', nextDay: true, says: 'Novice Zhu is used to lists. Ask him where letters go that nobody has ever sent.', marks: [at('letterBox', 'He brings a box of them. The lowest is one leaf, folded small. “Brother,” it says. “I have arrived.”')] },
+        ],
+        end: '“Take it up to him,” says the abbot. “We are four hundred years late as it is.” He has the tin bowl in his hand. That evening it is standing in the first row, and there is soup in it.',
+      },
       {
         id: `${ABBOT}.stool`, title: 'Somebody to stand next to', land: L, when: { hours: [5, 10], done: [`${ABBOT}.soles`] },
         asks: ['He is standing next to you. You do not know for how long he has been doing it. Novice Zhu has lost his voice, and is holding a sandal by the wrong end. “Go on with what you were doing,” says Abbot Kong Jue. “I only wanted to ask you something. Everybody always asks me.”'],
@@ -395,7 +425,7 @@ export const MORE: More[] = [
     id: RODS,
     people: { chen: {
       offers: [`${RODS}.fast`, `${RODS}.nines`, `${RODS}.guest`],
-      lines: [{ says: 'All nine, and I had not finished pouring! I have told the ninth rod about it. It did not use to like you. It has a blob on its head, one has to make allowances.', when: [{ course: `${RODS}.fast`, tier: 3 }] }],
+      lines: [{ says: 'Branches! Like a pear tree in winter, only that it is all at once. I have drawn it for them down in the kitchen, in flour. They say that I always told it better before. I do not mind. It was not true before.', when: [{ did: `${RODS}.fast` }] }],
       asks: [
         { id: 'may', ask: 'Who may do the chains?', says: 'Whoever has got the third rank in the house, because by then the Iron Hall has had them. Everybody else sits with me in the shelter. It is no disgrace. It has a roof, and the tea is there. I have met such nice people who were not allowed out.' },
         { id: 'ninefold', ask: 'Why are there nine of them?', says: '“Each holds up the one beside it?” says Brother Chen Mo. He looks along the row, moving his lips. Then his hair stands up. “Then if the eighth is loose, it is the ninth that gets it,” he says. “And I always stand by the ninth. I have a hook there. For my COAT.”', when: [{ knows: NINE }] },
@@ -430,10 +460,15 @@ export const MORE: More[] = [
         end: 'It comes that same evening. You hear it go from one to the next, nine times, each a little more quietly than the last, like somebody going upstairs. At the end Brother Chen Mo gets a slap. He is beside himself with joy.',
       },
       {
-        id: `${RODS}.fast`, title: 'Before the tea is poured', land: L, again: true, when: { done: [`${RODS}.chains`] },
-        asks: ['“When there is nothing coming one practises,” says Brother Chen Mo, “so that the hands know it when the head has gone.” He has undone all nine of the chains, and sat down in the shelter with the pot. “I am pouring now,” he calls. He pours very slowly, because of his hands.'],
-        parts: [{ is: 'marks', inOrder: true, holding: 'chain', marks: marks('chain1', 'chain2', 'chain3', 'chain4', 'chain5', 'chain6', 'chain7', 'chain8', 'chain9'), spoilt: { stung: 'There was still a little of yesterday’s in the ring. You sit there, and your arm is laughing. “It stays in there overnight,” calls Brother Chen Mo. “I ought to have said.” Again.' } }],
-        course: { by: 'time', tiers: [{ name: 'The tea was cold', within: 100 }, { name: 'The tea was as one likes it', within: 78, gives: { insight: 'lightning' } }, { name: 'He was still pouring', within: 58 }] },
+        id: `${RODS}.fast`, title: 'His turn to look', land: L, gives: { insight: 'lightning' }, when: { sky: ['snow'], done: [`${RODS}.chains`, `${RODS}.guest`] },
+        asks: ['Brother Chen Mo has stood under it for thirty years with his back to it, and has never seen it once. Today it is coming over from the pass, and you have the third rank, and two hands. You take the chains off his hook. “You are sitting in the shelter,” you tell him, “with your feet on the wood.” He looks at you as if you had said it in another language.'],
+        parts: [
+          { is: 'marks', inOrder: true, holding: 'chain', says: 'Make all nine fast, before it gets here. He is calling out from the shelter what you are doing wrong.', within: 110, marks: [
+            { id: 'chain1' }, { id: 'chain2' }, at('chain3', '“The third sticks!” he calls. “Give it a … yes. Like that.”'), { id: 'chain4' }, { id: 'chain5' }, at('chain6', 'They have begun to hum. It is a chord, and he sings the note that is missing.'), { id: 'chain7' }, { id: 'chain8' }, at('chain9', 'The ninth. It has a blob on its head. You make it fast, and take your hand away, and turn your back, as one does.'),
+          ], spoilt: { stung: 'It had not quite made up its mind, and there was your elbow. You are sitting down. “Is it bad?” he calls. “Shall I come out?” He has half got up, and he wants so much to stay where he is. You tell him no.' } },
+          { is: 'marks', says: 'Now stand still, and look at his face, and not at the sky.', marks: [{ id: 'shelter', after: 4 }] },
+        ],
+        end: 'It is all white. You see a man of sixty with his mouth open, and both his feet on the wood. He does not say anything until the tea is cold. “It has got BRANCHES,” says Brother Chen Mo. He looks along the rods. “All these years,” he says to the ninth. “You might have said.”',
       },
     ],
   },
@@ -453,12 +488,16 @@ export const MORE: More[] = [
       { id: 'cen', by: 'coats', name: 'Coat-Maker Cen', who: 'She cuts for the weather, and not for the figure.', look: 'townswoman', hours: [7, 19], lines: [
         { says: 'Turn round. Yes. The wind has been going in there, and there, and out down there. Who made you that? A tailor. I can see that. This wants somebody who has been cold.' },
         { says: 'It is I who sew the coat by the gate. Every few years it is worn through, and one night I change it for another. Nobody has ever noticed. There are always two walnuts in it, and I do not put those in.', when: [{ met: 'cen', days: 3 }] },
-      ], works: [{ is: 'order', maker: `${HOLD}.coats` }] },
+      ], works: [{ is: 'order', maker: `${HOLD}.coats` }, { is: 'gift', likes: ['rabbit_fur', 'wolf_pelt', 'spirit_thread', 'honey_cake'], says: 'She blows into it, and holds it against her cheek, and then against yours. “That will do for a collar,” says Coat-Maker Cen. If it is a cake she says the same.' }] },
       { id: 'fu', by: 'zhai', name: 'Quartermaster Fu', who: 'He sends people up the pass with everything that they have forgotten.', look: 'guard', hours: [5, 20], offers: [`${HOLD}.route`], lines: [
         { says: 'Rope? Lamp? Something hot? Somebody who knows that you have gone? No? You were going to go up there with a sword. The mountain has not got a sword. It would not be fair.' },
         { says: 'I have you down as “comes back”. It is a short column.', when: [{ did: `${HOLD}.route` }] },
       ], works: [{ is: 'borrow', lender: `${HOLD}.stores` }] },
     ],
+    newThings: [{ id: 'greyCoat', by: 'cen', name: 'A coat that nobody has ordered', use: 'Ask whose it is', hidden: { until: [{ bond: 'cen', of: 2 }], hint: 'She throws a cloth over something on the table when you come in. “That is nothing,” says Coat-Maker Cen. “That is for nobody.” She does not know you well enough.' }, offers: [`${HOLD}.coat`], text: [
+      { says: ['It is grey, and as thick as a door. There is no name in it, and the size is “anybody”.'] },
+      { says: ['There is another one begun. It has only the one sleeve as yet. She has time, she says. This one is going to last four winters. She looks at you over the needle, and for once she smiles.'], when: [{ did: `${HOLD}.coat` }] },
+    ] }],
     inns: [{
       id: `${HOLD}.over`, place: HOLD, name: 'Over the soup',
       rooms: [
@@ -483,6 +522,23 @@ export const MORE: More[] = [
     }],
     tasks: [
       {
+        id: `${HOLD}.coat`, title: 'The coat that nobody changes', land: L, sub: 'Coat-Maker Cen', gives: { karma: 1 }, when: { hours: [19, 5] },
+        asks: ['A coat is lying on her table that nobody has ordered. It is grey, and very thick, and there is no name in it. “It is time again,” says Coat-Maker Cen. “The one by the gate has a hole under the arm. Somebody will be out in it tomorrow. But I am getting stiff, and the street has nine windows. And they must not know that it is changed. They must think that it lasts.”'],
+        parts: [
+          { is: 'marks', inOrder: true, holding: 'coat', marks: [
+            at('cenTable', 'She has rubbed the elbows with ash, and trodden on the hem. It has taken her four winters to learn how one makes a new coat old.'),
+            at('underWindow', 'Hostess Nuan’s window. She is counting bowls. You go by under the sill, with a coat in your arms, like somebody taking home a drunken friend.'),
+            at('coatHook', 'The hook. The old one comes off. It is still warm. You hang up the new one, with the collar crooked, as it always was.', 5),
+            at('cenDoor', 'Snow Warden Zhai is standing at the corner. He looks at the old coat. “Evening,” he says, and turns round, and digs out a door that has no snow in front of it.'),
+          ], spoilt: { seen: 'A shutter opened. “Who is there?” You stood quite still, with your arms out, and were a coat. After a while the shutter closed. But you had better begin again. One does not get away with that twice.' } },
+          { is: 'choose', says: '“The two walnuts have to go across,” says Cen, “and something of one’s own with them.” What do you put in?', options: [
+            { id: 'flint', label: 'Something to make a fire with', says: 'She nods. “A practical one,” she says. In the spring somebody comes back over the pass who ought not to have come back over the pass. He has the coat on, and does not say how he did it. He only holds it very carefully when he takes it off.' },
+            { id: 'word', label: 'A slip with the way to the soup', says: '“Third door on the left,” you write. “Knock three times. Do not touch the stove.” It is the most read thing that you have ever written. It has had to be copied out twice.' },
+            { id: 'walnut', label: 'A third walnut', says: '“Hm,” says Coat-Maker Cen. The next time that you go by the gate there are four in it, and the time after that seven. Nobody knows where it is going to end. There has never been a tree in the Hold.' },
+          ] },
+        ],
+        end: 'She cuts up the old coat that same night, for mitten linings. “It has kept a hundred and four people warm,” she says. “I have a notch for each of them, in the hem. They all thought that they were the only one.”',
+      }, {
         id: `${HOLD}.pack`, title: 'A bag for the pass', land: L, when: { hours: [5, 20] },
         asks: ['“They pack as if they were going on a visit,” says Snow Warden Zhai. “All the good things at the bottom.” In front of him is a bag that was brought down off the pass last night with a man. “He is in the kitchen, with his feet in a bowl. Pack it so that he would not have been in the kitchen,” he says.'],
         parts: [{ is: 'solve', says: '“What do you need when you have fallen in and it is dark? That has to come out first, so it goes in last. What do you need only if you have to stay the night? That goes right down. And in between is what one eats while one is walking.”', right: ['blanket', 'food', 'rope', 'lamp'], wrong: '“Now you are in a hole,” says Snow Warden Zhai, “in the dark, and you are taking out a blanket, and a ham.” He tips it out again.', turns: [{ id: 'lamp', label: 'Lamp and flint' }, { id: 'food', label: 'Buns, and something with fat in it' }, { id: 'mirror', label: 'A good robe, for arriving in' }, { id: 'blanket', label: 'The blanket' }, { id: 'rope', label: 'The rope' }] }],
@@ -532,14 +588,15 @@ export const MORE: More[] = [
     }],
     tasks: [
       {
-        id: `${PINE}.tracks`, title: 'Who has been at the salt?', land: L, again: true, pay: { itemId: 'pine_resin' }, when: { hours: [6, 12] },
-        asks: ['There is a block of salt on the edge of the wood, for whoever comes. This morning it has been pushed over. “I do not mind who it was,” says Forester Shan. “I only like to know whom I am giving a party for.” He holds the dog back, so that it does not walk about in the evidence.'],
-        parts: [{ is: 'guess', tries: 2, says: 'Who was it?', wrong: 'The dog looks at you with real sympathy. “She says no,” says Forester Shan.', among: [
-          { id: 'boar', label: 'A boar', tell: 'The snow has been ploughed up in a circle round it, right down to the earth, and there is a very satisfied hollow in the mud.' }, { id: 'deer', label: 'Deer', tell: 'There is a crowd of little split hearts in the snow, and all of them stop at the same distance, and look towards the house.' },
-          { id: 'wolf', label: 'A wolf', tell: 'It is one line of prints, as straight as a string. It goes up to the block, once round it, and on. Nothing has been licked. But the snow is yellow.' }, { id: 'yeti', label: 'Somebody larger', tell: 'The block has been picked up and looked at from underneath. In its place on the post stands a frozen trout.' },
-        ] }],
-        end: 'He writes it on the doorpost, under the others. “We had eleven of them on New Year’s night,” he says. “My wife put out a cloth.”',
-        later: { ends: ['He writes it up. The dog has known it the whole time. She is only never asked.', 'He writes it up, and puts the salt back on the post, and pushes the post in deeper.', 'He writes it up. “That is the third time,” he says. “They will be telling one another.”'] },
+        id: `${PINE}.tracks`, title: 'Whom the party is for', land: L, again: true, pay: { itemId: 'pine_resin' }, when: { hours: [17, 21] },
+        asks: ['There is a block of salt on the edge of the wood, for whoever comes. Every morning it has been pushed over. “I do not mind who it is,” says Forester Shan. “I only like to know whom I am giving a party for. I cannot stay up for it myself. I snore. They have complained.” He gives you the new block, and his second-best blanket.'],
+        parts: [{ is: 'marks', inOrder: true, holding: 'salt', marks: [
+          at('saltPost', 'You put the salt on its post, and rub your hands clean with snow. Then you go backwards, in your own steps, as he has shown you.'),
+          at('hide', 'You lie down behind the stump, and pull the blanket over your head. The dog has come along. She lays her chin on your back, and sighs.', 10),
+          at('dusk', 'It gets dark from below. First there is nobody. Then there is still nobody, but it is standing nearer.', 12), { id: 'watch', after: 12 },
+        ], spoilt: { stirred: 'You moved your foot. Out there, all at once, there is a great deal of nothing. The dog takes her chin away. Begin again, further back.' } }],
+        end: 'A deer. She looks towards the house, and stamps. Then eleven more come out from between the trees, where you had been looking the whole time. They take turns. The smallest cannot reach. So you know what you will tell him: he is to make the post lower.',
+        later: { ends: ['A boar. She has brought the family. The salt lasts for as long as it takes them to notice it, and then they have the post as well. “I shall want a bigger post,” says Forester Shan.', 'It is one single wolf. He goes round the block once, and licks nothing, and looks at your blanket for a long time. The dog has not breathed. “He always comes and looks,” says Forester Shan. “I think he is lonely.”', 'Something larger picks the whole block up, and looks at it from underneath, and puts it back. In the morning a frozen trout is lying beside it. “That is for the breakfast,” says Forester Shan, and asks no more.'] },
       },
       {
         id: `${PINE}.nobody`, title: 'Where it stands', land: L, when: { hours: [7, 17], done: [`${PINE}.fell`] },
