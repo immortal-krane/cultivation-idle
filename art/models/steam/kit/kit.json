@@ -194582,6 +194582,67 @@
    },
    "bytes": 1123172,
    "sheet": "steamKit_crests"
+  },
+  {
+   "name": "pirateRock",
+   "kit": "land",
+   "w": 72.0,
+   "d": 68.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 12811,
+    "LOD1": 7649,
+    "LOD2": 2024
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 31
+   },
+   "materials": {},
+   "bytes": 1656492,
+   "sheet": "steamKit_cove"
+  },
+  {
+   "name": "pirateVillage",
+   "kit": "land",
+   "w": 36.0,
+   "d": 54.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 14978,
+    "LOD1": 4814,
+    "LOD2": 872
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15
+   },
+   "materials": {
+    "glow_b8402e": 240,
+    "glow_e8c98a": 36,
+    "glow_efe2c0": 240,
+    "mm_darkTimber_46352a": 482,
+    "mm_darkTimber_574737": 1041,
+    "mm_darkTimber_8d7350": 1179
+   },
+   "bytes": 1557520,
+   "sheet": "steamKit_cove"
   }
  ],
  "mmMaterials": [
@@ -194947,7 +195008,9 @@
   "mm_plaster_745444",
   "mm_plaster_80695a",
   "mm_stoneFoundation_8f8a7c",
-  "mm_stoneFoundation_a59f90"
+  "mm_stoneFoundation_a59f90",
+  "glow_e8c98a",
+  "mm_darkTimber_8d7350"
  ],
  "seconds": {
   "build": 181.7,
@@ -195133,6 +195196,11 @@
   {
    "name": "steamKit_crests",
    "file": "steamKit_crests.png",
+   "size": 2048
+  },
+  {
+   "name": "steamKit_cove",
+   "file": "steamKit_cove.png",
    "size": 2048
   }
  ]

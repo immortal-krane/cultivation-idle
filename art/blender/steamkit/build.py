@@ -74,6 +74,7 @@ SETS['yonder'] = ()  # what the land plans name as missing, best first (yonder.p
 SETS['steeps'] = ()  # Kunlun, the Coast, a temple on posts (steeps.py)
 SETS['delves'] = ()  # four rooms under what stands, and their ways in (delves.py)
 SETS['crests'] = ()  # what makes five places known from far off, and a fort (crests.py)
+SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

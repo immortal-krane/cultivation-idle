@@ -301,7 +301,7 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 - The customs passage ends at a fall of rock. If its other end is planned one day, the rock goes and a way out takes its place.
 - Nothing in the rooms can be taken, and nothing in them tells a story of the world. Their finds have no words yet.
 
-**Every line that is still missing, by land** (sets three to six; the coordinator hands them out):
+**Every line that is still missing, by land** (sets three to seven; the coordinator hands them out):
 
 | Land | Pieces without a line |
 | --- | --- |
@@ -315,7 +315,7 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 | Coast | `boneHut`, `barnaclesA`, `barnaclesB`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `mouthJaw` |
 | Soul Valley | `judgeSeat`, `kneelStone` |
 | Venom | `orchidMask`, `orchidSpider`, `hollowTreeCrown` |
-| Isles | `barnaclesA`, `barnaclesB`, `hullDoor`, `seaFort` |
+| Isles | `barnaclesA`, `barnaclesB`, `hullDoor`, `seaFort`, `pirateRock`, `pirateVillage` |
 | Fens | `lightIsland`, `riseSlab`, `candleRack` |
 | Battlefield | `campTentBlue`, `godKnee` |
 | Wilds | `stockadeMended`, `stockadeLeaning` |
@@ -339,7 +339,28 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 - **Walked on paper:** `kit-d2/sixth/round.py` walks over a piece by its solid boxes: the fort's walls are reached and there is a way back from every fall.
 - **The fort is heavier than its row** (8,380 against 7,000 planned): the walk and its rails.
 
-**Next:** the pirates' village (L2499) as a set of its own, then rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
+### The seventh set: the pirates' village inside a rock, 25 December
+
+`cove.py`, its own sheet (L2499). Pictures: `kit-d2/seventh/built.jpg`. Nothing seen in Unity yet.
+
+- **Two pieces, same spot, same turn, always together.** `pirateRock` (72 x 68 m, 34 m high) is the limestone with the pool, the gate, the ledges and the stairs. `pirateVillage` is what stands on it: six houses, three rope bridges, rails, lamps, stores, and the flag on the stump in the middle of the pool. From outside it is one more rock with trees; creepers hang before the gate.
+- **Zero is the water's face.** The gate looks to -Y. It is 8.6 m wide and 6.6 m high, and 5 to 6 m of it is water, so a boat comes in.
+- **The way in on foot** is a ledge on the gate's west side, 0.6 m over the water. Its outer end is at x -4.4, y -30.5. The land's author joins it to the shore with a boardwalk or a sandbank.
+- **The ground under it must lie deeper than 1.2 m.** The rock brings its own bed, 0.9 m under the water, in the pool and through the gate. Two flights of steps lead out of the pool.
+- **Walked on paper** (`round.py`): every ledge, house front and bridge is reached on foot, and from every place one can fall to there is a way back. With the pool's steps taken away the check finds the fault. Outside the gate the sea is the land's own: there the author sees to a way out.
+- **For the land's author, later:** the people, one trader and the words. The trader's place is the open shed on the quay (behind the counter, about x -10.6, y -13.0, height 0.6). The other five houses are shut and have no rooms.
+
+| Place | Height | What is there |
+| --- | --- | --- |
+| Quay, south-west | 0.6 | the open shed, crates, steps into the pool |
+| West ledge | 3.4 | two houses; bridge to the stump |
+| Stump | 4.4 | the flag; bridge on to the cranny |
+| Cranny, east | 4.6 | the house under the ledge; stairs down to the landing |
+| North ledge | 6.2 | the long house, washing |
+| East ledge | 9.0 | the captain's house under a turned-over hull; bridge to the watch |
+| Watch, over the gate | 8.4 | a glass on a stand |
+
+**Next:** rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
 
 ### What each land must do
 
