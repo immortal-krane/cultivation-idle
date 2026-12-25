@@ -30,3 +30,10 @@ From the world expansion:
 
 24. Windmane Flats' herd needs a body for a horse. One Meshy model (your credits; the cost is said before anything is made), or no herd. Rec. yes, after the character models.
 25. Willow Staff Hall's short description waits for your okay.
+
+Words and tales to read (each file is short; nothing of new lore goes in before your yes):
+
+26. Three tales wait for a yes: `prep/faults/false-map.words.md` (the false treasure map), the Watcher's book, the sect's last day (`prep/faults/lands-6-8.words.md`).
+27. Ten side stories of lands 1 to 5: `prep/faults/stories-1-5.words.md`.
+28. Short lines that go into the next pack and are easily changed or dropped: `cave-sights`, `sit-anywhere`, `keys-and-card`, `planted-swords`, `lands-6-8` (all `prep/faults/<name>.words.md`), and the line at the summit.
+29. A frog made by code like the small birds: rec. yes. Far figures on swords: look at the first picture.
