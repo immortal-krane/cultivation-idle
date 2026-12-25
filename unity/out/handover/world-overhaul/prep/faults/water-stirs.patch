@@ -1,0 +1,294 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec72..9ae2a74 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -255,6 +255,7 @@ namespace AscendantDao.Game
+             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
+             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
+             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
++            if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
+             if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
+             if (mode == "dao") { yield return Dao(k, file); yield break; }
+             if (mode == "through") { yield return Through(k, file); yield break; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
+new file mode 100644
+index 0000000..8181cf6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
+@@ -0,0 +1,70 @@
++// Whether the water tells of the terrors that live by it, in the packaged game (StirredWater.cs):
++//
++//   AscendantDao.exe -savecheck stir -account <dir> -out <dir> [-shots] [-only <land>]
++//
++// Four to eight minutes. savecheck-stir.txt, for each of the four lairs by the water: PASS or FAIL that there is deep water near it, that
++// it draws back as far as it should, comes back and lies still again, that nobody wades deeper or shallower for it, and TIME for the
++// frames with and without. That it begins by itself needs a save on which the terror is at home: a LOOK line says when it is not.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class StirTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>(); float middle;
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++        static string N(float x) { return x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "stir-" + what + ".png")); yield return new WaitForSeconds(0.3f); }
++        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
++        IEnumerator Frames(float seconds) { var ms = new List<float>(); float end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; string only = Route.Arg("-only");
++            var water = StirredWater.Here; k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear");
++            Say(water != null, "the water that stirs is in this world"); if (water == null) { End(file); yield break; }
++            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
++            foreach (var land in new[] { "willowmere", "blackwindMarsh", "leviathanCoast", "thousandIsles" })
++            {
++                if (only != null && only != land) continue; var to = Array.Find(k.places, q => q.region == land); if (to == null) { Say(false, land + " has a place to arrive at"); continue; }
++                yield return Put(to.at, to.facing); yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f);
++                var its = Land.Of(land); var lair = its != null && its.sites != null ? its.sites.Find("terror_" + land) : null; if (lair == null) { Say(false, land + ": its terror's lair has a place"); continue; }
++                yield return Put(lair.stand, lair.yaw); yield return new WaitForSeconds(4f); // the water of the tiles round it comes in too
++                float wide, back; Vector3 at; bool known = StirredWater.Knows(lair.id, out wide, out back);
++
++                // By itself first, where its terror is at home: it may have begun already as they were set down.
++                var hunts = Hunts.Here; yield return Until(() => water.Stirring || hunts != null && hunts.Herd != null && hunts.Herd.all.Exists(q => q.breed.king), 25f); bool home = hunts != null && hunts.Herd != null && hunts.Herd.all.Exists(q => q.breed.king);
++                bool found = water.Find(lair, out at); Say(known && found, land + ": deep water by the lair" + (found ? ", " + Flat(at, lair.stand).ToString("0") + " m from where one stands" : ": none within 52 m")); if (!found) continue;
++                var way = lair.stand - at; way.y = 0f; float yaw = Quaternion.LookRotation(-way.normalized).eulerAngles.y;
++                if (!home && !water.Stirring) said.Add("LOOK " + land + ": its terror is not at home on this save" + (hunts != null && hunts.Refused.Length > 0 ? " (" + hunts.Refused + ")" : "") + ", so nobody sees it begin by itself");
++                else { k.rig.follow.yaw = yaw; yield return Until(() => water.Stirring || hunts.Threatened, 20f); if (!water.Stirring && hunts.Threatened) said.Add("LOOK " + land + ": its terror was at them before they had looked at the water"); else Say(water.Stirring, land + ": with its terror at home the water stirs by itself"); }
++                yield return Until(() => !water.Stirring, StirredWater.Lasts + 5f);
++
++                bool hot; float was = Waters.Over(at, out hot); yield return Put(lair.stand, yaw); k.rig.follow.yaw = yaw; yield return Shot(land + "-0-before"); yield return Frames(3f); float without = middle;
++                bool began = water.Begin(at, wide, back), twice = water.Begin(at, wide, back); Say(began && !twice, land + ": it begins when it is told to, and a second does not begin over it"); if (!began) continue;
++                float most = 0f, least = 0f, t0 = Time.time; bool same = true; int shot = 0;
++                while (water.Stirring && Time.time - t0 < StirredWater.Lasts + 5f)
++                {
++                    most = Mathf.Max(most, water.Drawn); least = Mathf.Min(least, water.Drawn); same &= Mathf.Abs(Waters.Over(at, out hot) - was) < 0.001f; k.rig.follow.yaw = yaw; float t = Time.time - t0;
++                    if (shot == 0 && t > 2.5f) { shot++; yield return Shot(land + "-1-rings"); } else if (shot == 1 && t > 6.6f) { shot++; yield return Shot(land + "-2-drawn-back"); }
++                    else if (shot == 2 && t > 8.6f) { shot++; yield return Shot(land + "-3-boils"); } else if (shot == 3 && t > 11.2f) { shot++; yield return Shot(land + "-4-comes-back"); }
++                    yield return null;
++                }
++                float took = Time.time - t0; var left = Shader.GetGlobalVector("_Stirred"); yield return Shot(land + "-5-after");
++                Say(most > back * 0.9f && least < -back * 0.1f && took < StirredWater.Lasts + 1f && left == Vector4.zero, land + ": drawn back " + N(most) + " m of " + N(back) + ", then " + N(-least) + " m too high, and still again after " + took.ToString("0") + " s");
++                Say(same, land + ": the water one wades in stays as it was all the while");
++                water.Begin(at, wide, back); yield return new WaitForSeconds(6f); yield return Frames(3f); said.Add("TIME " + land + ": middle frame " + N(without) + " ms with still water, " + N(middle) + " ms while it stirs"); yield return Until(() => !water.Stirring, StirredWater.Lasts);
++            }
++            End(file);
++        }
++
++        void End(string file) { File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
+new file mode 100644
+index 0000000..c026de8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
+@@ -0,0 +1,151 @@
++// The water tells of a terror before one sees it. Where the terror of a lair by the water is at home and somebody comes near on foot,
++// rings begin over one spot, the water there sinks and draws back from its bank, stands a moment, boils up, comes back a little too far
++// and lies still again. Once for each coming: it is told anew only after they have been well away.
++//
++// It is only a look and a sound. The water's height for whoever wades (Waters.cs), the terror and its fight know nothing of it, and
++// nothing is asked, given or saved. The picture is in Water.shader (_Stirred, _StirredHow): one spot at a time in the whole world.
++//
++// Another place may use it for itself: StirredWater.Begin(at, radius, pull), with `at` on the water. -nostir plays without it.
++using System.Collections.Generic;
++using System.Threading.Tasks;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class StirredWater : MonoBehaviour
++    {
++        /// <summary>How wide the water stirs, how many metres it draws back, and from how far off it is worth seeing.</summary>
++        struct How { public float radius, pull, from; public How(float radius, float pull, float from) { this.radius = radius; this.pull = pull; this.from = from; } }
++        static readonly Dictionary<string, How> Lairs = new Dictionary<string, How>
++        {
++            { "terror_willowmere", new How(15f, 0.5f, 55f) }, { "terror_blackwindMarsh", new How(14f, 0.45f, 55f) },
++            { "terror_leviathanCoast", new How(42f, 1.2f, 90f) }, { "terror_thousandIsles", new How(30f, 0.9f, 80f) },
++        };
++
++        public const float Lasts = 21f;
++        const float Away = 160f, Deep = 0.7f;
++        static readonly int SpotId = Shader.PropertyToID("_Stirred"), HowId = Shader.PropertyToID("_StirredHow");
++
++        public static StirredWater Here { get; private set; }
++        /// <summary>For the checks: whether water stirs now, where, and how many metres it is drawn back (less than none: risen).</summary>
++        public bool Stirring { get { return age >= 0f; } }
++        public Vector3 Spot { get; private set; }
++        public float Drawn { get; private set; }
++
++        float age = -1f, radius, pull, look; string told = "", sought = ""; Vector3 lair, best; float near; int tried;
++        AudioSource voice; Task<float[]> made; Walker walker; Camera eye;
++        readonly RaycastHit[] hits = new RaycastHit[8];
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || Route.Flag("-nostir")) return;
++            var go = new GameObject("Stirred water"); DontDestroyOnLoad(go); Here = go.AddComponent<StirredWater>();
++        }
++
++        void OnDestroy() { if (Here != this) return; Here = null; Still(); if (voice != null) Destroy(voice.clip); }
++
++        /// <summary>The water stirs at a spot, over and done in `Lasts` seconds. False where there is no water, it is molten, or some stirs already.</summary>
++        public bool Begin(Vector3 at, float wide, float back)
++        {
++            bool hot; float top = Waters.Over(at, out hot); if (Stirring || hot || top < -1000f) return false;
++            Spot = new Vector3(at.x, top, at.z); radius = wide; pull = back; age = 0f; if (made == null) made = Task.Run(() => Rumble()); return true;
++        }
++
++        void Update()
++        {
++            if (Stirring) { Stir(Time.deltaTime); return; }
++            if (Time.unscaledTime < look) return; look = Time.unscaledTime + 0.1f;
++            if (walker == null) { walker = FindAnyObjectByType<Walker>(); if (walker == null) return; }
++            var you = walker.transform.position; if (told != "" && Flat(lair, you) > Away) told = "";
++            var hunts = Hunts.Here; var herd = hunts != null ? hunts.Herd : null; How how;
++            if (herd == null || herd.ground.kind != "lair" || herd.ground.id == told || hunts.Refused.Length > 0 || !Lairs.TryGetValue(herd.ground.id, out how)) return;
++            Quarry king = null; foreach (var q in herd.all) if (q.breed.king && q.Alive) king = q;
++            if (king == null) return; if (king.Fights) { told = herd.ground.id; lair = herd.ground.at; return; } // too late to tell of it
++            if (!Seek(herd.ground)) return;
++            if (near == float.MaxValue) { told = sought; sought = ""; Debug.Log("[Water] none deep enough to stir by " + told); return; }
++            float off = Flat(best, you); if (off > how.from || walker.Flying || Underground.Now != null) return;
++            if (eye == null) eye = Camera.main; if (eye == null) return; var v = eye.WorldToViewportPoint(best);
++            if (off > 25f && !(v.z > 0f && v.x > 0.1f && v.x < 0.9f && v.y > 0.05f && v.y < 0.95f)) return; // told to somebody who looks that way, or stands beside it
++            if (Begin(best, how.radius, how.pull)) { told = herd.ground.id; Debug.Log("[Water] it stirs before " + king.breed.name + ", " + off.ToString("0") + " m from them"); }
++        }
++
++        /// <summary>The spot by a lair, all of it looked for at once. For the checks.</summary>
++        public bool Find(Sites.Site s, out Vector3 at) { sought = ""; while (!Seek(s)) { } at = best; bool found = near < float.MaxValue; sought = ""; return found; }
++        /// <summary>How it is with a terror: how wide its water stirs, and how far that draws back.</summary>
++        public static bool Knows(string lair, out float wide, out float back) { How h; bool known = Lairs.TryGetValue(lair, out h); wide = h.radius; back = h.pull; return known; }
++
++        /// <summary>The deep water nearest to a lair, looked for a few spots at a time. True once all have been looked at.</summary>
++        bool Seek(Sites.Site s)
++        {
++            const int Round = 16, Rows = 13;
++            if (sought != s.id) { sought = s.id; lair = s.at; tried = 0; near = float.MaxValue; }
++            for (int n = 0; n < 12 && tried < Round * Rows; n++, tried++)
++            {
++                float r = 4f * (tried / Round + 1), a = (tried % Round + 0.5f * (tried / Round & 1)) * Mathf.PI * 2f / Round; if (r >= near) { tried = Round * Rows; break; }
++                Vector3 at; if (Room(new Vector3(s.at.x + Mathf.Sin(a) * r, s.at.y, s.at.z + Mathf.Cos(a) * r), out at)) { near = r; best = at; }
++            }
++            return tried >= Round * Rows;
++        }
++
++        /// <summary>Water deep enough to sink, with more of it on three sides at least. For the checks too.</summary>
++        public bool Room(Vector3 p, out Vector3 at)
++        {
++            at = p; float top, deep = Depth(p, out top); if (deep < Deep || Mathf.Abs(top - p.y) > 8f) return false; at.y = top; int wet = 0; float other;
++            for (int c = 0; c < 4; c++) if (Depth(at + new Vector3(c == 0 ? 4f : c == 1 ? -4f : 0f, 0f, c == 2 ? 4f : c == 3 ? -4f : 0f), out other) > 0.3f && Mathf.Abs(other - top) < 0.3f) wet++;
++            return wet >= 3;
++        }
++
++        /// <summary>From the water's top down to the first solid thing under it. Nought where there is no water, or something stands out of it.</summary>
++        float Depth(Vector3 p, out float top)
++        {
++            bool hot; top = Waters.Over(p, out hot); if (hot || top < -1000f) return 0f; float deep = 12f;
++            int n = Physics.RaycastNonAlloc(new Vector3(p.x, top + 6f, p.z), Vector3.down, hits, 18f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
++            for (int i = 0; i < n; i++) deep = Mathf.Min(deep, top - hits[i].point.y); return Mathf.Max(0f, deep);
++        }
++
++        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
++        static float Ease(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
++
++        void Stir(float dt)
++        {
++            age += dt; if (age >= Lasts) { Still(); return; }
++            float back = Ease(1f, 6f, age) - 1.25f * Ease(8.5f, 11f, age) + 0.25f * Ease(11f, 14f, age);
++            float rings = Ease(0f, 1.5f, age) * (1f - Ease(13f, Lasts, age)), boil = Ease(5f, 8f, age) * (1f - Ease(10f, 14f, age)); Drawn = pull * back;
++            Shader.SetGlobalVector(SpotId, new Vector4(Spot.x, Spot.z, radius, Drawn)); Shader.SetGlobalVector(HowId, new Vector4(rings, boil, Spot.y, age));
++            if (voice == null && made != null && made.IsCompleted) Speak();
++            if (voice != null) voice.volume = 0.7f * Mathf.Max(rings * 0.5f, boil);
++        }
++
++        void Still()
++        {
++            age = -1f; Drawn = 0f; Shader.SetGlobalVector(SpotId, Vector4.zero); Shader.SetGlobalVector(HowId, Vector4.zero); if (voice != null) voice.Stop();
++        }
++
++        void Speak()
++        {
++            if (made.IsFaulted) { Debug.LogException(made.Exception); made = null; return; }
++            var clip = AudioClip.Create("water-stirs", made.Result.Length, 1, Rate, false); clip.SetData(made.Result, 0);
++            voice = gameObject.AddComponent<AudioSource>(); voice.clip = clip; voice.loop = true; voice.playOnAwake = false; voice.spatialBlend = 1f; voice.dopplerLevel = 0f; voice.rolloffMode = AudioRolloffMode.Linear;
++        }
++
++        void LateUpdate() { if (voice == null || !Stirring) return; transform.position = Spot; voice.minDistance = radius * 0.5f; voice.maxDistance = 60f + radius; if (!voice.isPlaying) voice.Play(); }
++
++        const int Rate = 16000;
++
++        /// <summary>Six seconds that go round without a seam: a low roll far down, and bubbles that come up through it. Made off the game's own thread.</summary>
++        static float[] Rumble()
++        {
++            const int Seam = Rate / 2; int length = Rate * 6; var d = new float[length + Seam]; var rnd = new System.Random(53); float low = 0f, lower = 0f;
++            for (int i = 0; i < d.Length; i++) { low += 0.022f * ((float)rnd.NextDouble() * 2f - 1f - low); lower += 0.03f * (low - lower); d[i] = lower * 9f; }
++            for (int b = 0; b < 46; b++)
++            {
++                int at = rnd.Next(d.Length - 4000), long_ = 900 + rnd.Next(2600); float pitch = 90f + 210f * (float)rnd.NextDouble(), loud = 0.05f + 0.13f * (float)rnd.NextDouble(), turn = 0f;
++                for (int i = 0; i < long_; i++) { float t = i / (float)long_; turn += pitch * (1f + 0.7f * t) / Rate; d[at + i] += Mathf.Sin(turn * Mathf.PI * 2f) * Mathf.Sin(t * Mathf.PI) * (1f - t) * loud; }
++            }
++            var o = new float[length]; float top = 0.0001f;
++            for (int i = 0; i < length; i++) { o[i] = i < Seam ? Mathf.Lerp(d[length + i], d[i], i / (float)Seam) : d[i]; top = Mathf.Max(top, Mathf.Abs(o[i])); }
++            for (int i = 0; i < length; i++) o[i] *= 0.8f / top; return o;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+index b0d0bfa..3996e21 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -45,6 +45,7 @@ Shader "AscendantDao/Water"
+             float _RainOnWater; // Weather.cs
+             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
+             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
++            float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
+ 
+             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
+             struct Varyings
+@@ -144,6 +145,13 @@ Shader "AscendantDao/Water"
+                     swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600);
+                 }
+                 float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
++                float drawn = 0, boil = 0;
++                if (_Stirred.z > 0.01 && abs(v.positionWS.y - _StirredHow.z) < 1.5)
++                {
++                    float2 off = p - _Stirred.xy; float d = length(off), within = 1 - smoothstep(_Stirred.z * 0.4, _Stirred.z, d);
++                    float ring = cos(d * 2.4 - _StirredHow.w * 3.4) * 0.34 * _StirredHow.x * within * calm; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
++                    drawn = _Stirred.w * within; boil = _StirredHow.y * (1 - smoothstep(_Stirred.z * 0.08, _Stirred.z * 0.3, d));
++                }
+                 if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
+                 {
+                     float near = _RainOnWater * saturate(1 - far / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
+@@ -152,7 +160,7 @@ Shader "AscendantDao/Water"
+ 
+                 // How much water is under this point, along the look, then roughly straight down.
+                 float2 uv = v.screen.xy / far; float scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+-                float depth = max(0, scene - far) * saturate(abs(view.y) + 0.15);
++                float depth = max(0, scene - far) * saturate(abs(view.y) + 0.15); depth = max(0, depth - drawn); // drawn back: the bed lies bare where little stood on it
+ 
+                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.positionWS), v.positionWS, 1); half shade = lerp(0.72, 1, sun.shadowAttenuation);
+                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), v.positionWS); lent.rgb *= LandLight(_Shallow.rgb) / 0.376; // the region's water, as bright as the hour leaves it
+@@ -197,11 +205,12 @@ Shader "AscendantDao/Water"
+                 if (sea > 0.5)
+                 {
+                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
+-                    float still = max(0, scene - far) * max(0.02, abs(view.y)), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
++                    float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
+                     foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
+                 }
++                if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
+                 colour = lerp(colour, pale, foam);
+                 float alpha = max(max(saturate(0.3 + depth / (_Clear * 0.6)), fresnel * 0.92), foam);
+                 float haze = ComputeFogFactor(TransformWorldToHClip(v.positionWS).z); // here, not at the corners: the open sea is laid in pieces kilometres long, and one with all its corners past the haze was drawn as pale as the sky

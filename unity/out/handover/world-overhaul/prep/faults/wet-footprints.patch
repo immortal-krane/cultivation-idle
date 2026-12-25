@@ -1,0 +1,217 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Marks.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Marks.cs
+index 409113c..54bbcda 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Marks.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Marks.cs
+@@ -15,7 +15,7 @@ namespace AscendantDao.Game
+         public Material ink;
+ 
+         const int Most = 128, Prints = 96, Ground = FollowCamera.Solid & ~(1 << 2);
+-        const int Boot = 0, Paw = 1, Char = 2, Ring = 3;
++        const int Boot = 0, Paw = 1, Char = 2, Ring = 3, Wet = 4, Keel = 5;
+         static readonly int AtId = Shader.PropertyToID("_MarkAt"), WayId = Shader.PropertyToID("_MarkWay"), UpId = Shader.PropertyToID("_MarkUp"), MoreId = Shader.PropertyToID("_MarkMore"), NowId = Shader.PropertyToID("_MarkNow");
+         readonly Vector4[] at = new Vector4[Most], way = new Vector4[Most], up = new Vector4[Most], more = new Vector4[Most];
+         readonly int[] turn = new int[Most]; // how often each place was used, so an old number cannot change a new mark
+@@ -42,6 +42,16 @@ namespace AscendantDao.Game
+         /// <summary>A circle of qi on the ground, drawn once round. It stays until it is let go (Fade), or two minutes.</summary>
+         public static int Circle(Vector3 where, float across) { return Here != null ? Here.Put(Ring, where, across * 0.5f, 1f, 120f, 4f) : -1; }
+ 
++        /// <summary>The wet print of a foot on stone or boards, or with `keel` the furrow a boat's keel left in the mud (`half` its half length). It dries over the last `fade` of its `seconds`. -1 where there is nothing to lie on.</summary>
++        public static int Damp(Vector3 where, Vector3 forward, bool left, bool keel, float half, float strength, float seconds, float fade)
++        {
++            RaycastHit hit; if (Here == null || !On || !Physics.Raycast(where + Vector3.up * 0.6f, Vector3.down, out hit, 1.6f, Ground, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return -1;
++            return Here.Lay(Prints + Here.other++ % (Most - Prints), keel ? Keel : Wet, hit.point, hit.normal, forward, left ? -half : half, 1f, strength, seconds, fade);
++        }
++
++        /// <summary>Whether the mark with this number still lies there, not written over nor gone. For the checks too.</summary>
++        public static bool Lies(int mark) { if (Here == null || mark < 0) return false; int i = mark % Most; return Here.turn[i] == mark / Most && Time.time - Here.way[i].w < Here.up[i].w; }
++
+         /// <summary>The mark with this number goes, over so many seconds.</summary>
+         public static void Fade(int mark, float over)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/PrintsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/PrintsTour.cs
+new file mode 100644
+index 0000000..704f05a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/PrintsTour.cs
+@@ -0,0 +1,54 @@
++// Whether the keeper of the lamp in the reeds leaves wet footprints, in the packaged game (Wonders.cs, ReedShrine; Marks.cs):
++//
++//   AscendantDao.exe -savecheck prints -account <dir> -out <dir> [-shots]
++//
++// Two to three minutes. savecheck-prints.txt: PASS or FAIL that there are none before three, that eight and a boat's furrow lie there once the
++// lamp has been filled, that they lie there at nine for one who only comes then, and that they are gone after noon. How they look is for the pictures.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.IO;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class PrintsTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>();
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "prints-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
++        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
++        static string Told(int n, bool keel) { return (n < 0 ? "the shrine sleeps" : n + " prints") + ", " + (keel ? "a furrow" : "no furrow"); }
++
++        /// <summary>From a little way off and above, looking down at it.</summary>
++        IEnumerator Look(Vector3 to, Vector3 from, string what)
++        {
++            if (!shots) yield break; var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(from, Quaternion.LookRotation(to - from)); yield return new WaitForSeconds(0.6f); yield return Shot(what); follow.enabled = true;
++        }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 1.5f; if (Weather.Here != null) Weather.Here.Hold("clear");
++            if (Settings.Preset != 0) { said.Add("LOOK this machine plays on Lighter, which leaves no marks on the ground"); End(file); yield break; }
++            var to = Array.Find(k.places, q => q.region == "blackwindMarsh"); if (to == null) { Say(false, "the marsh has a place to arrive at"); End(file); yield break; }
++            yield return Put(to.at, to.facing); yield return Until(() => { var l = Land.Of("blackwindMarsh"); return l != null && l.sites != null; }, 30f);
++            var land = Land.Of("blackwindMarsh"); var site = land != null && land.sites != null ? land.sites.Find("hpReedShrine") : null; if (site == null) { Say(false, "the Shrine in the Reeds has its place"); End(file); yield break; }
++            yield return Put(site.stand, site.yaw); bool keel = false; var all = Wonders.Here; yield return Until(() => all.ReedPrints(out keel) >= 0, 30f); yield return new WaitForSeconds(5f);
++            int n = all.ReedPrints(out keel); Say(n == 0 && !keel, "at half past one: " + Told(n, keel));
++
++            k.clock.hour = 2.95f; yield return new WaitForSeconds(1f); k.clock.hour = 3.05f; yield return new WaitForSeconds(6f); n = all.ReedPrints(out keel); Say(n == 0 && !keel, "while the lamp is out: " + Told(n, keel));
++            yield return new WaitForSeconds(16f); n = all.ReedPrints(out keel); Say(n == 8 && keel, "when it burns again: " + Told(n, keel));
++
++            // Come only at nine: they lie there still.
++            k.clock.hour = 9f; yield return Put(to.at, to.facing); yield return Until(() => all.ReedPrints(out keel) < 0, 10f); yield return Put(site.stand, site.yaw); yield return Until(() => all.ReedPrints(out keel) == 8, 30f); n = all.ReedPrints(out keel); Say(n == 8 && keel, "for one who comes at nine: " + Told(n, keel));
++            var fore = site.stand - site.at; fore.y = 0f; fore.Normalize(); bool hot; float top = Mathf.Max(site.at.y, Waters.Over(site.at, out hot)); var step = new Vector3(site.at.x, top + 0.6f, site.at.z) + fore * 1.8f;
++            yield return Look(step, step + fore * 2.6f + Vector3.up * 1.9f, "1-step-at-nine"); yield return Look(site.stand - fore * 1f, site.stand + fore * 2.5f + Vector3.up * 2.2f, "2-bank-at-nine");
++            k.clock.hour = 12.2f; yield return new WaitForSeconds(4f); n = all.ReedPrints(out keel); Say(n == 0 && !keel, "after noon: " + Told(n, keel)); yield return Look(step, step + fore * 2.6f + Vector3.up * 1.9f, "3-step-after-noon");
++            End(file);
++        }
++
++        void End(string file) { File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index d4aec72..2482284 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -242,6 +242,7 @@ namespace AscendantDao.Game
+             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+             if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
+             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
++            if (mode == "prints") { yield return gameObject.AddComponent<PrintsTour>().Run(k, file); yield break; }
+             if (mode == "doors") { yield return gameObject.AddComponent<DoorTour>().Run(k, file); yield break; }
+             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
+             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 359c310..06ae9cb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -108,6 +108,8 @@ namespace AscendantDao.Game
+         public IEnumerable<string> Awake_ { get { foreach (var w in awake) yield return w.Key; } }
+         /// <summary>For the checks: every one this land has wakes at once, however far.</summary>
+         public static bool WakeAll;
++        /// <summary>For the checks: how many wet footprints lie at the Shrine in the Reeds, and whether a boat's furrow does; -1 while it sleeps.</summary>
++        public int ReedPrints(out bool keel) { keel = false; foreach (var w in awake.Values) { var s = w as ReedShrine; if (s != null) return s.Wet(out keel); } return -1; }
+ 
+         readonly Dictionary<string, Wonder> awake = new Dictionary<string, Wonder>();
+         readonly List<string> gone = new List<string>(); readonly HashSet<string> seen = new HashSet<string>();
+@@ -607,10 +609,10 @@ namespace AscendantDao.Game
+ 
+         // ================================================================ the Shrine in the Reeds (Blackwind Marsh)
+ 
+-        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again.</summary>
++        /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again. Till noon the stone keeps their wet footprints, and the bank the furrow of a boat.</summary>
+         sealed class ReedShrine : Wonder
+         {
+-            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f;
++            Light lamp; Transform flame; float trimmed = -100f; float lastHour = -1f, again; readonly int[] wet = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+             public override float Reach { get { return 220f; } }
+ 
+             public override void Begin()
+@@ -628,11 +630,46 @@ namespace AscendantDao.Game
+                     trimmed = Time.time; // the keeper comes by water: nobody is seen, only the ring where the pole went in
+                     all.bits.Throw(HandBits.Sort.Rings, new Vector3(stand.x, Top(stand) + 0.05f, stand.z), Vector3.zero, 0f, 1f, 3.2f, 5f, new Color(1f, 0.9f, 0.7f, 0.5f), new Color(0.9f, 0.9f, 0.9f, 0.4f), Top(stand));
+                 }
+-                lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
++                Prints(hour); lastHour = hour; float since = Time.time - trimmed, out_ = since < 14f ? 0f : Mathf.Clamp01((since - 14f) / 1.2f);
+                 float flick = 0.86f + 0.1f * Mathf.PerlinNoise(Time.time * 5.3f, 2.1f) + 0.04f * Mathf.Sin(Time.time * 17f);
+                 lamp.intensity = Mathf.Lerp(1.6f, 6f, Dark(hour)) * flick * out_;
+                 flame.gameObject.SetActive(out_ > 0.02f); flame.localScale = new Vector3(1f, 0.8f + 0.5f * flick, 1f) * out_; Shine(flame, new Color(1f, 0.72f, 0.3f) * (5f * flick));
+             }
++
++            public override void End() { foreach (int m in wet) Marks.Fade(m, 0.5f); }
++
++            /// <summary>For the checks: how many of the prints lie there, and whether the furrow does.</summary>
++            public int Wet(out bool keel) { int n = 0; for (int i = 0; i < 8; i++) if (Marks.Lies(wet[i])) n++; keel = Marks.Lies(wet[8]); return n; }
++
++            /// <summary>From three, when the lamp has been filled, until noon: up from the water to the lamp and back again, one foot after the other, paler as the morning goes.</summary>
++            void Prints(float hour)
++            {
++                bool time = hour >= 3f && hour < 12f && Time.time - trimmed > 14f; if (!time) { for (int i = 0; i < wet.Length; i++) if (wet[i] >= 0) { Marks.Fade(wet[i], 1f); wet[i] = -1; } again = 0f; return; }
++                if (Time.time < again) return; again = Time.time + 4f; bool keel; if (Wet(out keel) == 8 && keel) return;
++                var clock = DayClock.Now; float left = Mathf.Max(20f, (12f - hour) * (clock != null ? clock.HourSeconds : 60f)), strength = Mathf.Lerp(1f, 0.45f, (hour - 3f) / 9f); var fore = Fore(); var side = new Vector3(fore.z, 0f, -fore.x);
++                for (int i = 0; i < 8; i++)
++                {
++                    if (Marks.Lies(wet[i])) continue; bool back = i >= 4, foot = (i & 1) == 0;
++                    var p = at + fore * Steps[i] + side * ((back ? 0.34f : -0.2f) + (foot ? -0.1f : 0.1f)); p.y = Floor(new Vector3(p.x, Top(at), p.z), 2.6f);
++                    wet[i] = Marks.Damp(p, back ? fore : -fore, foot, false, 0.15f, strength, left, left * 0.6f);
++                }
++                Vector3 bank; if (!keel && Bank(fore, out bank)) wet[8] = Marks.Damp(bank, -fore, false, true, 1.3f, strength, left, left * 0.6f);
++            }
++
++            /// <summary>How far before the shrine's middle each foot came down (its stone reaches 2.6 m, the lamp stands at 0.9): in, and out again.</summary>
++            static readonly float[] Steps = { 2.4f, 1.95f, 1.45f, 1.25f, 1.3f, 1.4f, 2f, 2.45f };
++
++            /// <summary>Just up from the water's edge, on the way from where one stands towards the shrine.</summary>
++            bool Bank(Vector3 fore, out Vector3 bank)
++            {
++                bank = stand; bool hot; RaycastHit hit; float far = Flat(stand, at);
++                for (float d = -2f; d < far - 3f; d += 0.25f)
++                {
++                    var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
++                    if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) return d > -2f; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
++                }
++                return false;
++            }
+         }
+ 
+         // ================================================================ the Banner That Will Not Fall (Battlefield of Fallen Gods)
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Marks.shader b/unity/AscendantDaoSteam/Assets/Shaders/Marks.shader
+index 64f946d..0957e59 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Marks.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Marks.shader
+@@ -24,7 +24,7 @@ Shader "AscendantDao/Marks"
+             float4 _MarkAt[MOST];   // the middle, and half its size (less than nothing: a left foot)
+             float4 _MarkWay[MOST];  // which way it points, and when it was made
+             float4 _MarkUp[MOST];   // away from the ground, and how long it lasts
+-            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle), how soft the soil is, how strong, seconds to fade
++            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle, 4 a wet foot, 5 a keel's furrow), how soft the soil is, how strong, seconds to fade
+             float _MarkNow;
+ 
+             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+@@ -42,10 +42,11 @@ Shader "AscendantDao/Marks"
+             {
+                 Varyings o = (Varyings)0; int i = (int)(v.uv.x + 0.5);
+                 float4 at = _MarkAt[i], way = _MarkWay[i], up = _MarkUp[i], more = _MarkMore[i]; float age = _MarkNow - way.w, size = abs(at.w);
+-                float much = more.z * (1 - smoothstep(up.w - more.w, up.w, age)) * step(age, up.w); bool print = more.x < 1.5;
++                float much = more.z * (1 - smoothstep(up.w - more.w, up.w, age)) * step(age, up.w); bool print = more.x < 1.5, damp = more.x > 3.5;
+                 if (much > 0 && print) much *= max(LandSnow(at.xyz, up.xyz, 0.72), more.y) * (1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos)));
++                if (damp) much *= 1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos));
+                 if (much < 0.03) { o.positionCS = float4(0, 0, 0, 1); return o; } // nothing to see: the box is one point
+-                float3 side = cross(up.xyz, way.xyz); float high = print ? 0.12 : 0.35;
++                float3 side = cross(up.xyz, way.xyz); float high = print || damp && more.x < 4.5 ? 0.12 : 0.35;
+                 float3 p = at.xyz + (side * v.positionOS.x + way.xyz * v.positionOS.z) * size + up.xyz * v.positionOS.y * high;
+                 o.positionCS = TransformWorldToHClip(p); o.at = at; o.side = float4(side, more.x); o.up = float4(up.xyz, much); o.way = float4(way.xyz, age); o.high = high; return o;
+             }
+@@ -99,6 +100,13 @@ Shader "AscendantDao/Marks"
+                 float much = i.up.w * (1 - smoothstep(i.high * 0.5, i.high, abs(up))) * smoothstep(0.35, 0.65, abs(dot(face, i.up.xyz)) / max(length(face), 1e-9));
+                 if (max(abs(q.x), abs(q.y)) > 1 || much < 0.01) discard;
+                 float kind = i.side.w;
++                if (kind > 3.5)
++                {
++                    // Water that soaked in: a dark shape with a ragged rim, drying from the rim inwards. A furrow is long and narrow, deepest where the bow lay.
++                    if (i.at.w < 0) q.x = -q.x; float rag = SnowNoise(p.xz * 31) - 0.5;
++                    float wet = kind > 4.5 ? (1 - abs(q.x) / 0.075) * smoothstep(1, 0.7, abs(q.y)) + rag * 0.5 : Boot(q) + rag * 0.35 - (1 - saturate(i.up.w)) * 0.3; wet = smoothstep(0, 0.22, wet); if (wet < 0.01) discard;
++                    return half4(0, 0, 0, wet * (kind > 4.5 ? 0.42 : 0.38) * saturate(much * 1.4));
++                }
+                 if (kind > 2.5) return Circle(q, i.way.w) * much;
+                 if (kind > 1.5) return Char(q, frac(i.at.xz * 0.37) * 50, i.way.w) * much;
+                 if (i.at.w < 0) q.x = -q.x;
