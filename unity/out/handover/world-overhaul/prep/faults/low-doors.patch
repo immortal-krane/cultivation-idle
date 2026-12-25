@@ -22,7 +22,7 @@ index 263ef42..1892767 100644
          float Off(Vector3 you)
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
-index e9a9765..b04bbd0 100644
+index e9a9765..6dcc36c 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
 @@ -113,7 +113,7 @@ namespace AscendantDao.Game
@@ -30,7 +30,7 @@ index e9a9765..b04bbd0 100644
              float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
              var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
 -            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt);
-+            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Stoop(focus, dist, tilt);
++            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Mathf.Min(Stoop(focus, dist, tilt), Mathf.Max(0f, tilt - Lowest)); // what is left of a stoop never adds to a view that has come down by itself
              if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
              var rot = Quaternion.Euler(tilt, yaw, 0);
              var back = rot * Vector3.back;
@@ -41,7 +41,7 @@ index e9a9765..b04bbd0 100644
 +        // ------------------------------------------------------------ through a low door
 +
 +        /// <summary>Nearer than this the cultivator fills the picture, and a little nearer still they are not drawn.</summary>
-+        const float TooNear = 1.3f;
++        const float TooNear = 1.3f, Lowest = -16f;
 +        float low, lowTo, lowAgain, lowLook; Vector3 stoodAt; bool askedStoop, upright;
 +        /// <summary>How far the view has come down to look in through a door, degrees (for the checks).</summary>
 +        public float Stooped { get { return low; } }
@@ -66,8 +66,8 @@ index e9a9765..b04bbd0 100644
 +                    float best = Least(focus, on, tilt, dist), first = best;
 +                    for (float t = tilt - 4f; best < TooNear; t -= 4f)
 +                    {
-+                        t = Mathf.Max(t, -16f); float free = Least(focus, on, t, dist); if (free > best + 0.05f) { best = free; want = tilt - t; }
-+                        if (t <= -16f) break;
++                        t = Mathf.Max(t, Lowest); float free = Least(focus, on, t, dist); if (free > best + 0.05f) { best = free; want = tilt - t; }
++                        if (t <= Lowest) break;
 +                    }
 +                    if (best < TooNear && best < first + 0.4f) want = 0f; // a wall at their back: no tilt helps
 +                }
