@@ -4,13 +4,13 @@ By `cleanup-1-4`, by reading. Nothing was compiled, run or seen by me. All five 
 
 | Draft in `faults/` | Verdict |
 | --- | --- |
-| `mount-clear-of-things` | the way it works is right; **three small mends first** |
-| `lanterns-off-the-wall` | **one mend first**: corners and narrow lanes |
+| `mount-clear-of-things` | **cleared** as cut again (`25b4c831`) |
+| `lanterns-off-the-wall` | **cleared** as cut again (`25b4c831`); look at a lantern in a tight corner, which gets dim |
 | `stranger-stands-clear` | **cleared** |
 | `mount-driven-off` | **cleared**; its last hole is mended in `mount-clear-of-things` (1 below) |
 | `planted-swords` | **cleared** |
 
-## To mend
+## To mend (all four done in `25b4c831`)
 **`mount-clear-of-things`**
 1. `Rig.cs`, both places: where `Park` finds nothing, the old fallback sets the mount down without ending the walk of getting off, so there it still slides back to where they got off. `mount.ReturnTo(side, ...)` instead of `SetPositionAndRotation` ends it.
 2. `Put` does not ask `Barred`, as `Behind` does: the ring of 4.5 to 12 m can stand it in another house's doorway or on a stair.
