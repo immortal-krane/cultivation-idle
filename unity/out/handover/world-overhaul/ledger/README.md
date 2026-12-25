@@ -6,6 +6,7 @@ The owner's assignment of 25 December 2026 is `Ascendant-Dao-Unity-Finish-Overha
 node unity/out/handover/world-overhaul/ledger/ledger.mjs find <words>
 node unity/out/handover/world-overhaul/ledger/ledger.mjs set L1234 state=missing "next=..." 
 node unity/out/handover/world-overhaul/ledger/ledger.mjs split F022 "part" "part"
+node unity/out/handover/world-overhaul/ledger/ledger.mjs batch <file>   # many rows at once, one a line: "L1234 state=missing | next=..." or "L1460-L1465 state=context | note=..."
 node unity/out/handover/world-overhaul/ledger/ledger.mjs check
 ```
 

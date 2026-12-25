@@ -2,6 +2,7 @@
 // The permanent checklist of the owner's finish assignment (25 December 2026).
 //   node ledger.mjs init                      once: every non-blank line of the assignment becomes a row; refuses if rows exist
 //   node ledger.mjs set <id> key=value ...    change a row (state, seen, build, evidence, next, files, decision, land, owner, ref, note)
+//   node ledger.mjs batch <file>              many rows: "L1234 state=missing | next=..." or "L1460-L1465 state=context | note=..." a line
 //   node ledger.mjs split <id> "part" "part"  a compound row into parts <id>.1, <id>.2 ...
 //   node ledger.mjs find <words>              rows holding all the words
 //   node ledger.mjs report                    write FINISH-LEDGER.md from the rows
@@ -63,6 +64,17 @@ function set(id, pairs) { const d = load(), r = get(d, id);
   if (r.state === 'done' && !(r.evidence && r.build && r.seen)) fail('done needs evidence=, build= and seen= (how it was checked).');
   if (r.state === 'same' && !(r.ref && d.rows.some(x => x.id === r.ref))) fail('same needs ref= an existing row.');
   save(d); console.log(`${id}: ${r.state}`); }
+// A file of lines: "<id or L-range> key=value | key=value". A range (L1460-L1465) sets only rows still unmapped.
+function batch(file) { const d = load(); let n = 0;
+  readFileSync(file, 'utf8').split(/\r?\n/).forEach((l, i) => { if (!l.trim() || l.startsWith('#')) return;
+    const m = /^(\S+)\s+(.*)$/.exec(l) ?? fail(`line ${i + 1}: nothing to set`), g = /^L(\d+)-L(\d+)$/.exec(m[1]);
+    const rows = g ? d.rows.filter(r => r.line >= +g[1] && r.line <= +g[2] && r.state === 'unmapped') : [get(d, m[1])];
+    for (const p of m[2].split(' | ')) { const k = p.slice(0, p.indexOf('=')).trim(), v = p.slice(p.indexOf('=') + 1).trim();
+      if (!KEYS.includes(k)) fail(`line ${i + 1}: no field "${k}"`); if (k === 'state' && !STATES.includes(v)) fail(`line ${i + 1}: no state "${v}"`);
+      for (const r of rows) r[k] = v; }
+    for (const r of rows) { n++; if (r.state === 'done' && !(r.evidence && r.build && r.seen)) fail(`line ${i + 1}: done needs evidence, build and seen`);
+      if (r.state === 'same' && !d.rows.some(x => x.id === r.ref)) fail(`line ${i + 1}: same needs ref=`); } });
+  save(d); console.log(`${n} rows set`); }
 function split(id, bits) { const d = load(), r = get(d, id), i = d.rows.indexOf(r);
   if (d.rows.some(x => x.id.startsWith(id + '.'))) fail(`${id} is split already.`);
   if (bits.length < 2) fail('Give at least two parts.');
@@ -84,6 +96,6 @@ function check() { const d = load(), src = lines(), have = new Set(d.rows.map(r 
   src.forEach((raw, i) => { const t = raw.trim(); if (t && t !== '---' && !/^\|?[\s:|-]+$/.test(t) && !t.startsWith('```') && !have.has(i + 1)) say(`line ${i + 1} has no row`); });
   const ids = new Set(); for (const r of d.rows) { if (ids.has(r.id)) say(`${r.id} twice`); ids.add(r.id); if (r.state === 'done' && !(r.evidence && r.build && r.seen)) say(`${r.id} done without evidence`); }
   console.log(`${d.rows.length} rows, ${bad} faults; ` + STATES.map((s, i) => `${s} ${tally(d.rows)[i]}`).join(', ')); process.exitCode = bad ? 1 : 0; }
-if (cmd === 'init') locked(init); else if (cmd === 'set') locked(() => set(a[0], a.slice(1))); else if (cmd === 'split') locked(() => split(a[0], a.slice(1)));
+if (cmd === 'init') locked(init); else if (cmd === 'set') locked(() => set(a[0], a.slice(1))); else if (cmd === 'batch') locked(() => batch(a[0])); else if (cmd === 'split') locked(() => split(a[0], a.slice(1)));
 else if (cmd === 'find') { const w = a.map(s => s.toLowerCase()); load().rows.filter(r => w.every(x => `${r.id} ${r.section} ${r.text}`.toLowerCase().includes(x))).forEach(r => console.log(`${r.id} [${r.state}] ${r.text.slice(0, 200)}`)); }
-else if (cmd === 'report') report(); else if (cmd === 'check') check(); else fail('init | set | split | find | report | check');
+else if (cmd === 'report') report(); else if (cmd === 'check') check(); else fail('init | set | batch | split | find | report | check');
