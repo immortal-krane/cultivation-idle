@@ -29,4 +29,4 @@ By `cleanup-1-4`, by reading. Nothing was compiled, run or seen by me. All five 
 **Only the game can say:** how the light looks, and the sound of the sword.
 
 ## Seen on the way
-Fights 6: `2-terrors-habits` no longer goes on, by one line among the imports of `src/steam/engine.ts` (C2b put its own there). `1-kinds` still does. To be cut again when the owner says yes. The home: `home-1-engine` and `home-2-unity` as already told.
+Fights 6: `2-terrors-habits` had stopped going on, by one line among the imports of `src/steam/engine.ts`. Cut again (`a23b25cc`) with no other change: both patches go on today's main, also with the five above, and stay cleared. They wait for the owner's yes. The home: `home-1-engine` and `home-2-unity` as already told.
