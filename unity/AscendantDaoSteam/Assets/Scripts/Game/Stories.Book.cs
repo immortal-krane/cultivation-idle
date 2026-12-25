@@ -537,7 +537,7 @@ namespace AscendantDao.Game
             new Story { id = "gone_ghostlightFens", land = "ghostlightFens", title = "What Is Gone", beats = new[]
             {
                 new Beat { name = "towns", spoke = "towns", needs = "lair|terror_ghostlightFens", line = "Somebody left a red cord on the causeway. We have all agreed not to ask who." },
-                new Beat { name = "lair", site = "terror_ghostlightFens", within = 30f, needs = "lair|terror_ghostlightFens", line = "The lights are still here. Nobody stands at the edge of them." },
+                new Beat { name = "lair", site = "terror_ghostlightFens", within = 30f, from = 19f, until = 5f, needs = "lair|terror_ghostlightFens", line = "The lights are still here. Nobody stands at the edge of them." },
             } },
             new Story { id = "gone_southernWilds", land = "southernWilds", title = "What Is Gone", beats = new[]
             {
