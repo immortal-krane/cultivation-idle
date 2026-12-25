@@ -1079,3 +1079,14 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Pictures.** `acts-bench_beastTaming-hand1`, `acts-bench_puppetry-hand0` to `-hand4`, `acts-field-0-hand0`. Look for: the trough standing in the yard's gate posts, the puppet's legs through the table, a hand through it.
 **Tried.** Alone, with the three above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). **The shader was not compiled, and nothing was run or seen in the game.**
 **Left.** Beasts eating at the trough and fields elsewhere are the expansion's, as the ledger says.
+
+## The named people through the day: `named-days.patch` (drafted 2026-12-25, L3143)
+**What the player gets.** The named people (the wanderers and the rivals, not the sects' elders, whose hours the engine gives) no longer stand on one spot all day. From six to half past nine they are a few steps to one side, by day at their own place, from four to eight a few steps to the other, then at their own place again, and from nine at night they kneel there and cultivate until half past five. They walk between; whoever comes up to them on the way is waited for, and a kneeling one gets up.
+
+**Smaller than the row asks, and why.** The further places are never more than 5.6 m from their own, so they are always where the map and everybody says they are. They are looked for on the ground when it comes in: level, dry, a straight free way, clear of doors, of work places and of the townsfolk's paths. Places across a town would each have to be picked and looked at in the game; that is a thing for D2, if the owner wants it. Where nothing fits, they stay.
+
+**Files.** `Folk.Day.cs` new; five lines in `Folk.cs`; the check in `FolkTour.cs`. **Base:** today's main; goes on with the four above and on numbers 1 to 7. No new words, no save, no world build: a pack only.
+**Check.** `-savecheck folk`, the lines "goes ... m from their own place": on foot or unseen, on the ground, under 6 m, and back by ten; at least half of them must have such a day. With `-nodays` that last line must FAIL. It makes the run some minutes longer.
+**Cost.** One ray a frame for each that walks, some seconds twice or so a day; the search is done once for each, in the frame they come in, up to 72 tries. **Not measured:** that frame, against `-nodays`.
+**Pictures.** `folk-day-<name>` (or as `FolkTour` names its shots: `day-<name>`). Look for: feet that slide while walking, somebody facing a wall, somebody kneeling in the air.
+**Tried.** Alone, with the four above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
