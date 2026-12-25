@@ -1,0 +1,30 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index cee0cdb..1f7e795 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -437,7 +437,11 @@ namespace AscendantDao.Game
+             {
+                 new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9030f, -4912f), within = 250f, unless = "hidden|hpWatchersPlatform", line = "Up in the oldest tree west of here there's a book. Sixty years of beasts, all in one hand. Read it. Don't add to it." },
+                 new Beat { name = "found", found = "hpWatchersPlatform", line = "A platform high in the tree. A stool, a bow, and a book." },
+-                new Beat { name = "read", site = "hpWatchersPlatform", within = 17f, verb = "read", ask = "Read the watcher's book", needs = "hidden|hpWatchersPlatform", line = "Page after page of beasts, each one dated and drawn small. The last page says only: \"Antlers. Did not draw it.\"", note = End },
++                new Beat { name = "read", site = "hpWatchersPlatform", within = 17f, verb = "read", ask = "Read the watcher's book", needs = "hidden|hpWatchersPlatform", line = "Page after page of beasts, each one dated and drawn small, all in one hand." },
++                new Beat { name = "tusker", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "read", line = "\"The Hunters' Trails, first light. An ancient tusker with one tusk worn short. I kept still. It knew I was there and did not mind.\"" },
++                new Beat { name = "tiger", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "tusker", line = "\"The same trails, after dark. The tuskers lie down. The shadow tiger does not. I did not go down until morning.\"" },
++                new Beat { name = "hollow", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn a page", needs = "hidden|hpWatchersPlatform", after = "tiger", line = "\"The Giants' Hollow. What I had drawn as an old tree got up and walked. I have had to go back and look at all my trees.\"" },
++                new Beat { name = "last", site = "hpWatchersPlatform", within = 17f, verb = "turn", ask = "Turn to the last page", needs = "hidden|hpWatchersPlatform", after = "hollow", line = "The last page says only: \"Antlers. Did not draw it.\"", note = End },
+             } },
+             new Story { id = "tamerSouth", land = "southernWilds", title = "The Tamer Who Came South", beats = new[]
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 1736aca..3ca74e1 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -264,7 +264,7 @@ namespace AscendantDao.Game
+         bool Use()
+         {
+             var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
+-            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
++            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { if (telling.beat.story != b.story) cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
+             if (!folk.Says) return false;
+             string near = folk.Near_;
+             foreach (var b in here)
