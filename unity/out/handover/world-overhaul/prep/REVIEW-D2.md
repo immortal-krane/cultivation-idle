@@ -244,3 +244,24 @@ Only what changed was read, on the ground of the same trials and against the mod
 
 ### The pirates' village (a draft, in no patch)
 Not judged as a plan. The words are plain and tell nothing of the main story. They are new lore and a new trader, so they wait for the owner. The sand bank would also be my choice over a boardwalk.
+
+## 12. The last pieces of lands 13 to 16 and the Fens' island (`7ec41630`)
+
+Only what changed was read, on the ground of the trial of 24 December (`x-b3b`), against the models and the game's own rules for water, saves and beasts. The plans and `light-isle.patch` go on `steam-lore` after `land-stands.patch`. I compiled nothing; `light-isle-check.patch` was read but not tried on main. Nothing built or seen.
+
+**Cleared: Battlefield, Cloudpiercer, Wilds, and the Fens' plan lines. Sent back: `LightIsle.cs`, for one fault and two gaps.**
+
+### The island: nobody ends in the water
+I looked for a way and found none for the player. They cannot step off a slab into deep water, nor onto one that is not firm yet. While they stand on a firm piece it stays, and if they step on just as it goes, it comes back. Whoever wades where a slab should rise holds that one back. A save on the rock or on the bank finds it up in time.
+
+- **Fault: it also comes up for the south shore.** `Behind` counts everything within 240 m of the rock. That takes in the land south of it, from about 3573 W, 5468 S on, which begins 63 m from the rock and is not joined to the bank. A save loaded there raises the island at any hour of any day, and whoever walks there at four in the morning keeps it up all day. The bank with its shallows lies between 3579 and 3758 W and between 5185 and 5394 S. So `Behind` should end about 216 m past the first slab and about 20 m south of the rock.
+- **Gap: a beast left on the rock while its rider walks far off.** Past about 930 m the tile goes, and the island with it. When the rider comes back by day only the player is looked for, so the beast stands in the air over open water until it is called or the island rises. `OnEnable` should look for the beast too.
+- **Gap: set down there again without the tile being loaded anew**, as after a lost fight. Only `OnEnable` raises it for somebody being set down. By day they would come to stand on the bank with nothing up, and it stays down, since `Kept` only counts while something is up. They stand dry and can fly off today; but flight is meant to be earned one day. Better looked at in `Whole` while `rig.Holding`, all pieces up at once, with `Physics.SyncTransforms()` after they are moved, since the project does not do that by itself.
+- **Small:** the end of the causeway lies within the first slab's margin. Whoever watches from there at dawn keeps it all up and never sees it sink.
+- **The way is right:** 1.6 m of water over most of it, then the bank, dry for about 15 m, at most 0.7 m high, and the slabs meet it at both sides. The bridge's stone is nowhere within 0.9 m of a slab. The rock stands in 2.3 m.
+
+### The plans: cleared
+- **Battlefield:** the knee's ground varies by 1.3 m under it. No hunt or building is in its way, and the nearest path passes 58 m from its middle. The blue tents have the red ones' measure, so nothing else moves; the General's four stand on slopes of 4 degrees at most.
+- **Cloudpiercer:** the ground under the temple's middle is 6 m below its floor, so the builder does take the height the plan gives. The rock rises behind it and falls away under the gallery. The three stones stand on level landings, the four pines 9 to 11 m from the roads.
+- **Wilds:** the five new lengths are as long as the old and meet their neighbours. The two leaning ones lean outward, up to 1 m at the top, and stand straight at both ends.
+- **Fens:** the three candle racks stand on level, dry ground, off the road.
