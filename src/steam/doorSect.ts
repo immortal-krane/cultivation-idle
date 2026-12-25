@@ -3,13 +3,15 @@
 // (ui/pages/SectPage.tsx), as pages. Every rule, reward and price is the engine's (engine/systems/sect.ts).
 import { compareItems, itemName } from '../data/itemNames';
 import { ITEMS } from '../data/items';
-import { ALIGNMENT_INFO, entranceRank, LEAVE_SECT_KARMA, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
+import { ALIGNMENT_INFO, entranceRank, MISSION_REROLL_COST, MISSION_SLOTS, SECT_RANKS, type ShopEntry } from '../data/sects';
 import { ELDER_BY_ID } from '../data/sectElders';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import type { GameState, MissionState } from '../engine/state';
+import { leavingCosts, nextRankOpens } from '../engine/systems/foundationsClanSect';
 import { tideContributionMult } from '../engine/systems/heavensWill';
 import { itemCount } from '../engine/systems/inventory';
+import { deedOutlookLine } from '../engine/systems/natures';
 import {
   awaitingAcceptance, currentSect, joinRequirements, leavesWithBlessing, missionLocked, missionProgress, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, promotionGains, promotionRequirements,
   RANK_TRIAL_SHARE, rankTrialBlocker, rankTrialJudge, rerollKeeps, sectModifierSource, shopCost, shopRank, stipendAmount, treasuryEntries,
@@ -18,12 +20,18 @@ import { describeModifier, duration } from '../ui/format';
 import { ITEM_GROUPS, itemGroup } from '../ui/itemGroups';
 import { itemStatLines } from '../ui/itemStats';
 import { missionLabel } from '../ui/missionWords';
+import { steps } from './doorAuction';
+import { founderArt, founderButton, heirPress } from './doorFounder';
 import { hallButtons, hallPress } from './doorHall';
 import type { SectDoor } from './doors';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const TAKES = [1, 5, 10];
 const contribution = (s: GameState): string => `You have ${amount(s.sect.contribution)} contribution, ${amount(s.sect.totalContribution)} earned in all.`;
+/** The engine's words with the apostrophes of these pages. */
+const said = (t: string): string => t.replaceAll("'", '’');
+/** Those a single press may claim: a delivery hands things over, and is handed in by itself. */
+const claimable = (s: GameState): MissionState[] => s.sect.missions.filter((m) => m.type !== 'deliver' && !awaitingAcceptance(m) && missionProgress(s, m).done);
 const asked = (r: { label: string; met: boolean }): string => `${r.met ? 'Met' : 'Not met'}: ${r.label}`;
 const mineIs = (s: GameState, door: SectDoor): boolean => currentSect(s)?.id === door.sect.id;
 
@@ -39,12 +47,15 @@ export function sectHome(g: Game, door: SectDoor, words = ''): Page {
   }
   const done = s.sect.missions.filter((m) => missionProgress(s, m).done).length;
   const promo = promotionRequirements(s);
+  const art = founderArt(door.sect.id);
   page.notes.push(`${SECT_RANKS[s.sect.rank].name}. ${contribution(s)}`, `The sect pays you ${amount(stipendAmount(s))} spirit stones each month of the world.`);
   page.buttons.push(
     button('missions', 'The mission board', done ? `${done} done and waiting to be claimed` : `${s.sect.missions.length} posted`),
     button('treasury', 'The treasury', 'Exchange contribution for what the sect keeps'),
     button('rank', 'Your place in the sect', promo?.every((r) => r.met) ? `You have earned the rank of ${SECT_RANKS[s.sect.rank + 1].name}` : ''),
     ...hallButtons(g),
+    // It stands on the page of their rank before that; from its realm on it is something to do.
+    ...(art && (s.player.realm >= art.realm || s.supreme.owned[art.id]) ? [founderButton(g, art, 'The founder’s inheritance')] : []),
     button('leave', 'Speak of leaving'),
   );
   return page;
@@ -69,10 +80,13 @@ export function sectPress(g: Game, door: SectDoor, id: string): Came {
   }
   const hall = hallPress(g, door, id);
   if (hall) return hall;
+  const heir = heirPress(g, id, (art) => art === founderArt(door.sect.id)?.id, () => button('rank', 'Back'));
+  if (heir) return heir;
   const uid = Number(rest[0]);
   if (verb === 'missions') return show(boardPage(g));
   if (verb === 'mission') return show(missionPage(g, uid));
   if (verb === 'claim') return pressed(() => g.claimMission(uid), () => boardPage(g));
+  if (verb === 'claimAll') return claimable(s).length ? pressed(() => g.claimFinishedMissions(), () => boardPage(g)) : show(boardPage(g));
   if (verb === 'accept') return pressed(() => g.acceptMission(uid), () => missionPage(g, uid));
   if (verb === 'giveUp') return show(giveUpPage(g, uid));
   if (verb === 'abandon') return pressed(() => g.abandonMission(uid), () => boardPage(g));
@@ -125,13 +139,13 @@ const examPage = (door: SectDoor): Page => ({
 });
 
 function leavePage(g: Game, door: SectDoor): Page {
-  const blessed = leavesWithBlessing(g.state);
+  const s = g.state;
+  const blessed = leavesWithBlessing(s);
+  const heard = blessed ? null : deedOutlookLine(s, 'betray');
   return {
     title: 'Leave the sect', sub: door.sect.name,
-    text: [blessed
-      ? `Leave the ${door.sect.name} with its blessing? You lose your contribution here, and cannot come back to it.`
-      : `Leave the ${door.sect.name}? You lose all contribution, ${-LEAVE_SECT_KARMA} karma, and can never return.`],
-    notes: [contribution(g.state)], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
+    text: [`Leave the ${door.sect.name}${blessed ? ' with its blessing' : ''}? It cannot be taken back.`, `Leaving costs ${said(leavingCosts(s).join('; '))}.`],
+    notes: heard ? [said(heard)] : [], buttons: [button('home', 'Stay'), button('gone', 'Leave the sect')],
   };
 }
 
@@ -149,11 +163,12 @@ function boardPage(g: Game): Page {
     const state = at.done ? 'Done. ' : awaitingAcceptance(m) ? 'Perilous, not yet accepted. ' : `${amount(at.value)} of ${amount(m.qty)}. `;
     return button(`mission:${m.uid}`, missionLabel(m), `${state}${reward(g, m)}`);
   };
+  const ready = claimable(s).length;
   const empty = MISSION_SLOTS - s.sect.missions.length;
   return {
     title: 'The mission board', sub: '', text: [],
     notes: [contribution(s), ...(empty > 0 && s.sect.nextPostAt > 0 ? [`${empty === 1 ? 'A new mission is' : 'New missions are'} posted in ${duration(Math.max(0, (s.sect.nextPostAt - s.lastUpdate) / 1000))}.`] : [])],
-    buttons: [...s.sect.missions.map(row), button('newBoard', `Ask for a new board, ${MISSION_REROLL_COST} contribution`, '', s.sect.contribution >= MISSION_REROLL_COST), button('home', 'Back')],
+    buttons: [...(ready > 1 ? [button('claimAll', `Claim the ${ready} finished missions`, s.sect.missions.length > ready ? 'A delivery is handed over by itself' : '')] : []), ...s.sect.missions.map(row), button('newBoard', `Ask for a new board, ${MISSION_REROLL_COST} contribution`, '', s.sect.contribution >= MISSION_REROLL_COST), button('home', 'Back')],
   };
 }
 
@@ -207,16 +222,18 @@ function rankPage(g: Game): Page {
   const s = g.state;
   const reqs = promotionRequirements(s);
   const next = SECT_RANKS[s.sect.rank + 1];
+  const opens = nextRankOpens(s) ?? [];
+  const art = founderArt(s.sect.id);
   const gives = sectModifierSource(s)?.modifiers.map((m) => describeModifier(m.key, m.value)) ?? [];
   const page: Page = { title: SECT_RANKS[s.sect.rank].name, sub: currentSect(s)?.name ?? '', text: gives.length ? [`The sect gives you ${gives.join(', ')}.`] : [], notes: [contribution(s)], buttons: [] };
   if (!reqs || !next) page.notes.push('You stand at the summit of the sect.');
   else {
-    page.notes.push(`To rise to ${next.name}:`, ...reqs.map(asked), ...(promotionGains(s) ?? []));
+    page.notes.push(`To rise to ${next.name}:`, ...reqs.map(asked), ...(promotionGains(s) ?? []).map(said), ...(opens.length ? [`It opens ${said(opens.join('; '))}.`] : []));
     page.buttons.push(button('promote', `Ask to be raised to ${next.name}`, '', reqs.every((r) => r.met)));
     // Rising by strength: shown only where it could matter, with the realm there and the contribution not yet.
     if (rankTrialJudge(s) && s.player.realm >= next.realm && s.sect.totalContribution < next.contribution) page.buttons.push(button('trial', 'Stand a trial of rank', rankTrialBlocker(s) ?? 'Once a day of the world. A loss costs nothing.', !rankTrialBlocker(s)));
   }
-  page.buttons.push(button('home', 'Back'));
+  page.buttons.push(...(art ? [founderButton(g, art, 'The founder’s inheritance')] : []), button('home', 'Back'));
   return page;
 }
 
@@ -273,6 +290,6 @@ function goodsPage(g: Game, door: SectDoor, kind: string, n: number, item: strin
   return {
     title: itemName(item), sub: `${amount(cost)} contribution${(e.qty ?? 1) > 1 ? ` for ${e.qty}` : ''}`, text: [ITEMS[item].description, ...itemStatLines(item)].map(plain).filter(Boolean),
     notes: [`${contribution(s)} You hold ${amount(Math.floor(itemCount(s, item)))} of these.`, ...(open ? [] : [`The sect gives these from the rank of ${SECT_RANKS[rank].name} up.`])],
-    buttons: [...(open ? TAKES : []).map((k) => button(`take:${k}:${kind}:${n}:${item}`, `Take ${amount((e.qty ?? 1) * k)} for ${amount(cost * k)} contribution`, '', s.sect.contribution >= cost * k)), button(`treasury:${kind}:${n}`, 'Back to the shelf')],
+    buttons: [...(open ? steps(TAKES, s.sect.contribution / cost) : []).map((k) => button(`take:${k}:${kind}:${n}:${item}`, `Take ${amount((e.qty ?? 1) * k)} for ${amount(cost * k)} contribution`, '', s.sect.contribution >= cost * k)), button(`treasury:${kind}:${n}`, 'Back to the shelf')],
   };
 }

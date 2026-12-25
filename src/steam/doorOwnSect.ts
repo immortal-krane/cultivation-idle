@@ -52,6 +52,8 @@ import { describeModifier, duration } from '../ui/format';
 import { ITEM_GROUPS, itemGroup } from '../ui/itemGroups';
 import { itemStatLines } from '../ui/itemStats';
 import { chancePct } from '../ui/oddsText';
+import { steps } from './doorAuction';
+import { founderArt, founderButton, heirPress } from './doorFounder';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const TITLE = 'Your own sect';
@@ -350,8 +352,10 @@ function hallsPress(g: Game, verb: string, a: string, b: string, more: string[])
   if (verb === 'buy') {
     const [n, item] = [more[0], more.slice(1).join(':')];
     if (!isKind(a)) return show(kindsPage(g));
-    const k = TAKES.find((x) => String(x) === n);
-    return k && !ownShelfBlocker(s, item, k) ? pressed(g, () => g.buyFromOwnShelf(item, k), () => goodsPage(g, a, whole(b), item)) : show(goodsPage(g, a, whole(b), item));
+    const k = whole(n);
+    const e = ownShelves(s).find((x) => x.itemId === item);
+    // Only a number the page offers now.
+    return e && steps(TAKES, s.spiritStones / e.price).includes(k) && !ownShelfBlocker(s, item, k) ? pressed(g, () => g.buyFromOwnShelf(item, k), () => goodsPage(g, a, whole(b), item)) : show(goodsPage(g, a, whole(b), item));
   }
   return null;
 }
@@ -420,13 +424,20 @@ function herdPage(g: Game): Page {
 
 const TAKES = [1, 5, 10];
 const ALL = 'All';
+/** What waits for a hall two levels higher or more: on a shelf of its own, so that it does not stand between them and what is there. */
+const LATER = 'Later';
 const KINDS = [ALL, ...ITEM_GROUPS.map(([name]) => name), 'Other'];
-const isKind = (t: string): boolean => KINDS.includes(t);
+const isKind = (t: string): boolean => KINDS.includes(t) || t === LATER;
 /** The shelves in kinds: what its halls stock now, cheapest first, then what they stock a level higher. */
 function shelfOf(s: GameState, kind: string): OwnShelfEntry[] {
   const above = (e: OwnShelfEntry): number => Math.max(0, e.level - hallLevel(s, e.hall));
+  if (kind === LATER) return ownShelves(s).filter((e) => ITEMS[e.itemId] && above(e) > 1).sort((a, b) => a.level - b.level || a.price - b.price || compareItems(a.itemId, b.itemId));
   return ownShelves(s).filter((e) => ITEMS[e.itemId] && above(e) <= 1 && (kind === ALL || itemGroup(e.itemId) === kind)).sort((a, b) => above(a) - above(b) || a.price - b.price || compareItems(a.itemId, b.itemId));
 }
+const laterButton = (s: GameState): Button[] => {
+  const n = shelfOf(s, LATER).length;
+  return n ? [button(`shelf:${LATER}:0`, `What waits for higher halls (${n})`)] : [];
+};
 const shelfNote = 'The Treasure Vault stocks what the old sects’ treasuries hold, and the Scripture Pavilion your path’s scrolls and those of every sect that submitted. More comes as each hall rises.';
 
 function kindsPage(g: Game): Page {
@@ -434,7 +445,7 @@ function kindsPage(g: Game): Page {
   const all = shelfOf(s, ALL);
   if (all.length <= LONG) return shelfPage(g, ALL, 0);
   const kinds = KINDS.slice(1).map((k) => ({ k, n: all.filter((e) => itemGroup(e.itemId) === k).length })).filter((x) => x.n);
-  return { title: 'The sect’s shelves', sub: '', text: [], notes: [shelfNote, purse(s)], buttons: [...kinds.map((x) => button(`shelf:${x.k}:0`, `${x.k} (${x.n})`)), back()] };
+  return { title: 'The sect’s shelves', sub: '', text: [], notes: [shelfNote, purse(s)], buttons: [...kinds.map((x) => button(`shelf:${x.k}:0`, `${x.k} (${x.n})`)), ...laterButton(s), back()] };
 }
 
 function shelfPage(g: Game, kind: string, n: number): Page {
@@ -443,18 +454,18 @@ function shelfPage(g: Game, kind: string, n: number): Page {
   const { rows, at, more } = turn(all, n, (p) => `shelf:${kind}:${p}`);
   const few = shelfOf(s, ALL).length <= LONG;
   const row = (e: OwnShelfEntry): Button => button(`goods:${kind}:${at}:${e.itemId}`, `${itemName(e.itemId)}, ${hallLevel(s, e.hall) < e.level ? `from level ${e.level} of the ${HALL_BY_ID[e.hall].name}` : stones(e.price)}`, e.from ? `From the ${SECT_BY_ID[e.from]?.name}` : '');
-  return { title: 'The sect’s shelves', sub: kind === ALL ? '' : kind, text: all.length ? [] : ['Nothing of that kind.'], notes: [...(few ? [shelfNote] : []), purse(s)], buttons: [...rows.map(row), ...more, few ? back() : back('shelves', 'Other shelves')] };
+  return { title: 'The sect’s shelves', sub: kind === ALL ? '' : kind === LATER ? 'What waits for higher halls' : kind, text: all.length ? [] : ['Nothing of that kind.'], notes: [...(few ? [shelfNote] : []), purse(s)], buttons: [...rows.map(row), ...more, ...(few && kind === ALL ? laterButton(s) : []), few && kind === ALL ? back() : back('shelves', 'Other shelves')] };
 }
 
 function goodsPage(g: Game, kind: string, n: number, item: string): Page {
   const s = g.state;
-  const e = shelfOf(s, ALL).find((x) => x.itemId === item);
+  const e = [...shelfOf(s, ALL), ...shelfOf(s, LATER)].find((x) => x.itemId === item);
   if (!e) return kindsPage(g);
   const why = ownShelfBlocker(s, item);
   return {
     title: itemName(item), sub: `${stones(e.price)} each`, text: [ITEMS[item].description, ...itemStatLines(item)].map(plain).filter(Boolean),
     notes: [`${purse(s)} You hold ${amount(Math.floor(itemCount(s, item)))} of these.`, ...(alreadyKnows(s, item) ? ['You know what it teaches already.'] : []), ...(why ? [why] : [])],
-    buttons: [...(hallLevel(s, e.hall) < e.level ? [] : TAKES).map((k) => button(`buy:${kind}:${n}:${k}:${item}`, `Take ${k} for ${stones(e.price * k)}`, '', !ownShelfBlocker(s, item, k))), back(`shelf:${kind}:${n}`, 'Back to the shelf')],
+    buttons: [...(hallLevel(s, e.hall) < e.level ? [] : steps(TAKES, s.spiritStones / e.price)).map((k) => button(`buy:${kind}:${n}:${k}:${item}`, `Take ${amount(k)} for ${stones(e.price * k)}`, '', !ownShelfBlocker(s, item, k))), back(`shelf:${kind}:${n}`, 'Back to the shelf')],
   };
 }
 
@@ -833,6 +844,10 @@ function abroadPress(g: Game, verb: string, a: string, b: string, c: string): Ca
   if (verb === 'sects') return show(sectsPage(g));
   if (verb === 'veins') return show(veinsPage(g));
   if (verb === 'realms') return show(realmsPage(g));
+  if (/^heir/.test(verb)) {
+    const under = (art: string): SectDef | undefined => MORTAL_SECTS.find((x) => (s.ownSect.submitted ?? []).includes(x.id) && founderArt(x.id)?.id === art);
+    return heirPress(g, [verb, a, b].filter(Boolean).join(':'), (art) => !!under(art), (art) => back(`sect:${under(art)?.id}`)) ?? show(sectsPage(g));
+  }
   if (verb === 'vein' || verb === 'assault' || verb === 'seize') {
     const v = veinOf(a);
     if (!v) return show(veinsPage(g));
@@ -898,6 +913,7 @@ function sectPage(g: Game, x: SectDef): Page {
   const [gift, ally, strike, peace] = [giftBlocker(s, x.id), allianceBlocker(s, x.id), strikeBlocker(s, x.id, might), peaceBlocker(s, x.id)];
   const elite = eliteBlocker(s, x.id);
   const under = (s.ownSect.submitted ?? []).includes(x.id);
+  const art = under ? founderArt(x.id) : null;
   const vein = veinOfferedBy(s, x.id);
   const LABEL: Record<PeaceTerm, string> = { tribute: `Their tribute, ${stones(peaceTribute(s))}`, disciples: `${TERMS_DISCIPLES} of their disciples`, vein: vein ? vein.name : 'A spirit vein', submit: 'Their submission' };
   return {
@@ -916,6 +932,7 @@ function sectPage(g: Game, x: SectDef): Page {
         ...(warBlocker(s, x.id) ? [] : [button(`war:${x.id}`, 'Declare war')]),
       ]),
       ...(under ? [button(`elites:${x.id}`, 'Call one of their elite disciples', elite ?? 'Once a month', !elite)] : []),
+      ...(art ? [founderButton(g, art, 'Their founder’s trial')] : []),
       back('sects'),
     ],
   };

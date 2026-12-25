@@ -13,6 +13,7 @@ import { Game } from '../engine/game';
 import { upgradeRaw } from '../engine/save';
 import type { CarryState, DiscipleState, GameState, InheritedSect, SectRelation } from '../engine/state';
 import { nurtureItems } from '../engine/systems/nurture';
+import { ownShelves } from '../engine/systems/ownSect';
 
 // The sect they founded, opened from the menu and pressed as the client presses it.
 
@@ -449,6 +450,33 @@ describe('veins and the lower realms', () => {
   });
 });
 
+describe('the shelves', () => {
+  it('show everything the halls could stock, with the level it waits for, and give as many as they can pay for', () => {
+    lead((s) => void (s.spiritStones = 1_000_003));
+    const all = ownShelves(state()).filter((e) => (state().ownSect.halls[e.hall] ?? 0) + 1 < e.level);
+    expect(all.length).toBeGreaterThan(8);
+    const seen = new Map<string, string>();
+    let page = nothing(press(answer('shelves').page, 'shelf:Later:').id).page!;
+    for (let i = 0; i < 30; i++) {
+      for (const b of page.buttons.filter((x) => x.id.startsWith('goods:'))) seen.set(b.id.split(':').slice(3).join(':'), b.label);
+      const more = page.buttons.find((b) => b.label.startsWith('More'));
+      if (!more) break;
+      page = nothing(more.id).page!;
+    }
+    expect([...seen.keys()].sort()).toEqual([...new Set(all.map((e) => e.itemId))].sort());
+    const one = all[0];
+    expect(seen.get(one.itemId)).toContain(`level ${one.level}`);
+    const goods = nothing(`goods:Later:0:${one.itemId}`).page!;
+    expect(words(goods)).toContain(`stocks it from level ${one.level}`);
+    expect(ids(goods).some((id) => id.startsWith('buy:'))).toBe(false);
+    nothing(`buy:Later:0:1:${one.itemId}`);
+    const now = ownShelves(state()).filter((e) => e.level <= (state().ownSect.halls[e.hall] ?? 0)).sort((a, b) => a.price - b.price)[0];
+    const most = Math.floor(1_000_003 / now.price);
+    const buy = press(nothing(`goods:All:0:${now.itemId}`).page, `buy:All:0:${most}:`);
+    same(buy.id, (g) => g.buyFromOwnShelf(now.itemId, most));
+  });
+});
+
 describe('every page', () => {
   const states: [string, (s: GameState) => void][] = [
     ['a young sect', (s) => void Object.assign(s.ownSect, { disciples: [], halls: { discipleHall: 1 }, reputation: 60, log: [] })],
@@ -473,7 +501,7 @@ describe('every page', () => {
   ];
   it.each(states)('fits, and says nothing broken: %s', (name, change) => {
     lead(change);
-    const acts = /^(raised|inherited|unmask|reply|order|collect|auto|disbanded|raise|expand|herded|buy|feast|ring|newcomers|root|set|hand|hold|owned|gone|repeat|go|gift|ally|ended|declared|struck|paid|named|elite|seize|marched)(:|$)/;
+    const acts = /^(raised|inherited|unmask|reply|order|collect|auto|disbanded|raise|expand|herded|buy|feast|ring|newcomers|root|set|hand|hold|owned|gone|repeat|go|gift|ally|ended|declared|struck|paid|named|elite|seize|marched|heirTry|heirHold|heirDown)(:|$)/;
     const before = touched(state());
     const seen = new Map<string, Page>([['home', open()]]);
     const queue = ids(open());

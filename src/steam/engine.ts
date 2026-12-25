@@ -19,6 +19,7 @@ import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './f
 import { spotsNow } from './doorSpot';
 import { handMore, landMore } from './clientMore';
 import { taskInHand } from './doorTask';
+import { button, came } from './page';
 import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
@@ -57,6 +58,8 @@ const FIRST_PILL = 'brew_qi_gathering';
 let game: Game | null = null;
 let run: CatchUpRun | null = null;
 let wantsSave = false;
+/** The last card that could be written (view). */
+let card = '';
 
 type Raw = Record<string, unknown>;
 
@@ -65,7 +68,57 @@ function need(): Game {
   return game;
 }
 
+// ---- The engine's edge. The client runs the cultivator and every call here on one thread, and an error that gets out of a call
+// ends that thread for the rest of the visit (EngineHost.cs, Run). So none gets out of a call made while a life is being lived.
+// Three still do: `row`, which must give a whole save or none, and the opening of a cultivator or of a birth, where there is
+// nothing yet to go on with. The client catches the first by itself and tells of the others.
+
+/** What has gone wrong with this cultivator open: a call that is asked for four times a second says the same thing once. */
+const failed = new Set<string>();
+const LOST = 'Something went wrong there, and nothing of it was kept.';
+
+/**
+ * Do what was asked. When it throws, what it had half done is undone, what went wrong is kept for the client's log
+ * (takeSaid), and `otherwise` answers. `reads`: it only reads, so there is nothing to undo.
+ */
+function safe<T>(name: string, otherwise: T | (() => T), run: () => T, reads = false): T {
+  const g = game;
+  const before = g && !reads ? JSON.stringify(g.state) : '';
+  const asked = wantsSave;
+  try {
+    return run();
+  } catch (e) {
+    if (g && before) {
+      g.state = JSON.parse(before) as GameState;
+      g.invalidate();
+      wantsSave = asked;
+    }
+    const what = `${name}: ${e instanceof Error ? e.message : String(e)}`;
+    if (!failed.has(what)) console.error(`${name} failed`, e);
+    failed.add(what);
+    return typeof otherwise === 'function' ? (otherwise as () => T)() : otherwise;
+  }
+}
+/** A press with no words of its own to answer with: when it fails, the Chronicle says so. */
+function press(name: string, run: () => void): void {
+  safe(name, () => game?.log(LOST, 'warning'), run);
+}
+/** What was tried and what came of it, or empty when it could not be tried or went wrong. */
+function tried(name: string, attempted: () => object | null): string {
+  return safe(name, () => { game?.log(LOST, 'warning'); return ''; }, () => {
+    const told = attempted();
+    if (told) wantsSave = true;
+    return told ? JSON.stringify(told) : '';
+  });
+}
+
+/** The way out of a page that broke: it leads out by itself, whatever is wrong with the page. */
+const OUT = 'edge:out';
+const lost = (...more: ReturnType<typeof button>[]): string => JSON.stringify(came({ page: { title: 'The thread is lost', sub: '', text: [LOST, 'You have what you had before.'], notes: [], buttons: [...more, button(OUT, 'Leave it')] } }));
+
 function begin(state: GameState): void {
+  failed.clear();
+  card = '';
   forgetFolk();
   forgetHunt();
   forgetPlaces();
@@ -99,14 +152,17 @@ export function catchUp(budgetMs: number): number {
     g.log('Something went wrong catching up on your time away. The rest of it was skipped; please tell the developer.', 'warning');
   }
   run = null;
-  g.settleAfterAway(Date.now());
+  safe('settleAfterAway', undefined, () => g.settleAfterAway(Date.now()));
   wantsSave = true;
   return 1;
 }
 
 /** The loop's tick, on the wall clock, as the page's. */
 export function tick(): void {
-  if (game && !run) game.update(Date.now());
+  const g = game;
+  if (!g || run) return;
+  // The systems of a tick are each caught by the engine itself. What still gets out must not play the same moments again at the next one.
+  safe('tick', () => { g.state.lastUpdate = Date.now(); }, () => g.update(Date.now()), true);
 }
 
 /** True once after the engine has asked for a save. */
@@ -136,77 +192,85 @@ export const stateJson = (): string => JSON.stringify(need().state);
 // ---- What the player can do. Each is the page's own button; nothing here changes the state itself.
 
 export function cultivate(): void {
-  need().meditate();
-  wantsSave = true;
+  press('cultivate', () => {
+    need().meditate();
+    wantsSave = true;
+  });
 }
 
 export function gather(): void {
-  const g = need();
-  if (!isUnlocked(g.state, 'skill:herbGathering')) return;
-  g.startSkill(GATHER);
-  wantsSave = true;
+  press('gather', () => {
+    const g = need();
+    if (!isUnlocked(g.state, 'skill:herbGathering')) return;
+    g.startSkill(GATHER);
+    wantsSave = true;
+  });
 }
 
 /** Tick a breakthrough pill, or set it down. */
-export const pick = (id: string): void => pickPill(need(), id);
+export const pick = (id: string): void => press('pick', () => pickPill(need(), id));
 
 /** Try the breakthrough: what came of it (breakthrough.ts, attempt), or empty when it could not be tried. */
-export function breakThrough(): string {
-  const told = attempt(need());
-  if (told) wantsSave = true;
-  return told ? JSON.stringify(told) : '';
-}
+export const breakThrough = (): string => tried('breakThrough', () => attempt(need()));
 
 /** The breakthrough's whole panel, asked for while it is open. Empty past the last realm. */
 export function breakthroughView(): string {
-  const told = breakthroughPanel(need());
-  return told ? JSON.stringify(told) : '';
+  return safe('breakthroughView', '', () => {
+    const told = breakthroughPanel(need());
+    return told ? JSON.stringify(told) : '';
+  });
 }
 
 /** Contemplate a Dao, in place of cultivating. */
 export function contemplate(id: string): void {
-  if (sitWith(need(), id)) wantsSave = true;
+  press('contemplate', () => {
+    if (sitWith(need(), id)) wantsSave = true;
+  });
 }
 
 /** Tick a catalyst for a Dao's breakthrough, or set it down. */
-export const pickFor = (dao: string, item: string): void => pickCatalyst(need(), dao, item);
+export const pickFor = (dao: string, item: string): void => press('pickFor', () => pickCatalyst(need(), dao, item));
 
 /** Try a Dao's breakthrough: what came of it, or empty when it could not be tried. */
-export function breakDao(id: string): string {
-  const told = attemptDao(need(), id);
-  if (told) wantsSave = true;
-  return told ? JSON.stringify(told) : '';
-}
+export const breakDao = (id: string): string => tried('breakDao', () => attemptDao(need(), id));
 
 // ---- What is done at a place of the world (places.ts). A place is told by its id, its kind and what is done there.
 
 /** The place they stand by, for the prompt. */
-export const place = (id: string, kind: string, look: string): string => JSON.stringify(placeView(need(), { id, kind, look }));
+export const place = (id: string, kind: string, look: string): string => safe('place', '{}', () => JSON.stringify(placeView(need(), { id, kind, look })));
 
 /** Begin there, or go on with what was laid down. `choice`: a recipe from the place's page, or empty. Why not, or empty when at work there. */
 export function work(id: string, kind: string, look: string, choice: string): string {
-  const why = workAt(need(), { id, kind, look }, choice);
-  if (!why) wantsSave = true;
-  return why;
+  return safe('work', LOST, () => {
+    const why = workAt(need(), { id, kind, look }, choice);
+    if (!why) wantsSave = true;
+    return why;
+  });
 }
 
 /** Walk away: the work there waits for them. What to tell them, or empty. */
 export function leave(): string {
-  const told = leavePlace(need());
-  if (told) wantsSave = true;
-  return told;
+  return safe('leave', LOST, () => {
+    const told = leavePlace(need());
+    if (told) wantsSave = true;
+    return told;
+  });
 }
 
 /** Take, eat, set up or put on one thing made. */
 export function use(item: string): void {
-  useMade(need(), item);
-  wantsSave = true;
+  press('use', () => {
+    useMade(need(), item);
+    wantsSave = true;
+  });
 }
 
 /** How hot the fire is kept. */
 export function heat(mode: string): void {
-  setHeat(need(), mode);
-  wantsSave = true;
+  press('heat', () => {
+    setHeat(need(), mode);
+    wantsSave = true;
+  });
 }
 
 /**
@@ -214,14 +278,15 @@ export function heat(mode: string): void {
  * "craft|..." (a furnace, a forge, a stove or a bank: places.ts, craftPage).
  * It says which it is, so the host never lays one out as another. Empty when there is none.
  */
-export function panel(which: string): string {
+export const panel = (which: string): string => safe('panel', '', () => pageOf(which));
+function pageOf(which: string): string {
   const g = need();
   const told = which === 'breakthrough' ? breakthroughPanel(g) : which.startsWith('dao:') ? daoOne(g, which.slice(4) as DaoId) : /^dao(\/|$)/.test(which) ? daoList(g, which.slice(4)) : which.startsWith('craft|') ? craftPage(g, which) : null;
   return told ? JSON.stringify({ which, ...told }) : '';
 }
 
 export function dismissAway(): void {
-  need().dismissOfflineSummary();
+  press('dismissAway', () => need().dismissOfflineSummary());
 }
 
 // ---- What the player reads.
@@ -252,8 +317,14 @@ function gatherGives(g: Game): { gives: string; why: string } {
   };
 }
 
-/** Everything the card, the menu and the away report show, as text. */
+/** Everything the card, the menu and the away report show, as text. While it cannot be written, the last one that could. */
 export function view(): string {
+  return safe('view', () => {
+    if (!card) throw new Error('There is no card to show.');
+    return card;
+  }, () => (card = cardNow()), true);
+}
+function cardNow(): string {
   const g = need();
   const s = g.state;
   if (!s.created) return JSON.stringify({ created: false });
@@ -327,84 +398,105 @@ export function view(): string {
  * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
  */
 export function sky(regionId: string, hour: number): string {
-  const s = need().state;
-  const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
-  const { season } = calendar(s);
-  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+  return safe('sky', () => JSON.stringify({ kind: 'clear', strength: 0, label: 'Clear', day: 0, season: 'spring' }), () => {
+    const s = need().state;
+    const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
+    const { season } = calendar(s);
+    return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+  }, true);
 }
 
 // ---- The map (travel.ts).
 
 /** What the map says of a land. Empty when there is no such land. */
 export function region(id: string): string {
-  const told = landPage(need(), id);
-  return told ? JSON.stringify(told) : '';
+  return safe('region', '', () => {
+    const told = landPage(need(), id);
+    return told ? JSON.stringify(told) : '';
+  });
 }
 
 /** What each place on the map offers them, who and what is there (mapWords.ts), and what may be set on the sheet besides (mapMarks.ts). */
-export const mapWords = (): string => { const words = wordsOfMap(need()); return JSON.stringify({ ...words, guide: mapGuide(need(), words) }); };
+export const mapWords = (): string => safe('mapWords', '{}', () => { const words = wordsOfMap(need()); return JSON.stringify({ ...words, guide: mapGuide(need(), words) }); });
 
 /** Through the teleportation array. Why not, or empty when they stand there. */
 export function array(id: string): string {
-  const why = byArray(need(), id);
-  if (!why) wantsSave = true;
-  return why;
+  return safe('array', LOST, () => {
+    const why = byArray(need(), id);
+    if (!why) wantsSave = true;
+    return why;
+  });
 }
 
 /** Out onto the road. Why not, or empty when they have set out. */
 export function road(id: string): string {
-  const why = byRoad(need(), id);
-  if (!why) wantsSave = true;
-  return why;
+  return safe('road', LOST, () => {
+    const why = byRoad(need(), id);
+    if (!why) wantsSave = true;
+    return why;
+  });
 }
 
 // ---- Hunting by hand (hunts.ts). `uid`: the client's own number for one animal; `monster`: what it is.
 
 /** A hunting ground come near. Empty when there is no such ground. */
 export function ground(id: string): string {
-  const told = huntGround(need(), id);
-  return told ? JSON.stringify(told) : '';
+  return safe('ground', '', () => {
+    const told = huntGround(need(), id);
+    return told ? JSON.stringify(told) : '';
+  });
 }
 
 /** Away from it: whatever was wounded there is whole when they come back. */
-export const ungrounded = (): void => leaveGround();
+export const ungrounded = (): void => press('ungrounded', leaveGround);
+
+/** A blow that went wrong here: it was not struck, and the client says why. */
+const missed = (): string => JSON.stringify({ refused: LOST });
 
 /** The blade meets an animal. What came of it. */
 export function strike(uid: string, monster: string, burst: boolean): string {
-  const told = strikeFoe(need(), uid, monster, burst);
-  if (told.fell) wantsSave = true;
-  return JSON.stringify(told);
+  return safe('strike', missed, () => {
+    const told = strikeFoe(need(), uid, monster, burst);
+    if (told.fell) wantsSave = true;
+    return JSON.stringify(told);
+  });
 }
 
 /** An art from the belt, by its place there (0 to 3). What came of it. */
 export function cast(slot: number, uid: string, monster: string): string {
-  const told = castAt(need(), slot, uid, monster);
-  if (told.fell) wantsSave = true;
-  return JSON.stringify(told);
+  return safe('cast', missed, () => {
+    const told = castAt(need(), slot, uid, monster);
+    if (told.fell) wantsSave = true;
+    return JSON.stringify(told);
+  });
 }
 
 /** An animal's blow comes down on them. Empty when it could not. */
 export function struck(uid: string, monster: string): string {
-  const told = foeStrikes(need(), uid, monster);
-  if (told?.fell) wantsSave = true;
-  return told ? JSON.stringify(told) : '';
+  return safe('struck', '', () => {
+    const told = foeStrikes(need(), uid, monster);
+    if (told?.fell) wantsSave = true;
+    return told ? JSON.stringify(told) : '';
+  });
 }
 
 /** An animal has gone home whole, or all of them have (empty). */
-export const calm = (uid: string): void => calmFoe(uid);
+export const calm = (uid: string): void => press('calm', () => calmFoe(uid));
 
 // ---- Its people, landmarks and secrets (folk.ts). `kind` and `id`: what stands near.
 
 /** Who with a name is in a land today. */
-export const folk = (land: string): string => JSON.stringify(folkIn(need(), land));
+export const folk = (land: string): string => safe('folk', '', () => JSON.stringify(folkIn(need(), land)));
 
 /** What is told beside one of them. */
-export const beside = (kind: string, id: string): string => JSON.stringify(folkNear(need(), kind, id));
+export const beside = (kind: string, id: string): string => safe('beside', '', () => JSON.stringify(folkNear(need(), kind, id)));
 
 /** What they have in hand (tasks/run.ts): which marks to light, what is carried, the seconds left. Empty when nothing. */
 export function inHand(): string {
-  const h = handMore(need().state, taskInHand(need()));
-  return h ? JSON.stringify(h) : '';
+  return safe('inHand', '', () => {
+    const h = handMore(need().state, taskInHand(need()));
+    return h ? JSON.stringify(h) : '';
+  });
 }
 
 /**
@@ -413,27 +505,34 @@ export function inHand(): string {
  * walk's day, and after a page has been answered. With it goes what is drawn of the second layer (clientMore.ts): beds, animals, finished
  * orders, moving places and the room they have.
  */
-export const changed = (land: string, hour: number): string => JSON.stringify({ ...spotsNow(need(), land, hour), ...landMore(need(), land, hour) });
+export const changed = (land: string, hour: number): string => safe('changed', '', () => JSON.stringify({ ...spotsNow(need(), land, hour), ...landMore(need(), land, hour) }));
 
 /** Right up to a landmark: the first time finds it. Empty when nothing came of it. */
 export function reach(kind: string, id: string): string {
-  const told = folkReach(need(), kind, id);
-  if (told) wantsSave = true;
-  return told ? JSON.stringify(told) : '';
+  return safe('reach', '', () => {
+    const told = folkReach(need(), kind, id);
+    if (told) wantsSave = true;
+    return told ? JSON.stringify(told) : '';
+  });
 }
 
 /** The use key beside one of them. */
 export function speak(kind: string, id: string): string {
-  const told = folkUse(need(), kind, id);
-  if (kind === 'secret' || kind === 'traveller') wantsSave = true;
-  return JSON.stringify(told);
+  return safe('speak', () => lost(), () => {
+    const told = folkUse(need(), kind, id);
+    if (kind === 'secret' || kind === 'traveller') wantsSave = true;
+    return JSON.stringify(told);
+  });
 }
 
 /** A button of the page that came of it. */
-export function answer(kind: string, id: string, button: string): string {
-  const told = folkPress(need(), kind, id, button);
-  wantsSave = true;
-  return JSON.stringify(told);
+export function answer(kind: string, id: string, pressed: string): string {
+  if (pressed === OUT) return JSON.stringify(came({}));
+  return safe('answer', () => lost(button('home', 'Go back to the beginning')), () => {
+    const told = folkPress(need(), kind, id, pressed);
+    wantsSave = true;
+    return JSON.stringify(told);
+  });
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).
@@ -499,7 +598,8 @@ export function birthView(): string {
 }
 
 /** Begin the life. What is still missing, in words, or empty when it has begun. */
-export function createCultivator(json: string): string {
+export const createCultivator = (json: string): string => safe('createCultivator', 'all of it again, for something went wrong', () => create(json));
+function create(json: string): string {
   const o = JSON.parse(json) as { name?: string; gender?: string; manual?: string; path?: string; race?: string };
   const name = (o.name ?? '').trim().slice(0, CHARACTER_NAME_MAX);
   const missing: string[] = [];

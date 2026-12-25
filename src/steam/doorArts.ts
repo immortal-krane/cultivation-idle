@@ -43,6 +43,7 @@ import { modifierChange } from '../ui/MethodSource';
 import { byGradeThenName } from '../ui/pages/techniqueOrder';
 import { techniqueEffects } from '../ui/techniqueEffects';
 import { setsButton, setsPress } from './doorBag';
+import { heirsButton, heirsPress, heldButton } from './doorFounder';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const open = (s: GameState): boolean => isUnlocked(s, 'techniques');
@@ -66,6 +67,7 @@ export function artsHome(g: Game): Page {
       const t = beltArt(s, i);
       return button(`slot:${i}`, `${i + 1}. ${t ? plain(t.name) : 'Empty'}`, t ? inShort(s, t) : 'Choose an art for it');
     }),
+    ...heldButton(s),
     button('known:any', `All the arts you know (${known(s).length})`),
     button('more', 'Your path, your sets, and arts of your own'),
   );
@@ -77,7 +79,7 @@ export function artsPress(g: Game, id: string): Came {
   const [verb, a = '', b = '', ...rest] = id.split(':');
   const show = (page: Page, toast = ''): Came => came({ toast, page });
   if (!open(s)) return show(artsHome(g));
-  const sets = setsPress(g, id, 'more') ?? pathPress(g, id) ?? ownPress(g, id);
+  const sets = setsPress(g, id, 'more') ?? heirsPress(g, id) ?? pathPress(g, id) ?? ownPress(g, id);
   if (sets) return sets;
   if (verb === 'more') return show(morePage(g));
   if (verb === 'manual') return show(manualPage(g));
@@ -383,6 +385,7 @@ function morePage(g: Game): Page {
     buttons: [
       button('ways:0', 'Your martial path', PATHS[s.player.activePath].name),
       setsButton(s),
+      heirsButton(s),
       ...(ownShown(s) ? [button('own', 'Arts of your own', `${createdArts(s).length} of ${CREATED_ART_MAX} made this life`)] : []),
       button('home', 'Back'),
     ],

@@ -62,7 +62,7 @@ function walk(first: Page): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(put|out|up|down|follow|take|learn|make|setNew|setWear|setPart|setWrite|setForget)(:|$)/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(put|out|up|down|follow|take|learn|make|setNew|setWear|setPart|setWrite|setForget|heirTry|heirHold|heirDown)(:|$)/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(b.id).page!;
     pages.push(page);

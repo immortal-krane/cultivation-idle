@@ -2,7 +2,7 @@
 // (ui/pages/WorldEventsPage.tsx, WorldBoss), as pages. When it comes, who wears it down, what an assault does and what a share
 // is worth are the engine's (engine/systems/worldBoss.ts), and every press is that tab's button.
 //
-// Heaven's Calamity stands beside it on the website. Every player strikes it together through the server, so it has no page here.
+// Heaven's Calamity stands beside it on the website. Every player strikes it together through the server, so it has no page here, and the page on how a boss fights says so.
 import { HABITS } from '../data/bossHabits';
 import { realmTitle } from '../data/realms';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
@@ -105,6 +105,7 @@ function howPage(s: GameState, def: WorldBossDef): Page {
     text: [
       ...(told ? [told.actor] : []),
       `They wear it down by ${WORLD_DAMAGE_PCT_PER_HOUR}% of its vitality every hour. An assault of yours lasts up to ${WORLD_BOSS_ASSAULT_SEC} seconds, or until it smashes you aside, and what it dealt counts either way.`,
+      'Heaven’s Calamity, which every cultivator strikes together, cannot be met here.',
     ],
     notes: habit ? [`${HABITS[def.habit!].name}: ${habit.what}`, `What answers it: ${habit.answer}`] : [],
     buttons: [back],

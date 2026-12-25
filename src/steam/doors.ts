@@ -5,14 +5,15 @@
 // page is open there and shut for the reasons it is shut there. One thing is asked besides: the engine trades in the land
 // the save counts them in, so somebody who walked over a border is asked for the journey first, as at every other place.
 import { REGION_MAP_BY_ID } from '../data/map';
-import { ELDER_BY_ID } from '../data/sectElders';
-import { SECT_BY_ID, type SectDef } from '../data/sects';
+import { ELDER_BY_ID, ELDERS } from '../data/sectElders';
+import { isUpperSect, SECT_BY_ID, type SectDef } from '../data/sects';
 import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../data/settlements';
 import { UNLOCK_BY_KEY, type PageKey } from '../data/unlocks';
 import type { Game } from '../engine/game';
 import { maskShut } from '../engine/systems/maskFace';
 import { tradeBlocker } from '../engine/systems/settlement';
 import { invasionsOpen } from '../engine/systems/invasion';
+import { currentSect } from '../engine/systems/sect';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { artsHome, artsPress } from './doorArts';
 import { auctionHome, auctionPress } from './doorAuction';
@@ -158,6 +159,29 @@ export function doorPress(g: Game, door: Door | null, button: string): Came {
 }
 
 /**
+ * A sect of the Upper Lands: no land here holds one, so nobody of theirs stands anywhere to be spoken to. A member the website
+ * brought keeps every page of it by letter, answered by its head; nobody joins one from here.
+ */
+function aboveDoor(g: Game): SectDoor | null {
+  const sect = currentSect(g.state);
+  const head = sect && isUpperSect(sect) ? ELDERS.find((e) => e.sect === sect.id && e.role === 'head') : undefined;
+  return sect && head ? { is: 'sect', land: '', sect, elder: head.id, line: '' } : null;
+}
+function aboveHome(g: Game): Page {
+  const door = aboveDoor(g);
+  const why = door ? maskShut(g.state, 'sect') : 'You belong to no sect of the Upper Lands.';
+  if (!door || why) return { title: ABOVE, sub: '', text: [], notes: why ? [why] : [], buttons: [] };
+  return sectHome(g, door, 'No road here goes up to them. Your letter does, and the answer comes back.');
+}
+function abovePress(g: Game, button: string): Came {
+  const door = aboveDoor(g);
+  if (!door || maskShut(g.state, 'sect') || button === 'home') return came({ page: aboveHome(g) });
+  const c = sectPress(g, door, button);
+  return aboveDoor(g) ? c : { ...c, page: aboveHome(g) };
+}
+const ABOVE = 'Your sect in the Upper Lands';
+
+/**
  * Pages that are their own and not somebody's. The client asks for one as the kind "self" and its name, or for "all": the
  * list of them, which leads to every one. A page added here needs nothing of the client. The list opens on three parts, because a
  * menu does not scroll.
@@ -183,6 +207,7 @@ const OWN: Record<string, OwnPage> = {
   gu: { part: 'house', name: 'Your Gu', opens: 'gu', home: guHome, press: guPress },
   clan: { part: 'house', name: 'Your clan', opens: 'clan', home: clanHome, press: clanPress },
   ownSect: { part: 'house', name: 'Your own sect', opens: 'ownSect', home: ownSectHome, press: ownSectPress },
+  above: { part: 'house', name: ABOVE, opens: 'sect', has: (g) => !!aboveDoor(g), home: aboveHome, press: abovePress },
   delve: { part: 'road', name: 'Dungeons and secret realms', opens: 'combat', home: delveHome, press: delvePress },
   fight: { part: 'road', name: 'The martial stage', opens: 'martial', home: fightHome, press: fightPress },
   boss: { part: 'road', name: 'The world boss', opens: 'combat', home: bossHome, press: bossPress },

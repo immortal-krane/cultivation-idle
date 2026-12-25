@@ -11,6 +11,10 @@ import { UNLOCKS } from '../data/unlocks';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
 import { boardFor } from '../engine/systems/wilds';
+import { leavingCosts, nextRankOpens } from '../engine/systems/foundationsClanSect';
+import { deedOutlookLine, takes } from '../engine/systems/natures';
+import { CAST_NATURES, NATURE_BY_ID } from '../data/natures';
+import { COMPANIONS } from '../data/companions';
 
 // The doors of the Steam world: a counter, a kitchen, a teahouse, the request board and a sect's hall, pressed as the client
 // presses them. Text in, text out; the state is read only to see what a press did.
@@ -50,7 +54,7 @@ function walk(kind: string, id: string, first: Page): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|promote|stand)\b|^hidden>(wait|duel|sweep|cut|risk|fight|buy|step|dare)/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|claimAll|promote|stand|heirTry|heirHold|heirDown)\b|^hidden>(wait|duel|sweep|cut|risk|fight|buy|step|dare)/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(kind, id, b.id).page!;
     pages.push(page);
@@ -273,6 +277,39 @@ describe('the doors of the Steam world', () => {
     expect(state().spiritStones).toBe(after.spiritStones);
   });
 
+  it('claims every finished mission that only pays at one press, and leaves the deliveries to be handed over', () => {
+    const paid = { type: 'cultivate' as const, target: '', stat: null, qty: 0, base: 0, contribution: 60, stones: 40 };
+    disciple((s) => {
+      s.sect.missions = [{ ...paid, uid: 900 }, { ...paid, uid: 901 }, { uid: 902, type: 'deliver', target: 'spirit_grass', stat: null, qty: 5, base: 0, contribution: 60, stones: 40 }];
+      s.bank.spirit_grass = 7;
+    });
+    const before = state();
+    const board = answer('elder', HEAD, 'missions').page!;
+    expect(press(board, 'claimAll').label).toBe('Claim the 2 finished missions');
+    const told = answer('elder', HEAD, 'claimAll');
+    expect(state().spiritStones).toBe(before.spiritStones + 80);
+    expect(state().bank.spirit_grass).toBe(7);
+    expect(told.page!.buttons.map((b) => b.id)).toContain('mission:902');
+    expect(told.page!.buttons.map((b) => b.id)).not.toContain('claimAll');
+    answer('elder', HEAD, 'claimAll');
+    expect(state().spiritStones).toBe(before.spiritStones + 80);
+  });
+
+  it('says what the next rank opens, and gives as many of a thing as their contribution pays for', () => {
+    disciple((s) => {
+      s.sect.rank = 1;
+      s.sect.contribution = 60 * 37 + 5;
+    });
+    const opens = nextRankOpens(state())!;
+    expect(opens.length).toBeGreaterThan(0);
+    for (const x of opens) expect(answer('elder', HEAD, 'rank').page!.notes.join(' ')).toContain(x.replaceAll("'", '’'));
+    const goods = answer('elder', HEAD, 'goods:All:0:base_consolidation_pill').page!;
+    expect(goods.buttons.map((b) => b.id.split(':')[1])).toEqual(expect.arrayContaining(['1', '5', '10', '37']));
+    answer('elder', HEAD, press(goods, 'take:37:').id);
+    expect(state().bank.base_consolidation_pill).toBe(37);
+    expect(state().sect.contribution).toBe(5);
+  });
+
   it('exchanges contribution in the treasury within their rank, and raises them when it is earned', () => {
     disciple((s) => {
       s.sect.rank = 0;
@@ -294,10 +331,25 @@ describe('the doors of the Steam world', () => {
     disciple(() => {});
     const leave = answer('elder', HEAD, 'leave').page!;
     expect(state().sect.id).toBe('azureCloud');
+    const said = [...leave.text, ...leave.notes].join(' ');
+    for (const cost of leavingCosts(state())) expect(said).toContain(cost.replaceAll("'", '’'));
     const gone = answer('elder', HEAD, press(leave, 'gone').id);
     expect(state().sect.id).toBeNull();
     expect(gone.page!.notes.join(' ')).toContain('do not open to you again');
     expect(press(answer('elder', HEAD, 'ask').page, 'exam').can).toBe(false);
+  });
+
+  it('says who will mind a betrayal before it is done, and nothing of it when they leave with a blessing', () => {
+    const minds = COMPANIONS.map((c) => c.id).find((id) => takes((CAST_NATURES[id] ?? []).map((n) => NATURE_BY_ID[n]), 'betray') < 0)!;
+    const known = (s: GameState) => { s.companions.met = [...s.companions.met, minds]; s.companions.affinity[minds] = 100; };
+    disciple(known);
+    const line = deedOutlookLine(state(), 'betray');
+    expect(line).toBeTruthy();
+    expect(answer('elder', HEAD, 'leave').page!.notes.join(' ')).toContain(line!);
+    disciple((s) => { known(s); s.player.realm = 12; });
+    const blessed = answer('elder', HEAD, 'leave').page!;
+    expect(blessed.text.join(' ')).toContain('blessing');
+    expect(blessed.notes.join(' ')).not.toContain(line!);
   });
 
   it('lists their own pages in three parts, those that are open and the next to open, and each leads to its page and back', () => {
@@ -327,15 +379,15 @@ describe('the doors of the Steam world', () => {
     for (const bad of ['part:', 'part:constructor', 'part:toString', 'constructor', 'gone>x', '']) expect(() => answer('self', 'all', bad), bad).not.toThrow();
   });
 
-  it('has a page for every town and every old sect that fits the screen and says everything in letters', () => {
-    const check = (pages: Page[]) => {
-      for (const p of pages) {
-        expect(p.buttons.length, p.title).toBeLessThanOrEqual(12);
-        expect(new Set(p.buttons.map((b) => b.id)).size, p.title).toBe(p.buttons.length);
-        const said = [p.title, p.sub, ...p.text, ...p.notes, ...p.buttons.flatMap((b) => [b.label, b.under])].join('\n');
-        expect(said).not.toMatch(/undefined|NaN|\[object|\p{Extended_Pictographic}/u);
-      }
-    };
+  const check = (pages: Page[]) => {
+    for (const p of pages) {
+      expect(p.buttons.length, p.title).toBeLessThanOrEqual(12);
+      expect(new Set(p.buttons.map((b) => b.id)).size, p.title).toBe(p.buttons.length);
+      const said = [p.title, p.sub, ...p.text, ...p.notes, ...p.buttons.flatMap((b) => [b.label, b.under])].join('\n');
+      expect(said).not.toMatch(/undefined|NaN|\[object|\p{Extended_Pictographic}/u);
+    }
+  };
+  it('has a page for every town that fits the screen and says everything in letters', () => {
     for (const town of SETTLEMENTS.filter((t) => (REGION_MAP_BY_ID[t.regionId]?.realmReq ?? 99) <= 8)) {
       open((s) => {
         s.player.realm = 8;
@@ -350,6 +402,9 @@ describe('the doors of the Steam world', () => {
         else expect(town.venues).not.toContain(look === 'teaMaster' ? 'teahouse' : look === 'host' ? 'restaurant' : 'market');
       }
     }
+  }, 60_000);
+
+  it('has a page for every old sect that fits the screen and says everything in letters', () => {
     for (const sect of MORTAL_SECTS) {
       open((s) => {
         s.player.karma = sect.karmaMax !== undefined ? -50 : 50;

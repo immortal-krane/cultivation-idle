@@ -252,6 +252,33 @@ describe('dungeons', () => {
     expect(words(told.page!)).toContain('You leave once you hold 3 Wolf King Fang Charm');
   });
 
+  it('goes in with a number of runs, a drop and a reserve together, as the website does', () => {
+    be((s) => { s.bank.wolf_fang_charm = 2; s.bank.minor_healing_pill = 30; s.autoHeal.itemId = 'minor_healing_pill'; });
+    /** Press what starts so until its label says this. */
+    const until = (page: Page, start: string, label: string): Page => {
+      for (let i = 0; i < 12; i++) {
+        const b = page.buttons.find((x) => x.label.startsWith(start))!;
+        if (b.label.includes(label)) return page;
+        page = nothing(b.id).page!;
+      }
+      throw new Error(`never ${label}`);
+    };
+    let page = nothing(press(answer('dungeon:wolfDen').page, 'plan:').id).page!;
+    page = until(page, 'Runs', '5');
+    page = until(page, 'Keep healing back', '10');
+    const drops = nothing(press(page, 'stock:').id).page!;
+    page = nothing(drops.buttons.find((b) => b.id.endsWith(':wolf_fang_charm'))!.id).page!;
+    page = until(page, 'How many more', '5');
+    expect(page.buttons.length).toBeLessThanOrEqual(8);
+    expect(page.text.join(' ')).toMatch(/5 runs.*7 Wolf King Fang Charm.*10/);
+    const go = press(page, 'planned:');
+    nothing(go.id.replace(':7:', ':8:'));
+    nothing(go.id.replace('planned:wolfDen:', 'planned:wolfDen:9'));
+    const told = same(go.id, (g) => g.startDungeon('wolfDen', 5, { until: { itemId: 'wolf_fang_charm', qty: 7 }, keepHeal: 10 }));
+    expect(words(told.page!)).toContain('You leave when your healing is down to 10');
+    for (const b of ['plan:wolfDen', 'plan:wolfDen:7:0:0:', 'plan:toString:1:0:0:', 'stock:wolfDen:1:0:x', 'planned:wolfDen:0:-1:3:0:', 'planned:wolfDen']) expect(nothing(b).page).toBeTruthy();
+  });
+
   it('opens a chaos after its clears and not before', () => {
     const cleared = (n: number) => be((s) => void (s.dungeonRecords.wolfDen = { clears: n, fastestSec: 40, firstClearClaimed: true }));
     cleared(CHAOS_AFTER - 1);
@@ -496,13 +523,15 @@ describe('what both draw on', () => {
 });
 
 describe('every page', () => {
-  const acts = /^(go|wild|till|last|out|back|dropped|enter|seal|floor|left|mend|below|claim):/;
+  const acts = /^(go|planned|wild|till|last|out|back|dropped|enter|seal|floor|left|mend|below|claim):/;
   function walk(): Map<string, Page> {
     const seen = new Map<string, Page>([['home', open()]]);
     const queue = ids(open());
+    // Every number of runs with every reserve and every drop makes pages without end: some of them are enough.
+    let plans = 0;
     while (queue.length && seen.size < 400) {
       const id = queue.shift()!;
-      if (seen.has(id) || acts.test(id)) continue;
+      if (seen.has(id) || acts.test(id) || (/^(plan|stock):/.test(id) && ++plans > 60)) continue;
       const page = answer(id).page!;
       expect(page, id).toBeTruthy();
       seen.set(id, page);

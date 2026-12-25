@@ -43,16 +43,21 @@ import { button, came, chronicled, LONG, plain, type Button, type Came, type Pag
 const TITLE = 'Dungeons and secret realms';
 /** The website's own run counts. None: again and again while they can pay. */
 const RUN_CHOICES = [0, 1, 2, 3, 5, 10, 25];
+/** How many more of a drop they may go in for, and how much healing they may keep back: the website has a box for each. */
+const MORE_CHOICES = [1, 5, 10, 25, 100];
+const KEEP_CHOICES = [0, 1, 3, 5, 10, 25, 100];
+/** The next choice, and the first again after the last. */
+const following = (all: number[], n: number): number => all[(all.indexOf(n) + 1) % all.length];
 const back = (id = 'home', label = 'Back'): Button => button(id, label);
 const some = (n: number, one: string, many = `${one}s`): string => `${amount(n)} ${n === 1 ? one : many}`;
 const stones = (n: number): string => some(n, 'spirit stone');
 const whole = (t: string | undefined): number => (/^\d{1,9}$/.test(t ?? '') ? Number(t) : -1);
 const show = (page: Page, toast = ''): Came => came({ toast, page });
 /** The page they asked for of a long list, and the button that turns to the next. */
-function turn<T>(all: T[], n: number, id: (page: number) => string): { rows: T[]; more: Button[] } {
-  const last = Math.max(0, Math.ceil(all.length / LONG) - 1);
+function turn<T>(all: T[], n: number, id: (page: number) => string, size = LONG): { rows: T[]; more: Button[] } {
+  const last = Math.max(0, Math.ceil(all.length / size) - 1);
   const at = Math.max(0, Math.min(n, last));
-  return { rows: all.slice(at * LONG, (at + 1) * LONG), more: last ? [button(id(at === last ? 0 : at + 1), at === last ? 'Back to the first' : `More (${at + 1} of ${last + 1})`)] : [] };
+  return { rows: all.slice(at * size, (at + 1) * size), more: last ? [button(id(at === last ? 0 : at + 1), at === last ? 'Back to the first' : `More (${at + 1} of ${last + 1})`)] : [] };
 }
 const vitality = (g: Game, hp: number): string => `${amount(hp)} of ${amount(playerStats(g.state, g.mods()).maxHp)} vitality`;
 
@@ -142,6 +147,17 @@ export function delvePress(g: Game, id: string): Came {
     case 'runs': return show(fresh ? runsPage(g, d, false) : its());
     case 'chaos': return show(fresh && chaosOpen(s, d.id) ? runsPage(g, d, true) : its());
     case 'until': return show(fresh && !d.key ? untilPage(g, d, whole(b)) : its());
+    case 'plan': return show(fresh && !d.key ? planPage(g, d, planOf(d, b, c, parts[4], from(5))) : its());
+    case 'stock': return show(fresh && !d.key ? stockPage(g, d, planOf(d, b, c, '0', ''), whole(parts[4])) : its());
+    case 'planned': {
+      const itemId = parts.slice(6).join(':');
+      const more = itemId ? whole(parts[5]) - haveForCost(s, itemId) : 0;
+      const p = planOf(d, c, parts[4], String(more), itemId);
+      if (!fresh || !offered || !!d.key || `planned:${plannedId(s, d, p)}` !== id || enterWhy(g, d.id)) return show(its());
+      return pressed(() => g.startDungeon(d.id, p.runs || undefined, {
+        ...(p.itemId ? { until: { itemId: p.itemId, qty: whole(parts[5]) } } : {}), ...(p.keep ? { keepHeal: p.keep } : {}),
+      }), () => (under(s)?.id === d.id ? inPage(g, d) : its()));
+    }
     case 'go': case 'wild': {
       const runs = RUN_CHOICES.includes(whole(c)) ? whole(c) : -1;
       const chaos = verb === 'wild';
@@ -248,7 +264,10 @@ function dungeonPage(g: Game, d: DungeonDef): Page {
       : [
         button(`go:${d.id}:${begun(s)}:1`, 'Go in for one run', why ?? (d.key ? `Uses up ${an(ITEMS[d.key].name)}` : `${sentence(stones(d.entryStones))}`), !why),
         button(`runs:${d.id}`, 'Go in for more runs', '', !why),
-        ...(d.key ? [] : [button(`until:${d.id}`, 'Go in until it gives something', '', !why)]),
+        ...(d.key ? [] : [
+          button(`until:${d.id}`, 'Go in until it gives something', '', !why),
+          button(`plan:${d.id}:1:0:0:`, 'Say when to stop', 'Runs, a drop and your healing, all at once', !why),
+        ]),
         ...(chaosOpen(s, d.id) ? [button(`chaos:${d.id}`, 'Its chaos', rec?.chaosClears ? `Cleared ${some(rec.chaosClears, 'time')}` : 'A harder version, with a cache of its own', !why)] : []),
       ];
   return {
@@ -309,6 +328,50 @@ function untilPage(g: Game, d: DungeonDef, n: number): Page {
     title: d.name, sub: 'Until you hold one more of what?', text: [],
     notes: [entry(s, d), 'It is counted as each run ends, and you leave when you hold it, cannot pay, or are defeated.', ...(why ? [why] : [])],
     buttons: [...rows.map((i) => button(`till:${d.id}:${begun(s)}:${haveForCost(s, i) + 1}:${i}`, itemName(i), `You hold ${amount(haveForCost(s, i))}${learnt(s, i)}`, !why)), ...more, back(`dungeon:${d.id}`)],
+  };
+}
+
+// The three stops the website sets beside its Enter button, together. The pages carry them in their buttons, and nothing is kept.
+interface Plan { runs: number; keep: number; more: number; itemId: string }
+/** A plan out of a button: what is not one of the choices is left out of it. */
+function planOf(d: DungeonDef, runs = '', keepHeal = '', more = '', item = ''): Plan {
+  const itemId = dungeonDrops(d.id).includes(item) && ITEMS[item] && MORE_CHOICES.includes(whole(more)) ? item : '';
+  return { runs: RUN_CHOICES.includes(whole(runs)) ? whole(runs) : 1, keep: KEEP_CHOICES.includes(whole(keepHeal)) ? whole(keepHeal) : 0, more: itemId ? whole(more) : 0, itemId };
+}
+const planId = (d: DungeonDef, p: Plan): string => `plan:${d.id}:${p.runs}:${p.keep}:${p.more}:${p.itemId}`;
+/** The press that goes in: it names the number they would hold, so it does nothing once they hold another. */
+const plannedId = (s: GameState, d: DungeonDef, p: Plan): string => `${d.id}:${begun(s)}:${p.runs}:${p.keep}:${p.itemId ? haveForCost(s, p.itemId) + p.more : 0}:${p.itemId}`;
+
+function planPage(g: Game, d: DungeonDef, p: Plan): Page {
+  const s = g.state;
+  const why = enterWhy(g, d.id);
+  const heal = s.autoHeal.itemId;
+  const stops = [
+    p.runs ? `after ${some(p.runs, 'run')}` : 'when you cannot pay',
+    ...(p.itemId ? [`once you hold ${amount(haveForCost(s, p.itemId) + p.more)} ${itemName(p.itemId)}`] : []),
+    ...(p.keep ? [`when you are down to ${amount(p.keep)}${heal ? ` ${itemName(heal)}` : ' of what heals you'}`] : []),
+  ];
+  return {
+    title: d.name, sub: 'When will you stop?',
+    text: [`You leave ${stops.join(', or ')}, whichever comes first.`],
+    notes: [entry(s, d), 'It is looked at as each run ends. A defeat ends them all.', ...(why ? [why] : [])],
+    buttons: [
+      button(planId(d, { ...p, runs: following(RUN_CHOICES, p.runs) }), `Runs: ${p.runs || 'again and again'}`, 'Press for another number'),
+      button(`stock:${d.id}:${p.runs}:${p.keep}:0`, p.itemId ? 'Another drop' : 'Stop at a drop', p.itemId ? itemName(p.itemId) : 'None chosen'),
+      ...(p.itemId ? [button(planId(d, { ...p, more: following(MORE_CHOICES, p.more) }), `How many more: ${p.more}`, `You hold ${amount(haveForCost(s, p.itemId))}`)] : []),
+      button(planId(d, { ...p, keep: following(KEEP_CHOICES, p.keep) }), `Keep healing back: ${p.keep || 'none'}`, heal ? `${itemName(heal)}, ${amount(itemCount(s, heal))} held` : 'You have chosen nothing that heals you', !!heal || p.keep > 0),
+      button(`planned:${plannedId(s, d, p)}`, 'Go in', p.runs ? `${sentence(stones(p.runs * d.entryStones))} in all` : 'While you can pay the entry', !why),
+      back(`dungeon:${d.id}`),
+    ],
+  };
+}
+
+function stockPage(g: Game, d: DungeonDef, p: Plan, n: number): Page {
+  const s = g.state;
+  const { rows, more } = turn(dungeonDrops(d.id).filter((i) => ITEMS[i]), n, (at) => `stock:${d.id}:${p.runs}:${p.keep}:${at}`, 5);
+  return {
+    title: d.name, sub: 'Stop at which drop?', text: [], notes: [],
+    buttons: [...rows.map((i) => button(planId(d, { ...p, more: 1, itemId: i }), itemName(i), `You hold ${amount(haveForCost(s, i))}${learnt(s, i)}`)), ...more, back(planId(d, p), 'No drop')],
   };
 }
 

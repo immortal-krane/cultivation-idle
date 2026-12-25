@@ -25,7 +25,7 @@ import { button, came, chronicled, LONG, plain, type Button, type Came, type Pag
 
 const AMOUNTS = [1, 10, 100];
 /** What they can bid at a press, against the least the house takes: a menu has no box to write a number in. */
-const RAISES = [1, 1.25, 1.5, 2, 3];
+const RAISES = [1, 1.25, 1.5, 2, 3, 5];
 const ALL = 'All';
 const back = button('home', 'Back to the hall');
 
@@ -47,6 +47,11 @@ export function part<T>(all: T[], n: number, id: (page: number) => string): { sh
   const last = Math.max(0, Math.ceil(all.length / LONG) - 1);
   const page = Math.min(Math.max(0, n), last);
   return { shown: all.slice(page * LONG, (page + 1) * LONG), more: last ? [button(id(page === last ? 0 : page + 1), page === last ? 'Back to the first' : `More (${page + 1} of ${last + 1})`)] : [] };
+}
+/** How many of a thing to offer: the usual steps, and all they can pay for when that is another number. */
+export function steps(usual: number[], most: number): number[] {
+  const n = Number.isFinite(most) ? Math.floor(most) : 0;
+  return [...new Set([...usual, ...(n > 0 ? [n] : [])])].sort((a, b) => a - b);
 }
 /** A page's number out of a button's id. */
 export const whole = (t: string | undefined): number => (/^\d{1,4}$/.test(t ?? '') ? Number(t) : 0);
@@ -95,8 +100,9 @@ export function auctionPress(g: Game, door: TownDoor, id: string): Came {
     const still = lotOf(g.state, rest[0]);
     return show(still ? lotPage(g.state, still) : auctionHome(g, door, ''), told || plain(said));
   }
-  if (verb === 'pass' && lot && lot.leader !== 'you') return show(passPage(lot));
-  if (verb === 'leave' && lot && lot.leader !== 'you') {
+  if (verb === 'pass' && lot) return show(passPage(s, lot));
+  // The button names who led when it was shown: a lot they were to let go is not one they buy.
+  if (verb === 'leave' && lot && (rest[1] ?? '') === (lot.leader === 'you' ? 'mine' : '')) {
     let said = '';
     const told = chronicled(g, () => (said = g.passOnLot(lot.uid) ?? ''));
     return show(auctionHome(g, door, ''), [plain(said), told].filter(Boolean).join('\n'));
@@ -134,13 +140,18 @@ function lotPage(s: GameState, l: AuctionLotState): Page {
     ],
     buttons: [
       ...bids.map((n) => button(`bid:${l.uid}:${n}`, `Bid ${stones(n)}`, n > s.spiritStones ? 'More than you have.' : n === floor ? 'The least the house will take' : '', n <= s.spiritStones)),
-      ...(l.leader === 'you' ? [] : [button(`pass:${l.uid}`, 'Let it go')]),
+      button(`pass:${l.uid}`, l.leader === 'you' ? 'Let the hammer fall' : 'Let it go'),
       back,
     ],
   };
 }
 
-function passPage(l: AuctionLotState): Page {
+function passPage(s: GameState, l: AuctionLotState): Page {
+  if (l.leader === 'you') return {
+    title: `${lotName(l)}, and the hammer`, sub: '', notes: purse(s, l.uid),
+    text: [s.spiritStones >= l.bid ? `The hammer falls now. You lead, so it is yours for ${stones(l.bid)}, paid at once.` : `The hammer falls now. You lead, but cannot pay ${stones(l.bid)}, so it goes to somebody else or unsold.`],
+    buttons: [button(`lot:${l.uid}`, 'Wait'), button(`leave:${l.uid}:mine`, 'Let it fall')],
+  };
   return {
     title: `Let ${lotName(l)} go`, sub: '', notes: [],
     text: [l.leader ? `The hammer falls now, and ${bidderName(l.leader)} takes it for ${stones(l.bid)}. You cannot bid on it again.` : 'The hammer falls now, and it goes unsold. You cannot bid on it again.'],

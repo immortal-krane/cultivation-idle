@@ -142,6 +142,15 @@ describe('the auction hall in the Steam world', () => {
     expect(state().spiritStones).toBe(100_000);
   });
 
+  it('lets the hammer fall on a lot they lead, for the bid they made', () => {
+    open((s) => (s.auction.lots[1].leader = 'you'));
+    const ask = go(answer('lot:12').page, 'pass:12');
+    expect(ask.text[0]).toContain('it is yours for 1,000 spirit stones');
+    answer(press(ask, 'leave:12').id);
+    expect(state().auction.lots[1]).toMatchObject({ settled: true, leader: 'you' });
+    expect(state().spiritStones).toBe(99_000);
+  });
+
   it('hands goods to the house for what the website pays, and leaves out what it refuses', () => {
     open((s) => {
       s.bank = { [CALM]: 25, qi_gathering_pill: 2 };

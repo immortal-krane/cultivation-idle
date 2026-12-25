@@ -27,6 +27,7 @@ import { about, describeModifier, duration } from '../ui/format';
 import { ITEM_GROUPS, itemGroup } from '../ui/itemGroups';
 import { itemStatLines } from '../ui/itemStats';
 import { askPage } from './doorAsk';
+import { steps } from './doorAuction';
 import type { TownDoor } from './doors';
 import { hear, hearButton } from './living/run';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
@@ -186,7 +187,7 @@ function goodsPage(g: Game, at: At): Page {
   if (!entry) return shelfPage(g, 'buy', at.kind, at.n);
   return {
     title: itemName(at.item), sub: `${stones(entry.price)} each`, text: tells(at.item), notes: [`${purse(s)} You hold ${amount(Math.floor(itemCount(s, at.item)))} of these.`],
-    buttons: [...AMOUNTS.map((n) => button(`take:${n}:${at.kind}:${at.n}:${at.item}`, `Buy ${n} for ${stones(entry.price * n)}`, '', s.spiritStones >= entry.price * n)), button(`buy:${at.kind}:${at.n}`, 'Back to the shelves')],
+    buttons: [...steps(AMOUNTS, s.spiritStones / entry.price).map((n) => button(`take:${n}:${at.kind}:${at.n}:${at.item}`, `Buy ${amount(n)} for ${stones(entry.price * n)}`, '', s.spiritStones >= entry.price * n)), button(`buy:${at.kind}:${at.n}`, 'Back to the shelves')],
   };
 }
 
