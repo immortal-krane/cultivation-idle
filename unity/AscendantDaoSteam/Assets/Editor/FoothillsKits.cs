@@ -439,7 +439,7 @@ namespace AscendantDao.EditorTools
         static KitPick Fit(Foot f, bool stall, string[] pools, List<KitStreet.Variant> vars, int wealth, int storeys, float least = 0.8f, float most = 1.25f)
         {
             // In a dry land's walled city most build of its rammed earth, and only where none of those houses fits does tile stand after all (HouseLook.cs).
-            if (!stall && !Office(f) && DustCountry() && !townStyle.ContainsKey(f) && HouseLook.Share(-f.c.x, -f.c.y, 73u) < HouseLook.EarthShare(wealth)) { var earth = Fitting(f, false, pools, vars, wealth, storeys, least, most, true); if (earth != null) return earth; }
+            if (Mixed() && !stall && !Office(f) && DustCountry() && !townStyle.ContainsKey(f) && HouseLook.Share(-f.c.x, -f.c.y, 73u) < HouseLook.EarthShare(wealth)) { var earth = Fitting(f, false, pools, vars, wealth, storeys, least, most, true); if (earth != null) return earth; }
             return Fitting(f, stall, pools, vars, wealth, storeys, least, most, false);
         }
 
@@ -447,7 +447,7 @@ namespace AscendantDao.EditorTools
         {
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
-            Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && (!keepsMarket.Contains(town_) || !stall && !Office(f) && HouseLook.Share(-f.c.x, -f.c.y, 71u) < HouseLook.OwnShare(pools[0] == "res", wealth)), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
+            Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && (!keepsMarket.Contains(town_) || Mixed() && !stall && !Office(f) && HouseLook.Share(-f.c.x, -f.c.y, 71u) < HouseLook.OwnShare(pools[0] == "res", wealth)), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
             string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; string set = HomesOf(styleHere); if (earthen) dusty = styled = true; if (dusty || set != null) ownHere = true; // a dust village's streets are all its own earth houses
             var offers = new List<HouseLook.Offer>(); var offered = new List<KitStreet.Variant>();
 
@@ -476,7 +476,7 @@ namespace AscendantDao.EditorTools
                     if (score < bestScore) { bestScore = score; best = v; bsx = sx; bsz = sz; }
                     offers.Add(new HouseLook.Offer { name = v.name, score = score }); offered.Add(v);
                 }
-            if (best == null) return null; bool held = stall || Held(f); KitPick twin = null;
+            if (best == null) return null; bool held = stall || !Mixed() || Held(f); KitPick twin = null;
             if (!held)
             {
                 // Of those that fit about as well, the one that does not stand next door already.

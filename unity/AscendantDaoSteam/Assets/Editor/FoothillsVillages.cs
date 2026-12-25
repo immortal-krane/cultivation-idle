@@ -48,7 +48,7 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<Foot, Vector3> townStyle = new Dictionary<Foot, Vector3>();
         /// <summary>The style each styled town asked for, by its middle and radius: "waterTown", or "marshVillage" (reeds, racks and willows on its open ground, no kitchen fields round it).</summary>
         static readonly Dictionary<Vector3, string> styleName = new Dictionary<Vector3, string>();
-        /// <summary>How much of a styled town's lawn is mud ("mud", 0 to 1), and the towns that keep their market ("keep": "market"): their stalls stay, and a part of their shops, inns and rich houses is of tile (HouseLook.cs OwnShare); the dwellings are the land's own.</summary>
+        /// <summary>How much of a styled town's lawn is mud ("mud", 0 to 1), and the towns that keep their market ("keep": "market"): their cottages alone take the style, the town houses, shops and stalls stay. Where houses are dealt anew (Mixed, HouseWear.cs) the dwellings are the land's own too, and a part of the shops, inns and rich houses.</summary>
         static readonly Dictionary<Vector3, float> townMud = new Dictionary<Vector3, float>();
         static readonly HashSet<Vector3> keepsMarket = new HashSet<Vector3>();
         /// <summary>How far out of its town a styled house stands: 0 at the middle, 1 at the radius.</summary>
@@ -353,7 +353,7 @@ namespace AscendantDao.EditorTools
                         // Most of the extra width is on one side: that is the way in.
                         float w = h.w + extra, d = h.d - 0.4f + deep; var c = h.c + inw * (deep * 0.5f + 0.2f) + al * s * (extra * 0.5f - 0.5f);
                         if (!ClearBox(c, al, inw, w, d, 0.5f, far ? 2.8f : 2.4f, h)) continue;
-                        float less = Foothills ? 0f : 1.5f * HouseLook.YardFrom(3, far ? 1 : 0, -h.c.x, -h.c.y), yard = Mathf.Max(5f, deep - less); if (yard < deep) { d = h.d - 0.4f + yard; c = h.c + inw * (yard * 0.5f + 0.2f) + al * s * (extra * 0.5f - 0.5f); } // not every yard is as deep as there is room for
+                        float less = Foothills || !Mixed() ? 0f : 1.5f * HouseLook.YardFrom(3, far ? 1 : 0, -h.c.x, -h.c.y), yard = Mathf.Max(5f, deep - less); if (yard < deep) { d = h.d - 0.4f + yard; c = h.c + inw * (yard * 0.5f + 0.2f) + al * s * (extra * 0.5f - 0.5f); } // not every yard is as deep as there is room for
                         var y = new Plot { house = h, kind = kind, c = c, al = al, inw = inw, w = w, d = d }; plots.Add(y); Take(c, al, inw, w, d, 1);
                         float fr = -d * 0.5f, bk = d * 0.5f, side = w * 0.5f; float ha = Vector2.Dot(h.c - c, al), hb = Vector2.Dot(h.c - c, inw); // the house, in the yard's own measure
                         System.Func<float, float, Vector2> at = (a, b) => c + al * a + inw * b;

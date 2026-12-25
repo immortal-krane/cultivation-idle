@@ -9,6 +9,12 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
+        /// <summary>
+        /// Whether a land's houses are dealt anew, so that neighbours differ: its plan's "layout" with "mixed": true. No plan says so. The owner knows today's streets, and a house that
+        /// stands today keeps its kind, its side and its yard; only its weathering and what it stands on are of here.
+        /// </summary>
+        static bool Mixed() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay != null && lay["mixed"] != null && lay["mixed"].Bool; }
+
         /// <summary>A barracks, an office or a hall has rooms made for it in a few models only: it keeps the one that fits best.</summary>
         static bool Office(Foot f) { return f.cat == "guard" || f.cat == "government" || f.cat == "cultivation"; }
 
@@ -43,7 +49,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The house the dice gave this plot, or another of the same people's that fits it, where that one stands next door already. The Foothills' villages stay as they are.</summary>
         static string Unlike(Foot f, string drawn, string[] kinds, System.Func<Foot, string, string> own)
         {
-            string first = own(f, drawn); if (Foothills) return first;
+            string first = own(f, drawn); if (Foothills || !Mixed()) return first;
             var offers = new List<HouseLook.Offer> { new HouseLook.Offer { name = first, score = 0f } };
             foreach (var k in kinds)
             {

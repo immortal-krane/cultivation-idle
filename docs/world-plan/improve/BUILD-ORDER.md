@@ -74,6 +74,9 @@ Sect towers that get rooms from the kit later are dressed by themselves; their f
 
 ## Fewer houses alike
 
+**Off since 25 December.** It changed streets the owner knows, and no plan asks for it: in Cloudrest 222 houses stood as another kind, and Willowmere's five villages were laid out anew. A house that stands today keeps its kind and place. A land gets what follows only when its plan's `layout` says `"mixed": true` (none does), and the water-town houses only where a village's `style` asks for them (none of the five does now). Weathering and foundations stay on: they change the colour of a house and what it stands on, not the house.
+After each build: `python unity/tools/houses-today.py <land>` counts, house by house, what stands otherwise than in main's build.
+
 The dealing is in `Core/HouseLook.cs`, tested in `LookTests.cs`. It goes by where a house stands, so a land built twice is the same.
 - Of the houses that fit a plot about equally well, the one that does not stand next door is taken. Two alike side by side are each other's mirror. On a plot that only one model fits, only mirror, height and wear differ.
 - The land's own houses: Red Dust City and Cinderforge build partly of rammed earth (they had 300 houses of two grey tiled models). In the market towns of Frostpeak, Soul Valley, Leviathan Coast, Cloudpiercer and Blackwind the dwellings

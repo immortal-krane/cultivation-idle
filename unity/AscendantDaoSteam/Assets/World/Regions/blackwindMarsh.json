@@ -86,8 +86,7 @@
       {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage", "mud": 0.62},
       {"site": "eelmarket", "count": 12, "streets": 2, "form": "line", "style": "marshVillage"}
     ],
-    "countryside": 10,
-    "farmsteads": "marsh"
+    "countryside": 10
   },
   "colours": {"5a4c41": "3f4448", "4a443d": "363b40", "3d6352": "363b40", "9c3027": "7d3a30", "80271f": "6d2f28"},
   "bridges": "timber",
