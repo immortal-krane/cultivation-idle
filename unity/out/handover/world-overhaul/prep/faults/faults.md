@@ -1077,7 +1077,7 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Check.** `-savecheck acts`: the bench lines for beastTaming and puppetry, and the field. It asks whether the trough and the puppet are there and stand out beside the player, and whether the beds lie in the circle. The check's code is part of the patch; to see it fail, leave `Trough()`, the `propped` lines or `Weed()` out. That the grass is really gone only a picture shows.
 **Cost.** One comparison for each point of grass everywhere, and one distance more while the beds are there. **Not measured:** the forest edge before and after.
 **Pictures.** `acts-bench_beastTaming-hand1`, `acts-bench_puppetry-hand0` to `-hand4`, `acts-field-0-hand0`. Look for: the trough standing in the yard's gate posts, the puppet's legs through the table, a hand through it.
-**Tried.** Alone, with the three above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). **The shader was not compiled, and nothing was run or seen in the game.**
+**Tried.** Alone, with the three above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). `Grass.shader` compiles with Windows' own shader compiler and URP's real files, three variants, `ground-paint` in it too; Unity itself has not compiled it. It goes on after numbers 1 to 27 of `REVIEW-D1.md` as well. **Nothing was run or seen in the game.**
 **Left.** Beasts eating at the trough and fields elsewhere are the expansion's, as the ledger says.
 
 ## The named people through the day: `named-days.patch` (drafted 2026-12-25, L3143)
@@ -1089,4 +1089,4 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Check.** `-savecheck folk`, the lines "goes ... m from their own place": on foot or unseen, on the ground, under 6 m, and back by ten; at least half of them must have such a day. With `-nodays` that last line must FAIL. It makes the run some minutes longer.
 **Cost.** One ray a frame for each that walks, some seconds twice or so a day; the search is done once for each, in the frame they come in, up to 72 tries. **Not measured:** that frame, against `-nodays`.
 **Pictures.** `folk-day-<name>` (or as `FolkTour` names its shots: `day-<name>`). Look for: feet that slide while walking, somebody facing a wall, somebody kneeling in the air.
-**Tried.** Alone, with the four above, and on top of numbers 1 to 7: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
+**Tried.** Alone, with the four above, and after numbers 1 to 27 with `benches-and-plots`: 0 errors with Unity's compiler (game only). **Not run and not seen in the game.**
