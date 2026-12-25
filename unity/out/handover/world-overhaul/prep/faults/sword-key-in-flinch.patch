@@ -1,0 +1,58 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+index 3e97b69..890575d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+@@ -135,6 +135,14 @@ namespace AscendantDao.Game
+ 
+             // The heavy blow and an art, at whatever comes next.
+             Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
++            // The sword asked for in the very moment of a blow: it comes once the flinch is over, with no second press.
++            if (w.Drawn) { yield return Until(() => !w.figure.Busy, 4f); yield return Tap(Key.Q, 0f); yield return Until(() => !w.Drawn && !w.figure.Busy, 5f); }
++            if (w.Drawn) Say(false, "(new) the sword can be put away after a fight");
++            else
++            {
++                var key = h.Says ? Key.E : Key.Q; w.figure.Once("Flinch", 0.06f); yield return null; bool struck = w.figure.Busy && w.figure.TargetClip == "Flinch"; yield return Tap(key, 0f); bool early = w.Drawn; yield return Until(() => w.Drawn && !w.figure.Busy, 4f);
++                Say(struck && !early && w.Drawn, "(new) " + (key == Key.E ? "the use key" : "the sword key") + " pressed in a flinch draws the sword when it is over: flinching " + struck + ", drawn " + w.Drawn);
++            }
+             // A newborn cultivator comes out of a long first fight nearly spent; the next one would only drive them off. Stand back
+             // at the edge of the ground and let the vitality come back, as a hunter would, before the heavy blow.
+             System.Func<float> hp = () => { var v = k.Engine.View?["hunt"]?["hp"]; return v != null ? Hunts.F(v, "part") : 1f; };
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index 7039180..227ab99 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -128,6 +128,8 @@ namespace AscendantDao.Game
+ 
+         public void ToggleSword()
+         {
++            // Struck just now: the hand does it as soon as the flinch is over, and the key need not be pressed again.
++            if (Flinching && !(handsFull && !Drawn)) { wish = true; wishDrawn = !Drawn; return; }
+             if (figure != null && figure.Busy || handsFull && !Drawn) return; // put away for the work, and not drawn till it is laid down
+             if (figure == null || hand == null || hip == null || sword == null) return;
+             string clip = Drawn ? "SwordSheathe" : "SwordDraw";
+@@ -135,7 +137,16 @@ namespace AscendantDao.Game
+             else Sheath(Drawn);
+         }
+ 
+-        void OnDisable() { pace = 0f; }
++        void OnDisable() { pace = 0f; wish = false; }
++
++        bool wish, wishDrawn;
++        bool Flinching { get { return figure != null && figure.Busy && figure.TargetClip == "Flinch"; } }
++        /// <summary>The sword asked for in a flinch. Anything else begun since then has taken its place.</summary>
++        void Wished()
++        {
++            if (!wish || Flinching) return;
++            wish = false; if (Drawn != wishDrawn && (figure == null || !figure.Busy)) ToggleSword();
++        }
+ 
+         // Evaluate after animation. Contact occurs at different phases for
+         // each rig. A skipped frame must still complete the handoff.
+@@ -291,6 +302,7 @@ namespace AscendantDao.Game
+ 
+         void Update()
+         {
++            Wished();
+             Vector2 input = Vector2.zero;
+             bool run = false;
+             float rise = 0;
