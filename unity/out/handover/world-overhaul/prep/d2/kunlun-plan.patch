@@ -1,0 +1,128 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+index f45d0b37..1ff68b6b 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/kunlun.json
+@@ -1,5 +1,123 @@
+ {
+   "land": "kunlun",
++  "spots": ["all"],
++  "stands": [
++    { "set": "the paved way from the gate to the hall", "why": "L2035, L2059, L2047: one road with stones missing, on the line gate, court, hall", "things": [
++      {"what":"pavingBroken","at":[7989.7,978.6],"face":0},
++      {"what":"pavingBroken","at":[7990,983.4],"face":3},
++      {"what":"pavingBroken","at":[7989,1031],"face":2},
++      {"what":"pavingBroken","at":[7990,1036.4],"face":357},
++      {"what":"pavingBroken","at":[7990.6,1041.8],"face":0},
++      {"what":"pavingBroken","at":[7991.6,1049],"face":4},
++      {"what":"pavingBroken","at":[7992,1062],"face":358},
++      {"what":"pavingBroken","at":[7992.6,1070.8],"face":2},
++      {"what":"pavingBroken","at":[7966,1032],"face":90},
++      {"what":"pavingBroken","at":[7960.5,1032.4],"face":88},
++      {"what":"pavingBroken","at":[7947,1037],"face":92},
++      {"what":"pavingBroken","at":[8009,1032],"face":90},
++      {"what":"pavingBroken","at":[8018,1031.6],"face":91},
++      {"what":"pavingBroken","at":[8036,1034],"face":88},
++      {"what":"pavingBroken","at":[8056,1037],"face":90}
++    ] },
++    { "set": "the outer wall in stumps", "why": "L2035, L2059: seen from above, one square plan: south wall by the gate, sides past the lesser halls, back wall behind the hall", "things": [
++      {"what":"wallStumpA","at":[7971.1,970.1],"face":180},
++      {"what":"wallStumpB","at":[7962,969],"face":180},
++      {"what":"wallStumpA","at":[7936,969],"face":180},
++      {"what":"wallStumpB","at":[7924,969.5],"face":180},
++      {"what":"wallStumpA","at":[8011,969],"face":180},
++      {"what":"wallStumpB","at":[8022,969],"face":180},
++      {"what":"wallStumpA","at":[8040,969],"face":180},
++      {"what":"wallStumpA","at":[8052,969],"face":180},
++      {"what":"wallStumpA","at":[7908,985],"face":270},
++      {"what":"wallStumpB","at":[7908,1001],"face":270},
++      {"what":"wallStumpA","at":[7908,1020],"face":270},
++      {"what":"wallStumpA","at":[7908,1036],"face":270},
++      {"what":"wallStumpB","at":[7908,1060],"face":270},
++      {"what":"wallStumpA","at":[8092,985],"face":90},
++      {"what":"wallStumpA","at":[8092,1003],"face":90},
++      {"what":"wallStumpB","at":[8092,1024],"face":90},
++      {"what":"wallStumpA","at":[8092,1058],"face":90},
++      {"what":"wallStumpB","at":[8092,1074],"face":90},
++      {"what":"wallStumpA","at":[7950,1118],"face":0},
++      {"what":"wallStumpA","at":[7966,1118],"face":0},
++      {"what":"wallStumpB","at":[7988,1118],"face":0},
++      {"what":"wallStumpA","at":[8012,1118],"face":0},
++      {"what":"wallStumpB","at":[8030,1118],"face":0},
++      {"what":"gatePostStump","at":[7985.6,990],"face":180},
++      {"what":"gatePostStump","at":[7994,990],"face":180},
++      {"what":"gatePostStump","at":[7985,1029.6],"face":180},
++      {"what":"gatePostStump","at":[7995,1029.6],"face":180},
++      {"what":"gatePostStump","at":[7986,1072.6],"face":180},
++      {"what":"gatePostStump","at":[8000,1072.6],"face":180}
++    ] },
++    { "set": "pillars down across the sect road", "why": "L2046, L2033", "things": [
++      {"what":"pillarDrums","at":[7972,983],"face":285},
++      {"what":"pillarDrums","at":[8034,985],"face":70}
++    ] },
++    { "set": "what was too big to carry", "why": "L2037: a giant's column base and a pair of stone feet beside the court and the hall", "things": [
++      {"what":"pillarBaseGiant","at":[7960,1072],"face":180},
++      {"what":"pillarBaseGiant","at":[8028,1078],"face":180},
++      {"what":"statueFeet","at":[8010,1036],"face":180},
++      {"what":"statueFeet","at":[7976,1036],"face":180}
++    ] },
++    { "set": "statues thrown and sunk", "why": "L2053", "things": [
++      {"what":"statueFallen","at":[8004,1041],"face":300},
++      {"what":"statueHalfSunk","at":[7941.7,1005.7],"face":150},
++      {"what":"statueFallen","at":[8046,1012],"face":40},
++      {"what":"statueHalfSunk","at":[8000,981],"face":200}
++    ] },
++    { "set": "the ring before the Broken Hall", "why": "L2082: broken columns to step behind, the middle left clear for 11 m each way", "things": [
++      {"what":"pillarBroken","at":[7998.8,1070.4],"face":22},
++      {"what":"pillarBroken","at":[8007.3,1062.1],"face":67},
++      {"what":"pillarDrums","at":[8007.4,1050.2],"face":202},
++      {"what":"pillarBroken","at":[7999.1,1041.7],"face":157},
++      {"what":"pillarBroken","at":[7986.4,1041.6],"face":202},
++      {"what":"pillarDrums","at":[7978.7,1049.9],"face":337},
++      {"what":"pillarBroken","at":[7978.6,1061.8],"face":292},
++      {"what":"pillarBroken","at":[7986.9,1070.3],"face":337}
++    ] },
++    { "set": "rusted blades", "why": "L2050: at the sword court and the lesson hall", "things": [
++      {"what":"bladeRackRusted","at":[7966,1020],"face":90},
++      {"what":"bladeRackRusted","at":[7966,1000],"face":90},
++      {"what":"bladesInGround","at":[8005,1006],"face":270},
++      {"what":"bladeRackRusted","at":[7935,1048],"face":90},
++      {"what":"bladeRackRusted","at":[7928,1031],"face":180},
++      {"what":"bladesInGround","at":[7938,1053],"face":120}
++    ] },
++    { "set": "rubble round each ruin", "why": "L2033", "things": [
++      {"what":"rubbleHeap","at":[7947,1030],"face":39},
++      {"what":"rubbleHeap","at":[7960,1004],"face":52},
++      {"what":"rubbleHeap","at":[8033,1024],"face":263},
++      {"what":"rubbleHeap","at":[8019.4,1003],"face":116},
++      {"what":"rubbleHeap","at":[7934.4,1053],"face":31},
++      {"what":"rubbleHeap","at":[8066,1052],"face":218},
++      {"what":"rubbleHeap","at":[8084,1032],"face":284},
++      {"what":"rubbleHeap","at":[7966,1080],"face":322},
++      {"what":"rubbleHeap","at":[8021,1092],"face":23},
++      {"what":"rubbleHeap","at":[8032,1058],"face":358},
++      {"what":"rubbleHeap","at":[8056,1068],"face":196},
++      {"what":"rubbleHeap","at":[7916,1086],"face":350},
++      {"what":"rubbleHeap","at":[7900.9,1106.9],"face":318},
++      {"what":"rubbleHeap","at":[8272,1020],"face":124},
++      {"what":"rubbleHeap","at":[8253.2,1027.8],"face":356},
++      {"what":"rubbleHeap","at":[8234,1050],"face":308},
++      {"what":"pavingBroken","at":[8219,1030],"face":143},
++      {"what":"pavingBroken","at":[8258,1012.8],"face":2},
++      {"what":"rubbleHeap","at":[7634,1011.2],"face":314},
++      {"what":"rubbleHeap","at":[7668,1012],"face":192}
++    ] },
++    { "set": "posts in pairs on the gate stair", "why": "L5448", "things": [
++      {"what":"gatePostStump","at":[7976.8,880],"face":180},
++      {"what":"gatePostStump","at":[7993.2,880],"face":180},
++      {"what":"gatePostStump","at":[7971.5,901.6],"face":180},
++      {"what":"gatePostStump","at":[7999.5,900.8],"face":180},
++      {"what":"gatePostStump","at":[7972,915],"face":180},
++      {"what":"gatePostStump","at":[8000,915],"face":180},
++      {"what":"gatePostStump","at":[7974.5,928],"face":180},
++      {"what":"gatePostStump","at":[7996.8,928],"face":180},
++      {"what":"gatePostStump","at":[7976.8,941],"face":180}
++    ] }
++  ],
+   "town": {"name": "Ramstone Camp", "at": [7110, 890], "reach": 150, "arrive": [7110, 868], "facing": 0},
+   "about": "Kunlun Highlands (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a windswept plateau of pale grass over grey cliffs. A mining town where five roads meet, a quarry cut in steps into the mesa beside it, and on the eastern top, up a great stair, what is left of a sword sect: its gate, its court, its bell and the hall it fell in.",
+   "edgeKeep": 96,

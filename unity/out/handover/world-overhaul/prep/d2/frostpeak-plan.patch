@@ -1,0 +1,174 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+index 7f04b156..bc9b7a3c 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/frostpeak.json
+@@ -1,5 +1,133 @@
+ {
+   "land": "frostpeak",
++  "spots": ["all"],
++  "stands": [
++    { "set": "before Whitefang's den", "why": "L2005, L1973: whole cairns on the high road, then three broken ones, the nearer the lower", "things": [
++      {"what":"secretCairn","at":[2756.5,2571.4],"face":317},
++      {"what":"secretCairn","at":[2844.5,2628],"face":25},
++      {"what":"secretCairn","at":[2935.8,2591.5],"face":153},
++      {"what":"rubbleHeap","at":[3007.8,2665.3],"face":192},
++      {"what":"rubbleHeap","at":[3000.3,2686.6],"face":143},
++      {"what":"rubbleHeap","at":[2991.7,2670.7],"face":108}
++    ] },
++    { "set": "where the way to the Frozen Sage leaves the road", "why": "L1990.2", "things": [
++      {"what":"secretCairn","at":[2485.2,2557.4],"face":0},
++      {"what":"secretCairn","at":[2495.4,2553.5],"face":15}
++    ] },
++    { "set": "a slide by the Wolf Pass", "why": "L1975: snow in blocks and thrown trunks where the slope came down beside the road", "things": [
++      {"what":"snowBlocks","at":[2662.5,2580.7],"face":201},
++      {"what":"snowBlocks","at":[2667.7,2580.5],"face":235},
++      {"what":"trunkLong","at":[2677.2,2577.6],"face":277},
++      {"what":"trunkShort","at":[2666.7,2584.6],"face":215},
++      {"what":"snowBlocks","at":[2681.6,2573.1],"face":177},
++      {"what":"stumpOld","at":[2675.1,2584.2],"face":203}
++    ] },
++    { "set": "fires to stand at", "why": "L1971: at the pass, at three gates and in the village squares", "things": [
++      {"what":"campFire","at":[4066.5,2829.4],"face":0},
++      {"what":"stoneBench","at":[4064.9,2829.7],"face":101},
++      {"what":"woodPile","at":[4067.9,2831.2],"face":218},
++      {"what":"campFire","at":[1700,2400],"face":0},
++      {"what":"stoneBench","at":[1702,2400],"face":270},
++      {"what":"woodPile","at":[1697.2,2399.2],"face":74},
++      {"what":"campFire","at":[2803.4,2568.4],"face":0},
++      {"what":"stoneBench","at":[2802.8,2569.8],"face":157},
++      {"what":"woodPile","at":[2805.4,2566.4],"face":315},
++      {"what":"campFire","at":[4987.2,2799.1],"face":0},
++      {"what":"stoneBench","at":[4988.7,2801],"face":218},
++      {"what":"woodPile","at":[4986.2,2796.5],"face":21},
++      {"what":"campFire","at":[3720,1450],"face":0},
++      {"what":"stoneBench","at":[3722,1450],"face":270},
++      {"what":"woodPile","at":[3717.2,1450],"face":90},
++      {"what":"campFire","at":[2600.6,2511.8],"face":0},
++      {"what":"stoneBench","at":[2602.3,2510.8],"face":300},
++      {"what":"woodPile","at":[2598.2,2513.2],"face":120},
++      {"what":"campFire","at":[4072.3,2883.7],"face":0},
++      {"what":"stoneBench","at":[4073.7,2884.3],"face":247},
++      {"what":"woodPile","at":[4072.7,2882],"face":347},
++      {"what":"campFire","at":[5809.2,2778.6],"face":0},
++      {"what":"stoneBench","at":[5807.3,2779.9],"face":124},
++      {"what":"woodPile","at":[5811.9,2777.9],"face":285},
++      {"what":"campFire","at":[604.6,1901.2],"face":0},
++      {"what":"stoneBench","at":[603,1900.8],"face":76},
++      {"what":"woodPile","at":[606.8,1902.9],"face":232}
++    ] },
++    { "set": "the smithy at Coldforge", "why": "L1978, F114", "things": [
++      {"what":"smithyFront","at":[2828.5,2570.5],"face":259},
++      {"what":"anvil","at":[2828.5,2565.4],"face":259},
++      {"what":"waterVat","at":[2827.6,2575],"face":259},
++      {"what":"goodsCrates","at":[2827.3,2576.8],"face":259},
++      {"what":"woodPile","at":[2830.8,2564],"face":259}
++    ] },
++    { "set": "the jade yard at Coldforge", "why": "L1978, F114", "things": [
++      {"what":"cutBlocks","at":[2760.8,2570],"face":100},
++      {"what":"oreHeap","at":[2762.8,2576.1],"face":100},
++      {"what":"oreCart","at":[2760.9,2564.1],"face":100},
++      {"what":"snowBlocks","at":[2768.8,2578.9],"face":100}
++    ] },
++    { "set": "where Pinewatch cuts its wood", "why": "L1360, L2006", "things": [
++      {"what":"stumpFresh","at":[1633.3,2395.3],"face":30},
++      {"what":"stumpOld","at":[1631.1,2389],"face":58},
++      {"what":"stumpFresh","at":[1637.8,2383.6],"face":27},
++      {"what":"trunkLong","at":[1631.1,2382.1],"face":18},
++      {"what":"stumpFresh","at":[1638.4,2375.7],"face":9},
++      {"what":"woodPile","at":[1644.1,2373.5],"face":55},
++      {"what":"stumpFresh","at":[1773.6,2417.3],"face":193},
++      {"what":"stumpOld","at":[1796.1,2409.7],"face":237},
++      {"what":"trunkShort","at":[1789.5,2418],"face":223},
++      {"what":"stumpFresh","at":[1793.3,2410.1],"face":196}
++    ] },
++    { "set": "snow blown against the north and east walls", "why": "L1949.2, L1962: each has its back to a wall", "things": [
++      {"what":"snowDriftA","at":[4116.5,2826.8],"face":90},
++      {"what":"snowDriftA","at":[4061.6,2790.5],"face":13},
++      {"what":"snowDriftA","at":[4134.7,2873.5],"face":56},
++      {"what":"snowDriftA","at":[4100.2,2857.2],"face":24},
++      {"what":"snowDriftA","at":[4039.4,2855.1],"face":104},
++      {"what":"snowDriftA","at":[4044.1,2787.9],"face":27},
++      {"what":"snowDriftA","at":[4029.4,2810.5],"face":90},
++      {"what":"snowDriftA","at":[4095.5,2795.3],"face":90},
++      {"what":"snowDriftA","at":[4007,2814.6],"face":109},
++      {"what":"snowDriftA","at":[4057.2,2876.6],"face":24},
++      {"what":"snowDriftA","at":[4125.8,2893.4],"face":69},
++      {"what":"snowDriftA","at":[3977.5,2840.3],"face":63},
++      {"what":"snowDriftA","at":[3970.6,2819.4],"face":90},
++      {"what":"snowDriftA","at":[4024.9,2895.1],"face":107},
++      {"what":"snowDriftA","at":[4162.3,2864.3],"face":90},
++      {"what":"snowDriftA","at":[4050.4,2801.6],"face":101},
++      {"what":"snowDriftA","at":[4109.4,2922.3],"face":332},
++      {"what":"snowDriftA","at":[4034.9,2920.5],"face":27},
++      {"what":"snowDriftA","at":[4165.5,2831.1],"face":43},
++      {"what":"snowDriftA","at":[4148.7,2811.7],"face":30},
++      {"what":"snowDriftA","at":[1779.1,2411.7],"face":90},
++      {"what":"snowDriftA","at":[1747.3,2410.8],"face":342},
++      {"what":"snowDriftA","at":[1661.2,2420.8],"face":342},
++      {"what":"snowDriftA","at":[1675.7,2365.5],"face":80},
++      {"what":"snowDriftA","at":[1723.6,2439.7],"face":333},
++      {"what":"snowDriftA","at":[1722.7,2402.2],"face":330},
++      {"what":"snowDriftA","at":[1701.8,2432.7],"face":0},
++      {"what":"snowDriftA","at":[1694.5,2392.1],"face":335},
++      {"what":"snowDriftA","at":[2796.4,2602.1],"face":40},
++      {"what":"snowDriftA","at":[2809.3,2590.8],"face":24},
++      {"what":"snowDriftA","at":[2792.4,2624],"face":27},
++      {"what":"snowDriftA","at":[2755.4,2591],"face":331},
++      {"what":"snowDriftA","at":[2762.7,2607.9],"face":312},
++      {"what":"snowDriftA","at":[2744.8,2560.1],"face":45},
++      {"what":"snowDriftA","at":[2744.4,2581.7],"face":318},
++      {"what":"snowDriftA","at":[2809.8,2623.3],"face":31},
++      {"what":"snowDriftA","at":[4954.3,2802.5],"face":72},
++      {"what":"snowDriftA","at":[5020.7,2845.8],"face":67},
++      {"what":"snowDriftA","at":[5035.9,2848.7],"face":345},
++      {"what":"snowDriftA","at":[4973.8,2826.1],"face":335},
++      {"what":"snowDriftA","at":[5006.9,2837.4],"face":62},
++      {"what":"snowDriftA","at":[5046.6,2822.5],"face":313},
++      {"what":"snowDriftA","at":[5039.8,2826.3],"face":90},
++      {"what":"snowDriftA","at":[4911.1,2808.8],"face":28}
++    ] },
++    { "set": "the way up to the bell", "why": "L1214.2: a marker where the lane leaves the town, two lanterns where it comes out before the bell", "things": [
++      {"what":"wayMark","at":[4065.4,2888.4],"face":180},
++      {"what":"stoneLantern","at":[4187,2943],"face":250},
++      {"what":"stoneLantern","at":[4180,2952],"face":250}
++    ] }
++  ],
+   "town": {"name": "Frostmarch Hold", "at": [4070, 2825], "reach": 165, "arrive": [4059, 2764], "facing": 180},
+   "about": "Frostpeak Range (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a town of warm timber on the shore of a frozen lake, a great bell and round terraces for reading the sky on the shoulders above it, falls that have stopped in the air, hot springs by the roads, red gates against the snow. Four roads climb to it. Snow lies from about 70 m up, so the feet of the range are still green.",
+   "edgeKeep": 96,
+@@ -16,7 +144,7 @@
+     {"id": "snowmelt", "name": "Snowmelt", "kind": "farming", "at": [3720, 1450], "radius": 56, "height": 48, "ease": 90, "why": "the last green fields below the snow, on the Red Dust road"}
+   ],
+   "mounds": [
+-    {"at": [4150, 2962], "radius": 30, "level": 172, "ease": 22, "why": "the knoll north of the town the bell stands on (owner, 2026-12-18: brought forward from the shoulder at 4200, 3020)"},
++    {"at": [4150, 2962], "radius": 38, "level": 172, "ease": 16, "why": "the knoll north of the town the bell stands on (owner, 2026-12-18: brought forward from the shoulder at 4200, 3020)"},
+     {"at": [3900, 2985], "radius": 18, "level": 222, "ease": 20, "why": "the west terrace"},
+     {"at": [4560, 2965], "radius": 18, "level": 224, "ease": 20, "why": "the east terrace, across the icefall"},
+     {"at": [5300, 2862], "radius": 24, "level": 228, "ease": 26, "why": "the Wyrm's Shelf, over the Cloudpiercer road"},
+@@ -28,7 +156,7 @@
+   ],
+   "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+   "rivers": {"keepOut": 0.5},
+-  "roads": {"kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 4, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}}, "list": [{"id": "azure", "name": "the Foothills road", "kind": "mountain", "points": [[200, 1536], [300, 1640], [480, 1840], [672, 1925], [816, 2032], [992, 2150], [1216, 2200], [1440, 2300], [1660, 2370], [1856, 2430], [2080, 2470], [2304, 2515], [2528, 2545], [2780, 2590], [2976, 2612], [3200, 2672], [3408, 2736], [3632, 2800], [3856, 2845], [3990, 2840]], "why": "starts where the Foothills' Frostpeak road ends"}, {"id": "soul", "name": "the Wailing Souls road", "kind": "mountain", "points": [[-256, 2320], [240, 2400], [688, 2496], [1136, 2576], [1584, 2608], [2016, 2624], [2464, 2640], [2740, 2610]], "why": "starts where the valley's Frostpeak road ends"}, {"id": "redDust", "name": "the Red Dust road", "kind": "mountain", "points": [[4170, 2820], [4325, 2700], [4330, 2610], [4208, 2450], [4030, 2350], [3920, 2144], [3824, 1968], [3760, 1760], [3690, 1560], [3600, 1440], [3424, 1270], [3264, 1024]]}, {"id": "kunlun", "name": "the Kunlun road", "kind": "mountain", "points": [[4335, 2650], [4450, 2700], [4608, 2592], [4768, 2432], [4896, 2272], [5056, 2160], [5200, 2032], [5344, 1888], [5440, 1792]]}, {"id": "cloudpiercer", "name": "the Cloudpiercer road", "kind": "mountain", "points": [[4130, 2860], [4300, 2870], [4496, 2862], [4720, 2845], [4944, 2820], [5152, 2772], [5376, 2768], [5600, 2768], [5888, 2768]]}, {"id": "bell", "name": "the way up to the bell", "kind": "lane", "points": [[4060, 2880], [4120, 2898], [4228, 2918], [4185, 2948]]}, {"id": "river", "name": "the river lane", "kind": "lane", "points": [[3815, 1950], [3740, 1975], [3665, 2000], [3600, 1990], [3555, 1920], [3500, 1840], [3440, 1735]], "why": "down to the fishing banks of the long valley"}, {"id": "east", "name": "the way to the east terrace", "kind": "lane", "points": [[4500, 2864], [4640, 2890], [4650, 2930], [4575, 2950]]}]},
++  "roads": {"kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 4, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}}, "list": [{"id": "azure", "name": "the Foothills road", "kind": "mountain", "points": [[200, 1536], [300, 1640], [480, 1840], [672, 1925], [816, 2032], [992, 2150], [1216, 2200], [1440, 2300], [1660, 2370], [1856, 2430], [2080, 2470], [2304, 2515], [2528, 2545], [2780, 2590], [2976, 2612], [3200, 2672], [3408, 2736], [3632, 2800], [3856, 2845], [3990, 2840]], "why": "starts where the Foothills' Frostpeak road ends"}, {"id": "soul", "name": "the Wailing Souls road", "kind": "mountain", "points": [[-256, 2320], [240, 2400], [688, 2496], [1136, 2576], [1584, 2608], [2016, 2624], [2464, 2640], [2740, 2610]], "why": "starts where the valley's Frostpeak road ends"}, {"id": "redDust", "name": "the Red Dust road", "kind": "mountain", "points": [[4170, 2820], [4325, 2700], [4330, 2610], [4208, 2450], [4030, 2350], [3920, 2144], [3824, 1968], [3760, 1760], [3690, 1560], [3600, 1440], [3424, 1270], [3264, 1024]]}, {"id": "kunlun", "name": "the Kunlun road", "kind": "mountain", "points": [[4335, 2650], [4450, 2700], [4608, 2592], [4768, 2432], [4896, 2272], [5056, 2160], [5200, 2032], [5344, 1888], [5440, 1792]]}, {"id": "cloudpiercer", "name": "the Cloudpiercer road", "kind": "mountain", "points": [[4130, 2860], [4300, 2870], [4496, 2862], [4720, 2845], [4944, 2820], [5152, 2772], [5376, 2768], [5600, 2768], [5888, 2768]]}, {"id": "bell", "name": "the way up to the bell", "kind": "lane", "points": [[4060, 2880], [4120, 2898], [4228, 2918], [4185, 2948], [4174, 2934], [4158, 2927.5], [4140, 2931]]}, {"id": "river", "name": "the river lane", "kind": "lane", "points": [[3815, 1950], [3740, 1975], [3665, 2000], [3600, 1990], [3555, 1920], [3500, 1840], [3440, 1735]], "why": "down to the fishing banks of the long valley"}, {"id": "east", "name": "the way to the east terrace", "kind": "lane", "points": [[4500, 2864], [4640, 2890], [4650, 2930], [4575, 2950]]}]},
+   "layout": {"kitDistrict": {"from": [3930, 2700], "to": [4210, 2960], "buildings": "everywhere", "why": "Frostmarch Hold: warm light on the ice"}, "towns": [{"site": "frostmarch", "count": 110, "streets": 4, "form": "cluster", "style": "homesFrost", "keep": "market", "dust": 0.4, "things": ["woodPile", "waterVat", "goodsJars", "handCart", "firewood", "goodsBaskets"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "pinewatch", "count": 16, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.4, "things": ["woodPile", "firewood", "chopBlock", "hideRack", "waterVat"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "coldforge", "count": 18, "streets": 2, "form": "cluster", "style": "homesFrost", "dust": 0.55, "things": ["oreHeap", "oreCart", "woodPile", "waterVat", "handCart"], "trees": ["trees/deadTree", "trees/greenPineDark"]}, {"site": "warmwater", "count": 14, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.4, "things": ["woodPile", "firewood", "waterVat", "potClay", "hideRack"], "trees": ["trees/greenPineDark", "trees/deadTree"]}, {"site": "snowmelt", "count": 16, "streets": 2, "form": "line", "style": "homesFrost", "dust": 0.6, "things": ["woodPile", "firewood", "chopBlock", "waterVat", "goodsJars", "handCart", "hayStack"], "trees": ["trees/greenPine", "trees/deadTree"]}], "countryside": 22, "farmsteads": "homesFrost"},
+   "colours": {"5a4c41": "5c5a58", "4a443d": "4f4e4d", "868b82": "717a88", "48525e": "565b60", "3d6352": "4f585b", "e6dfcd": "cdb48c"},
+   "bridges": "stone",
+@@ -45,7 +173,7 @@
+     {"road": "cloudpiercer", "at": [5808, 2774], "model": "frostGate", "why": "at the border with Cloudpiercer"}
+   ],
+   "spires": [],
+-  "woods": {"thin": 0.02, "bamboo": 2, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "greenPineTall", "share": 2, "height": [10, 16]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "shore": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "blossom": 0, "swap": [["blossom", "greenPine"], ["plumBlossom", "deadTree"], ["bamboo", ""], ["banyan", "huangshanPine"], ["roundLeaf", "greenPine"], ["roundLeafTall", "greenPineTall"], ["willow", "greenPine"], ["twisted", "deadTree"], ["redTwisted", "huangshanPine"]], "grove": {"kind": "greenPine", "height": [6, 10]}, "lone": {"kind": "greenPine", "height": [8, 12]}, "bare": 0.05},
++  "woods": {"thin": 0.02, "bamboo": 2, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "greenPineTall", "share": 2, "height": [10, 16]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "shore": [{"kind": "greenPine", "share": 3, "height": [8, 14]}, {"kind": "greenPineDark", "share": 3, "height": [9, 15]}, {"kind": "huangshanPine", "share": 0.8, "height": [6, 10]}, {"kind": "deadTree", "share": 0.8, "height": [4, 8]}], "blossom": 0, "swap": [["blossom", "greenPine"], ["plumBlossom", "deadTree"], ["bamboo", ""], ["banyan", "huangshanPine"], ["roundLeaf", "greenPine"], ["roundLeafTall", "greenPineTall"], ["willow", "greenPine"], ["twisted", "deadTree"], ["redTwisted", "huangshanPine"]], "grove": {"kind": "greenPine", "height": [6, 10]}, "lone": {"kind": "greenPine", "height": [8, 12]}, "bare": 0.05, "bushes": 0},
+   "caravans": ["redDust"],
+   "climb": 320,
+   "mines": [[2870, 2650]],
+@@ -55,7 +183,7 @@
+     {"id": "frozenBell", "name": "the Bell Under the Ice", "keeps": "hpFrozenBell", "model": "frozenBell", "size": 8, "near": [4215, 2640], "walk": false}
+   ],
+   "places": [
+-    {"id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4150, 2962], "to": 5, "rise": 4, "on": "level", "facing": 205, "clear": 12, "path": 200},
++    {"id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4150, 2962], "to": 5, "rise": 4, "on": "level", "facing": 205, "clear": 12, "path": 200, "grade": 0.22},
+     {"id": "westTerrace", "name": "the west star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [3900, 2985], "to": 5, "rise": 3, "on": "level", "facing": 170, "clear": 9, "path": 200, "grade": 0.22, "about": [{"what": "stoneLantern", "at": [-5, 14.6]}, {"what": "stoneLantern", "at": [5, 14.6]}, {"what": "stoneBench", "at": [-10, 14.8], "turn": 180}]},
+     {"id": "eastTerrace", "name": "the east star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [4560, 2965], "to": 5, "rise": 3, "on": "level", "facing": 190, "clear": 5, "path": 200, "grade": 0.22, "about": [{"what": "stoneLantern", "at": [-5, 14.6]}, {"what": "stoneLantern", "at": [5, 14.6]}, {"what": "stoneBench", "at": [10, 14.8], "turn": 180}]},
+     {"id": "bellHall", "name": "the bell keepers' hall", "model": "sectHall", "use": "bellHall", "size": [28, 17, 9], "near": [3990, 2960], "to": 95, "rise": 6, "on": "level", "facing": 180, "path": 300, "about": [{"what": "stoneLantern", "at": [-6.5, 11.4]}, {"what": "stoneLantern", "at": [6.5, 11.4]}, {"what": "bannerBlue", "at": [-15.6, 9]}, {"what": "bannerBlue", "at": [15.6, 9]}, {"what": "waterVat", "at": [-15.4, 4]}]},
