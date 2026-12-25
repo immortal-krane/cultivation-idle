@@ -16,7 +16,8 @@ const id = (what: string, hour: number | '' = 12) => `${YARD_ID}.${what}${hour =
 const near = (what: string, hour?: number | '') => JSON.parse(steam.beside('spot', id(what, hour))) as Near;
 const speak = (what: string, hour?: number | '') => JSON.parse(steam.speak('spot', id(what, hour))) as Came;
 const answer = (what: string, button: string, hour?: number | '') => JSON.parse(steam.answer('spot', id(what, hour), button)) as Came;
-const now = (hour = 12, land = 'redDust') => (JSON.parse(steam.changed(land, hour)) as { places: PlaceNow[] }).places;
+const nowAll = (hour: number, land: string) => (JSON.parse(steam.changed(land, hour)) as { places: PlaceNow[] }).places;
+const now = (hour = 12) => nowAll(hour, 'redDust').filter((x) => x.id === YARD_ID);
 const labels = (c: Came) => (c.page?.buttons ?? []).map((b) => b.label);
 const [ROPE, VOTE, JAR] = YARD_TASKS;
 
@@ -172,7 +173,7 @@ describe('who comes by, and what has changed', () => {
     expect(now()[0]).toMatchObject({ there: ['ropeUp'], gone: ['goatPen'] });
     speak('stone');
     expect(now()[0]).toMatchObject({ things: ['stone', 'jars', 'hatch'], hints: [] });
-    expect(now(12, 'willowmere').filter((p) => !p.id.startsWith('willowmere:'))).toEqual([]); // another land hears only of its own
+    expect(nowAll(12, 'willowmere').filter((p) => !p.id.startsWith('willowmere:'))).toEqual([]); // another land hears only of its own
   });
 
   it.each([[0, 'The goat likes you.', ['goatPen', 'ropeUp']], [1, 'You again.', ['ropeUp']]] as const)('remembers which way they chose (%i)', (way, says, there) => {

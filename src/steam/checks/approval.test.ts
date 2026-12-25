@@ -7,7 +7,7 @@ import { LIVING } from '../living/list';
 import { saidId } from '../living/run';
 import { TASKS } from '../tasks/list';
 import { usesOf } from '../tasks/keeps';
-import { AS_READ, everything, freesMost, graphOf, join, landYes, promises, raw, settle, waitsFor, type Drafts, type Ship, type Yes, YES } from '../spots/close';
+import { AS_READ, everything, freesMost, graphOf, join, landYes, promises, raw, settle, waitsFor, type Drafts, type Ship, type Yes } from '../spots/close';
 import { ROOM_KINDS } from '../rooms/uses';
 import { DEF_LISTS } from '../works/types';
 import { Reach } from './reach';
@@ -101,7 +101,7 @@ describe('what is held back', () => {
     expect(has(join(house('library'), landYes(all, ['kunlun']))).length).toBeGreaterThan(0);
   });
   it('is told in words, for whom, and which yes would let most of it through', () => {
-    const yes = join(YES, landYes(all, ['kunlun'])), told = waitsFor(all, yes), best = freesMost(all, yes);
+    const yes = join({ ...NONE, places: AS_READ }, landYes(all, ['kunlun'])), told = waitsFor(all, yes), best = freesMost(all, yes);
     expect(told.every((x) => / (is held back|is in the game and cannot be done yet)\. It waits for .+, (which would come with a yes to|and nothing in the drafts)/.test(x))).toBe(true);
     expect(told.length).toBeGreaterThan(20);
     expect(best.map((x) => x.frees)).toEqual([...best.map((x) => x.frees)].sort((a, b) => b - a));

@@ -1,5 +1,5 @@
 // DRAFTS: who and what is at the new places of the Azure Cloud Foothills (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done
-// there is tasks/lands/azureFoothills.ts and the first drafts of tasks/drafts.ts. The owner has read none of these yet.
+// there is tasks/lands/azureFoothills.ts and the first drafts of tasks/drafts.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Ask, Spot } from '../types';
 
 const L = 'azureFoothills';

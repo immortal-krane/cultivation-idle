@@ -1,4 +1,4 @@
-// DRAFTS: who and what is found at the new places of the Myriad Venom Jungle. The owner has read none of it yet. What a place is
+// DRAFTS: who and what is found at the new places of the Myriad Venom Jungle. The owner said yes to them on 25 December 2026, and what ships is written from here. What a place is
 // stands in shared/world/places-words.json, and what is done there in tasks/lands/venomJungle.ts.
 import type { Spot } from '../types';
 

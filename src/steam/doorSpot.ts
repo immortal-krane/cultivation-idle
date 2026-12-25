@@ -64,7 +64,12 @@ const NOTHING: Near = { line: '', under: '', key: false, done: false };
 const quoted = (t: string): string => (t.includes('“') ? t : `“${t}”`);
 const dot = (t: string): string => (/[.!?”]$/.test(t) ? t : `${t}.`);
 const small = (name: string): string => name.replace(/^(The|An|A) /, (t) => t.toLowerCase());
-const back = (a: At): Button => button('home', a.p ? `Back to ${small(a.p.name)}` : 'Back');
+/** The most letters a button's own line holds. */
+const LABEL = 42;
+const back = (a: At): Button => {
+  const to = a.p ? `Back to ${small(a.p.name)}` : 'Back';
+  return button('home', to.length > LABEL ? 'Back to them' : to);
+};
 
 export function spotNear(g: Game, id: string): Near {
   const s = g.state;

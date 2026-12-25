@@ -15,7 +15,10 @@ const id = (what: string) => `${YARD_ID}.${what}`;
 const speak = (what: string) => JSON.parse(steam.speak('spot', `${id(what)}@12`)) as Came;
 const answer = (what: string, button: string) => JSON.parse(steam.answer('spot', `${id(what)}@12`, button)) as Came;
 const own = (page: string, button: string) => JSON.parse(steam.answer('self', page, button)) as Came;
-const now = () => JSON.parse(steam.changed('redDust', 12)) as { marked: string[]; places: { things: string[] }[] };
+const now = () => {
+  const all = JSON.parse(steam.changed('redDust', 12)) as { marked: string[]; places: { id: string; things: string[] }[] };
+  return { ...all, places: all.places.filter((x) => x.id === YARD_ID) };
+};
 const ids = (c: Came) => (c.page?.buttons ?? []).map((b) => b.id);
 
 const kept = (word: string, use?: KeepUse | Record<string, KeepUse>, more: Partial<Task> = {}): Task =>

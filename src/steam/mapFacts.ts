@@ -11,7 +11,7 @@ export const PIN_KINDS = ['town', 'village', 'sect', 'hall', 'place', 'under', '
 export type PinKind = (typeof PIN_KINDS)[number];
 /** From how far a mark is seen: 0 the whole world, 1 a region, 2 the country round, 3 the streets. */
 export type Zoom = 0 | 1 | 2 | 3;
-export type RideKind = 'lift' | 'cable' | 'sled';
+export type RideKind = 'lift' | 'cable' | 'sled' | 'boat';
 
 export interface PlaceFact {
   at: At;

@@ -1,5 +1,5 @@
 // DRAFTS: what is done at the new places of the Battlefield of Fallen Gods (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who stands
-// there is spots/lands/fallenBattlefield.ts. The owner has read none of these yet.
+// there is spots/lands/fallenBattlefield.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 //
 // The two armies have no names here, only what the living call them: the river army, which came up in boats and knotted its belts
 // on the right, and the hill army, which held the heights, knotted them on the left, and lost.

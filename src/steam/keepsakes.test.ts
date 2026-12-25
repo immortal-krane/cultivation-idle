@@ -86,7 +86,7 @@ describe('each keepsake does what the table says', () => {
     const all = [1, 2, 3, 4, 5, 6, 7].map(leaf);
     for (const t of [...all, book]) TASK_BY_ID.set(t.id, t);
     lay([], (x) => { x.things.push({ id: 'desk', name: 'A desk', use: 'Lay them down', text: [{ says: ['Seven leaves.'] }], offers: [book.id], hidden: { until: [{ set: 'waterLeaves', of: 7 }] } }); });
-    const there = () => (JSON.parse(steam.changed('redDust', 12)) as { places: { things: string[] }[] }).places[0].things.includes('desk');
+    const there = () => (JSON.parse(steam.changed('redDust', 12)) as { places: { id: string; things: string[] }[] }).places.find((x) => x.id === YARD_ID)!.things.includes('desk');
     hold({}, (s) => { for (const t of all.slice(1)) s.known.steps[t.id] = 1; });
     expect(there()).toBe(false);
     hold({}, (s) => { s.known.steps[all[0].id] = 1; });
@@ -166,7 +166,10 @@ describe('each keepsake does what the table says', () => {
   it('a goose feather: turns towards somebody who is not quite there', () => {
     lay([], (x) => { x.people[2] = { ...x.people[2], comes: undefined, faint: true }; x.people[3] = { ...x.people[3], comes: undefined }; });
     const singer = () => JSON.parse(steam.beside('spot', `${YARD_ID}.singer@12`)) as { under: string };
-    const now = () => JSON.parse(steam.changed('redDust', 12)) as { feather: boolean; places: { people: { id: string; faint?: boolean }[] }[] };
+    const now = () => {
+      const all = JSON.parse(steam.changed('redDust', 12)) as { feather: boolean; places: { id: string; people: { id: string; faint?: boolean }[] }[] };
+      return { ...all, places: all.places.filter((x) => x.id === YARD_ID) };
+    };
     expect(singer().under).toBe('Passes through.');
     expect(now().feather).toBe(false);
     hold({ goose_feather: 1 });

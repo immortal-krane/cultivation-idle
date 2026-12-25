@@ -315,13 +315,13 @@ describe('Willow Staff Hall', () => {
     const odds = (realm: number, stage: number, right: boolean): number => {
       change((s) => { Object.assign(s.player, { realm, stage, cultivation: 0 }); });
       let won = 0;
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 160; i++) {
         nextDay();
         const s = state();
         const open = wayOn(H, 'whole', Math.floor(s.time.worldSec / WALK_DAY_SEC));
         if (press(H.head, `wholeFight:${right ? open : WAYS.find((w) => w !== open)!}`).page!.sub === 'You won') won++;
       }
-      return won / 40;
+      return won / 160;
     };
     const first = odds(2, 0, true), last = odds(2, 8, true), core = odds(3, 0, true);
     expect(first).toBeLessThan(0.4);

@@ -1,6 +1,6 @@
 // DRAFTS: what the kinds of building let one do (docs/world-plan/TWO-LANDS-PLAN.md, section 10). NOTHING OF THE GAME
 // MAY IMPORT THIS FILE: a kind the owner has said yes to is a line in APPROVED_ROOMS (spots/list.ts), and
-// `node scripts/ship-spots.mjs` writes it to shipped.ts. The owner has read none of these yet.
+// `node scripts/ship-spots.mjs` writes it to shipped.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import { LEARNING_KINDS } from './drafts/learningKinds';
 import { TRADE_KINDS } from './drafts/tradeKinds';
 import type { RoomKind, RoomThing } from './types';

@@ -42,15 +42,16 @@ const faultsOf = (ids: string[], what: 'faults' | 'notes'): string[] => {
   return [...told.values()].flatMap((t) => t[what]).filter((f) => ids.some((id) => f.startsWith(id) && !/^\w/.test(f.slice(id.length))));
 };
 
-const added: string[] = [];
+const added: [string, Task | undefined][] = [];
 let undo = () => {};
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   setClock();
   undo = addDefs(defs);
-  for (const t of merged.flatMap((d) => d.tasks)) if (!TASK_BY_ID.has(t.id)) { TASK_BY_ID.set(t.id, t); added.push(t.id); }
+  // As they are written, and not as they ship: a part of one that ships may wait for another land's yes (close.ts).
+  for (const t of merged.flatMap((d) => d.tasks)) { added.push([t.id, TASK_BY_ID.get(t.id)]); TASK_BY_ID.set(t.id, t); }
 });
-afterEach(() => { for (const id of added.splice(0)) TASK_BY_ID.delete(id); undo(); vi.useRealTimers(); });
+afterEach(() => { for (const [id, was] of added.splice(0).reverse()) if (was) TASK_BY_ID.set(id, was); else TASK_BY_ID.delete(id); undo(); vi.useRealTimers(); });
 afterAll(() => vi.useRealTimers());
 
 /** A course is run three ways: spoilt, slowly, and again better. */

@@ -1,4 +1,4 @@
-// DRAFTS: what is done at the new places of the Blackwind Marsh. The owner has read none of it yet, so nothing the players have
+// DRAFTS: what is done at the new places of the Blackwind Marsh. The owner said yes to them on 25 December 2026, and what ships is written from here, so nothing the players have
 // may show it. Who offers what, and what they say, is spots/lands/blackwindMarsh.ts.
 //
 // The air of this land never moves and the mist never lifts, so no activity here waits for a sky (world3d/sky.ts). It waits for

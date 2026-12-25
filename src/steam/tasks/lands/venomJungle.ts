@@ -1,4 +1,4 @@
-// DRAFTS: what is done at the new places of the Myriad Venom Jungle. The owner has read none of it yet, so nothing the players
+// DRAFTS: what is done at the new places of the Myriad Venom Jungle. The owner said yes to them on 25 December 2026, and what ships is written from here, so nothing the players
 // have may show it. Who offers what, and what they say, is spots/lands/venomJungle.ts.
 //
 // It rains here, or it steams: this land has no clear sky, and a day of 'mist' is its dry day (world3d/sky.ts).

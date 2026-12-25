@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REGION_MAP_BY_ID } from '../data/map';
 import type { RoomCame } from './doorRoom';
-import { RUMOUR_OF } from './living/run';
+import { HEARSAY, RUMOUR_OF } from './living/run';
 import * as steam from './engine';
 import type { Near } from './page';
 import { CALLED, homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
@@ -20,6 +20,8 @@ const rich = (land: string, stones = 5000) => open(land, [], 4, (s) => { s.spiri
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   setClock();
+  // What is told on the road is put there by the test that asks for it, whatever the game has by now.
+  RUMOUR_OF.clear(); HEARSAY.clear();
   for (const k of ROOM_KINDS) ROOM_BY_ID.set(k.id, k);
   rich('azureFoothills');
 });
@@ -76,9 +78,13 @@ describe('a thing in an ordinary building', () => {
     // The herbalist's counter goes straight to a table of that same market: the same goods at the same price.
     const goods = (c: RoomCame) => c.page!.buttons.map((b) => b.label);
     expect(goods(answer(shop('azureFoothills', 'herbs'), 'do:0'))).toEqual(goods(answer(shop('azureFoothills', 'cloth'), 'do:0>buy:Herbs and food:0')));
+    const market = speak(shop('azureFoothills', 'cloth')).page!.buttons.find((b) => b.id === 'do:0')!.label;
     rich('soulValley');
-    expect(labels(speak(shop('soulValley', 'cloth')))).toEqual([]);
-    expect(labels(speak('soulValley/lanternRest/inn/counter@12#1'))).toEqual(['Ask for a bed']);
+    expect(labels(speak(shop('soulValley', 'cloth')))).not.toContain(market);
+    expect(answer(shop('soulValley', 'cloth'), 'do:0').page?.buttons.some((b) => b.id.startsWith('do:0>')) ?? false).toBe(false);
+    const inn = labels(speak('soulValley/lanternRest/inn/counter@12#1'));
+    expect(inn[0]).toBe('Ask for a bed');
+    expect(inn).not.toContain(market);
   });
 
   it('sells herbs and pills at the herb shop each by a button of its own, and sees to a wound for the doctor’s fee', () => {

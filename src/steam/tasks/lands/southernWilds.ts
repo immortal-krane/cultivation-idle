@@ -1,5 +1,5 @@
 // DRAFTS: what is done at the new places of the Southern Wilds (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). Who stands there is
-// spots/lands/southernWilds.ts. The owner has read none of these yet.
+// spots/lands/southernWilds.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Mark, Task } from '../types';
 
 const at = (id: string, says: string): Mark => ({ id, says });

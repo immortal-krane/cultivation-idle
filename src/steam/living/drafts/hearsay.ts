@@ -1,5 +1,5 @@
 // DRAFTS: what people say that is true only now and then: of the weather that is coming, the days, a camp that moves, and of what the
-// player did. The owner has said yes to none of them yet, so nothing of the game may import this file (spots/gate.test.ts). They ship
+// player did. The owner said yes to them on 25 December 2026. What ships is written from here, and nothing of the game may import this file (spots/gate.test.ts). They ship
 // with the yes for the hearsay of their land (spots/list.ts, APPROVED_RUMOURS), beside the one sentence for each place in rumours.ts.
 //
 // Each is told only on a day when `when` holds, so it may lean on it. What stands in square brackets is put in on the day (living/

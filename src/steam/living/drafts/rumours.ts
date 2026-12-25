@@ -1,4 +1,4 @@
-// DRAFTS: what people say of the new places, one true sentence for each. The owner has said yes to none of them yet, so nothing of
+// DRAFTS: what people say of the new places, one true sentence for each. The owner said yes to them on 25 December 2026. What ships is written from here, and nothing of
 // the game may import this file (spots/gate.test.ts). He reads them in docs/world-plan/read/livingWorld.md, and a yes is one line
 // for a land in spots/list.ts, APPROVED_RUMOURS.
 //

@@ -116,7 +116,7 @@ describe('the days as they are written', () => {
     const errands = new Set([...JSON.stringify([lamp, orders]).matchAll(/"id":"((?:lamp|order)\.[\w.]+)"/g)].map((m) => m[1]));
     const world = (): World => ({
       places: [...places.values()], words, looks: (loadKnown() as { looks: Set<string> }).looks, events: new Set([...EVENTS.map((e) => e.id), ...HEARD.map(saidId)]),
-      tasks: new Map<string, Task>([...TASKS, ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land))].map((t) => [t.id, t])), errands,
+      tasks: new Map<string, Task>([...TASKS.filter((t) => !eventTasks.some((e) => e.id === t.id)), ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land))].map((t) => [t.id, t])), errands,
     });
     const merged = drafts.map((d) => ({ ...d, spots: withEvents(d.spots, EVENTS, HEARD), tasks: [...d.tasks, ...eventTasks.filter((t) => d.spots.some((x) => x.id === placeOf(t.id)))] }));
     const was = check(drafts, world()), is = check(merged, world());

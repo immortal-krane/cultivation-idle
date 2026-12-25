@@ -1,6 +1,6 @@
 // DRAFTS: who and what is at the new places of Willowmere (docs/world-plan/HOW-TO-WRITE-A-PLACE.md), but for Willow Staff Hall,
 // which is a school (../../schools/willowStaffHall.ts). What is done there is tasks/lands/willowmere.ts and the first drafts of
-// tasks/drafts.ts. The owner has read none of these yet.
+// tasks/drafts.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Ask, Spot } from '../types';
 
 const L = 'willowmere';

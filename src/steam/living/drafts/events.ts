@@ -1,5 +1,5 @@
-// DRAFTS: the days on which something is on at the new places and in the towns, two or three for each land. The owner has said yes
-// to none of them yet, so nothing of the game may import this file (spots/gate.test.ts). He reads them in
+// DRAFTS: the days on which something is on at the new places and in the towns, two or three for each land. The owner said yes to them on
+// 25 December 2026. What ships is written from here, and nothing of the game may import this file (spots/gate.test.ts). He reads them in
 // docs/world-plan/read/livingWorld.md, and a yes is one line in spots/list.ts, APPROVED_EVENTS.
 //
 // A festival lasts for days on the player's own calendar, so whatever is said then has its hours: the rest of the day people have

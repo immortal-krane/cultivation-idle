@@ -1,7 +1,7 @@
 // DRAFTS: who is worth coming back to in the settlements that already stand, and what can be looked at there
 // (docs/world-plan/TWO-LANDS-PLAN.md, section 11; docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there is
 // ../../tasks/lands/towns.ts, and where each settlement is shared/world/town-spots.json. This file is no land's own: it has the
-// towns and villages of all sixteen. The Azure Cloud Sect is with the sects. The owner has read none of these yet.
+// towns and villages of all sixteen. The Azure Cloud Sect is with the sects. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Ask, Spot } from '../types';
 
 const A = 'azureFoothills', W = 'willowmere';

@@ -1,5 +1,5 @@
 // DRAFTS: the second layer of the Ghostlight Fens and their four settlements (docs/world-plan/improve/HOW.md). Nothing of the game
-// may import this file. The owner has read none of it yet.
+// may import this file. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Ask } from '../types';
 import type { Mark } from '../../tasks/types';
 import type { More } from '../../works/types';

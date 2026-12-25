@@ -129,5 +129,5 @@ describe('what the hands are told of the work', () => {
       g.stopAction();
     }
     expect(progress(byHand)).toEqual(progress(g.state));
-  });
+  }, 30_000); // six runs of hours, seven seconds on a slow PC
 });

@@ -1,5 +1,5 @@
 // DRAFTS: what the owner asked for on the days of drafts/events.ts (docs/world-plan/improve, the entries that are a day), laid beside
-// what was there (living/list.ts, withDays): more to do, more people, and what a day leaves behind. He has said yes to none of it yet,
+// what was there (living/list.ts, withDays): more to do, more people, and what a day leaves behind. He said yes to all of it on 25 December 2026,
 // so nothing of the game may import this file (spots/gate.test.ts). It ships with the yes for its day (spots/list.ts, APPROVED_EVENTS).
 //
 // The contests of a day, and whatever a land's own writer made for one, are in spots/more/<land>.ts and not here.

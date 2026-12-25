@@ -70,7 +70,7 @@ describe('the places named beside the plan', () => {
 });
 
 describe('unread words', () => {
-  const file = (text: string) => leaks(world.places, world.words, [{ path: 'src/x.ts', text }]);
+  const file = (text: string) => leaks(world.places, world.words, [{ path: 'src/x.ts', text }], []); // as if nothing had its yes
   it('are found in what ships, by the words, the id or the file they are in', () => {
     expect(file(`const a = 1; // ${world.words[WICK].do}`).join()).toContain(`unread words of ${WICK}`);
     expect(file(`near('${WICK}')`).join()).toContain(`uses ${WICK}`);

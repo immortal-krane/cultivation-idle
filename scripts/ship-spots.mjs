@@ -29,8 +29,15 @@ export async function readDrafts(files = ['src/steam/spots/list.ts']) {
   } finally { await vite.close(); }
 }
 
+/**
+ * What ships, a line for each thing, to be read by the engine as it starts. As a literal it is seven megabytes that the type checker cannot get
+ * through (TS2590); the drafts it is made from are checked in full.
+ */
+const lines = (x) => (Array.isArray(x) ? (x.length ? `[\n${x.map((y) => JSON.stringify(y)).join(',\n')}\n]` : '[]') : `{\n${Object.entries(x).map(([k, v]) => `${JSON.stringify(k)}: ${lines(v)}`).join(',\n')}\n}`);
+const data = (x) => `JSON.parse(String.raw\`${lines(x).replaceAll('`', '\\u0060').replaceAll('${', '\\u0024{')}\`)`;
+
 export const text = ({ spots, tasks, tunes, flute }) => {
-  const list = (x) => JSON.stringify(x, null, 2);
+  const list = data;
   return `// The places whose words the owner has read, and what is done at them: this is all the game's engine knows of the new places.
 // Written by \`node scripts/ship-spots.mjs\` from the drafts (lands/, tasks/lands/) and the list APPROVED in list.ts. Do not edit it.
 import type { Task } from '../tasks/types';
@@ -49,22 +56,22 @@ export const defsText = (defs) => `// The definitions of the second layer whose 
 // Written by \`node scripts/ship-spots.mjs\` from the drafts and the lists in spots/list.ts. Do not edit it.
 import type { Defs } from './types';
 
-export const SHIPPED_DEFS: Defs = ${JSON.stringify(defs, null, 2)};
+export const SHIPPED_DEFS: Defs = ${data(defs)};
 `;
 
 export const roomText = (rooms) => `// The kinds of building whose words the owner has read: this is all the game's engine knows of them.
 // Written by \`node scripts/ship-spots.mjs\` from uses.ts and the list APPROVED_ROOMS in spots/list.ts. Do not edit it.
 import type { RoomKind } from './types';
 
-export const SHIPPED_ROOMS: RoomKind[] = ${JSON.stringify(rooms, null, 2)};
+export const SHIPPED_ROOMS: RoomKind[] = ${data(rooms)};
 `;
 
 export const livingText = ({ events, rumours, tellers }) => `// The events and the hearsay whose words the owner has read: this is all the game's engine knows of them.
 // Written by \`node scripts/ship-spots.mjs\` from living/drafts and the lists in spots/list.ts. Do not edit it.
 import type { LivingEvent, Rumour } from './types';
 
-export const SHIPPED_EVENTS: LivingEvent[] = ${JSON.stringify(events, null, 2)};
-export const SHIPPED_RUMOURS: Rumour[] = ${JSON.stringify(rumours, null, 2)};
+export const SHIPPED_EVENTS: LivingEvent[] = ${data(events)};
+export const SHIPPED_RUMOURS: Rumour[] = ${data(rumours)};
 /** Who tells of other places, beside those who keep an inn, a kitchen, a ferry or a caravan. */
 export const SHIPPED_TELLERS: string[] = ${JSON.stringify(tellers, null, 2)};
 `;

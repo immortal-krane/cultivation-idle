@@ -1,5 +1,5 @@
 // DRAFTS: who and what is at the new places of the Ghostlight Fens (docs/world-plan/HOW-TO-WRITE-A-PLACE.md). What is done there
-// is tasks/lands/ghostlightFens.ts. The owner has read none of these yet.
+// is tasks/lands/ghostlightFens.ts. The owner said yes to them on 25 December 2026, and what ships is written from here.
 import type { Ask, Spot } from '../types';
 
 const L = 'ghostlightFens';

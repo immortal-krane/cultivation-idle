@@ -9,13 +9,15 @@ import { endLife, rebirthState } from '../engine/systems/legacy';
 import { landKillWorth } from '../engine/systems/wilds';
 import * as steam from './engine';
 import type { Came } from './page';
-import { APPROVED } from './spots/list';
+import { LIVING } from './living/list';
+import { APPROVED, loadMore } from './spots/list';
 import { DRAFTS } from './tasks/drafts';
 import { TASK_BY_ID, TASKS } from './tasks/list';
 import { answer, at, before, later, nextDay, open, play, playEveryWay, reopen, setClock, state, under } from './tasks/playing';
 import { faults, keepOf } from './tasks/run';
 import type { Task } from './tasks/types';
 
+const LATER = new Set([...(await loadMore()).flatMap((f) => f.more.flatMap((m) => m.tasks ?? [])), ...LIVING.events.flatMap((e) => e.tasks ?? [])].map((t) => t.id));
 interface Place { id: string; land: string; realm: number; do: { service: string; kind?: string }[] }
 const PLACES = (JSON.parse(readFileSync('shared/world/places.json', 'utf8')) as { places: Place[] }).places.filter((p) => ['azureFoothills', 'willowmere'].includes(p.land));
 /** Its words: "Qi Refining; Body Tempering if done quietly". What is written for it is the quiet way. */
@@ -59,7 +61,8 @@ describe('the drafts for two lands', () => {
   it('a whole day of all the work in a land is worth less than a dozen kills there', () => {
     const worth = (t: Task) => (t.pay ? ('stones' in t.pay ? t.pay.stones : ITEMS[t.pay.itemId].sellPrice) : 0);
     for (const land of ['azureFoothills', 'willowmere']) {
-      const work = [...DRAFTS, ...TASKS].filter((t) => t.land === land && t.again);
+      // Once each, for a draft with a yes is among TASKS as well. The second layer and the days are weighed with everything else in checks/economy.test.ts.
+      const work = [...new Map([...TASKS, ...DRAFTS].map((t) => [t.id, t])).values()].filter((t) => t.land === land && t.again && !LATER.has(t.id));
       expect(work.reduce((n, t) => n + worth(t), 0), land).toBeLessThan(12 * landKillWorth(land) + 1);
       for (const t of work) expect(worth(t), t.id).toBeLessThanOrEqual(3 * landKillWorth(land));
     }
