@@ -6,7 +6,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 **First of all, the stair to the cliff pagoda, which is in the patch.** Dry run, which writes the stair's measure into `sectspans.json`; then `sectspans.py` makes `thousandIslesStair_cliffStair_0` in Blender and it goes into the kit; then the build. Without it the stair can be walked but shows as plain beams. If the stair is changed, make the piece again.
 
-**The way into the wreck** needs the line for `hullDoor` and `cavernWreckHold` in `Behind` (0.1, 1.6), which second-look-1-5 writes. Without it the door is only a dark hole.
+**The way into the wreck** is in [rooms.patch](rooms.patch) (`hullDoor` to `cavernWreckHold`); without that patch the door is only a dark hole. One steps out at 9531, 3015 S, on the planks: they must be solid there, or one lands on the sea bed.
 
 **The pirates' village** (L2499, `pirateRock` and `pirateVillage`) is not in the patch. Its place is kept free: 45 m round 8410, 2826 S. Its line, people, trader and words are in [pirates-village.words.md](pirates-village.words.md), for the coordinator to read and then the owner.
 
@@ -14,7 +14,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 **Must be in Unity's kit before the build:** from main `wreckBow`, `wreckStern`, `wreckRibs`, `tidePool`, `tideLine`, `driftwoodA`, `driftwoodB`, `stakesRow`, `cageIron`, `cageWicker`, `clothTornRed`, `barnaclesA`, `barnaclesB`, `seaFort`, `hullDoor` with its room `cavernWreckHold`, and the lake pagoda with its roofs closed; from the expansion `netRack`, `boatBench`, `watchTower`.
 
-**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [thousandIsles-plan.patch](thousandIsles-plan.patch), which also switches the expansion on in this land (`"spots": ["all"]`).
+**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [rooms.patch](rooms.patch) (once for all lands), then [thousandIsles-plan.patch](thousandIsles-plan.patch), which also switches the expansion on in this land (`"spots": ["all"]`).
 
 ## Rows it closes, best first
 

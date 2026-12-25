@@ -6,11 +6,11 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 All built (sets four and five) and now in the patch.
 
-**Two things second-look-1-5 writes must be in first:** the key `"on"` in [land-stands.patch](land-stands.patch) (`ribSands` stands on the spot of `leviathanRibs`; without the key it is told under "NO ROOM FOR"), and the line for `mouthJaw` and `cavernJaw` in `Behind` (-2.4, 0.6). Without that line the way in under the jaw is a dark hole that leads nowhere.
+`ribSands` stands on the spot of `leviathanRibs` by the key `"on"`, which is in [land-stands.patch](land-stands.patch). The cave behind `mouthJaw` is in [rooms.patch](rooms.patch); without that patch the way in under the jaw is a dark hole that leads nowhere.
 
 **Must be in Unity's kit before the build:** from main `wreckBow`, `wreckStern`, `wreckRibs`, `tidePool`, `tideLine`, `weedLine`, `driftwoodA`, `driftwoodB`, `saltPan`, `saltShed`, `paperOnStick`, `paperScraps`, `clothTornRed`, `roadShelter`, `hmCoastShed`, `boneHut`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `barnaclesA`, `barnaclesB`, `mouthJaw` with its room `cavernJaw`; from the expansion `driftShrine`, `crabPot`, `netRack`, `saltHeaps`, `brineTubPan`, `woodPile`.
 
-**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [leviathanCoast-plan.patch](leviathanCoast-plan.patch), which also switches the expansion on in this land (`"spots": ["all"]`). **`prep/faults/tidewatch-channel` is inside this patch: do not put it on as well.**
+**Put on, in this order:** the expansion (branch `steam-lore`) with main's new kit pieces, [land-stands.patch](land-stands.patch) (once for all lands), then [rooms.patch](rooms.patch) (once for all lands), then [leviathanCoast-plan.patch](leviathanCoast-plan.patch), which also switches the expansion on in this land (`"spots": ["all"]`). **`prep/faults/tidewatch-channel` is inside this patch: do not put it on as well.**
 
 ## Rows it closes, best first
 

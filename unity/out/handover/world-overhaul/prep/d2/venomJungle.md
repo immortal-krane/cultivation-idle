@@ -4,7 +4,7 @@ On paper, 25 December. Nothing here has been built or seen in the game. Metres e
 
 ## Must exist first, for structures
 
-**One thing second-look-1-5 writes must be in first:** the key `"on"` in [land-stands.patch](land-stands.patch) (`hollowTreeCrown` stands on the spot of `hollowTree`; without the key it is told under "NO ROOM FOR").
+`hollowTreeCrown` stands on the spot of `hollowTree` by the key `"on"`, which is in [land-stands.patch](land-stands.patch).
 
 The rest is not in the patch, and the land can be built without it. Best first.
 
