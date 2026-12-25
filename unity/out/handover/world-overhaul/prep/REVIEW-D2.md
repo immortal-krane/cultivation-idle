@@ -133,3 +133,42 @@ With the temple held, the lane's middle passes 3.3 m from its wall, not about 5 
 - **Mirage:** by eye height, on the trial's ground with the valley dug, the first stone is seen from the caravan and each of the next two from the one before. The last is hidden from the crest stone's foot by 5.5 m of ground and comes in sight from the brow, as the page says. All four stand on ground one can stand on, clear of roads.
 
 The list for whoever builds, above, still holds.
+
+## 9. The plans for lands 13 to 16 (`prep/d2/`, `5a057ccc`, with `97f1b83b` and `0cf6f01c`)
+
+Read on paper, on the ground of the 24 December trial (`x-b3b`). All five patches go on `steam-lore` one after the other, also as they stand now with the waystone key. No new piece stands within 7 m of a hunting ground, a king's clearing, a meeting place or a find. Nothing built or seen.
+
+### Southern Wilds: sent back for the two trunks
+- **Neither trunk crosses its stream.** 9788, -5580 lies along the east bank over a small bay: both ends are on the same bank. 9268, -4708 lies along the south side, with one end in the water. The streams there are 15 to 20 m wide and the trunk is 14.4 m.
+- **Places where 14 m does cross,** water about 6 m wide, both ends dry, clear of roads and buildings (`face` as in the plan):
+
+| Place | Face | Depth | Bank over the water at the ends | Way off |
+| --- | --- | --- | --- | --- |
+| 8989, -4646 | 10 | 0.5 m | 0.4 m | 26 m from the desert road |
+| 8944, -4433 | 70 | 0.2 m | 0.4 to 0.5 m | 68 m from the desert road |
+
+  The first is the better. The second is hardly more than a wet place. One good trunk is enough.
+- **One can walk over such a piece.** It has its own solid shape, with a low root at each end. At `wet` 0.2 its back is 0.77 m over the water. From a bank 0.3 to 0.5 m high the steps are 0.2 and 0.29 m at most, and a walker takes 0.3. At 0.25 or more the first step still holds, but do not go higher.
+- The idol's waystone: the key does what the page says. The rest is cleared.
+
+### Battlefield: cleared
+- **Slopes, from my own sum:** furrow 43 degrees at the worst, over 40 on 0.4% of it; trench 40; craters 24 to 27, but the one at 3420, -3402 is 35. The author's 42, 41 and 34 agree with that.
+- **Nobody is shut in.** From the bottom of every crater, the furrow's middle and the trench's middle one walks out with nothing over 34 degrees. Both ends of the trench and the furrow are open.
+- **The new ground touches nothing:** no water, no road, no path to a place, no building. The god lies 18 m from its edge, the nearest wall of his ring 20 m, the field house at 1431, -4030 10 m.
+- The trench is 1.0 to 1.9 m deep with a flat floor about 4 m wide. A player stands head and shoulders out of it.
+- Craters are 2.1 to 5.2 m deep from the lip; the page says 2 to 4. The deepest is 1474, -4466.
+
+### Cloudpiercer: cleared, one small thing
+- **The monastery's ground** is level at 48 m already, so its mound changes next to nothing. It may stay or go.
+- **It is deep in the cloud.** The cloud's top is at 92 m and the air is at its thickest from 81 m down, so at 48 m one sees far less than 185 m, where the haze is full. The hall will come out of the white only when one is near. Nothing over the cloud tells one it is there.
+- **On foot there is no way to a road.** One can walk about 470 m, up to 83 m high, at 40 degrees. Flying out always works: flight asks no realm and costs nothing. That is so in this hollow today, without the monastery.
+- L2756 also asks for one find. The page leaves it out, so the row closes only in part.
+- **Small:** three of the five pines by the stair stand where the ground drops about 8 m within 3 m: 8590, 3174; 8469.6, 3108; 8506, 3223.6. Move them to a ledge or leave them out. The other two drop 4 and 5 m.
+
+### Ghostlight Fens: cleared
+- **The drowned houses sit right.** The foot of each is 0.8 to 1.3 m under the bed where the bed is deepest, so no floor hangs. Roofs stand 3.2 to 3.9 m over the water. The two A houses also show over a metre of wall; B and C half a metre to a metre.
+- **Look at the roofs in the picture.** The pieces were made for the sea's floor: weed up to 1.2 m long stands straight up from the tiles, and a lamp burns by the door. In the air the weed may look wrong. If so, that is a matter for the kit, not this plan.
+
+### For whoever builds
+- Battlefield: the report's line for ground over 40 degrees may grow by a few cells in the furrow. That is known.
+- Wilds: measure the frame time first, as the page says. I did not work out the cost of the new mix.
