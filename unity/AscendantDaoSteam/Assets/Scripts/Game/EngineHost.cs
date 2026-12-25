@@ -131,6 +131,16 @@ namespace AscendantDao.Game
         public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
         public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
 
+        // ---- The player's home (abode.ts, AbodeHome.cs). Answered on the main thread by Answer.
+
+        volatile bool homes;
+        /// <summary>This engine knows the cave abode's rooms. One packed before does not, and nobody is offered the way home.</summary>
+        public bool Homes { get { return homes; } }
+        public void Home(string room, Action<JsonValue> then) { HomeThen(() => Text("home", room), then); }
+        /// <summary>Move, turn, set down or put away a piece. Without `commit`: only whether it may be.</summary>
+        public void Arrange(string what, bool commit, Action<JsonValue> then) { HomeThen(() => Text("arrange", what, commit), then); }
+        void HomeThen(Func<string> ask, Action<JsonValue> then) { if (homes) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
         {
@@ -172,6 +182,7 @@ namespace AscendantDao.Game
                 v8 = Load(script, out api);
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
+                homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 words = !(api.GetProperty("mapWords") is Undefined); if (!words) Debug.LogWarning("[Engine] this engine does not know what the map's places offer: run node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);

@@ -8,6 +8,7 @@
 //
 // Built into one script by scripts/build-steam-engine.mjs; global name `AscendantEngine`.
 import { said, STORAGE_KEY } from './shims';
+import { arrangeHome, homeView, type Arranging } from './abode';
 import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
 import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
@@ -440,6 +441,35 @@ export const speak = (kind: string, id: string): string => pressed((g) => folkUs
 
 /** A button of the page that came of it. */
 export const answer = (kind: string, id: string, button: string): string => pressed((g) => folkPress(g, kind, id, button), true, kind, id, button);
+
+// ---- The player's home (abode.ts).
+
+/** A room of the cave abode as it stands. Empty for one that is not built. */
+export function home(room: string): string {
+  const told = homeView(need(), room);
+  return told ? JSON.stringify(told) : '';
+}
+
+/**
+ * Move, turn, set down or put away a piece (an Arranging, as text). Without `commit`: only whether it may be, asked many times a
+ * second, so only the press itself keeps what was before it. An error is undone and said, as in `pressed`.
+ */
+export function arrange(what: string, commit: boolean): string {
+  const g = need();
+  const before = commit ? JSON.stringify(g.state) : '';
+  try {
+    const told = arrangeHome(g, JSON.parse(what) as Arranging, commit);
+    if (told.done) wantsSave = true;
+    return JSON.stringify(told);
+  } catch (e) {
+    if (before) {
+      g.state = JSON.parse(before) as GameState;
+      g.invalidate();
+    }
+    console.error(`Exception in arranging the home, which was undone: ${what}`, e);
+    return JSON.stringify({ why: FELL, x: 0, z: 0, rot: 0, done: false });
+  }
+}
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).
 

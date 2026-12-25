@@ -158,7 +158,7 @@ namespace AscendantDao.Game
         bool Free()
         {
             var acts = Acts.Here; var hunts = Hunts.Here; var folk = Folk.Here;
-            return Able && !keeper.Hud.MenuOpen && Ferry.Near == null && !Stories.Speaking && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says)
+            return Able && !AbodeHome.Inside && !keeper.Hud.MenuOpen && Ferry.Near == null && !Stories.Speaking && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says)
                 && (Wonders.Here == null || Wonders.Here.Offered.Length == 0);
         }
 

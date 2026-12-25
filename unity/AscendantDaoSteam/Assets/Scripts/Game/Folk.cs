@@ -433,9 +433,14 @@ namespace AscendantDao.Game
             if (same != null) same.Select();
         }
 
+        /// <summary>"Go home", on the page of the cultivator's home (doorHome.ts), come to by itself or through the list of what is theirs. The one press here that is a way to go and not a word to say (AbodeHome.cs).</summary>
+        static bool Homeward(Thing t, string button) { return t.kind == "self" && (t.id == "home" && button == "go" || t.id == "all" && button == "home>go"); }
+
         void Answer(Thing t, string button)
         {
-            if (!Listens) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
+            if (!Listens) return; // the way home too: it is the first button of its page
+            if (Homeward(t, button)) { page = null; keeper.Hud.CloseAll(); AbodeHome.Go(); return; }
+            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks(); var on = page;
             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t, page == null || page != on); });
         }
     }

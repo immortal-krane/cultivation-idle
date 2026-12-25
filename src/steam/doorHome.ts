@@ -73,6 +73,8 @@ export function homeHome(g: Game): Page {
       ...raidNote(s),
     ],
     buttons: [
+      // The client's own (Folk.cs): it takes them there. Pressed where that is not known, the page comes back.
+      button('go', 'Go home', masked(s) ? 'You may look in and arrange it' : 'Stand in your hall, and arrange it'),
       ...(raid && raid.leavesAt !== null ? [button('defence', 'Raiders are in your home', `Go home and face ${raiderKind(raid).leader}`)] : []),
       ...(next ? [button(`room:${next.id}`, `Next to build up: ${named(next.id)}`, next.ok ? 'You have all it takes' : (next.reason ?? ''))] : []),
       // Without one no egg hatches: it is told of here until it stands.

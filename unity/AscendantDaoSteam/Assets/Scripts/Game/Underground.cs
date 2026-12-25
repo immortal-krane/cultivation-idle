@@ -174,6 +174,11 @@ namespace AscendantDao.Game
             moving = false;
         }
 
+        /// <summary>On the way in or out, behind the fade.</summary>
+        public bool Moving { get { return moving; } }
+        /// <summary>In, or out again, without walking there (the way home, AbodeHome.cs, which first asks whether they may). False when it cannot be now.</summary>
+        public bool Pass(bool down) { if (plan == null || moving || (down ? Now != null : Now != this)) return false; StartCoroutine(Go(down)); return true; }
+
         void Put(Vector3 at, float facing)
         {
             RaycastHit h; if (Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out h, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;

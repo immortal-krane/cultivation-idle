@@ -244,7 +244,8 @@ namespace AscendantDao.Game
             things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { Note("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
             yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { Note("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); yield break; }
             yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
-            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave");
+            // Not "Go home": the home has its own checks.
+            yield return Read(); var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave" && b.name != "home>go");
             if (on != null) { string deep = on.name; on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + deep + ")"); yield return Shot("own-" + name + "-deeper"); }
             k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
         }

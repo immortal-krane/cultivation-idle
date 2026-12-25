@@ -185,7 +185,7 @@ namespace AscendantDao.Game
             if (Hud.controls == null) Hud.controls = rig.controls;
             // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
             var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
-            if (asked && !Hud.MenuOpen && !rig.Holding) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
+            if (asked && !Hud.MenuOpen && !rig.Holding && !AbodeHome.InHand) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
             if (Engine != null && !engineStopped)
             {
@@ -210,7 +210,7 @@ namespace AscendantDao.Game
             if (note != null) Hud.Toast(note, 10f);
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
-            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Rest.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }

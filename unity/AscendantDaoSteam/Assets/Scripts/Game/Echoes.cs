@@ -43,7 +43,7 @@ namespace AscendantDao.Game
         void Look()
         {
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null || rig.walker == null) { rig = null; return; } }
-            bool below = Underground.Now != null; want = 0f; if (!below && Doorway.Hall == null) return;
+            bool below = Underground.Now != null; want = 0f; if (!below && Doorway.Hall == null) return; if (AbodeHome.Inside) below = false; // their own hall is boards and plaster, not bare rock
             if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; }
             // From the body and not from the ear: the camera stands with its back to a wall as often as not.
             var from = rig.walker.transform.position + Vector3.up * 1.5f; float sum = Way(from, Vector3.up); for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; sum += Way(from, new Vector3(Mathf.Sin(a), 0.12f, Mathf.Cos(a))); }

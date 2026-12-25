@@ -45,7 +45,7 @@ namespace AscendantDao.Game
             if (!below) foreach (var k in calls) if (k.where == "loop" && Within(hour, k.from, k.until)) Want(k.name, low * wall * (1f - 0.7f * street) * (1f - 0.7f * rain));
             // A market's murmur: only where many are about by day, and never so near that a word could be made out.
             if (!below && Within(hour, 6f, 20.5f)) Want("town.murmur", Over(0.45f, 1f, street) * (roofed ? 0.3f : 1f) * (1f - 0.6f * rain));
-            if (below && (land == "leviathanCoast" || land == "thousandIsles")) Want("cave.sea", 1f);
+            if (below && !AbodeHome.Inside && (land == "leviathanCoast" || land == "thousandIsles")) Want("cave.sea", 1f);
             if (below && LandSound.Drips(land, Underground.Now.room)) Want("cave.drip", 1f);
 
             if (below || roofed || fight || over > 25f || Time.time < nextOf) return;
