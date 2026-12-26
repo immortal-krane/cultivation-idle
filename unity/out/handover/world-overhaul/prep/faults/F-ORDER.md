@@ -59,3 +59,19 @@ Checks below are `lastlands -only <name>` unless another mode is named. Every ch
 - **Sword trail by element:** the engine does not say the element. **Wheel ruts:** the paint does not know a road's direction.
 - **Mud and moss, the star-fall stone, paw prints, the Breathing Isle from afar, plumes off ridges, the sweeper and tea seller, more travellers once a terror is slain, town gates at night:** larger than a small patch or a land's builder.
 - Anything with new words, motion clips or an open question for the owner.
+
+## After F1: two patches for the next pack (26 December)
+F1 has all 21. These two go on the code that has them in, in this order, and each comes off alone.
+
+| Patch | What it mends | Check |
+|---|---|---|
+| `bark-mend` | One sign in `Snowy.shader` was the wrong way round. Twisted trees' bark was still cut to rags (seen in F1's picture `bark-whole`), and trees of one piece (banyan, bamboo, the palms, tall and huangshan pine, jungle giant) no longer opened their crown before the player (read, not seen). Bark apart from its leaves now stays whole, a tree of one piece opens as it did before F1. `-cutbark` is still the old way | `bark`; and by eye, stand behind a banyan or huangshan pine: the crown opens |
+| `checks-g` | Checks only. `lair`: the eye looks at the place, then away, and the stones must come only then. `mist`: a second picture, `mist-open-…`, from over the lowest site away from the town; it prints which site and how high (`mist-<land>` is now taken there too, so it is not to be compared with F1's). `rooms`: a room that is too near now also prints how far the view had gone up and down | `lair`, `mist`, `rooms` |
+
+`Snowy.shader` changes, so it is a full data build again.
+
+**Left:**
+- **Bark of the green pines and round-leaf trees** is still cut. Bark and leaves have the same numbers there. It needs one word in the plants' builder, `FoothillsPlants.cs`, `Snowy()`: stir 0.05 only where the material's name does not start with "Bark" (it also stops the trunk swaying), and the five `Bark_NormalTree` materials made anew. That is the land builders' (steam-lore). `bark-mend` then does the rest.
+- **`camera-high`** changed nothing in shopPoorB (-100 E, -130 N) and countryStore (-47 E, -647 N): 0.2 s too near, as before. No second try until `rooms` has printed what the view did there; if it never went up, the patch is not worth keeping.
+- **`low-mist`**: judge it by `mist-open-…`. If nobody sees a difference there either, take it off.
+- lands-13-16's own mend of the water check (looking out to sea) is read and right.
