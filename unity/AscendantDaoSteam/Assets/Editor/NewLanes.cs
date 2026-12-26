@@ -20,6 +20,16 @@ namespace AscendantDao.EditorTools
         static HashSet<string> NewLanes() { return OfNew("roads"); }
         static HashSet<string> NewSites() { return OfNew("sites"); }
 
+        // What the new places' levelled ground added or took, on the shaping grid (FoothillsGround.cs). A road looks for the easiest way over the
+        // ground: with a new place's shelf beside it the mining road ran another way, and a farm, its barn and a store went with it.
+        static float[] newGround; static int newGroundWide; static bool asToday;
+        static float NewGround(Vector2 p)
+        {
+            if (newGround == null) return 0f; int gh = newGround.Length / newGroundWide; float fx = Mathf.Clamp((p.x - X0) / G, 0f, newGroundWide - 1.001f), fz = Mathf.Clamp((p.y - Z0) / G, 0f, gh - 1.001f);
+            int i = (int)fx, j = (int)fz, k = j * newGroundWide + i; float u = fx - i, v = fz - j;
+            return Mathf.Lerp(Mathf.Lerp(newGround[k], newGround[k + 1], u), Mathf.Lerp(newGround[k + newGroundWide], newGround[k + newGroundWide + 1], u), v);
+        }
+
         static void LayNewLanes(JsonValue plan, HashSet<string> late)
         {
             if (late.Count == 0) return; int laid = 0, over = 0; float length = 0f;

@@ -57,6 +57,7 @@ namespace AscendantDao.EditorTools
             hasCity = ShapeCity(fh["layout"]["city"], citySite);
 
             // The roads between places.
+            asToday = true; // today's roads choose their way by today's ground (NewLanes.cs)
             var late = NewLanes(); // the lanes of the new places wait until today's houses stand (NewLanes.cs)
             foreach (var rj in fh["roads"]["list"].Items)
             {
@@ -134,7 +135,7 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
-            LayNewLanes(fh["roads"], late); // NewLanes.cs
+            asToday = false; LayNewLanes(fh["roads"], late); // NewLanes.cs
             ditchKept.Clear(); ditchWet.Clear(); Ditches(false); // LandStands.cs
             Gateways(); gateways.AddRange(stairGates); // over the roads (LandGorge.cs) and the long stairs
             PickFlats(); // flooded rice on level ground (LandWater.cs)
@@ -182,7 +183,7 @@ namespace AscendantDao.EditorTools
             int start = Mathf.Clamp(Mathf.RoundToInt((a.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((a.x - xa) / C), 0, nx - 1);
             int goal = Mathf.Clamp(Mathf.RoundToInt((b.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((b.x - xa) / C), 0, nx - 1);
             var hgt = new float[nx * nz]; var wet = new bool[nx * nz]; var deep = new bool[nx * nz]; var city = new bool[nx * nz]; var fall = new bool[nx * nz];
-            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y); wet[id] = WaterHere(p.x, p.y); fall[id] = Fall(p.x, p.y); deep[id] = !fall[id] && Gorge(p.x, p.y); city[id] = InCity(p); }
+            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y) - (asToday ? NewGround(p) : 0f); wet[id] = WaterHere(p.x, p.y); fall[id] = Fall(p.x, p.y); deep[id] = !fall[id] && Gorge(p.x, p.y); city[id] = InCity(p); }
             var g = new float[nx * nz]; var came = new int[nx * nz]; var done = new bool[nx * nz];
             for (int i = 0; i < g.Length; i++) { g[i] = float.MaxValue; came[i] = -1; }
             var heap = new MinHeap();

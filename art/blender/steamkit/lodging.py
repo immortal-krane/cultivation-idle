@@ -131,8 +131,9 @@ def inn_room(spec):
         rack(r, r.at(cx + a, Yb - 0.24, fl), 1.35, 'pottery' if a else 'mixed', h=2.3, levels=5)
     r.spot('keep', r.at(0, 0, fl), cx + 0.4, Yb - 0.85, 0, way=way + [(-0.6, 1.0), (-0.9, Yb - 0.85)], look='host')
     for tx, sit in ((-4.15, (0,)), (-2.0, (0, 1)), (2.1, (0, 1)), (4.3, (1,))):
-        T = r.at(tx, -0.2, fl)
-        table(r, T, w=1.2, d=0.9, woods=r.dark, only=(0, 1), sitters=[(k, way + [(tx * 0.45, y0 + 1.0)]) for k in sit])
+        right = tx < 0  # the counter's side: narrower and nearer the window, so that one gets between its stools and the counter to the last seat
+        T = r.at(tx, -0.3 if right else -0.2, fl)
+        table(r, T, w=1.2, d=0.7 if right else 0.9, woods=r.dark, only=(0, 1), sitters=[(k, way + [(tx * 0.45, y0 + 1.0)]) for k in sit])
         tea_things(r, T, cups=3)
     for lx in (-3.2, 0, 3.2):
         lamp(r, lx, 0.3, mid - 0.2, reach=7.0, paper='#b8402e' if lx == 0 else '#efe2c0')

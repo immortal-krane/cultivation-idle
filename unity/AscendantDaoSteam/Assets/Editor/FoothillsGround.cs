@@ -99,8 +99,11 @@ namespace AscendantDao.EditorTools
             report.Add("Erosion: " + (moved / 1000f).ToString("0") + " thousand m3 of soil moved, the deepest gully cut " + (-deepest).ToString("0.0") + " m");
 
             // 3. The city and towns, levelled to their heights and eased into the land.
+            var newer = NewSites(); float[] asWas = null; newGround = null; // NewLanes.cs
             foreach (var st in fh["sites"].Items)
             {
+                bool isNew = newer.Contains(st["id"].AsString()); if (isNew && asWas == null) asWas = (float[])g.Clone();
+                else if (!isNew && asWas != null) throw new System.Exception("a site of today comes after the new ones: " + st["id"].AsString());
                 bool isBox = st["box"] != null && st["box"].Kind == JsonKind.Array;
                 float ease = Num(st, "ease", 120);
                 float e0 = 0, n0 = 0, e1 = 0, n1 = 0, corner = Num(st, "corner", 0), south = Num(st, "south", 0), north = Num(st, "north", 0);
@@ -131,6 +134,8 @@ namespace AscendantDao.EditorTools
                     }
                 report.Add("  " + st["name"].AsString() + ": levelled to " + (isBox ? south + " m (south) to " + north + " m (north)" : height + " m") + ", from " + was.ToString("0") + " m in the rough world, eased over " + ease + " m");
             }
+
+            if (asWas != null) { newGround = new float[g.Length]; newGroundWide = gw; for (int k = 0; k < g.Length; k++) newGround[k] = g[k] - asWas[k]; }
 
             // 4. At 1 m: the shaped ground, smooth, with a grain the 4 m grid cannot hold.
             var gr = fh["grain"];

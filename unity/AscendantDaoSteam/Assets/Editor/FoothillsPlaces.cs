@@ -82,10 +82,12 @@ namespace AscendantDao.EditorTools
         static void PathTo(string id, string name, Vector2 to, float within, float width, params string[] from)
         {
             Vector2 at = Vector2.zero; float best = within;
+            // Today's places keep today's paths. A new lane may set off from the foot of one of them: with that lane taken for the nearest road the path was not laid, and lane and place hung together in the middle of nowhere.
+            var late = OfNew("places").Contains(id) ? new HashSet<string>() : NewLanes(); // NewLanes.cs
             bool only = System.Array.Exists(from, id => !id.StartsWith("place")); // roads named: those alone. A footpath named: one more to set off from, beside every road
             foreach (var r in roads)
             {
-                if (System.Array.IndexOf(from, r.id) < 0 && (only || r.id.StartsWith("place"))) continue;
+                if (System.Array.IndexOf(from, r.id) < 0 && (only || r.id.StartsWith("place") || late.Contains(r.id))) continue;
                 foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !NearBridge(p, 7f) && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
             }
             if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }

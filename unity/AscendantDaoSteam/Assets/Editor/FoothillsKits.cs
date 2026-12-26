@@ -274,7 +274,7 @@ namespace AscendantDao.EditorTools
                 if (did) eased++;
                 // And where the street runs lower, more steps go down to it from the house's own.
                 float foot = k.v == null ? walk + 1.2f : k.v.kit == "shop" ? walk + (k.v.wealth == 2 ? 0.3f : 0f) : k.v.wealth == 2 ? 1.5f : 1.1f;
-                if (StepsDown(front, n, k.yaw, y, foot, k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, 0.17f)) stepped++;
+                if (StepsDown(front, n, k.yaw, y, foot, k.v != null && k.v.kit == "shop" ? 2.4f : 1.8f, 0.14f)) stepped++; // the house's own lowest step is 0.15 m up, more on a taller house, and one steps up 0.3 m
             }
             // A courtyard's gate is let be where it stands, but its floor and steps are solid (kits.py, gate_cols), and the lowest is 0.15 m up: a street
             // lower than that by more than a hand's breadth would shut it.
