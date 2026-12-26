@@ -333,6 +333,12 @@ namespace AscendantDao.Game
                 k.clock.hour = hour; eye.position = World(0f, 1.5f, 1.5f); eye.rotation = Quaternion.LookRotation(World(0f, 6f, 1.4f) - eye.position);
                 yield return new WaitForSeconds(2.5f); yield return Shot("window-" + (hour < 12f ? "day" : "night"));
             }
+            // And out through its door, whose sky goes by the same hours (DoorSky.cs; -plaindoor: the bare sheet of daylight it hangs before).
+            foreach (var hour in new[] { 10f, 18.5f, 23f })
+            {
+                k.clock.hour = hour; eye.position = World(0f, -1f, 1.6f); eye.rotation = Quaternion.LookRotation(World(0f, -8f, 1.5f) - eye.position);
+                yield return new WaitForSeconds(2.5f); yield return Shot("door-" + (hour < 12f ? "day" : hour < 21f ? "dusk" : "night"));
+            }
             k.clock.hour = 10f; if (shots) Note("LOOK the garden through the window, by day and by night: the two window pictures");
             yield return Kinds(eye); k.rig.follow.enabled = true;
         }
