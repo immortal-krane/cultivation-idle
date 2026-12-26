@@ -76,7 +76,7 @@ Everything below was seen in Unity's editor. None of it has been in a packed gam
 - **People:** Willowmere town has 738 people about where today's game has 796. Not explained in full: 52 were taken out of corners nobody can walk into, against 27 today. The five villages have 281, against 274. In the whole land 1,105 people have a door of their own (today 1,129), and two on the lake at -2975/-181 have none and leave out of sight.
 - **Open:** Heronwatch's bank (about -3431/-180) is a spit of level ground that drops 1.6 to 2 m sheer into the lake in one-metre steps, so its edge shows as a zigzag from above. No plan of a new place lays it. The cause is not known.
 - **Open:** `ninePaddleLanding`: Qian Shan and the race board still have no spot in sight from the way in.
-- **Open:** Reed Landing's change shows from the water and hardly on its main street, for 36 of its 44 buildings are as they were.
+- **Settled, 26 December:** the water-town houses stay in Reed Landing. The owner saw the before and after pictures and typed "Yes, keep them" to the coordinating session (`OWNER-DECISIONS.md`). Reed Landing only: the town and the other villages keep the houses of today. For the record: Reed Landing's change shows from the water and hardly on its main street, for 36 of its 44 buildings are as they were.
 - **Azure Foothills was not built again** after the last builder changes (yards of places built round a court are worn bare and kept free of trees; a lane's first point moves off a farm or a fence). Its results stand for the build of 02:03, and its play checks for the one before that.
 - **Not looked at closely:** the drover's geese by night, the willow hollow and the mill cellar, the two stages. The Coast is not built in this copy.
 
