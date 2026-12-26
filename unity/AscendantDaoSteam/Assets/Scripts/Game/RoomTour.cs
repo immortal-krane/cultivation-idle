@@ -49,10 +49,21 @@ namespace AscendantDao.Game
             there = Flat(w.transform.position - to) <= 0.35f; w.steerTo = null; yield return null;
         }
 
+        /// <summary>What keeps a rider standing: whether they are still led, and what the beast's body meets on its way to the door, on every layer.</summary>
+        string Held(Doorway d)
+        {
+            var b = w.GetComponent<CharacterController>(); var way = d.DoorAt - w.transform.position; way.y = 0f; var foot = w.transform.position + b.center - Vector3.up * Mathf.Max(0f, b.height / 2f - b.radius);
+            string s = "; led " + w.steerTo.HasValue + ", frozen " + w.frozen + ", body " + b.radius.ToString("0.00") + " by " + b.height.ToString("0.00") + ", touches " + b.collisionFlags + ", step " + b.stepOffset.ToString("0.00") + ", slope " + b.slopeLimit.ToString("0") + "; ahead:";
+            foreach (var h in Physics.CapsuleCastAll(foot + Vector3.up * 0.05f, foot + Vector3.up * (0.05f + Mathf.Max(0f, b.height - 2f * b.radius)), b.radius, way.normalized, 2f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.transform.IsChildOf(w.transform)) s += " " + (h.transform.parent ? h.transform.parent.name + "/" : "") + h.collider.name + " (layer " + h.collider.gameObject.layer + ", " + h.distance.ToString("0.00") + " m, normal up " + h.normal.y.ToString("0.00") + ")";
+            return s;
+        }
+
         string Near()
         {
             var names = new List<string>();
-            foreach (var c in Physics.OverlapCapsule(w.transform.position + Vector3.up * 0.5f, w.transform.position + Vector3.up * 1.4f, 0.45f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) if (c.gameObject != w.gameObject) names.Add((c.transform.parent ? c.transform.parent.name + "/" : "") + c.name);
+            var b = w.GetComponent<CharacterController>(); float r = (b != null ? b.radius : 0.33f) + 0.12f; // a mount is wider than who rides it
+            foreach (var c in Physics.OverlapCapsule(w.transform.position + Vector3.up * (r + 0.1f), w.transform.position + Vector3.up * Mathf.Max(1.4f, r + 0.1f), r, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) if (c.gameObject != w.gameObject) names.Add((c.transform.parent ? c.transform.parent.name + "/" : "") + c.name);
             return string.Join(", ", names);
         }
 
@@ -184,7 +195,7 @@ namespace AscendantDao.Game
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
                 nearest = 99f; blocked = looked = hid = leafed = 0f; against.Clear(); string fault = null;
-                foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
+                foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
                 yield return new WaitForSeconds(0.6f);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
@@ -238,8 +249,9 @@ namespace AscendantDao.Game
             {
                 var m = k.rig.mount; m.transform.position = Street(home, 5.5f); w.Teleport(m.transform.position + home.transform.right * 1.5f, Quaternion.LookRotation(-home.transform.forward).eulerAngles.y);
                 yield return new WaitForSeconds(0.5f); bool on = k.rig.ToggleMount(); w.steerTo = home.DoorAt - home.transform.forward * 2f; var rode = w.transform.position;
-                float until = Time.time + 12f; while (Time.time < until && w.riding != null) yield return null; w.steerTo = null;
-                Say(on && w.riding == null && !home.Inside(m.transform.position), "riding at " + home.title + ": " + (on ? w.riding == null ? "set down before the door" : "still riding, " + N(Flat(w.transform.position - home.DoorAt)) + " m from the door, came " + N(Flat(w.transform.position - rode)) + " m" : "could not mount (" + k.rig.note + ")"));
+                float until = Time.time + 12f; while (Time.time < until && w.riding != null) yield return null; string held = w.riding != null ? Held(home) : ""; w.steerTo = null;
+                if (w.riding != null) yield return Shot("rider-stands");
+                Say(on && w.riding == null && !home.Inside(m.transform.position), "riding at " + home.title + ": " + (on ? w.riding == null ? "set down before the door" : "still riding, " + N(Flat(w.transform.position - home.DoorAt)) + " m from the door, came " + N(Flat(w.transform.position - rode)) + " m, against " + Near() + held : "could not mount (" + k.rig.note + ")"));
 
                 yield return Up(home); yield return Go(home.DoorAt - home.transform.forward * 1.6f); bool went = home.Occupied;
                 k.clock.hour = 23f; yield return Go(home.DoorAt - home.transform.forward * 1.2f); yield return new WaitForSeconds(1f);
