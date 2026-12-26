@@ -44,3 +44,20 @@ Saves 171 and 172 have to be live on the website first. No deploy and no merge w
 
 **The coordinator accepted both lands as the pattern, with mends.** They are written and compile (`LandMends.cs`; the list is at the end of `OPEN.md`), **and none has been seen in Unity.** Unity belongs to lands-13-16 until it writes that it is free.
 **Then, in one turn:** build Azure and Willowmere again, read `unity/out/<land>-mends-check.txt` (new buildings 0; sheer shores), count people against today, play Azure's checks again, look at the drover's geese, the hollow, the mill cellar, the stages and resCommonE at 109/-69. Then Venom Jungle and Ghostlight Fens: first build, new bridges measured, the kit once, second build, checks, pictures. After those two stop again. For `light-isle`: `-savecheck wonders -only isle`.
+
+## Paused by the owner, 26 December, 18:50
+
+**Nothing of this session runs.** Unity was stopped by force at 18:50, four minutes into the build of Venom Jungle. No Blender was running: the kit was finished and is committed whole.
+
+**Not whole: `Assets/World/Built/venomJungle`** (no tiles in it now). Build it again before anything opens the world. Ghostlight Fens, Azure and Willowmere were not touched: they stand as built on the 26th at 16:23, 14:16 and 15:11, without what is new below. `Assets/World/Built` is in no commit.
+
+**True of the last whole builds:** every house of today stands in all four lands (Venom Jungle 157 of 157, Ghostlight Fens 143 of 143). Azure and Willowmere: all checks clean.
+
+**In the code and the kit, seen in no land yet:** the two bridges, main's forge, goods and jars, fire in the mouths of forges and furnaces, farm doors a mount gets up to, still trunks of green pines and round-leaf trees.
+
+**Next, in this order, only after the owner says go on:**
+1. Open Unity (`-land venomJungle`), look for compile errors, then one call: build Venom Jungle, Ghostlight Fens, Azure, Willowmere, then the world, borders, all checks and the rooms of each.
+2. `houses-today.py` for all four; people and rows against today.
+3. Play all four. Pictures by `prep/d2/<land>.md`; the anvil from where one works, the bricks, the hall's banner at dusk; the quay at Cloudrest's east gate, walked from the bridge to the guardroom's door (270 E, 0 N) and back.
+4. Closer look: the willow hollow's front, the mill cellar, Nine Paddle Landing.
+5. Then stop and send the coordinator results and pictures. Mirage Sands and Thousand Isles are ready on paper (`BUILD-ORDER.md`) and wait for that look.
