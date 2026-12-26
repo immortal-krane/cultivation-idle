@@ -53,3 +53,6 @@ The expansion never moves. None of its places or lanes lies near the new pagoda,
 11. Ways, roads, villages and cameras with no more faults than before.
 
 **Still open:** divers at work (L2465) and the two fishermen who bow at dawn (L2510), both a pack. The water's edge (L4448), a pack for the shader.
+
+## Found in E1's pictures (25 December 2026)
+- **The lair's island ends in a cut edge.** From the shore opposite the lair (`stir-isles`, 31 m off) its beach stops in a straight, dark, square ledge above the water: it is the side of the lair's own island piece, not a seam in the ground and not a shadow. When the land is built again, let the beach of that piece run down under the water on every side (its rim at least half a metre below the water line), or lay the ground up over it. Look again from the same place: `unity/out/overhaul/e1/crop-isles.png` is the picture before.

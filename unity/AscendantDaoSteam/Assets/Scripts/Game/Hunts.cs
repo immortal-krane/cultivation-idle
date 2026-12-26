@@ -22,6 +22,8 @@ namespace AscendantDao.Game
         const float Wakes = 170f, Sleeps = 215f;
         /// <summary>A terror's lair wakes only this near: close by, and never taking a ground's herd from round them.</summary>
         const float DenWakes = 70f;
+        /// <summary>This near the place its terror waits, one is in the lair's own yard and meets the terror, however near a hunting ground lies (Kunlun's Broken Halls are 70 m from its lair, and its terror never came). Once met, it is left only past the second.</summary>
+        const float DenYard = 25f, DenHolds = 60f;
         /// <summary>walker.ts, moves.ts: a step aside, its length, and how long before the next.</summary>
         const float DodgeSec = 0.55f, DodgeFar = 4.5f, DodgeWait = 1.1f;
         /// <summary>Where in each clip the blade is through them: measured on both bodies, where the point of the sword goes fastest.</summary>
@@ -121,15 +123,32 @@ namespace AscendantDao.Game
                 {
                     bool den = s.kind == "lair"; if (s.kind != "hunt" && !den) continue; var k = den ? null : here.Find(s.id + "King");
                     float d = Far(s, k, you); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
-                    if (den && groundBy) d += Wakes - DenWakes;
+                    if (den && groundBy)
+                    {
+                        bool met = ground != null && s.id == ground.id; float off = Flat(s.stand, you);
+                        if (off < (met ? DenHolds : DenYard) && Mathf.Abs(s.stand.y - you.y) < (met ? Hillside * 1.5f : Hillside) && (met || !Threatened) && Dwells(s)) d = 0f;
+                        else if (!met || !Threatened) d += Wakes - DenWakes;
+                    }
                     if (d < near) { near = d; best = s; lair = k; }
                 }
             }
             if (ground != null && best != null && best.id == ground.id) { if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+            // Between a lair and the ground beside it nothing is taken away, and nothing let in, while any of it is in their sight.
+            if (herd != null && best != null && (best.kind == "lair" || ground.kind == "lair") && herd.InSight()) return;
             if (herd != null) { if (Threatened && best == null) herd.Calm(); Sleep(); }
             if (best == null || waking != null && waking.id == best.id) return;
             waking = best; Ask(best, lair);
         }
+
+        /// <summary>Whether that lair's terror is there to be met: its lair found, and it alive. Asked again every five seconds; until the first answer, no.</summary>
+        bool Dwells(Sites.Site s)
+        {
+            if (dwelling != s.id) { dwelling = s.id; dwells = false; asks = 0f; }
+            if (Time.unscaledTime > asks + 2f) dwells = false; // they were away: what was true then is asked afresh
+            if (Time.unscaledTime >= asks) { asks = Time.unscaledTime + 5f; Engine.Beside("lair", s.id, v => { if (dwelling == s.id) dwells = B(v, "there"); }); }
+            return dwells;
+        }
+        string dwelling; bool dwells; float asks;
 
         /// <summary>What lives there and how each measures against them, which changes as they grow.</summary>
         void Ask(Sites.Site s, Sites.Site lair)

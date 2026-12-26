@@ -49,7 +49,7 @@ namespace AscendantDao.Game
 
         /// <summary>Their vitality as the engine tells it at a lair, 0 to 1, or below 0 when it says nothing.</summary>
         float Vitality() { var v = k.Engine.View?["hunt"]?["hp"]; return v != null && v.IsObject ? Hunts.F(v, "part") : -1f; }
-        Quarry Terror() { return h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.Alive); }
+        Quarry Terror() { return h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.Alive && q.breed.id == "terror_" + region); }
 
         IEnumerator Put(Vector3 at, float yaw)
         {

@@ -81,11 +81,13 @@ namespace AscendantDao.Game
                 below = room; if (Dumb || !Caves.TryGetValue(room, out things)) things = null;
             }
             if (things == null || rig.walker.Drawn || rig.walker.riding != null || Acts.Working || Acts.Here != null && Acts.Here.Says || Hunts.Here != null && (Hunts.Here.Says || Hunts.Here.Threatened)) return null;
-            Beat best = null; float least = float.MaxValue; var frame = u.Plan.transform;
+            Beat best = null; float least = float.MaxValue; var frame = u.Plan.transform; var eye = Camera.main; var ahead = eye != null ? eye.transform.forward : Vector3.zero; ahead.y = 0f; ahead.Normalize();
             foreach (var b in things)
             {
                 if (shown.Contains(b.key)) continue; var at = frame.TransformPoint(b.cave); if (Mathf.Abs(at.y - you.y) > 1.4f) continue;
-                float d = Flat(at, you); if (d <= b.within && d < least) { least = d; best = b; }
+                float d = Flat(at, you); if (d > b.within || d >= least) continue;
+                var to = at - you; to.y = 0f; if (d > 0.8f && b.ask != "Look up" && ahead != Vector3.zero && Vector3.Dot(to / d, ahead) < 0.5f) continue; // one looks at it: it lies within sixty degrees of straight ahead, or they stand on it; one looks up whichever way one faces
+                least = d; best = b;
             }
             return best;
         }
