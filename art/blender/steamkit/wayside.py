@@ -936,16 +936,19 @@ def snow_blocks(m, rnd):
 
 # -- 19. fire in a mouth ------------------------------------------------------------------------------------------------------------------------------------
 
-def _mouth(m, wide, high, seed):
-    """A deep iron-lipped mouth set before a flat one: dark behind, coals on its sill, flames, two bars. All of it stands before y -0.15, where the old board ends."""
+def _mouth(m, wide, high, seed, back=True):
+    """A deep iron-lipped mouth set before a flat one: dark behind, coals on its sill, flames, two bars. All of it stands before y -0.15, where the old board ends.
+    Without `back` one looks past the flames into the mouth behind, and its lip reaches to the wall (sect.py: forge)."""
     fe, dark = iron(), paint('Dark', '#2f2b27')
     h = wide / 2
-    m.box((-h, -0.2, 0), (h, -0.15, high), dark)
+    to = -0.15 if back else 0.03
+    if back:
+        m.box((-h, -0.2, 0), (h, -0.15, high), dark)
     for s in (-1, 1):
         a, b = sorted((s * h, s * (h - 0.09)))
-        m.box((a, -0.44, 0), (b, -0.15, high), fe)
-    m.box((-h, -0.44, high - 0.09), (h, -0.15, high), fe)
-    m.box((-h - 0.03, -0.47, 0), (h + 0.03, -0.15, 0.09), fe)
+        m.box((a, -0.44, 0), (b, to, high), fe)
+    m.box((-h, -0.44, high - 0.09), (h, to, high), fe)
+    m.box((-h - 0.03, -0.47, 0), (h + 0.03, to, 0.09), fe)
     k = h * 0.39
     for j, x in enumerate((-k, k) if wide > 1.1 else (0,)):
         H.flames(m, (x, -0.31, 0.1), 0.15, high * (0.62 - 0.06 * j), lod=1, seed=seed + j)
@@ -953,8 +956,8 @@ def _mouth(m, wide, high, seed):
         m.box((s * h * 0.36 - 0.015, -0.455, 0.09), (s * h * 0.36 + 0.015, -0.425, high - 0.09), fe, skip=('top', 'bottom'))
 
 
-def mouth_fire(m, rnd):  # the artifact forge's: its board is 1.15 x 1.0
-    _mouth(m, 1.27, 1.12, 5)
+def mouth_fire(m, rnd):  # the artifact forge's: its mouth is 1.15 x 1.0 and goes 0.7 m in
+    _mouth(m, 1.27, 1.12, 5, back=False)
 
 
 def mouth_fire_low(m, rnd):  # the alchemy furnace's four: 0.9 x 0.8

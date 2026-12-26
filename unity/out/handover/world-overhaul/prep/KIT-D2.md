@@ -309,7 +309,7 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 | Willowmere | `willowHollow`, `millTrap` |
 | Red Dust | `lotsBoard`, `loadingRamp`, `hatchCustoms` |
 | Ember | `mouthFurnace` |
-| Frostpeak | `terraceFoot`, `iceArch`, `jadeBlocks`, `treeSnapped`, `treeBlownDown`, `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong`, `iceDenFront` |
+| Frostpeak | `campBrazier`, `terraceFoot`, `iceArch`, `jadeBlocks`, `treeSnapped`, `treeBlownDown`, `frostDressA`, `frostDressB`, `frostDressD`, `frostDressLong`, `iceDenFront` |
 | Kunlun | `lesserHallB`, `gateStairBroken`, `boulderSplit`, `cragCut`, `nameNiches`, `nameStone`, `cliffWalk` |
 | Mirage | `waterDome`, `mudTower`, `ridgeSandA`, `ridgeSandB`, `saltPan`, `saltShed`, `yardWalk`, `bridleInSand` |
 | Coast | `boneHut`, `barnaclesA`, `barnaclesB`, `boneBench`, `sailFrame`, `salvageRaft`, `bonesSunkA`, `bonesSunkB`, `ribSands`, `mouthJaw` |
@@ -317,7 +317,7 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 | Venom | `orchidMask`, `orchidSpider`, `hollowTreeCrown` |
 | Isles | `barnaclesA`, `barnaclesB`, `hullDoor`, `seaFort`, `pirateRock`, `pirateVillage` |
 | Fens | `lightIsland`, `riseSlab`, `candleRack` |
-| Battlefield | `campTentBlue`, `godKnee` |
+| Battlefield | `campBrazier`, `campTentBlue`, `godKnee` |
 | Wilds | `stockadeMended`, `stockadeLeaning` |
 | Cloudpiercer | `treeSnapped`, `treeBlownDown`, `cliffTemple`, `nameStone` |
 
@@ -361,6 +361,30 @@ Two sets, each with its own sheet: `steeps` (22 pieces, 22,245 triangles near by
 | Watch, over the gate | 8.4 | a glass on a stand |
 
 **Next:** rows a page asks for. The Isles' pagoda stair waits for that land's dry run.
+
+### What an outside look found weakest, 26 December (code only, nothing baked)
+
+Asked for by `ledger/FRESH-EYES.md`, part B. Checked on paper: `kit-d2/eighth/try.sh <empty folder>`. **No Blender has run and nothing is in the kit yet.** Names, doors, places to stand and everything one bumps into are as they were in all 199 models built for the check, and no colour is new to the shared sheet.
+
+| What | Where the code is | Which build brings it | Land |
+| --- | --- | --- | --- |
+| `artifactForge`: anvil with horn and worn face on a banded block, a mouth 0.7 m deep with coals, single bricks round it, a hollow trough, ten blades and blanks, tongs, billets. 6,991 triangles near by (was 4,866), 3,306 and 2,156 further off | `sect.py`, `lots.py` | full build of the shared sheet, **together with `mouthFire`** | Azure |
+| `mouthFire` without its dark back, so one sees into the forge | `wayside.py` | `--set wayside` | Azure |
+| `auctionHouse`, inside: tall vase, raw jade cut open, sword half drawn, gavel, a packed crate, scrolls and silks waiting | `cityrooms.py`, `lots.py` | full build | Red Dust |
+| `teahouse`, inside: five shapes of jar, tea cakes, tea bricks, pots; its brick at half size | `rooms.py`, `jars.py`, `furniture.py` | full build | Red Dust |
+| Pottery on shelves in about ninety other rooms: five shapes instead of one | `furniture.py`, `jars.py` | full build | every land with those houses |
+| `goodsJars`: round, high and low | `kits.py` | full build | every land with a market or a village |
+| Sect halls: the banner is 0.5 m wide and ends 2.3 m over the floor, so its pillar is seen | `sectrooms.py` | full build | Azure, and halls built from the same plan |
+| Sword racks: posts nearer together, scabbards longer, both ends rest | `sectpieces.py` | full build | Azure, and every room with such a rack |
+| New set `goods`, 12 pieces, 6,456 triangles: `campBrazier`, `postCresset`, `showTable`, `jarsMixed`, `lotVase`, `lotJade`, `lotSword`, `lotTripod`, `lotCasket`, `lotScrolls`, `lotSilks`, `lotPacked` | `goods.py` | `--set goods`, its own sheet | Battlefield (`campBrazier`, L5592), Frostpeak (`campBrazier`, L1971); the rest wherever goods are sold |
+
+**The order of the bake:** merge main and `steam-lore` first (tried on a copy: these files merge without a conflict), then the full build and `--set wayside` in one go, then `--set goods`. The forge without the new `mouthFire` would show the old dark board in its mouth. If the full build lays the shared sheet out afresh, stop: it must not.
+
+**Lines still missing in the land plans:** `campBrazier` for Battlefield and Frostpeak. A fire also needs its light and its sound in code: `SoundWorks.cs`, the list `Fires`, knows only `campFire` and `beastFireBasket`.
+
+**To look at after the bake:** whether the horn points away from the smith in the hand scene, the brick's size on the forge and on the teahouse's walls outside too, and the banner's lower end in *sect hall at dusk*.
+
+**Left as it is:** the same half-metre brick on every other stove (about 200 rooms). One number in `build.py` (`LAND_STONE`) would halve it everywhere; say so if you want it.
 
 ### What each land must do
 
