@@ -20,3 +20,5 @@ Written by the coordinator, 26 December, 16:20, after E1 was judged and pushed (
 3. **cleanup-1-4** reads the patches once they are whole. Then main's Unity packs once, at a time the expansion gives it free.
 
 No save shape, no balance, no main story, no new people or creature models, no motion clips. Nothing touches the lands' builders: those belong to `steam-lore` now, and a change there would have to be merged by hand.
+
+**Added 26 December:** `FRESH-EYES.md`, what an outside look at 40 pictures found. Its part A goes into round F's pack, before the smaller rows of `pack`.
