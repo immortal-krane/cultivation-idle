@@ -59,20 +59,20 @@ namespace AscendantDao.EditorTools
                 m.SetTexture("baseColorTexture", LeafShape(src.GetTexture("baseColorTexture")));
             }
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
-            Snowy(m); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
+            Snowy(m, src.name.StartsWith("Bark")); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
             m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
             EditorUtility.SetDirty(m);
             return m;
         }
 
         /// <summary>The same plant in the shader that lets snow lie on it.</summary>
-        static void Snowy(Material m)
+        static void Snowy(Material m, bool bark)
         {
             var pic = m.GetTexture("baseColorTexture"); Vector2 scale = m.GetTextureScale("baseColorTexture"), off = m.GetTextureOffset("baseColorTexture"); var colour = m.GetColor("baseColorFactor");
             float rough = m.GetFloat("roughnessFactor"), cut = m.GetFloat("alphaCutoff"); bool leaf = m.IsKeywordEnabled("_ALPHATEST_ON"); int queue = m.renderQueue;
             m.shader = Shader.Find("AscendantDao/Snowy");
             m.SetTexture("_BaseMap", pic); m.SetTextureScale("_BaseMap", scale); m.SetTextureOffset("_BaseMap", off); m.SetColor("_BaseColor", colour); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 1f - rough);
-            m.SetFloat("_Cull", 0f); m.SetFloat("_ClearCoatMask", 1f); m.SetFloat("_ClearCoatSmoothness", leaf ? 0.05f : 0f); // leaves stir
+            m.SetFloat("_Cull", 0f); m.SetFloat("_ClearCoatMask", 1f); m.SetFloat("_ClearCoatSmoothness", leaf && !bark ? 0.05f : 0f); // leaves stir; a trunk whose bark is a cut-out picture (the green pines, the round-leaf trees) does not, and stays whole before the player
              m.SetFloat("_AlphaClip", leaf ? 1f : 0f); m.SetFloat("_Cutoff", cut); if (leaf) m.EnableKeyword("_ALPHATEST_ON"); else m.DisableKeyword("_ALPHATEST_ON"); m.renderQueue = queue;
         }
 
