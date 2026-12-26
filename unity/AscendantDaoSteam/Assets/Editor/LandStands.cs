@@ -150,10 +150,24 @@ namespace AscendantDao.EditorTools
         struct OnThing { public KitStreet.Variant v; public KitPick of; public Vector3 off; public float turn; }
         static List<OnThing> ons;
 
+        /// <summary>The mouths of the sect's forges and furnaces were drawn as flat orange boards. Each gets a deep one with coals and flames set before it (sect.py: forge, furnace).</summary>
+        static void FireMouths()
+        {
+            var forge = AnyVariant("mouthFire"); var furnace = AnyVariant("mouthFireLow"); int forges = 0, furnaces = 0;
+            foreach (var k in kitPicks)
+            {
+                if (k.v == null) continue; string m = k.v.name.EndsWith("Open") ? k.v.name.Substring(0, k.v.name.Length - 4) : k.v.name;
+                if (m == "artifactForge" && forge != null) { ons.Add(new OnThing { v = forge, of = k, off = new Vector3(-2.7f, 0.9f, -1.24f) }); forges++; }
+                if (m != "alchemyFurnace" || furnace == null) continue; furnaces++;
+                for (int i = 0; i < 4; i++) { float a = 45f + 90f * i; var d = FwdOf(a) * 2.42f; ons.Add(new OnThing { v = furnace, of = k, off = new Vector3(d.x, 3.45f, d.y), turn = a }); }
+            }
+            if (forges + furnaces > 0) report.Add("  fire in the mouths of " + forges + " forges and " + furnaces + " furnaces" + (forge == null || furnace == null ? "; mouthFire or mouthFireLow is NOT IN THE KIT" : ""));
+        }
+
         /// <summary>Found once every building has its model; where it stands is asked again when it is drawn.</summary>
         static List<OnThing> OnThings()
         {
-            if (ons != null) return ons; ons = new List<OnThing>(); var none = new List<string>(); if (land.plan["stands"] == null) return ons;
+            if (ons != null) return ons; ons = new List<OnThing>(); FireMouths(); int fires = ons.Count; var none = new List<string>(); if (land.plan["stands"] == null) return ons;
             foreach (var s in StandList())
             {
                 var t = s.Value; if (t["on"] == null) continue; var v = AnyVariant(t["what"].AsString()); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; }
@@ -162,7 +176,7 @@ namespace AscendantDao.EditorTools
                 if (best == null) { none.Add(ToldAt(s.Key, t) + ": no " + on + (any == float.MaxValue ? " in this land" : " there, the nearest is " + any.ToString("0") + " m off")); continue; }
                 float a = 0f, b = 0f; if (t["off"] != null) { a = (float)t["off"].Items[0].Number; b = (float)t["off"].Items[1].Number; } ons.Add(new OnThing { v = v, of = best, off = new Vector3(-a, 0f, b), turn = Num(t, "turn", 0) });
             }
-            if (ons.Count + none.Count > 0) ToldStands("set down by the plan, on buildings that stand", ons.Count, none); return ons;
+            if (ons.Count - fires + none.Count > 0) ToldStands("set down by the plan, on buildings that stand", ons.Count - fires, none); return ons;
         }
 
         /// <summary>Drawn with the building's tile, stretched and mirrored as it is (KitTile).</summary>

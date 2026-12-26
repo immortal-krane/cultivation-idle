@@ -1,6 +1,6 @@
 {
   "land": "venomJungle",
-  "spots": ["all"],
+  "spots": ["all"], "newFloors": "after",
   "stands": [
     { "set": "fallen trunks by the jungle roads", "why": "L1359: across the grass beside the way, never on it", "things": [
       {"what":"trunkLong","at":[4646.6,-5780.9],"face":275},

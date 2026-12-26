@@ -36,7 +36,8 @@ namespace AscendantDao.EditorTools
             // Where the land stays as it was: 0 there, 1 where cliffs may stand.
             var free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f;
             foreach (var s in land.plan["sites"].Items) if (s["at"] != null) Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60) + 6f, Num(s, "ease", 60));
-            if (land.plan["mounds"] != null) foreach (var m in land.plan["mounds"].Items) Spare(free, EN(m["at"]), EN(m["at"]), Num(m, "radius", 20) + 4f, Mathf.Max(20f, Num(m, "ease", 20)));
+            var after = FloorsAfter(); // made when today's houses stand: the cliffs run as they did without them (NewLanes.cs)
+            if (land.plan["mounds"] != null) foreach (var m in land.plan["mounds"].Items) if (!after.Contains(m)) Spare(free, EN(m["at"]), EN(m["at"]), Num(m, "radius", 20) + 4f, Mathf.Max(20f, Num(m, "ease", 20)));
             if (c["ways"] != null) foreach (var w in c["ways"].Items) for (int i = 0; i + 1 < w.Items.Count; i++) Spare(free, EN(w.Items[i]), EN(w.Items[i + 1]), half, ease);
             for (int gz = 0; gz < FH; gz++) for (int gx = 0; gx < FW; gx++) { float x = X0 + gx, z = Z0 + gz; free[gz * FW + gx] *= EdgeFade(x, z, keep) * (1f - Wet(x, z)); }
 

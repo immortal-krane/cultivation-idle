@@ -65,10 +65,10 @@ namespace AscendantDao.EditorTools
 
         static void Mounds()
         {
-            var list = land.plan["mounds"]; if (list == null) return;
+            var list = land.plan["mounds"]; if (list == null) return; var after = FloorsAfter();
             foreach (var m in list.Items)
             {
-                if (m["late"] != null) continue; // after today's houses (NewLanes.cs)
+                if (m["late"] != null || after.Contains(m)) continue; // after today's houses (NewLanes.cs)
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
                 for (float x = -far; x <= far; x++)
                     for (float z = -far; z <= far; z++)

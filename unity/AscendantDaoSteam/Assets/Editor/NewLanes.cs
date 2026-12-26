@@ -35,6 +35,38 @@ namespace AscendantDao.EditorTools
             return Mathf.Lerp(Mathf.Lerp(newGround[k], newGround[k + 1], u), Mathf.Lerp(newGround[k + newGroundWide], newGround[k + newGroundWide + 1], u), v);
         }
 
+        /// <summary>The level floors of the new places, where the plan says "newFloors": "after".</summary>
+        static HashSet<JsonValue> FloorsAfter()
+        {
+            var all = new HashSet<JsonValue>(); if (!HasSpots || land.plan["newFloors"] == null) return all;
+            foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"]["mounds"] != null) foreach (var m in p["entries"]["mounds"].Items) if (m["late"] == null) all.Add(m);
+            return all;
+        }
+
+        /// <summary>
+        /// Venom Jungle's new places bring some 180 level floors. Made before the water and the roads, they turned the camp's river and the old war road by a
+        /// metre or two, and every village after that was dealt anew; the sect's hall found no level ground. So they are made when all of today stands. The
+        /// ground under today's houses, roads and water stays, and a floor runs out to it over 4 m.
+        /// </summary>
+        static void NewFloors()
+        {
+            var all = FloorsAfter(); if (all.Count == 0) return; int moved = 0; var to = new Dictionary<int, float>();
+            foreach (var m in land.plan["mounds"].Items)
+            {
+                if (!all.Contains(m)) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease, top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5);
+                var near = feet.FindAll(f => !f.aloft && Vector2.Distance(f.c, c) < far + 30f); var ways = new List<Vector3>(); foreach (var w in roads) foreach (var p in w.pts) if (Vector2.Distance(p, c) < far + 12f) ways.Add(new Vector3(p.x, p.y, w.width * 0.5f + 0.6f));
+                for (float x = -far; x <= far; x++)
+                    for (float z = -far; z <= far; z++)
+                    {
+                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f) continue; var q = new Vector2(X0 + k % FW, Z0 + k / FW);
+                        float free = 4f; foreach (var w in ways) free = Mathf.Min(free, Vector2.Distance(new Vector2(w.x, w.y), q) - w.z); foreach (var f in near) free = Mathf.Min(free, FootDist(f, q) - 0.8f); if (free <= 0f) continue;
+                        float had; if (!to.TryGetValue(k, out had)) had = field[k]; float now = Mathf.Lerp(top, had, d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease)); to[k] = Mathf.Lerp(had, now, Mathf.SmoothStep(0, 1, free / 4f));
+                    }
+            }
+            foreach (var kv in to) { if (Mathf.Abs(field[kv.Key] - kv.Value) > 0.02f) moved++; field[kv.Key] = kv.Value; }
+            report.Add("  level floors of the new places, made after today's houses and roads: " + all.Count + ", " + moved + " m2");
+        }
+
         /// <summary>After today's lone places and their footpaths too: a lane laid before them bent the path that ends where it begins, and one came to stand against a seat stone.</summary>
         static System.Action lanesDue;
         static void LanesNow() { var due = lanesDue; lanesDue = null; if (due != null) due(); }
