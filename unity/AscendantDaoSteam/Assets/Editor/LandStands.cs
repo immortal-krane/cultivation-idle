@@ -56,15 +56,30 @@ namespace AscendantDao.EditorTools
                 if (what == "stage") { if (Jetty(c, front)) put++; else none.Add(ToldAt(s.Key, t)); continue; }
                 var v = AnyVariant(what); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; } if (v.kit == "prop") continue;
                 var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 3f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + what };
-                var planned = c; bool ok = false; foreach (var by in Nudges) { if (ok) break; ok = true; c = planned + front * by.x + new Vector2(front.y, -front.x) * by.y; for (float a = -0.5f; a <= 0.5f && ok; a += 0.25f) for (float b = -0.5f; b <= 0.5f && ok; b += 0.25f)
+                bool opens = what == "smithyFront"; // it takes the place of the yard wall along its front
+                var planned = c; bool ok = false; foreach (var by in Nudges) { if (ok) break; ok = true; c = planned + front * by.x + new Vector2(front.y, -front.x) * by.y; int na = Mathf.CeilToInt(v.w / 0.4f), nb = Mathf.CeilToInt(v.d / 0.4f); for (int ia = 0; ia <= na && ok; ia++) for (int ib = 0; ib <= nb && ok; ib++) // closer than a wall is thick
                     {
-                        var q = c + Az(f.yaw) * v.w * a + front * v.d * b; int k = Cell(q.x, q.y);
-                        ok = float.IsNaN(waterAt[k]) && (t["paved"] != null || roadAt[k] < 0.2f) && !feet.Exists(o => InFoot(o, q, 0.1f)) && !walls.Exists(o => InFoot(o, q, 0.1f)) && !fences.Exists(o => InFoot(o, q, 0.1f));
+                        float a = ia / (float)na - 0.5f, b = ib / (float)nb - 0.5f; var q = c + Az(f.yaw) * v.w * a + front * v.d * b; int k = Cell(q.x, q.y);
+                        ok = float.IsNaN(waterAt[k]) && (t["paved"] != null || roadAt[k] < 0.2f) && !feet.Exists(o => InFoot(o, q, 0.1f)) && !walls.Exists(o => InFoot(o, q, 0.1f)) && !fences.Exists(o => InFoot(o, q, 0.1f) && !(opens && Mathf.Abs(Vector2.Dot(Az(o.yaw), Az(f.yaw))) > 0.9f));
                     } }
-                if (!ok) { none.Add(ToldAt(s.Key, t)); continue; } if (c != planned) { f.c = c; f.y = Hat(c.x, c.y); moved++; }
+                if (!ok) { none.Add(ToldAt(s.Key, t)); continue; } if (c != planned) { f.c = c; f.y = Hat(c.x, c.y); moved++; } if (opens) OpenWall(f, front);
                 if (t["late"] != null) f.use = "late"; feet.Add(f); if (t["paved"] == null) standPads.Add(f); put++;
             }
             ToldStands("set down by the plan, as buildings and landings", put, none); if (moved > 0) report.Add("    " + moved + " of them a step beside the planned spot, off the street or a wall"); WetThings(true);
+        }
+
+        /// <summary>The yard walls that run along a shed's front, or up to 2.5 m before it, end at its sides.</summary>
+        static void OpenWall(Foot f, Vector2 front)
+        {
+            var along = Az(f.yaw);
+            for (int i = fences.Count - 1; i >= 0; i--)
+            {
+                var w = fences[i]; var axis = Az(w.yaw); if (Mathf.Abs(Vector2.Dot(axis, along)) <= 0.9f || Vector2.Distance(w.c, f.c) > w.w * 0.5f + f.w + f.d) continue; float lo = float.MaxValue, hi = float.MinValue;
+                for (float t = -w.w * 0.5f; t <= w.w * 0.5f; t += 0.1f) { var o = w.c + axis * t - f.c; float out_ = Vector2.Dot(o, front); if (Mathf.Abs(Vector2.Dot(o, along)) < f.w * 0.5f && out_ > -f.d * 0.5f - 0.3f && out_ < f.d * 0.5f + 2.5f) { lo = Mathf.Min(lo, t); hi = Mathf.Max(hi, t); } }
+                if (lo > hi) continue; fences.RemoveAt(i);
+                foreach (var part in new[] { new Vector2(-w.w * 0.5f, lo), new Vector2(hi, w.w * 0.5f) })
+                    if (part.y - part.x > 0.6f) fences.Add(new Foot { c = w.c + axis * ((part.x + part.y) * 0.5f), yaw = w.yaw, w = part.y - part.x, d = w.d, y = w.y, height = w.height, roof = w.roof, cat = w.cat, lot = w.lot });
+            }
         }
 
         /// <summary>Where a building of the plan may stand when its own spot is over the street's edge or a yard wall by a hand's breadth: metres to its front and to its side, the nearest first.</summary>
@@ -91,7 +106,7 @@ namespace AscendantDao.EditorTools
             report.Add("  levelled under " + standPads.Count + " of them; the ground differed most, by " + most.ToString("0.0") + " m, at " + (-of.x).ToString("0") + " E, " + (-of.y).ToString("0") + " N");
         }
 
-        /// <summary>The ground has no holes, so a mouth set into a cliff gets a cleft as wide as its hole and 3.6 m deep; its own rocks roof it. Water and what lies to either side stay as they are.</summary>
+        /// <summary>The ground has no holes, so a mouth set into a cliff gets a cleft as wide as its hole and 3.6 m deep; its own rocks roof it. Water and what lies to either side stay as they are; a cliff counts as water at its foot (the water goes on under it), so the ground's own height is asked.</summary>
         static void MouthCuts()
         {
             if (land.plan["stands"] == null) return;
@@ -103,7 +118,7 @@ namespace AscendantDao.EditorTools
                 float sill = level + Num(t, "cut", 0.25f);
                 for (float x = Mathf.Floor(c.x - 6f); x <= c.x + 6f; x++) for (float z = Mathf.Floor(c.y - 6f); z <= c.y + 6f; z++)
                     {
-                        var o = new Vector2(x, z) - c; float ahead = Vector2.Dot(o, front); int k = Cell(x, z); if (!float.IsNaN(waterAt[k]) || Mathf.Abs(Vector2.Dot(o, side)) > 1.2f || ahead < -3.6f || ahead > 4f) continue;
+                        var o = new Vector2(x, z) - c; float ahead = Vector2.Dot(o, front); int k = Cell(x, z); if (!float.IsNaN(waterAt[k]) && field[k] < waterAt[k] + 0.3f || Mathf.Abs(Vector2.Dot(o, side)) > 1.2f || ahead < -3.6f || ahead > 4f) continue;
                         float y = ahead < 0.6f ? sill : Mathf.Lerp(sill, level + 0.05f, (ahead - 0.6f) / 2.4f); deep = Mathf.Max(deep, field[k] - y); field[k] = y; used[k] = 1; soilAt[k] = Mathf.Max(soilAt[k], 0.6f); cells++;
                     }
                 report.Add("  " + ToldAt(s.Key, t) + ": " + cells + " m2 cut out for it, " + deep.ToString("0.0") + " m at the deepest, its sill " + (sill - level).ToString("0.00") + " m over the water");
