@@ -18,6 +18,15 @@ Best five: Cloudpiercer at dawn, the harbour by night, Ember Wastes at dusk, fly
 9. **All chimney smoke leans at one angle** (Cloudpiercer): a little of its own for each.
 10. **Meeting Hua Lian** speaks of a cliff and a rope in a flat wood. The words are the website's too, so only the place on Steam may change: near rock, if there is any.
 
+**What prep-code found (26 December; from the code and the pictures, nothing run).** Patches: `prep/faults/F-ORDER.md`.
+- 1 holds in part: stone and tile materials do darken (`Weather.cs`, `Wetten`); wood, cloth and the shared kit sheet do not. `wet-coat`.
+- 2 `rain-thin`, without the haze behind. 3 `map-edge`; names and help lines already have paper behind them. 5 `blow-ink`; the name twice stays open.
+- 4 `one-red`: one red was under the mouse, the other in hand. The small print and the half-empty furnace row stay open: they need pictures at hand.
+- 6 **the game.** The sounds asked "is a beast on them?" every frame through the call that also says the words. `heels-quiet`.
+- 7 **the game,** when somebody is set down indoors and there is no room at the door. `mount-keeps-out`.
+- 8 `few-motes`. 9 `smoke-own`.
+- 10 **the game.** Their spot is fixed in `Folk.cs`. It needs one measured by a rock in the built land; no patch.
+
 ## B. Kit and lands, with the next builds (structures, the expansion)
 
 1. **The artifact forge** (`sect.py`, `forge`). Seen, the worst of all: the mouth is a flat orange board that stands out of the bricks, the anvil a black block, the blanks grey bars, the bricks far too large. `mouthFire` (`wayside.py`, KIT-D2 line 229) is built to cover this board from Azure's next build on; look at it there first. Then still wanted: a deep mouth with coals and flame, an anvil with a horn, blades that look like blades.
