@@ -481,6 +481,15 @@ namespace AscendantDao.Game
             var go = new GameObject(name); go.transform.SetPositionAndRotation(middle, Quaternion.Euler(0, yaw, 0)); go.AddComponent<BoxCollider>().size = size; return go;
         }
 
+        /// <summary>A block before it that it cannot climb, with the ground all round: its middle, and how high the ground under it comes. Null where that is too steep.</summary>
+        static GameObject Perch(Vector3 at, Vector3 to, float arm, float wide, out Vector3 middle, out float high)
+        {
+            middle = at + to * (arm + 1f + wide * 0.5f); high = -9999f; float low = 9999f;
+            for (int i = 0; i < 9; i++) { float y = Earth(middle + Quaternion.Euler(0, Yaw(to), 0) * new Vector3((i % 3 - 1) * wide * 0.5f, 0, (i / 3 - 1) * wide * 0.5f)); high = Mathf.Max(high, y); low = Mathf.Min(low, y); }
+            if (high - low > 3f) return null;
+            middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(wide, high + 1.6f - (low - 1f), wide)); Physics.SyncTransforms(); return block;
+        }
+
         IEnumerator Perched(Quarry q)
         {
             string who = q.breed.name; int off = h.DrivenOff; System.Func<float> now = () => Time.time; System.Func<bool> lost = () => h.DrivenOff > off || !q.Alive || h.Herd == null;
@@ -502,10 +511,24 @@ namespace AscendantDao.Game
             if (came) Say(true, who + " goes round a wall 5 m wide to them, in " + (now() - t0).ToString("0.0") + " s"); else said.Add((q.mode == Quarry.Mode.Home ? "FAIL " : "LOOK ") + who + " did not get round a wall 5 m wide in " + (now() - t0).ToString("0.0") + " s: " + q.mode);
 
             // Up on a block it cannot climb, with the ground all round it.
-            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; const float Wide = 8f; var middle = q.At + to * (arm + 1f + Wide * 0.5f); float high = -9999f, low = 9999f;
-            for (int i = 0; i < 9; i++) { float y = Earth(middle + Quaternion.Euler(0, Yaw(to), 0) * new Vector3((i % 3 - 1) * Wide * 0.5f, 0, (i / 3 - 1) * Wide * 0.5f)); high = Mathf.Max(high, y); low = Mathf.Min(low, y); }
-            if (high - low > 3f) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
-            middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(Wide, high + 1.6f - (low - 1f), Wide)); Physics.SyncTransforms();
+            float Wide = Mathf.Max(8f, 2f * (arm + 1.3f)); Vector3 middle; float high; // so wide that a dragon's neck or flank does not hang over them
+            if (Wide > 8f)
+            {
+                // First the block every other one gets: so long a beast may reach them on it. Then its blow has to land; going round for ever without one would be the free perch.
+                yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; var small = Perch(q.At, to, arm, 8f, out middle, out high);
+                if (small == null) said.Add("LOOK the ground by " + who + " is too steep for a block of 8 m: only the wide one is tried");
+                else
+                {
+                    int struck = 0; float from8 = now(); var was = h.Herd.Blow; h.Herd.Blow = (o, near) => { if (o == q && near && now() - from8 > 1.5f) struck++; was(o, near); }; // not one begun before they stood up there
+                    w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); yield return Until(() => struck > 0 || q.mode == Quarry.Mode.Home && q.LetsBe || lost(), 15f); bool gives = q.mode == Quarry.Mode.Home && q.LetsBe; float in8 = now() - from8;
+                    if (h.Herd != null) h.Herd.Blow = was; bool off8 = h.DrivenOff > off;
+                    Say(struck > 0 || gives || off8, "(new) " + who + ", with them on a block of 8 m that so long a beast reaches over, " + (struck > 0 || off8 ? "strikes them there after " : gives ? "gives up after " : "neither strikes nor gives up in ") + in8.ToString("0.0") + " s"); Destroy(small);
+                    if (off8) { said.Add("LOOK they were driven off there: the wide block was not tried"); yield break; } if (lost()) yield break;
+                    yield return null; var down = middle - to * 5f; down.y = Earth(down); w.Teleport(down + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f);
+                }
+            }
+            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; var block = Perch(q.At, to, arm, Wide, out middle, out high);
+            if (block == null) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
             w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shows("perch-" + q.breed.id, null, 0.4f, 1f, 0f); // read before the picture: a terror by its own lair is home, and roams, within it
             Say(did == Quarry.Mode.Home && lets && took >= 2.9f && took < 9f, who + ", with them on a block it cannot climb, " + (did == Quarry.Mode.Home ? "gives up after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + did + ")"));
             Say(q.part >= 1f, "and is whole again: " + q.part.ToString("0.00"));
