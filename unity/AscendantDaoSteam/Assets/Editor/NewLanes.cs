@@ -108,8 +108,8 @@ namespace AscendantDao.EditorTools
         /// <summary>Where a lane begins: its own point, or where a farm of today stands there, the nearest free piece of a road within 40 m (the lane to Hoofmarsh Stud ran through a farmhouse).</summary>
         static Vector2 OffHouses(Vector2 p)
         {
-            if (!ByRail(p, 0.8f) && !feet.Exists(f => f.cat != "shrine" && (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 1f))) return p; float best = 40f; var at = p; // a boardwalk's end is where it should be: one lane was led across the river beside the crossing it came to
-            foreach (var r in roads) if (r.kind != "trail") foreach (var q in r.pts) { float d = Vector2.Distance(p, q); if (d >= best || !FreeOfToday(q)) continue; bool wet = false; for (float t = 0f; t <= 1f; t += 0.05f) { var m = Vector2.Lerp(p, q, t); wet |= WaterHere(m.x, m.y); } if (!wet) { best = d; at = q; } }
+            if (!ByRail(p, 1.6f) && !feet.Exists(f => f.cat != "shrine" && (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 1f))) return p; float best = 40f; var at = p; // a boardwalk's end is where it should be: one lane was led across the river beside the crossing it came to
+            foreach (var r in roads) if (r.kind != "trail") foreach (var q in r.pts) { float d = Vector2.Distance(p, q); if (d >= best || !FreeOfToday(q) || ByRail(q, 1.6f)) continue; bool wet = false; for (float t = 0f; t <= 1f; t += 0.05f) { var m = Vector2.Lerp(p, q, t); wet |= WaterHere(m.x, m.y); } if (!wet) { best = d; at = q; } }
             return at;
         }
 

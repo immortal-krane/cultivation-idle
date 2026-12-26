@@ -34,13 +34,8 @@ Put no more land plans on before those two have been looked at.
 
 Saves 171 and 172 have to be live on the website first. No deploy and no merge without the owner.
 
-## Paused by the owner, 25 December, about 18:40
+## Where it stopped, 26 December, 07:45
 
-**Closed:** our Unity (stopped by its process id while it joined the world), no Blender, no tests, no waiting script.
-**Azure Foothills is built** (18:07, from `350655a0`): 1,346 of today's 1,349 houses stand as today, none is of another kind, no lane runs under a house, the steepest is at the limit of 20%. The world was being joined, so `Assets/World/Built/World` is half written: join it again before anything else.
-**Pick up here:**
-1. Open Unity. Its queue (`EditorApplication.delayCall`) stops while the editor stands in the background after a build: start each step by a direct call, not by `delayCall`, and look at the date of a check file before reading it. The check files in `unity/out` are still those of 25 December, 11:49 to 12:27.
-2. `BuildWorld()`, `LandCheck.Borders()`, `LandCheck.All("azureFoothills", ...)`, `RoomCheck.Run()`.
-3. Three buildings of today stand elsewhere, 20 to 46 m off: the farmhouse at 909/155 with its barn at 920/147, and the store of the mining village at 1051/284. No new place stands on their spots. The cause is not known; compare the ground's height there first.
-4. The four insides. Three of them (farmHouseC -105/-680, inn 102/13, shopPoorB 131/75) were wrong in the overhaul's own checks too. Guess, not tried: narrower plots squeeze the furniture.
-5. Azure's pictures, then Willowmere with Reed Landing, then stop for the coordinator's look.
+**Azure Foothills and Willowmere are built and checked in Unity's editor.** Results, and what is still open, are at the end of `OPEN.md`; the check files are in `unity/out` and copies in `unity/out/keep`. Our Unity is closed.
+**Next:** the coordinator looks at the pictures (`unity/out/after-willow`, `after-4`, `after-unworn`) before a third land. No third land is begun.
+**How a land is built:** one direct call that does `BuildLands`, `BuildWorld`, `LandCheck.Borders`, `LandCheck.All` and `RoomCheck.Run` one after another, with a `[Mark]` in the log after each. A second call sent while one runs is dropped without a word. A place's size belongs in `scripts/spots-layout/<land>.json`; the file in `shared/world/spots` is written from it. After a land's first build, look in its report for "no model": new bridges are measured then, and need the kit built once and the land built again.

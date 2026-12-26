@@ -67,3 +67,15 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 
 **Rooms as caves:** a cave gives no stones and no things, only what one understands there and a day's lesson in mining or beast taming. All of that is had once by a cultivator (the lessons once a day) over all caves together, so the cave behind the fall and the mill cellar add nothing to what a land gives. `src/steam/rooms/caves.test.ts` holds it: a second cave, and saving and opening again, give nothing twice.
 
+## Willowmere built and played (26 December, 07:41)
+
+Everything below was seen in Unity's editor. None of it has been in a packed game.
+
+- **Houses:** all 533 of today's stand on their spot. Eight in Reed Landing are of another kind, as asked: three `resCommonI` became `wtLoftHouse`, three `resCommonC` became `wtBoardHouse`, one `resCommonG` became `wtTallHouse`, one `farmHouseE` became `wtReedCottage`. 110 new buildings stand beside them.
+- **Checks:** 164 ways to places and 204 roads walked, none cut short; 546 open buildings, every place in them reached; no step at a border; no walk through a thing; nobody in the villages, the town or the staff hall without a way home. Play checks: 67 passed, 0 failed, 6 to look at (all expected but the two below).
+- **People:** Willowmere town has 738 people about where today's game has 796. Not explained in full: 52 were taken out of corners nobody can walk into, against 27 today. The five villages have 281, against 274. In the whole land 1,105 people have a door of their own (today 1,129), and two on the lake at -2975/-181 have none and leave out of sight.
+- **Open:** Heronwatch's bank (about -3431/-180) is a spit of level ground that drops 1.6 to 2 m sheer into the lake in one-metre steps, so its edge shows as a zigzag from above. No plan of a new place lays it. The cause is not known.
+- **Open:** `ninePaddleLanding`: Qian Shan and the race board still have no spot in sight from the way in.
+- **Open:** Reed Landing's change shows from the water and hardly on its main street, for 36 of its 44 buildings are as they were.
+- **Azure Foothills was not built again** after the last builder changes (yards of places built round a court are worn bare and kept free of trees; a lane's first point moves off a farm or a fence). Its results stand for the build of 02:03, and its play checks for the one before that.
+- **Not looked at closely:** the drover's geese by night, the willow hollow and the mill cellar, the two stages. The Coast is not built in this copy.
