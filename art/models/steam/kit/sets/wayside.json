@@ -43,27 +43,27 @@
    256,
    256
   ],
-  "wayMoss66743f": [
+  "wayTurf6f7d42": [
    768,
    256,
    256
   ],
-  "wayMud5f5240": [
+  "wayMoss66743f": [
    1024,
    256,
    256
   ],
-  "hoopIron": [
+  "wayMud5f5240": [
    1280,
    256,
    256
   ],
-  "wayRock6f6e66": [
+  "hoopIron": [
    1536,
    256,
    256
   ],
-  "wayTurf6f7d42": [
+  "wayRock6f6e66": [
    1792,
    256,
    256
@@ -83,57 +83,57 @@
    512,
    256
   ],
-  "wayDark2f2b27": [
-   768,
-   512,
-   256
-  ],
   "waySandc9b58a": [
-   1024,
+   768,
    512,
    256
   ],
   "wayFloor8a8468": [
-   1280,
+   1024,
    512,
    256
   ],
   "wayLeaf5f843c": [
-   1536,
+   1280,
    512,
    256
   ],
   "wayEarth7a6a50": [
-   1792,
+   1536,
    512,
    256
   ],
   "wayLeaf4f7236": [
+   1792,
+   512,
+   256
+  ],
+  "wayLeaf3f5f30": [
    0,
    768,
    256
   ],
-  "wayLeaf3f5f30": [
+  "wayWeed4f5a34": [
    256,
    768,
    256
   ],
-  "wayWeed4f5a34": [
+  "wayBark5d5145": [
    512,
    768,
    256
   ],
-  "wayBark5d5145": [
-   768,
-   768,
-   256
-  ],
   "wayDriftb3a892": [
-   1024,
+   768,
    768,
    256
   ],
   "wayCutc2a273": [
+   1024,
+   768,
+   256
+  ],
+  "wayDark2f2b27": [
    1280,
    768,
    256
@@ -1345,14 +1345,14 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 604
+    "LOD0": 592
    },
    "sockets": null,
    "materials": {
     "own_coals": 48,
     "own_flame": 216
    },
-   "bytes": 45344
+   "bytes": 44508
   },
   {
    "name": "mouthFireLow",
@@ -1452,9 +1452,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 0.8,
-  "atlasBake": 4.6,
-  "export": 3.0
+  "build": 0.7,
+  "atlasBake": 3.8,
+  "export": 1.9
  },
  "sheet": "steamKit_wayside",
  "size": 2048

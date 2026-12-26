@@ -4343,11 +4343,11 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 590
+    "LOD0": 610
    },
    "sockets": null,
    "materials": {},
-   "bytes": 23136
+   "bytes": 22744
   },
   {
    "name": "goodsCartSacks",
@@ -7353,8 +7353,8 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 4866,
-    "LOD1": 3266,
+    "LOD0": 6991,
+    "LOD1": 3306,
     "LOD2": 2156
    },
    "sockets": {
@@ -7369,19 +7369,21 @@
     "roofTop": 9.6
    },
    "materials": {
-    "glow_b8402e": 80,
-    "glow_ffa040": 5,
-    "mm_darkTimber_96673a": 17,
+    "glow_b8402e": 140,
+    "glow_ffa040": 21,
+    "mm_darkTimber": 22,
+    "mm_darkTimber_7d5a36": 8,
+    "mm_darkTimber_96673a": 109,
     "mm_plaster": 5,
     "mm_redLacquer": 754,
     "mm_redLacquer_80271f": 384,
     "mm_roofTiles_3d6352": 1022,
     "mm_stoneFoundation_716d65": 5,
-    "mm_stoneFoundation_8a6a58": 10,
+    "mm_stoneFoundation_8a6a58": 13,
     "mm_stoneFoundation_97938a": 4,
     "mm_stoneFoundation_a6a196": 16
    },
-   "bytes": 619464
+   "bytes": 747476
   },
   {
    "name": "beastYard",
@@ -11230,7 +11232,7 @@
     "mm_stoneFoundation_cbc8be": 64,
     "mm_stoneFoundation_dedbd1": 443
    },
-   "bytes": 1185876
+   "bytes": 1186008
   },
   {
    "name": "riceMother",
@@ -12938,7 +12940,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5332
+    "LOD0": 5244
    },
    "sockets": {
     "boxes": [
@@ -13230,7 +13232,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 292332
+   "bytes": 289788
   },
   {
    "name": "resCommonIRoom1",
@@ -13240,7 +13242,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5576
+    "LOD0": 5488
    },
    "sockets": {
     "boxes": [
@@ -13528,7 +13530,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 295344
+   "bytes": 292800
   },
   {
    "name": "resCommonFOpen",
@@ -13660,7 +13662,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6056
+    "LOD0": 6036
    },
    "sockets": {
     "boxes": [
@@ -13979,7 +13981,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 344052
+   "bytes": 342204
   },
   {
    "name": "resCommonGOpen",
@@ -14137,7 +14139,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8852
+    "LOD0": 8770
    },
    "sockets": {
     "boxes": [
@@ -14573,7 +14575,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 525840
+   "bytes": 523876
   },
   {
    "name": "resCommonGRoom1",
@@ -14583,7 +14585,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8504
+    "LOD0": 8422
    },
    "sockets": {
     "boxes": [
@@ -15022,7 +15024,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 516064
+   "bytes": 514100
   },
   {
    "name": "resCommonEOpen",
@@ -16266,7 +16268,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4336
+    "LOD0": 4254
    },
    "sockets": {
     "boxes": [
@@ -16525,7 +16527,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 233668
+   "bytes": 232056
   },
   {
    "name": "resCommonHOpen",
@@ -16609,7 +16611,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4338
+    "LOD0": 4310
    },
    "sockets": {
     "boxes": [
@@ -16884,7 +16886,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 246436
+   "bytes": 245980
   },
   {
    "name": "resCommonAOpen",
@@ -17270,7 +17272,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 306020
+   "bytes": 304644
   },
   {
    "name": "resCommonARoom1",
@@ -17582,7 +17584,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 306020
+   "bytes": 304644
   },
   {
    "name": "resCommonARoom2",
@@ -18350,7 +18352,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9728
+    "LOD0": 9700
    },
    "sockets": {
     "boxes": [
@@ -18763,7 +18765,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 555908
+   "bytes": 553372
   },
   {
    "name": "resCommonCOpen",
@@ -18879,7 +18881,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6222
+    "LOD0": 6188
    },
    "sockets": {
     "boxes": [
@@ -19260,7 +19262,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 369860
+   "bytes": 368824
   },
   {
    "name": "resCommonCRoom1",
@@ -19769,7 +19771,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 9026
+    "LOD0": 8944
    },
    "sockets": {
     "boxes": [
@@ -20256,7 +20258,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 507868
+   "bytes": 506256
   },
   {
    "name": "resRichARoom1",
@@ -21364,7 +21366,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 9276
+    "LOD0": 9268
    },
    "sockets": {
     "boxes": [
@@ -21851,7 +21853,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 529808
+   "bytes": 529472
   },
   {
    "name": "resRichCRoom1",
@@ -22756,7 +22758,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4596
+    "LOD0": 4602
    },
    "sockets": {
     "boxes": [
@@ -23014,7 +23016,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 241100
+   "bytes": 240304
   },
   {
    "name": "farmHouseBOpen",
@@ -23410,7 +23412,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5254
+    "LOD0": 5192
    },
    "sockets": {
     "boxes": [
@@ -23713,7 +23715,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 280196
+   "bytes": 278352
   },
   {
    "name": "farmHouseCOpen",
@@ -24174,7 +24176,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5846
+    "LOD0": 5838
    },
    "sockets": {
     "boxes": [
@@ -24555,7 +24557,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 334368
+   "bytes": 334032
   },
   {
    "name": "farmHouseDOpen",
@@ -24945,7 +24947,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4784
+    "LOD0": 4804
    },
    "sockets": {
     "boxes": [
@@ -25246,7 +25248,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 272448
+   "bytes": 272568
   },
   {
    "name": "farmHouseERoom1",
@@ -25256,7 +25258,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5044
+    "LOD0": 4982
    },
    "sockets": {
     "boxes": [
@@ -25560,7 +25562,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 275760
+   "bytes": 274268
   },
   {
    "name": "cabinAOpen",
@@ -25900,7 +25902,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4304
+    "LOD0": 4290
    },
    "sockets": {
     "boxes": [
@@ -26156,7 +26158,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 230944
+   "bytes": 230028
   },
   {
    "name": "cabinBOpen",
@@ -26865,7 +26867,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4988
+    "LOD0": 5000
    },
    "sockets": {
     "boxes": [
@@ -27167,7 +27169,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 276992
+   "bytes": 276776
   },
   {
    "name": "minerAOpen",
@@ -27499,7 +27501,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5038
+    "LOD0": 4990
    },
    "sockets": {
     "boxes": [
@@ -27756,7 +27758,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 255020
+   "bytes": 253068
   },
   {
    "name": "minerBOpen",
@@ -28447,7 +28449,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4998
+    "LOD0": 4964
    },
    "sockets": {
     "boxes": [
@@ -28750,7 +28752,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 276400
+   "bytes": 275364
   },
   {
    "name": "wtBoardHouseOpen",
@@ -28858,7 +28860,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6564
+    "LOD0": 6550
    },
    "sockets": {
     "boxes": [
@@ -29239,7 +29241,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 381264
+   "bytes": 380348
   },
   {
    "name": "wtBoardHouseRoom1",
@@ -29249,7 +29251,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 7112
+    "LOD0": 7098
    },
    "sockets": {
     "boxes": [
@@ -29637,7 +29639,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 405204
+   "bytes": 404288
   },
   {
    "name": "wtStoneHouseOpen",
@@ -29730,7 +29732,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6132
+    "LOD0": 6064
    },
    "sockets": {
     "boxes": [
@@ -30045,7 +30047,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 330416
+   "bytes": 327992
   },
   {
    "name": "wtStoneHouseRoom1",
@@ -30055,7 +30057,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5960
+    "LOD0": 5892
    },
    "sockets": {
     "boxes": [
@@ -30374,7 +30376,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 331304
+   "bytes": 328876
   },
   {
    "name": "wtLoftHouseOpen",
@@ -30509,7 +30511,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8958
+    "LOD0": 8890
    },
    "sockets": {
     "boxes": [
@@ -30945,7 +30947,7 @@
     "mm_redLacquer": 74,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 514396
+   "bytes": 511972
   },
   {
    "name": "wtLoftHouseRoom1",
@@ -30955,7 +30957,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8346
+    "LOD0": 8278
    },
    "sockets": {
     "boxes": [
@@ -31395,7 +31397,7 @@
     "mm_redLacquer": 74,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 494468
+   "bytes": 492044
   },
   {
    "name": "wtTallHouseOpen",
@@ -31579,7 +31581,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8918
+    "LOD0": 8878
    },
    "sockets": {
     "boxes": [
@@ -32015,7 +32017,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 533040
+   "bytes": 531072
   },
   {
    "name": "wtTallHouseRoom1",
@@ -32025,7 +32027,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8918
+    "LOD0": 8878
    },
    "sockets": {
     "boxes": [
@@ -32461,7 +32463,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 533040
+   "bytes": 531072
   },
   {
    "name": "wtMerchantHallOpen",
@@ -32602,7 +32604,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 8860
+    "LOD0": 8852
    },
    "sockets": {
     "boxes": [
@@ -33090,7 +33092,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 510568
+   "bytes": 510232
   },
   {
    "name": "wtMerchantHallRoom1",
@@ -34072,7 +34074,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4816
+    "LOD0": 4788
    },
    "sockets": {
     "boxes": [
@@ -34375,7 +34377,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 269848
+   "bytes": 269392
   },
   {
    "name": "wtReedCottageOpen",
@@ -34465,7 +34467,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4742
+    "LOD0": 4694
    },
    "sockets": {
     "boxes": [
@@ -34767,7 +34769,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 276476
+   "bytes": 275900
   },
   {
    "name": "wtReedCottageRoom1",
@@ -34777,7 +34779,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5216
+    "LOD0": 5154
    },
    "sockets": {
     "boxes": [
@@ -35082,7 +35084,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 287384
+   "bytes": 285892
   },
   {
    "name": "wtMarshHouseAOpen",
@@ -35419,7 +35421,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4734
+    "LOD0": 4672
    },
    "sockets": {
     "boxes": [
@@ -35678,7 +35680,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 247288
+   "bytes": 245796
   },
   {
    "name": "wtMarshHouseBOpen",
@@ -35762,7 +35764,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5268
+    "LOD0": 5226
    },
    "sockets": {
     "boxes": [
@@ -36066,7 +36068,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 283928
+   "bytes": 282556
   },
   {
    "name": "wtMarshHouseBRoom1",
@@ -36076,7 +36078,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5268
+    "LOD0": 5226
    },
    "sockets": {
     "boxes": [
@@ -36380,7 +36382,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 283928
+   "bytes": 282556
   },
   {
    "name": "wtMarshHouseDOpen",
@@ -37051,7 +37053,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4580
+    "LOD0": 4498
    },
    "sockets": {
     "boxes": [
@@ -37311,7 +37313,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 249412
+   "bytes": 247800
   },
   {
    "name": "wtDustHouseBOpen",
@@ -37418,7 +37420,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5212
+    "LOD0": 5150
    },
    "sockets": {
     "boxes": [
@@ -37719,7 +37721,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 283500
+   "bytes": 282008
   },
   {
    "name": "wtDustHouseBRoom1",
@@ -37729,7 +37731,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5212
+    "LOD0": 5150
    },
    "sockets": {
     "boxes": [
@@ -38030,7 +38032,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 283500
+   "bytes": 282008
   },
   {
    "name": "wtDustHouseDOpen",
@@ -39046,7 +39048,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4846
+    "LOD0": 4866
    },
    "sockets": {
     "boxes": [
@@ -39348,7 +39350,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 281928
+   "bytes": 282048
   },
   {
    "name": "wtDustCottageRoom1",
@@ -39358,7 +39360,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4804
+    "LOD0": 4776
    },
    "sockets": {
     "boxes": [
@@ -39662,7 +39664,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 269508
+   "bytes": 269052
   },
   {
    "name": "wtDustLongHouseOpen",
@@ -39776,7 +39778,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6786
+    "LOD0": 6744
    },
    "sockets": {
     "boxes": [
@@ -40157,7 +40159,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 386840
+   "bytes": 385116
   },
   {
    "name": "wtDustLongHouseRoom1",
@@ -40167,7 +40169,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 7826
+    "LOD0": 7784
    },
    "sockets": {
     "boxes": [
@@ -40553,7 +40555,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 432776
+   "bytes": 431052
   },
   {
    "name": "wtDustDeepHouseOpen",
@@ -40645,7 +40647,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5696
+    "LOD0": 5682
    },
    "sockets": {
     "boxes": [
@@ -40960,7 +40962,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 314684
+   "bytes": 313416
   },
   {
    "name": "wtDustDeepHouseRoom1",
@@ -40970,7 +40972,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5560
+    "LOD0": 5546
    },
    "sockets": {
     "boxes": [
@@ -41289,7 +41291,7 @@
     "mm_redLacquer": 68,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 315324
+   "bytes": 314056
   },
   {
    "name": "wtDustTallHouseOpen",
@@ -41437,7 +41439,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8686
+    "LOD0": 8646
    },
    "sockets": {
     "boxes": [
@@ -41873,7 +41875,7 @@
     "mm_redLacquer": 74,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 508824
+   "bytes": 506856
   },
   {
    "name": "wtDustTallHouseRoom1",
@@ -41883,7 +41885,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8122
+    "LOD0": 8082
    },
    "sockets": {
     "boxes": [
@@ -42323,7 +42325,7 @@
     "mm_redLacquer": 74,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 490924
+   "bytes": 488956
   },
   {
    "name": "wtDustHallOpen",
@@ -42439,7 +42441,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 9366
+    "LOD0": 9352
    },
    "sockets": {
     "boxes": [
@@ -42926,7 +42928,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 523548
+   "bytes": 522280
   },
   {
    "name": "wtDustHallRoom1",
@@ -43557,7 +43559,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6400
+    "LOD0": 6318
    },
    "sockets": {
     "boxes": [
@@ -43798,7 +43800,7 @@
     "mm_plaster": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 321824
+   "bytes": 317428
   },
   {
    "name": "wtDustShopLowRoom1",
@@ -43808,7 +43810,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12014
+    "LOD0": 11628
    },
    "sockets": {
     "boxes": [
@@ -44043,7 +44045,7 @@
     "mm_plaster": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 478776
+   "bytes": 461996
   },
   {
    "name": "wtDustShopLowRoom2",
@@ -45081,7 +45083,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 8048
+    "LOD0": 8096
    },
    "sockets": {
     "boxes": [
@@ -45398,7 +45400,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 457084
+   "bytes": 455580
   },
   {
    "name": "wtShopLowOpen",
@@ -45468,7 +45470,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6104
+    "LOD0": 6018
    },
    "sockets": {
     "boxes": [
@@ -45709,7 +45711,7 @@
     "mm_plaster": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 320168
+   "bytes": 316004
   },
   {
    "name": "wtShopLowRoom1",
@@ -45719,7 +45721,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12412
+    "LOD0": 12046
    },
    "sockets": {
     "boxes": [
@@ -45954,7 +45956,7 @@
     "mm_plaster": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 495036
+   "bytes": 478024
   },
   {
    "name": "wtShopLowRoom2",
@@ -46978,7 +46980,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 7450
+    "LOD0": 7410
    },
    "sockets": {
     "boxes": [
@@ -47296,7 +47298,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 436004
+   "bytes": 434036
   },
   {
    "name": "shopPoorAOpen",
@@ -47373,7 +47375,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3464
+    "LOD0": 3430
    },
    "sockets": {
     "boxes": [
@@ -47597,7 +47599,7 @@
     "mm_plaster_b39268": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 199128
+   "bytes": 198092
   },
   {
    "name": "shopPoorARoom1",
@@ -47607,7 +47609,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 6886
+    "LOD0": 6750
    },
    "sockets": {
     "boxes": [
@@ -47826,7 +47828,7 @@
     "mm_plaster_b39268": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 295692
+   "bytes": 288412
   },
   {
    "name": "shopCommonAOpen",
@@ -48400,7 +48402,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 6126
+    "LOD0": 6016
    },
    "sockets": {
     "boxes": [
@@ -48641,7 +48643,7 @@
     "mm_plaster": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 320576
+   "bytes": 317804
   },
   {
    "name": "shopCommonCOpen",
@@ -49122,7 +49124,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10408
+    "LOD0": 10306
    },
    "sockets": {
     "boxes": [
@@ -49456,7 +49458,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 571812
+   "bytes": 568000
   },
   {
    "name": "shopRichAOpen",
@@ -49936,7 +49938,7 @@
    "storeys": 2,
    "wealth": 2,
    "triangles": {
-    "LOD0": 16292
+    "LOD0": 16036
    },
    "sockets": {
     "boxes": [
@@ -50264,7 +50266,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 729984
+   "bytes": 713664
   },
   {
    "name": "shopRichBOpen",
@@ -50416,7 +50418,7 @@
    "storeys": 2,
    "wealth": 2,
    "triangles": {
-    "LOD0": 10774
+    "LOD0": 10660
    },
    "sockets": {
     "boxes": [
@@ -50750,7 +50752,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 598424
+   "bytes": 594156
   },
   {
    "name": "shopPoorBOpen",
@@ -50860,7 +50862,7 @@
    "storeys": 2,
    "wealth": 0,
    "triangles": {
-    "LOD0": 8184
+    "LOD0": 8048
    },
    "sockets": {
     "boxes": [
@@ -51172,7 +51174,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 422300
+   "bytes": 416748
   },
   {
    "name": "shopPoorBRoom1",
@@ -51832,7 +51834,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 7130
+    "LOD0": 7056
    },
    "sockets": {
     "boxes": [
@@ -52089,7 +52091,7 @@
     "mm_plaster_b39268": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 375908
+   "bytes": 372552
   },
   {
    "name": "shopCommonBOpen",
@@ -52560,7 +52562,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10626
+    "LOD0": 10526
    },
    "sockets": {
     "boxes": [
@@ -52872,7 +52874,7 @@
     "mm_redLacquer": 62,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 526896
+   "bytes": 519032
   },
   {
    "name": "shopCommonBRoom2",
@@ -53725,7 +53727,7 @@
     "mm_darkTimber_96673a": 96,
     "mm_redLacquer": 68
    },
-   "bytes": 569960
+   "bytes": 569956
   },
   {
    "name": "sectHallRoom1",
@@ -53735,7 +53737,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 14250
+    "LOD0": 14114
    },
    "sockets": {
     "boxes": [
@@ -54238,7 +54240,7 @@
     "mm_redLacquer": 48,
     "mm_stoneFoundation_8a6a58": 22
    },
-   "bytes": 663636
+   "bytes": 658084
   },
   {
    "name": "sectHallRoom2",
@@ -54627,7 +54629,7 @@
     "mm_darkTimber_96673a": 362,
     "mm_redLacquer": 54
    },
-   "bytes": 761312
+   "bytes": 761244
   },
   {
    "name": "sectHallRoom3",
@@ -54637,7 +54639,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 16032
+    "LOD0": 16024
    },
    "sockets": {
     "boxes": [
@@ -54910,7 +54912,7 @@
     "mm_darkTimber_96673a": 441,
     "mm_redLacquer": 144
    },
-   "bytes": 834592
+   "bytes": 833316
   },
   {
    "name": "sectHallRoom4",
@@ -54920,7 +54922,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 18004
+    "LOD0": 17828
    },
    "sockets": {
     "boxes": [
@@ -55335,7 +55337,7 @@
     "mm_darkTimber_96673a": 167,
     "mm_redLacquer": 48
    },
-   "bytes": 932848
+   "bytes": 925328
   },
   {
    "name": "sectHallRoom5",
@@ -56502,7 +56504,7 @@
     "mm_darkTimber_96673a": 377,
     "mm_redLacquer": 54
    },
-   "bytes": 909184
+   "bytes": 909120
   },
   {
    "name": "sectHallGreenRoom1",
@@ -56962,7 +56964,7 @@
     "mm_darkTimber_96673a": 335,
     "mm_redLacquer": 632
    },
-   "bytes": 669772
+   "bytes": 669800
   },
   {
    "name": "sectHallGreenRoom2",
@@ -56972,7 +56974,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 12693
+    "LOD0": 12639
    },
    "sockets": {
     "boxes": [
@@ -57353,7 +57355,7 @@
     "mm_darkTimber_96673a": 769,
     "mm_redLacquer": 92
    },
-   "bytes": 736400
+   "bytes": 734540
   },
   {
    "name": "sectHallSideOpen",
@@ -57817,7 +57819,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 3540
+    "LOD0": 3900
    },
    "sockets": {
     "boxes": [
@@ -57943,7 +57945,7 @@
     "mm_darkTimber_96673a": 111,
     "mm_redLacquer": 198
    },
-   "bytes": 250980
+   "bytes": 276196
   },
   {
    "name": "sectHallSideRoom3",
@@ -58317,7 +58319,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 9576
+    "LOD0": 9510
    },
    "sockets": {
     "boxes": [
@@ -58473,7 +58475,7 @@
     "mm_darkTimber": 450,
     "mm_darkTimber_96673a": 235
    },
-   "bytes": 462044
+   "bytes": 455568
   },
   {
    "name": "sectHallSideRoom6",
@@ -58483,7 +58485,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 4050
+    "LOD0": 4074
    },
    "sockets": {
     "boxes": [
@@ -58667,7 +58669,7 @@
     "mm_plaster": 18,
     "mm_redLacquer": 74
    },
-   "bytes": 254628
+   "bytes": 256308
   },
   {
    "name": "sectHallSideRoom7",
@@ -59569,7 +59571,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 20838
+    "LOD0": 21078
    },
    "sockets": {
     "boxes": [
@@ -60206,7 +60208,7 @@
     "mm_redLacquer": 708,
     "mm_stoneFoundation_dedbd1": 15
    },
-   "bytes": 1231736
+   "bytes": 1248504
   },
   {
    "name": "summitHallOpen",
@@ -60352,7 +60354,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 4194
+    "LOD0": 4218
    },
    "sockets": {
     "boxes": [
@@ -60536,7 +60538,7 @@
     "mm_plaster": 18,
     "mm_redLacquer": 74
    },
-   "bytes": 260672
+   "bytes": 262352
   },
   {
    "name": "summitHallRoom1",
@@ -60861,7 +60863,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 7708
+    "LOD0": 7828
    },
    "sockets": {
     "boxes": [
@@ -61417,7 +61419,7 @@
     "mm_plaster": 36,
     "mm_redLacquer": 116
    },
-   "bytes": 490244
+   "bytes": 498644
   },
   {
    "name": "sectDormGreenOpen",
@@ -61554,7 +61556,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 7072
+    "LOD0": 7192
    },
    "sockets": {
     "boxes": [
@@ -62042,7 +62044,7 @@
     "mm_plaster": 36,
     "mm_redLacquer": 116
    },
-   "bytes": 443812
+   "bytes": 452212
   },
   {
    "name": "scriptureTowerOpen",
@@ -63726,7 +63728,7 @@
    "storeys": 2,
    "wealth": 2,
    "triangles": {
-    "LOD0": 13260
+    "LOD0": 14523
    },
    "sockets": {
     "boxes": [
@@ -64499,15 +64501,17 @@
     "glow_b8402e": 80,
     "glow_efe2c0": 240,
     "glow_ffa040": 27,
-    "mm_canopyFabric_3f5873": 6,
-    "mm_canopyFabric_7a3b34": 43,
-    "mm_canopyFabric_a8864a": 29,
+    "mm_canopyFabric_3f5873": 16,
+    "mm_canopyFabric_4f6650": 6,
+    "mm_canopyFabric_7a3b34": 61,
+    "mm_canopyFabric_7a4f5a": 10,
+    "mm_canopyFabric_a8864a": 39,
     "mm_canopyFabric_d8cdb2": 54,
-    "mm_darkTimber": 1851,
-    "mm_darkTimber_96673a": 917,
-    "mm_redLacquer": 1255
+    "mm_darkTimber": 1915,
+    "mm_darkTimber_96673a": 935,
+    "mm_redLacquer": 1265
    },
-   "bytes": 837460
+   "bytes": 907716
   },
   {
    "name": "cloudPagodaOpen",
@@ -65824,7 +65828,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 25688
+    "LOD0": 25808
    },
    "sockets": {
     "boxes": [
@@ -66465,7 +66469,7 @@
     "mm_redLacquer": 628,
     "mm_stoneFoundation_dedbd1": 10
    },
-   "bytes": 1542412
+   "bytes": 1550812
   },
   {
    "name": "govOuterHallOpen",
@@ -67374,7 +67378,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 18748
+    "LOD0": 20063
    },
    "sockets": {
     "boxes": [
@@ -67985,7 +67989,7 @@
     "mm_redLacquer": 18,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 889148
+   "bytes": 952976
   },
   {
    "name": "innOpen",
@@ -68086,7 +68090,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 15764
+    "LOD0": 15510
    },
    "sockets": {
     "boxes": [
@@ -68672,7 +68676,7 @@
     "mm_redLacquer": 42,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 774624
+   "bytes": 766316
   },
   {
    "name": "leafInn",
@@ -68990,7 +68994,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12918
+    "LOD0": 12832
    },
    "sockets": {
     "boxes": [
@@ -69513,7 +69517,7 @@
     "mm_redLacquer": 12,
     "mm_stoneFoundation_8a6a58": 22
    },
-   "bytes": 595620
+   "bytes": 587968
   },
   {
    "name": "bellTempleOpen",
@@ -70885,7 +70889,7 @@
     "mm_stoneFoundation_cbc8be": 64,
     "mm_stoneFoundation_dedbd1": 443
    },
-   "bytes": 1303496
+   "bytes": 1303652
   },
   {
    "name": "stiltHouseAOpen",
@@ -71512,7 +71516,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 29576
+    "LOD0": 29330
    },
    "sockets": {
     "boxes": [
@@ -72259,7 +72263,7 @@
     "mm_stoneFoundation_8a6a58": 11,
     "mm_stoneFoundation_97938a": 71
    },
-   "bytes": 1550624
+   "bytes": 1540572
   },
   {
    "name": "bellTempleRoom1",
@@ -72509,7 +72513,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 21411
+    "LOD0": 21491
    },
    "sockets": {
     "boxes": [
@@ -73295,7 +73299,7 @@
     "mm_redLacquer": 260,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 1169620
+   "bytes": 1176088
   },
   {
    "name": "bloodHallRoom1",
@@ -73305,7 +73309,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 6822
+    "LOD0": 6870
    },
    "sockets": {
     "boxes": [
@@ -73558,7 +73562,7 @@
     "mm_darkTimber_96673a": 671,
     "mm_redLacquer": 86
    },
-   "bytes": 443688
+   "bytes": 447048
   },
   {
    "name": "bloodTowerRoom0",
@@ -73568,7 +73572,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4105
+    "LOD0": 4153
    },
    "sockets": {
     "boxes": [
@@ -73668,7 +73672,7 @@
     "mm_darkTimber_96673a": 350,
     "mm_redLacquer": 36
    },
-   "bytes": 266744
+   "bytes": 270104
   },
   {
    "name": "campPavilionRoom0",
@@ -73678,7 +73682,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4028
+    "LOD0": 4068
    },
    "sockets": {
     "boxes": [
@@ -73971,7 +73975,7 @@
     "mm_darkTimber_96673a": 110,
     "mm_redLacquer": 42
    },
-   "bytes": 252552
+   "bytes": 252792
   },
   {
    "name": "campTentPlainRoom0",
@@ -74079,7 +74083,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1096
+    "LOD0": 1132
    },
    "sockets": {
     "boxes": [
@@ -74167,7 +74171,7 @@
     "mm_darkTimber_96673a": 32,
     "mm_redLacquer": 30
    },
-   "bytes": 68580
+   "bytes": 71100
   },
   {
    "name": "canalMillRoom0",
@@ -74334,7 +74338,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 16754
+    "LOD0": 16644
    },
    "sockets": {
     "boxes": [
@@ -75067,7 +75071,7 @@
     "mm_redLacquer": 116,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 998360
+   "bytes": 995588
   },
   {
    "name": "cinderGateRoom0",
@@ -75077,7 +75081,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4429
+    "LOD0": 4489
    },
    "sockets": {
     "boxes": [
@@ -75182,7 +75186,7 @@
     "mm_redLacquer": 30,
     "mm_stoneFoundation_8a6a58": 9
    },
-   "bytes": 288564
+   "bytes": 292764
   },
   {
    "name": "cityCornerTowerRoom0",
@@ -75192,7 +75196,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2502
+    "LOD0": 2550
    },
    "sockets": {
     "boxes": [
@@ -75321,7 +75325,7 @@
     "mm_plaster": 6,
     "mm_redLacquer": 36
    },
-   "bytes": 162336
+   "bytes": 165696
   },
   {
    "name": "cityGateGrandRoom0",
@@ -75331,7 +75335,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 22384
+    "LOD0": 22684
    },
    "sockets": {
     "boxes": [
@@ -76011,7 +76015,7 @@
     "mm_stoneFoundation_97938a": 10,
     "mm_stoneFoundation_a6a196": 6
    },
-   "bytes": 1420536
+   "bytes": 1441536
   },
   {
    "name": "cityWallTowerRoom0",
@@ -76021,7 +76025,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2386
+    "LOD0": 2454
    },
    "sockets": {
     "boxes": [
@@ -76150,7 +76154,7 @@
     "mm_plaster": 6,
     "mm_redLacquer": 36
    },
-   "bytes": 148172
+   "bytes": 151304
   },
   {
    "name": "cliffHermitageRoom0",
@@ -76288,7 +76292,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 15319
+    "LOD0": 15163
    },
    "sockets": {
     "boxes": [
@@ -76970,7 +76974,7 @@
     "mm_stoneFoundation_716d65": 5,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 829456
+   "bytes": 823784
   },
   {
    "name": "crossTowerRoom1",
@@ -77305,7 +77309,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 15507
+    "LOD0": 15579
    },
    "sockets": {
     "boxes": [
@@ -77693,7 +77697,7 @@
     "mm_plaster": 22,
     "mm_redLacquer": 98
    },
-   "bytes": 1018080
+   "bytes": 1023120
   },
   {
    "name": "customsHouseRoom0",
@@ -78143,7 +78147,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 6064
+    "LOD0": 6124
    },
    "sockets": {
     "boxes": [
@@ -78342,7 +78346,7 @@
     "mm_plaster": 8,
     "mm_redLacquer": 136
    },
-   "bytes": 390968
+   "bytes": 395168
   },
   {
    "name": "furnacePalaceRoom0",
@@ -78352,7 +78356,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 20433
+    "LOD0": 20505
    },
    "sockets": {
     "boxes": [
@@ -79371,7 +79375,7 @@
     "mm_redLacquer": 108,
     "mm_stoneFoundation_8a6a58": 22
    },
-   "bytes": 1225520
+   "bytes": 1230560
   },
   {
    "name": "furnacePalaceRoom1",
@@ -79381,7 +79385,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 10377
+    "LOD0": 10365
    },
    "sockets": {
     "boxes": [
@@ -79700,7 +79704,7 @@
     "mm_stoneFoundation_716d65": 48,
     "mm_stoneFoundation_8a6a58": 148
    },
-   "bytes": 557124
+   "bytes": 558764
   },
   {
    "name": "furnacePalaceRoom2",
@@ -79710,7 +79714,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 14739
+    "LOD0": 14699
    },
    "sockets": {
     "boxes": [
@@ -80101,7 +80105,7 @@
     "mm_plaster": 29,
     "mm_redLacquer": 286
    },
-   "bytes": 862820
+   "bytes": 858420
   },
   {
    "name": "junkRoom0",
@@ -80111,7 +80115,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3448
+    "LOD0": 3374
    },
    "sockets": {
     "boxes": [
@@ -80207,7 +80211,7 @@
     "mm_darkTimber_96673a": 150,
     "mm_redLacquer": 12
    },
-   "bytes": 169324
+   "bytes": 165968
   },
   {
    "name": "junkRedRoom0",
@@ -83088,7 +83092,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3424
+    "LOD0": 3484
    },
    "sockets": {
     "boxes": [
@@ -83304,7 +83308,7 @@
     "mm_darkTimber_96673a": 249,
     "mm_redLacquer": 110
    },
-   "bytes": 216988
+   "bytes": 221188
   },
   {
    "name": "redCornerTowerRoom0",
@@ -83314,7 +83318,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2716
+    "LOD0": 2758
    },
    "sockets": {
     "boxes": [
@@ -83443,7 +83447,7 @@
     "mm_plaster": 6,
     "mm_redLacquer": 36
    },
-   "bytes": 169252
+   "bytes": 172032
   },
   {
    "name": "redGateRoom0",
@@ -83453,7 +83457,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 22732
+    "LOD0": 23032
    },
    "sockets": {
     "boxes": [
@@ -84131,7 +84135,7 @@
     "mm_redLacquer": 288,
     "mm_stoneFoundation_8a6a58": 27
    },
-   "bytes": 1433580
+   "bytes": 1454580
   },
   {
    "name": "reedHutRoom0",
@@ -84738,7 +84742,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3304
+    "LOD0": 3182
    },
    "sockets": {
     "boxes": [
@@ -84807,7 +84811,7 @@
     "mm_darkTimber_96673a": 79,
     "mm_plaster": 6
    },
-   "bytes": 135852
+   "bytes": 131568
   },
   {
    "name": "stiltHouseARoom0",
@@ -85100,7 +85104,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 15150
+    "LOD0": 15034
    },
    "sockets": {
     "boxes": [
@@ -85420,7 +85424,7 @@
     "mm_plaster": 36,
     "mm_redLacquer": 80
    },
-   "bytes": 886332
+   "bytes": 882980
   },
   {
    "name": "tideTowerRoom0",
@@ -85430,7 +85434,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3677
+    "LOD0": 3603
    },
    "sockets": {
     "boxes": [
@@ -85500,7 +85504,7 @@
     "mm_plaster": 9,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 169832
+   "bytes": 166476
   },
   {
    "name": "tideTowerRoom1",
@@ -87294,7 +87298,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 16986
+    "LOD0": 16756
    },
    "sockets": {
     "boxes": [
@@ -87743,7 +87747,7 @@
     "mm_redLacquer": 50,
     "mm_stoneFoundation_8a6a58": 11
    },
-   "bytes": 812172
+   "bytes": 798984
   },
   {
    "name": "mournersInnRoom1",
@@ -260559,14 +260563,14 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 604
+    "LOD0": 592
    },
    "sockets": null,
    "materials": {
     "own_coals": 48,
     "own_flame": 216
    },
-   "bytes": 45344,
+   "bytes": 44508,
    "sheet": "steamKit_wayside"
   },
   {
@@ -262360,7 +262364,9 @@
     "LOD0": 904
    },
    "sockets": null,
-   "materials": {},
+   "materials": {
+    "own_cliffRock": 260
+   },
    "bytes": 65568,
    "sheet": "steamKit_hollows"
   },
@@ -264716,6 +264722,213 @@
    },
    "bytes": 1557520,
    "sheet": "steamKit_cove"
+  },
+  {
+   "name": "lotVase",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 464
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 15440,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotJade",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 118
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 22
+   },
+   "bytes": 10564,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotSword",
+   "kit": "prop",
+   "w": 1.1,
+   "d": 0.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 232
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_7a3b34": 18,
+    "mm_darkTimber": 40
+   },
+   "bytes": 18060,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotTripod",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 384
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 17612,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotCasket",
+   "kit": "prop",
+   "w": 0.5,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 346
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 5,
+    "mm_redLacquer": 36
+   },
+   "bytes": 19812,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotScrolls",
+   "kit": "prop",
+   "w": 0.4,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 380
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 18580,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotSilks",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 132
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 10,
+    "mm_canopyFabric_4f6650": 6,
+    "mm_canopyFabric_7a4f5a": 10,
+    "mm_canopyFabric_a8864a": 10
+   },
+   "bytes": 12808,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "lotPacked",
+   "kit": "prop",
+   "w": 0.6,
+   "d": 0.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 329
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 19652,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "showTable",
+   "kit": "prop",
+   "w": 2.3,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1378
+   },
+   "sockets": null,
+   "materials": {
+    "mm_canopyFabric_3f5873": 5,
+    "mm_canopyFabric_7a3b34": 5,
+    "mm_canopyFabric_a8864a": 6,
+    "mm_darkTimber": 44,
+    "mm_redLacquer": 36
+   },
+   "bytes": 66964,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "jarsMixed",
+   "kit": "prop",
+   "w": 2.0,
+   "d": 1.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 986
+   },
+   "sockets": null,
+   "materials": {},
+   "bytes": 36360,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "campBrazier",
+   "kit": "prop",
+   "w": 1.3,
+   "d": 1.3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1017
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_6e5236": 42,
+    "own_coals": 33,
+    "own_flame": 256
+   },
+   "bytes": 65400,
+   "sheet": "steamKit_goods"
+  },
+  {
+   "name": "postCresset",
+   "kit": "prop",
+   "w": 0.7,
+   "d": 0.7,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 690
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber": 5,
+    "own_coals": 24,
+    "own_flame": 108
+   },
+   "bytes": 45040,
+   "sheet": "steamKit_goods"
   }
  ],
  "mmMaterials": [
