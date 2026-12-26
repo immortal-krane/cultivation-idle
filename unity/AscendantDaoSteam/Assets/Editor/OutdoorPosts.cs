@@ -15,16 +15,19 @@ namespace AscendantDao.EditorTools
         /// <summary>The hands at a dyer's vats, which had nobody. After everybody else and with their own dice: nobody else moves for them.</summary>
         static void DyeHands()
         {
-            int n = 0;
+            int n = 0; further = true; furthest = 480f; // they go home as everybody does
             foreach (var k in kitPicks)
             {
                 string m = Bare(k.f.model); if (m != "dyeVatBlue" && m != "dyeVatRed") continue; var rnd = new System.Random(unchecked((int)(k.f.c.x * 73f) * 31 + (int)(k.f.c.y * 73f)) & 0x7fffffff); if (rnd.NextDouble() > 0.6) continue;
                 for (int a = 0; a < 8; a++)
                 {
                     var d = FwdOf(k.yaw + a * 45f); var p = k.f.c + d * (Mathf.Max(k.f.w, k.f.d) * 0.5f + 0.55f); if (!Stand2(p)) continue;
-                    AddPerson(rnd.NextDouble() < 0.6 ? "washerwoman" : "townsman", Crowd.Act.Keep, rnd, YawOfDir(-d), Rand(rnd, 6.5f, 8f), Rand(rnd, 15.5f, 18f), false, OnGround(p)); n++; break;
+                    Door door; var way = WayHome(p, 0f, out door); if (way == null) continue; var pts = new List<Vector3> { OnGround(p) }; foreach (var q in way) pts.Add(Along(q)); pts.Add(door.step); pts.AddRange(door.inside); StepRound(pts, pts.Count - door.inside.Length);
+                    AddPerson(rnd.NextDouble() < 0.6 ? "washerwoman" : "townsman", Crowd.Act.Keep, rnd, YawOfDir(-d), Rand(rnd, 6.5f, 8f), Rand(rnd, 15.5f, 18f), false, OnGround(p)); n++;
+                    var one = folk[folk.Count - 1]; one.home = Often(pts); folk[folk.Count - 1] = one; break;
                 }
             }
+            further = false;
             if (n > 0) report.Add("At the dyers' vats: " + n);
         }
 

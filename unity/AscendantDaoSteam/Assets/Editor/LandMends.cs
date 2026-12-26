@@ -29,6 +29,15 @@ namespace AscendantDao.EditorTools
         const float SheerDrop = 1.2f; // metres down in one metre, from dry ground to under the water
 
         /// <summary>Stretches of shore (40 m squares with six such steps or more) where dry ground drops sheer under still or running water. Gorges and falls are meant to.</summary>
+        /// <summary>The foot of an island in a river. It stood on its edge, up to 3 m sheer out of the deepest water.</summary>
+        static float IslandFoot(float wl, float u, float v, float halfLong, float halfWide)
+        {
+            float r = Mathf.Sqrt(u * u + v * v), steep = Mathf.Sqrt(u * u / (halfLong * halfLong) + v * v / (halfWide * halfWide)) / r; // how fast r grows in a metre
+            return wl + 0.35f - 0.45f * (r - 1f) / steep;
+        }
+
+        static bool OverWater(Vector2 p) { return !float.IsNaN(waterAt[Cell(p.x, p.y)]); }
+
         static List<KeyValuePair<Vector2Int, int>> SheerShores(out int steps)
         {
             var at = new Dictionary<Vector2Int, int>(); steps = 0;

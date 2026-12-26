@@ -79,6 +79,18 @@ namespace AscendantDao.EditorTools
                         way.Reverse(); fault = Walk(d, way); way.Reverse(); if (fault == null) fault = Walk(d, way);
                         if (fault == null) break; tries.Add(fault);
                     }
+                    // Of two ways as long as each other it takes the first it finds, and that one may cross a corner a finger too high for a body. Round the spots
+                    // it stuck at there may be another; the body has to walk that one there and back as well.
+                    shunned.Clear();
+                    for (int round = 0; fault != null && fault.StartsWith("stuck") && round < 8; round++)
+                    {
+                        shunned.Add(stuckAt); var F = new Dictionary<Vector3Int, Vector3Int>(); var A = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, F, A); float near = float.MaxValue; var end = default(Vector3Int);
+                        foreach (var kv in A) if (Mathf.Abs(kv.Value.y - want.y) < 0.6f) { float m = Away(kv.Value, want, plan.places[i].act == "sleep" ? d.transform.TransformVector(plan.places[i].facing) * 1.7f : Vector3.zero); if (m < near) { near = m; end = kv.Key; } }
+                        if (near > (plan.places[i].act == "sleep" ? 1.6f : 1.25f)) break;
+                        var way = new List<Vector3>(); for (var c = end; ; c = F[c]) { way.Add(A[c]); if (F[c] == c) break; }
+                        way.Reverse(); fault = Walk(d, way); way.Reverse(); if (fault == null) fault = Walk(d, way);
+                    }
+                    shunned.Clear();
                     if (fault != null) { bad++; for (int k = 0; k < tries.Count; k++) faults.Add(name + ", look " + (k + 1) + " of 4: " + tries[k]); } else got++;
                 }
                 // And from the door a body gets away into the open, or the house is shut in by what stands round it.
@@ -115,6 +127,8 @@ namespace AscendantDao.EditorTools
         static float Reach(Doorway d) { return Mathf.Max(12f, (d.Great ? d.about : Flat(d.within.extents)) + 3f); }
 
         /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
+        static readonly List<Vector3> shunned = new List<Vector3>(); static Vector3 stuckAt;
+
         static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f, float cell = Cell)
         {
             float reach = Reach(d); var axis = d.transform.rotation; var queue = new Queue<Vector3Int>(); var first = new Vector3Int(0, 0, 0);
@@ -125,7 +139,7 @@ namespace AscendantDao.EditorTools
                 foreach (var s in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) })
                 {
                     var q = start + axis * new Vector3((c.x + s.x) * cell, 0, (c.z + s.y) * cell); q.y = p.y; RaycastHit h;
-                    if (Flat(q - d.transform.position) > reach) continue;
+                    if (Flat(q - d.transform.position) > reach || shunned.Exists(o => Flat(o - q) < 0.4f && Mathf.Abs(o.y - q.y) < 0.6f)) continue;
                     if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
                     q.y = h.point.y;
                     if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Under(q) ? 0.37f : wide, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
@@ -154,7 +168,7 @@ namespace AscendantDao.EditorTools
                 for (int s = 0; ; s++)
                 {
                     var to = way[i] - go.transform.position; to.y = 0; if (to.magnitude < 0.12f) break;
-                    if (s > 60) { fault = "stuck " + to.magnitude.ToString("0.0") + " m short of step " + i + " of " + way.Count + " at " + go.transform.position.ToString("0.00") + " against " + Near(go.transform.position, to.normalized); break; }
+                    if (s > 60) { stuckAt = way[i]; fault = "stuck " + to.magnitude.ToString("0.0") + " m short of step " + i + " of " + way.Count + " at " + go.transform.position.ToString("0.00") + " against " + Near(go.transform.position, to.normalized); break; }
                     body.slopeLimit = d.Under(go.transform.position) ? 50f : 40f; // as Doorway.cs
                     body.Move(Vector3.ClampMagnitude(to, 0.08f) + Vector3.down * 0.1f);
                 }

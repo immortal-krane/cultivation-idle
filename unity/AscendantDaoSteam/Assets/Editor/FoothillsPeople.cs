@@ -399,7 +399,7 @@ namespace AscendantDao.EditorTools
                         foreach (float off in new[] { hw + 1.1f, hw - 0.5f })
                         {
                             var m = c + left * s * off; Vector2 p = m + dir * 0.55f, q = m - dir * 0.55f;
-                            if (Blocked(p, 0.3f) || Blocked(q, 0.3f) || ByPlant(p, 0.3f) || ByPlant(q, 0.3f) || ByPerson(m, 2.5f) || OnCrossRoad(m, 0.6f, dir) || Rise(m, 0.6f) > 0.3f) continue;
+                            if (Blocked(p, 0.3f) || Blocked(q, 0.3f) || ByPlant(p, 0.3f) || ByPlant(q, 0.3f) || ByPerson(m, 2.5f) || OnCrossRoad(m, 0.6f, dir) || Rise(m, 0.6f) > 0.3f || OverWater(p) || OverWater(q)) continue; // the ground under a bridge is the canal's bed
                             float lift = off >= hw ? 0f : r.kind == "avenue" ? AvenueLift : 0.045f; // Most meet by day, one pair in four of an evening.
                             float came = rnd.NextDouble() < 0.25 ? Rand(rnd, 14.5f, 17.5f) : Rand(rnd, 7f, 11f), gone = Mathf.Min(22.5f, came + Rand(rnd, 5f, 9f));
                             string w1 = Pick(rnd, Passers), w2 = Pick(rnd, Passers); if (w1 == w2) w2 = w1 == "townswoman" ? "oldWoman" : "townswoman";
