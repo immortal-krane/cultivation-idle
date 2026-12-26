@@ -165,6 +165,7 @@ namespace AscendantDao.EditorTools
                 if (run["people"] != null) foreach (var who in run["people"].Items) if (who["day"] != null) foreach (var part in who["day"].Items)
                             if (part["at"] != null) { var c = U(EN(part["at"])); stands++; open.Add(new KeyValuePair<Vector2, float>(c, 1.6f)); for (float x = -2.8f; x <= 2.8f; x += 0.7f) for (float z = -2.8f; z <= 2.8f; z += 0.7f) if (x * x + z * z < 7.9f) kept[Cell(c.x + x, c.y + z)] = true; }
             }
+            foreach (var c in Courts()) { open.Add(new KeyValuePair<Vector2, float>(c, CourtWide)); for (float x = -CourtWide; x <= CourtWide; x += 0.7f) for (float z = -CourtWide; z <= CourtWide; z += 0.7f) if (x * x + z * z < CourtWide * CourtWide) kept[Cell(c.x + x, c.y + z)] = true; }
             // Ground the plan calls open, [east, north, radius]: a meadow road is no bamboo wood (the goose drover stood in the thick of one).
             if (land.plan["openGround"] != null) foreach (var g in land.plan["openGround"].Items) { var c = U(EN(g)); float r = (float)g.Items[2].Number; open.Add(new KeyValuePair<Vector2, float>(c, r)); for (float x = -r; x <= r; x += 0.7f) for (float z = -r; z <= r; z += 0.7f) if (x * x + z * z < r * r) kept[Cell(c.x + x, c.y + z)] = true; }
             int felled = plants.RemoveAll(p => p.model.StartsWith("trees/") && open.Exists(o => (new Vector2(p.at.x, p.at.z) - o.Key).sqrMagnitude < o.Value * o.Value));
@@ -196,6 +197,7 @@ namespace AscendantDao.EditorTools
                         var near = from.OrderBy(q => (q - door).sqrMagnitude).First(); float far = Vector2.Distance(near, door); if (far > 60f) continue; Wear(near, door + front, chief ? 1.5f : 0.9f, chief ? 0.9f : 0.65f); metres += far;
                     }
                 }
+            foreach (var c in Courts()) Wear(c, c, CourtWide * 0.8f, 0.7f);
             if (plans != null) foreach (var j in plans.Items)
                 {
                     float half = Num(j, "half", 1.5f), soil = Num(j, "soil", 0.9f); if (j["at"] != null) { var c = U(EN(j["at"])); Wear(c, c, half, soil); continue; }
@@ -203,6 +205,15 @@ namespace AscendantDao.EditorTools
                 }
             if (doors > 0 || plans != null) report.Add("  ground worn bare before " + doors + " doors of the new places, and " + metres.ToString("0") + " m of footpath to them");
         }
+        const float CourtWide = 9f;
+        /// <summary>The middles of the new places built round a yard: trodden earth, and no tree in it (bamboo stood before the Tipsy Heron's door, in a lawn).</summary>
+        static List<Vector2> Courts()
+        {
+            var all = new List<Vector2>(); if (!HasSpots) return all;
+            foreach (var p in land.plan[Joined].Items) { var e = p["entries"]; if (p["shape"] == null || p["shape"].AsString() != "court" || e == null || e["places"] == null) continue; var sum = Vector2.zero; int n = 0; foreach (var j in e["places"].Items) { sum += U(EN(j["near"])); n++; } if (n > 1) all.Add(sum / n); }
+            return all;
+        }
+
         /// <summary>A strip of it, its edge uneven. Never on a road, in water, or where a bed or a field is.</summary>
         static void Wear(Vector2 a, Vector2 b, float half, float soil)
         {

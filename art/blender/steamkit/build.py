@@ -268,7 +268,7 @@ CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Roc
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
         'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
-CAVE.update(getattr(sys.modules.get(SET), 'ROCK', {}))  # a set's own rocks, by the same rule (undergrounds.py)
+_rock = getattr(sys.modules.get(SET), 'ROCK', None); CAVE.update(_rock if isinstance(_rock, dict) else {})  # a set's own rocks, by the same rule (undergrounds.py)
 
 
 def material_target(name):

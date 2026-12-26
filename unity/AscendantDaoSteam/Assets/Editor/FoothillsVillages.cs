@@ -181,7 +181,7 @@ namespace AscendantDao.EditorTools
                 var front = looks != null ? looks(p) : by ? (road - p).normalized : (near - p).normalized;
                 var f = new Foot { c = p, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = w, d = d, height = h, roof = d * 0.35f, cat = cat, face = 1, model = model == null ? null : Drawn + model };
                 float s = (score != null ? score(p, front) : 0f) + lucky - (by ? Vector2.Distance(p, road) * 0.06f : 3f);
-                if (s <= bestS || !Fits(f, rise, 2.5f) || InTerraces(p, Mathf.Max(w, d))) continue;
+                if (s <= bestS || !Fits(f, rise, 2.5f) || InTerraces(p, Mathf.Max(w, d)) || lateRaise && !OffYards(f)) continue;
                 var step = p + front * (d * 0.5f + 1.5f); if (!Clear(step, 0.6f)) continue;
                 bool crossed = false;
                 foreach (var o in feet) if (o.path && (o.c - p).sqrMagnitude < 8100f && SegDist(p, o.door, o.doorTo) < Mathf.Max(w, d) * 0.5f + 1.2f) { crossed = true; break; }

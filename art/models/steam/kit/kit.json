@@ -5716,6 +5716,76 @@
    "bytes": 426128
   },
   {
+   "name": "bridge_willowmere_ninePaddleLandingLane",
+   "kit": "land",
+   "w": 15.972,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 4692,
+    "LOD1": 1492,
+    "LOD2": 396
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.999,
+    "form": "bridge",
+    "eave": 0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 8,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 284,
+    "mm_stoneFoundation_a6a196": 466
+   },
+   "bytes": 397532
+  },
+  {
+   "name": "bridge_willowmere_orderBarleyBellLane",
+   "kit": "land",
+   "w": 11.357,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 3828,
+    "LOD1": 1300,
+    "LOD2": 312
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.768,
+    "form": "bridge",
+    "eave": 0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 6,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 212,
+    "mm_stoneFoundation_a6a196": 372
+   },
+   "bytes": 330820
+  },
+  {
    "name": "bridge_willowmere",
    "kit": "land",
    "w": 59.477,
@@ -260449,17 +260519,17 @@
    "name": "ditchLength",
    "kit": "prop",
    "w": 6.0,
-   "d": 2.6,
+   "d": 5.0,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 144
+    "LOD0": 184
    },
    "sockets": null,
    "materials": {
     "own_pondWater": 5
    },
-   "bytes": 12160,
+   "bytes": 14936,
    "sheet": "steamKit_wayside"
   },
   {

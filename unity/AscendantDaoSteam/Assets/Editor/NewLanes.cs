@@ -76,14 +76,22 @@ namespace AscendantDao.EditorTools
                     for (float a = -f.w * 0.5f; a <= f.w * 0.5f; a += 0.5f) for (float b = -f.d * 0.5f; b <= f.d * 0.5f; b += 0.5f) { var p = f.c + f.al * a + f.inw * b; soilAt[Cell(p.x, p.y)] = 0f; }
                 }
                 if (gone.Count > 0) { System.Array.Clear(railAt, 0, railAt.Length); foreach (var x in rails) x.Mark(); }
-                var rnd = new System.Random(6217); int homes = 0;
+                var rnd = new System.Random(6217); int homes = 0; lateRaise = true;
                 for (int i = 0; i < 3; i++)
                 {
                     var s = RuralSize[FarmHouses[i * 2]]; var f = Raise(FarmHouses[i * 2], "home", s.x, s.y, 3.6f, t.c, t.rx * 0.7f, t.rx + 26f, 2.6f, rnd, null, p => (t.c - p).normalized); if (f == null) continue;
                     f.model = Drawn + OfCountry(f, FarmHouses[i * 2]); steads.Add(f); Yarded(f, "stead", rnd); homes++;
                 }
-                report.Add("  its rice terraces: " + gone.Count + " fields of today gave way, " + homes + " farmhouses by them");
+                lateRaise = false; report.Add("  its rice terraces: " + gone.Count + " fields of today gave way, " + homes + " farmhouses by them");
             }
+        }
+
+        static bool lateRaise; // a house that comes after the yards and fields: it keeps off them and their fences
+        static bool OffYards(Foot f)
+        {
+            var ex = Ax(f.yaw); var ez = Az(f.yaw);
+            for (float a = -f.d * 0.5f - 1f; a <= f.d * 0.5f + 1f; a += 0.6f) for (float b = -f.w * 0.5f - 1f; b <= f.w * 0.5f + 1f; b += 0.6f) { var p = f.c + ex * a + ez * b; if (used[Cell(p.x, p.y)] != 0 || ByRail(p, 0.5f)) return false; }
+            return true;
         }
 
         /// <summary>A path laid after the roads were smoothed and cut: it is finished here.</summary>
@@ -92,6 +100,17 @@ namespace AscendantDao.EditorTools
             r.pts = Resample(Chaikin(r.pts, 3), 2f);
             while (r.pts.Count > 2 && WaterHere(r.pts[r.pts.Count - 1].x, r.pts[r.pts.Count - 1].y)) r.pts.RemoveAt(r.pts.Count - 1);
             r.prof = Profile(r); Bridges(r); Cut(r);
+        }
+
+        /// <summary>Neither in a house or right against one, nor in a yard, a field or by a fence.</summary>
+        static bool FreeOfToday(Vector2 p) { return used[Cell(p.x, p.y)] == 0 && !ByRail(p, 0.8f) && !feet.Exists(f => (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 1f)); }
+
+        /// <summary>Where a lane begins: its own point, or where a farm of today stands there, the nearest free piece of a road within 40 m (the lane to Hoofmarsh Stud ran through a farmhouse).</summary>
+        static Vector2 OffHouses(Vector2 p)
+        {
+            if (!ByRail(p, 0.8f) && !feet.Exists(f => f.cat != "shrine" && (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 1f))) return p; float best = 40f; var at = p; // a boardwalk's end is where it should be: one lane was led across the river beside the crossing it came to
+            foreach (var r in roads) if (r.kind != "trail") foreach (var q in r.pts) { float d = Vector2.Distance(p, q); if (d >= best || !FreeOfToday(q)) continue; bool wet = false; for (float t = 0f; t <= 1f; t += 0.05f) { var m = Vector2.Lerp(p, q, t); wet |= WaterHere(m.x, m.y); } if (!wet) { best = d; at = q; } }
+            return at;
         }
 
         static void LayNewLanes(JsonValue plan, HashSet<string> late)
@@ -104,7 +123,8 @@ namespace AscendantDao.EditorTools
                 var r = new Road { id = rj["id"].AsString(), name = rj["name"].AsString(), kind = rj["kind"].AsString(), width = Num(k, "width", 4), grade = Num(k, "grade", 0.125f) };
                 var wp = new List<Vector2>(); foreach (var p in rj["points"].Items) wp.Add(U(EN(p))); bool straight = rj["straight"] != null && rj["straight"].Bool;
                 stillLevel = float.NaN; Shun(); // yards, fields and houses, those of the lanes before this one too
-                foreach (var p in wp) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) shun[Cell(p.x + dx, p.y + dz)] = false;
+                foreach (int e in new[] { 0, wp.Count - 1 }) wp[e] = OffHouses(wp[e]);
+                foreach (var p in wp) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) { var q = new Vector2(p.x + dx, p.y + dz); if (FreeOfToday(q)) shun[Cell(q.x, q.y)] = false; }
                 for (int i = 0; i < wp.Count - 1; i++)
                 {
                     var leg = straight ? new List<Vector2> { wp[i], wp[i + 1] } : RouteRound(r.id, wp[i], wp[i + 1], r.grade, false);

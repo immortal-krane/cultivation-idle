@@ -6814,7 +6814,7 @@
       "id": "tipsyHeron",
       "name": "The Tipsy Heron",
       "model": "inn",
-      "size": [14.4, 8.6, 9.0],
+      "size": [15.0, 11.2, 9.0],
       "near": [-1529.1, -390.9],
       "to": 0,
       "rise": 0,
@@ -6830,9 +6830,9 @@
        },
        {
         "what": "signCup",
-        "at": [2.35, 2.06],
+        "at": [2.9, 2.5],
         "turn": 0.0,
-        "up": 3.3
+        "up": 3.6
        }
       ]
      },
@@ -8266,24 +8266,6 @@
       "reach": 1.8
      }
     },
-     "beasts": [
-      {
-       "id": "geese",
-       "beast": "willowGoose",
-       "tall": 0.8,
-       "n": 8,
-       "how": "about",
-       "apart": 1.5,
-       "day": [
-        {
-         "hours": [20, 24],
-         "at": [-2410, -254],
-         "facing": 80,
-         "does": "stands"
-        }
-       ]
-      }
-     ],
     "crowd": [],
     "changed": [
      {
@@ -8295,7 +8277,25 @@
     ],
     "out": {
      "road": [-2405.02, -253.67]
-    }
+    },
+    "beasts": [
+     {
+      "id": "geese",
+      "beast": "willowGoose",
+      "tall": 0.8,
+      "n": 8,
+      "how": "about",
+      "apart": 1.5,
+      "day": [
+       {
+        "hours": [20, 24],
+        "at": [-2410, -254],
+        "facing": 80,
+        "does": "stands"
+       }
+      ]
+     }
+    ]
    },
    "reachBy": {
     "is": "knowledge",
@@ -8313,7 +8313,7 @@
    "slope": 0.03,
    "falls": 0.7,
    "wayIn": 338,
-   "near": "willowStaffHall 270 m, farmHouseB 62 m",
+   "near": "willowStaffHall 264 m, farmHouseB 62 m",
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: pit (The blue seam), shed (The shed)",

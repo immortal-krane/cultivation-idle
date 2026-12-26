@@ -51,7 +51,7 @@
   "marks": {"row1": {"at": [-8, -19.6], "reach": 2.4}, "row2": {"at": [0, -19.6], "reach": 2.4}, "row3": {"at": [8, -19.6], "reach": 2.4}, "row4": {"at": [-8, -25], "reach": 2.4}, "row5": {"at": [0, -25], "reach": 2.4}, "row6": {"at": [8, -25], "reach": 2.4}}
  },
  "tipsyHeron": {
-  "built": {"wtMerchantHall#1": {"model": "inn", "size": [14.4, 8.6, 9.0], "more": [{"what": "signCup", "at": [2.35, 2.06], "turn": 0.0, "up": 3.3}]}}
+  "built": {"wtMerchantHall#1": {"model": "inn", "size": [15.0, 11.2, 9.0], "more": [{"what": "signCup", "at": [2.9, 2.5], "turn": 0.0, "up": 3.6}]}}
  },
  "gooseDroverAtNight": {
   "beasts": [{"id": "geese", "beast": "willowGoose", "tall": 0.8, "n": 8, "how": "about", "apart": 1.5, "day": [{"hours": [20, 24], "at": [-2410, -254], "facing": 80, "does": "stands"}]}]

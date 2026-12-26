@@ -966,13 +966,20 @@ def mouth_fire_low(m, rnd):  # the alchemy furnace's four: 0.9 x 0.8
 BED = ((-1.2, 0.03), (-1.0, 0.09), (-0.72, 0.0), (-0.42, -0.5), (0.42, -0.5), (0.72, 0.0), (1.0, 0.09), (1.2, 0.03))  # across: how far from the middle, how high
 
 
-def _ditch(m, rnd, path, closed=False):
+def _ditch(m, rnd, path, closed=False, shoulders=False):
     """Banks and bed along a line of (point, way across); water a hand and a half under the field."""
     earth, grass = paint('Mud', '#5f5240', True), paint('Turf', '#6f7d42')
     rows = [[Vector(p) + Vector(a) * o + UP * (z + (0.02 * math.sin(3.1 * k + 5 * o) if abs(o) > 0.5 and 0 < k < len(path) - 1 else 0)) for o, z in BED] for k, (p, a) in enumerate(path)]
     for a, b in zip(rows, rows[1:]):
         for j in range(len(BED) - 1):
             m.add([a[j], a[j + 1], b[j + 1], b[j]], [(0, 1, 2, 3)], grass if j in (0, 1, 5, 6) else earth, hint=(0, 0, 1))
+    if shoulders:  # turf laid over the edge of the cut: the ground is a net of one metre, and showed gaps or stood in the ditch
+        side = ((1.2, 0.03), (1.9, 0.03), (2.5, -0.08))
+        for s in (-1, 1):
+            for (p, w), (q, x) in zip(path, path[1:]):
+                for (o, z), (o2, z2) in zip(side, side[1:]):
+                    P0, P1, W0, W1 = Vector(p), Vector(q), Vector(w) * s, Vector(x) * s
+                    m.add([P0 + W0 * o + UP * z, P0 + W0 * o2 + UP * z2, P1 + W1 * o2 + UP * z2, P1 + W1 * o + UP * z], [(0, 1, 2, 3)], grass, hint=(0, 0, 1))
     water = kit.painted('pondWater', '#3f6266', scale=2, depth=0.1)
     e = [(Vector(p) - Vector(a) * 0.56 - UP * 0.26, Vector(p) + Vector(a) * 0.56 - UP * 0.26) for p, a in path]
     for a, b in zip(e, e[1:]):
@@ -994,7 +1001,7 @@ def _reeds(m, rnd, spots):
 
 
 def ditch_length(m, rnd):
-    _ditch(m, rnd, [((-3 + 1.2 * k, 0, 0), (0, 1, 0)) for k in range(6)])
+    _ditch(m, rnd, [((-3 + 1.2 * k, 0, 0), (0, 1, 0)) for k in range(6)], shoulders=True)
     _reeds(m, rnd, ((-2.1, 0.46), (-0.4, -0.48), (0.2, -0.45), (1.9, 0.47)))
 
 
@@ -1065,7 +1072,7 @@ _SMALL = [
     ('snowDriftA', drift_a, 5.0, 1.8, _OPEN), ('snowDriftB', drift_b, 3.0, 1.2, _OPEN), ('snowDriftCorner', drift_corner, 2.6, 2.6, _OPEN),
     ('snowBlocks', snow_blocks, 3.8, 3.0, [((-1.0, -0.65, 0), (1.0, 0.65, 0.65))]),
     ('mouthFire', mouth_fire, 1.4, 1.0, _OPEN), ('mouthFireLow', mouth_fire_low, 1.1, 1.0, _OPEN),
-    ('ditchLength', ditch_length, 6.0, 2.6, _OPEN), ('ditchBend', ditch_bend, 5.8, 5.8, _OPEN), ('ditchEnd', ditch_end, 2.7, 2.6, _OPEN),
+    ('ditchLength', ditch_length, 6.0, 5.0, _OPEN), ('ditchBend', ditch_bend, 5.8, 5.8, _OPEN), ('ditchEnd', ditch_end, 2.7, 2.6, _OPEN),
     ('fieldSluice', field_sluice, 2.7, 0.8, [((-1.28, -0.24, -0.5), (-0.5, 0.24, 0.62)), ((0.5, -0.24, -0.5), (1.28, 0.24, 0.62)), ((-0.5, -0.05, -0.32), (0.5, 0.05, 1.8))]),
 ]
 MAKE = {row[0]: row[1] for row in _SMALL}

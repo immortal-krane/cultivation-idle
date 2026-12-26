@@ -1375,17 +1375,17 @@
    "name": "ditchLength",
    "kit": "prop",
    "w": 6.0,
-   "d": 2.6,
+   "d": 5.0,
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 144
+    "LOD0": 184
    },
    "sockets": null,
    "materials": {
     "own_pondWater": 5
    },
-   "bytes": 12160
+   "bytes": 14936
   },
   {
    "name": "ditchBend",

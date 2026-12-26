@@ -265,11 +265,11 @@ namespace AscendantDao.EditorTools
             {
                 int cells = 0, kept_ = 0; foreach (var l in DitchLengths(j))
                 {
-                    float bed = l.y - 0.7f; var lo = Vector2.Min(l.a, l.b) - Vector2.one * 3f; var hi = Vector2.Max(l.a, l.b) + Vector2.one * 3f;
+                    float bed = l.y - 0.7f; var lo = Vector2.Min(l.a, l.b) - Vector2.one * 4f; var hi = Vector2.Max(l.a, l.b) + Vector2.one * 4f;
                     for (float x = Mathf.Floor(lo.x); x <= hi.x; x++) for (float z = Mathf.Floor(lo.y); z <= hi.y; z++)
                         {
-                            var p = new Vector2(x, z); float d = SegDist(p, l.a, l.b); if (d > 2.4f) continue; int k = Cell(x, z); if (roadAt[k] > 0.05f || !float.IsNaN(waterAt[k]) && !ditchWet.Contains(k)) { kept_++; continue; }
-                            if (d < 0.6f) { field[k] = bed; waterAt[k] = l.y - 0.35f; ditchWet.Add(k); cells++; } else if (d > 1.1f) field[k] = Mathf.Lerp(l.y, field[k], Mathf.SmoothStep(0, 1, (d - 1.1f) / 1.3f)); else field[k] = l.y;
+                            var p = new Vector2(x, z); float d = SegDist(p, l.a, l.b); if (d > 3.4f) continue; int k = Cell(x, z); if (roadAt[k] > 0.05f || !float.IsNaN(waterAt[k]) && !ditchWet.Contains(k)) { kept_++; continue; }
+                            if (d < 0.6f) { field[k] = bed; waterAt[k] = l.y - 0.35f; ditchWet.Add(k); cells++; } else if (d < 1.42f) field[k] = bed; /* no corner of the ground stands in the ditch: its own turf lies over the edge */ else if (d > 2.1f) field[k] = Mathf.Lerp(l.y, field[k], Mathf.SmoothStep(0, 1, (d - 2.1f) / 1.3f)); else field[k] = l.y;
                             if (used[k] == 0) used[k] = 1;
                         }
                 }
