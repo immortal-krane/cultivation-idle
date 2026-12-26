@@ -44,7 +44,7 @@ Answer:
 Answer:
 
 **12. Should Willowmere's five villages get houses in a water-town style of their own?** Today they have the same white houses as other lands. The expansion had built them that way, but it laid the five villages out anew, and nobody had asked you; it is switched off now, and today's villages stay. The town itself would not change. It can be put back village by village. (Advice: yes, after you have seen pictures of one village before and after.)
-Answer: try one village first (typed by the owner, 25 December: "Yes, try one"). The other four wait for the pictures. It is Reed Landing. Corrected the same day: the style changes only which house stands on a plot; the villages were laid out anew by the expansion's new lanes, which is mended.
+Answer: try one village first (typed by the owner, 25 December: "Yes, try one"). The other four wait for the pictures. It is Reed Landing. Seen in pictures, 26 December: "Yes, keep them" (Reed Landing only; the other four are not decided). Corrected the same day: the style changes only which house stands on a plot; the villages were laid out anew by the expansion's new lanes, which is mended.
 
 ## Part 2. Decided by our advice
 
