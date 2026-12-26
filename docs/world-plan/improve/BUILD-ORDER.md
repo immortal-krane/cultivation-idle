@@ -72,6 +72,15 @@ Not mended, to be seen in Unity:
 Bare on purpose: the top of the two great gates and of the lake pagoda, which have no stair, and what has no room to spare beside its own furniture.
 Sect towers that get rooms from the kit later are dressed by themselves; their floors are in `Core/UpperFloors.cs` already.
 
+## Today's houses first: two keys every further land needs
+
+Learned at Venom Jungle, 26 December: 99 of its 157 houses had moved. It was not the lanes but the ground: 183 new level floors, made before the water and the roads, and the cliffs that leave room round each of them. Now 157 of 157.
+- `"newFloors": "after"` beside `"spots": ["all"]`: the new places' level floors are made when today's houses, roads and water are done, and the cliffs do not heed them (`Editor/NewLanes.cs`).
+- `"late": true` on every road a plan patch adds, and on one the expansion added to the plan itself (Thousand Isles: `goldPierLane`).
+- Azure, Willowmere and Ghostlight Fens keep all their houses without the first key. Do not give it to them now.
+
+**On paper for the next two, 26 December, not built:** the plan patches of Mirage Sands and Thousand Isles are on, with both keys. Every kit piece they name is in the kit. The stair to the cliff pagoda (`cliffStair`) is measured in the first build, made by `sectspans.py`, and stands in the second.
+
 ## Fewer houses alike
 
 **Off since 25 December.** It changed streets the owner knows, and no plan asks for it: in Cloudrest 222 houses stood as another kind. A house that stands today keeps its kind and place. A land gets what follows only when its plan's `layout` says `"mixed": true` (none does), and the water-town houses only where a village's `style` asks for them. Weathering and foundations stay on: they change the colour of a house and what it stands on, not the house.
