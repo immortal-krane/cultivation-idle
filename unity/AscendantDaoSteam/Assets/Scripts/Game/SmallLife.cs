@@ -88,6 +88,7 @@ namespace AscendantDao.Game
         {
             dusk = day = wet = 0f; var clock = DayClock.Now; var sky = Weather.Here;
             if (none || clock == null || Underground.Now != null || !Lives(TileStreamer.HereId)) return;
+            if (walker != null && LairKeeper.Quiet(walker.transform.position)) return; // nor by the lair of a terror that lives
             if (sky != null && (sky.Falling > 0.05f && sky.Now.falls != Weather.Falls.Motes || sky.Now.falls == Weather.Falls.Rain || sky.Now.falls == Weather.Falls.Snow || sky.Wind > 0.6f)) return;
             float dark = DayClock.Evening(clock.hour); dusk = Mathf.Clamp01(dark * 1.8f - 0.6f); day = dark > 0f ? 0f : Mathf.Clamp01(Mathf.Min(clock.hour - 7f, 17f - clock.hour));
             if (!still && Swarming(TileStreamer.HereId)) wet = Mathf.Clamp01(Mathf.Min(clock.hour - 6f, 21f - clock.hour)); // from the first light until it is dark

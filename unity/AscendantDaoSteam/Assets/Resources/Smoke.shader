@@ -21,7 +21,7 @@ Shader "AscendantDao/Smoke"
             float4 _Breeze;       // which way (x, z), how strong, how far the gusts have gone (Breeze.cs)
             float4 _Mouth[MOST];  // where, and a number of its own
             float4 _Burn[MOST];   // how strong (0 to 1), how wide a puff begins, how dark (0 white, 1 soot), how high it climbs
-            float _SmokeNow;
+            float _SmokeNow, _SmokeAlike; // Alike 1: every column leans the same way, as it was (-oldsmoke)
             struct Attributes { float3 seed : POSITION; float2 corner : TEXCOORD0; float2 which : TEXCOORD1; };
             struct Varyings { float4 cs : SV_POSITION; float4 uv : TEXCOORD0; half4 colour : TEXCOORD1; float3 sun : TEXCOORD2; }; // uv: from the puff's middle as one sees it, and where in the lumps; sun: from which side, and the fog
 
@@ -40,7 +40,8 @@ Shader "AscendantDao/Smoke"
                 float age = frac(_SmokeNow / 9 + v.which.y + at.w), t = age * 9; float3 s = v.seed;
                 float wind = 0.35 + 3.2 * _Breeze.z;                                  // metres a second, once it is clear of the roof
                 float3 p = at.xyz + float3(0, burn.w * (1 - (1 - age) * (1 - age)) / (1 + 0.5 * _Breeze.z), 0);
-                p.xz += _Breeze.xy * wind * t * smoothstep(0, 0.35, age) + (s.xz - 0.5) * (0.5 + 1.6 * age) + 0.25 * age * float2(sin(t * 0.9 + s.y * 20), cos(t * 0.7 + s.x * 20));
+                float own = (frac(at.w * 7.31) - 0.5) * 0.9 * (1 - _SmokeAlike); wind *= lerp(0.75 + 0.5 * frac(at.w * 3.7), 1, _SmokeAlike); float2 blow = float2(_Breeze.x * cos(own) - _Breeze.y * sin(own), _Breeze.x * sin(own) + _Breeze.y * cos(own)); // round each roof the wind goes a little its own way
+                p.xz += blow * wind * t * smoothstep(0, 0.35, age) + (s.xz - 0.5) * (0.5 + 1.6 * age) + 0.25 * age * float2(sin(t * 0.9 + s.y * 20), cos(t * 0.7 + s.x * 20));
                 float size = burn.y * (1 + 4.5 * age) * (0.75 + 0.5 * s.y), turn = s.x * 6.3 + t * (s.z - 0.5) * 0.5;
                 float2 k = float2(cos(turn), sin(turn)), c = v.corner * 2 - 1, q = float2(c.x * k.x - c.y * k.y, c.x * k.y + c.y * k.x);
                 float3 to = normalize(_WorldSpaceCameraPos - p), side = normalize(cross(float3(0, 1, 0), to)), up = cross(to, side);

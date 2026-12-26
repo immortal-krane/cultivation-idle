@@ -54,7 +54,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             var shader = Resources.Load<Shader>("Smoke"); if (shader == null) { Debug.LogWarning("[Hearths] no Smoke shader"); enabled = false; return; }
-            paint = new Material(shader) { name = "Smoke" }; mesh = Build(); SceneManager.sceneLoaded += Came;
+            paint = new Material(shader) { name = "Smoke" }; paint.SetFloat("_SmokeAlike", Route.Flag("-oldsmoke") ? 1f : 0f); mesh = Build(); SceneManager.sceneLoaded += Came;
             for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (s.isLoaded) Came(s, LoadSceneMode.Additive); }
         }
 

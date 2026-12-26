@@ -158,7 +158,7 @@ namespace AscendantDao.Game
             paint = new Material(sheet.shader) { hideFlags = HideFlags.HideAndDontSave };
             paint.SetTexture("_Lines", sheet.lines); paint.SetTexture("_Ground", sheet.ground); paint.SetTexture("_Lands", sheet.lands);
             paint.SetVector("_World", new Vector4(sheet.world.x, sheet.world.y, 1f / sheet.world.z, 1f / sheet.world.w));
-            var faint = new float[16]; for (int i = 0; i < faint.Length; i++) faint[i] = i < sheet.names.Length && sheet.names[i].built ? 0f : 1f; paint.SetFloatArray("_Faint", faint);
+            Wash(null);
             var pic = Piece("Land", root, null, 0); pic.material = paint; Fill(pic.rectTransform);
             // The marks are many and small: a canvas of their own, so the words of the card are not laid out again with them.
             var l = new GameObject("Marks", typeof(RectTransform), typeof(Canvas)); l.transform.SetParent(root, false); layer = l.transform; Fill((RectTransform)layer);
@@ -213,11 +213,22 @@ namespace AscendantDao.Game
             var all = keeper.Shared.RealmNames; return "Opens at " + (req < all.Count ? all[(int)req] : "a higher realm");
         }
 
+        const float Unseen = 0.6f; readonly float[] faint = new float[16];
+        /// <summary>How far each land is faded into the paper: whole where they have been, half gone where they never were, and nearly bare where it is not built.</summary>
+        void Wash(HashSet<string> trodden)
+        {
+            for (int i = 0; i < faint.Length; i++) faint[i] = i >= sheet.names.Length || !sheet.names[i].built ? 1f : trodden == null || trodden.Contains(sheet.names[i].id) ? 0f : Unseen;
+            if (paint != null) paint.SetFloatArray("_Faint", faint);
+        }
+        /// <summary>For the checks: how far that land is faded, or -1 for one that is not on the map.</summary>
+        public float Faded(string region) { for (int i = 0; sheet != null && i < sheet.names.Length && i < faint.Length; i++) if (sheet.names[i].id == region) return faint[i]; return -1f; }
+
         /// <summary>Found: they have stood there. Heard of: every land's town, and the open places of a land they have set foot in.</summary>
         void Know()
         {
             Place(); var trodden = new HashSet<string> { here, counts };
             foreach (var p in keeper.places) if (keeper.Found(p)) trodden.Add(p.region);
+            Wash(trodden);
             var list = new List<MapMark>();
             foreach (var m in sheet.marks)
             {
@@ -329,6 +340,7 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the keys, the stick and the mouse
 
+        static readonly bool Plain = Route.Flag("-oldmap"); // the straight edge it had, to compare
         float Furthest { get { var z = hud.Size; return Mathf.Max(sheet.world.z / z.x, sheet.world.w / z.y) * 1.14f; } } // room above and below for the words
 
         void Steer()
@@ -347,15 +359,27 @@ namespace AscendantDao.Game
                 // What is under the pointer stays under it.
                 float e = plan.East(aimX), n = plan.North(aimY); plan.scale = Mathf.Lerp(plan.scale, want, 1 - Mathf.Exp(-14f * dt)); if (Mathf.Abs(plan.scale - want) < want * 0.002f) plan.scale = want;
                 if (!gliding) { plan.east = e - aimX * plan.scale; plan.north = n - aimY * plan.scale; }
+                // Nearly all of it to be seen: the sheet comes to the middle by itself.
+                float whole = want >= plan.scale && !gliding ? Mathf.InverseLerp(0.75f, 1f, plan.scale / Furthest) * (1 - Mathf.Exp(-14f * dt)) : 0f; if (whole > 0f) { plan.east = Mathf.Lerp(plan.east, sheet.world.x + sheet.world.z * 0.5f, whole); plan.north = Mathf.Lerp(plan.north, sheet.world.y + sheet.world.w * 0.5f, whole); }
                 dirty = true;
             }
             if (gliding)
             {
-                float k = 1 - Mathf.Exp(-9f * dt); plan.east = Mathf.Lerp(plan.east, glideE, k); plan.north = Mathf.Lerp(plan.north, glideN, k); dirty = true;
-                if (Mathf.Abs(plan.east - glideE) + Mathf.Abs(plan.north - glideN) < plan.scale * 0.5f) gliding = false;
+                float k = 1 - Mathf.Exp(-9f * dt); float toE = glideE, toN = glideN; Within(ref toE, ref toN); // as far as may be from here; the place itself once it is near enough
+                plan.east = Mathf.Lerp(plan.east, toE, k); plan.north = Mathf.Lerp(plan.north, toN, k); dirty = true;
+                if (Mathf.Abs(plan.scale - want) <= want * 0.002f && Mathf.Abs(plan.east - toE) + Mathf.Abs(plan.north - toN) < plan.scale * 0.5f) gliding = false;
             }
-            if (dirty) { plan.east = Mathf.Clamp(plan.east, sheet.world.x, sheet.world.x + sheet.world.z); plan.north = Mathf.Clamp(plan.north, sheet.world.y, sheet.world.y + sheet.world.w); }
+            if (dirty) Within(ref plan.east, ref plan.north);
         }
+
+        /// <summary>The middle of the screen stays where most of what is seen is map: anywhere from near by, about the middle of the sheet when all of it is seen.</summary>
+        void Within(ref float east, ref float north)
+        {
+            var r = sheet.world; float free = Mathf.Lerp(0.5f, 0.08f, Mathf.InverseLerp(5f, Mathf.Max(5.1f, Furthest), plan.scale)), freeE = r.z * free, freeN = r.w * free, e = r.x + r.z * 0.5f, n = r.y + r.w * 0.5f;
+            east = Mathf.Clamp(east, e - freeE, e + freeE); north = Mathf.Clamp(north, n - freeN, n + freeN);
+        }
+        /// <summary>For the checks: how far the middle of the screen is from the middle of the sheet, as a part of the sheet.</summary>
+        public float OffMiddle { get { var r = sheet.world; return Mathf.Max(Mathf.Abs(plan.east - r.x - r.z * 0.5f) / r.z, Mathf.Abs(plan.north - r.y - r.w * 0.5f) / r.w); } }
 
         Vector2 Pointer() { var m = Mouse.current; if (m == null) return Vector2.zero; var p = m.position.ReadValue(); return new Vector2(p.x - Screen.width * 0.5f, p.y - Screen.height * 0.5f) / hud.Dots; }
         void Aim() { var p = Pointer(); aimX = p.x; aimY = p.y; }
@@ -423,7 +447,7 @@ namespace AscendantDao.Game
         void Draw()
         {
             dirty = false; float dots = plan.scale / hud.Dots;
-            paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots);
+            paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots); paint.SetFloat("_Torn", Plain ? 0f : 1f);
             float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, drawn, x, y);
             arrow.anchoredPosition = new Vector2(x, y); arrow.localEulerAngles = new Vector3(0, 0, -youTurn);
             foreach (var m in sheet.marks)

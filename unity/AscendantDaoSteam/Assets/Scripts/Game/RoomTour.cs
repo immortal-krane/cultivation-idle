@@ -203,6 +203,7 @@ namespace AscendantDao.Game
                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
                 string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
+                Household.Waited = 0f;
                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
                 Collider ramp = null; foreach (var c in d.GetComponentsInChildren<MeshCollider>()) if (c.name.Contains("_RAMP") && d.Inside(c.bounds.center) && (ramp == null || c.bounds.min.y < ramp.bounds.min.y)) ramp = c; // the first stair up
                 string up = "";
@@ -211,6 +212,7 @@ namespace AscendantDao.Game
                     // Evening while one stands there: nobody walks into the cultivator, nor two of them into each other.
                     k.clock.hour = 20f; float near = 99f, pair = 99f, since = Time.time; while (Time.time < since + 4f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
                     if (near < 99f || pair < 99f) Say(near > 0.8f && pair > 0.4f, "(new) " + d.title + " at 20:00: " + (near < 99f ? "the nearest came " + N(near) + " m from the cultivator" : "nobody came nearer") + (pair < 99f ? ", two on foot " + N(pair) + " m from each other" : "")); else said.Add("LOOK " + d.title + " at 20:00: nobody moved");
+                    Say(Household.Waited < 1f, "(new) " + d.title + " at 20:00: nobody stands on their own seat and waits (" + N(Household.Waited) + " s)");
                     // And no lantern by the door burns its wall white.
                     var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most" + (glare < 9f ? "" : ": " + light.GlareBy));
                     k.clock.hour = 10f; yield return new WaitForSeconds(0.5f);

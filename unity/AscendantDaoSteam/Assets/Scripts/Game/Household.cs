@@ -15,7 +15,7 @@ namespace AscendantDao.Game
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
             public int own = -1; // the one place in here that is theirs
-            public int at = -1, going = -1, leg; public bool leaving; public float phase, moved = -10f; // moved: when they last came nearer to you, or were put somewhere
+            public int at = -1, going = -1, leg; public bool leaving; public float phase, waits, moved = -10f; // moved: when they last came nearer to you, or were put somewhere
             public bool OnFoot { get { return go != null && go.activeSelf && (going >= 0 || leaving); } }
         }
 
@@ -209,7 +209,24 @@ namespace AscendantDao.Game
             bool comes = want >= 0 && p.at < 0 && Ground(want), goes = want < 0 && p.at >= 0 && Ground(p.at); if (!comes && !goes) return false;
             // The way is narrow: they come in one behind the other, and get up to go only when nobody else is on foot, for their ways run together.
             var sill = comes ? World(plan.places[want].way[0]) : Vector3.zero; if (comes && ToYou(sill) < 1f) return true;
+            if (goes && Shut(p.at)) return true;
             foreach (var q in people) if (q != p && q.OnFoot && (comes ? q.leaving || Flat(q.go.transform.position, sill) < Apart + 0.1f : true)) return true;
+            return false;
+        }
+
+        /// <summary>For the check: the longest anybody stood on their own seat, up already and with no way on.</summary>
+        public static float Waited;
+
+        /// <summary>You stand in the first steps of their way out. Up already, they would wait for you standing on their own cushion: they stay seated until it is free.</summary>
+        bool Shut(int i)
+        {
+            var way = plan.places[i].way; var from = World(plan.places[i].at); float gone = 0f, now = ToYou(from);
+            for (int k = way.Length - 1; k >= 0 && gone < 1.3f; k--)
+            {
+                var to = World(way[k]); float far = Vector3.Distance(from, to);
+                for (float s = 0.2f; s <= far + 0.19f && gone + s <= 1.5f; s += 0.2f) { float then = ToYou(Vector3.Lerp(from, to, far > 0.01f ? s / far : 1f)); if (then < Room + 0.05f && then < now) return true; }
+                gone += far; from = to;
+            }
             return false;
         }
 
@@ -322,6 +339,7 @@ namespace AscendantDao.Game
             var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
             if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
             // Turned first: who waits must face their own way, or two would wait for each other for good (Held asks which way they face).
+            if (Held(p, t.position, step) && p.leaving && p.leg == n && Flat(t.position, World(place.at)) < 0.15f) Waited = Mathf.Max(Waited, p.waits += dt); else p.waits = 0f;
             if (Held(p, t.position, step)) { p.figure.Loop(p.figure.Has("Wait") ? "Wait" : "Stand", 0.3f); return; }
             p.figure.Loop("Walk", 0.3f); if (ToYou(step) < ToYou(t.position)) p.moved = Time.time;
             t.position = step;

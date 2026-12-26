@@ -182,7 +182,7 @@ Shader "AscendantDao/Snowy"
             }
 
             struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); o.through = _ClearCoatMask > 0.5 ? Through(o.lit.positionWS) : 1; return o; }
+            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); bool bark = _ClearCoatSmoothness < 0.0001 && _DetailAlbedoMapScale < 1.5 && _CutBark < 0.5; o.through = _ClearCoatMask > 0.5 ? bark ? Lens(o.lit.positionWS) : Through(o.lit.positionWS) : 1; return o; }
 
             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target

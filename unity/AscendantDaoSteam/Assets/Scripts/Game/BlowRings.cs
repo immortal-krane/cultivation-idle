@@ -18,7 +18,7 @@ namespace AscendantDao.Game
 
         /// <summary>Points round the ring, and rows of them from the beast's side out to its edge.</summary>
         const int Round = 56, Rows = 5;
-        const float Margin = 0.14f, Lift = 0.05f, Fades = 0.18f;
+        const float Margin = 0.26f, Lift = 0.05f, Fades = 0.18f;
         static readonly int BlowId = Shader.PropertyToID("_Blow");
 
         sealed class Ring { public Quarry of; public Mesh mesh; public Vector3 at; public AudioSource voice; public float part, reach, side, shown, loud; public bool up; }
@@ -32,7 +32,7 @@ namespace AscendantDao.Game
         {
             Here = this; block = new MaterialPropertyBlock(); var shader = Resources.Load<Shader>("BlowRing");
             if (shader == null) { Debug.LogError("[Hunts] the blow ring's shader is not in this build"); enabled = false; return; }
-            ink = new Material(shader) { name = "Blow ring" }; ink.SetColor("_Pale", Paper.Pale); ink.SetColor("_Ink", Paper.Ink);
+            ink = new Material(shader) { name = "Blow ring" }; ink.SetColor("_Pale", Paper.Pale); ink.SetColor("_Ink", Paper.Ink); ink.SetFloat("_OldRing", Route.Flag("-oldring") ? 1f : 0f);
         }
 
         void OnDestroy()

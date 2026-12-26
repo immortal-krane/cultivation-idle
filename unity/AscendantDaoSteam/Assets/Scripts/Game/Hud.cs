@@ -276,7 +276,7 @@ namespace AscendantDao.Game
             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
             var b = go.GetComponent<Button>();
             var colours = b.colors;
-            colours.normalColor = Paper.Field; colours.highlightedColor = colours.selectedColor = Paper.Cinnabar; colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
+            colours.normalColor = Paper.Field; colours.selectedColor = Paper.Cinnabar; colours.highlightedColor = PaperButton.Two ? Paper.Cinnabar : Color.Lerp(Paper.Field, Paper.Ink, 0.14f); /* red is only where the hand is (PaperButton) */ colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
             b.colors = colours;
             b.onClick.AddListener(() => onClick());
             var t = Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);

@@ -6,6 +6,11 @@
 float4 _ThroughEye;   // where the eye is, and whether there is a window at all
 float4 _ThroughTo[2]; // the middle of who is to be seen, and how wide the window is there, metres (0: nobody)
 float4 _ThroughLow;   // what grows lower than this (x for the first, y for the second) stays: grass and bushes at their feet
+float _CutBark;       // 1: bark is cut open like leaves, as it was (-cutbark)
+
+// Bark is not cut open: a trunk with a hole in it looks torn, and one thick enough to hide anybody brings the camera in by its own shape.
+// Only what would stand in the lens itself is left out.
+float Lens(float3 p) { return _ThroughEye.w < 0.5 ? 1 : length(p - _ThroughEye.xyz) - 0.45; }
 
 // Over 0: drawn. Under 0: in the window. In metres, about, so it can be handed from corner to corner.
 float Through(float3 p)

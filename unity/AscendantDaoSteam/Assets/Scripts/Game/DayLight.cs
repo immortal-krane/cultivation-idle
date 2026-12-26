@@ -60,6 +60,8 @@ namespace AscendantDao.Game
         ColorAdjustments exposure;
         Light[] pool;
         float under; // how far down in a sea of cloud the eye is, or into a cloud in the sky (CloudSea.cs, SkyClouds.cs)
+        /// <summary>A flash of lightning, 0 none to 1: more light from all over, for as long as it is set (Thunder.cs).</summary>
+        [NonSerialized] public float flash; float shownFlash;
         float Thick { get { return Mathf.Max(mist, under * 0.9f); } }
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
         Vector4[] held;
@@ -108,7 +110,7 @@ namespace AscendantDao.Game
         void Update()
         {
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist)) Apply(evening);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist) || flash != shownFlash) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
             under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
@@ -120,6 +122,7 @@ namespace AscendantDao.Game
         public void Breathe(float by)
         {
             var now = Land.Now; if (now == null) return; var to = now.air;
+            float more = LandMist.Of(TileStreamer.HereId, hour >= 0f ? hour : 12f); if (lies != more) { lies = Mathf.MoveTowards(lies, more, Time.deltaTime * 0.15f); shown = -1f; }
             if (to.near <= 0f) to.near = 1f; if (to.far <= 0f) to.far = 1f;
             if (land.haze.a < 0.002f) land.haze = new Color(to.haze.r, to.haze.g, to.haze.b, land.haze.a); // out of plain air straight into its colour
             if (to.haze.a < 0.002f) to.haze = new Color(land.haze.r, land.haze.g, land.haze.b, 0f);
@@ -150,7 +153,7 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land;
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land; shownFlash = flash;
             float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
             if (sun != null)
             {
@@ -163,6 +166,7 @@ namespace AscendantDao.Game
             var haze = Dull(Color.Lerp(now.haze, own, land.haze.a), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
             RenderSettings.ambientSkyColor = Color.Lerp(Dull(now.skyShade, cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
             RenderSettings.ambientEquatorColor = Color.Lerp(Dull(now.wallShade, cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
+            if (flash > 0f) { var light = new Color(0.62f, 0.68f, 0.82f) * (flash * (1f - deep)); RenderSettings.ambientSkyColor += light; RenderSettings.ambientEquatorColor += light * 0.7f; haze = Color.Lerp(haze, new Color(0.72f, 0.76f, 0.86f, haze.a), flash * 0.5f); }
             RenderSettings.ambientGroundColor = Color.Lerp(now.groundShade, DeepShade * 0.8f, deep);
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
@@ -187,6 +191,7 @@ namespace AscendantDao.Game
             }
         }
 
+        float lies; // what the land adds to the mist in its low ground (LandMist.cs), as far as it has come
         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
 
         /// <summary>
@@ -204,7 +209,7 @@ namespace AscendantDao.Game
         void Mist(Look now, Color haze)
         {
             float open = 1f - deep, clear = 1f - Mathf.Max(cloud, mist); Color lin = haze.linear, high = Color.Lerp(haze, now.zenith, 0.45f).linear, glow = now.glow.linear;
-            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
+            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open + lies * open));
             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);

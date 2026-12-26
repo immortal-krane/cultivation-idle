@@ -171,7 +171,7 @@ namespace AscendantDao.Game
             if (good && beast != null)
             {
                 Vector3 side;
-                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
+                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side) && !Mount.Indoors(side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
             }
             if (beast != null) beast.SetActive(true);
             capsule.enabled = true;
@@ -262,7 +262,7 @@ namespace AscendantDao.Game
             {
                 Vector3 side;
                 if (!mount.Park(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
-                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
+                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side) && !Mount.Indoors(side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
             }
             flew = walker.Flying;
             string why;
@@ -303,7 +303,7 @@ namespace AscendantDao.Game
                 if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off"; if (Rest.Seated) return "get up";
                 if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
                 if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
-                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
+                return Walker.Plain || Hunts.Pressed ? "" : "call your mount";
             }
         }
 

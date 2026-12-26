@@ -299,6 +299,8 @@ namespace AscendantDao.Game
             return true;
         }
         float pinnedSaid;
+        /// <summary>The same, only asked: for what looks at it every frame by itself, and must not put the words up.</summary>
+        public static bool Pressed { get { return Here != null && Here.herd != null && Here.Threatened; } }
 
         void Dodge()
         {
@@ -369,7 +371,7 @@ namespace AscendantDao.Game
             if (q == null || q.beast == null || F(v, "part") < 0f) return;
             prey = q; preyUntil = Time.time + 6f; var snd = Soundscape.Here;
             if (!B(v, "hit")) { hud.Blow("missed", false); if (snd != null) snd.Play("slice", 0.15f, 0.8f); herd.Wounded(q, 0f); return; }
-            hud.Blow(S(v, "amount"), B(v, "crit"));
+            hud.Blow(S(v, "amount"), B(v, "crit")); hud.Struck(q, S(v, "amount"), B(v, "crit"));
             float low = 1.15f / q.beast.Weight; if (snd != null) { snd.Play(loud > 0.6f ? "heavy" : "hit", loud, low); if (B(v, "crit")) snd.Play("slice", 0.35f, 1.1f); }
             q.part = F(v, "part"); Bite(q, loud > 0.6f || B(v, "crit") ? 1f : 0.35f, s);
             if (!B(v, "fell")) { if (q.Alive) herd.Wounded(q, F(v, "stun")); return; }

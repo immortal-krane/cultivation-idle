@@ -30,7 +30,7 @@ Shader "AscendantDao/Map"
             TEXTURE2D(_Lines); SAMPLER(sampler_Lines);
             TEXTURE2D(_Ground); SAMPLER(sampler_Ground);
             TEXTURE2D(_Lands); SAMPLER(sampler_Lands);
-            float4 _World, _View, _Lines_TexelSize, _Ground_TexelSize; float _Scale, _Chosen;
+            float _Torn; float4 _World, _View, _Lines_TexelSize, _Ground_TexelSize; float _Scale, _Chosen;
             float _Faint[16]; // how far each land is faded into the paper: 1 for one that is not in this build of the world
 
             struct In { float4 at : POSITION; float2 uv : TEXCOORD0; };
@@ -50,7 +50,7 @@ Shader "AscendantDao/Map"
                 float2 at = _View.xy + (i.uv * 2 - 1) * _View.zw; // metres east and north
                 float px = _Scale;
                 float2 uv = (at - _World.xy) * _World.zw, inside = min(uv, 1 - uv);
-                float sheet = saturate(min(inside.x / _World.z, inside.y / _World.w) / 220.0); // the edge of what has been charted
+                float torn = Noise(at / 420.0) * 0.55 + Noise(at / 130.0) * 0.3 + Noise(at / 45.0) * 0.15, sheet = saturate((min(inside.x / _World.z, inside.y / _World.w) - torn * 200.0 * _Torn) / lerp(220.0, 110.0, _Torn)); // whole again 310 m in: the nearest mark lies 338 m from the side // the edge of what has been charted: ragged, as far as the brush went
                 // A brush is never quite steady.
                 float2 sway = (float2(Noise(at / 46.0), Noise(at / 46.0 + 37.0)) - 0.5) * min(12.0, px * 1.6) * _World.zw;
                 float4 l = SAMPLE_TEXTURE2D_LOD(_Lines, sampler_Lines, uv + sway, 0);
@@ -93,7 +93,7 @@ Shader "AscendantDao/Map"
                 float thin = max(3.9, px * 0.55);
                 c = lerp(c, float3(0.40, 0.27, 0.19), (1 - smoothstep(thin, thin + px * 0.8, way)) * 0.55 * (1 - smoothstep(3.6, 5.2, px)) * smoothstep(broad, broad + px * 2.0, road));
 
-                c = lerp(paper * 0.985, c, smoothstep(0.0, 1.0, sheet));
+                c = lerp(paper * 0.985, c, smoothstep(0.0, 1.0, sheet)); c = lerp(c, ink, _Torn * 4.0 * sheet * (1.0 - sheet) * (0.12 + 0.3 * Noise(at / 130.0 + 5.0)));
                 #ifndef UNITY_COLORSPACE_GAMMA
                 c = SRGBToLinear(c); // mixed as paint looks, handed on as light is counted
                 #endif
