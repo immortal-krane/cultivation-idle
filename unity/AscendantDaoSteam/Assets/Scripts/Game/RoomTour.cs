@@ -21,6 +21,8 @@ namespace AscendantDao.Game
         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
 
+        float rose, bent; // how far the view had gone up or down while it was too near, degrees
+
         /// <summary>How close the camera came to the cultivator, and how long something solid stood between them.</summary>
         void LateUpdate()
         {
@@ -28,7 +30,7 @@ namespace AscendantDao.Game
             var eye = Camera.main.transform.position; var head = w.transform.position + Vector3.up * 1.5f;
             nearest = Mathf.Min(nearest, Vector3.Distance(eye, head)); if (Vector3.Distance(eye, head) < 0.9f)
             {
-                hid += Time.deltaTime;
+                hid += Time.deltaTime; rose = Mathf.Max(rose, k.rig.follow.Risen); bent = Mathf.Max(bent, k.rig.follow.Stooped);
                 foreach (var c in Physics.OverlapSphere(eye, 0.45f, ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(w.transform)) { string by = (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name; if (!against.Contains(by)) against.Add(by); }
             } looked += Time.deltaTime;
             RaycastHit h; if (Physics.Linecast(head, eye, out h, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && h.collider.gameObject != w.gameObject) blocked += Time.deltaTime;
@@ -194,14 +196,14 @@ namespace AscendantDao.Game
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
-                nearest = 99f; blocked = looked = hid = leafed = 0f; against.Clear(); string fault = null;
+                nearest = 99f; blocked = looked = hid = leafed = rose = bent = 0f; against.Clear(); string fault = null;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
                 yield return new WaitForSeconds(0.6f);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
-                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then up by " + N(rose) + " and down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
                 Household.Waited = 0f;
                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }

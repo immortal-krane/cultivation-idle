@@ -16,7 +16,10 @@ namespace AscendantDao.Game
             yield return Put(den.stand, den.yaw); yield return Until(() => h.Known, 20f); Say(h.Known, "lair: the engine says how it is with the terror here" + (h.Known ? h.Dead ? ": dead" : ": alive" : ""));
             h.pretend = false; yield return new WaitForSeconds(2.5f); Say(LairKeeper.Quiet(den.at) && !h.Laid, "lair: while it lives small life keeps away and no stones lie there"); Say(!LairKeeper.Quiet(den.at + Vector3.right * 90f), "lair: 90 m off they come as ever");
             var b = Birds.Here; int near = 0; float end = Time.realtimeSinceStartup + 25f; while (Time.realtimeSinceStartup < end) { if (b != null) for (int i = 0; i < b.Room; i++) { Vector3 at; if (b.Stands(i, out at)) near++; } yield return new WaitForSeconds(0.5f); } Say(near == 0, "lair: no bird stood by it in 25 s (" + near + ")");
-            h.pretend = true; k.rig.follow.yaw += 180f; yield return new WaitForSeconds(3f); if (!h.Laid) { k.rig.follow.yaw += 90f; yield return new WaitForSeconds(3f); }
+            h.pretend = true; yield return Until(() => h.Spot != Vector3.zero && Vector3.Distance(h.Spot, den.stand) < 13f, 6f); var eyes = k.rig.follow; eyes.enabled = false; var stood = den.stand + Vector3.up * 1.6f; var aside = h.Spot - den.stand; aside.y = 0f;
+            // The view hangs behind them, so a turn on the spot may still show the place 3.5 m off: the eye itself looks at it, then away.
+            if (!h.Laid) { eyes.transform.SetPositionAndRotation(stood, Quaternion.LookRotation(h.Spot - stood)); yield return new WaitForSeconds(3f); Say(!h.Laid, "lair: no stones are laid while one looks at the place"); } else said.Add("LOOK lair: the stones lay there before one could look at the place, so whether they are seen to appear was not tried");
+            eyes.transform.SetPositionAndRotation(stood, Quaternion.LookRotation(-aside)); yield return new WaitForSeconds(3f); eyes.enabled = true;
             Say(h.Laid && Vector3.Distance(h.Spot, den.stand) < 13f, "lair: once it is dead stones lie " + Vector3.Distance(h.Spot, den.stand).ToString("0.0") + " m from where one stands before it"); if (h.Laid) yield return From(h.Spot + (den.stand - h.Spot).normalized * 3.2f + Vector3.up * 1.5f, h.Spot + Vector3.up * 0.4f, "lair-stones");
             h.pretend = null;
         }
