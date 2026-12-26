@@ -2,6 +2,18 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-26, part E1 and its mends E1b, packs of 25 Dec 17:46 and 26 Dec 12:29 (Claude Opus 5.6)
+E1 from `752ff86a` (kept as `Builds/World-e1`), E1b from `55e1668d` (in `Builds/World`): 2,359 scenes, 0 errors, whole. Only code differs, the data file is the same byte for byte, so E1's judgements of lands and models hold for E1b. Not deployed. All judgements, with who saw what: `unity/out/overhaul/e1/JUDGED.md`. Most runs from 12:33 on had the expansion's Unity beside them.
+- **The usual round on E1:** no exception. Home hall 94/0, sites 1,094/0, folk 154/0, moves 48/0, doors 59/0, journey 40/0, doors with townspeople 150/0. Rooms: the camera too near in 8 houses, 7 of them D1's. Acts: one FAIL as on D1, the check's own walk away from a stove.
+- **Stories:** 361 lines pass. The 38 that failed waited for a slain terror; played again on E1b with it slain first: **all of them pass in 16 lands**, among them `generalStands/laid` and `stairBreaker/after`, which had never passed. Two others fail there, rightly: they are told while the terror lives, and passed so before.
+- **Lairs, 15 lands:** no fault of the game left. The five long terrors strike or give up at somebody on a block; none leaves a safe place to hit it from.
+- **Kunlun's terror** could never be met. On E1b it comes in its yard, falls (264 strikes, 155 s), is paid once and stays dead.
+- **Venom by hand** 0.5 to 0.42% a time: about 30% of vitality a minute net before, 6 to 8 now (worked out from the engine, not felt by a person).
+- **Shop lanterns at 20:00:** 24.0 and 9.1 before, 2.4 to 8.0 now (9 allowed). Asking a light takes at most 0.09 ms; once 0.18 beside the other Unity.
+- **Frame times** (29 places, three runs each by turns, nobody at the PC): 4.69 ms against D1's 4.71; no place more than 0.1 slower. Shadows cost 0.09 to 0.59 ms in 28 views.
+- **Seen by me, before and after** (`e1/before-after/`): the stream in Soul Valley's mine, the sky at the home hall's door at three hours, Kunlun's pillar. Most other pictures were first seen by a sub-agent.
+- **Not checked:** sounds; anything by hand; a home with a lantern by its door; the steam in the `steam-low` view (its place shows none); pictures of the slain tales (none were taken).
+
 ## 2026-12-25, part D1, the big round of small changes, pack of 06:06 (Claude Opus 5.6)
 Packed from `92cd65bc`: 4,362 MB, 0 errors, whole. Pushed up to `de50611d`, not deployed. Kept as `Builds/World-d1`. Results in `unity/out/overhaul/d1/`; what each draft showed and what went back is in `prep/D1-LIST.md`, not repeated here.
 - **The usual round** (07:50 to 11:28) and hunts, keep once more: no exception. Two stories fail as known (`generalStands/laid`, `stairBreaker/after`). Doors with townspeople: one FAIL, Shang Yinniang stays 4.5 m off. Rooms: the camera too near in 6 houses, all among C2b's 8. Sites 1 wrong of 1,094. Lairs 1 wrong of 54, and the terrors' fights in 15 lands were not proven by it, because the check's save opened a page; with the mended save `keep` has 0 wrong of 16.

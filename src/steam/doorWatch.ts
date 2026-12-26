@@ -40,7 +40,8 @@ import { playerDuelStats, type DuelStats } from '../engine/systems/rivals';
 import { inSeclusion } from '../engine/systems/seclusion';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { whoKnowsYou } from '../engine/systems/whoKnowsYou';
-import { terrorHabitLine, terrorOf } from '../engine/systems/wilds';
+import { terrorOf } from '../engine/systems/wilds';
+import { handHabitLine } from './terror';
 import { about, duration, pct } from '../ui/format';
 import { MASK_TERMS } from '../ui/maskWords';
 import { chancePct } from '../ui/oddsText';
@@ -226,7 +227,7 @@ function prowlPage(g: Game, door: TownDoor): Page {
   const s = g.state;
   const t = terrorOf(s, door.land);
   const known = t?.stage === 'lair' || t?.stage === 'studied';
-  const habit = t && t.stage !== 'slain' ? terrorHabitLine(s, door.land) : null;
+  const habit = t && t.stage !== 'slain' ? handHabitLine(s, door.land) : null;
   const me = playerDuelStats(g);
   const wild = (REGIONS.find((r) => r.id === door.land)?.monsters ?? []).map((id) => MONSTERS[id]).filter(Boolean).slice(0, LONG);
   return {

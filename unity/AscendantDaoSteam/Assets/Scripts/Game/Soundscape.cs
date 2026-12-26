@@ -100,7 +100,7 @@ namespace AscendantDao.Game
             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
             bool cave = below && LandSound.Drips(land, Underground.Now.room);
-            lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || hush < 0.7f || Hunts.Pinned());
+            lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || hush < 0.7f || Hunts.Pressed);
 
             // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
             Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;

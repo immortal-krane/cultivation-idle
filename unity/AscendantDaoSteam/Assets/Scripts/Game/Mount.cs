@@ -69,6 +69,7 @@ namespace AscendantDao.Game
             transform.SetParent(w.transform.parent, true);
             Vector3 clear; bool room = Find(w.transform.position, w.transform.eulerAngles.y, false, out clear, out _);
             bool found = room && parkAt == null; var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
+            if (!room && parkAt == null && House(at) != null) { var left = w.transform.position - w.transform.right * 1.8f; if (House(left) == null) at = left; }
             RaycastHit hit;
             if (!found && Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             landing = at;
@@ -137,10 +138,13 @@ namespace AscendantDao.Game
                 foreach (var s in Spots)
                 {
                     turned = yaw + t * 90f; var p = you + Quaternion.Euler(0, yaw, 0) * new Vector3(s.x, 0, s.y);
-                    if (Fits(p, turned, you, out at) && Open(you, at)) return true;
+                    if (Fits(p, turned, you, out at) && Open(you, at) && House(at) == null) return true; // by a door, "beside them" may be through it
                 }
             at = you; turned = yaw; return false;
         }
+
+        /// <summary>Whether that is inside a small house.</summary>
+        public static bool Indoors(Vector3 at) { return House(at) != null; }
 
         /// <summary>From a house's door, metres along the wall and out from it: beside the way in, never on it.</summary>
         static readonly Vector2[] AtDoor = { new Vector2(2.6f, 2.2f), new Vector2(-2.6f, 2.2f), new Vector2(3.4f, 3.6f), new Vector2(-3.4f, 3.6f), new Vector2(4.6f, 2.4f), new Vector2(-4.6f, 2.4f), new Vector2(1.8f, 5f), new Vector2(-1.8f, 5f), new Vector2(0f, 6.5f) };
@@ -258,7 +262,7 @@ namespace AscendantDao.Game
             foreach (var s in Spots)
             {
                 if (busy && Mathf.Abs(s.x) < 2.3f) continue; var p = you + right * s.x + ahead * s.y; var d = p - at; d.y = 0f; float far = d.magnitude;
-                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you)) continue;
+                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you) || House(floor) != null) continue;
                 best = far; goal = floor; found = true;
             }
             if (found) { going = true; nowhere = false; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
@@ -368,7 +372,7 @@ namespace AscendantDao.Game
                 {
                     var p = you + Quaternion.Euler(0, back + a, 0) * Vector3.forward * r; yaw = back + a + 180f;
                     RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out hit, 9f, Fixed, QueryTriggerInteraction.Ignore)) continue; p.y = hit.point.y;
-                    if (Fits(p, yaw, you, out to) && Mathf.Abs(to.y - you.y) < 4f && Open(you, to) && !Barred(to + Vector3.right * 99f, to) && !Seen(to, yaw)) return true;
+                    if (Fits(p, yaw, you, out to) && Mathf.Abs(to.y - you.y) < 4f && Open(you, to) && !Barred(to + Vector3.right * 99f, to) && House(to) == null && !Seen(to, yaw)) return true;
                 }
             to = you; yaw = 0f; return false;
         }

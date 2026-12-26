@@ -50,12 +50,30 @@ namespace AscendantDao.Game
             var r = fill.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r;
         }
 
-        void Update() { Fade(); } // by itself: nobody calls Show while a page or another life is on
+        void Update() { Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
 
-        public void Word(string line) { word.text = line; wordAt = Time.unscaledTime; }
+        public void Word(string line) { word.fontSize = 22; word.text = line; wordAt = Time.unscaledTime; }
         public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }
         /// <summary>A wound taken: told at once, before the next full look comes from the engine. `from`: which way the blow came, degrees round from where the picture looks, right of it above 0.</summary>
-        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); Mark(from); }
+        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); word.fontSize = 32; Mark(from); }
+
+        Text number; Quarry struck; float struckAt = -9f; const float Stands = 1.1f;
+        /// <summary>What a blow of theirs did, large, over the beast it struck: it climbs a little and is gone in a second.</summary>
+        public void Struck(Quarry q, string amount, bool crit)
+        {
+            if (foe == null || q == null) return;
+            if (number == null) { number = Label(foe.transform.parent, 38, Paper.Pale, Vector2.zero, 400, TextAnchor.MiddleCenter); number.rectTransform.anchorMin = number.rectTransform.anchorMax = Vector2.zero; var rim = number.gameObject.AddComponent<Outline>(); rim.effectColor = new Color(0, 0, 0, 0.9f); rim.effectDistance = new Vector2(2f, -2f); }
+            struck = q; struckAt = Time.unscaledTime; number.text = crit ? "<b>" + amount + "</b>" : amount; number.fontSize = crit ? 54 : 38; Rise();
+        }
+        /// <summary>For the checks: where on the screen that number stands, or nothing.</summary>
+        public Vector2? StruckAt { get { return number != null && number.enabled ? (Vector2?)number.rectTransform.position : null; } }
+
+        void Rise()
+        {
+            if (number == null) return; float age = Time.unscaledTime - struckAt; var eye = age < Stands && struck != null && struck.beast != null ? Camera.main : null; var at = eye != null ? eye.WorldToScreenPoint(struck.At + Vector3.up * (struck.beast.tall + 0.25f + 0.35f * age)) : Vector3.back;
+            bool on = at.z > 0f; if (number.enabled != on) number.enabled = on; if (!on) return; var all = ((RectTransform)foe.transform.parent).rect; float dots = all.height / Mathf.Max(1, Screen.height);
+            number.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(at.x * dots, 80f, all.width - 80f), Mathf.Clamp(at.y * dots, 120f, all.height - 250f)); // never under the plate at the head
+        }
 
         /// <summary>In words too, and only when they could not see it: a colour at the edge alone would tell some nothing.</summary>
         internal static string Side(float from) { float off = Mathf.Abs(from); return off > 125f ? ", from behind" : off > 50f ? from > 0f ? ", from the right" : ", from the left" : ""; }

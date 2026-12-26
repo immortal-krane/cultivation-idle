@@ -105,8 +105,8 @@ namespace AscendantDao.Game
             if (b.found.Length > 0)
             {
                 var s = land.sites.Find(b.found); if (s == null) { said.Add("FAIL " + key + ": no place " + b.found); yield break; }
-                if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "already found, so not shown again"; said.Add((Showed(st, b) ? "FAIL " : "PASS ") + key + ": " + how); yield break; }
-                yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id;
+                if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "found on the way here"; } // found in this very run, by a beat before: its line has to come like any other
+                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
             }
             else if (b.hold > 0)
             {

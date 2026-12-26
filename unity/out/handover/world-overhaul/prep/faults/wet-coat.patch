@@ -1,0 +1,204 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader b/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader
+new file mode 100644
+index 0000000..f651487
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader
+@@ -0,0 +1,48 @@
++// The wet coat (Scripts/Game/WetCoat.cs): laid over what is drawn already, from how far off each point is. What lies open to the sky and near is darker, and what
++// faces up shines with the sky at a low angle. Under a roof, by the rain's own map of what is overhead (_Ceil, a metre a texel), nothing is done.
++Shader "AscendantDao/WetCoat"
++{
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent-499" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
++        Pass
++        {
++            Tags { "LightMode" = "UniversalForward" }
++            Blend One SrcAlpha ColorMask RGB ZWrite Off ZTest Always Cull Off
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
++            Texture2D<float> _Ceil; float _CoatMuch;
++
++            float4 Vert(float3 at : POSITION) : SV_POSITION { return float4(at.xy, UNITY_NEAR_CLIP_VALUE, 1); }
++
++            float3 Place(int2 dot_)
++            {
++                dot_ = clamp(dot_, 0, int2(_ScaledScreenParams.xy) - 1); float d = LoadSceneDepth(dot_);
++                #if !UNITY_REVERSED_Z
++                    d = lerp(UNITY_NEAR_CLIP_VALUE, 1, d);
++                #endif
++                return ComputeWorldSpacePosition((dot_ + 0.5) / _ScaledScreenParams.xy, d, UNITY_MATRIX_I_VP);
++            }
++
++            half4 Frag(float4 cs : SV_POSITION) : SV_Target
++            {
++                int2 dot_ = int2(cs.xy); float3 p = Place(dot_), eye = _WorldSpaceCameraPos; float far = distance(p, eye), near = 1 - smoothstep(20, 29, far); // the map of what is overhead goes 32 m
++                if (near <= 0) return half4(0, 0, 0, 1);
++                // Dry a hand's breadth and more under whatever is over that metre; softened between metres, or the edge of a roof would run in squares.
++                float2 q = p.xz - 0.5, f = frac(q); int2 c = int2(floor(q)); float4 over = float4(_Ceil.Load(int3(c & 63, 0)), _Ceil.Load(int3((c + int2(1, 0)) & 63, 0)), _Ceil.Load(int3((c + int2(0, 1)) & 63, 0)), _Ceil.Load(int3((c + int2(1, 1)) & 63, 0)));
++                float4 bare = 1 - smoothstep(0.5, 0.9, over - p.y); float open = lerp(lerp(bare.x, bare.y, f.x), lerp(bare.z, bare.w, f.x), f.y); open = smoothstep(0.25, 0.75, open); if (open <= 0) return half4(0, 0, 0, 1);
++                // Which way it faces, from its neighbours: on each side the nearer of the two, so that no line is drawn round things.
++                float3 r = Place(dot_ + int2(1, 0)) - p, l = p - Place(dot_ - int2(1, 0)), u = Place(dot_ + int2(0, 1)) - p, d = p - Place(dot_ - int2(0, 1));
++                float3 n = normalize(cross(dot(u, u) < dot(d, d) ? u : d, dot(r, r) < dot(l, l) ? r : l) + float3(0, 1e-7, 0)), to = (eye - p) / max(far, 0.01); if (dot(n, to) < 0) n = -n;
++                float up = smoothstep(0.3, 0.8, n.y), wet = _CoatMuch * near * open; half thin = pow(1 - saturate(dot(n, to)), 5);
++                half3 shine = SampleSH(float3(0, 1, 0)) * (0.015 + 0.45 * thin) * up * wet; return half4(shine, lerp(1, 0.76, wet * lerp(0.4, 1, up)));
++            }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader.meta b/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader.meta
+new file mode 100644
+index 0000000..3c80ed3
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/WetCoat.shader.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d5449af87149acc6bed6f6e16ad6c322
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs
+new file mode 100644
+index 0000000..edfadb4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs
+@@ -0,0 +1,36 @@
++// The wet coat (WetCoat.cs): out in the rain what lies there is darker with it than without; under a roof there is no difference; and what it costs.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void CoatPart() { More["coat"] = t => t.CoatRun(); }
++
++        float lightThere;
++        /// <summary>How light the middle of the picture is, over a third of it each way.</summary>
++        IEnumerator Light() { yield return new WaitForSeconds(0.3f); yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); var all = t.GetPixels32(); double sum = 0; int n = 0; for (int y = t.height / 3; y < t.height * 2 / 3; y += 3) for (int x = t.width / 3; x < t.width * 2 / 3; x += 3) { var c = all[y * t.width + x]; sum += c.r + c.g + c.b; n++; } lightThere = (float)(sum / (n * 3)); Destroy(t); }
++
++        IEnumerator CoatRun()
++        {
++            var h = WetCoat.Here; if (h == null) { Say(false, "coat: none in this world"); yield break; }
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); k.clock.hour = 12f; yield return Put(gate.at, gate.facing); Weather.Here.Hold("rain"); Weather.Here.stilled = 1f; yield return new WaitForSeconds(3f); Say(h.Shown > 0.9f, "coat: all is wet in the rain, " + h.Shown.ToString("0.00"));
++            // They are no roof themselves, standing or walking.
++            { int roofs = 0, looked = 0; for (int s = 0; s < 3; s++) { if (s > 0) { w.steerTo = w.transform.position + w.transform.forward * 3f; yield return new WaitForSeconds(1.5f); w.steerTo = null; } yield return new WaitForSeconds(1.2f); for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { var p = w.transform.position + new Vector3(x, 0f, z); float over = Weather.Here.OverheadAt(p) - p.y; looked++; if (over > 1.2f && over < 2.2f) roofs++; } } Say(roofs == 0, "coat: they are no roof for themselves (" + roofs + " of " + looked + " metres round them)"); }
++            var follow = k.rig.follow; follow.enabled = false; var you = w.transform.position; Vector3 open = Vector3.zero, under = Vector3.zero;
++            for (int i = 0; i < 400 && (open == Vector3.zero || under == Vector3.zero); i++)
++            {
++                float a = i * 2.4f, far = 2f + i * 0.045f; RaycastHit g; if (!Physics.Raycast(you + new Vector3(Mathf.Sin(a) * far, 1.7f, Mathf.Cos(a) * far), Vector3.down, out g, 4f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue; int dry = 0; for (int s = 0; s < 9; s++) if (Weather.Here.Sheltered(g.point + new Vector3(s % 3 - 1, 0f, s / 3 - 1))) dry++;
++                if (dry == 9 && under == Vector3.zero) under = g.point; if (dry == 0 && open == Vector3.zero) open = g.point;
++            }
++            foreach (bool roof in new[] { false, true })
++            {
++                var at = roof ? under : open; if (at == Vector3.zero) { said.Add("LOOK coat: no " + (roof ? "dry" : "open") + " ground within 20 m of the gate"); continue; }
++                follow.transform.SetPositionAndRotation(at + new Vector3(0f, 1.5f, -0.5f), Quaternion.LookRotation(new Vector3(0f, -1.5f, 0.5f))); h.none = true; yield return Light(); float dry = lightThere; h.none = false; yield return Light(); float wet = lightThere;
++                Say(roof ? Mathf.Abs(wet - dry) < dry * 0.03f : wet < dry * 0.93f, "coat: " + (roof ? "under a roof " : "in the open ") + wet.ToString("0") + " with it, " + dry.ToString("0") + " without");
++            }
++            follow.enabled = true; Weather.Here.stilled = 0f; var eye = you + new Vector3(5f, 3f, 5f); yield return From(eye, you, "coat"); h.none = true; yield return From(eye, you, "coat-without"); h.none = false; yield return Cost("the wet coat", off => h.none = off, eye, you); Weather.Here.Hold("clear");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs.meta
+new file mode 100644
+index 0000000..273a3aa
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Coat.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ccca87b5bdb5af149a98e1e83044823a
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index cd94636..9bb1c23 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -164,6 +164,7 @@ namespace AscendantDao.Game
+             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
+             if (light != null) { light.cloud = SeenCloud; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
+             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
++            if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
+             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
+             bool below = Underground.Now != null;
+             float falls = Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))); // a wonder may hold the fall back for a moment (Wonders.cs)
+@@ -228,6 +229,15 @@ namespace AscendantDao.Game
+ 
+         static int Cell(int x, int z) { return (z & Cells - 1) * Cells + (x & Cells - 1); }
+ 
++        /// <summary>How high what was hit is; but nobody is a roof: past them, what they stand on.</summary>
++        static float Roof(RaycastHit hit)
++        {
++            for (int i = 0; i < 2 && (hit.collider is CharacterController || hit.collider is CapsuleCollider && hit.collider.bounds.size.y < 2.3f && hit.collider.name != "Trunk"); i++) { RaycastHit under; if (!Physics.Raycast(hit.point + Vector3.down * 0.02f, Vector3.down, out under, Up * 2f, Overhead, QueryTriggerInteraction.Ignore)) return -1000f; hit = under; }
++            return hit.point.y;
++        }
++        /// <summary>For the checks: how high the map of what is overhead has it there.</summary>
++        public float OverheadAt(Vector3 at) { return high == null ? -1000f : high[Cell(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.z))]; }
++
+         /// <summary>A few more cells of the map of what is overhead, all of it again about every three quarters of a second.</summary>
+         void Survey(Vector3 eye, int rays)
+         {
+@@ -241,7 +251,7 @@ namespace AscendantDao.Game
+             {
+                 next = (next + 1) % (Cells * Cells); int cx = next % Cells, cz = next / Cells;
+                 int x = ex - Cells / 2 + (cx - (ex - Cells / 2) & Cells - 1), z = ez - Cells / 2 + (cz - (ez - Cells / 2) & Cells - 1);
+-                RaycastHit hit; high[next] = Physics.Raycast(new Vector3(x + 0.5f, eye.y + Up, z + 0.5f), Vector3.down, out hit, Up * 2f, Overhead, QueryTriggerInteraction.Ignore) ? hit.point.y : -1000f;
++                RaycastHit hit; high[next] = Physics.Raycast(new Vector3(x + 0.5f, eye.y + Up, z + 0.5f), Vector3.down, out hit, Up * 2f, Overhead, QueryTriggerInteraction.Ignore) ? Roof(hit) : -1000f;
+             }
+             ceiling.SetPixelData(high, 0); ceiling.Apply(false);
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs
+new file mode 100644
+index 0000000..7182b41
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs
+@@ -0,0 +1,41 @@
++// Everything that lies out in the rain gets wet, not only the earth: paving, awnings, crates, steps and roofs darken and shine a little, and what is under a roof
++// stays dry. One thin coat laid over the finished picture (Resources/WetCoat.shader), which asks the same map of what is overhead as the rain does (Weather.cs).
++// It is drawn only while something is wet. It starts itself; nothing is saved. -nowetcoat leaves it out.
++using System;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace AscendantDao.Game
++{
++    public sealed class WetCoat : MonoBehaviour
++    {
++        static readonly int Much = Shader.PropertyToID("_CoatMuch"); Material coat; Mesh sheet; float much;
++
++        public static WetCoat Here { get; private set; }
++        /// <summary>For the checks: how wet it shows now, and a way to have none.</summary>
++        public float Shown { get { return none ? 0f : much; } }
++        [NonSerialized] public bool none;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null) return;
++            var go = new GameObject("Wet coat"); DontDestroyOnLoad(go); Here = go.AddComponent<WetCoat>(); Here.none = Route.Flag("-nowetcoat");
++        }
++
++        void Awake()
++        {
++            var shader = Resources.Load<Shader>("WetCoat"); if (shader == null) { Debug.LogError("[Weather] the wet coat's shader is not in this build"); enabled = false; return; }
++            coat = new Material(shader) { name = "Wet coat" }; sheet = new Mesh { name = "Wet coat" }; sheet.SetVertices(new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 3f, 0f), new Vector3(3f, -1f, 0f) }); sheet.SetTriangles(new[] { 0, 1, 2 }, 0); sheet.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f); sheet.UploadMeshData(true);
++        }
++
++        void OnDestroy() { if (coat != null) Destroy(coat); if (sheet != null) Destroy(sheet); if (Here == this) Here = null; }
++
++        void LateUpdate()
++        {
++            var sky = Weather.Here; var eye = Camera.main; bool may = sky != null && eye != null && Underground.Now == null && !LandColours.Snowy(eye.transform.position); // on snow nothing looks wet
++            much = may ? Mathf.Abs(much - sky.Wet) > 0.5f && sky.Wet > 0f ? sky.Wet : Mathf.MoveTowards(much, sky.Wet, Time.deltaTime * 0.5f) : Mathf.MoveTowards(much, 0f, Time.deltaTime); if (none || much < 0.02f || Underground.Now != null) return;
++            coat.SetFloat(Much, much); Graphics.RenderMesh(new RenderParams(coat) { worldBounds = new Bounds(eye != null ? eye.transform.position : Vector3.zero, Vector3.one * 80f), shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }, sheet, 0, Matrix4x4.identity);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs.meta
+new file mode 100644
+index 0000000..1ce4657
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WetCoat.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 540c825440b49b1c395c6a31744da028

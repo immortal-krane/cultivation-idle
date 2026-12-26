@@ -38,7 +38,8 @@ import { canAfford, choiceCost, describeCheck, fillText } from '../engine/system
 import { rivalGone } from '../engine/systems/rivals';
 import { hiddenPlaceShown, reachHiddenPlace, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isUnlocked } from '../engine/systems/tutorial';
-import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../engine/systems/wilds';
+import { terrorBlocker, terrorOf, type TerrorStage } from '../engine/systems/wilds';
+import { handHabitLine } from './terror';
 import { SEARCH_VERB } from '../world3d/finds';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
 import { loreHome, loreNear, lorePress } from './doorLore';
@@ -232,7 +233,7 @@ export function folkNear(g: Game, kind: string, id: string): Near {
   if (kind === 'lair') {
     const t = terrorOf(s, id.replace(/^terror_/, ''));
     if (!t) return nothing;
-    return { line: t.stage === 'slain' || t.stage === 'studied' || t.stage === 'lair' ? capital(t.def.lair) : t.def.name, under: t.stage === 'slain' ? STAGE_WORDS.slain : 'The terror of this land', key: true, done: t.stage === 'slain' };
+    return { line: t.stage === 'slain' || t.stage === 'studied' || t.stage === 'lair' ? capital(t.def.lair) : t.def.name, under: t.stage === 'slain' ? STAGE_WORDS.slain : 'The terror of this land', key: true, done: t.stage === 'slain', there: t.stage === 'studied' || t.stage === 'lair' };
   }
   if (kind === 'cast') {
     const def = COMPANION_BY_ID[id];
@@ -347,7 +348,7 @@ export function folkPress(g: Game, kind: string, id: string, button: string): Ca
 function lairPage(g: Game, land: string): Page {
   const s = g.state;
   const t = terrorOf(s, land)!;
-  const habit = terrorHabitLine(s, land);
+  const habit = handHabitLine(s, land);
   const known = t.stage === 'lair' || t.stage === 'studied';
   const blocker = known ? terrorBlocker(g, land) : null;
   return {

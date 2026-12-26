@@ -1,0 +1,97 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index bbbd121..431ad46 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -329,6 +329,7 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ the keys, the stick and the mouse
+ 
++        static readonly bool Plain = Route.Flag("-oldmap"); // the straight edge it had, to compare
+         float Furthest { get { var z = hud.Size; return Mathf.Max(sheet.world.z / z.x, sheet.world.w / z.y) * 1.14f; } } // room above and below for the words
+ 
+         void Steer()
+@@ -347,16 +348,28 @@ namespace AscendantDao.Game
+                 // What is under the pointer stays under it.
+                 float e = plan.East(aimX), n = plan.North(aimY); plan.scale = Mathf.Lerp(plan.scale, want, 1 - Mathf.Exp(-14f * dt)); if (Mathf.Abs(plan.scale - want) < want * 0.002f) plan.scale = want;
+                 if (!gliding) { plan.east = e - aimX * plan.scale; plan.north = n - aimY * plan.scale; }
++                // Nearly all of it to be seen: the sheet comes to the middle by itself.
++                float whole = want >= plan.scale && !gliding ? Mathf.InverseLerp(0.75f, 1f, plan.scale / Furthest) * (1 - Mathf.Exp(-14f * dt)) : 0f; if (whole > 0f) { plan.east = Mathf.Lerp(plan.east, sheet.world.x + sheet.world.z * 0.5f, whole); plan.north = Mathf.Lerp(plan.north, sheet.world.y + sheet.world.w * 0.5f, whole); }
+                 dirty = true;
+             }
+             if (gliding)
+             {
+-                float k = 1 - Mathf.Exp(-9f * dt); plan.east = Mathf.Lerp(plan.east, glideE, k); plan.north = Mathf.Lerp(plan.north, glideN, k); dirty = true;
+-                if (Mathf.Abs(plan.east - glideE) + Mathf.Abs(plan.north - glideN) < plan.scale * 0.5f) gliding = false;
++                float k = 1 - Mathf.Exp(-9f * dt); float toE = glideE, toN = glideN; Within(ref toE, ref toN); // as far as may be from here; the place itself once it is near enough
++                plan.east = Mathf.Lerp(plan.east, toE, k); plan.north = Mathf.Lerp(plan.north, toN, k); dirty = true;
++                if (Mathf.Abs(plan.scale - want) <= want * 0.002f && Mathf.Abs(plan.east - toE) + Mathf.Abs(plan.north - toN) < plan.scale * 0.5f) gliding = false;
+             }
+-            if (dirty) { plan.east = Mathf.Clamp(plan.east, sheet.world.x, sheet.world.x + sheet.world.z); plan.north = Mathf.Clamp(plan.north, sheet.world.y, sheet.world.y + sheet.world.w); }
++            if (dirty) Within(ref plan.east, ref plan.north);
+         }
+ 
++        /// <summary>The middle of the screen stays where most of what is seen is map: anywhere from near by, about the middle of the sheet when all of it is seen.</summary>
++        void Within(ref float east, ref float north)
++        {
++            var r = sheet.world; float free = Mathf.Lerp(0.5f, 0.08f, Mathf.InverseLerp(5f, Mathf.Max(5.1f, Furthest), plan.scale)), freeE = r.z * free, freeN = r.w * free, e = r.x + r.z * 0.5f, n = r.y + r.w * 0.5f;
++            east = Mathf.Clamp(east, e - freeE, e + freeE); north = Mathf.Clamp(north, n - freeN, n + freeN);
++        }
++        /// <summary>For the checks: how far the middle of the screen is from the middle of the sheet, as a part of the sheet.</summary>
++        public float OffMiddle { get { var r = sheet.world; return Mathf.Max(Mathf.Abs(plan.east - r.x - r.z * 0.5f) / r.z, Mathf.Abs(plan.north - r.y - r.w * 0.5f) / r.w); } }
++
+         Vector2 Pointer() { var m = Mouse.current; if (m == null) return Vector2.zero; var p = m.position.ReadValue(); return new Vector2(p.x - Screen.width * 0.5f, p.y - Screen.height * 0.5f) / hud.Dots; }
+         void Aim() { var p = Pointer(); aimX = p.x; aimY = p.y; }
+         static bool Over() { return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(); }
+@@ -423,7 +436,7 @@ namespace AscendantDao.Game
+         void Draw()
+         {
+             dirty = false; float dots = plan.scale / hud.Dots;
+-            paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots);
++            paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots); paint.SetFloat("_Torn", Plain ? 0f : 1f);
+             float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, drawn, x, y);
+             arrow.anchoredPosition = new Vector2(x, y); arrow.localEulerAngles = new Vector3(0, 0, -youTurn);
+             foreach (var m in sheet.marks)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index 5ef50d7..b93830e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -67,6 +67,8 @@ namespace AscendantDao.Game
+ 
+             float was = map.Scale; Hold(Key.Equals); yield return new WaitForSecondsRealtime(0.8f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale < was * 0.8f, "closer: " + N(was, "0.00") + " to " + N(map.Scale, "0.00") + " m a dot"); Clear("near"); yield return Shot("near");
+             Hold(Key.Minus); yield return Frames("zooming"); yield return new WaitForSecondsRealtime(1.5f); Hold(); yield return new WaitForSecondsRealtime(0.6f); Say(map.Scale > 7f, "the whole world: " + N(map.Scale, "0.00") + " m a dot"); Clear("the whole world"); yield return Shot("world");
++            Say(map.OffMiddle < 0.03f, "(new) seen whole, the map lies in the middle: " + N(map.OffMiddle * 100f) + " % off"); yield return Shot("whole");
++            var rim = map.Find("cloudpiercer", "skyHall"); if (rim == null) said.Add("LOOK no place by the map's side to go to"); else { map.To(rim); yield return new WaitForSecondsRealtime(2.5f); Say(Mathf.Abs(map.East - rim.east) + Mathf.Abs(map.North - rim.north) < 12f, "(new) from the whole map to a place by its side: " + N(Mathf.Abs(map.East - rim.east) + Mathf.Abs(map.North - rim.north), "0") + " m off"); yield return Tap(Key.Escape); Hold(Key.Minus); yield return new WaitForSecondsRealtime(2f); Hold(); yield return new WaitForSecondsRealtime(0.8f); }
+             was = map.East; Hold(Key.D); yield return new WaitForSecondsRealtime(0.5f); Hold(); yield return new WaitForSecondsRealtime(0.2f); Say(map.East > was + 500f, "moves east by " + N(map.East - was, "0") + " m");
+             yield return Tap(Key.C); yield return Tap(Key.E); yield return new WaitForSecondsRealtime(0.8f); Say(map.CardUp && map.Chosen != null, "the next place: " + (map.Chosen != null ? map.Chosen.title : "none")); Clear("a place chosen"); yield return Shot("place");
+             yield return Tap(Key.Escape); Say(map.Showing && !map.CardUp, "Esc puts the card away and leaves the map");
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Map.shader b/unity/AscendantDaoSteam/Assets/Shaders/Map.shader
+index 3991df4..b4a292c 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Map.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Map.shader
+@@ -30,7 +30,7 @@ Shader "AscendantDao/Map"
+             TEXTURE2D(_Lines); SAMPLER(sampler_Lines);
+             TEXTURE2D(_Ground); SAMPLER(sampler_Ground);
+             TEXTURE2D(_Lands); SAMPLER(sampler_Lands);
+-            float4 _World, _View, _Lines_TexelSize, _Ground_TexelSize; float _Scale, _Chosen;
++            float _Torn; float4 _World, _View, _Lines_TexelSize, _Ground_TexelSize; float _Scale, _Chosen;
+             float _Faint[16]; // how far each land is faded into the paper: 1 for one that is not in this build of the world
+ 
+             struct In { float4 at : POSITION; float2 uv : TEXCOORD0; };
+@@ -50,7 +50,7 @@ Shader "AscendantDao/Map"
+                 float2 at = _View.xy + (i.uv * 2 - 1) * _View.zw; // metres east and north
+                 float px = _Scale;
+                 float2 uv = (at - _World.xy) * _World.zw, inside = min(uv, 1 - uv);
+-                float sheet = saturate(min(inside.x / _World.z, inside.y / _World.w) / 220.0); // the edge of what has been charted
++                float torn = Noise(at / 420.0) * 0.55 + Noise(at / 130.0) * 0.3 + Noise(at / 45.0) * 0.15, sheet = saturate((min(inside.x / _World.z, inside.y / _World.w) - torn * 200.0 * _Torn) / lerp(220.0, 110.0, _Torn)); // whole again 310 m in: the nearest mark lies 338 m from the side // the edge of what has been charted: ragged, as far as the brush went
+                 // A brush is never quite steady.
+                 float2 sway = (float2(Noise(at / 46.0), Noise(at / 46.0 + 37.0)) - 0.5) * min(12.0, px * 1.6) * _World.zw;
+                 float4 l = SAMPLE_TEXTURE2D_LOD(_Lines, sampler_Lines, uv + sway, 0);
+@@ -93,7 +93,7 @@ Shader "AscendantDao/Map"
+                 float thin = max(3.9, px * 0.55);
+                 c = lerp(c, float3(0.40, 0.27, 0.19), (1 - smoothstep(thin, thin + px * 0.8, way)) * 0.55 * (1 - smoothstep(3.6, 5.2, px)) * smoothstep(broad, broad + px * 2.0, road));
+ 
+-                c = lerp(paper * 0.985, c, smoothstep(0.0, 1.0, sheet));
++                c = lerp(paper * 0.985, c, smoothstep(0.0, 1.0, sheet)); c = lerp(c, ink, _Torn * 4.0 * sheet * (1.0 - sheet) * (0.12 + 0.3 * Noise(at / 130.0 + 5.0)));
+                 #ifndef UNITY_COLORSPACE_GAMMA
+                 c = SRGBToLinear(c); // mixed as paint looks, handed on as light is counted
+                 #endif

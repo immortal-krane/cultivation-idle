@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
+import { HAND_TIDE_DRAIN_PCT, handHabitLine } from './terror';
 import { MONSTERS } from '../data/combat';
 import { TERROR_LAIR, TERROR_STUDIED, TERROR_STUDIED_HP } from '../data/terrors';
 import type { GameState } from '../engine/state';
@@ -239,6 +240,24 @@ describe('a terror fought by hand in its lair', () => {
     expect(hp.part).toBeLessThan(0.5);
     expect(ground(LAIR).refused).toBe('');
     expect(hunt()!.refused).toBe('');
+  });
+
+  it('venom by hand: at its worst it takes a little more than they mend, and its page says the same number', () => {
+    whole(mighty(TERROR_LAIR));
+    ground(LAIR);
+    const part = () => (JSON.parse(steam.view()) as { hunt: { hp: { part: number } } }).hunt.hp.part;
+    for (let i = 0; i < 80; i++) {
+      steam.tick();
+      goOn(LAIR, 0.5);
+    }
+    const from = part();
+    for (let i = 0; i < 120; i++) {
+      steam.tick();
+      goOn(LAIR, 0.5);
+    }
+    expect(part()).toBeLessThan(from);
+    expect(part()).toBeGreaterThan(from - 0.12);
+    expect(handHabitLine(state(), 'azureFoothills')).toContain(`draining ${HAND_TIDE_DRAIN_PCT}% of your vitality`);
   });
 
   it('stone shell: every 12 s for 4 s a blow does less', () => {

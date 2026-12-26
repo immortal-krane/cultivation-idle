@@ -1,0 +1,67 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/Smoke.shader b/unity/AscendantDaoSteam/Assets/Resources/Smoke.shader
+index d22aa81..b643e1d 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/Smoke.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/Smoke.shader
+@@ -21,7 +21,7 @@ Shader "AscendantDao/Smoke"
+             float4 _Breeze;       // which way (x, z), how strong, how far the gusts have gone (Breeze.cs)
+             float4 _Mouth[MOST];  // where, and a number of its own
+             float4 _Burn[MOST];   // how strong (0 to 1), how wide a puff begins, how dark (0 white, 1 soot), how high it climbs
+-            float _SmokeNow;
++            float _SmokeNow, _SmokeAlike; // Alike 1: every column leans the same way, as it was (-oldsmoke)
+             struct Attributes { float3 seed : POSITION; float2 corner : TEXCOORD0; float2 which : TEXCOORD1; };
+             struct Varyings { float4 cs : SV_POSITION; float4 uv : TEXCOORD0; half4 colour : TEXCOORD1; float3 sun : TEXCOORD2; }; // uv: from the puff's middle as one sees it, and where in the lumps; sun: from which side, and the fog
+ 
+@@ -40,7 +40,8 @@ Shader "AscendantDao/Smoke"
+                 float age = frac(_SmokeNow / 9 + v.which.y + at.w), t = age * 9; float3 s = v.seed;
+                 float wind = 0.35 + 3.2 * _Breeze.z;                                  // metres a second, once it is clear of the roof
+                 float3 p = at.xyz + float3(0, burn.w * (1 - (1 - age) * (1 - age)) / (1 + 0.5 * _Breeze.z), 0);
+-                p.xz += _Breeze.xy * wind * t * smoothstep(0, 0.35, age) + (s.xz - 0.5) * (0.5 + 1.6 * age) + 0.25 * age * float2(sin(t * 0.9 + s.y * 20), cos(t * 0.7 + s.x * 20));
++                float own = (frac(at.w * 7.31) - 0.5) * 0.9 * (1 - _SmokeAlike); wind *= lerp(0.75 + 0.5 * frac(at.w * 3.7), 1, _SmokeAlike); float2 blow = float2(_Breeze.x * cos(own) - _Breeze.y * sin(own), _Breeze.x * sin(own) + _Breeze.y * cos(own)); // round each roof the wind goes a little its own way
++                p.xz += blow * wind * t * smoothstep(0, 0.35, age) + (s.xz - 0.5) * (0.5 + 1.6 * age) + 0.25 * age * float2(sin(t * 0.9 + s.y * 20), cos(t * 0.7 + s.x * 20));
+                 float size = burn.y * (1 + 4.5 * age) * (0.75 + 0.5 * s.y), turn = s.x * 6.3 + t * (s.z - 0.5) * 0.5;
+                 float2 k = float2(cos(turn), sin(turn)), c = v.corner * 2 - 1, q = float2(c.x * k.x - c.y * k.y, c.x * k.y + c.y * k.x);
+                 float3 to = normalize(_WorldSpaceCameraPos - p), side = normalize(cross(float3(0, 1, 0), to)), up = cross(to, side);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+index 5645cbb..9d9359e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+@@ -54,7 +54,7 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             var shader = Resources.Load<Shader>("Smoke"); if (shader == null) { Debug.LogWarning("[Hearths] no Smoke shader"); enabled = false; return; }
+-            paint = new Material(shader) { name = "Smoke" }; mesh = Build(); SceneManager.sceneLoaded += Came;
++            paint = new Material(shader) { name = "Smoke" }; paint.SetFloat("_SmokeAlike", Route.Flag("-oldsmoke") ? 1f : 0f); mesh = Build(); SceneManager.sceneLoaded += Came;
+             for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (s.isLoaded) Came(s, LoadSceneMode.Additive); }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs
+new file mode 100644
+index 0000000..b67a18a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs
+@@ -0,0 +1,17 @@
++// Each hearth's smoke has a lean of its own (Smoke.shader): two pictures over the roofs of Cloudpiercer, for the eye.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SmokePart() { More["smoke"] = t => t.SmokeRun(); }
++
++        IEnumerator SmokeRun()
++        {
++            var gate = System.Array.Find(k.places, q => q.region == "cloudpiercer" && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "smoke: no place in Cloudpiercer"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 18f; yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(10f);
++            var you = w.transform.position; var ahead = w.transform.forward * 60f; yield return From(you + Vector3.up * 22f - ahead * 0.3f, you + ahead + Vector3.up * 8f, "smoke"); said.Add("LOOK smoke: the columns lean each a little differently, and none against the wind");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs.meta
+new file mode 100644
+index 0000000..7c05d6c
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Smoke.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 60c3c40ab6f1f2ba017b5fbe40487376

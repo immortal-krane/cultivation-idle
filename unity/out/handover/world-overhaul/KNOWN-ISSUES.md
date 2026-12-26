@@ -2,6 +2,15 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## E1 and E1b (packs of 25 December 17:46 and 26 December 12:29)
+- Thousand Isles, by the lair: a dark, square-edged ledge in the beach. Not mended; in the Isles' next build (`prep/d2/thousandIsles.md`).
+- Lake pagoda: at dusk a man stands on a floor cushion. Several shops' upper floors are bare round the stairs. Both also on D1.
+- The camera can end inside a tree trunk, which then looks cut open. Also on D1.
+- The camera comes too near for 0.2 to 0.9 s in some small houses, two or three farmhouses among them.
+- A terror whose way home is blocked waits where it is while one looks at it, and is at its place only once nobody does.
+- No person with a lantern came on the Foothills' heights within a minute; in Frostpeak and Red Dust one did.
+- One picture of 62 ms at Mirage's lamp in one run of three, not seen again.
+
 ## D1 (pack of 06:06, 25 December 2026)
 The faults found are listed in `prep/D1-LIST.md`; all but the ones below are mended in the code for E1, not yet seen in a game.
 **Open:**
@@ -68,7 +77,8 @@ The faults found are listed in `prep/D1-LIST.md`; all but the ones below are men
 - The open sea in the south wears long upright smears from 250 m up, perhaps clouds mirrored and drawn out long (second look, 26).
 - Heavy rain and storm from the air are nearly all flat grey.
 - Blackwind, the blood tower at 2404 W, 3466 S: 2 to 3 m of nothing between its deck and both boardwalks.
-- Cloudrest's east gate: the door of its guardroom stair opens on a strip of river bank, reached only by wading or flying.
+- Cloudrest's east gate: the door of its guardroom stair opens on a strip of river bank, reached only by wading or flying. The quay to it (`GateLanding.cs`) is in the builder and comes with Azure's next build.
+- The Foothills, the farmhouse at 1 W, 638 S: a short steep rise 4 m before its door stops one who rides. On foot one passes. For Azure's next build.
 - Cloudrest, the house at 109 E, 69 S: two of its four places cannot be reached.
 - Four of Cloudrest's wall and corner towers and the house at 238 E, 149 S stay shut, on purpose.
 

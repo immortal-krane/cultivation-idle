@@ -117,6 +117,7 @@ namespace AscendantDao.Game
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
             StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt); tilt -= Mathf.Min(Stoop(focus, dist, tilt), Mathf.Max(0f, tilt - Lowest)); // what is left of a stoop never adds to a view that has come down by itself
+            if (high > 0f) tilt = Mathf.Max(tilt, Mathf.Min(Steepest, tilt + high));
             if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
             var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
@@ -136,6 +137,19 @@ namespace AscendantDao.Game
         /// <summary>How far the view has come down to look in through a door, degrees (for the checks).</summary>
         public float Stooped { get { return low; } }
 
+        // With a wall or a stair's rail close at their back no lower view helps, but over their head there is room: it goes up and looks down on them. `-nohigh` leaves it out.
+        const float Steepest = 66f; float high, highTo, highAgain; bool noHigh;
+        /// <summary>How far the view has gone up over their head for want of room behind them, degrees (for the checks).</summary>
+        public float Risen { get { return high; } }
+
+        /// <summary>How much steeper the view must be to have room, or 0 where that is no better.</summary>
+        float Over(Vector3 focus, Vector3 on, float tilt, float dist, float first)
+        {
+            float best = first, want = 0f;
+            for (float t = tilt + 7f; t <= Steepest && best < TooNear; t += 7f) { float free = Least(focus, on, t, dist); if (free > best + 0.05f) { best = free; want = t - tilt; } }
+            return best > first + 0.2f && best > 1.05f ? want : 0f; // 1.05: from there on they are drawn (Hide)
+        }
+
         /// <summary>
         /// Looking down over the shoulder, the view meets the lintel of a low door, or a tent's own roof, while they go through under
         /// it: it was pushed up against them, and they were not drawn. By a door and in a house it comes down as far as it must to
@@ -144,13 +158,13 @@ namespace AscendantDao.Game
         /// </summary>
         float Stoop(Vector3 focus, float dist, float tilt)
         {
-            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); }
+            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); noHigh = Route.Flag("-nohigh"); }
             float dt = Time.deltaTime; if (upright || dt <= 0f) return low;
             if (Time.time >= lowLook)
             {
                 float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
                 var on = (target.position - stoodAt) / since; stoodAt = target.position; on.y = 0f; on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
-                float want = 0f;
+                float want = 0f, up = 0f;
                 if ((flier == null || !flier.Flying) && Doorway.By(target.position))
                 {
                     float best = Least(focus, on, tilt, dist), first = best;
@@ -160,9 +174,12 @@ namespace AscendantDao.Game
                         if (t <= Lowest) break;
                     }
                     if (best < TooNear && best < first + 0.4f) want = 0f; // a wall at their back: no tilt helps
+                    if ((want <= 0f || best < 1.05f) && first < TooNear && !noHigh) { up = Over(focus, on, tilt, dist, first); if (up > 0f) want = 0f; } // lower helps, but not enough to be drawn
                 }
                 if (want >= lowTo) { lowTo = want; lowAgain = Time.time + 0.25f; } else if (Time.time >= lowAgain) lowTo = want;
+                if (up >= highTo) { highTo = up; highAgain = Time.time + 0.4f; } else if (Time.time >= highAgain) highTo = up;
             }
+            high = highTo > high ? Mathf.MoveTowards(high, highTo, (Settings.CalmCamera ? 70f : 150f) * dt) : Mathf.Lerp(high, highTo, 1f - Mathf.Exp(-3f * dt)); if (high < 0.01f && highTo <= 0f) high = 0f;
             low = lowTo > low ? Mathf.MoveTowards(low, lowTo, 70f * dt) : Mathf.Lerp(low, lowTo, 1f - Mathf.Exp(-3f * dt)); if (low < 0.01f && lowTo <= 0f) low = 0f;
             return low;
         }
@@ -188,7 +205,7 @@ namespace AscendantDao.Game
         void Window()
         {
             foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
-            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
+            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); }
             if (walled) return;
             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);

@@ -91,6 +91,9 @@ namespace AscendantDao.Game
             Falling = 0f; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain ? 1f : 0f;
         }
 
+        /// <summary>For the checks: as wet as that from now, to dry as it would.</summary>
+        public void WetForTest(float wet) { Wet = wet; }
+
         /// <summary>For the checks: held no longer. What the engine says comes on softly, as over a border.</summary>
         public void Let() { held = null; told = null; arrived = false; }
 
@@ -166,12 +169,13 @@ namespace AscendantDao.Game
             Wet = Mathf.MoveTowards(Wet, falling == Falls.Rain && Falling > 0.05f ? 1f : 0f, dt / (Falling > 0.05f ? Mathf.Lerp(60f, 15f, Falling) : 150f)); // the stones dry slowly
             if (light != null) { light.cloud = SeenCloud; light.mist = Mist * (1f - Mathf.Clamp01(opens)); light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
+            if (Wet > 0.02f && Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))) < 0.01f && Underground.Now == null && Camera.main != null) Survey(Camera.main.transform.position, Rays / 2); // while things dry it is still asked what lies under a roof (WetCoat.cs)
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
             bool below = Underground.Now != null;
             float falls = Falling * (1f - Mathf.Clamp01(Mathf.Max(stilled, opens))); // a wonder may hold the fall back for a moment (Wonders.cs)
             var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) { Drift(eye, below, dt, false); return; }
             Survey(eye.transform.position, Rays); Drift(eye, below, dt, true);
-            if (mesh == null) mesh = Build(Settings.Preset == 0 ? 24000 : 9000);
+            if (mesh == null) mesh = Build(Settings.Preset == 0 ? 34000 : 12000);
             fall.SetFloat(FallId, falls); var gust = new Vector3(4f, 0, 3f) * (falling == Falls.Dust && !still ? Wind * 2.4f : Wind); blown += gust * dt; blown.x = Mathf.Repeat(blown.x, Box); blown.z = Mathf.Repeat(blown.z, Box);
             fall.SetVector(WindId, gust); fall.SetVector(BlownId, blown); // how far it has been carried: the wind changes, and nothing may jump
             var p = new RenderParams(fall) { worldBounds = new Bounds(eye.transform.position, Vector3.one * 60f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
@@ -212,11 +216,12 @@ namespace AscendantDao.Game
             switch (falling)
             {
                 case Falls.Snow: look = new Vector4(1.5f, 0.018f, 0.036f, 0.5f); tint = new Color(1f, 1f, 1f, 0.85f); break;
-                case Falls.Dust: look = still ? new Vector4(0.6f, 0.012f, 0.4f, 0.9f) : new Vector4(0.6f, 0.016f, 0.55f, 0.9f); tint = new Color(0.87f, 0.7f, 0.46f, still ? 0.3f : 0.42f); break;
+                case Falls.Dust: look = still ? new Vector4(0.6f, 0.008f, 0.26f, 0.9f) : new Vector4(0.6f, 0.01f, 0.34f, 0.9f); tint = new Color(0.87f, 0.7f, 0.46f, still ? 0.3f : 0.42f); break;
                 case Falls.Ash: look = new Vector4(0.9f, 0.018f, 0.04f, 0.8f); tint = new Color(0.32f, 0.3f, 0.3f, 0.8f); break;
                 case Falls.Motes: look = new Vector4(-0.25f, 0.015f, 0.03f, 1.2f); tint = new Color(0.75f, 0.95f, 1f, 0.9f); break; // they drift the wrong way
-                default: look = new Vector4(11f, 0.011f, 0.55f, 0f); tint = new Color(0.82f, 0.88f, 0.94f, 0.34f); break;
+                default: look = new Vector4(11f, 0.006f, 0.34f, 0f); tint = new Color(0.82f, 0.88f, 0.94f, 0.42f); break;
             }
+            if (Route.Flag("-oldrain")) { if (falling == Falls.Rain) { look = new Vector4(11f, 0.011f, 0.55f, 0f); tint.a = 0.34f; } else if (falling == Falls.Dust) { look.y = still ? 0.012f : 0.016f; look.z = still ? 0.4f : 0.55f; } } // to compare
             fall.SetVector(LookId, look); fall.SetColor(TintId, tint);
         }
 
@@ -229,6 +234,15 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------------ shelter
 
         static int Cell(int x, int z) { return (z & Cells - 1) * Cells + (x & Cells - 1); }
+
+        /// <summary>How high what was hit is; but nobody is a roof: past them, what they stand on.</summary>
+        static float Roof(RaycastHit hit)
+        {
+            for (int i = 0; i < 2 && (hit.collider is CharacterController || hit.collider is CapsuleCollider && hit.collider.bounds.size.y < 2.3f && hit.collider.name != "Trunk"); i++) { RaycastHit under; if (!Physics.Raycast(hit.point + Vector3.down * 0.02f, Vector3.down, out under, Up * 2f, Overhead, QueryTriggerInteraction.Ignore)) return -1000f; hit = under; }
+            return hit.point.y;
+        }
+        /// <summary>For the checks: how high the map of what is overhead has it there.</summary>
+        public float OverheadAt(Vector3 at) { return high == null ? -1000f : high[Cell(Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.z))]; }
 
         /// <summary>A few more cells of the map of what is overhead, all of it again about every three quarters of a second.</summary>
         void Survey(Vector3 eye, int rays)
@@ -243,7 +257,7 @@ namespace AscendantDao.Game
             {
                 next = (next + 1) % (Cells * Cells); int cx = next % Cells, cz = next / Cells;
                 int x = ex - Cells / 2 + (cx - (ex - Cells / 2) & Cells - 1), z = ez - Cells / 2 + (cz - (ez - Cells / 2) & Cells - 1);
-                RaycastHit hit; high[next] = Physics.Raycast(new Vector3(x + 0.5f, eye.y + Up, z + 0.5f), Vector3.down, out hit, Up * 2f, Overhead, QueryTriggerInteraction.Ignore) ? hit.point.y : -1000f;
+                RaycastHit hit; high[next] = Physics.Raycast(new Vector3(x + 0.5f, eye.y + Up, z + 0.5f), Vector3.down, out hit, Up * 2f, Overhead, QueryTriggerInteraction.Ignore) ? Roof(hit) : -1000f;
             }
             ceiling.SetPixelData(high, 0); ceiling.Apply(false);
         }

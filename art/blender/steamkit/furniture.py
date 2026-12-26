@@ -10,6 +10,7 @@ import random
 import bpy
 from mathutils import Matrix, Vector
 
+import jars
 import kit
 import parts as P
 
@@ -157,13 +158,17 @@ HERBS = ('flat6b7a4a', 'flat8a7a4a', 'flat5a6b42', 'flat7f8f4a')
 
 def wares(r, M, x0, x1, y, z, trade, room=0.5):
     """A row of goods along a shelf, none taller than `room`."""
-    x, rnd, m = x0 + 0.2, r.rnd, r.m
+    x, rnd, m, k_ = x0 + 0.2, r.rnd, r.m, -1  # k_: which place on the shelf this is
     while x < x1 - 0.16:
+        k_ += 1
         kind = trade if trade != 'mixed' else rnd.choice(('pottery', 'cloth', 'herbs', 'basket', 'box'))
         if kind == 'pottery':
             body, lid = rnd.choice(JARS)
-            P.jar(m, M @ Vector((x, y, z)), scale=min(room / 0.78, 0.36 + 0.28 * rnd.random()), body=body, lid=lid)
+            jars.jar(m, M @ Vector((x, y, z)), min(room / 0.78, 0.36 + 0.28 * rnd.random()), body, lid, shape=k_ * 2 + int(z * 7), turned=math.degrees(math.atan2(M[1][0], M[0][0])))
             x += 0.38
+        elif kind == 'tea':  # its order is by the shelf, no lot is drawn
+            x += jars.tea(m, M, x, y, z, room, k_ + int(z * 9) + round(M[0][3] * 2))
+            continue
         elif kind == 'cloth':
             for k in range(min(rnd.randint(2, 4), max(1, int(room / 0.1)))):
                 m.box((x - 0.2, y - 0.17, z + k * 0.09), (x + 0.2, y + 0.17, z + (k + 1) * 0.09 - 0.008), mat(rnd.choice(BOLTS)), M=M)

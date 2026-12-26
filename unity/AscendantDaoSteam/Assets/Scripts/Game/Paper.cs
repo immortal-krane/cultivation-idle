@@ -82,7 +82,18 @@ namespace AscendantDao.Game
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant); var t = GetComponentInChildren<Text>(true); if (t == null) return;
-            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal ? Paper.Ink : Paper.Pale;
+            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
+        }
+
+        /// <summary>As it was, to compare: red under the pointer and red in hand (-twored).</summary>
+        public static readonly bool Two = Route.Flag("-twored");
+
+        /// <summary>A pointer that moves onto it takes the hand along, so that one button is red and not two. One that only lies there while a list moves under it does not, and nobody is taken out of a line they are typing.</summary>
+        public override void OnPointerEnter(UnityEngine.EventSystems.PointerEventData how)
+        {
+            base.OnPointerEnter(how); var all = UnityEngine.EventSystems.EventSystem.current; if (all == null || Two || how.delta.sqrMagnitude < 0.01f || !IsInteractable() || all.alreadySelecting) return;
+            var from = how.position - how.delta; if (from.x < 0f || from.y < 0f) return; // let go as a page opens, the pointer jumps in from outside the picture: nobody moved it
+            var now = all.currentSelectedGameObject; if (now == gameObject || now != null && now.GetComponent<InputField>() != null) return; all.SetSelectedGameObject(gameObject);
         }
     }
 }

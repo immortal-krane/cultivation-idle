@@ -54,7 +54,8 @@ import { earlyExit, termRealSeconds } from '../engine/systems/seclusion';
 import { effectiveInterval } from '../engine/systems/skills';
 import { soulOpen } from '../engine/systems/soul';
 import { isUnlocked } from '../engine/systems/tutorial';
-import { terrorHabitLine, terrorOf } from '../engine/systems/wilds';
+import { terrorOf } from '../engine/systems/wilds';
+import { handHabitLine } from './terror';
 import { about, describeModifier, duration, pct } from '../ui/format';
 import { itemStatLines } from '../ui/itemStats';
 import { byUnlockLevel } from '../ui/recipeFind';
@@ -432,7 +433,7 @@ const landmarks = (id: string, title: string, lands: string[], kept: string, hol
 
 function terror(s: GameState, land: string): Entry {
   const t = terrorOf(s, land)!;
-  const habit = terrorHabitLine(s, land);
+  const habit = handHabitLine(s, land);
   const NOW = {
     rumoured: 'All you have is rumours. Hunt in its land and you may cross its trail.', trail: 'You have found its trail, and not yet its lair.',
     lair: `Its lair: ${t.def.lair}.`, studied: `Its lair: ${t.def.lair}. You know where it is weak.`, slain: 'It has fallen to you, and the roads there are quieter for it.',

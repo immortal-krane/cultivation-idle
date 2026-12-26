@@ -1,0 +1,94 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 732fb7d..fc0d1ac 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -188,7 +188,7 @@ namespace AscendantDao.Game
+         void Window()
+         {
+             foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
+-            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
++            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); }
+             if (walled) return;
+             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
+             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs
+new file mode 100644
+index 0000000..3203e30
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs
+@@ -0,0 +1,38 @@
++// The window through leaves leaves the bark whole (Through.hlsl, Lens): before a thick trunk the middle of the picture is the same as with no window at all, and with
++// -cutbark's old way it is not.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void BarkPart() { More["bark"] = t => t.BarkRun(); }
++
++        Color32[] middleOf;
++        /// <summary>The middle of the picture, 48 dots square.</summary>
++        IEnumerator Middle() { yield return new WaitForSeconds(0.4f); yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); var all = t.GetPixels32(); middleOf = new Color32[48 * 48]; for (int y = 0; y < 48; y++) for (int x = 0; x < 48; x++) middleOf[y * 48 + x] = all[(t.height / 2 - 24 + y) * t.width + t.width / 2 - 24 + x]; Destroy(t); }
++        static float Apart(Color32[] a, Color32[] b) { float sum = 0f; for (int i = 0; i < a.Length; i++) sum += Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b); return sum / (a.Length * 3f); }
++
++        IEnumerator BarkRun()
++        {
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 11f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f);
++            CapsuleCollider trunk = null; Vector3 eye = Vector3.zero, to = Vector3.zero;
++            foreach (var s in Land.Of("azureFoothills").sites.sites)
++            {
++                if (trunk != null) break; if (s.kind != "hunt" && s.kind != "wood" && s.kind != "seat") continue; yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(1f);
++                foreach (var c in Physics.OverlapSphere(w.transform.position, 45f, ~0, QueryTriggerInteraction.Ignore))
++                {
++                    var t = c as CapsuleCollider; if (t == null || t.name != "Trunk" || t.radius * t.transform.lossyScale.x < 0.22f) continue; RaycastHit g; var mid = t.bounds.center; if (!Physics.Raycast(new Vector3(mid.x + 2.4f, mid.y + 6f, mid.z), Vector3.down, out g, 30f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(g.collider is TerrainCollider)) continue;
++                    eye = g.point + Vector3.up * 1.5f; to = new Vector3(mid.x, eye.y, mid.z); RaycastHit first; if (Physics.Linecast(eye, to, out first, ~0, QueryTriggerInteraction.Ignore) && first.collider == t) { trunk = t; break; }
++                }
++            }
++            if (trunk == null) { Say(false, "bark: no thick trunk to stand before was found"); yield break; }
++            var follow = k.rig.follow; follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); int at = Shader.PropertyToID("_ThroughEye"), cut = Shader.PropertyToID("_CutBark"); var past = eye + (to - eye).normalized * 7f;
++            Shader.SetGlobalVectorArray("_ThroughTo", new[] { new Vector4(past.x, past.y, past.z, 2.2f), Vector4.zero }); Shader.SetGlobalVector("_ThroughLow", new Vector4(eye.y - 1f, 0f, 0f, 0f)); float was = Shader.GetGlobalFloat(cut);
++            Shader.SetGlobalVector(at, Vector4.zero); yield return new WaitForSeconds(1f); yield return Middle(); var whole = middleOf; yield return Middle(); float still = Apart(whole, middleOf);
++            Shader.SetGlobalVector(at, new Vector4(eye.x, eye.y, eye.z, 1f)); Shader.SetGlobalFloat(cut, 0f); yield return Middle(); float now = Apart(whole, middleOf); yield return Shot("bark-whole"); Shader.SetGlobalFloat(cut, 1f); yield return Middle(); float old = Apart(whole, middleOf); yield return Shot("bark-cut");
++            Shader.SetGlobalFloat(cut, was); follow.enabled = true; Say(old > 6f && now < still + 0.35f * old, "bark: before a trunk the picture is " + now.ToString("0.0") + " off that with no window, cut the old way " + old.ToString("0.0") + ", two alike " + still.ToString("0.0"));
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs.meta
+new file mode 100644
+index 0000000..247b053
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bark.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 371d2f52b331ea93004e6a2b6ad7d64a
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+index 3063f9a..3ac9d07 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+@@ -182,7 +182,7 @@ Shader "AscendantDao/Snowy"
+             }
+ 
+             struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
+-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); o.through = _ClearCoatMask > 0.5 ? Through(o.lit.positionWS) : 1; return o; }
++            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); bool bark = _ClearCoatSmoothness < 0.0001 && _DetailAlbedoMapScale < 1.5 && _CutBark < 0.5; o.through = _ClearCoatMask > 0.5 ? bark ? Lens(o.lit.positionWS) : Through(o.lit.positionWS) : 1; return o; }
+ 
+             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
+             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+index 0abce81..ae31146 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+@@ -6,6 +6,11 @@
+ float4 _ThroughEye;   // where the eye is, and whether there is a window at all
+ float4 _ThroughTo[2]; // the middle of who is to be seen, and how wide the window is there, metres (0: nobody)
+ float4 _ThroughLow;   // what grows lower than this (x for the first, y for the second) stays: grass and bushes at their feet
++float _CutBark;       // 1: bark is cut open like leaves, as it was (-cutbark)
++
++// Bark is not cut open: a trunk with a hole in it looks torn, and one thick enough to hide anybody brings the camera in by its own shape.
++// Only what would stand in the lens itself is left out.
++float Lens(float3 p) { return _ThroughEye.w < 0.5 ? 1 : length(p - _ThroughEye.xyz) - 0.45; }
+ 
+ // Over 0: drawn. Under 0: in the window. In metres, about, so it can be handed from corner to corner.
+ float Through(float3 p)

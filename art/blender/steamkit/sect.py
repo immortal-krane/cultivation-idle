@@ -12,6 +12,7 @@ import kit
 import kits
 import landmarks as L
 import lodging
+import lots
 import parts as P
 import rooms
 import sectspans
@@ -339,6 +340,95 @@ def trial_ring(spec, lod=0):
     return L._out(m, cols, z + 6.6)
 
 
+MOUTH = (0.575, 0.5, 1.5, 0.72)  # half its width, its sill and its top over the floor, how far it goes in
+
+
+def hearth(m, S, brick, fx, y0, z, lod):
+    """The furnace's body, 3.6 m wide and leaning back as it rises, with a mouth one can look into: coals on its bed, soot behind them, an arch
+    of single bricks round it. `y0`: the body's middle; the mouth's sill and face stand where the flat board stood (wayside.py, mouthFire)."""
+    half, low, top, deep = MOUTH
+    high, face = 2.6, lambda q: y0 - 1.35 + 0.3 * q / 2.6
+    wide = lambda q: 1.8 - 0.4 * q / 2.6  # noqa: E731
+    at = lambda x, q: (fx + x, face(q), z + q)  # noqa: E731
+    back = lambda s, q: (fx + s * wide(q), y0 + 1.35 - 0.3 * q / 2.6, z + q)  # noqa: E731
+    front = [at(-wide(0), 0), at(wide(0), 0), at(wide(low), low), at(-wide(low), low), at(wide(top), top), at(-wide(top), top), at(wide(high), high), at(-wide(high), high),
+             at(-half, low), at(half, low), at(half, top), at(-half, top)]
+    m.add(front, [(0, 1, 2, 9, 8, 3), (3, 8, 11, 5), (9, 2, 4, 10), (5, 11, 10, 4, 6, 7)], brick, smooth=False, hint=(0, -1, 0))
+    for s in (-1, 1):
+        m.add([(fx + s * wide(0), face(0), z), back(s, 0), back(s, high), (fx + s * wide(high), face(high), z + high)], [(0, 1, 2, 3)], brick, smooth=False, hint=(s, 0, 0))
+    m.add([back(-1, 0), back(1, 0), back(1, high), back(-1, high)], [(0, 1, 2, 3)], brick, smooth=False, hint=(0, 1, 0))
+    m.add([at(-wide(high), high), at(wide(high), high), back(1, high), back(-1, high)], [(0, 1, 2, 3)], brick, smooth=False, hint=(0, 0, 1))
+    soot, dark, end = P.flat('#3a2a22'), P.flat('#2b2826', name='slitDark'), face(low) + deep
+    inner = [(fx + s * half * k, y, z + q) for y, k in ((None, 1), (end, 0.8)) for q in (low, top) for s in (-1, 1)]
+    inner = [(x, face(q - z) if y is None else y, q if k < 4 or q - z < 1 else q - 0.2) for k, (x, y, q) in enumerate(inner)]  # it draws together towards its back
+    m.add(inner, [(0, 4, 6, 2)], soot, smooth=False, hint=(1, 0, 0))
+    m.add(inner, [(1, 3, 7, 5)], soot, smooth=False, hint=(-1, 0, 0))
+    m.add(inner, [(2, 6, 7, 3)], soot, smooth=False, hint=(0, 0, -1))
+    m.add(inner, [(4, 5, 7, 6)], dark, smooth=False, hint=(0, -1, 0))
+    # The bed: a slope of embers that glow from between the coals.
+    rows = [(face(low) + 0.02, 0.03), (face(low) + 0.2, 0.16), (face(low) + 0.45, 0.24), (end, 0.2)]
+    n = 7 if lod == 0 else 2
+    bed = [(fx - half + 2 * half * k / n, y, z + low + h + (0.025 * math.sin(4.1 * k + 9 * h) if 0 < k < n and lod == 0 else 0)) for y, h in rows for k in range(n + 1)]
+    m.add(bed, [(j * (n + 1) + k, j * (n + 1) + k + 1, (j + 1) * (n + 1) + k + 1, (j + 1) * (n + 1) + k) for j in range(3) for k in range(n)], _fire(), smooth=False, hint=(0, 0, 1))
+    if lod:
+        return
+    red, coal = kit.painted('lanternPaperb8402e', '#b8402e', scale=7, depth=0.05), P.flat('#3a3633', name='hoopIron')
+    for k in range(17):  # coals: most of them black on top, a few red through
+        x, t = half * 0.88 * math.sin(2.4 * k + 0.4), (k + 0.5) / 17
+        y, s = face(low) + 0.05 + 0.5 * t, 0.05 + 0.022 * ((k * 5) % 3)
+        P.ball(m, (fx + x, y, z + low + 0.05 + 0.24 * min(1, t * 1.5)), s, red if k % 4 == 1 else coal, n=5, squash=(1.2, 1, 0.75), rings=3)
+    tones = [P.flat(c) for c in ('#84604a', '#8a5a3a', '#74473f', '#7a5a40')]
+    pick = lambda k: tones[(k * 7 + k // 3) % 4 if k % 5 else 2]  # noqa: E731
+    for s in (-1, 1):  # the jambs, a brick on edge and two flat by turns
+        q = low
+        for k in range(8):
+            h, w = (0.12, 0.13) if k % 2 else (0.125, 0.2)
+            a, b = sorted((s * (half + 0.004), s * (half + w)))
+            m.box((fx + a, face(q) - 0.03, z + q), (fx + b, face(q) + 0.12, z + q + h - 0.012), pick(k + (s > 0) * 3), skip=())
+            q += h
+    for k in range(13):  # the flat arch, its bricks leaning out from the middle
+        u = (k - 6) / 6
+        x, lean = u * (half + 0.13), 0.09 * u
+        v = [(fx + x + d + (lean if q else 0), face(top) + e, z + top - 0.005 + q) for q in (0, 0.24) for d, e in ((-0.05, -0.035), (0.05, -0.035), (0.05, 0.1), (-0.05, 0.1))]
+        m.add(v, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], pick(k), smooth=False)
+    m.box((fx - half - 0.24, face(low) - 0.05, z + low - 0.1), (fx + half + 0.24, face(low) + 0.1, z + low - 0.005), S.dark)  # the sill, one long stone
+    for q in (0.0, 2.6):  # a course that stands out at the foot and under the chimney
+        m.box((fx - wide(q) - 0.05, face(q) - 0.05, z + q - (0.0 if not q else 0.08)), (fx + wide(q) + 0.05, y0 + 1.35 - 0.3 * q / 2.6 - 0.02, z + q + (0.14 if not q else 0.05)), S.dark, skip=('bottom',) if not q else ())
+
+
+def blades_rack(m, wood, wall, x0, x1, z):
+    """What the smiths have made and what they have begun, standing against the back wall: swords, sabres, spear heads, dark blanks and bars."""
+    steel, black, bronze = _steel(), P.flat('#3a3633', name='hoopIron'), _bronze()
+    for x in (x0, (x0 + x1) / 2, x1):
+        m.box((x - 0.045, wall - 0.3, z), (x + 0.045, wall - 0.21, z + 1.62), wood['Z'], skip=('bottom',))
+        m.box((x - 0.035, wall - 0.3, z + 0.5), (x + 0.035, wall, z + 0.57), wood['Y'])
+        m.box((x - 0.035, wall - 0.3, z + 1.5), (x + 0.035, wall, z + 1.57), wood['Y'])
+    m.box((x0 - 0.12, wall - 0.36, z + 0.57), (x1 + 0.12, wall - 0.02, z + 0.61), wood['X'])
+    m.box((x0 - 0.12, wall - 0.2, z + 1.42), (x1 + 0.12, wall - 0.15, z + 1.5), wood['X'])
+    m.box((x0 - 0.12, wall - 0.36, z + 0.61), (x1 + 0.12, wall - 0.33, z + 0.67), wood['X'])
+    kinds, n = ('jian', 'blank', 'dao', 'jian', 'spear', 'blankdao', 'jian', 'bar', 'dao', 'blank'), 10
+    for k, kind in enumerate(kinds):
+        x = x0 + 0.24 + (x1 - x0 - 0.48) * k / (n - 1)
+        M = Matrix.Translation((x, wall - 0.29, z + 0.62)) @ Matrix.Rotation(math.radians(-6), 4, 'X') @ Matrix.Rotation(math.radians(2.5 * math.sin(3.3 * k)), 4, 'Y')
+        if kind == 'bar':  # a bundle of bars as they come from the smelter
+            for j in range(3):
+                m.box((-0.07 + 0.05 * j, -0.02 + 0.012 * j, 0), (-0.03 + 0.05 * j, 0.02 + 0.012 * j, 0.86 + 0.07 * ((j * 2) % 3)), black, M=M)
+            m.box((-0.08, -0.03, 0.3), (0.08, 0.055, 0.33), wood['X'], M=M)
+        elif kind == 'spear':
+            m.lathe([(0.016, 0), (0.02, 0.2), (0.026, 0.24), (0.018, 0.34)], black, n=6, M=M)
+            lots.blade(m, M @ Matrix.Translation((0, 0, 0.3)), 0.42, 0.09, steel, 'spear')
+        elif kind.startswith('blank'):  # forged to shape, not ground yet: its tang bare
+            m.box((-0.012, -0.006, 0), (0.012, 0.006, 0.2), black, M=M)
+            lots.blade(m, M @ Matrix.Translation((0, 0, 0.18)), 0.84, 0.07, black, 'dao' if kind == 'blankdao' else 'jian')
+        else:
+            H = M @ Matrix.Translation((0, 0, 0.24))
+            lots.grip(m, H, 0.19, P.flat('#7a3b34' if k % 2 else '#3f4a52'), bronze, 0.15 if kind == 'jian' else 0.11)
+            lots.blade(m, H, 0.86 if kind == 'jian' else 0.78, 0.058 if kind == 'jian' else 0.075, steel, kind)
+    for k in range(5):  # billets on the floor under them, two and three
+        x, q = x0 + 0.75 + 0.15 * (k if k < 3 else k - 2.5), 0.0 if k < 3 else 0.09
+        m.box((x - 0.06, wall - 0.62, z + q), (x + 0.06, wall - 0.12, z + q + 0.085), black, M=None)
+
+
 def forge(spec, lod=0):
     """The artifact forge: an open shed over a brick furnace and its chimney, anvil, quench trough and racks of blanks."""
     S, look, m, cols = L.Stones(), L._look(TILES[spec['tile']]), kit.Model(L._name(spec, lod)), []
@@ -349,28 +439,39 @@ def forge(spec, lod=0):
     xs, ys = L._posts(m, look, S, (0, 0), (hx, hy), 3, 2, z, top, 0.19, lod)
     L._eaves(m, look, xs, ys, top - 0.1, lod, n=2, reach=0.6)
     brick, fx = P.stone(0.5, 0.2, hexcol='#8a6a58'), hx * 0.45
-    m.taper((fx, hy - 1.5), z, z + 2.6, (3.6, 2.7), (2.8, 2.1), brick, skip=('bottom',))
+    if lod == 2:
+        m.taper((fx, hy - 1.5), z, z + 2.6, (3.6, 2.7), (2.8, 2.1), brick, skip=('bottom',))
+    else:
+        hearth(m, S, brick, fx, hy - 1.5, z, lod)
     m.taper((fx, hy - 1.2), z + 2.6, z + 9.0, (1.7, 1.5), (1.15, 1.05), brick, skip=('bottom',))
     cols += [((-hx, hy - 0.15, z), (fx - 1.8, hy + 0.15, top)), ((fx - 1.8, hy - 2.9, z), (fx + 1.8, hy + 0.1, z + 2.6)), ((fx - 0.85, hy - 2.0, z + 2.6), (fx + 0.85, hy - 0.4, z + 9))]
     cols += [((x - 0.22, y - 0.22, z), (x + 0.22, y + 0.22, top)) for x in (-hx, -hx / 3, hx / 3, hx) for y in (-hy, hy)]
     m.box((-hx, hy - 0.1, z), (fx - 1.7, hy + 0.1, top - 0.4), look.wall, skip=('bottom',))
     if lod < 2:
         m.box((fx - 0.75, hy - 1.95, z + 8.9), (fx + 0.75, hy - 0.45, z + 9.15), S.dark)
-        P.panel(m, _fire(), (fx, hy - 2.76, z + 1.0), 1.15, 1.0, depth=0.14)
         iron = P.flat('#3a3633', name='hoopIron')
-        m.box((fx - 2.9, -0.6, z), (fx - 2.2, 0.1, z + 0.6), look.wood['Z'], skip=('bottom',))
-        m.box((fx - 3.1, -0.45, z + 0.6), (fx - 2.0, -0.05, z + 0.85), iron)
+        if lod:
+            m.box((fx - 2.9, -0.6, z), (fx - 2.2, 0.1, z + 0.6), look.wood['Z'], skip=('bottom',))
+            m.box((fx - 3.1, -0.45, z + 0.6), (fx - 2.0, -0.05, z + 0.85), iron)
+        else:  # the smith stands at its heel, to +X (HandSpots.cs, ForgeOf); the horn points away from them
+            A = Matrix.Translation((fx - 2.55, -0.25, z))
+            lots.block(m, A, 0.33, 0.56)
+            lots.anvil(m, A, 0.56, 0.85, (-0.2, 0.55), -0.55)
+            lots.hammer(m, Matrix.Translation((fx - 3.12, 0.24, z)) @ Matrix.Rotation(math.radians(24), 4, 'X') @ Matrix.Rotation(math.radians(18), 4, 'Y'))
         cols.append(((fx - 3.1, -0.6, z), (fx - 2.0, 0.1, z + 0.85)))
-        m.box((-hx + 0.6, -1.4, z), (-hx + 1.5, 1.4, z + 0.62), S.dark, skip=('bottom',))
-        m.box((-hx + 0.72, -1.28, z + 0.5), (-hx + 1.38, 1.28, z + 0.64), P.flat('#2e3b40', name='vatWater'))
+        a, b, t = -hx + 0.6, -hx + 1.5, 0.13  # a trough cut from one stone, the water a hand below its rim
+        for lo, hi in (((a, -1.4), (a + t, 1.4)), ((b - t, -1.4), (b, 1.4)), ((a + t, -1.4), (b - t, -1.4 + t)), ((a + t, 1.4 - t), (b - t, 1.4))):
+            m.box((*lo, z), (*hi, z + 0.62), S.dark, skip=('bottom',))
+        m.add([(a + t, -1.4 + t, z + 0.53), (b - t, -1.4 + t, z + 0.53), (b - t, 1.4 - t, z + 0.53), (a + t, 1.4 - t, z + 0.53)], [(0, 1, 2, 3)], P.flat('#2e3b40', name='vatWater'), smooth=False, hint=(0, 0, 1))
         cols.append(((-hx + 0.6, -1.4, z), (-hx + 1.5, 1.4, z + 0.62)))
         if lod == 0:
-            for zz in (1.0, 2.3):
-                m.box((-hx + 1.0, hy - 0.35, z + zz), (fx - 2.4, hy - 0.2, z + zz + 0.12), look.wood['X'])
-            for k in range(9):
-                x = -hx + 1.3 + k * 0.5
-                if x < fx - 2.6:
-                    m.box((x - 0.05, hy - 0.42, z + 0.75), (x + 0.05, hy - 0.37, z + 2.7 + 0.1 * (k % 3)), _steel())
+            wall = hy - 0.1
+            blades_rack(m, look.wood, wall, -hx + 1.5, fx - 2.5, z)
+            m.box((-hx + 2.1, wall - 0.06, z + 2.15), (fx - 3.1, wall, z + 2.25), look.wood['X'])  # and over them tongs on their pegs
+            for k in range(4):
+                x = -hx + 2.4 + 0.62 * k
+                P.pole(m, (x, wall - 0.02, z + 2.2), (x, wall - 0.12, z + 2.23), 0.014, look.wood['Y'], n=5)
+                lots.tongs(m, Matrix.Translation((x, wall - 0.09, z + 2.24)), (0.52, 0.46, 0.5, 0.42)[k])
             for x in (-hx * 0.5, hx * 0.5):
                 P.lantern(m, (x, -hy, top - 0.4), r=0.3, paper=kits.LANTERN_RED)
     ridge = L._hip(m, look, (0, 0), (hx, hy), top, 1.2, 2.8, lod, lift=0.35, horn=1.0)

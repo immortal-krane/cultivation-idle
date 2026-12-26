@@ -26,7 +26,8 @@ AIM = dict(signGourd=260, signCloth=180, signSword=170, signCup=230, signPot=220
            boneBench=700, bonesSunkA=560, bonesSunkB=560, sailFrame=1200, salvageRaft=1500, bridleInSand=420, judgeSeat=900, kneelStone=40, candleRack=1100, orchidMask=420, orchidSpider=420,
            mouthFurnace=1000, mouthJaw=1000, hatchCustoms=160, hullDoor=560,
            frostDressA=2600, frostDressB=2600, frostDressD=2200, frostDressLong=3000, iceDenFront=2200, hollowTreeCrown=9000, godKnee=7000, seaFort=7000,
-           pirateRock=12000, pirateVillage=13000)
+           pirateRock=12000, pirateVillage=13000,
+           lotVase=520, lotJade=220, lotSword=420, lotTripod=460, lotCasket=420, lotScrolls=440, lotSilks=180, lotPacked=520, showTable=1700, jarsMixed=1300, campBrazier=1000, postCresset=900)
 import country  # noqa: E402
 
 own = {r[1] for r in ns['own'].HOUSES} if hasattr(ns['own'], 'HOUSES') else {r[0] for r in ns['own'].BUILDINGS + ns['own'].PROPS}

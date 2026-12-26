@@ -454,9 +454,9 @@ def tea_room(spec):
     r.solid(M, (-cw / 2, -0.33, 0), (cw / 2, 0.33, 1.0))
     for k in range(3):
         tea_things(r, shift(M, -1.5 + k * 1.1, 0.05), h=1.0, cups=2)
-    wares(r, M, 1.15, cw / 2, 0.05, 1.0, 'pottery', room=0.4)
+    wares(r, M, 1.15, cw / 2, 0.05, 1.0, 'tea', room=0.34)
     for a in (-1.45, 0, 1.45):
-        rack(r, r.at(cx + a, Y - 0.24, fl), 1.35, 'pottery', h=2.3, levels=5)
+        rack(r, r.at(cx + a, Y - 0.24, fl), 1.35, 'tea', h=2.3, levels=5)
     r.spot('keep', r.at(0, 0, fl), cx + 0.3, Y - 0.85, 0, way=way + [(1.0, 0.4), (1.0, Y - 0.8)], look='teaMaster')
     stove(r, r.at(2.3, Y - 0.5, fl), w=1.0, way=way + [(1.0, 0.4)])
     # Tables on both sides of the way in.

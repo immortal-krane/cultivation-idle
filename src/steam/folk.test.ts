@@ -225,10 +225,16 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     const t = TERROR_BY_REGION.azureFoothills;
     open();
     expect(near('lair', 'terror_azureFoothills').line).toBe(t.name);
+    expect(near('lair', 'terror_azureFoothills').there).toBe(false);
     expect(speak('lair', 'terror_azureFoothills').page!.text).toEqual([t.tale, STAGE_WORDS.rumoured]);
+    open((s) => {
+      s.wilds!.terrors.azureFoothills = { tracks: 45, slain: true };
+    });
+    expect(near('lair', 'terror_azureFoothills').there).toBe(false);
     open((s) => {
       s.wilds!.terrors.azureFoothills = { tracks: 45 };
     });
+    expect(near('lair', 'terror_azureFoothills').there).toBe(true);
     const doing = state().action;
     const page = speak('lair', 'terror_azureFoothills').page!;
     expect(page.text[1]).toBe(STAGE_WORDS.lair);

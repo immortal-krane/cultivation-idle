@@ -10,7 +10,7 @@ namespace AscendantDao.Game
 {
     public sealed class FarLantern : MonoBehaviour
     {
-        const float Least = 120f, Most = 210f, Goes = 75f, Stays = 240f, Above = 14f;
+        const float Least = 120f, Most = 210f, Goes = 75f, Stays = 240f, Above = 9f;
 
         public static FarLantern Here { get; private set; }
         /// <summary>For the checks: whether they stand there now, how bright the lantern is, where, and a way to have none.</summary>
@@ -25,7 +25,7 @@ namespace AscendantDao.Game
         const int NotIn = 0, Low = 1, NoTop = 2, NoGround = 3, Built = 4, Steep = 5, Wet = 6, Between = 7, Trees = 8, Nobody = 9; readonly int[] no = new int[10]; int looks; float top; bool told; string sought;
         void Anew() { Array.Clear(no, 0, no.Length); looks = 0; top = -999f; told = false; sought = TileStreamer.HereId; }
         /// <summary>For the log and the checks.</summary>
-        public string Told { get { return (Hour() ? "" : "not the hour or the weather for it now; ") + looks + " places looked at, the highest " + (looks > 0 ? top.ToString("0.0") : "?") + " m over their eye (" + Above.ToString("0") + " asked): " + no[Low] + " too low, " + no[NoTop] + " not the top of its ground, " + no[NoGround] + " with no ground there, " + no[Built] + " with something standing there, " + no[Steep] + " too steep, " + no[Wet] + " in water or another land, " + no[Between] + " with something in between, " + no[Trees] + " behind trees, " + no[Nobody] + " with nobody to stand there; " + no[NotIn] + " times the land was not in yet"; } }
+        public string Told { get { return (Hour() ? "" : "not the hour or the weather for it now; ") + looks + " places looked at, the highest " + (looks > 0 ? top.ToString("0.0") : "?") + " m over their eye (" + Above.ToString("0") + " asked): " + no[Low] + " too low, " + no[NoTop] + " with the skyline too near, " + no[NoGround] + " with no ground there, " + no[Built] + " with something standing there, " + no[Steep] + " too steep, " + no[Wet] + " in water or another land, " + no[Between] + " with something in between, " + no[Trees] + " behind trees, " + no[Nobody] + " with nobody to stand there; " + no[NotIn] + " times the land was not in yet"; } }
 
         Transform root; Renderer lamp; Light glow; MaterialPropertyBlock block; string land; bool stands; float next, since; int turn; Walker walker;
 
@@ -46,7 +46,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (!stands && Lit <= 0f) { if (none || Time.time < next || !Hour()) return; next = Time.time + 1f; if (sought != TileStreamer.HereId) Anew(); Seek(); if (!stands && !told && looks + no[NotIn] >= 120) { told = true; Debug.Log("[Far lantern] nobody yet in " + sought + ": " + Told); } return; }
+            if (!stands && Lit <= 0f) { if (none || Time.time < next || !Hour()) return; next = Time.time + 1f / 6f; if (sought != TileStreamer.HereId) Anew(); Seek(); if (!stands && !told && looks + no[NotIn] >= 360) { told = true; Debug.Log("[Far lantern] nobody yet in " + sought + ": " + Told); } return; }
             if (root == null) { stands = false; Lit = 0f; return; }
             if (stands && (none || !Hour() || land != TileStreamer.HereId || Time.time - since > Stays || Near() < Goes)) { stands = false; next = Time.time + UnityEngine.Random.Range(420f, 1100f); sought = null; }
             Lit = Mathf.MoveTowards(Lit, stands ? 1f : 0f, Time.deltaTime / 1.6f);
@@ -56,22 +56,21 @@ namespace AscendantDao.Game
 
         float Near() { var d = walker != null ? walker.transform.position - root.position : Vector3.one * 999f; return d.magnitude; }
 
-        /// <summary>Two heights tried a second: higher than they are, the top of its own ground, firm, and in plain sight.</summary>
+        /// <summary>Six ways looked a second, one at a time: the skyline there, far enough off, higher than they are, firm, and in plain sight.</summary>
         void Seek()
         {
-            if (walker == null) walker = FindAnyObjectByType<Walker>(); var world = TileStreamer.World; var cam = Camera.main; var here = Land.Now; if (walker == null || world == null || cam == null || here == null || here.crowd == null || here.crowd.looks == null) { no[NotIn] += 2; return; }
+            if (walker == null) walker = FindAnyObjectByType<Walker>(); var world = TileStreamer.World; var cam = Camera.main; var here = Land.Now; if (walker == null || world == null || cam == null || here == null || here.crowd == null || here.crowd.looks == null) { no[NotIn]++; return; }
             var from = walker.transform.position + Vector3.up * 1.7f;
-            for (int i = 0; i < 2; i++)
-            {
-                float a = turn++ * 2.39996f, far = Mathf.Lerp(Least, Most, UnityEngine.Random.value); var p = from + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * far; float high = world.CoarseHeight(p.x, p.z); looks++; top = Mathf.Max(top, high - from.y); if (high < from.y + Above) { no[Low]++; continue; }
-                float round = 0f; for (int k = 0; k < 6; k++) { float b = k * Mathf.PI / 3f; round += world.CoarseHeight(p.x + Mathf.Sin(b) * 28f, p.z + Mathf.Cos(b) * 28f) / 6f; } if (high < round + 2f) { no[NoTop]++; continue; }
-                RaycastHit hit; if (!Physics.Raycast(new Vector3(p.x, high + 60f, p.z), Vector3.down, out hit, 120f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { no[NoGround]++; continue; } if (!(hit.collider is TerrainCollider)) { no[Built]++; continue; } if (hit.normal.y < 0.8f) { no[Steep]++; continue; }
-                bool hot; if (Waters.Over(hit.point, out hot) > hit.point.y - 0.2f || world.LandAt(hit.point) != TileStreamer.HereId) { no[Wet]++; continue; }
-                if (Physics.Linecast(from, hit.point + Vector3.up * 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { no[Between]++; continue; }
-                if (Hidden(from, hit.point)) { no[Trees]++; continue; }
-                if (!Make(here.crowd, hit.point, from)) { no[Nobody]++; next = Time.time + 60f; return; }
-                land = TileStreamer.HereId; since = Time.time; stands = true; return;
-            }
+            // The skyline that way: the steepest of the ground from near to far. Nothing nearer hides it, so only what stands on the ground still can.
+            float a = turn++ * 2.39996f, far = 0f, high = 0f, steep = float.MinValue; var way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)); looks++;
+            for (float d = 20f; d <= Most; d += 10f) { float h = world.CoarseHeight(from.x + way.x * d, from.z + way.z * d), up = (h - from.y) / d; if (up > steep) { steep = up; far = d; high = h; } }
+            top = Mathf.Max(top, high - from.y); if (far < Least) { no[NoTop]++; return; } if (high < from.y + Above) { no[Low]++; return; } var p = from + way * far;
+            RaycastHit hit; if (!Physics.Raycast(new Vector3(p.x, high + 60f, p.z), Vector3.down, out hit, 120f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { no[NoGround]++; return; } if (!(hit.collider is TerrainCollider)) { no[Built]++; return; } if (hit.normal.y < 0.8f) { no[Steep]++; return; }
+            bool hot; if (Waters.Over(hit.point, out hot) > hit.point.y - 0.2f || world.LandAt(hit.point) != TileStreamer.HereId) { no[Wet]++; return; }
+            if (Physics.Linecast(from, hit.point + Vector3.up * 1.9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { no[Between]++; return; }
+            if (Hidden(from, hit.point)) { no[Trees]++; return; }
+            if (!Make(here.crowd, hit.point, from)) { no[Nobody]++; next = Time.time + 60f; return; }
+            land = TileStreamer.HereId; since = Time.time; stands = true; return;
         }
 
         /// <summary>Whether a tree stands at the lantern or in the way to it. The woods are solid only close round the cultivator, so no ray meets them: the lists of trees are asked instead.</summary>

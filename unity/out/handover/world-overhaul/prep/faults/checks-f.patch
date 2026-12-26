@@ -1,0 +1,21 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+index e7387b8..2394ce0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+@@ -19,6 +19,8 @@ namespace AscendantDao.Game
+         readonly List<Part> parts = new List<Part>();
+ 
+         partial void Clouds(); partial void Summit(); partial void Lamps(); partial void Pool(); partial void Wood(); partial void Beasts(); partial void Book(); partial void Lantern(); partial void Flocks(); partial void Swords();
++        /// <summary>Parts that come with a thing of their own: each puts itself in here as the game starts, so any of them can be left out without a word here.</summary>
++        static readonly SortedDictionary<string, Func<LastLandsTour, IEnumerator>> More = new SortedDictionary<string, Func<LastLandsTour, IEnumerator>>(StringComparer.Ordinal);
+         void Add(string name, Func<IEnumerator> run) { parts.Add(new Part { name = name, run = run }); }
+ 
+         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+@@ -60,6 +62,7 @@ namespace AscendantDao.Game
+             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false;
+             Clouds(); Summit(); Lamps(); Pool(); Wood(); Beasts(); Book(); Lantern(); Flocks(); Swords();
++            foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
+             var only = Route.Arg("-only"); var wanted = only != null ? only.Split(',') : null; int ran = 0;
+             foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));

@@ -16,7 +16,7 @@ import { TERROR_BY_REGION, TERROR_MIN_HP, TERROR_STUDIED_HP, isTerror } from '..
 import type { DamageType, MonsterDef } from '../data/types';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
-import { addStat } from '../engine/state';
+import { addStat, type GameState } from '../engine/state';
 import { skinSoftens } from '../engine/systems/bodyRoad';
 import { claimFamiliar } from '../engine/systems/carryRecords';
 import { backlashOf, blowAt, blowFrom, fightHabit, killExperience, killSpoils } from '../engine/systems/combat';
@@ -27,11 +27,18 @@ import { currentRegionId, isTravelling, regionName } from '../engine/systems/map
 import { duelPower, powerAgainst } from '../engine/systems/power';
 import { monsterDuelStats } from '../engine/systems/quickFight';
 import { playerDuelStats } from '../engine/systems/rivals';
-import { onTerrorSlain, terrorBlocker, terrorOf } from '../engine/systems/wilds';
+import { onTerrorSlain, terrorBlocker, terrorHabitLine, terrorOf } from '../engine/systems/wilds';
 import { playerStats } from '../engine/stats';
 import { powerTone } from '../ui/powerTone';
 
 const SLACK_MS = 120;
+/**
+ * What each stack of venom drains a second in a fight by hand, as a share of their vitality. Less than the website's
+ * TIDE_DRAIN_PCT: a fight by hand lasts minutes, and out there they mend 2% a second, so five stacks at the website's 0.5
+ * took 30% a minute and drove off people the blows never touched (measured 2026-12-26, unity/out/overhaul/e1/damage.cjs).
+ * At this it stops their mending and takes about 6% a minute more.
+ */
+export const HAND_TIDE_DRAIN_PCT = 0.42;
 /** Fought once a life: when it is down, it does not come back. */
 const NEVER_SEC = 1e7;
 /** hunts.ts, SKIN_ENCOUNTER_SEC in systems/hunt.ts: a foe met again after a minute's quiet is a new encounter. */
@@ -231,7 +238,7 @@ export function terrorHabit(g: Game, uid: string, monster: string, sec: number):
     if (h.stacks > 0) {
       engaged = true; // its venom has taken something: that is the fight begun, though no blow has met anyone yet
       const p = s.player;
-      p.hp = Math.max(Math.min(p.hp, 1), p.hp - playerStats(s, g.mods()).maxHp * (TIDE_DRAIN_PCT / 100) * h.stacks * dt);
+      p.hp = Math.max(Math.min(p.hp, 1), p.hp - playerStats(s, g.mods()).maxHp * (HAND_TIDE_DRAIN_PCT / 100) * h.stacks * dt);
       g.emit();
     }
     on = h.stacks > 0;
@@ -250,6 +257,11 @@ export function terrorHabit(g: Game, uid: string, monster: string, sec: number):
     word = 'Its last stand: it strikes faster. Finish it, or stun it.';
   }
   return { on, word: on ? word : '', quick, said: habitSaid() };
+}
+
+/** Its habit as its page tells it (systems/wilds.ts), with the venom's drain as it is by hand. */
+export function handHabitLine(s: GameState, land: string): string | null {
+  return terrorHabitLine(s, land)?.replace(`draining ${TIDE_DRAIN_PCT}%`, `draining ${HAND_TIDE_DRAIN_PCT}%`) ?? null;
 }
 
 /** What its habit has just done, in words. Once. */

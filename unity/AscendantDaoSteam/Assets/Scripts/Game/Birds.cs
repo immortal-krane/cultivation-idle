@@ -86,6 +86,7 @@ namespace AscendantDao.Game
         bool Welcome()
         {
             var clock = DayClock.Now; var sky = Weather.Here; if (none || clock == null || Underground.Now != null || kinds == null || !DayClock.Within(clock.hour, 5.75f, 18.25f)) return false;
+            if (walker != null && LairKeeper.Quiet(walker.transform.position)) return false; // none by the lair of a terror that lives
             return sky == null || !(sky.Falling > 0.15f && (sky.Now.falls == Weather.Falls.Rain || sky.Now.falls == Weather.Falls.Snow || sky.Now.falls == Weather.Falls.Dust)) && sky.Wind < 0.6f;
         }
 

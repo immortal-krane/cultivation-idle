@@ -1,0 +1,75 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index a6fbfa0..4828048 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -276,7 +276,7 @@ namespace AscendantDao.Game
+             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
+             var b = go.GetComponent<Button>();
+             var colours = b.colors;
+-            colours.normalColor = Paper.Field; colours.highlightedColor = colours.selectedColor = Paper.Cinnabar; colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
++            colours.normalColor = Paper.Field; colours.selectedColor = Paper.Cinnabar; colours.highlightedColor = PaperButton.Two ? Paper.Cinnabar : Color.Lerp(Paper.Field, Paper.Ink, 0.14f); /* red is only where the hand is (PaperButton) */ colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
+             b.colors = colours;
+             b.onClick.AddListener(() => onClick());
+             var t = Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs
+new file mode 100644
+index 0000000..69e6798
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs
+@@ -0,0 +1,24 @@
++// One red button, where the hand is (Paper.cs, PaperButton): the pointer takes it along, and what the pointer only lies on is not red.
++using UnityEngine.EventSystems;
++using UnityEngine.UI;
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void RedPart() { More["red"] = t => t.RedRun(); }
++
++        IEnumerator RedRun()
++        {
++            var es = EventSystem.current; if (es == null) { Say(false, "red: nothing listens to the pointer"); yield break; } var was = es.currentSelectedGameObject; var page = new GameObject("Red", typeof(RectTransform), typeof(Canvas)); var a = k.Hud.Button(page.transform, "One", () => { }); var b = k.Hud.Button(page.transform, "Two", () => { });
++            es.SetSelectedGameObject(a.gameObject); yield return null; var still = new PointerEventData(es); ExecuteEvents.Execute(b.gameObject, still, ExecuteEvents.pointerEnterHandler); yield return new WaitForSecondsRealtime(0.2f); System.Func<Button, bool> red = o => { var c = o.targetGraphic.canvasRenderer.GetColor(); return c.r - c.g > 0.25f; };
++            Say(red(a) && !red(b), "red: a pointer that lies still takes nothing, and only the button in hand is red"); ExecuteEvents.Execute(b.gameObject, still, ExecuteEvents.pointerExitHandler); var moved = new PointerEventData(es) { delta = new Vector2(3f, 0f), position = new Vector2(400f, 400f) }; ExecuteEvents.Execute(b.gameObject, moved, ExecuteEvents.pointerEnterHandler); yield return new WaitForSecondsRealtime(0.2f);
++            Say(!red(a) && red(b) && es.currentSelectedGameObject == b.gameObject, "red: a pointer that moves takes the red along"); es.SetSelectedGameObject(was); Destroy(page);
++            // From the world, where the pointer is held: a page opens under it, and what comes first stays in hand.
++            k.Hud.CloseAll(); Cursor.lockState = CursorLockMode.Locked; yield return null; yield return null; var panel = k.Hud.OpenMenu("Red"); var first = k.Hud.Button(panel, "1", () => { }); for (int i = 2; i < 12; i++) k.Hud.Button(panel, i.ToString(), () => { }); for (int i = 0; i < 4; i++) yield return null;
++            yield return new WaitForSecondsRealtime(0.3f); var held = es.currentSelectedGameObject; Say(held == first.gameObject, "red: a page opens with its first button in hand" + (held == first.gameObject ? "" : ", not " + (held != null ? held.name : "none"))); if (!Application.isFocused) said.Add("LOOK red: the window was not in front, so the pointer may never have come in"); k.Hud.CloseAll();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs.meta
+new file mode 100644
+index 0000000..ebdc568
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Red.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 5cc9ac46bb7d89f84b94d3e600d12cc8
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+index 7743f55..1686a4c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+@@ -82,7 +82,18 @@ namespace AscendantDao.Game
+         protected override void DoStateTransition(SelectionState state, bool instant)
+         {
+             base.DoStateTransition(state, instant); var t = GetComponentInChildren<Text>(true); if (t == null) return;
+-            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal ? Paper.Ink : Paper.Pale;
++            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
++        }
++
++        /// <summary>As it was, to compare: red under the pointer and red in hand (-twored).</summary>
++        public static readonly bool Two = Route.Flag("-twored");
++
++        /// <summary>A pointer that moves onto it takes the hand along, so that one button is red and not two. One that only lies there while a list moves under it does not, and nobody is taken out of a line they are typing.</summary>
++        public override void OnPointerEnter(UnityEngine.EventSystems.PointerEventData how)
++        {
++            base.OnPointerEnter(how); var all = UnityEngine.EventSystems.EventSystem.current; if (all == null || Two || how.delta.sqrMagnitude < 0.01f || !IsInteractable() || all.alreadySelecting) return;
++            var from = how.position - how.delta; if (from.x < 0f || from.y < 0f) return; // let go as a page opens, the pointer jumps in from outside the picture: nobody moved it
++            var now = all.currentSelectedGameObject; if (now == gameObject || now != null && now.GetComponent<InputField>() != null) return; all.SetSelectedGameObject(gameObject);
+         }
+     }
+ }

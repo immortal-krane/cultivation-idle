@@ -30,6 +30,8 @@ namespace AscendantDao.Game
         readonly List<GameObject> stood = new List<GameObject>();
         string roomName = "Main Hall";
 
+        void Start() { gameObject.AddComponent<DoorSky>(); }
+
         public void Furnish(JsonValue save, string sharedDir)
         {
             foreach (var g in stood) if (g != null) Destroy(g);

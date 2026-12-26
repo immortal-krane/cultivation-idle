@@ -1,0 +1,153 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader b/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader
+index f9d339a..afe5113 100644
+--- a/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader
++++ b/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader
+@@ -20,15 +20,15 @@ Shader "AscendantDao/BlowRing"
+             #pragma vertex Vert
+             #pragma fragment Frag
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+-            float4 _Pale, _Ink;
++            float4 _Pale, _Ink; float _OldRing; // 1: the plain line it was (-oldring)
+             float4 _Blow; // how far the travelling line is, how much of it is shown, where the beast's side is
+ 
+             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
+-            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; };
++            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float2 on : TEXCOORD1; };
+ 
+             Varyings Vert(Attributes v)
+             {
+-                Varyings o; float3 p = TransformObjectToWorld(v.positionOS.xyz); o.cs = TransformWorldToHClip(p); o.uv = v.uv;
++                Varyings o; float3 p = TransformObjectToWorld(v.positionOS.xyz); o.cs = TransformWorldToHClip(p); o.uv = v.uv; o.on = p.xz;
+                 // Judged as if it lay a little nearer the eye: grass and small bumps of the ground do not hide it, a rock or a body does.
+                 float3 to = _WorldSpaceCameraPos - p; float far = length(to); float4 near = TransformWorldToHClip(p + to / max(far, 0.001) * min(0.3, far * 0.2));
+                 o.cs.z = near.z / near.w * o.cs.w; return o;
+@@ -36,14 +36,20 @@ Shader "AscendantDao/BlowRing"
+ 
+             float Line(float d, float half_, float soft) { half_ = max(half_, soft * 0.8); return 1 - smoothstep(half_ - soft * 0.5, half_ + soft * 0.5, abs(d)); }
+ 
++            float Chance(float2 p) { float3 q = frac(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
++            float Hair(float2 p) { float2 i = floor(p), f = frac(p), u = f * f * (3 - 2 * f); return lerp(lerp(Chance(i), Chance(i + float2(1, 0)), u.x), lerp(Chance(i + float2(0, 1)), Chance(i + float2(1, 1)), u.x), u.y); }
++
+             half4 Frag(Varyings i) : SV_Target
+             {
+                 float r = i.uv.x, edge = i.uv.y, soft = max(fwidth(r), 0.002), front = _Blow.x;
+-                float pale = max(Line(r - edge, 0.03, soft), Line(r - front, 0.02, soft) * 0.85), dark = max(Line(r - edge, 0.085, soft), Line(r - front, 0.06, soft) * 0.85);
++                // Drawn with a brush: now fuller, now thinner, its rim broken into hairs. Where it lies is the same to a hand's breadth.
++                float full = Hair(i.on * 1.7), hair = Hair(i.on * float2(9, 9) + 40), sway = (Hair(i.on * 1.1 + 9) - 0.5) * 0.05, brush = lerp(0.7, 1.5, full), dry = smoothstep(0.1, 0.45, hair + full * 0.5);
++                float pale = max(Line(r - edge + sway, 0.022, soft), Line(r - front + sway, 0.016, soft) * 0.85), dark = max(Line(r - edge + sway, 0.12 * brush, soft + 0.03) * dry, Line(r - front + sway, 0.075 * brush, soft + 0.02) * dry * 0.85);
++                if (_OldRing > 0.5) { pale = max(Line(r - edge, 0.03, soft), Line(r - front, 0.02, soft) * 0.85); dark = max(Line(r - edge, 0.085, soft), Line(r - front, 0.06, soft) * 0.85); }
+                 float inside = step(_Blow.z * 0.9, r) * (1 - smoothstep(front - soft, front + soft, r)); // what has filled
+                 // It takes the light of the hour, but never sinks into the dark.
+                 half3 day = SampleSH(float3(0, 1, 0)) + GetMainLight().color * 0.45; half lit = clamp(dot(day, half3(0.3, 0.6, 0.1)), 0.3, 1.2);
+-                half bright = max(pale * 0.7, inside * 0.13), shade = dark * (1 - pale) * 0.5; half a = saturate(bright + shade);
++                half bright = max(pale * 0.7, inside * 0.13), shade = dark * (1 - pale) * (_OldRing > 0.5 ? 0.5 : 0.78); half a = saturate(bright + shade);
+                 return half4(_Pale.rgb * lit * bright + _Ink.rgb * lit * shade, a) * saturate(_Blow.y);
+             }
+             ENDHLSL
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs
+index a71f57e..1f63eb0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs
+@@ -18,7 +18,7 @@ namespace AscendantDao.Game
+ 
+         /// <summary>Points round the ring, and rows of them from the beast's side out to its edge.</summary>
+         const int Round = 56, Rows = 5;
+-        const float Margin = 0.14f, Lift = 0.05f, Fades = 0.18f;
++        const float Margin = 0.26f, Lift = 0.05f, Fades = 0.18f;
+         static readonly int BlowId = Shader.PropertyToID("_Blow");
+ 
+         sealed class Ring { public Quarry of; public Mesh mesh; public Vector3 at; public AudioSource voice; public float part, reach, side, shown, loud; public bool up; }
+@@ -32,7 +32,7 @@ namespace AscendantDao.Game
+         {
+             Here = this; block = new MaterialPropertyBlock(); var shader = Resources.Load<Shader>("BlowRing");
+             if (shader == null) { Debug.LogError("[Hunts] the blow ring's shader is not in this build"); enabled = false; return; }
+-            ink = new Material(shader) { name = "Blow ring" }; ink.SetColor("_Pale", Paper.Pale); ink.SetColor("_Ink", Paper.Ink);
++            ink = new Material(shader) { name = "Blow ring" }; ink.SetColor("_Pale", Paper.Pale); ink.SetColor("_Ink", Paper.Ink); ink.SetFloat("_OldRing", Route.Flag("-oldring") ? 1f : 0f);
+         }
+ 
+         void OnDestroy()
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+index cf5c4b3..5e751ab 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+@@ -50,12 +50,30 @@ namespace AscendantDao.Game
+             var r = fill.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r;
+         }
+ 
+-        void Update() { Fade(); } // by itself: nobody calls Show while a page or another life is on
++        void Update() { Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
+ 
+-        public void Word(string line) { word.text = line; wordAt = Time.unscaledTime; }
++        public void Word(string line) { word.fontSize = 22; word.text = line; wordAt = Time.unscaledTime; }
+         public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }
+         /// <summary>A wound taken: told at once, before the next full look comes from the engine. `from`: which way the blow came, degrees round from where the picture looks, right of it above 0.</summary>
+-        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); Mark(from); }
++        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); word.fontSize = 32; Mark(from); }
++
++        Text number; Quarry struck; float struckAt = -9f; const float Stands = 1.1f;
++        /// <summary>What a blow of theirs did, large, over the beast it struck: it climbs a little and is gone in a second.</summary>
++        public void Struck(Quarry q, string amount, bool crit)
++        {
++            if (foe == null || q == null) return;
++            if (number == null) { number = Label(foe.transform.parent, 38, Paper.Pale, Vector2.zero, 400, TextAnchor.MiddleCenter); number.rectTransform.anchorMin = number.rectTransform.anchorMax = Vector2.zero; var rim = number.gameObject.AddComponent<Outline>(); rim.effectColor = new Color(0, 0, 0, 0.9f); rim.effectDistance = new Vector2(2f, -2f); }
++            struck = q; struckAt = Time.unscaledTime; number.text = crit ? "<b>" + amount + "</b>" : amount; number.fontSize = crit ? 54 : 38; Rise();
++        }
++        /// <summary>For the checks: where on the screen that number stands, or nothing.</summary>
++        public Vector2? StruckAt { get { return number != null && number.enabled ? (Vector2?)number.rectTransform.position : null; } }
++
++        void Rise()
++        {
++            if (number == null) return; float age = Time.unscaledTime - struckAt; var eye = age < Stands && struck != null && struck.beast != null ? Camera.main : null; var at = eye != null ? eye.WorldToScreenPoint(struck.At + Vector3.up * (struck.beast.tall + 0.25f + 0.35f * age)) : Vector3.back;
++            bool on = at.z > 0f; if (number.enabled != on) number.enabled = on; if (!on) return; var all = ((RectTransform)foe.transform.parent).rect; float dots = all.height / Mathf.Max(1, Screen.height);
++            number.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(at.x * dots, 80f, all.width - 80f), Mathf.Clamp(at.y * dots, 120f, all.height - 250f)); // never under the plate at the head
++        }
+ 
+         /// <summary>In words too, and only when they could not see it: a colour at the edge alone would tell some nothing.</summary>
+         internal static string Side(float from) { float off = Mathf.Abs(from); return off > 125f ? ", from behind" : off > 50f ? from > 0f ? ", from the right" : ", from the left" : ""; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index d9c542b..af1fdf2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -371,7 +371,7 @@ namespace AscendantDao.Game
+             if (q == null || q.beast == null || F(v, "part") < 0f) return;
+             prey = q; preyUntil = Time.time + 6f; var snd = Soundscape.Here;
+             if (!B(v, "hit")) { hud.Blow("missed", false); if (snd != null) snd.Play("slice", 0.15f, 0.8f); herd.Wounded(q, 0f); return; }
+-            hud.Blow(S(v, "amount"), B(v, "crit"));
++            hud.Blow(S(v, "amount"), B(v, "crit")); hud.Struck(q, S(v, "amount"), B(v, "crit"));
+             float low = 1.15f / q.beast.Weight; if (snd != null) { snd.Play(loud > 0.6f ? "heavy" : "hit", loud, low); if (B(v, "crit")) snd.Play("slice", 0.35f, 1.1f); }
+             q.part = F(v, "part"); Bite(q, loud > 0.6f || B(v, "crit") ? 1f : 0.35f, s);
+             if (!B(v, "fell")) { if (q.Alive) herd.Wounded(q, F(v, "stun")); return; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs
+new file mode 100644
+index 0000000..80b0ac6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs
+@@ -0,0 +1,20 @@
++// What a blow did stands at the beast it struck (HuntHud.cs, Struck), large, and is gone again.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void StruckPart() { More["struck"] = t => t.StruckRun(); }
++
++        IEnumerator StruckRun()
++        {
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 10f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f);
++            var s = Land.Of("azureFoothills").sites.Find("lowerTerraces"); if (s == null) { Say(false, "struck: no hunting ground"); yield break; } yield return Put(s.stand, s.yaw); yield return Until(() => Hunts.Here.Herd != null && Hunts.Here.Herd.all.Exists(q => q.Alive), 40f); var hud = Hunts.Here.GetComponent<HuntHud>(); if (Hunts.Here.Herd == null || hud == null) { Say(false, "struck: no herd came"); yield break; }
++            var one = Hunts.Here.Herd.all.Find(q => q.Alive); var follow = k.rig.follow; follow.enabled = false; var eye = one.At + new Vector3(4f, 2.5f, 4f); follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(one.At + Vector3.up - eye)); hud.Struck(one, "128", false); yield return new WaitForSeconds(0.25f);
++            var on = hud.StruckAt; var by = Camera.main.WorldToScreenPoint(one.At + Vector3.up * one.beast.tall); Say(on.HasValue && Vector2.Distance(on.Value, by) < Screen.height * 0.2f, "struck: the number stands by the beast" + (on.HasValue ? ", " + Vector2.Distance(on.Value, by).ToString("0") + " dots from its head" : ": not shown")); yield return Shot("struck");
++            yield return new WaitForSeconds(1.5f); Say(!hud.StruckAt.HasValue, "struck: and is gone again"); follow.enabled = true; said.Add("LOOK struck: the ring before a blow, on grass, snow and at night: -hunts pictures");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs.meta
+new file mode 100644
+index 0000000..5b21006
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Struck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 1c7e08b7210d106209efbda482685878

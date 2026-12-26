@@ -1,0 +1,75 @@
+{
+ "_note": "For prep-6-8, the only writer of rows.json. Drafted rows close only after a run. mount-clear-of-things and planted-swords are in main (they come off cleanly): L1161, L3588, L4873, L5558-L5560, L5562 no longer wait for a patch, only for evidence. lanterns-off-the-wall (L5580, L5581) is in main too (55e1668d); D1-LIST.md says one house still had too much light, so they need their evidence as well.",
+ "rows": {
+  "L1382": {
+   "state": "partial",
+   "files": "prep/faults/water-answers.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only water, water-fall"
+  },
+  "L1390": {
+   "state": "partial",
+   "files": "prep/faults/water-answers.patch",
+   "next": "Drafted for the next pack; not seen in the game. water-glitter with and without"
+  },
+  "L2481": {
+   "state": "partial",
+   "files": "prep/faults/water-answers.patch",
+   "next": "Drafted for the next pack; not seen in the game. water-dawn, water-storm. Tides: the owner"
+  },
+  "L1406": {
+   "state": "partial",
+   "files": "prep/faults/thunder.patch",
+   "next": "Drafted for the next pack; not seen in the game. Off with the calm camera. Depth in heavy rain stays open; rain-thin helps"
+  },
+  "L4423": {
+   "state": "partial",
+   "files": "prep/faults/thunder.patch",
+   "next": "Drafted for the next pack; not seen in the game. Then the owner listens. Hail stays open"
+  },
+  "L4164": {
+   "state": "partial",
+   "files": "prep/faults/air-bits.patch",
+   "next": "Drafted for the next pack; not seen in the game. Petals by plum and peach stay open"
+  },
+  "L2374": {
+   "state": "partial",
+   "files": "prep/faults/air-bits.patch",
+   "next": "Drafted for the next pack; not seen in the game. Drips only, and low-mist for the haze; shafts of light stay open"
+  },
+  "L3166": {
+   "state": "partial",
+   "files": "prep/faults/lair-after.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only lair"
+  },
+  "L3503": {
+   "state": "partial",
+   "files": "prep/faults/lair-after.patch",
+   "next": "Drafted for the next pack; not seen in the game. lair-stones"
+  },
+  "L3610": {
+   "state": "partial",
+   "files": "prep/faults/map-wash.patch",
+   "next": "Drafted for the next pack; not seen in the game. map"
+  },
+  "L2304": {
+   "state": "partial",
+   "files": "prep/faults/soul-scraps.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only scraps"
+  },
+  "L2294": {
+   "state": "partial",
+   "files": "prep/faults/low-mist.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only mist"
+  },
+  "L2554": {
+   "state": "partial",
+   "files": "prep/faults/low-mist.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only mist"
+  },
+  "L2478": {
+   "state": "partial",
+   "files": "prep/faults/reef-fish.patch",
+   "next": "Drafted for the next pack; not seen in the game. lastlands -only fish"
+  }
+ }
+}

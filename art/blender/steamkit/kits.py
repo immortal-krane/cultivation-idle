@@ -22,6 +22,7 @@ import random
 
 from mathutils import Matrix, Vector
 
+import jars
 import kit
 import parts as P
 
@@ -1053,8 +1054,8 @@ def _goods_pile(m, spec):
         P.barrel(m, wood['Z'], iron, r=0.32, h=0.8, M=Matrix.Translation((0.42, 0.1, 0)))
         P.basket(m, (0.2, -0.5, 0), r=0.26, h=0.3)
     else:  # jars
-        for x, y, s in ((-0.35, 0, 1.0), (0.25, 0.1, 0.85), (0.0, -0.45, 0.7)):
-            P.jar(m, (x, y, 0), scale=s, lid=rnd.choice(('#a83a2a', '#c2b28a', '#5f6e7a')))
+        for k, (x, y, s) in enumerate(((-0.35, 0, 1.0), (0.25, 0.1, 0.85), (0.0, -0.45, 0.7))):  # a round one, one high in the shoulder, a low one
+            jars.jar(m, (x, y, 0), s * (1, 1.1, 1)[k], ('#5a2f24', '#4c5a52', '#8a5a3c')[k], rnd.choice(('#a83a2a', '#c2b28a', '#5f6e7a')), shape=k)
         P.basket(m, (0.55, -0.35, 0), r=0.22, h=0.26)
 
 

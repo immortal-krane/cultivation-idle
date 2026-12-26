@@ -24,7 +24,7 @@ export interface BoardView {
   moves: number; took: string;
 }
 /** What stands before them. `key`: the use key does something. `line` empty: nothing to say here. */
-export interface Near { line: string; under: string; key: boolean; done: boolean }
+export interface Near { line: string; under: string; key: boolean; done: boolean; there?: boolean }
 /** What came of a press: words across the screen, words under the prompt (what somebody said), a page to read or answer. */
 export interface Came {
   toast: string; says: string; page: Page | null;

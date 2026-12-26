@@ -1,0 +1,109 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs
+new file mode 100644
+index 0000000..c7b0c9e
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs
+@@ -0,0 +1,27 @@
++// A mount set down beside somebody who stands before a small house stands outside it (Mount.cs, Find).
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void OutPart() { More["out"] = t => t.OutRun(); }
++
++        IEnumerator OutRun()
++        {
++            var m = FindAnyObjectByType<Mount>(); if (m == null) { Say(false, "out: no mount in this save"); yield break; }
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 10f; yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(1f); int tried = 0, stood = 0; string wrong = ""; var was = m.transform.position; var turned = m.transform.rotation;
++            foreach (var d in Doorway.All)
++            {
++                if (d == null || d.Great || Vector3.Distance(d.DoorAt, w.transform.position) > 90f) continue; tried++;
++                foreach (float off in new[] { 0.4f, 1.2f, 2f }) for (int i = 0; i < 8; i++) { if (!m.Beside(d.DoorAt + d.Outward.normalized * off, i * 45f)) continue; stood++; if (d.Inside(m.transform.position)) { wrong += " " + d.title; i = 8; } }
++            }
++            m.transform.SetPositionAndRotation(was, turned);
++            // And set down inside one, as by a save made at a counter: the beast is not in there with them.
++            int rooms = 0; foreach (var d in Doorway.All.ToArray()) { if (rooms == 4) break; if (d == null || d.Great || Vector3.Distance(d.DoorAt, gate.at) > 90f) continue; string title = d.title; yield return Put(d.DoorAt - d.Outward.normalized * 1.6f, gate.facing); if (d == null || !d.Inside(w.transform.position)) continue; rooms++; if (Mount.Indoors(m.transform.position)) wrong += " " + title + " (with them)"; }
++            if (rooms == 0) said.Add("LOOK out: no house was got into"); Say(tried > 0 && stood > 0 && wrong == "", "out: before " + tried + " small houses it was set down " + stood + " times, never inside" + (wrong == "" ? "" : ", but in" + wrong));
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs.meta
+new file mode 100644
+index 0000000..4260a87
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Out.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d05f89ef7a67e9b4c27994a0917435f7
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+index 2bdc69d..a5ed28d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+@@ -69,6 +69,7 @@ namespace AscendantDao.Game
+             transform.SetParent(w.transform.parent, true);
+             Vector3 clear; bool room = Find(w.transform.position, w.transform.eulerAngles.y, false, out clear, out _);
+             bool found = room && parkAt == null; var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
++            if (!room && parkAt == null && House(at) != null) { var left = w.transform.position - w.transform.right * 1.8f; if (House(left) == null) at = left; }
+             RaycastHit hit;
+             if (!found && Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+             landing = at;
+@@ -137,11 +138,14 @@ namespace AscendantDao.Game
+                 foreach (var s in Spots)
+                 {
+                     turned = yaw + t * 90f; var p = you + Quaternion.Euler(0, yaw, 0) * new Vector3(s.x, 0, s.y);
+-                    if (Fits(p, turned, you, out at) && Open(you, at)) return true;
++                    if (Fits(p, turned, you, out at) && Open(you, at) && House(at) == null) return true; // by a door, "beside them" may be through it
+                 }
+             at = you; turned = yaw; return false;
+         }
+ 
++        /// <summary>Whether that is inside a small house.</summary>
++        public static bool Indoors(Vector3 at) { return House(at) != null; }
++
+         /// <summary>From a house's door, metres along the wall and out from it: beside the way in, never on it.</summary>
+         static readonly Vector2[] AtDoor = { new Vector2(2.6f, 2.2f), new Vector2(-2.6f, 2.2f), new Vector2(3.4f, 3.6f), new Vector2(-3.4f, 3.6f), new Vector2(4.6f, 2.4f), new Vector2(-4.6f, 2.4f), new Vector2(1.8f, 5f), new Vector2(-1.8f, 5f), new Vector2(0f, 6.5f) };
+ 
+@@ -258,7 +262,7 @@ namespace AscendantDao.Game
+             foreach (var s in Spots)
+             {
+                 if (busy && Mathf.Abs(s.x) < 2.3f) continue; var p = you + right * s.x + ahead * s.y; var d = p - at; d.y = 0f; float far = d.magnitude;
+-                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you)) continue;
++                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you) || House(floor) != null) continue;
+                 best = far; goal = floor; found = true;
+             }
+             if (found) { going = true; nowhere = false; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
+@@ -368,7 +372,7 @@ namespace AscendantDao.Game
+                 {
+                     var p = you + Quaternion.Euler(0, back + a, 0) * Vector3.forward * r; yaw = back + a + 180f;
+                     RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out hit, 9f, Fixed, QueryTriggerInteraction.Ignore)) continue; p.y = hit.point.y;
+-                    if (Fits(p, yaw, you, out to) && Mathf.Abs(to.y - you.y) < 4f && Open(you, to) && !Barred(to + Vector3.right * 99f, to) && !Seen(to, yaw)) return true;
++                    if (Fits(p, yaw, you, out to) && Mathf.Abs(to.y - you.y) < 4f && Open(you, to) && !Barred(to + Vector3.right * 99f, to) && House(to) == null && !Seen(to, yaw)) return true;
+                 }
+             to = you; yaw = 0f; return false;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index 48fc7bc..afbcb0f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -171,7 +171,7 @@ namespace AscendantDao.Game
+             if (good && beast != null)
+             {
+                 Vector3 side;
+-                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
++                if (!mount.Park(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side) && !Mount.Indoors(side)) { mount.ReturnTo(side, Quaternion.Euler(0, f.facing, 0)); break; }
+             }
+             if (beast != null) beast.SetActive(true);
+             capsule.enabled = true;
+@@ -262,7 +262,7 @@ namespace AscendantDao.Game
+             {
+                 Vector3 side;
+                 if (!mount.Park(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
+-                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
++                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side) && !Mount.Indoors(side)) { mount.ReturnTo(side, walker.transform.rotation); break; }
+             }
+             flew = walker.Flying;
+             string why;

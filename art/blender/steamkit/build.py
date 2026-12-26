@@ -102,6 +102,7 @@ SETS['steeps'] = ()  # Kunlun, the Coast, a temple on posts (steeps.py)
 SETS['delves'] = ()  # four rooms under what stands, and their ways in (delves.py)
 SETS['crests'] = ()  # what makes five places known from far off, and a fort (crests.py)
 SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
+SETS['goods'] = ()  # what is sold and shown, and fire to stand by, for any land (goods.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -382,6 +383,8 @@ def metric_uvs(obj):
         if hit is None:
             continue
         target, size, axis = hit
+        if target == 'mm_stoneFoundation_8a6a58' and obj.name.startswith(('artifactForge', 'teahouse')):
+            size *= 0.5  # on every other stove one brick is half a metre long; the texture and its colour stay, so Unity needs nothing new
         nrm = p.normal.normalized()
         if axis is not None and nrm.cross(Vector(axis)).length > 0.3:
             u_dir = Vector(axis)

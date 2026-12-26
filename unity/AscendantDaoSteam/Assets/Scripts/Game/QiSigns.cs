@@ -35,6 +35,7 @@ namespace AscendantDao.Game
         int way;
         /// <summary>For the pictures: as if qi were gathered wherever they stand still.</summary>
         [System.NonSerialized] public bool Always;
+        static readonly bool Old = Route.Flag("-oldmotes"); // as many as before, to compare
 
         /// <summary>What ground a place is, by what is there: "fire", "snow", "spirits", "water", "height", "stone", or "" for any other.</summary>
         public static string Ground(Vector3 p) { return Ways[WayAt(p)].ground; }
@@ -64,8 +65,8 @@ namespace AscendantDao.Game
         {
             if (qi == null || walker == null) return; float dt = Time.deltaTime;
             still = walker.Speed > 0.3f || walker.Flying || walker.riding != null || walker.Drawn ? 0f : still + dt;
-            var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
-            float want = still > 2.5f && (Always || g != null && g.Bool) ? 0.3f : 0f, ring = -1f, bright = 1f;
+            bool sits = Always || Rest.Seated || Old; var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
+            float want = still > 2.5f && (Always || g != null && g.Bool) ? sits ? 0.3f : 0.1f : 0f, ring = -1f, bright = sits ? 1f : 0.5f; // to one who only stands, a few and faint: more reads as dust on the picture
             if (tried >= 0f)
             {
                 tried += dt; float t = tried / Rush;

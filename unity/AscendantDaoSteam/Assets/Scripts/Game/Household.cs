@@ -19,7 +19,7 @@ namespace AscendantDao.Game
             public int own = -1; // the one place in here that is theirs
             public string work, title; public bool hired; public int post = -1; // of a house that has become something else: what they are there, and the place they do it at (Employ)
             public int claim = -1; // of a new place's people, in an ordinary house: where they are now (Claim)
-            public int at = -1, going = -1, leg; public bool leaving; public float phase, moved = -10f; // moved: when they last came nearer to you, or were put somewhere
+            public int at = -1, going = -1, leg; public bool leaving; public float phase, waits, moved = -10f; // moved: when they last came nearer to you, or were put somewhere
             public Trade trade; public bool idle = true, cooks, plans, young, duties; public DayTurn[] day; public int turns, made; public readonly List<Vector3> route = new List<Vector3>(); public float stroke; // their day (Plan)
             public bool OnFoot { get { return go != null && go.activeSelf && (going >= 0 || leaving); } }
         }
@@ -405,7 +405,24 @@ namespace AscendantDao.Game
             bool comes = want >= 0 && p.at < 0 && Ground(want), goes = want < 0 && p.at >= 0 && Ground(p.at); if (!comes && !goes) return false;
             // The way is narrow: they come in one behind the other, and get up to go only when nobody else is on foot, for their ways run together.
             var sill = comes ? World(plan.places[want].way[0]) : Vector3.zero; if (comes && ToYou(sill) < 1f) return true;
+            if (goes && Shut(p.at)) return true;
             foreach (var q in people) if (q != p && q.OnFoot && (comes ? q.leaving || Flat(q.go.transform.position, sill) < Between + 0.1f : true)) return true;
+            return false;
+        }
+
+        /// <summary>For the check: the longest anybody stood on their own seat, up already and with no way on.</summary>
+        public static float Waited;
+
+        /// <summary>You stand in the first steps of their way out. Up already, they would wait for you standing on their own cushion: they stay seated until it is free.</summary>
+        bool Shut(int i)
+        {
+            var way = plan.places[i].way; var from = World(plan.places[i].at); float gone = 0f, now = ToYou(from);
+            for (int k = way.Length - 1; k >= 0 && gone < 1.3f; k--)
+            {
+                var to = World(way[k]); float far = Vector3.Distance(from, to);
+                for (float s = 0.2f; s <= far + 0.19f && gone + s <= 1.5f; s += 0.2f) { float then = ToYou(Vector3.Lerp(from, to, far > 0.01f ? s / far : 1f)); if (then < Room + 0.05f && then < now) return true; }
+                gone += far; from = to;
+            }
             return false;
         }
 
@@ -516,7 +533,9 @@ namespace AscendantDao.Game
             var place = plan.places[p.going >= 0 ? p.going : p.at]; int n = place.way.Length;
             int target = p.going >= 0 ? p.leg + 1 : p.leg - 1;
             if (target < 0) { Away(p); return; }
-            if (!Go(p, World(target >= n ? place.at : place.way[target]), dt)) return;
+            var to = World(target >= n ? place.at : place.way[target]); var now = p.go.transform.position; // for the check: up already, on their own seat, and no way on
+            if (p.leaving && p.leg == n && Flat(now, World(place.at)) < 0.15f && Held(p, now, Vector3.MoveTowards(now, to, 1.15f * dt))) Waited = Mathf.Max(Waited, p.waits += dt); else p.waits = 0f;
+            if (!Go(p, to, dt)) return;
             p.leg = target;
             if (p.going >= 0 && target >= n) Settle(p, p.going);
         }

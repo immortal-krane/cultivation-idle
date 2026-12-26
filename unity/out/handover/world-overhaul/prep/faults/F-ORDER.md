@@ -1,0 +1,61 @@
+# F, part 2: the next pack of small things, on paper (prep-code, 2026-12-26)
+
+21 patches in `prep/faults/`, put on in this order. Part A of `FRESH-EYES.md` comes first, then the faults known since E1, then rows of `pack`.
+**Proven:** they go on in this order, game, editor and pack compile with all in, each comes out alone (but the first, see below) and all out gives today's files (`together.cjs`).
+**Not proven:** nothing was run in the game, no shader was compiled (that tool cannot), no picture was seen. "Read" means from the code.
+**One FAIL is meant:** `checks-f` holds the list the other checks put themselves in, so it cannot come out while they stay. Take it out last.
+**The pack is a full data build** (about 26 minutes): shaders are changed. No kit and no land is built again. No new words for the player, so no `.words.md`.
+Checks below are `lastlands -only <name>` unless another mode is named. Every check needs a save that has a mount and may hunt; made-up ones only.
+
+| # | Patch | What the player sees, and the cause | Check | Look at |
+|---|---|---|---|---|
+| 0 | `checks-f` | Nothing: only the list of new checks | | |
+| 1 | `heels-quiet` | "Not with a beast at your heels" stood on the screen through a whole fight. The sounds and the key hint asked every frame, and asking also said it (read, sure) | `heels` | any fight |
+| 2 | `wet-coat` | Rain wets everything in the open, dry under a roof. The coordinator's note is half right: stone and tile materials did darken (Weather.cs, Wetten), wood, cloth and the shared kit sheet did not. One coat over the picture, within 29 m; `-nowetcoat` | `coat`: with and without, in the open and under a roof; cost | coat, coat-without |
+| 3 | `rain-thin` | Finer, shorter streaks of uneven width, more of them, fainter near the lens. Dust and sand too. The haze behind is not in it. `-oldrain` | `rain`; cost | rain-rain, rain-violent-rain, rain-violent-dust |
+| 4 | `map-edge` | The map ends in a ragged ink edge, and comes to the middle when all of it is seen. Names and help lines had their paper already. `-oldmap` | `map`: "(new) seen whole, the map lies in the middle" | map-whole |
+| 5 | `one-red` | One red button, where the hand is: the mouse takes it along (read, sure). `-twored` | `red` | shop, missions, home with the mouse |
+| 6 | `blow-ink` | The ring before a blow is brushed ink, as wide and as long as before. A blow's number stands large at the beast; one's own loss is larger. `-oldring` | `struck` | struck; the ring in the `hunts` pictures, on grass, snow and at night |
+| 7 | `mount-keeps-out` | The tiger in the teahouse. The game, not the check: with no room by the door, a last resort set it down right beside them, indoors (read, likely; `Rig.cs`). It also was never asked whether "beside them" at a door is through it. If there is no room it now stays where it was and can be called | `out`: at every small house near the gate, and set down inside four | the teahouse |
+| 8 | `few-motes` | A third as many motes, half as bright, unless one sits. `-oldmotes` | `motes` | motes |
+| 9 | `smoke-own` | Each chimney's smoke leans a little its own way. `-oldsmoke` | `smoke` (for the eye) | smoke |
+| 10 | `bark-whole` | "The camera in a trunk": it is not. The window through leaves cut the bark open too (read). Bark stays whole; `-cutbark` is the old way | `bark` | bark-whole, bark-cut |
+| 11 | `cushion-wait` | The man on his cushion got up while the player stood in his way and waited there. He now stays seated till it is free (read, likely) | `rooms`: "nobody stands on their own seat and waits" | lake pagoda, 20:00 |
+| 12 | `camera-high` | Too near in `shopPoorB` and the lofts: with a wall at the back the view goes up and looks down on them; `-nohigh`. May not cure every room | `rooms`: the old "hidden" lines | shopPoorB, wtLoftHouse, wtDustTallHouse, crossTower 2, countryStore |
+| 13 | `thunder` | In a storm one soft light, at least 25 s apart, and a roll after it. No light with the calm camera, indoors or below; `-nothunder` | `thunder` | thunder-before, thunder-light; **the owner's ear** |
+| 14 | `water-answers` | Smooth glitter far off, foam and rings where a fall lands, a sea that is high in storm and flat at dawn. Boats and wading as before; `-water 0`, `-water 1,0,0` | `water`; cost | water-fall, -dawn, -storm, -glitter, each -without |
+| 15 | `air-bits` | Leaves fall under trees, crowns drip after rain, sparks over a worked forge; `-noairbits` | `air`; cost | air-leaves, air-drips, air-sparks |
+| 16 | `lair-after` | No small birds or butterflies by a living terror's lair; a small cairn there once it is slain; `-nolairs` | `lair` | lair-stones |
+| 17 | `map-wash` | Lands never walked are paler on the map | `map`: "(new) lands never walked are paler" | map-whole |
+| 18 | `soul-scraps` | Pale scraps rise by three old stones of the soul valley at night; `-noscraps` | `scraps` | scraps-inwardCircle and two more |
+| 19 | `low-mist` | More mist at dawn, dusk and night in the soul valley, the fens and the jungle; `-nolandmist` | `mist` | mist-soulValley and two more, each -without |
+| 20 | `reef-fish` | Shoals off the Isles and the Coast, now and then one leaps; `-nofish` | `fish`; cost | fish-thousandIsles, fish-leviathanCoast |
+
+**Read first in the game's log:** any shader error for `WetCoat`, `BlowRing`, `Smoke`, `Fall`, `Water`, `Map`, `Snowy`; nothing else. If one fails, take that patch out; each stands alone.
+**If time runs over:** `wet-coat`, `rain-thin`, `water-answers`, `air-bits` and `reef-fish` measure themselves with and without. The limit is 0.1 ms each at the forest edge.
+`unity/out/handover/map/preview/Preview.cs` holds the map's lines a second time and does not have the ragged edge.
+
+## Switches
+| Patch | Without it, or as before |
+|---|---|
+| wet-coat | `-nowetcoat` |
+| rain-thin, map-edge, one-red, blow-ink, few-motes, smoke-own | `-oldrain`, `-oldmap`, `-twored`, `-oldring` (the ring only), `-oldmotes`, `-oldsmoke` |
+| bark-whole, camera-high | `-cutbark`, `-nohigh` |
+| thunder, water-answers, air-bits, lair-after | `-nothunder`, `-water 0`, `-noairbits`, `-nolairs` |
+| soul-scraps, low-mist, reef-fish | `-noscraps`, `-nolandmist`, `-nofish` |
+| checks-f, heels-quiet, mount-keeps-out, cushion-wait, map-wash | none: take the patch off with `git apply -R` |
+
+**If `WetCoat.shader` does not compile, or the coat costs more than 0.1 ms:** take `wet-coat` off (`git apply -R`) and pack without it; nothing else needs it, and rain looks as today. It covers the whole picture while anything is wet, so it is the likeliest to be too dear. Measure it once by the still pool too, whose second camera draws it again.
+
+**Reviewed** by cleanup-1-4 on 26 December; ten faults found, all mended here. Marks on the built map lie as near as 338 m to its side, so the torn edge ends at 310 m.
+
+## Left out, and why
+- **Bare upper floors round the stairs in shops:** needs kit pieces. For `structures`.
+- **Written, then dropped to keep the set small:** thicker tea steam (L1544), snow ripples (L1949.1), coloured smoke at the alchemist (L3182), the mount looking at beasts (L3597). Prep-code can write them again quickly.
+- **Fresh eyes 4, the rest:** small print inside the button and the furnace's half-empty row change many pages; better with pictures at hand.
+- **Fresh eyes 5:** the beast's name twice (prompt and plate).
+- **Fresh eyes 10, Hua Lian:** needs a level, dry spot by a rock, measured in the built land. Not guessed. It is the game: the spot in `Folk.cs` is a flat wood.
+- **Haze behind the rain;** petals by plum and peach (the wilds do not say which tree it is).
+- **Sword trail by element:** the engine does not say the element. **Wheel ruts:** the paint does not know a road's direction.
+- **Mud and moss, the star-fall stone, paw prints, the Breathing Isle from afar, plumes off ridges, the sweeper and tea seller, more travellers once a terror is slain, town gates at night:** larger than a small patch or a land's builder.
+- Anything with new words, motion clips or an open question for the owner.

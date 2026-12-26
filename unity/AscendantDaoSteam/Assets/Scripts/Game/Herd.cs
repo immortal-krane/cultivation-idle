@@ -296,6 +296,9 @@ namespace AscendantDao.Game
             return false;
         }
 
+        /// <summary>Whether any of them, or one lying where it fell, is in their sight now: then the herd is not let go for another.</summary>
+        public bool InSight() { foreach (var q in all) if (q.beast != null && !q.beast.Gone && Glimpsed(q.At, q.beast)) return true; return false; }
+
         // Why it has not come yet, counted since it was first due: of the places it might have come from, and of its own place.
         const int NoGround = 0, TooNear = 1, Watched = 2, NoFooting = 3, Roadless = 4, HereBare = 5, HereNear = 6, HereSeen = 7; readonly int[] no = new int[8];
         /// <summary>For the log and the checks.</summary>

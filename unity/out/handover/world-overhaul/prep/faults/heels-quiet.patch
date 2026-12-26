@@ -1,0 +1,73 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 95c4f33..d9c542b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -299,6 +299,8 @@ namespace AscendantDao.Game
+             return true;
+         }
+         float pinnedSaid;
++        /// <summary>The same, only asked: for what looks at it every frame by itself, and must not put the words up.</summary>
++        public static bool Pressed { get { return Here != null && Here.herd != null && Here.Threatened; } }
+ 
+         void Dodge()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs
+new file mode 100644
+index 0000000..79b2e25
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs
+@@ -0,0 +1,20 @@
++// "Not with a beast at your heels" is said when they try what a fight forbids, and not by itself: the sounds and the key hint only ask (Hunts.cs, Pressed).
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void HeelsPart() { More["heels"] = t => t.HeelsRun(); }
++
++        IEnumerator HeelsRun()
++        {
++            var gate = System.Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); Weather.Here.Hold("clear"); k.clock.hour = 10f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 30f);
++            var s = Land.Of("azureFoothills").sites.Find("lowerTerraces"); if (s == null) { Say(false, "heels: no hunting ground"); yield break; } yield return Put(s.stand, s.yaw); var h = Hunts.Here; yield return Until(() => h.Herd != null && h.Herd.all.Exists(q => q.Alive), 40f); if (h.Herd == null) { Say(false, "heels: no herd came"); yield break; }
++            float end = Time.realtimeSinceStartup + 60f; while (!h.Threatened && Time.realtimeSinceStartup < end && h.Herd != null) { var one = h.Herd.all.Find(q => q.Alive); if (one != null) yield return Put(one.At + (s.stand - one.At).normalized * 3f, 0f); yield return Until(() => h.Threatened, 6f); } if (!h.Threatened) { said.Add("LOOK heels: no beast came at them in a minute"); yield break; }
++            bool alone = false; end = Time.realtimeSinceStartup + 6f; while (h.Threatened && Time.realtimeSinceStartup < end) { alone |= k.Hud.Toasted.Contains("heels"); yield return null; } Say(!alone, "heels: in a fight nothing is said by itself"); if (!h.Threatened) yield break;
++            bool held = Hunts.Pinned(); Say(held && k.Hud.Toasted.Contains("heels"), "heels: tried, it is refused and told why");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs.meta
+new file mode 100644
+index 0000000..b53d2ea
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Heels.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 16488b3312bde17d3a99bc296c19b154
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index 8a38e5b..48fc7bc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -303,7 +303,7 @@ namespace AscendantDao.Game
+                 if (mount == null || walker.Flying || Ferry.Sailing) return ""; if (walker.riding != null) return "get off"; if (Rest.Seated) return "get up";
+                 if (follow != null && follow.indoors || Underground.Now != null || mount.Coming) return "";
+                 if (Vector3.Distance(mount.transform.position, walker.transform.position) <= 4f) return "ride";
+-                return Walker.Plain || Hunts.Pinned() ? "" : "call your mount";
++                return Walker.Plain || Hunts.Pressed ? "" : "call your mount";
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+index 3b439c8..a6d9b5f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+@@ -102,7 +102,7 @@ namespace AscendantDao.Game
+             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
+             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
+             bool cave = below && LandSound.Drips(land, Underground.Now.room);
+-            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
++            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pressed);
+ 
+             // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
+             Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;

@@ -1,0 +1,102 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index dd50def..6749350 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -122,6 +122,7 @@ namespace AscendantDao.Game
+         public void Breathe(float by)
+         {
+             var now = Land.Now; if (now == null) return; var to = now.air;
++            float more = LandMist.Of(TileStreamer.HereId, hour >= 0f ? hour : 12f); if (lies != more) { lies = Mathf.MoveTowards(lies, more, Time.deltaTime * 0.15f); shown = -1f; }
+             if (to.near <= 0f) to.near = 1f; if (to.far <= 0f) to.far = 1f;
+             if (land.haze.a < 0.002f) land.haze = new Color(to.haze.r, to.haze.g, to.haze.b, land.haze.a); // out of plain air straight into its colour
+             if (to.haze.a < 0.002f) to.haze = new Color(land.haze.r, land.haze.g, land.haze.b, 0f);
+@@ -190,6 +191,7 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        float lies; // what the land adds to the mist in its low ground (LandMist.cs), as far as it has come
+         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
+ 
+         /// <summary>
+@@ -207,7 +209,7 @@ namespace AscendantDao.Game
+         void Mist(Look now, Color haze)
+         {
+             float open = 1f - deep, clear = 1f - Mathf.Max(cloud, mist); Color lin = haze.linear, high = Color.Lerp(haze, now.zenith, 0.45f).linear, glow = now.glow.linear;
+-            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
++            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open + lies * open));
+             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
+             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
+             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs
+new file mode 100644
+index 0000000..24a59f0
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs
+@@ -0,0 +1,23 @@
++// More mist in the low ground of three lands, where it belongs to them: in the gorge of the soul river, over the water of the fens and in the hollows of the venom jungle.
++// Thickest at first light and at dusk, some all night, none by day. DayLight.cs adds it to the hour's own. -nolandmist leaves it out.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class LandMist
++    {
++        static bool asked, off;
++        /// <summary>For the checks: without it.</summary>
++        public static bool None;
++
++        /// <summary>How much more lies there at that hour, 0 to 0.8.</summary>
++        public static float Of(string land, float hour)
++        {
++            if (!asked) { asked = true; off = Route.Flag("-nolandmist"); } if (off || None) return 0f;
++            float much = land == "soulValley" ? 0.8f : land == "ghostlightFens" ? 0.7f : land == "venomJungle" ? 0.6f : 0f; if (much <= 0f) return 0f;
++            float dawn = Hump(hour, 3.5f, 5f, 7f, 9.5f), dusk = Hump(hour, 17f, 18.8f, 20.5f, 23f), night = hour > 20f || hour < 5f ? 0.55f : 0f; return much * Mathf.Max(night, Mathf.Max(dawn, dusk));
++        }
++
++        static float Hump(float h, float from, float full, float until, float gone) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, full, h)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(gone, until, h)); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs.meta
+new file mode 100644
+index 0000000..486e6a8
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandMist.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 77f32072785fe2bdead299af1688f3e9
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs
+new file mode 100644
+index 0000000..fe1557a
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs
+@@ -0,0 +1,22 @@
++// The mist of three lands (LandMist.cs): more at dawn and dusk, none at noon; with and without for the eye.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MistPart() { More["mist"] = t => t.MistRun(); }
++
++        IEnumerator MistRun()
++        {
++            int id = Shader.PropertyToID("_AirMist"); Weather.Here.Hold("clear");
++            foreach (var land in new[] { "soulValley", "ghostlightFens", "venomJungle" })
++            {
++                var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "mist: no place in " + land); continue; } k.clock.hour = 12f; yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(6f); float noon = Shader.GetGlobalVector(id).w;
++                k.clock.hour = 5.5f; yield return new WaitForSeconds(8f); float dawn = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land); LandMist.None = true; yield return new WaitForSeconds(8f); float plain = Shader.GetGlobalVector(id).w; yield return Shot("mist-" + land + "-without"); LandMist.None = false;
++                Say(dawn > plain + 0.4f && noon < 0.6f, "mist: " + land + " " + noon.ToString("0.00") + " at noon, " + dawn.ToString("0.00") + " at half past five, " + plain.ToString("0.00") + " without");
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs.meta
+new file mode 100644
+index 0000000..0ee72c6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Mist.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 446e1df5c0e58848146503e3f93b94d0

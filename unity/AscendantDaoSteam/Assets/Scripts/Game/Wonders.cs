@@ -688,9 +688,9 @@ namespace AscendantDao.Game
             bool Bank(Vector3 fore, out Vector3 bank)
             {
                 bank = stand; bool hot, dry = false; RaycastHit hit; float far = Flat(stand, at);
-                for (float d = -2f; d < far - 3f; d += 0.25f)
+                for (float d = -2f; d < far - 2.6f; d += 0.25f)
                 {
-                    var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
+                    var p = stand - fore * d; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue; // not the head of whoever stands there, nor their mount
                     if (Waters.Over(hit.point, out hot) > hit.point.y + 0.02f) { if (dry) return true; continue; } // one stands on a strip of mud three steps wide, with water behind it too
                     dry = true; bank = hit.point + fore * 1.1f + Vector3.up * 0.5f; // the bank rises from there
                 }

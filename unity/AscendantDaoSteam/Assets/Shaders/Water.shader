@@ -46,6 +46,9 @@ Shader "AscendantDao/Water"
             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
             float _SurfOnShelves; // 1: surf is drawn over a level bed too, as it was (Settings.cs, -oldsurf)
             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
+            float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
+            float4 _SeaHow;     // how high the sea goes (1: as always), and how many white tops more
+            float4 _FallLands[4]; // where falls land: x, height, z, and how wide the water is stirred there; w 0: none
             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
@@ -143,7 +146,7 @@ Shader "AscendantDao/Water"
                 float2 slope = wave.yz * rough; float swell = 0;
                 if (sea > 0.5)
                 {
-                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600);
+                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600) * (_WaterHow.z > 0 ? lerp(1, _SeaHow.x, _WaterHow.z) : 1);
                 }
                 float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
                 float drawn = 0, boil = 0;
@@ -152,6 +155,15 @@ Shader "AscendantDao/Water"
                     float2 off = p - _Stirred.xy; float d = length(off), within = 1 - smoothstep(_Stirred.z * 0.4, _Stirred.z, d);
                     float ring = cos(d * 2.4 - _StirredHow.w * 3.4) * 0.34 * _StirredHow.x * within * calm; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
                     drawn = _Stirred.w * within; boil = _StirredHow.y * (1 - smoothstep(_Stirred.z * 0.08, _Stirred.z * 0.3, d));
+                }
+                if (_WaterHow.y > 0 && far < 160)
+                {
+                    [loop] for (int k = 0; k < 4; k++)
+                    {
+                        float4 f = _FallLands[k]; if (f.w <= 0 || abs(v.positionWS.y - f.y) > 0.8) continue; float2 off = p - f.xz; float d = length(off); if (d > f.w * 2.2) continue;
+                        float ring = cos(d * 3.1 - _Time.y * 5.2) * 0.3 * (1 - smoothstep(f.w * 0.8, f.w * 2.2, d)) * calm * _WaterHow.y; n = normalize(n - float3(off.x, 0, off.y) / max(d, 0.5) * ring);
+                        boil = max(boil, (1 - smoothstep(f.w * 0.35, f.w, d)) * _WaterHow.y);
+                    }
                 }
                 if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
                 {
@@ -174,7 +186,9 @@ Shader "AscendantDao/Water"
                 {
                     half4 bank = Mirror(v.positionWS, back, BreezeHash(v.positionCS.xy) * 0.5); sky = lerp(sky, bank.rgb, bank.a * saturate(2 - far / 80));
                 }
-                float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 220) * 1.6 * sun.shadowAttenuation;
+                // Far off one point of the picture holds many ripples: their glitter is one broad, soft shine there, not the slope of whichever ripple the point fell on.
+                float broad = smoothstep(60, 420, far) * _WaterHow.x; float3 shines = normalize(lerp(n, normalize(v.normalWS), broad * 0.75));
+                float glint = pow(saturate(dot(shines, normalize(sun.direction + view))), lerp(220, 60, broad)) * lerp(1.6, 0.5, broad) * sun.shadowAttenuation;
                 half3 colour = lerp(water, sky, fresnel * 0.9) + glint * sun.color;
 
                 // White water: long streaks where it hurries, more of them the steeper it goes, all of it where it falls.
@@ -211,7 +225,7 @@ Shader "AscendantDao/Water"
                     float still = max(0, lies - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15) * max(_SurfOnShelves, smoothstep(0.012, 0.045, leans));
                     foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
-                    foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
+                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500))); // a few white tops
                 }
                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
                 colour = lerp(colour, pale, foam);
