@@ -101,7 +101,7 @@ namespace AscendantDao.Game
             if (step == "after")
             {
                 yield return Until(() => h.Herd != null && h.Herd.ground.id == den.id, 30f); yield return new WaitForSeconds(20f);
-                Say(h.Herd == null || !h.Herd.all.Exists(q => q.breed.king), "it does not come back" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break;
+                Say(h.Herd == null || !h.Herd.all.Exists(q => q.breed.king && q.breed.id == "terror_" + region), "it does not come back" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield return Close(false); yield break;
             }
 
             yield return HuntsTour.Await(k, () => Terror() != null && Terror().mode != Quarry.Mode.Home, 120f); var terror = Terror();

@@ -638,7 +638,7 @@ namespace AscendantDao.Game
             foreach (var id in BeastManner.Known)
             {
                 var load = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return load; var made = load.asset as GameObject; if (made == null) { missing++; said.Add("FAIL no body for " + id); continue; }
-                var at = w.transform.position + ahead * Mathf.Max(7f, made.GetComponent<Beast>().deep + 3f); at.y = Earth(at); var go = Instantiate(made, at, Quaternion.LookRotation(-ahead)); var b = go.GetComponent<Beast>(); yield return new WaitForEndOfFrame(); yield return new WaitForEndOfFrame();
+                var at = w.transform.position + ahead * Mathf.Max(7f, made.GetComponent<Beast>().deep + 3f); at.y = Earth(at); RaycastHit paved; if (Physics.Raycast(new Vector3(at.x, w.transform.position.y + 1.5f, at.z), Vector3.down, out paved, 4f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at.y = Mathf.Max(at.y, paved.point.y); /* on the gate's paving, not under it: a crab was never seen */ var go = Instantiate(made, at, Quaternion.LookRotation(-ahead)); var b = go.GetComponent<Beast>(); yield return new WaitForEndOfFrame(); yield return new WaitForEndOfFrame();
                 if (b.figure != null) { said.Add("FAIL " + id + " has bones, and a way of its own beside them"); wrong++; }
                 // `middle`: over the ground, past where it floats of itself. `fell`: the most it comes down from one frame to the next.
                 bool shot = shots && pictured.Add(b.Kind), taken = false, slow = false; float low = 0f, far = 0f, middle = 0f, fell = 0f, rest = b.body.localPosition.y, was = rest;
