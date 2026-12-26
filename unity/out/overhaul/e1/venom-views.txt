@@ -1,0 +1,12 @@
+venom-arrive-02 stand 4788.4 -5395 0 98 8 6 hour=2
+venom-camp-02 stand 4806.4 -5359.1 0 358 8 6 hour=2
+venom-arrive-06 stand 4788.4 -5395 0 98 8 6 hour=6
+venom-camp-06 stand 4806.4 -5359.1 0 358 8 6 hour=6
+venom-arrive-10 stand 4788.4 -5395 0 98 8 6 hour=10
+venom-camp-10 stand 4806.4 -5359.1 0 358 8 6 hour=10
+venom-arrive-14 stand 4788.4 -5395 0 98 8 6 hour=14
+venom-camp-14 stand 4806.4 -5359.1 0 358 8 6 hour=14
+venom-arrive-18 stand 4788.4 -5395 0 98 8 6 hour=18
+venom-camp-18 stand 4806.4 -5359.1 0 358 8 6 hour=18
+venom-arrive-22 stand 4788.4 -5395 0 98 8 6 hour=22
+venom-camp-22 stand 4806.4 -5359.1 0 358 8 6 hour=22

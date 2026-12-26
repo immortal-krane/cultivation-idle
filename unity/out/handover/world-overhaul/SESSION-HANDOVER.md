@@ -1,5 +1,11 @@
 # Session handover
 
+## E1 and E1b (2026-12-26, session lands-13-16, Claude Opus 5.6): packed, checked and pushed, NOT deployed
+E1 of 25 Dec 17:46 from `752ff86a` is kept as `unity/Builds/World-e1`; E1b, the same with the night's mends in code, of 26 Dec 12:29 from `55e1668d` is `unity/Builds/World`. Later commits change checks and papers only. Checks: top of `TEST-RESULTS.md`; every judgement: `unity/out/overhaul/e1/JUDGED.md`; open: top of `KNOWN-ISSUES.md`. No change to the save's shape.
+**Code tried without Unity (7 s):** in `unity/AscendantDaoSteam`, Unity's own `csc.dll` with `@../out/overhaul/e1/dll/game.rsp` writes `out/overhaul/e1/dll/AscendantDao.Game.dll`. Copy it only into a trial copy of the pack (`e1/link.ps1` makes one of hard links; the `Managed` folder must be real copies). If the engine changed too, the trial needs the new `engine.js` with `cp --remove-destination`, never written over the link. The list of files is fixed: a new script must be added to `game.rsp`.
+**Checks to know:** the wall light in shops is measured only with `-shots`; pictures of the beasts' kinds come only with `hunts-check.py -den -feel -shots`; the slain tales are `e1/run4.sh`, last lines.
+**Next:** the lands' next builds by `prep/d2/`. Azure's brings the east gate's quay and should ease the steep rise before the farmhouse at 1 W, 638 S.
+
 ## D1 (2026-12-25, session lands-13-16, Claude Opus 5.6): packed, checked and pushed, NOT deployed
 Pack of 06:06 from `92cd65bc`, kept as `unity/Builds/World-d1`, pushed up to `de50611d`. Checks: top of `TEST-RESULTS.md`; findings: `prep/D1-LIST.md`; open: top of `KNOWN-ISSUES.md`. Save version 170, no change of shape. No costly draft had to come out.
 **How to repeat the costs**: `unity/out/overhaul/d1/quiet-all.sh`, then `edge.sh` (about four hours, waits until nobody is at the PC); `node d1/ft.cjs` makes the table.

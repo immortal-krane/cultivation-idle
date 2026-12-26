@@ -1,0 +1,23 @@
+PASS kunlun-fight: in the middle of the fight with The Hollow Swordsman: it stands at 0.78, they at 0.998 (40 strikes, 27 s)
+NOTE kunlun-fight: left at 8002.53 E, 1060.30 N, 203.03 m
+PASS kunlun-fight: no page opened by itself in the middle of a fight
+NOTE kunlun-fight: closed
+PASS kunlun: closed in the middle, the save counts no kill
+PASS kunlun: and nothing was paid for it
+PASS kunlun: the wound is in the save: 60657 of 60788
+PASS kunlun-again: the save says where they were
+PASS kunlun-again: they stand where they were: 0.0 m from it, in kunlun (where they left off)
+PASS kunlun-again: nothing holds them
+PASS kunlun-again: and their feet carry them: 2.6 m
+PASS kunlun-again: and nobody was driven off by the closing
+PASS kunlun-again: The Hollow Swordsman is whole again: 0.99 of it left after the first blow, where the last fight had it under 0.80
+PASS kunlun-again: The Hollow Swordsman falls: 170,191 spirit stones, 2 Third-Tier Beast Core, 1 Star Iron Sword (216 strikes, 129 s)
+PASS kunlun-again: no page opened by itself in the middle of a fight
+NOTE kunlun-again: closed
+PASS kunlun: closed just after its fall, the save has it, once
+PASS kunlun: and its bounty: 170191 stones
+PASS kunlun-after: it does not come back
+NOTE kunlun-after: closed
+PASS kunlun: opened again it is counted no second time
+PASS kunlun: and paid no second time: 0 stones more
+0 wrong of 18

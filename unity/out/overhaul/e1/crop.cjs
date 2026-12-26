@@ -1,0 +1,3 @@
+// node crop.cjs <out.jpg> <x> <y> <w> <h> <png> [<png> ...]   the same piece of several pictures side by side, enlarged twice
+const s = require('sharp'); const [, , out, x, y, w, h, ...f] = process.argv; const [X, Y, W, H] = [x, y, w, h].map(Number);
+(async () => { const p = await Promise.all(f.map(a => s(a).extract({ left: X, top: Y, width: W, height: H }).resize(W * 2).toBuffer())); await s({ create: { width: (W * 2 + 8) * f.length, height: H * 2, channels: 3, background: '#fff' } }).composite(p.map((input, i) => ({ input, left: i * (W * 2 + 8), top: 0 }))).jpeg({ quality: 88 }).toFile(out); console.log(out); })();
