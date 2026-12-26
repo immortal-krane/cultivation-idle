@@ -30,6 +30,10 @@ namespace AscendantDao.EditorTools
             return Mathf.Lerp(Mathf.Lerp(newGround[k], newGround[k + 1], u), Mathf.Lerp(newGround[k + newGroundWide], newGround[k + newGroundWide + 1], u), v);
         }
 
+        /// <summary>After today's lone places and their footpaths too: a lane laid before them bent the path that ends where it begins, and one came to stand against a seat stone.</summary>
+        static System.Action lanesDue;
+        static void LanesNow() { var due = lanesDue; lanesDue = null; if (due != null) due(); }
+
         static void LayNewLanes(JsonValue plan, HashSet<string> late)
         {
             if (late.Count == 0) return; int laid = 0, over = 0; float length = 0f;

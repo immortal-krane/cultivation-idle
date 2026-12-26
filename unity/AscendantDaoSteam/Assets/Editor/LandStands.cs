@@ -49,23 +49,26 @@ namespace AscendantDao.EditorTools
         /// <summary>The pieces that are houses to the builder (a stall, a smithy, a well, a shrine), and the landings: with the lone places, before the ground is levelled under them.</summary>
         static void StandFeet()
         {
-            wets = null; ons = null; standPads.Clear(); int put = 0; var none = new List<string>(); if (land.plan["stands"] == null) return;
+            wets = null; ons = null; standPads.Clear(); int put = 0, moved = 0; var none = new List<string>(); if (land.plan["stands"] == null) return;
             foreach (var s in StandList())
             {
                 var t = s.Value; string what = t["what"].AsString(); var c = U(EN(t["at"])); var front = LooksTo(t); if (what.StartsWith("trees/") || what.StartsWith("nature/") || t["wet"] != null || t["on"] != null) continue;
                 if (what == "stage") { if (Jetty(c, front)) put++; else none.Add(ToldAt(s.Key, t)); continue; }
                 var v = AnyVariant(what); if (v == null) { none.Add(ToldAt(s.Key, t) + ": NOT IN THE KIT"); continue; } if (v.kit == "prop") continue;
                 var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 3f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + what };
-                bool ok = true; for (float a = -0.5f; a <= 0.5f && ok; a += 0.25f) for (float b = -0.5f; b <= 0.5f && ok; b += 0.25f)
+                var planned = c; bool ok = false; foreach (var by in Nudges) { if (ok) break; ok = true; c = planned + front * by.x + new Vector2(front.y, -front.x) * by.y; for (float a = -0.5f; a <= 0.5f && ok; a += 0.25f) for (float b = -0.5f; b <= 0.5f && ok; b += 0.25f)
                     {
                         var q = c + Az(f.yaw) * v.w * a + front * v.d * b; int k = Cell(q.x, q.y);
                         ok = float.IsNaN(waterAt[k]) && (t["paved"] != null || roadAt[k] < 0.2f) && !feet.Exists(o => InFoot(o, q, 0.1f)) && !walls.Exists(o => InFoot(o, q, 0.1f)) && !fences.Exists(o => InFoot(o, q, 0.1f));
-                    }
-                if (!ok) { none.Add(ToldAt(s.Key, t)); continue; }
+                    } }
+                if (!ok) { none.Add(ToldAt(s.Key, t)); continue; } if (c != planned) { f.c = c; f.y = Hat(c.x, c.y); moved++; }
                 if (t["late"] != null) f.use = "late"; feet.Add(f); if (t["paved"] == null) standPads.Add(f); put++;
             }
-            ToldStands("set down by the plan, as buildings and landings", put, none); WetThings(true);
+            ToldStands("set down by the plan, as buildings and landings", put, none); if (moved > 0) report.Add("    " + moved + " of them a step beside the planned spot, off the street or a wall"); WetThings(true);
         }
+
+        /// <summary>Where a building of the plan may stand when its own spot is over the street's edge or a yard wall by a hand's breadth: metres to its front and to its side, the nearest first.</summary>
+        static readonly Vector2[] Nudges = (from x in new[] { 0f, -0.25f, -0.5f, -0.75f, -1f, 0.25f, 0.5f } from y in new[] { 0f, 1f, -1f, 2f, -2f, 3f, -3f } orderby Mathf.Abs(x) + Mathf.Abs(y) * 0.7f select new Vector2(x, y)).ToArray();
 
         static readonly List<Foot> standPads = new List<Foot>();
 

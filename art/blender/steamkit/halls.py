@@ -65,7 +65,7 @@ def kitchen(r, p, who=None):
 def work(r, p, who):
     """The household's own work: a loom, or somebody's desk and books."""
     if who in LIVING:
-        stores(r, r.at(p.o(0.3), p.yf + 2.15, p.z, -90 * p.out), w=1.9)  # a quarter metre clear of the doorway, or nobody gets round it to the bedroom
+        stores(r, r.at(p.o(0.3), p.yf + 2.3, p.z, -90 * p.out), w=1.9)  # 0.85 m clear of the doorway, or nobody gets round it to the bedroom
         for x in (0.75, 2.05):
             if x + 0.7 < p.w:
                 rack(r, r.at(p.o(x), p.yb - 0.24, p.z), 1.2, LIVING[who], h=1.7, levels=3)

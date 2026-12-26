@@ -36,9 +36,10 @@ namespace AscendantDao.EditorTools
 
         static void PlannedPlaces(System.Random rnd)
         {
-            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
+            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); WalkSteps(); Waterside(rnd); var list = land.plan["places"]; if (list == null) { LanesNow(); return; } var newer = OfNew("places"); // NewLanes.cs
             foreach (var j in list.Items)
             {
+                if (j["id"] != null && newer.Contains(j["id"].AsString())) LanesNow();
                 if (j["exact"] != null) { Exactly(j); continue; }
                 string id = j["id"].AsString(), name = j["name"].AsString(), on = j["on"] != null ? j["on"].AsString() : "level";
                 var size = j["size"].Items; float w = (float)size[0].Number, d = (float)size[1].Number, h = (float)size[2].Number, big = Mathf.Max(w, d);
@@ -58,6 +59,7 @@ namespace AscendantDao.EditorTools
                 float out_ = d * 0.5f + 2.5f; if (on == "shore" && !turned) out_ = -out_; // one comes to the waterside from the land, where a turned mill has its door
                 if (j["path"] != null) { float was = pathGrade; pathGrade = Num(j, "grade", was); PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f)); pathGrade = was; } // "grade": a gentler footpath where the plan asks
             }
+            LanesNow();
         }
 
         /// <summary>

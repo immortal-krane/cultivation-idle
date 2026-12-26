@@ -1,0 +1,22 @@
+# What the coordinator looks at after the first two lands: the seven places of views-before.txt, and what is new. Same command; the weathering is switched in the editor (HouseWear.cs, ShowWeather), so those three streets are taken twice.
+# -- Azure Foothills
+cloudrest-north-shops  stand 0 58 0 0 8 6 hour=10 weather=clear
+cloudrest-west-road    stand -70 0 0 270 8 6 hour=10 weather=clear
+cloudrest-east-homes   stand 76 58 0 90 8 6 hour=10 weather=clear
+
+azure-bee-cliff        eye 976 -767 2.2 270 0 0 hour=10 weather=clear
+azure-lantern-row      stand 68 -48 0 180 8 7 hour=21 weather=clear
+azure-lantern-row-east stand 108 -56 0 270 8 7 hour=21 weather=clear
+azure-smiths-lane      stand -194 -98 0 0 8 7 hour=10 weather=clear
+azure-fall-mouth       eye 724 662 4 278 4 0 hour=10 weather=clear
+azure-pine-on-knoll    stand 512 -444 0 125 6 6 hour=10 weather=clear
+azure-long-bench       stand 916 200 0 0 8 7 hour=10 weather=clear
+azure-kettle           stand 1168 -92 0 0 8 7 hour=10 weather=clear
+azure-kiln             stand -280 612 0 10 8 7 hour=10 weather=clear
+azure-long-bench-air   eye 916 150 40 0 28 0 hour=10 weather=clear
+# -- Willowmere
+willow-inn-at-eight  stand -1520 -416 0 0 5 8 hour=20 weather=clear
+reed-road-in      stand -2592 -1376 0 268 8 6 hour=10 weather=clear
+reed-main-street  stand -2742 -1421 0 66 8 6 hour=10 weather=clear
+reed-water-side   eye -2788 -1342 8 128 8 0 hour=10 weather=clear
+reed-air          eye -2690 -1540 75 0 28 0 hour=10 weather=clear

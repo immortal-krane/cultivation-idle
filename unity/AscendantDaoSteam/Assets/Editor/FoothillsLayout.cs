@@ -135,11 +135,11 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
-            asToday = false; LayNewLanes(fh["roads"], late); // NewLanes.cs
+            asToday = false; lanesDue = () => LayNewLanes(fh["roads"], late); // NewLanes.cs: laid within Places(), after today's own and before the first new one
             ditchKept.Clear(); ditchWet.Clear(); Ditches(false); // LandStands.cs
             Gateways(); gateways.AddRange(stairGates); // over the roads (LandGorge.cs) and the long stairs
             PickFlats(); // flooded rice on level ground (LandWater.cs)
-            Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
+            Places(); LanesNow(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
             Pads();
             HousePaths();
             VillageGround();
