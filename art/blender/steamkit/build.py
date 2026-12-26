@@ -365,6 +365,9 @@ tex = kit._node(nt, 'ShaderNodeTexImage', image=bpy.data.images.load(atlas_png))
 nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 
 
+IN_CLIFF = ('fallMouth',)  # stands in a cliff of the land: its blocks wear that cliff's own rock near by (Crag.shader)
+
+
 def metric_uvs(obj):
     """Each textured face's UVs in metres over its texture's size: plaster and tile projected on the face (U along
     the eave on a roof, V down the slope), timber with U along the beam's own grain."""
@@ -374,7 +377,8 @@ def metric_uvs(obj):
     for p in me.polygons:
         mat = me.materials[p.material_index]
         under = mat is not None and obj.name.startswith('cavern') and CAVE.get(mat.name)
-        hit = ('own_cave' + under, 1.0, None) if under else material_target(mat.name) if mat is not None else None
+        cliff = mat is not None and obj.name.startswith(IN_CLIFF) and mat.name.startswith('crag')
+        hit = ('own_cave' + under, 1.0, None) if under else ('own_cliffRock', 1.0, None) if cliff else material_target(mat.name) if mat is not None else None
         if hit is None:
             continue
         target, size, axis = hit

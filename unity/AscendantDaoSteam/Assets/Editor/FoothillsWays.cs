@@ -379,6 +379,7 @@ namespace AscendantDao.EditorTools
             }
             found.Add(n + "");
             }
+            int moved = Resite(left); n += moved; if (moved > 0) report.Add("    " + moved + " people given another spot near by, with a way home from it: their own was shut in"); // LandMends.cs
             tookOut.Clear(); int sealed_ = Leave(left);
             none = left.Count - sealed_; perMetre = 1; further = false;
             var homeless = new List<string>(); // by name and place, so the report says who, not only how many

@@ -7,6 +7,7 @@ Shader "AscendantDao/Crag"
         _BaseColor ("Rock", Color) = (0.56, 0.6, 0.55, 1)
         _Second ("Dark beds", Color) = (0.4, 0.43, 0.41, 1)
         _Moss ("Moss", Color) = (0.36, 0.46, 0.24, 1)
+        _Cliff ("As the land's cliffs", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -16,7 +17,7 @@ Shader "AscendantDao/Crag"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor; float4 _Second; float4 _Moss;
+            float4 _BaseColor; float4 _Second; float4 _Moss; float _Cliff;
         CBUFFER_END
         struct A { float4 v : POSITION; float3 n : NORMAL; };
         struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float fog : TEXCOORD2; };
@@ -34,6 +35,7 @@ Shader "AscendantDao/Crag"
             #pragma multi_compile_fog
             #include "LandTint.hlsl"
             #include "Shade.hlsl"
+            #include "Rock.hlsl"
             float H(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             float N(float3 p)
             {
@@ -49,7 +51,9 @@ Shader "AscendantDao/Crag"
                 float3 c = lerp(_BaseColor.rgb, _Second.rgb, smoothstep(0.35, 0.8, bed * 0.55 + broad * 0.45));
                 c *= lerp(0.72, 1, smoothstep(0.16, 0.34, crack)) * (0.92 + 0.16 * grain);
                 c = lerp(c, _Moss.rgb * (0.85 + 0.3 * grain), smoothstep(0.35, 0.75, n.y + (broad - 0.5) * 0.7 + (grain - 0.5) * 0.3));
-                c = LandStone(c, p, 0.26); c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
+                if (_Cliff > 0.5) { float3 bumped; float open; c = LandStone(RockLook(p, n, distance(p, _WorldSpaceCameraPos), 0, bumped, open), p) * (0.6 + 0.4 * open); n = normalize(bumped); } // a piece set into a cliff wears what the cliff wears (GroundTerrain.shader)
+                else c = LandStone(c, p, 0.26);
+                c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float far = distance(p, _WorldSpaceCameraPos), steps = _Shade.x * (1 - smoothstep(160, 250, far)); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
                 half3 lit = c * (day * StepLight(dot(n, sun.direction), steps) + sky) + c * 0.5 * SoftRim(n, GetWorldSpaceNormalizeViewDir(p), sun.direction, day, sky, far);

@@ -106,7 +106,7 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); ruralAt.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
+            newFeet.Clear(); villages.Clear(); steads.Clear(); ruralAt.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
             used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
@@ -563,7 +563,7 @@ namespace AscendantDao.EditorTools
             var rnd = new System.Random(5521); int rows = 0, hedge = 0, stacks = 0, orchard = 0, scare = 0;
             for (int sec = 0; sec < 15; sec++)
             {
-                int kind = rnd.Next(10); // 0-4 kitchen fields, 5-6 orchard, 7-8 stack yard, 9 left as grass
+                int kind = rimKind[sec] = rnd.Next(10); // 0-4 kitchen fields, 5-6 orchard, 7-8 stack yard, 9 left as grass
                 if (kind == 9) continue; bool any = false;
                 for (float r = R - 34f; r <= R + 28f; r += 3.2f) // the bare lawn is inside the ring canal, between the outer rows of houses, as well as past them
                     for (float a = sec * 24f + 2f; a < sec * 24f + 22f; a += 360f / (2f * Mathf.PI * r) * 3.2f)
@@ -590,6 +590,7 @@ namespace AscendantDao.EditorTools
                     Grow(Pick(rnd, "nature/bush", "nature/bush", "nature/bushFlowers"), p, Rand(rnd, 1.0f, 1.4f), rnd); hedge++;
                 }
             }
+            rows = MoreRim(c, R, rows); // LandMends.cs
             report.Add("  the town's rim: " + rows + " field rows, " + scare + " scarecrows, " + orchard + " orchard trees, " + stacks + " stacks and piles, " + hedge + " hedge bushes");
         }
 

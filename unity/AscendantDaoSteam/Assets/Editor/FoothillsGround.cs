@@ -733,6 +733,7 @@ namespace AscendantDao.EditorTools
                         {
                             field[k] = Mathf.Min(field[k], level - 0.4f - depth * Mathf.SmoothStep(0, 1, sd / 25f));
                             if (outlet && sd < 6f) field[k] = Mathf.Max(field[k], Mathf.Lerp(level - 0.4f, level - 2.5f, sd / 6f));
+                            else field[k] = Foreshore(field[k], level, sd); // LandMends.cs
                             waterAt[k] = level; cells++;
                         }
                         else if (outlet && out_ < 18f)

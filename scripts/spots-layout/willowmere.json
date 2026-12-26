@@ -11,7 +11,7 @@
  },
  "ninePaddleLanding": {
   "drifts": [{"kind": "boat", "n": 3, "pace": 1.1, "back": true, "hours": [6, 19], "line": [[-3780, -2193], [-3634, -2154]]}],
-  "later": {"raceCrowdStand": [-41, 52, 150]}
+  "later": {"raceCrowdStand": [-41, 52, 150]}, "people": {"qian": {"at": [-19.3, 54.7]}}, "things": {"raceBoard": {"at": [-22, 52.7], "reach": 2.2}}, "built": {"wtReedCottage#7": {"more": [{"what": "wtNoticeBoard", "at": [2.75, 4.2], "turn": 0}]}}
  },
  "heronwatch": {
   "later": {"feastBoats": [-15, -3, 0], "feastSkiff": [-12, -2, 0]}
@@ -51,7 +51,7 @@
   "marks": {"row1": {"at": [-8, -19.6], "reach": 2.4}, "row2": {"at": [0, -19.6], "reach": 2.4}, "row3": {"at": [8, -19.6], "reach": 2.4}, "row4": {"at": [-8, -25], "reach": 2.4}, "row5": {"at": [0, -25], "reach": 2.4}, "row6": {"at": [8, -25], "reach": 2.4}}
  },
  "tipsyHeron": {
-  "built": {"wtMerchantHall#1": {"model": "inn", "size": [15.0, 11.2, 9.0], "more": [{"what": "signCup", "at": [2.9, 2.5], "turn": 0.0, "up": 3.6}]}}
+  "built": {"wtBoardHouse#1": {"fewer": {"goodsJars": 1}}, "countryBarn#1": {"fewer": {"goodsJars": 1}}, "countryShed#1": {"fewer": {"goodsJars": 0}}, "countryShed#2": {"fewer": {"goodsJars": 0}}, "wtMerchantHall#1": {"model": "inn", "size": [15.0, 11.2, 9.0], "more": [{"what": "signCup", "at": [2.9, 2.5], "turn": 0.0, "up": 3.6}]}}
  },
  "gooseDroverAtNight": {
   "beasts": [{"id": "geese", "beast": "willowGoose", "tall": 0.8, "n": 8, "how": "about", "apart": 1.5, "day": [{"hours": [20, 24], "at": [-2410, -254], "facing": 80, "does": "stands"}]}]

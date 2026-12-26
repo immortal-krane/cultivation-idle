@@ -1990,6 +1990,11 @@ class Laid(Place):
             h = min(stands, key=lambda s: math.hypot(s['x'] - o['x'], s['y'] - o['y'])) ; fx, fy = way(h['f']); a, b = nought(o), nought(h); dx, dy = a[0] - b[0], a[1] - b[1]
             h['entry'].setdefault('about', []).append(dict(what=o['model'], at=[r2(-fy * dx + fx * dy), r2(fx * dx + fy * dy)], turn=round(o['f'] - h['f'], 1) % 360, **({'up': r2(o['up'])} if o.get('up') else {})))
         for o in stands: o['entry'].setdefault('about', []).extend(dict(q) for q in own_(self, o).get('more', [])) if own_(self, o).get('more') else None
+        for o in stands:   # "fewer": of a small thing the layout repeats, only those that stand nearest to this house's walls stay
+            for what, most in own_(self, o).get('fewer', {}).items():
+                about = o['entry'].get('about', []); w, d = o['w'] / 2, o['d'] / 2; off = lambda q: math.hypot(max(0, abs(q['at'][0]) - w), max(0, abs(q['at'][1]) - d))
+                stay = sorted((q for q in about if q['what'] == what), key=off)[:most]; o['entry']['about'] = [q for q in about if q['what'] != what or q in stay]
+                if not o['entry']['about']: del o['entry']['about']
         for o in self.placed:
             if o['kit'] == 'missing': e['waiting'].append(dict(model=o['model'], what=o['what'], size=[o['w'], o['d'], o['h']], near=ab(*nought(o)), facing=round(o['f'], 1) % 360, on='water' if wet(o) else 'ground')); continue
             if wet(o):

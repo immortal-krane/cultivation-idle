@@ -2,6 +2,7 @@
   "land": "willowmere",
   "spots": ["all"],
   "wayside": true,
+  "rimBeds": 417,
   "openGround": [[-2403, -255, 15]],
   "worn": [
     { "points": [[-960, -1146], [-963, -1133], [-963, -1110], [-960, -1098]], "half": 1.6, "soil": 0.95, "why": "from the gate of Willow Staff Hall to its door, past the posts" },

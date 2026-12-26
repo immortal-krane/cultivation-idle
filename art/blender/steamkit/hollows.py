@@ -56,7 +56,7 @@ def drape(m, nx, ny, at, mat_, look):
 
 def fall_mouth(m, rnd):
     """A low way into wet rock, no higher than it must be. Falling water hides it: it is only seen from the side."""
-    rock, wet = C._rockmat(), paint('Wet', WET, True)
+    rock, wet = C._rockmat(), paint('Wet', WET, True)  # in Unity the blocks wear the cliff's own rock: IN_CLIFF in build.py
     g, H = 0.85, 2.25
     n, rings = 8, []
     for y, k in ((-0.35, 1.12), (0.5, 1.0), (1.5, 0.98), (2.5, 0.92), (3.3, 0.86)):

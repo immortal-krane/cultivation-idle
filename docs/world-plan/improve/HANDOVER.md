@@ -39,3 +39,8 @@ Saves 171 and 172 have to be live on the website first. No deploy and no merge w
 **Azure Foothills and Willowmere are built and checked in Unity's editor.** Results, and what is still open, are at the end of `OPEN.md`; the check files are in `unity/out` and copies in `unity/out/keep`. Our Unity is closed.
 **Next:** the coordinator looks at the pictures (`unity/out/after-willow`, `after-4`, `after-unworn`) before a third land. No third land is begun.
 **How a land is built:** one direct call that does `BuildLands`, `BuildWorld`, `LandCheck.Borders`, `LandCheck.All` and `RoomCheck.Run` one after another, with a `[Mark]` in the log after each. A second call sent while one runs is dropped without a word. A place's size belongs in `scripts/spots-layout/<land>.json`; the file in `shared/world/spots` is written from it. After a land's first build, look in its report for "no model": new bridges are measured then, and need the kit built once and the land built again.
+
+## Where it stopped, 26 December, morning
+
+**The coordinator accepted both lands as the pattern, with mends.** They are written and compile (`LandMends.cs`; the list is at the end of `OPEN.md`), **and none has been seen in Unity.** Unity belongs to lands-13-16 until it writes that it is free.
+**Then, in one turn:** build Azure and Willowmere again, read `unity/out/<land>-mends-check.txt` (new buildings 0; sheer shores), count people against today, play Azure's checks again, look at the drover's geese, the hollow, the mill cellar, the stages and resCommonE at 109/-69. Then Venom Jungle and Ghostlight Fens: first build, new bridges measured, the kit once, second build, checks, pictures. After those two stop again. For `light-isle`: `-savecheck wonders -only isle`.

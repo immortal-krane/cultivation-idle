@@ -150,6 +150,7 @@ namespace AscendantDao.EditorTools
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(heart, HeartScene(id));
 
+            MendsLooked(id); // LandMends.cs
             report.Add("Lanterns: " + lanternPapers + " hang here, at " + lanternSpots + " places DayLight can light");
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");
             WriteReport(id);

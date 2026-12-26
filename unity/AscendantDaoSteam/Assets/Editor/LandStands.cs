@@ -63,7 +63,7 @@ namespace AscendantDao.EditorTools
                         ok = float.IsNaN(waterAt[k]) && (t["paved"] != null || roadAt[k] < 0.2f) && !feet.Exists(o => InFoot(o, q, 0.1f)) && !walls.Exists(o => InFoot(o, q, 0.1f)) && !fences.Exists(o => InFoot(o, q, 0.1f) && !(opens && Mathf.Abs(Vector2.Dot(Az(o.yaw), Az(f.yaw))) > 0.9f));
                     } }
                 if (!ok) { none.Add(ToldAt(s.Key, t)); continue; } if (c != planned) { f.c = c; f.y = Hat(c.x, c.y); moved++; } if (opens) OpenWall(f, front);
-                if (t["late"] != null) f.use = "late"; feet.Add(f); if (t["paved"] == null) standPads.Add(f); put++;
+                if (t["late"] != null) f.use = "late"; feet.Add(f); newFeet.Add(f); if (t["paved"] == null) standPads.Add(f); put++;
             }
             ToldStands("set down by the plan, as buildings and landings", put, none); if (moved > 0) report.Add("    " + moved + " of them a step beside the planned spot, off the street or a wall"); WetThings(true);
         }

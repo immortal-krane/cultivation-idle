@@ -478,8 +478,10 @@
     "LOD0": 904
    },
    "sockets": null,
-   "materials": {},
-   "bytes": 64640
+   "materials": {
+    "own_cliffRock": 260
+   },
+   "bytes": 65568
   },
   {
    "name": "willowHollow",
@@ -936,6 +938,7 @@
   "own_caveFloor_57503f",
   "own_caveRock_868b82",
   "own_caveSky",
+  "own_cliffRock",
   "own_pondWater"
  ],
  "seconds": {

@@ -197,6 +197,7 @@ namespace AscendantDao.EditorTools
                 var v = kitVars.Find(o => o.name == model); if (v == null) { report.Add("    no model for " + model); return; }
                 if (root == null) root = new GameObject("On the water"); var go = KitStreet.Place(root.transform, v, kitMat, at, 0f, false);
                 go.transform.rotation = turn; go.transform.localScale = new Vector3(wide, 1, stretch);
+                if (model == "lightIsland" || model == "riseSlab") { Freed(go); go.AddComponent<AscendantDao.Game.LightIsle>(); } // up on some nights only (LightIsle.cs)
             };
             foreach (var p in boards) if (InTile(new Vector2(p.at.x, p.at.z), a, b)) set(p.model, p.at, Quaternion.LookRotation(p.way), p.wide, p.stretch);
             foreach (var w in WetThings()) if (InTile(w.at, a, b)) set(w.what, new Vector3(w.at.x, w.y, w.at.y), Quaternion.Euler(0, w.yaw, 0) * Quaternion.Euler(0, 0, w.lean), 1f, 1f); // LandStands.cs
