@@ -5,7 +5,7 @@
 //              without one, the place of the whole river of that name, if the world has it.
 //              `walls` makes it a gorge: how far back its sides lean, metres for each metre they climb (0.4 is a cliff).
 //              Roads go over a gorge from rim to rim.
-//   "mounds"   { at, radius, height or level, ease }: a level floor, that much above the ground there or at that height
+//   "mounds"   { at, radius, height or level, ease, late (raised after the villages are laid, with its rice terraces: NewLanes.cs) }: a level floor, that much above the ground there or at that height
 //   "gates"    { road, at, model }: a gate standing over a road, square across it
 using System.Collections.Generic;
 using System.Globalization;
@@ -68,6 +68,7 @@ namespace AscendantDao.EditorTools
             var list = land.plan["mounds"]; if (list == null) return;
             foreach (var m in list.Items)
             {
+                if (m["late"] != null) continue; // after today's houses (NewLanes.cs)
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
                 for (float x = -far; x <= far; x++)
                     for (float z = -far; z <= far; z++)

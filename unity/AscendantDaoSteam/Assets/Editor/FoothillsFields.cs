@@ -121,7 +121,7 @@ namespace AscendantDao.EditorTools
                                 if (i * i + j * j > 10) continue;
                                 var p = c + side * size.x * i / 3f + down * size.y * j / 3f; var q = grad(p); float m = q.magnitude;
                                 float turn = m < 0.01f ? -1f : Vector2.Dot(-q / m, down); worst = Mathf.Min(worst, turn); sum += m; n++;
-                                if (turn < 0.45f || m < 0.06f || m > 0.6f || WaterHere(p.x, p.y)) ok = false;
+                                if (turn < 0.45f || m < 0.06f || m > 0.6f || WaterHere(p.x, p.y) || TakenBefore(p)) ok = false;
                             }
                         if (!ok) continue;
                         float nearRoad = float.MaxValue; var at = Vector2.zero;
@@ -143,7 +143,8 @@ namespace AscendantDao.EditorTools
             if (best == null) { report.Add("  rice terraces: no even hillside near " + st["name"].AsString()); return; }
             terraces.Add(best);
             float end = Vector2.Dot(bestRoad - best.c, best.side) > 0 ? 1f : -1f; var foot = best.c + best.side * end * (best.rx * 1.12f + 3f);
-            roads.Add(new Road { id = terraces.Count == 1 ? "terraceTrail" : "terraceTrail" + terraces.Count, name = "the path to the rice terraces", kind = "trail", width = 1.8f, grade = 0.25f, pts = Route(bestRoad, foot, 0.25f, false) });
+            if (terraceOver > 0) { stillLevel = float.NaN; Shun(); foreach (var p in new[] { bestRoad, foot }) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) shun[Cell(p.x + dx, p.y + dz)] = false; } // a late one goes round the houses (NewLanes.cs)
+            roads.Add(new Road { id = terraces.Count == 1 ? "terraceTrail" : "terraceTrail" + terraces.Count, name = "the path to the rice terraces", kind = "trail", width = 1.8f, grade = 0.25f, pts = Route(bestRoad, foot, 0.25f, false) }); shun = null; if (terraceOver > 0) LatePath(roads[roads.Count - 1]);
             report.Add("  rice terraces at (" + (-best.c.x).ToString("0") + " E, " + (-best.c.y).ToString("0") + " N), " + (best.rx * 2).ToString("0") + " by " + (best.ry * 2).ToString("0") + " m, steps of " + best.step.ToString("0.00") + " m");
         }
 

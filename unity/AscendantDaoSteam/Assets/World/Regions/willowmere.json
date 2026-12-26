@@ -62,7 +62,7 @@
     {"model":"lakeBoat","at":[-2473.9,-1062.8],"facing":150}
   ],
   "mounds": [
-    {"at":[-1854,-305],"radius":20,"height":12,"ease":70,"why":"a low hill south-east of Dyke End, its west side even enough for the rice terraces"}
+    {"at":[-1854,-305],"radius":20,"height":12,"ease":70,"late":true,"why":"a low hill south-east of Dyke End, its west side even enough for the rice terraces"}
   ],
   "ditches": [
     {"id":"paddyDitch","sluice":24,"points":[[-1508.6,-1448.5],[-1490,-1464],[-1471.9,-1481.6],[-1458.1,-1501.9],[-1435.9,-1515],[-1417.9,-1531.4],[-1400.1,-1549],[-1374.5,-1554],[-1352.6,-1567.6],[-1338.5,-1587.6],[-1317.4,-1601.8],[-1296.2,-1614.8],[-1272.3,-1624.8],[-1249.3,-1634.4]]},

@@ -34,6 +34,66 @@ namespace AscendantDao.EditorTools
         static System.Action lanesDue;
         static void LanesNow() { var due = lanesDue; lanesDue = null; if (due != null) due(); }
 
+        // ------------------------------------------------------------------ a hill that comes to a land with villages
+
+        // While a late hill looks for its terraces: 1, only where nothing lies; 2, over a field too, which then gives way.
+        static int terraceOver;
+        static bool TakenBefore(Vector2 p)
+        {
+            if (terraceOver == 0) return false; int u = used[Cell(p.x, p.y)]; if (u == 1 || u != 0 && terraceOver == 1) return true;
+            return roadAt[Cell(p.x, p.y)] > 0.2f || feet.Exists(f => (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 5f));
+        }
+
+        /// <summary>
+        /// The plan's mounds with "late". A hill raised before the villages turned a footpath of Dyke End, and with it every house of that village and of the
+        /// three after it. So it is raised when they all stand; the ground under today's houses and roads stays, and the terraces get dice of their own.
+        /// </summary>
+        static void LateHills(Dictionary<string, JsonValue> sites)
+        {
+            var list = land.plan["mounds"]; if (list == null) return;
+            foreach (var m in list.Items)
+            {
+                if (m["late"] == null) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease, top = Hat(c.x, c.y) + Num(m, "height", 5); int n = Mathf.CeilToInt(far) * 2 + 1, moved = 0;
+                var near = feet.FindAll(f => Vector2.Distance(f.c, c) < far + 30f); var ways = new List<Vector2>(); foreach (var w in roads) foreach (var p in w.pts) if (Vector2.Distance(p, c) < far + 20f) ways.Add(p);
+                var to = new float[n * n];
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
+                    {
+                        var p = c + new Vector2(i - n / 2, j - n / 2); int k = Cell(p.x, p.y); to[j * n + i] = field[k]; float d = Vector2.Distance(p, c) - r; if (d >= ease || !float.IsNaN(waterAt[k])) continue;
+                        float free = 16f; foreach (var w in ways) free = Mathf.Min(free, Vector2.Distance(w, p) - 3f); foreach (var f in near) free = Mathf.Min(free, Vector2.Distance(f.c, p) - (f.w + f.d) * 0.5f - 1f);
+                        to[j * n + i] = Mathf.Lerp(field[k], Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease)), Mathf.SmoothStep(0, 1, free / 16f)); moved++;
+                    }
+                for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { var p = c + new Vector2(i - n / 2, j - n / 2); field[Cell(p.x, p.y)] = to[j * n + i]; }
+                report.Add("  a hill raised after the villages: " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N, " + moved + " m2");
+
+                JsonValue by = null; float least = 310f; foreach (var st in sites.Values) if (st["at"] != null && KindOf(st) == "farming") { float d = Vector2.Distance(U(EN(st["at"])), c); if (d < least) { least = d; by = st; } }
+                if (by == null) continue; int had = terraces.Count;
+                try { for (terraceOver = 1; terraceOver <= 2 && terraces.Count == had; terraceOver++) PickTerraces(by); } finally { terraceOver = 0; }
+                if (terraces.Count == had) continue; var t = terraces[had];
+                var gone = fields.FindAll(f => { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (InTerraces(f.c + f.al * (f.w * a * 0.25f) + f.inw * (f.d * b * 0.25f), 1f)) return true; return false; });
+                foreach (var f in gone)
+                {
+                    fields.Remove(f); rails.RemoveAll(x => Vector2.Distance(x.Middle, f.c) < 3f); Take(f.c, f.al, f.inw, f.w + 0.6f, f.d + 0.6f, 0);
+                    for (float a = -f.w * 0.5f; a <= f.w * 0.5f; a += 0.5f) for (float b = -f.d * 0.5f; b <= f.d * 0.5f; b += 0.5f) { var p = f.c + f.al * a + f.inw * b; soilAt[Cell(p.x, p.y)] = 0f; }
+                }
+                if (gone.Count > 0) { System.Array.Clear(railAt, 0, railAt.Length); foreach (var x in rails) x.Mark(); }
+                var rnd = new System.Random(6217); int homes = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    var s = RuralSize[FarmHouses[i * 2]]; var f = Raise(FarmHouses[i * 2], "home", s.x, s.y, 3.6f, t.c, t.rx * 0.7f, t.rx + 26f, 2.6f, rnd, null, p => (t.c - p).normalized); if (f == null) continue;
+                    f.model = Drawn + OfCountry(f, FarmHouses[i * 2]); steads.Add(f); Yarded(f, "stead", rnd); homes++;
+                }
+                report.Add("  its rice terraces: " + gone.Count + " fields of today gave way, " + homes + " farmhouses by them");
+            }
+        }
+
+        /// <summary>A path laid after the roads were smoothed and cut: it is finished here.</summary>
+        static void LatePath(Road r)
+        {
+            r.pts = Resample(Chaikin(r.pts, 3), 2f);
+            while (r.pts.Count > 2 && WaterHere(r.pts[r.pts.Count - 1].x, r.pts[r.pts.Count - 1].y)) r.pts.RemoveAt(r.pts.Count - 1);
+            r.prof = Profile(r); Bridges(r); Cut(r);
+        }
+
         static void LayNewLanes(JsonValue plan, HashSet<string> late)
         {
             if (late.Count == 0) return; int laid = 0, over = 0; float length = 0f;
