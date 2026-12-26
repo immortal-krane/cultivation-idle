@@ -104228,6 +104228,78 @@
    "sheet": "steamKit_wildwood"
   },
   {
+   "name": "bridge_venomJungle_beastGateLane",
+   "kit": "land",
+   "w": 11.779,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.789,
+    "form": "bridge",
+    "eave": 0.44
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265304,
+   "sheet": "steamKit_wildwood"
+  },
+  {
+   "name": "bridge_ghostlightFens_barrowThatFloatsLane",
+   "kit": "land",
+   "w": 14.798,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2716,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.94,
+    "form": "bridge",
+    "eave": -0.44
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 264,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 302176,
+   "sheet": "steamKit_fens"
+  },
+  {
    "name": "motherTreeOpen",
    "kit": "land",
    "w": 74.0,
