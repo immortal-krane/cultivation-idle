@@ -17,7 +17,12 @@ namespace AscendantDao.EditorTools
             foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"][what] != null) foreach (var j in p["entries"][what].Items) if (j["id"] != null) ids.Add(j["id"].AsString());
             return ids;
         }
-        static HashSet<string> NewLanes() { return OfNew("roads"); }
+        /// <summary>And the plan's own roads with "late": a road that today's land does not have.</summary>
+        static HashSet<string> NewLanes()
+        {
+            var ids = OfNew("roads"); if (land.plan["roads"] != null) foreach (var j in land.plan["roads"]["list"].Items) if (j["late"] != null) ids.Add(j["id"].AsString());
+            return ids;
+        }
         static HashSet<string> NewSites() { return OfNew("sites"); }
 
         // What the new places' levelled ground added or took, on the shaping grid (FoothillsGround.cs). A road looks for the easiest way over the

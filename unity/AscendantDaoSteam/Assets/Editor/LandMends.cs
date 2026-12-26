@@ -28,7 +28,26 @@ namespace AscendantDao.EditorTools
 
         const float SheerDrop = 1.2f; // metres down in one metre, from dry ground to under the water
 
-        /// <summary>Stretches of shore (40 m squares with six such steps or more) where dry ground drops sheer under still or running water. Gorges and falls are meant to.</summary>
+        /// <summary>
+        /// In a marsh a village's ground and the causeways end level, with a dredged pool beside them: 1.5 m up and 2.3 m down in one metre. From such an edge,
+        /// and only there, the bed now goes down at 0.45 m a metre. What is dry stays as it is.
+        /// </summary>
+        static void MarshShores()
+        {
+            if (land.plan["marsh"] == null) return; const float Down = 0.45f; var to = new float[FW * FH]; int edges = 0, moved = 0;
+            for (int k = 0; k < to.Length; k++) to[k] = -999f;
+            for (int j = 1; j < FH - 1; j++) for (int i = 1; i < FW - 1; i++)
+                {
+                    int k = j * FW + i; if (field[k] < SeaLevel + 0.05f || field[k] > SeaLevel + 2.5f) continue;
+                    foreach (int n in new[] { k - 1, k + 1, k - FW, k + FW }) if (field[n] < SeaLevel - 0.5f && field[k] - field[n] >= SheerDrop && !float.IsNaN(waterAt[n]) && waterAt[n] < SeaLevel + 0.3f && (gorgeAt == null || !gorgeAt[n])) { to[k] = field[k]; edges++; break; }
+                }
+            // Out from the edges: once down the field and once up it.
+            for (int j = 1; j < FH - 1; j++) for (int i = 1; i < FW - 1; i++) { int k = j * FW + i; to[k] = Mathf.Max(Mathf.Max(to[k], Mathf.Max(to[k - 1], to[k - FW]) - Down), Mathf.Max(to[k - FW - 1], to[k - FW + 1]) - Down * 1.414f); }
+            for (int j = FH - 2; j > 0; j--) for (int i = FW - 2; i > 0; i--) { int k = j * FW + i; to[k] = Mathf.Max(Mathf.Max(to[k], Mathf.Max(to[k + 1], to[k + FW]) - Down), Mathf.Max(to[k + FW - 1], to[k + FW + 1]) - Down * 1.414f); }
+            for (int k = 0; k < to.Length; k++) if (field[k] < SeaLevel && to[k] > field[k] && !float.IsNaN(waterAt[k]) && waterAt[k] < SeaLevel + 0.3f && (gorgeAt == null || !gorgeAt[k])) { field[k] = to[k]; moved++; }
+            report.Add("  marsh shores: " + edges + " m of edge that dropped sheer into a pool have a slope before them now, " + moved + " m2");
+        }
+
         /// <summary>The foot of an island in a river. It stood on its edge, up to 3 m sheer out of the deepest water.</summary>
         static float IslandFoot(float wl, float u, float v, float halfLong, float halfWide)
         {
@@ -38,6 +57,7 @@ namespace AscendantDao.EditorTools
 
         static bool OverWater(Vector2 p) { return !float.IsNaN(waterAt[Cell(p.x, p.y)]); }
 
+        /// <summary>Stretches of shore (40 m squares with six such steps or more) where dry ground drops sheer under still or running water. Gorges and falls are meant to.</summary>
         static List<KeyValuePair<Vector2Int, int>> SheerShores(out int steps)
         {
             var at = new Dictionary<Vector2Int, int>(); steps = 0;
@@ -52,6 +72,56 @@ namespace AscendantDao.EditorTools
                     }
                 }
             return at.Where(q => q.Value >= 6).OrderByDescending(q => q.Value).ToList();
+        }
+
+        // ------------------------------------------------------------------ up to a farm's door
+
+        const float FrontTo = 10f, TooSteep = 0.75f; // a mount climbs 40 degrees: 0.84 m in a metre
+
+        /// <summary>The ground on the way to a door, straight out from it: along[i] is i half metres past the house's step. It ends at a road, at water or at another building.</summary>
+        static List<float> FrontLine(KitPick k, Vector2 front, Vector2 n, Vector2 side, float walk, float across)
+        {
+            var h = new List<float>();
+            for (float s = 0.3f; s <= FrontTo; s += 0.5f)
+            {
+                var p = front + n * (walk + s) + side * across; int c = Cell(p.x, p.y); if (!float.IsNaN(waterAt[c]) || feet.Exists(f => f != k.f && (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 0.4f))) break;
+                h.Add(Hat(p.x, p.y)); if (roadAt[c] > 0.5f) break;
+            }
+            return h;
+        }
+
+        static float Steepest(List<float> h) { float worst = 0f; for (int i = 2; i < h.Count; i++) worst = Mathf.Max(worst, Mathf.Abs(h[i] - h[i - 2])); return worst; }
+
+        /// <summary>
+        /// A door outside the town has its ground level before it, and where that ended in a hillside a short bank was left, too steep for a mount though not
+        /// for a walker. The way straight out from the door now climbs evenly. No house moves: they all stand by now. `mend` false only counts.
+        /// </summary>
+        static List<string> FarmFronts(bool mend = true)
+        {
+            var left = new List<string>(); int eased = 0;
+            foreach (var k in kitPicks)
+            {
+                if (OpenOf(k) == null || Deep(OpenOf(k)) || k.f.aloft || InCity(k.f.c) || k.v != null && k.v.kit == "land") continue;
+                float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x); var front = k.f.c + n * hd + side * DoorX(k);
+                float worst = 0f; foreach (float a in new[] { -0.8f, 0f, 0.8f }) worst = Mathf.Max(worst, Steepest(FrontLine(k, front, n, side, walk, a))); if (worst <= TooSteep) continue;
+                var h = FrontLine(k, front, n, side, walk, 0f);
+                if (mend && h.Count > 3)
+                {
+                    int last = h.Count - 1; float rise = (h[last] - h[0]) / last, most = Mathf.Max(0.25f, Mathf.Abs(rise) * 1.05f); var to = new float[h.Count]; to[0] = h[0]; to[last] = h[last];
+                    for (int i = 1; i < last; i++) to[i] = Mathf.Clamp(Mathf.Clamp(h[i], to[i - 1] - most, to[i - 1] + most), h[last] - most * (last - i), h[last] + most * (last - i));
+                    var mid = front + n * (walk + FrontTo * 0.5f); int r = Mathf.CeilToInt(FrontTo * 0.5f + 5f);
+                    for (int dz = -r; dz <= r; dz++) for (int dx = -r; dx <= r; dx++)
+                        {
+                            int c = Cell(mid.x + dx, mid.y + dz); var p = new Vector2(X0 + c % FW, Z0 + c / FW); var q = p - front; float s = (Vector2.Dot(q, n) - walk - 0.3f) * 2f, off = Mathf.Abs(Vector2.Dot(q, side));
+                            if (s < 0f || s > last || off > 4f || roadAt[c] > 0.5f || !float.IsNaN(waterAt[c]) || feet.Exists(f => (f.c - p).sqrMagnitude < 900f && InFoot(f, p, 0.6f))) continue;
+                            int i = Mathf.Min((int)s, last - 1); field[c] = Mathf.Lerp(Mathf.Lerp(to[i], to[i + 1], s - i), field[c], Mathf.SmoothStep(0, 1, (off - 1.6f) / 2.4f));
+                        }
+                    eased++; worst = 0f; foreach (float a in new[] { -0.8f, 0f, 0.8f }) worst = Mathf.Max(worst, Steepest(FrontLine(k, front, n, side, walk, a)));
+                }
+                if (worst > TooSteep) left.Add((k.v != null ? k.v.name : k.f.model) + " at " + (-k.f.c.x).ToString("0") + " E, " + (-k.f.c.y).ToString("0") + " N: " + worst.ToString("0.00") + " m in a metre");
+            }
+            if (mend) report.Add("    the way up to " + eased + " doors outside the town eased, so that a mount gets up it" + (left.Count > 0 ? "; still steep: " + string.Join("; ", left.Take(12).ToArray()) : ""));
+            return left;
         }
 
         // ------------------------------------------------------------------ trees and buildings
@@ -83,6 +153,7 @@ namespace AscendantDao.EditorTools
             lines.Add("Trees and bushes inside buildings: " + inNew + " in the " + newFeet.Count + " new ones (must be 0), " + inOld + " in today's (a courtyard's own tree counts here)"); lines.AddRange(told);
             int steps; var sheer = SheerShores(out steps); lines.Add("Shores that drop sheer: " + sheer.Count + " stretches, " + steps + " steps of " + SheerDrop + " m and more in one metre");
             foreach (var s in sheer.Take(40)) lines.Add("  " + s.Value + " steps about " + (s.Key.x * 40 + 20) + " E, " + (s.Key.y * 40 + 20) + " N");
+            var steep = FarmFronts(false); lines.Add("Doors outside the town a mount cannot get up to: " + steep.Count); foreach (var s in steep) lines.Add("  " + s);
             System.IO.File.WriteAllLines("../out/" + id + "-mends-check.txt", lines); report.Add(lines[0]); report.Add(lines[1 + told.Count]);
         }
 
