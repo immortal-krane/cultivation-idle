@@ -65,6 +65,10 @@ namespace AscendantDao.Game
         Vector4[] held;
         bool[] used;
         float[] part; // of its strength, for a light that hangs by a wall
+        bool[] gone; // no longer where it belongs: it goes out, and its lantern gets one in the right place
+        bool[] doubt; // its wall was not there at the last ask: perhaps only a door that somebody opened
+        int again; // the light whose place is asked next
+        float nextAgain;
 
         void Awake()
         {
@@ -231,7 +235,7 @@ namespace AscendantDao.Game
         {
             if (pool == null)
             {
-                pool = new Light[most]; held = new Vector4[most]; used = new bool[most]; part = new float[most];
+                pool = new Light[most]; held = new Vector4[most]; used = new bool[most]; part = new float[most]; gone = new bool[most]; doubt = new bool[most];
                 for (int i = 0; i < most; i++)
                 {
                     var l = new GameObject("Lantern light " + i, typeof(Light)).GetComponent<Light>();
@@ -241,10 +245,11 @@ namespace AscendantDao.Game
                     pool[i] = l;
                 }
             }
+            Again();
             for (int k = 0; k < most; k++) used[k] = false;
             for (int i = 0; i < pool.Length; i++)
             {
-                int k = pool[i].intensity > 0f ? chosen.IndexOf(held[i]) : -1;
+                int k = pool[i].intensity > 0f && !gone[i] ? chosen.IndexOf(held[i]) : -1;
                 if (k >= 0) used[k] = true;
                 float now = Mathf.Lerp(pool[i].intensity, k >= 0 ? Full(held[i]) * part[i] : 0f, ease);
                 pool[i].intensity = k < 0 && now < 0.05f ? 0f : now;
@@ -257,9 +262,9 @@ namespace AscendantDao.Game
                     while (next < chosen.Count && used[next]) next++;
                     if (next < chosen.Count)
                     {
-                        used[next] = true;
+                        used[next] = true; gone[i] = doubt[i] = false;
                         held[i] = chosen[next];
-                        bool low; pool[i].transform.position = OffTheWall(OffTheGround(held[i], out low), out part[i]);
+                        bool low; pool[i].transform.position = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out part[i]);
                         pool[i].range = low ? range * 1.5f : range;
                         pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * part[i] * ease);
                     }
@@ -267,6 +272,27 @@ namespace AscendantDao.Game
                 pool[i].enabled = pool[i].intensity > 0f;
             }
         }
+
+        /// <summary>
+        /// Walls come and go: a shop puts up its boards in the evening, after the lantern beside them was lit, and the land round a lantern may still be
+        /// coming in. So the lights are asked in turn where they would go now, all of them in two seconds. If that is elsewhere it fades out there and comes on
+        /// where it belongs, at once when a wall has come and at the second ask when one has gone; if it only is to give more or less, it does so where it is.
+        /// </summary>
+        void Again()
+        {
+            if (Time.time < nextAgain) return; nextAgain = Time.time + 0.067f; long from = System.Diagnostics.Stopwatch.GetTimestamp();
+            int i = again = (again + 1) % pool.Length; if (pool[i].intensity <= 0f || gone[i]) return;
+            bool low; float share; var at = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out share);
+            Vector3 now = pool[i].transform.position, l = held[i];
+            if ((at - now).sqrMagnitude <= 0.0225f) { part[i] = share; doubt[i] = false; }
+            else if (doubt[i] || (at - l).sqrMagnitude > (now - l).sqrMagnitude) { gone[i] = true; doubt[i] = false; Replaced++; }
+            else doubt[i] = true;
+            AskedMs = Mathf.Max(AskedMs, (float)((System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency));
+        }
+
+        /// <summary>For the checks: how many lights have been put elsewhere, and the longest that asking one has taken.</summary>
+        public int Replaced { get; private set; }
+        public float AskedMs { get; set; }
 
         /// <summary>
         /// Where a lantern's light goes. A quarter of a metre under the paper is right for one that hangs, but the embers of a camp's fire lie on the
@@ -289,16 +315,16 @@ namespace AscendantDao.Game
         /// </summary>
         static bool Wall(Vector3 at, float turned, float far, out RaycastHit hit)
         {
-            var way = new Vector3(Mathf.Sin(turned), 0, Mathf.Cos(turned)); if (!Physics.Raycast(at, way, out hit, far, Walls, QueryTriggerInteraction.Ignore)) return false;
+            var way = new Vector3(Mathf.Sin(turned), 0, Mathf.Cos(turned)); if (!Physics.Raycast(at, way, out hit, far, Walls, QueryTriggerInteraction.Ignore) || hit.collider is CharacterController) return false; // nor is whoever rides past
             var n = hit.normal; n.y = 0f; if (n.sqrMagnitude < 0.25f) return false; n.Normalize(); var side = new Vector3(n.z, 0, -n.x) * 0.35f; float deep = hit.distance + 0.3f; RaycastHit by;
             return Physics.Raycast(at + side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore) && Physics.Raycast(at - side, -n, out by, deep, Walls, QueryTriggerInteraction.Ignore);
         }
 
-        Vector3 OffTheWall(Vector3 at, out float share)
+        Vector3 OffTheWall(Vector3 at, float bunch, out float share)
         {
-            share = 1f; float least = OffWall; var away = Vector3.zero; RaycastHit hit;
-            for (int k = 0; k < 8; k++) if (Wall(at, k * Mathf.PI * 0.25f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }
-            if (away == Vector3.zero) return at;
+            share = 1f; float least = 1.3f; var away = Vector3.zero; RaycastHit hit;
+            for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) { least = hit.distance; away = hit.normal; away.y = 0f; away.Normalize(); }
+            if (least >= OffWall) { if (least < 1.3f) share = Mathf.Min(1f, 8f * least * least / (strength * bunch)); return at; } // far enough; only a few hung together gave a wall there twice what one does
             // In a narrow lane half way between its walls; and what it gives is reckoned from the nearest wall where it ends up, which in a corner is another.
             float go = OffWall - least; if (Wall(at, Mathf.Atan2(away.x, away.z), 2f * OffWall - least, out hit)) go = Mathf.Max(0f, (hit.distance - least) * 0.5f);
             at += away * go; least = OffWall; for (int k = 0; k < 16; k++) if (Wall(at, k * Mathf.PI * 0.125f, least, out hit)) least = hit.distance;
@@ -308,17 +334,27 @@ namespace AscendantDao.Game
         /// <summary>For the checks: the most that any wall within twelve metres of there gets from one lantern (its strength over the square of the distance).</summary>
         public float Glare(Vector3 near)
         {
-            float most_ = 0f; RaycastHit hit; if (pool == null) return 0f;
-            foreach (var l in pool)
+            float most_ = 0f; RaycastHit hit; if (pool == null) return 0f; GlareBy = "";
+            for (int i = 0; i < pool.Length; i++)
             {
+                var l = pool[i];
                 if (l == null || !l.enabled || (l.transform.position - near).sqrMagnitude > 144f) continue;
-                for (int k = 0; k < 16; k++) if (Wall(l.transform.position, k * Mathf.PI * 0.125f, 2f, out hit)) most_ = Mathf.Max(most_, l.intensity / Mathf.Max(0.0025f, hit.distance * hit.distance));
+                for (int k = 0; k < 16; k++) if (Wall(l.transform.position, k * Mathf.PI * 0.125f, 2f, out hit))
+                {
+                    float gets = l.intensity / Mathf.Max(0.0025f, hit.distance * hit.distance); if (gets <= most_) continue;
+                    most_ = gets; bool low; float afresh; var at = OffTheWall(OffTheGround(held[i], out low), Bunch(held[i]), out afresh);
+                    GlareBy = "lantern " + (Vector3)held[i] + " of " + held[i].w + ", light " + l.transform.position + " gives " + l.intensity + " (part " + part[i] + "), " + hit.distance + " m from " + hit.collider.name + " of " + (hit.collider.transform.parent != null ? hit.collider.transform.parent.name : "nothing") + ", look " + k + " of 16; placed afresh it would stand at " + at + ", part " + afresh;
+                }
             }
             return most_;
         }
 
+        /// <summary>Which lantern and which wall that was, and where its light would stand if it were placed now.</summary>
+        public string GlareBy { get; private set; } = "";
+
         /// <summary>A lantern's full strength now: more for a few hung together.</summary>
-        float Full(Vector4 l) { return strength * evening * Mathf.Sqrt(Mathf.Min(l.w, 4f)); }
+        float Full(Vector4 l) { return strength * evening * Bunch(l); }
+        static float Bunch(Vector4 l) { return Mathf.Sqrt(Mathf.Min(l.w, 4f)); }
 
         /// <summary>The lanterns' lights at once round a place, for pictures in the editor.</summary>
         public void LightAt(Transform eye)

@@ -172,6 +172,7 @@ namespace AscendantDao.Game
             }
             Stop teahouse = null, house = null; var round = all.ConvertAll(StopOf); var met = new HashSet<string>(); var rooms = new HashSet<string>();
             foreach (var d in Doorway.All) met.Add(d.title); foreach (var s in round) rooms.Add(s.room);
+            DayLight day = null; int moved = 0;
             for (int at = 0; at < round.Count; at++)
             {
                 var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && !stop.great && house == null) house = stop;
@@ -200,7 +201,7 @@ namespace AscendantDao.Game
                     k.clock.hour = 20f; float near = 99f, pair = 99f, since = Time.time; while (Time.time < since + 4f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
                     if (near < 99f || pair < 99f) Say(near > 0.8f && pair > 0.4f, "(new) " + d.title + " at 20:00: " + (near < 99f ? "the nearest came " + N(near) + " m from the cultivator" : "nobody came nearer") + (pair < 99f ? ", two on foot " + N(pair) + " m from each other" : "")); else said.Add("LOOK " + d.title + " at 20:00: nobody moved");
                     // And no lantern by the door burns its wall white.
-                    var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most");
+                    var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most" + (glare < 9f ? "" : ": " + light.GlareBy));
                     k.clock.hour = 10f; yield return new WaitForSeconds(0.5f);
                 }
                 if (fault == null && ramp != null)
@@ -229,7 +230,9 @@ namespace AscendantDao.Game
                 yield return new WaitForSeconds(0.4f);
                 if (fault == null && d.Occupied) fault = "could not get out again, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + ", the door " + N(d.Ajar) + " open, against " + Near();
                 Say(fault == null, d.title + ": " + (fault ?? "in" + up + " and out") + "; at home at 10, 18 and 22:30: " + people + "; " + eye);
+                if (day == null) day = FindAnyObjectByType<DayLight>(); if (day != null && day.Replaced > moved) { said.Add("LOOK " + d.title + ": lanterns' lights put elsewhere while there: " + (day.Replaced - moved)); moved = day.Replaced; }
             }
+            if (day != null) said.Add("LOOK asking a lantern's light for its place took " + day.AskedMs.ToString("0.000") + " ms at the most; put elsewhere in all: " + day.Replaced);
             Doorway home = null, tea = null; if (house != null) yield return To(house, o => home = o);
             if (home != null)
             {

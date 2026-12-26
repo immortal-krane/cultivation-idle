@@ -181,6 +181,7 @@ namespace AscendantDao.Game
             Paper.AsSheet(panel.GetComponent<Image>()); Inset(panel, 48, 40);
             Label(panel, title, 36, Paper.Cinnabar, FontStyle.Bold);
             if (note != null) Label(panel, note, 21, Paper.Faded, FontStyle.Italic);
+            else { var gap = new GameObject("Gap", typeof(RectTransform), typeof(LayoutElement)); gap.transform.SetParent(panel, false); gap.GetComponent<LayoutElement>().preferredHeight = 8; } // with no note under it the first line ran up into the title
             open.Push(panel.gameObject);
             prompt.gameObject.SetActive(false);
             controls.MenuOpen(true);
