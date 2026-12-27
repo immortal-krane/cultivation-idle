@@ -61,7 +61,7 @@ The benches were read in the code (`Bench*.cs`), not tried on this pack; their n
 
 ## F. A stand, a walk or a short watch on F2
 
-**Views (one list to write, `prep/views/f-look-2.txt`, then one run like A4).** Take the points from the land plans and look at the first picture before playing all.
+**Views: written.** `out/overhaul/f1/f2-look.sh` plays `prep/views/f-look-2.txt` (single places) and `prep/views/f-look-lands.txt` (all 16 lands, three hours, two weathers) on World-f2 by itself after "== F2 ROOMS DONE". The points come from plans and older lists; none was played yet, so look at the first pictures before judging a row. L1904: these show the crater only, not that a mark starts it.
 - Points of A4 that must move: Mirage and the Isles inland from the air (L2456), the mount's prints after 10 m in snow and prints in sand (L1968, L4654), 6 m before the reed gate at 4:30 (L2236), two in the Venom Jungle (L1281), Frostpeak's pavilion (L1951), a rise through a cloud and under a roof (L3570, L3554), a young and a night beast (L3161, L3163), the pool where a fall lands (L1382).
 - Azure: L1511, L1513, L1514, L1516. Willowmere: L1601, L1603, L1616, L1618, L1624, L1686. Marsh: L1699, L1702. Ember: L1864, L1875, L1876, L1881, L1886. Fens: L2564. Battlefield: L2665. Cloudpiercer: L2706, L2752. Wilds: L2833.
 - All lands: L1338, L3828, L3887, L3891, L3906, L4005, L4143, L4163 (film), L4171, L4446, L4449, L4456.

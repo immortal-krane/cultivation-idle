@@ -1,0 +1,432 @@
+# All 16 lands on World-f2 (L1338 L3828 L3887 L3891 L3906 L4005 L4143 L4446 L4449): ground, roofs, a high seat and flight, at noon, dusk and midnight, clear and in one weather of the land
+# azure
+azure-ground-noon-clear stand 12 0 0 270 8 6 hour=12 weather=clear
+azure-roofs-noon-clear eye 42 0 22 270 14 0 hour=12 weather=clear
+azure-high-noon-clear eye 648 852 4 217 4 0 hour=12 weather=clear
+azure-fly-noon-clear fly 262 0 90 270 16 7 hour=12 weather=clear
+azure-ground-noon-wet stand 12 0 0 270 8 6 hour=12 weather=rain
+azure-roofs-noon-wet eye 42 0 22 270 14 0 hour=12 weather=rain
+azure-high-noon-wet eye 648 852 4 217 4 0 hour=12 weather=rain
+azure-fly-noon-wet fly 262 0 90 270 16 7 hour=12 weather=rain
+azure-ground-dusk-clear stand 12 0 0 270 8 6 hour=18.6 weather=clear
+azure-roofs-dusk-clear eye 42 0 22 270 14 0 hour=18.6 weather=clear
+azure-high-dusk-clear eye 648 852 4 217 4 0 hour=18.6 weather=clear
+azure-fly-dusk-clear fly 262 0 90 270 16 7 hour=18.6 weather=clear
+azure-ground-dusk-wet stand 12 0 0 270 8 6 hour=18.6 weather=rain
+azure-roofs-dusk-wet eye 42 0 22 270 14 0 hour=18.6 weather=rain
+azure-high-dusk-wet eye 648 852 4 217 4 0 hour=18.6 weather=rain
+azure-fly-dusk-wet fly 262 0 90 270 16 7 hour=18.6 weather=rain
+azure-ground-midnight-clear stand 12 0 0 270 8 6 hour=0 weather=clear
+azure-roofs-midnight-clear eye 42 0 22 270 14 0 hour=0 weather=clear
+azure-high-midnight-clear eye 648 852 4 217 4 0 hour=0 weather=clear
+azure-fly-midnight-clear fly 262 0 90 270 16 7 hour=0 weather=clear
+azure-ground-midnight-wet stand 12 0 0 270 8 6 hour=0 weather=rain
+azure-roofs-midnight-wet eye 42 0 22 270 14 0 hour=0 weather=rain
+azure-high-midnight-wet eye 648 852 4 217 4 0 hour=0 weather=rain
+azure-fly-midnight-wet fly 262 0 90 270 16 7 hour=0 weather=rain
+azure-flicker run 12 0 0 270 8 6 hour=12 burst=8 every=0.12
+azure-border fly 298.7 1639.1 35 41 22 6 hour=10 burst=4 every=1.5
+# willow
+willow-ground-noon-clear stand -1846 -1176 0 180 8 6 hour=12 weather=clear
+willow-roofs-noon-clear eye -1846 -1146 22 180 14 0 hour=12 weather=clear
+willow-high-noon-clear eye -1388 -1254 4 280 4 0 hour=12 weather=clear
+willow-fly-noon-clear fly -1846 -926 90 180 16 7 hour=12 weather=clear
+willow-ground-noon-wet stand -1846 -1176 0 180 8 6 hour=12 weather=rain
+willow-roofs-noon-wet eye -1846 -1146 22 180 14 0 hour=12 weather=rain
+willow-high-noon-wet eye -1388 -1254 4 280 4 0 hour=12 weather=rain
+willow-fly-noon-wet fly -1846 -926 90 180 16 7 hour=12 weather=rain
+willow-ground-dusk-clear stand -1846 -1176 0 180 8 6 hour=18.6 weather=clear
+willow-roofs-dusk-clear eye -1846 -1146 22 180 14 0 hour=18.6 weather=clear
+willow-high-dusk-clear eye -1388 -1254 4 280 4 0 hour=18.6 weather=clear
+willow-fly-dusk-clear fly -1846 -926 90 180 16 7 hour=18.6 weather=clear
+willow-ground-dusk-wet stand -1846 -1176 0 180 8 6 hour=18.6 weather=rain
+willow-roofs-dusk-wet eye -1846 -1146 22 180 14 0 hour=18.6 weather=rain
+willow-high-dusk-wet eye -1388 -1254 4 280 4 0 hour=18.6 weather=rain
+willow-fly-dusk-wet fly -1846 -926 90 180 16 7 hour=18.6 weather=rain
+willow-ground-midnight-clear stand -1846 -1176 0 180 8 6 hour=0 weather=clear
+willow-roofs-midnight-clear eye -1846 -1146 22 180 14 0 hour=0 weather=clear
+willow-high-midnight-clear eye -1388 -1254 4 280 4 0 hour=0 weather=clear
+willow-fly-midnight-clear fly -1846 -926 90 180 16 7 hour=0 weather=clear
+willow-ground-midnight-wet stand -1846 -1176 0 180 8 6 hour=0 weather=rain
+willow-roofs-midnight-wet eye -1846 -1146 22 180 14 0 hour=0 weather=rain
+willow-high-midnight-wet eye -1388 -1254 4 280 4 0 hour=0 weather=rain
+willow-fly-midnight-wet fly -1846 -926 90 180 16 7 hour=0 weather=rain
+willow-flicker run -1846 -1176 0 180 8 6 hour=12 burst=8 every=0.12
+willow-border fly -2226 379.6 35 163 22 6 hour=10 burst=4 every=1.5
+# marsh
+marsh-ground-noon-clear stand -1416 -3322 0 160 8 6 hour=12 weather=clear
+marsh-roofs-noon-clear eye -1426 -3294 22 160 14 0 hour=12 weather=clear
+marsh-high-noon-clear eye -419 -2905 4 247 4 0 hour=12 weather=clear
+marsh-fly-noon-clear fly -1502 -3087 90 160 16 7 hour=12 weather=clear
+marsh-ground-noon-wet stand -1416 -3322 0 160 8 6 hour=12 weather=mist
+marsh-roofs-noon-wet eye -1426 -3294 22 160 14 0 hour=12 weather=mist
+marsh-high-noon-wet eye -419 -2905 4 247 4 0 hour=12 weather=mist
+marsh-fly-noon-wet fly -1502 -3087 90 160 16 7 hour=12 weather=mist
+marsh-ground-dusk-clear stand -1416 -3322 0 160 8 6 hour=18.6 weather=clear
+marsh-roofs-dusk-clear eye -1426 -3294 22 160 14 0 hour=18.6 weather=clear
+marsh-high-dusk-clear eye -419 -2905 4 247 4 0 hour=18.6 weather=clear
+marsh-fly-dusk-clear fly -1502 -3087 90 160 16 7 hour=18.6 weather=clear
+marsh-ground-dusk-wet stand -1416 -3322 0 160 8 6 hour=18.6 weather=mist
+marsh-roofs-dusk-wet eye -1426 -3294 22 160 14 0 hour=18.6 weather=mist
+marsh-high-dusk-wet eye -419 -2905 4 247 4 0 hour=18.6 weather=mist
+marsh-fly-dusk-wet fly -1502 -3087 90 160 16 7 hour=18.6 weather=mist
+marsh-ground-midnight-clear stand -1416 -3322 0 160 8 6 hour=0 weather=clear
+marsh-roofs-midnight-clear eye -1426 -3294 22 160 14 0 hour=0 weather=clear
+marsh-high-midnight-clear eye -419 -2905 4 247 4 0 hour=0 weather=clear
+marsh-fly-midnight-clear fly -1502 -3087 90 160 16 7 hour=0 weather=clear
+marsh-ground-midnight-wet stand -1416 -3322 0 160 8 6 hour=0 weather=mist
+marsh-roofs-midnight-wet eye -1426 -3294 22 160 14 0 hour=0 weather=mist
+marsh-high-midnight-wet eye -419 -2905 4 247 4 0 hour=0 weather=mist
+marsh-fly-midnight-wet fly -1502 -3087 90 160 16 7 hour=0 weather=mist
+marsh-flicker run -1416 -3322 0 160 8 6 hour=12 burst=8 every=0.12
+marsh-border fly 76.7 -3414.4 35 66 22 6 hour=10 burst=4 every=1.5
+# soul
+soul-ground-noon-clear stand -2608.5 1940.9 0 39 8 6 hour=12 weather=clear
+soul-roofs-noon-clear eye -2627 1918 22 39 14 0 hour=12 weather=clear
+soul-high-noon-clear eye -2803 2207 4 144 4 0 hour=12 weather=clear
+soul-fly-noon-clear fly -2766 1747 90 39 16 7 hour=12 weather=clear
+soul-ground-noon-wet stand -2608.5 1940.9 0 39 8 6 hour=12 weather=mist
+soul-roofs-noon-wet eye -2627 1918 22 39 14 0 hour=12 weather=mist
+soul-high-noon-wet eye -2803 2207 4 144 4 0 hour=12 weather=mist
+soul-fly-noon-wet fly -2766 1747 90 39 16 7 hour=12 weather=mist
+soul-ground-dusk-clear stand -2608.5 1940.9 0 39 8 6 hour=18.6 weather=clear
+soul-roofs-dusk-clear eye -2627 1918 22 39 14 0 hour=18.6 weather=clear
+soul-high-dusk-clear eye -2803 2207 4 144 4 0 hour=18.6 weather=clear
+soul-fly-dusk-clear fly -2766 1747 90 39 16 7 hour=18.6 weather=clear
+soul-ground-dusk-wet stand -2608.5 1940.9 0 39 8 6 hour=18.6 weather=mist
+soul-roofs-dusk-wet eye -2627 1918 22 39 14 0 hour=18.6 weather=mist
+soul-high-dusk-wet eye -2803 2207 4 144 4 0 hour=18.6 weather=mist
+soul-fly-dusk-wet fly -2766 1747 90 39 16 7 hour=18.6 weather=mist
+soul-ground-midnight-clear stand -2608.5 1940.9 0 39 8 6 hour=0 weather=clear
+soul-roofs-midnight-clear eye -2627 1918 22 39 14 0 hour=0 weather=clear
+soul-high-midnight-clear eye -2803 2207 4 144 4 0 hour=0 weather=clear
+soul-fly-midnight-clear fly -2766 1747 90 39 16 7 hour=0 weather=clear
+soul-ground-midnight-wet stand -2608.5 1940.9 0 39 8 6 hour=0 weather=mist
+soul-roofs-midnight-wet eye -2627 1918 22 39 14 0 hour=0 weather=mist
+soul-high-midnight-wet eye -2803 2207 4 144 4 0 hour=0 weather=mist
+soul-fly-midnight-wet fly -2766 1747 90 39 16 7 hour=0 weather=mist
+soul-flicker run -2608.5 1940.9 0 39 8 6 hour=12 burst=8 every=0.12
+soul-border fly -1373.8 1186.8 35 98 22 6 hour=10 burst=4 every=1.5
+# dust
+dust-ground-noon-clear stand 2320 -1330 0 0 8 6 hour=12 weather=clear
+dust-roofs-noon-clear eye 2320 -1360 22 0 14 0 hour=12 weather=clear
+dust-high-noon-clear eye 3477 -1855 4 294 4 0 hour=12 weather=clear
+dust-fly-noon-clear fly 2320 -1580 90 0 16 7 hour=12 weather=clear
+dust-ground-noon-wet stand 2320 -1330 0 0 8 6 hour=12 weather=violent:dust
+dust-roofs-noon-wet eye 2320 -1360 22 0 14 0 hour=12 weather=violent:dust
+dust-high-noon-wet eye 3477 -1855 4 294 4 0 hour=12 weather=violent:dust
+dust-fly-noon-wet fly 2320 -1580 90 0 16 7 hour=12 weather=violent:dust
+dust-ground-dusk-clear stand 2320 -1330 0 0 8 6 hour=18.6 weather=clear
+dust-roofs-dusk-clear eye 2320 -1360 22 0 14 0 hour=18.6 weather=clear
+dust-high-dusk-clear eye 3477 -1855 4 294 4 0 hour=18.6 weather=clear
+dust-fly-dusk-clear fly 2320 -1580 90 0 16 7 hour=18.6 weather=clear
+dust-ground-dusk-wet stand 2320 -1330 0 0 8 6 hour=18.6 weather=violent:dust
+dust-roofs-dusk-wet eye 2320 -1360 22 0 14 0 hour=18.6 weather=violent:dust
+dust-high-dusk-wet eye 3477 -1855 4 294 4 0 hour=18.6 weather=violent:dust
+dust-fly-dusk-wet fly 2320 -1580 90 0 16 7 hour=18.6 weather=violent:dust
+dust-ground-midnight-clear stand 2320 -1330 0 0 8 6 hour=0 weather=clear
+dust-roofs-midnight-clear eye 2320 -1360 22 0 14 0 hour=0 weather=clear
+dust-high-midnight-clear eye 3477 -1855 4 294 4 0 hour=0 weather=clear
+dust-fly-midnight-clear fly 2320 -1580 90 0 16 7 hour=0 weather=clear
+dust-ground-midnight-wet stand 2320 -1330 0 0 8 6 hour=0 weather=violent:dust
+dust-roofs-midnight-wet eye 2320 -1360 22 0 14 0 hour=0 weather=violent:dust
+dust-high-midnight-wet eye 3477 -1855 4 294 4 0 hour=0 weather=violent:dust
+dust-fly-midnight-wet fly 2320 -1580 90 0 16 7 hour=0 weather=violent:dust
+dust-flicker run 2320 -1330 0 0 8 6 hour=12 burst=8 every=0.12
+dust-border fly 2374.4 -2640.5 35 150 22 6 hour=10 burst=4 every=1.5
+# frost
+frost-ground-noon-clear stand 4059 2764 0 180 8 6 hour=12 weather=clear
+frost-roofs-noon-clear eye 4059 2794 22 180 14 0 hour=12 weather=clear
+frost-high-noon-clear eye 3167 2638 4 82 4 0 hour=12 weather=clear
+frost-fly-noon-clear fly 4059 3014 90 180 16 7 hour=12 weather=clear
+frost-ground-noon-wet stand 4059 2764 0 180 8 6 hour=12 weather=snow
+frost-roofs-noon-wet eye 4059 2794 22 180 14 0 hour=12 weather=snow
+frost-high-noon-wet eye 3167 2638 4 82 4 0 hour=12 weather=snow
+frost-fly-noon-wet fly 4059 3014 90 180 16 7 hour=12 weather=snow
+frost-ground-dusk-clear stand 4059 2764 0 180 8 6 hour=18.6 weather=clear
+frost-roofs-dusk-clear eye 4059 2794 22 180 14 0 hour=18.6 weather=clear
+frost-high-dusk-clear eye 3167 2638 4 82 4 0 hour=18.6 weather=clear
+frost-fly-dusk-clear fly 4059 3014 90 180 16 7 hour=18.6 weather=clear
+frost-ground-dusk-wet stand 4059 2764 0 180 8 6 hour=18.6 weather=snow
+frost-roofs-dusk-wet eye 4059 2794 22 180 14 0 hour=18.6 weather=snow
+frost-high-dusk-wet eye 3167 2638 4 82 4 0 hour=18.6 weather=snow
+frost-fly-dusk-wet fly 4059 3014 90 180 16 7 hour=18.6 weather=snow
+frost-ground-midnight-clear stand 4059 2764 0 180 8 6 hour=0 weather=clear
+frost-roofs-midnight-clear eye 4059 2794 22 180 14 0 hour=0 weather=clear
+frost-high-midnight-clear eye 3167 2638 4 82 4 0 hour=0 weather=clear
+frost-fly-midnight-clear fly 4059 3014 90 180 16 7 hour=0 weather=clear
+frost-ground-midnight-wet stand 4059 2764 0 180 8 6 hour=0 weather=snow
+frost-roofs-midnight-wet eye 4059 2794 22 180 14 0 hour=0 weather=snow
+frost-high-midnight-wet eye 3167 2638 4 82 4 0 hour=0 weather=snow
+frost-fly-midnight-wet fly 4059 3014 90 180 16 7 hour=0 weather=snow
+frost-flicker run 4059 2764 0 180 8 6 hour=12 burst=8 every=0.12
+frost-border fly 5756.7 2758 35 72 22 6 hour=10 burst=4 every=1.5
+# kunlun
+kunlun-ground-noon-clear stand 7110 868 0 0 8 6 hour=12 weather=clear
+kunlun-roofs-noon-clear eye 7110 838 22 0 14 0 hour=12 weather=clear
+kunlun-high-noon-clear eye 8296 898 4 269 4 0 hour=12 weather=clear
+kunlun-fly-noon-clear fly 7110 618 90 0 16 7 hour=12 weather=clear
+kunlun-ground-noon-wet stand 7110 868 0 0 8 6 hour=12 weather=snow
+kunlun-roofs-noon-wet eye 7110 838 22 0 14 0 hour=12 weather=snow
+kunlun-high-noon-wet eye 8296 898 4 269 4 0 hour=12 weather=snow
+kunlun-fly-noon-wet fly 7110 618 90 0 16 7 hour=12 weather=snow
+kunlun-ground-dusk-clear stand 7110 868 0 0 8 6 hour=18.6 weather=clear
+kunlun-roofs-dusk-clear eye 7110 838 22 0 14 0 hour=18.6 weather=clear
+kunlun-high-dusk-clear eye 8296 898 4 269 4 0 hour=18.6 weather=clear
+kunlun-fly-dusk-clear fly 7110 618 90 0 16 7 hour=18.6 weather=clear
+kunlun-ground-dusk-wet stand 7110 868 0 0 8 6 hour=18.6 weather=snow
+kunlun-roofs-dusk-wet eye 7110 838 22 0 14 0 hour=18.6 weather=snow
+kunlun-high-dusk-wet eye 8296 898 4 269 4 0 hour=18.6 weather=snow
+kunlun-fly-dusk-wet fly 7110 618 90 0 16 7 hour=18.6 weather=snow
+kunlun-ground-midnight-clear stand 7110 868 0 0 8 6 hour=0 weather=clear
+kunlun-roofs-midnight-clear eye 7110 838 22 0 14 0 hour=0 weather=clear
+kunlun-high-midnight-clear eye 8296 898 4 269 4 0 hour=0 weather=clear
+kunlun-fly-midnight-clear fly 7110 618 90 0 16 7 hour=0 weather=clear
+kunlun-ground-midnight-wet stand 7110 868 0 0 8 6 hour=0 weather=snow
+kunlun-roofs-midnight-wet eye 7110 838 22 0 14 0 hour=0 weather=snow
+kunlun-high-midnight-wet eye 8296 898 4 269 4 0 hour=0 weather=snow
+kunlun-fly-midnight-wet fly 7110 618 90 0 16 7 hour=0 weather=snow
+kunlun-flicker run 7110 868 0 0 8 6 hour=12 burst=8 every=0.12
+kunlun-border fly 6549.2 545.4 35 235 22 6 hour=10 burst=4 every=1.5
+# ember
+ember-ground-noon-clear stand 6075 -635 0 0 8 6 hour=12 weather=clear
+ember-roofs-noon-clear eye 6075 -665 22 0 14 0 hour=12 weather=clear
+ember-high-noon-clear eye 6282 -1035 4 333 4 0 hour=12 weather=clear
+ember-fly-noon-clear fly 6075 -885 90 0 16 7 hour=12 weather=clear
+ember-ground-noon-wet stand 6075 -635 0 0 8 6 hour=12 weather=ash
+ember-roofs-noon-wet eye 6075 -665 22 0 14 0 hour=12 weather=ash
+ember-high-noon-wet eye 6282 -1035 4 333 4 0 hour=12 weather=ash
+ember-fly-noon-wet fly 6075 -885 90 0 16 7 hour=12 weather=ash
+ember-ground-dusk-clear stand 6075 -635 0 0 8 6 hour=18.6 weather=clear
+ember-roofs-dusk-clear eye 6075 -665 22 0 14 0 hour=18.6 weather=clear
+ember-high-dusk-clear eye 6282 -1035 4 333 4 0 hour=18.6 weather=clear
+ember-fly-dusk-clear fly 6075 -885 90 0 16 7 hour=18.6 weather=clear
+ember-ground-dusk-wet stand 6075 -635 0 0 8 6 hour=18.6 weather=ash
+ember-roofs-dusk-wet eye 6075 -665 22 0 14 0 hour=18.6 weather=ash
+ember-high-dusk-wet eye 6282 -1035 4 333 4 0 hour=18.6 weather=ash
+ember-fly-dusk-wet fly 6075 -885 90 0 16 7 hour=18.6 weather=ash
+ember-ground-midnight-clear stand 6075 -635 0 0 8 6 hour=0 weather=clear
+ember-roofs-midnight-clear eye 6075 -665 22 0 14 0 hour=0 weather=clear
+ember-high-midnight-clear eye 6282 -1035 4 333 4 0 hour=0 weather=clear
+ember-fly-midnight-clear fly 6075 -885 90 0 16 7 hour=0 weather=clear
+ember-ground-midnight-wet stand 6075 -635 0 0 8 6 hour=0 weather=ash
+ember-roofs-midnight-wet eye 6075 -665 22 0 14 0 hour=0 weather=ash
+ember-high-midnight-wet eye 6282 -1035 4 333 4 0 hour=0 weather=ash
+ember-fly-midnight-wet fly 6075 -885 90 0 16 7 hour=0 weather=ash
+ember-flicker run 6075 -635 0 0 8 6 hour=12 burst=8 every=0.12
+ember-border fly 6125.5 -2183.3 35 342 22 6 hour=10 burst=4 every=1.5
+# battle
+battle-ground-noon-clear stand 2440 -3880 0 60 8 6 hour=12 weather=clear
+battle-roofs-noon-clear eye 2414 -3895 22 60 14 0 hour=12 weather=clear
+battle-high-noon-clear eye 1873 -4158 4 64 4 0 hour=12 weather=clear
+battle-fly-noon-clear fly 2223 -4005 90 60 16 7 hour=12 weather=clear
+battle-ground-noon-wet stand 2440 -3880 0 60 8 6 hour=12 weather=rain
+battle-roofs-noon-wet eye 2414 -3895 22 60 14 0 hour=12 weather=rain
+battle-high-noon-wet eye 1873 -4158 4 64 4 0 hour=12 weather=rain
+battle-fly-noon-wet fly 2223 -4005 90 60 16 7 hour=12 weather=rain
+battle-ground-dusk-clear stand 2440 -3880 0 60 8 6 hour=18.6 weather=clear
+battle-roofs-dusk-clear eye 2414 -3895 22 60 14 0 hour=18.6 weather=clear
+battle-high-dusk-clear eye 1873 -4158 4 64 4 0 hour=18.6 weather=clear
+battle-fly-dusk-clear fly 2223 -4005 90 60 16 7 hour=18.6 weather=clear
+battle-ground-dusk-wet stand 2440 -3880 0 60 8 6 hour=18.6 weather=rain
+battle-roofs-dusk-wet eye 2414 -3895 22 60 14 0 hour=18.6 weather=rain
+battle-high-dusk-wet eye 1873 -4158 4 64 4 0 hour=18.6 weather=rain
+battle-fly-dusk-wet fly 2223 -4005 90 60 16 7 hour=18.6 weather=rain
+battle-ground-midnight-clear stand 2440 -3880 0 60 8 6 hour=0 weather=clear
+battle-roofs-midnight-clear eye 2414 -3895 22 60 14 0 hour=0 weather=clear
+battle-high-midnight-clear eye 1873 -4158 4 64 4 0 hour=0 weather=clear
+battle-fly-midnight-clear fly 2223 -4005 90 60 16 7 hour=0 weather=clear
+battle-ground-midnight-wet stand 2440 -3880 0 60 8 6 hour=0 weather=rain
+battle-roofs-midnight-wet eye 2414 -3895 22 60 14 0 hour=0 weather=rain
+battle-high-midnight-wet eye 1873 -4158 4 64 4 0 hour=0 weather=rain
+battle-fly-midnight-wet fly 2223 -4005 90 60 16 7 hour=0 weather=rain
+battle-flicker run 2440 -3880 0 60 8 6 hour=12 burst=8 every=0.12
+battle-border fly 2957.2 -4205.5 35 179 22 6 hour=10 burst=4 every=1.5
+# jungle
+jungle-ground-noon-clear stand 4788.4 -5395 0 98 8 6 hour=12 weather=clear
+jungle-roofs-noon-clear eye 4759 -5391 22 98 14 0 hour=12 weather=clear
+jungle-high-noon-clear eye 6231 -5083 4 258 4 0 hour=12 weather=clear
+jungle-fly-noon-clear fly 4541 -5360 90 98 16 7 hour=12 weather=clear
+jungle-ground-noon-wet stand 4788.4 -5395 0 98 8 6 hour=12 weather=rain
+jungle-roofs-noon-wet eye 4759 -5391 22 98 14 0 hour=12 weather=rain
+jungle-high-noon-wet eye 6231 -5083 4 258 4 0 hour=12 weather=rain
+jungle-fly-noon-wet fly 4541 -5360 90 98 16 7 hour=12 weather=rain
+jungle-ground-dusk-clear stand 4788.4 -5395 0 98 8 6 hour=18.6 weather=clear
+jungle-roofs-dusk-clear eye 4759 -5391 22 98 14 0 hour=18.6 weather=clear
+jungle-high-dusk-clear eye 6231 -5083 4 258 4 0 hour=18.6 weather=clear
+jungle-fly-dusk-clear fly 4541 -5360 90 98 16 7 hour=18.6 weather=clear
+jungle-ground-dusk-wet stand 4788.4 -5395 0 98 8 6 hour=18.6 weather=rain
+jungle-roofs-dusk-wet eye 4759 -5391 22 98 14 0 hour=18.6 weather=rain
+jungle-high-dusk-wet eye 6231 -5083 4 258 4 0 hour=18.6 weather=rain
+jungle-fly-dusk-wet fly 4541 -5360 90 98 16 7 hour=18.6 weather=rain
+jungle-ground-midnight-clear stand 4788.4 -5395 0 98 8 6 hour=0 weather=clear
+jungle-roofs-midnight-clear eye 4759 -5391 22 98 14 0 hour=0 weather=clear
+jungle-high-midnight-clear eye 6231 -5083 4 258 4 0 hour=0 weather=clear
+jungle-fly-midnight-clear fly 4541 -5360 90 98 16 7 hour=0 weather=clear
+jungle-ground-midnight-wet stand 4788.4 -5395 0 98 8 6 hour=0 weather=rain
+jungle-roofs-midnight-wet eye 4759 -5391 22 98 14 0 hour=0 weather=rain
+jungle-high-midnight-wet eye 6231 -5083 4 258 4 0 hour=0 weather=rain
+jungle-fly-midnight-wet fly 4541 -5360 90 98 16 7 hour=0 weather=rain
+jungle-flicker run 4788.4 -5395 0 98 8 6 hour=12 burst=8 every=0.12
+jungle-border fly 5520 -4144.9 35 69 22 6 hour=10 burst=4 every=1.5
+# mirage
+mirage-ground-noon-clear stand 6518 -3766 0 0 8 6 hour=12 weather=clear
+mirage-roofs-noon-clear eye 6518 -3796 22 0 14 0 hour=12 weather=clear
+mirage-high-noon-clear eye 6340 -3220 4 162 4 0 hour=12 weather=clear
+mirage-fly-noon-clear fly 6518 -4016 90 0 16 7 hour=12 weather=clear
+mirage-ground-noon-wet stand 6518 -3766 0 0 8 6 hour=12 weather=violent:dust
+mirage-roofs-noon-wet eye 6518 -3796 22 0 14 0 hour=12 weather=violent:dust
+mirage-high-noon-wet eye 6340 -3220 4 162 4 0 hour=12 weather=violent:dust
+mirage-fly-noon-wet fly 6518 -4016 90 0 16 7 hour=12 weather=violent:dust
+mirage-ground-dusk-clear stand 6518 -3766 0 0 8 6 hour=18.6 weather=clear
+mirage-roofs-dusk-clear eye 6518 -3796 22 0 14 0 hour=18.6 weather=clear
+mirage-high-dusk-clear eye 6340 -3220 4 162 4 0 hour=18.6 weather=clear
+mirage-fly-dusk-clear fly 6518 -4016 90 0 16 7 hour=18.6 weather=clear
+mirage-ground-dusk-wet stand 6518 -3766 0 0 8 6 hour=18.6 weather=violent:dust
+mirage-roofs-dusk-wet eye 6518 -3796 22 0 14 0 hour=18.6 weather=violent:dust
+mirage-high-dusk-wet eye 6340 -3220 4 162 4 0 hour=18.6 weather=violent:dust
+mirage-fly-dusk-wet fly 6518 -4016 90 0 16 7 hour=18.6 weather=violent:dust
+mirage-ground-midnight-clear stand 6518 -3766 0 0 8 6 hour=0 weather=clear
+mirage-roofs-midnight-clear eye 6518 -3796 22 0 14 0 hour=0 weather=clear
+mirage-high-midnight-clear eye 6340 -3220 4 162 4 0 hour=0 weather=clear
+mirage-fly-midnight-clear fly 6518 -4016 90 0 16 7 hour=0 weather=clear
+mirage-ground-midnight-wet stand 6518 -3766 0 0 8 6 hour=0 weather=violent:dust
+mirage-roofs-midnight-wet eye 6518 -3796 22 0 14 0 hour=0 weather=violent:dust
+mirage-high-midnight-wet eye 6340 -3220 4 162 4 0 hour=0 weather=violent:dust
+mirage-fly-midnight-wet fly 6518 -4016 90 0 16 7 hour=0 weather=violent:dust
+mirage-flicker run 6518 -3766 0 0 8 6 hour=12 burst=8 every=0.12
+mirage-border fly 7531.9 -3982.7 35 75 22 6 hour=10 burst=4 every=1.5
+# fens
+fens-ground-noon-clear stand -2112 -5074 0 200 8 6 hour=12 weather=clear
+fens-roofs-noon-clear eye -2102 -5046 22 200 14 0 hour=12 weather=clear
+fens-high-noon-clear eye -1770 -4632 4 218 4 0 hour=12 weather=clear
+fens-fly-noon-clear fly -2026 -4839 90 200 16 7 hour=12 weather=clear
+fens-ground-noon-wet stand -2112 -5074 0 200 8 6 hour=12 weather=mist
+fens-roofs-noon-wet eye -2102 -5046 22 200 14 0 hour=12 weather=mist
+fens-high-noon-wet eye -1770 -4632 4 218 4 0 hour=12 weather=mist
+fens-fly-noon-wet fly -2026 -4839 90 200 16 7 hour=12 weather=mist
+fens-ground-dusk-clear stand -2112 -5074 0 200 8 6 hour=18.6 weather=clear
+fens-roofs-dusk-clear eye -2102 -5046 22 200 14 0 hour=18.6 weather=clear
+fens-high-dusk-clear eye -1770 -4632 4 218 4 0 hour=18.6 weather=clear
+fens-fly-dusk-clear fly -2026 -4839 90 200 16 7 hour=18.6 weather=clear
+fens-ground-dusk-wet stand -2112 -5074 0 200 8 6 hour=18.6 weather=mist
+fens-roofs-dusk-wet eye -2102 -5046 22 200 14 0 hour=18.6 weather=mist
+fens-high-dusk-wet eye -1770 -4632 4 218 4 0 hour=18.6 weather=mist
+fens-fly-dusk-wet fly -2026 -4839 90 200 16 7 hour=18.6 weather=mist
+fens-ground-midnight-clear stand -2112 -5074 0 200 8 6 hour=0 weather=clear
+fens-roofs-midnight-clear eye -2102 -5046 22 200 14 0 hour=0 weather=clear
+fens-high-midnight-clear eye -1770 -4632 4 218 4 0 hour=0 weather=clear
+fens-fly-midnight-clear fly -2026 -4839 90 200 16 7 hour=0 weather=clear
+fens-ground-midnight-wet stand -2112 -5074 0 200 8 6 hour=0 weather=mist
+fens-roofs-midnight-wet eye -2102 -5046 22 200 14 0 hour=0 weather=mist
+fens-high-midnight-wet eye -1770 -4632 4 218 4 0 hour=0 weather=mist
+fens-fly-midnight-wet fly -2026 -4839 90 200 16 7 hour=0 weather=mist
+fens-flicker run -2112 -5074 0 200 8 6 hour=12 burst=8 every=0.12
+fens-border fly -2098.6 -4665.1 35 354 22 6 hour=10 burst=4 every=1.5
+# cloud
+cloud-ground-noon-clear stand 8480 2895 0 0 8 6 hour=12 weather=clear
+cloud-roofs-noon-clear eye 8480 2865 22 0 14 0 hour=12 weather=clear
+cloud-high-noon-clear eye 8207 2845 4 80 4 0 hour=12 weather=clear
+cloud-fly-noon-clear fly 8480 2645 90 0 16 7 hour=12 weather=clear
+cloud-ground-noon-wet stand 8480 2895 0 0 8 6 hour=12 weather=storm
+cloud-roofs-noon-wet eye 8480 2865 22 0 14 0 hour=12 weather=storm
+cloud-high-noon-wet eye 8207 2845 4 80 4 0 hour=12 weather=storm
+cloud-fly-noon-wet fly 8480 2645 90 0 16 7 hour=12 weather=storm
+cloud-ground-dusk-clear stand 8480 2895 0 0 8 6 hour=18.6 weather=clear
+cloud-roofs-dusk-clear eye 8480 2865 22 0 14 0 hour=18.6 weather=clear
+cloud-high-dusk-clear eye 8207 2845 4 80 4 0 hour=18.6 weather=clear
+cloud-fly-dusk-clear fly 8480 2645 90 0 16 7 hour=18.6 weather=clear
+cloud-ground-dusk-wet stand 8480 2895 0 0 8 6 hour=18.6 weather=storm
+cloud-roofs-dusk-wet eye 8480 2865 22 0 14 0 hour=18.6 weather=storm
+cloud-high-dusk-wet eye 8207 2845 4 80 4 0 hour=18.6 weather=storm
+cloud-fly-dusk-wet fly 8480 2645 90 0 16 7 hour=18.6 weather=storm
+cloud-ground-midnight-clear stand 8480 2895 0 0 8 6 hour=0 weather=clear
+cloud-roofs-midnight-clear eye 8480 2865 22 0 14 0 hour=0 weather=clear
+cloud-high-midnight-clear eye 8207 2845 4 80 4 0 hour=0 weather=clear
+cloud-fly-midnight-clear fly 8480 2645 90 0 16 7 hour=0 weather=clear
+cloud-ground-midnight-wet stand 8480 2895 0 0 8 6 hour=0 weather=storm
+cloud-roofs-midnight-wet eye 8480 2865 22 0 14 0 hour=0 weather=storm
+cloud-high-midnight-wet eye 8207 2845 4 80 4 0 hour=0 weather=storm
+cloud-fly-midnight-wet fly 8480 2645 90 0 16 7 hour=0 weather=storm
+cloud-flicker run 8480 2895 0 0 8 6 hour=12 burst=8 every=0.12
+cloud-border fly 8218.4 1613.4 35 209 22 6 hour=10 burst=4 every=1.5
+# coast
+coast-ground-noon-clear stand 9928 267 0 108 8 6 hour=12 weather=clear
+coast-roofs-noon-clear eye 9899 276 22 108 14 0 hour=12 weather=clear
+coast-high-noon-clear eye 9118 -375 4 52 4 0 hour=12 weather=clear
+coast-fly-noon-clear fly 9690 344 90 108 16 7 hour=12 weather=clear
+coast-ground-noon-wet stand 9928 267 0 108 8 6 hour=12 weather=storm
+coast-roofs-noon-wet eye 9899 276 22 108 14 0 hour=12 weather=storm
+coast-high-noon-wet eye 9118 -375 4 52 4 0 hour=12 weather=storm
+coast-fly-noon-wet fly 9690 344 90 108 16 7 hour=12 weather=storm
+coast-ground-dusk-clear stand 9928 267 0 108 8 6 hour=18.6 weather=clear
+coast-roofs-dusk-clear eye 9899 276 22 108 14 0 hour=18.6 weather=clear
+coast-high-dusk-clear eye 9118 -375 4 52 4 0 hour=18.6 weather=clear
+coast-fly-dusk-clear fly 9690 344 90 108 16 7 hour=18.6 weather=clear
+coast-ground-dusk-wet stand 9928 267 0 108 8 6 hour=18.6 weather=storm
+coast-roofs-dusk-wet eye 9899 276 22 108 14 0 hour=18.6 weather=storm
+coast-high-dusk-wet eye 9118 -375 4 52 4 0 hour=18.6 weather=storm
+coast-fly-dusk-wet fly 9690 344 90 108 16 7 hour=18.6 weather=storm
+coast-ground-midnight-clear stand 9928 267 0 108 8 6 hour=0 weather=clear
+coast-roofs-midnight-clear eye 9899 276 22 108 14 0 hour=0 weather=clear
+coast-high-midnight-clear eye 9118 -375 4 52 4 0 hour=0 weather=clear
+coast-fly-midnight-clear fly 9690 344 90 108 16 7 hour=0 weather=clear
+coast-ground-midnight-wet stand 9928 267 0 108 8 6 hour=0 weather=storm
+coast-roofs-midnight-wet eye 9899 276 22 108 14 0 hour=0 weather=storm
+coast-high-midnight-wet eye 9118 -375 4 52 4 0 hour=0 weather=storm
+coast-fly-midnight-wet fly 9690 344 90 108 16 7 hour=0 weather=storm
+coast-flicker run 9928 267 0 108 8 6 hour=12 burst=8 every=0.12
+coast-border fly 9305.9 535.6 35 296 22 6 hour=10 burst=4 every=1.5
+# isles
+isles-ground-noon-clear stand 9199.1 -2103.2 0 0 8 6 hour=12 weather=clear
+isles-roofs-noon-clear eye 9199 -2133 22 0 14 0 hour=12 weather=clear
+isles-high-noon-clear eye 8899 -1949 4 117 4 0 hour=12 weather=clear
+isles-fly-noon-clear fly 9199 -2353 90 0 16 7 hour=12 weather=clear
+isles-ground-noon-wet stand 9199.1 -2103.2 0 0 8 6 hour=12 weather=storm
+isles-roofs-noon-wet eye 9199 -2133 22 0 14 0 hour=12 weather=storm
+isles-high-noon-wet eye 8899 -1949 4 117 4 0 hour=12 weather=storm
+isles-fly-noon-wet fly 9199 -2353 90 0 16 7 hour=12 weather=storm
+isles-ground-dusk-clear stand 9199.1 -2103.2 0 0 8 6 hour=18.6 weather=clear
+isles-roofs-dusk-clear eye 9199 -2133 22 0 14 0 hour=18.6 weather=clear
+isles-high-dusk-clear eye 8899 -1949 4 117 4 0 hour=18.6 weather=clear
+isles-fly-dusk-clear fly 9199 -2353 90 0 16 7 hour=18.6 weather=clear
+isles-ground-dusk-wet stand 9199.1 -2103.2 0 0 8 6 hour=18.6 weather=storm
+isles-roofs-dusk-wet eye 9199 -2133 22 0 14 0 hour=18.6 weather=storm
+isles-high-dusk-wet eye 8899 -1949 4 117 4 0 hour=18.6 weather=storm
+isles-fly-dusk-wet fly 9199 -2353 90 0 16 7 hour=18.6 weather=storm
+isles-ground-midnight-clear stand 9199.1 -2103.2 0 0 8 6 hour=0 weather=clear
+isles-roofs-midnight-clear eye 9199 -2133 22 0 14 0 hour=0 weather=clear
+isles-high-midnight-clear eye 8899 -1949 4 117 4 0 hour=0 weather=clear
+isles-fly-midnight-clear fly 9199 -2353 90 0 16 7 hour=0 weather=clear
+isles-ground-midnight-wet stand 9199.1 -2103.2 0 0 8 6 hour=0 weather=storm
+isles-roofs-midnight-wet eye 9199 -2133 22 0 14 0 hour=0 weather=storm
+isles-high-midnight-wet eye 8899 -1949 4 117 4 0 hour=0 weather=storm
+isles-fly-midnight-wet fly 9199 -2353 90 0 16 7 hour=0 weather=storm
+isles-flicker run 9199.1 -2103.2 0 0 8 6 hour=12 burst=8 every=0.12
+# wilds
+wilds-ground-noon-clear stand 8993 -4904 0 105 8 6 hour=12 weather=clear
+wilds-roofs-noon-clear eye 8964 -4896 22 105 14 0 hour=12 weather=clear
+wilds-high-noon-clear eye 9514 -5130 4 293 4 0 hour=12 weather=clear
+wilds-fly-noon-clear fly 8752 -4839 90 105 16 7 hour=12 weather=clear
+wilds-ground-noon-wet stand 8993 -4904 0 105 8 6 hour=12 weather=rain
+wilds-roofs-noon-wet eye 8964 -4896 22 105 14 0 hour=12 weather=rain
+wilds-high-noon-wet eye 9514 -5130 4 293 4 0 hour=12 weather=rain
+wilds-fly-noon-wet fly 8752 -4839 90 105 16 7 hour=12 weather=rain
+wilds-ground-dusk-clear stand 8993 -4904 0 105 8 6 hour=18.6 weather=clear
+wilds-roofs-dusk-clear eye 8964 -4896 22 105 14 0 hour=18.6 weather=clear
+wilds-high-dusk-clear eye 9514 -5130 4 293 4 0 hour=18.6 weather=clear
+wilds-fly-dusk-clear fly 8752 -4839 90 105 16 7 hour=18.6 weather=clear
+wilds-ground-dusk-wet stand 8993 -4904 0 105 8 6 hour=18.6 weather=rain
+wilds-roofs-dusk-wet eye 8964 -4896 22 105 14 0 hour=18.6 weather=rain
+wilds-high-dusk-wet eye 9514 -5130 4 293 4 0 hour=18.6 weather=rain
+wilds-fly-dusk-wet fly 8752 -4839 90 105 16 7 hour=18.6 weather=rain
+wilds-ground-midnight-clear stand 8993 -4904 0 105 8 6 hour=0 weather=clear
+wilds-roofs-midnight-clear eye 8964 -4896 22 105 14 0 hour=0 weather=clear
+wilds-high-midnight-clear eye 9514 -5130 4 293 4 0 hour=0 weather=clear
+wilds-fly-midnight-clear fly 8752 -4839 90 105 16 7 hour=0 weather=clear
+wilds-ground-midnight-wet stand 8993 -4904 0 105 8 6 hour=0 weather=rain
+wilds-roofs-midnight-wet eye 8964 -4896 22 105 14 0 hour=0 weather=rain
+wilds-high-midnight-wet eye 9514 -5130 4 293 4 0 hour=0 weather=rain
+wilds-fly-midnight-wet fly 8752 -4839 90 105 16 7 hour=0 weather=rain
+wilds-flicker run 8993 -4904 0 105 8 6 hour=12 burst=8 every=0.12
+wilds-border fly 7756.7 -3972.7 35 283 22 6 hour=10 burst=4 every=1.5
