@@ -23,7 +23,7 @@
 1. The forge: neither land has one.
 2. Goods and jars: both use the new goods and jars from the kit. Neither has an auction house or a teahouse today.
 3. A bare wall on arrival: each dressed place has its people's own things at walls and doors. Pearlhaven, Ninewells and the other towns of today are not touched. **Look at the first picture from each way in.**
-4. The hard edge between tall grass and bare ground: **not mended**. Nothing in the builder softens it yet, and it is a fault of all lands. In these two it can show at Lotus Ring and the north shore.
+4. The hard edge between tall grass and bare ground: a mend is drafted (`Core/GrassEdge.cs`; see `OPEN.md`) and is tried in these two first. Look at Lotus Ring and the north shore.
 5. Houses alike: a house of today keeps its kind (standing rule), so in Pearlhaven only wear and colour differ. Of the new villages the Quiet Oar has five of one model in eleven, Keelrest eight in 26. Not more than that.
 6. Not for these two.
 
@@ -54,3 +54,5 @@ took roughly nine hours from first build to clean checks, in two sittings, with 
 | **Both lands** | **about 4½ to 6½ hours** |
 
 Venom Jungle, the Fens and Willowmere have to be built once more for the walls, the ridges and the dressing: about 1½ hours more, best in the same turn, before the join.
+
+The two lands after these: `AFTER-NEXT.md`.

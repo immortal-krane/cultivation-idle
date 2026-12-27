@@ -43,6 +43,8 @@ namespace AscendantDao.EditorTools
                 {
                     var twice = e["places"] == null ? null : e["places"].Items.Find(j => seen.Contains(j["id"].AsString())); if (twice != null) { said.Items.Add(JsonValue.Of(key + ": left out, the land has a place called " + twice["id"].AsString())); continue; }
                     if (e["places"] != null) foreach (var j in e["places"].Items) seen.Add(j["id"].AsString());
+                    // Two places at one spot are laid out with the same lanes and boardwalks (Standing Water and the Broken Oar): each is made once.
+                    foreach (var what in new[] { "roads", "walks" }) if (e[what] != null) { int n = e[what].Items.RemoveAll(j => j["points"] != null && !seen.Add(what + j["points"].Stringify())); if (n > 0) said.Items.Add(JsonValue.Of(key + ": " + n + " " + what + " that another new place has as well, made once")); }
                     Waiting(key, p, e); SetAdrift(p, e, plan); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings", "trunks", "climbs", "hollows" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
                     if (e["roads"] != null) foreach (var r in e["roads"].Items) { var kinds = plan["roads"]["kinds"]; if (kinds[r["kind"].AsString()] == null) said.Items.Add(JsonValue.Of(key + ": no road of kind " + r["kind"].AsString() + " here")); else plan["roads"]["list"].Items.Add(r); }
                 }

@@ -1,7 +1,188 @@
 {
   "land": "blackwindMarsh",
+  "spots": ["all"], "newFloors": "after",
   "wayside": true,
   "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
+  "stands": [
+    { "set": "Stubborn Hollow", "why": "a village that is dying slowly: rubble and stumps of wall where nobody lives, a bench and a bed of beans where somebody does", "things": [
+      {"what":"rubbleHeap","at":[-1505.2,-2486],"face":55}, {"what":"rubbleHeap","at":[-1497.4,-2472.9],"face":304}, {"what":"rubbleHeap","at":[-1523.3,-2495.8],"face":201}, {"what":"rubbleHeap","at":[-1527.7,-2524.6],"face":52},
+      {"what":"rubbleHeap","at":[-1507.7,-2465],"face":109}, {"what":"wallStumpA","at":[-1516.4,-2554.3],"face":329}, {"what":"wallStumpA","at":[-1511.8,-2525],"face":154}, {"what":"wallStumpB","at":[-1508.5,-2527.1],"face":198},
+      {"what":"wallStumpB","at":[-1524.3,-2532.8],"face":82}, {"what":"gatePostStump","at":[-1513.5,-2549.6],"face":131}, {"what":"gatePostStump","at":[-1504.6,-2467.9],"face":291}, {"what":"cartBroken","at":[-1497.4,-2540.7],"face":337},
+      {"what":"stumpOld","at":[-1494.4,-2494.9],"face":85}, {"what":"stumpOld","at":[-1525.9,-2518.1],"face":147}, {"what":"stumpOld","at":[-1496.3,-2552],"face":46}, {"what":"litterBark","at":[-1525,-2512.6],"face":25},
+      {"what":"litterBark","at":[-1503.6,-2541.5],"face":214}, {"what":"litterBark","at":[-1499.6,-2466.6],"face":85}, {"what":"litterBark","at":[-1531.6,-2510.4],"face":203}, {"what":"woodPile","at":[-1501.5,-2521.7],"face":23},
+      {"what":"woodPile","at":[-1503.3,-2479.2],"face":137}, {"what":"woodPile","at":[-1530.4,-2525.6],"face":27}, {"what":"vegBed","at":[-1524.9,-2510.3],"face":248}, {"what":"vegBed","at":[-1525.4,-2527.4],"face":353},
+      {"what":"vegBed","at":[-1508.5,-2543.3],"face":109}, {"what":"stoneBench","at":[-1496.5,-2524.9],"face":113}, {"what":"stoneBench","at":[-1506.6,-2468.6],"face":47}, {"what":"waterVat","at":[-1504.6,-2531.7],"face":203},
+      {"what":"waterVat","at":[-1509.7,-2470.8],"face":317}, {"what":"stoneQuern","at":[-1494.3,-2488.8],"face":114}
+    ] },
+    { "set": "The Blood Pool", "why": "guards, and two who do not speak: fire bowls on posts, red cloth, stones to kneel on before the stair", "things": [
+      {"what":"postCresset","at":[-2878.9,-3669.5],"face":133}, {"what":"postCresset","at":[-2878.6,-3704.4],"face":338}, {"what":"postCresset","at":[-2871.1,-3655.9],"face":27}, {"what":"postCresset","at":[-2879.8,-3662],"face":254},
+      {"what":"bannerRed","at":[-2866.4,-3670],"face":9}, {"what":"bannerRed","at":[-2854.8,-3651.5],"face":272}, {"what":"bannerRed","at":[-2883,-3686.1],"face":132}, {"what":"bannerRed","at":[-2851.7,-3665.7],"face":238},
+      {"what":"kneelStone","at":[-2901.6,-3692.9],"face":86}, {"what":"kneelStone","at":[-2904.1,-3690.6],"face":259}, {"what":"kneelStone","at":[-2874.9,-3663.6],"face":61}, {"what":"kneelStone","at":[-2893.4,-3663],"face":107},
+      {"what":"stoneLantern","at":[-2871.8,-3674.6],"face":330}, {"what":"stoneLantern","at":[-2882.4,-3664.9],"face":15}, {"what":"stoneBench","at":[-2891.7,-3693.1],"face":196}, {"what":"stoneBench","at":[-2906.7,-3684.1],"face":182},
+      {"what":"clothTornRed","at":[-2911.2,-3657.2],"face":33}, {"what":"clothTornRed","at":[-2900.4,-3696.4],"face":199}, {"what":"clothTornRed","at":[-2849.6,-3652.2],"face":172}
+    ] },
+    { "set": "Tomb of the Ninth Serpent", "why": "nobody comes: old offerings, stones, a stump of a gate", "things": [
+      {"what":"gatePostStump","at":[-827.1,-4145.6],"face":354}, {"what":"gatePostStump","at":[-865.5,-4139.8],"face":40}, {"what":"rubbleHeap","at":[-860.5,-4155.4],"face":144}, {"what":"rubbleHeap","at":[-855.7,-4130.2],"face":315},
+      {"what":"grottoOfferings","at":[-845.5,-4128.6],"face":99}, {"what":"driftwoodB","at":[-826.5,-4133.7],"face":314}, {"what":"driftwoodB","at":[-838.4,-4123],"face":298}, {"what":"trunkShort","at":[-831,-4158.4],"face":47}
+    ] },
+    { "set": "The Dry Boot", "why": "the last dry bed: boots by the door, sticks in a rack, wood for the stove, a rail for the beasts, a lantern for whoever is late", "things": [
+      {"what":"bootPair","at":[-56.5,-4594.3],"face":180}, {"what":"bootPair","at":[-53.9,-4602.5],"face":270}, {"what":"bootPair","at":[-65.6,-4596],"face":90}, {"what":"bootPair","at":[-53.5,-4610.6],"face":270},
+      {"what":"bootPair","at":[-57.5,-4595.3],"face":180}, {"what":"walkingSticks","at":[-57.7,-4594.1],"face":180}, {"what":"woodPile","at":[-64.2,-4588.8],"face":270}, {"what":"woodPile","at":[-50.7,-4595.6],"face":0},
+      {"what":"woodPile","at":[-70.3,-4604],"face":180}, {"what":"woodPile","at":[-51,-4611.6],"face":180}, {"what":"hitchRail","at":[-61.8,-4603.3],"face":118}, {"what":"waterTrough","at":[-41.4,-4593.7],"face":71},
+      {"what":"postLanternCream","at":[-54.2,-4604.1],"face":270}, {"what":"postLanternCream","at":[-54.1,-4597.3],"face":270}, {"what":"stoneBench","at":[-65.8,-4603.6],"face":90}, {"what":"stoneBench","at":[-66.7,-4596.9],"face":90},
+      {"what":"goodsBarrels","at":[-55.4,-4587.1],"face":90}, {"what":"goodsBarrels","at":[-46.3,-4604.8],"face":180}
+    ] },
+    { "set": "The Quiet Loom House", "why": "thirty women who do not speak at the loom: silk in bundles, a frame, vats of dye, benches set close, bells nowhere", "things": [
+      {"what":"weaveFrame","at":[176.9,-2538.5],"face":253}, {"what":"weaveFrame","at":[177.2,-2516.4],"face":93}, {"what":"silkBundle","at":[196.5,-2502.3],"face":50}, {"what":"silkBundle","at":[182.9,-2523.6],"face":320},
+      {"what":"silkBundle","at":[205.9,-2504.5],"face":320}, {"what":"herbTank","at":[228.6,-2524],"face":320}, {"what":"herbTank","at":[187.4,-2536.3],"face":185}, {"what":"potBlue","at":[181.8,-2512.1],"face":230},
+      {"what":"potBlue","at":[190.2,-2530.6],"face":140}, {"what":"potBlue","at":[212.2,-2512.3],"face":140}, {"what":"potBlue","at":[195.9,-2537.7],"face":140}, {"what":"stoneBench","at":[199.8,-2508.7],"face":140},
+      {"what":"stoneBench","at":[188.9,-2522.1],"face":50}, {"what":"stoneBench","at":[207.2,-2513.4],"face":230}, {"what":"postLanternCream","at":[189.5,-2516.6],"face":140}, {"what":"postLanternCream","at":[188.7,-2520.4],"face":50},
+      {"what":"goodsRackCool","at":[225.1,-2512.7],"face":221}, {"what":"goodsRackCool","at":[216.8,-2532.5],"face":295}, {"what":"vegBed","at":[226.5,-2515.8],"face":189}
+    ] },
+    { "set": "The Cold Row", "why": "they bury by contract, and keep it tidy: names on stones, a rack of candles, stones to kneel on, washed robes folded, wood stacked straight", "things": [
+      {"what":"nameStone","at":[-4202.6,-4332.5],"face":80}, {"what":"nameStone","at":[-4208,-4303.3],"face":175}, {"what":"nameStone","at":[-4165.1,-4331.9],"face":338}, {"what":"nameStone","at":[-4239.3,-4319.5],"face":157},
+      {"what":"nameStone","at":[-4239.5,-4329.9],"face":226}, {"what":"nameStone","at":[-4237.3,-4328.3],"face":3}, {"what":"nameStone","at":[-4163.3,-4325.8],"face":305}, {"what":"kneelStone","at":[-4200.6,-4349.1],"face":96},
+      {"what":"kneelStone","at":[-4230.7,-4349.1],"face":262}, {"what":"kneelStone","at":[-4221.7,-4318.8],"face":185}, {"what":"kneelStone","at":[-4209.2,-4297.8],"face":33}, {"what":"candleRack","at":[-4237.9,-4314.8],"face":17},
+      {"what":"candleRack","at":[-4203.6,-4294.6],"face":320}, {"what":"stoneLantern","at":[-4234.5,-4316.8],"face":261}, {"what":"stoneLantern","at":[-4231.6,-4340.2],"face":261}, {"what":"stoneLantern","at":[-4229.8,-4346.5],"face":261},
+      {"what":"stoneLantern","at":[-4220.7,-4308.8],"face":261}, {"what":"foldedRobe","at":[-4222.9,-4302.1],"face":13}, {"what":"foldedRobe","at":[-4235.3,-4338.8],"face":133}, {"what":"woodPile","at":[-4229.9,-4325.4],"face":171},
+      {"what":"woodPile","at":[-4225.8,-4325.8],"face":351}, {"what":"woodPile","at":[-4224.4,-4344.2],"face":351}, {"what":"woodPile","at":[-4214.2,-4315.6],"face":171}, {"what":"waterVat","at":[-4229.7,-4311.1],"face":351},
+      {"what":"waterVat","at":[-4226.9,-4344.1],"face":171}, {"what":"waterVat","at":[-4214.8,-4305.2],"face":351}, {"what":"stoneBench","at":[-4234.2,-4324.3],"face":261}, {"what":"stoneBench","at":[-4233.5,-4332.2],"face":261},
+      {"what":"stoneBench","at":[-4229.2,-4349.9],"face":261}, {"what":"twinAltars","at":[-4206.9,-4332.8],"face":158}
+    ] },
+    { "set": "The Gate over the Water", "why": "the palace shows itself: red banners and fire bowls where one comes in", "things": [
+      {"what":"bannerRed","at":[-2541.7,-3135.3],"face":292}, {"what":"bannerRed","at":[-2487.7,-3108.3],"face":246}, {"what":"bannerRed","at":[-2487.5,-3128.3],"face":70}, {"what":"bannerRed","at":[-2530.9,-3099.7],"face":308},
+      {"what":"postCresset","at":[-2499.5,-3100.8],"face":71}, {"what":"postCresset","at":[-2544.8,-3123.2],"face":236}, {"what":"postCresset","at":[-2524.1,-3120.7],"face":145}, {"what":"postCresset","at":[-2531.7,-3111.8],"face":176}
+    ] },
+    { "set": "The Palace Island", "why": "the way to the hall: banners in pairs, fire bowls, a bench nobody sits on", "things": [
+      {"what":"bannerRed","at":[-2472.9,-3270.1],"face":218}, {"what":"bannerRed","at":[-2483.7,-3255.8],"face":82}, {"what":"bannerRed","at":[-2505.8,-3257.7],"face":306}, {"what":"bannerRed","at":[-2484.7,-3253.7],"face":134},
+      {"what":"postCresset","at":[-2517.8,-3257.2],"face":280}, {"what":"postCresset","at":[-2488.7,-3282.3],"face":270}, {"what":"postCresset","at":[-2505.8,-3260.1],"face":175}, {"what":"postCresset","at":[-2481.5,-3289],"face":181},
+      {"what":"stoneBench","at":[-2504,-3259.1],"face":180}, {"what":"stoneBench","at":[-2487.3,-3269.9],"face":270}
+    ] },
+    { "set": "The Outer Quarter", "why": "the outer quarter, where the servants of the palace live: jars, wood, washing vats, baskets", "things": [
+      {"what":"goodsJars","at":[-2750.7,-3279.7],"face":340}, {"what":"goodsJars","at":[-2750,-3288.9],"face":160}, {"what":"goodsJars","at":[-2741.5,-3264.9],"face":166}, {"what":"goodsJars","at":[-2729.2,-3261.4],"face":177},
+      {"what":"woodPile","at":[-2747.7,-3288],"face":160}, {"what":"woodPile","at":[-2752.1,-3280.5],"face":340}, {"what":"woodPile","at":[-2734.3,-3261.5],"face":177}, {"what":"woodPile","at":[-2731.3,-3261.3],"face":177},
+      {"what":"woodPile","at":[-2736.2,-3307.9],"face":142}, {"what":"waterVat","at":[-2749.2,-3279],"face":340}, {"what":"waterVat","at":[-2730.9,-3236.9],"face":357}, {"what":"waterVat","at":[-2733.3,-3237],"face":357},
+      {"what":"waterVat","at":[-2727.7,-3261.4],"face":177}, {"what":"goodsBaskets","at":[-2759.1,-3227.3],"face":279}, {"what":"goodsBaskets","at":[-2716.4,-3212.8],"face":239}, {"what":"goodsBaskets","at":[-2734.9,-3269.5],"face":183},
+      {"what":"goodsBaskets","at":[-2788.6,-3255.9],"face":149}, {"what":"postLanternRed","at":[-2728.1,-3301.4],"face":231}, {"what":"postLanternRed","at":[-2753.8,-3287.8],"face":250}, {"what":"postLanternRed","at":[-2744.8,-3264.3],"face":256},
+      {"what":"postLanternRed","at":[-2740,-3259.8],"face":267}, {"what":"stoneBench","at":[-2753.2,-3289.9],"face":250}, {"what":"stoneBench","at":[-2754.9,-3283.6],"face":250}, {"what":"stoneBench","at":[-2746.6,-3261],"face":256}
+    ] },
+    { "set": "The Crimson Pool", "why": "where they wash and pray: stones to kneel on, folded robes, lamps low", "things": [
+      {"what":"kneelStone","at":[-2753.6,-3447.3],"face":114}, {"what":"kneelStone","at":[-2749.8,-3467],"face":300}, {"what":"kneelStone","at":[-2750.6,-3436.2],"face":355}, {"what":"kneelStone","at":[-2758.8,-3436.2],"face":94},
+      {"what":"kneelStone","at":[-2720.9,-3430],"face":49}, {"what":"foldedRobe","at":[-2749.7,-3465.1],"face":137}, {"what":"foldedRobe","at":[-2744.7,-3438.5],"face":16}, {"what":"foldedRobe","at":[-2736.2,-3460.4],"face":274},
+      {"what":"stoneLantern","at":[-2732,-3453.7],"face":293}, {"what":"stoneLantern","at":[-2751.9,-3466.2],"face":23}, {"what":"stoneLantern","at":[-2737.8,-3455.7],"face":203}, {"what":"stoneLantern","at":[-2750.4,-3450.4],"face":203},
+      {"what":"bannerRed","at":[-2751.5,-3459],"face":274}, {"what":"bannerRed","at":[-2748.5,-3470.4],"face":38}
+    ] },
+    { "set": "The Inner Court", "why": "disciples at practice: racks of arms, straw men, a fire bowl at each corner, buckets on a yoke", "things": [
+      {"what":"woodenArmsRack","at":[-2352.7,-3501.1],"face":125}, {"what":"woodenArmsRack","at":[-2380.6,-3503.2],"face":184}, {"what":"woodenArmsRack","at":[-2330.5,-3487.1],"face":248}, {"what":"strawSoldier","at":[-2348.3,-3527.8],"face":207},
+      {"what":"strawSoldier","at":[-2384,-3488.2],"face":187}, {"what":"strawSoldier","at":[-2408.6,-3519.3],"face":39}, {"what":"strawSoldier","at":[-2354.7,-3444.6],"face":17}, {"what":"postCresset","at":[-2345,-3544.6],"face":232},
+      {"what":"postCresset","at":[-2372,-3547],"face":133}, {"what":"postCresset","at":[-2368.1,-3448.8],"face":173}, {"what":"postCresset","at":[-2319.7,-3512.6],"face":10}, {"what":"yokeAndBuckets","at":[-2374.1,-3553.7],"face":261},
+      {"what":"yokeAndBuckets","at":[-2376.6,-3500.7],"face":15}, {"what":"stoneBench","at":[-2382.4,-3526.8],"face":56}, {"what":"stoneBench","at":[-2379.3,-3531.4],"face":56}, {"what":"stoneBench","at":[-2377.4,-3531.9],"face":56},
+      {"what":"stoneBench","at":[-2377.9,-3533.8],"face":56}, {"what":"waterVat","at":[-2384.1,-3538.6],"face":146}, {"what":"waterVat","at":[-2388.2,-3527.8],"face":326}, {"what":"waterVat","at":[-2382.5,-3537.5],"face":146}
+    ] },
+    { "set": "The Court of the Head", "why": "the head's own court: few things and all of them even", "things": [
+      {"what":"bannerRed","at":[-2453.5,-3584],"face":205}, {"what":"bannerRed","at":[-2454.4,-3587.6],"face":320}, {"what":"bannerRed","at":[-2493.9,-3528.5],"face":69}, {"what":"bannerRed","at":[-2527.8,-3601.9],"face":170},
+      {"what":"stoneLantern","at":[-2528,-3609],"face":114}, {"what":"stoneLantern","at":[-2418.8,-3559.5],"face":12}, {"what":"stoneLantern","at":[-2480.6,-3588.1],"face":325}, {"what":"stoneLantern","at":[-2544.4,-3615.8],"face":172},
+      {"what":"stoneLantern","at":[-2470.2,-3572.5],"face":281}, {"what":"stoneLantern","at":[-2522,-3623.7],"face":241}, {"what":"stoneBench","at":[-2489.1,-3588],"face":180}, {"what":"stoneBench","at":[-2477.4,-3587.9],"face":180},
+      {"what":"candleRack","at":[-2416.4,-3550.9],"face":331}
+    ] },
+    { "set": "by the long roads", "why": "L1770, L1301: stretches of 130 m and more with nothing to look at", "things": [
+      {"what":"marshPuntRotten","at":[-878.3,-3346.6],"face":63},
+      {"what":"netRack","at":[-879.1,-3345],"face":333},
+      {"what":"roadShrine","at":[-785.4,-3308],"face":338},
+      {"what":"stoneBench","at":[-788.3,-3309],"face":338},
+      {"what":"cartHalfSunk","at":[222.4,-2588.5],"face":134},
+      {"what":"goodsBaskets","at":[224.2,-2586.5],"face":119},
+      {"what":"trunkLong","at":[296.2,-2530.7],"face":40},
+      {"what":"fishRack","at":[-2022.4,-4409.5],"face":298},
+      {"what":"woodPile","at":[-2023.7,-4412.4],"face":298},
+      {"what":"stoneBench","at":[-2061.2,-4483],"face":296},
+      {"what":"trees/willow","at":[-2059.2,-4484.5],"face":296,"height":8},
+      {"what":"oreCart","at":[56.2,-2744.4],"face":323},
+      {"what":"oreHeap","at":[54.6,-2746.6],"face":323},
+      {"what":"campTentB","at":[-262,-4725.7],"face":20},
+      {"what":"chopBlock","at":[-265,-4724.5],"face":0},
+      {"what":"fishRack","at":[-1325.4,-3686.1],"face":116},
+      {"what":"goodsBaskets","at":[-1323.4,-3683.9],"face":116},
+      {"what":"sheaves","at":[-1153.3,-2842.4],"face":282},
+      {"what":"sheaves","at":[-1153,-2844.4],"face":317},
+      {"what":"sheaves","at":[-1154.3,-2845.9],"face":2},
+      {"what":"netRack","at":[-1344.2,-3149.1],"face":297},
+      {"what":"stoneBench","at":[-1346.3,-3151.4],"face":297},
+      {"what":"trunkShort","at":[-574.8,-4720.3],"face":252},
+      {"what":"stumpOld","at":[-572.3,-4721.3],"face":177},
+      {"what":"goodsCartPots","at":[-1272.3,-3426.7],"face":270},
+      {"what":"waterTrough","at":[-1270.1,-3428.2],"face":190}
+    ] },
+    { "set": "herbs drying at Rushlight", "why": "L1706", "things": [
+      {"what":"herbTrays","at":[-1002,-2736],"face":0},
+      {"what":"herbTrays","at":[-1008,-2726],"face":0},
+      {"what":"herbTrays","at":[-1024,-2748],"face":135},
+      {"what":"goodsBaskets","at":[-998,-2746],"face":0}
+    ] },
+    { "set": "cages by the gates", "why": "L1704: wicker by three reed gates, iron on the islet before the Blood Moon; all empty", "things": [
+      {"what":"cageWicker","at":[-1148,-2736.4],"face":180},
+      {"what":"cageWicker","at":[-330.1,-3086.1],"face":0},
+      {"what":"cageWicker","at":[-1945,-4245],"face":135},
+      {"what":"cageIron","at":[-2356,-3278],"face":180}
+    ] },
+    { "set": "a rest on the Long Boardwalk", "why": "L1688", "things": [
+      {"what":"stoneBench","at":[-2350.6,-3276.6],"face":180}
+    ] },
+    { "set": "bays on the Long Boardwalk", "why": "L1688", "things": [
+      {"what":"walkBay","at":[-2151.2,-3290.6],"face":194,"wet":1.6},
+      {"what":"walkBay","at":[-1802.2,-3331.8],"face":8,"wet":1.6}
+    ] },
+    { "set": "drowned stones by the shrine", "why": "L1707", "things": [
+      {"what":"wallStumpA","at":[-2348,-3554],"face":20,"wet":-0.61},
+      {"what":"wallStumpB","at":[-2312,-3510],"face":75,"wet":-0.3},
+      {"what":"ruinStairSunk","at":[-2300,-3509],"face":250,"wet":0.5},
+      {"what":"wallStumpA","at":[-2287,-3609],"face":100,"wet":-0.82},
+      {"what":"gatePostStump","at":[-2290,-3606],"face":0,"wet":-0.97},
+      {"what":"gatePostStump","at":[-2292,-3619],"face":0,"wet":-1.6},
+      {"what":"rubbleHeap","at":[-2350,-3561],"face":40,"wet":-0.3}
+    ] },
+    { "set": "wrecks in the reeds", "why": "L1708", "things": [
+      {"what":"wreckBow","at":[-938,-3384],"face":200,"lean":9,"wet":-1.39},
+      {"what":"wreckRibs","at":[-1894,-3321],"face":70,"wet":-0.68},
+      {"what":"wreckStern","at":[-1738,-3343],"face":150,"lean":-8,"wet":-0.99},
+      {"what":"marshPuntRotten","at":[-1456,-3781],"face":60,"wet":-0.25}
+    ] },
+    { "set": "trunks in the water", "why": "L1684", "things": [
+      {"what":"trunkLong","at":[-1983,-3352],"face":40,"wet":-0.75},
+      {"what":"trunkLong","at":[-1812,-3401],"face":110,"wet":-0.8},
+      {"what":"trunkLong","at":[-1330,-3585],"face":15,"wet":-0.75},
+      {"what":"trunkLong","at":[-1379,-3441],"face":80,"wet":-0.8}
+    ] },
+    { "set": "before Old Sunken-Eye", "why": "L1737", "things": [
+      {"what":"trapBroken","at":[-2408,-3770],"face":135},
+      {"what":"ropeIntoWater","at":[-2400,-3761],"face":45},
+      {"what":"postBitten","at":[-2408,-3748.5],"face":0,"wet":-0.59},
+      {"what":"postBitten","at":[-2487,-3884],"face":90,"wet":-0.3},
+      {"what":"trapBroken","at":[-2490,-3896],"face":135}
+    ] },
+    { "set": "the empty pen at Eelgrass", "why": "L1737", "things": [
+      {"what":"stockPen","at":[-1482,-3924],"face":90}
+    ] },
+    { "set": "the way behind the reeds", "why": "L1726: the sign", "things": [
+      {"what":"plaitedReeds","at":[-2358,-3606],"face":0},
+      {"what":"plaitedReeds","at":[-2362,-3614],"face":45}
+    ] }
+  ],
+  "beds": [
+    {"along":"reedWay","many":230,"high":[2.5,3.3],"mouth":[-2350,-3619]},
+    {"at":[-938,-3384],"half":[7,6],"many":22,"high":[1.8,2.6]},
+    {"at":[-1894,-3321],"half":[7,6],"many":22,"high":[1.8,2.6]},
+    {"at":[-1738,-3343],"half":[7,6],"many":22,"high":[1.8,2.6]},
+    {"at":[-1893,-3466],"half":[20,15],"many":55},
+    {"at":[-1866,-3574],"half":[20,15],"many":55},
+    {"at":[-1794,-3646],"half":[20,15],"many":55},
+    {"at":[-1920,-2990],"half":[20,15],"many":55},
+    {"at":[-1370,-3547],"half":[20,15],"many":55},
+    {"at":[-1325,-3500],"half":[20,15],"many":55},
+    {"at":[-1290,-3400],"half":[20,15],"many":55},
+    {"at":[-1290,-3250],"half":[20,15],"many":55}
+  ],
+  "floor": 0.4,
   "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
   "riceBanks": "mud",
   "edgeKeep": 96,
@@ -226,7 +407,27 @@
     {"model": "mangroveB", "at": [-1236, -3819], "facing": 93, "pool": 8, "over": -0.22},
     {"model": "mangroveB", "at": [-901, -3757], "facing": 45, "pool": 8, "over": -0.11},
     {"model": "mangroveA", "at": [-971, -3894], "facing": 245, "pool": 8, "over": 0.07},
-    {"model": "mangroveA", "at": [-835, -3861], "facing": 272, "pool": 8, "over": -0.07}
+    {"model": "mangroveA", "at": [-835, -3861], "facing": 272, "pool": 8, "over": -0.07},
+    {"model":"mangroveA","at":[-2037,-3223],"facing":0,"pool":8,"over":-0.2,"reeds":9},
+    {"model":"mangroveB","at":[-1938,-3097],"facing":137,"pool":8,"over":-0.06,"reeds":9},
+    {"model":"mangroveA","at":[-1920,-2980],"facing":274,"pool":8,"over":-0.18,"reeds":9},
+    {"model":"mangroveB","at":[-1956,-3637],"facing":51,"pool":8,"over":-0.04,"reeds":9},
+    {"model":"mangroveA","at":[-1866,-3574],"facing":188,"pool":8,"over":-0.16,"reeds":9},
+    {"model":"mangroveB","at":[-1893,-3466],"facing":325,"pool":8,"over":-0.02,"reeds":9},
+    {"model":"mangroveA","at":[-1848,-3511],"facing":102,"pool":8,"over":-0.14,"reeds":9},
+    {"model":"mangroveB","at":[-1812,-3385],"facing":239,"pool":8,"over":0,"reeds":9},
+    {"model":"mangroveA","at":[-1767,-3538],"facing":16,"pool":8,"over":-0.12,"reeds":9},
+    {"model":"mangroveB","at":[-1794,-3646],"facing":153,"pool":8,"over":0.02,"reeds":9},
+    {"model":"mangroveA","at":[-1442,-3178],"facing":290,"pool":8,"over":-0.1,"reeds":9},
+    {"model":"mangroveB","at":[-1379,-3457],"facing":67,"pool":8,"over":0.04,"reeds":9},
+    {"model":"mangroveA","at":[-1370,-3547],"facing":204,"pool":8,"over":-0.08,"reeds":9},
+    {"model":"mangroveB","at":[-1334,-3601],"facing":341,"pool":8,"over":-0.2,"reeds":9},
+    {"model":"mangroveA","at":[-1334,-3187],"facing":118,"pool":8,"over":-0.06,"reeds":9},
+    {"model":"mangroveB","at":[-1325,-3502],"facing":255,"pool":8,"over":-0.18,"reeds":9},
+    {"model":"mangroveA","at":[-1298,-3250],"facing":32,"pool":8,"over":-0.04,"reeds":9},
+    {"model":"mangroveB","at":[-1289,-3403],"facing":169,"pool":8,"over":-0.16,"reeds":9},
+    {"model":"mangroveA","at":[-1271,-2980],"facing":306,"pool":8,"over":-0.02,"reeds":9},
+    {"model":"mangroveB","at":[-1235,-3034],"facing":83,"pool":8,"over":-0.14,"reeds":9}
   ],
   "walks": [
     {"id": "quayWalk", "name": "the pavilion walk", "points": [[-1503, -3385], [-1526, -3385], [-1547.6, -3385]], "deck": 1.6, "wide": 4.2, "red": true},
@@ -241,16 +442,17 @@
     {"id": "watchWest", "name": "the west round", "points": [[-2538, -3340.4], [-2544, -3318], [-2542, -3294.6]], "deck": 2.6, "red": true},
     {"id": "watchEast", "name": "the east round", "points": [[-2462, -3340.4], [-2456, -3318], [-2458, -3294.6]], "deck": 2.6, "red": true},
     {"id": "longWalk", "name": "the Long Boardwalk", "points": [[-2453.4, -3290], [-2400, -3302], [-2330, -3272], [-2270, -3286], [-2236.4, -3300]], "deck": 2.4, "ends": [2.6, 2.6], "red": true},
-    {"id": "longWalk2", "name": "the Long Boardwalk, its eastern half", "points": [[-2227.4, -3306], [-2160, -3284], [-2080, -3328], [-1990, -3302], [-1900, -3336], [-1800, -3322], [-1722, -3362], [-1662, -3378], [-1611, -3392]], "deck": 1.6, "ends": [2.6, 1.6]},
+    {"id": "longWalk2", "swap": [{"at":[-2151.9,-3293.4],"as":"boardwalkOpen","with":"walkBay"},{"at":[-1801.7,-3328.9],"as":"boardwalkOpen","with":"walkBay"}], "name": "the Long Boardwalk, its eastern half", "points": [[-2227.4, -3306], [-2160, -3284], [-2080, -3328], [-1990, -3302], [-1900, -3336], [-1800, -3322], [-1722, -3362], [-1662, -3378], [-1611, -3392]], "deck": 1.6, "ends": [2.6, 1.6]},
     {"id": "shrineWalk", "name": "the shrine walk", "points": [[-2500, -3353], [-2512, -3396], [-2474, -3436], [-2409, -3461], [-2407.25, -3462.75]], "deck": 2.2, "ends": [2.6, 2.6], "red": true},
     {"id": "shrineWalk2", "name": "the walk to the Drowned Shrine", "points": [[-2400.75, -3469.25], [-2399, -3471], [-2352, -3520], [-2306, -3566], [-2294, -3630]], "deck": 1.4, "ends": [2.6, 0.75]},
-    {"id": "sunkenWalk", "name": "the rotten walk", "points": [[-2306, -3646], [-2372, -3700], [-2424, -3790], [-2488, -3868], [-2482, -3938]], "deck": 0.9, "ends": [0.75, 0.9]},
+    {"id": "sunkenWalk", "swap": [{"at":[-2401,-3750],"as":"boardwalkGap"},{"at":[-2481,-3873],"as":"boardwalkGap"}], "name": "the rotten walk", "points": [[-2306, -3646], [-2372, -3700], [-2424, -3790], [-2488, -3868], [-2482, -3938]], "deck": 0.9, "ends": [0.75, 0.9]},
     {"id": "blackWaterWalk", "name": "the Black Water walk", "points": [[-2546.6, -3290], [-2620, -3312], [-2676, -3356], [-2722, -3418]], "deck": 1.8, "ends": [2.6, 1.0], "red": true},
     {"id": "willowWalk", "name": "the walk to the Oath Willow", "points": [[-1306, -3658], [-1262, -3682], [-1222, -3700], [-1199, -3714]], "deck": 1.2},
     {"id": "steleWalk", "name": "the walk to the Nine Serpents", "points": [[-770, -3459], [-756, -3430], [-762, -3403]], "deck": 1.1, "ends": [1.1, 0.5]},
     {"id": "steleWalk2", "name": "the stele's north walk", "points": [[-800, -3311], [-774, -3340], [-764, -3389]], "deck": 1.1, "ends": [1.1, 0.5]},
     {"id": "reedWalk", "name": "the planks in the reeds", "points": [[-1400, -3788], [-1446, -3768], [-1496, -3800], [-1556, -3786]], "deck": 0.6, "ends": [0.6, 0.5]},
-    {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2}
+    {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2},
+    {"id":"reedWay","name":"the planks behind the reeds","points":[[-2350,-3619],[-2338,-3627],[-2321,-3634],[-2306.6,-3644.6]],"deck":0.6,"ends":[0.6,0.9]}
   ],
   "afloat": [
     {"model": "junkReefed", "at": [-1578, -3345], "facing": 0},
