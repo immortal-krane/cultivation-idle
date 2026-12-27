@@ -1336,8 +1336,8 @@
      {
       "id": "lampSeventh",
       "model": "drownedLamp",
-      "at": [-2559.79, -2699.85],
-      "facing": 259
+      "at": [-2560.47, -2700.41],
+      "facing": 281
      },
      {
       "id": "smokeSeventh",
@@ -9305,15 +9305,6 @@
       ],
       "deck": 1.0,
       "of": "moonIsland"
-     },
-     {
-      "id": "moonIslandWay1",
-      "name": "the boardwalk",
-      "points": [
-       [-2470.0, -3290.0]
-      ],
-      "deck": 1.0,
-      "of": "boardwalk"
      }
     ]
    },
@@ -10204,17 +10195,6 @@
       "at": [-2760.73, -3478.46],
       "facing": 23
      }
-    ],
-    "walks": [
-     {
-      "id": "moonPoolWay1",
-      "name": "the boardwalk",
-      "points": [
-       [-2714.0, -3410.0]
-      ],
-      "deck": 1.0,
-      "of": "boardwalk"
-     }
     ]
    },
    "run": {
@@ -10943,17 +10923,6 @@
       "on": "level",
       "exact": true,
       "facing": 56.4
-     }
-    ],
-    "walks": [
-     {
-      "id": "moonInnerWay1",
-      "name": "the boardwalk",
-      "points": [
-       [-2318.0, -3550.0]
-      ],
-      "deck": 1.0,
-      "of": "boardwalk"
      }
     ]
    },

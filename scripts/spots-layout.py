@@ -2472,7 +2472,7 @@ def lay(q, r, got, out, by):
     for t in got:
         if t[0] == 'lane': lane(t[1])
         elif t[0] == 'walk':
-            wet += sum(math.dist(a, b) for a, b in zip(t[1], t[1][1:])); walks.append(dict(id='%sWay%d' % (q.key, len(walks) + 1), name='the boardwalk', points=[ab(c) for c in reversed(t[1])], deck=1., of='boardwalk'))
+            wet += sum(math.dist(a, b) for a, b in zip(t[1], t[1][1:])); len(t[1]) > 1 and walks.append(dict(id='%sWay%d' % (q.key, len(walks) + 1), name='the boardwalk', points=[ab(c) for c in reversed(t[1])], deck=1., of='boardwalk'))
         else:
             c = t[1]
             for p in c.legs: lane(p)

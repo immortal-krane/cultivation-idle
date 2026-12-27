@@ -195,4 +195,22 @@ The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its 
 - [ ] Venom: the lane to the Leech Doctors, coming back, stops 3 m before its end at 7287 E, −5249 N. The upper house there has a drop of 12 m before it for a mount. 23 people have no way home.
 - [ ] Venom: `stiltHouseB` at 4453 E, −5090 N has the mark WRONG in the rooms' check.
 - [ ] The Fens: 33 things of the plan found no room, nearly all of them reeds.
-- [ ] The frame time of the new grass edge, in a quiet moment.
+
+**Accepted from the pictures by the coordinator (27 December). For the next build of these three lands, nothing urgent:**
+
+- [ ] The grey-green smudge with a soft edge on the south side of the giant willow's mound (`wm-willow-front-s`, `wm-willow-air`). It was there in the round before; perhaps the rock colour of a steep slope. Find out.
+- [ ] The stream below the stilt camp turns into a flat white sheet with a straight edge where it meets the blue water (`vj-stilt-camp-air`). Look from the ground too.
+- [ ] The stone path on the hill of the Fens' market begins and ends in bare ground (`gf-market-boards-air`).
+- [ ] Grass edge at the hall and the stud: a few short tufts in the bare strip, if the cost allows.
+- [ ] The heap of sand hard against the grass beside the tomb (`vj-tomb`): meant or not?
+- [ ] The three calves: play the deed that brings them once. So far their showing was only switched on by hand.
+- [x] The new grass edge timed in a quiet moment, twice (editor, 1094 x 647, High): medians 5.0 to 9.1 ms at the six spots, none clearly dearer. Not the packed game's numbers.
+- Build lands one at a time while a packaged game runs beside: free memory fell to 1.6 GB, the line is 1.5.
+
+## Layouts tried for the next two lands (27 December, before any build)
+
+- Leviathan Coast: 258 of today's 258 houses stay. Four things find no room (oars and driftwood at the Broken Oar, a salt pan at 10464 E, 1584 N, a sail frame at 9927 E, 292 N).
+- Blackwind Marsh: it stopped at three places of the Blood Moon palace whose own walk had one point; the layout and the builder skip such a walk now. Then 3 of 156 houses moved (lone stilt houses drawn by lot, "waterside"), because new mangroves stood where the lot falls. Five mangroves stand farther west now.
+- [ ] Try the Marsh's layout once more with the five mangroves moved.
+- Rule: a new thing on posts stays out of the circles of the plan's "waterside".
+- Mirage Sands with the new ripples: 331 of 331. The ripples of the two wide dune fields are drawn anew only after the villages stand (`LandPatches.cs`).

@@ -175,7 +175,7 @@ namespace AscendantDao.EditorTools
             var newer = OfNew("walks"); var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
             foreach (var j in list.Items)
             {
-                var p = new List<Vector2>(); foreach (var q in j["points"].Items) p.Add(U(EN(q))); var hut = new float[] { float.NaN, float.NaN };
+                var p = new List<Vector2>(); foreach (var q in j["points"].Items) p.Add(U(EN(q))); if (p.Count < 2) continue; /* a place that stands on a walk already needs none of its own (three of the Blood Moon palace) */ var hut = new float[] { float.NaN, float.NaN };
                 for (int e = 0; e < 2; e++)
                 {
                     // To a new reed hut's deck, and as high: the Reed Walkers' boards ended two metres before it and 0.7 m under it.
