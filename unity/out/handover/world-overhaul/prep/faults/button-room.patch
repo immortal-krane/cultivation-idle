@@ -1,0 +1,204 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+index 5988498..8dc0fe3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+@@ -328,12 +328,8 @@ namespace AscendantDao.Game
+                 var id = S(all[i], "id");
+                 var b = hud.Button(row, S(d["live"], id), () => Want("dao:" + id));
+                 b.name = id; Hud.Chosen(b, B(all[i], "on"));
+-                var t = b.GetComponentInChildren<Text>();
+-                t.alignment = TextAnchor.UpperCenter;
+-                live[id] = t;
+-                var gift = UnityEngine.Object.Instantiate(t, t.transform.parent);
+-                gift.fontSize = 17; gift.alignment = TextAnchor.LowerCenter; gift.text = S(all[i], "gift");
+-                t.rectTransform.offsetMax = new Vector2(0, -4); gift.rectTransform.offsetMin = new Vector2(0, 5);
++                live[id] = b.GetComponentInChildren<Text>();
++                hud.Under(b, S(all[i], "gift"));
+             }
+             // A short last line keeps the columns of the ones above.
+             for (int i = all.Count; i % 4 != 0; i++) new GameObject("Empty", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(row, false);
+@@ -406,11 +402,8 @@ namespace AscendantDao.Game
+                 if (i % 2 == 0) row = hud.Row(p);
+                 var to = S(all[i], "to"); var id = S(all[i], "id");
+                 var b = hud.Button(row, S(all[i], "name"), () => Want(to));
+-                b.name = id; Hud.Chosen(b, B(all[i], "on")); b.GetComponent<LayoutElement>().preferredHeight = 64;
+-                var t = b.GetComponentInChildren<Text>(); t.alignment = TextAnchor.UpperCenter;
+-                var lacks = UnityEngine.Object.Instantiate(t, t.transform.parent);
+-                lacks.fontSize = 17; lacks.alignment = TextAnchor.LowerCenter; lacks.text = ""; live[id] = lacks;
+-                t.rectTransform.offsetMax = new Vector2(0, -5); lacks.rectTransform.offsetMin = new Vector2(0, 7);
++                b.name = id; Hud.Chosen(b, B(all[i], "on"));
++                live[id] = hud.Under(b, "");
+             }
+             if (all.Count % 2 != 0) Gap(row);
+             if (S(d, "page").Length > 0)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 4828048..5e82882 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -203,11 +203,11 @@ namespace AscendantDao.Game
+             Cursor.visible = false;
+         }
+ 
+-        /// <summary>A menu taller than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>
++        /// <summary>A menu taller or wider than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>
+         void Fit(RectTransform panel)
+         {
+-            float room = ((RectTransform)canvas.transform).rect.height - 32, tall = panel.rect.height;
+-            float s = tall > room && room > 0 ? room / tall : 1;
++            var screen = ((RectTransform)canvas.transform).rect; float room = screen.height - 32, tall = panel.rect.height, across = screen.width - 32, wide = panel.rect.width;
++            float s = tall > room && room > 0 ? room / tall : 1; if (wide * s > across && across > 0) s = across / wide;
+             if (Mathf.Abs(panel.localScale.x - s) > 0.002f) panel.localScale = new Vector3(s, s, 1);
+             MenuSize = tall.ToString("0") + " of " + room.ToString("0") + (s < 1 ? ", drawn at " + (s * 100).ToString("0") + "%" : "");
+         }
+@@ -270,22 +270,26 @@ namespace AscendantDao.Game
+ 
+         public Button Button(Transform panel, string text, Action onClick)
+         {
+-            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement));
++            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement), typeof(VerticalLayoutGroup));
+             go.transform.SetParent(panel, false);
+-            go.GetComponent<LayoutElement>().preferredHeight = 54;
++            // As tall as its words need, with the same room over and under them. How wide it is does not hang on them: those in a row share it evenly.
++            var size = go.GetComponent<LayoutElement>(); size.minHeight = 54; size.minWidth = size.preferredWidth = 0;
++            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 8, 8); inside.spacing = 1; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
+             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
+             var b = go.GetComponent<Button>();
+             var colours = b.colors;
+             colours.normalColor = Paper.Field; colours.selectedColor = Paper.Cinnabar; colours.highlightedColor = PaperButton.Two ? Paper.Cinnabar : Color.Lerp(Paper.Field, Paper.Ink, 0.14f); /* red is only where the hand is (PaperButton) */ colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
+             b.colors = colours;
+             b.onClick.AddListener(() => onClick());
+-            var t = Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
+-            Stretch(t.rectTransform);
++            Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
+             if (open.Count > 0 && open.Peek().transform == panel && EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1)
+                 EventSystem.current.SetSelectedGameObject(go);
+             return b;
+         }
+ 
++        /// <summary>Small print under the name on a button, which grows to hold both.</summary>
++        public Text Under(Button b, string text) { return Label(b.transform, text, 20, b.GetComponentInChildren<Text>().color, FontStyle.Normal, TextAnchor.MiddleCenter); }
++
+         /// <summary>A line to type in.</summary>
+         public InputField Field(Transform panel, string empty, string value, int max, Action<string> onChange)
+         {
+@@ -321,7 +325,7 @@ namespace AscendantDao.Game
+             if (mark == null)
+             {
+                 if (!chosen) return;
+-                mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image)).transform;
++                mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).transform; mark.GetComponent<LayoutElement>().ignoreLayout = true;
+                 mark.SetParent(b.transform, false);
+                 mark.GetComponent<Image>().color = Paper.Jade;
+                 var r = (RectTransform)mark;
+@@ -331,13 +335,13 @@ namespace AscendantDao.Game
+             if (mark.gameObject.activeSelf != chosen) mark.gameObject.SetActive(chosen);
+         }
+ 
+-        /// <summary>A row of controls side by side, sharing the width.</summary>
++        /// <summary>A row of controls side by side, sharing the width, all as tall as the tallest.</summary>
+         public Transform Row(Transform panel)
+         {
+             var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+             go.transform.SetParent(panel, false);
+             var l = go.GetComponent<HorizontalLayoutGroup>();
+-            l.spacing = 10; l.childControlWidth = l.childControlHeight = true; l.childForceExpandWidth = true; l.childForceExpandHeight = false;
++            l.spacing = 10; l.childControlWidth = l.childControlHeight = true; l.childForceExpandWidth = l.childForceExpandHeight = true;
+             return go.transform;
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs
+new file mode 100644
+index 0000000..63c5ff7
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs
+@@ -0,0 +1,54 @@
++// The words on a button lie inside it, with as much room over them as under them, and a long page still fits the screen (Hud.cs, Button and Fit): a made page, the
++// furnace's and the forge's own, and the Daos', in letters of the usual size and of the largest.
++using System.Collections;
++using UnityEngine;
++using UnityEngine.UI;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void ButtonsPart() { More["buttons"] = t => t.ButtonsRun(); }
++
++        /// <summary>What is wrong with the page that is open, or "".</summary>
++        string Words(out int buttons, out float least)
++        {
++            string bad = ""; buttons = 0; least = 99f; var hud = k.Hud; var over = new Vector3[4]; RectTransform page = null;
++            foreach (var b in hud.GetComponentsInChildren<PaperButton>())
++            {
++                buttons++; var box = ((RectTransform)b.transform).rect; float top = float.MinValue, foot = float.MaxValue, before = float.MaxValue; if (page == null) { var up = b.transform.parent; while (up.parent != null && up.parent.GetComponent<Canvas>() == null) up = up.parent; page = (RectTransform)up; }
++                foreach (var t in b.GetComponentsInChildren<Text>())
++                {
++                    if (t.text.Length == 0) continue; var r = t.rectTransform.rect; float tall = t.preferredHeight, mid = r.center.y; var how = t.alignment; if (how <= TextAnchor.UpperRight) mid = r.yMax - tall * 0.5f; else if (how >= TextAnchor.LowerLeft) mid = r.yMin + tall * 0.5f;
++                    float y = b.transform.InverseTransformPoint(t.transform.TransformPoint(new Vector3(0f, mid, 0f))).y; if (y + tall * 0.5f > before + 0.5f) bad += " two lines of \"" + b.name + "\" lie on each other;"; before = y - tall * 0.5f;
++                    top = Mathf.Max(top, y + tall * 0.5f); foot = Mathf.Min(foot, y - tall * 0.5f); least = Mathf.Min(least, t.fontSize * page.localScale.x);
++                }
++                if (top < foot) continue; float above = box.yMax - top, below = foot - box.yMin; if (above < 6.5f || below < 6.5f || Mathf.Abs(above - below) > 3f) bad += " \"" + b.name.Substring(b.name.LastIndexOf('|') + 1) + "\" has " + above.ToString("0") + " over its words and " + below.ToString("0") + " under;";
++            }
++            if (page == null) return " no button on it;"; page.GetWorldCorners(over); float wide = (over[2].x - over[0].x) / hud.Dots, high = (over[1].y - over[0].y) / hud.Dots; if (wide > hud.Size.x + 1f || high > hud.Size.y + 1f) bad += " the page is " + wide.ToString("0") + " by " + high.ToString("0") + " on a screen of " + hud.Size.x.ToString("0") + " by " + hud.Size.y.ToString("0") + ";";
++            return bad;
++        }
++
++        IEnumerator ButtonsRun()
++        {
++            k.Hud.CloseAll(); yield return null; int real = 0; var scaler = k.Hud.GetComponentInChildren<CanvasScaler>(); var was = scaler.referenceResolution;
++            foreach (var letters in new[] { 1f, 1.6f })
++            {
++                scaler.referenceResolution = new Vector2(1920, 1080) / letters; string size = letters > 1f ? ", largest letters" : ""; yield return null; // the player's own setting is not touched
++                foreach (var what in new[] { "made", "craft|bench_alchemy|bench|alchemy|list|0|0", "craft|bench_alchemy|bench|alchemy|list|1|0", "craft|bench_alchemy|bench|alchemy|list|2|0", "craft|bench_smithing|bench|smithing|list|1|0", "dao/" })
++                {
++                    if (what == "made")
++                    {
++                        var p = k.Hud.OpenMenu("Buttons", null, 1300); Transform row = null; var names = new[] { "Ready now", "For cultivation", "For fighting", "For breakthroughs and storms", "For a longer life", "For work and fortune" };
++                        for (int i = 0; i < names.Length; i++) { if (i % 5 == 0) row = k.Hud.Row(p); k.Hud.Button(row, names[i], () => { }).GetComponentInChildren<Text>().fontSize = 19; } k.Hud.Button(p, "Back", () => { });
++                    }
++                    else { k.Cultivation.OpenPage(what); yield return Until(() => k.Hud.MenuOpen, 4f); if (!k.Hud.MenuOpen) { said.Add("LOOK buttons: " + what + " does not open for this cultivator"); continue; } if (what.StartsWith("craft")) real++; }
++                    yield return new WaitForSecondsRealtime(0.5f); int n; float least; var bad = Words(out n, out least); string name = what == "made" ? "a made page" : k.Hud.Page + " " + what.Substring(what.IndexOf('|') + 1);
++                    Say(bad.Length == 0, "buttons: " + name + size + ", " + n + " buttons, page " + k.Hud.MenuSize + ", smallest letters " + (least * letters * 0.6667f).ToString("0.0") + " dots on a screen of 1280 by 720" + (bad.Length > 0 ? ":" + bad : ""));
++                    yield return Shot("buttons-" + what.Replace('|', '-').Replace('/', '-') + (letters > 1f ? "-large" : "")); k.Hud.CloseAll(); yield return null; yield return null;
++                }
++            }
++            scaler.referenceResolution = was; if (real == 0) Say(false, "buttons: no furnace or forge page opened, and those were the fault: play it with a cultivator who has one");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs.meta
+new file mode 100644
+index 0000000..50cd167
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Buttons.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 6e0e513a35e20c4a1a831ca5a68163f8
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index 186badb..dc760bc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -273,8 +273,8 @@ namespace AscendantDao.Game
+                 int which = i; filterButtons[i] = hud.Button(sifters, hud.controls.Label(filterKeys[i]) + "   " + Filters[i][1], () => { byKeys = false; Toggle(which); });
+                 Hud.Chosen(filterButtons[i], filters[i]); words = Mathf.Max(words, filterButtons[i].GetComponentInChildren<Text>().preferredWidth);
+             }
+-            int fit = Mathf.Clamp(Mathf.FloorToInt((room + Gap) / (words + 24f + Gap)), 1, Filters.Length), rows = Mathf.CeilToInt(Filters.Length / (float)fit), across = Mathf.CeilToInt(Filters.Length / (float)rows);
+-            float wide = Mathf.Min((room + Gap) / across - Gap, Mathf.Max(252f, words + 24f));
++            int fit = Mathf.Clamp(Mathf.FloorToInt((room + Gap) / (words + 32f + Gap)), 1, Filters.Length), rows = Mathf.CeilToInt(Filters.Length / (float)fit), across = Mathf.CeilToInt(Filters.Length / (float)rows);
++            float wide = Mathf.Min((room + Gap) / across - Gap, Mathf.Max(252f, words + 32f));
+             for (int i = 0; i < Filters.Length; i++)
+             {
+                 var r = (RectTransform)filterButtons[i].transform; Corner(r, Vector2.zero, new Vector2(40f + i % across * (wide + Gap), 88f + (rows - 1 - i / across) * (Tall + Gap))); r.sizeDelta = new Vector2(wide, Tall);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+index 1686a4c..7394d68 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+@@ -81,7 +81,7 @@ namespace AscendantDao.Game
+     {
+         protected override void DoStateTransition(SelectionState state, bool instant)
+         {
+-            base.DoStateTransition(state, instant); var t = GetComponentInChildren<Text>(true); if (t == null) return;
++            base.DoStateTransition(state, instant); foreach (var t in GetComponentsInChildren<Text>(true)) // the small print under the name too
+             t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
+         }
+ 

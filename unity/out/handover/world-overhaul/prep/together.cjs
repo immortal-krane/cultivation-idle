@@ -21,7 +21,7 @@ const base = path.join(out, 'today'); for (const k of kept) copy(path.join(repo,
 fs.mkdirSync(path.join(out, 'patches'));
 const patch = {}; drafts.forEach((d, i) => { patch[d] = path.join(out, 'patches', i + '.patch'); fs.writeFileSync(patch[d], fs.readFileSync(path.join(prep, d + '.patch'), 'latin1').replace(/\r\n/g, '\n'), 'latin1'); });
 // Files a draft changes that lie elsewhere (a tool, the ignore list) come along too.
-const extra = [...new Set(drafts.flatMap(d => [...fs.readFileSync(patch[d], 'latin1').matchAll(/^--- a\/(\S+)/gm)].map(m => m[1])))].filter(p => !kept.some(k => p.startsWith(k + '/')) && fs.existsSync(path.join(repo, p)));
+const extra = [...new Set(drafts.flatMap(d => [...fs.readFileSync(patch[d], 'latin1').matchAll(/^--- a\/([^\t\r\n]+)/gm)].map(m => m[1])))].filter(p => !kept.some(k => p.startsWith(k + '/')) && fs.existsSync(path.join(repo, p)));
 for (const p of extra) { fs.mkdirSync(path.dirname(path.join(base, p)), { recursive: true }); fs.writeFileSync(path.join(base, p), fs.readFileSync(path.join(repo, p), 'latin1').replace(/\r\n/g, '\n'), 'latin1'); }
 function put(dir, d, back) { const r = spawnSync('git', ['apply', '--whitespace=nowarn', ...(back ? ['-R'] : []), patch[d]], { cwd: dir, encoding: 'utf8' }); if (r.status !== 0) console.log('   ' + r.stderr.trim()); return r.status === 0; }
 function fresh(name, from) { const dir = path.join(out, name); fs.cpSync(from, dir, { recursive: true }); if (!fs.existsSync(path.join(dir, '.git'))) { spawnSync('git', ['init', '-q'], { cwd: dir }); spawnSync('git', ['config', 'core.autocrlf', 'false'], { cwd: dir }); } return dir; }

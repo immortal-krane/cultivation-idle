@@ -87,3 +87,18 @@ F1 has all 21. These two go on the code that has them in, in this order, and eac
 **When `camera-turn` and `camera-high` go:** if about 33 of 46 still fail with both on, both come off, and the two houses need more room from their builder.
 
 **Behind a trunk** (lands-13-16, F1, six kinds of tree, 18 looks): the player was in view every time. A low crown between the camera and the player is still untried; `plumBlossom` with the camera high is the likeliest place.
+
+## Bushes and buttons: two more (27 December)
+On top of `bark-mend`, `camera-turn` and `mist-out`, in this order; each comes off alone. Compiled together and one by one (all pass); the window's own file also compiled as a shader by itself. `Snowy.shader` as a whole and everything in the game: not tried.
+
+| Patch | What it does | Check |
+|---|---|---|
+| `whole-bush` | The window through leaves no longer cuts a bush open. One that would hide the player or their foe from the knees up draws in to its foot over a quarter of a metre and is gone, outline and all; one that stands aside or low stays whole, more often than before. Its shadow stays, as a cut tree's does. Decided in the shader, for bushes only, from the bush's own place: nothing on the processor, no cost expected. The six bush materials say so with one number (`_ClearCoatMask` 2), and the plants' builder writes the same (one line in `FoothillsPlants.cs`). `-cutbush` is the old way | `lastlands -only bush -shots`: a bush before the player gone, beside and low whole, and the old way in the same run (it must be cut in at least one). It also reads every bush material, wild and in the town. Ferns, reeds and flowers are still cut |
+| `button-room` | A button is as tall as its words need, 8 over and 8 under them; those in a row are as tall as the tallest. Small print 20 instead of 17, and it changes colour with the name when the button is red. A page wider than the screen is drawn smaller too (with the largest letters the 1300 wide pages ran out at both sides) | `lastlands -only buttons -shots`: every button of a made page, the furnace, the forge and the Daos, usual and largest letters; it prints the page's height and the smallest letters at 1280x720. The made page should fail on F1's code. Worked out, not seen: the longest furnace page about 860 of 1048, so no shrinking at the usual size; about three quarters with the largest letters. It needs a cultivator who has a furnace or a forge, or it fails. By eye: the map with a gamepad, whose filter buttons are 8 wider so their words stay on one line |
+
+`bush Leaves_TwistedTree.mat` has an older change in the checkout that nobody has committed; the patch goes on over it. Commit that file whole.
+
+**Reviewed** by cleanup-1-4 on 27 December; four faults found, all mended here.
+
+## downpour.patch (lands-13-16, 27 Dec, after button-room; waits for cleanup-1-4)
+Violent rain and dust storms read as such in a still picture: longer, brighter streaks and twice as many (the same mesh once more, half a box aside). Light and ordinary stay as in F1. Weather.cs and the rain part of LastLandsTour only, no shader. `-softrain` leaves it out. Played in the trial copy of F1: 5 pass, 0 exceptions, cost not measurable (5.7 against 5.6 ms). Check: `lastlands -only rain -shots`.
