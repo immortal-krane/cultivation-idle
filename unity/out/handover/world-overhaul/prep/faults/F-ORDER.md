@@ -166,6 +166,28 @@ Reviewed by cleanup-1-4 on 27 December: `camera-plain` and `map-pad` clear. `cam
 **The climb:** the first draft bowed more than 16 degrees at 68 of 194 doors (before: 1). Averaged over the last five looks, as asked: 72. Two looks running: 1, and countryStore still 0.07 s.
 **Not known:** the replay does not show F2's 0.4 s fails in ordinary houses (it gives about 1.0 m there, not under 0.9), so it is a guide and no proof. On stairs and the way out it shows the cultivator hidden often with every version (way out 339 of 728 before, 321 after; down a stair 129 of 138 both times); nobody has measured that in the game, hence the LOOK line. Great buildings, neighbours and people are not in it. Nothing was run in the game.
 
+## For the pack after F2: wind, prints and craft halls (27 December, prep-code)
+Cleared by cleanup-1-4 on 27 December after a second look. Compiled outside Unity with the 13 others, 0 errors; never run in the game. They go after `map-pad`, in this order; `checks-mended` stays last. No land has to be rebuilt.
+
+| Patch | What it does | Check | Old way |
+|---|---|---|---|
+| `trees-bend` | Whole trees lean and swing with the gust: trunk, crown, shadow, depth and the flat far picture (to 300 m) alike. Snow lies where it would in no wind, so it does not run over a moving tree. Until now only leaf edges stirred by up to 5 cm, and eleven kinds made in one piece (big pines, palms, bamboo, banyan, plum) did not stir at all. How far is kept in 33 plant materials; `FoothillsPlants.cs` (a builder file) writes the same figures at a land's next build. Also a picture-list option `wind=0` to `1` | `views -views prep/views/g-look.txt -only film-`: calm against gale. **Frame times with and without `-stilltrees` in a wood** | `-stilltrees` (shadows and depth stand quite still with it, as before, so the difference is the whole cost) |
+| `sand-prints` | Prints on Mirage's open dunes. They are painted with the grass layer in the colour of sand, and a print was only taken on the earth layer. Now also there, where the land's colour is sand's; none in the oasis but on its bare earth, as today | `views … -only sand-` | none |
+| `desks-every` | Check only. `acts -every` tries every hall of each craft in the sect, not one of each. `acts-check.py -to <folder>` writes into a folder of its own and refuses one that has pictures, so an older pack's cannot be taken for new. Nothing is deleted | `acts-check.py -shots -every -only talismans -to <new folder>` (then study, armoury, refectory, each with its own) | leave `-every` out |
+
+**If a land build has changed the plant materials** and the .mat parts of `trees-bend` no longer fit: `git apply --exclude='*.mat'` the patch, then `node prep/faults/trees-bend-mats.cjs`. Same figures.
+
+**The picture list** `prep/views/g-look.txt`: 73 views, 400 pictures, for the ones that stood wrong in `f-look-2.txt`. Places are read from the built tiles. The `wind=` views need `trees-bend`.
+
+**Found, nothing to mend in the game:**
+- *The six craft places (TEST-RESULTS.md):* F2 did not miss them. The run picks one hall of each craft; those pictures were left in `out/actscheck` by packs of 17 to 25 December and copied along.
+- *The Banner:* the films show another one, The Last Banner (near 1120 E, -3880 N), whose cloth is not meant to move. The Banner That Will Not Fall stands at 3916 E, -3770 N.
+- *Cloudrest's training ground:* the plan leaves the arena open, with halls round it; no code puts anybody there at any hour. Drilling and sparring people belong to the sect (7 or 8 to 18 h). People there would be a new wish, for a land build.
+- *Racks and traps:* Millrace has fish and net racks, no rice rack. Eelgrass has no eel trap; fish pens stand 300 m and more north of it.
+
+**Proved:** all passes of the three changed shaders compile with Windows' own compiler (Direct3D 11, three sets of keywords). A tree's vertex work goes from 268 to 404 steps, a far picture's from 147 to 277; the pixel work is the same.
+**Only a guess:** what that costs in frame time; how strong the sway and the prints look; whether a bird or a lantern on a tree comes visibly loose in a gale.
+
 ## For the pack after F2: the check mends (27 December, prep-6-8)
 `checks-mended.patch`: checks only, nothing the player sees. It goes on last, after all the others above, and comes off alone. Compiled outside Unity with the nine others (game, editor, pack), and with it taken out. Never run in the game, so a new line may itself be wrong the first time: look at the picture and the place before believing a FAIL.
 

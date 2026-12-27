@@ -1,0 +1,62 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
+index 4920f21..df08180 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
+@@ -67,7 +67,7 @@ namespace AscendantDao.Game
+             if (only == null || "stove".Contains(only)) yield return Stove();
+             if (only == null || "rest".Contains(only)) yield return Rests();
+             foreach (var e in new[] { new[] { "talismans", "ins_paper" }, new[] { "study", "arr_flag" }, new[] { "armoury", "ench_keen_1" }, new[] { "refectory", "cook_rice" } })
+-                if (only == null || e[0].Contains(only)) yield return Hall(land, e[0], e[1]);
++                if (only == null || e[0].Contains(only)) yield return Array.IndexOf(Environment.GetCommandLineArgs(), "-every") >= 0 ? EveryHall(e[0], e[1]) : Hall(land, e[0], e[1]);
+             if (only == null || "field".Contains(only)) yield return Field(land);
+             // Beyond the Foothills: the same work at places that were built for it.
+             foreach (var e in new[] { new[] { "emberWastes", "hpFurnace", "brew_minor_healing" }, new[] { "emberWastes", "smelterSlagfoot", "forge_refining_stone" }, new[] { "venomJungle", "mbYard", "mix_beast_feed" },
+@@ -116,6 +116,28 @@ namespace AscendantDao.Game
+             yield return Once(at, recipe);
+         }
+ 
++        /// <summary>With -every: not one hall of each craft but all that stand in the sect, wherever their tiles come in.</summary>
++        IEnumerator EveryHall(string use, string recipe)
++        {
++            var doors = new List<Vector3>();
++            foreach (var p in k.places)
++            {
++                if (p.region != "azureFoothills") continue; yield return Put(p.at, p.facing);
++                foreach (var o in Doorway.All) if (o.use == use && !doors.Exists(q => (q - o.DoorAt).sqrMagnitude < 4f)) doors.Add(o.DoorAt);
++            }
++            if (doors.Count == 0) { said.Add("FAIL " + use + ": no such hall found in the sect"); yield break; }
++            var worked = new HashSet<string>(); int again = 0;
++            foreach (var at in doors)
++            {
++                yield return Put(at + Vector3.up * 0.5f, 0f); Doorway d = null; float until = Time.realtimeSinceStartup + 20f;
++                while (d == null && Time.realtimeSinceStartup < until) { d = Doorway.All.Find(o => o.use == use && (o.DoorAt - at).sqrMagnitude < 4f); yield return null; }
++                string where = use + " at " + (-at.x).ToString("0") + " E, " + (-at.z).ToString("0") + " N"; if (d == null) { said.Add("FAIL " + where + ": its door does not come in"); continue; }
++                yield return Before(d); yield return Until(() => d == null || d.Plan != null, 20f); var s = d != null && d.Plan != null ? Acts.Workplace(d) : null;
++                if (s == null) said.Add("FAIL " + where + ": no place to work in it"); else if (worked.Add(s.id)) yield return Once(s, recipe); else { said.Add("LOOK " + where + ": another door to " + s.id + ", tried already"); again++; }
++            }
++            said.Add((worked.Count + again == doors.Count ? "PASS " : "FAIL ") + use + ": " + worked.Count + " places to work behind " + doors.Count + " doors, " + again + " of them second doors");
++        }
++
+         /// <summary>The player's own field: the first bed is ripe and is brought in, the second is empty and is sown.</summary>
+         IEnumerator Field(Land land)
+         {
+diff --git a/unity/out/handover/acts/acts-check.py b/unity/out/handover/acts/acts-check.py
+index 0507e18..7b05880 100644
+--- a/unity/out/handover/acts/acts-check.py
++++ b/unity/out/handover/acts/acts-check.py
+@@ -1,10 +1,15 @@
+ """Uses each kind of place once in the packaged game, by key presses (Scripts/Game/ActsTour.cs), on a throwaway save.
+    python acts-check.py [-shots] [-only <part of an id>]     about half an hour: each kind of work is done by hand, then left to go on by itself
++   python acts-check.py -shots -to <folder>  the same, into a folder of its own: an older pack's pictures can then not be taken for this one's
++   python acts-check.py -every ...           every hall of each craft in the sect, not one of each
+    python acts-check.py --save <folder>                      only makes the save"""
+ import json, os, shutil, subprocess, sys, time
+ here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..')
+ out = repo + '/unity/out/actscheck'; exe = repo + '/unity/Builds/World/AscendantDao.exe'
+ if '--save' in sys.argv: out = os.path.abspath(sys.argv[sys.argv.index('--save') + 1])
++if '-to' in sys.argv:
++    out = os.path.abspath(sys.argv[sys.argv.index('-to') + 1])
++    if os.path.isdir(out) and any(f.startswith('acts-') and f.endswith('.png') for f in os.listdir(out)): sys.exit('FAIL there are pictures in ' + out + ' already: name a new folder')
+ shutil.rmtree(out + '/acc', ignore_errors=True); os.makedirs(out + '/acc')
+ row = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8')); d = row['data']
+ # Their own cultivator, home in the Foothills with nothing under way, and a few things to make: few, so each is on the first page.
