@@ -25,3 +25,15 @@ Seen by a Sonnet helper on small sheets: 1365, of the places every fourth (`look
 - No fault: the lines on the stilt house's wall are sun through its boards; the bright bars on the marsh bank are sun between leaves; the body under water by Lampwick is where that view was put; the titles naming another place are the check's quick jumps from place to place.
 - **Small and old, for a later land build:** the two giant trees (the eldest's stump in the Southern Wilds, the Watcher's Platform) are smooth plain brown with no bark one can see, and one stands right before them. The Hanging Garden is met from the side of a bare smooth rock wall.
 - **Not known:** a dark round patch with mist in it on the rock beside the waterfall (`lastlands-water-fall`), with F1's water and without it, so not from F1.
+
+## The thirteen lairs and the mine (27 Dec, 06:04 to 07:16), by the logs
+- lairs-rest: 182 pass, 7 FAIL (E1: 11 over the same lands, other terrors each time). Dens all pass.
+  - Venom Jungle and Fallen Battlefield: the terror gives up at the 5 m wall and is then home and roams, so the block after it fails too. The kind known from E1 (perch4: ground that lets it by on neither side). Played twice more on F2 (`f2-perch.sh`).
+  - Leviathan Coast's block test: **the check broke, not the game.** `HuntsTour.Perched` met a terror whose ground had gone to sleep in the middle (NullReferenceException, `h.Herd` is null; the log shows the lair waking a second time), its run ended and the game stood open for half an hour. Mend, checks only: after every wait in Perched, end with a LOOK when `h.Herd == null`. On the list for the pack after F2.
+  - Cloudpiercer's block test not played: no terror while somebody looks, as on E1.
+- acts-again: 29 pass, 1 FAIL (the stove, as on E1). The ore that failed once passes: chance.
+
+## The slain tales and the pond (27 Dec, 07:16 to 07:33): F1 is judged
+- Slain tales, all 16 lands: 110 pass, 0 exceptions, as many as on E1; every line that waited for a slain terror passes. 2 FAIL, E1's own two (generalStands/night, stairBreaker/landing: told while the terror lives, and both pass in the stories round). Kunlun's yard with its terror slain: 2 pass, 0 wrong.
+- The pond (`look/pond.jpg`, seen by me): the white loop is there with the old water too, line for line. **Old, not from F1.** A shelf in the pond's bed gives the foam of a shore in deep water. For prep-code, small: foam only where the ground comes out of the water.
+- **F1's verdict: nothing new is wrong with it.** Open and known: the camera too near in small rooms (F2 has the turn), the pool's 7 degrees, the stove. Costs in quiet were measured at the start and showed nothing.
