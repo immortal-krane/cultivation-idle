@@ -159,8 +159,8 @@
     {"at": [9690, -3262], "radius": 11, "level": 0.5, "ease": 26, "why": "a bar of sand, out to an island that breathes"},
     {"at": [9700, -3288], "radius": 11, "level": 0.4, "ease": 26, "why": "and on"},
     {"at": [9680, -3238], "radius": 14, "level": 0.6, "ease": 20, "why": "joins the bar to the ring island, so one can walk out to the seat across from the island"},
-    {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "why": "the shelf the cliff pagoda stands on"},
-    {"at": [9397, -2157], "radius": 17, "level": 22, "ease": 16, "why": "the shelf the sea fort stands on, over the way into Pearlhaven's harbour"}
+    {"at": [9309, -1682], "radius": 9, "level": 24, "ease": 10, "after": true, "why": "the shelf the cliff pagoda stands on"},
+    {"at": [9397, -2157], "radius": 17, "level": 22, "ease": 16, "after": true, "why": "the shelf the sea fort stands on, over the way into Pearlhaven's harbour"}
   ],
   "marsh": {"areas": [], "cuts": [{"points": [[9147.5, -2159.4], [9159.7, -2149.1], [9173.7, -2141.4], [9189.1, -2136.6], [9205.0, -2135.0], [9220.9, -2136.6], [9236.3, -2141.4], [9250.3, -2149.1], [9262.5, -2159.4]], "half": 15, "deep": 2.6, "why": "the water comes up to the quay"}]},
   "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
@@ -178,7 +178,7 @@
       {"id": "palaceWay", "name": "the palace forecourt", "kind": "lane", "points": [[9200, -1863], [9200, -1858], [9200, -1853]], "why": "from the stair to the palace steps: a tree grew in the middle of it"},
       {"id": "goldPierLane", "late": true, "name": "the lane to the ring boat's pier", "kind": "lane", "points": [[9708, -2088], [9733, -2094]], "why": "from the back street of Goldsteps to its pier"},
       {"id": "cliffLane", "late": true, "name": "the way to the cliff stair", "kind": "lane", "points": [[9281, -1619], [9287, -1618], [9294, -1620]], "why": "from the north road to the foot of the stair"},
-      {"id": "fortLane", "late": true, "name": "the way up to the sea fort", "kind": "lane", "points": [[9404, -2287], [9405, -2262], [9403, -2240], [9407, -2229], [9409, -2219], [9415, -2209], [9412, -2199], [9409, -2192], [9405, -2185], [9401, -2179], [9406, -2174], [9411, -2167], [9411, -2158]], "why": "from the east road up the flank of the headland to the fort's gate"}
+      {"id": "fortLane", "late": true, "name": "the way up to the sea fort", "kind": "lane", "points": [[9404, -2287], [9405, -2262], [9403, -2240], [9407, -2229], [9409, -2219], [9415, -2209], [9412, -2199], [9409, -2192], [9405, -2185], [9408, -2179], [9413.5, -2173], [9415, -2166], [9412.5, -2158]], "why": "from the east road up the flank of the headland to the fort's gate"}
     ]
   },
   "stairs": [

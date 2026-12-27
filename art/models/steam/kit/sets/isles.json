@@ -63,16 +63,6 @@
    512,
    512
   ],
-  "planked5b4433_0.36": [
-   2048,
-   512,
-   512
-  ],
-  "planked94754f_0.3": [
-   2560,
-   512,
-   512
-  ],
   "kitTread1": [
    3072,
    512,
@@ -88,13 +78,23 @@
    1024,
    512
   ],
-  "isleReed": [
+  "planked5b4433_0.36": [
+   2048,
    512,
-   1024,
+   512
+  ],
+  "planked94754f_0.3": [
+   2560,
+   512,
    512
   ],
   "kitTreadSlab": [
    1024,
+   1024,
+   512
+  ],
+  "isleReed": [
+   512,
    1024,
    512
   ],
@@ -118,6 +118,11 @@
    1024,
    512
   ],
+  "flat7b786f": [
+   512,
+   1536,
+   512
+  ],
   "isleLimewash": [
    3584,
    1024,
@@ -125,11 +130,6 @@
   ],
   "isleReef": [
    0,
-   1536,
-   512
-  ],
-  "flat7b786f": [
-   512,
    1536,
    512
   ],
@@ -583,6 +583,11 @@
    3584,
    256
   ],
+  "lanternPaperffcf7a": [
+   2048,
+   3840,
+   256
+  ],
   "kitSign": [
    3072,
    3584,
@@ -640,11 +645,6 @@
   ],
   "isleShutter": [
    1792,
-   3840,
-   256
-  ],
-  "lanternPaperffcf7a": [
-   2048,
    3840,
    256
   ],
@@ -1442,6 +1442,38 @@
    "bytes": 1777080
   },
   {
+   "name": "thousandIslesStair_cliffStair_0",
+   "kit": "land",
+   "w": 36,
+   "d": 4,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 15564,
+    "LOD1": 2888,
+    "LOD2": 536
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.4,
+    "form": "bridge",
+    "eave": 14.4
+   },
+   "materials": {
+    "glow_ffcf7a": 32,
+    "mm_stoneFoundation_97938a": 484,
+    "mm_stoneFoundation_a6a196": 1136
+   },
+   "bytes": 1133820
+  },
+  {
    "name": "diversHouseOpen",
    "kit": "land",
    "w": 21.5,
@@ -2234,9 +2266,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 9.8,
-  "atlasBake": 12.7,
-  "export": 2.3
+  "build": 11.9,
+  "atlasBake": 23.0,
+  "export": 3.1
  },
  "sheet": "steamKit_isles",
  "size": 4096

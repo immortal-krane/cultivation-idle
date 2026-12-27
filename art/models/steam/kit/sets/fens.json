@@ -138,13 +138,13 @@
    1536,
    128
   ],
-  "flate6dfcd": [
-   1024,
+  "timber9c3027X": [
+   1152,
    1664,
    128
   ],
-  "timber9c3027X": [
-   1152,
+  "flate6dfcd": [
+   1024,
    1664,
    128
   ],
@@ -153,13 +153,13 @@
    1664,
    128
   ],
-  "timber6f4827Y": [
-   1408,
+  "timber9c3027Z": [
+   1536,
    1664,
    128
   ],
-  "timber9c3027Z": [
-   1536,
+  "timber6f4827Y": [
+   1408,
    1664,
    128
   ],
@@ -228,13 +228,13 @@
    1792,
    128
   ],
-  "kitClothc8b7b4": [
-   1280,
+  "lanternPaperc2442f": [
+   1408,
    1792,
    128
   ],
-  "lanternPaperc2442f": [
-   1408,
+  "kitClothc8b7b4": [
+   1280,
    1792,
    128
   ],
@@ -1063,7 +1063,7 @@
     "mm_stoneFoundation_97938a": 34,
     "mm_stoneFoundation_a6a196": 28
    },
-   "bytes": 816944
+   "bytes": 817000
   },
   {
    "name": "bridge_ghostlightFens_causeway4",
@@ -1099,7 +1099,7 @@
     "mm_stoneFoundation_97938a": 48,
     "mm_stoneFoundation_a6a196": 44
    },
-   "bytes": 1209992
+   "bytes": 1210072
   },
   {
    "name": "bridge_ghostlightFens_causeway5",
@@ -1170,7 +1170,42 @@
     "mm_stoneFoundation_97938a": 111,
     "mm_stoneFoundation_a6a196": 116
    },
-   "bytes": 2963804
+   "bytes": 2963860
+  },
+  {
+   "name": "bridge_ghostlightFens_barrowThatFloatsLane",
+   "kit": "land",
+   "w": 14.798,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2716,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.94,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 264,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 302196
   },
   {
    "name": "lampHallOpen",
@@ -1647,8 +1682,8 @@
   "mm_stoneFoundation_dfe3df"
  ],
  "seconds": {
-  "build": 10.5,
-  "atlasBake": 2.4,
+  "build": 10.7,
+  "atlasBake": 5.1,
   "export": 2.5
  },
  "sheet": "steamKit_fens",

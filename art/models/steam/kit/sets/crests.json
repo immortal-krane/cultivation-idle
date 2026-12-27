@@ -435,32 +435,6 @@
    "bytes": 394968
   },
   {
-   "name": "hollowTreeCrown",
-   "kit": "land",
-   "w": 46.4,
-   "d": 47.6,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 5300,
-    "LOD1": 2036,
-    "LOD2": 1755
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 43
-   },
-   "materials": {},
-   "bytes": 643216
-  },
-  {
    "name": "godKnee",
    "kit": "land",
    "w": 82.0,

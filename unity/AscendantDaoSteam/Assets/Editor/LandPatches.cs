@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
     {
         sealed class Patch
         {
-            public Vector2 at, half, along; public Vector4[] tints; public float blades, thin, dunes, wave, reeds, clumps; public bool wooded; public Vector2 wind;
+            public Vector2 at, half, along; public Vector4[] tints; public bool after; public float blades, thin, dunes, wave, reeds, clumps; public bool wooded; public Vector2 wind;
             public readonly List<Growth> mix = new List<Growth>();
 
             /// <summary>How much of the patch lies here (east, north): 1 in its middle, 0 outside.</summary>
@@ -35,7 +35,7 @@ namespace AscendantDao.EditorTools
             var list = new List<Patch>(); if (look == null || look["patches"] == null) return list; float blades = Num(look, "blades", 1f);
             foreach (var j in look["patches"].Items)
             {
-                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
+                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { after = j["after"] != null, at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
                 p.tints = new Vector4[TintNames.Length];
                 for (int t = 0; t < TintNames.Length; t++) { var h = t == 4 ? null : j[TintNames[t]]; if (h != null) { var c = Hex(h.AsString()).linear; p.tints[t] = new Vector4(c.r, c.g, c.b, 1); } }
                 ReadMix(j["mix"], p.mix); list.Add(p);
@@ -82,17 +82,33 @@ namespace AscendantDao.EditorTools
                 if (free == null) { free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f; }
                 Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60f) * 1.5f + 6f, 40f);
             }
+            Blow(free, false);
+        }
+
+        /// <summary>The dunes with "after": blown up when today's houses and roads stand, and kept off them. Raised first, five stretches of high dunes in the Sands moved sixteen farmhouses.</summary>
+        static void LateDunes()
+        {
+            if (!patches.Exists(p => p.after && p.dunes > 0f)) return; var free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = float.IsNaN(waterAt[k]) ? 1f : 0f;
+            foreach (var f in feet) Spare(free, -f.c, -f.c, Mathf.Max(f.w, f.d) * 0.5f + 3f, 16f);
+            foreach (var w in roads) for (int i = 0; i + 1 < w.pts.Count; i++) Spare(free, -w.pts[i], -w.pts[i + 1], w.width * 0.5f + 2f, 16f);
+            report.Add("  dunes blown up after today's houses and roads: " + Blow(free, true) + " m2");
+        }
+
+        static int Blow(float[] free, bool after)
+        {
+            int moved = 0;
             foreach (var p in patches)
             {
-                if (p.dunes <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
+                if (p.dunes <= 0f || p.after != after) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
                 ForCells(RectAround(p.at, reach, reach), (k, u) =>
                 {
                     var en = u; float here = p.Here(en); if (free != null) here *= free[k]; if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
                     float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
-                    field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); // and ripples a foot apart on them
+                    field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); moved++; // and ripples a foot apart on them
                 });
             }
+            return moved;
         }
     }
 }

@@ -215,7 +215,7 @@
     {"at": [10728, 792], "radius": 22, "level": 2.2, "ease": 24, "why": "and under its jaw"},
     {"at": [10744, 912], "radius": 22, "level": 2.2, "ease": 24, "why": "and its tail"},
     {"at": [10868, 1060], "radius": 9, "level": 0.9, "ease": 20, "why": "the rock under the Tide Bell, awash at high water"},
-    {"at": [10730, 777], "radius": 4, "level": 3.35, "ease": 5, "why": "sand over the lip of the jaw, so one can walk in"}
+    {"at": [10730, 777], "radius": 4, "level": 3.35, "ease": 5, "why": "sand over the lip of the jaw, so one can walk in", "after": true}
   ],
   "courses": [
     {"id": "goldFall", "points": [[9385, 1232, 5, 188], [9432, 1228, 6, 182], [9462, 1236, 8, 60], [9486, 1262, 12, 4.2], [9540, 1330, 11, 3.4], [9620, 1392, 10, 2.8], [9720, 1432, 10, 2.4], [9850, 1468, 10, 2.0], [9990, 1488, 11, 1.6], [10150, 1524, 11, 1.2], [10320, 1582, 12, 0.8], [10470, 1620, 15, 0.4], [10570, 1640, 20, 0.05]], "why": "off Kunlun's gold plateau in two leaps, and out to sea past Saltgrass"}

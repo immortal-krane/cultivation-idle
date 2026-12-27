@@ -2038,7 +2038,7 @@ class Laid(Place):
                 o = min(posts, key=lambda o: math.dist((o['x'], o['y']), at)); posts.remove(o); run['ropes'].append(dict(**{'from': dict(on='nineChainKiln', point=n)}, to=dict(on='kilnChainPost', point='chain', nth=[q for q in self.placed if q['model'] == 'kilnChainPost'].index(o)), sag=1.5, model='kilnChain'))
         self.nofloor = []   # told only of the arrangement that is taken: a try that puts the houses elsewhere has its floors elsewhere too
         for x, y, lv, ease, *new in self.spec.get('floors', []):   # a floor's own height, by hand: east, north, height, and how far it runs out; with a radius: a floor more
-            if new: e['mounds'].append(dict(at=[x, y], radius=new[0], level=lv, ease=ease, why='a level floor at ' + self.name)); continue
+            if new: e['mounds'].append(dict(at=[x, y], radius=new[0], level=lv, ease=ease, why=('firm ground for ' if len(new) > 1 else 'a level floor at ') + self.name)); continue   # a sixth number: it rises out of the water, too
             m = min(e['mounds'], key=lambda m: math.dist(m['at'], (x, y)))
             if math.dist(m['at'], (x, y)) > 3: self.nofloor.append('by hand: no floor at %s, %s' % (x, y)); continue
             m['level'], m['ease'] = lv, ease

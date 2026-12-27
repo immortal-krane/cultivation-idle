@@ -1443,6 +1443,27 @@
       "level": 10.4,
       "ease": 5.1,
       "why": "a level floor at The Red Awning People"
+     },
+     {
+      "at": [4914.41, -3497.42],
+      "radius": 2.6,
+      "level": 10.6,
+      "ease": 3,
+      "why": "a level floor at The Red Awning People"
+     },
+     {
+      "at": [4921.88, -3537.37],
+      "radius": 2.6,
+      "level": 9.12,
+      "ease": 3,
+      "why": "a level floor at The Red Awning People"
+     },
+     {
+      "at": [4938.14, -3522.42],
+      "radius": 2.6,
+      "level": 10.57,
+      "ease": 3,
+      "why": "a level floor at The Red Awning People"
      }
     ],
     "roads": [
@@ -2193,22 +2214,22 @@
      {
       "at": [6867.0, -3038.32],
       "radius": 6.3,
-      "level": 44.6,
-      "ease": 3.1,
+      "level": 40,
+      "ease": 7,
       "why": "a level floor at The House of Unpoured Glass"
      },
      {
       "at": [6868.91, -3049.16],
       "radius": 6.3,
-      "level": 44.9,
-      "ease": 3.0,
+      "level": 40,
+      "ease": 7,
       "why": "a level floor at The House of Unpoured Glass"
      },
      {
       "at": [6870.82, -3059.99],
       "radius": 6.3,
-      "level": 44.6,
-      "ease": 3.0,
+      "level": 40,
+      "ease": 7,
       "why": "a level floor at The House of Unpoured Glass"
      },
      {
@@ -2535,7 +2556,7 @@
       "facing": 260
      },
      "coal4": {
-      "at": [6864.17, -3029.82],
+      "at": [6864.42, -3031.57],
       "reach": 1.8,
       "wait": 1,
       "facing": 260

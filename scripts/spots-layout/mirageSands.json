@@ -7,8 +7,8 @@
   "items": {"oasisPool#1": [2, -3, 279]}
  },
  "houseOfUnpouredGlass": {
-  "moved": [[6863.91, -3055.91, 6861.91, -3057.91], [6862.94, -3063.41, 6861.19, -3063.41], [6861.82, -3052.94, 6859.82, -3053.69], [6861.42, -3038.64, 6862.17, -3038.64]],
-  "why": "the field of glass lies at the back of the house, and not beyond it",
+  "moved": [[6863.91, -3055.91, 6861.91, -3057.91], [6862.94, -3063.41, 6861.19, -3063.41], [6861.82, -3052.94, 6859.82, -3053.69], [6861.42, -3038.64, 6862.17, -3038.64], [6864.17, -3029.82, 6864.42, -3031.57]],
+  "floors": [[6867,-3038.32,40,7],[6868.91,-3049.16,40,7],[6870.82,-3059.99,40,7]], "why": "the field of glass lies at the back of the house, and not beyond it",
   "items": {"glassField#1": [29, 4, 260], "glassCells#1": [-21, -1, 80]}
  },
  "nineChainKiln": {
@@ -25,4 +25,6 @@
  "townPottersShade": {
   "voices": [{"of": "potWheel", "at": [6734.4, -3567.76], "hours": [5, 11]}]
  }
+,
+ "redAwningPeople": {"floors": [[4914.41,-3497.42,10.6,3,2.6],[4921.88,-3537.37,9.12,3,2.6],[4938.14,-3522.42,10.57,3,2.6]], "why": "level sand before three tents whose doors looked down a dune"}
 }

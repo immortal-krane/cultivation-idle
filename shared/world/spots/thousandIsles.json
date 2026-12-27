@@ -23,6 +23,15 @@
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {
+      "at": [8279, -956],
+      "radius": 6,
+      "level": 0.9,
+      "ease": 6,
+      "why": "firm ground for The Unlit Steps"
+     }
+    ],
     "places": [
      {
       "id": "unlitSteps",
@@ -324,8 +333,8 @@
      {
       "at": [7896.62, -1074.94],
       "radius": 47.5,
-      "level": 1.0,
-      "ease": 5.0,
+      "level": 1,
+      "ease": 20,
       "why": "firm ground for Keelrest"
      }
     ],
@@ -1429,14 +1438,14 @@
       "radius": 4,
       "level": 0.7,
       "ease": 3,
-      "why": "a level floor at The House of the Quiet Oar"
+      "why": "firm ground for The House of the Quiet Oar"
      },
      {
       "at": [8228.9, -1538.76],
       "radius": 6.3,
       "level": 0.7,
-      "ease": 3,
-      "why": "a level floor at The House of the Quiet Oar"
+      "ease": 4,
+      "why": "firm ground for The House of the Quiet Oar"
      }
     ],
     "places": [
@@ -2342,6 +2351,15 @@
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {
+      "at": [10479.38, -1072.71],
+      "radius": 9,
+      "level": 0.9,
+      "ease": 8,
+      "why": "firm ground for The Lamp Nobody Lit"
+     }
+    ],
     "places": [
      {
       "id": "lampNobodyLit",
@@ -3757,6 +3775,15 @@
    ],
    "wrong": [],
    "entries": {
+    "mounds": [
+     {
+      "at": [9704.5, -2852.5],
+      "radius": 6,
+      "level": 0.9,
+      "ease": 6,
+      "why": "firm ground for The Pearl Stair"
+     }
+    ],
     "places": [
      {
       "id": "pearlStair",

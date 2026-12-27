@@ -69,17 +69,49 @@ namespace AscendantDao.EditorTools
         /// </summary>
         static float EvenStart(float at, float far) { float f = Mathf.Repeat(at - far, 1f); return Mathf.Abs(f - 0.5f) < 0.02f ? far - 0.06f : far; }
 
+        static readonly List<KeyValuePair<JsonValue, HashSet<int>>> ridged = new List<KeyValuePair<JsonValue, HashSet<int>>>();
+
+        /// <summary>
+        /// The rows that a mound of today missed. Filled in at once, the oasis's shore road ended a metre further on, and sixteen farmhouses of the Sands stood elsewhere:
+        /// so the ground stays as it was until they all stand, and is evened out then, except under them and under the roads.
+        /// </summary>
+        static void RidgesNow()
+        {
+            // A missed row takes the height of the rows beside it: the banks, the paths and the shore have been shaped since, and the mound's own height no longer fits.
+            int filled = 0; var by = new[] { 1, -1, FW, -FW };
+            foreach (var kv in ridged)
+            {
+                var m = kv.Key; var had = kv.Value; var c = U(EN(m["at"])); float far = Num(m, "radius", 20) + Num(m, "ease", 20); var near = feet.FindAll(f => (f.c - c).magnitude < far + 30f);
+                for (int turn = 0; turn < 2; turn++) // rows first, then what lies between two missed rows and two missed columns
+                {
+                    var to = new List<KeyValuePair<int, float>>();
+                    for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
+                        for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
+                        {
+                            if (new Vector2(x, z).magnitude >= far) continue; int k = Cell(c.x + x, c.y + z); if (had.Contains(k)) continue; float sum = 0f; int n = 0, wet = 0;
+                            foreach (int b in by) if (had.Contains(k + b)) { sum += field[k + b]; n++; if (!float.IsNaN(waterAt[k + b])) wet++; } if (n < 2) continue;
+                            var p = new Vector2(X0 + k % FW, Z0 + k / FW); if (roadAt[k] > 0.2f || near.Exists(f => FootDist(f, p) < 1f)) { had.Add(k); continue; }
+                            to.Add(new KeyValuePair<int, float>(k, sum / n)); if (wet == 0) waterAt[k] = float.NaN; else if (float.IsNaN(waterAt[k])) foreach (int b in by) if (had.Contains(k + b) && !float.IsNaN(waterAt[k + b]) && waterAt[k + b] > sum / n) waterAt[k] = waterAt[k + b];
+                        }
+                    foreach (var q in to) { field[q.Key] = q.Value; had.Add(q.Key); filled++; }
+                }
+            }
+            if (filled > 0) report.Add("  ridges of today's mounds evened out after the houses: " + filled + " m2"); ridged.Clear();
+        }
+
         static void Mounds()
         {
+            ridged.Clear();
             var list = land.plan["mounds"]; if (list == null) return; var after = FloorsAfter(); bool even = HasSpots && land.plan["newFloors"] != null && land.plan["newFloors"].AsString() == "even"; var evened = even ? SpotFloors() : null;
             foreach (var m in list.Items)
             {
                 if (m["late"] != null || after.Contains(m) || even && evened.Contains(m)) continue; // after today's houses (NewLanes.cs)
-                var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
-                for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
-                    for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
+                var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease, x0 = EvenStart(c.x - X0, far), z0 = EvenStart(c.y - Z0, far);
+                HashSet<int> had = null; if (after.Count > 0 && (x0 != far || z0 != far)) { x0 = z0 = far; had = new HashSet<int>(); ridged.Add(new KeyValuePair<JsonValue, HashSet<int>>(m, had)); }
+                for (float x = -x0; x <= far; x++)
+                    for (float z = -z0; z <= far; z++)
                     {
-                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z);
+                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); if (had != null) had.Add(k);
                         field[k] = Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease));
                     }
             }

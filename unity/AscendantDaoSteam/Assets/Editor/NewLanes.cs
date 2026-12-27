@@ -38,12 +38,14 @@ namespace AscendantDao.EditorTools
         /// <summary>The level floors of the new places, where the plan says "newFloors": "after".</summary>
         static HashSet<JsonValue> FloorsAfter()
         {
-            return HasSpots && land.plan["newFloors"] != null && land.plan["newFloors"].AsString() == "after" ? SpotFloors() : new HashSet<JsonValue>();
+            return HasSpots && land.plan["newFloors"] != null && land.plan["newFloors"].AsString() == "after" ? SpotFloors(true) : new HashSet<JsonValue>();
         }
-        static HashSet<JsonValue> SpotFloors()
+        static HashSet<JsonValue> SpotFloors(bool shelves = false)
         {
             var all = new HashSet<JsonValue>();
             foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"]["mounds"] != null) foreach (var m in p["entries"]["mounds"].Items) if (m["late"] == null) all.Add(m);
+            // And the plan's own with "after": the shelves of the sea fort and the cliff pagoda dealt three villages of the Isles anew, a dry bed in the Sands made a road two metres shorter and four farms went.
+            if (shelves && land.plan["mounds"] != null) foreach (var m in land.plan["mounds"].Items) if (m["after"] != null) all.Add(m);
             return all;
         }
 
@@ -81,25 +83,32 @@ namespace AscendantDao.EditorTools
         /// </summary>
         static void NewFloors()
         {
-            var all = FloorsAfter(); if (all.Count == 0) return; int moved = 0; var to = new Dictionary<int, float>();
+            var all = FloorsAfter(); if (all.Count == 0) return; int moved = 0, dry = 0; var to = new Dictionary<int, float>();
             var even = EvenFloors(all);
             foreach (var m in land.plan["mounds"].Items)
             {
-                if (!all.Contains(m)) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease;
+                if (!all.Contains(m)) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease; bool heap = m["why"] != null && m["why"].AsString().StartsWith("firm ground for "); // an islet heaped up in open water (scripts/spots-layout.py): Keelrest lay six metres under the sea
                 var near = feet.FindAll(f => !f.aloft && Vector2.Distance(f.c, c) < far + 30f); var ways = new List<Vector3>(); foreach (var w in roads) foreach (var p in w.pts) if (Vector2.Distance(p, c) < far + 12f) ways.Add(new Vector3(p.x, p.y, w.width * 0.5f + 0.6f));
                 for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
                     for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
                     {
-                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); float now; if (to.ContainsKey(k) || !even.TryGetValue(k, out now) || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f) continue; var q = new Vector2(X0 + k % FW, Z0 + k / FW);
+                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); float now; if (to.ContainsKey(k) || !even.TryGetValue(k, out now) || !heap && !float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f) continue; var q = new Vector2(X0 + k % FW, Z0 + k / FW);
                         float free = 4f; foreach (var w in ways) free = Mathf.Min(free, Vector2.Distance(new Vector2(w.x, w.y), q) - w.z); foreach (var f in near) free = Mathf.Min(free, FootDist(f, q) - 0.8f); if (free <= 0f) continue;
                         to[k] = Mathf.Lerp(field[k], now, Mathf.SmoothStep(0, 1, free / 4f));
                     }
             }
-            foreach (var kv in to) { if (Mathf.Abs(field[kv.Key] - kv.Value) > 0.02f) moved++; field[kv.Key] = kv.Value; }
-            report.Add("  level floors of the new places, made after today's houses and roads: " + all.Count + ", " + moved + " m2");
+            foreach (var kv in to) { if (Mathf.Abs(field[kv.Key] - kv.Value) > 0.02f) moved++; field[kv.Key] = kv.Value; if (kv.Value > waterAt[kv.Key] + 0.05f) { waterAt[kv.Key] = float.NaN; dry++; } } // on dry ground there is no number to compare with, and nothing changes
+            report.Add("  level floors of the new places, made after today's houses and roads: " + all.Count + ", " + moved + " m2" + (dry > 0 ? ", " + dry + " m2 of it heaped up out of the water" : ""));
         }
 
         /// <summary>After today's lone places and their footpaths too: a lane laid before them bent the path that ends where it begins, and one came to stand against a seat stone.</summary>
+        /// <summary>A land laid out and not built: nothing is written but the footprints and the report, to see in a minute or two what moves today's houses.</summary>
+        public static void TryLayout(string id, string file)
+        {
+            report.Clear(); Take(id); LoadRough(); tints = null; ReadEdges(); Field();
+            var l = new List<string>(); foreach (var f in feet) l.Add(f.use + "|" + (f.model ?? "") + "|" + (-f.c.x).ToString("0.0") + "|" + (-f.c.y).ToString("0.0")); l.Add(""); l.AddRange(report); System.IO.File.WriteAllLines(file, l.ToArray());
+        }
+
         static System.Action lanesDue;
         static void LanesNow() { var due = lanesDue; lanesDue = null; if (due != null) due(); }
 

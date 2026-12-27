@@ -1,0 +1,8 @@
+// node views.mjs <land> <list> <out> : lines for the picture tour (ViewTour.cs) out of "name east north from dist up [rest]": the eye stands `dist` metres off, on the compass side
+// `from`, `up` metres over its ground, and looks at the spot. The tilt comes out of the land as it is built. "lane <id> <share> ..." stands the cultivator on a lane, along it.
+import fs from 'node:fs';import {height} from './ground.mjs';const [,,land,list,out]=process.argv;const L=[];
+const roads=()=>fs.readFileSync('unity/out/'+land+'-roads.txt','utf8').split(/\r?\n/).filter(l=>l.includes('|')).map(l=>{const [id,p]=l.split('|');return {id,p:p.split(';').map(q=>q.split(',').map(Number)).filter(q=>q.length>1&&isFinite(q[0]))}});
+for(const l of fs.readFileSync(list,'utf8').split(/\r?\n/)){if(!l.trim()||l[0]==='#')continue;const t=l.trim().split(/\s+/);
+if(t[1]==='lane'){const r=roads().find(r=>r.id===t[2]);if(!r){console.log('no lane',t[2]);continue}const i=Math.min(r.p.length-9,Math.floor(r.p.length*+t[3])),a=r.p[i],b=r.p[i+8];const y=(Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI+360)%360;L.push([t[0],'stand',a[0],a[1],0,y.toFixed(0),12,6,...t.slice(4)].join(' '));continue}
+const [n,e,k,from,d,up]=[t[0],+t[1],+t[2],+t[3],+t[4],+t[5]],a=from*Math.PI/180,x=e+Math.sin(a)*d,y=k+Math.cos(a)*d;const g=(p,q)=>{const h=height('ours',land,p,q);return isFinite(h)?Math.max(h,0):0};const drop=g(x,y)+up-g(e,k)-2;L.push([n,'eye',x.toFixed(1),y.toFixed(1),up,(from+180)%360,(Math.atan2(drop,d)*180/Math.PI).toFixed(0),0,...t.slice(6)].join(' '))}
+fs.writeFileSync(out,L.join('\n')+'\n');console.log(L.length,'views');

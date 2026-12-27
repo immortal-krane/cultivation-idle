@@ -178,7 +178,7 @@ namespace AscendantDao.EditorTools
             Cliffs(); // LandCliffs.cs
             Mounds();
             Water(fh["water"], keep, fh);
-            MarshShores(); // LandMends.cs
+            if (FloorsAfter().Count == 0) MarshShores(); // LandMends.cs; else after today's houses and the new places' floors (FoothillsLayout.cs)
             DigHoles(); // LandDug.cs: what the new places want dug
 
             // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
@@ -737,7 +737,7 @@ namespace AscendantDao.EditorTools
                         {
                             field[k] = Mathf.Min(field[k], level - 0.4f - depth * Mathf.SmoothStep(0, 1, sd / 25f));
                             if (outlet && sd < 6f) field[k] = Mathf.Max(field[k], Mathf.Lerp(level - 0.4f, level - 2.5f, sd / 6f));
-                            else field[k] = Foreshore(field[k], level, sd); // LandMends.cs
+                            else if (level > SeaLevel + 0.3f || FloorsAfter().Count == 0) field[k] = Foreshore(field[k], level, sd); // LandMends.cs; a pool at the sea's height gets its slope with the marsh shores, when today's houses stand
                             waterAt[k] = level; cells++;
                         }
                         else if (outlet && out_ < 18f)

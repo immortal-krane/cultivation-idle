@@ -70,3 +70,9 @@ Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens are built, checked
 
 The coordinator's four points are written (`OPEN.md`, "After the coordinator's look"), and Mirage Sands and Thousand Isles are ready for a first build (`NEXT-TWO.md`, with the order and the time). Unity stays closed until the coordinator writes.
 Then: build Venom Jungle, the Fens and Willowmere again with the walls, and the two new lands. New tools for checking a land before it is built: `docs/world-plan/improve/tools/`; run `seams.mjs` first.
+
+## Do not pack before the Southern Wilds are built new (27 December)
+
+The giant trees' bark of main (`73db63b0`) is in the kit here. The sheet `steamKit_wildwood.png` is laid out anew with it, so every land that uses the set must be built after it: **Venom Jungle** (this turn) and **the Southern Wilds** (not built new here yet). Until the Southern Wilds are built, their trees, stockades and pools show wrong colours, and no pack may be made from this project.
+
+**A land's layout can be tried without building it:** `FoothillsBuilder.TryLayout("<land>", "<file>")` in the editor (2½ minutes, writes nothing else), then `python unity/tools/tried-today.py <land> <file>`: which of today's houses are not on their spot. Whatever changes the ground before the villages stand can move houses kilometres off. New mounds, shelves and dunes of a plan therefore carry `"after": true`, and shores, ridges and heaped islets are done after the houses in every land with `"newFloors": "after"`.
