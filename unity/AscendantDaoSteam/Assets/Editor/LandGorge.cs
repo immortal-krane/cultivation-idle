@@ -107,7 +107,7 @@ namespace AscendantDao.EditorTools
             {
                 if (m["late"] != null || after.Contains(m) || even && evened.Contains(m)) continue; // after today's houses (NewLanes.cs)
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease, x0 = EvenStart(c.x - X0, far), z0 = EvenStart(c.y - Z0, far);
-                HashSet<int> had = null; if (after.Count > 0 && (x0 != far || z0 != far)) { x0 = z0 = far; had = new HashSet<int>(); ridged.Add(new KeyValuePair<JsonValue, HashSet<int>>(m, had)); }
+                HashSet<int> had = null; if ((after.Count > 0 || !HasSpots) && (x0 != far || z0 != far)) { x0 = z0 = far; had = new HashSet<int>(); ridged.Add(new KeyValuePair<JsonValue, HashSet<int>>(m, had)); }
                 for (float x = -x0; x <= far; x++)
                     for (float z = -z0; z <= far; z++)
                     {

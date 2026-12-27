@@ -1,0 +1,1 @@
+grass-reeds         walk 7942.4 -6431.7 0 200 8 6 hour=10 burst=4 every=2

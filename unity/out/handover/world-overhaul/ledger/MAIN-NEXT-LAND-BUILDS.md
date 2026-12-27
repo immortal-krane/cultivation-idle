@@ -1,0 +1,97 @@
+# What main's next land builds must take from steam-lore
+
+Found by the expansion while it built its lands (27 Dec 2026). Not for a pack on its own: each goes in when that land is next built in main.
+
+- **Azure Foothills**: the balustrade of `bridge_avenueEW` stands across the mouth of the east gate's quay, so nobody reaches the guardroom door. Take the "quay" line in `bridges.py`, `bridge_avenueEW.glb` and its entry in `kit.json`. Walked end to end in the editor on steam-lore: 17 of 17 points.
+- **Mirage Sands**: ridges a metre wide and up to about 6 m high at the lake's far shore (6484 E, -3441 N). **Do not take `EvenStart`: tried on main's own plan, it moves sixteen of today's houses, up to a kilometre.** Take `RidgesNow` (`LandGorge.cs`, called from `lanesDue` in `FoothillsLayout.cs`), which evens the ridges out after the houses stand. All 331 of 331 houses stayed in the layout tried. Count them after the build.
+- River islands and marsh shores have sheer, saw-toothed edges in most lands. No mend yet.
+- **Azure Foothills, forge**: the kit's brown brick is cut less deep and the forge's light stands 1.5 m before the coals, so the joints no longer seem to glow at night (`0fdc7650`).
+- **Every land with hot pools or a works' chimney**: steam and smoke were looked for in three lands only. The mend in `0fdc7650` looks through nine. Compare with main's own code before taking it over.
+- **The land with the Hanging Garden**: one meets it from the side, before a bare rock wall. Turn the way in, or plant the wall. The dark misty patch on the rock beside the waterfall is there without F1's water too: cause not known (F1's judgement).
+- **Giant trees**: smooth brown without bark; new bark is being made in Blender (structures, 27 Dec).
+- **Every d2 plan with shelves, hollows, dunes or valleys**: lay them after the houses (`"after": true`), or houses of today are dealt anew. In the Isles two shelves would have moved 94 houses in three villages. Main needs the code for `after` from steam-lore before it uses such a plan.
+
+From F1's place pictures (prep-6-8, 27 Dec; `out/overhaul/f1/look/PLACES-REST.md`):
+
+- **Leviathan Coast, Thousand Isles, Willowmere**: `Hunts()` in `FoothillsSites.cs` keeps every hunting ground and king's place 12 m or more from water and never asks for water nearby, so the shark, the carp and the leviathan stand on dry land. A ground whose beasts swim should score nearness to deep water, and its king's place should lie at the bank. Coral Shallows came out 270 m from where it was planned. The patch `swimmers-in-water` helps only where water is within reach.
+- **Venom Jungle, the Frog Pools**: the ground's middle has no pool; the four venom pools are 24 to 80 m off. Move the ground among them, or one pool to it.
+- **Venom Jungle, Red Dust, Ember Wastes, Frostpeak**: earth or snow comes up through the floors of road shelters (venomJungle_8, redDust_0 and _2, emberWastes_4 and _9, frostpeak_0 and _9; perhaps more). Level the ground under every shelter, or raise the floor.
+- **Blackwind Marsh**: a tree grows through shelter_blackwindMarsh_1. Keep plants out of a shelter's footprint.
+- **Frostpeak, Blackwind Marsh, Leviathan Coast, three finds**: frostUrn belongs in snow, marshBones in reeds, coastBones in sight of the shore. Their hints say so.
+- **Red Dust**: the arrival at milestoneOfRoads puts the lens inside a stall.
+
+## Three grounds the fresh reader found crude
+
+All from paper and pictures; none tried in Unity. The expansion dresses bare places with `tools/dress.mjs` (a few things of the people who live there, at walls and doors) and softens the edge of tall grass with `Core/GrassEdge.cs`. Take the same two here, so both halves of the world look alike. Neither mends the three points below by itself.
+
+- **Cloud Pine** (Frostpeak 1820 E 2392 N, Soul Valley 1341 W 2270 N, and every other one to gather from). The model is `trees/huangshanPine`, whose leaves are great flat plates; the woods use it too, high up. *Change:* build its needle pads anew by code in Blender, in many small layered tufts like those of `greenPine` beside it, same height, trunk and name, so nothing in the builder changes. Until then `greenPineTall` could stand in at the gathering spots (one word in `FoothillsSites.cs:187`), but then a Cloud Pine looks like any pine.
+- **Bare shores** (Leviathan Coast, Thousand Isles, Ghostlight Fens). The fine cracked pebble picture lies at full strength beside painted grass. *Change:* on sand and gravel paint the picture larger and weaker, so the land's own sand colour carries it (`PaintSands` in `LandCoast.cs` sets the colour already); end the grass on it with `GrassEdge`; and lay tide lines, driftwood and sedge along it, as the plan for the Isles does on five beaches (L1386) and as `dress.mjs` does with its rules "shore" and "sedge". Look from standing height, by day.
+- **Mirage Sands' green trees** (seen at 8145 E, 3760 S). Two patches of the land's plan bring them: "the jungle's rain reaches this far" along the south edge (broad `roundLeaf`, `willow`), and "sea air" along the east coast (`willow`); the buttressed trunk most likely comes over from the Wilds' own wood at the border. *Change:* in both patches take out `willow` and `roundLeaf` for `datePalm`, `fanPalm` and `deadTree`; let broad leaves stand only at Green Edge and in the last 60 m before the Wilds, where grass grows too. Bushes keep off ground whose `blades` are under 0.1.
+
+## The rain shelters lost since 18 December
+
+Nine went and one came (Willowmere has 7 now, 6 before): 8 fewer. Measured on the layouts of 24 December, whose roof distances agree with today's reports; the new spots are on paper only and not tried in Unity.
+
+**Why they went.** The rule wants 150 m to the nearest roof, and it takes for a roof everything of the kind "shrine": rocks, vent cones, coral, mangroves, sea stacks, arches. When more of those were set, no place was lonely enough and the rule stopped. So the count fell where the walk in the rain is long. Counted against true roofs only, the share of road over 150 m from one is:
+
+| Land | Shelters | Rule believes | True | Worst walk |
+| --- | --- | --- | --- | --- |
+| Southern Wilds | 12 | 23% | 34% | 527 m |
+| Fallen Battlefield | 12 | 15% | 29% | 560 m |
+| Venom Jungle | 12 | 19% | 23% | 363 m |
+| Frostpeak | 12 | 7% | 14% | 378 m |
+| Ghostlight Fens | 12 | 4% | 14% | over 600 m |
+| Ember Wastes | 10 | 7% | 13% | 486 m |
+| Mirage Sands | 10 | 0% | 12% | 433 m |
+| Blackwind Marsh | 12 | 5% | 11% | 280 m |
+| the other eight | 0 to 12 | 0 to 7% | 0 to 7% | up to 377 m |
+
+**The mend:** `prep/d2/shelters-true-roofs.patch` (builder only; compiles, not run). The rule runs as before up to its twelve or to where it stopped, so today's shelters should keep place and name (the Soul Valley's lights and the road's crowd look for them by name). Then rocks and trees no longer count, and up to four more are set. A land that never reached twelve gets at most four too.
+
+**Land by land** (E, N; metres):
+
+| Land | Lost, old spot | There today | New spot nearby, with room | Nearest true roof from it |
+| --- | --- | --- | --- | --- |
+| Ember Wastes | 7121, -1996 | a small vent cone 25 m off | 7131, -2012, the island road | 244 (or 7375, -2040: 488) |
+| Ember Wastes | 6196, 229 | a small vent cone 69 m off | none needed near by: the First Furnace is 155 m off. Better 6859, -936, the climb to the rim | 440 |
+| Mirage Sands | 6986, -3880 | shelter 8 stands 86 m off | not needed; better 7368, -2054, the coast road | 291 |
+| Mirage Sands | 7766, -2458 | a farmhouse 95 m off | not needed; better 5574, -2353, the path to the window in the rock | 427 |
+| Mirage Sands | 5886, -4004 | a farmhouse 62 m off | moved: shelters 2 and 6 stand further along that road | |
+| Mirage Sands | 7610, -3836 | a farmhouse 44 m off | moved: shelter 1 stands 155 m off | |
+| Leviathan Coast | 9777, 1524 | a wayside shrine 25 m off | not needed | |
+| Leviathan Coast | 9964, 1146 | a cottage 39 m off | not needed | |
+| Leviathan Coast | 9749, 714 | shelter 1 stands 88 m off | moved | |
+| Leviathan Coast | 9907, 1342 | a barn 22 m off | not needed | |
+| Leviathan Coast | 8158, -420 | a wayside shrine 53 m off | moved | |
+| Cloudpiercer | 9708, 1638 | a wayside shrine 52 m off | 9673, 1743, the road down to the sea | 153 |
+| Cloudpiercer | 9187, 2420 | no road within 115 m any more | 8973, 2990, the path to the Upstruck Stone | 195 |
+| Cloudpiercer | 8816, 2607 | nothing; a pavilion 130 m off | the old spot is free and level, but under the rule's 150 m | 130 |
+| Cloudpiercer | 6028, 2756 | a wayside shrine 55 m off | moved: shelter 3 stands 112 m off | |
+| Cloudpiercer | 8259, 1698 | a wayside shrine 103 m off | moved: shelters 0 and 1 stand on that road | |
+
+Read plainly: Leviathan Coast needs none back, Cloudpiercer two at most, Ember and Mirage two each. The worst dry walks are in lands that lost nothing: Ghostlight Fens (-1656, -5672, the Brides' Causeway), Fallen Battlefield (2956, -4328, the jungle road), Southern Wilds (9811, -5033, the harbour road).
+
+After the build: the report's line "rain shelters", and that no shelter of today moved.
+
+## Seven finds nobody can see where they are searched
+Measured on 27 December in the built lands (each find's model against the spot where one stands), and four of them looked at in `overhaul/f1/sites/`: the words "Open the urn" or "Reach into the hollow" stand on the screen with nothing there to open.
+
+| Find | Land | Its model lies | What the picture shows |
+|---|---|---|---|
+| marshUrn, the shrine's offering jar | Blackwind | 28.0 m off, in the shrine out in the water | open water |
+| wildsHollow, the hunters' hoard | Southern Wilds | 20.5 m off, by the Elder's trunk | the tree, too far to reach into |
+| sandUrn, the watcher's offering | Mirage | 15.5 m off, inside the statue's base | bare sand |
+| fieldSword, the sword that did not rust | Battlefield | 9.0 m off, up the mound | other swords, all as bright |
+| kunlunHollow, the loose stone | Kunlun | 5.5 m off; it is a length of wall, so it can be seen | right enough |
+| customsChest, the customs strongroom | Red Dust | 5.0 m off, on the paving behind | the gate, no trap door |
+| coastUrn, what the jaw guarded | Leviathan | 4.5 m off, under the great tooth | right enough |
+
+The other 38 lie 1.4 to 1.5 m from the feet, six of them moved there by the builder (Azure's three were not measured: they are not in its tiles).
+
+**Why (read, not run):** `FoothillsSites.FindsAtTheEdge` moves such a find to the searcher's feet, but it runs before the tiles and asks then whether there is room at the find. For these it still finds room, so it leaves them. Only when the places are written at the end (`PutSites`) is the ground found shut and the searcher sent farther off; the reports have the line "is come to from" for them, and no line "its model stands at the edge". marshUrn is left out by the rule for water.
+
+**What should change:** at the end of the build, any find whose searcher stands more than 2.5 m off has its model stood by the feet (the tiles must be written after that, or the model moved in its tile). For marshUrn the searcher belongs on the shrine's own floor, as at the Sunken Shrine. fieldSword needs its rust seen: the grave's own swords duller, or this one apart from them.
+
+After the build: `unity/out/<land>-report.txt` has "its model stands at the edge" for each of them, and the seven pictures of the `sites` check show the thing.
+
+**Cause, read from the code on 27 December (lands-13-16), not yet built:** `FindsAtTheEdge` is right, but every land after the first of a batch asks the squares left by the land before it. One line, `out/overhaul/f3/finds-squares.patch`. steam-lore has the same code and needs the same line.

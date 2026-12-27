@@ -21,6 +21,8 @@ namespace AscendantDao.Game
         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
 
+        float rose, bent; // how far the view had gone up or down while it was too near, degrees
+
         /// <summary>How close the camera came to the cultivator, and how long something solid stood between them.</summary>
         void LateUpdate()
         {
@@ -28,11 +30,21 @@ namespace AscendantDao.Game
             var eye = Camera.main.transform.position; var head = w.transform.position + Vector3.up * 1.5f;
             nearest = Mathf.Min(nearest, Vector3.Distance(eye, head)); if (Vector3.Distance(eye, head) < 0.9f)
             {
-                hid += Time.deltaTime;
+                hid += Time.deltaTime; rose = Mathf.Max(rose, k.rig.follow.Risen); bent = Mathf.Max(bent, k.rig.follow.Stooped);
                 foreach (var c in Physics.OverlapSphere(eye, 0.45f, ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(w.transform)) { string by = (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name; if (!against.Contains(by)) against.Add(by); }
             } looked += Time.deltaTime;
             RaycastHit h; if (Physics.Linecast(head, eye, out h, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && h.collider.gameObject != w.gameObject) blocked += Time.deltaTime;
             if (DoorLeaves.Hides(eye, w.transform.position)) leafed += Time.deltaTime; // the camera's own look is this frame's or the last one's
+        }
+
+        bool swung;
+        /// <summary>Once, in the first room with space enough all round the turn: one who stands and looks about does not make the view go up and down.</summary>
+        IEnumerator Swing(string title)
+        {
+            var f = k.rig.follow; if (swung || f.Risen > 0f || f.Stooped > 0f) yield break; var head = w.transform.position + Vector3.up * 1.5f; float tilt = Mathf.DeltaAngle(0f, f.transform.eulerAngles.x), was = f.yaw, most = 0f;
+            for (int a = 0; a <= 40; a += 5) if (FollowCamera.Clear(head, Quaternion.Euler(tilt, was + a, 0f) * Vector3.back, 3.4f, w.transform) < 1.6f) yield break;
+            swung = true; for (float t = 0f; t < 1.2f; t += Time.deltaTime) { f.yaw = was + 40f * Mathf.Clamp01(1f - Mathf.Abs(t / 0.25f - 1f)); most = Mathf.Max(most, f.Risen); yield return null; }
+            f.yaw = was; Say(most < 0.5f, "(new) " + title + ": looking about on the spot, where there is room, the view stays level (up by " + N(most) + ")");
         }
 
         IEnumerator Go(Vector3 to, float wait = 12f)
@@ -194,14 +206,14 @@ namespace AscendantDao.Game
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
-                nearest = 99f; blocked = looked = hid = leafed = 0f; against.Clear(); string fault = null;
+                nearest = 99f; blocked = looked = hid = leafed = rose = bent = 0f; against.Clear(); string fault = null;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
-                yield return new WaitForSeconds(0.6f);
+                yield return new WaitForSeconds(0.6f); if (fault == null) yield return Swing(d.title);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
-                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then up by " + N(rose) + " and down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
                 Household.Waited = 0f;
                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }

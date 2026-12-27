@@ -122,7 +122,6 @@ namespace AscendantDao.Game
         public void Breathe(float by)
         {
             var now = Land.Now; if (now == null) return; var to = now.air;
-            float more = LandMist.Of(TileStreamer.HereId, hour >= 0f ? hour : 12f); if (lies != more) { lies = Mathf.MoveTowards(lies, more, Time.deltaTime * 0.15f); shown = -1f; }
             if (to.near <= 0f) to.near = 1f; if (to.far <= 0f) to.far = 1f;
             if (land.haze.a < 0.002f) land.haze = new Color(to.haze.r, to.haze.g, to.haze.b, land.haze.a); // out of plain air straight into its colour
             if (to.haze.a < 0.002f) to.haze = new Color(land.haze.r, land.haze.g, land.haze.b, 0f);
@@ -191,7 +190,6 @@ namespace AscendantDao.Game
             }
         }
 
-        float lies; // what the land adds to the mist in its low ground (LandMist.cs), as far as it has come
         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
 
         /// <summary>
@@ -209,7 +207,7 @@ namespace AscendantDao.Game
         void Mist(Look now, Color haze)
         {
             float open = 1f - deep, clear = 1f - Mathf.Max(cloud, mist); Color lin = haze.linear, high = Color.Lerp(haze, now.zenith, 0.45f).linear, glow = now.glow.linear;
-            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open + lies * open));
+            Shader.SetGlobalVector(MistId, new Vector4(lin.r * 1.06f, lin.g * 1.06f, lin.b * 1.06f, Mathf.Clamp01(now.mist + 0.35f * Mathf.Max(cloud * 0.6f, mist)) * open));
             float add = 0.34f * Mathf.Min(1f, now.strength) * clear * open; Shader.SetGlobalVector(SunId, new Vector4(glow.r * add, glow.g * add, glow.b * add, 0f));
             Shader.SetGlobalVector(FarId, new Vector4(high.r, high.g, high.b, 0.34f * open));
             Shader.SetGlobalVector(TowardsId, Quaternion.Euler(now.sunInSky) * Vector3.back);

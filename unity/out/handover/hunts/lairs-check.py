@@ -18,7 +18,10 @@ def say(line):
 for land in (arg('--lairs').split(',') if arg('--lairs') else LANDS):
     for what in ([arg('--only')] if arg('--only') else ['den', 'perch']):
         at = out + '/' + land + '-' + what; shutil.rmtree(at, ignore_errors=True); os.makedirs(at + '/acc')
-        subprocess.run(['node', here + '/../keep/lair-save.cjs', engine, at + '/new.json', land], check=True)
+        # blows are drawn by chance, so now and then no cultivator comes out fit: drawn anew, four times at the most
+        for go in range(4):
+            if not subprocess.run(['node', here + '/../keep/lair-save.cjs', engine, at + '/new.json', land]).returncode: break
+        else: say('FAIL ' + land + ' ' + what + ': no save could be made for it, four times over'); continue
         with open(at + '/new.json', encoding='utf8') as f: d = json.load(f)
         if '-slain' in sys.argv: d['wilds']['terrors'][land]['slain'] = True
         with open(at + '/acc/slot0.json', 'w', encoding='utf8') as f: json.dump({'stamp': stamp, 'slot': 0, 'data': d}, f)

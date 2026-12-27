@@ -1,0 +1,85 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs
+index c1ba77a..e1d18ba 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.WaterAnswers.cs
+@@ -6,7 +6,20 @@ namespace AscendantDao.Game
+ {
+     public sealed partial class LastLandsTour
+     {
+-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WaterPart() { More["water"] = t => t.WaterRun(); }
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WaterPart() { More["water"] = t => t.WaterRun(); More["pond"] = t => t.PondRun(); }
++
++        /// <summary>The pool at Reedmere where a loop of surf stood in the middle, with and without it; and a shore of the same land, which must look the same in both.</summary>
++        IEnumerator PondRun()
++        {
++            var h = WaterHow.Here; if (h == null) { Say(false, "pond: nothing answers in this world"); yield break; } bool was = h.Quiet; h.Quiet = true; Weather.Here.Hold("clear"); k.clock.hour = 11f;
++            Say(h.Surf(-7942f, 6432f) <= 0f && h.Surf(-8060f, 6620f) <= 0f, "pond: no surf in Reedmere's marsh"); Say(h.Surf(-7510f, 6910f) >= 1f && h.Surf(-8890f, 6910f) >= 1f, "pond: the surf of the coast south of it is all there");
++            foreach (var spot in new[] { new Vector3(-7942f, 3f, 6432f), new Vector3(-7380f, 3f, 6885f) })
++            {
++                string name = spot.z < 6600f ? "pond" : "pond-coast"; yield return Put(spot, 0f); var at = w.transform.position; Say(new Vector2(at.x - spot.x, at.z - spot.z).magnitude < 60f, name + ": they stand by it, at " + (-at.x).ToString("0") + " E " + (-at.z).ToString("0") + " N");
++                var to = new Vector3(spot.x, 0f, spot.z + 14f); var eye = new Vector3(spot.x, Mathf.Max(at.y, 0f) + 7f, spot.z - 14f); yield return From(eye, to, name); h.Quiet = false; yield return From(eye, to, name + "-old"); h.Quiet = true;
++            }
++            h.Quiet = was;
++        }
+ 
+         IEnumerator WaterRun()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+index 6d350db..fa591b6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WaterHow.cs
+@@ -12,6 +12,13 @@ namespace AscendantDao.Game
+     public sealed class WaterHow : MonoBehaviour
+     {
+         const int Most = 4; const float Loud = 0.9f, Drop = 1.5f, Far = 120f;
++        /// <summary>Reedmere's marsh in the Southern Wilds ("marsh" in southernWilds.json: 8060 E, -6620 N, half 560 by 210), as the world lies: east and north turned about. The two fen lands are marked still in their own water; this land has a real coast as well, 50 m and more outside it.</summary>
++        static readonly Vector4 Reedmere = new Vector4(-8060f, 6620f, 560f, 210f); static readonly int MarshId = Shader.PropertyToID("_StillMarsh");
++        /// <summary>No surf in there; false for the old look (-marshsurf).</summary>
++        public bool Quiet { get { return quiet; } set { quiet = value; Shader.SetGlobalVector(MarshId, value ? Reedmere : Vector4.zero); } } bool quiet;
++        /// <summary>How much of the surf there is at a place, as the shader has it: for the check.</summary>
++        public float Surf(float x, float z) { if (!quiet) return 1f; float a = (x - Reedmere.x) / Reedmere.z, b = (z - Reedmere.y) / Reedmere.w; return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.02f, 1.14f, Mathf.Sqrt(a * a + b * b))); }
++
+         static readonly int How = Shader.PropertyToID("_WaterHow"), SeaId = Shader.PropertyToID("_SeaHow"), LandsId = Shader.PropertyToID("_FallLands");
+         struct Foot { public bool any; public Vector4 at; public float asked; }
+ 
+@@ -34,10 +41,10 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             var asked = Route.Arg("-water"); if (asked != null) { var t = asked.Split(','); float v = 0f; for (int i = 0; i < 3; i++) { if (i < t.Length && !float.TryParse(t[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) v = 0f; now[i] = Mathf.Clamp01(v); } }
+-            Set(now);
++            Set(now); Quiet = !Route.Flag("-marshsurf");
+         }
+ 
+-        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalVector(How, Vector4.zero); }
++        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalVector(How, Vector4.zero); Quiet = false; }
+ 
+         /// <summary>How much of each there is, for the checks and the pictures.</summary>
+         public void Set(Vector3 how) { now = how; Shader.SetGlobalVector(How, how); }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+index 985f4c8..1e8ba15 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -48,6 +48,7 @@ Shader "AscendantDao/Water"
+             float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
+             float4 _SeaHow;     // how high the sea goes (1: as always), and how many white tops more
+             float4 _FallLands[4]; // where falls land: x, height, z, and how wide the water is stirred there; w 0: none
++            float4 _StillMarsh; // WaterHow.cs: x, z and half its width each way of a marsh that stands at the sea's height, where no surf runs in; 0: none
+             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
+ 
+             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
+@@ -218,11 +219,13 @@ Shader "AscendantDao/Water"
+                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+                 if (sea > 0.5)
+                 {
++                    // In a marsh behind the coast there is none, and no white tops: there a line of surf stood round every shallow like a loop. The edge at the bank stays.
++                    float surfs = _StillMarsh.z > 0 ? smoothstep(1.02, 1.14, length((p - _StillMarsh.xy) / _StillMarsh.zw)) : 1;
+                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
+                     float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+-                    foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
+-                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500))); // a few white tops
++                    foam = max(surf * 1.35 * surfs, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
++                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
+                 }
+                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
+                 colour = lerp(colour, pale, foam);

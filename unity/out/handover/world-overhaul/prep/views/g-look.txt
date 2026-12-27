@@ -1,0 +1,94 @@
+# G-LOOK: the views of f-look-2.txt that stood in the wrong place, and the mends of this pack. Places are read from the built tiles of 27 December.
+# name how east north up yaw pitch far [hour] [weather] [burst] [every] [fov] [wind: only with trees-bend.patch on]
+# L4163 trees: calm against a gale without rain (compare 00 with 08 and 16). The last pair is the same gale with -stilltrees, a run of its own.
+film-trees-calm eye 534 -455 3 270 0 0 hour=10 wind=0.1 burst=30 every=0.2
+film-willow-calm eye -2148 -1098 5 338 -3 0 hour=10 wind=0.1 burst=20 every=0.2
+film-reeds-calm eye -1562 -3760 2.5 180 2 0 hour=10 wind=0.1 burst=20 every=0.2
+film-trees-gale eye 534 -455 3 270 0 0 hour=10 wind=1 burst=30 every=0.2
+film-willow-gale eye -2148 -1098 5 338 -3 0 hour=10 wind=1 burst=20 every=0.2
+film-reeds-gale eye -1562 -3760 2.5 180 2 0 hour=10 wind=1 burst=20 every=0.2
+# L4163 a snowy pine (3930 E, 2772 N) and a bare tree on Frostpeak in a gale: the white patches must stay where they lie on needle and trunk while the tree moves
+film-snow-pine eye 3930.2 2764.8 2.5 0 -12 0 hour=10 wind=1 burst=20 every=0.2
+film-snow-pine-side eye 3936.3 2775.3 2.5 240 -12 0 hour=10 wind=1 burst=20 every=0.2
+film-snow-bare eye 3946.4 2780.2 2 0 -12 0 hour=10 wind=1 burst=20 every=0.2
+# L2665 The Banner That Will Not Fall stands at 3916 E, -3770 N. Its rags blow only while the cultivator is over 16 m off, and hang still within 7 m.
+banner-off eye 3929.4 -3750.1 3 214 -6 0 hour=10 wind=0.9 fov=24 burst=16 every=0.4
+banner-side eye 3935.9 -3783.4 3 304 -6 0 hour=10 wind=0.9 fov=24 burst=16 every=0.4
+banner-near eye 3919.4 -3765.0 1.7 214 -38 0 hour=10 wind=0.9 burst=8 every=0.4
+# L4654 L1968 prints. Mirage needs sand-prints.patch: the first is open dune, the second the oasis, where none may show. The snow run starts on the path to the west cliff pavilion, away from the lake.
+sand-prints run 6743 -3306 0 40 24 5 hour=10 burst=8 every=1
+sand-prints-low run 6743 -3306 0 40 40 3 hour=8 burst=8 every=1
+sand-oasis run 6518 -3500 0 40 24 5 hour=10 burst=6 every=1
+snow-prints run 3809 2788 0 340 24 5 hour=10 burst=8 every=1
+# L1511 a walled court on foot, by its pond
+azure-court-s eye 168.2 19.3 1.7 0 4 0 hour=10
+azure-court-w eye 156.2 29.3 1.7 90 4 0 hour=10
+azure-court-dusk eye 168.2 19.3 1.7 0 4 0 hour=18.6
+# L1512 the poorest ward from its doors
+azure-poor-1 eye -196 -81.3 1.7 350 2 0 hour=10
+azure-poor-2 eye -196 -81.3 1.7 200 2 0 hour=10
+azure-poor-3 eye -162.7 -92.5 1.7 270 2 0 hour=10
+# L1513 the sword pagoda from the avenue, the cauldron ward from the road inside the wall
+azure-sword-foot eye -205 2 1.7 0 -10 0 hour=10
+azure-sword-wall eye -254 60 1.7 90 -12 0 hour=10
+azure-cauldron-foot eye -254 182 1.7 90 -8 0 hour=10
+# L1516 the Earth God shrine stands at -74.5 E, -52.6 N and looks south
+azure-earthgod-front eye -74.5 -60.6 1.7 0 0 0 hour=10
+azure-earthgod-side eye -80.8 -61.6 2.5 35 4 0 hour=10
+# L1601 the Rice Mother (-828 E, -1642 N) and the Rain Stele (-1501 E, -1966 N) from their fronts, near and farther
+willow-mother-12 eye -840.0 -1639.3 2.2 105 -4 0 hour=10
+willow-stele-12 eye -1512.4 -1968.8 2.2 78 -4 0 hour=10
+willow-mother-35 eye -862.2 -1633.3 5 105 3 0 hour=10
+willow-stele-35 eye -1534.9 -1973.6 5 78 3 0 hour=10
+# L1603 L1616 the three wheels, from the water behind their mills
+willow-wheel-silent-1 eye -1630.7 -996.0 3 73 6 0 hour=10 burst=8 every=0.5
+willow-wheel-silent-2 eye -1627.1 -985.1 3 143 6 0 hour=10 burst=8 every=0.5
+willow-wheel-mill-a-1 eye -1993.0 -1003.9 3 280 6 0 hour=10 burst=8 every=0.5
+willow-wheel-mill-a-2 eye -2001.1 -1012.0 3 350 6 0 hour=10 burst=8 every=0.5
+willow-wheel-mill-b-1 eye -2048.1 -1093.3 3 25 6 0 hour=10 burst=8 every=0.5
+willow-wheel-mill-b-2 eye -2053.9 -1083.3 3 95 6 0 hour=10 burst=8 every=0.5
+# L1618 Millrace has fish racks and net racks; no rice rack stands in it, so this shows what is there
+willow-fishrack eye -1453.9 -967.5 4 200 22 0 hour=10
+willow-fishrack-2 eye -1460.1 -984.5 4 20 22 0 hour=10
+# L1624 between the paddies: the level rice nearest Paddyford has its middle at -1180 E, -1660 N, and 120 m of it lies each way
+willow-paddy-air eye -1180 -1720 30 0 28 0 hour=10
+willow-dyke-1 run -1180 -1660 0 66 12 5 hour=10 burst=6 every=1.5
+willow-dyke-2 run -1180 -1660 0 114 12 5 hour=10 burst=6 every=1.5
+azure-dyke run -101.2 -567.8 0 325 12 5 hour=10 burst=6 every=1.5
+# L1702 no eel trap stands at Eelgrass: the nearest thing is the fish pens
+marsh-pens eye -1588.1 -3447.3 3 20 8 0 hour=10
+marsh-pens-2 eye -1469.6 -3584.0 3 240 8 0 hour=10
+# L1881 the ground beside the moat of fire, from its outer bank, west and north
+ember-moat-west eye 5848 -498 1.8 90 18 0 hour=10
+ember-moat-north eye 6125 -289 1.8 180 18 0 hour=10
+ember-ground-west eye 5840 -498 1.8 270 40 0 hour=10
+# L2456 over the Isles' sand
+isle-sand-120 eye 8972 -1660 120 0 60 0 hour=10
+isle-sand-300 eye 8972 -1720 300 0 65 0 hour=10
+# L2833 the watcher's deck is 8.6 m up a tree at 8230 E, -4650 N, 7.6 m from middle to edge: on the deck, and up at it from below
+watcher-on-deck-1 stand 8226 -4646 8.8 135 14 3 hour=10
+watcher-on-deck-2 stand 8234 -4654 8.8 315 14 3 hour=10
+watcher-from-below eye 8247.3 -4660.0 2 300 -16 0 hour=10
+# L3554 under a roof: the pavilion by the icefall looks to 292 degrees, its steps on that side; the walk starts below them
+under-roof walk 4265.5 2893.3 0 112 6 5 hour=10 weather=rain burst=12 every=0.8
+# L3570 up through the cloud: a flight keeps its height, so this is one place at eight heights. The nearest sea of cloud lies about 92 m.
+cloud-clear-20 eye 8580 3205 20 180 0 0 hour=10 weather=clear
+cloud-clear-60 eye 8580 3205 60 180 0 0 hour=10 weather=clear
+cloud-clear-100 eye 8580 3205 100 180 0 0 hour=10 weather=clear
+cloud-clear-140 eye 8580 3205 140 180 0 0 hour=10 weather=clear
+cloud-clear-180 eye 8580 3205 180 180 0 0 hour=10 weather=clear
+cloud-clear-240 eye 8580 3205 240 180 10 0 hour=10 weather=clear
+cloud-clear-320 eye 8580 3205 320 180 10 0 hour=10 weather=clear
+cloud-clear-420 eye 8580 3205 420 180 10 0 hour=10 weather=clear
+cloud-storm-20 eye 8580 3205 20 180 0 0 hour=10 weather=storm
+cloud-storm-60 eye 8580 3205 60 180 0 0 hour=10 weather=storm
+cloud-storm-100 eye 8580 3205 100 180 0 0 hour=10 weather=storm
+cloud-storm-140 eye 8580 3205 140 180 0 0 hour=10 weather=storm
+cloud-storm-180 eye 8580 3205 180 180 0 0 hour=10 weather=storm
+cloud-storm-240 eye 8580 3205 240 180 10 0 hour=10 weather=storm
+cloud-storm-320 eye 8580 3205 320 180 10 0 hour=10 weather=storm
+cloud-storm-420 eye 8580 3205 420 180 10 0 hour=10 weather=storm
+# L4143 the Isles again: the north isle's summit, and a flight well over the ground
+isles-peak-1 eye 10310 -1470 14 180 8 0 hour=10
+isles-peak-2 eye 10340 -1500 14 240 8 0 hour=10
+isles-flight fly 9202 -2003 120 60 6 6 hour=10 burst=6 every=1.5

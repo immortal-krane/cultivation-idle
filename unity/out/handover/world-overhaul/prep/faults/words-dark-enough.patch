@@ -1,0 +1,88 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 06462d5..0a6e743 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -60,21 +60,30 @@ namespace AscendantDao.Game
+             toast.gameObject.SetActive(false);
+             help = Label(go.transform, "", 18, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleLeft);
+             Place(help.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(900, 30));
+-            var edge = help.gameObject.AddComponent<Outline>(); // no panel behind it: readable on pale stone too
++            if (!Paper.Faint) { Backdrop(help.gameObject); keysOn = help.GetComponent<BackdropFollow>().backdrop.GetComponent<Image>(); var ink = Paper.Wash; ink.a = 0.88f; keysOn.color = ink; keysOn.enabled = false; } // over bright sand and snow an edge round the letters was not enough
++            var edge = help.gameObject.AddComponent<Outline>();
+             edge.effectColor = new Color(0, 0, 0, 0.9f); edge.effectDistance = new Vector2(1.5f, -1.5f);
+             ApplyTextScale();
+         }
+ 
+         public void ApplyTextScale() { if (scaler != null) scaler.scaleFactor = 1; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale; }
+ 
+-        Text help;
++        Text help; Image keysOn; float keysAt;
++
++        /// <summary>The line of keys, and the soft dark ground under it: as long as the words, and full dark as far as they reach (its edge fades over 44). Asked for on every picture: measured only when the words or their size are new.</summary>
++        void Keys(string says)
++        {
++            if (help.text == says && keysAt == canvas.scaleFactor) return; help.text = says; keysAt = canvas.scaleFactor; if (keysOn == null) return; keysOn.enabled = says.Length > 0; if (!keysOn.enabled) return;
++            float wide = Mathf.Min(900f, help.preferredWidth), tall = Mathf.Max(24f, help.preferredHeight); var r = keysOn.rectTransform; var size = new Vector2(wide + 88f, tall + 88f);
++            r.sizeDelta = size; r.anchoredPosition = new Vector2(24f - 44f, 24f + 15f - size.y * 0.5f);
++        }
+ 
+         /// <summary>The line of keys at the bottom, named for the device last used.</summary>
+         public void Help()
+         {
+             if (help == null || controls == null) return;
+             var c = controls;
+-            help.text = c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
++            Keys(c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run");
+         }
+ 
+         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
+@@ -83,8 +92,8 @@ namespace AscendantDao.Game
+             if (help == null || controls == null) return;
+             inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
+             var c = controls;
+-            if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
+-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
++            if (flying) { Keys("Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"); return; }
++            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly"));
+         }
+ 
+         bool inWorld, helpMenu, helpFlying, asked; string helpUse;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapInk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapInk.cs
+index f4825da..d60ce29 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapInk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapInk.cs
+@@ -25,7 +25,7 @@ namespace AscendantDao.Game
+         /// <summary>Ink round paper, or ink all through, with a thin pale edge outside so it reads on dark ground.</summary>
+         static Color Shape(float d, bool full, float heart)
+         {
+-            float body = In(d), halo = In(d - 0.13f) * 0.75f; var ink = full ? Paper.Ink : Paper.Faded;
++            float body = In(d), halo = In(d - 0.13f) * 0.75f; var ink = full ? Paper.Ink : Paper.Worn;
+             var c = full ? ink : Color.Lerp(ink, Paper.Sheet, In(d + 0.20f));
+             if (full) c = Color.Lerp(c, Paper.Sheet, In(heart));
+             c = Color.Lerp(Paper.Sheet, c, body); c.a = Mathf.Max(body, halo); return c;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+index 7394d68..83a02e9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Paper.cs
+@@ -10,7 +10,11 @@ namespace AscendantDao.Game
+     public static class Paper
+     {
+         // On paper.
+-        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Faded = new Color(0.335f, 0.285f, 0.235f);
++        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Worn = new Color(0.335f, 0.285f, 0.235f);
++        /// <summary>As it was, to compare (-faint): grey words in the worn ink, and nothing behind the line of keys.</summary>
++        public static readonly bool Faint = Route.Flag("-faint");
++        /// <summary>The quieter words. The worn ink they had measured 3.3 to 3.7 to 1 in the pictures, its thin letters paler still than the ink; it is left for buttons that are off and for the signs on the map.</summary>
++        public static readonly Color Faded = Faint ? Worn : new Color(0.188f, 0.157f, 0.130f);
+         public static readonly Color Cinnabar = new Color(0.575f, 0.155f, 0.105f), Jade = new Color(0.165f, 0.415f, 0.345f), Field = new Color(0.835f, 0.785f, 0.680f), Trough = new Color(0.760f, 0.705f, 0.600f);
+         // Over the world.
+         public static readonly Color Pale = new Color(0.96f, 0.93f, 0.86f), Dim = new Color(0.84f, 0.80f, 0.72f), Gold = new Color(0.92f, 0.77f, 0.46f), Wash = new Color(0.055f, 0.050f, 0.050f, 0.80f);
+@@ -82,7 +86,7 @@ namespace AscendantDao.Game
+         protected override void DoStateTransition(SelectionState state, bool instant)
+         {
+             base.DoStateTransition(state, instant); foreach (var t in GetComponentsInChildren<Text>(true)) // the small print under the name too
+-            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
++            t.color = state == SelectionState.Disabled ? Paper.Worn : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
+         }
+ 
+         /// <summary>As it was, to compare: red under the pointer and red in hand (-twored).</summary>

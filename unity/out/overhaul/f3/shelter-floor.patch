@@ -1,0 +1,16 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index 448b410..30d25b3 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -348,7 +348,10 @@ namespace AscendantDao.EditorTools
+                 {
+                     if (fromRoad[k] < 5f || fromRoad[k] > 8.5f || fromWater[k] < 8f || SectBounds(p) || Rise(p, 3.2f) > 1.1f) return 0f; float far = lonely(p); return far < 150f ? 0f : far / 100f - Rise(p, 3.2f) * 0.3f;
+                 } });
+-                if (s == null) { if (roofs.Exists(isBare)) { bare(); n--; most = Mathf.Min(16, n + 5); continue; } break; } s.prop = "roadShelter"; Level(s.at, 3f, 3f);
++                if (s == null) { if (roofs.Exists(isBare)) { bare(); n--; most = Mathf.Min(16, n + 5); continue; } break; } s.prop = "roadShelter";
++                // Reserving the spot marked its ground as taken, and Level leaves taken ground alone: under every shelter it kept its slope, and earth stood up to 0.24 m above the floor of 15 out of 24.
++                for (float x = -s.room; x <= s.room; x++) for (float z = -s.room; z <= s.room; z++) if (new Vector2(x, z).magnitude <= s.room) used[Cell(s.at.x + x, s.at.y + z)] = 0;
++                Level(s.at, 3.4f, 3f); Open(s.at, s.room, 0.22f);
+             }
+             float worst = 0f, sum = 0f; int at = 0, far250 = 0; foreach (var r in roads) for (int i = 0; i < r.pts.Count; i += 3) { var p = r.pts[i]; if (InCity(p)) continue; float d = lonely(p); worst = Mathf.Max(worst, d); sum += d; at++; if (d > 250f) far250++; }
+             report.Add("  rain shelters: " + n + "; out on the roads a roof is " + (sum / Mathf.Max(1, at)).ToString("0") + " m away on the whole, " + worst.ToString("0") + " m at the most, over 250 m along " + (100f * far250 / Mathf.Max(1, at)).ToString("0") + "% of them");
