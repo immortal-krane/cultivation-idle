@@ -81,7 +81,7 @@ namespace AscendantDao.Game
     {
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
-            base.DoStateTransition(state, instant); var t = GetComponentInChildren<Text>(true); if (t == null) return;
+            base.DoStateTransition(state, instant); foreach (var t in GetComponentsInChildren<Text>(true)) // the small print under the name too
             t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
         }
 

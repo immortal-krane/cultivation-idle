@@ -139,6 +139,8 @@ namespace AscendantDao.Game
 
         // With a wall or a stair's rail close at their back no lower view helps, but over their head there is room: it goes up and looks down on them. `-nohigh` leaves it out.
         const float Steepest = 66f; float high, highTo, highAgain; bool noHigh;
+        // They also turn: with a wall beside them it is behind them a moment later, and a view that only looked where they walk rose too late. `-noturn` leaves it out.
+        float yawAt, turning; bool noTurn;
         /// <summary>How far the view has gone up over their head for want of room behind them, degrees (for the checks).</summary>
         public float Risen { get { return high; } }
 
@@ -158,12 +160,13 @@ namespace AscendantDao.Game
         /// </summary>
         float Stoop(Vector3 focus, float dist, float tilt)
         {
-            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); noHigh = Route.Flag("-nohigh"); }
+            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); noHigh = Route.Flag("-nohigh"); noTurn = Route.Flag("-noturn"); yawAt = yaw; }
             float dt = Time.deltaTime; if (upright || dt <= 0f) return low;
             if (Time.time >= lowLook)
             {
                 float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
                 var on = (target.position - stoodAt) / since; stoodAt = target.position; on.y = 0f; on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
+                float spin = Mathf.DeltaAngle(yawAt, yaw) / since; yawAt = yaw; turning = noTurn || on.sqrMagnitude < 0.04f || Mathf.Abs(spin) > 700f ? 0f : Mathf.Clamp(spin * 0.3f, -50f, 50f); // only as they walk: a hand looking about in a small room would make the view bob; 700: set down anew, not turned
                 float want = 0f, up = 0f;
                 if ((flier == null || !flier.Flying) && Doorway.By(target.position))
                 {
@@ -184,11 +187,13 @@ namespace AscendantDao.Game
             return low;
         }
 
-        /// <summary>The room for the view at that tilt, here and where they will be in a moment, whichever is less.</summary>
+        /// <summary>The room for the view at that tilt, here, where they will be in a moment, and the way they will be turned then, whichever is less.</summary>
         float Least(Vector3 focus, Vector3 on, float tilt, float dist)
         {
             var back = Quaternion.Euler(tilt, yaw, 0) * Vector3.back; float free = Clear(focus, back, dist, target);
-            return on == Vector3.zero || free < TooNear ? free : Mathf.Min(free, Clear(focus + on, back, dist, target));
+            if (on != Vector3.zero && free >= TooNear) free = Mathf.Min(free, Clear(focus + on, back, dist, target));
+            if (Mathf.Abs(turning) > 5f && free >= TooNear) free = Mathf.Min(free, Clear(focus + on, Quaternion.Euler(tilt, yaw + turning, 0) * Vector3.back, dist, target));
+            return free;
         }
 
         // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
@@ -205,7 +210,7 @@ namespace AscendantDao.Game
         void Window()
         {
             foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
-            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); }
+            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); Shader.SetGlobalFloat("_CutBark", Route.Flag("-cutbark") ? 1f : 0f); Shader.SetGlobalFloat("_CutBush", Route.Flag("-cutbush") ? 1f : 0f); }
             if (walled) return;
             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);

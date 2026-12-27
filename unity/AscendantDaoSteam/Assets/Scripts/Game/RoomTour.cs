@@ -37,6 +37,16 @@ namespace AscendantDao.Game
             if (DoorLeaves.Hides(eye, w.transform.position)) leafed += Time.deltaTime; // the camera's own look is this frame's or the last one's
         }
 
+        bool swung;
+        /// <summary>Once, in the first room with space enough all round the turn: one who stands and looks about does not make the view go up and down.</summary>
+        IEnumerator Swing(string title)
+        {
+            var f = k.rig.follow; if (swung || f.Risen > 0f || f.Stooped > 0f) yield break; var head = w.transform.position + Vector3.up * 1.5f; float tilt = Mathf.DeltaAngle(0f, f.transform.eulerAngles.x), was = f.yaw, most = 0f;
+            for (int a = 0; a <= 40; a += 5) if (FollowCamera.Clear(head, Quaternion.Euler(tilt, was + a, 0f) * Vector3.back, 3.4f, w.transform) < 1.6f) yield break;
+            swung = true; for (float t = 0f; t < 1.2f; t += Time.deltaTime) { f.yaw = was + 40f * Mathf.Clamp01(1f - Mathf.Abs(t / 0.25f - 1f)); most = Mathf.Max(most, f.Risen); yield return null; }
+            f.yaw = was; Say(most < 0.5f, "(new) " + title + ": looking about on the spot, where there is room, the view stays level (up by " + N(most) + ")");
+        }
+
         IEnumerator Go(Vector3 to, float wait = 12f)
         {
             // The steering stops 0.4 m short, so it is given a point that much further on; the view turns the way one walks.
@@ -198,7 +208,7 @@ namespace AscendantDao.Game
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
                 nearest = 99f; blocked = looked = hid = leafed = rose = bent = 0f; against.Clear(); string fault = null;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
-                yield return new WaitForSeconds(0.6f);
+                yield return new WaitForSeconds(0.6f); if (fault == null) yield return Swing(d.title);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";

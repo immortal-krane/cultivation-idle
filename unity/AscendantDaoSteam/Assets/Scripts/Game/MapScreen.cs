@@ -273,8 +273,8 @@ namespace AscendantDao.Game
                 int which = i; filterButtons[i] = hud.Button(sifters, hud.controls.Label(filterKeys[i]) + "   " + Filters[i][1], () => { byKeys = false; Toggle(which); });
                 Hud.Chosen(filterButtons[i], filters[i]); words = Mathf.Max(words, filterButtons[i].GetComponentInChildren<Text>().preferredWidth);
             }
-            int fit = Mathf.Clamp(Mathf.FloorToInt((room + Gap) / (words + 24f + Gap)), 1, Filters.Length), rows = Mathf.CeilToInt(Filters.Length / (float)fit), across = Mathf.CeilToInt(Filters.Length / (float)rows);
-            float wide = Mathf.Min((room + Gap) / across - Gap, Mathf.Max(252f, words + 24f));
+            int fit = Mathf.Clamp(Mathf.FloorToInt((room + Gap) / (words + 32f + Gap)), 1, Filters.Length), rows = Mathf.CeilToInt(Filters.Length / (float)fit), across = Mathf.CeilToInt(Filters.Length / (float)rows);
+            float wide = Mathf.Min((room + Gap) / across - Gap, Mathf.Max(252f, words + 32f));
             for (int i = 0; i < Filters.Length; i++)
             {
                 var r = (RectTransform)filterButtons[i].transform; Corner(r, Vector2.zero, new Vector2(40f + i % across * (wide + Gap), 88f + (rows - 1 - i / across) * (Tall + Gap))); r.sizeDelta = new Vector2(wide, Tall);

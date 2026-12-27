@@ -28,3 +28,22 @@ From prep-code (27 Dec), cleared by cleanup-1-4. After mist-out, in this order (
 - **downpour** goes last, after button-room; all six were tried in this order in a scratch folder and apply. Read, mended and cleared by cleanup-1-4 on 27 Dec.
 - **"bush Leaves_TwistedTree.mat" is changed but not in git, so another checkout lacks it** (coordinator, 27 Dec; the owner is asked). It keeps its older change (79 lines, nobody's here) and whole-bush adds its lines on disk only; never stage it. Its state before the patch: `prep/faults/bush Leaves_TwistedTree.before-whole-bush.mat`, on this PC only. whole-bush's other files, the five clean bush materials too, are committed by name.
 - 27 Dec: whole-bush and button-room are cleared, mended and pushed (ce89e29a). Read the pack's log for a Snowy error first. `buttons` needs a cultivator with a furnace and a forge. By eye once: the map with a gamepad, each filter button on one line. Fails go to prep-code with their line.
+- **For main's next Azure build, not for this pack** (from the expansion, 27 Dec): the balustrade of `bridge_avenueEW` stands across the mouth of the east gate's new quay, so the guardroom door still cannot be reached there. Their mend is on `steam-lore`: `bridges.py` ("quay": (1, 7.9)), `bridge_avenueEW.glb` and its entry in `kit.json`. Not taken over here; the coordinator decides when.
+
+# F2, packed 27 Dec, 04:52 to 05:21 (F:/AscendantDao-packs/World-f2)
+All six patches and the map's road path are in; the map is drawn anew. Succeeded, 4406 MB, 1717 s, 0 errors, 2359 scenes, 3165 joined meshes, none torn, no Snowy error. Save version 170.
+
+**The call** (execute_code, codedom, safety_checks off, inside `EditorApplication.delayCall += () => { … }`, with `PACK ENDED` logged at the end): BuildPlayer.World() can only write to Builds/World.
+```
+AscendantDao.EditorTools.BuildPlayer.Shared();
+System.IO.Directory.CreateDirectory(dir);                       // new or empty: F:/AscendantDao-packs/World-f2
+PlayerSettings.bakeCollisionMeshes = true;
+var scenes = new List<string>(FoothillsBuilder.Scenes()); if (File.Exists(KitStreet.ScenePath)) scenes.Add(KitStreet.ScenePath);
+new BuildPlayerOptions: scenes, locationPathName = dir + "/AscendantDao.exe", target StandaloneWindows64, options CompressWithLz4HC
+BuildPipeline.BuildPlayer(o)
+```
+To do when no build runs: an optional folder for World().
+
+**Unity's build cache lies on F: now.** The first try was stopped at 04:33, C: under 9 GB: a full build writes 12 GB into `Library/PlayerDataCache`. That is a link to `F:/AscendantDao-packs/PlayerDataCache` (`cache-to-f.sh`); keep it so. With it C: stayed at 23.7 GB. The stopped try's half cache is in `F:/AscendantDao-packs/cache-stopped-f2`, its scene backup in `temp-stopped-f2`: neither is needed. A Unity stopped in the middle asks about a scene backup when it opens next; move `Temp/__Backupscenes` aside first.
+
+**Azure's roads on the map** moved a few metres north-east of the city (176 to 808 E, 536 to 800 N); before and after can hardly be told apart (`look/azure-map.jpg`). The map's files are not in git (`World/Built`); the old ones are in `F:/AscendantDao-packs/map-before`.

@@ -2,7 +2,7 @@
 // Away from snow it draws as Lit does. The properties and the other passes are Lit's; the forward pass is made from
 // URP's Lit.shader without what this game never uses (parallax, detail maps, lightmaps, decals). If URP is upgraded, compare the two.
 // Two of Lit's own numbers that nothing else here uses: _Parallax 1 says that the picture's alpha marks where snow may lie,
-// _ClearCoatMask 1 that this is a plant, whose leaves have two sides. _ClearCoatSmoothness: how far they stir in the wind, metres;
+// _ClearCoatMask 1 that this is a plant, whose leaves have two sides; 2 a bush, which the window through leaves takes whole or not at all. _ClearCoatSmoothness: how far they stir in the wind, metres;
 // over 0.1 for a tree of one piece, where only what is away from the trunk moves.
 // _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
 Shader "AscendantDao/Snowy"
@@ -169,6 +169,12 @@ Shader "AscendantDao/Snowy"
             // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
             Varyings StirVertex(Attributes input)
             {
+                if (_ClearCoatMask > 1.5)
+                {
+                    UNITY_SETUP_INSTANCE_ID(input);
+                    float3 foot = TransformObjectToWorld(float3(0, 0, 0)); float top = TransformObjectToWorld(float3(0, 1.35, 0)).y; // every bush here is one shape: 1.35 high over its middle, 0.95 round it
+                    input.positionOS.xyz *= Bush(foot, top, (top - foot.y) * 0.7);
+                }
                 if (_ClearCoatMask > 0.5 && _ClearCoatSmoothness > 0.0001)
                 {
                     UNITY_SETUP_INSTANCE_ID(input);
@@ -182,7 +188,7 @@ Shader "AscendantDao/Snowy"
             }
 
             struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); bool bark = _ClearCoatSmoothness < 0.0001 && _DetailAlbedoMapScale < 1.5 && _CutBark < 0.5; o.through = _ClearCoatMask > 0.5 ? bark ? Lens(o.lit.positionWS) : Through(o.lit.positionWS) : 1; return o; }
+            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); bool bark = _ClearCoatSmoothness < 0.0001 && _DetailAlbedoMapScale > 1.5 && _CutBark < 0.5; /* bark apart from its leaves; a tree of one piece has its crown in the same material, and opens as ever */ o.through = _ClearCoatMask > 0.5 ? bark ? Lens(o.lit.positionWS) : Through(o.lit.positionWS) : 1; return o; }
 
             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target

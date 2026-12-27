@@ -203,11 +203,11 @@ namespace AscendantDao.Game
             Cursor.visible = false;
         }
 
-        /// <summary>A menu taller than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>
+        /// <summary>A menu taller or wider than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>
         void Fit(RectTransform panel)
         {
-            float room = ((RectTransform)canvas.transform).rect.height - 32, tall = panel.rect.height;
-            float s = tall > room && room > 0 ? room / tall : 1;
+            var screen = ((RectTransform)canvas.transform).rect; float room = screen.height - 32, tall = panel.rect.height, across = screen.width - 32, wide = panel.rect.width;
+            float s = tall > room && room > 0 ? room / tall : 1; if (wide * s > across && across > 0) s = across / wide;
             if (Mathf.Abs(panel.localScale.x - s) > 0.002f) panel.localScale = new Vector3(s, s, 1);
             MenuSize = tall.ToString("0") + " of " + room.ToString("0") + (s < 1 ? ", drawn at " + (s * 100).ToString("0") + "%" : "");
         }
@@ -270,21 +270,25 @@ namespace AscendantDao.Game
 
         public Button Button(Transform panel, string text, Action onClick)
         {
-            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement));
+            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement), typeof(VerticalLayoutGroup));
             go.transform.SetParent(panel, false);
-            go.GetComponent<LayoutElement>().preferredHeight = 54;
+            // As tall as its words need, with the same room over and under them. How wide it is does not hang on them: those in a row share it evenly.
+            var size = go.GetComponent<LayoutElement>(); size.minHeight = 54; size.minWidth = size.preferredWidth = 0;
+            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 8, 8); inside.spacing = 1; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
             var b = go.GetComponent<Button>();
             var colours = b.colors;
             colours.normalColor = Paper.Field; colours.selectedColor = Paper.Cinnabar; colours.highlightedColor = PaperButton.Two ? Paper.Cinnabar : Color.Lerp(Paper.Field, Paper.Ink, 0.14f); /* red is only where the hand is (PaperButton) */ colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
             b.colors = colours;
             b.onClick.AddListener(() => onClick());
-            var t = Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Stretch(t.rectTransform);
+            Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
             if (open.Count > 0 && open.Peek().transform == panel && EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1)
                 EventSystem.current.SetSelectedGameObject(go);
             return b;
         }
+
+        /// <summary>Small print under the name on a button, which grows to hold both.</summary>
+        public Text Under(Button b, string text) { return Label(b.transform, text, 20, b.GetComponentInChildren<Text>().color, FontStyle.Normal, TextAnchor.MiddleCenter); }
 
         /// <summary>A line to type in.</summary>
         public InputField Field(Transform panel, string empty, string value, int max, Action<string> onChange)
@@ -321,7 +325,7 @@ namespace AscendantDao.Game
             if (mark == null)
             {
                 if (!chosen) return;
-                mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image)).transform;
+                mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).transform; mark.GetComponent<LayoutElement>().ignoreLayout = true;
                 mark.SetParent(b.transform, false);
                 mark.GetComponent<Image>().color = Paper.Jade;
                 var r = (RectTransform)mark;
@@ -331,13 +335,13 @@ namespace AscendantDao.Game
             if (mark.gameObject.activeSelf != chosen) mark.gameObject.SetActive(chosen);
         }
 
-        /// <summary>A row of controls side by side, sharing the width.</summary>
+        /// <summary>A row of controls side by side, sharing the width, all as tall as the tallest.</summary>
         public Transform Row(Transform panel)
         {
             var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             go.transform.SetParent(panel, false);
             var l = go.GetComponent<HorizontalLayoutGroup>();
-            l.spacing = 10; l.childControlWidth = l.childControlHeight = true; l.childForceExpandWidth = true; l.childForceExpandHeight = false;
+            l.spacing = 10; l.childControlWidth = l.childControlHeight = true; l.childForceExpandWidth = l.childForceExpandHeight = true;
             return go.transform;
         }
 

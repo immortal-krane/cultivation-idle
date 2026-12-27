@@ -138,7 +138,7 @@ Material:
     - _BlendModePreserveSpecular: 0
     - _BumpScale: 1
     - _CastShadows: 1
-    - _ClearCoatMask: 1
+    - _ClearCoatMask: 2
     - _ClearCoatSmoothness: 0.05
     - _Cull: 0
     - _Cutoff: 0.2

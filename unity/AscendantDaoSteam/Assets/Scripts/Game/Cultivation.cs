@@ -328,12 +328,8 @@ namespace AscendantDao.Game
                 var id = S(all[i], "id");
                 var b = hud.Button(row, S(d["live"], id), () => Want("dao:" + id));
                 b.name = id; Hud.Chosen(b, B(all[i], "on"));
-                var t = b.GetComponentInChildren<Text>();
-                t.alignment = TextAnchor.UpperCenter;
-                live[id] = t;
-                var gift = UnityEngine.Object.Instantiate(t, t.transform.parent);
-                gift.fontSize = 17; gift.alignment = TextAnchor.LowerCenter; gift.text = S(all[i], "gift");
-                t.rectTransform.offsetMax = new Vector2(0, -4); gift.rectTransform.offsetMin = new Vector2(0, 5);
+                live[id] = b.GetComponentInChildren<Text>();
+                hud.Under(b, S(all[i], "gift"));
             }
             // A short last line keeps the columns of the ones above.
             for (int i = all.Count; i % 4 != 0; i++) new GameObject("Empty", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(row, false);
@@ -406,11 +402,8 @@ namespace AscendantDao.Game
                 if (i % 2 == 0) row = hud.Row(p);
                 var to = S(all[i], "to"); var id = S(all[i], "id");
                 var b = hud.Button(row, S(all[i], "name"), () => Want(to));
-                b.name = id; Hud.Chosen(b, B(all[i], "on")); b.GetComponent<LayoutElement>().preferredHeight = 64;
-                var t = b.GetComponentInChildren<Text>(); t.alignment = TextAnchor.UpperCenter;
-                var lacks = UnityEngine.Object.Instantiate(t, t.transform.parent);
-                lacks.fontSize = 17; lacks.alignment = TextAnchor.LowerCenter; lacks.text = ""; live[id] = lacks;
-                t.rectTransform.offsetMax = new Vector2(0, -5); lacks.rectTransform.offsetMin = new Vector2(0, 7);
+                b.name = id; Hud.Chosen(b, B(all[i], "on"));
+                live[id] = hud.Under(b, "");
             }
             if (all.Count % 2 != 0) Gap(row);
             if (S(d, "page").Length > 0)
