@@ -110,3 +110,20 @@ If the land is built without that patch, leave the brazier out until the tents a
 3. Its crackle comes later: the sounds of fires are in `SoundWorks.cs`, which is the expansion's and not in main. Until then it burns without a sound.
 
 **After the build:** at night the ground round the bowl is lit, and nobody stands in it.
+
+## Two mends found on F3 (27 December, prep-code; written, not built)
+
+Both change only the builder and one plan each. Both fit main and steam-lore (`f277e00e`) as they are, in either order. Both work after every house stands and throw no dice before that, so no house, door or other kept place can move.
+
+**1. `prep/faults/shrine-jar.patch`, Blackwind Marsh (first).** A boardwalk ends ten metres before the Drowned Shrine, but the builder does not count boards as ground, so it sent the searcher to the nearest dry shore, 28 m off. The plan now names the walk (`"finds": { "marshUrn": { "walk": … } }`). The jar stands on the walk's last boards, about 2294 W, 3629 S, and one searches it from the boards before it. This moves the jar itself 12 m; the shrine stays.
+- Reviewed (cleanup-1-4) and compiled on both branches. The report will also say that the jar "is stood on itself"; that is right.
+- After the build, in the report: "The shrine's offering jar: its model stands at the end of the walk to the Drowned Shrine". Never "NO WALK", "NO BOARDS" or "NO MODEL".
+- Then the `sites` picture of `marshUrn`: the jar a stride and a half before the feet, upright on the boards, the shrine behind it. Walk there from the land once, and search it.
+- Not part of it: the shrine as a landmark is still come to from the south-east shore, 29 m off.
+
+**2. `prep/faults/east-gate.patch`, Azure Foothills.** Two faults, each with its own cause:
+- *The step.* It is no tile edge and no lane. It lies square to the river and ends where the river's bank ends. Read in `FoothillsGround.cs`, not proven by a run: on the inside of a bend the bank has a beach at least 3 m wide, and where the bend ends the beach stops at once, so the whole bank jumps sideways there. The plan's `evened` wears it down on 34 by 20 m. Tried on the built heights: the steepest metre there goes from 2.1 m to 0.74 m, which is the hill's own slope.
+- *The road.* The Red Dust road does start at this gate, but turns north under the gate's own tower and runs along the wall's foot. The plan's `gateWays` lays a trodden way from the arch round the tower to that road: 20 m long, 3.6 m wide, an even 12 degrees. It is no broad road, because today's first house stands 6 m from the tower.
+- Compiled on both branches. WAITS for cleanup-1-4's second look: plants set out before now go up or down with their ground (about 18 of them by 8 cm or more; the first draft left flowers 0.8 m in the air).
+- After the build, in the report: "a step in the ground evened out at 297 E, 2 N" and "the way from the east gate round its tower". Then the pictures of `f3/look-a.txt` and `look-b.txt` again, and a walk from the arch to the road and back, on foot and mounted. Look too that no earth touches the south-west wall of the first house, and that the flowers on the hill stand on the ground. The report says how many plants went with it.
+- The cause itself is left alone: mending it would change every river's banks before the houses are placed, and houses would move. Other river bends may have such a step where the bank is steep; nobody has looked for them.
