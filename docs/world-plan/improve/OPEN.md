@@ -144,3 +144,22 @@ All four want one more build of Venom Jungle, the Fens and Willowmere. What come
 Built again on 27 December; both are still so.
 
 - **One town house by the east gate** (`resCommonA`, 287 E, 38 N) has a doorstep too steep for a mount: 0.75 m in a metre. Every farm door is mended (build of 26 December, 21:40). In Willowmere the same at one `wtReedCottage` (-3628 E, -2176 N), 0.84 m.
+
+## Mirage Sands and the Thousand Isles (27 December, 05:20 to 09:05)
+
+Built, joined, checked and seen in the editor with a test cultivator; not in a packed game.
+
+| | Mirage Sands | Thousand Isles |
+| --- | --- | --- |
+| Houses of today on their spot | 331 of 331 | 225 of 225 |
+| New houses | 12 | 60 |
+| Roads cut short | 0 of 160 | 0 of 72 |
+| Lone places cut short | 0 of 140 | 1 of 130 |
+| Ground in ridges | 2 spots of 1 m² | 83 and 21 m² under water by the quay, the same in today's game; eight spots of 1 or 2 m² |
+
+- [ ] Isles: the way back from the Minor Spirit Vein stops 0.9 m short, at 10274 E, −3470 N.
+- [ ] Isles: 12 things of the plan found no room (the report names them); 3 people have no way home.
+- [ ] Isles: `diversHouse` has nobody inside who can be checked from the door (three rooms), `hmIslesHall` at 9225 E, −2081 N has two stone lanterns before the door. Not looked at yet whether today's are the same.
+- [ ] Mirage: in three red tents the sand touches the floor (1 cm at most). Sun Pagoda: only 9.5 m of open ground before its door.
+- [ ] Isles: the water shows a straight edge at −1536 N and at 9984 E. Beyond lies a land that is still the rough sheet here. Look again when it is built.
+- The round of play: 93 of 94 passed. The one is the Late Boat, a boat at sea, where standing in water is right.
