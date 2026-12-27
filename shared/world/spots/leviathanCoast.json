@@ -4471,8 +4471,8 @@
      {
       "at": [10901.31, 2262.75],
       "radius": 6.3,
-      "level": 14.1,
-      "ease": 4.6,
+      "level": 14.7,
+      "ease": 5,
       "why": "a level floor at Broken Oar Covenant"
      },
      {
@@ -4485,8 +4485,8 @@
      {
       "at": [10891.42, 2270.24],
       "radius": 6.8,
-      "level": 16.2,
-      "ease": 3.0,
+      "level": 15.3,
+      "ease": 4,
       "why": "a level floor at Broken Oar Covenant"
      },
      {

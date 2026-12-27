@@ -8112,6 +8112,22 @@
       "why": "level enough for its houses"
      }
     ],
+    "mounds": [
+     {
+      "at": [-4210.63, -4343.43],
+      "radius": 7.5,
+      "level": 9.25,
+      "ease": 3,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4224.6, -4351.25],
+      "radius": 8.5,
+      "level": 8.5,
+      "ease": 3,
+      "why": "a level floor at The Cold Row"
+     }
+    ],
     "places": [
      {
       "id": "coldRow",

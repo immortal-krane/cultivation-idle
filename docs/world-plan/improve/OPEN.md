@@ -232,10 +232,10 @@ The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its 
 For the next build of these lands:
 
 - [ ] Coast: the lane to The Man Who Owes a Boat stops at a house at 10577 E, 1667 N. Standing Water's boardwalk stops 0.5 m short at 10534 E, 1868 N. The way to Ironwood has crates in it at 10671 E, 567 N.
-- [ ] Coast: the Broken Oar's cottage at 10891 E, 2270 N has its door 1.5 m over the street; nobody gets in. Look at the junk on the hill (10278 E, 600 N) and `resCommonF` at 9886 E, 320 N.
-- [ ] Marsh: lanes that begin on a boardwalk stop at its rail: to the Rope Shrine (-1850 E, -3330 N) and to the Boat With No Oars (-2486 E, -3890 N). The Basking Banks' lane (-3153 E, -3423 N) and Nine Shade's (-2842 E, -3133 N, a house of the Novices) too.
+- [ ] Coast: the Broken Oar's cottage at 10891 E, 2270 N had its door 1.5 m over the street: its floor is 0.9 m lower and the one before it 0.6 m higher now, on paper. Look at the junk on the hill (10278 E, 600 N) and `resCommonF` at 9886 E, 320 N.
+- [ ] Marsh: lanes that begin on a boardwalk stopped at its rail: to the Rope Shrine and to the Boat With No Oars a short plank way branches off and goes down now, on paper (`walks` in the plan). Still open: the Basking Banks' lane (-3153 E, -3423 N) and Nine Shade's (-2842 E, -3133 N, a house of the Novices).
 - [ ] Marsh: the palace's west round is shut by the long hall that moved south (-2542 E, -3297 to -3320 N). It needs another spot. The boardwalks at -2520 E, -3290 N and at -2711 E, -3268 N stop at a house.
-- [ ] Marsh: nobody gets into the Cold Row's houses at -4211 E, -4343 N and -4225 E, -4351 N (doors 0.9 and 1.7 m up), Stubborn Hollow's `wtMarshHouseA` at -1532 E, -2531 N and Eelmarket's `wtMarshHouseD` at -1452 E, -3889 N: level their ground.
+- [ ] Marsh: nobody gets into two houses of the Cold Row (doors 0.9 and 1.7 m up): level floors are laid under both, on paper. Stubborn Hollow's `wtMarshHouseA` at -1532 E, -2531 N stands on level ground and still cannot be walked: look in Unity. Eelmarket's `wtMarshHouseD` at -1452 E, -3889 N is one of today's houses.
 - The Marsh's other rooms marked WRONG (towers, stilt houses, reed huts, pavilions) can be walked in full; they stand over water, and the check misses a way in from a street. Not compared with today's game: main has no such list for the Marsh.
 - [ ] Sands: `a man who followed the second oasis`, a prop in the way at 7522 E, -2682 N.
 
@@ -245,8 +245,8 @@ Seen in the pictures:
 
 - [x] The landing stages of the Pearl Stair, the Unlit Steps and the Quiet Oar reach the sand.
 - [x] The palace's long hall in the west moved again (-2557 E, -3306 N, on paper): today's west round runs where it stood.
-- [ ] Coast: nobody is seen from the air at the fishing woman's spot (10701 E, 1516 N), only a sea stack; the round could talk to her. Look from near: she is meant to sit on a dry place.
-- [ ] Coast: Standing Water shows tide posts and one shed, no boardwalk to be seen (10698 E, 1982 N). Look from near.
+- [x] Coast: the fishing woman stands on top of her sea stack, 12 m up, as meant; the check's "not on dry ground" is right and no fault. A picture from near is still wanted.
+- [x] Coast: Standing Water's boardwalks lie inland along its lane (10470 to 10530 E), so none shows at the tide posts.
 - [ ] Coast: the ship on the hill is hidden by trees from the south (10272 E, 608 N).
 - [ ] Sands: the dry bed still hardly reads as a bed: the mud shows only on its east bank. The ripples from the air are softer, but still stripes.
 - [ ] Isles: the dark blue patch at the pagoda's beach is still there.
