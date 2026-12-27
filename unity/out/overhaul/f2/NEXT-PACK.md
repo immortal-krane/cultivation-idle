@@ -9,3 +9,10 @@ From prep-code (27 Dec), prep/faults/, end of F-ORDER.md. Checks only, nothing t
 - 27 Dec, lands-13-16: the two kinds of room are queued on F2 with the right start (`f1/f2-far.sh`; a PASS line for each name is what counts).
 - For prep-code, from F1's lairs (27 Dec): `HuntsTour.Perched` breaks when the lair's ground goes to sleep during it (Leviathan Coast, NullReferenceException where `h.Herd` is used after a wait): the check's run ends and the game stands open for half an hour. It should stop with a LOOK, or a FAIL, and close. Checks only, not drafted.
 - For prep-code, small and old: a white loop of foam in the middle of a pond (Southern Wilds, 7942 E -6432 N; `f1/look/pond.jpg`), with the old water and the new alike. The bed has a shelf there, and it gets a shore's foam under deep water. Not drafted.
+
+From prep-code (27 Dec), after tried-nothing, in this order: **ground-stays**, **lair-check-ends**, **tail-room** (prep/faults/; table at the end of F-ORDER.md). Cleared by cleanup-1-4.
+  Checks: `lairs-check.py --lairs venomJungle,fallenBattlefield,leviathanCoast --only perch`, and leviathanCoast's den; read "[Hunts] nothing near to stay awake for" and "is let go" in its log. `lastlands -only buttons -shots`, and look at the -large pictures.
+  This answers the HuntsTour.Perched note above, and the touching small print.
+
+From prep-6-8 (27 Dec), after tail-room, in this order: **swimmers-in-water** (game), **travel-cases** (check only). prep/faults/, table at the end of F-ORDER.md. Compiled with the four before them; not yet reviewed by cleanup-1-4.
+  Checks: `sites` pictures of coralShallows, willowWeirKing and drowningReachKing with "[Hunts] water for a" in the log; `python unity/out/handover/journey/journey-check.py -cases`.

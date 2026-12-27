@@ -127,3 +127,14 @@ On today's files, after `tried-nothing`, in this order; each comes off alone. Co
 **Left for a decision (balance):** a hit starts a beast's three seconds of giving up afresh, so from a rock one can probably go on cutting it unharmed (read). Mend proposed: a hit no longer does so while it chases.
 
 **Reviewed** by cleanup-1-4 on 27 December; its points are mended here.
+
+## For the pack after F2: fish in their water, and three cases of travel (27 December, prep-6-8)
+After `tail-room`, in this order; each comes off alone. All six compiled together outside Unity (game, editor, pack), and with each one taken out. Not run in the game.
+
+| Patch | What it does | Check |
+|---|---|---|
+| `swimmers-in-water` | Game. The reef shark, the golden carp king and the leviathan hung in the air over sand and grass: a ground's middle lies 12 m or more from any water, and a swimmer was let stand on dry land. Now such a beast looks once for the nearest water that covers it (the king within 60 m of its place, the others within the ground) and lives there. Where there is none it stays where it was, and the log says so. `-dryfish` puts the old way back | `sites` pictures of coralShallows, willowWeirKing, drowningReachKing; read "[Hunts] water for a" in the log: how far, how deep, or "none within". Then one fight with each king: it must still come out to the player and go home |
+| `travel-cases` | Check only. `journey-check.py -cases`: from a seat by the array (seat let go, paid once), a herb gathered after the journey, home by road (paid once, nothing more sold on the way), then the game is closed, the save's clock put back six hours, and opened again: arrived, and nothing more paid | `python unity/out/handover/journey/journey-check.py -cases`, about four minutes (a guess). Settles L1257, L1258, L1261 |
+
+**Look out for:** a king moved to water up to 60 m from its place is also what the ground's radius (20 m) is measured from, so it could give up sooner for a player who stands at the old place.
+**Not reviewed yet.**

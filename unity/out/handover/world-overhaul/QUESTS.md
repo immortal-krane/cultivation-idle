@@ -1,5 +1,7 @@
 # Side stories
 
+**Today (27 December 2026): 85 stories with 236 beats are in the game, and every beat has passed in E1's play checks. The table is at the end, "Played on E1". What stands above it is the plan of 19 December: where they differ, the table is right. Nobody has judged how the stories read or feel in play.**
+
 Status: proposed, 2026-12-19. None written into the game. The owner approved side stories on 2026-12-19; each one still
 needs a yes before it is built. The main story (`../story/`) was not read or used. Mortal lands only.
 
@@ -756,3 +758,94 @@ All rewards are what the engine already pays once. No story adds a save field.
 
 
 Session 12: Azure stories 0 wrong of 6; Willowmere 0 wrong of 8, but firstBowl/told still LOOK (no words even after the check waits 4 s; millGrinds/told gets words after 1.1 s). Not traced.
+
+## Played on E1 (26 December 2026)
+Read from `Stories.Book.cs` and `Stories.Below.cs`, set against `out/overhaul/e1/story-*`, `qi-*` and `gone-*.txt.log`. A beat counts when it has a PASS in at least one of those runs.
+
+| Land | Story | id | Beats passed | Not passed |
+|---|---|---|---|---|
+| azureFoothills | The Cup Still Warm | cupStillWarm | 2 of 2 | - |
+| azureFoothills | Hua Lian's Rope | huaLianRope | 3 of 3 | - |
+| willowmere | The First Bowl | firstBowl | 3 of 3 | - |
+| willowmere | What the Mill Grinds | millGrinds | 4 of 4 | - |
+| blackwindMarsh | Who Trims the Lamp | trimsLamp | 3 of 3 | - |
+| blackwindMarsh | The Scout's Cache | scoutsCache | 3 of 3 | - |
+| redDust | A Coin for a Debt | coinForDebt | 2 of 2 | - |
+| redDust | The Toll-Keeper's Last Day | tollKeeper | 4 of 4 | - |
+| redDust | The Ledger and the Debt | ledgerDebtWell | 1 of 1 | - |
+| emberWastes | What the Glass Remembers | glassRemembers | 3 of 3 | - |
+| emberWastes | The First Hiding Place | firstHiding | 3 of 3 | - |
+| emberWastes | The Yearly Measuring | yearlyMeasuring | 4 of 4 | - |
+| emberWastes | The Ones Who Came to Cut Their Own | cutTheirOwn | 3 of 3 | - |
+| emberWastes | Tea at the Hundred Pills | teaHundredPills | 3 of 3 | - |
+| frostpeak | Where the Cairns End | cairnsEnd | 3 of 3 | - |
+| frostpeak | The Talisman That Did Not Fail | talismanHeld | 4 of 4 | - |
+| frostpeak | The Bell That Rings Once | bellRingsOnce | 3 of 3 | - |
+| frostpeak | The Sage's Breath | sagesBreath | 3 of 3 | - |
+| frostpeak | The Bells Nobody Rings | bellsFrost | 1 of 1 | - |
+| kunlun | The Name Face Down | nameFaceDown | 3 of 3 | - |
+| kunlun | A Stone for Every One | stoneForEach | 2 of 2 | - |
+| kunlun | The Disciple Who Went Round | wentRound | 3 of 3 | - |
+| kunlun | The Swords Still Hum | swordsHum | 2 of 2 | - |
+| kunlun | The Bell Put Down | bellPutDown | 3 of 3 | - |
+| mirageSands | From Her Shoulder | herShoulder | 3 of 3 | - |
+| mirageSands | The Second Oasis | secondOasis | 3 of 3 | - |
+| mirageSands | Noon at the Tomb | noonTomb | 4 of 4 | - |
+| mirageSands | Same Well, Both Sides | sameWell | 3 of 3 | - |
+| mirageSands | The Nine Wells | nineWells | 9 of 9 | - |
+| mirageSands | Faces to the Oasis | facesOasis | 4 of 4 | - |
+| leviathanCoast | It Gives on the Third Try | thirdTry | 3 of 3 | - |
+| leviathanCoast | The Blank Planks | blankPlanks | 4 of 4 | - |
+| leviathanCoast | Before the Storm | beforeStorm | 3 of 3 | - |
+| leviathanCoast | The Hunter Who Made It Back | hunterBack | 3 of 3 | - |
+| leviathanCoast | The Gate at the Lowest Tide | lowestTide | 3 of 3 | - |
+| leviathanCoast | The Bells Nobody Rings | bellsTide | 1 of 1 | - |
+| leviathanCoast | The Ledger and the Debt | ledgerDebtHarbour | 2 of 2 | - |
+| soulValley | Count the Stones | countStones | 3 of 3 | - |
+| soulValley | The Master Who Went to the Edge | masterEdge | 3 of 3 | - |
+| soulValley | The Moon Oracle's Pool | moonPool | 4 of 4 | - |
+| soulValley | The Last Word | lastWord | 4 of 4 | - |
+| venomJungle | Where the Venom Goes | venomGoes | 4 of 4 | - |
+| venomJungle | Barefoot to the Mother Tree | barefoot | 3 of 3 | - |
+| venomJungle | The Grandmother's Grandchildren | grandchildren | 3 of 3 | - |
+| venomJungle | The Body Cultivator Who Went Deep | wentDeep | 3 of 3 | - |
+| venomJungle | The Tamer Who Came South | tamerSouthLan | 1 of 1 | - |
+| thousandIsles | Cut Your Own | cutYourOwn | 3 of 3 | - |
+| thousandIsles | The Diver's Pearl | diversPearl | 2 of 2 | - |
+| thousandIsles | The Island That Breathes | islandBreathes | 3 of 3 | - |
+| thousandIsles | The Unpainted Boards | unpaintedBoards | 3 of 3 | - |
+| thousandIsles | Touch the Nose for Luck | touchNose | 2 of 2 | - |
+| ghostlightFens | The Lamp-Maker's Oil | lampOil | 2 of 2 | - |
+| ghostlightFens | The Service Hours | serviceHours | 3 of 3 | - |
+| ghostlightFens | The Bells Nobody Rings | bellsFen | 1 of 1 | - |
+| ghostlightFens | Do Not Follow the Lights | followLights | 3 of 3 | - |
+| ghostlightFens | Are You Him? | areYouHim | 2 of 2 | - |
+| ghostlightFens | The Face That Looks Up | faceLooksUp | 2 of 2 | - |
+| fallenBattlefield | The Seat in the Skull | seatInSkull | 3 of 3 | - |
+| fallenBattlefield | Two Banners | twoBanners | 4 of 4 | - |
+| fallenBattlefield | The Unrusted Sword | unrustedSword | 4 of 4 | - |
+| fallenBattlefield | What the General Would Not Lie Down For | generalStands | 2 of 2 | - |
+| fallenBattlefield | The Standard-Bearer's Grave | standardBearer | 3 of 3 | - |
+| cloudpiercer | A Cup at the Foot of the Stair | cupAtStair | 3 of 3 | - |
+| cloudpiercer | Look Down the Well | downTheWell | 2 of 2 | - |
+| cloudpiercer | The Climber Without the Stair | noStair | 3 of 3 | - |
+| cloudpiercer | The Stair-Breaker's Foot | stairBreaker | 2 of 2 | - |
+| southernWilds | Past the Last Red Cord | lastRedCord | 3 of 3 | - |
+| southernWilds | The Watcher's Book | watchersBook | 3 of 3 | - |
+| southernWilds | The Tamer Who Came South | tamerSouth | 3 of 3 | - |
+| southernWilds | The Face on the Idol | faceOnIdol | 3 of 3 | - |
+| southernWilds | What the Elder Is Given | elderGiven | 3 of 3 | - |
+| azureFoothills | What Is Gone | gone_azureFoothills | 2 of 2 | - |
+| willowmere | What Is Gone | gone_willowmere | 2 of 2 | - |
+| blackwindMarsh | What Is Gone | gone_blackwindMarsh | 2 of 2 | - |
+| redDust | What Is Gone | gone_redDust | 2 of 2 | - |
+| emberWastes | What Is Gone | gone_emberWastes | 2 of 2 | - |
+| frostpeak | What Is Gone | gone_frostpeak | 2 of 2 | - |
+| kunlun | What Is Gone | gone_kunlun | 2 of 2 | - |
+| mirageSands | What Is Gone | gone_mirageSands | 2 of 2 | - |
+| leviathanCoast | What Is Gone | gone_leviathanCoast | 2 of 2 | - |
+| soulValley | What Is Gone | gone_soulValley | 2 of 2 | - |
+| venomJungle | What Is Gone | gone_venomJungle | 2 of 2 | - |
+| thousandIsles | What Is Gone | gone_thousandIsles | 2 of 2 | - |
+| ghostlightFens | What Is Gone | gone_ghostlightFens | 2 of 2 | - |
+| southernWilds | What Is Gone | gone_southernWilds | 2 of 2 | - |
