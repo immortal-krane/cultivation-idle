@@ -1,0 +1,9 @@
+// node terrace-try.mjs <dump.txt> <folder for plans>: walls and steps between a place's floors, without Unity, and who would stand in one (MOVE: from, to)
+import {tmpdir} from 'node:os';import {HERE} from './ground.mjs';import {readdirSync,writeFileSync,mkdirSync} from 'node:fs';import {join} from 'node:path';import {spawnSync} from 'node:child_process';
+const [,,file,plans]=process.argv,root=HERE,sdk='C:/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Data/DotNetSdk',out=join(tmpdir(),'terrace-try');mkdirSync(out,{recursive:true});
+const csc=join(sdk,'sdk/8.0.318/Roslyn/bincore/csc.dll'),fw=join(sdk,'shared/Microsoft.NETCore.App'),ver=readdirSync(fw).find(v=>v.startsWith('8.')),lib=join(fw,ver),src=[...readdirSync(join(root,'unity/AscendantDaoSteam/Assets/Scripts/Core')).filter(f=>f.endsWith('.cs')).map(f=>join(root,'unity/AscendantDaoSteam/Assets/Scripts/Core',f)),join(root,'docs/world-plan/improve/tools/TerraceTry.cs')];
+const refs=readdirSync(lib).filter(f=>/^(System|Microsoft)\..*\.dll$/.test(f)&&!/Native|Microsoft.DiaSymReader/.test(f)).map(f=>`"-r:${join(lib,f)}"`);
+writeFileSync(join(out,'t.rsp'),['-nologo','-nostdlib','-langversion:9.0','-out:"'+join(out,'t.dll')+'"',...refs,...src.map(s=>`"${s}"`)].join('\n'));
+let r=spawnSync(join(sdk,'dotnet.exe'),['exec',csc,'-noconfig','@'+join(out,'t.rsp')],{encoding:'utf8'});console.log(r.stdout.split('\n').filter(l=>/error/.test(l)).slice(0,20).join('\n'));if(r.status)process.exit(1);
+writeFileSync(join(out,'t.runtimeconfig.json'),JSON.stringify({runtimeOptions:{tfm:'net8.0',framework:{name:'Microsoft.NETCore.App',version:ver},configProperties:{'System.Globalization.Invariant':true}}}));
+mkdirSync(plans,{recursive:true});r=spawnSync(join(sdk,'dotnet.exe'),['exec',join(out,'t.dll'),file,plans],{encoding:'utf8',maxBuffer:1e8});console.log((r.stdout+r.stderr).slice(-60000));

@@ -2,6 +2,52 @@
   "land": "mirageSands",
   "spots": ["all"], "newFloors": "after",
   "stands": [
+    { "set": "The Red Awning People", "why": "a caravan clan in camp: carpets out to air on the rack, loads tied and waiting, troughs for the beasts, a kite", "things": [
+      {"what":"goodsMat","at":[4915.3,-3488.3],"face":229}, {"what":"goodsMat","at":[4879.9,-3518.5],"face":69}, {"what":"goodsMat","at":[4899.5,-3491.2],"face":130}, {"what":"hitchRail","at":[4886.7,-3536.7],"face":23},
+      {"what":"hitchRail","at":[4947.4,-3519.7],"face":0}, {"what":"waterTrough","at":[4900.8,-3540.7],"face":336}, {"what":"waterTrough","at":[4933.6,-3548.6],"face":263}, {"what":"goodsRackWarm","at":[4919,-3543.4],"face":20},
+      {"what":"goodsRackWarm","at":[4929.7,-3488.1],"face":39}, {"what":"goodsBarrels","at":[4898.2,-3519.6],"face":350}, {"what":"goodsCartSacks","at":[4925.5,-3492.7],"face":174}, {"what":"goodsCartSacks","at":[4913.6,-3533.7],"face":194},
+      {"what":"postLanternRed","at":[4939.2,-3540.6],"face":263}, {"what":"postLanternRed","at":[4935.9,-3536.5],"face":80}, {"what":"postLanternRed","at":[4913.4,-3536.8],"face":46}, {"what":"seatCushion","at":[4947.6,-3532.7],"face":174},
+      {"what":"seatCushion","at":[4940.1,-3492.5],"face":304}, {"what":"seatCushion","at":[4945.9,-3502.4],"face":228}, {"what":"seatCushion","at":[4933.5,-3493],"face":132}, {"what":"seatCushion","at":[4892.2,-3545.4],"face":344},
+      {"what":"childrenKite","at":[4931.5,-3505.7],"face":271}, {"what":"campFire","at":[4936.1,-3528],"face":170}, {"what":"trees/datePalm","at":[4878.6,-3513.8],"height":8.4}, {"what":"trees/datePalm","at":[4908.2,-3492.7],"height":8.6},
+      {"what":"trees/datePalm","at":[4889.3,-3496.2],"height":7.3}, {"what":"trees/datePalm","at":[4950.6,-3521.4],"height":8.8}, {"what":"trees/datePalm","at":[4944.5,-3529],"height":7.1}
+    ] },
+    { "set": "The House of Unpoured Glass", "why": "monks who keep a fire and pour nothing: sand in crates, one pot never filled, lamps by the way in, stones to kneel on", "things": [
+      {"what":"strawCrate","at":[6840.1,-3047.1],"face":299}, {"what":"strawCrate","at":[6862.6,-3071.7],"face":234}, {"what":"strawCrate","at":[6877.2,-3031.6],"face":262}, {"what":"unpouredPot","at":[6849.3,-3080.8],"face":353},
+      {"what":"stoneLantern","at":[6844.4,-3049.6],"face":260}, {"what":"stoneLantern","at":[6845.6,-3051.2],"face":260}, {"what":"stoneLantern","at":[6851.7,-3073.2],"face":260}, {"what":"stoneLantern","at":[6864,-3043.4],"face":260},
+      {"what":"kneelStone","at":[6849.7,-3071.1],"face":44}, {"what":"kneelStone","at":[6891.1,-3073.9],"face":245}, {"what":"kneelStone","at":[6873.7,-3035.5],"face":40}, {"what":"kneelStone","at":[6900.8,-3067.9],"face":182},
+      {"what":"woodPile","at":[6850,-3049.5],"face":170}, {"what":"woodPile","at":[6854.1,-3064.4],"face":170}, {"what":"woodPile","at":[6857,-3087.6],"face":170}, {"what":"threeBrooms","at":[6846.7,-3032.3],"face":350},
+      {"what":"lampIncenseRack","at":[6878.9,-3039.9],"face":67}, {"what":"stoneBench","at":[6877.7,-3034.9],"face":15}, {"what":"stoneBench","at":[6842.6,-3034.8],"face":16}, {"what":"potClay","at":[6852.5,-3049.3],"face":170},
+      {"what":"potClay","at":[6855.3,-3049.3],"face":350}, {"what":"potClay","at":[6858.9,-3087.2],"face":170}, {"what":"potClay","at":[6867.7,-3043.3],"face":170}
+    ] },
+    { "set": "The Sand Reader's Tower", "why": "one old woman and her sand: a tray of it to read, jars of it by colour, a stool of stone, sticks pushed in where the wind turned", "things": [
+      {"what":"oldJars","at":[6567.6,-2411.4],"face":29}, {"what":"oldJars","at":[6567.9,-2425.7],"face":284}, {"what":"oldJars","at":[6537.8,-2413.9],"face":224}, {"what":"stoneTable","at":[6554,-2430],"face":129},
+      {"what":"seatStone","at":[6563.2,-2425.7],"face":65}, {"what":"seatStone","at":[6564.1,-2428.3],"face":152}, {"what":"landStake","at":[6555.8,-2404.9],"face":247}, {"what":"landStake","at":[6552.1,-2402.5],"face":181},
+      {"what":"landStake","at":[6524.5,-2414.8],"face":158}, {"what":"landStake","at":[6563.4,-2421.2],"face":50}, {"what":"landStake","at":[6549.9,-2422.6],"face":350}, {"what":"landStake","at":[6550.2,-2403.6],"face":295},
+      {"what":"landStake","at":[6556.3,-2435.4],"face":115}, {"what":"waterBarrel","at":[6561.2,-2407.1],"face":170}, {"what":"lampRoadUnlit","at":[6530.9,-2412.5],"face":165}, {"what":"vegBed","at":[6569.4,-2417.5],"face":58}
+    ] },
+    { "set": "The Cool Cellar", "why": "an inn that sells shade: water jars along the wall, benches, loads set down at noon, a rail for the beasts", "things": [
+      {"what":"potClay","at":[7784.7,-2387],"face":31}, {"what":"potClay","at":[7811.6,-2405.4],"face":121}, {"what":"potClay","at":[7781.9,-2439.3],"face":121}, {"what":"potClay","at":[7814.5,-2413.3],"face":121},
+      {"what":"potClay","at":[7788.4,-2442.9],"face":121}, {"what":"goodsJars","at":[7776.3,-2381.8],"face":31}, {"what":"goodsJars","at":[7771.4,-2435.3],"face":301}, {"what":"hitchRail","at":[7787.1,-2414.6],"face":48},
+      {"what":"hitchRail","at":[7792.9,-2425.5],"face":176}, {"what":"waterTrough","at":[7805.2,-2390.9],"face":70}, {"what":"waterTrough","at":[7794.4,-2440.3],"face":274}, {"what":"stoneBench","at":[7786.1,-2410],"face":121},
+      {"what":"stoneBench","at":[7802.5,-2409],"face":211}, {"what":"stoneBench","at":[7783.5,-2435.6],"face":31}, {"what":"stoneBench","at":[7813,-2414.9],"face":211}, {"what":"goodsCartMelons","at":[7781,-2382.4],"face":106},
+      {"what":"goodsBaskets","at":[7791.7,-2439.3],"face":111}, {"what":"goodsBaskets","at":[7808.3,-2397.6],"face":164}, {"what":"goodsBaskets","at":[7772.9,-2442],"face":18}, {"what":"postLanternCream","at":[7784.5,-2411.3],"face":121},
+      {"what":"postLanternCream","at":[7805.4,-2412.4],"face":211}, {"what":"teaTable","at":[7778.4,-2378.4],"face":288}, {"what":"teaTable","at":[7768.3,-2422.3],"face":49}, {"what":"trees/datePalm","at":[7791.2,-2400.6],"height":7.9},
+      {"what":"trees/datePalm","at":[7776.2,-2427.4],"height":8.7}, {"what":"trees/datePalm","at":[7783.8,-2444],"height":6.9}, {"what":"trees/datePalm","at":[7791.7,-2429.6],"height":7.5}
+    ] },
+    { "set": "The Court of Small Foxes", "why": "foxes that play at court: hats, stolen seats and gifts in a row, prints between", "things": [
+      {"what":"foxCourtHats","at":[5484.7,-2905.5],"face":6}, {"what":"seatCushion","at":[5476.3,-2886.9],"face":249}, {"what":"seatCushion","at":[5508,-2901.1],"face":83}, {"what":"seatCushion","at":[5478.1,-2900.9],"face":342},
+      {"what":"seatCushion","at":[5482.8,-2891.9],"face":101}, {"what":"lotVase","at":[5496.3,-2892.2],"face":64}, {"what":"bootPair","at":[5483.7,-2889.8],"face":228}, {"what":"clayGoose","at":[5486.1,-2874.8],"face":149},
+      {"what":"pawStone","at":[5480,-2897.6],"face":299}, {"what":"pawStone","at":[5475.9,-2896.4],"face":318}, {"what":"lanternFallen","at":[5481.7,-2900.3],"face":280}
+    ] },
+    { "set": "The Diggers' Camp", "why": "diggers for shards: heaps by the pits, crates of straw for what is found, barrels of water under guard, a rack of arms", "things": [
+      {"what":"rubbleHeap","at":[7482.2,-2717],"face":183}, {"what":"rubbleHeap","at":[7479.9,-2719.5],"face":76}, {"what":"rubbleHeap","at":[7501.3,-2672.3],"face":104}, {"what":"rubbleHeap","at":[7478.1,-2679.7],"face":115},
+      {"what":"rubbleHeap","at":[7488.1,-2707],"face":262}, {"what":"strawCrate","at":[7490.4,-2722],"face":295}, {"what":"strawCrate","at":[7500.1,-2669.9],"face":134}, {"what":"strawCrate","at":[7510.7,-2694.9],"face":111},
+      {"what":"waterBarrel","at":[7473.7,-2698],"face":13}, {"what":"waterBarrel","at":[7503.8,-2672.5],"face":10}, {"what":"woodenArmsRack","at":[7495.3,-2668.9],"face":217}, {"what":"campFire","at":[7471.7,-2695.5],"face":2},
+      {"what":"campTentA","at":[7496.5,-2692.4],"face":315}, {"what":"campTentA","at":[7522.3,-2681.4],"face":27}, {"what":"brickStack","at":[7529.6,-2713.2],"face":213}, {"what":"brickStack","at":[7470.2,-2693.2],"face":102},
+      {"what":"landStake","at":[7473.1,-2709.1],"face":282}, {"what":"landStake","at":[7520.6,-2726],"face":31}, {"what":"landStake","at":[7521,-2712.2],"face":109}, {"what":"landStake","at":[7494.8,-2688.3],"face":10},
+      {"what":"landStake","at":[7517.8,-2700.7],"face":342}, {"what":"landStake","at":[7479.6,-2686.3],"face":245}, {"what":"lampRoadUnlit","at":[7498,-2688.2],"face":311}, {"what":"lampRoadUnlit","at":[7529.1,-2719.5],"face":286},
+      {"what":"bladesInGround","at":[7503,-2668.9],"face":259}
+    ] },
     { "set": "cloths over the streets of Ninewells", "why": "L2129: Bazaar Street is 7 m wide, too wide for them; these two are 5 and 4.5 m", "things": [
       {"what":"streetShade","at":[6482,-3840.9],"face":97,"paved":1},
       {"what":"streetShade","at":[6491.9,-3842.2],"face":97,"paved":1},

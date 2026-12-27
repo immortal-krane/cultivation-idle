@@ -1,5 +1,9 @@
 {
  "why": "The islet of the Lung is 15 m wide, so the rock with the hole in it is laid along it by hand.",
+ "houseOfTheQuietOar": {
+  "why": "Two houses at the water's edge stood 0.2 m over the sea.",
+  "floors": [[8225.92, -1568.88, 0.7, 3, 4], [8228.9, -1538.76, 0.7, 3, 6.3]]
+ },
  "lung": {
   "items": {"caveSpring#1": [2, -4, 270]}
  },

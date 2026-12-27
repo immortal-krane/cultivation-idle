@@ -2,6 +2,71 @@
   "land": "thousandIsles",
   "spots": ["all"], "newFloors": "after",
   "stands": [
+    { "set": "The Unlit Steps", "why": "smugglers with no light: lamps put out, casks under cloth, a rope into the water", "things": [
+      {"what":"goodsBarrels","at":[8279.4,-957.7],"face":178}, {"what":"goodsBarrels","at":[8253.6,-948.7],"face":257}, {"what":"goodsCrates","at":[8279.1,-951.1],"face":358}, {"what":"goodsCrates","at":[8265.3,-948.3],"face":77},
+      {"what":"lampHandUnlit","at":[8287.8,-954.8],"face":94}, {"what":"lampHandUnlit","at":[8286.4,-956],"face":122}, {"what":"netRack","at":[8250.9,-943.3],"face":121}, {"what":"ropeIntoWater","at":[8233.9,-948.2],"face":45},
+      {"what":"driftwoodA","at":[8281.5,-961.5],"face":51}, {"what":"driftwoodA","at":[8292.9,-968.2],"face":26}, {"what":"crabPot","at":[8288.2,-961.6],"face":104}, {"what":"crabPot","at":[8254.1,-952.9],"face":15}
+    ] },
+    { "set": "Keelrest", "why": "shipwrights: timber stacked by every house, chips and logs, coils of rope, a figurehead not yet on a ship, nets of the two who fish", "things": [
+      {"what":"woodPile","at":[7899,-1051.3],"face":209}, {"what":"woodPile","at":[7888,-1051.8],"face":223}, {"what":"woodPile","at":[7885.3,-1053],"face":54}, {"what":"woodPile","at":[7874.3,-1058.6],"face":80},
+      {"what":"woodPile","at":[7941,-1070.8],"face":174}, {"what":"woodPile","at":[7930.3,-1053],"face":8}, {"what":"woodPile","at":[7910.5,-1064.8],"face":213}, {"what":"woodPile","at":[7900.9,-1066.9],"face":224},
+      {"what":"woodPile","at":[7896.1,-1064.6],"face":54}, {"what":"ropeDrum","at":[7889.1,-1041.2],"face":201}, {"what":"ropeDrum","at":[7867.7,-1110.5],"face":198}, {"what":"ropeDrum","at":[7915.7,-1100.3],"face":322},
+      {"what":"ropeDrum","at":[7908.3,-1050.5],"face":320}, {"what":"boatBench","at":[7874.7,-1095.9],"face":254}, {"what":"boatBench","at":[7931,-1095.9],"face":276}, {"what":"boatBench","at":[7900.8,-1077.8],"face":321},
+      {"what":"figureheadLady","at":[7877.1,-1097.5],"face":239}, {"what":"figureheadMerchant","at":[7935.1,-1052.4],"face":202}, {"what":"stumpFresh","at":[7863.2,-1064.8],"face":13}, {"what":"stumpFresh","at":[7864.3,-1078.6],"face":117},
+      {"what":"stumpFresh","at":[7880.1,-1082.8],"face":106}, {"what":"stumpFresh","at":[7913.9,-1046.2],"face":24}, {"what":"netRack","at":[7892.8,-1045.9],"face":21}, {"what":"netRack","at":[7878.2,-1099.9],"face":301},
+      {"what":"netRack","at":[7864.5,-1056.6],"face":347}, {"what":"goodsBarrels","at":[7907.8,-1035.5],"face":29}, {"what":"goodsBarrels","at":[7876.4,-1059.8],"face":234}, {"what":"goodsBarrels","at":[7884.5,-1051.2],"face":54},
+      {"what":"goodsBarrels","at":[7864.6,-1062.4],"face":260}, {"what":"postLanternCream","at":[7900.9,-1039.1],"face":299}, {"what":"postLanternCream","at":[7888.9,-1045.4],"face":313}, {"what":"postLanternCream","at":[7874.4,-1053],"face":324},
+      {"what":"postLanternCream","at":[7871.8,-1055.5],"face":350}, {"what":"postLanternCream","at":[7937,-1070.6],"face":264}, {"what":"stoneBench","at":[7895.7,-1047.7],"face":299}, {"what":"stoneBench","at":[7885.3,-1048.5],"face":313},
+      {"what":"stoneBench","at":[7881,-1047.6],"face":324}, {"what":"vegBed","at":[7896.7,-1071.8],"face":251}, {"what":"vegBed","at":[7897.4,-1034.7],"face":10}, {"what":"vegBed","at":[7888.4,-1037.9],"face":274},
+      {"what":"vegBed","at":[7893.5,-1039.6],"face":100}, {"what":"driftwoodA","at":[7932.8,-1044.6],"face":100}, {"what":"driftwoodA","at":[7850.1,-1078.6],"face":224}, {"what":"driftwoodA","at":[7851.3,-1081.7],"face":72},
+      {"what":"driftwoodA","at":[7855.3,-1093.9],"face":222}, {"what":"tideLine","at":[7848.6,-1071.9],"face":358}, {"what":"tideLine","at":[7887.3,-1120.5],"face":314}, {"what":"tideLine","at":[7927.9,-1040.9],"face":15},
+      {"what":"crabPot","at":[7933,-1048.6],"face":234}, {"what":"crabPot","at":[7892.5,-1121.4],"face":147}, {"what":"crabPot","at":[7937.1,-1095.8],"face":208}, {"what":"crabPot","at":[7922.1,-1036.4],"face":37},
+      {"what":"childrenKite","at":[7912,-1041.8],"face":132}, {"what":"trees/seaPalm","at":[7915.2,-1107.2],"height":6.9}, {"what":"trees/seaPalm","at":[7897.5,-1118.6],"height":8.1}, {"what":"trees/seaPalm","at":[7909.4,-1114.9],"height":7.2},
+      {"what":"trees/seaPalm","at":[7934.2,-1069.3],"height":6.9}, {"what":"trees/seaPalm","at":[7907.6,-1073.1],"height":7}, {"what":"trees/seaPalm","at":[7904.2,-1115],"height":7.2}, {"what":"trees/seaPalm","at":[7896.5,-1090.7],"height":6.8},
+      {"what":"trees/seaPalm","at":[7904.1,-1077],"height":6.7}
+    ] },
+    { "set": "The House of the Quiet Oar", "why": "a clan that rows by night: oars with names, wrapped and set up in rows, one bench facing the sea, few lamps", "things": [
+      {"what":"namedOars","at":[8256.3,-1566.5],"face":350}, {"what":"namedOars","at":[8231.2,-1572.7],"face":359}, {"what":"namedOars","at":[8246.2,-1513.3],"face":243}, {"what":"namedOars","at":[8246.8,-1517],"face":28},
+      {"what":"lakePaddle","at":[8226.7,-1546.4],"face":89}, {"what":"lakePaddle","at":[8225.8,-1544.1],"face":271}, {"what":"lakePaddle","at":[8226.5,-1565.3],"face":99}, {"what":"netRack","at":[8267.4,-1548.4],"face":292},
+      {"what":"netRack","at":[8263.8,-1542.7],"face":98}, {"what":"goodsCrates","at":[8233.9,-1577.1],"face":226}, {"what":"goodsCrates","at":[8251.7,-1551.1],"face":26}, {"what":"goodsCrates","at":[8257.8,-1550.3],"face":190},
+      {"what":"potClay","at":[8248,-1565.7],"face":46}, {"what":"potClay","at":[8247.2,-1560.5],"face":206}, {"what":"potClay","at":[8258.6,-1538.7],"face":10}, {"what":"lampHandUnlit","at":[8249.5,-1569.7],"face":136},
+      {"what":"lampHandUnlit","at":[8250.4,-1559.4],"face":116}, {"what":"stoneBench","at":[8250.8,-1570.5],"face":136}, {"what":"stoneBench","at":[8253.7,-1553.8],"face":116}, {"what":"stoneBench","at":[8262.4,-1548],"face":100},
+      {"what":"vegBed","at":[8251.7,-1547.5],"face":74}, {"what":"vegBed","at":[8241.3,-1580.4],"face":349}, {"what":"driftwoodB","at":[8223.8,-1510.2],"face":230}, {"what":"driftwoodB","at":[8227.4,-1556.6],"face":190},
+      {"what":"driftwoodB","at":[8223.5,-1525.1],"face":147}, {"what":"tideLine","at":[8227.4,-1528.5],"face":111}, {"what":"tideLine","at":[8230,-1548.9],"face":230}, {"what":"nameStone","at":[8241.5,-1553.9],"face":101},
+      {"what":"trees/seaPalm","at":[8255.8,-1572.5],"height":6.2}, {"what":"trees/seaPalm","at":[8229.7,-1555.1],"height":6.8}, {"what":"trees/seaPalm","at":[8237.6,-1561.8],"height":6.7}, {"what":"trees/seaPalm","at":[8259.7,-1552.2],"height":7.5},
+      {"what":"trees/seaPalm","at":[8227.3,-1515.7],"height":7.2}, {"what":"trees/seaPalm","at":[8257,-1553.8],"height":7.3}
+    ] },
+    { "set": "The Lamp Nobody Lit", "why": "a keeper with a dark lamp: oil that was carried out and stands full", "things": [
+      {"what":"goodsJars","at":[10465,-1072.4],"face":217}, {"what":"goodsJars","at":[10464.2,-1067.8],"face":219}, {"what":"goodsJars","at":[10481.3,-1081.2],"face":265}, {"what":"woodPile","at":[10474.3,-1070.2],"face":280},
+      {"what":"stoneBench","at":[10472.9,-1067.7],"face":106}, {"what":"driftwoodA","at":[10461.4,-1064.5],"face":319}, {"what":"driftwoodA","at":[10452.8,-1074.8],"face":3}, {"what":"vegBed","at":[10486.3,-1066.3],"face":197}
+    ] },
+    { "set": "The Isle with No Name", "why": "one who wants no guests: a garden, a net, a jar for rain, and no lamp", "things": [
+      {"what":"vegBed","at":[11395.6,-2705.8],"face":83}, {"what":"vegBed","at":[11404.3,-2701.9],"face":69}, {"what":"netRack","at":[11386,-2695.3],"face":202}, {"what":"potBlue","at":[11401.6,-2702],"face":131},
+      {"what":"potBlue","at":[11394,-2693.5],"face":311}, {"what":"driftwoodB","at":[11406.1,-2689.8],"face":112}, {"what":"trees/seaPalm","at":[11403,-2689],"height":8.5}, {"what":"trees/seaPalm","at":[11394.3,-2689.5],"height":8.1}
+    ] },
+    { "set": "The Nine Posts", "why": "where one learns to step light: a rack of poles, a bench for those who fell in, clothes hung to dry", "things": [
+      {"what":"stickRack","at":[10668.7,-2527.6],"face":246}, {"what":"stoneBench","at":[10670.4,-2518.2],"face":41}, {"what":"bootPair","at":[10676.6,-2511.9],"face":291}, {"what":"bootPair","at":[10679.6,-2510.3],"face":121},
+      {"what":"bootPair","at":[10674.7,-2517.9],"face":299}, {"what":"driftwoodA","at":[10669.7,-2545.2],"face":185}, {"what":"driftwoodA","at":[10664.5,-2539.5],"face":304}
+    ] },
+    { "set": "Ten Thousand Wings", "why": "birds have the place: nests, eggs, a few feathers of rope and wood, and one old man's stool", "things": [
+      {"what":"craneNest","at":[8614.1,-1130.6],"face":342}, {"what":"craneNest","at":[8608.9,-1142.3],"face":171}, {"what":"craneNest","at":[8624.7,-1131.4],"face":58}, {"what":"craneNest","at":[8595.4,-1150.4],"face":148},
+      {"what":"craneEgg","at":[8600.3,-1123.4],"face":93}, {"what":"craneEgg","at":[8598.1,-1124.8],"face":114}, {"what":"driftwoodB","at":[8591.7,-1152.4],"face":83}, {"what":"driftwoodB","at":[8577.5,-1130],"face":299},
+      {"what":"seatStone","at":[8597.6,-1121.6],"face":111}, {"what":"waterBarrel","at":[8612.9,-1135.9],"face":74}
+    ] },
+    { "set": "The School of Nine Sails", "why": "a school for pilots: flags in racks, ropes to tie knots on, benches in a row, a post struck to keep time, pots of flowers at the hall", "things": [
+      {"what":"flagRack","at":[10056,-1426],"face":55}, {"what":"flagRack","at":[10015,-1438.9],"face":114}, {"what":"flagRack","at":[10075.4,-1394.2],"face":159}, {"what":"racePennantRed","at":[10071.1,-1347.1],"face":128},
+      {"what":"racePennantRed","at":[10025.3,-1441.9],"face":113}, {"what":"racePennantRed","at":[10059.6,-1359.8],"face":338}, {"what":"racePennantRed","at":[10085.9,-1355.5],"face":30}, {"what":"racePennantGreen","at":[10058.6,-1415.9],"face":30},
+      {"what":"racePennantGreen","at":[10056.2,-1361.2],"face":194}, {"what":"racePennantGreen","at":[10027.1,-1415.8],"face":164}, {"what":"racePennantGreen","at":[10087.5,-1396.6],"face":213}, {"what":"ropeDrum","at":[10093.2,-1409.7],"face":147},
+      {"what":"ropeDrum","at":[10020.1,-1443.7],"face":246}, {"what":"ropeDrum","at":[10027.2,-1445.2],"face":163}, {"what":"stoneBench","at":[10060.1,-1376.9],"face":143}, {"what":"stoneBench","at":[10041.8,-1410.4],"face":53},
+      {"what":"stoneBench","at":[10054.2,-1387.3],"face":233}, {"what":"stoneBench","at":[10030.8,-1420.4],"face":53}, {"what":"stoneBench","at":[10068.9,-1387.9],"face":233}, {"what":"stoneBench","at":[10046.6,-1424.9],"face":53},
+      {"what":"stoneLantern","at":[10062.7,-1375.6],"face":143}, {"what":"stoneLantern","at":[10035.6,-1403.2],"face":53}, {"what":"stoneLantern","at":[10059.5,-1394.8],"face":233}, {"what":"stoneLantern","at":[10025.1,-1413.1],"face":53},
+      {"what":"thunderStrikingPost","at":[10052.8,-1396.2],"face":289}, {"what":"potBlue","at":[10054.6,-1376.3],"face":233}, {"what":"potBlue","at":[10027.7,-1404.2],"face":323}, {"what":"potBlue","at":[10055.4,-1381.4],"face":323},
+      {"what":"potBlue","at":[10027.9,-1427.3],"face":143}, {"what":"potBlue","at":[10073.2,-1388.1],"face":143}, {"what":"potBlue","at":[10046.1,-1430.5],"face":143}, {"what":"sightingRing","at":[10048,-1419.6],"face":301},
+      {"what":"threeBrooms","at":[10067.8,-1364.8],"face":53}, {"what":"vegBed","at":[10058,-1409.6],"face":122}, {"what":"vegBed","at":[10043.5,-1402.6],"face":227}, {"what":"namedOars","at":[10029.9,-1396.1],"face":271},
+      {"what":"namedOars","at":[10027.2,-1400.2],"face":202}, {"what":"driftwoodA","at":[10063.4,-1351.6],"face":0}, {"what":"driftwoodA","at":[10015.9,-1421.2],"face":143}, {"what":"trees/seaPalm","at":[10025.1,-1447.6],"height":6.2},
+      {"what":"trees/seaPalm","at":[10088,-1353.8],"height":7.2}, {"what":"trees/seaPalm","at":[10036.6,-1400.6],"height":8}, {"what":"trees/seaPalm","at":[10088.2,-1362.8],"height":6.3}, {"what":"trees/seaPalm","at":[10046.8,-1438.2],"height":7.3},
+      {"what":"trees/seaPalm","at":[10081.9,-1356.3],"height":6.7}, {"what":"trees/seaPalm","at":[10022.7,-1435.9],"height":7.3}, {"what":"trees/seaPalm","at":[10068.7,-1435.3],"height":7.7}
+    ] },
     { "set": "the pirates' lookout", "why": "L2454, L2470: on the rise over the lane, where the whole cove is seen", "things": [
       {"what":"watchTower","at":[8424,-2690],"face":200},
       {"what":"campFire","at":[8427.6,-2693.7],"face":0},

@@ -112,8 +112,17 @@ Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens stand with everyth
 - **Open, small:** the light island. It comes up, holds and goes as it should (13 of 16). Two of the three others are the check's: it takes for granted that no beast waits on the rock. The third: a beast left on the rock does not bring the island up when one comes back by day from another land; the beast comes to its rider instead, so nobody is left.
 - **Elder Qu's evening spot** (5653/-6134) is at 68 m, under the yard. Not walked from the yard.
 - River islands and marsh shores have the same sheer edges in today's game.
+()=>`
+## After the coordinator's look (27 December, morning). Written, compiled and tried outside Unity; not seen in Unity
 
-## For the next Azure build (no build only for these)
+1. **The green sheet beside the Envoy's lane** is the border: the view stands 1 m from it (2048 E), and all that lies to its left is the flat stand-in for the Battlefield, not built here yet. It goes when the Battlefield is built; look again then.
+2. **The gully before Elder Qu's doors:** new level floors at different heights lay side by side. A stone wall now parts them, with steps where the floors would be cut off (\`TerraceEdge.cs\`, \`LandTerraces.cs\`). The Ninth Jar House's front row is on one level, with two flights up. So is the yard of the Last Dry Bed. The same code serves all lands: Venom Jungle gets walls at 14 places, the Fens at 3, Willowmere at Heronwatch.
+   At the beast kennels and the beast track one floor each is still cut off from the others on foot.
+3. **Ground in ridges.** Where a floor's rows fell on exactly half a metre, the builder skipped every second one: ridges a metre wide and up to 8 m high, at the beasts' places in Venom Jungle most of all, and very likely Heronwatch's zigzag bank. Mended (\`EvenStart\`). **Main's Mirage Sands has it at the lake's far shore (6484 E, -3441 N)** and needs \`LandGorge.cs\` and \`NewLanes.cs\` from here at its next build.
+4. **Seven bare places of the Fens** have what belongs to them, each something else: 671 things with the sedge, at most 17,000 triangles a place, and reeds in the shallows.
+
+All four want one more build of Venom Jungle, the Fens and Willowmere. What comes next: \`NEXT-TWO.md\`.
+`+h
 
 Built again on 27 December; both are still so.
 

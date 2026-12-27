@@ -65,3 +65,8 @@ Saves 171 and 172 have to be live on the website first. No deploy and no merge w
 ## 27 December, 04:00: four lands are done in the editor
 
 Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens are built, checked, joined and played (`OPEN.md`, "The first four lands"). Unity is closed. **The coordinator looks at them before the next two are begun:** Mirage Sands, then the Thousand Isles (`cliffStair` is measured in a first build, then `sectspans.py`, then a second). My `Library`, `node_modules` and `Assets/World/Built` lie on F: by junction (`F:/AscendantDao-expansion`). The play tour takes several lands: `-land a,b,c`. A view may say `floor=<height>` for a spot under a roof.
+
+## 27 December, morning: mended on paper, Unity closed
+
+The coordinator's four points are written (`OPEN.md`, "After the coordinator's look"), and Mirage Sands and Thousand Isles are ready for a first build (`NEXT-TWO.md`, with the order and the time). Unity stays closed until the coordinator writes.
+Then: build Venom Jungle, the Fens and Willowmere again with the walls, and the two new lands. New tools for checking a land before it is built: `docs/world-plan/improve/tools/`; run `seams.mjs` first.

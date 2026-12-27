@@ -1423,6 +1423,20 @@
       "level": 0.8,
       "ease": 3.0,
       "why": "a level floor at The House of the Quiet Oar"
+     },
+     {
+      "at": [8225.92, -1568.88],
+      "radius": 4,
+      "level": 0.7,
+      "ease": 3,
+      "why": "a level floor at The House of the Quiet Oar"
+     },
+     {
+      "at": [8228.9, -1538.76],
+      "radius": 6.3,
+      "level": 0.7,
+      "ease": 3,
+      "why": "a level floor at The House of the Quiet Oar"
      }
     ],
     "places": [
