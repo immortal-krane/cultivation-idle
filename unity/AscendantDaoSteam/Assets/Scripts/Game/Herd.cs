@@ -234,16 +234,68 @@ namespace AscendantDao.Game
 
         void Face(Quarry q, Vector3 to, float dt) { Put(q, q.At, Yaw(to - q.At), Vector3.Slerp(Vector3.up, q.beast.transform.up, 0.9f), dt); q.beast.Travel(0f, false); }
 
-        bool Within(Beast b, Vector3 middle, float r, out Vector3 at, out Vector3 up)
+        bool Within(Beast b, Vector3 middle, float r, out Vector3 at, out Vector3 up, float wet = 0f)
         {
             for (int i = 0; i < 12; i++)
             {
                 var c = UnityEngine.Random.insideUnitCircle * r; at = middle + new Vector3(c.x, 0, c.y);
                 // The ground may rise or fall some way across a ground: looked for from well above.
                 RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
-                at.y = hit.point.y; if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
+                at.y = hit.point.y; float deep; if (wet > 0f) { var bed = at; if (!Bed(ref bed, out deep) || deep < wet) continue; }
+                if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
             }
             at = middle; up = Vector3.up; return false;
+        }
+
+        /// <summary>What has no business on dry land: a ground's middle lies 12 m or more from any water (FoothillsSites.Hunts), and there they hung in the air over sand and grass.</summary>
+        static readonly HashSet<string> Fish = new HashSet<string> { "reefShark", "goldenCarpKing", "abyssalLeviathan" };
+        static readonly bool Anywhere = Route.Flag("-dryfish");
+        /// <summary>One place's search: the ring it has come to and the best so far. Kept for good, for the ground does not change and a herd is made anew each time it wakes.</summary>
+        sealed class Search { public float r = 6f, best; public Vector3? kept; public bool done; }
+        static readonly Dictionary<Vector3, Search> seas = new Dictionary<Vector3, Search>(); static readonly HashSet<Vector3> pools = new HashSet<Vector3>();
+        enum Sea { None, Wait, Looking, Here }
+
+        /// <summary>The least water it lies in: its belly is covered.</summary>
+        static float Least(Beast b) { return Mathf.Min(0.5f, b.tall * 0.2f); }
+
+        /// <summary>How much water it keeps under it about its home: 0 for all others, and for one of these whose home is dry.</summary>
+        float Wet(Breed b, Vector3 home) { return pools.Contains(home) && Fish.Contains(b.id) ? Least(b.Made) : 0f; }
+
+        /// <summary>The land's own ground at a place, level enough to stand on, and how much water lies over it (below nought: dry). False on anything else, and by molten rock.</summary>
+        static bool Bed(ref Vector3 p, out float deep)
+        {
+            deep = 0f; RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.74f) return false;
+            bool hot; p.y = hit.point.y; deep = Waters.Over(hit.point, out hot) - hit.point.y; return !hot;
+        }
+
+        /// <summary>
+        /// The nearest water to a place that one of these can lie in and somebody on foot can come to, looked for once: the first deep enough to swim in, or else the deepest that covers its belly.
+        /// Six metres from its side there is ground under a metre of water at the most: from there it notices them and they reach it (they wade to 1.15 m, and nobody fights in the air). Round it, 5 m out, most is water: a pond smaller than that is none.
+        /// Wait: its land is not in yet, so nothing can be said. Looking: one ring is looked at a call, for all at once is some thousands of rays; asked again, it goes on. None: it stays where it was.
+        /// </summary>
+        Sea Water(Beast b, Vector3 middle, float reach, out Vector3 at)
+        {
+            at = middle; if (Anywhere) return Sea.None; Search s; float swims = b.tall * 0.4f, least = Least(b);
+            if (!seas.TryGetValue(middle, out s)) seas[middle] = s = new Search { best = least };
+            if (!s.done)
+            {
+                var world = TileStreamer.World; if (world != null && !world.ReadyRound(middle, reach + 10f)) return Sea.Wait;
+                for (int i = 0; i < 16 && s.best < swims; i++)
+                {
+                    var p = middle + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * s.r; float deep; if (!Bed(ref p, out deep) || deep <= s.best) continue;
+                    if (Around(p, b.half + 6f, -999f, 1f) == 0 || Around(p, 5f, least, 999f) < 5) continue;
+                    Vector3 up; if (!Stand(b, ref p, out up)) continue; s.best = deep; s.kept = p;
+                }
+                s.r += 3f; if (s.r <= reach && s.best < swims) return Sea.Looking;
+                s.done = true; if (s.kept.HasValue) pools.Add(s.kept.Value); Debug.Log("[Hunts] water for a " + b.name + " by " + middle.ToString("0") + ": " + (s.kept.HasValue ? Flat(s.kept.Value, middle).ToString("0") + " m off, " + s.best.ToString("0.0") + " m deep" : "none that one can come to within " + reach.ToString("0") + " m"));
+            }
+            if (!s.kept.HasValue) return Sea.None; at = s.kept.Value; return Sea.Here;
+        }
+
+        /// <summary>At how many of eight places round one there is ground with that much water over it.</summary>
+        static int Around(Vector3 middle, float r, float least, float most)
+        {
+            int n = 0; for (int i = 0; i < 8; i++) { var p = middle + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * r; float deep; if (Bed(ref p, out deep) && deep >= least && deep <= most) n++; } return n;
         }
 
         // ------------------------------------------------------------ coming and going
@@ -251,8 +303,9 @@ namespace AscendantDao.Game
         Quarry Come(Breed b, Vector3 middle, float room, Vector3? you)
         {
             var made = b.Made; if (made == null) return null; Vector3 at, up;
+            Vector3 sea; if (room > 0f && !b.king && Fish.Contains(b.id)) { var water = Water(made, middle, rules.radius, out sea); if (water == Sea.Wait || water == Sea.Looking) return null; if (water == Sea.Here) { middle = sea; room = Mathf.Min(room, 7f); } }
             if (room <= 0f) at = middle; // the spot itself, already tried
-            else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up)) return null;
+            else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up, Wet(b, middle))) return null;
             // One that comes to fill a gap is never seen to appear.
             if (you.HasValue && Flat(at, you.Value) < 45f)
             {
@@ -313,41 +366,48 @@ namespace AscendantDao.Game
         /// </summary>
         void King(Breed k, Vector3 you)
         {
-            var made = k.Made; if (kingTried == 0f) kingTried = Time.time;
+            var made = k.Made; Vector3 den = lair.at, sea;
+            if (made != null && Fish.Contains(k.id))
+            {
+                var water = Water(made, lair.at, 60f, out sea); if (water == Sea.Here) den = sea;
+                if (water == Sea.Wait) { if (Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] " + k.name + " waits: the land within 60 m of its place is not in yet"); } return; }
+                if (water == Sea.Looking) return;
+            }
+            if (kingTried == 0f) kingTried = Time.time;
             if (made == null) { if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] " + k.name + " has no body to come in (Monsters/" + k.id + ")"); } return; }
             float room = Mathf.Clamp(lair.room, 8f, rules.radius);
-            if (Flat(lair.at, you) >= Close && !Seen(lair.at, made.tall))
+            if (Flat(den, you) >= Close && !Seen(den, made.tall))
             {
-                if (Come(k, lair.at, room, null) != null) { Came(); Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(lair.at, you).ToString("0") + " m from them and not in their sight"); }
-                else if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] no ground at its place for " + k.name + " to stand on, at " + lair.at.ToString("0")); }
+                if (Come(k, den, room, null) != null) { Came(); Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(den, you).ToString("0") + " m from them and not in their sight"); }
+                else if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] no ground at its place for " + k.name + " to stand on, at " + den.ToString("0")); }
                 return;
             }
             if (Time.time - kingTried > 20f)
             {
                 Vector3 spot, lie; if (cam == null) cam = Camera.main;
-                if (!Within(made, lair.at, 3f, out spot, out lie)) no[HereBare]++;
+                if (!Within(made, den, 3f, out spot, out lie, Wet(k, den))) no[HereBare]++;
                 else if (Flat(spot, you) < Behind + Reach(made) || cam != null && Flat(spot, cam.transform.position) < 2f + Reach(made)) no[HereNear]++;
                 else if (Glimpsed(spot, made)) no[HereSeen]++;
                 else
                 {
                     var there = Come(k, spot, 0f, null);
-                    if (there != null) { there.room = room; there.home = lair.at; Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(spot, you).ToString("0") + " m from them and not in their sight, for no way in was found; " + Sought); Came(); return; }
+                    if (there != null) { there.room = room; there.home = den; Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(spot, you).ToString("0") + " m from them and not in their sight, for no way in was found; " + Sought); Came(); return; }
                 }
             }
             float out_ = Time.time - kingTried > 8f ? 95f : 60f; // nowhere near to come from: from further off
             for (int i = 0; i < 8 && !NoRoad; i++)
             {
-                var from = lair.at + Quaternion.Euler(0, UnityEngine.Random.value * 360f, 0) * Vector3.forward * UnityEngine.Random.Range(28f, out_); RaycastHit hit;
+                var from = den + Quaternion.Euler(0, UnityEngine.Random.value * 360f, 0) * Vector3.forward * UnityEngine.Random.Range(28f, out_); RaycastHit hit;
                 if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) { no[NoGround]++; continue; }
                 from.y = hit.point.y; if (Flat(from, you) < 30f) { no[TooNear]++; continue; } if (Seen(from, made.tall)) { no[Watched]++; continue; }
                 // Only from where it can walk the whole way: one set down behind a cliff stood there for good, 36 m short of its lair.
                 // And from the very spot it is set down on: up to 3 m beside the one tried, it stood in a pocket behind its own cave.
-                Vector3 foot, slope; if (!Within(made, from, 3f, out foot, out slope)) { no[NoFooting]++; continue; } var road = Road(made, foot, lair.at, 2f + room * 0.4f); if (road == null) { no[Roadless]++; continue; }
+                Vector3 foot, slope; if (!Within(made, from, 3f, out foot, out slope)) { no[NoFooting]++; continue; } var road = Road(made, foot, den, 2f + room * 0.4f); if (road == null) { no[Roadless]++; continue; }
                 var q = Come(k, foot, 0f, null); if (q == null) continue; q.room = room;
-                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; q.road = road; q.along = 0; Came();
+                q.home = den; q.mode = Quarry.Mode.Home; q.timer = 0f; q.road = road; q.along = 0; Came();
                 Debug.Log("[Hunts] " + k.name + " comes home to its place from out of their sight, " + Flat(q.At, you).ToString("0") + " m from them"); return;
             }
-            if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(lair.at, you).ToString("0") + " m from its place; " + Sought); }
+            if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(den, you).ToString("0") + " m from its place; " + Sought); }
         }
 
         /// <summary>The first of a ground's creatures are the commonest, the king apart: 3, 2, 1.</summary>
@@ -433,7 +493,7 @@ namespace AscendantDao.Game
                     // There, or no way there, or long enough about it.
                     if (Step(q, q.goal, Roam * pace * Amble(q.beast), dt) < 0.3f || q.timer < -GiveUp)
                     {
-                        Vector3 at, up; if (Within(q.beast, q.home, q.breed.king ? Mathf.Min(6f, q.room) : q.room * 0.85f, out at, out up)) q.goal = at;
+                        Vector3 at, up; if (Within(q.beast, q.home, q.breed.king ? Mathf.Min(6f, q.room) : q.room * 0.85f, out at, out up, Wet(q.breed, q.home))) q.goal = at;
                         Rest(q); Begins(q);
                     }
                     break;
@@ -464,7 +524,7 @@ namespace AscendantDao.Game
                     if (left <= 0f && Flat(q.At, q.home) > there && q.timer >= -GiveUp)
                     {
                         // No way on from here. It waits; and once neither it nor its place can be seen, it is at its place.
-                        Vector3 at, up; if (q.timer < -6f && !Seen(q.At, q.beast.tall) && !Seen(q.home, q.beast.tall) && Within(q.beast, q.home, Mathf.Min(3f, q.room), out at, out up)) { q.beast.transform.position = at; left = 0f; }
+                        Vector3 at, up; if (q.timer < -6f && !Seen(q.At, q.beast.tall) && !Seen(q.home, q.beast.tall) && Within(q.beast, q.home, Mathf.Min(3f, q.room), out at, out up, Wet(q.breed, q.home))) { q.beast.transform.position = at; left = 0f; }
                         else break;
                     }
                     if (left < there || q.timer < -GiveUp) { q.mode = Quarry.Mode.Roam; q.goal = q.At; q.timer = 1f; q.feeds = false; }
