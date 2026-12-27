@@ -214,3 +214,39 @@ The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its 
 - Found beside it: six of the Stake Field's eight patches and a long hall of the palace island found no room. The patches may lie edge to edge now, the hall stands 8 m farther south.
 - Rule: a new thing on posts stays out of the circles of the plan's "waterside".
 - Mirage Sands with the new ripples: 331 of 331. The ripples of the two wide dune fields are drawn anew only after the villages stand (`LandPatches.cs`).
+
+## Finds hidden in their landmark (found by lands-13-16, 27 December)
+
+- [ ] In every land but the first one built in a Unity session, `FindsAtTheEdge` looks among the land before's things and leaves a find's model inside its landmark. The reports fit: the line "its model stands at the edge" is in the Leviathan Coast and Venom Jungle (first of their session) and in no other. The mend is in the code since 27 December, 15:05 (`ForgetSquares()` at its start, `FoothillsSites.cs`; compiled, not built). Blackwind Marsh, Mirage Sands, the Thousand Isles, the Fens, Willowmere and Azure Foothills need their next build with it.
+
+## Leviathan Coast and Blackwind Marsh, first build; Sands and Isles again (27 December, 13:06 to 14:49)
+
+| | Coast | Marsh | Sands | Isles |
+| --- | --- | --- | --- | --- |
+| Houses of today on their spot | 258 of 258 | 156 of 156 | 331 of 331 | 225 of 225 |
+| New houses | 35 | 82 | 12 | 60 |
+| Roads cut short | 1 of 130 | 7 of 208 | 0 of 160 | 0 of 72 |
+| Lone places cut short | 4 of 158 | 5 of 314 | 2 of 140 | 1 of 130 |
+| Borders with a step | 0 of 86 for all | | | |
+
+For the next build of these lands:
+
+- [ ] Coast: the lane to The Man Who Owes a Boat stops at a house at 10577 E, 1667 N. Standing Water's boardwalk stops 0.5 m short at 10534 E, 1868 N. The way to Ironwood has crates in it at 10671 E, 567 N.
+- [ ] Coast: the Broken Oar's cottage at 10891 E, 2270 N has its door 1.5 m over the street; nobody gets in. Look at the junk on the hill (10278 E, 600 N) and `resCommonF` at 9886 E, 320 N.
+- [ ] Marsh: lanes that begin on a boardwalk stop at its rail: to the Rope Shrine (-1850 E, -3330 N) and to the Boat With No Oars (-2486 E, -3890 N). The Basking Banks' lane (-3153 E, -3423 N) and Nine Shade's (-2842 E, -3133 N, a house of the Novices) too.
+- [ ] Marsh: the palace's west round is shut by the long hall that moved south (-2542 E, -3297 to -3320 N). It needs another spot. The boardwalks at -2520 E, -3290 N and at -2711 E, -3268 N stop at a house.
+- [ ] Marsh: nobody gets into the Cold Row's houses at -4211 E, -4343 N and -4225 E, -4351 N (doors 0.9 and 1.7 m up), Stubborn Hollow's `wtMarshHouseA` at -1532 E, -2531 N and Eelmarket's `wtMarshHouseD` at -1452 E, -3889 N: level their ground.
+- The Marsh's other rooms marked WRONG (towers, stilt houses, reed huts, pavilions) can be walked in full; they stand over water, and the check misses a way in from a street. Not compared with today's game: main has no such list for the Marsh.
+- [ ] Sands: `a man who followed the second oasis`, a prop in the way at 7522 E, -2682 N.
+
+Round of play: 282 passed, 4 "on dry ground" (the night market, the raft and the Late Boat float, as meant; the fishing woman is the next point), 2 to look at. Pictures: `F:\AscendantDao-expansion\pictures\after-12\` (coast.jpg, marsh.jpg, sands-isles.jpg).
+
+Seen in the pictures:
+
+- [x] The landing stages of the Pearl Stair, the Unlit Steps and the Quiet Oar reach the sand.
+- [x] The palace's long hall in the west moved again (-2557 E, -3306 N, on paper): today's west round runs where it stood.
+- [ ] Coast: nobody is seen from the air at the fishing woman's spot (10701 E, 1516 N), only a sea stack; the round could talk to her. Look from near: she is meant to sit on a dry place.
+- [ ] Coast: Standing Water shows tide posts and one shed, no boardwalk to be seen (10698 E, 1982 N). Look from near.
+- [ ] Coast: the ship on the hill is hidden by trees from the south (10272 E, 608 N).
+- [ ] Sands: the dry bed still hardly reads as a bed: the mud shows only on its east bank. The ripples from the air are softer, but still stripes.
+- [ ] Isles: the dark blue patch at the pagoda's beach is still there.
