@@ -14,7 +14,7 @@ Q="python unity/out/overhaul/c1/quiet.py"; H=unity/out/handover
 | --- | --- | --- |
 | A1 | `$Q tour overhaul/f/sites -savecheck sites -shots` | A picture of all 1,094 places, each seat with its signs (reckoned from the tour's own waits: about an hour and a half). L1275, L1276, L2269, L2351, L2438, L3421, L3442 (grounds), L3466, L3908 |
 | A2 | `$Q tour overhaul/f/herd-wilds -savecheck herdlife -land southernWilds -shots` | Night kinds, young ones: L3161, L3163 |
-| A3 | `$Q tour overhaul/f/rooms -savecheck rooms -only diversHouse,campTentPlain -shots` | The two kinds of room not among E1's at dusk, and the woman's seat: L5541, L5542, L5631, then L0039 |
+| A3 | `$Q tour overhaul/f/rooms -savecheck rooms -from 8690,-2500,2.2 -only diversHouse -shots`, then `-from 2350,-3790 -only campPavilion,campTent -shots` (without `-from` only Azure's doors are there and nothing is played) | The two kinds of room not among E1's at dusk, and the woman's seat: L5541, L5542, L5631, then L0039 |
 | A4 | `$Q tour overhaul/f/views -savecheck views -views "$V"` | 32 views: sand from 60 to 400 m (L2456), coral (L2466), ice (L1965), prints in snow (L1968), the sword court (L2047), the lintel at 4:30 (L2236), tall green (L3552, L1281), flight over the full street, into cloud and past a cliff (L3570, L3572, L3554), a breath of the island (L2493), Frostpeak's bridge, pavilion and terrace (L1278, L1951) |
 
 The view points in `f-look.txt` are taken from the land plans and older lists; none was tried. If one stands in a tree, move it and play that one again with `-only <name>`.
