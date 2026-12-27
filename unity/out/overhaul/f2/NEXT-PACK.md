@@ -24,3 +24,6 @@ From prep-code (27 Dec), after tail-room: **hits-no-renew** (game, changes fight
 From prep-6-8 (27 Dec), after everything above: **checks-mended** (checks only). prep/faults/; the last table of F-ORDER.md has every command, what it tries and which ledger rows it answers. Compiled with the nine others. Reviewed by cleanup-1-4 on 27 Dec, mended, clear.
   New: `lastlands -only dusk` then `-only dusk-again`, `-only below` then `-only below-again` (each pair on one save, two starts), `-only dial`; `lairs-check.py --lairs <land> --kings`. The rest are the old commands, with `-shots`.
   A FAIL of the teahouse stove ("goes on after they walk away") on F2 is the check's own: it had no way out from between the range and the tables.
+
+**Coming off (lands-13-16, 27 Dec): camera-turn and camera-high** (FollowCamera.cs). No gain at 46 doors of the two small shops: 34 fails with both, 34 without the height, 27 without the turn, F1 33; over all kinds of room 17 against F1's 10. Table in JUDGED.md. prep-code has the numbers and may find another way; until then the camera acts as before them. The draft that takes them out goes to cleanup-1-4 first.
+Bush check: the low bush's limit of 96% fails at 95% though it is whole by eye; prep-code knows.

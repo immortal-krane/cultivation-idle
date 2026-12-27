@@ -32,3 +32,16 @@ By a Sonnet helper on small sheets, stills only (`f1/look/F2-QUIET.md`): all of 
 - First run 26 pass, 1 FAIL; second 28 pass, 0 FAIL. Fallen Battlefield and Leviathan Coast pass both times, so their FAILs on F1 were chance; the check did not break at the Coast this time.
 - Venom Jungle fails once and passes once: Nine-Sting Grandmother could not get round the 5 m wall, went home and roamed, so the block after it had nobody to give up. The kind known from E1. **Chance, old, not F2's.**
 - The Coast's log was not kept, so whether its ground went to sleep was not read. ground-stays and lair-check-ends stay in the next pack.
+
+## The small shops at every door (27 Dec, 10:59 to 11:36): camera-turn and camera-high are judged
+shopPoorB and countryStore, 46 doors, one run each, beside the expansion's Unity. Every FAIL is the camera too near.
+
+| | fails of 46 | hidden in all | nearest on average |
+|---|---|---|---|
+| F1 | 33 | 7.3 s | 0.73 m |
+| F2, both on | 34 | 8.0 s | 0.74 m |
+| F2, -nohigh | 34 | 8.1 s | 0.72 m |
+| F2, -noturn | 27 | 6.7 s | 0.73 m |
+
+- **No gain from either. Both come off.** With the turn 7 doors fail that pass without it, none the other way; but F1 without it had 33, so one run differs from the next by some 6, and "worse" is not proven.
+- bush once more: 4 pass, the low one 95% again (three times of four; limit 96). Whole by eye.
