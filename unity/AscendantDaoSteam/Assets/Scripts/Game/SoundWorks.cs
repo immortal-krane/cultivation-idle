@@ -14,8 +14,8 @@ namespace AscendantDao.Game
         public enum By { Anywhere, Water, Sea, People }
 
         const float Hears = 60f, FireHears = 13f; const int Names = 200;
-        /// <summary>The kit's names for a forge (ember.py, sectcraft.py) and for a fire in the open (country.py). A forge: how far from its middle its people stand; a fire: how high it burns.</summary>
-        static readonly Dictionary<string, float> Forges = new Dictionary<string, float> { { "artifactForge", 4.5f }, { "smelter", 11f } }, Fires = new Dictionary<string, float> { { "campFire", 0.3f }, { "beastFireBasket", 1f } };
+        /// <summary>The kit's names for a forge (ember.py, sectcraft.py) and for a fire in the open (country.py, goods.py). A forge: how far from its middle its people stand; a fire: how high it burns.</summary>
+        static readonly Dictionary<string, float> Forges = new Dictionary<string, float> { { "artifactForge", 4.5f }, { "smelter", 11f } }, Fires = new Dictionary<string, float> { { "campFire", 0.3f }, { "beastFireBasket", 1f }, { "campBrazier", 0.9f }, { "postCresset", 2f } };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Application.isBatchMode || here != null) return; var go = new GameObject("Sounds of works"); DontDestroyOnLoad(go); here = go.AddComponent<SoundWorks>(); }

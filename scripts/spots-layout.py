@@ -2304,7 +2304,9 @@ def ways_in(land, L, g):
     done, net = {}, None; cells = lambda W, q: {W.cell(q.at[0] + x, q.at[1] + y) for x, y in map(q.spotof, q.came)} - {None}
     for q, r in L:
         is_, why = by_what(q); r['reachBy'] = collections.OrderedDict(is_=is_, why=why)
-    todo = [(q, r) for q, r in L if q.g.file and q.came and not q.sunk and (q.cut or not q.lane)]
+    for q, r in L:   # the whole lane by hand, from the road to the place
+        if q.spec.get('byWay'): r['entries']['roads'] = [dict(id=q.key + 'Lane', name='the lane to ' + q.name, kind='lane', points=[list(c) for c in q.spec['byWay']], why='on foot from the nearest road')]
+    todo = [(q, r) for q, r in L if q.g.file and q.came and not q.spec.get('byWay') and not q.sunk and (q.cut or not q.lane)]
     if todo: net = Ways(g); todo.sort(key=lambda t: min((net.best[c] for c in cells(net, t[0])), default=9e9))
     for q, r in todo:
         by = r['reachBy']; E, N = q.at; e = r['entries']; out = None if by['is_'] in ('boat', 'flight') else net.out(cells(net, q))

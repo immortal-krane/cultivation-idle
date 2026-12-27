@@ -1,4 +1,5 @@
 {
+ "ropeBasketLibrary": {"moved": [[7399.85,1614.56,7401.6,1614.56],[7414.16,1619.55,7413.16,1619.8]], "why": "somebody or something stood on a slope or in a wall"},
  "ramWithTheMedicineBag": {
   "stops": {"hut": {"at": [7326, 170], "turn": 0}, "halt": {"at": [9044, 600], "turn": 0}, "pit": {"at": [5750, 618], "turn": 0}, "mound": {"at": [6092, 1010], "turn": 0}}
  },
@@ -13,8 +14,7 @@
    {"piece": "sentinel2", "take": "bowSentinel#2", "how": "watch", "by": 60, "unseen": true}
   ]
  },
- "douIronWoolClan": {
-  "days": {"firstShearing": {"hold": "nextRam", "side": {"at": "nextRam", "leave": 6}, "ears": {"at": "nextRam", "leave": 6}}}
+ "douIronWoolClan": {"moved": [[5810.92,1289.65,5809.42,1290.4],[5812.61,1294.11,5812.11,1294.86],[5808.5,1286.94,5807.5,1287.44],[5817.94,1294.02,5817.19,1292.77],[5808.94,1313.47,5808.94,1312.22],[5812.74,1292.57,5810.99,1293.57]], "days": {"firstShearing": {"hold": "nextRam", "side": {"at": "nextRam", "leave": 6}, "ears": {"at": "nextRam", "leave": 6}}}
  },
  "orderStoneOx": {
   "why": "the hall stands on the height, fifty metres over Hornfold: the load is taken at a barn down there and carried up. There is no farm up there, and none is built",

@@ -80,6 +80,9 @@ namespace AscendantDao.EditorTools
 
         static int lanternSpots, lanternPapers;
 
+        /// <summary>A fire in an open bowl lights what stands round it after dark like any lantern. (A forge's flame has its coals for that.)</summary>
+        static bool Bowl(MeshRenderer mr) { var g = mr.GetComponentInParent<LODGroup>(); return g != null && (g.name.StartsWith("campBrazier") || g.name.StartsWith("postCresset") || g.name.StartsWith("beastFireBasket")); }
+
         /// <summary>Where a tile's lanterns hang, from the glowing paper in its near models, those within 2 m of each other as one.</summary>
         static void LanternTile(UnityEngine.SceneManagement.Scene scene)
         {
@@ -90,7 +93,7 @@ namespace AscendantDao.EditorTools
                     var mats = mr.sharedMaterials; Mesh mesh = null; Vector3[] verts = null;
                     for (int i = 0; i < mats.Length; i++)
                     {
-                        if (mats[i] == null || !mats[i].name.StartsWith("glow_")) continue;
+                        if (mats[i] == null || !mats[i].name.StartsWith("glow_") && !(mats[i].name == "own_flame" && Bowl(mr))) continue;
                         if (mesh == null) { mesh = mr.GetComponent<MeshFilter>().sharedMesh; verts = mesh.vertices; }
                         if (i >= mesh.subMeshCount) continue;
                         // The paper's corners gathered into lanterns: no two hang within half a metre.
