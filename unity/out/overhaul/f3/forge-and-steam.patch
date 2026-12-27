@@ -1,0 +1,46 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index 33197e0d..ba5c497e 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -538,6 +538,7 @@ namespace AscendantDao.EditorTools
+             if (m == null) { m = new Material(baseMat); UnityEditor.AssetDatabase.CreateAsset(m, path); }
+             else { m.shader = baseMat.shader; m.CopyPropertiesFromMaterial(baseMat); }
+             m.SetColor("_BaseColor", tint);
++            if (name == "mm_stoneFoundation_8a6a58") m.SetFloat("_BumpScale", 0.45f); // the brown brick of hearths and chimneys: cut as deep as the blocks of a foundation, a fire beside it lit only the edges
+             UnityEditor.EditorUtility.SetDirty(m);
+             mmMats[name] = m;
+             return m;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLight.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLight.cs
+index 6d345d8a..24a3f6c6 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsLight.cs
+@@ -102,7 +102,9 @@ namespace AscendantDao.EditorTools
+                             var add = new Vector4(p.x, p.y, p.z, 1f);
+                             if (k == sums.Count) sums.Add(add); else sums[k] += add;
+                         }
+-                        foreach (var s in sums) papers.Add((Vector3)s / s.w);
++                        // A forge's coals lie deep in its mouth. From in there the light only caught the edges of the bricks round it, as if the joints burned: it is given from a step before the mouth.
++                        var hearth = mr.GetComponentInParent<LODGroup>(); var before = hearth != null && hearth.name.StartsWith("artifactForge") ? hearth.transform.rotation * new Vector3(0f, 0.3f, 1.5f) : Vector3.zero;
++                        foreach (var s in sums) papers.Add((Vector3)s / s.w + before);
+                     }
+                 }
+             if (papers.Count == 0) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+index 9d9359e1..de1aa0ac 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hearths.cs
+@@ -60,10 +60,12 @@ namespace AscendantDao.Game
+ 
+         void OnDestroy() { SceneManager.sceneLoaded -= Came; if (paint != null) Destroy(paint); if (mesh != null) Destroy(mesh); if (Here == this) Here = null; }
+ 
+-        /// <summary>The works of a tile that has just come in. Only three lands have any, so only their tiles are looked through, once each.</summary>
++        /// <summary>The works of a tile that has just come in. Only the lands named here have any, so only their tiles are looked through, once each.</summary>
++        static readonly string[] Works_ = { "azureFoothills", "emberWastes", "frostpeak", "ghostlightFens", "venomJungle", "redDust", "blackwindMarsh", "soulValley", "leviathanCoast" };
++        static bool HasWorks(string path) { foreach (var land in Works_) if (path.IndexOf("/" + land + "/Tiles/", StringComparison.Ordinal) >= 0) return true; return false; }
+         void Came(Scene s, LoadSceneMode how)
+         {
+-            if (s.path == null || s.path.IndexOf("/azureFoothills/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/emberWastes/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/frostpeak/Tiles/", StringComparison.Ordinal) < 0) return;
++            if (s.path == null || !HasWorks(s.path)) return;
+             works.RemoveAll(w => w.of == null); roots.Clear(); s.GetRootGameObjects(roots);
+             foreach (var r in roots)
+             {

@@ -93,3 +93,5 @@ The other 38 lie 1.4 to 1.5 m from the feet, six of them moved there by the buil
 **What should change:** at the end of the build, any find whose searcher stands more than 2.5 m off has its model stood by the feet (the tiles must be written after that, or the model moved in its tile). For marshUrn the searcher belongs on the shrine's own floor, as at the Sunken Shrine. fieldSword needs its rust seen: the grave's own swords duller, or this one apart from them.
 
 After the build: `unity/out/<land>-report.txt` has "its model stands at the edge" for each of them, and the seven pictures of the `sites` check show the thing.
+
+**Cause, read from the code on 27 December (lands-13-16), not yet built:** `FindsAtTheEdge` is right, but every land after the first of a batch asks the squares left by the land before it. One line, `out/overhaul/f3/finds-squares.patch`. steam-lore has the same code and needs the same line.
