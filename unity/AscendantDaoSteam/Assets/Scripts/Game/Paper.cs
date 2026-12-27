@@ -10,7 +10,11 @@ namespace AscendantDao.Game
     public static class Paper
     {
         // On paper.
-        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Faded = new Color(0.335f, 0.285f, 0.235f);
+        public static readonly Color Sheet = new Color(0.905f, 0.865f, 0.775f), Ink = new Color(0.125f, 0.105f, 0.095f), Worn = new Color(0.335f, 0.285f, 0.235f);
+        /// <summary>As it was, to compare (-faint): grey words in the worn ink, and nothing behind the line of keys.</summary>
+        public static readonly bool Faint = Route.Flag("-faint");
+        /// <summary>The quieter words. The worn ink they had measured 3.3 to 3.7 to 1 in the pictures, its thin letters paler still than the ink; it is left for buttons that are off and for the signs on the map.</summary>
+        public static readonly Color Faded = Faint ? Worn : new Color(0.188f, 0.157f, 0.130f);
         public static readonly Color Cinnabar = new Color(0.575f, 0.155f, 0.105f), Jade = new Color(0.165f, 0.415f, 0.345f), Field = new Color(0.835f, 0.785f, 0.680f), Trough = new Color(0.760f, 0.705f, 0.600f);
         // Over the world.
         public static readonly Color Pale = new Color(0.96f, 0.93f, 0.86f), Dim = new Color(0.84f, 0.80f, 0.72f), Gold = new Color(0.92f, 0.77f, 0.46f), Wash = new Color(0.055f, 0.050f, 0.050f, 0.80f);
@@ -82,7 +86,7 @@ namespace AscendantDao.Game
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant); foreach (var t in GetComponentsInChildren<Text>(true)) // the small print under the name too
-            t.color = state == SelectionState.Disabled ? Paper.Faded : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
+            t.color = state == SelectionState.Disabled ? Paper.Worn : state == SelectionState.Normal || state == SelectionState.Highlighted && !Two ? Paper.Ink : Paper.Pale;
         }
 
         /// <summary>As it was, to compare: red under the pointer and red in hand (-twored).</summary>
