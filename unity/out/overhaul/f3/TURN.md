@@ -73,3 +73,8 @@ The bark (`73db63b0`) is main's own and in the kit already; the build copies it 
 People may move a little where a shelter or a find is new, and each new shelter brings one to three walkers. A house, a door or a kept place may not. **In Mirage compare the kept places too** (seats, herbs, plots, shelters): they are chosen after the ridges are evened, so one near the oasis could move. The nearest known is the plot at 6563 E, -3417 N.
 
 **The way back:** all six lands as they are, with their reports, checks and the joined world, lie in `F:/AscendantDao-packs/lands-before-f3` (every file counted, none missing). To go back means copying them over and joining again.
+
+## Found in the turn
+
+- **Earth through the shelters' floors, 27 December, 15:10.** Measured in Unity: in 15 of 24 shelters (6 of Venom's 12, 9 of Red Dust's 12) the ground stands above the floor, by up to 24 cm at venomJungle_8. Reserving a spot marks its ground as taken and `Level` leaves taken ground alone, so it was never levelled. Mend: `f3/shelter-floor.patch`. The lands not rebuilt now get it with their next build.
+- **The same slip, left as it is:** the plots of land one can own and the kings' clearings (`FoothillsSites.cs`, the other two `Level` after `Reserve`). To be measured before anybody mends it.
