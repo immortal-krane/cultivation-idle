@@ -663,6 +663,11 @@
     ]
   },
   "gateLandings": [[270, 0]],
+  "evened": [{"at": [297, 1.5], "half": [17, 10], "turn": 5, "passes": 40, "why": "the river's bank ended in a straight step up the hill before the east gate, 1.5 m high"}],
+  "gateWays": [
+    {"name": "the ground before the east gate", "points": [[276, 0], [280.5, 0]], "wide": 8},
+    {"name": "the way from the east gate round its tower to the Red Dust road", "points": [[279.5, 3.5], [279.5, 12], [277.6, 18.5], [275, 22.5]], "wide": 3.6, "why": "the road lies along the wall's foot and under the gate's own tower: from the arch one saw no way on"}
+  ],
   "rivers": {
     "keepOut": 0.5,
     "why": "a river is bent round each town's middle: never nearer its centre than this share of its radius"

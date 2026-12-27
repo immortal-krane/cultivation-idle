@@ -185,6 +185,7 @@ namespace AscendantDao.EditorTools
             Layout(fh);
             AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
             EvenWays(); // once more: the ground before each door has been levelled since, and a path may pass it (LandWays.cs)
+            OutsideGates(); // GateLanding.cs: every house stands by now
             MeetGround(); // the neighbours' edges (LandPlaces.cs)
             StepsAgain(); // LandDug.cs
             TerraceWalls(); // LandTerraces.cs
