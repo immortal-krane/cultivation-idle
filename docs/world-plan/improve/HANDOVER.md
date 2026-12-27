@@ -1,5 +1,7 @@
 # The 472 improvements: where it stands
 
+**Waiting for Unity, 27 December 2026, evening.** Main has it first (its pack F3); lands-13-16 says when it is free. main is merged in up to `c425effd` and the merge was checked line by line: nothing of main's is lost. Five more lands are ready on paper, not built. What to look at and the order, Blackwind Marsh first: [NEXT-FIVE.md](NEXT-FIVE.md). A layout trial goes before **every** land's build in this turn, not only the new ones, and is compared with main's reports **after** F3: main builds Venom Jungle, the Southern Wilds, Azure and Mirage again for it, so "today" changes there. A house, door or kept place of today that moves stops that land until it is mended.
+
 Branch `steam-lore`, 25 December 2026. What was asked: `ASKED.md`. How it is built: `HOW.md`. Entry by entry: `CHECKLIST.md`. What is open: `OPEN.md`.
 
 **The owner approved all places, days, rumours and insides on 25 December**, and allowed Unity between the overhaul's turns. The editor and Blender
