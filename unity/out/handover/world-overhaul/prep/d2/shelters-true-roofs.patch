@@ -7,7 +7,7 @@ index 49ff04b..0667219 100644
          }
  
 +        /// <summary>Kept places that are no roof: rocks, coral, trees, pools, stones and walls stand among the footprints with a roof's height like any house, and a shelter was left out beside them.</summary>
-+        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|sunPagoda$|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
++        static readonly System.Text.RegularExpressions.Regex NoRoof = new System.Text.RegularExpressions.Regex(@"^(kit:)?(needles|ventCone|ashColossus|glassCrater|glassField|widowCrater|redCrag|sandColumns|redArch|queensWatcher|kingsDial|buriedCaravan|halfBuriedGate|rockWindow|seaStack|seaArch|seaGate|drownedGate|leviathanRibs|greatJaw|tailBones|pier$|tidewatchPier|nineWell|skyWell|pineSeat|upstruckStone|brokenLanding|stairStele|allRoads|caravanBanners|debtorsWell|karst|coral|reefLight|pearlFloats|turtleIsle|grandfatherReef|pearlWreck|lighthouseStele|venomPool|paleArch|coiledIdol|vineGate|inwardCircle|stillPool|weepingStele|lastWordStone|starTerrace|pillWay|mangrove|fenLantern|fenArch|fenColumns|fishPens|poolOfLights|fenRing|seawardGate|spearLine|warArch|warWall|siegeBow|fallenGod|godCourt|swordGrave|lastBanner|brokenBanner|generalsMound|stockadeWall|lastRedCord|stoneRing|eldestStump|beastIdol|elderOfTrees|motherTree|hotSpring|frozenBell|blankStele|thunderPine|frozenSage|serpentStele|bloodStage|heavenAltar|alchemyFurnace|beastPen|oathWillow|lanternTree|shipSlip|lanternBridge|sunkenShrine|drownedShrine|pillCourt)");
 +
          /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>
          static void Shelters()
@@ -18,7 +18,7 @@ index 49ff04b..0667219 100644
 -            for (; n < 12; n++)
 +            for (; n < most; n++)
              {
-+                // The first twelve as before, so today's stand where they stood; then up to four more where only a rock or a tree was taken for a roof.
++                // The first twelve as before, so today's stand where they stood; then up to four more in any land, wherever a true roof is over 150 m off: rocks and trees no longer count as one.
 +                if (n == 12) bare();
                  var s = Reserve(rnd, "shelter", "shelter_" + Region + "_" + n, "a rain shelter", "", 3.2f, new Rule { tries = 14000, front = ToRoad, score = (p, k) =>
                  {

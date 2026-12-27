@@ -26,7 +26,8 @@ It is not merged. Nothing here touches the save (170 stays).
 | `art/blender/steamkit/bridges.py`, the "quay" lines; `art/models/steam/kit/kit.json`, the one entry of `bridge_avenueEW` | part | `f3/bridge-quay.patch` |
 | `art/models/steam/kit/bridge_avenueEW.glb` | whole file | `git show steam-lore:<path>` into place, 601,860 bytes |
 | `LandGorge.cs`: `RidgesNow`, and `EvenStart` only as its helper, never for laying a mound | part | `f3/ridges-now.patch`; called in `FoothillsPlaces.cs` after the planned places, as main has no `lanesDue` |
-| `FoothillsKits.cs` one line, `FoothillsLight.cs` two lines, `Hearths.cs` the nine lands (its `Smoke()` stays out, it belongs to the expansion) | part of `0fdc7650` | `f3/forge-and-steam.patch` |
+| `FoothillsKits.cs` one line, `FoothillsLight.cs` two lines, for the coals alone, not the forge's red lanterns | part of `0fdc7650` | `f3/forge-light.patch` |
+| `Hearths.cs`, the nine lands | left out | in main only Frostpeak, Azure and Ember have a hot spring, a kiln or a smelter, and those three are looked through already |
 | `unity/tools/houses-today.py` | whole, its two folders changed | `f3/houses-today.py` |
 
 The bark (`73db63b0`) is main's own and in the kit already; the build copies it into Unity.
@@ -42,12 +43,13 @@ The bark (`73db63b0`) is main's own and in the kit already; the build copies it 
 ## The steps
 
 1. Read `Reference/Mistakes.md`. No game or other Unity open, 5 GB of memory free, C: 11 GB or more (20 today).
-2. On paper first: the five builder patches and the bridge, one commit each. `git apply --check` passed for all of them today, and the five builder patches compile outside Unity together and with each one taken out (`together.cjs`, ALL PASS). Reviewed: not yet, sent to cleanup-1-4.
+2. On paper first: the five builder patches and the bridge, one commit each; `bridge_avenueEW.glb` goes with `kit.json`, by name, the only kit model to stage. `git apply --check` passed for all of them today, and the five builder patches compile outside Unity together and with each one taken out (`together.cjs`, ALL PASS). Read by cleanup-1-4 on 27 December: all six clear, after two mends (the forge's lanterns keep their light where it is; the Sun Pagoda counts as a true roof).
 3. Open main's Unity, 0 errors. Measure the shelter floor.
 4. `f3/lands.cs` as one call: six lands, one join, borders, checks. *Est.* from the last clock: 10 + 8 + 16 + 10 + 9 + 10 minutes, the join 10, checks 25: about 1 h 40. Log: `f3/lands.log`.
 5. Compare, per land: `python out/overhaul/f3/houses-today.py <land>` (none gone, none of another kind), `count.py` against `before.json`, people and ways against the table below. "Check the insides" with `LandCheck.Id` set for each land.
 6. Look: the Mother Tree, the hollow tree, the Elder and the Watcher's tree at 5 and 40 m; the finds; the lake's far shore (6484 E, -3441 N); the quay from bridge to door; the forge at night; each new shelter. **Report to the coordinator: lands rebuilt.**
 7. The 13 game patches in F-ORDER's order, one commit each, 0 errors after each. With them the optional folder for `BuildPlayer.World()`. New ones (trees that do not sway, the Banner's rags) only once cleanup-1-4 has cleared them.
+   **prep-code's three** (trees-bend, the footprints, the craft halls' check) go after map-pad and before checks-mended, once cleared. trees-bend changes 33 plant materials: if it no longer fits after the land builds, put it on without its .mat parts (`git apply --exclude='*.mat'`), then `node prep/faults/trees-bend-mats.cjs`, and refresh Unity. It leaves `bush Leaves_TwistedTree.mat` alone, whose older change stays on disk and out of git.
 8. `node unity/tools/sync-shared.mjs --fresh`, then `node unity/tools/shelter-roads.mjs`, then the same with `--check`.
 9. Pack to `F:/AscendantDao-packs/World-f3`, a new folder; 6 GB of memory free. `joined.cjs`: torn none. **Report: F3 is packed.**
 10. The checks named in `f2/NEXT-PACK.md` and `F-ORDER.md`.
@@ -68,6 +70,6 @@ The bark (`73db63b0`) is main's own and in the kit already; the build copies it 
 | Finds | 3 | 3 | 3, not in its tiles | 3 | 3 | 3 |
 | Roads and ways cut short | 0 | 0 | 0 | 0 | 0 | 0 |
 
-People may move a little where a shelter or a find is new. A house, a door or a kept place may not.
+People may move a little where a shelter or a find is new, and each new shelter brings one to three walkers. A house, a door or a kept place may not. **In Mirage compare the kept places too** (seats, herbs, plots, shelters): they are chosen after the ridges are evened, so one near the oasis could move. The nearest known is the plot at 6563 E, -3417 N.
 
 **The way back:** all six lands as they are, with their reports, checks and the joined world, lie in `F:/AscendantDao-packs/lands-before-f3` (every file counted, none missing). To go back means copying them over and joining again.
