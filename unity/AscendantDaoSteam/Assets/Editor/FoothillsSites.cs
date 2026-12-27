@@ -277,6 +277,7 @@ namespace AscendantDao.EditorTools
                 else
                 {
                     var told = land.plan != null && land.plan["finds"] != null ? land.plan["finds"][id] : null; // where a story sends one to look: "finds": { "jungleBones": { "at": [E, N], "within": 60 } }
+                    if (told != null && told["at"] == null) told = null; // it names only a walk (AtWalksEnd)
                     s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { near = told != null ? U(EN(told["at"])) : Vector2.zero, within = told != null ? Num(told, "within", 60f) : 4000f, tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
                     {
                         if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
@@ -429,6 +430,7 @@ namespace AscendantDao.EditorTools
             ForgetSquares(); // the last land built in this Unity left its own behind (PutSites asks after People), and every land but the first of a batch looked among another land's things
             foreach (var s in keptPlaces)
             {
+                if (AtWalksEnd(s)) continue; // the plan says so
                 if (s.kind == "secret" && s.prop != null && float.IsNaN(s.y) && WaterHere(s.at.x, s.at.y)) // in a landmark out in the water: on its floor by the searcher, not on the lake's bed under it (the reliquary in the Sunken Shrine)
                 {
                     StandClear(s); if (float.IsNaN(s.floor)) continue; var sunk = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (sunk == null) continue;
@@ -449,6 +451,33 @@ namespace AscendantDao.EditorTools
                 pick.at = new Vector3(spot.x, Hat(spot.x, spot.y) - 0.03f, spot.y); pick.yaw = YawOfDir((stand - spot).normalized);
                 report.Add("  " + s.name + ": its model stands at the edge, " + (-spot.x).ToString("0") + " E, " + (-spot.y).ToString("0") + " N, where it is searched");
             }
+        }
+
+        /// <summary>
+        /// A find out in the water whose landmark has a boardwalk to it: "finds": { "marshUrn": { "walk": "the walk's name" } }. Boards are no ground, so the searcher was
+        /// sent to the nearest dry shore, 28 m off, and saw open water. The find now stands on the walk's last boards, at the end nearest to it, and one searches it from the
+        /// boards before it. Done when all else is placed: nothing else moves.
+        /// </summary>
+        static bool AtWalksEnd(Reserved s)
+        {
+            var finds = land.plan["finds"]; var told = finds != null && s.kind == "secret" && s.prop != null ? finds[s.id] : null; if (told == null || told["walk"] == null) return false;
+            string name = told["walk"].AsString(); var line = walkedWays.Find(w => w.Key == name).Value; if (line == null || line.Length < 2) { report.Add("  " + s.name + ": NO WALK called " + name); return false; }
+            int n = line.Length; bool first = Vector2.Distance(line[0], s.at) < Vector2.Distance(line[n - 1], s.at); Vector2 end = first ? line[0] : line[n - 1], back = ((first ? line[1] : line[n - 2]) - end).normalized;
+            var spot = end + back * 0.75f; var stand = spot + back * 1.45f; float under = BoardTop(spot), feetAt = BoardTop(stand), level = waterAt[Cell(stand.x, stand.y)];
+            var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null || float.IsNaN(under) || float.IsNaN(feetAt)) { report.Add("  " + s.name + ": NO " + (pick == null ? "MODEL" : "BOARDS") + " at the end of " + name); return false; }
+            pick.at = new Vector3(spot.x, under, spot.y); pick.yaw = YawOfDir(back); s.at = spot; s.front = back; s.stand = 1.45f; s.own = true; s.floor = feetAt - (float.IsNaN(level) ? SeaLevel : level);
+            report.Add("  " + s.name + ": its model stands at the end of " + name + ", " + (-spot.x).ToString("0.0") + " E, " + (-spot.y).ToString("0.0") + " N, " + (under - SeaLevel).ToString("0.00") + " m over the water, and is searched from the boards before it"); return true;
+        }
+
+        /// <summary>The top of a boardwalk here (LandMarsh.cs); NaN beside it.</summary>
+        static float BoardTop(Vector2 p)
+        {
+            foreach (var b in boards)
+            {
+                var way = new Vector2(b.way.x, b.way.z); var off = p - new Vector2(b.at.x, b.at.z); float t = Vector2.Dot(off, way) / Mathf.Max(1e-4f, way.sqrMagnitude);
+                if (Mathf.Abs(t) <= 0.51f && (off - way * t).magnitude < 1.3f * b.wide) return b.at.y + b.way.y * t;
+            }
+            return float.NaN;
         }
 
         static bool FindFits(Vector2 p) { return !NearBlocked(p, 0.7f) && !ByTrunk(p, 0.7f) && !WaterHere(p.x, p.y) && Rise(p, 0.7f) < 0.8f; }

@@ -494,6 +494,7 @@
     {"name": "the bank at Eel Cut", "at": [-1360, -3565]},
     {"name": "the bank on Lantern Water", "at": [-560, -3330]}
   ],
+  "finds": {"marshUrn": {"walk": "the walk to the Drowned Shrine", "why": "the shrine stands in open water: its jar stands at the end of the walk before it, where one can see and reach it"}},
   "plots": [
     {"name": "the plot at Rushlight", "at": [-930, -2690]},
     {"name": "the plot on the landing", "at": [-1400, -3300]},
