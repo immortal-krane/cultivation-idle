@@ -3,7 +3,21 @@
   "spots": ["all"], "newFloors": "after",
   "wayside": true,
   "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
+  "views": [
+    {"from": [-3060, -2862], "to": [-3103, -2802], "half": 14, "why": "Nine Shade Lotus Water from its own lane: a willow stood before it"}
+  ],
   "stands": [
+    { "set": "more leaves round the nine shades", "why": "nine flowers were lost in the wide water; leaves only, so that nine stay nine", "things": [
+      {"what":"shadeLotusPads","at":[-3120,-2791],"face":0,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3114,-2788],"face":77,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3109,-2791],"face":154,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3104,-2787],"face":231,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3100,-2793],"face":308,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3094,-2790],"face":25,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3091,-2797],"face":102,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3087,-2793],"face":179,"wet":0.02},
+      {"what":"shadeLotusPads","at":[-3084,-2800],"face":256,"wet":0.02}
+    ] },
     { "set": "Stubborn Hollow", "why": "a village that is dying slowly: rubble and stumps of wall where nobody lives, a bench and a bed of beans where somebody does", "things": [
       {"what":"rubbleHeap","at":[-1505.2,-2486],"face":55}, {"what":"rubbleHeap","at":[-1497.4,-2472.9],"face":304}, {"what":"rubbleHeap","at":[-1523.3,-2495.8],"face":201}, {"what":"rubbleHeap","at":[-1527.7,-2524.6],"face":52},
       {"what":"rubbleHeap","at":[-1507.7,-2465],"face":109}, {"what":"wallStumpA","at":[-1516.4,-2554.3],"face":329}, {"what":"wallStumpA","at":[-1511.8,-2525],"face":154}, {"what":"wallStumpB","at":[-1508.5,-2527.1],"face":198},
@@ -187,6 +201,7 @@
   "riceBanks": "mud",
   "edgeKeep": 96,
   "afoot": 1,
+  "wears": {"tombMouth": "tombMouthTurf"},
   "look": {
     "grass": "567838",
     "earth": "4c4436",

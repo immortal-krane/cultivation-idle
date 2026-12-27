@@ -82,6 +82,7 @@
   "afoot": 1,
   "wayside": "green",
   "border": {"thick": 0.6, "reach": 140, "along": 50, "trees": 0.35, "stones": 0.25, "boulder": "mossyBoulder", "floor": ["fern", "plant", "bushGreen"], "fade": 140, "mix": [{"kind": "fanPalm", "share": 3, "height": [2.5, 4.5]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "banyan", "share": 0.6, "height": [8, 12]}]},
+  "wears": {"tombMouth": "tombMouthTurf"},
   "look": {
     "grass": "3f7333",
     "earth": "6f5738",

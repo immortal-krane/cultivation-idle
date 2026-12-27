@@ -11,6 +11,7 @@
 //   "beds"     [{ at, half ([east, north]), many, high ([low, high]) }] or [{ along (a walk's id), many, high }]: reeds in open water, on both sides of a walk
 //              and never on it. With "mouth": [east, north] they stand across it there too, but for a gap one pushes through
 //   "pieces"   { "oreHeap": "oreHeapRed" }: a piece of the land's own in place of the common one, wherever that is put out
+//   "wears"    { "tombMouth": "tombMouthTurf" }: how a piece looks in this land. It keeps its name, its size and its place
 //   "lotus"    0: none grows wild here.   "woods": { "city": [kinds] }: these are swapped inside a walled city too
 //   a walk's   "swap" [{ at, as }]: the length of a boardwalk nearest to `at` is this piece (boardwalkOpen where a bay hangs on, boardwalkGap where boards are gone);
 //              "with": a piece of "stands" in the water within 8 m of it, without which the board is left as it was (the bay brings the rail)
@@ -246,6 +247,7 @@ namespace AscendantDao.EditorTools
 
         static bool NoLotus() { return Num(land.plan, "lotus", 1) <= 0; }
         static bool CitySwaps(string model) { var w = land.plan["woods"]; if (w == null || w["city"] == null) return false; return w["city"].Items.Exists(k => "trees/" + k.AsString() == model); }
+        static KitStreet.Variant Worn(string name) { var p = land == null || land.plan == null ? null : land.plan["wears"]; return p == null || p[name] == null || kitVars == null ? null : kitVars.Find(v => v.name == p[name].AsString()); }
         static string OwnPiece(string name) { if (land == null || land.plan == null) return name; var p = land.plan["pieces"]; if (p == null || p[name] == null) return name; string own = p[name].AsString(); return kitVars != null && kitVars.Exists(v => v.name == own) ? own : name; }
 
         // ------------------------------------------------------------------ quarters

@@ -3,7 +3,7 @@
 //
 //   "patches" [{ at [east, north], half [along, across], turn (degrees from east), grass, earth, rock, water (hex: what the land's own colours turn into there),
 //                blades (how much grass stands), thin (how much fewer trees, as "woods"), mix (the trees that grow there, as "woods"),
-//                reeds (0 to 1: stands of reeds and low plants on dry ground, as by water), dunes (how high sand is blown up, in metres), wave (from crest to crest), wind (the bearing it blows toward) }]
+//                reeds (0 to 1: stands of reeds and low plants on dry ground, as by water), soil (0 to 1: bare earth painted by the metre, for what is too narrow for the colours' grid, once houses and roads stand), dunes (how high sand is blown up, in metres), wave (from crest to crest), wind (the bearing it blows toward) }]
 //
 // A patch is whole in its middle and gone at its edge, with a ragged border between.
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
     {
         sealed class Patch
         {
-            public Vector2 at, half, along; public Vector4[] tints; public bool after; public float blades, thin, dunes, wave, reeds, clumps; public bool wooded; public Vector2 wind;
+            public Vector2 at, half, along; public Vector4[] tints; public bool after; public float soil, blades, thin, dunes, wave, reeds, clumps; public bool wooded; public Vector2 wind;
             public readonly List<Growth> mix = new List<Growth>();
 
             /// <summary>How much of the patch lies here (east, north): 1 in its middle, 0 outside.</summary>
@@ -35,7 +35,7 @@ namespace AscendantDao.EditorTools
             var list = new List<Patch>(); if (look == null || look["patches"] == null) return list; float blades = Num(look, "blades", 1f);
             foreach (var j in look["patches"].Items)
             {
-                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { after = j["after"] != null, at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
+                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { after = j["after"] != null, at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), soil = Num(j, "soil", 0), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), clumps = Num(j, "clumps", 0), wooded = j["clumps"] != null && Num(j, "clumps", 0) == 0f, dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
                 p.tints = new Vector4[TintNames.Length];
                 for (int t = 0; t < TintNames.Length; t++) { var h = t == 4 ? null : j[TintNames[t]]; if (h != null) { var c = Hex(h.AsString()).linear; p.tints[t] = new Vector4(c.r, c.g, c.b, 1); } }
                 ReadMix(j["mix"], p.mix); list.Add(p);
@@ -92,6 +92,18 @@ namespace AscendantDao.EditorTools
             foreach (var f in feet) Spare(free, -f.c, -f.c, Mathf.Max(f.w, f.d) * 0.5f + 3f, 16f);
             foreach (var w in roads) for (int i = 0; i + 1 < w.pts.Count; i++) Spare(free, -w.pts[i], -w.pts[i + 1], w.width * 0.5f + 2f, 16f);
             report.Add("  dunes blown up after today's houses and roads: " + Blow(free, true) + " m2");
+        }
+
+        /// <summary>A patch's "soil": bare earth by the metre, off roads and out of water. After today's houses, whose places ask how bare the ground is.</summary>
+        static void LateSoil()
+        {
+            int bare = 0;
+            foreach (var p in patches)
+            {
+                if (p.soil <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f;
+                ForCells(RectAround(p.at, reach, reach), (k, u) => { float s = 0.97f * p.soil * p.Here(u); if (s <= soilAt[k] || roadAt[k] > 0.2f || !float.IsNaN(waterAt[k])) return; soilAt[k] = s; if (s > 0.5f) bare++; });
+            }
+            if (bare > 0) report.Add("  bare earth painted by the patches: " + bare + " m2");
         }
 
         static int Blow(float[] free, bool after)

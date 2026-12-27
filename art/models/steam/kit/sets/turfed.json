@@ -1,0 +1,130 @@
+{
+ "atlas": "steamKit_turfed.png",
+ "atlasSlots": 12,
+ "materialMakerOverrides": [],
+ "materials": {
+  "turfedGrass": [
+   0,
+   0,
+   512
+  ],
+  "turfedPale": [
+   512,
+   0,
+   512
+  ],
+  "turfedDry": [
+   0,
+   512,
+   512
+  ],
+  "stone7f8478_1.7_0.8_0": [
+   512,
+   512,
+   256
+  ],
+  "tileb08a58": [
+   768,
+   512,
+   256
+  ],
+  "roofUnder80271f": [
+   512,
+   768,
+   128
+  ],
+  "duneBlack": [
+   640,
+   768,
+   128
+  ],
+  "roofFascia9c3027": [
+   768,
+   768,
+   128
+  ],
+  "jar5a2f24": [
+   896,
+   768,
+   128
+  ],
+  "dunePainta8442c": [
+   512,
+   896,
+   128
+  ],
+  "dunePaintc8962f": [
+   640,
+   896,
+   128
+  ],
+  "jarLida83a2a": [
+   768,
+   896,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "tombMouthTurf",
+   "kit": "land",
+   "w": 24.0,
+   "d": 22.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3174,
+    "LOD1": 3006,
+    "LOD2": 1340
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7
+   },
+   "materials": {
+    "mm_redLacquer": 40,
+    "mm_redLacquer_80271f": 240,
+    "mm_roofTiles_b08a58": 500,
+    "mm_stoneFoundation_7f8478": 18
+   },
+   "bytes": 432940
+  }
+ ],
+ "mmMaterials": [
+  "mm_redLacquer",
+  "mm_redLacquer_80271f",
+  "mm_roofTiles_b08a58",
+  "mm_stoneFoundation_7f8478"
+ ],
+ "seconds": {
+  "build": 0.6,
+  "atlasBake": 0.6,
+  "export": 1.1
+ },
+ "sheet": "steamKit_turfed",
+ "size": 1024
+}

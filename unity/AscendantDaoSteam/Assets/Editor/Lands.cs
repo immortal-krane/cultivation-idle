@@ -97,6 +97,16 @@ namespace AscendantDao.EditorTools
                         if (owner.TryGetValue(t + n, out int o) && o != foothills) { given[t] = o; break; }
                 foreach (var kv in given) { owner[kv.Key] = kv.Value; lost.Remove(kv.Key); }
             }
+            // "seaSquares": [[a, b]] of a region's plan: open sea by the coarse map, but its shore runs out into it and was cut off straight there
+            // (docs/world-plan/improve/tools/shore-cuts.mjs finds them). Only within the land's own rectangle, so its field stays the size it was.
+            for (int r = 0; r < ids.Length; r++)
+            {
+                string plan = "Assets/World/Regions/" + ids[r] + ".json"; if (!File.Exists(plan)) continue; string text = File.ReadAllText(plan); if (!text.Contains("\"seaSquares\"")) continue; var own = Tiles(r); if (own.Count == 0) continue;
+                foreach (var q in JsonValue.Parse(text)["seaSquares"].Items)
+                {
+                    var t = new Vector2Int((int)q.Items[0].Number, (int)q.Items[1].Number); if (owner.ContainsKey(t) || t.x < own.Min(o => o.x) || t.x > own.Max(o => o.x) || t.y < own.Min(o => o.y) || t.y > own.Max(o => o.y)) continue; owner[t] = r;
+                }
+            }
         }
         readonly List<Vector2Int> lost = new List<Vector2Int>();
 

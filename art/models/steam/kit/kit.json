@@ -264757,6 +264757,38 @@
    "sheet": "steamKit_cove"
   },
   {
+   "name": "tombMouthTurf",
+   "kit": "land",
+   "w": 24.0,
+   "d": 22.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3174,
+    "LOD1": 3006,
+    "LOD2": 1340
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7
+   },
+   "materials": {
+    "mm_redLacquer": 40,
+    "mm_redLacquer_80271f": 240,
+    "mm_roofTiles_b08a58": 500,
+    "mm_stoneFoundation_7f8478": 18
+   },
+   "bytes": 432940,
+   "sheet": "steamKit_turfed"
+  },
+  {
    "name": "lotVase",
    "kit": "prop",
    "w": 0.5,
@@ -265515,6 +265547,7 @@
   "mm_stoneFoundation_7f4a3c",
   "mm_stoneFoundation_7f7d74",
   "mm_stoneFoundation_7f8078",
+  "mm_stoneFoundation_7f8478",
   "mm_stoneFoundation_7f8886",
   "mm_stoneFoundation_83776a",
   "mm_stoneFoundation_857a68",
@@ -266004,6 +266037,11 @@
    "name": "steamKit_cove",
    "file": "steamKit_cove.png",
    "size": 2048
+  },
+  {
+   "name": "steamKit_turfed",
+   "file": "steamKit_turfed.png",
+   "size": 1024
   },
   {
    "name": "steamKit_goods",

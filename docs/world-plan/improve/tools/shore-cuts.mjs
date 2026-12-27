@@ -1,0 +1,7 @@
+// Where a land's shore runs out of its last fine tile into a square nobody owns: there the beach is cut off straight. node shore-cuts.mjs [ours|main]
+import fs from 'node:fs';import {height,HERE,MAIN} from './ground.mjs';
+const who=process.argv[2]||'ours',B=(who==='ours'?HERE:MAIN)+'/unity/AscendantDaoSteam/Assets/World/Built/',all=new Map(),owned=new Set();
+for(const r of [HERE,MAIN]){const D=r+'/unity/AscendantDaoSteam/Assets/World/Built/';for(const l of fs.readdirSync(D))if(fs.existsSync(D+l+'/Tiles'))for(const f of fs.readdirSync(D+l+'/Tiles')){const m=f.match(/^Ground (-?\d+)_(-?\d+)\.asset$/);if(m)owned.add(m[1]+'_'+m[2])}} // a land built in only one of the two folders still owns its squares
+for(const l of fs.readdirSync(B))if(fs.existsSync(B+l+'/Tiles'))for(const f of fs.readdirSync(B+l+'/Tiles')){const m=f.match(/^Ground (-?\d+)_(-?\d+)\.asset$/);if(m)all.set(m[1]+'_'+m[2],l)}
+const out=[];for(const [t,l] of all){const [a,b]=t.split('_').map(Number);for(const [da,db] of [[-1,0],[1,0],[0,-1],[0,1]]){if(owned.has((a+da)+'_'+(b+db)))continue;let dry=0,shoal=0,at=null;for(let i=1;i<256;i+=3){const x=da?(da>0?(a+1)*256-1:a*256+1):a*256+i,z=db?(db>0?(b+1)*256-1:b*256+1):b*256+i,h=height(who,l,-x,-z);if(h>0.05){dry+=3;at??=[-x,-z]}else if(h>-1.5)shoal+=3}if(dry+shoal>=12)out.push([l,(a+da)+'_'+(b+db),dry,shoal,at?at.join('/'):''])}}
+out.sort((p,q)=>q[2]-p[2]);for(const o of out)console.log(o.join('  '));

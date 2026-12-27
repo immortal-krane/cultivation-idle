@@ -267,9 +267,12 @@ namespace AscendantDao.EditorTools
         /// <summary>The material for a kit part's own material name (the Material Maker ones), or null for the atlas.</summary>
         internal static System.Func<string, Material> Resolve;
 
+        /// <summary>The look a land gives a piece (its plan's "wears"), or null: same size, same name, so whatever asks for the piece by name still finds it.</summary>
+        internal static System.Func<string, Variant> Wears;
+
         internal static GameObject Place(Transform root, Variant v, Material mat, Vector3 at, float yaw, bool mirror)
         {
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(v.asset, root);
+            var worn = Wears != null ? Wears(v.name) : null; var go = (GameObject)PrefabUtility.InstantiatePrefab((worn ?? v).asset, root);
             PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             go.name = v.name; bool clear = v.name == "whiskerGlass" || v.name == "glassBedPanes"; if (clear) mat = Glass(); // panes to look through
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));

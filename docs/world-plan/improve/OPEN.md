@@ -233,7 +233,7 @@ For the next build of these lands:
 
 - [ ] Coast: the lane to The Man Who Owes a Boat stops at a house at 10577 E, 1667 N. Standing Water's boardwalk stops 0.5 m short at 10534 E, 1868 N. The way to Ironwood has crates in it at 10671 E, 567 N.
 - [ ] Coast: the Broken Oar's cottage at 10891 E, 2270 N had its door 1.5 m over the street: its floor is 0.9 m lower and the one before it 0.6 m higher now, on paper. Look at the junk on the hill (10278 E, 600 N) and `resCommonF` at 9886 E, 320 N.
-- [ ] Marsh: lanes that begin on a boardwalk stopped at its rail: to the Rope Shrine and to the Boat With No Oars a short plank way branches off and goes down now, on paper (`walks` in the plan). Still open: the Basking Banks' lane (-3153 E, -3423 N) and Nine Shade's (-2842 E, -3133 N, a house of the Novices).
+- [ ] Marsh: lanes that stopped at a boardwalk's rail or a house: the Rope Shrine's and the Boat With No Oars' get a plank way down, the Basking Banks' and Nine Shade's go round what stood in their way. On paper.
 - [ ] Marsh: the palace's west round is shut by the long hall that moved south (-2542 E, -3297 to -3320 N). It needs another spot. The boardwalks at -2520 E, -3290 N and at -2711 E, -3268 N stop at a house.
 - [ ] Marsh: nobody gets into two houses of the Cold Row (doors 0.9 and 1.7 m up): level floors are laid under both, on paper. Stubborn Hollow's `wtMarshHouseA` at -1532 E, -2531 N stands on level ground and still cannot be walked: look in Unity. Eelmarket's `wtMarshHouseD` at -1452 E, -3889 N is one of today's houses.
 - The Marsh's other rooms marked WRONG (towers, stilt houses, reed huts, pavilions) can be walked in full; they stand over water, and the check misses a way in from a street. Not compared with today's game: main has no such list for the Marsh.
@@ -250,3 +250,14 @@ Seen in the pictures:
 - [ ] Coast: the ship on the hill is hidden by trees from the south (10272 E, 608 N).
 - [ ] Sands: the dry bed still hardly reads as a bed: the mud shows only on its east bank. The ripples from the air are softer, but still stripes.
 - [ ] Isles: the dark blue patch at the pagoda's beach is still there.
+
+**The coordinator on these four (27 December).** Coast, Sands and Isles are accepted. The Marsh is accepted in looks and stays open until the long hall is off the west round and rebuilt; it goes first in the next turn.
+
+- [ ] The sand heap in green lands (`bm-tomb`, `vj-tomb`, the Barrow That Floats): a second look of the piece is built, earth under grass and grey stone (`tombMouthTurf`, set `turfed`), and the Marsh, the Jungle and the Fens wear it (`wears` in their plans). Not seen in Unity.
+- [ ] Coast, Third Tide Cave: eleven rocks behind and beside it, on paper. The black square at its foot: look from near.
+- [ ] Coast, Sheltered Garden: the rest of its ring stands, plainly fallen in places, with 34 flowering bushes inside, on paper. Nothing within three metres of a mark or a bed.
+- [ ] Coast: ship on the hill: two clear views through the trees, on paper. Blue fire burns only after a storm and the boat is built by the deed, so those two views showed what is right. Marsh, the lotus: it stands there; nine clumps of leaves more and a clear view from its lane, on paper.
+- [ ] Marsh, Rope Shrine: looks pale and half see-through in the water. From near.
+- [ ] Sands' bed: five heaps where it turns, and grey mud painted by the metre (`soil` of a patch): the colours lie on a grid too coarse for thirteen metres, which is why it never showed. In code and plan, not built.
+- [ ] Isles: the dark blue patch: found. The beach runs into a square of sea that no land owns, where only the coarse sheet lies; the straight edge at 9984 E is the same. Main has both. The Isles take the two squares now (`seaSquares`, `tools/shore-cuts.mjs` finds such places). **Try the layout for today's houses before the build.**
+- The hard zigzag foam at the shore is known in main as well.

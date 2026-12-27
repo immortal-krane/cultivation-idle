@@ -2470,6 +2470,9 @@ def lay(q, r, got, out, by):
         L_ = sum(math.dist(a, b) for a, b in zip(p, p[1:])); dry += L_
         if L_ < 6: return
         s = simple(p, 1.5); roads.append(dict(id='%sLane%s' % (q.key, len(roads) or ''), name=('the track to ' if hidden else 'the lane to ') + q.name, kind='lane', points=[ab(c) for c in reversed(s)], why='on foot, by the ground as it lies'))
+        for old, new in q.spec.get('bend', []):   # a corner of a lane, by hand: the point it had, the point it gets
+            for i, c in enumerate(roads[-1]['points']):
+                if math.dist(c, old) < 1.5: roads[-1]['points'][i] = list(new)
         if hidden: roads[-1]['unmarked'] = True
     for t in got:
         if t[0] == 'lane': lane(t[1])

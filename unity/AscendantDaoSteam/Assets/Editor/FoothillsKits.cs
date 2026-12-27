@@ -524,7 +524,7 @@ namespace AscendantDao.EditorTools
                 { "alleyPaving", new Color(0.49f, 0.47f, 0.43f) }, { "dirtRoad", new Color(0.57f, 0.49f, 0.38f) }, { "doorsShutters", new Color(0.42f, 0.31f, 0.22f) },
                 { "canopyFabric", new Color(0.92f, 0.9f, 0.86f) } };
             foreach (var n in MMNames) mmMats["mm_" + n] = MMMaterial(n, plain[n]);
-            KitStreet.Resolve = KitMaterial;
+            KitStreet.Resolve = KitMaterial; KitStreet.Wears = Worn;
         }
 
         /// <summary>The material for a kit part's material name: mm_name, a tinted mm_name_hex, or null (the atlas).</summary>

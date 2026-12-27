@@ -328,6 +328,7 @@
   "afoot": 1,
   "wayside": "green",
   "border": {"thick": 0.9, "reach": 150, "trees": 0.4, "stones": 0.15, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"], "fade": 150, "mix": [{"kind": "willow", "share": 3, "height": [6, 10]}, {"kind": "twisted", "share": 1.6, "height": [5, 8]}, {"kind": "deadTree", "share": 1.6, "height": [5, 8]}], "with": {"fallenBattlefield": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"], "mix": [{"kind": "deadTree", "share": 2.4, "height": [5, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "redTwisted", "share": 0.8, "height": [5, 8]}]}}},
+  "wears": {"tombMouth": "tombMouthTurf"},
   "look": {
     "grass": "9da184",
     "earth": "6d6a5b",
