@@ -1,6 +1,6 @@
 # F1's place pictures, the rest of them, and five questions the pictures answer (27 December, prep-6-8)
 
-Pictures: `f1/sites/` (F1, code of E1 752ff86a). No game was started. A picture proves no motion and no sound.
+Pictures: `f1/sites/` (pack F1 of 26 December 17:49, from 527c168b). No game was started. A picture proves no motion and no sound.
 
 ## 1. The places (L4518)
 The first look took every fourth picture. The other 857 of the 1,143 were looked at on sheets by two helpers, about 107 of them opened full size. Every fault they were sure of, and every likely one, was opened again by prep-6-8. So all of them have been seen once, most of them small.
@@ -41,3 +41,14 @@ The game has 85 stories with 236 beats (the 16 "What Is Gone" among them). In E1
 
 ## 7. The old views (L3826)
 b3a holds 781 pictures and b3b 1,409: activities, places under the ground, rooms, people and views. No note says which of them nobody opened, so that cannot be named. Both are packs of older builds. The places have newer pictures in `f1/sites`, all seen; the rooms were seen on E1 (`e1/JUDGED.md`). Nothing newer was checked here for the pictures of activities and under the ground.
+
+## 8. Do the lands hold together? (L3908)
+Judged by a Sonnet helper that built none of them, on 64 pictures (four a land), 14 opened full size; prep-6-8 looked at six of the pictures it named.
+**Mostly.** The dark outline, the faceted leaves and rock, one kind of grass, the soft sky and the cultivator carry it. It saw few houses and no people, so it says nothing about those.
+What breaks it:
+- **The Cloud Pine one gathers from**: great flat plates for leaves, far cruder than the pines beside it (`spot_frostpeak_3`; seen by both).
+- **Bare shores**: a fine cracked pebble pattern and near-real water beside flat painted grass (`land_leviathanCoast_2`, `land_thousandIsles_2`; seen by both).
+- **Mirage Sands**: broad green trees and a buttressed jungle trunk on open sand (`spot_mirageSands_3`; seen by both).
+- Red maples, smooth pines and sharp dead trees side by side are three ways of making leaves. The one straw pavilion stands in snow, desert and jungle alike.
+- A blurred grey block in the corner of `land_kunlun_2` and `land_venomJungle_2`: something close to the lens; what it is was not looked up.
+**Hard to tell apart:** Azure, Willowmere and Blackwind Marsh; the Southern Wilds and Venom Jungle; Ember Wastes, Red Dust and parts of Kunlun. **Known at once:** Frostpeak, Soul Valley, Thousand Isles, the Battlefield, mostly Mirage Sands.

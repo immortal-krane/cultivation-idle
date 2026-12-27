@@ -19,3 +19,4 @@ From F1's place pictures (prep-6-8, 27 Dec; `out/overhaul/f1/look/PLACES-REST.md
 - **Blackwind Marsh**: a tree grows through shelter_blackwindMarsh_1. Keep plants out of a shelter's footprint.
 - **Frostpeak, Blackwind Marsh, Leviathan Coast, three finds**: frostUrn belongs in snow, marshBones in reeds, coastBones in sight of the shore. Their hints say so.
 - **Red Dust**: the arrival at milestoneOfRoads puts the lens inside a stall.
+- **Every land with a Cloud Pine to gather from** (kit): its leaves are great flat plates, far cruder than the pines beside it. **Mirage Sands**: broad green trees and a jungle trunk stand on open sand. **Bare shores** (Leviathan Coast, the Isles): the fine cracked pebble pattern looks like another game beside the painted grass.

@@ -12,6 +12,8 @@ node unity/out/handover/world-overhaul/ledger/ledger.mjs check
 
 **States.** `unmapped` nobody has judged it. `context` it explains and asks nothing (say why in `note`). `same` another row covers it (`ref`). `missing`, `partial`, `unverified` as they say. `held` the owner said no or not yet, or must decide (`decision` names the entry in `OWNER-DECISIONS.md`). `present` the audit found it, not checked by us. `done` only with `build`, `evidence` and `seen` (how: check name, picture at full size, played, heard).
 
+**Words of the assignment and our states.** Its "Unreviewed" is `unmapped`; "Proposed" and "Approved" are `missing` with the draft named in `next`; "Implemented", "Compiled" and "In progress" are `partial`; "Tested" and "Visually verified" are `partial` while anything is left and `done` when nothing is, with the check or picture in `evidence` and `seen`; "Complete" is `done`. "Manually played" is only ever the owner's.
+
 **Rules**
 1. A picture proves no motion or sound; a check proves only what it checks; a line in the code proves nothing seen. "Heard" can only be the owner.
 2. Read `OWNER-DECISIONS.md` before calling anything missing or drafting it. Never turn a "no" into work. No main story, no 2D art, no new people or creature models, no Meshy, no motion clips.
