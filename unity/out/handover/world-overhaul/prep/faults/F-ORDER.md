@@ -102,3 +102,14 @@ On top of `bark-mend`, `camera-turn` and `mist-out`, in this order; each comes o
 
 ## downpour.patch (lands-13-16, 27 Dec, goes last, after button-room; cleared by cleanup-1-4 once the start option is asked only once, which is done)
 Violent rain and dust storms read as such in a still picture: longer, brighter streaks and twice as many (the same mesh once more, half a box aside). Light and ordinary stay as in F1. Weather.cs and the rain part of LastLandsTour only, no shader. `-softrain` leaves it out. Played in the trial copy of F1: 5 pass, 0 exceptions, cost not measurable (5.7 against 5.6 ms). Check: `lastlands -only rain -shots`.
+
+## For the pack after F2: a check that tried nothing fails (27 December)
+`tried-nothing.patch`, on today's files, alone. List: `unity/out/overhaul/f2/NEXT-PACK.md`. Compiled outside Unity, not run in the game.
+- `rooms`: one FAIL for each name after `-only` that no door has which came in; first line "0 wrong, 2 doors tried" (was "0 wrong"). Also `-speed`, which threw on no door.
+- `lastlands`: one FAIL for each part name there is none of (before, only when none at all matched).
+- `sites`, `acts`, `stories`, `weather`, `stir`, `views`, `proof`: a FAIL when what was asked for is not there. `lairs-check.py` refuses an unknown `--only` and takes its old report away.
+- `under`: a FAIL when no place under the ground was there; first line "0 wrong, 12 places tried".
+- `story-check.py` with `-only` and no land starts only the lands that have such a story (it started all sixteen).
+- Looked at and right already: `wonders`, `birds`, `sway`, `road`, `hunts -lair`, `keep`, `fights`, `herds`. `folk` takes no list.
+
+**Reviewed** by cleanup-1-4 on 27 December; its points are mended here.

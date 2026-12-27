@@ -1,0 +1,270 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
+index 00a9169..5ed0c5f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
+@@ -57,6 +57,7 @@ namespace AscendantDao.Game
+             var each = new[] { new[] { "seatKnoll", "" }, new[] { "spot_azureFoothills_0", "" }, new[] { "spot_azureFoothills_1", "" }, new[] { "spot_azureFoothills_2", "" },
+                 new[] { "fish_azureFoothills_3", "fish_stream_bait_worms" }, new[] { "bench_alchemy", "brew_minor_healing" }, new[] { "bench_forging", "forge_refining_stone" },
+                 new[] { "bench_puppetry", "pup_joint" }, new[] { "bench_beastTaming", "mix_beast_feed" }, new[] { "bench_divination", "div_azure_dragon" } };
++            int before = said.Count;
+             foreach (var e in each)
+             {
+                 if (only != null && !e[0].Contains(only)) continue;
+@@ -77,6 +78,7 @@ namespace AscendantDao.Game
+                 var hall = k.Spot("soulValley", "nsHall"); if (hall == null) said.Add("FAIL starHall: the Nine Star hall is not in this build");
+                 else { yield return Put(hall.at, hall.facing); yield return Until(() => Land.Of("soulValley") != null && Doorway.All.Any(o => o.use == "starHall"), 90f); var there = Land.Of("soulValley"); if (there == null) said.Add("FAIL starHall: Soul Valley is not in"); else yield return Hall(there, "starHall", "arr_flag"); }
+             }
++            if (said.Count == before) said.Add("FAIL no work was tried: none has \"" + only + "\" in its name");
+             k.Hud.CloseAll(); yield return Tap(Key.Tab); said.Add((k.Cultivation.Showing == "cultivation" ? "PASS" : "FAIL") + " the cultivation menu still opens: " + k.Cultivation.Showing); k.Hud.CloseAll();
+             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
+             Done(file, null);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 117bcb5..b5c147c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -45,11 +45,11 @@ namespace AscendantDao.Game
+ 
+         public IEnumerator Run(SaveKeeper k, string file)
+         {
+-            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
++            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
+             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
+             foreach (var p in k.places)
+             {
+-                if (!p.underground) continue;
++                if (!p.underground) continue; tried++;
+                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
+                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
+                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
+@@ -90,7 +90,8 @@ namespace AscendantDao.Game
+                 said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
+                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+             }
+-            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
++            if (tried == 0) { bad++; said.Add("FAIL no place under the ground is in this build"); }
++            File.WriteAllText(file, bad + " wrong, " + tried + " places tried\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
+ 
+         /// <summary>A seam of a land's mine is worked like the vein of the same ore above, and is the same one to the engine (Acts.Seam): asked for, begun under that vein's id, and laid down again.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+index 2394ce0..ad85585 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+@@ -63,7 +63,8 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false;
+             Clouds(); Summit(); Lamps(); Pool(); Wood(); Beasts(); Book(); Lantern(); Flocks(); Swords();
+             foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
+-            var only = Route.Arg("-only"); var wanted = only != null ? only.Split(',') : null; int ran = 0;
++            var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0;
++            if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
+             foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
+             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ProofTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ProofTour.cs
+index eac5d09..efadcb0 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ProofTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ProofTour.cs
+@@ -153,6 +153,7 @@ namespace AscendantDao.Game
+             var gate = k.Spot(Home, SaveKeeper.Arrival); if (gate == null) { Say(false, "the Foothills are not in this build"); End(); yield break; }
+             yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(Home) != null, 90f); var land = Land.Of(Home); if (land == null || land.sites == null) { Say(false, "the Foothills never came in"); End(); yield break; }
+             yield return Garbage("standing at the gate"); Memory("at the start"); yield return Border(gate.at);
++            if (only != null && Array.IndexOf(new[] { "work", "hunt", "folk", "map", "journey" }, only) < 0) Say(false, "no part is called " + only + "; there are work, hunt, folk, map, journey");
+             if (only == null || only == "work") yield return Work();
+             if (only == null || only == "hunt") yield return Hunt();
+             if (only == null || only == "folk") yield return Talk(gate);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+index abd84af..7a49214 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -4,6 +4,7 @@
+ //     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
+ //     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
+ //
++// A name after -only that no door of the loaded land has is a FAIL, and the first line says how many doors were tried.
+ // savecheck-rooms.txt has a PASS or FAIL for each; `-savecheck look` afterwards says where the save opens.
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -174,6 +175,14 @@ namespace AscendantDao.Game
+             Doorway.Force = 0;
+         }
+ 
++        /// <summary>A check that tried nothing has proven nothing: every name asked for that no door has is said, and fails.</summary>
++        void Unmet(string[] names, List<string> open, List<string> wings)
++        {
++            string land = Land.Now != null ? Land.Now.id : "no land";
++            foreach (var n in names) if (!open.Exists(t => t.StartsWith(n, System.StringComparison.Ordinal))) Say(false, n + ": no door of that name came in, in " + land + (wings.Exists(t => t.StartsWith(n, System.StringComparison.Ordinal)) ? "; it is a wing of a great building: \"Check the insides\" walks those" : "; -from <east,north> starts the round elsewhere"));
++            if (names.Length == 0 && open.Count == 0) Say(false, "no door at all came in, in " + land);
++        }
++
+         public IEnumerator Run(SaveKeeper keeper, string file)
+         {
+             k = keeper; dir = Path.GetDirectoryName(file); shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0;
+@@ -185,12 +194,13 @@ namespace AscendantDao.Game
+             w = k.rig.walker; w.enabled = true;
+             bool each = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-each") >= 0;
+             var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
+-            said.Add(all.Count + " doors in"); var names = (Route.Arg("-only") ?? "").Split(','); System.Predicate<Doorway> wanted = d => System.Array.Exists(names, n => d.title.StartsWith(n)); all.RemoveAll(d => !wanted(d));
+-            int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
++            said.Add(all.Count + " doors in"); var names = Route.Names("-only"); System.Predicate<Doorway> wanted = d => names.Length == 0 || System.Array.Exists(names, n => d.title.StartsWith(n, System.StringComparison.Ordinal)); all.RemoveAll(d => !wanted(d));
++            var joined = all.FindAll(d => d.joined).ConvertAll(d => d.title); int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
++            var open = all.ConvertAll(d => d.title); int tried = 0; // open: every door asked for that came in, with -each also those left out
+             if (each) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
+             if (Route.Arg("-speed") != null)
+             {
+-                yield return Speed(all);
++                Unmet(names, open, joined); if (all.Count > 0) yield return Speed(all);
+                 File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(); yield break;
+             }
+             Stop teahouse = null, house = null; var round = all.ConvertAll(StopOf); var met = new HashSet<string>(); var rooms = new HashSet<string>();
+@@ -201,8 +211,9 @@ namespace AscendantDao.Game
+                 var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && !stop.great && house == null) house = stop;
+                 k.clock.hour = 10f; Doorway d = null; yield return To(stop, o => d = o);
+                 if (d == null) { Say(false, stop.title + ": its tile never came in"); continue; }
+-                foreach (var o in Doorway.All) if (!o.joined && met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
++                foreach (var o in Doorway.All) if (o.joined) { if (!joined.Contains(o.title)) joined.Add(o.title); } else if (met.Add(o.title) && wanted(o)) { open.Add(o.title); if (rooms.Add(o.room) || !each) round.Add(StopOf(o)); } // of tiles that were not in at the start
+                 if (!d.Ready) { Say(false, d.title + ": its room never came"); continue; }
++                tried++;
+                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
+@@ -287,7 +298,7 @@ namespace AscendantDao.Game
+                 k.Save(); k.Session.Flush(); yield return new WaitForSeconds(1f);
+                 said.Add("left " + SaveCheck.At(w.transform.position) + ", inside the teahouse " + tea.Occupied);
+             }
+-            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n");
++            Unmet(names, open, joined); File.WriteAllText(file, bad + " wrong, " + tried + " doors tried\n" + string.Join("\n", said) + "\n");
+             Application.Quit();
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Route.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Route.cs
+index b8436ab..b9306d9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Route.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Route.cs
+@@ -47,6 +47,9 @@ namespace AscendantDao.Game
+             return null;
+         }
+ 
++        /// <summary>The names given after an option, comma between, without blanks; none where it was not given.</summary>
++        public static string[] Names(string name) { return Array.FindAll(Array.ConvertAll((Arg(name) ?? "").Split(','), n => n.Trim()), n => n != ""); }
++
+         public static bool Flag(string name) { return Array.IndexOf(Environment.GetCommandLineArgs(), name) >= 0; }
+ 
+         void Awake()
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SiteTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SiteTour.cs
+index 8bbcdf0..af887e9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SiteTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SiteTour.cs
+@@ -33,6 +33,7 @@ namespace AscendantDao.Game
+                 var land = Land.Of(l.id); if (land == null || land.sites == null) { said.Add("FAIL no kept places in " + l.id); continue; }
+                 yield return Round(k, land.sites, dir, only, shots, said);
+             }
++            if (!said.Exists(l => l.StartsWith("PASS") || l.StartsWith("FAIL"))) said.Add("FAIL no kept place was tried: " + (asked != null && !System.Array.Exists(world.lands, l => l.id == asked) ? "no land is called " + asked : "none" + (only != null ? " has \"" + only + "\" in its name" : "") + " in " + (asked ?? "any land")));
+             foreach (var line in said) if (line.StartsWith("FAIL")) bad++;
+             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
+index 8181cf6..950f2ec 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
+@@ -31,7 +31,8 @@ namespace AscendantDao.Game
+             var water = StirredWater.Here; k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear");
+             Say(water != null, "the water that stirs is in this world"); if (water == null) { End(file); yield break; }
+             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+-            foreach (var land in new[] { "willowmere", "blackwindMarsh", "leviathanCoast", "thousandIsles" })
++            var lands = new[] { "willowmere", "blackwindMarsh", "leviathanCoast", "thousandIsles" }; if (only != null && Array.IndexOf(lands, only) < 0) Say(false, "no water stirs in " + only + "; it does in " + string.Join(", ", lands));
++            foreach (var land in lands)
+             {
+                 if (only != null && only != land) continue; var to = Array.Find(k.places, q => q.region == land); if (to == null) { Say(false, land + " has a place to arrive at"); continue; }
+                 yield return Put(to.at, to.facing); yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+index 1e8ea41..7534f44 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+@@ -71,6 +71,7 @@ namespace AscendantDao.Game
+             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
+             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
+             if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
++            int tried = 0;
+             foreach (var story in Stories.Book)
+             {
+                 if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
+@@ -80,9 +81,10 @@ namespace AscendantDao.Game
+                     yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
+                 }
+                 var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
+-                foreach (var b in story.beats) yield return Beat(story, b, land, st);
++                tried++; foreach (var b in story.beats) yield return Beat(story, b, land, st);
+                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
+             }
++            if (tried == 0) said.Add("FAIL no story was tried" + (only != null ? ", asked for \"" + only + "\"" : "") + (onLand != null ? ", asked for the land " + onLand : "")); // a LOOK above says so where its land is not in this build
+             yield return InTurn(st);
+             if (Route.Flag("-pages"))
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+index c96c792..ed0f6d7 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+@@ -42,9 +42,10 @@ namespace AscendantDao.Game
+             if (list == null || !File.Exists(list)) { File.WriteAllText(file, "no -views file\n"); Application.Quit(1); yield break; }
+             bool shade = Route.Flag("-shadowcost"); var costs = new List<float>(); k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; var w = k.rig.walker; var follow = k.rig.follow; float usual = follow.distance; var lens = follow.GetComponent<Camera>(); float wide = lens.fieldOfView;
+             said.Add("screen " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + SystemInfo.graphicsDeviceName);
++            int seen = 0;
+             foreach (var line in File.ReadAllLines(list))
+             {
+-                var t = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (t.Length < 8 || line.StartsWith("#") || only != null && !t[0].Contains(only)) continue;
++                var t = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (t.Length < 8 || line.StartsWith("#") || only != null && !t[0].Contains(only)) continue; seen++;
+                 var more = new Dictionary<string, string>(); for (int i = 8; i < t.Length; i++) { int e = t[i].IndexOf('='); if (e > 0) more[t[i].Substring(0, e)] = t[i].Substring(e + 1); }
+                 string how = t[1], s; float east = Number(t[2]), north = Number(t[3]), up = Number(t[4]), compass = Number(t[5]), pitch = Number(t[6]), far = Number(t[7]), yaw = compass + 180f; // Unity's z runs south
+                 k.clock.hour = more.TryGetValue("hour", out s) ? Number(s) : 10f; if (Weather.Here != null) Weather.Here.Hold(more.TryGetValue("weather", out s) ? s : "clear");
+@@ -90,7 +91,8 @@ namespace AscendantDao.Game
+                 said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
+             }
+             if (costs.Count > 0) { costs.Sort(); said.Add(string.Format(CultureInfo.InvariantCulture, "shadows over {0} views: the middle one {1:0.00} ms, the dearest {2:0.00} ms", costs.Count, costs[costs.Count / 2], costs[costs.Count - 1])); }
+-            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
++            if (seen == 0) said.Add("FAIL no view was tried" + (only != null ? ": none in " + list + " has \"" + only + "\" in its name" : ": there is none in " + list));
++            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(seen == 0 ? 1 : 0);
+         }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
+index 3ed147f..28b6d11 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
+@@ -61,6 +61,7 @@ namespace AscendantDao.Game
+                 }
+                 if (fault != "") bad++; said.Add((fault == "" ? "PASS " : "FAIL ") + kind + ", " + fps.ToString("0") + " frames a second, " + (clear > 0f ? (1000f / fps - 1000f / clear).ToString("0.0") : "?") + " ms more than clear" + fault);
+             }
++            if (only != null && !System.Array.Exists(Kinds, o => o.Contains(only))) { bad++; said.Add("FAIL no weather has \"" + only + "\" in its name; there are " + string.Join(", ", Kinds)); }
+             // Last, that the old weather is left behind by a jump, and only by a jump. By itself it goes softly; the same snow is gone at once in another land.
+             var there = k.Spot("redDust", SaveKeeper.Arrival);
+             if (only == null && there != null)
+diff --git a/unity/out/handover/hunts/lairs-check.py b/unity/out/handover/hunts/lairs-check.py
+index f9a04e1..d687ae0 100644
+--- a/unity/out/handover/hunts/lairs-check.py
++++ b/unity/out/handover/hunts/lairs-check.py
+@@ -10,6 +10,9 @@ arg = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else N
+ engine = next(a for a in (repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js', repo + '/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js') if os.path.exists(a))
+ with open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8') as f: stamp = json.load(f)['stamp']
+ os.makedirs(out, exist_ok=True); lines = []
++if arg('--only') not in (None, 'den', 'perch', 'yard'):
++    if os.path.exists(out + '/report.txt'): os.remove(out + '/report.txt') # an older one must not be read for this run
++    sys.exit('FAIL no half is called ' + arg('--only') + '; there are den, perch, yard') # the game would walk the den and call it by that name
+ 
+ def say(line):
+     print(line, flush=True); lines.append(line)
+diff --git a/unity/out/handover/stories/story-check.py b/unity/out/handover/stories/story-check.py
+index 4b4bad1..55842b5 100644
+--- a/unity/out/handover/stories/story-check.py
++++ b/unity/out/handover/stories/story-check.py
+@@ -14,7 +14,10 @@ args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []
+ turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
+ slain = 'slain' in lands; qi = 'qi' in lands; lands = [l for l in lands if l not in ('slain', 'qi')]; extra += ['-pages'] if qi else []
+ book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
+-lands = lands or list(dict.fromkeys(re.findall(r'land = "([a-zA-Z]+)"', book)))
++only = extra[extra.index('-only') + 1] if '-only' in extra[:-1] else None # without a land named, only the lands that have such a story: in the others it would try nothing, which is a FAIL
++if not lands:
++    lands = list(dict.fromkeys(land for story, land in re.findall(r'id = "(\w+)", land = "([a-zA-Z]+)"', book) if not only or only in story))
++    if not lands: shutil.rmtree(out, ignore_errors=True); sys.exit('FAIL no story has "' + only + '" in its name') # nor may an older run be read for this one
+ hidden = re.findall(r"id: '(hp[A-Za-z]+)'", open(repo + '/src/data/hiddenPlaces.ts', encoding='utf8').read())
+ stamp = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8'))['stamp']
+ engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js'
