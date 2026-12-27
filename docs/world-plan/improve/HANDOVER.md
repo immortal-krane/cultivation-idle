@@ -61,3 +61,7 @@ Saves 171 and 172 have to be live on the website first. No deploy and no merge w
 3. Play all four. Pictures by `prep/d2/<land>.md`; the anvil from where one works, the bricks, the hall's banner at dusk; the quay at Cloudrest's east gate, walked from the bridge to the guardroom's door (270 E, 0 N) and back.
 4. Closer look: the willow hollow's front, the mill cellar, Nine Paddle Landing.
 5. Then stop and send the coordinator results and pictures. Mirage Sands and Thousand Isles are ready on paper (`BUILD-ORDER.md`) and wait for that look.
+
+## 27 December, 04:00: four lands are done in the editor
+
+Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens are built, checked, joined and played (`OPEN.md`, "The first four lands"). Unity is closed. **The coordinator looks at them before the next two are begun:** Mirage Sands, then the Thousand Isles (`cliffStair` is measured in a first build, then `sectspans.py`, then a second). My `Library`, `node_modules` and `Assets/World/Built` lie on F: by junction (`F:/AscendantDao-expansion`). The play tour takes several lands: `-land a,b,c`. A view may say `floor=<height>` for a spot under a roof.

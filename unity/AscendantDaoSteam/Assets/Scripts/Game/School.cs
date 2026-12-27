@@ -296,7 +296,27 @@ namespace AscendantDao.Game
         internal static bool Level(Vector3 want, float up, out Vector3 at) { return Level(want, up, 0.45f, out at); }
 
         /// <summary>The same for a place whose height the plan has only about right: whatever level thing lies nearest to it, and the ground if nothing does.</summary>
-        internal static bool About(Vector3 want, float up, out Vector3 at) { return Level(want, up, 0.45f, out at) || up > 0.3f && Level(want, up, 5f, out at) || Level(want, 0f, 0.45f, out at); }
+        internal static bool About(Vector3 want, float up, out Vector3 at) { return Level(want, up, 0.45f, out at) || up > 0.3f && Level(want, up, 5f, out at) || Level(want, 0f, 0.45f, out at) || Beside(want, out at); }
+
+        /// <summary>The plan put them on paper; where the ground there has become a bank too steep to stand on, they stand on the level floor beside it, the upper one where
+        /// there are two (the bank is a yard's edge), or else at the nearest spot that holds, at most 4 m off. Before, nobody came there at all.</summary>
+        static bool Beside(Vector3 want, out Vector3 at)
+        {
+            at = want; var h = Here; if (h == null || h.rig == null || h.rig.streamer == null || !h.rig.streamer.ReadyRound(want, 12f)) return false; // a terrace may still be on its way
+            float top = float.MinValue;
+            for (float r = 0.75f; r <= 3f; r += 0.75f) for (int i = 0; i < 12; i++)
+                {
+                    var d = Quaternion.Euler(0, 30f * i, 0) * Vector3.forward; Vector3 on, far, side; var q = want + d * r; var across = new Vector3(d.z, 0, -d.x) * 0.5f;
+                    if (Level(q, 0f, 0.45f, out on) && on.y > top + 0.2f && Level(q + d * 0.5f, 0f, 0.45f, out far) && Mathf.Abs(far.y - on.y) < 0.12f && Level(q + across, 0f, 0.45f, out side) && Mathf.Abs(side.y - on.y) < 0.12f) { top = on.y; at = on; }
+                }
+            if (top > float.MinValue) return true;
+            for (float r = 0.75f; r <= 4f; r += 0.75f)
+            {
+                float best = float.MaxValue; for (int i = 0; i < 12; i++) { var q = want + Quaternion.Euler(0, 30f * i, 0) * Vector3.forward * r; Vector3 on; if (!Level(q, 0f, 0.45f, out on)) continue; float off = Mathf.Abs(on.y - h.rig.streamer.CoarseHeight(want.x, want.z)); if (off < best) { best = off; at = on; } }
+                if (best < float.MaxValue) return true;
+            }
+            return false;
+        }
 
         static bool Level(Vector3 want, float up, float off, out Vector3 at)
         {

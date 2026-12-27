@@ -93,6 +93,28 @@ Everything below was seen in Unity's editor. None of it has been in a packed gam
 
 **The next two lands: Venom Jungle, then Ghostlight Fens** (`BUILD-ORDER.md`). Their plan patches are on, and `light-isle` with its check for Ghostlight. The layouts run dry with nothing changed: Ghostlight 17 clean and 4 flagged; Venom 25 clean, the few others flagged as before (steep ground at the sect); nothing impossible. All pieces they ask for are in the kit. Today's houses: Venom 157, Ghostlight 143 (`unity/out/keep/<land>-today.txt`).
 
+## The first four lands, finished in the editor (27 December, 04:00)
+
+Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens stand with everything mended, and the world is joined from them. **Not tried in a packed game.**
+
+| Land | Today's houses | New | Ways to places | Roads | Insides | Villagers (today) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Azure Foothills | 1,349 of 1,349 | 48 | 170, none cut short | 164, none | 1,091, none wrong | 443 (399), sect 263 (265) |
+| Willowmere | 533 of 533, eight of another kind at Reed Landing | 110 | 164, none | 204, none | 546, none wrong | 775 (742) |
+| Venom Jungle | 157 of 157 | 149 | 172, none | 268, none | 261, none wrong | 321 (278) |
+| Ghostlight Fens | 143 of 143 | 73 | 240, none | 166, none | 153, none wrong | 249 (258) |
+
+- **Played** with a test cultivator, all four in one go: 385 passed, none failed. Pictures: `F:/AscendantDao-expansion/pictures/after-9` (`views`, `views2`, `views3`, `play`).
+- **Cloudrest's east gate:** the bridge's own balustrade stood across the mouth of the new quay, so the guardroom's stair door could not be reached. `bridge_avenueEW` has an opening there now (`bridges.py`, "quay"). Walked from the bridge to the guardroom and back, and out through the gate. **Main has the same bridge and the same quay: its next Azure build needs this too.**
+- **A person or thing whose spot had become a steep bank was never there** (Elder Qu, two things at the Last Dry Bed, and three more). `School.Beside` puts them on the level floor beside it.
+- **The two lanes from Venom Jungle** to Rustwater and the Envoy's Tomb crossed a corner of the Battlefield. New lanes keep to their own land now and go all the way. The Envoy's lane runs beside the flat stand-in ground until the Battlefield is built.
+- **Open, small:** four mountain houses in Venom Jungle are too steep for a mount (5679/-6116, 5671/-6127, 5665/-6137, 7467/-5618), fine on foot. One fire basket has no room (4810.7/-5353.5). No model yet: `greenEar` jarTaken, `craneFlats` toeByTheHide, `warmPan` winterSteam, `hoofmarshStud` returnedCalves, `rainCupSpring` politeDisciples.
+- **Open, small:** the light island. It comes up, holds and goes as it should (13 of 16). Two of the three others are the check's: it takes for granted that no beast waits on the rock. The third: a beast left on the rock does not bring the island up when one comes back by day from another land; the beast comes to its rider instead, so nobody is left.
+- **Elder Qu's evening spot** (5653/-6134) is at 68 m, under the yard. Not walked from the yard.
+- River islands and marsh shores have the same sheer edges in today's game.
+
 ## For the next Azure build (no build only for these)
+
+Built again on 27 December; both are still so.
 
 - **One town house by the east gate** (`resCommonA`, 287 E, 38 N) has a doorstep too steep for a mount: 0.75 m in a metre. Every farm door is mended (build of 26 December, 21:40). In Willowmere the same at one `wtReedCottage` (-3628 E, -2176 N), 0.84 m.

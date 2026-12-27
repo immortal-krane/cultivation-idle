@@ -2,12 +2,13 @@
 //
 //   AscendantDao.exe -savecheck views -views <file> -account <dir> -out <dir> [-only <part of a name>]
 //
-// A line of the file is one view:  name how east north up yaw pitch far [hour=10] [weather=clear] [burst=1] [every=0.25] [fov=0]
+// A line of the file is one view:  name how east north up yaw pitch far [hour=10] [weather=clear] [burst=1] [every=0.25] [fov=0] [floor=158.7]
 //   how   stand: the cultivator there (up is above the ground, 0), the follow camera behind them at that yaw, pitch and distance
 //         eye:   the camera itself there, that far above the ground; the cultivator waits below it
 //         walk / run: from there on, along the yaw, `far` the camera's distance
 //         fly:   in the air there, up metres over the ground, flying fast along the yaw
 // burst takes so many pictures, `every` seconds apart, to see what moves. Compass: yaw 0 looks north, 90 east.
+// floor: the height of the ground there, for a spot under a roof: looking down from above finds the roof.
 // savecheck-views.txt lists each picture and the frame times of the three seconds before it.
 // -shadowcost: after its picture each view is timed four times over by turns, with its shadows and without, and the difference is written.
 using System.Collections;
@@ -56,7 +57,7 @@ namespace AscendantDao.Game
                 float end = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < end) yield return null;
                 w.enabled = false; w.Teleport(at, yaw); yield return null; end = Time.realtimeSinceStartup + 40f; while (!w.world.ReadyRound(at, 120f) && Time.realtimeSinceStartup < end) yield return null; yield return null;
                 foreach (var c in Object.FindObjectsByType<Crowd>(FindObjectsSortMode.None)) c.SettleAll(); // the hour was set by hand: everybody where that hour has them, not still walking in from the hour before
-                RaycastHit h; if (Physics.Raycast(new Vector3(-east, at.y + 300f, -north), Vector3.down, out h, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;
+                RaycastHit h; if (Physics.Raycast(new Vector3(-east, at.y + 300f, -north), Vector3.down, out h, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point; if (more.TryGetValue("floor", out s)) at.y = Number(s);
                 var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward; w.enabled = true;
                 if (how == "eye")
                 {

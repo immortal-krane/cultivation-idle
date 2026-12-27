@@ -21,10 +21,10 @@ BOARDS = '#7d6145'
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # How each is built. arches/piers: places along x; abut: how long the solid stone at each end is; gaps: openings in
-# both balustrades (from, to); rails: where the balustrades run; body: where the stonework ends (the gatehouse covers the rest).
+# both balustrades (from, to); quay: (side, x), on that side the balustrade ends there, where a quay leads off (GateLanding.cs); rails: where the balustrades run; body: where the stonework ends (the gatehouse covers the rest).
 STYLE = {
     # The avenue's stone bridge, its last stretch inside the East Gate's arch; the wall walk joins it either side.
-    'bridge_avenueEW': {'kind': 'stone', 'arches': [-9.7, -1.4, 6.9], 'r': 3.3, 'gaps': [(-1.0, 5.0)], 'rails': (-20.0, 10.2), 'body': (-20.0, 11.2), 'narrow': 9.7, 'lamps': (-19.4, -1.2, 5.2)},
+    'bridge_avenueEW': {'kind': 'stone', 'arches': [-9.7, -1.4, 6.9], 'r': 3.3, 'gaps': [(-1.0, 5.0)], 'rails': (-20.0, 10.2), 'quay': (1, 7.9), 'body': (-20.0, 11.2), 'narrow': 9.7, 'lamps': (-19.4, -1.2, 5.2)},
     'bridge_cityEW1': {'kind': 'stone', 'arches': [-8.6, 0.0, 8.6], 'r': 3.4, 'lamps': (-18.4, 18.4)},
     'bridge_cityEW0': {'kind': 'timber', 'piers': [-9.0, 0.5, 10.0], 'abut': (6.5, 5.5), 'lamps': (-23.4, 23.4)},
     'bridge_cityNS4a': {'kind': 'trestle', 'step': 6.4, 'abut': (7.0, 0.0), 'lamps': (-35.6, 0.0)},
@@ -218,7 +218,8 @@ def _stone(m, S, spec, b, st, lod, line, deep, cols):
         _run(m, paving, zs, line, -w, w, -0.5, 0.0)
     rails = st.get('rails', (-half, half))
     for s in (-1, 1):
-        for a, e in _spans(rails, st.get('gaps', [])):
+        side, upto = st.get('quay', (0, 0))
+        for a, e in _spans((rails[0], upto) if side == s else rails, st.get('gaps', [])):
             _stone_rail(m, S, a, e, s * (h - 0.2), line, lod, cols)
 
 

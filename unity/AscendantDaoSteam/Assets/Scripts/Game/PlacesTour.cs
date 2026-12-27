@@ -1,6 +1,6 @@
 // The new places in the packaged game, one after another: each work's button is pressed once, and what came of it is written down.
 //
-//   AscendantDao.exe -places -account <dir> -out <dir> [-only azureFoothills:crookedPine,azureFoothills:quietCourt] [-land azureFoothills] [-pages] [-shots]
+//   AscendantDao.exe -places -account <dir> -out <dir> [-only azureFoothills:crookedPine,azureFoothills:quietCourt] [-land azureFoothills,willowmere] [-pages] [-shots]
 //
 // It runs on a save of its own, never on a player's: without -account it does nothing. It starts itself (Boots), so that nothing else has to know of it;
 // with a line in SaveCheck.cs like the others' it runs as "-savecheck places" as well.
@@ -50,7 +50,7 @@ namespace AscendantDao.Game
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; yield return Until(() => k.Living && !k.rig.Holding, 180f);
             if (!k.Living) { Say(false, "the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); Done(); yield break; }
             yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f;
-            var only = Route.Arg("-only"); var asked = only != null ? only.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList() : null; var lands = asked != null ? asked.Select(s => s.Split(':')[0]).Distinct().ToList() : new List<string> { Route.Arg("-land") ?? TileStreamer.HereId };
+            var only = Route.Arg("-only"); var asked = only != null ? only.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList() : null; var lands = asked != null ? asked.Select(s => s.Split(':')[0]).Distinct().ToList() : (Route.Arg("-land") ?? TileStreamer.HereId).Split(',').ToList();
             foreach (string id in lands)
             {
                 var gate = Array.Find(k.places, q => q.region == id && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, id + " has no way in: is it in this build?"); continue; }
