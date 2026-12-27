@@ -138,3 +138,14 @@ After `tail-room`, in this order; each comes off alone. All six compiled togethe
 
 **Look out for:** a king moved to water up to 60 m from its place is also what the ground's radius (20 m) is measured from, so it could give up sooner for a player who stands at the old place.
 **Not reviewed yet.**
+
+## For the pack after F2: out of reach, surf in a marsh, faint words (27 December, prep-code)
+After `tail-room`, before or after the two above. The last two come off alone; `hits-no-renew` stands on `lair-check-ends`, so take it off before that one. Compiled outside Unity; that does not compile the shader. Not run in the game.
+
+| Patch | What it does | Check | Old way |
+|---|---|---|---|
+| `hits-no-renew` | Game, **changes fights**: asked for by the coordinator on 27 December, who tells the owner. A hit no longer starts a beast's three seconds again while its last look found no way to them, so it goes home after about 3.5 s although it is being hit. Its wounds close at once, and again at each blow from where it still cannot come. With a way, a hit clears the count as before. While it is stunned the count stands still, so stuns (arts only) make it longer | `lairs-check.py --only perch`, the "(hits)" lines; the last of them is the old way, which must differ | `-hitsrenew` |
+| `marsh-no-surf` | Look only. The foam loop in the pond at 7942 E, -6432 N was the sea's surf: Reedmere's marsh stands at the sea's height and was not marked still. No surf and no white tops inside that marsh; its banks' edge and the coast 50 m outside it as before | **First** the build log for "Shader error in 'AscendantDao/Water'". Then `lastlands -only pond -shots`: pond with and without; the two pond-coast pictures must have the same surf | `-marshsurf` |
+| `words-dark-enough` | Look only. The grey words on every page are darker (48,40,33 for 85,73,60); buttons that are off and the map's signs keep the old ink. A soft dark ground under the line of keys. Worked out, not measured: villages 5.5 to 5.8, card 4.6, foot line 10.6 on F1's sand and 4.8 on snow | The map, fight and moves pictures again, laid out as in f1, and `f1/contrast.mjs` run on them: all three 4.5 or more. A foot line on snow (Frostpeak) measured the same way. By eye: on `map-open`, are places only heard of told from visited ones (if not, italics for the unvisited)? And an empty name box: does its hint look like typed words? | `-faint` |
+
+**Reviewed** by cleanup-1-4 on 27 December; its points are mended here.

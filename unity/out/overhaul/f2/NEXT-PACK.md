@@ -16,3 +16,7 @@ From prep-code (27 Dec), after tried-nothing, in this order: **ground-stays**, *
 
 From prep-6-8 (27 Dec), after tail-room, in this order: **swimmers-in-water** (game), **travel-cases** (check only). prep/faults/, table at the end of F-ORDER.md. Compiled with the four before them; not yet reviewed by cleanup-1-4.
   Checks: `sites` pictures of coralShallows, willowWeirKing and drowningReachKing with "[Hunts] water for a" in the log; `python unity/out/handover/journey/journey-check.py -cases`.
+
+From prep-code (27 Dec), after tail-room: **hits-no-renew** (game, changes fights; needs lair-check-ends), **marsh-no-surf** (shader), **words-dark-enough**. prep/faults/, last table of F-ORDER.md with every check and old-way flag. Cleared by cleanup-1-4.
+  First the build log for "Shader error in 'AscendantDao/Water'". Then the "(hits)" lines of `lairs-check.py --only perch`, `lastlands -only pond -shots`, and `contrast.mjs` on new map and moves pictures plus one foot line on snow.
+  This answers the foam loop in the Southern Wilds pond above: it was surf, not a shelf's foam.
