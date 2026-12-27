@@ -100,5 +100,5 @@ On top of `bark-mend`, `camera-turn` and `mist-out`, in this order; each comes o
 
 **Reviewed** by cleanup-1-4 on 27 December; four faults found, all mended here.
 
-## downpour.patch (lands-13-16, 27 Dec, after button-room; waits for cleanup-1-4)
+## downpour.patch (lands-13-16, 27 Dec, goes last, after button-room; cleared by cleanup-1-4 once the start option is asked only once, which is done)
 Violent rain and dust storms read as such in a still picture: longer, brighter streaks and twice as many (the same mesh once more, half a box aside). Light and ordinary stay as in F1. Weather.cs and the rain part of LastLandsTour only, no shader. `-softrain` leaves it out. Played in the trial copy of F1: 5 pass, 0 exceptions, cost not measurable (5.7 against 5.6 ms). Check: `lastlands -only rain -shots`.
