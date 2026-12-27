@@ -20,7 +20,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace AscendantDao.Game
 {
-    public sealed class JourneyTour : MonoBehaviour
+    public sealed partial class JourneyTour : MonoBehaviour
     {
         const string Home = "azureFoothills";
         SaveKeeper k; Walker w; MapScreen map; string file, dir; bool shots; readonly List<string> said = new List<string>(); int thrown; string firstThrown = "";
@@ -79,6 +79,7 @@ namespace AscendantDao.Game
             Note("TIME from the start of the program: the world's scene " + N(scene) + " s, their own feet " + N(feet) + " s, their life " + N(living) + " s");
             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
 
+            if (Route.Flag("-cases")) { yield return Cases(); Say(thrown == 0, "nothing was thrown" + (thrown == 0 ? "" : ": " + thrown + ", first " + firstThrown)); k.Save(); k.Session.Flush(); Note("end"); Application.Quit(); yield break; }
             var left = k.places.Where(p => p.id == SaveKeeper.Arrival && p.region != Home).ToList(); var home = k.Spot(Home, SaveKeeper.Arrival); int all = left.Count, came = 0; var at = home.at; var waits = new List<float>(); double had = Stones();
             Say(all == 15, all + " lands to go to beside the Foothills");
             using (var memory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory"))
