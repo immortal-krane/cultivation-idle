@@ -204,7 +204,7 @@ The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its 
 - [ ] Grass edge at the hall and the stud: a few short tufts in the bare strip, if the cost allows.
 - [ ] The heap of sand hard against the grass beside the tomb (`vj-tomb`): meant or not?
 - [ ] The three calves: play the deed that brings them once. So far their showing was only switched on by hand.
-- [x] The new grass edge timed in a quiet moment, twice (editor, 1094 x 647, High): medians 5.0 to 9.1 ms at the six spots, none clearly dearer. Not the packed game's numbers.
+- [ ] Time the new grass edge again. The two rounds of 27 December (11:43 to 11:44: medians 5.0 to 9.1 ms, editor, 1094 x 647, High) were not quiet: another session kept one core busy beside them. Repeat right after "costs done", before any build.
 - Build lands one at a time while a packaged game runs beside: free memory fell to 1.6 GB, the line is 1.5.
 
 ## Layouts tried for the next two lands (27 December, before any build)
