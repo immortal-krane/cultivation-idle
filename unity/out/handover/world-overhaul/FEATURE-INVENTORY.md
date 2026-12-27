@@ -4,6 +4,7 @@ Counted on 27 December 2026 from the 16 generation reports in `unity/out/<land>-
 
 **Checked by id:** the game's own check of places has the same 1,094 lines, all PASS, on D1, E1 and F1 (`out/overhaul/{d1,e1,f1}/sites.txt.log`): every id in these reports, and 16 lines about the ground the seats lie on. It proves that a place stands and can be stood at, no more.
 **Against 18 December:** tiles 2,340, the same. Kept places 1,083 then, 1,078 now: eight rain shelters fewer (169 to 161: Ember Wastes, Mirage Sands and Leviathan Coast two each, Cloudpiercer three; Willowmere one more), two seats and one meeting place more. Landmarks, secrets, hidden places, hunting grounds, kings, terrors, gathering spots and benches are as many as before.
+The missing shelters are the last ones the builder tries for in each land; today's reports say "no room for a rain shelter" there. On the roads a roof is now 41 to 68 m away on the whole in those four lands, 440 m at the most (Ember Wastes). So it is a small real loss, not a change of name. Set against reports of 17 and 23 December by id, no landmark, secret, hidden place, hunt, king or terror is gone.
 
 ## Kept places and buildings
 | # | Land | kept | shelter | meeting | herb | ore | wood | seat | fish | landmark | secret | hidden | hunt | king | lair | bench | land | buildings one can enter |
