@@ -21,4 +21,9 @@ By a Sonnet helper on small sheets, stills only (`f1/look/F2-QUIET.md`): all of 
 - The low bush stands whole before the player: the 95% is no fault to the eye.
 - The hard zigzag of foam at Tidewatch Pier is the old line of foam that follows a stone block's outline a little way out (the same round the stone base in `look-views/coral-above`). F1's picture there is from another spot. An old fault of the water's look, in every land; not F2's.
 - coral-stand is the check's own place on the sea floor, as on F1.
-- Rooms divers: 18 pass, 0 wrong.
+- (A line here said the divers huts had 18 pass and 0 wrong. False: 3 FAIL as well, read past by me. See below.)
+
+## The far rooms (27 Dec, 09:33 to 10:53), with the right start
+- **Divers huts: 18 pass, 3 FAIL.** The same room in all three huts (inside 1): the camera too near for 0.4 s, nearest 0.7 m, against the hut itself (COL_41 and the camera shape). The rest passes.
+- Camps: 53, 13 and 11 pass, 0 FAIL, plain tents, red tents and pavilions, each named in a PASS line. So the first "0 wrong" that tried nothing is now a real one.
+- Pictures, by me: all nine daytime ones of the divers huts, nine of the camps (`f1/look/f2-camps.jpg`). The rooms are whole, furnished and lit, with people in them. Small: a dotted row of pinholes along some tent and pavilion seams. The other camp pictures were not looked at.
