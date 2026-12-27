@@ -417,6 +417,7 @@ namespace AscendantDao.EditorTools
         /// The find and where one searches stay as they are: only its model is stood by the searcher's feet, where it can be seen.</summary>
         static void FindsAtTheEdge()
         {
+            ForgetSquares(); // the last land built in this Unity left its own behind (PutSites asks after People), and every land but the first of a batch looked among another land's things
             foreach (var s in keptPlaces)
             {
                 if (s.kind == "secret" && s.prop != null && float.IsNaN(s.y) && WaterHere(s.at.x, s.at.y)) // in a landmark out in the water: on its floor by the searcher, not on the lake's bed under it (the reliquary in the Sunken Shrine)
