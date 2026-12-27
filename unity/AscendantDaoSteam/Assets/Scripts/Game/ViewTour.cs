@@ -2,11 +2,12 @@
 //
 //   AscendantDao.exe -savecheck views -views <file> -account <dir> -out <dir> [-only <part of a name>]
 //
-// A line of the file is one view:  name how east north up yaw pitch far [hour=10] [weather=clear] [burst=1] [every=0.25] [fov=0]
+// A line of the file is one view:  name how east north up yaw pitch far [hour=10] [weather=clear] [burst=1] [every=0.25] [fov=0] [wind=0.9]
 //   how   stand: the cultivator there (up is above the ground, 0), the follow camera behind them at that yaw, pitch and distance
 //         eye:   the camera itself there, that far above the ground; the cultivator waits below it
 //         walk / run: from there on, along the yaw, `far` the camera's distance
 //         fly:   in the air there, up metres over the ground, flying fast along the yaw
+// wind holds the wind that all that grows feels, 0 to 1, whatever the weather: a gale without its rain, to see what sways.
 // burst takes so many pictures, `every` seconds apart, to see what moves. Compass: yaw 0 looks north, 90 east.
 // savecheck-views.txt lists each picture and the frame times of the three seconds before it.
 // -shadowcost: after its picture each view is timed four times over by turns, with its shadows and without, and the difference is written.
@@ -49,6 +50,7 @@ namespace AscendantDao.Game
                 var more = new Dictionary<string, string>(); for (int i = 8; i < t.Length; i++) { int e = t[i].IndexOf('='); if (e > 0) more[t[i].Substring(0, e)] = t[i].Substring(e + 1); }
                 string how = t[1], s; float east = Number(t[2]), north = Number(t[3]), up = Number(t[4]), compass = Number(t[5]), pitch = Number(t[6]), far = Number(t[7]), yaw = compass + 180f; // Unity's z runs south
                 k.clock.hour = more.TryGetValue("hour", out s) ? Number(s) : 10f; if (Weather.Here != null) Weather.Here.Hold(more.TryGetValue("weather", out s) ? s : "clear");
+                Breeze.Held = more.TryGetValue("wind", out s) ? Number(s) : -1f;
                 int burst = more.TryGetValue("burst", out s) ? (int)Number(s) : 1; float every = more.TryGetValue("every", out s) ? Number(s) : 0.25f;
 
                 // The ground there first: its tiles must be in before anyone can stand on them.
