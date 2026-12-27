@@ -2,6 +2,16 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-27, round F: packs F1 of 26 Dec 17:49 and F2 of 27 Dec 05:20 (Claude Opus 5.6)
+F1 is the code of `527c168b`, F2 that of `e771dc52`: 2,359 scenes, 3,165 joined meshes, 0 errors, none torn. Save version 170. Not deployed. All judgements, with who saw what: `unity/out/overhaul/f1/JUDGED.md` and `f2/JUDGED.md`. Many runs had the expansion's Unity beside them; the costs had not.
+- **F1, the whole round:** stories, tales of the slain terrors in 16 lands (110/2, both known), thirteen lairs (182/7, known kinds), 1,079 places, folk 154/0, moves 48/0, doors 53/0, journey 40/0, rooms 347/10 (the camera too near for a moment). Nothing new wrong.
+- **F2, what F1 does not have:** a bush or a trunk before the player is no longer cut open, violent rain and dust storms read as such, buttons have room round their words. Weather 18/0, moves 48/0, gaits 16/0, shelter 15/0, doors 53/0, map 31/0, last lands 78/4 (three known; a low bush at 95% where 96 is asked, whole by eye). War camps 77/0, divers' huts 18/3.
+- **The camera in small rooms:** the new turn and rise bring nothing: 34 of 46 doors fail with them, 33 on F1; over all kinds of room 17 against 10. They come off in the next pack.
+- **Costs in quiet**, F2 and F1 by turns, 29 places, three runs each: 4.59 and 4.62 ms; no place more than 0.1 slower. Violent rain 0.1 to 0.2 ms at the most.
+- **A crash, on F1:** once, 27 Dec 12:08, right after a far jump. The jump was made 160 times more on F1 and F2 without one.
+- **Pictures:** F1's 1,365 and F2's usual ones first seen by a sub-agent, the flagged ones by me; the 1,267 of the ledger's picture run by the prep session for Frostpeak, on sheets, some large. Nothing stops F2.
+- **Not checked:** sounds; anything by hand; the map with a gamepad; walking and turning in a small room for its cost; herds close by (no beast in the four pictures); six places of the acts, whose pictures are F1's (enchanting -656 -706, formations -591 -637 and -683 -791, talismans -608 -716 and -646 -709, stove -631 -743).
+
 ## 2026-12-26, part E1 and its mends E1b, packs of 25 Dec 17:46 and 26 Dec 12:29 (Claude Opus 5.6)
 E1 from `752ff86a` (kept as `Builds/World-e1`), E1b from `55e1668d` (in `Builds/World`): 2,359 scenes, 0 errors, whole. Only code differs, the data file is the same byte for byte, so E1's judgements of lands and models hold for E1b. Not deployed. All judgements, with who saw what: `unity/out/overhaul/e1/JUDGED.md`. Most runs from 12:33 on had the expansion's Unity beside them.
 - **The usual round on E1:** no exception. Home hall 94/0, sites 1,094/0, folk 154/0, moves 48/0, doors 59/0, journey 40/0, doors with townspeople 150/0. Rooms: the camera too near in 8 houses, 7 of them D1's. Acts: one FAIL as on D1, the check's own walk away from a stove.

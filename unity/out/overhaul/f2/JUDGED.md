@@ -59,3 +59,6 @@ quiet.py says "exceptions 0" for a crashed run: read the exit code too.
 
 ## The ledger's picture run (27 Dec, 12:39 to 14:04), by the logs; its pictures are judged by the Frostpeak prep session
 Eleven parts, 1267 pictures, all to their end, no crash, no exceptions. 3 FAIL: "a hunter crept up 0 times" in the Southern Wilds (word for word as on F1), the teahouse stove (known), riding at hmCloudHouseF 7733 E 2817 N "could not mount (a door)" (the check stands too near a door; not tried on F1, the same line is known from hmWildsCottage).
+Judged by the Frostpeak prep session, 27 Dec: nothing stops F2. New against F1 only the touching lines on every craft page (the forge opens with the acts cultivator). 50 of the 226 acts pictures are F1's, copied along; six places were not photographed on F2 (named in TEST-RESULTS.md). What it saw besides is in KNOWN-ISSUES.md.
+
+**F2's verdict: sound. In Builds/World since 27 Dec 14:12, the same file by file; F1 kept on F: as World-f1.**

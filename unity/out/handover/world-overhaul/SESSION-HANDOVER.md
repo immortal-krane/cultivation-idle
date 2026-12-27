@@ -1,5 +1,12 @@
 # Session handover
 
+## F1 and F2 (2026-12-27, session lands-13-16, Claude Opus 5.6): packed, checked and pushed, NOT deployed
+**`unity/Builds/World` is F2** since 27 Dec 14:12, copied from `F:/AscendantDao-packs/World-f2` and compared file by file. F1 is kept as `F:/AscendantDao-packs/World-f1`, E1b as `World-e1b` beside it. Checks: top of `TEST-RESULTS.md`; judgements: `unity/out/overhaul/f1/JUDGED.md` and `f2/JUDGED.md`; open: top of `KNOWN-ISSUES.md`. No change to the save's shape.
+**Links that must stay:** `unity/AscendantDaoSteam/Library/PlayerDataCache` and most picture folders in `unity/out/overhaul/f1` and `f2` are links to F:, because C: is nearly full. Never delete through them.
+**To know:** `c1/quiet.py` takes a whole path in `PACK` and prints which exe it plays. Its "exceptions 0" says nothing of a crash: read the exit code (3221225477 is one). Count the FAIL lines, not only the passes. `rooms -only X` proves nothing without a PASS line naming X; far lands need `-from`.
+**How to repeat the costs:** `bash unity/out/overhaul/f1/f2-cost.sh` (35 minutes, no Unity open, nobody at the PC, no replay or compile beside it), then `node f1/ft.cjs`.
+**Next:** the pack after F2, when the coordinator arranges it: `unity/out/overhaul/f2/NEXT-PACK.md`. Venom Jungle and the Southern Wilds must be built again first.
+
 ## E1 and E1b (2026-12-26, session lands-13-16, Claude Opus 5.6): packed, checked and pushed, NOT deployed
 E1 of 25 Dec 17:46 from `752ff86a` is kept as `unity/Builds/World-e1`; E1b, the same with the night's mends in code, of 26 Dec 12:29 from `55e1668d` is `unity/Builds/World`. Later commits change checks and papers only. Checks: top of `TEST-RESULTS.md`; every judgement: `unity/out/overhaul/e1/JUDGED.md`; open: top of `KNOWN-ISSUES.md`. No change to the save's shape.
 **Code tried without Unity (7 s):** in `unity/AscendantDaoSteam`, Unity's own `csc.dll` with `@../out/overhaul/e1/dll/game.rsp` writes `out/overhaul/e1/dll/AscendantDao.Game.dll`. Copy it only into a trial copy of the pack (`e1/link.ps1` makes one of hard links; the `Managed` folder must be real copies). If the engine changed too, the trial needs the new `engine.js` with `cp --remove-destination`, never written over the link. The list of files is fixed: a new script must be added to `game.rsp`.

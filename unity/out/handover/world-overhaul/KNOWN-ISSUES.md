@@ -2,6 +2,25 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## F1 and F2 (packs of 26 December 17:49 and 27 December 05:20)
+**Mends ready on paper for the next pack** (`unity/out/overhaul/f2/NEXT-PACK.md`):
+- F2 only: the two lines on a menu button touch, on every craft page.
+- The camera comes too near for 0.2 to 0.5 s in small houses: 17 kinds of room on F2, 10 on F1, and one room of each divers' hut.
+- A closed white loop of foam in a pond of the Southern Wilds (7942 E, -6432 N). Old.
+- Some sharks and carp lie where there is no water to swim in. Old.
+
+**Not mended:**
+- The game crashed once on F1 (27 Dec 12:08, 0xc0000005 in `UnityPlayer.dll`, while Unity chose what to draw), right after the far jump from Soul Valley to the Leviathan Coast. Not again in 160 such jumps. Cause not found; the report is in `F:/AscendantDao-packs/f1-crash-27-dec`. Another crash than the one of 22 December.
+- Frostmarch Hold: the ice meets the shore in square steps, plain to see on foot and from the air.
+- Hard lines of foam follow stone blocks a little way out (Tidewatch Pier and others). Old, the water's own look in every land.
+- Cloudpiercer, north: a thin green sliver of ground stands up beside a pillar's foot.
+- The Banner That Will Not Fall: its four loose rags are not seen in the films, and nothing moves. Cause not looked for.
+- Trees do not visibly sway, in calm or storm. No prints are seen in Mirage's sand; in snow they are.
+- Nobody was at Cloudrest's training ground in 60 pictures.
+- The giant trees are smooth brown until Venom Jungle and the Southern Wilds are built again.
+- A dotted row of pinholes along some seams of the war camps' tents.
+- Venom Jungle's terror sometimes finds no way round a wall and goes home. Old, chance.
+
 ## E1 and E1b (packs of 25 December 17:46 and 26 December 12:29)
 - Thousand Isles, by the lair: a dark, square-edged ledge in the beach. Not mended; in the Isles' next build (`prep/d2/thousandIsles.md`).
 - Lake pagoda: at dusk a man stands on a floor cushion. Several shops' upper floors are bare round the stairs. Both also on D1.
