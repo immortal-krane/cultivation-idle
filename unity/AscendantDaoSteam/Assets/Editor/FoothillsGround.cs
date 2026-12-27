@@ -187,6 +187,7 @@ namespace AscendantDao.EditorTools
             EvenWays(); // once more: the ground before each door has been levelled since, and a path may pass it (LandWays.cs)
             MeetGround(); // the neighbours' edges (LandPlaces.cs)
             StepsAgain(); // LandDug.cs
+            TerraceWalls(); // LandTerraces.cs
             FarmFronts(); // LandMends.cs
             Pits(); // LandInsides.cs
 

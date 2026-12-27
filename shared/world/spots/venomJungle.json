@@ -1908,8 +1908,8 @@
      {
       "at": [5635.68, -6157.49],
       "radius": 8.1,
-      "level": 72.7,
-      "ease": 6.7,
+      "level": 71.3,
+      "ease": 15,
       "why": "a level floor at The Ninth Jar House"
      },
      {
@@ -1936,22 +1936,22 @@
      {
       "at": [5661.17, -6110.11],
       "radius": 10.2,
-      "level": 68.3,
-      "ease": 12.6,
+      "level": 71.3,
+      "ease": 15,
       "why": "a level floor at The Ninth Jar House"
      },
      {
       "at": [5652.36, -6126.49],
       "radius": 10.2,
-      "level": 68.3,
-      "ease": 13.0,
+      "level": 71.3,
+      "ease": 15.0,
       "why": "a level floor at The Ninth Jar House"
      },
      {
       "at": [5643.29, -6143.63],
       "radius": 10.2,
       "level": 71.3,
-      "ease": 12.2,
+      "ease": 15,
       "why": "a level floor at The Ninth Jar House"
      }
     ],
@@ -2696,13 +2696,13 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [5658.53, -6135.75],
+        "at": [5659.28, -6136.75],
         "facing": 233,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [5654.83, -6142.34],
+        "at": [5655.83, -6142.34],
         "facing": 10,
         "does": "stands"
        },
@@ -2720,7 +2720,7 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [5662.64, -6128.39],
+        "at": [5665.3, -6129.6],
         "facing": 118,
         "does": "works"
        },
@@ -2797,7 +2797,7 @@
       "reach": 2.2
      },
      "quietHall": {
-      "at": [5651.84, -6140.25],
+      "at": [5650.2, -6139.4],
       "reach": 2.2,
       "facing": 298
      },
@@ -5247,22 +5247,22 @@
      {
       "at": [5152.35, -4444.42],
       "radius": 4.0,
-      "level": 16.2,
-      "ease": 3.0,
+      "level": 17.6,
+      "ease": 6.0,
       "why": "a level floor at The Last Dry Bed"
      },
      {
       "at": [5142.48, -4476.36],
       "radius": 4.0,
-      "level": 19.4,
-      "ease": 3.8,
+      "level": 17.6,
+      "ease": 6,
       "why": "a level floor at The Last Dry Bed"
      },
      {
       "at": [5145.58, -4464.34],
       "radius": 6.3,
-      "level": 18.6,
-      "ease": 4.6,
+      "level": 17.6,
+      "ease": 6,
       "why": "a level floor at The Last Dry Bed"
      },
      {
@@ -5275,15 +5275,15 @@
      {
       "at": [5144.68, -4451.77],
       "radius": 6.8,
-      "level": 18.6,
-      "ease": 5.9,
+      "level": 17.6,
+      "ease": 6,
       "why": "a level floor at The Last Dry Bed"
      },
      {
       "at": [5158.27, -4474.39],
       "radius": 10.2,
-      "level": 16.2,
-      "ease": 3.0,
+      "level": 17.6,
+      "ease": 6.0,
       "why": "a level floor at The Last Dry Bed"
      }
     ],
@@ -12734,7 +12734,7 @@
       "reach": 1.8
      },
      "chain": {
-      "at": [4437.86, -5098.79],
+      "at": [4436.61, -5098.79],
       "reach": 1.8
      },
      "verse": {

@@ -167,6 +167,7 @@ namespace AscendantDao.EditorTools
             int steps; var sheer = SheerShores(out steps); lines.Add("Shores that drop sheer: " + sheer.Count + " stretches, " + steps + " steps of " + SheerDrop + " m and more in one metre");
             foreach (var s in sheer.Take(40)) lines.Add("  " + s.Value + " steps about " + (s.Key.x * 40 + 20) + " E, " + (s.Key.y * 40 + 20) + " N");
             var steep = FarmFronts(false); lines.Add("Doors outside the town a mount cannot get up to: " + steep.Count); foreach (var s in steep) lines.Add("  " + s);
+            var combed = CombedGround(); lines.Add("Ground in ridges a metre wide (must be 0): " + combed.Count + " spots"); foreach (var s in combed.Take(40)) lines.Add("  " + s); if (combed.Count > 0) report.Add("  GROUND IN RIDGES at " + combed.Count + " spots: " + combed[0]);
             System.IO.File.WriteAllLines("../out/" + id + "-mends-check.txt", lines); report.Add(lines[0]); report.Add(lines[1 + told.Count]);
         }
 

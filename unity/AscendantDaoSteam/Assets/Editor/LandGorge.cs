@@ -63,6 +63,12 @@ namespace AscendantDao.EditorTools
             return (bed + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.72f, t - bed))) / 4f;
         }
 
+        /// <summary>
+        /// How far before `at` a floor's rows begin. A row that falls half way between two corners of the ground goes to the even one, and so does the next: every other
+        /// corner was left out, and the ground of the beast camp's perch stood in ridges a metre wide and up to seven high. Such rows begin a hand's breadth later.
+        /// </summary>
+        static float EvenStart(float at, float far) { float f = Mathf.Repeat(at - far, 1f); return Mathf.Abs(f - 0.5f) < 0.02f ? far - 0.06f : far; }
+
         static void Mounds()
         {
             var list = land.plan["mounds"]; if (list == null) return; var after = FloorsAfter(); bool even = HasSpots && land.plan["newFloors"] != null && land.plan["newFloors"].AsString() == "even"; var evened = even ? SpotFloors() : null;
@@ -70,8 +76,8 @@ namespace AscendantDao.EditorTools
             {
                 if (m["late"] != null || after.Contains(m) || even && evened.Contains(m)) continue; // after today's houses (NewLanes.cs)
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
-                for (float x = -far; x <= far; x++)
-                    for (float z = -far; z <= far; z++)
+                for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
+                    for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
                     {
                         float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z);
                         field[k] = Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease));

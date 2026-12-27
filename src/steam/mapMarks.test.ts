@@ -260,7 +260,7 @@ describe('what may be set on the sheet', () => {
     open();
     expect(guide().lines.every((l) => l.kind === 'sail' && l.marks.length === 2)).toBe(true);
     expect(guide().lines).toHaveLength(5);
-    expect(guide().ways.map((w) => w.kind)).toEqual(['stair', 'stair', 'stair']);
+    expect(guide().ways.map((w) => w.kind)).toEqual(STAIRS.map(() => 'stair'));
     open(been(YARD_ID));
     expect(guide().lines.map((l) => l.kind)).toEqual([...Array<string>(5).fill('sail'), 'cable']);
     expect(guide().ways.at(-1)).toEqual({ id: `${YARD_ID}.lift`, land: 'redDust', kind: 'lift', name: '', place: YARD_ID, marks: [], ends: [{ at: [2000, -900], lift: 0 }, { at: [2010, -890], lift: 12 }] });

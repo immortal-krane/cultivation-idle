@@ -58,8 +58,8 @@ namespace AscendantDao.EditorTools
             foreach (var m in land.plan["mounds"].Items)
             {
                 if (!which.Contains(m)) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease, top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5);
-                for (float x = -far; x <= far; x++)
-                    for (float z = -far; z <= far; z++)
+                for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
+                    for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
                     {
                         float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z);
                         List<Vector3> l; if (!near.TryGetValue(k, out l)) near[k] = l = new List<Vector3>(); l.Add(new Vector3(d, top, 1f - (d <= 0f ? 0f : Mathf.SmoothStep(0, 1, d / ease))));
@@ -87,8 +87,8 @@ namespace AscendantDao.EditorTools
             {
                 if (!all.Contains(m)) continue; var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), far = r + ease;
                 var near = feet.FindAll(f => !f.aloft && Vector2.Distance(f.c, c) < far + 30f); var ways = new List<Vector3>(); foreach (var w in roads) foreach (var p in w.pts) if (Vector2.Distance(p, c) < far + 12f) ways.Add(new Vector3(p.x, p.y, w.width * 0.5f + 0.6f));
-                for (float x = -far; x <= far; x++)
-                    for (float z = -far; z <= far; z++)
+                for (float x = -EvenStart(c.x - X0, far); x <= far; x++)
+                    for (float z = -EvenStart(c.y - Z0, far); z <= far; z++)
                     {
                         float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z); float now; if (to.ContainsKey(k) || !even.TryGetValue(k, out now) || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f) continue; var q = new Vector2(X0 + k % FW, Z0 + k / FW);
                         float free = 4f; foreach (var w in ways) free = Mathf.Min(free, Vector2.Distance(new Vector2(w.x, w.y), q) - w.z); foreach (var f in near) free = Mathf.Min(free, FootDist(f, q) - 0.8f); if (free <= 0f) continue;

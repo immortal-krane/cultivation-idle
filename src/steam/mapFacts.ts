@@ -157,4 +157,5 @@ export const STAIRS: { id: string; land: string; name: string; marks: string[]; 
   { id: 'longStair', land: 'cloudpiercer', name: 'the Long Stair', marks: ['stairGate', 'skyHall'], foot: [8485, 3035, 110], head: [8560, 3252, 260] },
   { id: 'sectStair', land: 'kunlun', name: 'the stair of the fallen sect', marks: ['colonnadeEast', 'swordCourt'], foot: [7985, 872, 178], head: [7985, 950, 203] },
   { id: 'palaceStair', land: 'thousandIsles', name: 'the Palace Stair', marks: ['arrival'], foot: [9200, -1944, 4], head: [9200, -1864, 26] },
+  { id: 'cliffStair', land: 'thousandIsles', name: 'the stair to the cliff pagoda', marks: ['cliffPagoda'], foot: [9296, -1621, 10], head: [9306, -1667, 24] },
 ];

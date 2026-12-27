@@ -16,7 +16,7 @@ static class GroundTests
 
     public static void Run(Action<string, string, string> with, string shared)
     {
-        check = with; Holes(); Beds(); Pieces(); Barrow(); Beside(); Boards(); Lands(Path.Combine(shared, "world", "spots"));
+        check = with; Holes(); Beds(); Pieces(); Barrow(); Beside(); Boards(); Walls(); Lands(Path.Combine(shared, "world", "spots"));
     }
 
     /// <summary>A room of four walls and a floor, x and z from 0 to 6 and 0 to 4, 3 m high.</summary>
@@ -24,6 +24,22 @@ static class GroundTests
     {
         var t = new List<float>(); Action<float[], float[], float[], float[]> face = (a, b, c, d) => { foreach (var p in new[] { a, b, c, a, c, d }) t.AddRange(p); }; Func<float, float, float, float[]> v = (x, y, z) => new[] { x, y, z };
         face(v(0, 0, 0), v(6, 0, 0), v(6, 0, 4), v(0, 0, 4)); face(v(0, 0, 0), v(6, 0, 0), v(6, 3, 0), v(0, 3, 0)); face(v(0, 0, 4), v(6, 0, 4), v(6, 3, 4), v(0, 3, 4)); face(v(0, 0, 0), v(0, 0, 4), v(0, 3, 4), v(0, 3, 0)); face(v(6, 0, 0), v(6, 0, 4), v(6, 3, 4), v(6, 3, 0)); return t;
+    }
+
+    /// <summary>Two yards of one place beside each other, one of them 5 m up: a wall between them, and a way up it.</summary>
+    static void Walls()
+    {
+        Func<float, float, TerraceEdge> lay = (high, half) =>
+        {
+            // Yards of 11 m, their middles 24 m apart. Outside them the ground falls away, so that nobody walks round: only a stair joins them.
+            Func<float, float, float> ground = (x, z) => Math.Abs(z) > half || Math.Abs(x) > 23f ? -40f : x < -1f ? 0f : x > 1f ? high : (x + 1f) / 2f * high;
+            var floors = new List<TerraceFloor> { new TerraceFloor { x = -12, z = 0, r = 11, ease = 3, y = 0 }, new TerraceFloor { x = 12, z = 0, r = 11, ease = 3, y = high } };
+            var t = new TerraceEdge(floors, ground, (x, z) => 99f, (x, z) => false); t.Stairs((x, z) => t.Cut(x, z, ground(x, z))); return t;
+        };
+        var five = lay(5f, 16f); Is("a wall parts two yards 5 m apart", five.walls.Count > 0 ? "yes" : "no", "yes"); Is("and nobody is cut off by it", five.stairs.Count > 0 && five.apart == 0 ? "stair" : five.stairs.Count + " stairs, " + five.apart + " apart", "stair");
+        if (five.stairs.Count == 0) return; var s = five.stairs[0]; Is("the stair climbs from the lower yard to the upper", R(s.low) + " " + R(s.high), "0.00 5.00");
+        Is("no steeper than one walks", s.run >= (s.high - s.low) * TerraceEdge.Steep - 0.01f ? "yes" : R(s.run), "yes"); Is("the wall is there to be kept clear of", five.Covers(0, s.z, 1f) + " " + five.Covers(-12, 0, 1f), "True False");
+        Is("the ground is level on both sides of it", R(five.Cut(-1.2f, 0, 2f)) + " " + R(five.Cut(1.2f, 0, 3f)), "0.00 5.00"); Is("a bank of 1.5 m stays a bank", lay(1.5f, 16f).walls.Count + "", "0");
     }
 
     static void Beside()

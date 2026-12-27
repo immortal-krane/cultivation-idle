@@ -2032,6 +2032,10 @@ class Laid(Place):
             k = next((o for o in self.placed if o['model'] == 'nineChainKiln'), None); posts = [o for o in self.placed if o['model'] == 'kilnChainPost']; lugs = [(n, local(k, a[0], a[1])) for n, a in k['points'].items() if n.startswith('lug')] if k else []; run['ropes'] = []
             for n, at in lugs:
                 o = min(posts, key=lambda o: math.dist((o['x'], o['y']), at)); posts.remove(o); run['ropes'].append(dict(**{'from': dict(on='nineChainKiln', point=n)}, to=dict(on='kilnChainPost', point='chain', nth=[q for q in self.placed if q['model'] == 'kilnChainPost'].index(o)), sag=1.5, model='kilnChain'))
+        for x, y, lv, ease in self.spec.get('floors', []):   # a floor's own height, by hand: east, north, height, and how far it runs out
+            m = min(e['mounds'], key=lambda m: math.dist(m['at'], (x, y)))
+            if math.dist(m['at'], (x, y)) > 3: self.wrong.append('by hand: no floor at %s, %s' % (x, y)); continue
+            m['level'], m['ease'] = lv, ease
         self.lored(run)
         if self.days: run['events'] = self.days
         laid = set(run['marks']) | {k for d in self.days.values() for k in d.get('marks', {})}   # a mark that lies nowhere is a task that nobody can finish
@@ -2045,6 +2049,15 @@ class Laid(Place):
                 q = next((q for r in (1, 2.5, 4, 6, 8) for i in range(16) for q in [(o['x'] + way(i * 22.5)[0] * (min(o['w'], o['d']) / 2 + r), o['y'] + way(i * 22.5)[1] * (min(o['w'], o['d']) / 2 + r))] if self.cellat(*q) in self.came and self.plot.of(*q) == FREE), None)
                 if q: e['landings'].append(dict(id=self.key + 'Landing', name=self.name, at=ab(*q), facing=round(bearing(o['x'] - q[0], o['y'] - q[1])))); break
         self.by_hand(run)
+        def shifted(o):   # and spots moved a step or two by hand: [from east, north, to east, north], wherever that spot is named
+            if isinstance(o, dict): return {k: shifted(v) for k, v in o.items()}
+            if not isinstance(o, (list, tuple)): return o
+            if len(o) == 2 and all(isinstance(v, (int, float)) for v in o):
+                for fx, fy, tx, ty in self.spec.get('moved', []):
+                    if math.dist(o, (fx, fy)) < .02: return [tx, ty]
+                return o
+            return [shifted(v) for v in o]
+        if self.spec.get('moved'): run.update(shifted(run))
         self.status = 'impossible' if self.nowhere or self.wrong else 'flagged' if self.flags else 'no words yet' if self.p.get('kind') and not self.spot and not self.tasks else 'clean'
         return collections.OrderedDict(name=self.name, status=self.status, shape=self.shape, at=[E, N], reach=max(self.p['reach'], self.p.get('says', 0)), needsReach=self.need, slope=round(self.lie[0], 2), falls=r1(self.lie[2]), wayIn=round(self.turn), near=self.neighbours(), flags=self.flags, unity=self.unity, wrong=self.wrong, entries={k: v for k, v in e.items() if v}, run=run)
     def neighbours(self):

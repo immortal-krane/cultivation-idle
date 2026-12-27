@@ -23,6 +23,7 @@
   "motions": [{"piece": "lampLit", "how": "beam", "pivot": 3, "every": 24}]
  },
  "keelrest": {
+  "moved": [[7904.23, -1122.81, 7904.23, -1121.56]],
   "why": "the new ship lies afloat beside the slips on launch day, and goes twenty metres out once she is let go",
   "motions": [
    {"piece": "newShip", "model": "junk", "at": [7953.3, -1103.7], "facing": 147, "on": "water", "how": "slide", "axis": "z", "by": 20, "every": 25, "while": "launched"},

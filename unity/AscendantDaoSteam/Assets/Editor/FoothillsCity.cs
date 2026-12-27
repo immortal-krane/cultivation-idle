@@ -1021,6 +1021,7 @@ namespace AscendantDao.EditorTools
             GateTile(a, b);
             BoardTile(a, b); // LandMarsh.cs
             StepTile(a, b); // LandDug.cs
+            TerraceTile(a, b); // LandTerraces.cs
             DriftTile(a, b); // LandDrift.cs
             FlueTile(a, b); // LandSmoke.cs
             FerryTile(a, b); // LandFerry.cs

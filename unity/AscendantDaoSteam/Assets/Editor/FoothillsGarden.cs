@@ -149,7 +149,7 @@ namespace AscendantDao.EditorTools
             VillageDress(); // the yards, streets and groves outside the wall (FoothillsVillages.cs)
             PlaceDress(); // what stands about the lone places (FoothillsPlaces.cs)
             FellWays(); // LandWays.cs
-            SiteDress(); ClearWays(); ClearSteps(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
+            SiteDress(); ClearWays(); ClearSteps(); ClearTerraceWalls(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
             StandProps(); DitchPieces(); // LandStands.cs
             GrassMask();
             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)

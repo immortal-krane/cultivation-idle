@@ -1,11 +1,13 @@
 {
  "why": "The three pits of the camp are dug by DIG in spots_pieces.py; the marks that are named after them lie at their rims.",
- "diggersCamp": {"marks": {"pit1": {"at": [23.4, -16.6], "reach": 2.2}, "pit2": {"at": [16.4, 1.4], "reach": 2.2}, "pit13": {"at": [15.6, -18.6], "reach": 2.2}}, "at": [-6, 5]},
+ "diggersCamp": {"moved": [[7497.73, -2710.99, 7498.73, -2709.74], [7498, -2711.5, 7499.5, -2711.5], [7497.5, -2711, 7498.75, -2709.75], [7509.54, -2704.4, 7511.29, -2705.9]],
+  "marks": {"pit1": {"at": [23.4, -16.6], "reach": 2.2}, "pit2": {"at": [16.4, 1.4], "reach": 2.2}, "pit13": {"at": [15.6, -18.6], "reach": 2.2}}, "at": [-6, 5]},
  "sandReadersTower": {"marks": {"dial": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "midnight": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunrise": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "noon": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunset": {"at": [504, -138], "reach": 9, "away": "kingsDial"}}},
  "secondOasis": {
   "items": {"oasisPool#1": [2, -3, 279]}
  },
  "houseOfUnpouredGlass": {
+  "moved": [[6863.91, -3055.91, 6861.91, -3057.91], [6862.94, -3063.41, 6861.19, -3063.41], [6861.82, -3052.94, 6859.82, -3053.69], [6861.42, -3038.64, 6862.17, -3038.64]],
   "why": "the field of glass lies at the back of the house, and not beyond it",
   "items": {"glassField#1": [29, 4, 260], "glassCells#1": [-21, -1, 80]}
  },

@@ -14,6 +14,7 @@
   "later": {"raceCrowdStand": [-41, 52, 150]}, "people": {"qian": {"at": [-19.3, 54.7]}}, "things": {"raceBoard": {"at": [-22, 52.7], "reach": 2.2}}, "built": {"wtReedCottage#7": {"more": [{"what": "wtNoticeBoard", "at": [2.75, 4.2], "turn": 0}]}}
  },
  "heronwatch": {
+  "moved": [[-3429.76, -139.39, -3429.76, -138.89], [-3520.68, -141.13, -3521.18, -142.38], [-3523.63, -140.59, -3523.88, -141.09]],
   "later": {"feastBoats": [-15, -3, 0], "feastSkiff": [-12, -2, 0]}
  },
  "twoLanternCrossing": {
