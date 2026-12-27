@@ -577,6 +577,48 @@ namespace AscendantDao.Game
             Destroy(block); yield return null; var foot = middle - to * (Wide * 0.5f + 1f); foot.y = Earth(foot); w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f);
             if (asleep("as they came down again")) yield break;
             Say(q.Fights || h.DrivenOff > off, "down on its own ground, it hunts them again (" + q.mode + ")");
+            if (q.Fights && !lost()) yield return Struck(q, who, arm, Wide, lost, over);
+        }
+
+        /// <summary>They strike it from wherever they are, more than twice a second, until it goes home or the time is up. A wound each time, and never the last one.</summary>
+        IEnumerator Strikes(Quarry q, float seconds, System.Func<bool> lost)
+        {
+            float end = Time.time + seconds, next = 0f;
+            while (Time.time < end && !lost() && q.mode != Quarry.Mode.Home) { if (Time.time >= next) { next = Time.time + 0.4f; q.part = Mathf.Max(0.3f, q.part - 0.02f); h.Herd.Wounded(q, 0f); } yield return null; }
+        }
+
+        /// <summary>
+        /// Hits and giving up (Herd.Wounded). One that can come never goes home for being hit, nor one that is kept off for a moment;
+        /// one that is hit from where it cannot come goes home whole, and stays whole on its way. The old way last, or the check would prove nothing.
+        /// </summary>
+        IEnumerator Struck(Quarry q, string who, float arm, float wide, System.Func<bool> lost, System.Func<string, bool> over)
+        {
+            bool gave = false; float end = Time.time + 6f, next = 0f;
+            while (Time.time < end && !lost())
+            {
+                var d = Flat(w.transform.position - q.At).normalized; w.steerTo = q.At + Quaternion.Euler(0, 40f, 0) * d * (arm + 6f); w.steerRun = true; gave |= q.mode == Quarry.Mode.Home;
+                if (Time.time >= next) { next = Time.time + 0.4f; q.part = Mathf.Max(0.3f, q.part - 0.02f); h.Herd.Wounded(q, 0f); } yield return null;
+            }
+            w.steerTo = null; w.steerRun = false; if (over("as they struck it on open ground")) yield break;
+            Say(!gave, "(hits) " + who + ", struck for 6 s by somebody it can come to, does not go home");
+            for (int old = 0; old < 2; old++)
+            {
+                yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 8f); if (over("before the block for the hits was set")) yield break;
+                Vector3 middle; float high; var to = Flat(w.transform.position - q.At).normalized; var block = Perch(q.At, to, arm, wide, out middle, out high); if (block == null) { said.Add("LOOK (hits) the ground by " + who + " is too steep to set a block on: hits from above were not tried"); yield break; }
+                var top = new Vector3(middle.x, high + 1.7f, middle.z); var foot = middle - to * (wide * 0.5f + 1f); foot.y = Earth(foot);
+                if (old == 0)
+                {
+                    w.Teleport(top, Yaw(-to)); yield return Strikes(q, 1.8f, lost); bool stayed = q.mode != Quarry.Mode.Home; w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 1.5f); if (over("as they came down after a moment")) { Destroy(block); yield break; }
+                    Say(stayed && q.mode != Quarry.Mode.Home, "(hits) kept off for 1.8 s and struck meanwhile, it does not go home (" + q.mode + ")"); yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 8f);
+                }
+                Herd.HitsRenew = old == 1; w.Teleport(top, Yaw(-to)); float t0 = Time.time; yield return Strikes(q, old == 0 ? 12f : 6f, lost); float took = Time.time - t0; Herd.HitsRenew = false; if (over("as they struck it from the block")) { Destroy(block); yield break; }
+                if (old == 1) { Say(q.mode != Quarry.Mode.Home, "(hits) the old way it is still there to be cut down after " + took.ToString("0.0") + " s of it (" + q.mode + "): the check can tell the two apart"); Destroy(block); yield break; }
+                Say(q.mode == Quarry.Mode.Home && took >= 2.4f && took < 9f, "(hits) struck all the while from where it cannot come, it " + (q.mode == Quarry.Mode.Home ? "goes home after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + q.mode + ")"));
+                Say(q.part >= 1f, "(hits) and all its wounds close: " + q.part.ToString("0.00") + " of it"); bool whole = true; for (int i = 0; i < 4 && !lost(); i++) { q.part = 0.5f; h.Herd.Wounded(q, 0f); whole &= q.part >= 1f && !q.Fights; yield return new WaitForSeconds(0.4f); }
+                if (over("as they struck it on its way home")) { Destroy(block); yield break; } Say(whole, "(hits) struck from up there on its way home, it is whole again after every blow");
+                Destroy(block); yield return null; w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f); if (over("as they came down for the old way")) yield break;
+                if (!q.Fights) { Say(false, "(hits) down again, it hunts them (" + q.mode + ")"); yield break; }
+            }
         }
 
         // ------------------------------------------------------------ what a blow feels like

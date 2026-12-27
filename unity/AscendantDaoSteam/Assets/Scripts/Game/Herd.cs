@@ -26,7 +26,7 @@ namespace AscendantDao.Game
         /// <summary>For how many seconds it has had no way to whoever it hunts, and whether it gave up on them and lets them be until it has one (Herd.NoWay).</summary>
         public float Baffled { get { return lost; } }
         public bool LetsBe { get { return wary; } }
-        internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
+        internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary, barred; internal Vector3 was, gaveAt;
         internal Herd.Doing doing; internal Quarry after; internal Vector3 from; internal int bank; internal float felt, calmTill, givesTill, givesNext; // what it is at while nobody hunts it (Herd.Life.cs)
         /// <summary>The blow it told last (HerdWays.cs): how, how long it draws back, how far it lands, and its lane if it has one.</summary>
         public FightWay way; public float winds = 0.55f, lands; public bool lane; public Vector3 laneFrom, laneWay; public float laneLong, laneHalf; public int blows;
@@ -196,7 +196,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>It is at them, or has begun afresh: nothing is held against them.</summary>
-        static void Fresh(Quarry q) { q.lost = q.since = 0f; q.nearest = float.MaxValue; q.was = q.At; }
+        static void Fresh(Quarry q) { q.barred = false; q.lost = q.since = 0f; q.nearest = float.MaxValue; q.was = q.At; }
 
         /// <summary>
         /// Looked at while it runs at them, and at no other time (not while it strikes, is stunned, or a page is open). True
@@ -206,7 +206,7 @@ namespace AscendantDao.Game
         bool NoWay(Quarry q, Vector3 you, float toYou, float dt)
         {
             if ((q.since += dt) < Look) return false;
-            bool moved = Flat(q.At, q.was) > 0.25f, nearer = toYou < q.nearest - 0.5f, way = CanReach(q, you); q.was = q.At;
+            bool moved = Flat(q.At, q.was) > 0.25f, nearer = toYou < q.nearest - 0.5f, way = CanReach(q, you); q.was = q.At; q.barred = !way;
             if (way && moved || nearer) { q.lost = 0f; q.nearest = way ? float.MaxValue : toYou; } else q.lost += q.since;
             q.since = 0f; return q.lost >= Patience;
         }
@@ -425,13 +425,22 @@ namespace AscendantDao.Game
             if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
         }
 
+        /// <summary>
+        /// As it was, to compare (-hitsrenew): every hit began the three seconds of NoWay again, so from a rock one could cut a beast down that
+        /// could not come, for as long as one kept hitting. Now a hit leaves the count alone while its last look found no way to them.
+        /// Where it has a way a hit clears the count as ever, so nothing changes in a fight it can come to, at any range.
+        /// </summary>
+        public static bool HitsRenew = Route.Flag("-hitsrenew");
+
         /// <summary>Struck and still standing: it knows where you are now.</summary>
         public void Wounded(Quarry q, float stunned)
         {
             q.beast.Flinch(); if (q.part < q.felt) { q.felt = q.part; Startle(q); } // Hunts says so of a miss too: nobody starts at that
             // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
             if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
-            q.wary = false; q.provoked = true; Fresh(q);
+            q.wary = false; q.provoked = true;
+            // Already after them, or stunned on its way: its looks for a way go on in their own time, or quick blows would keep it from ever looking.
+            if (HitsRenew || q.mode != Quarry.Mode.Chase && q.mode != Quarry.Mode.Recover) Fresh(q); else if (!q.barred) q.lost = 0f;
             if (stunned > 0f) { Breaks(q); q.stunned = true; q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
             else if (q.mode == Quarry.Mode.Roam || q.mode == Quarry.Mode.Flee || q.mode == Quarry.Mode.Home) { q.mode = Quarry.Mode.Chase; q.timer = 0f; }
             else if (q.mode == Quarry.Mode.Chase) q.timer = Mathf.Min(q.timer, 0f);
