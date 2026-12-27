@@ -130,16 +130,45 @@ namespace AscendantDao.Game
             yield return new WaitForSeconds(1.2f);
         }
 
-        /// <summary>Up and down the row of homes at a walk, looking along it and in at the doors: without rooms, as played, and with every door open.</summary>
-        IEnumerator Speed(List<Doorway> all)
+        /// <summary>The side of a street with the most doors along 80 m of it, from one end to the other.</summary>
+        static List<Doorway> Row(List<Doorway> all)
         {
-            Application.targetFrameRate = -1; var row = new List<Doorway>(); // the side of a street with the most doors along 80 m of it
+            var row = new List<Doorway>();
             foreach (var d in all)
             {
                 var beside = all.FindAll(o => Vector3.Dot(o.transform.forward, d.transform.forward) > 0.99f && Mathf.Abs(Vector3.Dot(o.DoorAt - d.DoorAt, d.transform.forward)) < 1.5f && Flat(o.DoorAt - d.DoorAt) < 40f);
                 if (beside.Count > row.Count) row = beside;
             }
             var along = row[0].transform.right; row.Sort((a, b) => Vector3.Dot(a.DoorAt, along).CompareTo(Vector3.Dot(b.DoorAt, along)));
+            return row;
+        }
+
+        /// <summary>`-past`: along a row of shops close before their fronts, under one awning after another, there and back: how often the view comes down. To be read beside the same with `-lateview`.</summary>
+        IEnumerator Past(List<Doorway> all)
+        {
+            var row = Row(all); var f = k.rig.follow; w.Teleport(Street(row[0], 1f), 0f); yield return new WaitForSeconds(6f); w.steerRun = false; nearest = 99f; hid = looked = 0f; int gone = f.Vanished;
+            for (int leg = 0; leg < 2; leg++)
+            {
+                int dips = 0; float most = 0f; bool down = false; string stuck = "";
+                for (int n = 0; n < row.Count; n++)
+                {
+                    var to = Street(row[leg == 0 ? n : row.Count - 1 - n], 1f); float until = Time.time + 15f;
+                    while (Time.time < until && Flat(w.transform.position - to) > 0.6f)
+                    {
+                        var d = to - w.transform.position; d.y = 0f; w.steerTo = w.transform.position + d.normalized * (d.magnitude + 0.45f); f.yaw = Mathf.MoveTowardsAngle(f.yaw, Quaternion.LookRotation(d).eulerAngles.y, 160f * Time.deltaTime);
+                        yield return null; float low = f.Stooped; most = Mathf.Max(most, low); if (!down && low > 2f) { down = true; dips++; } else if (low < 0.5f) down = false;
+                    }
+                    if (Flat(w.transform.position - to) > 0.6f) { stuck += " " + row[leg == 0 ? n : row.Count - 1 - n].title + ";"; w.Teleport(to, f.yaw); yield return new WaitForSeconds(0.5f); }
+                }
+                said.Add("LOOK " + (leg == 0 ? "past " : "and back past ") + row.Count + " shops, " + row[0].title + " to " + row[row.Count - 1].title + ": the view came down " + dips + " times, " + N(most) + " degrees at the most" + (stuck == "" ? "" : "; something stood in the way before" + stuck));
+            }
+            w.steerTo = null; said.Add("LOOK both ways: nearest " + N(nearest) + " m, too near for " + N(hid) + " of " + N(looked) + " s, gone from the picture " + (f.Vanished - gone) + " times"); if (row.Count < 3) Say(false, "a row of " + row.Count + " is no row");
+        }
+
+        /// <summary>Up and down the row of homes at a walk, looking along it and in at the doors: without rooms, as played, and with every door open.</summary>
+        IEnumerator Speed(List<Doorway> all)
+        {
+            Application.targetFrameRate = -1; var row = Row(all);
             said.Add("along " + row.Count + " doors from " + row[0].title + " to " + row[row.Count - 1].title);
             var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
             float evening = Route.Arg("-hour") != null ? float.Parse(Route.Arg("-hour"), CultureInfo.InvariantCulture) : 10f; k.clock.hour = evening;
@@ -188,6 +217,11 @@ namespace AscendantDao.Game
             var joined = all.FindAll(d => d.joined).ConvertAll(d => d.title); int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
             var open = all.ConvertAll(d => d.title); int tried = 0; // open: every door asked for that came in, with -each also those left out
             if (each) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
+            if (Route.Flag("-past"))
+            {
+                Unmet(names, open, joined); if (all.Count > 0) yield return Past(all);
+                File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(); yield break;
+            }
             if (Route.Arg("-speed") != null)
             {
                 Unmet(names, open, joined); if (all.Count > 0) yield return Speed(all);
@@ -207,14 +241,14 @@ namespace AscendantDao.Game
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
-                nearest = 99f; blocked = looked = hid = leafed = bent = 0f; against.Clear(); string fault = null;
+                nearest = 99f; blocked = looked = hid = leafed = bent = 0f; against.Clear(); string fault = null; int blinks = k.rig.follow.Vanished;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) { fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + " for " + q.ToString("0.00") + ", against " + Near(); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-stopped"); } }
                 yield return new WaitForSeconds(0.6f);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && Doorway.Hall != null) { float heard = Time.time + 2f; while (Time.time < heard && (Echoes.Here == null || Echoes.Here.Rings <= 0.05f)) yield return null; if (Echoes.Here == null || Echoes.Here.Rings <= 0.05f) fault = "a great hall with no echo"; }
                 if (fault == null && !d.Great && Echoes.Here != null && Echoes.Here.Rings > 0.05f) fault = "it echoes in a small house";
                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
-                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
+                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s, gone from the picture " + (k.rig.follow.Vanished - blinks) + " times" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + (hid > 0f ? "; the view was then down by " + N(bent) + " degrees" : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s"; if (fault == null && hid > 0.15f) fault = "the camera is too near to show the cultivator for " + N(hid) + " s, against " + string.Join(", ", against);
                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
                 Household.Waited = 0f;
                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
@@ -230,6 +264,7 @@ namespace AscendantDao.Game
                     var light = FindAnyObjectByType<DayLight>(); float glare = light != null ? light.Glare(d.DoorAt) : 0f; if (glare > 0f) Say(glare < 9f, "(new) " + d.title + " at 20:00: a wall gets " + N(glare) + " from a lantern, 9 is the most" + (glare < 9f ? "" : ": " + light.GlareBy));
                     k.clock.hour = 10f; yield return new WaitForSeconds(0.5f);
                 }
+                float early = hid; int gone = k.rig.follow.Vanished;
                 if (fault == null && ramp != null)
                 {
                     foreach (var p in d.Plan.places) if (p.at.y > d.door.y + 2f) { to = p; break; } // its way leads to the stair's foot
@@ -255,6 +290,7 @@ namespace AscendantDao.Game
                 yield return Go(Street(d, Out(d)));
                 yield return new WaitForSeconds(0.4f);
                 if (fault == null && d.Occupied) fault = "could not get out again, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + ", the door " + N(d.Ajar) + " open, against " + Near();
+                if (hid - early > 0.15f) said.Add("LOOK " + d.title + ": after the way in, on the stairs and the way out, too near for " + N(hid - early) + " s more, gone from the picture " + (k.rig.follow.Vanished - gone) + " times");
                 Say(fault == null, d.title + ": " + (fault ?? "in" + up + " and out") + "; at home at 10, 18 and 22:30: " + people + "; " + eye);
                 if (day == null) day = FindAnyObjectByType<DayLight>(); if (day != null && day.Replaced > moved) { said.Add("LOOK " + d.title + ": lanterns' lights put elsewhere while there: " + (day.Replaced - moved)); moved = day.Replaced; }
             }

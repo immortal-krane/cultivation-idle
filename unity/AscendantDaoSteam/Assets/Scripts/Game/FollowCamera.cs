@@ -39,6 +39,8 @@ namespace AscendantDao.Game
         Walker flier;
         Camera lens;
         bool hidden;
+        /// <summary>How often they have gone from the picture because the view was too near (for the checks).</summary>
+        public int Vanished { get; private set; }
         Vector3 nudge;
         /// <summary>A blow felt in the picture: it gives a few centimetres that way and is back in a fifth of a second. Not in the calm setting.</summary>
         public void Nudge(Vector3 push) { if (!calm) nudge = Vector3.ClampMagnitude(nudge + push, 0.12f); }
@@ -123,6 +125,7 @@ namespace AscendantDao.Game
             float free = Clear(focus, back, dist, target);
             // In at once, so nothing is ever seen from inside; back out gently, so a row of stalls does not pump the view.
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
+            if (!late && held < free && held < TooNear) held = Mathf.Min(Mathf.Min(free, TooNear), held + (calm ? 2f : 4f) * Time.deltaTime); // out of their hair at once: the last of so slow an ease left them undrawn long after there was room
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
             Window(); DoorLeaves.Tick(transform.position, target.position);
@@ -132,7 +135,7 @@ namespace AscendantDao.Game
 
         /// <summary>Nearer than this the cultivator fills the picture, and a little nearer still they are not drawn.</summary>
         const float TooNear = 1.3f, Lowest = -16f;
-        float low, lowTo, lowAgain, lowLook; Vector3 stoodAt; bool askedStoop, upright;
+        float low, lowTo, lowAgain, lowLook; Vector3 stoodAt; bool askedStoop, upright, late;
         /// <summary>How far the view has come down to look in through a door, degrees (for the checks).</summary>
         public float Stooped { get { return low; } }
 
@@ -140,18 +143,18 @@ namespace AscendantDao.Game
         /// Looking down over the shoulder, the view meets the lintel of a low door, or a tent's own roof, while they go through under
         /// it: it was pushed up against them, and they were not drawn. By a door and in a house it comes down as far as it must to
         /// look through the opening, and a step before they are there. Where that does not help it stays as it was. `-upright` leaves it
-        /// out, for the check.
+        /// out, for the check; `-lateview` looks ahead as before: not up a stair, not at a shop's door, and slowly back out.
         /// </summary>
         float Stoop(Vector3 focus, float dist, float tilt)
         {
-            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); }
+            if (!askedStoop) { askedStoop = true; upright = Route.Flag("-upright"); late = Route.Flag("-lateview"); }
             float dt = Time.deltaTime; if (upright || dt <= 0f) return low;
             if (Time.time >= lowLook)
             {
                 float since = Mathf.Max(dt, Time.time - lowLook + 0.06f); lowLook = Time.time + 0.06f;
-                var on = (target.position - stoodAt) / since; stoodAt = target.position; on.y = 0f; on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
+                var on = (target.position - stoodAt) / since; stoodAt = target.position; float climb = Climb(since); on.y = late || climb > 1.2f * new Vector2(on.x, on.z).magnitude ? 0f : climb; /* up steps to a door they are soon higher, right under its eaves; steeper than any stair is no walk */ on = on.sqrMagnitude > 400f ? Vector3.zero : Vector3.ClampMagnitude(on * 0.4f, 1f);
                 float want = 0f;
-                if ((flier == null || !flier.Flying) && Doorway.By(target.position))
+                if ((flier == null || !flier.Flying) && Doorway.By(target.position, !late))
                 {
                     float best = Least(focus, on, tilt, dist), first = best;
                     for (float t = tilt - 4f; best < TooNear; t -= 4f)
@@ -165,6 +168,14 @@ namespace AscendantDao.Game
             }
             low = lowTo > low ? Mathf.MoveTowards(low, lowTo, 70f * dt) : Mathf.Lerp(low, lowTo, 1f - Mathf.Exp(-3f * dt)); if (low < 0.01f && lowTo <= 0f) low = 0f;
             return low;
+        }
+
+        float stoodY, climbed;
+        /// <summary>How fast they climb, metres a second: only where this look and the last both went up, and then the lesser. A doorstep is taken in one look and is no stair: the view would bow at every door.</summary>
+        float Climb(float since)
+        {
+            float now = (target.position.y - stoodY) / since, was = climbed; stoodY = target.position.y; climbed = now;
+            return now > 0f && was > 0f ? Mathf.Min(now, was) : 0f;
         }
 
         /// <summary>The room for the view at that tilt, here and where they will be in a moment, whichever is less.</summary>
@@ -303,7 +314,7 @@ namespace AscendantDao.Game
         void Hide(bool on)
         {
             if (on == hidden) return;
-            hidden = on;
+            hidden = on; if (on) Vanished++;
             if (on) target.GetComponentsInChildren(true, skins); // shown again are those that were hidden: a mount they have left since is no longer under them
             foreach (var r in skins) if (r != null) r.forceRenderingOff = on;
         }

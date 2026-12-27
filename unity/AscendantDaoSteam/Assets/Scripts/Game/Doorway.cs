@@ -137,14 +137,14 @@ namespace AscendantDao.Game
             return false;
         }
 
-        /// <summary>In a house, or at one's door (FollowCamera.cs). A shop's front is open and high.</summary>
-        public static bool By(Vector3 at)
+        /// <summary>In a house, or at one's door (FollowCamera.cs). A shop's front is open, but its awning hangs low before it: `shops` counts those too.</summary>
+        public static bool By(Vector3 at, bool shops)
         {
             foreach (var d in All)
             {
                 if (d.plan == null) continue; if (d.Occupied) return true; if ((d.transform.position - at).sqrMagnitude > 3600f) continue;
                 if (d.Great) { foreach (var w in d.ways) if ((w.at.position - at).sqrMagnitude < 9f) return true; }
-                else if (d.kind != Kind.Shop && (d.DoorAt - at).sqrMagnitude < 9f) return true;
+                else if ((shops || d.kind != Kind.Shop) && (d.DoorAt - at).sqrMagnitude < 9f) return true;
             }
             return false;
         }
