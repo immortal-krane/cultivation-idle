@@ -1,6 +1,6 @@
 {
  "why": "The islet of the Lung is 15 m wide, so the rock with the hole in it is laid along it by hand.",
- "houseOfTheQuietOar": {
+ "houseOfTheQuietOar": {"slide": 3.4, 
   "why": "Two houses at the water's edge stood 0.2 m over the sea.",
   "floors": [[8225.92, -1568.88, 0.7, 3, 4,1], [8228.9,-1538.76,0.7,4,6.3,1]]
  },
@@ -47,7 +47,7 @@
   "days": {"pearlMorning": {"rolledCat": [26, -7]}}
  }
 ,
- "unlitSteps": {"floors": [[8279,-956,0.9,6,6,1]], "why": "the house and its beach keep above the water"}
+ "unlitSteps": {"slide": 3.4, "floors": [[8279,-956,0.9,6,6,1]], "why": "the house and its beach keep above the water"}
 ,
- "pearlStair": {"floors": [[9704.5,-2852.5,0.9,6,6,1]], "why": "the house and its beach keep above the water"}
+ "pearlStair": {"slide": 3.4, "floors": [[9704.5,-2852.5,0.9,6,6,1]], "why": "the house and its beach keep above the water"}
 }

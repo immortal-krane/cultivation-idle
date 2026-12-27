@@ -2008,6 +2008,8 @@ class Laid(Place):
                 else:
                     if not stands and not any('id' in q for q in e['posts']): j = dict(id=self.key, name=self.name, **j)
                     if o['kit'] == 'prop': j['prop'] = True
+                    if o['model'] == 'landingStage' and self.spec.get('slide'):   # along its own length to the sand, after everything has found its place (a wish: metres)
+                        x, y = way(o['f'] + 90); j['at'] = [r2(j['at'][0] + x * self.spec['slide']), r2(j['at'][1] + y * self.spec['slide'])]
                     e['posts'].append(j)
         if any(q.get('prop') for q in e['posts']): self.unity.append('props over the water are given as posts, which only buildings have been')
         for i, q in enumerate([] if self.surface else self.walks): e['walks'].append(dict(id='%sWalk%d' % (self.key, i + 1), name='the boardwalk', points=[[r1(E + x), r1(N + y)] for x, y in q], deck=1., of=self.key, **({'red': True} if self.decks['boardwalkRed'] + self.decks['boardwalkRedLamp'] else {})))

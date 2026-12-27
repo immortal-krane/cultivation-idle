@@ -170,7 +170,7 @@ Built, joined, checked and seen in the editor with a test cultivator; not in a p
 - [ ] The three people without a way home, the 1 cm of sand in the red tents, the ore vein's way back.
 - [ ] A dark blue patch with a hard edge on the pagoda's beach (`ti-pagoda-air`, `ti-pagoda-stair`): a hole in the shallows, a basin, or the seam at −1536 N?
 - [ ] The straight edge at Nine Sails (`ti-ninesails-air`): prove that it is the seam, then put it on the list of the land that closes it.
-- [ ] The pearl stair stands loose in the water: let it reach the sand, or say why not.
+- [ ] The pearl stair stands loose in the water: let it reach the sand, or say why not. *(27 December: the stages of the Pearl Stair, the Unlit Steps and the Quiet Oar slide 3.4 m in to the sand, on paper; seen after the next build.)*
 - [ ] The dry river bed reads as dunes: cracked mud, rounded stones, a dead boat or roots along the banks.
 - [ ] Mirage: the bright green bushes on the dunes. Dry, grey-green or straw-coloured away from water; green only near it.
 - [ ] Mirage from the air: fine even stripes over all dunes (`ms-dunes-air`). If the ground picture repeats, break it up at a distance.

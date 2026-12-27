@@ -103,7 +103,7 @@
     "posts": [
      {
       "model": "landingStage",
-      "at": [8273.47, -963.11],
+      "at": [8274.04, -959.76],
       "facing": 279.7,
       "prop": true
      }
@@ -1618,7 +1618,7 @@
     "posts": [
      {
       "model": "landingStage",
-      "at": [8219.64, -1545.45],
+      "at": [8223.04, -1545.36],
       "facing": 358.5,
       "prop": true
      }
@@ -3801,7 +3801,7 @@
     "posts": [
      {
       "model": "landingStage",
-      "at": [9711.72, -2850.7],
+      "at": [9710.05, -2853.66],
       "facing": 119.4,
       "prop": true
      }
