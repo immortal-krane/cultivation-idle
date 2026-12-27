@@ -103,3 +103,9 @@ People may move a little where a shelter or a find is new, and each new shelter 
 - **Finds** now stand where one searches: the hunters' hoard, the watcher's jar, the sword that did not rust. **Not mended: the shrine's offering jar in Blackwind.** I had written that the same line would do it; it does not. The shrine stands in open water and its model gives no floor to stand on, as the ledger already said. Azure's three finds are in its tiles now.
 - **Seen by me** in the editor by day (`f3/look/a.jpg`, `b.jpg`): bark on the Mother Tree, the hollow tree and the Elder; the four finds of the Wilds, Venom, Mirage and the Battlefield; the oasis's far shore without ridges; the quay from the bridge; the forge; five shelters. Not yet seen: the Watcher's tree, the forge at night, the walk to the guardroom's door. They are looked at in the packed game.
 - **Old, found while looking:** outside Azure's east gate a straight step of about 1.5 m runs up the hill at 285 to 300 E, 2 N. Measured: the same in the copy from before the build.
+
+## F3 is packed, 27 December, 18:17
+
+`F:/AscendantDao-packs/World-f3`: 4413 MB, 1784 s, 0 errors, no shader error; 2359 scenes, 3145 joined meshes, none torn. Save version 170. In it the six lands and all 16 game patches (one commit each), and `BuildPlayer.WorldTo(folder)` for a pack of its own folder.
+- `shelter-roads.mjs` refused Blackwind's new shelter 12: it stands by trodden ground that is no road of the land. The tool now leaves a shelter without walkers when the build's own report puts it over 16 m from a road, and says so; anything else still fails. 183 shelters.
+- Played with `f3/play.sh` (log `f3/play.log`, results on F: through `out/overhaul/f3-play`). Then: the camera in small rooms by F-ORDER's rule, `rooms -each`, `map -pad` (hands off the mouse), and in a quiet window the frame times, trees first.
