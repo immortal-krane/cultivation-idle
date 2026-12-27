@@ -98,4 +98,15 @@ After the build: `unity/out/<land>-report.txt` has "its model stands at the edge
 
 ## Fallen Battlefield: a brazier for the camp (27 December, not in the F3 build)
 
-The expansion says the Battlefield's plan still lacks its `campBrazier` line. Main does not have the piece yet: it is in steam-lore's `kit.json` and `FoothillsLight.cs` (31f2066a), and Frostpeak's plan there shows how it is placed, with a bench and a wood pile. Main's `fallenBattlefield.json` and steam-lore's have no such line: ask the expansion where it stands, then take piece, light and line together with the Battlefield's next build.
+**Where (the expansion, on paper, not seen):** by the General's tents, behind his line: 3570 E, -3278 N. It takes the place of the camp fire there, so it needs no new room. The other camp fire, by the long tent of the hurt (2145.6, -4052.5), stays a camp fire. Those tents and that fire are in `prep/d2/fallenBattlefield-plan.patch`, which is in neither main nor steam-lore yet. After it is applied, change one word in the set "the General's tents":
+
+    {"what":"campBrazier","at":[3570,-3278],"face":0}
+
+If the land is built without that patch, leave the brazier out until the tents are there.
+
+**What main needs for it:**
+1. The piece. Main has its script already (`art/blender/steamkit/goods.py`, the set is named in `build.py`); run `build.py -- --set goods` in Blender. It writes twelve pieces, among them `campBrazier.glb` and `postCresset.glb`, with `steamKit_goods.png`, `sets/goods.json` and their entries in `kit.json`. Build it, do not copy steam-lore's `kit.json`: that one holds hundreds of the expansion's pieces.
+2. Its light after dark: `prep/d2/fire-bowls.patch` (`FoothillsLight.cs`; `git apply --check` passes on main; in steam-lore since `bd85bf83`, compiled there, not run in Unity). The light is made when the land is built.
+3. Its crackle comes later: the sounds of fires are in `SoundWorks.cs`, which is the expansion's and not in main. Until then it burns without a sound.
+
+**After the build:** at night the ground round the bowl is lit, and nobody stands in it.
