@@ -1,4 +1,13 @@
 {
+ "beastKennels": {
+  "why": "the kennels and the bird loft stand level with the yard they look into, so that whoever feeds the beasts can walk from door to door",
+  "floors": [[4576.71,-5111.18,61.2,16],[4559.99,-5143.21,61,16],[4563.97,-5131.27,61,16],[4569.87,-5121.94,61.1,16]]
+ },
+ "beastTrack": {
+  "why": "the stand is raised and the trial ring let into the slope, so that one walks from the seats to the ring",
+  "floors": [[4409.37,-5242.06,57,16],[4387.64,-5254.98,58.5,16]],
+  "moved": [[4429.7, -5263.2, 4429.7, -5264], [4430.7, -5260.7, 4431.7, -5260.7], [4430.7, -5258.2, 4431.7, -5258.2], [4430.7, -5255.7, 4431.7, -5255.7], [4430.2, -5255.2, 4431.4, -5255.2], [4421.98, -5263.19, 4422.48, -5262.44], [4386.06, -5301.59, 4389.31, -5300.59]]
+ },
  "beastCamp": {
   "why": "Off the wall that now parts its floors (LandTerraces.cs).",
   "moved": [[4437.86, -5098.79, 4436.61, -5098.79]]

@@ -2036,10 +2036,11 @@ class Laid(Place):
             k = next((o for o in self.placed if o['model'] == 'nineChainKiln'), None); posts = [o for o in self.placed if o['model'] == 'kilnChainPost']; lugs = [(n, local(k, a[0], a[1])) for n, a in k['points'].items() if n.startswith('lug')] if k else []; run['ropes'] = []
             for n, at in lugs:
                 o = min(posts, key=lambda o: math.dist((o['x'], o['y']), at)); posts.remove(o); run['ropes'].append(dict(**{'from': dict(on='nineChainKiln', point=n)}, to=dict(on='kilnChainPost', point='chain', nth=[q for q in self.placed if q['model'] == 'kilnChainPost'].index(o)), sag=1.5, model='kilnChain'))
+        self.nofloor = []   # told only of the arrangement that is taken: a try that puts the houses elsewhere has its floors elsewhere too
         for x, y, lv, ease, *new in self.spec.get('floors', []):   # a floor's own height, by hand: east, north, height, and how far it runs out; with a radius: a floor more
             if new: e['mounds'].append(dict(at=[x, y], radius=new[0], level=lv, ease=ease, why='a level floor at ' + self.name)); continue
             m = min(e['mounds'], key=lambda m: math.dist(m['at'], (x, y)))
-            if math.dist(m['at'], (x, y)) > 3: self.wrong.append('by hand: no floor at %s, %s' % (x, y)); continue
+            if math.dist(m['at'], (x, y)) > 3: self.nofloor.append('by hand: no floor at %s, %s' % (x, y)); continue
             m['level'], m['ease'] = lv, ease
         self.lored(run)
         if self.days: run['events'] = self.days
@@ -2617,7 +2618,7 @@ def main():
                 first = first if k else round(q.turn)
                 if not best or cost < best[2]: best = (q, r, cost)
                 if not q.wrong and not cut and not wide or q.nowhere or k > 4 and (not p.get('sect') or not best[0].wrong): break
-            q, r, _ = best; falls = [(x, re.search(r'falls ([\d.]+) m under (.+), so it', x)) for x in q.flags]; deep = [m for _, m in falls if m]   # one plain line for Unity, not one a house
+            q, r, _ = best; q.wrong += getattr(q, 'nofloor', []); falls = [(x, re.search(r'falls ([\d.]+) m under (.+), so it', x)) for x in q.flags]; deep = [m for _, m in falls if m]   # one plain line for Unity, not one a house
             if deep: q.flags[:] = [x for x, m in falls if not m] + ['steep: cut into the hill, up to %s m, under %s: it wants a wall or a bank at its back' % (max((m[1] for m in deep), key=float), ', '.join(dict.fromkeys(m[2] for m in deep)))]
             L.append((q, r)); total[q.status] += 1
             for o in [o for o in q.placed if o['cls'] != 'mark'] + [dict(x=d[0], y=d[1], w=1., d=1., f=0) for d in q.dots]:   # the next ones keep clear of it

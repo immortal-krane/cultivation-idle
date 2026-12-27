@@ -16,7 +16,7 @@ static class GroundTests
 
     public static void Run(Action<string, string, string> with, string shared)
     {
-        check = with; Holes(); Beds(); Pieces(); Barrow(); Beside(); Boards(); Walls(); Lands(Path.Combine(shared, "world", "spots"));
+        check = with; Holes(); Beds(); Pieces(); Barrow(); Beside(); Boards(); Walls(); Grass(); Lands(Path.Combine(shared, "world", "spots"));
     }
 
     /// <summary>A room of four walls and a floor, x and z from 0 to 6 and 0 to 4, 3 m high.</summary>
@@ -24,6 +24,22 @@ static class GroundTests
     {
         var t = new List<float>(); Action<float[], float[], float[], float[]> face = (a, b, c, d) => { foreach (var p in new[] { a, b, c, a, c, d }) t.AddRange(p); }; Func<float, float, float, float[]> v = (x, y, z) => new[] { x, y, z };
         face(v(0, 0, 0), v(6, 0, 0), v(6, 0, 4), v(0, 0, 4)); face(v(0, 0, 0), v(6, 0, 0), v(6, 3, 0), v(0, 3, 0)); face(v(0, 0, 4), v(6, 0, 4), v(6, 3, 4), v(0, 3, 4)); face(v(0, 0, 0), v(0, 0, 4), v(0, 3, 4), v(0, 3, 0)); face(v(6, 0, 0), v(6, 0, 4), v(6, 3, 4), v(6, 3, 0)); return t;
+    }
+
+    /// <summary>A meadow of 128 m with a road of 4 m across it and a yard of 12 by 12: the grass grows low before it ends, and nothing is added to what is drawn.</summary>
+    static void Grass()
+    {
+        const int n = 128; var shut = new bool[n * n]; for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) shut[y * n + x] = x >= 40 && x < 44 || x >= 80 && x < 92 && y >= 50 && y < 62;
+        var d = GrassEdge.Distance(shut, n, n); Is("grass, in the road", d[20 * n + 41], 0); Is("grass, beside the road", d[20 * n + 44], 1); Is("grass, three metres off", d[20 * n + 46], 3); Is("grass, far off", d[20 * n + 60], GrassEdge.Wide + 1);
+        var tall = new int[8]; var low = new int[8]; var cells = new int[8]; int before = 0, after = 0, edge = 0, inShut = 0, tooMany = 0; var rnd = new Random(7);
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                int k = y * n + x, a, b; if (shut[k]) continue; int count = rnd.Next(0, 6); GrassEdge.Share(count, d[k], (float)rnd.NextDouble(), (float)rnd.NextDouble(), out a, out b);
+                before += count; after += a + b; int at = Math.Min(7, (int)d[k]); cells[at]++; tall[at] += a; low[at] += b; if (d[k] < 5f) edge++; if (a + b > count) tooMany++; if (count == 0 && a + b > 0) inShut++;
+            }
+        Is("grass, never more than there was", tooMany, 0); Is("grass, none where none stood", inShut, 0); Is("grass, no tall tuft in the first metre", tall[1], 0);
+        Is("grass, thinner towards the edge", (tall[1] + low[1]) / (float)cells[1] < (tall[2] + low[2]) / (float)cells[2] && (tall[2] + low[2]) / (float)cells[2] < (tall[5] + low[5]) / (float)cells[5], true); Is("grass, whole again five metres in", low[5] + low[6], 0);
+        Console.WriteLine("  grass: " + before + " tufts became " + after + " beside a road and a yard; per metre in: " + string.Join(", ", Enumerable.Range(1, 5).Select(i => R(tall[i] / (float)Math.Max(1, cells[i])) + " tall " + R(low[i] / (float)Math.Max(1, cells[i])) + " low")));
     }
 
     /// <summary>Two yards of one place beside each other, one of them 5 m up: a wall between them, and a way up it.</summary>

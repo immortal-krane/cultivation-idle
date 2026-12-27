@@ -117,7 +117,7 @@ Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens stand with everyth
 
 1. **The green sheet beside the Envoy's lane** is the border: the view stands 1 m from it (2048 E), and all that lies to its left is the flat stand-in for the Battlefield, not built here yet. It goes when the Battlefield is built; look again then.
 2. **The gully before Elder Qu's doors:** new level floors at different heights lay side by side. A stone wall now parts them, with steps where the floors would be cut off (`TerraceEdge.cs`, `LandTerraces.cs`). The Ninth Jar House's front row is on one level, with two flights up. So is the yard of the Last Dry Bed. The same code serves all lands: Venom Jungle gets walls at 14 places, the Fens at 3, Willowmere at Heronwatch.
-   At the beast kennels and the beast track one floor each is still cut off from the others on foot.
+   At the beast kennels and the beast track one floor each was still cut off on foot. Mended by height: the kennels and the bird loft stand level with their yard (61 m), the seats are raised to 57 m and the trial ring let down to 58.5 m, with two flights of steps. Tried on today's ground with the new floors laid on it: nobody is cut off.
 3. **Ground in ridges.** Where a floor's rows fell on exactly half a metre, the builder skipped every second one: ridges a metre wide and up to 8 m high, at the beasts' places in Venom Jungle most of all, and very likely Heronwatch's zigzag bank. Mended (`EvenStart`). **Main's Mirage Sands has it at the lake's far shore (6484 E, -3441 N)** and needs `LandGorge.cs` and `NewLanes.cs` from here at its next build.
 4. **Seven bare places of the Fens** have what belongs to them, each something else: 671 things with the sedge, at most 17,000 triangles a place, and reeds in the shallows.
 
@@ -130,8 +130,11 @@ All four want one more build of Venom Jungle, the Fens and Willowmere. What come
 - **Hot pools and works' chimneys** steamed and smoked in three lands only: `Hearths.cs` looked nowhere else. The Fens' seven pools and two kilns and Venom Jungle's smelter would have stood cold; so would those of Red Dust, the Blackwind Marsh, the Soul Valley and the Leviathan Coast. All nine lands are looked through now.
 - **Left out, by its word:** the fire basket in Venom Jungle that has no room.
 
+**The hard edge of the tall grass** (B4), drafted: over the last three metres or so before bare ground, a road, a house or water the grass gets shorter and thinner, and its line is ragged (`Core/GrassEdge.cs`, `GrassTile` in `FoothillsPlants.cs`). Cost: two more kinds of tuft in the terrain, of the same mesh and material, so up to two more draws for a 32 m square that has an edge; no more tufts than before (3 in 100 fewer beside a road and a yard). Paths narrower than about six metres between two roads have low grass throughout. Look at it in Mirage Sands and the Thousand Isles first, by day and close to the ground; if it is good it goes into every later build.
+
 **To look at, at the next build of each land**
 
+- Mirage Sands and Thousand Isles: the grass edge at a lane, a house and a shore, and the frame's cost beside today's.
 - Azure Foothills: the `az-forge` views at night.
 - Venom Jungle: the Ninth Jar yard; and Elder Qu's walk to the evening place without stopping at the new wall.
 - The Fens: steam over the Warm Pan by day and by night, and high on the longest night; the crane with the crooked toe beside the hide.

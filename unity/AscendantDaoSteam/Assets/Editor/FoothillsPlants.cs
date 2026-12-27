@@ -1,6 +1,7 @@
 // The planting plan (FoothillsGarden.cs) into the tiles: the plant models with quieter greens, garden paths in
 // setts, and grass as terrain details on the bare ground of every tile.
 using System.Collections.Generic;
+using AscendantDao.Game;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -196,6 +197,8 @@ namespace AscendantDao.EditorTools
                 var prefab = PrefabUtility.SaveAsPrefabAsset(go, Out + names[k] + ".prefab"); Object.DestroyImmediate(go);
                 list.Add(new DetailPrototype { prototype = prefab, usePrototypeMesh = true, renderMode = DetailRenderMode.VertexLit, useInstancing = true, minWidth = 0.85f, maxWidth = 1.7f, minHeight = 0.75f, maxHeight = 1.75f, noiseSpread = 0.35f, healthyColor = Color.white, dryColor = Color.white, density = 1f, alignToGround = 0.6f });
             }
+            // The same two again, low: they stand where the grass ends (Core/GrassEdge.cs). Last, for NearGrass.cs thickens the first two only.
+            for (int k = 0; k < 2; k++) list.Add(new DetailPrototype(list[k]) { minWidth = 0.6f, maxWidth = 1.15f, minHeight = 0.28f, maxHeight = 0.75f });
             grassKinds = list.ToArray();
         }
 
@@ -211,23 +214,30 @@ namespace AscendantDao.EditorTools
             data.detailPrototypes = grassKinds;
             // A cave's floor runs back further than its foot (places.py): no blades through it. Not in grassOff, which also says where trees may stand.
             var mouths = kitPicks.FindAll(k => k.v != null && Leads(k.v.name));
-            var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
+            var lush = new int[n, n]; var dry = new int[n, n]; var lowLush = new int[n, n]; var lowDry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
+            // Where none can grow, a few metres past the tile as well: the edge runs on across it.
+            const int rim = GrassEdge.Wide + 1; int wide = n + 2 * rim; var shut = new bool[wide * wide]; var greens = new float[wide * wide]; var meadow = new float[wide * wide];
+            for (int z = 0; z < wide; z++)
+                for (int x = 0; x < wide; x++)
+                {
+                    // A cell reaches to the next samples: none of its corners may be road, building or water.
+                    int gx = Mathf.Clamp(gx0 + x - rim, 1, FW - 3), gz = Mathf.Clamp(gz0 + z - rim, 1, FH - 3), c = z * wide + x; bool open = true;
+                    for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
+                    if (open && mouths.Count > 0) { var here = new Vector2(X0 + gx + 0.5f, Z0 + gz + 0.5f); open = !mouths.Exists(k => { var to = here - k.f.c; var f = FwdOf(k.yaw); float back = -Vector2.Dot(to, f); return back > -3f && back < 7.5f && Mathf.Abs(to.x * f.y - to.y * f.x) < 3f; }); }
+                    if (open) { var w = Paint(gx, gz); greens[c] = w[0] + w[1]; meadow[c] = w[1]; open = greens[c] >= 0.55f; }
+                    shut[c] = !open;
+                }
+            var edge = GrassEdge.Distance(shut, wide, wide);
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)
                 {
-                    // A cell reaches to the next samples: none of its corners may be road, building or water.
-                    int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); bool open = true;
-                    for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
-                    if (!open) continue;
-                    var here = new Vector2(X0 + gx + 0.5f, Z0 + gz + 0.5f);
-                    if (mouths.Exists(k => { var to = here - k.f.c; var f = FwdOf(k.yaw); float back = -Vector2.Dot(to, f); return back > -3f && back < 7.5f && Mathf.Abs(to.x * f.y - to.y * f.x) < 3f; })) continue;
-                    var w = Paint(gx, gz); float green = w[0] + w[1];
-                    if (green < 0.55f) continue;
+                    int c = (z + rim) * wide + x + rim; if (shut[c]) continue; int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); float green = greens[c];
                     var p = new Vector2(X0 + gx, Z0 + gz);
                     float stand = BladesAt(p, blades); int count = Mathf.Clamp(Mathf.RoundToInt((Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 4.6f + Mathf.PerlinNoise(p.x / 31f + 57f, p.y / 31f + 12f) * 2.4f) * green * stand + Hash01(p, 21) * 0.9f - 0.75f - 0.8f * (1f - stand)), 0, 6);
-                    if (Hash01(p, 22) < w[1] * 0.9f) dry[z, x] = count; else lush[z, x] = count;
+                    int tall, small; GrassEdge.Share(count, edge[c], Mathf.PerlinNoise(p.x / 2.7f + 41f, p.y / 2.7f + 17f), Hash01(p, 23), out tall, out small);
+                    bool drier = Hash01(p, 22) < meadow[c] * 0.9f; (drier ? dry : lush)[z, x] = tall; (drier ? lowDry : lowLush)[z, x] = small;
                 }
-            data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry);
+            data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry); data.SetDetailLayer(0, 0, 2, lowLush); data.SetDetailLayer(0, 0, 3, lowDry);
             t.detailObjectDistance = GrassFar; t.detailObjectDensity = 1f;
             EditorUtility.SetDirty(data);
         }
