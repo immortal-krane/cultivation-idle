@@ -10,6 +10,9 @@ arg = lambda name: sys.argv[sys.argv.index(name) + 1] if name in sys.argv else N
 engine = next(a for a in (repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js', repo + '/unity/AscendantDaoSteam/Assets/StreamingAssets/engine/engine.js') if os.path.exists(a))
 with open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8') as f: stamp = json.load(f)['stamp']
 os.makedirs(out, exist_ok=True); lines = []
+if arg('--only') not in (None, 'den', 'perch', 'yard'):
+    if os.path.exists(out + '/report.txt'): os.remove(out + '/report.txt') # an older one must not be read for this run
+    sys.exit('FAIL no half is called ' + arg('--only') + '; there are den, perch, yard') # the game would walk the den and call it by that name
 
 def say(line):
     print(line, flush=True); lines.append(line)

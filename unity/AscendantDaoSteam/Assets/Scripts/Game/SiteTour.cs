@@ -33,6 +33,7 @@ namespace AscendantDao.Game
                 var land = Land.Of(l.id); if (land == null || land.sites == null) { said.Add("FAIL no kept places in " + l.id); continue; }
                 yield return Round(k, land.sites, dir, only, shots, said);
             }
+            if (!said.Exists(l => l.StartsWith("PASS") || l.StartsWith("FAIL"))) said.Add("FAIL no kept place was tried: " + (asked != null && !System.Array.Exists(world.lands, l => l.id == asked) ? "no land is called " + asked : "none" + (only != null ? " has \"" + only + "\" in its name" : "") + " in " + (asked ?? "any land")));
             foreach (var line in said) if (line.StartsWith("FAIL")) bad++;
             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }

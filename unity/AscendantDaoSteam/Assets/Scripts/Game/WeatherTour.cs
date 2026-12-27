@@ -61,6 +61,7 @@ namespace AscendantDao.Game
                 }
                 if (fault != "") bad++; said.Add((fault == "" ? "PASS " : "FAIL ") + kind + ", " + fps.ToString("0") + " frames a second, " + (clear > 0f ? (1000f / fps - 1000f / clear).ToString("0.0") : "?") + " ms more than clear" + fault);
             }
+            if (only != null && !System.Array.Exists(Kinds, o => o.Contains(only))) { bad++; said.Add("FAIL no weather has \"" + only + "\" in its name; there are " + string.Join(", ", Kinds)); }
             // Last, that the old weather is left behind by a jump, and only by a jump. By itself it goes softly; the same snow is gone at once in another land.
             var there = k.Spot("redDust", SaveKeeper.Arrival);
             if (only == null && there != null)

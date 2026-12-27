@@ -45,11 +45,11 @@ namespace AscendantDao.Game
 
         public IEnumerator Run(SaveKeeper k, string file)
         {
-            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
+            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
             foreach (var p in k.places)
             {
-                if (!p.underground) continue;
+                if (!p.underground) continue; tried++;
                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
@@ -90,7 +90,8 @@ namespace AscendantDao.Game
                 said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms; it rings " + N(least) + " to " + N(most) + " s, " + N(narrow) + " to " + N(broad) + " m to the walls");
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
-            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+            if (tried == 0) { bad++; said.Add("FAIL no place under the ground is in this build"); }
+            File.WriteAllText(file, bad + " wrong, " + tried + " places tried\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
 
         /// <summary>A seam of a land's mine is worked like the vein of the same ore above, and is the same one to the engine (Acts.Seam): asked for, begun under that vein's id, and laid down again.</summary>

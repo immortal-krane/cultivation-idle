@@ -31,7 +31,8 @@ namespace AscendantDao.Game
             var water = StirredWater.Here; k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear");
             Say(water != null, "the water that stirs is in this world"); if (water == null) { End(file); yield break; }
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
-            foreach (var land in new[] { "willowmere", "blackwindMarsh", "leviathanCoast", "thousandIsles" })
+            var lands = new[] { "willowmere", "blackwindMarsh", "leviathanCoast", "thousandIsles" }; if (only != null && Array.IndexOf(lands, only) < 0) Say(false, "no water stirs in " + only + "; it does in " + string.Join(", ", lands));
+            foreach (var land in lands)
             {
                 if (only != null && only != land) continue; var to = Array.Find(k.places, q => q.region == land); if (to == null) { Say(false, land + " has a place to arrive at"); continue; }
                 yield return Put(to.at, to.facing); yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f);

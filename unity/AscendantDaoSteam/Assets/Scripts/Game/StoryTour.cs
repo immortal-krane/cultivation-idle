@@ -71,6 +71,7 @@ namespace AscendantDao.Game
             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
             if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
+            int tried = 0;
             foreach (var story in Stories.Book)
             {
                 if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
@@ -80,9 +81,10 @@ namespace AscendantDao.Game
                     yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
                 }
                 var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
-                foreach (var b in story.beats) yield return Beat(story, b, land, st);
+                tried++; foreach (var b in story.beats) yield return Beat(story, b, land, st);
                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
             }
+            if (tried == 0) said.Add("FAIL no story was tried" + (only != null ? ", asked for \"" + only + "\"" : "") + (onLand != null ? ", asked for the land " + onLand : "")); // a LOOK above says so where its land is not in this build
             yield return InTurn(st);
             if (Route.Flag("-pages"))
             {

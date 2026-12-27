@@ -14,7 +14,10 @@ args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []
 turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
 slain = 'slain' in lands; qi = 'qi' in lands; lands = [l for l in lands if l not in ('slain', 'qi')]; extra += ['-pages'] if qi else []
 book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
-lands = lands or list(dict.fromkeys(re.findall(r'land = "([a-zA-Z]+)"', book)))
+only = extra[extra.index('-only') + 1] if '-only' in extra[:-1] else None # without a land named, only the lands that have such a story: in the others it would try nothing, which is a FAIL
+if not lands:
+    lands = list(dict.fromkeys(land for story, land in re.findall(r'id = "(\w+)", land = "([a-zA-Z]+)"', book) if not only or only in story))
+    if not lands: shutil.rmtree(out, ignore_errors=True); sys.exit('FAIL no story has "' + only + '" in its name') # nor may an older run be read for this one
 hidden = re.findall(r"id: '(hp[A-Za-z]+)'", open(repo + '/src/data/hiddenPlaces.ts', encoding='utf8').read())
 stamp = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8'))['stamp']
 engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js'

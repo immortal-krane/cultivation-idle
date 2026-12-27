@@ -63,7 +63,8 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false;
             Clouds(); Summit(); Lamps(); Pool(); Wood(); Beasts(); Book(); Lantern(); Flocks(); Swords();
             foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
-            var only = Route.Arg("-only"); var wanted = only != null ? only.Split(',') : null; int ran = 0;
+            var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0;
+            if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
             foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);

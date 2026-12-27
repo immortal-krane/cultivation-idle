@@ -4,6 +4,7 @@
 //     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
 //     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
 //
+// A name after -only that no door of the loaded land has is a FAIL, and the first line says how many doors were tried.
 // savecheck-rooms.txt has a PASS or FAIL for each; `-savecheck look` afterwards says where the save opens.
 using System.Collections;
 using System.Collections.Generic;
@@ -174,6 +175,14 @@ namespace AscendantDao.Game
             Doorway.Force = 0;
         }
 
+        /// <summary>A check that tried nothing has proven nothing: every name asked for that no door has is said, and fails.</summary>
+        void Unmet(string[] names, List<string> open, List<string> wings)
+        {
+            string land = Land.Now != null ? Land.Now.id : "no land";
+            foreach (var n in names) if (!open.Exists(t => t.StartsWith(n, System.StringComparison.Ordinal))) Say(false, n + ": no door of that name came in, in " + land + (wings.Exists(t => t.StartsWith(n, System.StringComparison.Ordinal)) ? "; it is a wing of a great building: \"Check the insides\" walks those" : "; -from <east,north> starts the round elsewhere"));
+            if (names.Length == 0 && open.Count == 0) Say(false, "no door at all came in, in " + land);
+        }
+
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
             k = keeper; dir = Path.GetDirectoryName(file); shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0;
@@ -185,12 +194,13 @@ namespace AscendantDao.Game
             w = k.rig.walker; w.enabled = true;
             bool each = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-each") >= 0;
             var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
-            said.Add(all.Count + " doors in"); var names = (Route.Arg("-only") ?? "").Split(','); System.Predicate<Doorway> wanted = d => System.Array.Exists(names, n => d.title.StartsWith(n)); all.RemoveAll(d => !wanted(d));
-            int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
+            said.Add(all.Count + " doors in"); var names = Route.Names("-only"); System.Predicate<Doorway> wanted = d => names.Length == 0 || System.Array.Exists(names, n => d.title.StartsWith(n, System.StringComparison.Ordinal)); all.RemoveAll(d => !wanted(d));
+            var joined = all.FindAll(d => d.joined).ConvertAll(d => d.title); int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
+            var open = all.ConvertAll(d => d.title); int tried = 0; // open: every door asked for that came in, with -each also those left out
             if (each) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
             if (Route.Arg("-speed") != null)
             {
-                yield return Speed(all);
+                Unmet(names, open, joined); if (all.Count > 0) yield return Speed(all);
                 File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(); yield break;
             }
             Stop teahouse = null, house = null; var round = all.ConvertAll(StopOf); var met = new HashSet<string>(); var rooms = new HashSet<string>();
@@ -201,8 +211,9 @@ namespace AscendantDao.Game
                 var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && !stop.great && house == null) house = stop;
                 k.clock.hour = 10f; Doorway d = null; yield return To(stop, o => d = o);
                 if (d == null) { Say(false, stop.title + ": its tile never came in"); continue; }
-                foreach (var o in Doorway.All) if (!o.joined && met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
+                foreach (var o in Doorway.All) if (o.joined) { if (!joined.Contains(o.title)) joined.Add(o.title); } else if (met.Add(o.title) && wanted(o)) { open.Add(o.title); if (rooms.Add(o.room) || !each) round.Add(StopOf(o)); } // of tiles that were not in at the start
                 if (!d.Ready) { Say(false, d.title + ": its room never came"); continue; }
+                tried++;
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
@@ -287,7 +298,7 @@ namespace AscendantDao.Game
                 k.Save(); k.Session.Flush(); yield return new WaitForSeconds(1f);
                 said.Add("left " + SaveCheck.At(w.transform.position) + ", inside the teahouse " + tea.Occupied);
             }
-            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n");
+            Unmet(names, open, joined); File.WriteAllText(file, bad + " wrong, " + tried + " doors tried\n" + string.Join("\n", said) + "\n");
             Application.Quit();
         }
     }

@@ -57,6 +57,7 @@ namespace AscendantDao.Game
             var each = new[] { new[] { "seatKnoll", "" }, new[] { "spot_azureFoothills_0", "" }, new[] { "spot_azureFoothills_1", "" }, new[] { "spot_azureFoothills_2", "" },
                 new[] { "fish_azureFoothills_3", "fish_stream_bait_worms" }, new[] { "bench_alchemy", "brew_minor_healing" }, new[] { "bench_forging", "forge_refining_stone" },
                 new[] { "bench_puppetry", "pup_joint" }, new[] { "bench_beastTaming", "mix_beast_feed" }, new[] { "bench_divination", "div_azure_dragon" } };
+            int before = said.Count;
             foreach (var e in each)
             {
                 if (only != null && !e[0].Contains(only)) continue;
@@ -77,6 +78,7 @@ namespace AscendantDao.Game
                 var hall = k.Spot("soulValley", "nsHall"); if (hall == null) said.Add("FAIL starHall: the Nine Star hall is not in this build");
                 else { yield return Put(hall.at, hall.facing); yield return Until(() => Land.Of("soulValley") != null && Doorway.All.Any(o => o.use == "starHall"), 90f); var there = Land.Of("soulValley"); if (there == null) said.Add("FAIL starHall: Soul Valley is not in"); else yield return Hall(there, "starHall", "arr_flag"); }
             }
+            if (said.Count == before) said.Add("FAIL no work was tried: none has \"" + only + "\" in its name");
             k.Hud.CloseAll(); yield return Tap(Key.Tab); said.Add((k.Cultivation.Showing == "cultivation" ? "PASS" : "FAIL") + " the cultivation menu still opens: " + k.Cultivation.Showing); k.Hud.CloseAll();
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
             Done(file, null);

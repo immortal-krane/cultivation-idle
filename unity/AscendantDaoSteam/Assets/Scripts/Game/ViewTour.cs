@@ -42,9 +42,10 @@ namespace AscendantDao.Game
             if (list == null || !File.Exists(list)) { File.WriteAllText(file, "no -views file\n"); Application.Quit(1); yield break; }
             bool shade = Route.Flag("-shadowcost"); var costs = new List<float>(); k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; var w = k.rig.walker; var follow = k.rig.follow; float usual = follow.distance; var lens = follow.GetComponent<Camera>(); float wide = lens.fieldOfView;
             said.Add("screen " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + SystemInfo.graphicsDeviceName);
+            int seen = 0;
             foreach (var line in File.ReadAllLines(list))
             {
-                var t = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (t.Length < 8 || line.StartsWith("#") || only != null && !t[0].Contains(only)) continue;
+                var t = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (t.Length < 8 || line.StartsWith("#") || only != null && !t[0].Contains(only)) continue; seen++;
                 var more = new Dictionary<string, string>(); for (int i = 8; i < t.Length; i++) { int e = t[i].IndexOf('='); if (e > 0) more[t[i].Substring(0, e)] = t[i].Substring(e + 1); }
                 string how = t[1], s; float east = Number(t[2]), north = Number(t[3]), up = Number(t[4]), compass = Number(t[5]), pitch = Number(t[6]), far = Number(t[7]), yaw = compass + 180f; // Unity's z runs south
                 k.clock.hour = more.TryGetValue("hour", out s) ? Number(s) : 10f; if (Weather.Here != null) Weather.Here.Hold(more.TryGetValue("weather", out s) ? s : "clear");
@@ -90,7 +91,8 @@ namespace AscendantDao.Game
                 said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
             }
             if (costs.Count > 0) { costs.Sort(); said.Add(string.Format(CultureInfo.InvariantCulture, "shadows over {0} views: the middle one {1:0.00} ms, the dearest {2:0.00} ms", costs.Count, costs[costs.Count / 2], costs[costs.Count - 1])); }
-            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
+            if (seen == 0) said.Add("FAIL no view was tried" + (only != null ? ": none in " + list + " has \"" + only + "\" in its name" : ": there is none in " + list));
+            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(seen == 0 ? 1 : 0);
         }
     }
 }
