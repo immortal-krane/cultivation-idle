@@ -113,3 +113,17 @@ Violent rain and dust storms read as such in a still picture: longer, brighter s
 - Looked at and right already: `wonders`, `birds`, `sway`, `road`, `hunts -lair`, `keep`, `fights`, `herds`. `folk` takes no list.
 
 **Reviewed** by cleanup-1-4 on 27 December; its points are mended here.
+
+## For the pack after F2: the lairs, and small print under a button's name (27 December)
+On today's files, after `tried-nothing`, in this order; each comes off alone. Compiled outside Unity, not run in the game.
+
+| Patch | What it does | Check |
+|---|---|---|
+| `ground-stays` | Game. A hunting ground or lair was let go on one look (0.4 s) that found nothing near, even in plain sight. Now three looks in a row, and never while any of it is seen. A terror already met counts as there until the engine says otherwise. A player could meet it at Leviathan Coast only, towards the Tide Flats, with the terror not fighting (read): its lair is measured from a point 90 m out at sea. Not in a fight on foot, in any land. The log says why a ground is let go | `lairs-check.py --lairs leviathanCoast`; in the next border run, one look at the old land's herd, which now stays while it is watched |
+| `lair-check-ends` | Check only. An error in `hunts` is a FAIL that says where, and the game closes; 20 minutes at the most. If the ground sleeps under the block test it says so and stops. At the wall the check looks for open ground itself, 12 ways round: giving up where a side is open is a FAIL; where none is, a LOOK, and the give-up rule is held to (3 s, whole again, hunts again with the wall gone) | `lairs-check.py --only perch`: `venomJungle,fallenBattlefield,leviathanCoast`. On an "open" FAIL, look at the wall picture for something between the beast and the wall's end first |
+| `tail-room` | A button's small print ran about 6 into the tails of its name (measured on F2's picture). Space between them 1 to 11, over and under 8 to 11: with small print about 65 tall (was 54), one-line buttons as before. The check measures the drawn letters | `lastlands -only buttons -shots`; should fail on F2's code. By eye, the `-large` pictures: the longest page is drawn at about 83%. If too small, 9 and 9 |
+
+**Not known:** why Leviathan Coast's ground slept in F1's test. The player was not hit, not driven off, 278 m from the Tide Flats. The new log lines ("nothing near to stay awake for", "is let go") should say it.
+**Left for a decision (balance):** a hit starts a beast's three seconds of giving up afresh, so from a rock one can probably go on cutting it unharmed (read). Mend proposed: a hit no longer does so while it chases.
+
+**Reviewed** by cleanup-1-4 on 27 December; its points are mended here.
