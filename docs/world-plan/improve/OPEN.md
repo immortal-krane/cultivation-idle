@@ -174,7 +174,7 @@ Built, joined, checked and seen in the editor with a test cultivator; not in a p
 - [ ] The dry river bed reads as dunes: cracked mud, rounded stones, a dead boat or roots along the banks.
 - [ ] Mirage: the bright green bushes on the dunes. Dry, grey-green or straw-coloured away from water; green only near it.
 - [ ] Mirage from the air: fine even stripes over all dunes (`ms-dunes-air`). If the ground picture repeats, break it up at a distance.
-- The mends for the Sands (dry bushes, ripples in fields, a deeper bed with stones, roots and ribs) are written as a script and not applied yet.
+- The mends for the Sands (dry bushes, ripples in fields, a deeper bed with stones, roots and ribs) are in the code and in the plan since 27 December, 11:20; compiled, not built and not seen.
 
 ## Venom Jungle, the Fens and Willowmere built anew (27 December, 09:12 to 11:10)
 

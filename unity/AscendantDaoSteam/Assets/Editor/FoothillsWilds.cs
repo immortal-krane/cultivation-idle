@@ -32,7 +32,8 @@ namespace AscendantDao.EditorTools
             new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
             new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f),
             new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f),
-            new WildKind("kit/litterTwigs", 24, 60, 0, false, true), new WildKind("kit/litterLeaves", 24, 60, 0, false, true), new WildKind("kit/litterBark", 24, 60, 0, false, true), new WildKind("kit/stumpFresh", 34, 120, 0, false, true), new WildKind("kit/stumpOld", 34, 120, 0, false, true), new WildKind("kit/mushroomsFloor", 20, 50, 0, false, true)
+            new WildKind("kit/litterTwigs", 24, 60, 0, false, true), new WildKind("kit/litterLeaves", 24, 60, 0, false, true), new WildKind("kit/litterBark", 24, 60, 0, false, true), new WildKind("kit/stumpFresh", 34, 120, 0, false, true), new WildKind("kit/stumpOld", 34, 120, 0, false, true), new WildKind("kit/mushroomsFloor", 20, 50, 0, false, true),
+            new WildKind("nature/bushDry", 34, 140, 0, false, true), // last, so that every number before it stays
         };
         static float Grove = 0.77f; // where bamboo takes over: higher is less of it
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
@@ -215,7 +216,8 @@ namespace AscendantDao.EditorTools
                     if (r < 0.1f + 0.24f * w + 0.2f * edge && clump > 0.42f && (w > 0.05f || q < 0.12))
                     {
                         if ((q < 0.6 || bushesOffBare) && Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } // the same two throws, so what grows elsewhere stays put
-                        if (q < 0.42) AddWild(fern, p, y - 0.03f, Rand(rnd, 0.5f, 0.95f), rnd); else if (q < 0.6) AddWild(plant, p, y - 0.03f, Rand(rnd, 0.4f, 0.7f), rnd);
+                        if (dryBushes && q >= 0.6 && Bare(p, y)) AddWild(WK("bushDry"), p, y - 0.2f, Rand(rnd, 0.7f, 1.3f), rnd);
+                        else if (q < 0.42) AddWild(fern, p, y - 0.03f, Rand(rnd, 0.5f, 0.95f), rnd); else if (q < 0.6) AddWild(plant, p, y - 0.03f, Rand(rnd, 0.4f, 0.7f), rnd);
                         else if (q < 0.9) AddWild(bush, p, y - 0.22f, Rand(rnd, 0.8f, 1.6f), rnd); else AddWild(bushF, p, y - 0.18f, Rand(rnd, 0.8f, 1.3f), rnd);
                         floor++; continue;
                     }

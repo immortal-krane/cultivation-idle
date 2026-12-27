@@ -105,7 +105,7 @@ namespace AscendantDao.EditorTools
                     var en = u; float here = p.Here(en); if (free != null) here *= free[k]; if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
                     float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
-                    field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); moved++; // and ripples a foot apart on them
+                    field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.SmoothStep(0f, 1f, (Mathf.PerlinNoise(en.x / 47f + 13f, en.y / 47f + 29f) - 0.4f) / 0.25f) * Mathf.Sin((a + bend * 14f + 5f * Mathf.PerlinNoise(en.x / 19f + 7f, en.y / 19f + 41f)) * 2.1f); moved++; // and ripples on them, in fields that come and go: everywhere alike they were stripes from the air
                 });
             }
             return moved;
