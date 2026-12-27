@@ -102,7 +102,9 @@ namespace AscendantDao.EditorTools
                             var add = new Vector4(p.x, p.y, p.z, 1f);
                             if (k == sums.Count) sums.Add(add); else sums[k] += add;
                         }
-                        foreach (var s in sums) papers.Add((Vector3)s / s.w);
+                        // A forge's coals lie deep in its mouth. From in there the light only caught the edges of the bricks round it, as if the joints burned: it is given from a step before the mouth. Its two red lanterns keep theirs.
+                        var hearth = mr.GetComponentInParent<LODGroup>(); var before = hearth != null && hearth.name.StartsWith("artifactForge") && mats[i].name.StartsWith("glow_ffa040") ? hearth.transform.rotation * new Vector3(0f, 0.3f, 1.5f) : Vector3.zero;
+                        foreach (var s in sums) papers.Add((Vector3)s / s.w + before);
                     }
                 }
             if (papers.Count == 0) return;
