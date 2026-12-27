@@ -17,7 +17,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        struct StepPiece { public string model; public Vector3 at; public float yaw; }
+        struct StepPiece { public string model; public Vector3 at; public float yaw; public bool slim; } // slim: a landing with its corners drawn in
         static readonly List<StepPiece> stepPieces = new List<StepPiece>(); static readonly List<StepBed> beds = new List<StepBed>(); static readonly List<DugHole> holes = new List<DugHole>();
         static readonly HashSet<int> dugIn = new HashSet<int>(); // the corners a hole has lowered: no grass, and no tree, below the rim
 
@@ -61,11 +61,50 @@ namespace AscendantDao.EditorTools
             stepPieces.Clear(); beds.Clear(); HoleWalls(); KeepMoorings(); var list = land.plan["climbs"]; if (list == null) return; int gone = 0;
             foreach (var j in list.Items)
             {
-                foreach (var b in j["bed"].Items) beds.Add(StepBed.Read(b));
+                foreach (var b in j["bed"].Items) { var bed = StepBed.Read(b); bed.half += 0.5f; beds.Add(bed); } // the ground has a corner every metre: beside a way that runs aslant the bank stood through the edge of the steps
                 foreach (var s in j["steps"].Items) { string model = s["model"].AsString(); if (!Made(model)) { gone++; continue; } var c = U(EN(s["at"])); stepPieces.Add(new StepPiece { model = model, at = new Vector3(c.x, Num(s, "y", 0f), c.y), yaw = Num(s, "facing", 0f) + 180f }); }
             }
-            float deepest = CutBeds(); foreach (var b in beds) Beside(b, 1f, (k, e, n) => { if (used[k] == 0) used[k] = 1; });
+            EvenPads(list); JoinWays(list); float deepest = CutBeds(); foreach (var b in beds) Beside(b, 1f, (k, e, n) => { if (used[k] == 0) used[k] = 1; });
             report.Add("Steps up to the new places: " + list.Items.Count + " ways of " + stepPieces.Count + " pieces, cut up to " + deepest.ToString("0.0") + " m into the ground" + (gone > 0 ? "; " + gone + " pieces HAVE NO MODEL IN THE KIT: their beds are cut, and are a slope to walk on" : ""));
+        }
+
+        /// <summary>A landing lies square to the flight that comes up to it. Turned half way between two flights, its corner stood out over the lower one's last step, and nobody got past.</summary>
+        static void EvenPads(JsonValue list)
+        {
+            int turned = 0;
+            foreach (var j in list.Items)
+            {
+                var s = j["steps"].Items;
+                for (int i = 0; i < s.Count; i++)
+                {
+                    if (StairPiece.Rise(s[i]["model"].AsString()) != 0f) continue; var c = U(EN(s[i]["at"])); float y = Num(s[i], "y", 0f);
+                    System.Func<int, bool> under = o => o >= 0 && o < s.Count && StairPiece.Rise(s[o]["model"].AsString()) > 0f && Num(s[o], "y", 0f) <= y - 0.2f;
+                    if (under(i - 1) && under(i + 1) && Mathf.Abs(Mathf.DeltaAngle(Num(s[i - 1], "facing", 0f) * 4f, Num(s[i + 1], "facing", 0f) * 4f)) > 4f)
+                    {
+                        // Two flights come up to it from two sides, aslant to each other: square to neither, and no wider than its corners may reach.
+                        int by = stepPieces.FindIndex(p => (new Vector2(p.at.x, p.at.z) - c).sqrMagnitude < 0.01f && Mathf.Abs(p.at.y - y) < 0.05f); if (by >= 0) { var q = stepPieces[by]; q.slim = true; stepPieces[by] = q; turned++; } continue;
+                    }
+                    foreach (int o in new[] { i - 1, i + 1 })
+                    {
+                        if (o < 0 || o >= s.Count || !(StairPiece.Rise(s[o]["model"].AsString()) > 0f) || Num(s[o], "y", 0f) > y - 0.2f) continue; float yaw = Num(s[o], "facing", 0f) + 180f;
+                        int at = stepPieces.FindIndex(p => (new Vector2(p.at.x, p.at.z) - c).sqrMagnitude < 0.01f && Mathf.Abs(p.at.y - y) < 0.05f); if (at < 0) break; var q = stepPieces[at];
+                        if (Mathf.Abs(Mathf.DeltaAngle(q.yaw * 4f, yaw * 4f)) > 4f) { q.yaw = yaw; stepPieces[at] = q; turned++; } break;
+                    }
+                }
+            }
+            if (turned > 0) report.Add("  landings turned square to the flight below them: " + turned);
+        }
+
+        /// <summary>Two ways up of one place, the end of one a few metres from the foot of the next: the ground between is dug as well (the terrace in the Green Eye had a bank across it).</summary>
+        static void JoinWays(JsonValue list)
+        {
+            var ends = new List<KeyValuePair<int, Vector3>>(); for (int w = 0; w < list.Items.Count; w++) { var s = list.Items[w]["steps"].Items; if (s.Count == 0) continue; if (s.Count < 2) continue; foreach (int i in new[] { 0, s.Count - 1 })
+                { int o = i == 0 ? 1 : i - 1; float y = Num(s[i], "y", 0f), rise = StairPiece.Rise(s[i]["model"].AsString()); var c = Foot_(s[i], U(EN(s[o]["at"]))); ends.Add(new KeyValuePair<int, Vector3>(w, new Vector3(-c.x, rise > 0f && Num(s[o], "y", 0f) < y - 0.1f ? y + rise : y, -c.y))); } }
+            for (int a = 0; a < ends.Count; a++) for (int b = a + 1; b < ends.Count; b++)
+                {
+                    Vector3 p = ends[a].Value, q = ends[b].Value; if (ends[a].Key == ends[b].Key || Mathf.Abs(p.y - q.y) > 0.6f || new Vector2(p.x - q.x, p.z - q.z).magnitude > 8f) continue;
+                    beds.Add(new StepBed { e0 = p.x, n0 = p.z, y0 = p.y, e1 = q.x, n1 = q.z, y1 = q.y, half = 0.9f, bank = 1.5f });
+                }
         }
 
         /// <summary>The ground under the steps and the banks beside them. As often as one likes: the second time does nothing that is not needed.</summary>
@@ -87,7 +126,7 @@ namespace AscendantDao.EditorTools
         /// <summary>After everything that settles the ground: the beds are cut again, and what can be told of them now is told.</summary>
         static void StepsAgain()
         {
-            Ditches(true); if (beds.Count == 0) return; float again = CutBeds(); var wet = new List<string>();
+            Ditches(true); if (beds.Count == 0) return; float again = CutBeds(); WalkSteps(); System.IO.File.WriteAllLines(OutFile("place-ways.txt"), placeWays); var wet = new List<string>();
             foreach (var p in stepPieces) if (WaterHere(p.at.x, p.at.z) && waterAt[Cell(p.at.x, p.at.z)] > p.at.y + 0.1f) wet.Add((-p.at.x).ToString("0") + " E, " + (-p.at.z).ToString("0") + " N");
             if (again > 0.05f) report.Add("  the ways had heaped up to " + again.ToString("0.0") + " m of earth against the steps: cut away again"); if (wet.Count > 0) report.Add("  steps UNDER WATER at " + string.Join("; ", wet.ToArray()));
         }
@@ -98,9 +137,21 @@ namespace AscendantDao.EditorTools
             var list = land.plan["climbs"]; if (list == null) return;
             foreach (var j in list.Items)
             {
-                var s = j["steps"].Items; var way = s.ConvertAll(o => U(EN(o["at"]))); if (way.Count == 0) continue;
-                way.Insert(0, Foot_(s[0], way.Count > 1 ? way[1] : way[0])); way.Add(Foot_(s[s.Count - 1], way[Mathf.Max(0, way.Count - 2)])); Walked(j["name"].AsString() + " (" + j["id"].AsString() + ")", way.ToArray());
+                var s = j["steps"].Items; var way = s.ConvertAll(o => U(EN(o["at"]))); if (way.Count == 0) continue; string name = j["name"].AsString() + " (" + j["id"].AsString() + ")";
+                var from = ComeTo(s[0], way.Count > 1 ? way[1] : way[0], name); var on = ComeTo(s[s.Count - 1], way[Mathf.Max(0, way.Count - 2)], name); way.Insert(0, from); way.Add(on);
+                int old = walkedWays.FindIndex(w => w.Key == name); if (old >= 0) { placeWays.Remove(WayLine(name, walkedWays[old].Value)); walkedWays.RemoveAt(old); } Walked(name, way.ToArray()); // told anew when the ground is settled
             }
+        }
+
+        /// <summary>
+        /// Where one steps on to a way's end: straight on past it, unless the ground there lies too low or too high for a step. Then from the side where it is level with it
+        /// (the landing at the top of Verdigris Cut stands on the cliff's edge, and one comes to it from the houses, not out of the air). No such side is said in the report.
+        /// </summary>
+        static Vector2 ComeTo(JsonValue s, Vector2 from, string name)
+        {
+            var best = Foot_(s, from); if (StairPiece.Rise(s["model"].AsString()) != 0f) return best; float y = Num(s, "y", 0f), off = Mathf.Abs(Hat(best.x, best.y) - y); if (off <= 0.35f) return best;
+            var c = U(EN(s["at"])); for (int a = 0; a < 360; a += 15) { var p = c + FwdOf(a) * (StairPiece.Pad * 0.5f + 0.7f); if ((from - c).sqrMagnitude > 0.01f && Vector2.Angle(from - c, p - c) < 60f || WaterHere(p.x, p.y)) continue; float d = Mathf.Abs(Hat(p.x, p.y) - y); if (d < off - 0.05f) { off = d; best = p; } }
+            if (off > 0.35f) report.Add("    " + name + ": NO SIDE of its end at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N is level with the ground, " + off.ToString("0.0") + " m at the best"); return best;
         }
 
         /// <summary>The end of a piece that looks away from its neighbour, and half a metre on.</summary>
@@ -131,7 +182,7 @@ namespace AscendantDao.EditorTools
             foreach (var p in stepPieces)
             {
                 if (!InTile(new Vector2(p.at.x, p.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == p.model); if (v == null) { Unmade(p.model); continue; }
-                if (root == null) { root = new GameObject("Steps"); root.isStatic = true; } KitStreet.Place(root.transform, v, kitMat, p.at, p.yaw, false);
+                if (root == null) { root = new GameObject("Steps"); root.isStatic = true; } var go = KitStreet.Place(root.transform, v, kitMat, p.at, p.yaw, false); if (p.slim) go.transform.localScale = new Vector3(0.71f, 1f, 0.71f);
             }
         }
     }

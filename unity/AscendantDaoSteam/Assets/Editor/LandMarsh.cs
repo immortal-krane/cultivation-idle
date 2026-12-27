@@ -156,20 +156,41 @@ namespace AscendantDao.EditorTools
         static readonly List<Board> boards = new List<Board>();
         const float BoardLong = 4f, BoardGrade = 0.2f;
 
+        /// <summary>A new walk that begins on a bank begins up to 3 m farther on, where the ground does not stand through its first boards (the night market's did).</summary>
+        static void ClearStart(List<Vector2> p, int at, int next, float deck)
+        {
+            var d = (p[next] - p[at]).normalized; if (WaterHere(p[at].x, p[at].y) || Vector2.Distance(p[at], p[next]) < BoardLong + 3.5f) return; float least = float.MaxValue, best = 0f;
+            for (float s = 0f; s <= 3f; s += 0.5f)
+            {
+                Vector2 a = p[at] + d * s, b = a + d * BoardLong; float room = BoardLong * BoardGrade, ya = Hat(a.x, a.y) + 0.04f, yb = Mathf.Clamp(WaterHere(b.x, b.y) ? deck : Mathf.Max(deck, Hat(b.x, b.y) + 0.12f), ya - room, ya + room), through = 0f;
+                for (float t = 0.1f; t <= 1f; t += 0.1f) { var q = Vector2.Lerp(a, b, t); through = Mathf.Max(through, Hat(q.x, q.y) - Mathf.Lerp(ya, yb, t)); }
+                if (through < least - 0.03f) { least = through; best = s; } if (least < 0.06f) break;
+            }
+            p[at] += d * best;
+        }
+
         static void Boardwalks()
         {
             boards.Clear(); wets = null; var list = land.plan["walks"]; if (list == null) return; if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
-            var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
+            var newer = OfNew("walks"); var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
             foreach (var j in list.Items)
             {
-                var p = new List<Vector2>(); foreach (var q in j["points"].Items) p.Add(U(EN(q))); if (p.Count > 2) p = Chaikin(p, 3);
+                var p = new List<Vector2>(); foreach (var q in j["points"].Items) p.Add(U(EN(q))); var hut = new float[] { float.NaN, float.NaN };
+                for (int e = 0; e < 2; e++)
+                {
+                    // To a new reed hut's deck, and as high: the Reed Walkers' boards ended two metres before it and 0.7 m under it.
+                    int at = e == 0 ? 0 : p.Count - 1; var by = j["ends"] != null || j["id"] == null || !newer.Contains(j["id"].AsString()) ? null : onPosts.Find(f => f.model == Drawn + "reedHut" && Vector2.Distance(f.c, p[at]) < 7f); if (by == null) continue;
+                    p[at] = by.c + FrontOf(by) * 3.5f; hut[e] = by.y + ReedDeck - 0.04f;
+                }
+                if (j["id"] != null && newer.Contains(j["id"].AsString())) for (int e = 0; e < 2; e++) if (float.IsNaN(hut[e])) ClearStart(p, e == 0 ? 0 : p.Count - 1, e == 0 ? 1 : p.Count - 2, Num(j, "deck", 1.6f) + SeaLevel);
+                if (p.Count > 2) p = Chaikin(p, 3);
                 float len = 0; for (int i = 1; i < p.Count; i++) len += Vector2.Distance(p[i - 1], p[i]); int n = Mathf.Max(2, Mathf.RoundToInt(len / BoardLong)); p = Resample(p, len / n);
                 // Its height: level over the water, up over any ground higher than that, and down (or up) to what its ends meet.
                 n = p.Count; float deck = Num(j, "deck", 1.6f) + SeaLevel; var ends = j["ends"]; var y = new float[n];
                 for (int i = 0; i < n; i++) { float low = Hat(p[i].x, p[i].y) + 0.12f; y[i] = WaterHere(p[i].x, p[i].y) ? deck : Mathf.Max(deck, low); }
                 for (int e = 0; e < 2; e++)
                 {
-                    int at = e == 0 ? 0 : n - 1; float want = WaterHere(p[at].x, p[at].y) ? (ends != null ? (float)ends.Items[e].Number + SeaLevel : deck) : Hat(p[at].x, p[at].y) + 0.04f;
+                    int at = e == 0 ? 0 : n - 1; float want = WaterHere(p[at].x, p[at].y) ? (ends != null ? (float)ends.Items[e].Number + SeaLevel : deck) : Hat(p[at].x, p[at].y) + 0.04f; if (!float.IsNaN(hut[e])) want = hut[e];
                     for (int i = 0; i < n; i++) { float room = Mathf.Abs(i - at) * BoardLong * BoardGrade; y[i] = Mathf.Clamp(y[i], want - room, want + room); }
                 }
                 var line = new List<Vector3>(); for (int i = 0; i < n; i++) line.Add(new Vector3(p[i].x, y[i], p[i].y));

@@ -90,6 +90,18 @@ namespace AscendantDao.EditorTools
             return h;
         }
 
+        /// <summary>Whether a mount gets to the door aslant or along the wall, where the ground straight before it is too steep.</summary>
+        static bool FromTheSide(KitPick k, Vector2 front, Vector2 n, float walk)
+        {
+            foreach (float turn in new[] { 40f, -40f, 70f, -70f })
+            {
+                float a = turn * Mathf.Deg2Rad; var d = new Vector2(n.x * Mathf.Cos(a) - n.y * Mathf.Sin(a), n.x * Mathf.Sin(a) + n.y * Mathf.Cos(a)); var by = new Vector2(d.y, -d.x); var out_ = front + n * walk; bool ok = true;
+                foreach (float o in new[] { -0.6f, 0f, 0.6f }) { var h = FrontLine(k, out_, d, by, 0.6f, o); ok &= h.Count > 12 && Steepest(h) <= TooSteep; }
+                if (ok) return true;
+            }
+            return false;
+        }
+
         static float Steepest(List<float> h) { float worst = 0f; for (int i = 2; i < h.Count; i++) worst = Mathf.Max(worst, Mathf.Abs(h[i] - h[i - 2])); return worst; }
 
         /// <summary>
@@ -105,7 +117,8 @@ namespace AscendantDao.EditorTools
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x); var front = k.f.c + n * hd + side * DoorX(k);
                 float worst = 0f; foreach (float a in new[] { -0.8f, 0f, 0.8f }) worst = Mathf.Max(worst, Steepest(FrontLine(k, front, n, side, walk, a))); if (worst <= TooSteep) continue;
                 var h = FrontLine(k, front, n, side, walk, 0f);
-                if (mend && h.Count > 3)
+                // A door that looks at a cliff, or out over one, keeps the level ground before it: an even way straight on would be a wall of earth in the doorway. One comes to it from the side.
+                if (mend && h.Count > 3 && Mathf.Abs(h[h.Count - 1] - h[0]) <= TooSteep * 0.5f * (h.Count - 1))
                 {
                     int last = h.Count - 1; float rise = (h[last] - h[0]) / last, most = Mathf.Max(0.25f, Mathf.Abs(rise) * 1.05f); var to = new float[h.Count]; to[0] = h[0]; to[last] = h[last];
                     for (int i = 1; i < last; i++) to[i] = Mathf.Clamp(Mathf.Clamp(h[i], to[i - 1] - most, to[i - 1] + most), h[last] - most * (last - i), h[last] + most * (last - i));
@@ -118,7 +131,7 @@ namespace AscendantDao.EditorTools
                         }
                     eased++; worst = 0f; foreach (float a in new[] { -0.8f, 0f, 0.8f }) worst = Mathf.Max(worst, Steepest(FrontLine(k, front, n, side, walk, a)));
                 }
-                if (worst > TooSteep) left.Add((k.v != null ? k.v.name : k.f.model) + " at " + (-k.f.c.x).ToString("0") + " E, " + (-k.f.c.y).ToString("0") + " N: " + worst.ToString("0.00") + " m in a metre");
+                if (worst > TooSteep && !FromTheSide(k, front, n, walk)) left.Add((k.v != null ? k.v.name : k.f.model) + " at " + (-k.f.c.x).ToString("0") + " E, " + (-k.f.c.y).ToString("0") + " N: " + worst.ToString("0.00") + " m in a metre");
             }
             if (mend) report.Add("    the way up to " + eased + " doors outside the town eased, so that a mount gets up it" + (left.Count > 0 ? "; still steep: " + string.Join("; ", left.Take(12).ToArray()) : ""));
             return left;

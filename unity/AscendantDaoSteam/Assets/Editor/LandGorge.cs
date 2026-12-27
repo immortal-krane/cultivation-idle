@@ -65,10 +65,10 @@ namespace AscendantDao.EditorTools
 
         static void Mounds()
         {
-            var list = land.plan["mounds"]; if (list == null) return; var after = FloorsAfter();
+            var list = land.plan["mounds"]; if (list == null) return; var after = FloorsAfter(); bool even = HasSpots && land.plan["newFloors"] != null && land.plan["newFloors"].AsString() == "even"; var evened = even ? SpotFloors() : null;
             foreach (var m in list.Items)
             {
-                if (m["late"] != null || after.Contains(m)) continue; // after today's houses (NewLanes.cs)
+                if (m["late"] != null || after.Contains(m) || even && evened.Contains(m)) continue; // after today's houses (NewLanes.cs)
                 var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
                 for (float x = -far; x <= far; x++)
                     for (float z = -far; z <= far; z++)
@@ -77,6 +77,7 @@ namespace AscendantDao.EditorTools
                         field[k] = Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease));
                     }
             }
+            if (even) foreach (var kv in EvenFloors(evened)) field[kv.Key] = kv.Value; // "newFloors": "even": before the water, as floors under it must be, but each at its own height
         }
 
         // ------------------------------------------------------------------ gates

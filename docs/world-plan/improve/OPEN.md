@@ -92,3 +92,7 @@ Everything below was seen in Unity's editor. None of it has been in a packed gam
 8. **Not mended:** resCommonE at 109/-69. The check's body catches on the corner of the plinth outside; the cause has to be seen in Unity.
 
 **The next two lands: Venom Jungle, then Ghostlight Fens** (`BUILD-ORDER.md`). Their plan patches are on, and `light-isle` with its check for Ghostlight. The layouts run dry with nothing changed: Ghostlight 17 clean and 4 flagged; Venom 25 clean, the few others flagged as before (steep ground at the sect); nothing impossible. All pieces they ask for are in the kit. Today's houses: Venom 157, Ghostlight 143 (`unity/out/keep/<land>-today.txt`).
+
+## For the next Azure build (no build only for these)
+
+- **One town house by the east gate** (`resCommonA`, 287 E, 38 N) has a doorstep too steep for a mount: 0.75 m in a metre. Every farm door is mended (build of 26 December, 21:40). In Willowmere the same at one `wtReedCottage` (-3628 E, -2176 N), 0.84 m.

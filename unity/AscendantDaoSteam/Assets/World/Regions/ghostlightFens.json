@@ -1,6 +1,6 @@
 {
   "land": "ghostlightFens",
-  "spots": ["all"],
+  "spots": ["all"], "newFloors": "even",
   "stands": [
     { "set": "drowned houses", "why": "what the water took: roofs standing out of it on the way from Paleford to the shrines", "things": [
       {"what":"drownedHouseA","at":[-1645.2,-4880.7],"face":200,"wet":-1.48,"lean":4},

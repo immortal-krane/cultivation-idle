@@ -125,11 +125,13 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A place put down where the plan says and nowhere else: in a city's square, on a landing.</summary>
+        const float ReedDeck = 1.7f; // a reed hut's floor over the water it stands in (art/blender/steamkit/mire.py)
         static void Exactly(JsonValue j)
         {
             var c = U(EN(j["near"])); var size = Floats(j["size"]); var front = (U(Bearing(Num(j, "facing", 180))) - U(Vector2.zero)).normalized;
             var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = size[0], d = size[1], height = size[2], roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = (Older(j["model"].AsString()) ? "" : Drawn) + j["model"].AsString() };
             if (j["y"] != null) { f.aloft = Num(j, "y", f.y) > f.y + 2.5f; if (f.aloft || Mathf.Abs(Num(j, "y", f.y) - f.y) < 1f) f.y = Num(j, "y", f.y); } // up in the trees (LandTrees.cs); a tree itself stands on the ground there is
+            if (j["model"].AsString() == "reedHut" && j["y"] == null && !WaterHere(c.x, c.y)) f.y -= ReedDeck - 0.15f; // built to stand in water: on a dry flat its deck was 1.7 m up, with a ladder nobody can climb
             if (j["use"] != null) f.use = j["use"].AsString(); feet.Add(f); newFeet.Add(f); Put(j["id"].AsString(), j["name"].AsString(), f, front);
         }
 
