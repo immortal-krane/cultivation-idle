@@ -75,3 +75,15 @@ F1 has all 21. These two go on the code that has them in, in this order, and eac
 - **`camera-high`** changed nothing in shopPoorB (-100 E, -130 N) and countryStore (-47 E, -647 N): 0.2 s too near, as before. No second try until `rooms` has printed what the view did there; if it never went up, the patch is not worth keeping.
 - **`low-mist`**: judge it by `mist-open-…`. If nobody sees a difference there either, take it off.
 - lands-13-16's own mend of the water check (looking out to sea) is read and right.
+
+## After F1's second round: two more (26 December)
+`checks-g` is on already (2202fdef). `bark-mend`, `camera-turn` and `mist-out` wait for the next pack, in that order; each comes off alone.
+
+| Patch | What it does | Check |
+|---|---|---|
+| `camera-turn` | F1's room check: in shopPoorB the view was already going up (12 to 32 degrees) while it was too near, in countryStore already coming down (13). So it knew what to do, but too late: it looked ahead to where they walk, not to where they turn. It now also looks along the way they will be turned 0.3 s on. Only as they walk: standing and looking about, the view acts as in F1. `-noturn` leaves it out. Likely, not proven | `rooms -only shopPoorB,countryStore`: F1 failed 33 of 46. The same run with `-nohigh` once, to know what going up is worth. New line: "looking about on the spot" (it is missing if no room had space for it). **Cost, once:** the worst single picture in a small room while turning towards a wall, not the average (up to about 50 looks in one picture); if too dear, `Over` steps by 10 degrees instead of 7 |
+| `mist-out` | Takes `low-mist` and its check off again: with and without look the same, over open land too. It could be made thicker, but that is a matter of taste for the owner, not a small mend | none; the mist is as in E1 |
+
+**When `camera-turn` and `camera-high` go:** if about 33 of 46 still fail with both on, both come off, and the two houses need more room from their builder.
+
+**Behind a trunk** (lands-13-16, F1, six kinds of tree, 18 looks): the player was in view every time. A low crown between the camera and the player is still untried; `plumBlossom` with the camera high is the likeliest place.
