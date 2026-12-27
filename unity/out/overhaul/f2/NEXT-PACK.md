@@ -27,3 +27,5 @@ From prep-6-8 (27 Dec), after everything above: **checks-mended** (checks only).
 
 **Coming off (lands-13-16, 27 Dec): camera-turn and camera-high** (FollowCamera.cs). No gain at 46 doors of the two small shops: 34 fails with both, 34 without the height, 27 without the turn, F1 33; over all kinds of room 17 against F1's 10. Table in JUDGED.md. prep-code has the numbers and may find another way; until then the camera acts as before them. The draft that takes them out goes to cleanup-1-4 first.
 Bush check: the low bush's limit of 96% fails at 95% though it is whole by eye; prep-code knows.
+
+**The map with a gamepad is still not seen** (lands-13-16, 27 Dec). No gamepad is plugged into this PC, and no check of the packed game can pretend one. With keys the five filter buttons stand on one line each (`f2/map-pics`, seen by me). By the code the buttons take their width from the longest label, so a gamepad's longer names should fit; read, not seen. For prep-code, checks only: `map` with `-pad`, an InputSystem.AddDevice<Gamepad> with one press before the map opens (as CharacterCheck.Gameplay does), and one picture at the usual and the largest letters.
