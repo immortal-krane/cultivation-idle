@@ -48,6 +48,7 @@ Shader "AscendantDao/Water"
             float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
             float4 _SeaHow;     // how high the sea goes (1: as always), and how many white tops more
             float4 _FallLands[4]; // where falls land: x, height, z, and how wide the water is stirred there; w 0: none
+            float4 _StillMarsh; // WaterHow.cs: x, z and half its width each way of a marsh that stands at the sea's height, where no surf runs in; 0: none
             float4 _Stirred, _StirredHow; // one spot where the water stirs (StirredWater.cs): x, z, how wide, metres drawn back; rings, boil, its height, seconds
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
@@ -218,11 +219,13 @@ Shader "AscendantDao/Water"
                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
                 if (sea > 0.5)
                 {
+                    // In a marsh behind the coast there is none, and no white tops: there a line of surf stood round every shallow like a loop. The edge at the bank stays.
+                    float surfs = _StillMarsh.z > 0 ? smoothstep(1.02, 1.14, length((p - _StillMarsh.xy) / _StillMarsh.zw)) : 1;
                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
                     float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
-                    foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
-                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500))); // a few white tops
+                    foam = max(surf * 1.35 * surfs, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
+                    foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
                 }
                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
                 colour = lerp(colour, pale, foam);

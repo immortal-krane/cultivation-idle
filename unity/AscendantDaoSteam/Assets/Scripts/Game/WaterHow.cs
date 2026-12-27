@@ -12,6 +12,13 @@ namespace AscendantDao.Game
     public sealed class WaterHow : MonoBehaviour
     {
         const int Most = 4; const float Loud = 0.9f, Drop = 1.5f, Far = 120f;
+        /// <summary>Reedmere's marsh in the Southern Wilds ("marsh" in southernWilds.json: 8060 E, -6620 N, half 560 by 210), as the world lies: east and north turned about. The two fen lands are marked still in their own water; this land has a real coast as well, 50 m and more outside it.</summary>
+        static readonly Vector4 Reedmere = new Vector4(-8060f, 6620f, 560f, 210f); static readonly int MarshId = Shader.PropertyToID("_StillMarsh");
+        /// <summary>No surf in there; false for the old look (-marshsurf).</summary>
+        public bool Quiet { get { return quiet; } set { quiet = value; Shader.SetGlobalVector(MarshId, value ? Reedmere : Vector4.zero); } } bool quiet;
+        /// <summary>How much of the surf there is at a place, as the shader has it: for the check.</summary>
+        public float Surf(float x, float z) { if (!quiet) return 1f; float a = (x - Reedmere.x) / Reedmere.z, b = (z - Reedmere.y) / Reedmere.w; return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.02f, 1.14f, Mathf.Sqrt(a * a + b * b))); }
+
         static readonly int How = Shader.PropertyToID("_WaterHow"), SeaId = Shader.PropertyToID("_SeaHow"), LandsId = Shader.PropertyToID("_FallLands");
         struct Foot { public bool any; public Vector4 at; public float asked; }
 
@@ -34,10 +41,10 @@ namespace AscendantDao.Game
         void Awake()
         {
             var asked = Route.Arg("-water"); if (asked != null) { var t = asked.Split(','); float v = 0f; for (int i = 0; i < 3; i++) { if (i < t.Length && !float.TryParse(t[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v)) v = 0f; now[i] = Mathf.Clamp01(v); } }
-            Set(now);
+            Set(now); Quiet = !Route.Flag("-marshsurf");
         }
 
-        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalVector(How, Vector4.zero); }
+        void OnDestroy() { if (Here != this) return; Here = null; Shader.SetGlobalVector(How, Vector4.zero); Quiet = false; }
 
         /// <summary>How much of each there is, for the checks and the pictures.</summary>
         public void Set(Vector3 how) { now = how; Shader.SetGlobalVector(How, how); }
