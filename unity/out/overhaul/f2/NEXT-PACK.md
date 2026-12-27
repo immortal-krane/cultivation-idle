@@ -1,3 +1,5 @@
+**Build Venom Jungle and the Southern Wilds again with the new kit before any pack.** Commit 73db63b0 (giant trees with bark) laid the sheet steamKit_wildwood.png out anew; the two built lands still use the old layout, so a pack made before that shows wrong colours on the Mother Tree, the Elder, the hollow tree, the stockade, the perch houses and the venom pools. F2 was built before it and is not touched. Nobody opens main's Unity until the coordinator arranges that turn (27 Dec).
+
 # For the pack after F2 (packed when the coordinator arranges it)
 
 From prep-code (27 Dec), prep/faults/, end of F-ORDER.md. Checks only, nothing the player sees:
