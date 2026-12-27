@@ -7,3 +7,18 @@
 - **button-room: half.** The room over and under the words is right and "For breakthroughs and storms" is whole. **New and ugly: the two lines on a button touch** (`f1/look/f2-buttons-close.jpg`). The check passes it. Sent to prep-code. The forge does not open for this cultivator: its page is not tried.
 - **camera-turn: not judged.** The run with one door of each kind fails 1 or 2 of the two shops with it, 1 without the height, 1 without the turn: too few to tell. Every door is played last (`f1/f2-rooms.sh`), as F1's 33 of 46.
 - map 31 pass, 0 wrong. With a gamepad by eye: still to do.
+
+## The usual checks (27 Dec, 07:48 to 09:33), by the logs, beside the expansion's Unity
+- weather 18, moves 48, gaits 16, shelter 15, doors 53: all pass, no exceptions. The same numbers as F1.
+- lastlands 78 pass, 4 FAIL: pool and wood twice as on E1 and F1; the bush low before the player 95% drawn, the hair already named. F1's bark and lair FAILs are gone, so both mends hold. The water pictures found a clear place this time.
+- **rooms-each 330 pass, 17 FAIL, F1 347 and 10. All 17 are the camera too near for 0.2 to 0.5 s.** Of F1's ten, six doors come back (countryStore, farmHouseA at -32 E, farmHouseC, resRichA, sectHallSideGreen, hmSoulHouseA) and four are gone (farmHouseA at -1 E, resRichC, shopPoorB, wtDustHouseA). Eleven are new: farmHouseB, minerA, minerC, resPoorB, cabinC, summitHall, wtEarthCottage, hmFrostCottage, hmSoulCottage, hmSoulLongHouse, crossTower.
+  - Over the same 155 doors the camera comes under 1 m at 34, on F1 at 19; nearest 1.51 m on average, F1 1.53. In the failing runs the view is up by 33 to 42 degrees, so the room is being looked for and not found.
+  - **camera-turn does not mend what it was made for, and may make it a little worse.** Whether the turn or the height does it is told by `f1/f2-rooms.sh` (every door of the two small shops with both, without the height, without the turn), which waits its turn.
+
+## Pictures of the usual checks
+By a Sonnet helper on small sheets, stills only (`f1/look/F2-QUIET.md`): all of look-views, lastlands, weather, moves, shelter and the map; 21 of 62 door pictures, 28 of 82 gaits, 138 of 366 rooms. By me: the flagged ones only (`f1/look/f2-flags.jpg`). **Nothing new and wrong.**
+- The dust storm is thicker than F1's, as meant, and one still sees the way.
+- The low bush stands whole before the player: the 95% is no fault to the eye.
+- The hard zigzag of foam at Tidewatch Pier is the old line of foam that follows a stone block's outline a little way out (the same round the stone base in `look-views/coral-above`). F1's picture there is from another spot. An old fault of the water's look, in every land; not F2's.
+- coral-stand is the check's own place on the sea floor, as on F1.
+- Rooms divers: 18 pass, 0 wrong.
