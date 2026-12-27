@@ -17,6 +17,7 @@ import parts as P
 import landmarks as L
 import gathering as G
 import memorial
+from rind import Rind
 from soul import _begin as _start
 
 JUNGLE = ('#3f6f35', '#4f813a', '#659445')
@@ -117,7 +118,7 @@ def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=()):
             q = r * 0.55 + (reach - r * 0.55) * t
             thick = r * (0.44 * (1 - t) ** 1.2 + 0.07)
             run.append(((at[0] + q * math.cos(b), at[1] + q * math.sin(b), top * (1 - t) ** 2.2 + thick * 0.25 - 0.5 * t), thick))
-        m.tube(run, bark, n=(8, 6, 4)[lod], smooth=True, cap_start=True, cap_end=True, side_ref=(0, 0, 1))
+        bark.tube(m, run, lod=lod, row=99, furrows=r > 2.5, n=(8, 6, 4)[lod], cap_start=True, cap_end=True, side_ref=(0, 0, 1))
         for (p, w), (q, _) in zip(run, run[1:]):
             if p[2] > 0.5:
                 x, y, z = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2
@@ -126,7 +127,7 @@ def _roots(m, cols, rnd, at, r, count, far, high, bark, lod, skip=()):
 
 def _bole(m, cols, spine, radii, bark, lod):
     """A trunk through the points of `spine`, as thick at each as `radii` says."""
-    m.tube([(tuple(p), r) for p, r in zip(spine, radii)], bark, n=(16, 10, 7)[lod], smooth=True, cap_end=True, side_ref=(0, 1, 0))
+    bark.tube(m, [(tuple(p), r) for p, r in zip(spine, radii)], lod=lod, n=(16, 10, 7)[lod], cap_end=True, side_ref=(0, 1, 0))
     for (p, r), (q, s) in zip(zip(spine, radii), zip(spine[1:], radii[1:])):
         w = min(r, s) * 0.82
         cols.append(((min(p[0], q[0]) - w, min(p[1], q[1]) - w, p[2]), (max(p[0], q[0]) + w, max(p[1], q[1]) + w, q[2])))
@@ -145,7 +146,7 @@ def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, l
         end = p + Vector((math.cos(a), math.sin(a), 0)) * far + UP * rise * rnd.uniform(0.75, 1.2)
         thick = radii[i] * 0.42
         lines.append((p, p.lerp(end, 0.5) + UP * rise * 0.18, end))
-        m.tube([(tuple(p), thick), (tuple(p.lerp(end, 0.5) + UP * rise * 0.18), thick * 0.62), (tuple(end), thick * 0.25)], bark, n=(7, 5, 3)[lod], smooth=True, side_ref=(0, 0, 1))
+        bark.tube(m, [(tuple(p), thick), (tuple(p.lerp(end, 0.5) + UP * rise * 0.18), thick * 0.62), (tuple(end), thick * 0.25)], lod=lod, n=(7, 5, 3)[lod], side_ref=(0, 0, 1))
         r, c = size * (1 - 0.18 * k / count) * rnd.uniform(0.9, 1.1), end + UP * size * 0.15
         _crown(m, rnd, c, r, leaf, near)
         if lod < 2:  # a second heap half way out, or the bough shows bare
@@ -259,12 +260,12 @@ def _lamp(m, at, r, lod):
         m.lathe([(0, z + 0.04), (r * 0.48, z + 0.03), (r * 0.48, z - 0.03), (0, z - 0.04)], dark, n=6, smooth=False, M=M)
 
 
-def _under(m, x, y, z, mat=None):
-    """The height of the lowest thing over a point (or the lowest of one material): the underside of an eave or a bough, to hang
+def _under(m, x, y, z, mats=()):
+    """The height of the lowest thing over a point (or the lowest of these materials): the underside of an eave or a bough, to hang
     a lamp from."""
-    best, slot = None, m.mats.index(mat) if mat else None
+    best, slots = None, {k for k, q in enumerate(m.mats) if q in mats}
     for f in m.bm.faces:
-        if mat and f.material_index != slot:
+        if mats and f.material_index not in slots:
             continue
         v = [p.co for p in f.verts]
         if max(p[2] for p in v) < z or min(p[0] for p in v) > x or max(p[0] for p in v) < x or min(p[1] for p in v) > y or max(p[1] for p in v) < y:
@@ -315,7 +316,7 @@ def mother_tree(spec, lod=0):
     """The Mother Tree: the biggest bole in the jungle, a hall of two green roofs on the deck round it, and rope bridges out to
     a lesser tree on either hand. A stair goes up behind."""
     look, m, rnd = _begin(spec, lod)
-    cols, bark, leaf, Z = [], _bark(), _leaf(JUNGLE), 8.4
+    cols, bark, leaf, Z = [], Rind(BARK), _leaf(JUNGLE), 8.4
     spine = [(0, 0, -1.5), (0, 0, 2.5), (0.3, 0.6, 8), (0.2, 1.4, 14), (-0.6, 1.8, 20), (0.2, 1.6, 26), (0.4, 1.4, 31)]
     radii = [5.4, 4.2, 3.4, 3.1, 2.7, 2.0, 1.1]
     _bole(m, cols, spine, radii, bark, lod)
@@ -323,7 +324,7 @@ def mother_tree(spec, lod=0):
     _deck(m, cols, (0, -1.0), 12.4, Z, lod, gaps=((math.pi / 2, 1.5), (0.08, 1.0), (math.pi - 0.08, 1.0)))
     for k in range(9):  # struts from the bole out to the deck's rim
         a = 2 * math.pi * k / 9 + 0.2
-        m.tube([((3.2 * math.cos(a), 3.2 * math.sin(a), Z - 5.4), 0.5), ((10.6 * math.cos(a), -1 + 10.6 * math.sin(a), Z - 0.25), 0.28)], bark, n=(7, 5, 3)[lod], smooth=True, side_ref=(0, 0, 1))
+        bark.tube(m, [((3.2 * math.cos(a), 3.2 * math.sin(a), Z - 5.4), 0.5), ((10.6 * math.cos(a), -1 + 10.6 * math.sin(a), Z - 0.25), 0.28)], lod=lod, n=(7, 5, 3)[lod], side_ref=(0, 0, 1))
     _hall(m, look, cols, (0, -8.2), (4.6, 2.7), Z, 3.0, lod, nx=5, ny=3, storeys=2)
     for s in (-1, 1):
         _hall(m, look, cols, (s * 7.6, 3.4), (1.7, 1.7), Z, 2.5, lod, nx=1, ny=1, rise=1.7, lamps=False, lesser=True)
@@ -335,7 +336,7 @@ def mother_tree(spec, lod=0):
         _deck(m, cols, (x, 0), 6.2, z, lod, gaps=((math.pi if s > 0 else 0, 1.0),))
         for k in range(5):
             a = 2 * math.pi * k / 5
-            m.tube([((x + 1.4 * math.cos(a), 1.4 * math.sin(a), z - 3.0), 0.28), ((x + 5.2 * math.cos(a), 5.2 * math.sin(a), z - 0.25), 0.16)], bark, n=(6, 4, 3)[lod], smooth=True, side_ref=(0, 0, 1))
+            bark.tube(m, [((x + 1.4 * math.cos(a), 1.4 * math.sin(a), z - 3.0), 0.28), ((x + 5.2 * math.cos(a), 5.2 * math.sin(a), z - 0.25), 0.16)], lod=lod, n=(6, 4, 3)[lod], side_ref=(0, 0, 1))
         _hall(m, look, cols, (x + s * 0.4, -3.8), (1.9, 1.5), z, 2.4, lod, nx=1, ny=1, rise=1.6, lesser=True)
         a, b = sorted((s * 12.0, s * 22.2))
         _rope_bridge(m, cols, a, b, 0, Z if s > 0 else z, z if s > 0 else Z, lod)
@@ -347,14 +348,14 @@ def mother_tree(spec, lod=0):
             x, y, _ = _along(boughs[bough], out)
             low = Z + 2.9 + 0.5 * (k % 3)
             _lamp(m, (x, y, low), 0.3, lod)
-            m.strut((x, y, low - 0.2), (x, y, _under(m, x, y, low, bark) + 0.08), 0.03, 0.03, G.dot('#5f452d'))
+            m.strut((x, y, low - 0.2), (x, y, _under(m, x, y, low, bark.mats) + 0.08), 0.03, 0.03, G.dot('#5f452d'))
     return L._out(m, cols, 38)
 
 
 def perch(spec, lod=0):
     """One of Nineleaf Camp's houses in its tree: a deck round the bole, a green-roofed house on it, a stair down."""
     look, m, rnd = _begin(spec, lod)
-    cols, bark, z = [], _bark(), spec.get('up', 4.6)
+    cols, bark, z = [], Rind(BARK), spec.get('up', 4.6)
     spine = [(0, 1.2, -1.2), (0, 1.2, 2), (0.3, 1.5, 7), (0, 1.8, 12), (0.4, 1.6, 15.5)]
     radii = [2.2, 1.5, 1.25, 1.0, 0.6]
     _bole(m, cols, spine, radii, bark, lod)
@@ -362,7 +363,7 @@ def perch(spec, lod=0):
     _deck(m, cols, (0, 0), 5.8, z, lod, gaps=((math.pi / 2, 1.1),))
     for k in range(5):
         a = 2 * math.pi * k / 5 + 0.3
-        m.tube([((1.1 * math.cos(a), 1.2 + 1.1 * math.sin(a), z - 2.9), 0.25), ((4.9 * math.cos(a), 4.9 * math.sin(a), z - 0.25), 0.15)], bark, n=(6, 4, 3)[lod], smooth=True, side_ref=(0, 0, 1))
+        bark.tube(m, [((1.1 * math.cos(a), 1.2 + 1.1 * math.sin(a), z - 2.9), 0.25), ((4.9 * math.cos(a), 4.9 * math.sin(a), z - 0.25), 0.15)], lod=lod, n=(6, 4, 3)[lod], side_ref=(0, 0, 1))
     _hall(m, look, cols, (0, -2.6), (2.6, 1.9), z, 2.5, lod, nx=3, ny=1, rise=1.8)
     _flight(m, cols, 0, 5.7, z, 2.0, lod)
     _boughs(m, rnd, spine[1:], radii[1:], 6, 0.66, 6.2, 2.2, 3.3, bark, _leaf(JUNGLE), lod, vines=1, drapes=spec.get('drapes', 12))
@@ -410,7 +411,7 @@ def vine_gate(spec, lod=0):
     """The Vine-Eaten Gate: three bays of old stone with a tree grown over its head and down both sides. The vines are most of
     what is holding it up."""
     _, m, rnd = _begin(spec, lod)
-    cols, rock, dark, bark = [], P.stone(1.3, 0.6, hexcol=STONE), P.flat('#6d7164', name='woodDarkStone', bands=True), _bark()
+    cols, rock, dark, bark = [], P.stone(1.3, 0.6, hexcol=STONE), P.flat('#6d7164', name='woodDarkStone', bands=True), Rind(BARK)
     for x, h in ((-6.4, 5.2), (-2.6, 7.4), (2.6, 7.4), (6.4, 4.4)):
         _solid(m, cols, (x - 1.0, -1.2, -1.5), (x + 1.0, 1.2, 0.7), dark)
         _solid(m, cols, (x - 0.75, -0.85, 0.7), (x + 0.75, 0.85, h), rock)
@@ -425,8 +426,8 @@ def vine_gate(spec, lod=0):
     for s in (-1, 1):  # the fig that sat down on it
         for k in range(4 if lod == 0 else 2):
             x = s * (1.6 + 1.5 * k)
-            m.tube([((s * 0.5, 0.2, 9.6), 0.5), ((x, 0.9 if k % 2 else -0.9, 8.4 - 0.4 * k), 0.32), ((x + s * 0.4, 1.0 if k % 2 else -1.0, 4.5), 0.22), ((x + s * 0.2, 1.3 if k % 2 else -1.3, 0.6), 0.2), ((x + s * 1.2, 2.2 if k % 2 else -2.2, -0.3), 0.14)], bark, n=5 if lod == 0 else 4, smooth=True)
-    m.tube([((0, 0, 8.6), 0.8), ((0.3, 0.2, 11), 0.6), ((-0.2, 0.3, 13), 0.35)], bark, n=(8, 6, 4)[lod], smooth=True, cap_end=True)
+            bark.tube(m, [((s * 0.5, 0.2, 9.6), 0.5), ((x, 0.9 if k % 2 else -0.9, 8.4 - 0.4 * k), 0.32), ((x + s * 0.4, 1.0 if k % 2 else -1.0, 4.5), 0.22), ((x + s * 0.2, 1.3 if k % 2 else -1.3, 0.6), 0.2), ((x + s * 1.2, 2.2 if k % 2 else -2.2, -0.3), 0.14)], lod=lod, n=5 if lod == 0 else 4)
+    bark.tube(m, [((0, 0, 8.6), 0.8), ((0.3, 0.2, 11), 0.6), ((-0.2, 0.3, 13), 0.35)], lod=lod, n=(8, 6, 4)[lod], cap_end=True)
     _boughs(m, rnd, [(0, 0, 8.6), (0.3, 0.2, 11), (-0.2, 0.3, 13)], [0.8, 0.6, 0.4], 5, 0.3, 4.6, 1.4, 2.6, bark, _leaf(JUNGLE), lod, vines=2, drapes=10)
     return L._out(m, cols, 16)
 
@@ -615,16 +616,16 @@ def mothers_nest(spec, lod=0):
     """The Mother's Nest: three dead trees bent together and bound with web, eggs in the crook of them, and what is left of
     visitors hung up in rows."""
     _, m, rnd = _begin(spec, lod)
-    cols, bark, web, silk = [], _bark('#5b5143'), P.flat('#d6d8cf', name='woodWeb'), P.flat('#b9bda9', name='woodSilk', bands=True)
+    cols, bark, web, silk = [], Rind('#5b5143'), P.flat('#d6d8cf', name='woodWeb'), P.flat('#b9bda9', name='woodSilk', bands=True)
     feet = [(8.2 * math.cos(a), 1 + 7.4 * math.sin(a)) for a in (0.5, 2.64, 4.71 + 1.0, 4.71 - 1.0)]
     head = Vector((0, 1, 11.5))
     for k, (x, y) in enumerate(feet):
         p = Vector((x, y, -0.8))
-        m.tube([(tuple(p), 1.1), (tuple(p.lerp(head, 0.35) + Vector((x * 0.12, (y - 1) * 0.12, 0.8))), 0.75), (tuple(p.lerp(head, 0.75) + UP * 1.2), 0.5), (tuple(head + Vector((-x * 0.3, (1 - y) * 0.3, 2.2))), 0.12)], bark, n=(8, 6, 4)[lod], smooth=True, cap_end=True)
+        bark.tube(m, [(tuple(p), 1.1), (tuple(p.lerp(head, 0.35) + Vector((x * 0.12, (y - 1) * 0.12, 0.8))), 0.75), (tuple(p.lerp(head, 0.75) + UP * 1.2), 0.5), (tuple(head + Vector((-x * 0.3, (1 - y) * 0.3, 2.2))), 0.12)], lod=lod, n=(8, 6, 4)[lod], cap_end=True)
         cols.append(((x - 1, y - 1, -0.8), (x + 1, y + 1, 3.2)))
         for j in range(3 if lod < 2 else 0):
             at = p.lerp(head, 0.5 + 0.14 * j)
-            m.tube([(tuple(at), 0.2), (tuple(at + Vector((x * 0.3, y * 0.3 + 0.5 * j, 1.2))), 0.04)], bark, n=4, smooth=True)
+            bark.tube(m, [(tuple(at), 0.2), (tuple(at + Vector((x * 0.3, y * 0.3 + 0.5 * j, 1.2))), 0.04)], lod=lod, n=4)
     for i in range(4):  # sheets of web between them
         a, b = Vector((*feet[i], 0)), Vector((*feet[(i + 1) % 4], 0))
         if i == 2:
@@ -656,7 +657,7 @@ def mothers_nest(spec, lod=0):
 def hollow_tree(spec, lod=0):
     """The hollow tree: a bole as wide as a courtyard, long dead at the top and open at the foot, with a light a long way in."""
     _, m, rnd = _begin(spec, lod)
-    cols, bark, dark = [], _bark('#6a5d48'), P.flat('#1f1a16', name='woodNight')
+    cols, bark, dark = [], Rind('#6a5d48'), P.flat('#1f1a16', name='woodNight')
     n, rows = (34, 20, 12)[lod], (9, 6, 4)[lod]
     R = 9.0
 
@@ -666,14 +667,16 @@ def hollow_tree(spec, lod=0):
         w = R * (1.28 - 0.5 * t ** 0.5) * (1 + 0.07 * math.sin(6 * a + 0.8) * (1.4 - t) + 0.04 * math.sin(13 * a))
         return w * math.cos(a), w * math.sin(a), z
     v = [skin(i, j) for j in range(rows + 1) for i in range(n)]
-    f = []
+    f, gone = [], set()
     for j in range(rows):
         for i in range(n):
             q = (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
             c = [sum(v[w][b] for w in q) / 4 for b in range(3)]
             if not (c[1] < 0 and abs(c[0]) < 2.9 and c[2] < 6.0 - 0.3 * c[0] ** 2):
                 f.append(q)
-    m.add(v, f, bark, smooth=False, hint=lambda c: Vector((c.x, c.y, 0.2)))
+            else:
+                gone.add((j, i))
+    bark.skin(m, [v[j * n:(j + 1) * n] for j in range(rows + 1)], [(0, 0, -1.2 + 17.5 * j / rows) for j in range(rows + 1)], lod, gone)
     inner = [(x * 0.8, y * 0.8, z) for x, y, z in v]
     m.add(inner, f, _bark('#4a3f31'), smooth=False, hint=lambda c: Vector((-c.x, -c.y, 0.2)))
     top = rows * n
@@ -684,7 +687,7 @@ def hollow_tree(spec, lod=0):
     for k in range(5 if lod < 2 else 3):  # the dead head
         a = 2 * math.pi * k / 5 + 0.6
         p = Vector((6.6 * math.cos(a), 6.6 * math.sin(a), 15))
-        m.tube([(tuple(p), 1.0), (tuple(p + Vector((2.0 * math.cos(a), 2.0 * math.sin(a), 4.5))), 0.55), (tuple(p + Vector((5.0 * math.cos(a + 0.4), 5.0 * math.sin(a + 0.4), 7.5))), 0.1)], bark, n=(7, 5, 3)[lod], smooth=True)
+        bark.tube(m, [(tuple(p), 1.0), (tuple(p + Vector((2.0 * math.cos(a), 2.0 * math.sin(a), 4.5))), 0.55), (tuple(p + Vector((5.0 * math.cos(a + 0.4), 5.0 * math.sin(a + 0.4), 7.5))), 0.1)], lod=lod, n=(7, 5, 3)[lod])
     if lod < 2:
         green = _leaf(JUNGLE)
         for k in range(16):
@@ -701,6 +704,47 @@ def hollow_tree(spec, lod=0):
         x, y = 8.4 * math.cos(a), 8.4 * math.sin(a)
         cols.append(((x - 1.7, y - 1.7, -1), (x + 1.7, y + 1.7, 12)))
     return L._out(m, cols, 20)
+
+
+def tree_crown(spec, lod):
+    """A crown for the hollow tree: seven new limbs out of the dead rim, opening like a hand and closing over again, flat clouds of leaf on their ends
+    and a bare broken spire in the middle. Three nests as long as a cart hang in it."""
+    _, m, rnd = _begin(spec, lod)
+    bark, pale, leaf = Rind('#6a5d48'), Rind('#8d7c5e'), _leaf(JUNGLE)
+    n = (9, 6, 4)[lod]
+    tops = []
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + 0.672  # none over the door
+        far, high = 15.5 + 2.6 * math.sin(2.3 * k), 33.0 + 3.4 * math.cos(1.7 * k)
+        at = lambda r, z, d=0.0: Vector((r * math.cos(a + d), r * math.sin(a + d), z))
+        bark.tube(m, [(at(7.6, 5.5), 0.35), (at(6.9, 9.5), 1.5), (at(7.4, 15.0), 1.75), (at(10.0, 20.5, 0.05), 1.35), (at(13.6, 25.5, 0.12), 1.05), (at(far, high - 3.0, 0.16), 0.75), (at(far - 1.8, high + 0.8, 0.2), 0.42)], lod=lod, n=n, cap_end=True)
+        fork = at(13.6, 25.5, 0.12)
+        for d, r, z, w in ((-0.34, 19.0, 30.0, 0.5), (0.42, 17.5, 31.5, 0.45)):
+            tip = at(r, z, d)
+            bark.tube(m, [(fork, 0.7), (fork.lerp(tip, 0.5) - UP * 0.6, w), (tip, 0.16)], lod=lod, n=max(3, n - 3))
+            tops.append((tip + UP * 0.6, 3.5 + 0.6 * math.sin(3 * k + d)))
+        tops.append((at(far - 1.8, high + 1.4, 0.2), 5.2 + 0.7 * math.cos(2 * k)))
+    for c, r in tops:
+        _crown(m, rnd, c, r, leaf, 1 if lod == 0 else 2)
+    pale.tube(m, [((0.8, 0.5, 13), 2.3), ((1.6, 0.0, 22), 1.7), ((1.0, -0.8, 31), 1.15), ((2.4, -1.2, 38), 0.72), ((2.0, -0.6, 42.5), 0.3)], lod=lod, n=n, cap_end=True)  # the spire, dead and pale
+    for p, q in (((1.3, -0.4, 27), (-3.6, 2.2, 32.5)), ((1.3, -0.9, 33), (6.0, 1.6, 37.5)), ((2.1, -1.1, 36.5), (-0.8, -4.0, 40.0))):
+        a, b = Vector(p), Vector(q)
+        pale.tube(m, [(a, 0.6), (a.lerp(b, 0.55) - UP * 0.5, 0.36), (b, 0.08)], lod=lod, n=max(3, n - 3))
+    gold, dark = [P.flat(h, name='woodSting' + h[1:], bands=True) for h in ('#b48a42', '#8f6a34')]
+    for k, (ang, r, z, s) in enumerate(((-1.95, 12.6, 23.4, 1.25), (0.55, 12.2, 23.0, 1.0), (2.6, 13.0, 23.8, 1.1))):  # the nests, papery, in rings, a hole below
+        at = Vector((r * math.cos(ang), r * math.sin(ang), z))
+        bark.tube(m, [(at + UP * 2.6 * s, 0.22), (at, 0.3)], lod=lod, n=4)
+        prof = [(0.5, -5.2), (1.05, -4.6), (1.0, -4.3), (1.5, -3.5), (1.42, -3.2), (1.75, -2.2), (1.62, -1.9), (1.55, -1.0), (0.9, -0.2), (0.15, 0.2)]
+        m.lathe([(a_ * s, b_ * s) for a_, b_ in (prof if lod == 0 else prof[::3] + prof[-1:])], gold, n=(12, 8, 5)[lod], smooth=False, M=Matrix.Translation(at))
+        m.lathe([(0, -5.15 * s), (0.5 * s, -5.2 * s)], P.flat('#2a2017', name='woodHole'), n=(12, 8, 5)[lod], smooth=False, M=Matrix.Translation(at), hint=(0, 0, -1))
+    if lod == 0:
+        moss = P.flat('#6f8a4e', name='woodTreeMoss')
+        for k in range(22):  # long moss from the boughs
+            c, r = tops[(k * 5) % len(tops)]
+            a, long = 2.4 * k, rnd.uniform(3, 7)
+            p = c + Vector((0.6 * r * math.cos(a), 0.6 * r * math.sin(a), -0.6))
+            m.add([tuple(p + Vector((-0.22, 0, 0))), tuple(p + Vector((0.22, 0.1, 0))), tuple(p + Vector((0.12, 0.2, -long * 0.6))), tuple(p + Vector((0.0, 0.1, -long))), tuple(p + Vector((-0.14, 0, -long * 0.55)))], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], moss, smooth=False)
+    return L._out(m, [], 43)
 
 
 # -- the Southern Wilds ----------------------------------------------------------------------------------------------------------
@@ -739,7 +783,7 @@ def elder_of_trees(spec, lod=0):
     """The Elder of All Trees: two boles that met and grew into one before anybody was counting, with an arch between their feet
     a river could go through, and a crown that is a hill of its own."""
     _, m, rnd = _begin(spec, lod)
-    cols, bark, leaf = [], _bark(OLD_BARK), _leaf(GOLDEN)
+    cols, bark, leaf = [], Rind(OLD_BARK), _leaf(GOLDEN)
     for s in (-1, 1):
         spine = [(s * 16.0, 0, -2), (s * 14.5, 0.2, 4), (s * 12.0, 0.5, 11), (s * 7.5, 0.8, 18), (s * 3.0, 0.6, 24), (s * 2.0, 0.4, 31), (s * 5.0, 0.2, 38)]
         radii = [7.4, 5.6, 4.9, 4.7, 4.4, 3.2, 1.6]
@@ -749,7 +793,7 @@ def elder_of_trees(spec, lod=0):
         _bound(m, (s * 13.4, 0.35), 5.5, 7.4, lod)
         for k in range(3 if lod < 2 else 0):  # roots let down from the boughs that have reached the ground
             x, y = s * (22 + 4.5 * k), (-7.0, 6.5, -2.0)[k]
-            m.tube([((x, y, 25), 0.35), ((x + 0.4, y, 12), 0.3), ((x - 0.2, y + 0.2, -0.5), 0.55)], bark, n=6, smooth=True)
+            bark.tube(m, [((x, y, 25), 0.35), ((x + 0.4, y, 12), 0.3), ((x - 0.2, y + 0.2, -0.5), 0.55)], lod=lod, n=6)
             cols.append(((x - 0.5, y - 0.4, -0.5), (x + 0.6, y + 0.6, 12)))
     _cord(m, [(-9.6, -4.4, 8.6), (0, -5.0, 10.2), (9.6, -4.4, 8.6)], lod, sag=1.0)
     for k in range(3):
@@ -762,7 +806,7 @@ def watchers_tree(spec, lod=0):
     mended lately."""
     look, m, rnd = _begin(spec, lod)
     look.tile = '#6b5b48'
-    cols, bark, z = [], _bark(OLD_BARK), 8.6
+    cols, bark, z = [], Rind(OLD_BARK), 8.6
     spine = [(0, 0, -1.5), (0, 0, 2.5), (0.5, 0.4, 9), (0.1, 0.8, 15), (0.5, 0.6, 21)]
     radii = [4.4, 3.1, 2.5, 2.1, 1.2]
     _bole(m, cols, spine, radii, bark, lod)
@@ -770,7 +814,7 @@ def watchers_tree(spec, lod=0):
     _deck(m, cols, (0, 0), 7.6, z, lod, gaps=((math.pi / 2, 1.1),))
     for k in range(7):
         a = 2 * math.pi * k / 7
-        m.tube([((2.3 * math.cos(a), 2.3 * math.sin(a), z - 4.2), 0.36), ((6.4 * math.cos(a), 6.4 * math.sin(a), z - 0.25), 0.2)], bark, n=(6, 4, 3)[lod], smooth=True, side_ref=(0, 0, 1))
+        bark.tube(m, [((2.3 * math.cos(a), 2.3 * math.sin(a), z - 4.2), 0.36), ((6.4 * math.cos(a), 6.4 * math.sin(a), z - 0.25), 0.2)], lod=lod, n=(6, 4, 3)[lod], side_ref=(0, 0, 1))
     for x in (-2.0, 2.0):
         for y in (-6.0, -3.2):
             _solid(m, cols, (x - 0.1, y - 0.1, z), (x + 0.1, y + 0.1, z + 2.5), look.frame['Z'])
@@ -941,21 +985,19 @@ def eldest_stump(spec, lod=0):
     """The stump of the eldest tree: as wide as a village square, its rings still showing, and over the hollow in its side a pair
     of antlers no stag ever dropped."""
     _, m, rnd = _begin(spec, lod)
-    cols, bark, wood, horn = [], _bark('#75664c'), P.flat('#b08d5c', name='woodRings', bands=True), P.flat(BONE, name='woodBone')
+    cols, bark, wood, horn = [], Rind('#75664c'), P.flat('#b08d5c', name='woodRings', bands=True), P.flat(BONE, name='woodBone')
     n, R = (40, 22, 14)[lod], 12.0
 
     def rim(k, z, rough=0.0):
         return [(R * k * (1 + 0.06 * math.sin(5 * a + 1) + 0.03 * math.sin(11 * a)) * math.cos(a), R * k * (1 + 0.06 * math.sin(5 * a + 1) + 0.03 * math.sin(11 * a)) * math.sin(a), z + rough * (math.sin(4 * a) + 0.6 * math.sin(9 * a + 2))) for a in (2 * math.pi * i / n for i in range(n))]
     rows = [rim(1.3, -1.5), rim(1.1, 1.0), rim(1.0, 3.2), rim(0.98, 5.4, 0.55)]
-    v = [p for r in rows for p in r]
-    f = []
-    for j in range(3):
+    gone = set()
+    for j in range(2):
         for i in range(n):
-            q = (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
-            c = [sum(v[w][b] for w in q) / 4 for b in range(3)]
-            if not (c[1] < 0 and abs(c[0]) < 2.6 and j < 2):
-                f.append(q)
-    m.add(v, f, bark, smooth=False, hint=lambda c: Vector((c.x, c.y, 0.3)))
+            q = (rows[j][i], rows[j][(i + 1) % n], rows[j + 1][(i + 1) % n], rows[j + 1][i])
+            if sum(p[1] for p in q) < 0 and abs(sum(p[0] for p in q) / 4) < 2.6:
+                gone.add((j, i))
+    bark.skin(m, rows, [(0, 0, -1.5), (0, 0, 1.0), (0, 0, 3.2), (0, 0, 5.4)], lod, gone)
     tops = [rim(0.98, 5.4, 0.55), rim(0.8, 4.9), rim(0.55, 4.85), rim(0.3, 4.9)]
     for j in range(3):
         m.add(tops[j] + tops[j + 1], [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], (wood, _bark('#9c7a4e'), wood)[j], smooth=False, hint=(0, 0, 1))
@@ -974,7 +1016,7 @@ def eldest_stump(spec, lod=0):
         for k in range(9):  # it has not entirely given up
             a = 0.5 + 0.6 * k
             x, y = 9.8 * math.cos(a), 9.8 * math.sin(a)
-            m.tube([((x, y, 4.8), 0.14), ((x * 1.05, y * 1.05, 6.6), 0.06)], bark, n=4, smooth=True)
+            bark.tube(m, [((x, y, 4.8), 0.14), ((x * 1.05, y * 1.05, 6.6), 0.06)], lod=lod, n=4)
             _crown(m, rnd, (x * 1.05, y * 1.05, 6.8), 0.9, green, 1)
     for k in range(4):
         a = math.pi / 8 * (2 * k + 1) / 2
@@ -996,6 +1038,7 @@ BUILDINGS = [
     ('hangingGarden', 32.0, 24.0, {'land': 'hangingGarden'}),
     ('mothersNest', 22.0, 20.0, {'land': 'mothersNest'}),
     ('hollowTree', 34.0, 34.0, {'land': 'hollowTree'}),
+    ('hollowTreeCrown', 46.4, 47.6, {'land': 'hollowTreeCrown'}),
     ('elderOfTrees', 80.0, 44.0, {'land': 'elderOfTrees'}),
     ('watchersTree', 28.0, 34.0, {'land': 'watchersTree'}),
     ('lastRedCord', 30.0, 4.0, {'land': 'lastRedCord'}),
@@ -1007,5 +1050,5 @@ BUILDINGS = [
     ('eldestStump', 36.0, 36.0, {'land': 'eldestStump'}),
 ]
 L.RECIPES.update({'motherTree': mother_tree, 'perch': perch, 'coiledIdol': coiled_idol, 'vineGate': vine_gate, 'bambooGate': bamboo_gate, 'beastPen': beast_pen, 'venomPool': venom_pool, 'hangingGarden': hanging_garden,
-                  'mothersNest': mothers_nest, 'hollowTree': hollow_tree, 'elderOfTrees': elder_of_trees, 'watchersTree': watchers_tree, 'lastRedCord': last_red_cord, 'beastIdol': beast_idol,
+                  'mothersNest': mothers_nest, 'hollowTree': hollow_tree, 'hollowTreeCrown': lambda spec, lod=0: tree_crown(dict(spec, seed=spec['name']), lod), 'elderOfTrees': elder_of_trees, 'watchersTree': watchers_tree, 'lastRedCord': last_red_cord, 'beastIdol': beast_idol,
                   'stockade': stockade, 'stoneRing': stone_ring, 'eldestStump': eldest_stump})

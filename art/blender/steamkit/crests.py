@@ -3,7 +3,6 @@ sheet and no model that stands changes. Each piece but the fort is made to stand
 
   frostDressA, B, D, Long  same place and same turn as hmFrostHouseA, HouseB, HouseD, LongHouse (shut or open): icicles, shutters, a storm porch.
   iceDenFront              same place and same turn as iceDen.
-  hollowTreeCrown          same place and same turn as hollowTree.
   godKnee                  on ground of its own beyond the Fallen God's hips; zero is the ground, his body lies toward -X.
   seaFort                  zero is the yard; the gate looks to -Y, the sea lies at +Y; its foot goes 4 m down.
 """
@@ -201,49 +200,6 @@ def ice_front(spec, lod):
             x = 6.7 + 0.42 * k
             m.add([(x - 0.07, 0.35 + 0.1 * k, 4.3 - 0.1 * k), (x + 0.09, 0.35 + 0.1 * k, 4.4 - 0.1 * k), (x + 0.55, 0.12 + 0.1 * k, 1.9), (x + 0.48, 0.12 + 0.1 * k, 1.8)], [(0, 1, 2, 3)], paint('Score', '#39444d'), smooth=False, hint=(0, -1, 0))
     return L._out(m, cols, 9.5)
-
-
-# -- the hollow tree -----------------------------------------------------------------------------------------------------------------------
-
-def tree_crown(spec, lod):
-    """A crown for the hollow tree: seven new limbs out of the dead rim, opening like a hand and closing over again, flat clouds of leaf on their ends
-    and a bare broken spire in the middle. Three nests as long as a cart hang in it."""
-    _, m, rnd = W._begin(spec, lod)
-    bark, pale, leaf = W._bark('#6a5d48'), W._bark('#8d7c5e'), W._leaf(W.JUNGLE)
-    n = (9, 6, 4)[lod]
-    tops = []
-    for k in range(7):
-        a = 2 * math.pi * k / 7 + 0.672  # none over the door
-        far, high = 15.5 + 2.6 * math.sin(2.3 * k), 33.0 + 3.4 * math.cos(1.7 * k)
-        at = lambda r, z, d=0.0: Vector((r * math.cos(a + d), r * math.sin(a + d), z))
-        m.tube([(at(7.6, 5.5), 0.35), (at(6.9, 9.5), 1.5), (at(7.4, 15.0), 1.75), (at(10.0, 20.5, 0.05), 1.35), (at(13.6, 25.5, 0.12), 1.05), (at(far, high - 3.0, 0.16), 0.75), (at(far - 1.8, high + 0.8, 0.2), 0.42)], bark, n=n, smooth=True, cap_end=True)
-        fork = at(13.6, 25.5, 0.12)
-        for d, r, z, w in ((-0.34, 19.0, 30.0, 0.5), (0.42, 17.5, 31.5, 0.45)):
-            tip = at(r, z, d)
-            m.tube([(fork, 0.7), (fork.lerp(tip, 0.5) - UP * 0.6, w), (tip, 0.16)], bark, n=max(3, n - 3), smooth=True)
-            tops.append((tip + UP * 0.6, 3.5 + 0.6 * math.sin(3 * k + d)))
-        tops.append((at(far - 1.8, high + 1.4, 0.2), 5.2 + 0.7 * math.cos(2 * k)))
-    for c, r in tops:
-        W._crown(m, rnd, c, r, leaf, 1 if lod == 0 else 2)
-    m.tube([((0.8, 0.5, 13), 2.3), ((1.6, 0.0, 22), 1.7), ((1.0, -0.8, 31), 1.15), ((2.4, -1.2, 38), 0.72), ((2.0, -0.6, 42.5), 0.3)], pale, n=n, smooth=True, cap_end=True)  # the spire, dead and pale
-    for p, q in (((1.3, -0.4, 27), (-3.6, 2.2, 32.5)), ((1.3, -0.9, 33), (6.0, 1.6, 37.5)), ((2.1, -1.1, 36.5), (-0.8, -4.0, 40.0))):
-        a, b = Vector(p), Vector(q)
-        m.tube([(a, 0.6), (a.lerp(b, 0.55) - UP * 0.5, 0.36), (b, 0.08)], pale, n=max(3, n - 3), smooth=True)
-    gold, dark = [P.flat(h, name='woodSting' + h[1:], bands=True) for h in ('#b48a42', '#8f6a34')]
-    for k, (ang, r, z, s) in enumerate(((-1.95, 12.6, 23.4, 1.25), (0.55, 12.2, 23.0, 1.0), (2.6, 13.0, 23.8, 1.1))):  # the nests, papery, in rings, a hole below
-        at = Vector((r * math.cos(ang), r * math.sin(ang), z))
-        m.tube([(at + UP * 2.6 * s, 0.22), (at, 0.3)], bark, n=4)
-        prof = [(0.5, -5.2), (1.05, -4.6), (1.0, -4.3), (1.5, -3.5), (1.42, -3.2), (1.75, -2.2), (1.62, -1.9), (1.55, -1.0), (0.9, -0.2), (0.15, 0.2)]
-        m.lathe([(a_ * s, b_ * s) for a_, b_ in (prof if lod == 0 else prof[::3] + prof[-1:])], gold, n=(12, 8, 5)[lod], smooth=False, M=T(*at))
-        m.lathe([(0, -5.15 * s), (0.5 * s, -5.2 * s)], paint('Hole', '#2a2017'), n=(12, 8, 5)[lod], smooth=False, M=T(*at), hint=(0, 0, -1))
-    if lod == 0:
-        moss = paint('Moss', '#6f8a4e')
-        for k in range(22):  # long moss from the boughs
-            c, r = tops[(k * 5) % len(tops)]
-            a, long = 2.4 * k, rnd.uniform(3, 7)
-            p = c + Vector((0.6 * r * math.cos(a), 0.6 * r * math.sin(a), -0.6))
-            m.add([tuple(p + Vector((-0.22, 0, 0))), tuple(p + Vector((0.22, 0.1, 0))), tuple(p + Vector((0.12, 0.2, -long * 0.6))), tuple(p + Vector((0.0, 0.1, -long))), tuple(p + Vector((-0.14, 0, -long * 0.55)))], [(0, 1, 2, 3, 4), (4, 3, 2, 1, 0)], moss, smooth=False)
-    return L._out(m, [], 43)
 
 
 # -- the Fallen God ------------------------------------------------------------------------------------------------------------------------
@@ -525,7 +481,7 @@ def sea_fort(spec, lod):
 
 
 _LAND = [('frostDressA', frost_dress, 10.6, 9.6), ('frostDressB', frost_dress, 12.2, 9.4), ('frostDressD', frost_dress, 8.6, 9.0), ('frostDressLong', frost_dress, 14.0, 10.6),
-         ('iceDenFront', ice_front, 22.6, 18.0), ('hollowTreeCrown', tree_crown, 46.4, 47.6), ('godKnee', god_knee, 82.0, 36.0), ('seaFort', sea_fort, 26.6, 21.0)]
+         ('iceDenFront', ice_front, 22.6, 18.0), ('godKnee', god_knee, 82.0, 36.0), ('seaFort', sea_fort, 26.6, 21.0)]
 STAND = {row[0]: row[1] for row in _LAND}
 L.RECIPES['crests'] = lambda spec, lod=0: STAND[spec['name']](dict(spec, seed=spec['name']), lod)
 BUILDINGS = [(name, w, d, {'land': 'crests'}) for name, _, w, d in _LAND]

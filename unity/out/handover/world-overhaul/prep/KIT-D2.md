@@ -386,6 +386,18 @@ Asked for by `ledger/FRESH-EYES.md`, part B. Checked on paper: `kit-d2/eighth/tr
 
 **Left as it is:** the same half-metre brick on every other stove (about 200 rooms). One number in `build.py` (`LAND_STONE`) would halve it everywhere; say so if you want it.
 
+### Bark for the giant trees, 27 December (built, in the kit; not seen in Unity)
+
+`rind.py` is new and `wildwood.py` uses it: plates with deep furrows, inked cracks, ridged roots, moss on the left front. Pictures, before on the left, 5 m over 40 m: `kit-d2/ninth/hollow-stump.jpg` and `watcher-elder-mother.jpg` (`shots.py` and `sheet.mjs` make them; lit in Blender, so the game's light will differ).
+
+- **Trees:** `hollowTree`, `hollowTreeCrown`, `eldestStump`, `watchersTree`, `elderOfTrees`, `motherTree`, `perchA`, `perchB`, `mothersNest`, `vineGate`, and the open ones of the houses.
+- **As it was:** every wall one bumps into, every door and socket, every outer size. The skin goes through the old points; furrows only go inwards. The set's other pieces have the same points, and every other set's entry in `kit.json` is the same.
+- **Triangles near by:** hollow tree 5,204 to 13,278, its crown 5,300 to 11,312, stump 3,762 to 11,234, watcher 10,080 to 13,552, elder 15,158 to 30,628, mother tree 37,824 to 43,868. Further off about a tenth to two thirds more; the farthest level of the hollow tree has 936 instead of 520.
+- **Which lands must be built again: Venom Jungle and the Southern Wilds, both, and with the kit's new files.** The set's sheet is laid out anew, so an old build of either with the new sheet would wear wrong colours on all 29 pieces.
+- **`hollowTreeCrown` now lies on the sheet `steamKit_wildwood`,** no longer on `steamKit_crests`. The sheet of `crests` was not made again, so no land with its other pieces needs a build.
+- **Unity needs no new material:** the bark is on the set's sheet.
+- **Not done:** the big dead trees of the Fens (`fens.py`) have the same plain bark. They could take `rind.py` when the Fens are built again.
+
 ### What each land must do
 
 Every land: take the pieces only with its own rebuild. First the kit is synced to Unity, then the land loads the sheet `wayside` (and `weathered` for the houses). Which lands want which piece stands in the first table.
