@@ -119,7 +119,7 @@ namespace AscendantDao.EditorTools
         static void Places()
         {
             places.Clear(); slabs.Clear(); placeWays.Clear(); walkedWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
-            if (land.id != "azureFoothills") { PlannedPlaces(rnd); TownLanding(); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
+            if (land.id != "azureFoothills") { PlannedPlaces(rnd); RidgesNow(); TownLanding(); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
 
             CloudSteps();
             CliffStair();
