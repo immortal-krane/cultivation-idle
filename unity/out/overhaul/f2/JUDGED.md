@@ -45,3 +45,13 @@ shopPoorB and countryStore, 46 doors, one run each, beside the expansion's Unity
 
 - **No gain from either. Both come off.** With the turn 7 doors fail that pass without it, none the other way; but F1 without it had 33, so one run differs from the next by some 6, and "worse" is not proven.
 - bush once more: 4 pass, the low one 95% again (three times of four; limit 96). Whole by eye.
+
+## Costs in quiet (27 Dec, 11:49 to 12:15): F2 costs no more than F1
+Same PC, same hour, no Unity, no Blender, nobody at the keys; F2 (F:) and F1 (C:, the same kind of disk) by turns, three runs each, a cold one thrown away (`f1/f2-cost.sh`, `f1/f2-ft-table.txt`).
+- 29 places: middle picture 4.59 ms, F1 4.62; 99 of 100 under 5.48, F1 5.53. No place more than 0.1 ms slower. Worst pictures alike (30 to 32 ms at the market stalls on both).
+- The violent rain costs 0.1 to 0.2 ms at the most, the violent dust nothing that can be measured.
+- Not measured: walking and turning in a small room. No check times that, and the camera's turn comes off.
+
+## A crash, on F1 (27 Dec, 12:08)
+The third F1 run ended in a crash (0xc0000005 in UnityPlayer.dll, offset 0x75efa0) about 100 s in, while Unity picked what to draw (ScriptableRenderContext.Cull), by the log at or just before the fourteenth place, right after the far jump from Soul Valley to the Coast's salt pans. Memory was 19 GB free. The same run again came to its end. The crash of 22 Dec was in another spot of UnityPlayer. **Cause not found.** F2 has not crashed, but nothing in it was made against this. The jump is played 160 times more (`f1/jump.sh`). Windows keeps only two crash reports of the game, 22 and 27 Dec, so no other run crashed unseen. Report kept: F:/AscendantDao-packs/f1-crash-27-dec.
+quiet.py says "exceptions 0" for a crashed run: read the exit code too.
