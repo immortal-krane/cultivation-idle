@@ -72,3 +72,24 @@ Nine went and one came (Willowmere has 7 now, 6 before): 8 fewer. Measured on th
 Read plainly: Leviathan Coast needs none back, Cloudpiercer two at most, Ember and Mirage two each. The worst dry walks are in lands that lost nothing: Ghostlight Fens (-1656, -5672, the Brides' Causeway), Fallen Battlefield (2956, -4328, the jungle road), Southern Wilds (9811, -5033, the harbour road).
 
 After the build: the report's line "rain shelters", and that no shelter of today moved.
+
+## Seven finds nobody can see where they are searched
+Measured on 27 December in the built lands (each find's model against the spot where one stands), and four of them looked at in `overhaul/f1/sites/`: the words "Open the urn" or "Reach into the hollow" stand on the screen with nothing there to open.
+
+| Find | Land | Its model lies | What the picture shows |
+|---|---|---|---|
+| marshUrn, the shrine's offering jar | Blackwind | 28.0 m off, in the shrine out in the water | open water |
+| wildsHollow, the hunters' hoard | Southern Wilds | 20.5 m off, by the Elder's trunk | the tree, too far to reach into |
+| sandUrn, the watcher's offering | Mirage | 15.5 m off, inside the statue's base | bare sand |
+| fieldSword, the sword that did not rust | Battlefield | 9.0 m off, up the mound | other swords, all as bright |
+| kunlunHollow, the loose stone | Kunlun | 5.5 m off; it is a length of wall, so it can be seen | right enough |
+| customsChest, the customs strongroom | Red Dust | 5.0 m off, on the paving behind | the gate, no trap door |
+| coastUrn, what the jaw guarded | Leviathan | 4.5 m off, under the great tooth | right enough |
+
+The other 38 lie 1.4 to 1.5 m from the feet, six of them moved there by the builder (Azure's three were not measured: they are not in its tiles).
+
+**Why (read, not run):** `FoothillsSites.FindsAtTheEdge` moves such a find to the searcher's feet, but it runs before the tiles and asks then whether there is room at the find. For these it still finds room, so it leaves them. Only when the places are written at the end (`PutSites`) is the ground found shut and the searcher sent farther off; the reports have the line "is come to from" for them, and no line "its model stands at the edge". marshUrn is left out by the rule for water.
+
+**What should change:** at the end of the build, any find whose searcher stands more than 2.5 m off has its model stood by the feet (the tiles must be written after that, or the model moved in its tile). For marshUrn the searcher belongs on the shrine's own floor, as at the Sunken Shrine. fieldSword needs its rust seen: the grave's own swords duller, or this one apart from them.
+
+After the build: `unity/out/<land>-report.txt` has "its model stands at the edge" for each of them, and the seven pictures of the `sites` check show the thing.

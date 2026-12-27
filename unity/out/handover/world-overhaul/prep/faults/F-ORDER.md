@@ -149,3 +149,26 @@ After `tail-room`, before or after the two above. The last two come off alone; `
 | `words-dark-enough` | Look only. The grey words on every page are darker (48,40,33 for 85,73,60); buttons that are off and the map's signs keep the old ink. A soft dark ground under the line of keys. Worked out, not measured: villages 5.5 to 5.8, card 4.6, foot line 10.6 on F1's sand and 4.8 on snow | The map, fight and moves pictures again, laid out as in f1, and `f1/contrast.mjs` run on them: all three 4.5 or more. A foot line on snow (Frostpeak) measured the same way. By eye: on `map-open`, are places only heard of told from visited ones (if not, italics for the unvisited)? And an empty name box: does its hint look like typed words? | `-faint` |
 
 **Reviewed** by cleanup-1-4 on 27 December; its points are mended here.
+
+## For the pack after F2: the check mends (27 December, prep-6-8)
+`checks-mended.patch`: checks only, nothing the player sees. It goes on last, after all the others above, and comes off alone. Compiled outside Unity with the nine others (game, editor, pack), and with it taken out. Never run in the game, so a new line may itself be wrong the first time: look at the picture and the place before believing a FAIL.
+
+New parts of `lastlands` are in LastLandsTour.Dusk.cs, .Below.cs and .Dial.cs; StrokeShot.cs takes a picture of working hands from beside.
+
+| Command | What it tries | Ledger rows |
+|---|---|---|
+| `lastlands -only dusk -shots`, then a second start on the same save with `-only dusk-again` | Cloudrest from five to eight: nobody vanishes in plain view but at their own door. The clock from 12 to 23: all home within four minutes, none in a wall. 600 m away and back at half past six. One person followed home over a bridge (Azure, Isles) and up to a high door (Blackwind, Venom, Cloudpiercer). One traveller followed for half their round, a quarter of an hour at most. Then saved at half past six and opened again | L1151.2, L1158, L1159, L1162, L1163, L1164, L1165 |
+| `lastlands -only below -shots`, then a second start with `-only below-again` | At a mine's mouth riding: not taken in, and what the screen says then. The map opened below, and a journey from there into the light. Saved below; opened again at the mouth, and down once more | L3023.1, L3023.2, L3023.3, L3023.7 |
+| `lastlands -only dial -shots` | A marked place: the dial's pin against the true way, six ways round. A hidden place on the map before and after it is found | L2883, L3626 |
+| `lastlands`, its lair part | Birds stand by the lair again once the terror is dead (90 s) | L3166 |
+| `acts -shots` | The way out from the teahouse stove is the household's own path. The check pulls the rod itself, with a picture of the bite. How long something hides the hands, whether the feet are on the floor, how far one leans on a seat, and the stroke from beside | L2888, L3223, L3239, L3246, L3268, L3240 |
+| `under -shots` | The stroke at the ore from beside | L3220 |
+| `life -shots` | The keeper's hands at the goods, from beside | L1521 |
+| `hunts -shots` | A picture a tenth of a second after a cut, a burst and an art told. Between two beasts the blow goes to the one ahead | L3450, L3449, L3455 |
+| `lairs-check.py --lairs <land> --kings -shots` | Every king of that land's hunting grounds, fought once. A KING line each: seconds, presses, how often it struck, how it ended | L3442, L0047 |
+| `stir` | Come on foot, told nothing: the water stirs before its terror is seen. Needs a save that has made the journey to that land | L1739 |
+| `long` | At each stop a house, a talk and twenty seconds of a hunt. `-noliving` leaves them out, for numbers to set beside the old ones | L4461 |
+| `road` | The camera is never under the ground | L3556 |
+| `rooms` | After the clock's jump it waits until everybody has settled, a minute at most, before it measures | L3035 |
+
+**Not reviewed yet.**

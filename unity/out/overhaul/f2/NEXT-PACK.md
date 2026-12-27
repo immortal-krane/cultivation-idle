@@ -20,3 +20,7 @@ From prep-6-8 (27 Dec), after tail-room, in this order: **swimmers-in-water** (g
 From prep-code (27 Dec), after tail-room: **hits-no-renew** (game, changes fights; needs lair-check-ends), **marsh-no-surf** (shader), **words-dark-enough**. prep/faults/, last table of F-ORDER.md with every check and old-way flag. Cleared by cleanup-1-4.
   First the build log for "Shader error in 'AscendantDao/Water'". Then the "(hits)" lines of `lairs-check.py --only perch`, `lastlands -only pond -shots`, and `contrast.mjs` on new map and moves pictures plus one foot line on snow.
   This answers the foam loop in the Southern Wilds pond above: it was surf, not a shelf's foam.
+
+From prep-6-8 (27 Dec), after everything above: **checks-mended** (checks only). prep/faults/; the last table of F-ORDER.md has every command, what it tries and which ledger rows it answers. Compiled with the nine others; not yet reviewed by cleanup-1-4.
+  New: `lastlands -only dusk` then `-only dusk-again`, `-only below` then `-only below-again` (each pair on one save, two starts), `-only dial`; `lairs-check.py --lairs <land> --kings`. The rest are the old commands, with `-shots`.
+  A FAIL of the teahouse stove ("goes on after they walk away") on F2 is the check's own: it had no way out from between the range and the tables.
