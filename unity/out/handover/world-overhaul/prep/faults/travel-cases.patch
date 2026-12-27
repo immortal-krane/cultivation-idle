@@ -1,68 +1,9 @@
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
-index 516a540..daaec7d 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
-@@ -20,7 +20,7 @@ using UnityEngine.InputSystem.LowLevel;
- 
- namespace AscendantDao.Game
- {
--    public sealed class JourneyTour : MonoBehaviour
-+    public sealed partial class JourneyTour : MonoBehaviour
-     {
-         const string Home = "azureFoothills";
-         SaveKeeper k; Walker w; MapScreen map; string file, dir; bool shots; readonly List<string> said = new List<string>(); int thrown; string firstThrown = "";
-@@ -79,6 +79,7 @@ namespace AscendantDao.Game
-             Note("TIME from the start of the program: the world's scene " + N(scene) + " s, their own feet " + N(feet) + " s, their life " + N(living) + " s");
-             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
- 
-+            if (Route.Flag("-cases")) { yield return Cases(); Say(thrown == 0, "nothing was thrown" + (thrown == 0 ? "" : ": " + thrown + ", first " + firstThrown)); k.Save(); k.Session.Flush(); Note("end"); Application.Quit(); yield break; }
-             var left = k.places.Where(p => p.id == SaveKeeper.Arrival && p.region != Home).ToList(); var home = k.Spot(Home, SaveKeeper.Arrival); int all = left.Count, came = 0; var at = home.at; var waits = new List<float>(); double had = Stones();
-             Say(all == 15, all + " lands to go to beside the Foothills");
-             using (var memory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory"))
-diff --git a/unity/out/handover/journey/journey-check.py b/unity/out/handover/journey/journey-check.py
-index e1b7d48..e228f6c 100644
---- a/unity/out/handover/journey/journey-check.py
-+++ b/unity/out/handover/journey/journey-check.py
-@@ -1,13 +1,32 @@
- """One journey through all sixteen lands by the map, and how long each wait is (Scripts/Game/JourneyTour.cs), on a throwaway save.
-    python journey-check.py [-shots]      about ten minutes. For the waits: with nothing else running, and once more to see them warm
-+   python journey-check.py -cases        about four minutes: from a seat, gathering after a journey, and a road paid once (JourneyTour.Cases.cs)
- The report is unity/out/journeycheck/savecheck-journey.txt."""
--import json, os, shutil, subprocess, sys
-+import json, os, re, shutil, subprocess, sys
- here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..'); out = repo + '/unity/out/journeycheck'; exe = repo + '/unity/Builds/World/AscendantDao.exe'
- subprocess.run([sys.executable, here + '/../map/map-check.py', '--save', out], check=True)  # home in the Foothills, at rest, with stones to spend
- slot = out + '/acc/slot0.json'
- with open(slot, encoding='utf8') as f: row = json.load(f)
- row['data']['spiritStones'] = 1e13  # the shared save owns so many that a price paid does not change the number
- with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
-+if '-cases' in sys.argv:
-+    with open(slot, encoding='utf8') as f: row = json.load(f)
-+    row['data']['spiritStones'] = 1e10  # few enough that the supplies of a road show
-+    with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
-+    def start(*more):
-+        told = out + '/savecheck-journey.txt'
-+        if os.path.exists(told): os.remove(told)
-+        try: subprocess.run([exe, '-savecheck', 'journey', '-cases', *more, '-account', out + '/acc', '-out', out, '-logFile', out + '/journey-cases.log', '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0'], timeout=1500)
-+        except subprocess.TimeoutExpired: print('FAIL the game did not close within 25 minutes')
-+        text = open(told, encoding='utf8').read().strip() if os.path.exists(told) else 'FAIL there is no report'; print(text)
-+        if not text.endswith('end'): sys.exit('FAIL it did not come to its end')
-+        return text
-+    kept = re.search(r'^KEPT (\d+)', start(), re.M)
-+    if not kept: sys.exit('FAIL they never set out by road, so its end was not tried')
-+    with open(slot, encoding='utf8') as f: row = json.load(f)
-+    row['data']['lastUpdate'] -= 6 * 3600 * 1000  # six hours away: the road is over
-+    with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
-+    start('-arrived', '-kept', kept.group(1)); sys.exit()
- report = out + '/savecheck-journey.txt'; log = out + '/journey.log'; read = lambda: json.load(open(slot, encoding='utf8'))['data']; before = read()
- if os.path.exists(report): os.remove(report)
- try: subprocess.run([exe, '-savecheck', 'journey', '-account', out + '/acc', '-out', out, '-logFile', log, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', *sys.argv[1:]], timeout=3600)
-diff --git a/b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.Cases.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.Cases.cs
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.Cases.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.Cases.cs
 new file mode 100644
-index 0000000..ea6ba58
+index 0000000..74e575c
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.Cases.cs
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,86 @@
 +// Three cases of travelling the long journey does not try: from a seat in the middle of cultivating, gathering in the land one came
 +// to, and a road, paid once and not again when it ends.
 +//   python unity/out/handover/journey/journey-check.py -cases      two starts of the game: the road is out, the clock of the save is
@@ -83,6 +24,13 @@ index 0000000..ea6ba58
 +    {
 +        const string There = "willowmere";
 +        JsonValue Kept() { k.Save(); k.Session.Flush(); return JsonValue.Parse(File.ReadAllText(Path.Combine(Route.Arg("-account") ?? "", "slot0.json")))["data"]; }
++        /// <summary>What the save's own ledger (src/engine/state.ts, spendStones) has down as spent on travel, from that hour of the world's clock on. The purse cannot show it: stones come in as well.</summary>
++        static double Travel(JsonValue save, double from, out double last)
++        {
++            double sum = 0; last = -1; var ledger = save?["ledger"]; if (ledger == null || !ledger.IsArray) return 0;
++            foreach (var h in ledger.Items) { double hour = h["hour"].Number; if (hour < from) continue; last = Math.Max(last, hour); var spent = h["spent"]?["Travel"]; if (spent != null && spent.Kind == JsonKind.Number) sum += spent.Number; }
++            return sum;
++        }
 +        string OnMap(string what) { var m = k.Engine.View?["map"]; return m != null ? m[what].AsString() ?? "" : ""; }
 +        IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(1.5f); k.Hud.CloseAll(); }
 +
@@ -125,19 +73,79 @@ index 0000000..ea6ba58
 +            map.To(mark); yield return Until(() => map.Offers && k.Engine.LandPage != null && Hunts.S(k.Engine.LandPage, "id") == Home, 8f); yield return new WaitForSecondsRealtime(0.8f); var road = k.Engine.LandPage?["road"]; double price = road != null ? Price(Hunts.S(road, "supplies")) : -1;
 +            Button by = null; foreach (var b in map.GetComponentsInChildren<Button>(true).Concat(FindObjectsByType<Button>(FindObjectsSortMode.None))) { var t = b.GetComponentInChildren<Text>(); if (t != null && b.isActiveAndEnabled && t.text.Contains("By road:")) { by = b; break; } }
 +            if (!Hunts.B(road, "can") || by == null || price <= 0) { Say(false, "road: no road is offered home: " + map.Words); yield return Shut(); yield break; }
-+            double had = Stones(); by.onClick.Invoke(); yield return Until(() => OnMap("to") == Home, 15f); yield return new WaitForSecondsRealtime(1f); double now = Stones(), paid = had - now;
++            double from, spare, before = Travel(Kept(), 0, out from); if (from < 0) from = 0; before = Travel(Kept(), from, out spare); by.onClick.Invoke(); yield return Until(() => OnMap("to") == Home, 15f); yield return new WaitForSecondsRealtime(1f); double now = Travel(Kept(), from, out spare), paid = now - before;
 +            Say(OnMap("to") == Home && OnMap("here") == There, "road: they are on the road home, " + OnMap("left") + " left, and still counted in " + OnMap("here"));
-+            Say(Math.Abs(paid - price) <= price * 0.05 + 1, "road: it was paid once: " + N(paid, "#,0") + " stones for supplies of " + Hunts.S(road, "supplies"));
++            Say(Math.Abs(paid - price) <= price * 0.05 + 1, "road: it was paid once: the ledger has " + N(paid, "#,0") + " stones for supplies of " + Hunts.S(road, "supplies"));
 +            yield return Tap(Key.M); yield return Until(() => map.Showing, 15f); if (map.Showing) { map.To(map.Find("azureFoothills", SaveKeeper.Arrival)); yield return new WaitForSecondsRealtime(1.5f); Say(!map.Offers || !map.Words.Contains("spirit stones"), "road: on the way nothing more is sold: " + map.Words); } yield return Shut();
-+            yield return new WaitForSecondsRealtime(2f); double later = Stones(); Say(later >= now - 1, "road: and nothing more was taken: " + N(later - now, "#,0")); Note("KEPT " + N(later, "0"));
++            yield return new WaitForSecondsRealtime(2f); double later = Travel(Kept(), from, out spare); Say(Math.Abs(later - now) < 1, "road: and nothing more was taken for it: " + N(later - now, "#,0")); Note("KEPT " + N(later, "0") + " " + N(from, "0"));
 +        }
 +
 +        /// <summary>Opened again after the road is over: the cultivation counts them home, the body stands there, and it cost nothing more.</summary>
 +        IEnumerator Arrived()
 +        {
-+            yield return Until(() => OnMap("here") == Home && TileStreamer.HereId == Home && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(2f); double kept; double.TryParse(Route.Arg("-kept"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out kept); double now = Stones();
++            yield return Until(() => OnMap("here") == Home && TileStreamer.HereId == Home && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSecondsRealtime(2f); double kept, from; Func<string, double> given = arg => { double v; return double.TryParse(Route.Arg(arg), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v) ? v : -1; }; kept = given("-kept"); from = given("-from");
++            var save = Kept(); double last, now = Travel(save, from, out last); bool there = save["ledger"] != null && save["ledger"].IsArray && System.Linq.Enumerable.Any(save["ledger"].Items, h => h["hour"].Number == from);
 +            Say(OnMap("here") == Home && OnMap("to") == "" && TileStreamer.HereId == Home, "road: it ended while they were away: counted in " + OnMap("here") + ", standing in " + TileStreamer.HereId);
-+            Say(kept > 0 && now >= kept - 1, "road: its end cost nothing: " + N(now - kept, "#,0") + " stones since"); Say(!w.frozen && w.enabled && !k.Hud.MenuOpen, "road: they are free to walk");
++            Say(there, "road: the hour it was paid in is still in the ledger" + (there ? "" : ": it is not, so what the end cost cannot be told")); if (there) Say(kept > 0 && Math.Abs(now - kept) < 1, "road: its end cost nothing: " + N(now - kept, "#,0") + " stones more for travel in the ledger"); Say(!w.frozen && w.enabled && !k.Hud.MenuOpen, "road: they are free to walk");
 +        }
 +    }
 +}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
+index 516a540..daaec7d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/JourneyTour.cs
+@@ -20,7 +20,7 @@ using UnityEngine.InputSystem.LowLevel;
+ 
+ namespace AscendantDao.Game
+ {
+-    public sealed class JourneyTour : MonoBehaviour
++    public sealed partial class JourneyTour : MonoBehaviour
+     {
+         const string Home = "azureFoothills";
+         SaveKeeper k; Walker w; MapScreen map; string file, dir; bool shots; readonly List<string> said = new List<string>(); int thrown; string firstThrown = "";
+@@ -79,6 +79,7 @@ namespace AscendantDao.Game
+             Note("TIME from the start of the program: the world's scene " + N(scene) + " s, their own feet " + N(feet) + " s, their life " + N(living) + " s");
+             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
+ 
++            if (Route.Flag("-cases")) { yield return Cases(); Say(thrown == 0, "nothing was thrown" + (thrown == 0 ? "" : ": " + thrown + ", first " + firstThrown)); k.Save(); k.Session.Flush(); Note("end"); Application.Quit(); yield break; }
+             var left = k.places.Where(p => p.id == SaveKeeper.Arrival && p.region != Home).ToList(); var home = k.Spot(Home, SaveKeeper.Arrival); int all = left.Count, came = 0; var at = home.at; var waits = new List<float>(); double had = Stones();
+             Say(all == 15, all + " lands to go to beside the Foothills");
+             using (var memory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory"))
+diff --git a/unity/out/handover/journey/journey-check.py b/unity/out/handover/journey/journey-check.py
+index e1b7d48..b89673d 100644
+--- a/unity/out/handover/journey/journey-check.py
++++ b/unity/out/handover/journey/journey-check.py
+@@ -1,13 +1,32 @@
+ """One journey through all sixteen lands by the map, and how long each wait is (Scripts/Game/JourneyTour.cs), on a throwaway save.
+    python journey-check.py [-shots]      about ten minutes. For the waits: with nothing else running, and once more to see them warm
++   python journey-check.py -cases        about four minutes: from a seat, gathering after a journey, and a road paid once (JourneyTour.Cases.cs)
+ The report is unity/out/journeycheck/savecheck-journey.txt."""
+-import json, os, shutil, subprocess, sys
++import json, os, re, shutil, subprocess, sys
+ here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..'); out = repo + '/unity/out/journeycheck'; exe = repo + '/unity/Builds/World/AscendantDao.exe'
+ subprocess.run([sys.executable, here + '/../map/map-check.py', '--save', out], check=True)  # home in the Foothills, at rest, with stones to spend
+ slot = out + '/acc/slot0.json'
+ with open(slot, encoding='utf8') as f: row = json.load(f)
+ row['data']['spiritStones'] = 1e13  # the shared save owns so many that a price paid does not change the number
+ with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
++if '-cases' in sys.argv:
++    with open(slot, encoding='utf8') as f: row = json.load(f)
++    row['data']['spiritStones'] = 1e10  # few enough that the supplies of a road show
++    with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
++    def start(*more):
++        told = out + '/savecheck-journey.txt'
++        if os.path.exists(told): os.remove(told)
++        try: subprocess.run([exe, '-savecheck', 'journey', '-cases', *more, '-account', out + '/acc', '-out', out, '-logFile', out + '/journey-cases.log', '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0'], timeout=1500)
++        except subprocess.TimeoutExpired: print('FAIL the game did not close within 25 minutes')
++        text = open(told, encoding='utf8').read().strip() if os.path.exists(told) else 'FAIL there is no report'; print(text)
++        if not text.endswith('end'): sys.exit('FAIL it did not come to its end')
++        return text
++    kept = re.search(r'^KEPT (\d+) (\d+)', start(), re.M)
++    if not kept: sys.exit('FAIL they never set out by road, so its end was not tried')
++    with open(slot, encoding='utf8') as f: row = json.load(f)
++    row['data']['lastUpdate'] -= 6 * 3600 * 1000; row['data'].pop('csum', None)  # six hours away: the road is over. Without its sum it is not taken for one changed by hand
++    with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
++    start('-arrived', '-kept', kept.group(1), '-from', kept.group(2)); sys.exit()
+ report = out + '/savecheck-journey.txt'; log = out + '/journey.log'; read = lambda: json.load(open(slot, encoding='utf8'))['data']; before = read()
+ if os.path.exists(report): os.remove(report)
+ try: subprocess.run([exe, '-savecheck', 'journey', '-account', out + '/acc', '-out', out, '-logFile', log, '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', *sys.argv[1:]], timeout=3600)

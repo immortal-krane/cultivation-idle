@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
-index 00a9169..26a31f4 100644
+index 00a9169..90b9769 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ActsTour.cs
 @@ -164,7 +164,9 @@ namespace AscendantDao.Game
@@ -24,47 +24,49 @@ index 00a9169..26a31f4 100644
              said.Add((bad == "" ? "PASS" : "FAIL") + " rest: a " + kind + " at " + SaveCheck.At(s.at) + (bad == "" ? ": sat, both feet on the floor, went on with what they did, and got up" : ":" + bad));
          }
  
-+        bool working; float looked, hidden, stands, astray;
++        bool working; float looked, hidden, stands, astray, knelt;
 +        /// <summary>While they work by hand: how long something solid stands between the eye and the working hand, and how long the feet are not on the floor they stand on.</summary>
 +        IEnumerator Watch(bool sits)
 +        {
-+            var body = w.figure.transform; Transform hand = Figure.Find(body, "RightHand"), hips = Figure.Find(body, "Hips"); var feet = new[] { Figure.Find(body, "LeftFoot"), Figure.Find(body, "RightFoot") }; float size = body.lossyScale.y;
++            var body = w.figure.transform; Transform hand = Figure.Find(body, "RightHand"); var feet = new[] { Figure.Find(body, "LeftFoot"), Figure.Find(body, "RightFoot") }; float size = body.lossyScale.y;
 +            Func<Vector3, Vector3, float, float> first = (from, way, far) => { float near = far; foreach (var h in Physics.RaycastAll(from, way, far, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(h.collider is CharacterController)) near = Mathf.Min(near, h.distance); return near; };
 +            while (working)
 +            {
 +                yield return new WaitForSeconds(0.1f); if (Time.timeScale == 0f || hand == null) continue;
 +                if (k.rig.follow.enabled) { var eye = Camera.main.transform.position; var to = hand.position - eye; float far = to.magnitude - 0.2f; looked += 0.1f; if (far > 0.3f && first(eye, to.normalized, far) < far - 0.01f) hidden += 0.1f; }
 +                if (sits) continue; float low = 99f; bool inside = false;
-+                foreach (var foot in feet) { float from = hips.position.y, down = first(new Vector3(foot.position.x, from, foot.position.z), Vector3.down, 2f), floor = from - down; low = Mathf.Min(low, foot.position.y - floor - 0.112f * size); if (floor > w.transform.position.y + 0.2f) inside = true; }
-+                stands += 0.1f; if (inside || low > 0.08f || low < -0.08f) astray += 0.1f; // the lower foot: the other may be lifted
++                foreach (var foot in feet) { float from = w.transform.position.y + 0.5f, down = first(new Vector3(foot.position.x, from, foot.position.z), Vector3.down, 2f), floor = from - down; low = Mathf.Min(low, foot.position.y - floor - 0.112f * size); if (floor > w.transform.position.y + 0.2f) inside = true; }
++                stands += 0.1f; if (w.pose == "Kneel") knelt += 0.1f; if (inside || low > 0.08f || low < -0.08f) astray += 0.1f; // the lower foot: the other may be lifted
 +            }
 +        }
 +
          /// <summary>Come to it, begin, see what comes, walk off, come back and go on.</summary>
          IEnumerator Once(Sites.Site s, string recipe)
          {
-@@ -224,15 +243,18 @@ namespace AscendantDao.Game
+@@ -224,15 +243,19 @@ namespace AscendantDao.Game
                  else
                  {
                      // By hand: press whenever a press is asked for, until a batch has been let fall.
 -                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1;
-+                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1; bool rod = hands.Line != null; int pulls = 0, pulled = 0; bool bite = false; if (shots && !rod) StartCoroutine(StrokeShot.Take(k.rig, hands, Path.Combine(dir, "acts-" + s.id + "-stroke.png")));
-+                    looked = hidden = stands = astray = 0f; working = true; StartCoroutine(Watch(s.kind == "fish"));
++                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1; bool rod = hands.Line != null; int pulls = 0, pulled = 0, pressed = 0; bool bite = false; if (shots && !rod) StartCoroutine(StrokeShot.Take(k.rig, hands, Path.Combine(dir, "acts-" + s.id + "-stroke.png")));
++                    looked = hidden = stands = astray = knelt = 0f; working = true; StartCoroutine(Watch(s.kind == "fish"));
                      while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end)
                      {
 +                        if (hands.Line != null) { int now = hands.Line.Pulls; if (now > pulled) pulls += now - pulled; pulled = now; if (!bite && hands.Line.Now == HandLine.Stage.Bite) { bite = true; yield return Shot(s.id + "-bite"); } }
                          if (hands.Landed != shown && shot < 5 && hands.stroke.live) { shown = hands.Landed; yield return Shot(s.id + "-hand" + shot++); }
-                         if (hands.Asks) { bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
+-                        if (hands.Asks) { bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
++                        if (hands.Asks) { if (hands.Line != null && hands.Line.Now == HandLine.Stage.Draw) pressed++; bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
                          else yield return null;
                          if (hands.ByItself) { bad += " took no notice of the key;"; break; }
                      }
 -                    if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
-+                    working = false; if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = rod ? ", " + pulls + " pulls at the rod by hand" : ", " + hands.Landed + " strokes by hand"; if (rod && pulls == 0) bad += " the rod was never pulled by hand;";
-+                    if (looked > 1f) { how += ", something between eye and hands for " + (100f * hidden / looked).ToString("0") + "% of it"; if (hidden > 0.5f * looked) bad += " the hands are hidden more than half the time;"; } if (stands > 1f && astray > 0.2f * stands) bad += " the feet are off the floor or in something for " + (100f * astray / stands).ToString("0") + "% of it;";
++                    working = false; if (hands.Line != null && hands.Line.Pulls > pulled) pulls += hands.Line.Pulls - pulled; // the last pull and the landing fall in one frame
++                    if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = rod ? ", " + pulls + " pulls at the rod (the first of a fish goes by itself), " + pressed + " presses while it pulled" : ", " + hands.Landed + " strokes by hand"; if (rod && pulls == 0) bad += " the rod was never pulled;";
++                    if (looked > 1f) { how += ", something between eye and hands for " + (100f * hidden / looked).ToString("0") + "% of it"; if (hidden > 0.5f * looked) bad += " the hands are hidden more than half the time;"; } if (stands > 1f && astray > 0.2f * stands) { var feet = " the feet are off the floor or in something for " + (100f * astray / stands).ToString("0") + "% of it"; if (knelt > 0.5f * stands) said.Add("LOOK " + s.id + ": on their knees," + feet + ", by the height of an ankle that stands: for the eye"); else bad += feet + ";"; }
                      var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
                      // Left alone: it goes on and comes to as much.
                      int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
-@@ -247,7 +269,7 @@ namespace AscendantDao.Game
+@@ -247,7 +270,7 @@ namespace AscendantDao.Game
              var got = Place("got") + how; yield return Shot(s.id + "-work");
              if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
  
@@ -73,7 +75,7 @@ index 00a9169..26a31f4 100644
              if (Place("at").Length > 0) bad += " goes on after they walk away;";
              if (wild) { yield return new WaitForSeconds(0.7f); if (!Acts.Bare(s.id)) bad += " does not look picked;"; }
              if (shots && s.id == "bench_alchemy") { yield return Tap(Key.Tab); yield return Shot("paused-card"); k.Hud.CloseAll(); }
-@@ -256,12 +278,20 @@ namespace AscendantDao.Game
+@@ -256,12 +279,20 @@ namespace AscendantDao.Game
              yield return Put(stand, s.yaw); yield return Until(() => acts.Says, 4f); yield return Tap(Key.E);
              yield return Until(() => Place("at").StartsWith(s.id), 4f);
              if (Place("doing") != doing) bad += " is not taken up again (" + Place("doing") + ");";
@@ -109,10 +111,10 @@ index 117bcb5..28afe58 100644
              k.rig.walker.Teleport(u.Plan.transform.TransformPoint(place.at) + Vector3.up * 0.2f, k.rig.walker.transform.eulerAngles.y); yield return new WaitForSeconds(0.4f); // back for the picture of the place
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
-index 35415ee..bed1d68 100644
+index 35415ee..9e4abb9 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
-@@ -123,6 +123,54 @@ namespace AscendantDao.Game
+@@ -123,6 +123,59 @@ namespace AscendantDao.Game
              w.steerTo = null; w.steerRun = false;
          }
  
@@ -132,17 +134,22 @@ index 35415ee..bed1d68 100644
 +                foreach (var p in h.Herd.all) foreach (var q in h.Herd.all) if (p != q && p.Alive && q.Alive && Flat(p.At - q.At).magnitude < near) { near = Flat(p.At - q.At).magnitude; a = p; b = q; }
 +                if (a == null) { yield return new WaitForSeconds(5f); continue; } if (!w.Drawn) yield return Tap(Key.Q, 1.6f);
 +                var way = Flat(b.At - a.At).normalized; float gap = Mathf.Max(0.8f, a.Edge(a.At + way * 3f) - 3f + 1.2f); w.Teleport(a.At + way * (3f - a.Edge(a.At + way * 3f) + 1f) + Vector3.up * 0.2f, Yaw(-way)); k.rig.follow.yaw = Yaw(-way); yield return new WaitForSeconds(0.15f);
-+                if (!a.Alive || !b.Alive || a.Edge(w.transform.position) > 2.5f || b.Edge(w.transform.position) > 6f) continue; float edgeA = a.Edge(w.transform.position), edgeB = b.Edge(w.transform.position), hadA = a.part, hadB = b.part;
++                if (!a.Alive || !b.Alive || a.Edge(w.transform.position) > 2.5f || b.Edge(w.transform.position) > 6f || b.Edge(w.transform.position) <= 0.5f) continue; /* nearer than that, the one behind may rightly be struck */ float edgeA = a.Edge(w.transform.position), edgeB = b.Edge(w.transform.position), hadA = a.part, hadB = b.part;
 +                yield return Click(MouseButton.Left); yield return Until(() => !a.Alive || !b.Alive || a.part < hadA || b.part < hadB, 1.5f); bool one = !a.Alive || a.part < hadA, wrong = !b.Alive || b.part < hadB; if (!one && !wrong) continue;
 +                yield return Until(() => !w.figure.Busy, 2f); if (!b.Alive || h.Herd == null) { Say(one && !wrong, "between two beasts the blow goes to the one ahead"); yield break; }
-+                yield return Up(b, 1.2f, 6f); var turn = Yaw(Flat(b.At - w.transform.position)); w.transform.rotation = Quaternion.Euler(0f, turn, 0f); k.rig.follow.yaw = turn; hadB = b.part; yield return Click(MouseButton.Left); yield return Until(() => !b.Alive || b.part < hadB, 1.5f); bool other = !b.Alive || b.part < hadB;
++                yield return Up(b, 1.2f, 6f); var turn = Yaw(Flat(b.At - w.transform.position)); w.transform.rotation = Quaternion.Euler(0f, turn, 0f); k.rig.follow.yaw = turn; bool other = false, tight = false;
++                for (int blow = 0; blow < 4 && !other && !tight && b.Alive && h.Herd != null; blow++) // a blow can miss
++                {
++                    if (a.Alive && a.Edge(w.transform.position) <= 0.5f) { tight = true; break; } hadB = b.part; yield return Click(MouseButton.Left); yield return Until(() => !b.Alive || b.part < hadB, 1.5f); other = !b.Alive || b.part < hadB; yield return Until(() => !w.figure.Busy, 2f);
++                }
++                if (tight && one && !wrong) continue;
 +                Say(one && !wrong && other, "between two beasts (" + a.breed.name + " " + edgeA.ToString("0.0") + " m ahead, " + b.breed.name + " " + edgeB.ToString("0.0") + " m behind) the blow goes to the one ahead" + (wrong ? ": no, the other was struck" : "") + ", and after turning round to the other" + (other ? "" : ": no")); yield break;
 +            }
-+            said.Add("LOOK no two beasts stood near enough to each other to be between them");
++            said.Add("LOOK no two beasts stood so that one could be between them with neither at one's heels");
 +        }
 +
 +        /// <summary>
-+        /// The kings of this land's hunting grounds, each fought once until it falls or drives them off (the save must be let into the land, as for the terror):
++        /// The kings of this land's hunting grounds, each fought once until it falls or drives them off (the save must be let into the land, as for the terror). One after another on one save: whoever was driven off may begin the next weaker, so the KING line ends with how much of their life they began with:
 +        ///   python lairs-check.py --lairs kunlun -kings
 +        /// </summary>
 +        IEnumerator Kings(string file, Land land)
@@ -154,10 +161,10 @@ index 35415ee..bed1d68 100644
 +                yield return Put(ground.stand, ground.yaw); yield return new WaitForSeconds(2f); yield return Put(place.stand, place.yaw); if (strayed != null) said.Add(strayed);
 +                yield return Await(k, () => h.Herd != null && h.Herd.all.Exists(q => q.breed.king) || h.Refused.Length > 0, 60f); var king = h.Herd != null ? h.Herd.all.Find(q => q.breed.king) : null;
 +                if (king == null) { if (h.Refused.Length > 0) said.Add("LOOK " + ground.name + ": its king is not to be hunted on this save: " + h.Refused); else Say(false, ground.name + ": no king came to its place in a minute"); continue; }
-+                met++; yield return Up(king, 8f, 20f); yield return Until(() => h.Says, 2f); bool words = h.Says; if (!w.Drawn) yield return Tap(Key.Q, 1.6f); float before = Time.realtimeSinceStartup, first = king.Edge(w.transform.position); var presses = new int[1]; int felled = h.Felled, off = h.DrivenOff, blows = king.blows;
++                met++; yield return Up(king, 8f, 20f); yield return Until(() => h.Says, 2f); bool words = h.Says; if (!w.Drawn) yield return Tap(Key.Q, 1.6f); float before = Time.realtimeSinceStartup, first = king.Edge(w.transform.position); var presses = new int[1]; var life = k.Engine.View?["hunt"]?["hp"]; float whole = life != null ? Hunts.F(life, "part") : -1f; int felled = h.Felled, off = h.DrivenOff, blows = king.blows;
 +                StartCoroutine(King(king)); yield return Fight(king, 180f, presses); bool fell = h.Felled > felled, driven = h.DrivenOff > off; float took = Time.realtimeSinceStartup - before;
 +                Say(words && (fell || driven), "the king of " + ground.name + ", " + king.breed.name + " (" + king.breed.rank + ", " + king.breed.strength + "): " + (words ? "named at the foot of the screen" : "not named") + ", " + (fell ? "falls" : driven ? "drives them off" : "neither falls nor drives them off") + " after " + took.ToString("0") + " s and " + presses[0] + " presses; it struck " + (king.blows - blows) + " times" + (wound ? ", each shown before" : ", and was never seen to draw back first"));
-+                said.Add("KING " + home + "|" + ground.id + "|" + king.breed.id + "|" + took.ToString("0") + "|" + presses[0] + "|" + (king.blows - blows) + "|" + king.part.ToString("0.00") + "|" + (fell ? "fell" : driven ? "drove them off" : "neither")); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2f); k.Hud.CloseAll();
++                said.Add("KING " + home + "|" + ground.id + "|" + king.breed.id + "|" + took.ToString("0") + "|" + presses[0] + "|" + (king.blows - blows) + "|" + king.part.ToString("0.00") + "|" + (fell ? "fell" : driven ? "drove them off" : "neither") + "|" + (whole < 0f ? "life not told" : "life " + (whole * 100f).ToString("0") + "%")); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2f); k.Hud.CloseAll();
 +            }
 +            if (met == 0) said.Add("LOOK no king was met in " + home); Done(file, null);
 +        }
@@ -167,7 +174,7 @@ index 35415ee..bed1d68 100644
          /// <summary>Strike until it lies still, going after it when it is out of reach. Says how long it took and how many presses.</summary>
          IEnumerator Fight(Quarry q, float seconds, int[] presses)
          {
-@@ -149,7 +197,7 @@ namespace AscendantDao.Game
+@@ -149,7 +202,7 @@ namespace AscendantDao.Game
              var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
              yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
              var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
@@ -176,7 +183,7 @@ index 35415ee..bed1d68 100644
              if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
              Say(h.Herd == null, "no animals away from a ground");
              if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
-@@ -185,7 +233,7 @@ namespace AscendantDao.Game
+@@ -185,7 +238,7 @@ namespace AscendantDao.Game
              bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength + " (" + first + "; then " + prey.Edge(w.transform.position).ToString("0.0") + " m)");
              if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
              yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
@@ -185,7 +192,7 @@ index 35415ee..bed1d68 100644
              Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shows("fallen", null, 0.4f, 1f, 2f);
  
              // The heavy blow and an art, at whatever comes next.
-@@ -210,12 +258,14 @@ namespace AscendantDao.Game
+@@ -210,12 +263,14 @@ namespace AscendantDao.Game
              if (next == null) said.Add("FAIL nothing left in the ground for the heavy blow and the art");
              if (next != null)
              {
@@ -204,10 +211,10 @@ index 35415ee..bed1d68 100644
              // what room there was is said, so a short step can be told from one a bank or a tree cut short.
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs
 new file mode 100644
-index 0000000..af15378
+index 0000000..0f94d0b
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +// A mine from its mouth, for what the cave check (CavernTour.cs) never does (-only below): come to it riding, open the map down there and
 +// travel away, and leave a save made below. `-only below-again` is a second start on that save: at the mouth, and down again.
 +using System;
@@ -244,9 +251,10 @@ index 0000000..af15378
 +            yield return Before(u); var beast = Mount.Here; if (beast == null) said.Add("LOOK below: no mount on this save, so nobody came riding");
 +            else
 +            {
-+                beast.Ride(w); yield return new WaitForSeconds(1f); bool rode = w.riding != null; yield return WalkIn(u, 12f); bool kept = Underground.Now == null; string words = "";
++                beast.Ride(w); yield return new WaitForSeconds(1f); bool rode = w.riding != null; float near = 99f, by = Time.realtimeSinceStartup + 12f; w.steerTo = u.transform.TransformPoint(new Vector3(0f, 0f, Mathf.Min(-9f, u.entry.min.z)));
++                while (Underground.Now == null && Time.realtimeSinceStartup < by) { near = Mathf.Min(near, Vector3.Distance(w.transform.position, u.Mouth)); yield return null; } w.steerTo = null; yield return new WaitForSeconds(0.8f); bool kept = Underground.Now == null; string words = "";
 +                foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.isActiveAndEnabled && t.text.Length > 3 && t.color.a > 0.1f && words.Length < 300) words += (words == "" ? "" : " / ") + t.text.Replace('\n', ' ');
-+                Say(rode && kept, "below: whoever rides is not taken in" + (rode ? "" : ": they were not in the saddle")); said.Add("LOOK below: on the screen as they stand riding in the mouth: " + (words == "" ? "nothing" : words)); yield return Shot("below-riding"); if (w.riding != null) beast.Leave(); yield return new WaitForSeconds(1f);
++                if (rode && kept && near > 2f) said.Add("LOOK below: riding they came no nearer to the mouth than " + near.ToString("0.0") + " m, so whether they are taken in was not tried"); else Say(rode && kept, "below: whoever rides is not taken in, " + near.ToString("0.0") + " m from the mouth" + (rode ? "" : ": they were not in the saddle")); said.Add("LOOK below: on the screen as they stand riding in the mouth: " + (words == "" ? "nothing" : words)); yield return Shot("below-riding"); if (w.riding != null) beast.Leave(); yield return new WaitForSeconds(1f);
 +            }
 +
 +            // The map below: they are on it at the mouth, and it takes them away into the light.
@@ -343,10 +351,10 @@ index 0000000..e9104a3
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Dusk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Dusk.cs
 new file mode 100644
-index 0000000..22af337
+index 0000000..4558058
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Dusk.cs
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,181 @@
 +// People at the end of their day, in the Foothills' town and on the ways home of three lands (-only dusk): nobody vanishes before one's
 +// eyes, somebody is followed up to a high door and over a bridge, a jump of the clock and a walk away leave everybody where the hour has
 +// them. `-only dusk-again` is a second start on the same save: the first left it in the middle of the evening.
@@ -375,6 +383,17 @@ index 0000000..22af337
 +            var eye = Camera.main; if (eye == null) return false; var v = eye.WorldToViewportPoint(at + Vector3.up * 1.2f); if (v.z <= 0f || v.x <= 0f || v.x >= 1f || v.y <= 0f || v.y >= 1f) return false;
 +            return !Physics.Linecast(eye.transform.position, at + Vector3.up * 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
 +        }
++
++        /// <summary>Beside somebody, and looking at them. Nobody within 45 m is drawn while one looks their way (Crowd.Bring), so first with the back to them.</summary>
++        IEnumerator Beside(Crowd crowd, int who)
++        {
++            yield return Put(crowd.Where(who) + new Vector3(3f, 0.3f, 3f), 45f); k.rig.follow.yaw = 45f; yield return Until(() => crowd.Shown(who) != null || crowd.Doing(who) == "Home", 20f);
++            var to = Low(crowd.Where(who) - w.transform.position); if (to.magnitude > 0.5f) k.rig.follow.yaw = Quaternion.LookRotation(to).eulerAngles.y; yield return null;
++        }
++
++        /// <summary>Somebody who walks a round, and turns for home only where it begins (Crowd.Turn).</summary>
++        static bool Walks(Crowd.Person p) { return p.act <= Crowd.Act.Play && p.path.Length > 1; }
++        static float Length(Vector3[] way, bool round) { float sum = 0f; for (int i = 1; i < way.Length; i++) sum += Vector3.Distance(way[i - 1], way[i]); return round && way.Length > 1 ? sum + Vector3.Distance(way[way.Length - 1], way[0]) : sum; }
 +
 +        IEnumerator DuskRun()
 +        {
@@ -414,8 +433,9 @@ index 0000000..22af337
 +        {
 +            k.clock.hour = 12f; crowd.SettleAll(); yield return new WaitForSeconds(3f); k.clock.hour = 23f; float began = Time.time; Func<int, bool> late = i => { var p = crowd.people[i]; return p.path.Length <= LongRoad && p.home.Length > 1 && !DayClock.Within(23f, p.from, p.until) && crowd.Doing(i) != "Home"; };
 +            Func<int> left = () => { int n = 0; for (int i = 0; i < crowd.people.Length; i++) if (late(i)) n++; return n; };
-+            int first = left(); yield return Until(() => left() == 0, 240f); int still = left(); string who = ""; for (int i = 0; i < crowd.people.Length && who == ""; i++) if (late(i)) who = ", one of them person " + i + " (" + crowd.Doing(i) + ") at " + SaveCheck.At(crowd.Where(i));
-+            Say(still == 0, "dusk: the clock jumps from 12 to 23: " + first + " were out, and after " + (Time.time - began).ToString("0") + " s " + still + " still are" + who);
++            float longest = 0f; for (int i = 0; i < crowd.people.Length; i++) if (late(i)) { var p = crowd.people[i]; longest = Mathf.Max(longest, ((Walks(p) ? Length(p.path, true) : 0f) + Length(p.home, false)) / (p.slow ? 0.75f : 1.25f)); }
++            float limit = Mathf.Clamp(longest * 1.5f + 60f, 120f, 1500f); int first = left(); yield return Until(() => left() == 0, limit); int still = left(); string who = ""; for (int i = 0; i < crowd.people.Length && who == ""; i++) if (late(i)) who = ", one of them person " + i + " (" + crowd.Doing(i) + ") at " + SaveCheck.At(crowd.Where(i));
++            Say(still == 0, "dusk: the clock jumps from 12 to 23: " + first + " were out, and after " + (Time.time - began).ToString("0") + " s " + still + " still are (the longest round and way home of them take " + longest.ToString("0") + " s without a rest, " + limit.ToString("0") + " s were given)" + who);
 +            int walls = 0, drawn = 0; string where = "";
 +            for (int i = 0; i < crowd.people.Length; i++)
 +            {
@@ -433,6 +453,7 @@ index 0000000..22af337
 +            float far = 0f; for (int i = 0; i < 8 && far < 500f; i++) { yield return Put(gate.at + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * 620f, 0f); far = Low(w.transform.position - gate.at).magnitude; }
 +            if (far < 500f) { said.Add("LOOK dusk: nowhere to stand some 600 m from the gate"); yield break; }
 +            yield return new WaitForSeconds(20f); var there = Land.Of(gate.region); bool dropped = there == null || there.crowd != crowd; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(gate.region) != null && Land.Of(gate.region).crowd != null, 60f);
++            yield return new WaitForSeconds(3f); // those due to leave go at the first look round
 +            crowd = Land.Of(gate.region).crowd; int other = 0; string who = ""; if (crowd.people.Length != n) { Say(false, "dusk: the town has " + crowd.people.Length + " people after a walk, and had " + n); yield break; }
 +            for (int i = 0; i < n; i++) if (Abed(stage[i]) != Abed(crowd.Doing(i))) { other++; who = "person " + i + " " + stage[i] + ", then " + crowd.Doing(i); }
 +            Say(other == 0, "dusk: " + far.ToString("0") + " m away and back at half past six, all " + n + " are at what they were at" + (dropped ? " (the land had been put away)" : " (the land stayed in)") + (other > 0 ? ": " + other + " are not, the last " + who : ""));
@@ -446,26 +467,28 @@ index 0000000..22af337
 +            var crowd = Land.Of(region).crowd; int who = -1; float best = bridge ? 1.5f : 1f; var world = TileStreamer.World;
 +            for (int i = 0; i < crowd.people.Length; i++)
 +            {
-+                var p = crowd.people[i]; if (p.home.Length < 2 || p.from == p.until || p.path.Length > LongRoad) continue; float much = 0f;
++                var p = crowd.people[i]; if (p.home.Length < 2 || p.from == p.until || p.path.Length > LongRoad || Walks(p)) continue; float much = 0f;
 +                if (!bridge) { foreach (var q in p.home) much = Mathf.Max(much, q.y - p.home[0].y); }
 +                else for (int j = 0; j + 1 < p.home.Length; j++) for (float s = 0f; s < 1f; s += 0.2f) { var q = Vector3.Lerp(p.home[j], p.home[j + 1], s); if (Low(q - p.home[0]).magnitude > 4f && Low(q - p.home[p.home.Length - 1]).magnitude > 6f) much = Mathf.Max(much, q.y - world.CoarseHeight(q.x, q.z)); }
 +                if (much > best) { best = much; who = i; }
 +            }
-+            string way = bridge ? "over a bridge" : "up to a high door"; if (who < 0) { said.Add("LOOK dusk: nobody in " + region + " goes home " + way); yield break; }
++            string way = bridge ? "over a bridge" : "up to a high door"; if (who < 0) { said.Add("LOOK dusk: nobody in " + region + " who stays at one place goes home " + way); yield break; }
 +            var one = crowd.people[who]; float length = 0f; for (int j = 1; j < one.home.Length; j++) length += Vector3.Distance(one.home[j - 1], one.home[j]);
-+            k.clock.hour = Mathf.Repeat(one.until - 0.03f, 24f); crowd.SettleAll(); yield return Put(crowd.Where(who) + new Vector3(3f, 0.3f, 3f), 225f); k.clock.hour = Mathf.Repeat(one.until - 0.03f, 24f); crowd.SettleAll(); yield return Until(() => crowd.Shown(who) != null, 20f); k.clock.running = true;
++            k.clock.hour = Mathf.Repeat(one.until - 0.03f, 24f); crowd.SettleAll(); yield return Beside(crowd, who); k.clock.hour = Mathf.Repeat(one.until - 0.03f, 24f); k.clock.running = true;
 +            float limit = Time.realtimeSinceStartup + length / 0.7f + 60f, offGround = 0f, climbed = 0f; int vanished = 0; bool set = false, crossed = false; var last = crowd.Where(who); string on = "";
 +            while (Time.realtimeSinceStartup < limit && !(set && crowd.Doing(who) == "Home"))
 +            {
 +                yield return null; var t = crowd.Shown(who); if (crowd.Doing(who) == "Back") set = true; else if (!set) continue;
-+                if (t == null) { if (crowd.Doing(who) != "Home" && Low(last - w.transform.position).magnitude < 35f) vanished++; if (crowd.Doing(who) != "Home") { yield return Put(crowd.Where(who) + new Vector3(3f, 0.3f, 3f), 225f); yield return Until(() => crowd.Shown(who) != null || crowd.Doing(who) == "Home", 15f); } continue; }
++                if (t == null) { if (crowd.Doing(who) != "Home" && Low(last - w.transform.position).magnitude < 35f) vanished++; if (crowd.Doing(who) != "Home") { yield return Beside(crowd, who); last = crowd.Where(who); if (crowd.Shown(who) == null && crowd.Doing(who) != "Home") { said.Add("LOOK dusk: person " + who + " of " + region + " was not drawn again beside one, so they were followed no further"); break; } } continue; }
 +                last = t.position; climbed = Mathf.Max(climbed, last.y - one.home[0].y); RaycastHit hit; bool floor = Physics.Raycast(last + Vector3.up * 1f, Vector3.down, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
-+                if (!floor || Mathf.Abs(hit.point.y - last.y) > 0.4f) offGround += Time.deltaTime; else if (!(hit.collider is TerrainCollider) && hit.point.y - world.CoarseHeight(last.x, last.z) > 1f) { crossed = true; on = hit.collider.name; }
++                bool atDoor = Low(last - one.home[one.home.Length - 1]).magnitude < 2f; // the floor inside may not be in yet
++                if (!floor || Mathf.Abs(hit.point.y - last.y) > 0.4f) { if (!atDoor) offGround += Time.deltaTime; } else if (!(hit.collider is TerrainCollider) && hit.point.y - world.CoarseHeight(last.x, last.z) > 1f) { crossed = true; on = hit.collider.name; }
 +                float off = Low(last - w.transform.position).magnitude; w.steerTo = off > 7f ? last : (Vector3?)null; if (off > 1f) k.rig.follow.yaw = Quaternion.LookRotation(Low(last - w.transform.position)).eulerAngles.y;
-+                if (off > 30f) { w.steerTo = null; yield return Put(last + new Vector3(3f, 0.3f, 3f), 225f); }
++                if (off > 30f) { w.steerTo = null; yield return Beside(crowd, who); }
 +            }
 +            w.steerTo = null; k.clock.running = false; bool came = set && crowd.Doing(who) == "Home"; float short_ = Low(last - one.home[one.home.Length - 1]).magnitude;
-+            Say(came && vanished == 0 && offGround < 1f && short_ < 3f && (!bridge || crossed), "dusk: in " + region + " person " + who + " goes home " + way + ", " + length.ToString("0") + " m and " + climbed.ToString("0.0") + " m up: " + (came ? "in at the door" : set ? "never came to the door" : "never set out") + ", " + vanished + " times gone on the way, " + offGround.ToString("0.0") + " s off the ground" + (crossed ? ", over " + on : bridge ? ", over no bridge" : "") + (came ? "" : "; last at " + SaveCheck.At(last)));
++            if (bridge && !crossed) said.Add("LOOK dusk: person " + who + " of " + region + " was chosen for a bridge, and none was seen under them: on a steep bank the measure is rough");
++            Say(came && vanished == 0 && offGround < 1f && short_ < 3f, "dusk: in " + region + " person " + who + " goes home " + way + ", " + length.ToString("0") + " m and " + climbed.ToString("0.0") + " m up: " + (came ? "in at the door" : set ? "never came to the door" : "never set out") + ", " + vanished + " times gone on the way, " + offGround.ToString("0.0") + " s off the ground" + (crossed ? ", over " + on : bridge ? ", over no bridge" : "") + (came ? "" : "; last at " + SaveCheck.At(last)));
 +            yield return Shot("dusk-" + region + (bridge ? "-bridge" : "-door"));
 +        }
 +
@@ -480,7 +503,7 @@ index 0000000..22af337
 +            var from = crowd.Where(who); var last = from; float gone = 0f, began = Time.time, end = Time.realtimeSinceStartup + Mathf.Min(900f, round * 0.5f / 1.06f + 60f), stood = 0f; int vanished = 0, jumps = 0; string places = by(from); var seen = new HashSet<string> { places.Substring(0, places.LastIndexOf(" (", StringComparison.Ordinal)) }; float ask = 0f;
 +            while (Time.realtimeSinceStartup < end && gone < round * 0.5f)
 +            {
-+                yield return null; var t = crowd.Shown(who); if (t == null) { if (Low(crowd.Where(who) - w.transform.position).magnitude < 35f && Time.time - began > 20f) vanished++; yield return Put(crowd.Where(who) + new Vector3(3f, 0.3f, 3f), 225f); yield return Until(() => crowd.Shown(who) != null, 20f); last = crowd.Where(who); if (crowd.Shown(who) == null) break; continue; }
++                yield return null; var t = crowd.Shown(who); if (t == null) { if (Low(crowd.Where(who) - w.transform.position).magnitude < 35f && Time.time - began > 20f) vanished++; yield return Beside(crowd, who); last = crowd.Where(who); if (crowd.Shown(who) == null) break; continue; }
 +                float step = Low(t.position - last).magnitude; if (step > 1.5f + 4f * Time.deltaTime) jumps++; gone += step; stood = step < 0.0005f ? stood + Time.deltaTime : 0f; last = t.position; float off = Low(last - w.transform.position).magnitude; w.steerTo = off > 7f ? last : (Vector3?)null; w.steerRun = off > 14f;
 +                if (Time.time > ask) { ask = Time.time + 3f; var b = by(last); if (Low(last - from).magnitude > 60f && seen.Add(b.Substring(0, b.LastIndexOf(" (", StringComparison.Ordinal)))) places += ", " + b; }
 +                if (stood > 90f) break;
@@ -505,7 +528,8 @@ index 0000000..22af337
 +            for (int i = 0; i < n; i++)
 +            {
 +                var p = crowd.people[i]; bool abed = Abed(crowd.Doing(i)); if (abed == Abed(lines[i + 1])) same++;
-+                bool edge = DayClock.Within(Mathf.Repeat(now + 0.4f, 24f), p.from, p.until) != DayClock.Within(Mathf.Repeat(now - 0.1f, 24f), p.from, p.until); if (!edge && abed == DayClock.Within(now, p.from, p.until)) { wrong++; who = "person " + i + " (" + crowd.Doing(i) + ", at it from " + p.from + " to " + p.until + ")"; }
++                bool edge = DayClock.Within(Mathf.Repeat(now + 0.4f, 24f), p.from, p.until) != DayClock.Within(Mathf.Repeat(now - 0.1f, 24f), p.from, p.until); if (crowd.Doing(i) == "Out") continue; // on their way: they leave home earlier the longer it is
++                if (!edge && abed == DayClock.Within(now, p.from, p.until)) { wrong++; who = "person " + i + " (" + crowd.Doing(i) + ", at it from " + p.from + " to " + p.until + ")"; }
 +            }
 +            Say(Mathf.Abs(Mathf.DeltaAngle(left * 15f, now * 15f)) < 7.5f, "dusk-again: left at " + left.ToString("0.0") + " o'clock, opened at " + now.ToString("0.0"));
 +            Say(wrong == 0, "dusk-again: everybody is where the hour has them" + (wrong > 0 ? ": " + wrong + " are not, the last " + who : "") + "; " + same + " of " + n + " as they were left"); yield return Shot("dusk-again");
@@ -618,10 +642,18 @@ index 3d43461..26b59b1 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
-index 9002ba4..1becd12 100644
+index 9002ba4..9d6278f 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoadTour.cs
-@@ -30,6 +30,7 @@ namespace AscendantDao.Game
+@@ -15,6 +15,7 @@ namespace AscendantDao.Game
+     public sealed class RoadTour : MonoBehaviour
+     {
+         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
++        static readonly RaycastHit[] over = new RaycastHit[32];
+         static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
+ 
+         public IEnumerator Run(SaveKeeper k, string file)
+@@ -30,6 +31,7 @@ namespace AscendantDao.Game
              k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; int shot = 0;
              for (int way = 0; way < 2; way++)
              {
@@ -629,7 +661,7 @@ index 9002ba4..1becd12 100644
                  if (way == 1) pts.Reverse();
                  var first = pts[0]; first.y = world.CoarseHeight(first.x, first.z); k.rig.ReturnNear(first, Quaternion.LookRotation(pts[1] - pts[0]).eulerAngles.y); yield return null;
                  float end = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Now == null) && Time.realtimeSinceStartup < end) yield return null;
-@@ -42,7 +43,12 @@ namespace AscendantDao.Game
+@@ -42,7 +44,13 @@ namespace AscendantDao.Game
                      {
                          var p = w.transform.position; if (new Vector2(p.x - pts[i].x, p.z - pts[i].z).magnitude < 1.6f) break;
                          w.steerTo = new Vector3(pts[i].x, p.y, pts[i].z); k.rig.follow.yaw = Quaternion.LookRotation(new Vector3(pts[i].x - p.x, 0, pts[i].z - p.z)).eulerAngles.y;
@@ -638,12 +670,13 @@ index 9002ba4..1becd12 100644
 +                        if (Time.frameCount % 5 == 0 && Underground.Now == null && Camera.main != null)
 +                        {
 +                            // The camera against the ground right over or under it: only the land's own ground counts, not a roof or a bridge.
-+                            var eye = Camera.main.transform.position; looks++; foreach (var h in Physics.RaycastAll(eye + Vector3.up * 80f, Vector3.down, 80f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) if (h.collider is TerrainCollider) { under++; if (h.point.y - eye.y > deepest) { deepest = h.point.y - eye.y; where = eye; } break; }
++                            var eye = Camera.main.transform.position; looks++; int found = Physics.RaycastNonAlloc(eye + Vector3.up * 80f, Vector3.down, over, 80f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); // without garbage: this run measures frames too
++                            for (int n = 0; n < found; n++) if (over[n].collider is TerrainCollider) { under++; if (over[n].point.y - eye.y > deepest) { deepest = over[n].point.y - eye.y; where = eye; } break; }
 +                        } frames.Add(dt); slow = Mathf.Max(slow, dt); if (k.rig.Holding || !world.Ready) held += dt; run += Vector3.Distance(w.transform.position, last); last = w.transform.position;
                          if (Land.Now != null && Land.Now.id != land)
                          {
                              land = Land.Now.id; said.Add("into " + land + " at " + N(-last.x) + " E, " + N(-last.z) + " N, " + N(last.y) + " m");
-@@ -56,6 +62,7 @@ namespace AscendantDao.Game
+@@ -56,6 +64,7 @@ namespace AscendantDao.Game
                  w.steerTo = null; frames.Sort(); float seconds = Time.realtimeSinceStartup - began;
                  said.Add((stuck == 0 && held < 0.5f ? "PASS " : "FAIL ") + (way == 0 ? "there" : "back") + ": " + N(run) + " m in " + N(seconds) + " s, stuck " + stuck + " times, waited " + N(held) + " s for the ground; pictures: middle " + N(frames[frames.Count / 2] * 1000f) + " ms, 99 in 100 under "
                      + N(frames[(int)(frames.Count * 0.99f)] * 1000f) + " ms, slowest " + N(slow * 1000f) + " ms");
@@ -669,10 +702,10 @@ index abd84af..3a9c52c 100644
                      Say(Household.Waited < 1f, "(new) " + d.title + " at 20:00: nobody stands on their own seat and waits (" + N(Household.Waited) + " s)");
                      // And no lantern by the door burns its wall white.
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
-index 8181cf6..b99e2fc 100644
+index 8181cf6..c06235a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirTour.cs
-@@ -25,6 +25,17 @@ namespace AscendantDao.Game
+@@ -25,6 +25,18 @@ namespace AscendantDao.Game
          IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1.5f); }
          IEnumerator Frames(float seconds) { var ms = new List<float>(); float end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
  
@@ -682,7 +715,8 @@ index 8181cf6..b99e2fc 100644
 +        {
 +            while (watching)
 +            {
-+                yield return null; if (stirAt < 0f && water.Stirring) stirAt = Time.time; var h = Hunts.Here; if (seenAt >= 0f || h == null || h.Herd == null) continue; var q = h.Herd.all.Find(o => o.breed.king && o.beast != null && !o.beast.Gone); var eye = Camera.main; if (q == null || eye == null) continue;
++                yield return null; if (k.rig.Holding) continue; // behind the curtain nothing is seen
++                if (stirAt < 0f && water.Stirring) stirAt = Time.time; var h = Hunts.Here; if (seenAt >= 0f || h == null || h.Herd == null) continue; var q = h.Herd.all.Find(o => o.breed.king && o.beast != null && !o.beast.Gone); var eye = Camera.main; if (q == null || eye == null) continue;
 +                var v = eye.WorldToViewportPoint(q.At + Vector3.up); if (v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && !Physics.Linecast(eye.transform.position, q.At + Vector3.up * 1.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) seenAt = Time.time;
 +            }
 +        }
@@ -690,7 +724,7 @@ index 8181cf6..b99e2fc 100644
          public IEnumerator Run(SaveKeeper keeper, string file)
          {
              k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; string only = Route.Arg("-only");
-@@ -36,7 +47,10 @@ namespace AscendantDao.Game
+@@ -36,7 +48,10 @@ namespace AscendantDao.Game
                  if (only != null && only != land) continue; var to = Array.Find(k.places, q => q.region == land); if (to == null) { Say(false, land + " has a place to arrive at"); continue; }
                  yield return Put(to.at, to.facing); yield return Until(() => { var l = Land.Of(land); return l != null && l.sites != null; }, 30f);
                  var its = Land.Of(land); var lair = its != null && its.sites != null ? its.sites.Find("terror_" + land) : null; if (lair == null) { Say(false, land + ": its terror's lair has a place"); continue; }
@@ -702,7 +736,7 @@ index 8181cf6..b99e2fc 100644
                  float wide, back; Vector3 at; bool known = StirredWater.Knows(lair.id, out wide, out back);
  
                  // By itself first, where its terror is at home: it may have begun already as they were set down.
-@@ -45,7 +59,8 @@ namespace AscendantDao.Game
+@@ -45,7 +60,8 @@ namespace AscendantDao.Game
                  var way = lair.stand - at; way.y = 0f; float yaw = Quaternion.LookRotation(-way.normalized).eulerAngles.y;
                  if (!home && !water.Stirring) said.Add("LOOK " + land + ": its terror is not at home on this save" + (hunts != null && hunts.Refused.Length > 0 ? " (" + hunts.Refused + ")" : "") + ", so nobody sees it begin by itself");
                  else { k.rig.follow.yaw = yaw; yield return Until(() => water.Stirring || hunts.Threatened, 20f); if (!water.Stirring && hunts.Threatened) said.Add("LOOK " + land + ": its terror was at them before they had looked at the water"); else Say(water.Stirring, land + ": with its terror at home the water stirs by itself"); }

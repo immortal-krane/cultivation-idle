@@ -1,33 +1,72 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
-index 5be32b9..66412a7 100644
+index 5be32b9..60b8521 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
-@@ -246,11 +246,36 @@ namespace AscendantDao.Game
+@@ -234,25 +234,75 @@ namespace AscendantDao.Game
+ 
+         void Face(Quarry q, Vector3 to, float dt) { Put(q, q.At, Yaw(to - q.At), Vector3.Slerp(Vector3.up, q.beast.transform.up, 0.9f), dt); q.beast.Travel(0f, false); }
+ 
+-        bool Within(Beast b, Vector3 middle, float r, out Vector3 at, out Vector3 up)
++        bool Within(Beast b, Vector3 middle, float r, out Vector3 at, out Vector3 up, float wet = 0f)
+         {
+             for (int i = 0; i < 12; i++)
+             {
+                 var c = UnityEngine.Random.insideUnitCircle * r; at = middle + new Vector3(c.x, 0, c.y);
+                 // The ground may rise or fall some way across a ground: looked for from well above.
+                 RaycastHit hit; if (!Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
+-                at.y = hit.point.y; if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
++                at.y = hit.point.y; float deep; if (wet > 0f) { var bed = at; if (!Bed(ref bed, out deep) || deep < wet) continue; }
++                if (Stand(b, ref at, out up) && !Physics.CheckSphere(at + Vector3.up * (b.half + 1.1f), b.half, Solid, QueryTriggerInteraction.Ignore)) return true;
+             }
              at = middle; up = Vector3.up; return false;
          }
  
 +        /// <summary>What has no business on dry land: a ground's middle lies 12 m or more from any water (FoothillsSites.Hunts), and there they hung in the air over sand and grass.</summary>
 +        static readonly HashSet<string> Fish = new HashSet<string> { "reefShark", "goldenCarpKing", "abyssalLeviathan" };
 +        static readonly bool Anywhere = Route.Flag("-dryfish");
-+        readonly Dictionary<Vector3, Vector3?> seas = new Dictionary<Vector3, Vector3?>();
++        readonly Dictionary<Vector3, Vector3?> seas = new Dictionary<Vector3, Vector3?>(); readonly HashSet<Vector3> pools = new HashSet<Vector3>();
++        enum Sea { None, Wait, Here }
 +
-+        /// <summary>The nearest water to a place that one of these can lie in, looked for once: the first deep enough to swim in, or else the deepest that covers its belly. False where there is none within reach: it stays where it was.</summary>
-+        bool InWater(Beast b, Vector3 middle, float reach, out Vector3 at)
++        /// <summary>The least water it lies in: its belly is covered.</summary>
++        static float Least(Beast b) { return Mathf.Min(0.5f, b.tall * 0.2f); }
++
++        /// <summary>How much water it keeps under it about its home: 0 for all others, and for one of these whose home is dry.</summary>
++        float Wet(Breed b, Vector3 home) { return pools.Contains(home) && Fish.Contains(b.id) ? Least(b.Made) : 0f; }
++
++        /// <summary>The land's own ground at a place, level enough to stand on, and how much water lies over it (below nought: dry). False on anything else, and by molten rock.</summary>
++        static bool Bed(ref Vector3 p, out float deep)
 +        {
-+            at = middle; if (Anywhere) return false; Vector3? kept;
++            deep = 0f; RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.74f) return false;
++            bool hot; p.y = hit.point.y; deep = Waters.Over(hit.point, out hot) - hit.point.y; return !hot;
++        }
++
++        /// <summary>
++        /// The nearest water to a place that one of these can lie in and somebody on foot can come to, looked for once: the first deep enough to swim in, or else the deepest that covers its belly.
++        /// Six metres from its side there is ground under a metre of water at the most: from there it notices them and they reach it (they wade to 1.15 m, and nobody fights in the air). Round it, 5 m out, most is water: a pond smaller than that is none.
++        /// Wait: its land is not in yet, so nothing can be said. None: it stays where it was.
++        /// </summary>
++        Sea Water(Beast b, Vector3 middle, float reach, out Vector3 at)
++        {
++            at = middle; if (Anywhere) return Sea.None; Vector3? kept;
 +            if (!seas.TryGetValue(middle, out kept))
 +            {
-+                var world = TileStreamer.World; if (world != null && !world.ReadyRound(middle, reach)) return false; // its land is not in yet: asked again
-+                float swims = b.tall * 0.4f, best = Mathf.Min(0.5f, swims * 0.5f);
++                var world = TileStreamer.World; if (world != null && !world.ReadyRound(middle, reach)) return Sea.Wait;
++                float swims = b.tall * 0.4f, least = Least(b), best = least;
 +                for (float r = 6f; r <= reach && best < swims; r += 3f) for (int i = 0; i < 16 && best < swims; i++)
 +                {
-+                    var p = middle + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * r; RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) continue;
-+                    bool hot; float deep = Waters.Over(hit.point, out hot) - hit.point.y; if (hot || deep <= best) continue;
-+                    Vector3 up; p.y = hit.point.y; if (!Stand(b, ref p, out up)) continue; best = deep; kept = p;
++                    var p = middle + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * r; float deep; if (!Bed(ref p, out deep) || deep <= best) continue;
++                    if (Around(p, b.half + 6f, -999f, 1f) == 0 || Around(p, 5f, least, 999f) < 5) continue;
++                    Vector3 up; if (!Stand(b, ref p, out up)) continue; best = deep; kept = p;
 +                }
-+                seas[middle] = kept; Debug.Log("[Hunts] water for a " + b.name + " by " + middle.ToString("0") + ": " + (kept.HasValue ? Flat(kept.Value, middle).ToString("0") + " m off, " + best.ToString("0.0") + " m deep" : "none within " + reach.ToString("0") + " m"));
++                seas[middle] = kept; if (kept.HasValue) pools.Add(kept.Value); Debug.Log("[Hunts] water for a " + b.name + " by " + middle.ToString("0") + ": " + (kept.HasValue ? Flat(kept.Value, middle).ToString("0") + " m off, " + best.ToString("0.0") + " m deep" : "none that one can come to within " + reach.ToString("0") + " m"));
 +            }
-+            if (!kept.HasValue) return false; at = kept.Value; return true;
++            if (!kept.HasValue) return Sea.None; at = kept.Value; return Sea.Here;
++        }
++
++        /// <summary>At how many of eight places round one there is ground with that much water over it.</summary>
++        static int Around(Vector3 middle, float r, float least, float most)
++        {
++            int n = 0; for (int i = 0; i < 8; i++) { var p = middle + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * r; float deep; if (Bed(ref p, out deep) && deep >= least && deep <= most) n++; } return n;
 +        }
 +
          // ------------------------------------------------------------ coming and going
@@ -35,15 +74,26 @@ index 5be32b9..66412a7 100644
          Quarry Come(Breed b, Vector3 middle, float room, Vector3? you)
          {
              var made = b.Made; if (made == null) return null; Vector3 at, up;
-+            Vector3 sea; if (room > 0f && !b.king && Fish.Contains(b.id) && InWater(made, middle, rules.radius, out sea)) { middle = sea; room = Mathf.Min(room, 7f); }
++            Vector3 sea; if (room > 0f && !b.king && Fish.Contains(b.id)) { var water = Water(made, middle, rules.radius, out sea); if (water == Sea.Wait) return null; if (water == Sea.Here) { middle = sea; room = Mathf.Min(room, 7f); } }
              if (room <= 0f) at = middle; // the spot itself, already tried
-             else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up)) return null;
+-            else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up)) return null;
++            else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up, Wet(b, middle))) return null;
              // One that comes to fill a gap is never seen to appear.
-@@ -315,39 +340,40 @@ namespace AscendantDao.Game
+             if (you.HasValue && Flat(at, you.Value) < 45f)
+             {
+@@ -313,41 +363,47 @@ namespace AscendantDao.Game
+         /// </summary>
+         void King(Breed k, Vector3 you)
          {
-             var made = k.Made; if (kingTried == 0f) kingTried = Time.time;
+-            var made = k.Made; if (kingTried == 0f) kingTried = Time.time;
++            var made = k.Made; Vector3 den = lair.at, sea;
++            if (made != null && Fish.Contains(k.id))
++            {
++                var water = Water(made, lair.at, 60f, out sea); if (water == Sea.Here) den = sea;
++                if (water == Sea.Wait) { if (Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] " + k.name + " waits: the land within 60 m of its place is not in yet"); } return; }
++            }
++            if (kingTried == 0f) kingTried = Time.time;
              if (made == null) { if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] " + k.name + " has no body to come in (Monsters/" + k.id + ")"); } return; }
-+            Vector3 den = lair.at, sea; if (Fish.Contains(k.id) && InWater(made, lair.at, 60f, out sea)) den = sea;
              float room = Mathf.Clamp(lair.room, 8f, rules.radius);
 -            if (Flat(lair.at, you) >= Close && !Seen(lair.at, made.tall))
 +            if (Flat(den, you) >= Close && !Seen(den, made.tall))
@@ -58,7 +108,7 @@ index 5be32b9..66412a7 100644
              {
                  Vector3 spot, lie; if (cam == null) cam = Camera.main;
 -                if (!Within(made, lair.at, 3f, out spot, out lie)) no[HereBare]++;
-+                if (!Within(made, den, 3f, out spot, out lie)) no[HereBare]++;
++                if (!Within(made, den, 3f, out spot, out lie, Wet(k, den))) no[HereBare]++;
                  else if (Flat(spot, you) < Behind + Reach(made) || cam != null && Flat(spot, cam.transform.position) < 2f + Reach(made)) no[HereNear]++;
                  else if (Glimpsed(spot, made)) no[HereSeen]++;
                  else
@@ -89,3 +139,91 @@ index 5be32b9..66412a7 100644
          }
  
          /// <summary>The first of a ground's creatures are the commonest, the king apart: 3, 2, 1.</summary>
+@@ -433,7 +489,7 @@ namespace AscendantDao.Game
+                     // There, or no way there, or long enough about it.
+                     if (Step(q, q.goal, Roam * pace * Amble(q.beast), dt) < 0.3f || q.timer < -GiveUp)
+                     {
+-                        Vector3 at, up; if (Within(q.beast, q.home, q.breed.king ? Mathf.Min(6f, q.room) : q.room * 0.85f, out at, out up)) q.goal = at;
++                        Vector3 at, up; if (Within(q.beast, q.home, q.breed.king ? Mathf.Min(6f, q.room) : q.room * 0.85f, out at, out up, Wet(q.breed, q.home))) q.goal = at;
+                         Rest(q); Begins(q);
+                     }
+                     break;
+@@ -464,7 +520,7 @@ namespace AscendantDao.Game
+                     if (left <= 0f && Flat(q.At, q.home) > there && q.timer >= -GiveUp)
+                     {
+                         // No way on from here. It waits; and once neither it nor its place can be seen, it is at its place.
+-                        Vector3 at, up; if (q.timer < -6f && !Seen(q.At, q.beast.tall) && !Seen(q.home, q.beast.tall) && Within(q.beast, q.home, Mathf.Min(3f, q.room), out at, out up)) { q.beast.transform.position = at; left = 0f; }
++                        Vector3 at, up; if (q.timer < -6f && !Seen(q.At, q.beast.tall) && !Seen(q.home, q.beast.tall) && Within(q.beast, q.home, Mathf.Min(3f, q.room), out at, out up, Wet(q.breed, q.home))) { q.beast.transform.position = at; left = 0f; }
+                         else break;
+                     }
+                     if (left < there || q.timer < -GiveUp) { q.mode = Quarry.Mode.Roam; q.goal = q.At; q.timer = 1f; q.feeds = false; }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Swimmers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Swimmers.cs
+new file mode 100644
+index 0000000..32f8aa4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Swimmers.cs
+@@ -0,0 +1,64 @@
++// The three that live in water (Herd.Water), on their hunting grounds (-only swimmers): each has water under it when it has come and while
++// it roams, and somebody who wades up to it is noticed and struck at. With -dryfish they lie where they lay before, and this has to FAIL.
++using System;
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SwimmersPart() { More["swimmers"] = t => t.SwimmersRun(); }
++
++        /// <summary>How much water lies over the land's own ground there; far below nought where there is no ground to be found.</summary>
++        static float Depth(Vector3 p)
++        {
++            RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 70f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) return -99f;
++            bool hot; return Waters.Over(hit.point, out hot) - hit.point.y;
++        }
++
++        IEnumerator SwimmersRun()
++        {
++            Weather.Here.Hold("clear"); k.clock.hour = 10f;
++            yield return Swimmer("willowmere", "goldenCarpKing"); yield return Swimmer("leviathanCoast", "abyssalLeviathan"); yield return Swimmer("thousandIsles", "reefShark");
++        }
++
++        IEnumerator Swimmer(string region, string id)
++        {
++            var gate = k.Spot(region, SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK swimmers: " + region + " is not in this build"); yield break; }
++            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(region) != null && Land.Of(region).sites != null, 60f); var land = Land.Of(region); if (land == null || land.sites == null) { Say(false, "swimmers: " + region + " has no sites"); yield break; }
++            var h = Hunts.Here; Quarry q = null; Sites.Site ground = null; bool lives = false;
++            foreach (var s in land.sites.sites.Where(o => o.kind == "hunt").ToArray())
++            {
++                yield return Put(s.stand, s.yaw); yield return Until(() => h.Herd != null && h.Herd.ground.id == s.id, 20f); if (h.Herd == null || h.Herd.ground.id != s.id || !h.Herd.breeds.Exists(b => b.id == id)) continue;
++                lives = true; ground = s; var place = land.sites.Find(s.id + "King"); if (h.Herd.breeds.Exists(b => b.id == id && b.king) && place != null) yield return Put(place.stand, place.yaw);
++                yield return Until(() => h.Herd != null && h.Herd.all.Exists(o => o.Alive && o.breed.id == id), 90f); q = h.Herd != null ? h.Herd.all.Find(o => o.Alive && o.breed.id == id) : null; if (q != null) break;
++            }
++            if (q == null)
++            {
++                if (lives && h.Refused.Length > 0) said.Add("LOOK swimmers: " + region + "'s " + id + " is not to be hunted on this save: " + h.Refused);
++                else if (lives) Say(false, "swimmers: no " + id + " came to " + ground.name + " in a minute and a half"); else said.Add("LOOK swimmers: no ground of " + region + " woke with a " + id);
++                yield break;
++            }
++
++            // As it came, and for twenty seconds of going about. One that has noticed somebody may come out after them: that is not counted.
++            float came = Depth(q.At), least = 99f, end = Time.realtimeSinceStartup + 20f; int looks = 0; while (Time.realtimeSinceStartup < end && q.Alive) { if (q.mode == Quarry.Mode.Roam) { looks++; least = Mathf.Min(least, Depth(q.At)); } yield return new WaitForSeconds(0.25f); }
++            Say(came > 0.1f && (looks == 0 || least > 0.1f), "swimmers: " + q.breed.name + " (" + q.beast.tall.ToString("0.0") + " m high) came to " + came.ToString("0.0") + " m of water in " + region + (looks > 0 ? ", and in " + (looks / 4) + " s of roaming had " + least.ToString("0.0") + " m under it at the least" : ""));
++            if (looks < 20) said.Add("LOOK swimmers: " + q.breed.name + " roamed for less than five of the twenty seconds, so little was seen of that");
++            if (!q.Alive) yield break; var eye = q.At + (gate.at - q.At).normalized * (q.beast.deep + 6f); eye.y = Mathf.Max(q.At.y, eye.y) + 4f; yield return From(eye, q.At + Vector3.up * q.beast.tall * 0.4f, "swimmers-" + id);
++            if (h.Refused.Length > 0) { said.Add("LOOK swimmers: nobody may hunt in " + region + " on this save, so it was not come to: " + h.Refused); yield break; }
++
++            // Up to it on foot, from the shallows nearest to it: at most a metre of water, some way outside what it notices.
++            Vector3 shore = Vector3.zero; for (float r = 4f; r <= 40f && shore == Vector3.zero; r += 2f) for (int i = 0; i < 16; i++) { var p = q.home + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * r; float deep = Depth(p); if (deep > 1f || deep < -20f || q.Edge(p) < 12f) continue; shore = p; break; }
++            if (shore == Vector3.zero) { Say(false, "swimmers: nowhere to stand within 40 m of " + q.breed.name); yield break; }
++            int off = h.DrivenOff, blows = q.blows; yield return Put(shore, Quaternion.LookRotation(new Vector3(q.At.x - shore.x, 0f, q.At.z - shore.z)).eulerAngles.y); float near = 99f; bool saw = false, drew = false; end = Time.realtimeSinceStartup + 45f;
++            while (Time.realtimeSinceStartup < end && !drew && q.Alive && h.DrivenOff == off)
++            {
++                near = Mathf.Min(near, q.Edge(w.transform.position)); saw |= q.Fights; drew |= q.mode == Quarry.Mode.Wind || q.blows > blows; w.steerTo = q.At; k.rig.follow.yaw = Quaternion.LookRotation(new Vector3(q.At.x - w.transform.position.x, 0f, q.At.z - w.transform.position.z)).eulerAngles.y; yield return null;
++            }
++            w.steerTo = null; Say(saw && drew, "swimmers: waded up to " + near.ToString("0.0") + " m from the side of " + q.breed.name + ", in " + Mathf.Max(0f, Depth(w.transform.position)).ToString("0.0") + " m of water: it " + (saw ? "noticed them" : "never noticed them") + (drew ? " and drew back for a blow" : " and never drew back for a blow")); yield return Shot("swimmers-" + id + "-near");
++            yield return Put(gate.at, gate.facing);
++        }
++    }
++}
