@@ -27,3 +27,8 @@ By a Sonnet helper on small sheets, stills only (`f1/look/F2-QUIET.md`): all of 
 - **Divers huts: 18 pass, 3 FAIL.** The same room in all three huts (inside 1): the camera too near for 0.4 s, nearest 0.7 m, against the hut itself (COL_41 and the camera shape). The rest passes.
 - Camps: 53, 13 and 11 pass, 0 FAIL, plain tents, red tents and pavilions, each named in a PASS line. So the first "0 wrong" that tried nothing is now a real one.
 - Pictures, by me: all nine daytime ones of the divers huts, nine of the camps (`f1/look/f2-camps.jpg`). The rooms are whole, furnished and lit, with people in them. Small: a dotted row of pinholes along some tent and pavilion seams. The other camp pictures were not looked at.
+
+## The block tests, twice in three lands (27 Dec, 10:53 to 10:59), by the logs, FAIL lines counted
+- First run 26 pass, 1 FAIL; second 28 pass, 0 FAIL. Fallen Battlefield and Leviathan Coast pass both times, so their FAILs on F1 were chance; the check did not break at the Coast this time.
+- Venom Jungle fails once and passes once: Nine-Sting Grandmother could not get round the 5 m wall, went home and roamed, so the block after it had nobody to give up. The kind known from E1. **Chance, old, not F2's.**
+- The Coast's log was not kept, so whether its ground went to sleep was not read. ground-stays and lair-check-ends stay in the next pack.
