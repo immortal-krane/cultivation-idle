@@ -3248,21 +3248,21 @@
      {
       "at": [-3627.72, -2165.63],
       "radius": 6.8,
-      "level": 2.6,
+      "level": 3.0,
       "ease": 3.9,
       "why": "a level floor at Nine Paddle Landing"
      },
      {
       "at": [-3627.63, -2175.71],
       "radius": 6.8,
-      "level": 4.0,
-      "ease": 3.0,
+      "level": 3.4,
+      "ease": 3,
       "why": "a level floor at Nine Paddle Landing"
      },
      {
       "at": [-3637.88, -2170.17],
       "radius": 6.8,
-      "level": 2.1,
+      "level": 2.5,
       "ease": 5.3,
       "why": "a level floor at Nine Paddle Landing"
      },

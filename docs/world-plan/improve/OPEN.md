@@ -163,3 +163,36 @@ Built, joined, checked and seen in the editor with a test cultivator; not in a p
 - [ ] Mirage: in three red tents the sand touches the floor (1 cm at most). Sun Pagoda: only 9.5 m of open ground before its door.
 - [ ] Isles: the water shows a straight edge at −1536 N and at 9984 E. Beyond lies a land that is still the rough sheet here. Look again when it is built.
 - The round of play: 93 of 94 passed. The one is the Late Boat, a boat at sea, where standing in water is right.
+
+**Accepted by the coordinator (27 December). For these two lands' next build, not a build of their own, in this order:**
+
+- [ ] The rooms marked WRONG at the divers' house, the isles hall and the Sun Pagoda, against today's game (main's divers' huts have been walked in and out).
+- [ ] The three people without a way home, the 1 cm of sand in the red tents, the ore vein's way back.
+- [ ] A dark blue patch with a hard edge on the pagoda's beach (`ti-pagoda-air`, `ti-pagoda-stair`): a hole in the shallows, a basin, or the seam at −1536 N?
+- [ ] The straight edge at Nine Sails (`ti-ninesails-air`): prove that it is the seam, then put it on the list of the land that closes it.
+- [ ] The pearl stair stands loose in the water: let it reach the sand, or say why not.
+- [ ] The dry river bed reads as dunes: cracked mud, rounded stones, a dead boat or roots along the banks.
+- [ ] Mirage: the bright green bushes on the dunes. Dry, grey-green or straw-coloured away from water; green only near it.
+- [ ] Mirage from the air: fine even stripes over all dunes (`ms-dunes-air`). If the ground picture repeats, break it up at a distance.
+- The mends for the Sands (dry bushes, ripples in fields, a deeper bed with stones, roots and ribs) are written as a script and not applied yet.
+
+## Venom Jungle, the Fens and Willowmere built anew (27 December, 09:12 to 11:10)
+
+With the walls, the ridges, the dressing, the soft grass edge and the giant trees' bark. Seen in the editor, not in a packed game.
+
+| | Venom | Fens | Willowmere |
+| --- | --- | --- | --- |
+| Houses of today on their spot | 157 of 157 | 143 of 143 | 533 of 533 (8 at Reed Landing in the water-town kind) |
+| New houses | 149 | 73 | 110 |
+| Roads cut short | 1 of 268 | 0 of 166 | 0 of 200 |
+| Lone places cut short | 0 of 172 | 0 of 240 | 0 of 162 |
+
+The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its walls and steps, Elder Qu's evening spot, the mill's cellar by its stair, three calves at the Hoofmarsh, the forge on Artifact Peak at night, the hollow tree and the Mother Tree with bark.
+
+- Nobody with a day of their own walks across in view: they stand at the next place once nobody looks (`School.Live`). So Elder Qu cannot stop at the wall.
+- Venom's 583 spots of ridged ground are today's own rock: 557 spots there, 549 by the same count here (`tools/ridges.mjs`). The one new patch, 25 m² at 4650 E, −5270 N, is the bank of the sunken way through the head's court.
+- [ ] Nine Paddle Landing: the third cottage's door has a step of 1.2 m for a mount. Three floors are levelled in `scripts/spots-layout/willowmere.json`; they come with Willowmere's next build.
+- [ ] Venom: the lane to the Leech Doctors, coming back, stops 3 m before its end at 7287 E, −5249 N. The upper house there has a drop of 12 m before it for a mount. 23 people have no way home.
+- [ ] Venom: `stiltHouseB` at 4453 E, −5090 N has the mark WRONG in the rooms' check.
+- [ ] The Fens: 33 things of the plan found no room, nearly all of them reeds.
+- [ ] The frame time of the new grass edge, in a quiet moment.
