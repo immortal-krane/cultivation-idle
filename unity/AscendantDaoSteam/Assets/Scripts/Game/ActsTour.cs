@@ -188,7 +188,9 @@ namespace AscendantDao.Game
             var q = d.Plan != null ? d.Plan.places.FirstOrDefault(o => o.act == "stand" && string.IsNullOrEmpty(o.look)) : default(RoomPlan.Place);
             if (q.act == null) { said.Add("FAIL stove: no range in " + d.title); yield break; }
             var at = d.transform.TransformPoint(q.at);
-            yield return Once(new Sites.Site { id = "stove_", kind = "bench", look = "cuisine", stand = at, at = at, yaw = w.transform.eulerAngles.y }, "cook_rice");
+            // The way out is the household's own to that place, from its end: between a range and a table no way is three metres long.
+            wayOut = (q.way ?? new Vector3[0]).Select(p => d.transform.TransformPoint(p)).Reverse().Concat(new[] { d.DoorAt - d.Outward * 1.2f }).ToArray();
+            yield return Once(new Sites.Site { id = "stove_", kind = "bench", look = "cuisine", stand = at, at = at, yaw = w.transform.eulerAngles.y }, "cook_rice"); wayOut = null;
         }
 
         /// <summary>Sitting only to sit (Rest.cs): on a stool of the teahouse and on a stone bench out of doors. Down on it with both feet on the floor, whatever they were doing goes on, and up again.</summary>
@@ -212,10 +214,27 @@ namespace AscendantDao.Game
             s = Rest.Here.On; float size = w.figure.transform.lossyScale.y; Vector3 hip = (Figure.Find(w.figure.transform, "LeftUpLeg").position + Figure.Find(w.figure.transform, "RightUpLeg").position) * 0.5f; var off = hip - s.at; float high = off.y; off.y = 0f;
             if (!Rest.Seated) bad += " did not sit;"; if (off.magnitude > 0.15f || high < 0f || high > 0.2f) bad += " the hips are " + off.magnitude.ToString("0.00") + " m beside it and " + high.ToString("0.00") + " over it;";
             foreach (var foot in new[] { "LeftFoot", "RightFoot" }) { float over = Figure.Find(w.figure.transform, foot).position.y - s.floor - 0.112f * size; if (Mathf.Abs(over) > 0.05f) bad += " the " + foot + " is " + over.ToString("0.00") + " m off the floor;"; }
+            { var head = Figure.Find(w.figure.transform, "Head"); float lean = head != null ? Vector3.Angle(head.position - hip, Vector3.up) : 0f; if (lean > 35f) bad += " leans over by " + lean.ToString("0") + " degrees;"; }
             if ((k.Engine.View?["doing"]?.AsString() ?? "") != doing) bad += " what they were doing did not go on;"; if (w.riding != null) bad += " mounted;";
             for (int i = 0; i < 3; i++) { k.rig.follow.yaw = Quaternion.LookRotation(-s.face).eulerAngles.y + (i - 1) * 60f; yield return new WaitForSeconds(0.4f); yield return Shot("rest-" + kind + "-" + i); }
             yield return Tap(Key.E); yield return Until(() => Rest.Here.Down <= 0f, 3f); if (Rest.Seated || Rest.Here.Down > 0f) bad += " did not get up;"; if (w.riding != null) bad += " mounted on getting up;";
             said.Add((bad == "" ? "PASS" : "FAIL") + " rest: a " + kind + " at " + SaveCheck.At(s.at) + (bad == "" ? ": sat, both feet on the floor, went on with what they did, and got up" : ":" + bad));
+        }
+
+        bool working; float looked, hidden, stands, astray, knelt;
+        /// <summary>While they work by hand: how long something solid stands between the eye and the working hand, and how long the feet are not on the floor they stand on.</summary>
+        IEnumerator Watch(bool sits)
+        {
+            var body = w.figure.transform; Transform hand = Figure.Find(body, "RightHand"); var feet = new[] { Figure.Find(body, "LeftFoot"), Figure.Find(body, "RightFoot") }; float size = body.lossyScale.y;
+            Func<Vector3, Vector3, float, float> first = (from, way, far) => { float near = far; foreach (var h in Physics.RaycastAll(from, way, far, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(h.collider is CharacterController)) near = Mathf.Min(near, h.distance); return near; };
+            while (working)
+            {
+                yield return new WaitForSeconds(0.1f); if (Time.timeScale == 0f || hand == null) continue;
+                if (k.rig.follow.enabled) { var eye = Camera.main.transform.position; var to = hand.position - eye; float far = to.magnitude - 0.2f; looked += 0.1f; if (far > 0.3f && first(eye, to.normalized, far) < far - 0.01f) hidden += 0.1f; }
+                if (sits) continue; float low = 99f; bool inside = false;
+                foreach (var foot in feet) { float from = w.transform.position.y + 0.5f, down = first(new Vector3(foot.position.x, from, foot.position.z), Vector3.down, 2f), floor = from - down; low = Mathf.Min(low, foot.position.y - floor - 0.112f * size); if (floor > w.transform.position.y + 0.2f) inside = true; }
+                stands += 0.1f; if (w.pose == "Kneel") knelt += 0.1f; if (inside || low > 0.08f || low < -0.08f) astray += 0.1f; // the lower foot: the other may be lifted
+            }
         }
 
         /// <summary>Come to it, begin, see what comes, walk off, come back and go on.</summary>
@@ -248,15 +267,19 @@ namespace AscendantDao.Game
                 else
                 {
                     // By hand: press whenever a press is asked for, until a batch has been let fall.
-                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1;
+                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1; bool rod = hands.Line != null; int pulls = 0, pulled = 0, pressed = 0; bool bite = false; if (shots && !rod) StartCoroutine(StrokeShot.Take(k.rig, hands, Path.Combine(dir, "acts-" + s.id + "-stroke.png")));
+                    looked = hidden = stands = astray = knelt = 0f; working = true; StartCoroutine(Watch(s.kind == "fish"));
                     while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end)
                     {
+                        if (hands.Line != null) { int now = hands.Line.Pulls; if (now > pulled) pulls += now - pulled; pulled = now; if (!bite && hands.Line.Now == HandLine.Stage.Bite) { bite = true; yield return Shot(s.id + "-bite"); } }
                         if (hands.Landed != shown && shot < 5 && hands.stroke.live) { shown = hands.Landed; yield return Shot(s.id + "-hand" + shot++); }
-                        if (hands.Asks) { bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
+                        if (hands.Asks) { if (hands.Line != null && hands.Line.Now == HandLine.Stage.Draw) pressed++; bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
                         else yield return null;
                         if (hands.ByItself) { bad += " took no notice of the key;"; break; }
                     }
-                    if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
+                    working = false; if (hands.Line != null && hands.Line.Pulls > pulled) pulls += hands.Line.Pulls - pulled; // the last pull and the landing fall in one frame
+                    if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = rod ? ", " + pulls + " pulls at the rod (the first of a fish goes by itself), " + pressed + " presses while it pulled" : ", " + hands.Landed + " strokes by hand"; if (rod && pulls == 0) bad += " the rod was never pulled;";
+                    if (looked > 1f) { how += ", something between eye and hands for " + (100f * hidden / looked).ToString("0") + "% of it"; if (hidden > 0.5f * looked) bad += " the hands are hidden more than half the time;"; } if (stands > 1f && astray > 0.2f * stands) { var feet = " the feet are off the floor or in something for " + (100f * astray / stands).ToString("0") + "% of it"; if (knelt > 0.5f * stands) said.Add("LOOK " + s.id + ": on their knees," + feet + ", by the height of an ankle that stands: for the eye"); else bad += feet + ";"; }
                     var bench = hands.Scene as BenchScene; if (bench != null && bench.Lacks.Length > 0) bad += " " + bench.Lacks + ";";
                     // Left alone: it goes on and comes to as much.
                     int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
@@ -271,7 +294,7 @@ namespace AscendantDao.Game
             var got = Place("got") + how; yield return Shot(s.id + "-work");
             if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
 
-            var back = w.transform.position; w.steerTo = Off(back); yield return Until(() => Place("at").Length == 0, 5f); yield return new WaitForSeconds(0.5f); w.steerTo = null;
+            var back = w.transform.position; yield return WalkOff(); yield return new WaitForSeconds(0.5f); w.steerTo = null;
             if (Place("at").Length > 0) bad += " goes on after they walk away;";
             if (wild) { yield return new WaitForSeconds(0.7f); if (!Acts.Bare(s.id)) bad += " does not look picked;"; }
             if (shots && s.id == "bench_alchemy") { yield return Tap(Key.Tab); yield return Shot("paused-card"); k.Hud.CloseAll(); }
@@ -280,11 +303,19 @@ namespace AscendantDao.Game
             yield return Put(stand, s.yaw); yield return Until(() => acts.Says, 4f); yield return Tap(Key.E);
             yield return Until(() => Place("at").StartsWith(s.id), 4f);
             if (Place("doing") != doing) bad += " is not taken up again (" + Place("doing") + ");";
-            w.steerTo = Off(w.transform.position); yield return Until(() => Place("at").Length == 0, 5f); w.steerTo = null; k.Hud.CloseAll();
+            yield return WalkOff(); w.steerTo = null; k.Hud.CloseAll();
             said.Add((bad == "" ? "PASS " : "FAIL ") + kind + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
         }
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        Vector3[] wayOut;
+        /// <summary>Away from the work until it is laid down: three metres off, or indoors by the way to the door.</summary>
+        IEnumerator WalkOff()
+        {
+            if (wayOut == null) { w.steerTo = Off(w.transform.position); yield return Until(() => Place("at").Length == 0, 5f); yield break; }
+            foreach (var p in wayOut) { if (Place("at").Length == 0) yield break; w.steerTo = p; yield return Until(() => Place("at").Length == 0 || Flat(w.transform.position, p) < 0.35f, 5f); }
+        }
 
         /// <summary>Three metres off, whichever way is open.</summary>
         static Vector3 Off(Vector3 p)

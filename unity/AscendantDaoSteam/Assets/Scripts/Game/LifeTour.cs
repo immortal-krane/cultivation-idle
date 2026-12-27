@@ -105,6 +105,19 @@ namespace AscendantDao.Game
             k.clock.hour = hour; crowd.SettleAll(); var at = crowd.Where(who); var p = crowd.people[who]; k.rig.ReturnNear(at + Quaternion.Euler(0f, p.yaw + round, 0f) * Vector3.forward * off, p.yaw + round + 180f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return Until(() => crowd.Shown(who) != null, 15f); yield return new WaitForSeconds(2f);
         }
 
+        /// <summary>The keeper's hands at the goods, from beside them: before the table one sees only the table.</summary>
+        IEnumerator Hands(int keeper)
+        {
+            if (!shots) yield break; int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 40f); var t = crowd.Shown(keeper); if (t == null || crowd.Tended == before) { said.Add("LOOK (trades) no second time at the goods for a picture from beside"); yield break; }
+            var hand = Figure.Find(t, "RightHand"); var follow = k.rig.follow; follow.enabled = false;
+            for (int i = 0; i < 4; i++)
+            {
+                var chest = t.position + Vector3.up * 1.1f; Vector3 right = t.right, left = -t.right; float a = FollowCamera.Clear(chest, right, 2f, t), b = FollowCamera.Clear(chest, left, 2f, t); follow.transform.position = chest + (a >= b ? right : left) * Mathf.Max(0.8f, Mathf.Max(a, b)) + Vector3.up * 0.25f;
+                follow.transform.rotation = Quaternion.LookRotation((hand != null ? hand.position : chest + t.forward * 0.4f) - follow.transform.position); yield return null; yield return Shot("goods-hands-" + i); yield return new WaitForSeconds(0.7f);
+            }
+            follow.enabled = true;
+        }
+
         /// <summary>The iron, the goods and the guards (Crowd.Trades.cs).</summary>
         IEnumerator Trades()
         {
@@ -124,7 +137,7 @@ namespace AscendantDao.Game
             if (keeper < 0) said.Add("LOOK (trades) no keeper stands alone here");
             else
             {
-                Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); Crowd.wishTend = false;
+                Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); yield return Hands(keeper); Crowd.wishTend = false;
             }
             if (guard < 0) Say(false, "(trades) two guards keep one gate somewhere in this land");
             else

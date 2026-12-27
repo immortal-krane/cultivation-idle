@@ -75,6 +75,8 @@ namespace AscendantDao.Game
             yield return Round(land.at, 60f, 18f, false); w.Fly(); if (w.Flying) { Hold(Key.Space); yield return new WaitForSeconds(5f); Hold(); yield return Round(land.at, 320f, 30f, true); } else Note("LOOK round " + round + ", " + land.region + ": they did not rise");
             yield return Tap(Key.M, 4f); k.Hud.CloseAll(); yield return Tap(Key.Escape, 0.5f); yield return Tap(Key.Tab, 3f); k.Hud.CloseAll(); yield return new WaitForSecondsRealtime(0.5f);
 
+            if (!Route.Flag("-noliving")) { yield return House(land); yield return Talk(land); yield return Fight(land); }
+
             // Down into the nearest cave there is, and out by itself: the next land takes them from wherever they are.
             Underground cave = null; foreach (var u in Underground.All) if (cave == null || Flat(u.transform.position - w.transform.position).sqrMagnitude < Flat(cave.transform.position - w.transform.position).sqrMagnitude) cave = u;
             if (cave != null)
@@ -89,6 +91,35 @@ namespace AscendantDao.Game
             pictures.Clear(); timing = true; yield return new WaitForSecondsRealtime(10f); timing = false; pictures.Sort();
             var s = new Stay { land = land.region, round = round, hour = (Time.realtimeSinceStartup - began) / 3600f, held = MB(memory), managed = MB(managed), things = things.Valid ? things.LastValue : -1, picture = pictures.Count > 0 ? pictures[pictures.Count / 2] : 0f }; stays.Add(s);
             Note("STAY round " + round + ", " + s.land + ": holds " + N(s.held, "0") + " MB, managed " + N(s.managed, "0") + ", things " + s.things + ", a picture " + N(s.picture, "0.00") + " ms");
+        }
+
+        int houses, noHouse, talks, fights, noFight;
+        IEnumerator Set(Vector3 at, float yaw) { if (w.Flying) w.Fly(); k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSecondsRealtime(0.5f); }
+
+        /// <summary>Into the nearest house, five seconds there, and out.</summary>
+        IEnumerator House(NamedPlace land)
+        {
+            Doorway d = null; foreach (var o in Doorway.All) if (!o.joined && (d == null || Flat(o.DoorAt - land.at).sqrMagnitude < Flat(d.DoorAt - land.at).sqrMagnitude)) d = o; if (d == null) { noHouse++; yield break; }
+            yield return Set(d.DoorAt + d.Outward * 2.5f, Quaternion.LookRotation(-d.Outward).eulerAngles.y); yield return Until(() => d == null || d.Ready, 15f); if (d == null || !d.Ready) { noHouse++; yield break; }
+            w.steerTo = d.DoorAt - d.Outward * 2.2f; yield return Until(() => d == null || d.Occupied, 8f); w.steerTo = null; if (d == null || !d.Occupied) { noHouse++; yield break; } houses++; yield return new WaitForSecondsRealtime(5f); if (d != null) { w.steerTo = d.DoorAt + d.Outward * 3f; yield return new WaitForSecondsRealtime(4f); w.steerTo = null; }
+        }
+
+        /// <summary>A word with whoever of the town has time for one.</summary>
+        IEnumerator Talk(NamedPlace land)
+        {
+            var l = Land.Of(land.region); var crowd = l != null ? l.crowd : null; if (crowd == null) yield break; int by = -1; for (int i = 0; i < crowd.people.Length; i++) if (crowd.Free(i) && (by < 0 || Flat(crowd.Where(i) - land.at).sqrMagnitude < Flat(crowd.Where(by) - land.at).sqrMagnitude)) by = i; if (by < 0) yield break;
+            float yaw = crowd.people[by].yaw; yield return Set(crowd.Where(by) + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.5f, yaw + 180f); yield return new WaitForSecondsRealtime(1f); if (Folk.Here == null || !Folk.Here.Near_.StartsWith("towns|")) yield break;
+            yield return Tap(Key.E, 4f); talks++; k.Hud.CloseAll(); yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>Twenty seconds at the nearest hunting ground, sword in hand.</summary>
+        IEnumerator Fight(NamedPlace land)
+        {
+            var l = Land.Of(land.region); if (l == null || l.sites == null) yield break; Sites.Site s = null; foreach (var o in l.sites.sites) if (o.kind == "hunt" && (s == null || Flat(o.stand - land.at).sqrMagnitude < Flat(s.stand - land.at).sqrMagnitude)) s = o; if (s == null) yield break;
+            yield return Set(s.stand, s.yaw); var h = Hunts.Here; yield return Until(() => h.Herd != null && h.Herd.all.Count > 0 || h.Refused.Length > 0, 20f); if (h.Herd == null || h.Herd.all.Count == 0 || h.Refused.Length > 0) { noFight++; yield break; }
+            if (!w.Drawn) w.ToggleSword(); fights++; float end = Time.realtimeSinceStartup + 20f, next = 0f;
+            while (Time.realtimeSinceStartup < end && h.Herd != null && !k.rig.Holding) { var q = h.Herd.Nearest(w.transform.position, 60f); if (q == null) break; w.steerTo = q.Edge(w.transform.position) > 1.3f ? q.At : (Vector3?)null; w.steerRun = true; if (Time.time > next) { next = Time.time + 0.45f; Hunts.Strike(); } yield return null; }
+            w.steerTo = null; w.steerRun = false; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; if (w.Drawn) w.ToggleSword();
         }
 
         /// <summary>Round a place for so long, on their feet or in the air.</summary>
@@ -116,7 +147,7 @@ namespace AscendantDao.Game
                 foreach (var one in grown) if (one.Value > OneGrown) Note("LOOK " + one.Key + " alone holds " + N(one.Value, "+0;-0;0") + " MB more than in its second stay");
                 Say(s.Value < MostSlower, "a picture takes " + N(s.Value, "0.00") + " times as long in the middle one, in the worst " + slower[slower.Count - 1].Key + " " + N(slower[slower.Count - 1].Value, "0.00") + " times");
             }
-            Note("NOTE " + stays.Count + " stays; " + caves + " times below, " + noCave + " times the cave's mouth was not reached. Rooms of houses, fights and talk are not in this run");
+            Note("NOTE " + stays.Count + " stays; " + caves + " times below, " + noCave + " times the cave's mouth was not reached; " + houses + " times in a house, " + noHouse + " times not; " + talks + " words had; " + fights + " times at a hunting ground, " + noFight + " times it was shut to them");
             Say(thrown == 0, "nothing was thrown" + (thrown == 0 ? "" : ": " + thrown + ", first " + firstThrown));
         }
 

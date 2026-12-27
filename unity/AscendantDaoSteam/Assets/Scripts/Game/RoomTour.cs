@@ -257,7 +257,11 @@ namespace AscendantDao.Game
                 if (fault == null && (shots || at < 12))
                 {
                     // Evening while one stands there: nobody walks into the cultivator, nor two of them into each other.
-                    k.clock.hour = 20f; float near = 99f, pair = 99f, since = Time.time; while (Time.time < since + 4f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
+                    // The clock's jump sends everybody at once, past whoever stands there: that is the check's doing. Let them settle, a minute at most, and then let the evening come by itself.
+                    k.clock.hour = 19.7f; float near = 99f, pair = 99f, since = Time.time, still = Time.time; yield return null;
+                    while (Time.time < since + 60f && Time.time < still + 4f) { yield return null; float a = 99f, c = 99f; d.Closest(w.transform.position, 1f, ref a, ref c); if (a < 99f) still = Time.time; }
+                    Household.Waited = 0f; since = Time.time; k.clock.running = true; while (Time.time < since + 20f) { yield return null; d.Closest(w.transform.position, Time.time - since, ref near, ref pair); }
+                    k.clock.running = false;
                     if (near < 99f || pair < 99f) Say(near > 0.8f && pair > 0.4f, "(new) " + d.title + " at 20:00: " + (near < 99f ? "the nearest came " + N(near) + " m from the cultivator" : "nobody came nearer") + (pair < 99f ? ", two on foot " + N(pair) + " m from each other" : "")); else said.Add("LOOK " + d.title + " at 20:00: nobody moved");
                     Say(Household.Waited < 1f, "(new) " + d.title + " at 20:00: nobody stands on their own seat and waits (" + N(Household.Waited) + " s)");
                     // And no lantern by the door burns its wall white.

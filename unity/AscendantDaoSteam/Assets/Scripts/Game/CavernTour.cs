@@ -106,7 +106,7 @@ namespace AscendantDao.Game
             if (!told["open"].Bool) yield break; // not yet at the level it asks, as above
             Acts.Press(); yield return Until(() => acts.At != null && acts.Hands.On, 6f); if (acts.At == null || !acts.Hands.On) { wrong(what + " was not begun;"); yield break; }
             yield return new WaitForSeconds(2f); if (Vector3.Distance(k.rig.walker.transform.position, by.at) > 2f) wrong(what + " they stand " + N(Vector3.Distance(k.rig.walker.transform.position, by.at)) + " m from it;");
-            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); }
+            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); yield return StrokeShot.Take(k.rig, acts.Hands, Path.Combine(dir, shot + "-stroke.png")); }
             k.rig.walker.Teleport(k.rig.walker.transform.position - u.Plan.transform.TransformDirection(place.facing) * 1.6f + Vector3.up * 0.1f, k.rig.walker.transform.eulerAngles.y); yield return Until(() => acts.At == null, 3f); if (acts.At != null) wrong(what + " is not laid down on walking away;");
             k.rig.walker.Teleport(u.Plan.transform.TransformPoint(place.at) + Vector3.up * 0.2f, k.rig.walker.transform.eulerAngles.y); yield return new WaitForSeconds(0.4f); // back for the picture of the place
         }

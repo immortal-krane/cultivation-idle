@@ -15,6 +15,7 @@ namespace AscendantDao.Game
     public sealed class RoadTour : MonoBehaviour
     {
         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
+        static readonly RaycastHit[] over = new RaycastHit[32];
         static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
 
         public IEnumerator Run(SaveKeeper k, string file)
@@ -30,6 +31,7 @@ namespace AscendantDao.Game
             k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; int shot = 0;
             for (int way = 0; way < 2; way++)
             {
+                int under = 0, looks = 0; float deepest = 0f; var where = Vector3.zero;
                 if (way == 1) pts.Reverse();
                 var first = pts[0]; first.y = world.CoarseHeight(first.x, first.z); k.rig.ReturnNear(first, Quaternion.LookRotation(pts[1] - pts[0]).eulerAngles.y); yield return null;
                 float end = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Now == null) && Time.realtimeSinceStartup < end) yield return null;
@@ -42,7 +44,13 @@ namespace AscendantDao.Game
                     {
                         var p = w.transform.position; if (new Vector2(p.x - pts[i].x, p.z - pts[i].z).magnitude < 1.6f) break;
                         w.steerTo = new Vector3(pts[i].x, p.y, pts[i].z); k.rig.follow.yaw = Quaternion.LookRotation(new Vector3(pts[i].x - p.x, 0, pts[i].z - p.z)).eulerAngles.y;
-                        yield return null; float dt = Time.unscaledDeltaTime; frames.Add(dt); slow = Mathf.Max(slow, dt); if (k.rig.Holding || !world.Ready) held += dt; run += Vector3.Distance(w.transform.position, last); last = w.transform.position;
+                        yield return null; float dt = Time.unscaledDeltaTime;
+                        if (Time.frameCount % 5 == 0 && Underground.Now == null && Camera.main != null)
+                        {
+                            // The camera against the ground right over or under it: only the land's own ground counts, not a roof or a bridge.
+                            var eye = Camera.main.transform.position; looks++; int found = Physics.RaycastNonAlloc(eye + Vector3.up * 80f, Vector3.down, over, 80f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); // without garbage: this run measures frames too
+                            for (int n = 0; n < found; n++) if (over[n].collider is TerrainCollider) { under++; if (over[n].point.y - eye.y > deepest) { deepest = over[n].point.y - eye.y; where = eye; } break; }
+                        } frames.Add(dt); slow = Mathf.Max(slow, dt); if (k.rig.Holding || !world.Ready) held += dt; run += Vector3.Distance(w.transform.position, last); last = w.transform.position;
                         if (Land.Now != null && Land.Now.id != land)
                         {
                             land = Land.Now.id; said.Add("into " + land + " at " + N(-last.x) + " E, " + N(-last.z) + " N, " + N(last.y) + " m");
@@ -56,6 +64,7 @@ namespace AscendantDao.Game
                 w.steerTo = null; frames.Sort(); float seconds = Time.realtimeSinceStartup - began;
                 said.Add((stuck == 0 && held < 0.5f ? "PASS " : "FAIL ") + (way == 0 ? "there" : "back") + ": " + N(run) + " m in " + N(seconds) + " s, stuck " + stuck + " times, waited " + N(held) + " s for the ground; pictures: middle " + N(frames[frames.Count / 2] * 1000f) + " ms, 99 in 100 under "
                     + N(frames[(int)(frames.Count * 0.99f)] * 1000f) + " ms, slowest " + N(slow * 1000f) + " ms");
+                said.Add((under == 0 ? "PASS " : "FAIL ") + (way == 0 ? "there" : "back") + ": the camera is never under the ground, in " + looks + " looks" + (under == 0 ? "" : ": " + under + " times, by " + N(deepest) + " m at the most, at " + N(-where.x) + " E, " + N(-where.z) + " N"));
                 File.WriteAllText(file, string.Join("\n", said) + "\n"); // each way as it ends
             }
             Application.Quit();

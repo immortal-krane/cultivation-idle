@@ -1,6 +1,7 @@
 """What hunts-check.py proves at Greymane's den, at the lairs of the other lands' terrors (Scripts/Game/HuntsTour.cs, -lair <land>), on throwaway saves.
    python lairs-check.py [--lairs <land>,<land>] [-shots] [-noroad: as if the terror had no way in]    without --lairs all fifteen: some hours, in the background
    python lairs-check.py --only den | --only perch           one half of it
+   python lairs-check.py --lairs kunlun --kings             every king of that land's hunting grounds, fought once
    python lairs-check.py --lairs kunlun --only yard [-slain]   the terror beside a hunting ground comes in its own yard, and with it dead the ground's herd stays
 The saves come from ../keep/lair-save.cjs. The report is unity/out/lairscheck/report.txt; a game that wrote nothing is a FAIL."""
 import json, os, shutil, subprocess, sys
@@ -19,7 +20,7 @@ def say(line):
     with open(out + '/report.txt', 'w', encoding='utf8') as f: f.write('\n'.join(lines) + '\n')
 
 for land in (arg('--lairs').split(',') if arg('--lairs') else LANDS):
-    for what in ([arg('--only')] if arg('--only') else ['den', 'perch']):
+    for what in (['kings'] if '--kings' in sys.argv else [arg('--only')] if arg('--only') else ['den', 'perch']):
         at = out + '/' + land + '-' + what; shutil.rmtree(at, ignore_errors=True); os.makedirs(at + '/acc')
         # blows are drawn by chance, so now and then no cultivator comes out fit: drawn anew, four times at the most
         for go in range(4):
