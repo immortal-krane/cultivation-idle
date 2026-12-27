@@ -1,10 +1,10 @@
-# What still lacks a look (round F, 26 December 2026)
+# What still lacks a look (round F, brought up to F1 on 27 December 2026)
 
-Everything here runs on `Builds/World` (E1b) unless it says otherwise. **Do not start before the coordinator says so.** Every other open row of the ledger waits for a build, a pack, paper or the owner, not for a look.
+Everything here runs on F2, `F:/AscendantDao-packs/World-f2`, unless it says otherwise. **One game at a time, and not before the coordinator says so:** F2's own round still plays. Every other open row of the ledger waits for a build, a pack, paper or the owner, not for a look.
 Run from the repository's top folder in Git Bash. Each command plays one game behind other windows, on a throwaway save. Results go to `unity/out/overhaul/f/<name>/`.
 
 ```bash
-export PACK=World FRONT=0; V="$(cygpath -m "$PWD")/unity/out/handover/world-overhaul/prep/views/f-look.txt"
+export PACK=F:/AscendantDao-packs/World-f2 FRONT=0; V="$(cygpath -m "$PWD")/unity/out/handover/world-overhaul/prep/views/f-look.txt"
 Q="python unity/out/overhaul/c1/quiet.py"; H=unity/out/handover
 ```
 
@@ -12,12 +12,11 @@ Q="python unity/out/overhaul/c1/quiet.py"; H=unity/out/handover
 
 | | Command | Settles |
 | --- | --- | --- |
-| A1 | `$Q tour overhaul/f/sites -savecheck sites -shots` | A picture of all 1,094 places, each seat with its signs (reckoned from the tour's own waits: about an hour and a half). L1275, L1276, L2269, L2351, L2438, L3421, L3442 (grounds), L3466, L3908 |
-| A2 | `$Q tour overhaul/f/herd-wilds -savecheck herdlife -land southernWilds -shots` | Night kinds, young ones: L3161, L3163 |
-| A3 | `$Q tour overhaul/f/rooms -savecheck rooms -from 8690,-2500,2.2 -only diversHouse -shots`, then `-from 2350,-3790 -only campPavilion,campTent -shots` (without `-from` only Azure's doors are there and nothing is played) | The two kinds of room not among E1's at dusk, and the woman's seat: L5541, L5542, L5631, then L0039 |
-| A4 | `$Q tour overhaul/f/views -savecheck views -views "$V"` | 32 views: sand from 60 to 400 m (L2456), coral (L2466), ice (L1965), prints in snow (L1968), the sword court (L2047), the lintel at 4:30 (L2236), tall green (L3552, L1281), flight over the full street, into cloud and past a cliff (L3570, L3572, L3554), a breath of the island (L2493), Frostpeak's bridge, pavilion and terrace (L1278, L1951) |
+| A1 | played on F1 | All 1,079 places pass and have their picture in `f1/sites`; every fourth was looked at. Open, **no game needed:** the other pictures (L4518), the seats' signs (L3421), the beasts never seen (L3466), the 16 lands side by side (L3908), the 48 secrets beside their hints (L2907) |
+| A2 | played on F1 | Passes; no picture shows a young or a night beast: F (L3161, L3163) |
+| A3 | `$Q tour overhaul/f/rooms -savecheck rooms -from 8690,-2500,2.2 -only diversHouse -shots`, then `-from 2350,-3790 -only campPavilion,campTent -shots` (without `-from` only Azure's doors are there and nothing is played) | Waits in `f1/f2-far.sh`: L5541, L5542, L5631, then L0039. After it, from the right land: `hmCloudHouseF`, `hmFensHouseD` at dusk (L5580) |
+| A4 | played on F1 | Points that must move are in F |
 
-The view points in `f-look.txt` are taken from the land plans and older lists; none was tried. If one stands in a tree, move it and play that one again with `-only <name>`.
 
 ## B. The check itself must learn it first (code, so with the next pack)
 
@@ -34,10 +33,10 @@ The view points in `f-look.txt` are taken from the land plans and older lists; n
 
 | | Command | Settles |
 | --- | --- | --- |
-| C1 | `FRONT=1 $Q run $H/hunts/lairs-check.py --lairs soulValley,venomJungle,thousandIsles -shots` (nobody at the PC) | Pictures of the Magistrate, the Grandmother and the Reef: L2276, L2358, L2444; great beasts by night in L3446 |
-| C2 | `for s in "1280 720" "2560 1440"; do set -- $s; D="$(cygpath -m "$PWD")/unity/out/overhaul/f/size-$1"; mkdir -p "$D"; unity/Builds/World/AscendantDao.exe -screen-width $1 -screen-height $2 -screen-fullscreen 0 -testcultivator -account "$D/acc" -out "$D" -logFile "$D/log.txt" -savecheck moves -shots; done` | The words on the screen at two more sizes: L3630, L3637, L3641 (map and pages, and text at 1.6, by hand in E) |
-| C3 | `$Q tour overhaul/f/calm -savecheck lastlands -only clouds -calm -shots` then `$Q tour overhaul/f/calm-weather -savecheck weather -calm -shots` | Clouds and storms in the calm view: L3579 |
-| C4 | `$Q run $H/stories/story-check.py f-tales southernWilds ghostlightFens -- -shots` | The Wilds' and the Fens' tales once more: L0038 |
+| C1 | `FRONT=1 $Q run $H/hunts/lairs-check.py --lairs soulValley,venomJungle,thousandIsles,leviathanCoast -shots` (nobody at the PC) | Pictures of the Magistrate, the Grandmother, the Reef and the Tide themselves: L2276, L2358, L2444, L2192; great beasts by night in L3446 |
+| C2 | `for s in "1280 720" "2560 1440"; do set -- $s; D="$(cygpath -m "$PWD")/unity/out/overhaul/f/size-$1"; mkdir -p "$D"; "$PACK/AscendantDao.exe" -screen-width $1 -screen-height $2 -screen-fullscreen 0 -testcultivator -account "$D/acc" -out "$D" -logFile "$D/log.txt" -savecheck moves -shots; done` | The words on the screen at two more sizes: L3630, L3637, L3641 (map and pages, and text at 1.6, by hand in E) |
+| C3 | played on F1 (`f1/calm`) | Clouds and storm in the calm view are seen; thunder there is by hand, E (L3579) |
+| C4 | played on F1 | All terror stories pass, L0038 waits only for the stove (L2888) |
 
 ## D. In quiet: no other program at work, nobody at the PC
 
@@ -57,6 +56,20 @@ The benches were read in the code (`Bench*.cs`), not tried on this pack; their n
 - **Pages.** Tab on "What is yours", the filters at text 1.6 (L0888); a sect that has submitted (L0889); the map with a young cultivator and after a walk over a border (L3621, L3628); several lines at once, two prompts at once, four beasts and a page of help (L3643 to L3645). An error on a page and a missing shared file must be provoked (L0890, L0900).
 - **Roads.** From the nearest road to each of the 16 lairs (L1188); a ferry from each landing (L2485.1); the journey of Part 17.3 on foot (L0043).
 - **Long play and feeling:** L3316, L3389, L3912. A real pad and mouse are the owner's: L3639, L3640.
+
+- **Added after F1:** a storm in the calm view: it must roll and never lighten (L3579); flying in over the full street, slowing down (L3572).
+
+## F. A stand, a walk or a short watch on F2
+
+**Views (one list to write, `prep/views/f-look-2.txt`, then one run like A4).** Take the points from the land plans and look at the first picture before playing all.
+- Points of A4 that must move: Mirage and the Isles inland from the air (L2456), the mount's prints after 10 m in snow and prints in sand (L1968, L4654), 6 m before the reed gate at 4:30 (L2236), two in the Venom Jungle (L1281), Frostpeak's pavilion (L1951), a rise through a cloud and under a roof (L3570, L3554), a young and a night beast (L3161, L3163), the pool where a fall lands (L1382).
+- Azure: L1511, L1513, L1514, L1516. Willowmere: L1601, L1603, L1616, L1618, L1624, L1686. Marsh: L1699, L1702. Ember: L1864, L1875, L1876, L1881, L1886. Fens: L2564. Battlefield: L2665. Cloudpiercer: L2706, L2752. Wilds: L2833.
+- All lands: L1338, L3828, L3887, L3891, L3906, L4005, L4143, L4163 (film), L4171, L4446, L4449, L4456.
+
+**Ready checks:** `$Q tour overhaul/f/herd-willow -savecheck herdlife -land willowmere` (L3159); the story check once more for L1650.
+
+**Walks, a person or a driven game on a test save:** the 16 field reviews (L0054, L0056, L0058, L0060, L0062, L0064, L0066, L0068, L0070, L0072, L0074, L0076, L0078, L0080, L0082, L0084); the Cloudrest journey with its stops (L3851, L3855, L3856, L3857, L3859, L3860, L3862, L3864, L3865, L3867, L3868, L4119); Reedmoor to Rushlight (L1714), town to hall in Cloudpiercer (L2746.1), all border roads (L3902), every bridge (L4445), ten stories without help (L4453).
+**Saves and times:** L3834, L3911, L4034; L4006, L4268, L4274, L4402, L4403, L4485.
 
 ## No game needed
 
