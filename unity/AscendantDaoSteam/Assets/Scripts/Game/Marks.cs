@@ -127,14 +127,17 @@ namespace AscendantDao.Game
             Lay(print++ % Prints, kind, hit.point, hit.normal, transform.forward, left ? -half : half, Soft(hit, wet), 1f, Mathf.Lerp(60f, 30f, wet), 18f);
         }
 
-        /// <summary>How well bare ground takes a print: sand by the sea, the deserts, and any earth after rain.</summary>
+        /// <summary>How well bare ground takes a print: sand by the sea, the deserts, and any earth after rain. The open dunes are painted with the grass's
+        /// layer in the colour of sand, so there both shares go in one number under nought: bare earth's in hundredths, whole, and the dune's behind the point, which
+        /// counts only where the land's colour is sand's (Shaders/Marks.shader).</summary>
         static float Soft(RaycastHit hit, float wet)
         {
             var land = hit.collider.GetComponent<Terrain>(); if (land == null) return 0f; var data = land.terrainData; if (data.alphamapLayers < 4) return 0f;
             int w = data.alphamapWidth, h = data.alphamapHeight; var o = hit.point - land.transform.position;
             var paint = data.GetAlphamaps(Mathf.Clamp((int)(o.x / data.size.x * w), 0, w - 1), Mathf.Clamp((int)(o.z / data.size.z * h), 0, h - 1), 1, 1);
             float shore = hit.point.y > 0.05f && hit.point.y < 1.9f ? 1f : 0f, dry = TileStreamer.HereId == "mirageSands" ? 0.8f : TileStreamer.HereId == "redDust" ? 0.5f : 0f;
-            return paint[0, 0, 3] * Mathf.Max(shore, Mathf.Max(dry, wet * 0.7f));
+            float bare = paint[0, 0, 3] * Mathf.Max(shore, Mathf.Max(dry, wet * 0.7f)), dune = dry > 0.7f ? dry * (paint[0, 0, 0] + paint[0, 0, 1]) : 0f;
+            return dune > 0.01f ? -(Mathf.Floor(bare * 100f) + dune) : bare;
         }
 
         static Mesh Build()
