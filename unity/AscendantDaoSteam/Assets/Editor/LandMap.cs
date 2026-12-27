@@ -49,7 +49,8 @@ namespace AscendantDao.EditorTools
                     if (plan != null && plan["town"] != null) { var at = EN(plan["town"]["at"]); marks.Add(new MapMark { id = SaveKeeper.Arrival, region = id, title = plan["town"]["name"].AsString(), kind = MarkKind.Town, east = at.x, north = at.y }); }
                     continue;
                 }
-                var file = "../out/" + id + "-roads.txt"; if (File.Exists(file)) MapData.Roads(d, File.ReadAllLines(file).Where(l => !Unmarked(plan, l.Substring(0, Mathf.Max(0, l.IndexOf('|'))))).ToArray(), r); else report.Add("map: no " + file + ", so " + id + " has the rough world's roads");
+                var file = "../out/" + (id == "azureFoothills" ? "" : id + "-") + "roads.txt"; // the first land writes its files without its name (OutFile)
+                if (File.Exists(file)) MapData.Roads(d, File.ReadAllLines(file).Where(l => !Unmarked(plan, l.Substring(0, Mathf.Max(0, l.IndexOf('|'))))).ToArray(), r); else report.Add("map: no " + file + ", so " + id + " has the rough world's roads");
                 marks.AddRange(MapData.Sort(land.places.Select(p => new MapMark { id = p.id, region = id, title = p.title, kind = p.underground ? MarkKind.Under : MarkKind.Place, east = -p.centre.x, north = -p.centre.z }).ToList(), plan));
             }
             d.Draw(n);
