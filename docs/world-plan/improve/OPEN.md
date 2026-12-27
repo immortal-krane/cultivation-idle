@@ -204,13 +204,13 @@ The round of play: 263 passed, none failed. Seen: the Ninth Jar's yard with its 
 - [ ] Grass edge at the hall and the stud: a few short tufts in the bare strip, if the cost allows.
 - [ ] The heap of sand hard against the grass beside the tomb (`vj-tomb`): meant or not?
 - [ ] The three calves: play the deed that brings them once. So far their showing was only switched on by hand.
-- [ ] Time the new grass edge again. The two rounds of 27 December (11:43 to 11:44: medians 5.0 to 9.1 ms, editor, 1094 x 647, High) were not quiet: another session kept one core busy beside them. Repeat right after "costs done", before any build.
+- [x] The new grass edge timed in quiet, twice (27 December, 12:18, editor, 1094 x 647, High): medians 4.5 to 6.8 ms at the six spots, none clearly dearer. Not the packed game's numbers.
 - Build lands one at a time while a packaged game runs beside: free memory fell to 1.6 GB, the line is 1.5.
 
 ## Layouts tried for the next two lands (27 December, before any build)
 
 - Leviathan Coast: 258 of today's 258 houses stay. Four things find no room (oars and driftwood at the Broken Oar, a salt pan at 10464 E, 1584 N, a sail frame at 9927 E, 292 N).
-- Blackwind Marsh: it stopped at three places of the Blood Moon palace whose own walk had one point; the layout and the builder skip such a walk now. Then 3 of 156 houses moved (lone stilt houses drawn by lot, "waterside"), because new mangroves stood where the lot falls. Five mangroves stand farther west now.
-- [ ] Try the Marsh's layout once more with the five mangroves moved.
+- Blackwind Marsh: it stopped at three places of the Blood Moon palace whose own walk had one point; the layout and the builder skip such a walk now. Then 3 of 156 houses moved (lone stilt houses drawn by lot, "waterside"). The cause: the marsh's water was made with the new lanes and the new things on posts, and the lane to the Stake Field dried a bank. The water comes from today's roads and posts only now (`LandMarsh.cs`), and all 156 stay. Five mangroves stand farther west since.
+- Found beside it: six of the Stake Field's eight patches and a long hall of the palace island found no room. The patches may lie edge to edge now, the hall stands 8 m farther south.
 - Rule: a new thing on posts stays out of the circles of the plan's "waterside".
 - Mirage Sands with the new ripples: 331 of 331. The ripples of the two wide dune fields are drawn anew only after the villages stand (`LandPatches.cs`).

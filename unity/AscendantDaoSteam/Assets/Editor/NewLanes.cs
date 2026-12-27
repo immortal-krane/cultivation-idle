@@ -23,6 +23,11 @@ namespace AscendantDao.EditorTools
             var ids = OfNew("roads"); if (land.plan["roads"] != null) foreach (var j in land.plan["roads"]["list"].Items) if (j["late"] != null) ids.Add(j["id"].AsString());
             return ids;
         }
+        /// <summary>What the new places have standing on posts.</summary>
+        static HashSet<JsonValue> NewPosts()
+        {
+            var all = new HashSet<JsonValue>(); if (HasSpots) foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"]["posts"] != null) foreach (var j in p["entries"]["posts"].Items) all.Add(j); return all;
+        }
         static HashSet<string> NewSites() { return OfNew("sites"); }
 
         // What the new places' levelled ground added or took, on the shaping grid (FoothillsGround.cs). A road looks for the easiest way over the

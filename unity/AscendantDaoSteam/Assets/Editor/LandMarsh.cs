@@ -30,7 +30,8 @@ namespace AscendantDao.EditorTools
             // How far every point is from a road's line and from a cut's edge, where that is near enough to matter.
             const float Bank = 13f, Lip = 10f; var road = new float[FW * FH]; var cut = new float[FW * FH]; var deep = new float[FW * FH];
             for (int k = 0; k < road.Length; k++) { road[k] = Bank; cut[k] = Lip; }
-            if (land.plan["roads"] != null) foreach (var r in land.plan["roads"]["list"].Items) Along(r["points"], Bank, (k, d) => road[k] = Mathf.Min(road[k], d));
+            // Today's roads and posts only: a new lane dried a bank where a stilt house stood, and the lots after it fell elsewhere. The new places were laid out on this ground.
+            var newer = NewLanes(); var newPosts = NewPosts(); if (land.plan["roads"] != null) foreach (var r in land.plan["roads"]["list"].Items) if (r["id"] == null || !newer.Contains(r["id"].AsString())) Along(r["points"], Bank, (k, d) => road[k] = Mathf.Min(road[k], d));
             if (plan["cuts"] != null)
                 foreach (var c in plan["cuts"].Items)
                 {
@@ -45,7 +46,7 @@ namespace AscendantDao.EditorTools
             if (land.plan["posts"] != null) // water under whatever stands on posts
                 foreach (var j in land.plan["posts"].Items)
                 {
-                    var c = U(EN(j["at"])); float r = Num(j, "pool", 10); int reach = Mathf.CeilToInt(r + Lip);
+                    if (newPosts.Contains(j)) continue; var c = U(EN(j["at"])); float r = Num(j, "pool", 10); int reach = Mathf.CeilToInt(r + Lip);
                     for (int dz = -reach; dz <= reach; dz++)
                         for (int dx = -reach; dx <= reach; dx++)
                         {
@@ -111,7 +112,7 @@ namespace AscendantDao.EditorTools
         static readonly List<Foot> onPosts = new List<Foot>();
 
         /// <summary>Steps and walls that stand end to end: the next of the row is not in the way.</summary>
-        static bool InARow(string model) { return model.StartsWith("reedStep") || model.StartsWith("sunkWall"); }
+        static bool InARow(string model) { return model.StartsWith("reedStep") || model.StartsWith("sunkWall") || model.StartsWith("stakePatch"); }
 
         static void OnPosts()
         {
