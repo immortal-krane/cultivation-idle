@@ -108,21 +108,35 @@ Azure Foothills, Willowmere, Venom Jungle and Ghostlight Fens stand with everyth
 - **Cloudrest's east gate:** the bridge's own balustrade stood across the mouth of the new quay, so the guardroom's stair door could not be reached. `bridge_avenueEW` has an opening there now (`bridges.py`, "quay"). Walked from the bridge to the guardroom and back, and out through the gate. **Main has the same bridge and the same quay: its next Azure build needs this too.**
 - **A person or thing whose spot had become a steep bank was never there** (Elder Qu, two things at the Last Dry Bed, and three more). `School.Beside` puts them on the level floor beside it.
 - **The two lanes from Venom Jungle** to Rustwater and the Envoy's Tomb crossed a corner of the Battlefield. New lanes keep to their own land now and go all the way. The Envoy's lane runs beside the flat stand-in ground until the Battlefield is built.
-- **Open, small:** four mountain houses in Venom Jungle are too steep for a mount (5679/-6116, 5671/-6127, 5665/-6137, 7467/-5618), fine on foot. One fire basket has no room (4810.7/-5353.5). No model yet: `greenEar` jarTaken, `craneFlats` toeByTheHide, `warmPan` winterSteam, `hoofmarshStud` returnedCalves, `rainCupSpring` politeDisciples.
+- **Open, small:** four mountain houses in Venom Jungle are too steep for a mount (5679/-6116, 5671/-6127, 5665/-6137, 7467/-5618), fine on foot. One fire basket has no room (4810.7/-5353.5). The basket is left out; the things that had no model have what they need (below).
 - **Open, small:** the light island. It comes up, holds and goes as it should (13 of 16). Two of the three others are the check's: it takes for granted that no beast waits on the rock. The third: a beast left on the rock does not bring the island up when one comes back by day from another land; the beast comes to its rider instead, so nobody is left.
 - **Elder Qu's evening spot** (5653/-6134) is at 68 m, under the yard. Not walked from the yard.
 - River islands and marsh shores have the same sheer edges in today's game.
-()=>`
+
 ## After the coordinator's look (27 December, morning). Written, compiled and tried outside Unity; not seen in Unity
 
 1. **The green sheet beside the Envoy's lane** is the border: the view stands 1 m from it (2048 E), and all that lies to its left is the flat stand-in for the Battlefield, not built here yet. It goes when the Battlefield is built; look again then.
-2. **The gully before Elder Qu's doors:** new level floors at different heights lay side by side. A stone wall now parts them, with steps where the floors would be cut off (\`TerraceEdge.cs\`, \`LandTerraces.cs\`). The Ninth Jar House's front row is on one level, with two flights up. So is the yard of the Last Dry Bed. The same code serves all lands: Venom Jungle gets walls at 14 places, the Fens at 3, Willowmere at Heronwatch.
+2. **The gully before Elder Qu's doors:** new level floors at different heights lay side by side. A stone wall now parts them, with steps where the floors would be cut off (`TerraceEdge.cs`, `LandTerraces.cs`). The Ninth Jar House's front row is on one level, with two flights up. So is the yard of the Last Dry Bed. The same code serves all lands: Venom Jungle gets walls at 14 places, the Fens at 3, Willowmere at Heronwatch.
    At the beast kennels and the beast track one floor each is still cut off from the others on foot.
-3. **Ground in ridges.** Where a floor's rows fell on exactly half a metre, the builder skipped every second one: ridges a metre wide and up to 8 m high, at the beasts' places in Venom Jungle most of all, and very likely Heronwatch's zigzag bank. Mended (\`EvenStart\`). **Main's Mirage Sands has it at the lake's far shore (6484 E, -3441 N)** and needs \`LandGorge.cs\` and \`NewLanes.cs\` from here at its next build.
+3. **Ground in ridges.** Where a floor's rows fell on exactly half a metre, the builder skipped every second one: ridges a metre wide and up to 8 m high, at the beasts' places in Venom Jungle most of all, and very likely Heronwatch's zigzag bank. Mended (`EvenStart`). **Main's Mirage Sands has it at the lake's far shore (6484 E, -3441 N)** and needs `LandGorge.cs` and `NewLanes.cs` from here at its next build.
 4. **Seven bare places of the Fens** have what belongs to them, each something else: 671 things with the sedge, at most 17,000 triangles a place, and reeds in the shallows.
 
-All four want one more build of Venom Jungle, the Fens and Willowmere. What comes next: \`NEXT-TWO.md\`.
-`+h
+All four want one more build of Venom Jungle, the Fens and Willowmere. What comes next: `NEXT-TWO.md`.
+
+**Accepted by the coordinator on 27 December.** It also asked, and this is how it stands (written and compiled, not seen in Unity):
+
+- **The forge at night.** The bricks' joints did not glow by themselves: the light stood inside the mouth, level with the wall, and caught only the edges of deeply cut bricks. It stands 1.5 m before the coals now (`FoothillsLight.cs`), and the brown brick is cut less than half as deep (`FoothillsKits.cs`). Every hearth and chimney of that brick changes a little with it.
+- **The five things without a model** need none. The jar in the Green Ear goes by a rule of its own, and the two polite disciples are people of the place. The crane beside the hide and the three calves have the bodies of the wild ones (`Resting.cs`), and the high steam on the longest night is the hot pools' own.
+- **Hot pools and works' chimneys** steamed and smoked in three lands only: `Hearths.cs` looked nowhere else. The Fens' seven pools and two kilns and Venom Jungle's smelter would have stood cold; so would those of Red Dust, the Blackwind Marsh, the Soul Valley and the Leviathan Coast. All nine lands are looked through now.
+- **Left out, by its word:** the fire basket in Venom Jungle that has no room.
+
+**To look at, at the next build of each land**
+
+- Azure Foothills: the `az-forge` views at night.
+- Venom Jungle: the Ninth Jar yard; and Elder Qu's walk to the evening place without stopping at the new wall.
+- The Fens: steam over the Warm Pan by day and by night, and high on the longest night; the crane with the crooked toe beside the hide.
+- Willowmere: the three calves at the Hoofmarsh; a picture of the mill's cellar.
+- The Battlefield: look at `vj-envoy-lane` again once it is built.
 
 Built again on 27 December; both are still so.
 

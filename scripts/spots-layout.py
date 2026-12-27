@@ -20,7 +20,7 @@ LEAVE = {'willowmere:willowStaffHall'}   # done by hand (docs/world-plan/build/w
 GAP = 1.6                                # no two buildings nearer than this
 BODY = .45                               # how wide somebody is, from the middle
 
-sys.path.insert(0, HERE); sys.dont_write_bytecode = True; from spots_pieces import MANY, NEEDS, TRUNK, ON, OUT, IN, CHANGED, SHOWN, RIDES, BOARDS, ALOFT, WALL, DRY, BANKS, AT, OPENWATER, HELD, BRINK, WITHIN, LANDING, HUNG, HANGS, REACH, STEPS_OF, ON_WALL, DIG, SET   # what they are made of beyond their houses
+sys.path.insert(0, HERE); sys.dont_write_bytecode = True; from spots_pieces import MANY, NEEDS, TRUNK, ON, OUT, IN, CHANGED, SHOWN, TOLD, RIDES, BOARDS, ALOFT, WALL, DRY, BANKS, AT, OPENWATER, HELD, BRINK, WITHIN, LANDING, HUNG, HANGS, REACH, STEPS_OF, ON_WALL, DIG, SET   # what they are made of beyond their houses
 def rd(path): return json.load(open(path, encoding='utf8'))
 r1 = lambda v: round(v, 1) + 0.
 r2 = lambda v: round(v, 2) + 0.
@@ -406,6 +406,7 @@ class Place:
         self.boardsof = next((o for o in self.items if o['model'] == BOARDS.get(self.key)), None)
         self.inside = self.indoors(); self.bare, self.shapes, self.below = [], [], []
         for c in (self.spot.get('changed') or []) if self.spot else []:
+            if c['id'] in TOLD: continue
             m = CHANGED.get(c['id']); spot = None
             if isinstance(m, tuple): m, spot = m[0], m[1:]
             if c['id'] in WITHIN and self.inside:
@@ -1673,9 +1674,11 @@ class Laid(Place):
     def comes(self, c, r):
         """A thing that comes or goes by what was done, beside what its writer named."""
         i, m = c['id'], c.get('model')
+        if i in TOLD: return
         if r and (r.get('inside') or r.get('room')): self.below.append({'id': i, **({'model': m} if m else {'kind': SHOWN.get(i, 'small')}), **{k: r[k] for k in ('inside', 'room') if r.get(k)}, 'by': c.get('by'), **({'up': ON_WALL[m]} if m in ON_WALL else {})}); return
         at = r['at'] if r else self.c
-        if m and m not in self.kit.v and m not in self.kit.coming: self.unity.append('second layer: %s wants the piece %s, which the kit has not got' % (i, m)); m = None; wants = c['model']
+        if SHOWN.get(i) in ('steam', 'crane', 'calves'): m = wants = None
+        elif m and m not in self.kit.v and m not in self.kit.coming: self.unity.append('second layer: %s wants the piece %s, which the kit has not got' % (i, m)); m = None; wants = c['model']
         else: wants = None
         if m in ON_WALL:
             w = self.hung(0., ON_WALL[m])
@@ -1684,7 +1687,8 @@ class Laid(Place):
             e, u = way(self.turn + 90 + len(self.added) * 70); self.added.append(dict(id=i, model=m, at=(at[0] + e * 1.3, at[1] + u * 1.3), up=r['up'], facing=round(self.turn) % 360)); return
         if not m:
             kind = SHOWN.get(i) or next((k for pat, k in (('smoke', 'smoke'), ('light|lamp|lantern|lit', 'light'), ('door|gate|open', 'door'), ('gone|empty|taken', 'gone'), ('water|pool|wet', 'water')) if re.search(pat, i, re.I)), 'small')
-            self.added.append(dict(id=i, kind=kind, at=at, up=0. if kind in ('water', 'gone', 'door') else 1.4, **({'wants': wants} if wants else {}))); return
+            if kind in ('steam', 'crane', 'calves'): at = tuple(self.spec.get('later', {}).get(i, at)[:2])   # steam as the pools have it, and beasts with the wild ones' bodies (Changed.cs)
+            self.added.append(dict(id=i, kind=kind, at=at, up=0.4 if kind == 'steam' else 0. if kind in ('water', 'gone', 'door', 'crane', 'calves') else 1.4, **({'wants': wants} if wants else {}))); return
         o = self.kit.item(m); half = size(o); water = m in WANTS_WATER; keep = [d[:2] for d in self.dots]; best = None; own = self.spec.get('later', {}).get(i)
         if own: best = (tuple(own[:2]), own[2]); z = dict(x=own[0], y=own[1], f=own[2], w=o['w'], d=o['d']); hit = [p['key'] for p in self.placed if p['cls'] != 'mark' and not p.get('over') and clearance(rect(z), rect(p)) < .1]; self.wrong.append('by hand: %s stands in %s' % (i, ', '.join(hit))) if hit and len(own) < 4 else None
         for d, far in [(d, far) for far in (0, 6) for d in frange(half + .5, half + 14, .7)] if not own else ():   # inside its reach if that can be

@@ -1542,7 +1542,7 @@
      {
       "id": "henGate",
       "model": "gardenGateSmall",
-      "at": [7130.73, -4130.97],
+      "at": [7131.03, -4130.69],
       "facing": 228
      }
     ],
@@ -1944,7 +1944,7 @@
       "at": [5652.36, -6126.49],
       "radius": 10.2,
       "level": 71.3,
-      "ease": 15.0,
+      "ease": 15,
       "why": "a level floor at The Ninth Jar House"
      },
      {
@@ -5248,7 +5248,7 @@
       "at": [5152.35, -4444.42],
       "radius": 4.0,
       "level": 17.6,
-      "ease": 6.0,
+      "ease": 6,
       "why": "a level floor at The Last Dry Bed"
      },
      {
@@ -5283,7 +5283,7 @@
       "at": [5158.27, -4474.39],
       "radius": 10.2,
       "level": 17.6,
-      "ease": 6.0,
+      "ease": 6,
       "why": "a level floor at The Last Dry Bed"
      }
     ],
@@ -6911,7 +6911,6 @@
     "all water here: an islet of 23 m is heaped up for it"
    ],
    "unity": [
-    "jarTaken has no spot of its name in its cavern: put it at jarShelf",
     "water on every side, further than a boardwalk goes",
     "things with nothing at their spot to be seen: falls (Nine falls in a row)",
     "marks with no thing to be at, set by the script: curtain, fall1, fall2, fall3, fall4, fall5, fall6, fall7, fall8, fall9, ledge"
@@ -7035,12 +7034,6 @@
     },
     "crowd": [],
     "changed": [
-     {
-      "id": "jarTaken",
-      "kind": "gone",
-      "inside": "greenEar",
-      "by": "jarShelf"
-     },
      {
       "id": "jarOnFloor",
       "model": "potBlue",

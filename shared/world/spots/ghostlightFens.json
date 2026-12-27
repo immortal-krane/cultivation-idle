@@ -3303,7 +3303,6 @@
    "near": "whitepan 301 m",
    "flags": [],
    "unity": [
-    "second layer: winterSteam wants the piece steamHigh, which the kit has not got",
     "marks with no thing to be at, set by the script: in, punter, slices, tangs, widow, wife"
    ],
    "wrong": [],
@@ -3660,10 +3659,9 @@
     "changed": [
      {
       "id": "winterSteam",
-      "kind": "small",
-      "up": 1.4,
-      "wants": "steamHigh",
-      "at": [114.31, -5966.69]
+      "kind": "steam",
+      "up": 0.4,
+      "at": [120.5, -5959.5]
      }
     ],
     "events": {
@@ -4918,7 +4916,6 @@
    "near": "candleCellar 571 m, mangroveA 71 m",
    "flags": [],
    "unity": [
-    "second layer: toeByTheHide wants the piece craneStanding, which the kit has not got",
     "things with nothing at their spot to be seen: agreement (The agreement)",
     "marks with no thing to be at, set by the script: bend1, bend2, bend3"
    ],
@@ -5208,9 +5205,8 @@
     "changed": [
      {
       "id": "toeByTheHide",
-      "kind": "small",
-      "up": 1.4,
-      "wants": "craneStanding",
+      "kind": "crane",
+      "up": 0.0,
       "at": [-857.49, -5515.53]
      }
     ],

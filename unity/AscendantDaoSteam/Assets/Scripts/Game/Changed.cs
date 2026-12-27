@@ -4,6 +4,7 @@
 // Some are no thing of the kit at all (`kind`): smoke over a roof, or smoke that stops (smokeOff), a light, a door that stands open a hand's
 // breadth, water that has come back, and ground that has been raked. And small things the kit has no piece for: a patch of new thatch,
 // a gong in its frame, a painted hand and seven strokes of grass on a wall, a mask on a string, and a shirt that something wears.
+// Steam over a hot pool; and a crane, or three calves, that stay from then on (Resting.cs).
 //
 // What goes away by what was done is told the other way round: `id` "not:maskGone" is there until that has come true. Several can
 // be joined with +, and then all of them must hold: "loftOpen+not:gongMoved".
@@ -14,16 +15,17 @@ namespace AscendantDao.Game
     public sealed class Changed : MonoBehaviour
     {
         /// <summary>`kind`: "" for a piece of the kit, or one of these.</summary>
-        public static readonly string[] Kinds = { "smoke", "smokeOff", "light", "door", "water", "ground", "thatch", "roof", "gong", "hand", "grass", "mask", "shirt" };
+        public static readonly string[] Kinds = { "smoke", "smokeOff", "steam", "crane", "calves", "light", "door", "water", "ground", "thatch", "roof", "gong", "hand", "grass", "mask", "shirt" };
         /// <summary>How far over the ground it is.</summary>
         public float up;
-        public string place, id, kind = ""; /* a hole that goes down where the ground has none: it is dark inside */ public bool dark; Renderer[] skins; Collider[] solids; Light[] lamps; float next; bool shown = true, smokes, laid; string[] ids;
+        public string place, id, kind = ""; /* a hole that goes down where the ground has none: it is dark inside */ public bool dark; Renderer[] skins; Collider[] solids; Light[] lamps; float next; bool shown = true, smokes, laid; Resting beasts; string[] ids;
 
         void Awake()
         {
             if (kind == "light") { Make("changed light", Errand.Lantern, true); var l = new GameObject("Light").AddComponent<Light>(); l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(0f, 0.3f, 0.1f); l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.76f, 0.45f); l.shadows = LightShadows.None; }
             else if (kind == "door") Make("changed door", Leaf, false); else if (kind == "water") { Make("changed water", Pool, false).localPosition = Vector3.down * up; if (up > 0.3f) { var fall = Make("changed fall", Fall, false); fall.localPosition = Vector3.down * up; fall.localScale = new Vector3(1f, up, 1f); } } else if (kind == "ground") Make("changed ground", Raked, false).localPosition = Vector3.down * up; else if (Roofs) Make("changed thatch", Thatch, false); else if (kind == "gong") Make("changed gong", Gong, false); else if (kind == "hand") Make("changed hand", Hand, false); else if (kind == "grass") Make("changed grass", Grass, false); else if (kind == "mask") Make("changed mask", Mask, false); else if (kind == "shirt") Make("changed shirt", Shirt, false);
             if (id != null && (id.IndexOf('+') >= 0 || id.StartsWith("not:", System.StringComparison.Ordinal))) ids = id.Split('+'); if (dark) Make("changed dark", h => h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#0e0c0b"), 14, new Vector2(0f, 0f), new Vector2(1.15f, 0f)), false);
+            if (Resting.Is(kind)) beasts = Resting.On(gameObject, kind);
             skins = GetComponentsInChildren<Renderer>(true); solids = GetComponentsInChildren<Collider>(true); lamps = GetComponentsInChildren<Light>(true); Show(false);
         }
 
@@ -129,7 +131,8 @@ namespace AscendantDao.Game
         void Update()
         {
             if (Time.time < next) return; next = Time.time + 0.5f; int now = Now(); if (now > 0 && Roofs && !laid) Lay(); if (now >= 0) Show(now > 0 && !veiled && (!Roofs || laid));
-            bool burns = kind == "smoke" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns)) smokes = burns;
+            if (beasts != null) beasts.wanted = shown;
+            bool burns = kind == "smoke" || kind == "steam" ? shown : kind == "smokeOff" && !shown; if (smokes != burns && Hearths.Smoke(transform, burns, kind == "steam")) smokes = burns;
             if (shown) foreach (var l in lamps) l.intensity = Lit * dims;
         }
         void Show(bool on) { if (on == shown) return; shown = on; foreach (var r in skins) if (r != null) r.enabled = on; foreach (var c in solids) if (c != null) c.enabled = on; foreach (var l in lamps) if (l != null) l.enabled = on; if (beam != null) beam.enabled = on; }

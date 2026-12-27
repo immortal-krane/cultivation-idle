@@ -60,10 +60,12 @@ namespace AscendantDao.Game
 
         void OnDestroy() { SceneManager.sceneLoaded -= Came; if (paint != null) Destroy(paint); if (mesh != null) Destroy(mesh); if (Here == this) Here = null; }
 
-        /// <summary>The works of a tile that has just come in. Only three lands have any, so only their tiles are looked through, once each.</summary>
+        /// <summary>The works of a tile that has just come in. Only the lands named here have any, so only their tiles are looked through, once each.</summary>
+        static readonly string[] Works_ = { "azureFoothills", "emberWastes", "frostpeak", "ghostlightFens", "venomJungle", "redDust", "blackwindMarsh", "soulValley", "leviathanCoast" };
+        static bool HasWorks(string path) { foreach (var land in Works_) if (path.IndexOf("/" + land + "/Tiles/", StringComparison.Ordinal) >= 0) return true; return false; }
         void Came(Scene s, LoadSceneMode how)
         {
-            if (s.path == null || s.path.IndexOf("/azureFoothills/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/emberWastes/Tiles/", StringComparison.Ordinal) < 0 && s.path.IndexOf("/frostpeak/Tiles/", StringComparison.Ordinal) < 0) return;
+            if (s.path == null || !HasWorks(s.path)) return;
             works.RemoveAll(w => w.of == null); roots.Clear(); s.GetRootGameObjects(roots);
             foreach (var r in roots)
             {
@@ -79,10 +81,10 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Smoke somewhere because of what was done there (Changed.cs), or no longer. False while nothing draws smoke.</summary>
-        internal static bool Smoke(Transform at, bool on)
+        internal static bool Smoke(Transform at, bool on, bool steam = false)
         {
             var h = Here; if (h == null || h.mesh == null) return false; h.works.RemoveAll(w => w.of == null || w.of == at);
-            if (on) h.works.Add(new Work { of = at, m = new Mouth { at = at.position, sort = Sort.Stove, own = Own(at.position, 0), high = 11f } }); return true;
+            if (on) h.works.Add(new Work { of = at, m = new Mouth { at = at.position, sort = steam ? Sort.Spring : Sort.Stove, own = Own(at.position, 0), high = 11f } }); return true;
         }
 
         static float Own(Vector3 p, int k) { return Mathf.Repeat(p.x * 0.137f + p.z * 0.071f + k * 0.37f, 1f); }

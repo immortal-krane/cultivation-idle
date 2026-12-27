@@ -5641,7 +5641,6 @@
    "near": "thornappleHideout 534 m, spot_willowmere_19 96 m",
    "flags": [],
    "unity": [
-    "second layer: returnedCalves wants the piece buffaloCalfGroup, which the kit has not got",
     "things with nothing at their spot to be seen: ownBuffalo (Your buffalo), hay (The hay loft)",
     "marks with no thing to be at, set by the script: biter, calf, careful, farFence, fed, fencePost1, fencePost2, fencePost3, fencePost4, fencePost5, fencePost6, grey, loud, mount, nearGate, oldStall, paddies, pulled, quiet, reeds, shy, sit, sluiceMouth, walked, washed"
    ],
@@ -6210,9 +6209,8 @@
      },
      {
       "id": "returnedCalves",
-      "kind": "small",
-      "up": 1.4,
-      "wants": "buffaloCalfGroup",
+      "kind": "calves",
+      "up": 0.0,
       "at": [-371.77, -1773.96]
      }
     ],
@@ -7801,14 +7799,6 @@
       "model": "teaTable",
       "at": [-3121.42, -1879.99],
       "facing": 302
-     },
-     {
-      "id": "politeDisciples",
-      "kind": "people",
-      "at": [-3130.4, -1870.5],
-      "up": 1.6,
-      "facing": 32,
-      "of": "stillPool"
      }
     ]
    },

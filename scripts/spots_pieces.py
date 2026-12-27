@@ -125,7 +125,9 @@ CHANGED = dict(grassOnWall='grassBunch', newKettle='goodsStove', dykeMended='pal
 # And what is no thing at all, but smoke, a light, a door, a beast or people: for Unity to show, in this shape: { id, kind, at, up, facing, of }.
 SHOWN = dict(smokeFifth='smoke', smokeSixth='smoke', smokeSeventh='smoke', roofMended='roof', gongMoved='moved', maskGone='gone', paperMask='small', beeDrawing='small', leftWithUs='small', raked='ground', boothFourSmoke='smoke', kitchenSmoke='smoke', kilnsOut='smokeOff', duskHouse='light', frozenGateAjar='door', paperDoorAjar='door', wetGate='water', yinDoor='door', villageGate='door', boothFourEmpty='gone', emptyStore='gone',
     whiteWall='small', ninthNail='small', swordOnWall='small', framedLetter='small', westWindow='light', handOnWall='small', jarTaken='gone', outerEmpty='gone', sixBrooms='small', bootsOutside='small', bootsOnStep='small', dogsAtEase='people', dogsOnWatch='people', dogsByYou='people',
-    politeDisciples='people', cordLow='small', cordBow='small', cityFountain='water')
+    politeDisciples='people', cordLow='small', cordBow='small', cityFountain='water', winterSteam='steam', toeByTheHide='crane', returnedCalves='calves')
+# Told already by something else, so nothing is put down: the two disciples are people of the place (politeLeft, politeRight), and the jar on the shelf goes away by its own rule (not:jarTaken).
+TOLD = ('politeDisciples', 'jarTaken')
 
 # What carries one: kind, words, the piece at its upper (or this) end, the one at its lower (or far) end, and what goes along it.
 RIDES = {'lowcloudLanding': ('lift', 'Step into the rope lift', 'cliffLiftHead', 'cliffLiftFoot', 'cliffLiftCar'), 'undercliff': ('cable', 'Stand on the goods rope’s board', 'goodsStation', 'goodsStation', 'goodsRopeCar'), 'ropeBasketLibrary': ('lift', 'Step into the basket', 'basketLiftHead', 'basketBell', 'basketLiftBasket'),

@@ -560,6 +560,7 @@ namespace AscendantDao.EditorTools
             if (m == null) { m = new Material(baseMat); UnityEditor.AssetDatabase.CreateAsset(m, path); }
             else { m.shader = baseMat.shader; m.CopyPropertiesFromMaterial(baseMat); }
             m.SetColor("_BaseColor", tint);
+            if (name == "mm_stoneFoundation_8a6a58") m.SetFloat("_BumpScale", 0.45f); // the brown brick of hearths and chimneys: cut as deep as the blocks of a foundation, a fire beside it lit only the edges
             UnityEditor.EditorUtility.SetDirty(m);
             mmMats[name] = m;
             return m;
