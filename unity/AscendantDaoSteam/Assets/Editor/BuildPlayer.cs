@@ -50,11 +50,14 @@ namespace AscendantDao.EditorTools
         /// The Steam world's foundations on their own (the streamed Foothills and the test tile) into
         /// unity/Builds/World, for measuring: AscendantDao.exe -bench foothills | testtile -out dir.
         /// </summary>
-        public static void World()
+        public static void World() { WorldTo("../Builds/World"); }
+
+        /// <summary>The same game into another folder, so that a new pack never lies over the one being played.</summary>
+        public static void WorldTo(string folder)
         {
             Shared();
             if (!File.Exists(FoothillsBuilder.WorldScene)) FoothillsBuilder.BuildAll();
-            var dir = Path.GetFullPath("../Builds/World");
+            var dir = Path.GetFullPath(folder);
             Directory.CreateDirectory(dir);
             PlayerSettings.bakeCollisionMeshes = true; // the shapes one stands on are worked out here, not while walking
             var options = new BuildPlayerOptions
