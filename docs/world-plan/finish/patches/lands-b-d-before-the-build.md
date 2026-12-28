@@ -18,9 +18,13 @@ The path faults in `FAULTS.md` are left out. No build has to wait for this.
   - **The pond at Lowthaw (E135.2).** `pondWater` was never a model, only a material. The kit has `pondLarge` (7 x 5 m, with water; the text says “rather small”). Its old spot lay
     between two houses. Now it lies at 3939.3/675.6, on level ground beside the mark `pond`, and the hole in the ice comes at the same spot in winter. The thing `edge` and Mao, who stands
     by it, move to its south side. `more/frostpeak.ts` names the new model. In spring and autumn nothing is to be seen there, as before.
-  - **Two posts for the rope:** one `goodsPylon` 3.7 m to the left of each end, clear of the lane, the marks and the people. The lower one belongs to `thunderBells`, whose ground reaches that far.
-  - **The half-way seat (E130.2c):** one `seatStone` at -235.6/1952.4, by the landing at the foot of the cliff stair (129.5 m), 2.8 m from the steps' middle. The ground falls 1.2 m
-    under it, so the tool has to level it: that is the flat rest.
+  - Posts and seat: left out of the layout of 14:50, since the tool planned both places anew around them.
+- **`lands-b-frostpeak-posts-seat-2.patch`: the posts and the seat without that.** They are rows of `changed` by hand with an id such as `not:ropePostGone`: there as long as
+  something has not happened that never happens (`Changed.cs`). The tool puts them down last. Tried with the tool on a copy, 28 December, 14:58, these two places only: 0 WRONG lines,
+  and nothing differs from the layout as it is now but the three new pieces.
+  - The posts stand 3.7 m beside each end of the rope, both as pieces of `thunderRods`.
+  - The seat stands at -238/2128, beside the lane, on ground that is level to 12 cm (E130.2c). That is about a quarter of the way up and not half: by the cliff stair the ground is
+    nowhere level enough without being dug. Whether one can sit down on it is not known; it needs no words.
 - The red on the snow (E143.1a) wants code, not layout.
 
 ## Cloudpiercer
@@ -34,6 +38,8 @@ The path faults in `FAULTS.md` are left out. No build has to wait for this.
     people between them would have to move one by one.
   - Nothing ties it to a wall: the ground is a flat foot. It lies at 4 to 5 m where the place is now, and at 5 to 7 m from 1600 to 1665, with no water. After the move the
     southernmost house ends at about 1558, 22 m from the border at 1536, and the northernmost at about 1668.
+  - Laid out at 14:50. The tool's own rope (7774/1671.5 to 7735.4/1681.9) may stay: 40 m, nearly level. The text “It goes up the cliff until it is a hair” is read at the pylon in the
+    square and means Kunlun's cliff, 250 m south beyond the border. No rope inside this land can climb it, before or after the move.
   - The lane comes in along 1568 to 1576 and would end at about 7788/1612.
   - **The goods rope wants a line by hand.** The layout tool takes ground outside the land's own as 0 m (`Ground.h`). The rope was laid along the border over a drop of
     6 m that is only that 0. Farther north the tool may find nothing to cross. Row for `rides`, moved along with the stations, heights read from a grid of 8 m:
