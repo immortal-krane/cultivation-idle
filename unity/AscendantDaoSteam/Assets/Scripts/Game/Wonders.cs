@@ -94,6 +94,7 @@ namespace AscendantDao.Game
             { "seatSpires", () => new LooseStone() }, { "seatQuarry", () => new LooseStone() }, { "seatPass", () => new LooseStone() }, // Loose.cs
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
             { "hpHermitsCave", () => new HermitsTea() },
+            { "seatCrater", () => new LoneFlower() }, // LoneFlower.cs
             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
             { "swordCliff", () => new PlantedSwords() }, { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
