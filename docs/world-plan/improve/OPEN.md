@@ -293,3 +293,4 @@ Seen in the pictures:
 - Close and open Unity after every four lands: it and its helper grew to 18 GB.
 - 28 Dec, 01:45, trials 61: Azure, Red Dust and Ember Wastes are clean and may be built (Azure's ferry footpath starts 3 m from today's).
 - Frostpeak: `bellRound` failed (254 m long, and it pushed the bell keepers' hall 27 m), so it is out again. L1207 stays open: the last bit to the bell is today's 45% footpath. The three lengths of wall under the wider knoll (L1953) are out too, they would stand across that path; the two lanterns stand at the end of today's lane. Needs one more trial.
+- 28 Dec, 02:25. Built with nothing of today lost: Thousand Isles (the shark by its water), Mirage Sands (no fence in a well, 0 of 68 places touch something), and for the first time Kunlun and Soul Valley. None walked in play. Left: Azure, Ember Wastes, Frostpeak (after a trial), then Red Dust last, once its new kit sheet (`redland`) is there.
