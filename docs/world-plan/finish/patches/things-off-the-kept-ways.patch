@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
+index ce3764e0..399df538 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
+@@ -660,7 +660,7 @@ namespace AscendantDao.EditorTools
+                 float a = Rand(rnd, 0, Mathf.PI * 2f), m = Rand(rnd, from, to); var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * m;
+                 if (!NearRoad(p, 30f, out q, out dir)) continue;
+                 var away = (p - q).normalized; p = q + away * (r + off);
+-                if (Vector2.Distance(p, c) > to * 1.1f || Vector2.Distance(p, c) < from * 0.8f || !Clear(p, r) || Blocked(p, r) || ByPlant(p, r) || Rise(p, r) > 0.7f) continue;
++                if (Vector2.Distance(p, c) > to * 1.1f || Vector2.Distance(p, c) < from * 0.8f || !Clear(p, r) || Blocked(p, r) || ByPlant(p, r) || Kept(p, r) || Rise(p, r) > 0.7f) continue; // nor in the way to a seat or a find
+                 at = p; road = -away; return true;
+             }
+             return false;
