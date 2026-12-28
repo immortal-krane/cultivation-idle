@@ -1,4 +1,4 @@
-# New words in the eleven drafts of 27 December (prep-code), for the owner to read
+# New words in the drafts of 27 December (prep-code), for the owner to read
 
 They stay out of the pack until you have read them. Nothing here pays anything or is story.
 
@@ -26,7 +26,10 @@ They stay out of the pack until you have read them. Nothing here pays anything o
 | | a basket | Straw, and one egg nobody has found yet. |
 | | | Onions. |
 | | | Straw, pressed flat where a cat sleeps. |
+| `bell-lines` | small, at the first three strokes of the harbour bell | It is lower than you thought. You feel it in your teeth. |
+| | | The note goes out over the water, and does not come back. |
+| | | Nobody on the quay looks up. Bells are for boats. |
 
-No new words: `tail-room-2`, `map-plate`, `isle-breathes`, `star-floor`, `second-clue`.
+No new words: `loose-stone`, `lone-flower`, `fallen-star`, `tail-room-2`, `map-plate`, `isle-breathes`, `star-floor`, `second-clue`.
 
 **One question that is yours:** a sitting is worth the same on any ground today. Should a seat ever say that its ground suits your roots? Then it would have to be true, and that changes the pace.

@@ -235,6 +235,18 @@ Every check is `-savecheck lastlands -only <part> -shots`; without its patch the
 
 **Back to the ledger:** L3258 (gates shut at night: leaves the crowd, carts and mounts must pass, a job of its own), L1306 (plain pavilions: `sit-anywhere` gives them a seat; more needs an idea from the owner), L4270 (needs a list from play first), the bells of Westwind and the tide (their stories say nobody rings them), L2898 and L2909 (Folk: living-world).
 
+## For the pack after F3: four more things that answer, and a line for the builder (27 December, prep-code)
+
+They go on after the eleven above, in this order (`bell-lines` needs `harbour-bell`; the others stand alone). Compiled outside Unity: all together after living-world's ten and the eleven, and each taken out alone. **None was run or seen in the game, no cost was measured.** Nothing is saved, given or priced. Not reviewed yet.
+
+| Patch | What it does | Part, pictures | To look for | Rows |
+|---|---|---|---|---|
+| `loose-stone` | A round stone behind three kinds of quiet seat (the stone needles, Kunlun's quarry, the high passes). Walk into it and it rolls, 4 m from its place at the most; no key, no word. Out of sight it lies at home again. It finds its own open ground, so no land is built again | `loosestone`, `-pushed` | **judge first:** does it look like a boulder; does the walker's step look right while pushing; can it pin anybody against a rock | L3278 |
+| `lone-flower` | One pale flower on burnt rock by the seat over the fire (Ember Wastes). It opens for whoever stands still within 3 m for a few breaths, shuts when they go, keeps a little light at night | `loneflower-shut`, `-open`, `-far`, `-night` | is it on bare rock; petals through one another; seen at all from the seat | L3380 |
+| `fallen-star` | On about one clear night in three, a star falls 40 to 80 m before whoever is on foot in the wild; a glowing stone lies there till morning. Off: `-nostarfall` | `fallenstar-falls`, `-near`, `-far` | the streak against the sky and through trees; the light on the grass; the thud: the owner's ear | L3184 |
+| `bell-lines` | Three small lines, one for each of the first three strokes of the harbour bell. **Waits for the owner** | `harbourbell` (was there) | | L3351 |
+| `exact-tells` | Builder only, for the next land build: the report says "STANDS IN: ..." when an exact place is put down in a footprint, a wall or a road's middle line. Moves nothing. For steam-lore take `exact-tells.steam-lore.patch` | a land's report | it knows only what stood there before the place; `unity/tools/exact-overlaps.mjs` sees the whole built land | |
+
 ## For the pack after F3: ground, rock and water paint (27 December, lands-6-8; group 1 of `ledger/NOBODY-HAS.md`)
 
 Base: main at `43906993`. They go on in this order, after prep-code's eleven or before them: none of the other drafts touches these files. No land is built again, no save, reward, price or word. Drawings before (left) and after (right): `paint-drawings.jpg`, made outside Unity from the shader code itself on made-up ground. **None was run or seen in the game, and no cost was measured.**
