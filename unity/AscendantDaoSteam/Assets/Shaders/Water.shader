@@ -230,7 +230,8 @@ Shader "AscendantDao/Water"
                 float lace = BreezeNoise(p * 2.1 + t * 0.6) * 0.6 + BreezeNoise(p * 5.3 - t) * 0.4, lap = 0.16 + 0.07 * sin(_Time.y * 0.8 + BreezeNoise(p * 0.3) * 9);
                 float shore = (1 - smoothstep(lap * 0.4, lap, depth)) * smoothstep(0.25, 0.6, lace) + (1 - smoothstep(0.02, 0.05, abs(depth - lap * 1.9))) * smoothstep(0.5, 0.75, lace) * 0.6 * (1 - _PaintFoam);
                 float stretch = smoothstep(0.36, 0.66, BreezeNoise(p * 0.17 + _Time.y * 0.03) * 0.65 + BreezeNoise(p * 0.61 - _Time.y * 0.05) * 0.35); // some stretches of a shore have it, then others
-                shore *= lerp(1, 0.75 * stretch, _PaintFoam);
+                float line_ = (1 - smoothstep(lap * 0.35, lap * 0.75, depth)) * (0.3 + 0.4 * lace) * (0.6 + 0.4 * stretch); // and all along, at the very edge, a thin pale line: without it the bare corners of the bed show
+                shore = lerp(shore, max(shore * 0.75 * stretch, line_), _PaintFoam);
                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
                 if (sea > 0.5)
                 {
@@ -240,7 +241,7 @@ Shader "AscendantDao/Water"
                     float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
                     float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(lerp(0.97, 0.90, _PaintFoam), 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
                     float edge = (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace);
-                    if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); }
+                    if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); edge = max(edge, _PaintFoam * (1 - smoothstep(0.05, 0.11, still)) * (0.34 + 0.36 * lace) * (0.55 + 0.45 * stretch)); }
                     foam = max(surf * 1.35 * surfs, edge);
                     foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
                 }
