@@ -44,7 +44,7 @@ namespace AscendantDao.Game
         /// <summary>The settings. With `leave`, also the way out of the game.</summary>
         public static void SettingsMenu(Hud hud, Controls controls, FollowCamera cam, Action leave = null)
         {
-            var m = hud.OpenMenu("Settings");
+            var m = hud.OpenMenu("Settings", "The day, its people and your qi go on while a page is open. No beast strikes you then.");
             hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
             hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
             hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
