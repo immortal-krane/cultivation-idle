@@ -1,0 +1,128 @@
+== bush 18:19:24
+exit 0 at 18:19:58
+[quiet 18:19:25] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:19:58] our game ran 32 s, was in front at 256 looks, least memory free 14.8 GB
+pass 5
+== turn-look 18:19:58
+exit 0 at 18:21:50
+[quiet 18:19:59] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:21:50] our game ran 111 s, was in front at 0 looks, least memory free 11.6 GB
+pass 0
+== swimmers 18:21:51
+exit 0 at 18:24:59
+[quiet 18:21:52] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL swimmers: Old Whiskers, the Golden Carp (3.0 m high) came to -340282300000000000000000000000000000000.0 m of water in willowmere, and in 19 s of roaming had -340282300000000000000000000000000000000.0 m under it at the least
+LOOK swimmers: nobody may hunt in willowmere on this save, so it was not come to: You have not made the journey to Willowmere Plains. Open the map and go there by road or by array, and you can hunt here.
+LOOK swimmers: nobody may hunt in leviathanCoast on this save, so it was not come to: You have not made the journey to Leviathan Coast. Open the map and go there by road or by array, and you can hunt here.
+LOOK swimmers: thousandIsles's reefShark is not to be hunted on this save: You have not made the journey to The Thousand Isles. Open the map and go there by road or by array, and you can hunt here.
+[quiet 18:24:59] our game ran 187 s, was in front at 0 looks, least memory free 9.6 GB
+pass 1
+== pond 18:24:59
+exit 0 at 18:25:25
+[quiet 18:25:00] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:25:25] our game ran 25 s, was in front at 0 looks, least memory free 9.4 GB
+pass 4
+== rain 18:25:26
+exit 0 at 18:27:35
+[quiet 18:25:27] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:27:35] our game ran 129 s, was in front at 0 looks, least memory free 9.5 GB
+pass 5
+== film 18:27:36
+exit 0 at 18:29:26
+[quiet 18:27:37] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:29:26] our game ran 109 s, was in front at 0 looks, least memory free 8.7 GB
+pass 0
+== sand 18:29:26
+exit 0 at 18:30:29
+[quiet 18:29:27] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:30:28] our game ran 61 s, was in front at 0 looks, least memory free 8.9 GB
+pass 0
+== nothing 18:30:29
+exit 0 at 18:30:56
+[quiet 18:30:30] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL no part is called noSuchPart; there are clouds, summit, lamps, pool, wood, beasts, flocks, swords, air, bark, below, below-again, bush, buttons, coat, dial, dusk, dusk-again, fish, heels, lair, motes, out, pond, rain, red, scraps, smoke, struck, swimmers, thunder, water
+FAIL bush: low the player, 0.8 m tall, it is whole: 94% of it drawn, the old way 88% (53109 dots)
+[quiet 18:30:56] our game ran 26 s, was in front at 0 looks, least memory free 9.0 GB
+pass 4
+== dial 18:30:57
+exit 0 at 18:31:19
+[quiet 18:30:57] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 18:31:19] our game ran 22 s, was in front at 0 looks, least memory free 9.4 GB
+pass 4
+== below 18:31:20
+exit 0 at 18:33:47
+[quiet 18:31:20] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+below exit 1 exceptions in the log: 0
+LOOK below: on the screen as they stand riding in the mouth: Lan Wuxie (test) / Tab cultivation   E get off   Q sword   Shift run   M map   F10 settings   F fly / Earth Immortal, Peak Stage
+FAIL below: from the mine to Willowmere by the map: 2525 m from where one arrives; still counted as below; the sun is still out; the camera thinks it is indoors;
+[quiet 18:33:39] our game ran 139 s, was in front at 0 looks, least memory free 9.1 GB
+[quiet 18:33:40] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+below-again exit 0 exceptions in the log: 0
+LOOK below-again: -only below has not been run before it
+[quiet 18:33:47] our game ran 7 s, was in front at 0 looks, least memory free 10.0 GB
+pass 3
+== dusk 18:33:47
+exit 0 at 19:18:09
+[quiet 18:33:48] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+dusk exit 1 exceptions in the log: 0
+LOOK dusk: nobody was seen to go in at a door between five and eight, so little was tried
+LOOK dusk: person 20 of thousandIsles was chosen for a bridge, and none was seen under them: on a steep bank the measure is rough
+FAIL dusk: a traveller of azureFoothills (person 1009) is followed 505 m of a round of 1010: by Mountain village (346 m); 0 times gone, 0 jumps
+[quiet 19:18:01] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 19:18:01] our game ran 2653 s, was in front at 0 looks, least memory free 9.1 GB
+dusk-again exit 0 exceptions in the log: 0
+LOOK dusk-again: -only dusk has not been run before it
+[quiet 19:18:09] our game ran 8 s, was in front at 0 looks, least memory free 10.1 GB
+pass 10
+== buttons 19:18:09
+exit 0 at 19:18:36
+[quiet 19:18:10] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL buttons: a made page, 8 buttons, page 387 of 1048, 0.8 between a name's letters and its small print, smallest letters 12.7 dots on a screen of 1280 by 720: "Enough for 30 (Tribulation)" stands 0.8 under the tails above it, less than 2;
+FAIL buttons: The furnace bench_alchemy|bench|alchemy|list|0|0, 14 buttons, page 506 of 1048, 0.8 between a name's letters and its small print, smallest letters 12.7 dots on a screen of 1280 by 720: "Enough for 60" stands 0.8 under the tails above it, less than 2; "Enough for 60" stands 0.8 under th
+FAIL buttons: The furnace bench_alchemy|bench|alchemy|list|1|0, 21 buttons, page 715 of 1048, 0.8 between a name's letters and its small print, smallest letters 12.7 dots on a screen of 1280 by 720: "Enough for 100" stands 0.8 under the tails above it, less than 2; "Needs Alchemy level 38" stands 0.
+FAIL buttons: The furnace bench_alchemy|bench|alchemy|list|2|0, 21 buttons, page 715 of 1048, 0.8 between a name's letters and its small print, smallest letters 12.7 dots on a screen of 1280 by 720: "Short of Crimson Bloodvine and Grey Wolf Pelt" stands 0.8 under the tails above it, less than 2; "En
+LOOK buttons: craft|bench_smithing|bench|smithing|list|1|0 does not open for this cultivator
+FAIL buttons: Dao Comprehension dao/, 23 buttons, page 667 of 1048, 0.8 between a name's letters and its small print, smallest letters 13.3 dots on a screen of 1280 by 720: "+4% Tribulation resistance" stands 0.8 under the tails above it, less than 2; "+1 Purity cap" stands 0.8 under the tails above
+LOOK buttons: craft|bench_smithing|bench|smithing|list|1|0 does not open for this cultivator
+[quiet 19:18:36] our game ran 26 s, was in front at 0 looks, least memory free 10.1 GB
+pass 5
+== travel 19:18:36
+exit 0 at 19:20:49
+[quiet 19:18:37] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+FAIL herb: at none of them could they work: spot_willowmere_4 spot_willowmere_1 spot_willowmere_8 spot_willowmere_16 spot_willowmere_0 spot_willowmere_12 spot_willowmere_11 spot_willowmere_13 spot_willowmere_23 spot_willowmere_20 spot_willowmere_7 spot_willowmere_19
+[quiet 19:20:35] our game ran 118 s, was in front at 0 looks, least memory free 9.7 GB
+[quiet 19:20:36] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 19:20:49] our game ran 14 s, was in front at 0 looks, least memory free 10.0 GB
+pass 14
+== perch 19:20:50
+exit 0 at 19:25:12
+[quiet 19:20:59] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+LOOK venomJungle: only the terror here: the hunter on a block is the Foothills' own check
+[quiet 19:22:16] our game ran 77 s, was in front at 0 looks, least memory free 10.2 GB
+[quiet 19:22:20] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+LOOK fallenBattlefield: only the terror here: the hunter on a block is the Foothills' own check
+[quiet 19:23:38] our game ran 79 s, was in front at 0 looks, least memory free 10.2 GB
+[quiet 19:23:46] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+LOOK leviathanCoast: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 46
+[quiet 19:25:12] our game ran 86 s, was in front at 0 looks, least memory free 10.4 GB
+pass 46
+== den 19:25:12
+exit 0 at 19:26:18
+[quiet 19:25:21] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+LOOK leviathanCoast: no cave mouth within 60 m of the lair
+LOOK leviathanCoast: of 36 places looked at within 150 m of the lair, none lies high or low enough to be a long way round
+0 wrong of 6
+[quiet 19:26:18] our game ran 57 s, was in front at 0 looks, least memory free 9.9 GB
+pass 6
+== F3 FIRST ROUND DONE 19:26:18
