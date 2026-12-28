@@ -9,4 +9,7 @@ one t-cold $F3 views -views "$T"
 for i in 1 2 3; do one t-new$i $F3 views -views "$T"; one t-old$i $F3 views -views "$T" -stilltrees; done
 echo "== TREES DONE $(date +%T)"
 for i in 1 2 3; do one f-new$i $F3 views -views "$F"; one f-old$i $F2 views -views "$F"; done
+# structures had a program looping on one core from 04:25:17 to 04:27:27: t-new2, t-old2, t-new3 and t-old3 do not count, three new pairs instead, still under HOLD
+echo "== PLACES DONE $(date +%T)"
+for i in 4 5 6; do one t-new$i $F3 views -views "$T"; one t-old$i $F3 views -views "$T" -stilltrees; done
 echo "== COST DONE $(date +%T)"

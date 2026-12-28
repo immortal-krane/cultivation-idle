@@ -53,11 +53,13 @@ Round one's rain pictures are looked at now (`look/r1-rain.jpg`): light, heavy a
 
 | What | New camera | `-lateview` |
 | --- | --- | --- |
-| `each`: 156 doors of all kinds of room, fail | 5 | 8 |
+| `each`: 155 doors of all kinds of room, fail | 5 | 8 |
 | `each`: gone from the picture on the way in | 6 | 8 |
 | the row of 12 shops (`-past -only shop`), there and back: the view comes down | 6 times, 12 degrees at the most | never |
 | the same: too near, of 122 s | 16.3 s | 21.4 s |
 | the same: gone from the picture | 21 | 21 |
+
+(One corner tower of Red Dust, 2141 E, -973 N, was played only with the new camera, where it passes.)
 
 **camera-ahead stays.** 0 of 46 doors fail against 35, no kind of room fails only with it, and `each` is better, not worse. Two things against it, neither enough to take it out: one door of shopPoorB (12 E, 141 S) where the cultivator goes from the picture once more than before, and the view dips now and then along a row of shops. `-past -only shopPoorB` tried nothing (two shops are no row).
 The five that fail with both cameras: two wtLoftHouse in Willowmere, two wtDustTallHouse, one stair of the crossTower: 0.3 to 0.6 s too near. Small and old. One riding line failed only in a `-lateview` run (resCommonE).
@@ -74,3 +76,11 @@ The five that fail with both cameras: two wtLoftHouse in Willowmere, two wtDustT
 - Not proven: Azure's court and poor quarter seen on foot, and the rain under a roof (one faint streak in two pictures).
 
 **So far nothing new is wrong with F3.** Still to come: the frame times in the quiet window, and the rest of the second PC's list.
+
+## Frame times, 28 December, 04:23 to 04:52, quiet PC (`cost.sh`, `cost.log`, `node ft.cjs t`, `node ft.cjs f`)
+
+1600 by 900, High. Each time is read to 0.1 ms. Pairs 2 and 3 of the trees are left out: another session's program ran on one core then; three new pairs were played after.
+- **Swaying trees against `-stilltrees`:** four places at a forest's edge, four pairs: 3.72 and 3.72 ms in the middle, no place differs. Under the limit of 0.1 ms. `-stilltrees` cannot show what the bigger shader itself costs; that is in the next line.
+- **F3 against F2:** 29 places, three runs each: 4.72 and 4.63 ms, **0.09 ms more** for all 16 patches and six lands together; 99 of 100 frames under 5.68 and 5.63. The most is 0.2 ms (Cloudrest's market by night and from the west, the sect gate). F3 was the slower in all three rounds, so it is small but real.
+
+**Verdict: F3 is sound.** Before it goes into `Builds/World`: the rest of the second PC's list, or a judgement on what is missing, and F2 copied to F: (a copy stands there as `World-f2`; compare it before anything is overwritten).
