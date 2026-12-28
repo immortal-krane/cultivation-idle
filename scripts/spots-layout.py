@@ -2530,7 +2530,7 @@ def lay(q, r, got, out, by):
             for p in c.legs: lane(p)
             for s in c.strips:
                 k = [v for v in s if v['is_'] == 'flight']; up += sum(v['rise'] for v in k); high = max(v['z'] + (v['rise'] if v['is_'] == 'flight' else 0) / 2 - c.hf(v['x'], v['y']) for v in s); kind = 'Cliff' if high > 1.4 else STEPS_OF.get(q.land, 'Stone')
-                climbs.append(dict(id='%sSteps%d' % (q.key, len(climbs) + 1), name='the steps to ' + q.name, of=q.key, wide=2 * PAD,
+                climbs.append(dict(id='%sSteps%d' % (q.key, len(e.get('climbs') or []) + len(climbs) + 1), name='the steps to ' + q.name, of=q.key, wide=2 * PAD,
                     steps=[dict(model='steps%s%s' % (kind, 'Pad' if v['is_'] == 'pad' else '%02d' % round(v['rise'] * 10)), at=[r2(E + v['x']), r2(N + v['y'])], y=r2(v['z']), facing=round(bearing(-v['d'][0], -v['d'][1]), 1) % 360) for v in s],
                     bed=[dict(**{'from': [r2(E + v['x'] - v['d'][0] * h), r2(N + v['y'] - v['d'][1] * h), r2(v['z'])]}, to=[r2(E + v['x'] + v['d'][0] * h), r2(N + v['y'] + v['d'][1] * h), r2(v['z'] + (v['rise'] if v['is_'] == 'flight' else 0))], half=PAD + .1, bank=BANK) for v in s for h in [PAD if v['is_'] == 'pad' else v['run'] / 2]]))
     if roads: e['roads'] = roads

@@ -1218,6 +1218,13 @@
       "level": 11.3,
       "ease": 6.9,
       "why": "a level floor at The Spade Camp"
+     },
+     {
+      "at": [-3408.82, 939.9],
+      "radius": 5.5,
+      "level": 10.95,
+      "ease": 4,
+      "why": "a level floor at The Spade Camp"
      }
     ],
     "places": [
@@ -10983,30 +10990,6 @@
       "room": "house2"
      }
     ],
-    "roads": [
-     {
-      "id": "starMasterLane",
-      "name": "the lane to The Master’s Tower",
-      "kind": "lane",
-      "points": [
-       [-2723.0, 2351.0],
-       [-2722.8, 2357.5]
-      ],
-      "why": "on foot, by the ground as it lies"
-     },
-     {
-      "id": "starMasterLane1",
-      "name": "the lane to The Master’s Tower",
-      "kind": "lane",
-      "points": [
-       [-2710.0, 2306.0],
-       [-2718.0, 2306.0],
-       [-2722.0, 2310.0],
-       [-2722.0, 2350.0]
-      ],
-      "why": "on foot, by the ground as it lies"
-     }
-    ],
     "climbs": [
      {
       "id": "starMasterSteps1",
@@ -11173,6 +11156,160 @@
         "bank": 3.0
        }
       ]
+     },
+     {
+      "id": "starMasterSteps2",
+      "name": "the steps to The Master’s Tower",
+      "of": "starMaster",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsStonePad",
+        "at": [-2708.0, 2374.0],
+        "y": 75.0,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsStone10",
+        "at": [-2708.63, 2375.52],
+        "y": 75.0,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [-2709.26, 2377.05],
+        "y": 76.0,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [-2709.26, 2380.2],
+        "y": 76.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [-2709.26, 2383.35],
+        "y": 79.0,
+        "facing": 180.0
+       },
+       {
+        "model": "stepsStone30",
+        "at": [-2708.06, 2386.26],
+        "y": 79.0,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [-2706.85, 2389.17],
+        "y": 82.0,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStone30",
+        "at": [-2705.65, 2392.08],
+        "y": 82.0,
+        "facing": 202.5
+       },
+       {
+        "model": "stepsStonePad",
+        "at": [-2704.44, 2394.99],
+        "y": 85.0,
+        "facing": 202.5
+       }
+      ],
+      "bed": [
+       {
+        "from": [-2707.66, 2373.17, 75.0],
+        "to": [-2708.34, 2374.83, 75.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2708.34, 2374.83, 75.0],
+        "to": [-2708.92, 2376.22, 76.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2708.92, 2376.22, 76.0],
+        "to": [-2709.61, 2377.88, 76.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2709.26, 2377.95, 76.0],
+        "to": [-2709.26, 2382.45, 79.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2709.26, 2382.45, 79.0],
+        "to": [-2709.26, 2384.25, 79.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2708.92, 2384.18, 79.0],
+        "to": [-2707.2, 2388.34, 82.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2707.2, 2388.34, 82.0],
+        "to": [-2706.51, 2390.0, 82.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2706.51, 2390.0, 82.0],
+        "to": [-2704.79, 2394.16, 85.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [-2704.79, 2394.16, 85.0],
+        "to": [-2704.1, 2395.82, 85.0],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
+     }
+    ],
+    "roads": [
+     {
+      "id": "starMasterLane",
+      "name": "the lane to The Master’s Tower",
+      "kind": "lane",
+      "points": [
+       [-2723.0, 2351.0],
+       [-2722.8, 2357.5]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "starMasterLane1",
+      "name": "the lane to The Master’s Tower",
+      "kind": "lane",
+      "points": [
+       [-2710.0, 2306.0],
+       [-2718.0, 2306.0],
+       [-2722.0, 2310.0],
+       [-2722.0, 2350.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "starMasterFloors1",
+      "name": "the path between the floors of The Master’s Tower",
+      "kind": "lane",
+      "points": [
+       [-2701.0, 2392.0],
+       [-2704.0, 2397.0],
+       [-2704.4, 2395.0]
+      ],
+      "why": "on foot, by the ground as it lies",
+      "straight": true
      }
     ]
    },
@@ -12172,6 +12309,18 @@
       "kind": "lane",
       "points": [
        [-3160, 2142],
+       [-3171, 2146],
+       [-3180, 2146.5],
+       [-3184, 2150],
+       [-3185, 2158],
+       [-3183.5, 2166],
+       [-3182.8, 2172],
+       [-3184, 2178],
+       [-3189.5, 2207],
+       [-3197, 2212],
+       [-3206, 2216],
+       [-3242, 2254],
+       [-3258, 2256],
        [-3280, 2258]
       ],
       "why": "on foot from the nearest road, 387 m"
@@ -14320,12 +14469,11 @@
       "name": "the lane to The Lampwrights’ Quarter",
       "kind": "lane",
       "points": [
-       [-3157, 2145],
-       [-3189, 2193],
-       [-3189, 2213],
-       [-3237, 2265],
-       [-3249, 2385],
-       [-3273, 2409],
+       [-3242, 2254],
+       [-3240, 2290],
+       [-3242, 2360],
+       [-3246, 2394],
+       [-3268, 2438],
        [-3277, 2461]
       ],
       "why": "on foot from the nearest road, 440 m"
