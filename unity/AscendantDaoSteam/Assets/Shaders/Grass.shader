@@ -76,7 +76,7 @@ Shader "AscendantDao/Grass"
 
                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), root); lent.rgb *= LandPatch(lent.rgb, root);
                 float broad = BreezeNoise(root.xz * 0.11 + 7) - 0.5;
-                half3 c = lerp(_BaseColor.rgb, lent.rgb * _Bright, lent.a);
+                half3 c = lerp(_BaseColor.rgb * (lent.a < 0.996 ? LandOwnLawn(root) : 1), lent.rgb * _Bright, lent.a);
                 c *= 1 + broad * 0.22 + (own - 0.5) * 0.2; c = lerp(c, c * half3(1.22, 1.06, 0.72), saturate(broad * 1.6)); // a drier patch here and there
                 c = lerp(c, SnowWhite, LandSnow(root, float3(0, 1, 0), 0.8) * up * 0.8);
                 o.colour = c; o.positionWS = p; o.positionCS = TransformWorldToHClip(p); o.up = float2(up, ComputeFogFactor(o.positionCS.z));

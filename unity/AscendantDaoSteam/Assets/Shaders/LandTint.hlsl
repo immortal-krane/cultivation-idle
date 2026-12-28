@@ -30,6 +30,8 @@ float3 LandLawn(float3 grass, float3 p)
     float n = SnowNoise(p.xz * 0.036 + 61.3) * 0.6 + SnowNoise(p.xz * 0.15 + 8.9) * 0.4;
     return lerp(1, lerp(1, float3(1.26, 1.07, 0.82), smoothstep(0.52, 0.74, n)) * lerp(1, float3(0.72, 0.86, 0.80), smoothstep(0.46, 0.26, n)), green);
 }
+// A land without a colour of its own for its grass (Azure, Willowmere) keeps the Foothills': its lawns by that green, the one Moss.hlsl knows too.
+float3 LandOwnLawn(float3 p) { return LandLawn(float3(0.133, 0.231, 0.050), p); }
 // Red country runs on in one red for a kilometre (the Battlefield): here dry straw and grey ash lie in it in patches of some thirty to
 // eighty metres. What the land's grass colour is multiplied by; 1 wherever the grass is not so red. Asked by the ground, its blades and the
 // far land alike, so that a patch is the same in all three.
@@ -45,11 +47,12 @@ float3 LandPatch(float3 grass, float3 p)
 float3 LandGround(float3 albedo, float4 splat, float3 p)
 {
     float4 g = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p); float green = splat.r + splat.g, all = green + splat.a;
-    if (g.a < 0.004 || all < 0.01) return albedo;
+    if (all < 0.01) return albedo;
+    float3 own = albedo; [branch] if (g.a < 0.996) own *= lerp(1, LandOwnLawn(p), saturate(green)); if (g.a < 0.004) return own;
     float4 e = LandColour(TEXTURE2D_ARGS(_LandEarth, sampler_LinearClamp), p);
     float grain = clamp(LandLight(albedo) / (splat.r * 0.197 + splat.g * 0.357 + splat.b * 0.22 + splat.a * 0.2 + 0.001), 0.55, 1.5);
     g.rgb *= LandPatch(g.rgb, p);
-    return lerp(albedo, (g.rgb * (splat.r + splat.g * 1.12) + e.rgb * splat.a) / all * grain, g.a);
+    return lerp(own, (g.rgb * (splat.r + splat.g * 1.12) + e.rgb * splat.a) / all * grain, g.a);
 }
 
 // Rock worked out in space (Rock.hlsl).
