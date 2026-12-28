@@ -5,6 +5,8 @@ import type { Waiting } from './lay';
 const ABACUS = 'redDust:ironAbacusHall', CITY = 'redDust:townRedDustCity', TRIAL = 'azureFoothills:azureTrial', REST = 'soulValley:townLanternRest';
 const ZHUO = 'redDust:zhuoFamilyVinegarCourt', ORCHARD = 'redDust:arrowOrchard';
 const MILL = 'willowmere:townMillrace', PADDY = 'willowmere:townPaddyford', MARKET = 'soulValley:borrowersMarket';
+const HERON = 'willowmere:heronwatch', REED = 'willowmere:townReedLanding', GOOSE = 'willowmere:townGoosewater';
+const BONE = 'azureFoothills:witheredBoneGate', SHELVES = 'azureFoothills:azureShelves', SWORD = 'azureFoothills:azureSword', MOUNT = 'azureFoothills:townMountain';
 const at = (id: string, says: string) => ({ id, says });
 
 export const WAITING: Waiting[] = [
@@ -202,4 +204,77 @@ export const WAITING: Waiting[] = [
       },
     }],
   }] },
+  // ---- E005.2b, .2c. The long rod and the hand net
+  { id: 'rodAndNet', more: [{ id: HERON, people: {
+    eel: { asks: [{ id: 'rod', ask: 'Show the long rod', when: [{ lent: `${HERON}.rod` }], says: '“That one,” you are told. “Not for fish. There is a ring on the bell post out there, under the water, and only that rod gets to it from the boat. You hook it, and pull once. If the bell answers, then the post is still standing straight.” You try it on your way out. It answers.' }] },
+    cao: { works: [{ is: 'gift', likes: ['hand_net'], says: 'Fishwife Cao pulls at one knot, and then at the next. “A finger apart,” she says. “You made that yourself. One can tell by this one here. You were thinking of something else.” The old net goes under the table for the cats, and yours goes on the hook.' }] },
+  } }] },
+  // ---- E018.2a, .2b. The eel basket, the sleeve, and an eel prepared
+  { id: 'eelSupper', more: [{
+    id: REED,
+    people: { bian: { offers: [`${REED}.supper`], asks: [{ id: 'sleeve', ask: 'Put on the long sleeve', when: [{ lent: `${REED}.sleeve` }], says: 'She ties it for you behind the neck, and pulls it straight, as one does for a child on a feast day. “With that on he will not feel who you are,” says Eel Woman Bian. “So it is for the nets, and for strangers. When you go to say good morning to him, you take it off.”' }] } },
+    tasks: [{
+      id: `${REED}.supper`, title: 'An eel, from the basket to the plate', land: 'willowmere', when: { hours: [15, 21], done: [`${REED}.eels`] }, gives: { skill: 'cuisine' },
+      asks: ['“You have had your arm in,” says Eel Woman Bian. “Now you may do it the lazy way.” She puts a basket into your arms. It has a mouth like a funnel. “They go in because it is dark, and they stay because it is dark. Down with it this evening. And up before the herons are.”'],
+      parts: [
+        { is: 'marks', inOrder: true, holding: 'basket', says: 'Put the basket down by the landing, with its mouth to the wall.', marks: [
+          at('basket', 'It goes down with a gulp, and then the string goes down after it, for longer than you had expected.'),
+        ] },
+        { is: 'marks', nextDay: true, says: 'Pull it up again.', marks: [
+          at('basket', 'It is heavier than it was. Something in there turns over once, slowly, like somebody who has been woken too early.'),
+        ] },
+        { is: 'solve', says: 'She has put the board out, and the salt, and has lit something under the hood that smells of old trees. “So,” she says. “You say it to me.”', turns: [
+          { id: 'smoke', label: 'Into the smoke, over the old wood' }, { id: 'sorry', label: 'Say sorry to it' }, { id: 'skin', label: 'Off with the skin, like a stocking' }, { id: 'salt', label: 'Rub it with salt' },
+        ], right: ['sorry', 'salt', 'skin', 'smoke'], wrong: '“No,” says Eel Woman Bian, and puts everything back where it was. “It would have been out of the door by now, and you would be on the floor.”' },
+      ],
+      end: 'You eat it with your fingers, standing up, on the landing. She puts the head back into the water. “So that they know,” she says. She does not say what.',
+    }],
+  }] },
+  // ---- E019.1f. The harvest cart is loaded
+  { id: 'loadTheCart', more: [{
+    id: PADDY,
+    things: { cart: { offers: [`${PADDY}.sheaves`] } },
+    tasks: [{
+      id: `${PADDY}.sheaves`, title: 'The top row', land: 'willowmere', again: true, when: { season: 'autumn', hours: [7, 18], done: [`${PADDY}.furrow`] }, gives: { body: true },
+      asks: ['The cart is half full. Ploughman Tu stands on top, and holds down his hands. “From the far end first,” he says, “while you still have arms.” The buffalo has already been harnessed. She is asleep.'],
+      parts: [
+        { is: 'marks', inOrder: true, holding: 'bundle', says: 'Carry the sheaves in from the field.', marks: [
+          at('far', 'You take three at once. It is a question of pride. One of them goes down the back of your neck.'),
+          at('stone', 'Two, then. They rustle when you walk, and something small in there rustles too, and gets off.'),
+          at('begin', 'The last ones are lying by the edge, and are quite warm on the upper side.'),
+        ], spoilt: {} },
+        { is: 'solve', says: '“And how do they go on?” asks Tu. “It is a mile to Millrace, and there is a hole in every yard of it.”', turns: [
+          { id: 'rope', label: 'The rope over it, and the child' }, { id: 'outer', label: 'Round the edge, ears inward' }, { id: 'middle', label: 'The middle, higher than the edge' }, { id: 'top', label: 'The top row, across the others' },
+        ], right: ['outer', 'middle', 'top', 'rope'], wrong: 'It holds for as long as it takes Tu to climb down. Then it all lies on the other side of the cart. The buffalo opens one eye.' },
+      ],
+      end: 'Tu cuts a notch into the tally for each sheaf, and a longer one, for lunch. The cart goes off along the bank, slowly, and nothing falls down until it is out of sight.',
+      later: {
+        asks: ['There is another cart. “There is always another one,” says Tu. “Until there is not. Then it is winter.”'],
+        ends: ['There is straw in your collar until the evening. You find out that everybody has it.', 'The child on top has fallen asleep. They drive round the holes.', 'The field is very large, now that it is empty. The frog is sitting in the middle of it.'],
+      },
+    }],
+  }] },
+  // ---- E022.1e. The lowest step at the washing place
+  { id: 'lowestStep', more: [{ id: GOOSE, things: { washing: { seat: 'The stone is warm from somebody. The water goes by just under your feet, and now and again a goose goes by on it, and looks at you from the side.' } } }] },
+  // ---- E026.2a. The sluice is told of as well
+  { id: 'sluiceIsTold', more: [{ id: 'willowmere:tipsyHeron', people: { storyteller: { asks: [{ id: 'sluice', ask: 'Ask what lies under the long dyke', says: '“Under it?” says the storyteller. “A ladder. You go along the dyke to where the grass is short, and there is an iron lid. My uncle kept the wheels down there for a year. He said that one half of the day it is a cellar, and the other half it is a lake, and that one ought to ask first which it is.”' }] } } }] },
+  // ---- E031.2b, E034.2f, E047.1e. What is lent in the Azure Foothills, and who knows what it is for
+  { id: 'lentInTheHills', more: [
+    { id: BONE, people: {
+      que: { asks: [{ id: 'coat', ask: 'Ask her about the coat with one sleeve', when: [{ lent: `${BONE}.box.coat` }], says: '“You put the arm with the sleeve in front,” says Mrs Que, “and go round the corners with that one first. The other arm is for the lamp. They bite at what is nearest, and they do not think it over.” She buttons it up for you, wrongly, and then again.' }] },
+      boots: { asks: [{ id: 'whistle', ask: 'Let him try the bone whistle', when: [{ lent: `${BONE}.box.whistle` }], says: 'Pan Yi blows it. There is nothing to be heard. Then, a long way down behind the gate, something blows back, two notes, quite politely. He gives you the whistle. “It knows where we are now,” he says. Then he thinks about it. “But we know where it is, too.”' }] },
+    } },
+    { id: SHELVES, people: {
+      junior: { asks: [
+        { id: 'coat', ask: 'Put on the quilted coat', when: [{ lent: `${SHELVES}.store.coat` }], says: '“May I?” You nod, and are hit in the chest, not hard. Then comes a harder one. Behind the third you hear yourself laugh. “It is the first time that I have ever hit anybody,” you are told. “I always stop. With the coat on I do not have to.”' },
+        { id: 'weights', ask: 'Show what you have on your ankles', when: [{ lent: `${SHELVES}.store.weights` }], says: '“On the stair, or at meals too? At meals too!” You are looked at with great respect. “You must not lift your feet. You have to let them hang, and move what they are hanging from. I found that out in my ninth year. You have found it out on the first day.”' },
+      ] },
+    } },
+    { id: SWORD, people: { heng: { asks: [{ id: 'rope', ask: 'Ask whether the rope is long enough', when: [{ lent: `${SHELVES}.store.rope` }], says: '“For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”' }] } } },
+    { id: MOUNT, people: {
+      qing: { asks: [{ id: 'shoes', ask: 'Ask her about the shoes with iron teeth', when: [{ lent: `${MOUNT}.sticks.shoes` }], says: '“For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”' }] },
+      lu: { asks: [{ id: 'stick', ask: 'Ask whose the nine notches are', when: [{ lent: `${MOUNT}.sticks.stick` }], says: '“She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”' }] },
+      mao: { asks: [{ id: 'hat', ask: 'Go past him in the broad hat', when: [{ lent: `${MOUNT}.sticks.hat` }], says: 'Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”' }] },
+    } },
+  ] },
 ];

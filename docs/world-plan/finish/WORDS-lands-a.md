@@ -198,3 +198,82 @@ Owner: [ ] yes  [ ] changes:
 - And at the end then: There was an arrowhead in this one too. He keeps them in a jar, and does not count them.
 - And at the end then: It is not much today. “They are holding on,” says Old Ge. He seems pleased.
 - And at the end then: One piece has already put out a leaf, lying there. You leave that one.
+
+## rodAndNet
+
+E005.2, Heronwatch. The lent long rod and a hand net of one’s own making are each good for something.
+
+Owner: [ ] yes  [ ] changes:
+
+- heronwatch, eel. **Show the long rod** “That one,” you are told. “Not for fish. There is a ring on the bell post out there, under the water, and only that rod gets to it from the boat. You hook it, and pull once. If the bell answers, then the post is still standing straight.” You try it on your way out. It answers.
+
+## eelSupper
+
+E018.2, Reed Landing. A basket put down in the evening, fetched in the morning, and an eel prepared with Bian. It gives the day’s lesson in cooking, and no goods.
+
+Owner: [ ] yes  [ ] changes:
+
+- townReedLanding, bian. **Put on the long sleeve** She ties it for you behind the neck, and pulls it straight, as one does for a child on a feast day. “With that on he will not feel who you are,” says Eel Woman Bian. “So it is for the nets, and for strangers. When you go to say good morning to him, you take it off.”
+
+**An eel, from the basket to the plate**
+
+- “You have had your arm in,” says Eel Woman Bian. “Now you may do it the lazy way.” She puts a basket into your arms. It has a mouth like a funnel. “They go in because it is dark, and they stay because it is dark. Down with it this evening. And up before the herons are.”
+- *Put the basket down by the landing, with its mouth to the wall.*
+  - It goes down with a gulp, and then the string goes down after it, for longer than you had expected.
+- *Pull it up again.*
+  - It is heavier than it was. Something in there turns over once, slowly, like somebody who has been woken too early.
+- *She has put the board out, and the salt, and has lit something under the hood that smells of old trees. “So,” she says. “You say it to me.”*
+  - In this order: Say sorry to it · Rub it with salt · Off with the skin, like a stocking · Into the smoke, over the old wood
+  - If it is wrong: “No,” says Eel Woman Bian, and puts everything back where it was. “It would have been out of the door by now, and you would be on the floor.”
+- At the end: You eat it with your fingers, standing up, on the landing. She puts the head back into the water. “So that they know,” she says. She does not say what.
+
+## loadTheCart
+
+E019.1f, Paddyford. In autumn you can really help to load the harvest cart. It gives the day’s lesson for the body, and no goods.
+
+Owner: [ ] yes  [ ] changes:
+
+**The top row**
+
+- The cart is half full. Ploughman Tu stands on top, and holds down his hands. “From the far end first,” he says, “while you still have arms.” The buffalo has already been harnessed. She is asleep.
+- *Carry the sheaves in from the field.*
+  - You take three at once. It is a question of pride. One of them goes down the back of your neck.
+  - Two, then. They rustle when you walk, and something small in there rustles too, and gets off.
+  - The last ones are lying by the edge, and are quite warm on the upper side.
+- *“And how do they go on?” asks Tu. “It is a mile to Millrace, and there is a hole in every yard of it.”*
+  - In this order: Round the edge, ears inward · The middle, higher than the edge · The top row, across the others · The rope over it, and the child
+  - If it is wrong: It holds for as long as it takes Tu to climb down. Then it all lies on the other side of the cart. The buffalo opens one eye.
+- At the end: Tu cuts a notch into the tally for each sheaf, and a longer one, for lunch. The cart goes off along the bank, slowly, and nothing falls down until it is out of sight.
+- On other days: There is another cart. “There is always another one,” says Tu. “Until there is not. Then it is winter.”
+- And at the end then: There is straw in your collar until the evening. You find out that everybody has it.
+- And at the end then: The child on top has fallen asleep. They drive round the holes.
+- And at the end then: The field is very large, now that it is empty. The frog is sitting in the middle of it.
+
+## lowestStep
+
+E022.1e, Goosewater. One can sit down at the washing place, as the prompt says.
+
+Owner: [ ] yes  [ ] changes:
+
+## sluiceIsTold
+
+E026.2a, the Tipsy Heron. The storyteller tells where the sluice under the dyke is.
+
+Owner: [ ] yes  [ ] changes:
+
+- tipsyHeron, storyteller. **Ask what lies under the long dyke** “Under it?” says the storyteller. “A ladder. You go along the dyke to where the grass is short, and there is an iron lid. My uncle kept the wheels down there for a year. He said that one half of the day it is a cellar, and the other half it is a lake, and that one ought to ask first which it is.”
+
+## lentInTheHills
+
+E031.2, E034.2, E047.1, the Azure Foothills. Eight lent things that did nothing are each of use to somebody.
+
+Owner: [ ] yes  [ ] changes:
+
+- witheredBoneGate, que. **Ask her about the coat with one sleeve** “You put the arm with the sleeve in front,” says Mrs Que, “and go round the corners with that one first. The other arm is for the lamp. They bite at what is nearest, and they do not think it over.” She buttons it up for you, wrongly, and then again.
+- witheredBoneGate, boots. **Let him try the bone whistle** Pan Yi blows it. There is nothing to be heard. Then, a long way down behind the gate, something blows back, two notes, quite politely. He gives you the whistle. “It knows where we are now,” he says. Then he thinks about it. “But we know where it is, too.”
+- azureShelves, junior. **Put on the quilted coat** “May I?” You nod, and are hit in the chest, not hard. Then comes a harder one. Behind the third you hear yourself laugh. “It is the first time that I have ever hit anybody,” you are told. “I always stop. With the coat on I do not have to.”
+- azureShelves, junior. **Show what you have on your ankles** “On the stair, or at meals too? At meals too!” You are looked at with great respect. “You must not lift your feet. You have to let them hang, and move what they are hanging from. I found that out in my ninth year. You have found it out on the first day.”
+- azureSword, heng. **Ask whether the rope is long enough** “For what?” The rope is looked at, and then the edge. “To the first ledge. There are eleven swords lying on it that somebody let go of. You may look at them. They stay there. Everybody who comes here ought to see once what it looks like when one holds on to the wrong thing.”
+- townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
+- townMountain, lu. **Ask whose the nine notches are** “She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”
+- townMountain, mao. **Go past him in the broad hat** Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”
