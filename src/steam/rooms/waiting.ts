@@ -1,7 +1,7 @@
 // DRAFTS: what has been written for the ordinary houses since the owner said yes to them (docs/world-plan/finish/WORDS.md). The kinds
 // themselves are in the game, so a new button in uses.ts would go out with them unread. It stands here instead, and is laid over its
 // house once its name is in APPROVED_ADDED. NOTHING OF THE GAME MAY IMPORT THIS FILE.
-import type { GroundDef, LenderDef, LibraryDef, WritingDef } from '../../data/steamWorks';
+import type { Goods, GroundDef, LenderDef, LibraryDef, MadeDef, MakerDef, WritingDef } from '../../data/steamWorks';
 import type { Ask } from '../spots/types';
 import { DEF_LISTS, type Defs } from '../works/types';
 import type { RoomAct, RoomKind, RoomKindId } from './types';
@@ -94,6 +94,25 @@ const SUPPER: Extract<RoomAct, { is: 'meal' }>['says'] = [
 ];
 const supper = (label: string): RoomAct => ({ is: 'meal', label, hours: [17, 21], early: 'They eat when it gets dark. Come between five and nine in the evening. They say that they will wait, and they will not.', had: 'You have eaten with a family here today. Nobody can eat two suppers, though it has been tried.', says: SUPPER, wants: { known: TEA, not: 'It smells of supper. They are very friendly, and stand in the door so that you cannot see the table. They would have to know you better, or have cooked more.' } });
 
+const made = (what: string, n: number, hours: number, ...uses: Goods): MadeDef => ({ what, n, hours, uses });
+const maker = (id: string, name: string, says: string, done: string, ...makes: MadeDef[]): MakerDef => ({ id: `house.${id}`, place: '', name, says, done, makes });
+const inSpring = maker('springPot', 'The spring pot', '“When the snow is off the ginseng, it is awake and in a bad temper,” says the cook. “That is when it does you good.”', 'There is a lid on it, and a stone on the lid. “It wants to get out,” she says.', made('jade_ginseng_soup', 1, 3, ['beast_meat', 3], ['jade_ginseng', 1], ['spirit_rice', 2]));
+const inSummer = maker('summerBasket', 'The summer basket', '“Fish, in this heat, goes from the water into the steam,” says the cook. “In between I do not even want to know its name.”', 'It is lying on a lotus leaf, and looks surprised.', made('dish_lake', 2, 2, ['willow_perch', 3], ['moon_koi', 1]));
+const inAutumn = maker('autumnPan', 'The autumn pan', '“In autumn the eels are fat, and think that nobody has noticed,” says the cook.', 'It is black, and shines, and there are two portions. She says that this is so that you do not have to share.', made('dish_marsh', 2, 3, ['mud_eel', 3], ['venomfin', 1]));
+const inWinter = maker('winterPot', 'The winter pot', '“This one I only make when I can see my own breath,” says the cook. “In summer people have cried over it.”', 'You carry it under your coat. Two dogs go with you, and a child.', made('ember_hotpot', 1, 4, ['ember_ginseng', 1], ['beast_meat', 3], ['bloodvine', 2]));
+const forSmiths = maker('smithToSmith', 'From one smith to another', 'He looks at your hands and turns them over, and finds the burn that all of them have. “Then I need not explain to you why it takes so long,” he says.', '“You would have done the edge differently,” he says. “I know. So would I, at your age.”',
+  made('jade_hammer', 1, 12, ['spirit_jade', 6], ['ironwood', 3]), made('jade_knife', 1, 10, ['spirit_jade', 5], ['ironwood', 2]), made('jade_wok', 1, 14, ['spirit_jade', 8], ['iron_ore', 8]));
+const forAlchemists = maker('overTheFurnace', 'What two can watch', '“It has to be watched for half a day,” says the herbalist, “and by somebody who knows what to be afraid of. You do. Then one of us can go and eat.”', 'It is labelled with only one word, since you know the rest.',
+  made('flesh_tempering_bath', 1, 10, ['bloodvine', 8], ['earth_marrow_root', 4], ['beast_core_2', 1]), made('soul_nourishing_pill', 1, 12, ['soul_essence', 3], ['frost_orchid', 1]));
+const SEASONAL = [['spring', inSpring, 'Order from the spring pot'], ['summer', inSummer, 'Order from the summer basket'], ['autumn', inAutumn, 'Order from the autumn pan'], ['winter', inWinter, 'Order from the winter pot']] as const;
+const CAVES: [uses: string[], label: string, says: string][] = [
+  [['mine'], 'Sit where the miners ate', 'There is a row of flat stones, and each has been sat smooth by somebody else. The one at the end is a small one. Nobody has put anything on it.'],
+  [['hermit'], 'Sit where the hermit sat', 'You sit down, and see at once why it was here. Through the crack there is one star, and it is exactly in the middle.'],
+  [['den'], 'Sit down with your back to the wall', 'You sit so that you can see the way in. After a time you notice that the heap in the corner has been laid so that one can see it from there too.'],
+  [['tomb'], 'Sit with whoever lies here', 'You sit down on the side where there is room. It is not an unfriendly silence. It is that of somebody who has all the time that there is.'],
+  [['ruin'], 'Sit down in what was a room', 'There was a door there, and a window there, and you have sat down where the table was. You move a little, out of the way of people carrying dishes.'],
+];
+
 export const ADDED: Added[] = [
   { id: 'furnaceForHire', at: [['herbs', 'furnace', { is: 'hire', craft: 'alchemy', beds: 3, until: TEA, label: 'Hire the furnace for a day' }]] },
   { id: 'viewingTheSale', at: [['auction', 'boxes', { is: 'viewing', eye: 'house.lots', label: 'Go round the lots of this sale' }]] },
@@ -105,6 +124,12 @@ export const ADDED: Added[] = [
     ['hall', 'exam', { is: 'use', label: 'Sit down with the flag woman', work: { is: 'dwell', ground: 'house.arrayLesson' } }],
     ['hall', 'exam', { is: 'use', label: 'Sit down with the letter writer', work: { is: 'dwell', ground: 'house.brushLesson' } }],
   ] },
+  { id: 'seasonDishes', defs: { makers: [inSpring, inSummer, inAutumn, inWinter] }, at: SEASONAL.map(([season, m, label]) => ['stall', 'counter', { is: 'use', label, uses: ['stallSteamers'], season, work: { is: 'order', maker: m.id } }]) },
+  { id: 'craftToCraft', defs: { makers: [forSmiths, forAlchemists] }, at: [
+    ['smithy', 'counter', { is: 'use', label: 'Talk to the smith as a smith', work: { is: 'order', maker: forSmiths.id }, wants: { skill: { id: 'forging', level: 30 }, not: 'The smith looks at your hands. “Come back when they have been in it for longer,” he says. He means forging, level 30.' } }],
+    ['herbs', 'counter', { is: 'use', label: 'Offer to watch the pot in turns', work: { is: 'order', maker: forAlchemists.id }, wants: { skill: { id: 'alchemy', level: 36 }, not: 'It is something that must not be left alone with a beginner. She would want alchemy of level 36, and says so quite kindly.' } }],
+  ] },
+  { id: 'cavesApart', at: CAVES.map(([uses, label, says]) => ['cavern', 'mat', { is: 'sit', label, uses, says }]) },
   { id: 'supper', at: [['home', 'door', supper('Stay to supper')], ['farm', 'table', supper('Stay to supper')]] },
   { id: 'plays', at: [['teahouse', 'stage', { is: 'play', label: 'Watch the piece that is being given', plays: PLAYS }]] },
   { id: 'teaQuestion', defs: { grounds: [talk[0]] }, at: [['teahouse', 'tea', { is: 'use', label: 'Take the chair by the wall', work: { is: 'dwell', ground: 'house.teaQuestion' } }]] },

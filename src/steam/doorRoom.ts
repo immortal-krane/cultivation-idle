@@ -18,6 +18,7 @@ import { metToday, noteMet, walkDay } from '../engine/systems/known';
 import { cannotPart, payWords } from '../engine/systems/knownGive';
 import { bedWhy, cupWhy } from '../engine/systems/steamHome';
 import { calendar } from '../engine/systems/time';
+import { skillLevel } from '../engine/systems/skills';
 import { eyeOf, eyeRank } from '../engine/systems/world/eye';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { purse, stones, viewing } from './doorAuction';
@@ -108,6 +109,7 @@ const told = (act: RoomAct): string => (act.is === 'hire' ? `${stones(hirePrice(
 /** What this land has none of is not offered at all: a bed stands in a land with no market as well. */
 function offered(g: Game, r: Room, act: RoomAct): boolean {
   if (!isIn(r, act) || (act.wants?.member !== undefined && !holder(r))) return false;
+  if (act.season && act.season !== calendar(g.state).season && !(act.is === 'use' && moreButton(g, ctx(r), act.work).under)) return false;
   if (act.is === 'heal') return !!doorOf(r, 'market');
   if (act.is === 'own') return isUnlocked(g.state, OWNS[act.page]);
   if (act.is === 'hire') return daysKnown(g.state, r) < act.until || hired(g.state, r, act);
@@ -143,7 +145,8 @@ function doctorPage(s: GameState): Page {
 
 const holder = (r: Room): string => REGION_MAP_BY_ID[r.land].heldBy ?? '';
 function lacks(s: GameState, r: Room, w: Wants): boolean {
-  return (w.member !== undefined && !(s.sect.id === holder(r) && s.sect.rank >= w.member)) || s.player.realm < (w.realm ?? 0) || daysKnown(s, r) < (w.known ?? 0);
+  return (w.member !== undefined && !(s.sect.id === holder(r) && s.sect.rank >= w.member)) || s.player.realm < (w.realm ?? 0) || daysKnown(s, r) < (w.known ?? 0)
+    || (!!w.skill && skillLevel(s, w.skill.id) < w.skill.level);
 }
 /** Under this name the day is kept on which something was laid down in this town. */
 const offerId = (r: Room): string => `${r.land}:room.${r.town}.offer`;

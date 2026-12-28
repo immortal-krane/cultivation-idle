@@ -35,6 +35,8 @@ export interface Wants {
   realm?: number;
   /** This town's families have opened to them on so many days. */
   known?: number;
+  /** Their own level in a craft. */
+  skill?: { id: SkillId; level: number };
   not: string;
 }
 
@@ -48,7 +50,7 @@ export interface RoomLine extends Only {
 }
 
 /** What a thing lets one do. Every page but the look of it is one the game has already. */
-export type RoomAct = { label?: string; wants?: Wants } & Only & (
+export type RoomAct = { label?: string; wants?: Wants; /** Not shown at any other season, but for something of theirs that still lies there. */ season?: 'spring' | 'summer' | 'autumn' | 'winter' } & Only & (
   /** `opens`: which of that page's own pages comes first, by its button there ("buy:Pills:0"), never one that pays. "{land}" in it is the land. */
   | { is: 'market' | 'restaurant' | 'teahouse' | 'auction' | 'board' | 'union' | 'merchant' | 'feast'; opens?: string }
   /** The town's doctor: what ails them, what it costs, and then being seen to. */

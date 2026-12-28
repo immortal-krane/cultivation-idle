@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BIDDERS } from '../../data/auction';
 import { ITEMS } from '../../data/items';
+import { SKILL_ACTIONS } from '../../data/skills';
 import { DAY_REAL_SEC } from '../../data/time';
 import { BED_PRICE } from '../../data/steamCrafts';
 import { UNLOCKS } from '../../data/unlocks';
@@ -132,6 +133,45 @@ describe('with a yes', () => {
   it('a question lies on the tea table, and an elder stops only for a member', () => {
     expect(press('azureFoothills/cloudrest/teahouse/tea@12#4', 'Take the chair by the wall').page!.title).toBe('The question on the table');
     expect(find(speak('azureFoothills/cloudrest/sect/mat@12#4'), 'Wait for the elder')?.can ?? false).toBe(false);
+  });
+  it('each dish of a season is ordered in that season only, and fetched in any', () => {
+    const STALL = `azureFoothills/cloudrest/stallSteamers/${ADDED.find((a) => a.id === 'seasonDishes')!.at[0][1]}@12#4`;
+    const open4 = () => speak(STALL).page!.buttons.filter((b) => /^Order from the/.test(b.label) && b.can).map((b) => b.label);
+    open('azureFoothills', [], 4, (s) => { s.spiritStones = 1e6; s.tutorial.announced = UNLOCKS.map((u) => u.key); for (const m of addedDefs(ALL).makers!) for (const x of m.makes) for (const [id] of x.uses) s.bank[id] = 100; });
+    const [first] = open4();
+    expect(open4()).toEqual([first]);
+    const list = press(STALL, first), dish = list.page!.buttons.find((b) => b.id.includes('pick:'))!, order = answer(STALL, dish.id).page!.buttons[0];
+    expect(order.can, order.under).toBe(true);
+    answer(STALL, order.id);
+    expect(state().kept.world.orders.length).toBe(1);
+    const seen = new Set<string>();
+    for (let i = 0; i < 400 && seen.size < 4; i++) { nextDay(); for (const l of open4()) seen.add(l); }
+    expect(seen.size).toBe(4);
+    for (let i = 0; i < 400 && open4().length < 2; i++) nextDay();
+    expect(further(STALL, press(STALL, first), 'Fetch it').toast).toContain('You fetch');
+    expect(state().kept.world.orders.length).toBe(0);
+  }, 60_000);
+  it('what is made from hand to hand asks for the level at which one could make it, and for no less', () => {
+    const ways = Object.values(SKILL_ACTIONS), low: string[] = [];
+    for (const m of addedDefs(ALL).makers!) for (const x of m.makes) {
+      const way = ways.find((a) => a.outputs?.some((o) => o.itemId === x.what && (o.qty ?? 1) === x.n))!, wants = ADDED.flatMap((a) => a.at).map(([, , act]) => act).find((a) => a.is === 'use' && a.work.is === 'order' && a.work.maker === m.id)!.wants;
+      if (JSON.stringify((way.inputs ?? []).map((i) => [i.itemId, i.qty]).sort()) !== JSON.stringify([...x.uses].sort())) low.push(`${x.what}: other goods`);
+      if (wants?.skill && (wants.skill.id !== way.skill || wants.skill.level < way.level)) low.push(`${x.what}: level ${way.level}`);
+    }
+    expect(low).toEqual([]);
+    for (const [kind, thing, act] of ADDED.find((a) => a.id === 'craftToCraft')!.at) expect(find(speak(`azureFoothills/cloudrest/${kind}/${thing}@12#4`), act.label!)).toMatchObject({ can: false, under: act.wants!.not });
+  });
+  it('five sorts of cavern have a seat of their own', () => {
+    const seats = ['mine', 'hermit', 'den', 'tomb', 'ruin', 'cave'].map((use) => speak(`azureFoothills/cloudrest/${use}/mat@12#4`).page!.buttons.map((b) => b.label).join());
+    expect(new Set(seats).size).toBe(6);
+  });
+  it('no page grows longer than eight buttons, and no two of them are called the same', () => {
+    const long: string[] = [];
+    for (const a of ADDED) for (const [kind, thing, act] of a.at) for (const use of act.uses ?? [kind]) for (const hour of [12, 18]) {
+      const labels = speak(`azureFoothills/cloudrest/${use}/${thing}@${hour}#4`).page!.buttons.map((b) => b.label);
+      if (labels.length > 8 || new Set(labels).size < labels.length || labels.some((l) => l.length > 42)) long.push(`${use}.${thing}: ${labels.length} ${labels.join(' | ')}`);
+    }
+    expect([...new Set(long)]).toEqual([]);
   });
   it('two teachers more sit in the hall, each with a page of their own', () => {
     expect(['Sit down with the flag woman', 'Sit down with the letter writer'].map((l) => press(EXAM, l).page!.title)).toEqual(['The hour with the flag woman', 'The hour with the letter writer']);
