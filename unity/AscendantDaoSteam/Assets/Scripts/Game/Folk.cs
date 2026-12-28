@@ -383,6 +383,7 @@ namespace AscendantDao.Game
         bool Use()
         {
             if (!said || near == null || told == null || toldOf != near.Key) return false;
+            if (FriendlyBout.On) return true;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
             if (!B(told, "key")) return false;
             var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
@@ -493,6 +494,8 @@ namespace AscendantDao.Game
             Engine.Reply(t.kind, t.id, button, v =>
             {
                 bool left = page == null || page != on; busy = false; if (v != null) Show(v, t, left); Errand.Soon(); if (v == null || page != null || v.Has("goes") || Wrong(v) || left && keeper.Hud.MenuOpen) return;
+                // A bout is fought here and now; what came of it goes back by the same button, and its page is opened then.
+                var bout = v["bout"]; if (bout != null && bout.IsObject) { if (!left) FriendlyBout.Begin(keeper, bout, won => { busy = true; busySince = Time.unscaledTime; Engine.Reply(t.kind, t.id, button + (won ? ":won" : ":lost"), x => { busy = false; if (x != null) Show(x, t, keeper.Hud.MenuOpen); Errand.Soon(); }); }); return; }
                 // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
                 if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes")); else if (B(v, "sits")) Acts.Sit(Seated(t));
                 // On a stool or a mat of an ordinary room the engine has them cultivating already, and says so.

@@ -367,7 +367,7 @@ namespace AscendantDao.Game
                 else if (want > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
                 else if (want > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
                 else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
-                else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
+                else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : figure.Has("Idle") ? "Idle" : Drawn && figure.Has("SwordReady") ? "SwordReady" : "Stand", 0.25f); // a disciple in a friendly bout has no "Idle"
             }
         }
 

@@ -21,6 +21,11 @@ namespace AscendantDao.Game
         bool playerSwing, rivalSwing;
         const string Cut = "SwordCut1";
         const int Full = 100;
+        /// <summary>How many blows end it for the rival, and how many for the player. 0: as in the practice yard, three and four.</summary>
+        internal int toWin, toLose;
+        /// <summary>No words of its own on the screen: whoever began it says what is to be said (FriendlyBout.cs).</summary>
+        internal bool quiet;
+        static int Blow(int blows, int plain) { return blows > 0 ? Mathf.CeilToInt(Full / (float)blows) : plain; }
         internal Material qi;
         LineRenderer flash;
         float fadeAt;
@@ -107,7 +112,7 @@ namespace AscendantDao.Game
                 if (player.Drawn && InReach(player, Rival))
                 {
                     Impact(player, Rival);
-                    RivalHealth = Mathf.Max(0, RivalHealth - 34);
+                    RivalHealth = Mathf.Max(0, RivalHealth - Blow(toWin, 34));
                     if (RivalHealth == 0) { Finish(Phase.Victory); return; }
                     Rival.figure.Once("Flinch", .06f);
                 }
@@ -117,7 +122,7 @@ namespace AscendantDao.Game
             {
                 if (!InReach(Rival, player)) { Evaded++; return; }
                 Impact(Rival, player);
-                Health = Mathf.Max(0, Health - 25);
+                Health = Mathf.Max(0, Health - Blow(toLose, 25));
                 if (Health == 0) { Finish(Phase.Defeat); return; }
                 player.figure.Once("Flinch", .06f);
             }
@@ -168,7 +173,7 @@ namespace AscendantDao.Game
 
         void OnGUI()
         {
-            if (!player || !Rival || Route.Flag("-combat-check")) return;
+            if (quiet || !player || !Rival || Route.Flag("-combat-check")) return;
             var style = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
             GUI.Box(new Rect((Screen.width - 460) / 2f, 16, 460, 44),
                 $"Practice     You {Health} / 100      Rival {RivalHealth} / 100", style);
