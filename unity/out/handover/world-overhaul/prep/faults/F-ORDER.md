@@ -315,3 +315,8 @@ Each stands alone and goes on after the paint patches of 27 December, in any ord
 Cost, not measured: `-paintcost coral` at `coral-above` and `-paintcost ruts` at `ruts-willow`; the others do the same work as before.
 Not mended: over a reef the lighthouse's foot still shows as tall see-through blocks under water, and on Leviathan Coast's dark sand grass may still grow between tracks.
 `views/h-paint.txt` has the better views. `drifts-stele` stands on a road, so little of it changes.
+
+### The mine's check (`g1-mine-map`, 28 December)
+
+Only a check. It waits 0.3 s before Enter on the map. What spoiled all the later parts in G1 was not only the mine: the map itself stayed open over them (`lastlands-bush-before.png` shows it, hence "0 dots"). Now every map is closed after that part, and between any two parts all pages are closed and whoever is down in a mine is set before its mouth. After the last part nothing is touched, so `-only below` still leaves its save below for `below-again`. If someone does not come up it says FAIL. Stands alone; compiled together with the six mends above, not run in the game.
+What to see: `-only below,bush`: "from the mine to Willowmere by the map, in the light and on the ground", then the bush lines with more than 2000 dots.

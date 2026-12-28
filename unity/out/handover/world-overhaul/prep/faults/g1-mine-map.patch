@@ -1,0 +1,29 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Below.cs
+@@ -51,2 +51,3 @@ namespace AscendantDao.Game
+                 {
++                    yield return new WaitForSecondsRealtime(0.3f); // a card that has just opened takes no Enter for 0.2 s
+                     yield return Press(Key.Enter, 0.5f); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSeconds(2f); var sky = DayClock.Now != null ? DayClock.Now.light : null; string bad = "";
+@@ -55,2 +56,3 @@ namespace AscendantDao.Game
+                 }
++                k.Hud.CloseAll(); // a map that took them nowhere lay open over all that came after
+             }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+@@ -59,2 +59,9 @@ namespace AscendantDao.Game
+ 
++        /// <summary>Between two parts: no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
++        IEnumerator Afresh()
++        {
++            k.Hud.CloseAll(); var u = Underground.Now; if (u == null) yield break;
++            yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 5f); if (Underground.Now != null) Say(false, "the part before left them down in a mine, and they did not come up");
++        }
++
+         public IEnumerator Run(SaveKeeper keeper, string file)
+@@ -67,3 +74,3 @@ namespace AscendantDao.Game
+             if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
+-            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
++            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(); ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
