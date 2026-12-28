@@ -13,19 +13,7 @@ grep -v '^film-\|^sand-\|^isle-sand' $H/world-overhaul/prep/views/g-look.txt > $
 tour g-rest views -views "$P/$X/g-look-rest.txt"
 run map $Q run $H/map/map-check.py -shots; keep map-pics mapcheck
 run dusk-fresh $Q run out/overhaul/f3/twice.py overhaul/f3-play/dusk-fresh dusk dusk-again
-tour noHouse rooms -only shopPoorB,noSuchHouse
-tour rooms-divers rooms -from 8690,-2500,2.2 -only diversHouse -shots
-tour rooms-camps rooms -from 2350,-3790 -only campPavilion,campTent -shots
-tour lastlands lastlands -shots
-tour weather weather -shots
-tour moves moves -shots
-tour gaits gaits -shots
-tour shelter shelter -shots
-tour sites sites -shots
-tour life life -shots
-tour under under -shots
-tour stir stir -shots
-tour herdlife herdlife -shots
-tour wonders wonders -shots
-run doors $Q run $H/doors/doors-check.py -shots; keep doors-pics doorscheck
-echo "== F3 SECOND ROUND DONE $(date +%T)"
+# The rest is played by the second PC (27 December, about 22:30): Reference/Second-PC-checks.md, heading F3
+run travel-again $Q run $H/journey/journey-check.py -cases
+echo "== F3 MAIN PC PART DONE $(date +%T)"
+exit 0
