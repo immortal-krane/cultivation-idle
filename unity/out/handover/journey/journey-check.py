@@ -12,6 +12,7 @@ with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
 if '-cases' in sys.argv:
     with open(slot, encoding='utf8') as f: row = json.load(f)
     row['data']['spiritStones'] = 1e10  # few enough that the supplies of a road show
+    seen = row['data']['tutorial'].setdefault('announced', []); seen += [x for x in ['skill:herbGathering'] if x not in seen]  # this life has not done the three cycles that open it (as acts-check.py); without it every herb says "Not yet"
     with open(slot, 'w', encoding='utf8') as f: json.dump(row, f)
     def start(*more):
         told = out + '/savecheck-journey.txt'

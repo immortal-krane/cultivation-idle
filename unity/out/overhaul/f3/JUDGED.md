@@ -19,3 +19,30 @@ The expansion's Unity was open beside all of these. Pictures here were seen by m
 | travel (-cases) | 14 PASS; FAIL: no herb of twelve in Willowmere could be gathered after the journey | **not explained.** `acts` in round two gathers in the Foothills; if that passes, look at Willowmere by itself |
 | perch | 46 PASS, 0 wrong | |
 | den (Leviathan Coast) | 6 PASS, 0 wrong | |
+
+## Round two, 27 December, first part 19:30 to 20:46 (`play2.log`), no exception in any run
+The owner's pause cut `each-with` off at 21:00; it and all after it is played again from 22:05 (`play2b.log`, folder `each-with-whole`). The expansion's Unity is open beside it or may be.
+
+| Run | Result | What it is |
+|---|---|---|
+| travel (-cases), round one's herb | **explained: the check's own fault** | The test cultivator's life has not done the three qi cycles that open Herb Gathering, so every herb rightly says "Not yet". Shown by asking the engine with the same save, at home and after the array to Willowmere (22:10). `acts-check.py` opens the skill in its save, this check did not. Mended in `journey-check.py`; NOT PLAYED AGAIN yet, so gathering after a journey is still unproven. Nothing for prep-code |
+| acts | 30 PASS, 0 wrong of 28 | herb, ore, wood, fish, every craft, also in four other lands. Seen by me on `look/r2-acts.jpg`. In 7 of its 19 pictures the tiger hides the hands: the check sets a camera of its own beside them (StrokeShot.cs) where the beast stands; the player sees from behind. For prep-code: send the beast off, or try the other side |
+| below-again | 2 PASS | |
+| dusk-again | FAIL: 87 of 1,700 at home who should be at work | **likely the check's own.** The clock had not moved (18.5 left, 18.6 opened), so that first guess of mine was wrong. The picture shows rain on opening, and Crowd.cs sends whoever has a near home indoors in rain (`Indoors`, `RainedOff`); the check does not reckon with rain. A fresh pair is played; mend for prep-code: leave out whom `Shelters` names |
+| bush-again | the low bush 95%, limit 96% | the check's limit, as before |
+| dryfish | 3 FAIL | as meant |
+| cam (46 doors, twice each way) | see below | |
+
+**The camera at the 46 doors.** The two runs of each way agree with each other.
+
+| | new way, both runs | old way (`-lateview`), both runs |
+|---|---|---|
+| countryStore, 18 doors: fail | 0, 0 | 17, 17 |
+| countryStore: gone from the picture on the way in | 0, 0 | 18, 18 |
+| shopPoorB, 28 doors: fail | 0, 0 | 18, 18 |
+| shopPoorB: gone from the picture on the way in | 21, 21 | 20, 20 |
+| shopPoorB: stairs and way out (only for looking at): gone | 70, 70 | 49, 50 |
+
+The first part of the rule is met by far (0 against 35). On the way in they go from the picture 21 times against 38 over both houses; in shopPoorB alone it is 21 against 20, one door (12 E, 141 S). Read strictly, house by house, that one door counts against the new way in shopPoorB. Not decided before `each` and `past` are in.
+
+Round one's rain pictures are looked at now (`look/r1-rain.jpg`): light, heavy and violent rain and dust each look different, the soft setting is plainly thinner. Good.

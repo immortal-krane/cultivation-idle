@@ -1,0 +1,290 @@
+== below-second 19:30:32
+exit 0 at 19:30:48
+[quiet 19:30:33] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+below-again exit 0 exceptions in the log: 0
+[quiet 19:30:48] our game ran 16 s, was in front at 133 looks, least memory free 10.0 GB
+pass 2
+== dusk-second 19:30:49
+exit 0 at 19:31:00
+[quiet 19:30:49] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+dusk-again exit 1 exceptions in the log: 0
+FAIL dusk-again: everybody is where the hour has them: 87 are not, the last person 1638 (Home, at it from 5.607724 to 20.71972); 1541 of 1700 as they were left
+[quiet 19:31:00] our game ran 11 s, was in front at 88 looks, least memory free 9.9 GB
+pass 1
+== bush-again 19:31:01
+exit 0 at 19:31:31
+[quiet 19:31:02] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL bush: low the player, 0.8 m tall, it is whole: 95% of it drawn, the old way 87% (52748 dots)
+[quiet 19:31:31] our game ran 29 s, was in front at 242 looks, least memory free 9.4 GB
+pass 4
+== dryfish 19:31:31
+exit 0 at 19:33:06
+[quiet 19:31:33] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL swimmers: Old Whiskers, the Golden Carp (3.0 m high) came to -340282300000000000000000000000000000000.0 m of water in willowmere, and in 20 s of roaming had -340282300000000000000000000000000000000.0 m under it at the least
+LOOK swimmers: nobody may hunt in willowmere on this save, so it was not come to: You have not made the journey to Willowmere Plains. Open the map and go there by road or by array, and you can hunt here.
+FAIL swimmers: Abyssal Leviathan (7.9 m high) came to -340282300000000000000000000000000000000.0 m of water in leviathanCoast, and in 20 s of roaming had -340282300000000000000000000000000000000.0 m under it at the least
+LOOK swimmers: nobody may hunt in leviathanCoast on this save, so it was not come to: You have not made the journey to Leviathan Coast. Open the map and go there by road or by array, and you can hunt here.
+FAIL swimmers: Reef Shark (1.2 m high) came to -340282300000000000000000000000000000000.0 m of water in thousandIsles, and in 19 s of roaming had -340282300000000000000000000000000000000.0 m under it at the least
+LOOK swimmers: nobody may hunt in thousandIsles on this save, so it was not come to: You have not made the journey to The Thousand Isles. Open the map and go there by road or by array, and you can hunt here.
+[quiet 19:33:06] our game ran 93 s, was in front at 0 looks, least memory free 9.1 GB
+pass 0
+== acts 19:33:07
+exit 0 at 19:42:30
+[quiet 19:33:08] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+0 wrong of 28
+exceptions in the log: 0
+[quiet 19:42:30] our game ran 562 s, was in front at 0 looks, least memory free 8.1 GB
+pass 30
+== cam-with1 19:42:30
+exit 0 at 20:01:58
+[quiet 19:42:31] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK countryStore () at -47 E, -647 N at 20:00: nobody moved
+LOOK countryStore () at -732 E, 626 N at 20:00: nobody moved
+LOOK countryStore () at -745 E, 600 N at 20:00: nobody moved
+LOOK countryStore () at -754 E, 618 N at 20:00: nobody moved
+LOOK countryStore () at 13 E, -643 N at 20:00: nobody moved
+LOOK countryStore () at 16 E, -665 N at 20:00: nobody moved
+LOOK countryStore () at 21 E, -606 N at 20:00: nobody moved
+LOOK countryStore () at 467 E, 548 N at 20:00: nobody moved
+LOOK countryStore () at 468 E, 539 N at 20:00: nobody moved
+LOOK shopPoorB at -100 E, -130 N at 20:00: nobody moved
+LOOK shopPoorB at -100 E, -130 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorB at -104 E, -111 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -11 E, -192 N at 20:00: nobody moved
+LOOK shopPoorB at -11 E, -192 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -11 E, -98 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -130 E, 53 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK shopPoorB at -131 E, -170 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -131 E, -176 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -227 E, 11 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -43 E, -130 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at -43 E, -130 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -46 E, -111 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -46 E, -111 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -48 E, -129 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -48 E, -129 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -66 E, 22 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -67 E, -70 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -85 E, 111 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 3 times
+LOOK shopPoorB at 11 E, -152 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 11 E, 73 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 11 E, 79 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 115 E, 35 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 12 E, -141 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 2 times
+LOOK shopPoorB at 131 E, -34 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 131 E, 62 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 149 E, -193 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at 149 E, -198 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 164 E, 203 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 167 E, 43 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 169 E, -208 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 215 E, 140 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 234 E, -130 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.177 ms at the most; put elsewhere in all: 3
+[quiet 20:01:58] our game ran 1167 s, was in front at 0 looks, least memory free 7.4 GB
+pass 63
+== cam-late1 20:01:58
+exit 0 at 20:14:18
+[quiet 20:01:59] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK countryStore () at -47 E, -647 N at 20:00: nobody moved
+FAIL countryStore () at -732 E, 626 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at -745 E, 600 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at -754 E, 618 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at 13 E, -643 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 16 E, -665 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 21 E, -606 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 467 E, 548 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 468 E, 539 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+LOOK shopPoorB at -100 E, -130 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -100 E, -130 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorB at -104 E, -111 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -11 E, -192 N at 20:00: nobody moved
+LOOK shopPoorB at -11 E, -192 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -11 E, -98 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -130 E, 53 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -130 E, 53 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at -131 E, -170 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -131 E, -170 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -131 E, -176 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+FAIL shopPoorB at -131 E, -176 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -227 E, 11 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -43 E, -130 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -43 E, -130 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at -43 E, -130 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -46 E, -111 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -46 E, -111 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -48 E, -129 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+FAIL shopPoorB at -48 E, -129 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from th
+LOOK shopPoorB at -66 E, 22 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -66 E, 22 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.6 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at -67 E, -70 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -67 E, -70 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at -85 E, 111 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -85 E, 111 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 11 E, -152 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+FAIL shopPoorB at 11 E, -152 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.6 m (too near to show the cultivator for 0.3 s, gone from the
+LOOK shopPoorB at 11 E, 73 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 11 E, 73 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the p
+LOOK shopPoorB at 11 E, 79 N: after the way in, on the stairs and the way out, too near for 1.4 s more, gone from the picture 3 times
+LOOK shopPoorB at 115 E, 35 N: after the way in, on the stairs and the way out, too near for 1.8 s more, gone from the picture 4 times
+LOOK shopPoorB at 12 E, -141 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 3 times
+LOOK shopPoorB at 131 E, -34 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 131 E, -34 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 131 E, 62 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 131 E, 62 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at 149 E, -193 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+FAIL shopPoorB at 149 E, -193 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at 149 E, -198 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 149 E, -198 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at 164 E, 203 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 164 E, 203 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 167 E, 43 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 167 E, 43 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at 169 E, -208 N: after the way in, on the stairs and the way out, too near for 1.5 s more, gone from the picture 3 times
+LOOK shopPoorB at 215 E, 140 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 215 E, 140 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the
+LOOK shopPoorB at 234 E, -130 N: after the way in, on the stairs and the way out, too near for 1.4 s more, gone from the picture 3 times
+FAIL countryStore () at -1524 E, 1137 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at 1051 E, 284 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at -1570 E, 1190 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at -1577 E, 1211 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at -2374 E, 825 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2391 E, 818 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2355 E, 805 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2331 E, 787 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -1630 E, 2219 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+LOOK asking a lantern's light for its place took 0.296 ms at the most; put elsewhere in all: 2
+[quiet 20:14:18] our game ran 739 s, was in front at 0 looks, least memory free 7.8 GB
+pass 18
+== cam-late2 20:14:18
+exit 0 at 20:26:40
+[quiet 20:14:19] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+FAIL countryStore () at -47 E, -647 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+LOOK countryStore () at -732 E, 626 N at 20:00: nobody moved
+FAIL countryStore () at -745 E, 600 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at -754 E, 618 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at 13 E, -643 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 16 E, -665 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 21 E, -606 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 467 E, 548 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+FAIL countryStore () at 468 E, 539 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture 
+LOOK shopPoorB at -100 E, -130 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -100 E, -130 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorB at -104 E, -111 N: after the way in, on the stairs and the way out, too near for 1.4 s more, gone from the picture 3 times
+LOOK shopPoorB at -11 E, -192 N at 20:00: nobody moved
+LOOK shopPoorB at -11 E, -192 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -11 E, -98 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -130 E, 53 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -130 E, 53 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at -131 E, -170 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -131 E, -170 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -131 E, -176 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+FAIL shopPoorB at -131 E, -176 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -227 E, 11 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -43 E, -130 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 1 times
+FAIL shopPoorB at -43 E, -130 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at -43 E, -130 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -46 E, -111 N: after the way in, on the stairs and the way out, too near for 1.4 s more, gone from the picture 3 times
+LOOK shopPoorB at -48 E, -129 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -48 E, -129 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from th
+LOOK shopPoorB at -66 E, 22 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -66 E, 22 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.6 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at -67 E, -70 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -67 E, -70 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at -85 E, 111 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at -85 E, 111 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 11 E, -152 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+FAIL shopPoorB at 11 E, -152 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the
+LOOK shopPoorB at 11 E, 73 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+FAIL shopPoorB at 11 E, 73 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the p
+LOOK shopPoorB at 11 E, 79 N: after the way in, on the stairs and the way out, too near for 1.4 s more, gone from the picture 3 times
+LOOK shopPoorB at 115 E, 35 N: after the way in, on the stairs and the way out, too near for 1.9 s more, gone from the picture 4 times
+LOOK shopPoorB at 12 E, -141 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 3 times
+LOOK shopPoorB at 131 E, -34 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 131 E, -34 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 131 E, 62 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 131 E, 62 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen/COL_2, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at 149 E, -193 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+FAIL shopPoorB at 149 E, -193 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at 149 E, -198 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 149 E, -198 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from th
+LOOK shopPoorB at 164 E, 203 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 164 E, 203 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from the
+LOOK shopPoorB at 167 E, 43 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 167 E, 43 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the 
+LOOK shopPoorB at 169 E, -208 N: after the way in, on the stairs and the way out, too near for 1.5 s more, gone from the picture 3 times
+LOOK shopPoorB at 215 E, 140 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+FAIL shopPoorB at 215 E, 140 N: the camera is too near to show the cultivator for 0.3 s, against shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape, shopPoorBOpen/COL_2; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.3 s, gone from the
+LOOK shopPoorB at 234 E, -130 N: after the way in, on the stairs and the way out, too near for 1.5 s more, gone from the picture 4 times
+FAIL countryStore () at -1524 E, 1137 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at 1051 E, 284 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+FAIL countryStore () at -1570 E, 1190 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at -1577 E, 1211 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+FAIL countryStore () at -2374 E, 825 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2391 E, 818 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2355 E, 805 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -2331 E, 787 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD0/Camera shape, countryStoreOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictur
+FAIL countryStore () at -1630 E, 2219 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the pictu
+LOOK asking a lantern's light for its place took 1.653 ms at the most; put elsewhere in all: 1
+[quiet 20:26:39] our game ran 740 s, was in front at 0 looks, least memory free 7.4 GB
+pass 18
+== cam-with2 20:26:40
+exit 0 at 20:46:08
+[quiet 20:26:41] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK countryStore () at -47 E, -647 N at 20:00: nobody moved
+LOOK countryStore () at -732 E, 626 N at 20:00: nobody moved
+LOOK countryStore () at -745 E, 600 N at 20:00: nobody moved
+LOOK countryStore () at -754 E, 618 N at 20:00: nobody moved
+LOOK countryStore () at 13 E, -643 N at 20:00: nobody moved
+LOOK countryStore () at 16 E, -665 N at 20:00: nobody moved
+LOOK countryStore () at 21 E, -606 N at 20:00: nobody moved
+LOOK countryStore () at 467 E, 548 N at 20:00: nobody moved
+LOOK countryStore () at 468 E, 539 N at 20:00: nobody moved
+LOOK shopPoorB at -100 E, -130 N at 20:00: nobody moved
+LOOK shopPoorB at -100 E, -130 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorB at -104 E, -111 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -11 E, -192 N at 20:00: nobody moved
+LOOK shopPoorB at -11 E, -192 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -11 E, -98 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -130 E, 53 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK shopPoorB at -131 E, -170 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -131 E, -176 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -227 E, 11 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -43 E, -130 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -43 E, -130 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -46 E, -111 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -46 E, -111 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -48 E, -129 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at -48 E, -129 N: lanterns' lights put elsewhere while there: 1
+LOOK shopPoorB at -66 E, 22 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at -67 E, -70 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at -85 E, 111 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 3 times
+LOOK shopPoorB at 11 E, -152 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 11 E, 73 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 11 E, 79 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 115 E, 35 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 12 E, -141 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK shopPoorB at 131 E, -34 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 131 E, 62 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 149 E, -193 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at 149 E, -198 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at 164 E, 203 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 3 times
+LOOK shopPoorB at 167 E, 43 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorB at 169 E, -208 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK shopPoorB at 215 E, 140 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopPoorB at 234 E, -130 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 1.958 ms at the most; put elsewhere in all: 3
+[quiet 20:46:08] our game ran 1168 s, was in front at 0 looks, least memory free 7.6 GB
+pass 63
+== each-with 20:46:09
+== CUT OFF by the pause: each-with (began 20:46:09) is to be played again whole; everything after it in play2.sh was not started
