@@ -44,6 +44,8 @@ Shader "AscendantDao/Water"
             CBUFFER_END
             float _PaintFoam; // Paint.cs: 1 foam at a shore is thin and broken; 0 as before, a white line round everything that stands in water
             float _RainOnWater; // Weather.cs
+            float _PaintCoral; // Paint.cs: 1 the sea over the Isles' reefs is clear
+            static const float4 CoralSea = float4(-9790, 2770, 1050, 1300); // Thousand Isles: 9790 E, -2770 N as the world lies, and half its width each way, with every coral of thousandIsles.json in it
             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
             float4 _WaterHow;   // WaterHow.cs: x glitter that is smooth far off, y foam where a fall lands, z a sea that follows the weather; all 0: as before
@@ -178,7 +180,9 @@ Shader "AscendantDao/Water"
 
                 Light sun = GetMainLight(TransformWorldToShadowCoord(v.positionWS), v.positionWS, 1); half shade = lerp(0.72, 1, sun.shadowAttenuation);
                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), v.positionWS); lent.rgb *= LandLight(_Shallow.rgb) / 0.376; // the region's water, as bright as the hour leaves it
-                half3 water = lerp(lerp(_Shallow.rgb, lent.rgb, lent.a), lerp(_Deep.rgb, lent.rgb * 0.35, lent.a), saturate(depth / _Clear)) * (0.55 + 0.45 * saturate(sun.direction.y)) * shade;
+                // Over the reefs one sees some eight metres down, and red goes last of all here: true water would take it first, and with it all that coral is for.
+                float reef = _PaintCoral * sea * (1 - smoothstep(0.75, 1, length((p - CoralSea.xy) / CoralSea.zw))), clear = _Clear * (1 + 2.6 * reef);
+                half3 water = lerp(lerp(_Shallow.rgb, lent.rgb, lent.a), lerp(_Deep.rgb, lent.rgb * 0.35, lent.a), saturate(depth / clear)) * (0.55 + 0.45 * saturate(sun.direction.y)) * shade;
                 water *= 1 + (wave.x - 0.45) * 0.35 * calm + (swell - 0.4) * 0.22 * sea; // light through the backs of the waves
 
                 float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 4.5); float3 back = reflect(-view, normalize(float3(n.x * 0.6, n.y, n.z * 0.6))); back.y = abs(back.y);
@@ -234,7 +238,7 @@ Shader "AscendantDao/Water"
                 }
                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));
                 colour = lerp(colour, pale, foam);
-                float alpha = max(max(saturate(0.3 + depth / (_Clear * 0.6)), fresnel * 0.92), foam);
+                float alpha = max(max(lerp(saturate(0.3 + depth / (_Clear * 0.6)), 0.2 + 0.8 * (1 - exp(-depth * 0.23)), reef), fresnel * 0.92), foam);
                 float haze = ComputeFogFactor(TransformWorldToHClip(v.positionWS).z); // here, not at the corners: the open sea is laid in pieces kilometres long, and one with all its corners past the haze was drawn as pale as the sky
                 return half4(MixFog(colour, haze), saturate(alpha * 0.95 + 0.05) * smoothstep(0, 0.035, depth + steep));
             }
