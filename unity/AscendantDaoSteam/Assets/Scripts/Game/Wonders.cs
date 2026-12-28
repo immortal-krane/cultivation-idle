@@ -91,6 +91,7 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, Func<Wonder>> ByPlace = new Dictionary<string, Func<Wonder>>
         {
             { "reflectionlessPool", () => new StillPool() }, { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
+            { "seatSpires", () => new LooseStone() }, { "seatQuarry", () => new LooseStone() }, { "seatPass", () => new LooseStone() }, // Loose.cs
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
             { "hpHermitsCave", () => new HermitsTea() },
             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
