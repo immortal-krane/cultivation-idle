@@ -333,7 +333,7 @@ namespace AscendantDao.Game
                 ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
             }
             if (told == null || toldOf != key) { Hush(); return; }
-            said = true;
+            said = true; if (SecondAct.Tells(key, told, keeper)) return; // its own words ask for something first
             if (Time.unscaledTime < spokeUntil && spokeOf == key) { keeper.Hud.Say(near.kind == "towns" ? "They say" : Named(S(told, "line")), spoke, false); return; }
             keeper.Hud.Say(S(told, "line"), S(told, "under"), B(told, "key"));
         }
@@ -367,7 +367,7 @@ namespace AscendantDao.Game
         {
             if (!said || near == null || told == null || toldOf != near.Key) return false;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
-            if (!B(told, "key")) return false;
+            if (!B(told, "key")) return false; if (SecondAct.Takes(near.Key)) return true;
             var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
             Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t, keeper.Hud.MenuOpen); });
             return true;

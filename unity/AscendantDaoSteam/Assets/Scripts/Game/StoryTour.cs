@@ -108,7 +108,7 @@ namespace AscendantDao.Game
             {
                 var s = land.sites.Find(b.found); if (s == null) { said.Add("FAIL " + key + ": no place " + b.found); yield break; }
                 if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "found on the way here"; } // found in this very run, by a beat before: its line has to come like any other
-                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
+                else { yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Uncover("secret|" + s.id); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id; }
             }
             else if (b.hold > 0)
             {
@@ -215,11 +215,17 @@ namespace AscendantDao.Game
             if (s == null) said.Add("LOOK (could not set up) " + what + " was not found in " + there);
             else
             {
-                yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); bool? done = null;
+                yield return Put(s.stand, s.yaw); yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); bool? done = null;
                 for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside("secret", id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
                 said.Add((done == true ? "PASS " : "LOOK (could not set up) ") + what + " searched in " + there);
             }
             yield return Arrive(home); yield return new WaitForSeconds(6f); // Stories asks the engine again every 5 s
+        }
+
+        /// <summary>What a secret asks for before it can be searched (SecondAct.cs), where it asks for anything.</summary>
+        IEnumerator Uncover(string what)
+        {
+            if (SecondAct.Line(what).Length == 0) yield break; yield return Tap(Key.E, 1f); yield return Until(() => SecondAct.Line(what).Length == 0, 7f);
         }
 
         /// <summary>Brings about what a beat needs, as a player would: walks up to a place, searches a secret, meets a person.</summary>
@@ -229,7 +235,7 @@ namespace AscendantDao.Game
             bool? done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 5f);
             if (done == true) yield break;
             if (kind == "cast") { var t = new string[1]; yield return Talk("cast|" + id, land, t); }
-            else { var s = land.sites.Find(id); if (s == null) { yield return Elsewhere(what, id, land.id); yield break; } yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); } }
+            else { var s = land.sites.Find(id); if (s == null) { yield return Elsewhere(what, id, land.id); yield break; } yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Uncover(what); yield return Tap(Key.E, 1.5f); } }
             for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
             if (done != true) said.Add("LOOK could not bring about " + what + " (" + f.Near_ + ")");
             known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds
