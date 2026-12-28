@@ -64,6 +64,10 @@ export type RoomAct = { label?: string; wants?: Wants } & Only & (
   | { is: 'hire'; craft: SkillId; beds: number; until: number }
   /** The lots of the running sale, looked at before one bids. How much is told goes by their rank in `eye` in this house. */
   | { is: 'viewing'; eye: string }
+  /** A family asks them to stay and eat, between these hours, once a day in a town. It gives nothing but what is said over it. */
+  | { is: 'meal'; hours: Hours; early: string; had: string; says: string[] }
+  /** The piece that is given on the stage in this season, act by act. */
+  | { is: 'play'; plays: Record<'spring' | 'summer' | 'autumn' | 'winter', { title: string; acts: string[] }> }
   /** A shelf of the game's own books, or one book on it. */
   | { is: 'books'; shelf: Shelf; book?: string }
   /** Sit down and cultivate. `says` is told as they do. */

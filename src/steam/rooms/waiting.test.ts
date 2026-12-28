@@ -107,6 +107,32 @@ describe('with a yes', () => {
     sale(1000);
     expect(notes()).toEqual([`A shop would give ${5 * ITEMS.spirit_grass.sellPrice} spirit stones for it.`, expect.stringContaining('has come back to it three times.'), 'The bid is still below what a shop would give.']);
   });
+  it('a family asks whoever it knows to supper, in the evening and once a day', () => {
+    const at = (hour: number, thing = 'home/door') => `azureFoothills/cloudrest/${thing}@${hour}#4`, STAY = 'Stay to supper';
+    expect(find(speak(at(18)), STAY)!.can).toBe(false);
+    know(6);
+    expect(find(speak(at(12)), STAY)).toMatchObject({ can: false, under: expect.stringContaining('when it gets dark') });
+    const had = state().spiritStones;
+    expect(press(at(18), STAY).page!.text[0].length).toBeGreaterThan(100);
+    expect(state().spiritStones).toBe(had);
+    for (const thing of ['home/door', 'farm/table']) expect(find(speak(at(19, thing)), STAY)!.can, thing).toBe(false);
+    nextDay();
+    expect(find(speak(at(18, 'farm/table')), STAY)!.can).toBe(true);
+  });
+  it('of the four plays the one of the season is given, act by act to its end', () => {
+    const STAGE = 'azureFoothills/cloudrest/teahouse/stage@18#4', NEXT = 'Drink your tea, and wait for the next act';
+    let c = press(STAGE, 'Watch the piece that is being given');
+    const title = c.page!.title, acts = [c.page!.text[0]];
+    while (find(c, NEXT)) { c = further(STAGE, c, NEXT); acts.push(c.page!.text[0]); }
+    expect([c.page!.title, acts.map((a) => a.split(' act.')[0])]).toEqual([title, ['First', 'Second', 'Third']]);
+    const seen = new Set([title]);
+    for (let i = 0; i < 400 && seen.size < 4; i++) { nextDay(); seen.add(press(STAGE, 'Watch the piece that is being given').page!.title); }
+    expect(seen.size).toBe(4);
+  });
+  it('a question lies on the tea table, and an elder stops only for a member', () => {
+    expect(press('azureFoothills/cloudrest/teahouse/tea@12#4', 'Take the chair by the wall').page!.title).toBe('The question on the table');
+    expect(find(speak('azureFoothills/cloudrest/sect/mat@12#4'), 'Wait for the elder')?.can ?? false).toBe(false);
+  });
   it('two teachers more sit in the hall, each with a page of their own', () => {
     expect(['Sit down with the flag woman', 'Sit down with the letter writer'].map((l) => press(EXAM, l).page!.title)).toEqual(['The hour with the flag woman', 'The hour with the letter writer']);
   });

@@ -17,6 +17,7 @@ import { payAnyGrade } from '../engine/systems/inventory';
 import { metToday, noteMet, walkDay } from '../engine/systems/known';
 import { cannotPart, payWords } from '../engine/systems/knownGive';
 import { bedWhy, cupWhy } from '../engine/systems/steamHome';
+import { calendar } from '../engine/systems/time';
 import { eyeOf, eyeRank } from '../engine/systems/world/eye';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { purse, stones, viewing } from './doorAuction';
@@ -27,6 +28,7 @@ import { doorAt, doorClosed, doorPage, doorPress, LINES, ownPage, ownPress, unde
 import { hear, hearButton } from './living/run';
 import { button, came, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { homesId, isIn, mayUse, pick, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
+import { inHours } from './tasks/run';
 import type { RoomAct, Wants } from './rooms/types';
 import { moreButton, morePress, type Ctx } from './works/registry';
 
@@ -146,6 +148,9 @@ function lacks(s: GameState, r: Room, w: Wants): boolean {
 /** Under this name the day is kept on which something was laid down in this town. */
 const offerId = (r: Room): string => `${r.land}:room.${r.town}.offer`;
 
+/** Under this name the day is kept on which they ate with a family of this town. */
+const mealId = (r: Room): string => `${r.land}:room.${r.town}.meal`;
+
 type Hire = Extract<RoomAct, { is: 'hire' }>;
 const hirePrice = (act: Hire): number => act.beds * BED_PRICE;
 /** Under this name the day is kept on which it was hired in this town. */
@@ -161,6 +166,7 @@ function shutNow(g: Game, r: Room, act: RoomAct): string {
   if (act.is === 'viewing') return doorClosed(g, doorOf(r, 'auction'));
   if (act.is === 'hire' && g.state.legacy.seasonal) return RANKED;
   if ((act.is === 'bench' || act.is === 'hire') && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
+  if (act.is === 'meal') return metToday(g.state, mealId(r)) ? act.had : !Number.isNaN(r.hour) && inHours(r.hour, act.hours) ? '' : act.early;
   if (act.is === 'use') return moreButton(g, ctx(r), act.work).why ?? '';
   if (act.is === 'work' && metToday(g.state, `${workId(r)}.paid`)) return 'You have lent a hand in this land today.';
   return '';
@@ -208,6 +214,13 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
       // The client seats them; the page goes, as on the quiet seats.
       if (s.action?.type !== 'meditate') g.meditate();
       return came({ toast: act.says });
+    case 'meal':
+      g.world((x) => noteMet(x.state, mealId(r)));
+      return came({ page: { title: act.label ?? '', sub: '', text: [act.says[pick(`${r.land}/${r.town}/${r.kind.id}/meal/${walkDay(s)}`, act.says.length)]], notes: [], buttons: [] } });
+    case 'play': {
+      const { title, acts } = act.plays[calendar(s).season], n = Math.min(acts.length - 1, Math.max(0, Math.floor(Number(inner?.split(':')[1])) || 0));
+      return came({ page: { title, sub: '', text: [acts[n]], notes: [], buttons: n + 1 < acts.length ? [button(`act:${n + 1}`, 'Drink your tea, and wait for the next act')] : [] } });
+    }
     case 'slip': return came({ page: { title: act.label ?? WORDS.slip!, sub: '', text: [act.slips[pick(`${r.land}/${r.town}/slip/${walkDay(s)}`, act.slips.length)]], notes: ['There is one for each day. Tomorrow it is another.'], buttons: [] } });
     case 'offer': {
       if (inner !== 'give') return came({ page: { title: act.label ?? WORDS.offer!, sub: '', text: [act.says], notes: [], buttons: [button('give', `Leave ${goods(act.goods)}`)] } });

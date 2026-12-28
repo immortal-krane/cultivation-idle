@@ -86,3 +86,82 @@ Owner: [ ] yes  [ ] changes:
 - He writes other people’s letters in the mornings and talismans in the afternoons. In the evenings he teaches. By then, he says, his hand is too tired to show off.
 - *One stroke*: He lays a brush down in front of you, and no paper. / You are to draw one stroke in the air, from left to right. You draw it. “And where did it begin?” he asks. You show him. “No,” he says. “It began when you breathed in. Everybody can see that but you.” You draw it again until it begins where you say it does.
 - *One stroke, with ink*: “Ink costs money,” he says. “First refine your qi. Then the paper will hold still for you.” / It is a good stroke. He looks at it for as long as it takes to dry. Then he turns the paper round, and from that side one can see where you were afraid that it would run. “That is where it would burn through,” he says. He keeps the sheet. He writes a shopping list on the back.
+
+## supper
+
+E469.1b, E470.1g. From six known days on a family asks the player to supper, at home and on the farm, between five and nine in the evening, once a day in a town. It gives nothing but the evening.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in home, door: **Stay to supper**. Until then: It smells of supper. They are very friendly, and stand in the door so that you cannot see the table. They would have to know you better, or have cooked more.
+- Button in farm, table: **Stay to supper**. Until then: It smells of supper. They are very friendly, and stand in the door so that you cannot see the table. They would have to know you better, or have cooked more.
+- They eat when it gets dark. Come between five and nine in the evening. They say that they will wait, and they will not.
+- You have eaten with a family here today. Nobody can eat two suppers, though it has been tried.
+- There is one bowl more on the table than there was a moment ago, and nobody has seen who put it there. You get the fish’s cheek. The grandmother watches you until you have eaten it, and then talks to you for the first time.
+- There are dumplings, and one of them has a coin in it. Everybody knows which one, because the smallest has made it, and it is the size of a fist. It is put before you. She holds her breath.
+- They argue about whether the soup needs salt. You are asked, since you have been about in the world. You say that it is good. “There,” says the man. “There,” says the woman. They had not been of the same opinion.
+- Tonight there is not very much. They say that they have all eaten already, all at once, and a little too fast. You find that you are not very hungry either. In the end everybody has half, and it is the best evening of the month.
+- The uncle tells the one about the bridge. The children say each sentence with him, without a sound, and roll their eyes. At the end he forgets the last line. It is quite quiet. Then you say it, and he embraces you.
+
+## plays
+
+E461.1e. One piece to each season, in three acts.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in teahouse, stage: **Watch the piece that is being given**
+- Drink your tea, and wait for the next act
+
+**The Matchmaker’s Umbrella** (spring)
+
+- First act. A matchmaker has two umbrellas and three couples. It rains from the first word to the last, out of a watering can, and the boy who holds the can has a cold. She lends the first umbrella to a young man, and tells him to give it back to the girl in green. There are two girls in green. The whole house can see it but he cannot, and they tell him so, loudly.
+- Second act. He has given it to the wrong one. She has an uncle with a drum, and whenever anybody lies the uncle beats it. Nobody has told him to stop at the end of a scene. The matchmaker says that she has never made a mistake in her life. The drum. She says that she has made one. Silence. An old woman in the first row is laughing so hard that somebody has to take her cup away.
+- Third act. It stops raining, since the can is empty. Now nobody needs an umbrella, and they all have to look at each other. It turns out that the wrong one was the right one, and that the right one had come with the boy with the can. He puts it down and bows. He sneezes. It is the loudest applause of the evening.
+
+**The General Who Could Not Sleep** (summer)
+
+- First act. A general has won every battle, and has not slept since the last one. He has a doctor brought, and a monk, and a singer. The doctor gives him a powder, the monk gives him advice, and the singer falls asleep in the middle of her own song. The general covers her with his coat. He sits beside her until it is light, and guards her. There is no joke in this. It gets quiet in the room.
+- Second act. An old soldier comes to the gate and wants his boots. He lent them to somebody on the night before the battle, and he has walked barefoot ever since. The general says that all who were there are dead. “Yes,” says the soldier. “But who has my boots?” The actor who plays the general looks at his own feet, for quite long. One hears the kettle.
+- Third act. He takes them off. They stand in the middle of the stage, with nobody in them, and the lamp is on them. The soldier puts them on and goes, and he makes no sound in them at all. The general lies down on the bare boards. The storyteller waits with the block of wood in his hand, and does not strike it. He puts it down. Everybody goes out on tiptoe.
+
+**Three Judges and One Goose** (autumn)
+
+- First act. A goose is standing before the court. It is played by a very tall man who does not say a word all evening. A farmer says that it is his, because it follows him. A cook says that it is his, because he has paid for it. The first judge asks the goose. The goose looks at the first judge until he withdraws from the case.
+- Second act. The second judge has the goose let go in the middle, to see to whom it will go. It goes to the judge. It sits down on his papers. He reads out the judgement standing, from memory, and it is a different one each time, because the goose is sitting on it. The farmer has begun to cry. The cook gives him his handkerchief, and it has a recipe on it.
+- Third act. The third judge is a girl of nine, for all the others are ill. She asks the farmer what it is called. He tells her. She asks the cook what it is called. “Dinner,” says the cook. She says that this will do. The tall man bows, and lays an egg on the table. Nobody has ever found out where he keeps it.
+
+**The Lamp at the Pass** (winter)
+
+- First act. Two brothers keep a lamp on a pass, one by day and one by night, and so they never see each other. They write on the wall. “Oil is low.” “Your soup was too salty.” “It snowed.” The one actor plays both. He turns his coat. By and by one forgets that he is only one.
+- Second act. One evening it says on the wall: “I am not very well.” The other one writes: “Stay in bed. I will do yours too.” Now he keeps it by day and by night. He goes on writing, and goes on answering, in the other hand. The snow is paper, and comes down from a sieve. Somebody at the back says “Oh no”, not loudly.
+- Third act. A traveller comes over the pass, half frozen, and says that he had seen two men by the lamp, from a long way below. “Two?” asks the brother. “Two,” says the traveller. The actor looks at the coat. He does not turn it. He hangs it up beside his own, and moves over a little on the bench. The lamp stays on when all the others are put out.
+
+## teaQuestion
+
+E461.1f. Four regulars argue a question of the Dao with the player: three depths, as at every place to sit.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in teahouse, tea: **Take the chair by the wall**
+
+**The question on the table**
+
+- Four of them come here every day, and put a question under the teapot. Whoever lifts the pot has to begin. They have left the chair by the wall free, and are looking at you.
+- *Whether the river is the same*: The question is an old one, they say. But you have not answered it yet. / “It is the same river,” says the first. “It is other water,” says the second. The third says that it is the same argument, at any rate. You say that somebody had to give it a name, and that he had surely not got his feet wet. They write it down. The fourth pays for your tea.
+- *What the cup is for*: “This one wants somebody who has qi to hold still with,” says the second. “Otherwise one only talks.” / Is a cup for holding tea or for giving it up? You argue for an hour. You have been holding yours all that time, and it is cold, and you have not drunk any. The third points at it. Nobody says anything more. You drink it cold, and it is quite a good answer.
+- *Who is asking*: They look at each other. “After your Foundation,” they say. “It has made people stand up and go home.” / There is nothing on the slip. They have been putting an empty one under the pot for years, and each time it was for somebody new. You turn it over. You turn it back. “Well?” asks the first. You find that you had begun to answer a while ago, and that it was not they who had asked.
+
+## elderHour
+
+E468.15. An elder teaches whoever is a member, at the mat: three depths.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in sect, mat: **Wait for the elder**. Until then: The elder walks past you. The slippers do not even slow down. They stop only for people of the house.
+
+**The hour with the elder**
+
+- An elder comes through at some time of the day, walks along the row, and stops behind one of you. One does not look round. One knows by the slippers who it is.
+- *How you sit*: The slippers have gone past you. Sit down properly, and wait. / Two fingers push you between the shoulders, not hard. You had been leaning for years toward something that is not there. “So,” says the voice over you. “Now you are sitting. Before that you were waiting to get up.” The slippers go on. One of them squeaks.
+- *How you breathe*: “You breathe like somebody who is running from it,” says the voice. “Refine your qi. Then I will come back.” / You are told to breathe in and leave the breath alone. You leave it alone. It is much longer than you had thought, and it goes to places where you had not been for some time. “I was forty before anybody told me that,” says the elder. “I was very angry.”
+- *How you stop*: “That is for people with a Foundation,” says the elder. “Whoever stops without one falls over.” / The elder sits down on the mat beside yours. You hear knees. For the whole hour nothing at all is said, and at the end you both get up at the same moment, and nobody had given a sign. “There,” says the elder. The slippers go off down the hall. Now both of them squeak.
