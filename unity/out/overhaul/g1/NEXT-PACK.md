@@ -62,10 +62,10 @@ Looked up on 28 December, in the branch and in its working folder:
 | `east-gate` | in (`GateLanding.cs`) | Azure was last built before it: build again |
 | `carp-by-the-river` | in | Willowmere was last built before it: build again |
 | `shark-by-the-lagoon`, `swimmers-way-round`, `shark-by-the-boardwalk`, `shark-further` | in | the Isles are built with them and still say "NO GROUND ... 0 spots would do". The shark needs a new idea, not a build |
-| `exact-tells` | **missing** | put `exact-tells.steam-lore.patch` on before the next build; it goes on `steam-lore` as committed |
-| the stele, `stairFoot` to `[8470, 3045]` | noted in `OPEN.md`, **not yet in the plan** | change the line before Cloudpiercer is built |
-| two wells, `well2` to 6607.5 E, 3754.8 S and `well6` to 6304 E, 3621 S | **missing** | Mirage was built without it; with its next build, no build for this alone |
-| a haystack in the bell temple's foot, 4130 E, 2955 N | not checked | look after Frostpeak's build |
+| `exact-tells` | not in yet; the expansion puts it on once the Fens are built | read "STANDS IN" in the reports after that |
+| the stele, `stairFoot` to `[8470, 3045]` | in the plan (working folder) | build Cloudpiercer |
+| wells cut by a fence, Mirage | the expansion's Mirage has other fences: five wells are cut (1, 2, 4, 6, 7), so main's two new spots do not help. It has written a mend that leaves out field fence inside a place's own ground, in every land; not tried | `exact-overlaps.mjs --all` after the next Mirage build |
+| a haystack in the bell temple's foot, 4130 E, 2955 N | on the expansion's list | look after Frostpeak's build |
 
 ## 3. The order
 
