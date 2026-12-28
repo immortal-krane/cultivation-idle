@@ -323,11 +323,16 @@ namespace AscendantDao.EditorTools
         static string EdgeFile(string id) { return Built + id + "/edges.json"; }
 
         /// <summary>Before a region is built: what its neighbours have already settled.</summary>
+        const string EdgesToday = "../../shared/world/edges-today.json";
+
         static void ReadEdges()
         {
-            crossings.Clear(); theirs.Clear();
+            crossings.Clear(); theirs.Clear(); JsonValue today = null;
             foreach (var id in Lands.World.ids)
             {
+                // A land with new places meets the rivers as today's game has them (unity/tools/edges-from-main.mjs), built or not: with none of its neighbours' levels a river of
+                // Red Dust lay ten centimetres off, and a bridge, the Ember road and 82 houses of today went with it.
+                if (id != land.id && HasSpots && File.Exists(EdgesToday)) { if (today == null) today = JsonValue.Parse(File.ReadAllText(EdgesToday)); if (today[id] != null) { foreach (var j in today[id].Items) theirs.Add(new RiverEdge { river = j["id"].AsString(), at = EN(j["at"]), level = Num(j, "level", 0) }); continue; } }
                 if (id == land.id || !File.Exists(EdgeFile(id))) continue;
                 foreach (var j in JsonValue.Parse(File.ReadAllText(EdgeFile(id)))["rivers"].Items) theirs.Add(new RiverEdge { river = j["id"].AsString(), at = EN(j["at"]), level = Num(j, "level", 0) });
             }

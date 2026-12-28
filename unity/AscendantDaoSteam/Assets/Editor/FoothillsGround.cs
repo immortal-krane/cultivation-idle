@@ -102,7 +102,8 @@ namespace AscendantDao.EditorTools
             var newer = NewSites(); float[] asWas = null; newGround = null; // NewLanes.cs
             foreach (var st in fh["sites"].Items)
             {
-                bool isNew = newer.Contains(st["id"].AsString()); if (isNew && asWas == null) asWas = (float[])g.Clone();
+                bool isNew = newer.Contains(st["id"].AsString()); if (isNew && SitesAfter()) { report.Add("  " + st["name"].AsString() + ": its ground is levelled to " + Num(st, "height", 10) + " m once all of today stands"); continue; }
+                if (isNew && asWas == null) asWas = (float[])g.Clone();
                 else if (!isNew && asWas != null) throw new System.Exception("a site of today comes after the new ones: " + st["id"].AsString());
                 bool isBox = st["box"] != null && st["box"].Kind == JsonKind.Array;
                 float ease = Num(st, "ease", 120);
@@ -461,7 +462,7 @@ namespace AscendantDao.EditorTools
                     // it is moved sideways (to the side it already favours) over a reach either way, eased.
                     float keepOut = Num(sitesCfg["rivers"], "keepOut", 0.5f);
                     var arcNow = Arc(pts);
-                    foreach (var st in sitesCfg["sites"].Items)
+                    foreach (var st in SitesOfToday())
                     {
                         if (st["at"] == null) continue;
                         var c = EN(st["at"]); var cu = new Vector2(-c.x, -c.y);

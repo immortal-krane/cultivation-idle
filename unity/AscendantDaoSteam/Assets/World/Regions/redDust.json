@@ -1,6 +1,6 @@
 {
   "land": "redDust",
-  "spots": ["all"], "newFloors": "after",
+  "spots": ["all"], "newFloors": "after", "newSites": "after",
   "town": {"name": "Red Dust City", "at": [2320, -1152], "reach": 255, "arrive": [2320, -1330], "facing": 0},
   "stands": [
     { "set": "the six gates, each with its trade", "why": "L1780", "things": [

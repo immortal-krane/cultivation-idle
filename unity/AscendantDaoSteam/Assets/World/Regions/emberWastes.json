@@ -1,6 +1,6 @@
 {
   "land": "emberWastes",
-  "spots": ["all"], "newFloors": "after",
+  "spots": ["all"], "newFloors": "after", "newSites": "after",
   "town": {"name": "Cinderforge City", "at": [6075, -505], "reach": 170, "arrive": [6075, -635], "facing": 0},
   "stands": [
     { "set": "coal by the smelters", "why": "L1871", "things": [

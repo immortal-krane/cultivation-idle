@@ -1,0 +1,18 @@
+{
+  "azureFoothills": [{"id":"azureRiver","at":[303.7,1536.2],"level":27.584},{"id":"azureRiver","at":[-1276.5,-774.6],"level":8.506},{"id":"cloudStream","at":[-366.9,-1024.3],"level":19.852}],
+  "blackwindMarsh": [{"id":"blackwindRiver","at":[-1046.9,-2305.1],"level":1.163},{"id":"blackwindRiver","at":[-2357.9,-4605.4],"level":-5.376}],
+  "cloudpiercer": [],
+  "emberWastes": [{"id":"kunlunFalls","at":[5101.5,258],"level":40.457},{"id":"kunlunFalls","at":[4832.7,-2.7],"level":17.55}],
+  "fallenBattlefield": [{"id":"dustRiver","at":[3755.2,-2305.9],"level":0.325},{"id":"dustRiver","at":[2908.9,-4353.1],"level":-1.052}],
+  "frostpeak": [{"id":"azureRiver","at":[303.7,1536.2],"level":27.584},{"id":"dustRiver","at":[3235.4,1026.2],"level":2.411},{"id":"dustRiver","at":[3328.9,788.6],"level":0.734},{"id":"dustRiver","at":[3337.3,766.2],"level":0.734}],
+  "ghostlightFens": [{"id":"blackwindRiver","at":[-2357.9,-4605.5],"level":-5.376}],
+  "kunlun": [{"id":"kunlunFalls","at":[5101.5,258],"level":40.457},{"id":"goldFall","at":[9498,1277.5],"level":4.806}],
+  "leviathanCoast": [{"id":"goldFall","at":[9498,1277.5],"level":4.806}],
+  "mirageSands": [],
+  "redDust": [{"id":"dustRiver","at":[3235.5,1026.2],"level":2.411},{"id":"dustRiver","at":[3328.9,788.6],"level":0.734},{"id":"dustRiver","at":[3337.6,766.3],"level":0.734},{"id":"dustRiver","at":[3755.3,-2306.1],"level":0.325},{"id":"kunlunFalls","at":[4832.7,-2.7],"level":17.55}],
+  "soulValley": [{"id":"soulRiver","at":[-2545.8,255.7],"level":0.841}],
+  "southernWilds": [{"id":"wildsRiver","at":[8341.8,-6910.2],"level":-3.157}],
+  "thousandIsles": [],
+  "venomJungle": [{"id":"dustRiver","at":[2908.9,-4353],"level":-1.052}],
+  "willowmere": [{"id":"azureRiver","at":[-1276.4,-774.7],"level":8.506},{"id":"soulRiver","at":[-2545.9,255.7],"level":0.841},{"id":"blackwindRiver","at":[-1047,-2305.1],"level":1.163},{"id":"cloudStream","at":[-366.9,-1024.3],"level":19.852}]
+}

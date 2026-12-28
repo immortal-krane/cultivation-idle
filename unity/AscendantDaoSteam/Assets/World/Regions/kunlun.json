@@ -1,6 +1,6 @@
 {
   "land": "kunlun",
-  "spots": ["all"], "newFloors": "after",
+  "spots": ["all"], "newFloors": "after", "newSites": "after",
   "stands": [
     { "set": "the paved way from the gate to the hall", "why": "L2035, L2059, L2047: one road with stones missing, on the line gate, court, hall", "things": [
       {"what":"pavingBroken","at":[7989.7,978.6],"face":0},
@@ -232,7 +232,7 @@
     {"id": "haltEmber", "name": "the carters' halt on the road to the Ember Wastes", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [6524, 536], "to": 34, "rise": 3, "on": "level", "facing": 268, "clear": 3, "about": [{"what": "campTentA", "at": [-9.4, 2.5]}, {"what": "hitchRail", "at": [8.6, 3]}, {"what": "waystone", "at": [-7, 6]}, {"what": "stoneBench", "at": [7, -4.6]}, {"what": "potClay", "at": [9.2, -1.4]}, {"what": "waterVat", "at": [-8.8, -2.6]}, {"what": "handCart", "at": [3.4, 6.2], "turn": 20}]},
     {"id": "haltFrost", "name": "the carters' halt on the road to Frostpeak", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [5519, 1750], "to": 34, "rise": 3, "on": "level", "facing": 340, "clear": 3, "about": [{"what": "campTentA", "at": [-9.4, 2.5]}, {"what": "hitchRail", "at": [8.6, 3]}, {"what": "waystone", "at": [-7, 6]}, {"what": "stoneBench", "at": [7, -4.6]}, {"what": "potClay", "at": [9.2, -1.4]}, {"what": "waterVat", "at": [-8.8, -2.6]}, {"what": "handCart", "at": [3.4, 6.2], "turn": 20}]},
     {"id": "haltCloud", "name": "the carters' halt on the road to Cloudpiercer", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [8061, 1470], "to": 34, "rise": 3, "on": "level", "facing": 109, "clear": 3, "about": [{"what": "campTentA", "at": [-9.4, 2.5]}, {"what": "hitchRail", "at": [8.6, 3]}, {"what": "waystone", "at": [-7, 6]}, {"what": "stoneBench", "at": [7, -4.6]}, {"what": "potClay", "at": [9.2, -1.4]}, {"what": "waterVat", "at": [3.6, -5.6]}, {"what": "handCart", "at": [3.4, 6.2], "turn": 20}]},
-    {"id": "haltSea", "name": "the carters' halt on the road to the Leviathan Coast", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [9163, 608], "to": 12, "rise": 3, "on": "level", "facing": 139, "clear": 3, "about": [{"what": "campTentA", "at": [-9.4, 2.5]}, {"what": "hitchRail", "at": [-3, 6.4]}, {"what": "waystone", "at": [-7, 6]}, {"what": "stoneBench", "at": [7, -4.6]}, {"what": "potClay", "at": [3.4, 5]}, {"what": "waterVat", "at": [3.6, -5.6]}, {"what": "handCart", "at": [3.4, 6.2], "turn": 20}]}
+    {"id": "haltSea", "name": "the carters' halt on the road to the Leviathan Coast", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [9166, 602], "to": 0.4, "rise": 3, "on": "level", "facing": 139, "clear": 3, "about": [{"what": "campTentA", "at": [-9.4, 2.5]}, {"what": "hitchRail", "at": [-3, 6.4]}, {"what": "waystone", "at": [-7, 6]}, {"what": "stoneBench", "at": [7, -4.6]}, {"what": "potClay", "at": [3.4, 5]}, {"what": "waterVat", "at": [3.6, -5.6]}, {"what": "handCart", "at": [3.4, 6.2], "turn": 20}]}
   ],
   "hunts": {"ramPastures": [6470, 590], "brokenHalls": [8140, 1060]},
   "banks": [

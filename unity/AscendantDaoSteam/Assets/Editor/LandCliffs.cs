@@ -35,7 +35,7 @@ namespace AscendantDao.EditorTools
             float step = Num(c, "step", 15), lean = Num(c, "lean", 0.4f), from = Num(c, "from", 9), shelf = Num(c, "shelf", 0.35f), half = Num(c, "half", 16), ease = Num(c, "ease", 22), keep = Num(land.plan, "edgeKeep", 96), swell = Num(c, "swell", 0);
             // Where the land stays as it was: 0 there, 1 where cliffs may stand.
             var free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f;
-            foreach (var s in land.plan["sites"].Items) if (s["at"] != null) Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60) + 6f, Num(s, "ease", 60));
+            foreach (var s in SitesOfToday()) if (s["at"] != null) Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60) + 6f, Num(s, "ease", 60));
             var after = FloorsAfter(); // made when today's houses stand: the cliffs run as they did without them (NewLanes.cs)
             if (land.plan["mounds"] != null) foreach (var m in land.plan["mounds"].Items) if (!after.Contains(m)) Spare(free, EN(m["at"]), EN(m["at"]), Num(m, "radius", 20) + 4f, Mathf.Max(20f, Num(m, "ease", 20)));
             if (c["ways"] != null) foreach (var w in c["ways"].Items) for (int i = 0; i + 1 < w.Items.Count; i++) Spare(free, EN(w.Items[i]), EN(w.Items[i + 1]), half, ease);
@@ -100,7 +100,7 @@ namespace AscendantDao.EditorTools
             {
                 var out_ = new bool[FW * FH]; queue.Clear();
                 System.Action<Vector2> start = en => { var u = U(en); int k = Cell(u.x, u.y); if (own[k] && !out_[k]) { out_[k] = true; queue.Enqueue(k); } };
-                foreach (var s in land.plan["sites"].Items) if (s["at"] != null) start(EN(s["at"]));
+                foreach (var s in SitesOfToday()) if (s["at"] != null) start(EN(s["at"]));
                 if (c["ways"] != null) foreach (var w in c["ways"].Items) foreach (var p in w.Items) start(EN(p));
                 while (queue.Count > 0)
                 {

@@ -86,7 +86,7 @@ namespace AscendantDao.EditorTools
         static float OffSites(float x, float z)
         {
             float off = 1f;
-            foreach (var st in land.plan["sites"].Items)
+            foreach (var st in SitesOfToday())
             {
                 var at = st["at"]; if (at == null) continue; float r = Num(st, "radius", 60), ease = Mathf.Max(8f, Num(st, "ease", 120));
                 off = Mathf.Min(off, Mathf.SmoothStep(0, 1, (Vector2.Distance(new Vector2(x, z), U(EN(at))) - r) / ease));

@@ -29,6 +29,12 @@ namespace AscendantDao.EditorTools
             var all = new HashSet<JsonValue>(); if (HasSpots) foreach (var p in land.plan[Joined].Items) if (p["entries"] != null && p["entries"]["posts"] != null) foreach (var j in p["entries"]["posts"].Items) all.Add(j); return all;
         }
         static HashSet<string> NewSites() { return OfNew("sites"); }
+        /// <summary>
+        /// "newSites": "after" in a plan: the ground of the new villages and yards is levelled with their floors (NewFloors), when all of today stands. Seven such yards in
+        /// Red Dust made the Ember road four metres longer, and 82 houses of today stood elsewhere; four in Frostpeak dealt nearly every house of it anew.
+        /// </summary>
+        static List<JsonValue> SitesOfToday() { var all = new List<JsonValue>(land.plan["sites"].Items); if (SitesAfter()) { var newer = NewSites(); all.RemoveAll(s => s["id"] != null && newer.Contains(s["id"].AsString())); } return all; }
+        static bool SitesAfter() { return HasSpots && land.plan["newSites"] != null && land.plan["newSites"].AsString() == "after"; }
 
         // What the new places' levelled ground added or took, on the shaping grid (FoothillsGround.cs). A road looks for the easiest way over the
         // ground: with a new place's shelf beside it the mining road ran another way, and a farm, its barn and a store went with it.

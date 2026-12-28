@@ -1,6 +1,6 @@
 {
   "land": "soulValley",
-  "spots": ["all"], "newFloors": "after",
+  "spots": ["all"], "newFloors": "after", "newSites": "after",
   "stands": [
     { "set": "stones at the roadside for what stands off it", "why": "L2286: where each path leaves its way: two broken gate posts and a way mark", "things": [
       {"what":"gatePostStump","at":[-2674.6,1965.8],"face":258},

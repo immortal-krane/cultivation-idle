@@ -76,7 +76,7 @@ namespace AscendantDao.EditorTools
             // A site with "swept": 1 is kept clear of them: its ground was levelled before, and dunes laid over it put a street in a trough and its houses on the crest.
             // As far as a town strung along its road reaches (one and a half times its radius), and 40 m more to run out in.
             float[] free = null;
-            foreach (var s in land.plan["sites"].Items)
+            foreach (var s in SitesOfToday())
             {
                 if (s["at"] == null || Num(s, "swept", 0f) <= 0f) continue;
                 if (free == null) { free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f; }
