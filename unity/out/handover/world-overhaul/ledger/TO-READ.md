@@ -1,6 +1,6 @@
 # To read: what waits for your yes
 
-27 December 2026. About 13 minutes in all. **Part 1 takes three, and it is the only part that holds up the next version.** The rest can wait without stopping anybody.
+27 December 2026. About 13 minutes in all. **Part 1 is answered (28 December: yes to all).** The rest can wait without stopping anybody.
 
 **There are 79 numbers: 68 texts and 11 questions.** None of the texts is in the game. Answer in one line, for example: "yes to all but 7 and 52". You can also change a line: "8: write it like this".
 
@@ -15,6 +15,8 @@
 Words in quotation marks stand in the game exactly like that. A line with letters (47a, 47b) belongs to one tale, so one yes covers the tale.
 
 ## Part 1. Small lines for the next version (1 to 35)
+
+**Answered on 28 December 2026: "Yes to all 35".** Nothing left to do in this part. Parts 2 to 5 still wait.
 
 None of these is story, and none pays anything.
 
