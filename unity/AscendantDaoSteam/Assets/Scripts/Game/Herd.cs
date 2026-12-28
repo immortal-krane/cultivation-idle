@@ -480,6 +480,7 @@ namespace AscendantDao.Game
                 }
                 One(q, dt, you);
             }
+            if (!held) Apart(dt, you);
             if (!held) Follow(dt, you); else if (young != null && young.beast != null) young.beast.Travel(0f, false);
         }
 
