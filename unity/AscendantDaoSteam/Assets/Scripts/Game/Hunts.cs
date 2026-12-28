@@ -233,7 +233,7 @@ namespace AscendantDao.Game
             {
                 if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) { if (!Spent()) Begin(Reach(you, 3.5f), true, -1); }
                 else if (buffered > Time.time && Time.time >= nextCut && (!fig.Busy || IsCut(fig.TargetClip) || fig.TargetClip == "Heavy")) { buffered = -1f; Begin(Reach(you, 3.5f), false, -1); }
-                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { Begin(Reach(you, 5f), false, i); break; }
+                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { if (AtNothing(you)) Alone(i); else Begin(Reach(you, 5f), false, i); break; }
             }
             if (swing != null && swing.steps && !swing.spent) Near_(you);
         }
@@ -246,6 +246,21 @@ namespace AscendantDao.Game
             return true;
         }
         float spentSaid;
+
+        /// <summary>Nobody near enough, on any side, to be there by the time an art lands.</summary>
+        bool AtNothing(Vector3 you) { return herd.Nearest(you, 10f) == null && !Route.Flag("-artsatnothing"); }
+        float nextAlone; internal int Alones { get; private set; } // for the check: how often it was asked for with nobody there
+
+        /// <summary>An art with nothing near: the engine is asked first. One that only mends or strengthens is done, and then they move for it; one that needs
+        /// somebody says so at once, instead of after the whole movement.</summary>
+        void Alone(int art)
+        {
+            if (Time.time < nextAlone) return; nextAlone = Time.time + 0.5f; Alones++; Engine.Cast(art, "", "", v =>
+            {
+                if (v == null || herd == null || walker == null || walker.figure == null) return; var no = S(v, "refused"); if (no.Length > 0) { if (no != "Not yet." && no != "There is nothing there.") keeper.Hud.Toast(no, 3f); return; }
+                foreach (var l in v["lines"].Items) hud.Word(l.AsString()); if (swing != null || dodging >= 0f || walker.figure.Busy) return; if (walker.figure.Once("Cast", 0.07f, 0.9f) && Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.22f, 1.05f);
+            });
+        }
 
         static bool IsCut(string clip) { return Array.IndexOf(Cuts, clip) >= 0; }
 

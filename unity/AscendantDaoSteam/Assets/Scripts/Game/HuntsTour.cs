@@ -43,7 +43,7 @@ namespace AscendantDao.Game
 
         readonly PageWatch pages = new PageWatch();
 
-        static IEnumerator Tap(Key key, float after = 0.5f)
+        internal static IEnumerator Tap(Key key, float after = 0.5f)
         {
             InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.08f);
             InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(after);
