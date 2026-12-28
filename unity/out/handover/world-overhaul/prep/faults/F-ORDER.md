@@ -237,7 +237,7 @@ Every check is `-savecheck lastlands -only <part> -shots`; without its patch the
 
 ## For the pack after F3: four more things that answer, and a line for the builder (27 December, prep-code)
 
-They go on after the eleven above, in this order (`bell-lines` needs `harbour-bell`; the others stand alone). Compiled outside Unity: all together after living-world's ten and the eleven, and each taken out alone. **None was run or seen in the game, no cost was measured.** Nothing is saved, given or priced. `bell-lines` is clear on paper (cleanup-1-4, 27 December); the other four are mended as that reading asked: they ask the lists of trees and wild stones, which are not solid from afar.
+They go on after the eleven above, in this order (`bell-lines` needs `harbour-bell`; the others stand alone). Compiled outside Unity: all together after living-world's ten and the eleven, and each taken out alone. **None was run or seen in the game, no cost was measured.** Nothing is saved, given or priced. **All five are CLEAR on paper (cleanup-1-4, 27 December).** They ask the lists of trees and wild stones, which are not solid from afar.
 
 | Patch | What it does | Part, pictures | To look for | Rows |
 |---|---|---|---|---|
