@@ -7,6 +7,7 @@ const ZHUO = 'redDust:zhuoFamilyVinegarCourt', ORCHARD = 'redDust:arrowOrchard';
 const MILL = 'willowmere:townMillrace', PADDY = 'willowmere:townPaddyford', MARKET = 'soulValley:borrowersMarket';
 const HERON = 'willowmere:heronwatch', REED = 'willowmere:townReedLanding', GOOSE = 'willowmere:townGoosewater';
 const BONE = 'azureFoothills:witheredBoneGate', SHELVES = 'azureFoothills:azureShelves', SWORD = 'azureFoothills:azureSword', MOUNT = 'azureFoothills:townMountain';
+const STABLE = 'redDust:townCaravanRest';
 const at = (id: string, says: string) => ({ id, says });
 
 export const WAITING: Waiting[] = [
@@ -277,4 +278,33 @@ export const WAITING: Waiting[] = [
       mao: { asks: [{ id: 'hat', ask: 'Go past him in the broad hat', when: [{ lent: `${MOUNT}.sticks.hat` }], says: 'Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”' }] },
     } },
   ] },
+  // ---- E031.3. The gate of the Withered Bone while it is open
+  { id: 'gateIsOpen', more: [{ id: BONE, things: { seal: { text: [
+    { when: [{ open: 'witheredBone' }], says: ['It is open. There is a light between the ribs, low down, and the stone is warm. You can read it without standing still: who may go in, and until when, and that it is sorry about the smell. The smell is really quite strong today.'] },
+  ] } } }] },
+  // ---- E068.1d, E079.1a. A night in the stable for a beast of one's own
+  { id: 'nightInTheStable', more: [{
+    id: STABLE,
+    people: { gan: { offers: [`${STABLE}.boarder`] } },
+    things: { board: { text: [{ when: [{ did: `${STABLE}.boarder` }, { mount: true }], says: ['There is a twelfth line now, and it stays, whether anybody is in or not. It gives the name that yours has here, and what it gets. Under what it says that it gets, somebody has drawn a second bucket.'] }] } },
+    tasks: [{
+      id: `${STABLE}.boarder`, title: 'One more for the night', land: 'redDust', again: true, when: { mount: true, hours: [16, 22] }, gives: { skill: 'beastTaming' },
+      asks: ['“That one is yours?” says Stable Boy Gan. He is not looking at you. He has walked once all the way round, and is holding out his hand, flat, with nothing in it. “It may stay the night. It costs a bucket of water, and you carry it. And you do the feet. I do not do feet for people who have hands.”'],
+      parts: [
+        { is: 'marks', inOrder: true, holding: 'bucket', says: 'Bring the water, and do not run.', marks: [
+          at('strong', 'The boarders look over the door, all eleven, one behind the other. Nobody makes room.'),
+          at('quick', 'It gets the place by the wall. It smells the straw, and then what was there before, and then you.'),
+          at('slow', 'It drinks. All along the row the others begin to drink as well. “They always do that,” says Gan.'),
+        ], spoilt: { spilt: 'You ran. Half of it is in your boot. Eleven heads turn away, out of politeness.' } },
+        { is: 'solve', says: '“And now?” says Gan, and sits down on the bucket. “What comes first?”', turns: [
+          { id: 'feet', label: 'The feet, one by one' }, { id: 'straps', label: 'Everything off that has a strap' }, { id: 'feed', label: 'The feed' }, { id: 'back', label: 'The back, with a handful of straw' },
+        ], right: ['straps', 'back', 'feet', 'feed'], wrong: '“Ask it,” says Gan. You do. It puts its foot down on yours, not hard, and leaves it there until you have thought it over.' },
+      ],
+      end: 'Gan writes something on the slate and wipes it out again, twice. “It has told me what it wants to be called here,” he says. “That is nobody’s business.” It is asleep already, or wants you to think so. It will be beside you again as soon as you call.',
+      later: {
+        asks: ['Gan has already forked over the place by the wall. “I heard you coming,” he says. “I mean, not you.”'],
+        ends: ['Last year’s camel has put her head over the partition. They stand like that, and do not talk.', 'There is an apple in the straw. Gan says that he knows nothing about it.', 'When you leave nobody looks up. That is how one sees that it is at home here.'],
+      },
+    }],
+  }] },
 ];

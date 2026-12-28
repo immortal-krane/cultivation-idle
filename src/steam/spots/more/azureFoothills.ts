@@ -495,6 +495,7 @@ export const MORE: More[] = [
         { name: 'The one who waits', when: [{ realm: 3 }, did(`${BONE}.list`)], hint: 'The last one does nothing. That is the hard one, and it is for somebody who has stood on this side with the list.', minutes: 15, says: 'It kneels and looks at the gate, and that is all. You do it until your legs are asleep. It is not for fighting. It is for the ones who are not let in any more, and it is how they get through the hour.' },
       ],
     }],
+    changed: [{ id: 'ribsAlight', when: [{ open: 'witheredBone' }], model: 'oilLampLit', by: 'greatRib' }],
     lenders: [{
       id: `${BONE}.box`, place: BONE, who: 'luKe', name: 'Lu Ke’s box',
       says: '“People leave things here for the next ones,” says Lu Ke. “I write down who has what. I have never had to write that something did not come back, and I should not like to begin with you.”',

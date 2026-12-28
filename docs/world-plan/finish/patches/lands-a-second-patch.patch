@@ -1,0 +1,39 @@
+--- a/scripts/spots-layout/azureFoothills.json
++++ b/scripts/spots-layout/azureFoothills.json
+@@ -1,9 +1,11 @@
+-{
++{
++ "coldPineHollow": {"motions": [{"piece": "greenLine", "model": "greenVein", "at": [-1136.59, -391.79], "facing": 166, "how": "show"}]},
++ "witheredBoneGate": {"changed": [{"id": "ribsAlight", "kind": "light", "up": 3.2}]},
+  "azureSword": {"marks": {"terraceEdge": {"at": [-27.52, 37.24], "up": 9, "ring": true, "reach": 3.5}, "pond2": {"at": [14.76, 50.83], "up": 16, "ring": true, "reach": 3.5}, "gap": {"at": [47.67, 21.01], "up": 22, "ring": true, "reach": 3.5}, "eastHall": {"at": [38.3, -22.41], "up": 18, "ring": true, "reach": 3.5}, "stoneTop": {"at": [-3.98, -36], "up": 12, "ring": true, "reach": 3.5}}},
+  "azureSeclusion": {
+   "later": {"terraceSteps": [20, 10, 30]}
+  },
+- "townCloudrest": {"gather": [{"after": "riddleLamp1", "at": [9.61, 17.96], "n": 5, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp2", "at": [-5.63, -12.68], "n": 5, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp1", "at": [-4.97, 31.18], "n": 4, "around": 2.2, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], 
++ "townCloudrest": {"gather": [{"after": "riddleLamp1", "at": [9.61, 17.96], "n": 3, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp2", "at": [-5.63, -12.68], "n": 3, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp1", "at": [-4.97, 31.18], "n": 3, "around": 2.2, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], 
+   "later": {"allowedStall": [-4, -19, 118]}
+  },
+  "eighthPeaksFooting": {
+--- a/scripts/spots-layout/redDust.json
++++ b/scripts/spots-layout/redDust.json
+@@ -1,9 +1,9 @@
+ {
+  "lastCoolWell": {"motions": [{"piece": "wellMoonLight", "kind": "light", "at": [5084.11, -1438.9], "up": 0.5, "how": "show", "hours": [19, 24], "while": "moonTable"}]},
+  "fordkeepersRest": {"byWay": [[3499,-2031],[3507,-2028],[3523,-2044],[3547,-2096],[3579,-2104],[3627,-2156],[3675,-2232],[3712,-2262],[3732,-2259],[3757,-2256]], "why": "the lane went round through the Battlefield; it comes to the west bank now, where the ferry puts one over"},
+- "dustwheelCircle": {"gather": [{"after": "wheelRed", "at": [2089.15, -322.02], "n": 7, "around": 3.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2091.7, -389.4], "n": 7, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2117.4, -326.5], "n": 6, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], "moved": [[2078.95,-326.27,2077.45,-325.77],[2085.05,-317.65,2082.8,-317.65],[2085.05,-319.15,2086.3,-319.9]], "why": "somebody or something stood on a slope or in a wall"},
++ "dustwheelCircle": {"gather": [{"after": "wheelRed", "at": [2089.15, -322.02], "n": 5, "around": 3.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2091.7, -389.4], "n": 4, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2117.4, -326.5], "n": 4, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], "moved": [[2078.95,-326.27,2077.45,-325.77],[2085.05,-317.65,2082.8,-317.65],[2085.05,-319.15,2086.3,-319.9]], "why": "somebody or something stood on a slope or in a wall"},
+  "honestThieves": {"moved": [[4201.91,-1410.44,4201.91,-1411.44]], "why": "somebody or something stood on a slope or in a wall"},
+- "twinRopes": {"gather": [{"after": "pullRed", "at": [3575.9, 302.9], "n": 8, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}, {"after": "pullRed", "at": [3546.9, 331.9], "n": 8, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}], "motions": [{"piece": "pullRopeA", "model": "tugRope", "at": [3567.65, 311.13], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}, {"piece": "pullRopeB", "model": "tugRope", "at": [3555.2, 323.58], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}], "moved": [[3584.8,372.6,3583.55,373.85]], "why": "somebody or something stood on a slope or in a wall"},
++ "twinRopes": {"gather": [{"after": "pullRed", "at": [3575.9, 302.9], "n": 5, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}, {"after": "pullRed", "at": [3546.9, 331.9], "n": 5, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}], "motions": [{"piece": "pullRopeA", "model": "tugRope", "at": [3567.65, 311.13], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}, {"piece": "pullRopeB", "model": "tugRope", "at": [3555.2, 323.58], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}], "moved": [[3584.8,372.6,3583.55,373.85]], "why": "somebody or something stood on a slope or in a wall"},
+  "dustDevilsParliament": {"items": {"hatOnClay#1": [13, -1, 324]}, 
+   "drifts": [{"kind": "devil", "n": 5, "pace": 1.6, "line": [[2981.7, -2345.7], [2956.3, -2279.7], [3022.3, -2254.3], [3047.7, -2320.3], [2981.7, -2345.7]]}]
+  },
+--- a/scripts/spots-layout/soulValley.json
++++ b/scripts/spots-layout/soulValley.json
+@@ -1,5 +1,5 @@
+ {
+- "lampHead": {"moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
++ "lampHead": {"changed": [{"id": "lampBrighter", "kind": "light", "at": [-3405.68, 2744.91], "up": 14}], "moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
+  "starMaster": {"moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
+  "starLibrary": {"moved": [[-1903.52,2912.31,-1903.02,2913.06]], "why": "somebody or something stood on a slope or in a wall"},
+  "starWorks": {"moved": [[-1837.54,3175.97,-1838.79,3175.22]], "why": "somebody or something stood on a slope or in a wall"},

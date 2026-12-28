@@ -1232,6 +1232,7 @@ export const MORE: More[] = [
       ],
       works: [{ is: 'gift', likes: ['steamed_spirit_rice', 'lotus_seed_cake', 'wine_jar', 'beeswax', 'pale_honey'], says: 'He thanks you, and asks whether you have eaten, and halves it.' }],
     }],
+    changed: [{ id: 'lampBrighter', when: [{ did: `${P}Head.wick` }], model: 'oilLampLit', by: 'gallery' }],
     newThings: [{
       id: 'gallery', by: 'yunfu', name: 'The gallery round the great lamp', use: 'Go out on it', hidden: { until: [{ did: `${P}Head.wick` }], hint: 'The last eleven steps are roped off. “It is not forbidden,” says a card on the rope. “It is hot.”' },
       works: [{ is: 'dwell', ground: `${P}Head.flame`, label: 'Sit with your back to the light' }],
@@ -1291,7 +1292,7 @@ export const MORE: More[] = [
   {
     id: `${P}Ward`,
     people: {
-      feng: {
+      feng: { serves: ['doctor'],
         offers: [`${P}Ward.third`, `${P}Ward.window`],
         works: [
           { is: 'supply', house: `${P}Ward.keys`, label: 'What does the ward need?' },

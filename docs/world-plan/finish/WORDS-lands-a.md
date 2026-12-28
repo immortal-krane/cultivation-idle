@@ -277,3 +277,36 @@ Owner: [ ] yes  [ ] changes:
 - townMountain, qing. **Ask her about the shoes with iron teeth** “For the rock? Take them off,” says Lou Qing. “With those you hear only the iron. You have to hear the stone. They are for the stair, in January, between the bell and the landing. I went down that bit once on my back. I was very fast.”
 - townMountain, lu. **Ask whose the nine notches are** “She came every autumn,” says Innkeeper Lou. “After the ninth she stayed up there. I had the stick by the door for a year, in case. Then a boy came who had a bad knee, and I gave it to him. He brought it back. They all bring it back.”
 - townMountain, mao. **Go past him in the broad hat** Sergeant Mao salutes. He has never done that before. You are already through the gate when he comes after you. “Excuse me, Elder,” he says, “but is that a goat?” There is no goat. He looks under the brim. “Oh,” says Sergeant Mao. “It is you. Well. It could have been.”
+
+## gateIsOpen
+
+E031.3, the gate of the Withered Bone. The seal stone says so while the realm is open, and a light burns between the ribs.
+
+Owner: [ ] yes  [ ] changes:
+
+- Afterwards at the seal: It is open. There is a light between the ribs, low down, and the stone is warm. You can read it without standing still: who may go in, and until when, and that it is sorry about the smell. The smell is really quite strong today.
+
+## nightInTheStable
+
+E068.1, E079.1, Caravan Rest. A beast of your own may spend the night in the stable, when you feel like it. It costs nothing but carrying a bucket, nothing bad happens if you never do it, and it gives the day’s lesson with beasts.
+
+Owner: [ ] yes  [ ] changes:
+
+- Afterwards at the board: There is a twelfth line now, and it stays, whether anybody is in or not. It gives the name that yours has here, and what it gets. Under what it says that it gets, somebody has drawn a second bucket.
+
+**One more for the night**
+
+- “That one is yours?” says Stable Boy Gan. He is not looking at you. He has walked once all the way round, and is holding out his hand, flat, with nothing in it. “It may stay the night. It costs a bucket of water, and you carry it. And you do the feet. I do not do feet for people who have hands.”
+- *Bring the water, and do not run.*
+  - The boarders look over the door, all eleven, one behind the other. Nobody makes room.
+  - It gets the place by the wall. It smells the straw, and then what was there before, and then you.
+  - It drinks. All along the row the others begin to drink as well. “They always do that,” says Gan.
+  - If it goes wrong: You ran. Half of it is in your boot. Eleven heads turn away, out of politeness.
+- *“And now?” says Gan, and sits down on the bucket. “What comes first?”*
+  - In this order: Everything off that has a strap · The back, with a handful of straw · The feet, one by one · The feed
+  - If it is wrong: “Ask it,” says Gan. You do. It puts its foot down on yours, not hard, and leaves it there until you have thought it over.
+- At the end: Gan writes something on the slate and wipes it out again, twice. “It has told me what it wants to be called here,” he says. “That is nobody’s business.” It is asleep already, or wants you to think so. It will be beside you again as soon as you call.
+- On other days: Gan has already forked over the place by the wall. “I heard you coming,” he says. “I mean, not you.”
+- And at the end then: Last year’s camel has put her head over the partition. They stand like that, and do not talk.
+- And at the end then: There is an apple in the straw. Gan says that he knows nothing about it.
+- And at the end then: When you leave nobody looks up. That is how one sees that it is at home here.
