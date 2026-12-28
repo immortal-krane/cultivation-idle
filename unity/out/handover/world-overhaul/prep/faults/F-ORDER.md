@@ -266,4 +266,4 @@ Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `
 
 **Back to the ledger:** L2374 (haze and shafts of light: tried in F1, not seen; no paint), L2752 (the cloud well's depth: a model of its own), and all that needs a land built (`ledger/MAIN-NEXT-LAND-BUILDS.md`, end).
 
-**Reviewed by cleanup-1-4 on 27 December:** nine are clear. `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); `mud-belt` is clear. A third, a dry ring 8 to 10 m from the fens' water, is mended too: the map tells known from unknown. `wet-banks` waits for a last look.
+**Reviewed by cleanup-1-4 on 27 December, all ten clear.** `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); `mud-belt` is clear. A third, a dry ring 8 to 10 m from the fens' water, is mended too: the map tells known from unknown.
