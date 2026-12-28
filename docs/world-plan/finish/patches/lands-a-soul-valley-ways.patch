@@ -1,0 +1,46 @@
+diff --git a/scripts/spots-layout/soulValley.json b/scripts/spots-layout/soulValley.json
+index 220799a..f4be682 100644
+--- a/scripts/spots-layout/soulValley.json
++++ b/scripts/spots-layout/soulValley.json
+@@ -1,6 +1,6 @@
+ {
+  "lampHead": {"changed": [{"id": "lampBrighter", "kind": "light", "at": [-3405.68, 2744.91], "up": 14}], "moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
+- "starMaster": {"moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
++ "starMaster": {"stairs": [[[-2708, 2374], [-2709.5, 2384], [-2707, 2390], [-2700, 2391]]], "moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
+  "starLibrary": {"moved": [[-1903.52,2912.31,-1903.02,2913.06]], "why": "somebody or something stood on a slope or in a wall"},
+  "starWorks": {"moved": [[-1837.54,3175.97,-1838.79,3175.22]], "why": "somebody or something stood on a slope or in a wall"},
+  "borrowersMarket": {"moved": [[-681.81,2020.07,-682.31,2021.32],[-679.04,2018.11,-679.29,2018.86],[-690.68,2020.41,-690.68,2021.41],[-682.01,2029.83,-680.26,2029.83],[-680.19,2014.87,-679.69,2014.12],[-687.73,2018.73,-688.48,2017.48],[-685.54,2016.33,-684.54,2015.58],[-680.44,2025.8,-681.19,2024.8],[-677.07,2015.43,-676.82,2014.43],[-680.44,2026.8,-679.94,2028.3]], "why": "somebody or something stood on a slope or in a wall"},
+@@ -167,10 +167,10 @@
+  },
+  "lampNames": {"moved": [[-3513.67,2542.43,-3514.42,2541.68],[-3512.17,2543.93,-3513.67,2545.93],[-3512.17,2570.93,-3510.42,2570.93],[-3517.17,2584.43,-3517.67,2584.43],[-3511.17,2598.43,-3512.42,2598.68],[-3550.48,2606.69,-3555.98,2604.94],[-3506.78,2569.21,-3509.28,2570.71],[-3570.78,2564.18,-3570.03,2563.93],[-3506.46,2561.97,-3510.71,2560.72]], "lore": {"people": {"lamp.copyist": {"by": "sectHallSide#1", "look": "oldWoman", "hours": [7, 20]}, "lamp.bell": {"by": "needleBell#1", "look": "oldMan", "hours": [5, 23]}}, "things": {"lamp.lines.great": {"by": "lampNameHall#1"}, "lamp.lines.first": {"by": "lampGalleryA#1"}, "lamp.lines.second": {"by": "lampGalleryB#1"}, "lamp.lines.third": {"by": "lampGalleryB#2"}, "lamp.lines.blank": {"by": "lampGalleryB#3"}, "lamp.lines.lit": {"by": "shelf"}, "lamp.text.copyrules": {"by": "sectHallSide#1"}}, "marks": {"rang": {"by": "bell", "reach": 3.5}}}
+  },
+- "lampOuter": {
++ "lampOuter": {"courses": {"lampOuterLane": [[-3160,2142],[-3171,2146],[-3180,2146.5],[-3184,2150],[-3185,2158],[-3183.5,2166],[-3182.8,2172],[-3184,2178],[-3189.5,2207],[-3197,2212],[-3206,2216],[-3242,2254],[-3258,2256],[-3280,2258]]},
+   "lore": {"things": {"lamp.text.beds": {"by": "guestLoft"}}}
+  },
+- "lampCraft": {
++ "lampCraft": {"courses": {"lampCraftLane": [[-3242,2254],[-3240,2290],[-3242,2360],[-3246,2394],[-3268,2438],[-3277,2461]]},
+   "lore": {"people": {"lamp.incense": {"by": "incenseHouse#1", "look": "townswoman", "hours": [6, 20]}}, "things": {"lamp.text.smells": {"by": "incenseHouse#1"}}}
+  },
+  "lampOrchids": {
+@@ -185,5 +185,6 @@
+  },
+  "lampOld": {
+   "lore": {"people": {"lamp.oldwoman": {"by": "ruinHut#1", "look": "oldWoman", "hours": [6, 21]}}}
+- }
++ },
++ "spadeCamp": {"floors": [[-3408.82, 939.9, 10.95, 4, 5.5]], "why": "the tent by the way in stood with its sill under the ground before it"}
+ }
+diff --git a/scripts/spots-layout.py b/scripts/spots-layout.py
+index 1a9df30..1334624 100644
+--- a/scripts/spots-layout.py
++++ b/scripts/spots-layout.py
+@@ -2530,7 +2530,7 @@ def lay(q, r, got, out, by):
+             for p in c.legs: lane(p)
+             for s in c.strips:
+                 k = [v for v in s if v['is_'] == 'flight']; up += sum(v['rise'] for v in k); high = max(v['z'] + (v['rise'] if v['is_'] == 'flight' else 0) / 2 - c.hf(v['x'], v['y']) for v in s); kind = 'Cliff' if high > 1.4 else STEPS_OF.get(q.land, 'Stone')
+-                climbs.append(dict(id='%sSteps%d' % (q.key, len(climbs) + 1), name='the steps to ' + q.name, of=q.key, wide=2 * PAD,
++                climbs.append(dict(id='%sSteps%d' % (q.key, len(e.get('climbs') or []) + len(climbs) + 1), name='the steps to ' + q.name, of=q.key, wide=2 * PAD,
+                     steps=[dict(model='steps%s%s' % (kind, 'Pad' if v['is_'] == 'pad' else '%02d' % round(v['rise'] * 10)), at=[r2(E + v['x']), r2(N + v['y'])], y=r2(v['z']), facing=round(bearing(-v['d'][0], -v['d'][1]), 1) % 360) for v in s],
+                     bed=[dict(**{'from': [r2(E + v['x'] - v['d'][0] * h), r2(N + v['y'] - v['d'][1] * h), r2(v['z'])]}, to=[r2(E + v['x'] + v['d'][0] * h), r2(N + v['y'] + v['d'][1] * h), r2(v['z'] + (v['rise'] if v['is_'] == 'flight' else 0))], half=PAD + .1, bank=BANK) for v in s for h in [PAD if v['is_'] == 'pad' else v['run'] / 2]]))
+     if roads: e['roads'] = roads
