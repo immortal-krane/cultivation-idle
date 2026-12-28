@@ -110,8 +110,12 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
+            #include "Drifts.hlsl"
+            #include "Moss.hlsl"
             #include "Banks.hlsl"
             #include "Shade.hlsl"
+            #include "Mud.hlsl"
+            #include "Ruts.hlsl"
             float _Wet; // Weather.cs
             float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
             TEXTURE2D(_Turf); TEXTURE2D(_TurfNormal);
@@ -173,25 +177,36 @@ Shader "AscendantDao/GroundTerrain"
                     diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - laid);
                 }
                 half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
+                half2 across; half4 rut = Ruts(IN.positionWS, splat.a, distance(IN.positionWS, _WorldSpaceCameraPos), across);
+                [branch] if (rut.w > 0)
+                {
+                    half3 grass = LandGround(SAMPLE_TEXTURE2D_LOD(_Splat0, sampler_Splat0, IN.uvSplat01.xy, 4).rgb * _DiffuseRemapScale0.rgb, half4(1, 0, 0, 0), IN.positionWS);
+                    albedo = lerp(albedo * (1 - 0.42 * rut.x), grass * 0.92, rut.y * (1 - 0.5 * _Wet)); // in rain it lies flat and muddy
+                }
                 half3 turf = Turf(IN.positionWS, splat.r + splat.g); albedo *= turf.x; normalTS = normalize(normalTS + half3(turf.yz, 0));
                 normalTS.xy *= 1 - steep; // bumps laid on from above are drawn out into streaks down a bank, and the rock took its own shape from them
                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);
                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
                 InputData input; InitializeInputData(IN, normalTS, input);
+                input.normalWS = normalize(input.normalWS - half3(across.x, 0, across.y) * rut.z * 0.75);
+                half mud = Mud(IN.positionWS, facing) * (1 - splat.b);
+                [branch] if (mud > 0.004) { albedo = lerp(albedo, MudColour(IN.positionWS), mud); smoothness = lerp(smoothness, 0.52, mud); input.normalWS = normalize(lerp(input.normalWS, facing, mud * 0.7)); }
                 float steps = 0; // how far its light falls in steps: rock only, and near
                 if (splat.b > 0.02)
                 {
                     float3 p = IN.positionWS, bumped; float open, away = distance(p, _WorldSpaceCameraPos);
                     float rock = smoothstep(0.22, 0.72, splat.b + (RockNoise(p * 0.5) - 0.5) * 0.7 * saturate(splat.b * (1 - splat.b) * 5)); // a ragged edge
                     float3 stone = LandStone(RockLook(p, input.normalWS, away, 0, bumped, open), p);
+                    stone = StoneMoss(stone, p, input.normalWS, away, open);
                     albedo = lerp(albedo, stone, rock); smoothness *= 1 - rock; occlusion *= lerp(1, 0.6 + 0.4 * open, rock);
                     input.normalWS = normalize(lerp(input.normalWS, bumped, rock)); steps = _Shade.x * rock * (1 - smoothstep(160, 250, away));
                 }
                 // Snow: trodden thin on the roads, and only on the ledges of a cliff.
-                float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a));
-                albedo = lerp(albedo, SnowWhite, white); occlusion = lerp(occlusion, 1, white * 0.7);
-                half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white);
+                float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a)) * (1 - 0.6 * rut.x);
+                float3 leant = input.normalWS, driven = Drifts(IN.positionWS, leant, white, distance(IN.positionWS, _WorldSpaceCameraPos)); input.normalWS = leant;
+                albedo = lerp(albedo, SnowWhite * driven, white); occlusion = lerp(occlusion, 1, white * 0.7);
+                half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white) * (1 - mud);
                 albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, 0.6, shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
                 if (steps > 0.001) input.normalWS = StepNormal(input.normalWS, _MainLightPosition.xyz, steps * (1 - white));

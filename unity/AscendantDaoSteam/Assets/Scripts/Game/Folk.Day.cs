@@ -93,7 +93,7 @@ namespace AscendantDao.Game
         string Idle(Person p, float far)
         {
             if (p.day != null) { if (far > 7f) p.kneels = DayClock.Within(keeper.clock.hour, 21f, 5.5f); else if (far < 5f) p.kneels = false; if (p.kneels && p.day.spot == 0 && p.figure.Has("Kneel")) return "Kneel"; }
-            return Rest(p);
+            return Own(p) ?? Rest(p);
         }
     }
 }

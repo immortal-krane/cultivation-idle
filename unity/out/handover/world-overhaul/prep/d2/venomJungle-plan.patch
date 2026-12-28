@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
-index bd7c6514..ec866ee7 100644
+index bd7c651..590214e 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
 @@ -1,5 +1,81 @@
@@ -94,8 +94,12 @@ index bd7c6514..ec866ee7 100644
      ]
    },
    "layout": {
-@@ -176,7 +253,7 @@
-     {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}]},
+@@ -173,10 +250,10 @@
+   "mines": [[5560, -5010]],
+   "mineName": "the green-copper diggings",
+   "places": [
+-    {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}]},
++    {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}, {"what": "rootDoor", "at": [0, 5.3], "up": 0}]},
      {"id": "mothersNest", "name": "the Mother's Nest", "model": "mothersNest", "size": [22, 20, 14], "near": [4760, -6232], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 300, "clear": 4, "path": 200, "about": [{"what": "secretBones", "at": [-7, 12]}, {"what": "nature/mossyBoulder", "at": [9, 12.4], "size": 1.2}, {"what": "nature/fern", "at": [-10.4, 12], "size": 0.9}]},
      {"id": "hangingGarden", "name": "the Hanging Garden", "model": "hangingGarden", "size": [32, 24, 14], "near": [6792, -5652], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 330, "keeps": "hpHangedGarden", "clear": 4, "path": 160, "about": [{"what": "stoneBench", "at": [-7, 14.4], "turn": 180}, {"what": "stoneLantern", "at": [7, 14]}]},
 -    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 5, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},

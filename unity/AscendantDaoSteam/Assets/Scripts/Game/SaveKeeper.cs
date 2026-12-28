@@ -184,7 +184,7 @@ namespace AscendantDao.Game
         {
             if (Hud.controls == null) Hud.controls = rig.controls;
             // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
-            var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
+            var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas && !Bare.JustBack;
             if (asked && !Hud.MenuOpen && !rig.Holding && !AbodeHome.InHand) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
             if (Engine != null && !engineStopped)
@@ -197,7 +197,7 @@ namespace AscendantDao.Game
             nextLook = Time.unscaledTime + 0.5f;
             if (!rig.Holding && !Ferry.Sailing && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
-                firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
+                firm = rig.walker.transform.position; firm.y -= Breathing.Lift(Breathing.Under(firm)); firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
                 var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
                 Drift.Ashore(rig.walker.transform.position, ref firm);
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
@@ -208,10 +208,10 @@ namespace AscendantDao.Game
             }
             if (Living && Engine.TakeWantsSave()) Save();
             var note = Session.TakeNote();
-            if (note != null) Hud.Toast(note, 10f);
+            if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying, rig.UseSays);
-            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says) && !Errand.Says && !Rest.Says && !Peek.Says && !AbodeHome.Says) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }

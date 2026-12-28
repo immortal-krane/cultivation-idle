@@ -1,0 +1,50 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGround.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGround.cs
+index 0d54d66..b5ad9ab 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGround.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGround.cs
+@@ -192,6 +192,7 @@ namespace AscendantDao.EditorTools
+             TerraceWalls(); // LandTerraces.cs
+             FarmFronts(); // LandMends.cs
+             Pits(); // LandInsides.cs
++            MillRaces(); // LandPlaces.cs
+ 
+             lo = float.MaxValue; hi = float.MinValue;
+             foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+index 0ff34ed..b792216 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -231,6 +231,33 @@ namespace AscendantDao.EditorTools
+             return true;
+         }
+ 
++        /// <summary>
++        /// A mill's wheel at a river's edge, let down into the water. The water's sheet goes on three metres under the beach, and Waterside() took the sheet's edge for the
++        /// river's: one of Willowmere's two wheels stood in sand to its middle. A race is dug under it, all of it inside the mill's own footprint and under water that lies there
++        /// already. Last of all and without dice: nothing is sought or stands elsewhere for it. A wheel with open water under its middle is left as it is.
++        /// </summary>
++        static void MillRaces()
++        {
++            foreach (var f in feet)
++            {
++                if (f.model == null || !f.model.EndsWith("waterMill")) continue; // the canal's and the silent one have their own way (IntoCanal)
++                var to = -FrontOf(f); var side = new Vector2(-to.y, to.x); float wl = waterAt[Cell(f.c.x + to.x * 3.2f, f.c.y + to.y * 3.2f)]; string where = " at " + (-f.c.x).ToString("0") + " E, " + (-f.c.y).ToString("0") + " N";
++                // How far the wheel's rim keeps off the ground, at its tightest.
++                System.Func<float> clear = () => { float least = float.MaxValue; for (float a = -2.4f; a <= 2.41f; a += 0.2f) for (float s = 2.65f; s <= 3.76f; s += 0.1f) { var q = f.c + to * s + side * a; least = Mathf.Min(least, f.y + 1f - Mathf.Sqrt(2.56f * 2.56f - a * a) - Hat(q.x, q.y)); } return least; };
++                float high = float.MinValue; for (float a = -1.5f; a <= 1.5f; a += 0.5f) for (float s = 3.2f; s <= 3.7f; s += 0.5f) { var q = f.c + to * s + side * a; high = Mathf.Max(high, Hat(q.x, q.y)); }
++                float low = f.y - 1.5f; int dug = 0; // the wheel's lowest: its axle 1 m over the mill's foot, 2.5 m across the half (WheelTile)
++                if (float.IsNaN(wl) || wl < low + 0.3f) { report.Add("    mill wheel" + where + ": NO WATER for it"); continue; }
++                if (high > low - 0.05f)
++                    for (int i = -7; i <= 7; i++) for (int j = -7; j <= 7; j++)
++                        {
++                            float x = Mathf.Round(f.c.x) + i, z = Mathf.Round(f.c.y) + j; var o = new Vector2(x, z) - f.c; float s = Vector2.Dot(o, to), a = Mathf.Abs(Vector2.Dot(o, side)); if (s < 1.2f || s > 4.5f || a > 4.3f) continue;
++                            int k = Cell(x, z); float bed = low - 0.25f + 0.8f * (Mathf.Max(0f, a - 2.4f) + Mathf.Max(0f, s - 4f)); if (float.IsNaN(waterAt[k])) bed = Mathf.Max(bed, wl); // no hole in the sheet of water
++                            if (bed < field[k] - 0.02f) { field[k] = bed; dug++; }
++                        }
++                report.Add("    mill wheel" + where + ": dips " + (wl - low).ToString("0.0") + " m into the water, " + (dug > 0 ? dug + " m2 dug under it, clears the ground by " + clear().ToString("0.00") + " m" : "left as it is"));
++            }
++        }
++
+         /// <summary>The mills' wheels, hung on their axles (art/blender/steamkit/willow.py) and turning; the silent one has no water to turn it, and turns.</summary>
+         static void WheelTile(int a, int b)
+         {

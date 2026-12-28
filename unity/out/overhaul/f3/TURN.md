@@ -78,3 +78,34 @@ People may move a little where a shelter or a find is new, and each new shelter 
 
 - **Earth through the shelters' floors, 27 December, 15:10.** Measured in Unity: in 15 of 24 shelters (6 of Venom's 12, 9 of Red Dust's 12) the ground stands above the floor, by up to 24 cm at venomJungle_8. Reserving a spot marks its ground as taken and `Level` leaves taken ground alone, so it was never levelled. Mend: `f3/shelter-floor.patch`. The lands not rebuilt now get it with their next build.
 - **The same slip, left as it is:** the plots of land one can own and the kings' clearings (`FoothillsSites.cs`, the other two `Level` after `Reserve`). To be measured before anybody mends it.
+
+## PAUSED by the owner, 27 December, 15:54
+
+- **Built and saved in main** (tiles, Land.asset, Heart.unity, report): venomJungle 15:17, southernWilds 15:25, azureFoothills 15:36, mirageSands 15:44, fallenBattlefield 15:53. All with the seven land patches, shelter-floor too.
+- **Cut off:** blackwindMarsh, 30 seconds after its start. Its old tiles were already cleared and no new one was written: its folder in main is empty. Build it again. The old one lies whole in `F:/AscendantDao-packs/lands-before-f3/blackwindMarsh`.
+- **Not run:** the join (`Built/World` is still that of 24 December and does not fit the five new lands), border check, land checks, sheets. **Pack nothing from main before the join.** `Builds/World` (F2) is whole and can be played.
+- None of the 16 game patches is in. The new land files are not committed.
+- Unity was stopped by its process, not closed. No `Temp/__Backupscenes` was there at 15:54; look again before opening, and move it aside if there is one.
+
+**To go on, only when the coordinator says so:**
+
+1. No Unity, no game, enough memory; `Temp/__Backupscenes` moved aside if it exists.
+2. Open: `"/c/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -projectPath 'C:\Users\keife\Project\cultivation-idle\unity\AscendantDaoSteam' -executeMethod AscendantDao.EditorTools.ConnectClaude.Run -logFile 'F:\AscendantDao-packs\f3-work\unity-2.log'` in the background, wait for `[Claude] connected`.
+3. Send the whole of `out/overhaul/f3/lands.cs` once through `mcp__UnityMCP__execute_code` (codedom, safety_checks false), unchanged: it skips the five lands built since 15:00, builds blackwindMarsh, then joins, checks the borders and all six lands and presses the sheets. About 50 minutes by the times so far.
+4. Watch: `bash out/overhaul/f1/watch.sh <unity>/out/overhaul/f3/lands.log "LANDS DONE"`.
+5. Then as above: compare with `before.json`, measure the shelters' floors (front edge first), look at the lands, report.
+
+## The lands are rebuilt, 27 December, 17:42
+
+- All six built, joined at 17:19 (8.4 min), borders 386 edges with 0 steps over 2 cm (worst 1.0 cm). Every village, way, place, road and camera check: 0 cut short, 0 people blocked (`f3/lands.log`).
+- **Houses:** 157, 122, 1349, 331, 81 and 156, every one the same kind on the same spot. Doors and people as before; kept places the same in number, only shelters grew (69 to 92, on every land).
+- **Shelter floors:** all 92 measured, the ground is 0.03 to 0.06 m up, the floor at 0.16: earth above it nowhere (`f3/shelters.txt`).
+- **Finds** now stand where one searches: the hunters' hoard, the watcher's jar, the sword that did not rust. **Not mended: the shrine's offering jar in Blackwind.** I had written that the same line would do it; it does not. The shrine stands in open water and its model gives no floor to stand on, as the ledger already said. Azure's three finds are in its tiles now.
+- **Seen by me** in the editor by day (`f3/look/a.jpg`, `b.jpg`): bark on the Mother Tree, the hollow tree and the Elder; the four finds of the Wilds, Venom, Mirage and the Battlefield; the oasis's far shore without ridges; the quay from the bridge; the forge; five shelters. Not yet seen: the Watcher's tree, the forge at night, the walk to the guardroom's door. They are looked at in the packed game.
+- **Old, found while looking:** outside Azure's east gate a straight step of about 1.5 m runs up the hill at 285 to 300 E, 2 N. Measured: the same in the copy from before the build.
+
+## F3 is packed, 27 December, 18:17
+
+`F:/AscendantDao-packs/World-f3`: 4413 MB, 1784 s, 0 errors, no shader error; 2359 scenes, 3145 joined meshes, none torn. Save version 170. In it the six lands and all 16 game patches (one commit each), and `BuildPlayer.WorldTo(folder)` for a pack of its own folder.
+- `shelter-roads.mjs` refused Blackwind's new shelter 12: it stands by trodden ground that is no road of the land. The tool now leaves a shelter without walkers when the build's own report puts it over 16 m from a road, and says so; anything else still fails. 183 shelters.
+- Played with `f3/play.sh` (log `f3/play.log`, results on F: through `out/overhaul/f3-play`). Then: the camera in small rooms by F-ORDER's rule, `rooms -each`, `map -pad` (hands off the mouse), and in a quiet window the frame times, trees first.

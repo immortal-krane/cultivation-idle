@@ -26,7 +26,7 @@ namespace AscendantDao.Game
         /// <summary>Ink round paper, or ink all through, with a thin pale edge outside so it reads on dark ground.</summary>
         static Color Shape(float d, bool full, float heart)
         {
-            float body = In(d), halo = In(d - 0.13f) * 0.75f; var ink = full ? Paper.Ink : Paper.Faded;
+            float body = In(d), halo = In(d - 0.13f) * 0.75f; var ink = full ? Paper.Ink : Paper.Worn;
             var c = full ? ink : Color.Lerp(ink, Paper.Sheet, In(d + 0.20f));
             if (full) c = Color.Lerp(c, Paper.Sheet, In(heart));
             c = Color.Lerp(Paper.Sheet, c, body); c.a = Mathf.Max(body, halo); return c;

@@ -24,7 +24,7 @@ Shader "AscendantDao/Marks"
             float4 _MarkAt[MOST];   // the middle, and half its size (less than nothing: a left foot)
             float4 _MarkWay[MOST];  // which way it points, and when it was made
             float4 _MarkUp[MOST];   // away from the ground, and how long it lasts
-            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle, 4 a wet foot, 5 a keel's furrow), how soft the soil is, how strong, seconds to fade
+            float4 _MarkMore[MOST]; // kind (0 boot, 1 paw, 2 char, 3 circle, 4 a wet foot, 5 a keel's furrow), how soft the soil is (under nought: bare earth's share in hundredths, and behind the point the dune's), how strong, seconds to fade
             float _MarkNow;
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -38,12 +38,15 @@ Shader "AscendantDao/Marks"
                 nointerpolation float high : TEXCOORD4;
             };
 
+            // How far the land's grass is sand's yellow there: 1 on the dunes, 0 in the green of an oasis.
+            float Sandy(float3 p) { float4 g = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p); return g.a * smoothstep(1.2, 1.42, g.r / max(g.g, 0.01)); }
+
             Varyings Vert(Attributes v)
             {
                 Varyings o = (Varyings)0; int i = (int)(v.uv.x + 0.5);
                 float4 at = _MarkAt[i], way = _MarkWay[i], up = _MarkUp[i], more = _MarkMore[i]; float age = _MarkNow - way.w, size = abs(at.w);
                 float much = more.z * (1 - smoothstep(up.w - more.w, up.w, age)) * step(age, up.w); bool print = more.x < 1.5, damp = more.x > 3.5;
-                if (much > 0 && print) much *= max(LandSnow(at.xyz, up.xyz, 0.72), more.y) * (1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos)));
+                if (much > 0 && print) much *= max(LandSnow(at.xyz, up.xyz, 0.72), more.y < 0 ? floor(-more.y) * 0.01 + frac(-more.y) * Sandy(at.xyz) : more.y) * (1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos)));
                 if (damp) much *= 1 - smoothstep(28, 42, distance(at.xyz, _WorldSpaceCameraPos));
                 if (much < 0.03) { o.positionCS = float4(0, 0, 0, 1); return o; } // nothing to see: the box is one point
                 float3 side = cross(up.xyz, way.xyz); float high = print || damp && more.x < 4.5 ? 0.12 : 0.35;

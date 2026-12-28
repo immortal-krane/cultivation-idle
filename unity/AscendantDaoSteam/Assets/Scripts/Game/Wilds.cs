@@ -141,6 +141,14 @@ namespace AscendantDao.Game
             closes = laids = 0; from.y = -9999f; items = default; starts = default; held = 0; // the file may go from under them now
         }
 
+        /// <summary>How far a kind bends in the wind: its own material says (Stir.hlsl), so that its picture and its shadow go with it.</summary>
+        static float Bends(Kind of)
+        {
+            foreach (var pc in of.pieces) foreach (var m in pc.mats) if (m != null && m.HasProperty(BendsId)) return m.GetTextureOffset(BendsId).x;
+            return 0f;
+        }
+        static readonly int BendsId = Shader.PropertyToID("_DetailAlbedoMap");
+
         /// <summary>Tells the pictures where the real models begin. Out of play there are only pictures.</summary>
         void Reach()
         {
@@ -148,7 +156,7 @@ namespace AscendantDao.Game
             if (p == preset || kinds == null) return;
             preset = p;
             var v = new Vector4[64];
-            for (int k = 0; k < kinds.Length && k < 64; k++) v[k] = new Vector4(kinds[k].reach, kinds[k].near, kinds[k].far, 0);
+            for (int k = 0; k < kinds.Length && k < 64; k++) v[k] = new Vector4(kinds[k].reach, kinds[k].near, kinds[k].far, Bends(kinds[k]));
             Shader.SetGlobalVectorArray("_WildKinds", v);
             nearScale = p == 2 ? 0f : p == 1 ? 0.6f : 1f;
             Shader.SetGlobalVector("_WildSight", new Vector4(nearScale, p == 1 ? 0.65f : 1.1f, 0, 0));

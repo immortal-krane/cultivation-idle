@@ -1,0 +1,72 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs
+@@ -0,0 +1,23 @@
++// The harbour bell of the Isles can be rung (-only harbourbell): offered under it and not beside its tower, one stroke a press, none while it sounds.
++using System;
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void HarbourBellPart() { More["harbourbell"] = t => t.HarbourBellRun(); }
++
++        IEnumerator HarbourBellRun()
++        {
++            Keys(); k.Hud.CloseAll(); k.clock.hour = 10f; var under = EN(9288f, 4.3f, -2265f); yield return Put(under + Vector3.forward * 1.5f, 0f); yield return Until(() => Wonders.Here != null && Wonders.Here.Offered == "Ring the bell", 40f);
++            bool offered = Wonders.Here.Offered == "Ring the bell"; int was = Wonders.Here.Strikes; yield return Shot("harbourbell-asked"); yield return Press(Key.E, 0.4f); int one = Wonders.Here.Strikes - was; yield return Press(Key.E, 0.4f); int two = Wonders.Here.Strikes - was;
++            Say(offered && one == 1 && two == 1 && w.riding == null, "harbourbell: " + (offered ? "offered" : "not offered, standing " + (w.transform.position - under).ToString("0.0") + " from under it") + ", " + one + " stroke for a press, " + (two - one) + " more for a second at once");
++            yield return From(under + new Vector3(9f, 3f, 14f), under + Vector3.up * 6f, "harbourbell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 10f); Say(Wonders.Here.Offered == "Ring the bell", "harbourbell: offered again when its note has gone");
++            yield return Put(under + Vector3.forward * 14f, 0f); yield return new WaitForSeconds(2f); Say(Wonders.Here.Offered != "Ring the bell", "harbourbell: not offered from beside the tower");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.HarbourBell.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 0566d288b738ae1573a36aa87d67db19
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -103,2 +103,3 @@ namespace AscendantDao.Game
+             new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
++            new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
+         };
+@@ -318,2 +319,28 @@ namespace AscendantDao.Game
+ 
++        // ================================================================ the harbour bell (Thousand Isles)
++
++        /// <summary>The bell in the red tower by the water, as big as a boat's cabin. It is there to be struck, so it may be: one slow stroke a press, heard over the harbour. It pays nothing. The bells whose stories say that nobody rings them stay as they are.</summary>
++        sealed class HarbourBell : Wonder
++        {
++            /// <summary>Seconds between two strokes, and how near its middle one stands: inside its four posts (art/blender/steamkit/isles.py, harbour_bell).</summary>
++            const float Wait = 7f, Near = 3.4f;
++            AudioSource voice; float floor, hand = -100f;
++            public override float Reach { get { return 700f; } }
++
++            public override void Begin()
++            {
++                floor = float.MaxValue; // its terrace: the lowest thing built under the bell
++                foreach (var hit in Physics.RaycastAll(at + Vector3.up * 4f, Vector3.down, 9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(hit.collider is TerrainCollider) && !(hit.collider is CharacterController) && hit.normal.y > 0.9f) floor = Mathf.Min(floor, hit.point.y);
++                if (floor == float.MaxValue) throw new NotYet(); voice = Voice(Tone.Bell("harbour-bell", 12f, 52f, 1f), 40f, 700f, false);
++            }
++            public override void Tick(float dt, float near, float hour) { }
++            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - floor) < 1f ? "Ring the bell" : null; }
++            public override bool Ready { get { return Time.time - hand >= Wait; } }
++            public override void Struck(Vector3 feet)
++            {
++                hand = Time.time; voice.PlayOneShot(voice.clip, 1f);
++                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, floor + 0.07f, at.z), Vector3.zero, 0f, 1f, 6f, 3.5f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), floor);
++            }
++        }
++
+         // ================================================================ the Sword-Planted Cliff (Kunlun)

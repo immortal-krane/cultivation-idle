@@ -44,6 +44,7 @@ class Cavern(Room):
         super().__init__(name, seed)
         self.seed, self.rough = seed, rough
         self.tunnels, self.pillars, self.bowls, self.shafts = [], [], [], []
+        self.frame = None  # a land's own way of shoring up a gallery (mines.py), instead of the timbers of `sets`
 
     def light(self, x, y, z, reach, day=False):
         super().light(x, y, z, reach)
@@ -195,16 +196,30 @@ class Cavern(Room):
 
     # -- what is in it ---------------------------------------------------------------------------------------
 
-    def mouth(self, r, h, reach=9.0):
-        """The way out at the origin: daylight over the whole end of the passage."""
+    def mouth(self, r, h, reach=9.0, back=-1.6):
+        """The way out at the origin: daylight over the whole end of the passage. `back`: how far outside the light stands. Within the passage it is
+        so near the rock that the first wall burns white."""
         sky = P.flat('#cfdbe0', name=SKY)
         y = 0.35
         self.m.add([(-r - 1, y, -0.3), (r + 1, y, -0.3), (r + 1, y, h + 1.2), (-r - 1, y, h + 1.2)], [(0, 1, 2, 3)], sky, smooth=False, hint=(0, 1, 0))
-        self.light(0, 1.6, h * 0.55, reach, day=True)
+        self.light(0, -back, h * 0.55, reach, day=True)
         self.cols.append([-r - 1, -0.6, -0.5, r + 1, 0.4, h + 2])
         M = Matrix.Identity(4)
         self.spot('arrive', M, 0, 4.2, 180)
         self.spot('leave', M, 0, 1.7, 0)
+
+    def foot(self, y0, y1, r):
+        """Loose stones where the wall of a passage meets its floor, from `y0` to `y1`: carved in cells, the floor ends there in ragged corners."""
+        rnd, rock = random.Random(self.seed + 77), C._rockmat()  # dice of its own: all that was here lies where it lay
+        for s in (-1, 1):
+            y = y0
+            while y < y1:
+                x, z = next(((a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) for pts, _, _, _ in self.tunnels for a, b in zip(pts, pts[1:])
+                             if a.y <= y <= b.y and b.y > a.y for t in ((y - a.y) / (b.y - a.y),)), (0, 0))
+                size = rnd.uniform(0.13, 0.3)
+                w = self.reach((x, y, z + 0.25), (s, 0, 0), r + 2.5)
+                C._rock(self.m, rnd, (w.x - s * size * 0.35, y, z + size * 0.12), (size * 1.25, size * 1.1, size * 0.7), rock)
+                y += size * rnd.uniform(1.5, 2.1)
 
     def daylight(self, i=0, reach=13.0):
         """The sky at the top of a shaft, and the light that falls from it."""
@@ -263,8 +278,8 @@ class Cavern(Room):
         self.light(lamp.x, lamp.y, at[2] + 0.95, 6.0)
         self.spot('ore', Matrix.Identity(4), stand.x, stand.y, math.degrees(math.atan2(d.x, -d.y)), z=at[2], look=look)
 
-    def sets(self, pts, r, h, every=3.0, light=3, ends=True):
-        """A gallery's timbers: two posts and a cap every few metres, boards over them, a lantern on every `light`th."""
+    def sets(self, pts, r, h, every=3.0, light=3, ends=True, first=0):
+        """A gallery's timbers: two posts and a cap every few metres, boards over them, a lantern on every `light`th, from the `first` on."""
         wood, run, k = P.timber(P.WOOD_DARK), 0.0, 0
         for a, b in zip(pts, pts[1:]):
             a, b = Vector(a), Vector(b)
@@ -275,20 +290,23 @@ class Cavern(Room):
             for i in range(n + (1 if ends else 0)):
                 p = a + d * (i / n)
                 M = Matrix.Translation(p) @ kit.rot_z(face)
-                for s in (-1, 1):
+                if self.frame:
+                    self.frame(self, M, r, h, k)
+                for s in () if self.frame else (-1, 1):
                     x = s * (r - 0.16)
                     self.m.box((x - 0.12, -0.12, -0.3), (x + 0.12, 0.12, h), wood['Z'], M=M, skip=('bottom',))
                     self.m.strut(M @ Vector((x, 0, h - 0.6)), M @ Vector((x - s * 0.55, 0, h)), 0.11, 0.11, wood['X'])
                     self.solid(M, (x - 0.14, -0.14, 0), (x + 0.14, 0.14, h))
-                self.m.box((-r - 0.05, -0.14, h), (r + 0.05, 0.14, h + 0.26), wood['X'], M=M)
-                for x in (-0.95, -0.3, 0.35, 1.0):
+                if not self.frame:
+                    self.m.box((-r - 0.05, -0.14, h), (r + 0.05, 0.14, h + 0.26), wood['X'], M=M)
+                for x in () if self.frame else (-0.95, -0.3, 0.35, 1.0):
                     w = self.rnd.uniform(0.2, 0.28)
                     self.m.box((x - w, -0.9, h + 0.26), (x + w, 0.9, h + 0.31), P.timber(P.WOOD)['Y'], M=M)
-                if k % light == 0:
-                    side = 1 if k % (2 * light) else -1
-                    q = M @ Vector((side * (r - 0.55), -0.2, h - 0.32))
+                if k >= first and (k - first) % light == 0:
+                    side = 1 if (k - first) % (2 * light) else -1
+                    q = M @ Vector((side * (r - 0.55), -0.05, h - 0.32))  # under the cap, or its cord ends beside it
                     P.lantern(self.m, tuple(q), r=0.17, paper=kits.LANTERN_CREAM)
-                    P.pole(self.m, tuple(q), (q.x, q.y, p.z + h), 0.012, wood['Z'], n=4)
+                    P.pole(self.m, tuple(q), (q.x, q.y, p.z + h + 0.04), 0.012, wood['Z'], n=4)
                     self.light(q.x, q.y, q.z - 0.15, 8.5)
                 k += 1
 
@@ -356,7 +374,7 @@ def mine(c):
     c.mouth(1.95, 2.95)
     c.water(0)
     g, h = 1.72, 2.5
-    c.sets([(0, 2.6, 0), (0, 21, 0)], g, h)
+    c.sets([(0, 2.6, 0), (0, 21, 0)], g, h, light=2, first=1)  # none on the first: it would hang before the eye of whoever comes in
     c.sets([(-7.0, 28.6, 0.32), (-13, 30, 0.6), (-19.2, 36.2, 1.1)], g, h)
     c.sets([(7.0, 26.4, -0.35), (12, 26, -0.6), (22.2, 31.5, -3.45)], g, h)
     c.sets([(24.2, 38.5, -5.0), (23, 45, -6.0), (14.6, 48.9, -6.25)], g, h, light=2)
@@ -411,7 +429,8 @@ def spring(c):
     c.shaft(2.4, 31.0, 4.0, 15.0, 1.5)
     c.pillar(-5.0, 30.6, 0.75)
     c.carve(mat('caveFloor'), C._rockmat())
-    c.mouth(1.75, 2.9)
+    c.mouth(1.75, 2.9, 12.0, 2.2)
+    c.foot(0.6, 9.0, 1.75)
     c.daylight(0, 17)
     c.water(0)
     c.spikes(16, (0, 27.5, -0.8, 7.0), 1.3)
@@ -499,7 +518,8 @@ def den(c):
     c.shaft(1.8, 29.6, 3.5, 13.0, 1.0)
     c.pillar(3.9, 23.8, 0.8)
     c.carve(mat('caveFloor'), C._rockmat())
-    c.mouth(1.7, 2.6)
+    c.mouth(1.7, 2.6, 12.0, 2.2)
+    c.foot(0.6, 10.0, 1.7)
     c.daylight(0, 15)
     bone, straw = mat('flatd8cdb2'), mat('strawOld')
     for x, y, z, r in ((1.4, 30.6, 0.2, 2.1), (-10.6, 31.4, 0.9, 1.4), (9.6, 16.4, 0.9, 1.3)):
@@ -531,7 +551,8 @@ def hermit(c):
     c.shaft(0.4, 22.4, 4.5, 13.0, 1.5)
     c.bowl(3.1, 24.4, 1.6, 1.5, 0.6)
     c.carve(mat('caveFloor'), C._rockmat())
-    c.mouth(1.55, 2.6)
+    c.mouth(1.55, 2.6, 12.0, 2.2)
+    c.foot(0.6, 9.0, 1.55)
     c.daylight(0, 13)
     c.water(0, 0.16)
     stone = mat('stone8e877a_1.0_0.5_0')

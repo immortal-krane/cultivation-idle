@@ -1,0 +1,55 @@
+2026-12-27 15:05:47 UNITY started: venomJungle, southernWilds, azureFoothills, mirageSands, fallenBattlefield, blackwindMarsh
+2026-12-27 15:05:47 BUILDING venomJungle
+2026-12-27 15:17:17 LAND venomJungle built in 11.5 min
+2026-12-27 15:17:17 BUILDING southernWilds
+2026-12-27 15:25:02 LAND southernWilds built in 7.7 min
+2026-12-27 15:25:02 BUILDING azureFoothills
+2026-12-27 15:36:40 LAND azureFoothills built in 11.6 min
+2026-12-27 15:36:40 BUILDING mirageSands
+2026-12-27 15:44:19 LAND mirageSands built in 7.6 min
+2026-12-27 15:44:19 BUILDING fallenBattlefield
+2026-12-27 15:53:31 LAND fallenBattlefield built in 9.2 min
+2026-12-27 15:53:32 BUILDING blackwindMarsh
+2026-12-27 17:02:10 UNITY started: venomJungle, southernWilds, azureFoothills, mirageSands, fallenBattlefield, blackwindMarsh
+2026-12-27 17:02:10 LAND venomJungle was built already
+2026-12-27 17:02:10 LAND southernWilds was built already
+2026-12-27 17:02:10 LAND azureFoothills was built already
+2026-12-27 17:02:10 LAND mirageSands was built already
+2026-12-27 17:02:10 LAND fallenBattlefield was built already
+2026-12-27 17:02:10 BUILDING blackwindMarsh
+2026-12-27 17:11:14 LAND blackwindMarsh built in 9.1 min
+2026-12-27 17:11:14 JOINING the world
+2026-12-27 17:19:37 WORLD joined in 8.4 min
+2026-12-27 17:20:04 CHECK Borders: 386 tile edges shared by two regions, 0 with a step over 2 cm, the worst 1.0 cm
+2026-12-27 17:25:16 CHECK venomJungle village: Nineleaf Camp: 175 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.17 m), 0 with no way home; 0 gates, 0 shut; 46 country houses, 0 with a blocked front; camera: 2280 looks, 2 with something in the way (0.1%)
+2026-12-27 17:25:16 CHECK venomJungle way: Walks: 473 of 384 people past 120 things; 0 people's walks touch one.
+2026-12-27 17:25:16 CHECK venomJungle place: Lone places: 168 ways walked, 0 cut short
+2026-12-27 17:25:16 CHECK venomJungle road: Roads: 124 ways walked, 0 cut short
+2026-12-27 17:25:16 CHECK venomJungle camera: Camera: 622 places, 4976 looks, 535 shapes. Blocked before 55 (1.1%), now 4 (0.1%). Nearer than 1.2 m 0.1%, on average 5.3 m back of 5.5.
+2026-12-27 17:28:35 CHECK southernWilds village: Redcord Watch: 148 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.11 m), 0 with no way home; 0 gates, 0 shut; 44 country houses, 0 with a blocked front; camera: 2408 looks, 1 with something in the way (0.0%)
+2026-12-27 17:28:35 CHECK southernWilds way: Walks: 341 of 266 people past 57 things; 0 people's walks touch one.
+2026-12-27 17:28:35 CHECK southernWilds place: Lone places: 144 ways walked, 0 cut short
+2026-12-27 17:28:35 CHECK southernWilds road: Roads: 112 ways walked, 0 cut short
+2026-12-27 17:28:35 CHECK southernWilds camera: Camera: 680 places, 5440 looks, 372 shapes. Blocked before 58 (1.1%), now 2 (0.0%). Nearer than 1.2 m 1.1%, on average 5.3 m back of 5.5.
+2026-12-27 17:32:57 CHECK azureFoothills village: Riverside: 59 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.12 m), 0 with no way home; 0 gates, 0 shut; 31 country houses, 0 with a blocked front; camera: 2080 looks, 4 with something in the way (0.2%)
+2026-12-27 17:32:57 CHECK azureFoothills way: Walks: 2176 of 1677 people past 748 things; 0 people's walks touch one.
+2026-12-27 17:32:57 CHECK azureFoothills place: Lone places: 176 ways walked, 0 cut short
+2026-12-27 17:32:57 CHECK azureFoothills road: Roads: 144 ways walked, 0 cut short
+2026-12-27 17:32:57 CHECK azureFoothills camera: Camera: 2347 places, 18776 looks, 3084 shapes. Blocked before 2090 (11.1%), now 30 (0.2%). Nearer than 1.2 m 0.6%, on average 4.8 m back of 5.5.
+2026-12-27 17:35:32 CHECK mirageSands village: Ninewells Oasis: 276 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.12 m), 0 with no way home; 0 gates, 0 shut; 78 country houses, 0 with a blocked front; camera: 5960 looks, 13 with something in the way (0.2%)
+2026-12-27 17:35:32 CHECK mirageSands way: Walks: 711 of 546 people past 445 things; 0 people's walks touch one.
+2026-12-27 17:35:32 CHECK mirageSands place: Lone places: 144 ways walked, 0 cut short
+2026-12-27 17:35:32 CHECK mirageSands road: Roads: 112 ways walked, 0 cut short
+2026-12-27 17:35:32 CHECK mirageSands camera: Camera: 2112 places, 16896 looks, 1118 shapes. Blocked before 480 (2.8%), now 3 (0.0%). Nearer than 1.2 m 0.5%, on average 5.1 m back of 5.5.
+2026-12-27 17:38:49 CHECK fallenBattlefield village: Banner's Rest: 93 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.10 m), 0 with no way home; 0 gates, 0 shut; 18 country houses, 0 with a blocked front; camera: 1384 looks, 1 with something in the way (0.1%)
+2026-12-27 17:38:49 CHECK fallenBattlefield way: Walks: 285 of 212 people past 45 things; 0 people's walks touch one.
+2026-12-27 17:38:49 CHECK fallenBattlefield place: Lone places: 148 ways walked, 0 cut short
+2026-12-27 17:38:49 CHECK fallenBattlefield road: Roads: 118 ways walked, 0 cut short
+2026-12-27 17:38:49 CHECK fallenBattlefield camera: Camera: 533 places, 4264 looks, 181 shapes. Blocked before 41 (1.0%), now 4 (0.1%). Nearer than 1.2 m 0.0%, on average 5.4 m back of 5.5.
+2026-12-27 17:41:47 CHECK blackwindMarsh village: Reedmoor Landing: 117 people, 0 walk into something, 0 more than 30 cm off the ground (worst 0.15 m), 0 with no way home; 0 gates, 0 shut; 20 country houses, 0 with a blocked front; camera: 1912 looks, 9 with something in the way (0.5%)
+2026-12-27 17:41:47 CHECK blackwindMarsh way: Walks: 398 of 307 people past 102 things; 0 people's walks touch one.
+2026-12-27 17:41:47 CHECK blackwindMarsh place: Lone places: 180 ways walked, 0 cut short
+2026-12-27 17:41:47 CHECK blackwindMarsh road: Roads: 80 ways walked, 0 cut short
+2026-12-27 17:41:47 CHECK blackwindMarsh camera: Camera: 661 places, 5288 looks, 246 shapes. Blocked before 83 (1.6%), now 0 (0.0%). Nearer than 1.2 m 1.0%, on average 5.3 m back of 5.5.
+2026-12-27 17:41:52 SHEETS pressed
+2026-12-27 17:41:52 LANDS DONE: venomJungle, southernWilds, azureFoothills, mirageSands, fallenBattlefield, blackwindMarsh

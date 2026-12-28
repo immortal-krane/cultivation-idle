@@ -1,0 +1,439 @@
+== each-with-end1 01:26:14
+exit 0 at 01:32:52
+[quiet 01:26:15] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK customsHouse at 3205 E, -1087 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3498 E, -958 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3499 E, -1064 N at 20:00: nobody moved
+LOOK wtDustHall at 3479 E, -962 N at 20:00: nobody moved
+LOOK wtDustHall at 3479 E, -962 N: after the way in, on the stairs and the way out, too near for 1.7 s more, gone from the picture 1 times
+LOOK wtDustLongHouse at 3555 E, -1038 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 3555 E, -1038 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 1 times
+LOOK wtDustLongHouse at 3566 E, -1027 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 3566 E, -1027 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 1 times
+LOOK wtDustShopLow at 3514 E, -1037 N at 20:00: nobody moved
+LOOK wtDustShopLow at 3514 E, -1037 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 2 times
+LOOK wtDustShopLow at 3537 E, -980 N at 20:00: nobody moved
+LOOK wtDustShopLow at 3537 E, -980 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 2 times
+LOOK wtDustTallHouse at 3541 E, -1029 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 0 times
+FAIL wtDustTallHouse at 3541 E, -1029 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, gone from the picture 1 times, against Room/Solid; the view was then down by 0.
+LOOK asking a lantern's light for its place took 0.287 ms at the most; put elsewhere in all: 0
+[quiet 01:32:52] our game ran 397 s, was in front at 571 looks, least memory free 8.4 GB
+pass 20
+== each-with-end2 01:32:53
+exit 0 at 01:34:06
+[quiet 01:32:54] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK hmFrostShopTall at 2822 E, 2581 N at 20:00: nobody moved
+LOOK hmFrostShopTall at 2822 E, 2581 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.040 ms at the most; put elsewhere in all: 0
+[quiet 01:34:06] our game ran 72 s, was in front at 0 looks, least memory free 9.6 GB
+pass 2
+== each-late-soul 01:34:06
+exit 0 at 01:40:17
+[quiet 01:34:07] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 10 doors tried
+LOOK hmSoulCottage at -2323 E, 1390 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 1 times
+LOOK hmSoulHouseA at -1528 E, 1175 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+FAIL hmSoulHouseA at -1528 E, 1175 N: the camera is too near to show the cultivator for 0.2 s, against hmSoulHouseAOpen/COL_5, hmSoulHouseAOpen_LOD1/Camera shape, hmSoulHouseAOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 1, 1, 1; camera nearest 0.8 m (too near to show the cultivator for 0.2 s
+LOOK hmSoulHouseD at -1588 E, 1177 N at 20:00: nobody moved
+LOOK hmSoulHouseD at -1588 E, 1177 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK hmSoulHouseF at -1566 E, 1180 N at 20:00: nobody moved
+LOOK hmSoulHouseF at -1566 E, 1180 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK hmSoulLongHouse at -2380 E, 782 N at 20:00: nobody moved
+LOOK hmSoulLongHouse at -2380 E, 782 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 3 times
+LOOK hmSoulLongHouse at -2429 E, 1713 N at 20:00: nobody moved
+LOOK hmSoulLongHouse at -2429 E, 1713 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 1 times
+LOOK hmSoulShopLow at -1598 E, 2218 N at 20:00: nobody moved
+LOOK hmSoulShopLow at -1598 E, 2218 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK hmSoulShopLow at -2368 E, 847 N at 20:00: nobody moved
+LOOK hmSoulShopLow at -2368 E, 847 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK hmSoulHouseB at -2267 E, 658 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.376 ms at the most; put elsewhere in all: 0
+[quiet 01:40:17] our game ran 370 s, was in front at 0 looks, least memory free 9.1 GB
+pass 30
+== each-late-frost 01:40:18
+exit 0 at 01:46:40
+[quiet 01:40:19] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 9 doors tried
+LOOK hmFrostCottage at 651 E, 1945 N at 20:00: nobody moved
+LOOK hmFrostCottage at 651 E, 1945 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK hmFrostHouseA at 810 E, 2066 N at 20:00: nobody moved
+LOOK hmFrostHouseA at 810 E, 2066 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK hmFrostHouseD at 1748 E, 2408 N at 20:00: nobody moved
+LOOK hmFrostHouseD at 1748 E, 2408 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK hmFrostHouseF at 1743 E, 2428 N at 20:00: nobody moved
+LOOK hmFrostLongHouse at 361 E, 1738 N at 20:00: nobody moved
+LOOK hmFrostLongHouse at 361 E, 1738 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 1 times
+LOOK summitHall (quarters) at 946 E, 1250 N at 20:00: nobody moved
+LOOK supremeHall (throne) at 932 E, 1223 N at 20:00: nobody moved
+LOOK sectHallGreen (council) at 868 E, 1062 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK summitHall (meditation) at 965 E, 1236 N at 20:00: nobody moved
+LOOK summitHall (meditation) at 965 E, 1236 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK asking a lantern's light for its place took 0.117 ms at the most; put elsewhere in all: 0
+[quiet 01:46:40] our game ran 381 s, was in front at 0 looks, least memory free 7.8 GB
+pass 22
+== each-late-frosteast 01:46:40
+exit 0 at 01:50:18
+[quiet 01:46:41] held: a measurement is running
+[quiet 01:49:11] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK hmFrostHouseB at 2813 E, 2546 N at 20:00: nobody moved
+LOOK hmFrostHouseB at 2813 E, 2546 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.054 ms at the most; put elsewhere in all: 0
+[quiet 01:50:18] our game ran 67 s, was in front at 0 looks, least memory free 6.2 GB
+pass 5
+== each-late-willow1 01:50:19
+exit 0 at 01:57:52
+[quiet 01:50:20] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+2 wrong, 12 doors tried
+LOOK waterMill at -2041 E, -1083 N at 20:00: nobody moved
+LOOK waterMill at -2041 E, -1083 N: after the way in, on the stairs and the way out, too near for 1.6 s more, gone from the picture 2 times
+LOOK wtBoardHouse at -1812 E, -1177 N at 20:00: nobody moved
+LOOK wtBoardHouse at -1812 E, -1177 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+LOOK wtBoardHouse at -1958 E, -1132 N at 20:00: nobody moved
+LOOK wtBoardHouse at -1958 E, -1132 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK wtEarthCottage at -1810 E, -1060 N at 20:00: nobody moved
+LOOK wtEarthCottage at -1810 E, -1060 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK wtEarthCottage at -1953 E, -1077 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK wtLoftHouse at -1961 E, -1225 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 0 times
+FAIL wtLoftHouse at -1961 E, -1225 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, gone from the picture 1 times, against Room/Solid; the view was then down by 0.0 d
+LOOK wtLoftHouse at -1981 E, -1238 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 0 times
+FAIL wtLoftHouse at -1981 E, -1238 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, gone from the picture 1 times, against Room/Solid; the view was then down by 0.0 d
+LOOK wtMerchantHall at -1898 E, -1115 N at 20:00: nobody moved
+LOOK wtMerchantHall at -1898 E, -1115 N: after the way in, on the stairs and the way out, too near for 1.8 s more, gone from the picture 1 times
+LOOK wtShopLow at -1945 E, -1226 N at 20:00: nobody moved
+LOOK wtShopLow at -1945 E, -1226 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK wtShopLow at -1952 E, -1098 N at 20:00: nobody moved
+LOOK wtShopLow at -1952 E, -1098 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK wtShopTall at -1910 E, -1227 N at 20:00: nobody moved
+LOOK wtShopTall at -1910 E, -1227 N: after the way in, on the stairs and the way out, too near for 1.7 s more, gone from the picture 4 times
+LOOK wtStoneHouse at -1829 E, -1113 N at 20:00: nobody moved
+LOOK asking a lantern's light for its place took 2.440 ms at the most; put elsewhere in all: 0
+[quiet 01:57:52] our game ran 453 s, was in front at 0 looks, least memory free 6.2 GB
+pass 28
+== each-late-willow2 01:57:53
+exit 0 at 02:07:19
+[quiet 01:57:54] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 12 doors tried
+LOOK canalMill at -1618 E, -994 N at 20:00: nobody moved
+LOOK canalMill at -1618 E, -994 N: after the way in, on the stairs and the way out, too near for 1.8 s more, gone from the picture 2 times
+LOOK lakePagoda at -2868 E, -1330 N at 20:00: nobody moved
+LOOK lakePagoda at -2868 E, -1330 N: after the way in, on the stairs and the way out, too near for 4.6 s more, gone from the picture 8 times
+LOOK stiltHouseA at -2551 E, -1109 N at 20:00: nobody moved
+LOOK stiltHouseA at -2551 E, -1109 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 1 times
+LOOK stiltHouseB at -2754 E, -1296 N at 20:00: nobody moved
+LOOK stiltHouseB at -2754 E, -1296 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 1 times
+LOOK wtReedCottage at -1741 E, -1165 N at 20:00: nobody moved
+LOOK wtReedCottage at -1741 E, -1165 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK wtReedCottage at -1961 E, -1238 N at 20:00: nobody moved
+LOOK wtReedCottage at -1961 E, -1238 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 2 times
+LOOK wtShopLow at -1903 E, -1082 N at 20:00: nobody moved
+LOOK wtShopLow at -1903 E, -1082 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK wtShopTall at -1797 E, -1114 N at 20:00: nobody moved
+LOOK wtShopTall at -1797 E, -1114 N: after the way in, on the stairs and the way out, too near for 1.7 s more, gone from the picture 4 times
+LOOK wtShopTall at -1812 E, -1160 N at 20:00: nobody moved
+LOOK wtShopTall at -1812 E, -1160 N: after the way in, on the stairs and the way out, too near for 1.7 s more, gone from the picture 4 times
+LOOK wtStoneHouse at -1809 E, -1114 N at 20:00: nobody moved
+LOOK wtTallHouse at -1882 E, -1114 N at 20:00: nobody moved
+LOOK wtTallHouse at -1882 E, -1114 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+LOOK wtTallHouse at -1905 E, -1070 N at 20:00: nobody moved
+LOOK wtTallHouse at -1905 E, -1070 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 1 times
+LOOK asking a lantern's light for its place took 0.286 ms at the most; put elsewhere in all: 0
+[quiet 02:07:19] our game ran 566 s, was in front at 0 looks, least memory free 5.0 GB
+pass 32
+== each-late-dust 02:07:20
+exit 0 at 02:16:56
+[quiet 02:07:21] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+2 wrong, 16 doors tried
+LOOK caravanserai at 2235 E, -1005 N at 20:00: nobody moved
+LOOK crossTower at 2320 E, -1152 N, inside 0: after the way in, on the stairs and the way out, too near for 13.5 s more, gone from the picture 23 times
+FAIL crossTower at 2320 E, -1152 N, inside 2: the camera is too near to show the cultivator for 0.3 s, against crossTowerOpen/COL_174, crossTowerOpen_LOD0/Camera shape, crossTowerOpen_LOD1/Camera shape; at home at 10, 18 and 22:30: 5, 5, 0; camera nearest 0.3 m (too near to show the cultivator for 0
+LOOK redCornerTower at 2141 E, -1331 N at 20:00: nobody moved
+LOOK redGate at 2108 E, -1030 N at 20:00: nobody moved
+LOOK redGate at 2108 E, -1030 N: after the way in, on the stairs and the way out, too near for 8.1 s more, gone from the picture 13 times
+LOOK wtDustCottage at 1546 E, -674 N at 20:00: nobody moved
+LOOK wtDustCottage at 1546 E, -674 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK wtDustCottage at 1709 E, -698 N at 20:00: nobody moved
+LOOK wtDustCottage at 1709 E, -698 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK wtDustHouseA at 1490 E, -530 N at 20:00: nobody moved
+LOOK wtDustHouseA at 1490 E, -530 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 2 times
+LOOK wtDustHouseA at 1515 E, -541 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK wtDustHouseB at 1476 E, -494 N at 20:00: nobody moved
+LOOK wtDustHouseB at 1476 E, -494 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 2 times
+LOOK wtDustHouseB at 1692 E, -697 N at 20:00: nobody moved
+LOOK wtDustHouseB at 1692 E, -697 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK wtDustHouseD at 1675 E, -670 N at 20:00: nobody moved
+LOOK wtDustTallHouse at 1683 E, -681 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 1 times
+FAIL wtDustTallHouse at 1683 E, -681 N: the camera is too near to show the cultivator for 0.7 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.7 s, gone from the picture 1 times, against Room/Solid; the view was then down by 0.0
+LOOK asking a lantern's light for its place took 0.149 ms at the most; put elsewhere in all: 0
+[quiet 02:16:56] our game ran 576 s, was in front at 0 looks, least memory free 4.3 GB
+pass 30
+== each-late-mine 02:16:57
+exit 0 at 02:18:03
+[quiet 02:16:58] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK minerB at 1034 E, 317 N at 20:00: nobody moved
+LOOK asking a lantern's light for its place took 0.083 ms at the most; put elsewhere in all: 0
+[quiet 02:18:03] our game ran 65 s, was in front at 0 looks, least memory free 5.2 GB
+pass 5
+== each-late-capital1 02:18:04
+exit 0 at 02:27:44
+[quiet 02:18:05] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 17 doors tried
+LOOK auctionHouse (auction) at -30 E, 57 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+LOOK cabinA at -711 E, 688 N at 20:00: nobody moved
+LOOK cabinA at -711 E, 688 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 1 times
+LOOK cabinA at -730 E, 578 N at 20:00: nobody moved
+LOOK cabinA at -730 E, 578 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 1 times
+LOOK cabinB at -711 E, 608 N at 20:00: nobody moved
+LOOK cabinB at -711 E, 608 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK cabinC at -759 E, 672 N at 20:00: nobody moved
+LOOK cabinC at -759 E, 672 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 2 times
+LOOK cityCornerTower at -230 E, -230 N at 20:00: nobody moved
+LOOK cityGateGrand at -270 E, 0 N at 20:00: nobody moved
+LOOK cityGateGrand at -270 E, 0 N: after the way in, on the stairs and the way out, too near for 8.2 s more, gone from the picture 13 times
+LOOK cityWallTower at -138 E, -236 N at 20:00: nobody moved
+LOOK cityWallTower at -138 E, -236 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 1 times
+LOOK cloudPagoda (pagoda) at -205 E, 60 N at 20:00: nobody moved
+LOOK cloudPagoda (pagoda) at -205 E, 60 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+FAIL countryStore () at -47 E, -647 N: the camera is too near to show the cultivator for 0.2 s, against countryStoreOpen_LOD1/Camera shape, countryStoreOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 0, 0, 0; camera nearest 0.6 m (too near to show the cultivator for 0.2 s, gone from the picture
+LOOK drumTower at 0 E, 0 N at 20:00: nobody moved
+LOOK drumTower at 0 E, 0 N: after the way in, on the stairs and the way out, too near for 3.2 s more, gone from the picture 6 times
+LOOK farmHouseA at -1 E, -638 N at 20:00: nobody moved
+LOOK farmHouseA at -1 E, -638 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK farmHouseA at -32 E, -634 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK farmHouseB at -106 E, -646 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK farmHouseB at -11 E, -670 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 2 times
+LOOK farmHouseC at -105 E, -680 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 2 times
+LOOK farmHouseC at -125 E, -653 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.103 ms at the most; put elsewhere in all: 0
+[quiet 02:27:44] our game ran 580 s, was in front at 0 looks, least memory free 3.3 GB
+pass 33
+== each-late-capital2 02:27:45
+exit 0 at 02:37:34
+[quiet 02:27:46] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 18 doors tried
+LOOK farmHouseD at -107 E, -628 N at 20:00: nobody moved
+LOOK farmHouseD at -107 E, -628 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK farmHouseE at -118 E, -638 N at 20:00: nobody moved
+LOOK farmHouseE at -118 E, -638 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK farmHouseE at -492 E, -166 N at 20:00: nobody moved
+LOOK farmHouseE at -492 E, -166 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK govOuterHall (archive) at 0 E, 203 N at 20:00: nobody moved
+LOOK govOuterHall (registry) at 0 E, 152 N at 20:00: nobody moved
+LOOK inn () at -101 E, 13 N at 20:00: nobody moved
+LOOK inn () at -101 E, 13 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK minerA at 438 E, 510 N at 20:00: nobody moved
+LOOK minerA at 438 E, 510 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 2 times
+LOOK minerA at 438 E, 549 N at 20:00: nobody moved
+LOOK minerA at 438 E, 549 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 1 times
+LOOK minerC at 436 E, 494 N at 20:00: nobody moved
+LOOK minerC at 500 E, 546 N at 20:00: nobody moved
+LOOK minerC at 500 E, 546 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 2 times
+LOOK resCommonA at -166 E, -48 N at 20:00: nobody moved
+LOOK resCommonA at -249 E, -151 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 1 times
+LOOK resCommonB at -102 E, -163 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 2 times
+LOOK resCommonC at 22 E, -183 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK resCommonD at -101 E, 205 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK resCommonC at -1004 E, -609 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+LOOK asking a lantern's light for its place took 0.174 ms at the most; put elsewhere in all: 0
+[quiet 02:37:34] our game ran 588 s, was in front at 0 looks, least memory free 9.3 GB
+pass 34
+== each-late-capital3 02:37:34
+exit 0 at 02:48:37
+[quiet 02:37:35] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 19 doors tried
+LOOK resCommonE at -109 E, 35 N at 20:00: nobody moved
+LOOK resCommonE at -109 E, 35 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+LOOK resCommonF at -103 E, -70 N at 20:00: nobody moved
+LOOK resCommonF at -103 E, -70 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK resCommonG at -110 E, -70 N at 20:00: nobody moved
+LOOK resCommonG at -110 E, -70 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK resCommonG at -110 E, -70 N: lanterns' lights put elsewhere while there: 1
+LOOK resCommonG at -117 E, -70 N at 20:00: nobody moved
+LOOK resCommonG at -117 E, -70 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 2 times
+LOOK resCommonH at -50 E, 69 N at 20:00: nobody moved
+LOOK resCommonH at -50 E, 69 N: after the way in, on the stairs and the way out, too near for 1.6 s more, gone from the picture 1 times
+LOOK resCommonI at -112 E, -87 N at 20:00: nobody moved
+LOOK resCommonI at -112 E, -87 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK resCommonI at -112 E, -87 N: lanterns' lights put elsewhere while there: 1
+LOOK resCommonI at -177 E, 58 N at 20:00: nobody moved
+LOOK resCommonI at -177 E, 58 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 1 times
+LOOK resPoorA at -203 E, -81 N at 20:00: nobody moved
+LOOK resPoorB at -102 E, -40 N at 20:00: nobody moved
+LOOK resPoorB at -102 E, -40 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 2 times
+LOOK resRichA at -102 E, 148 N: after the way in, on the stairs and the way out, too near for 1.1 s more, gone from the picture 2 times
+LOOK resRichA at -173 E, 268 N at 20:00: nobody moved
+LOOK resRichA at -173 E, 268 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 1 times
+LOOK resRichA at -55 E, 172 N: after the way in, on the stairs and the way out, too near for 0.8 s more, gone from the picture 1 times
+LOOK resRichC at -105 E, -202 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 2 times
+LOOK resRichC at -120 E, 206 N: after the way in, on the stairs and the way out, too near for 1.5 s more, gone from the picture 1 times
+LOOK shopCommonA at -11 E, 106 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 2 times
+LOOK shopCommonA at -11 E, 67 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 2 times
+LOOK shopCommonA at -11 E, 95 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 2 times
+LOOK shopCommonB at -107 E, 110 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK resPoorC at -1018 E, -626 N: after the way in, on the stairs and the way out, too near for 0.4 s more, gone from the picture 1 times
+LOOK asking a lantern's light for its place took 0.113 ms at the most; put elsewhere in all: 2
+FAIL riding at resCommonE at -109 E, 35 N: still riding, 6.0 m from the door, came 1.4 m, against Colliders/c; led True, frozen False, body 0.75 by 2.85, touches 5, step 0.30, slope 40; ahead: Colliders/c (layer 0, 0.04 m, normal up 0.00) Layout (temporary)/Camera shape (layer 6, 0.00 m, normal up 0
+[quiet 02:48:37] our game ran 661 s, was in front at 0 looks, least memory free 6.4 GB
+pass 36
+== each-late-capital4 02:48:37
+exit 0 at 03:01:22
+[quiet 02:48:39] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 19 doors tried
+LOOK sectHallSide (armoury) at 658 E, 707 N at 20:00: nobody moved
+LOOK sectHallSide (armoury) at 658 E, 707 N: after the way in, on the stairs and the way out, too near for 0.5 s more, gone from the picture 1 times
+LOOK sectHallSide (meditation) at 574 E, 746 N at 20:00: nobody moved
+LOOK sectHallSide (meditation) at 574 E, 746 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK shopCommonB at -11 E, -142 N at 20:00: nobody moved
+LOOK shopCommonB at -11 E, -142 N: after the way in, on the stairs and the way out, too near for 2.0 s more, gone from the picture 4 times
+LOOK shopCommonB at -11 E, -76 N at 20:00: nobody moved
+LOOK shopCommonB at -11 E, -76 N: after the way in, on the stairs and the way out, too near for 1.8 s more, gone from the picture 4 times
+LOOK shopCommonB at -12 E, -104 N at 20:00: nobody moved
+LOOK shopCommonB at -12 E, -104 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 3 times
+LOOK shopCommonC at -105 E, -131 N at 20:00: nobody moved
+LOOK shopCommonC at -105 E, -131 N: after the way in, on the stairs and the way out, too near for 2.0 s more, gone from the picture 5 times
+LOOK shopCommonC at -121 E, 110 N at 20:00: nobody moved
+LOOK shopCommonC at -121 E, 110 N: after the way in, on the stairs and the way out, too near for 2.4 s more, gone from the picture 5 times
+LOOK shopPoorA at -11 E, -163 N at 20:00: nobody moved
+LOOK shopPoorA at -11 E, -163 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK shopPoorA at -11 E, 101 N at 20:00: nobody moved
+LOOK shopPoorA at -11 E, 101 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK shopPoorB at -100 E, -130 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+FAIL shopPoorB at -100 E, -130 N: the camera is too near to show the cultivator for 0.2 s, against shopPoorBOpen/COL_2, shopPoorBOpen_LOD1/Camera shape, shopPoorBOpen_LOD0/Camera shape; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.8 m (too near to show the cultivator for 0.2 s, gone from t
+LOOK shopPoorB at -104 E, -111 N at 20:00: nobody moved
+LOOK shopPoorB at -104 E, -111 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 3 times
+LOOK shopPoorC at -129 E, -23 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK shopPoorC at -24 E, -55 N: after the way in, on the stairs and the way out, too near for 1.3 s more, gone from the picture 2 times
+LOOK shopRichA at -12 E, 88 N: after the way in, on the stairs and the way out, too near for 1.7 s more, gone from the picture 4 times
+LOOK shopRichA at -129 E, -83 N: after the way in, on the stairs and the way out, too near for 1.6 s more, gone from the picture 4 times
+LOOK shopRichA at -129 E, -83 N: lanterns' lights put elsewhere while there: 1
+LOOK shopRichB at -129 E, -69 N: after the way in, on the stairs and the way out, too near for 1.9 s more, gone from the picture 5 times
+LOOK teahouse () at -67 E, -22 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 1 times
+LOOK wardBellTower at 193 E, 177 N: after the way in, on the stairs and the way out, too near for 5.3 s more, gone from the picture 7 times
+LOOK asking a lantern's light for its place took 0.292 ms at the most; put elsewhere in all: 1
+[quiet 03:01:22] our game ran 763 s, was in front at 0 looks, least memory free 5.4 GB
+pass 39
+== each-late-capital5 03:01:22
+exit 0 at 03:10:00
+[quiet 03:01:23] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 12 doors tried
+LOOK sectDorm (dorm) at 750 E, 746 N at 20:00: nobody moved
+LOOK sectHall (lecture) at 760 E, 766 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+LOOK sectHall (mission) at 646 E, 635 N: after the way in, on the stairs and the way out, too near for 0.6 s more, gone from the picture 1 times
+LOOK sectHallSide (infirmary) at 630 E, 609 N at 20:00: nobody moved
+LOOK sectHallSide (infirmary) at 630 E, 609 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 1 times
+LOOK sectHallSide (study) at 589 E, 635 N at 20:00: nobody moved
+LOOK sectHallSide (study) at 589 E, 635 N: after the way in, on the stairs and the way out, too near for 0.2 s more, gone from the picture 1 times
+LOOK sectHallSide (talismans) at 610 E, 719 N at 20:00: nobody moved
+LOOK sectHallSide (talismans) at 610 E, 719 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 1 times
+LOOK sectHallSideGreen (quarters) at 754 E, 942 N at 20:00: nobody moved
+LOOK scriptureTower (scriptures) at 738 E, 780 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 1 times
+LOOK sectHall (treasury) at 685 E, 896 N at 20:00: nobody moved
+LOOK sectHallGreen (lecture) at 786 E, 985 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 1 times
+LOOK sectHallSideGreen (pills) at 815 E, 928 N at 20:00: nobody moved
+LOOK asking a lantern's light for its place took 3.997 ms at the most; put elsewhere in all: 0
+FAIL cabinC at -821 E: no door of that name came in, in azureFoothills; -from <east,north> starts the round elsewhere
+[quiet 03:10:00] our game ran 517 s, was in front at 0 looks, least memory free 5.9 GB
+pass 34
+== each-late-end1 03:10:01
+exit 0 at 03:16:02
+[quiet 03:10:02] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+1 wrong, 9 doors tried
+LOOK customsHouse at 3205 E, -1087 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3498 E, -958 N at 20:00: nobody moved
+LOOK wtDustDeepHouse at 3499 E, -1064 N at 20:00: nobody moved
+LOOK wtDustHall at 3479 E, -962 N at 20:00: nobody moved
+LOOK wtDustHall at 3479 E, -962 N: after the way in, on the stairs and the way out, too near for 1.8 s more, gone from the picture 1 times
+LOOK wtDustLongHouse at 3555 E, -1038 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 3555 E, -1038 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK wtDustLongHouse at 3566 E, -1027 N at 20:00: nobody moved
+LOOK wtDustLongHouse at 3566 E, -1027 N: after the way in, on the stairs and the way out, too near for 0.9 s more, gone from the picture 1 times
+LOOK wtDustShopLow at 3514 E, -1037 N at 20:00: nobody moved
+LOOK wtDustShopLow at 3514 E, -1037 N: after the way in, on the stairs and the way out, too near for 1.0 s more, gone from the picture 2 times
+LOOK wtDustShopLow at 3537 E, -980 N at 20:00: nobody moved
+LOOK wtDustShopLow at 3537 E, -980 N: after the way in, on the stairs and the way out, too near for 1.2 s more, gone from the picture 2 times
+LOOK wtDustTallHouse at 3541 E, -1029 N: after the way in, on the stairs and the way out, too near for 0.3 s more, gone from the picture 0 times
+FAIL wtDustTallHouse at 3541 E, -1029 N: the camera is too near to show the cultivator for 0.6 s, against Room/Solid; at home at 10, 18 and 22:30: 2, 2, 2; camera nearest 0.7 m (too near to show the cultivator for 0.6 s, gone from the picture 1 times, against Room/Solid; the view was then down by 0.
+LOOK asking a lantern's light for its place took 0.179 ms at the most; put elsewhere in all: 0
+[quiet 03:16:02] our game ran 360 s, was in front at 0 looks, least memory free 5.5 GB
+pass 20
+== each-late-end2 03:16:02
+exit 0 at 03:17:07
+[quiet 03:16:03] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK hmFrostShopTall at 2822 E, 2581 N at 20:00: nobody moved
+LOOK hmFrostShopTall at 2822 E, 2581 N: after the way in, on the stairs and the way out, too near for 1.5 s more, gone from the picture 4 times
+LOOK asking a lantern's light for its place took 0.044 ms at the most; put elsewhere in all: 0
+[quiet 03:17:07] our game ran 64 s, was in front at 0 looks, least memory free 7.4 GB
+pass 2
+== past-with 03:17:08
+exit 0 at 03:17:31
+[quiet 03:17:10] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK past 2 shops, shopPoorB at -131 E, -176 N to shopPoorB at -131 E, -170 N: the view came down 0 times, 0.0 degrees at the most
+LOOK and back past 2 shops, shopPoorB at -131 E, -176 N to shopPoorB at -131 E, -170 N: the view came down 0 times, 0.0 degrees at the most
+LOOK both ways: nearest 0.1 m, too near for 0.2 of 0.5 s, gone from the picture 1 times
+FAIL a row of 2 is no row
+[quiet 03:17:31] our game ran 20 s, was in front at 0 looks, least memory free 7.6 GB
+pass 0
+== past-late 03:17:31
+exit 0 at 03:17:49
+[quiet 03:17:32] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 03:17:49] our game ran 17 s, was in front at 0 looks, least memory free 7.6 GB
+exceptions in the log: 0
+LOOK past 2 shops, shopPoorB at -131 E, -176 N to shopPoorB at -131 E, -170 N: the view came down 0 times, 0.0 degrees at the most
+LOOK and back past 2 shops, shopPoorB at -131 E, -176 N to shopPoorB at -131 E, -170 N: the view came down 0 times, 0.0 degrees at the most
+LOOK both ways: nearest 0.1 m, too near for 0.2 of 0.5 s, gone from the picture 1 times
+FAIL a row of 2 is no row
+pass 0
+== F3 CAMERA DONE 03:17:49
+== g-rest 03:17:50
+exit 0 at 03:26:01
+[quiet 03:17:51] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+[quiet 03:26:01] our game ran 491 s, was in front at 0 looks, least memory free 6.8 GB
+pass 0
+== map 03:26:02
+exit 0 at 03:26:48
+[quiet 03:26:02] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+0 wrong of 28
+exceptions in the log: 0
+[quiet 03:26:48] our game ran 46 s, was in front at 0 looks, least memory free 8.0 GB
+pass 31
+== dusk-fresh 03:26:49
+exit 0 at 04:11:17
+[quiet 03:26:50] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+dusk exit 1 exceptions in the log: 0
+LOOK dusk: nobody was seen to go in at a door between five and eight, so little was tried
+LOOK dusk: person 20 of thousandIsles was chosen for a bridge, and none was seen under them: on a steep bank the measure is rough
+FAIL dusk: a traveller of azureFoothills (person 1009) is followed 505 m of a round of 1010: by Mountain village (346 m); 0 times gone, 0 jumps
+[quiet 04:11:05] our game ran 2655 s, was in front at 0 looks, least memory free 7.6 GB
+[quiet 04:11:06] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+dusk-again exit 0 exceptions in the log: 0
+[quiet 04:11:17] our game ran 11 s, was in front at 0 looks, least memory free 18.4 GB
+pass 12
+== travel-again 04:11:17
+exit 0 at 04:12:12
+[quiet 04:11:18] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 04:11:58] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 04:11:59] our game ran 41 s, was in front at 0 looks, least memory free 17.7 GB
+[quiet 04:12:12] our game ran 14 s, was in front at 0 looks, least memory free 18.3 GB
+pass 15
+== F3 MAIN PC PART DONE 04:12:12

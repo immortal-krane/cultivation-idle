@@ -91,8 +91,10 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, Func<Wonder>> ByPlace = new Dictionary<string, Func<Wonder>>
         {
             { "reflectionlessPool", () => new StillPool() }, { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
+            { "seatSpires", () => new LooseStone() }, { "seatQuarry", () => new LooseStone() }, { "seatPass", () => new LooseStone() }, // Loose.cs
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
             { "hpHermitsCave", () => new HermitsTea() },
+            { "seatCrater", () => new LoneFlower() }, // LoneFlower.cs
             { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
             { "swordCliff", () => new PlantedSwords() }, { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
@@ -101,6 +103,7 @@ namespace AscendantDao.Game
         static readonly Fixed[] Others =
         {
             new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+            new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
         };
 
         public static Wonders Here { get; private set; }
@@ -316,6 +319,33 @@ namespace AscendantDao.Game
             }
         }
 
+        // ================================================================ the harbour bell (Thousand Isles)
+
+        /// <summary>The bell in the red tower by the water, as big as a boat's cabin. It is there to be struck, so it may be: one slow stroke a press, heard over the harbour. It pays nothing. The bells whose stories say that nobody rings them stay as they are.</summary>
+        sealed class HarbourBell : Wonder
+        {
+            /// <summary>Seconds between two strokes, and how near its middle one stands: inside its four posts (art/blender/steamkit/isles.py, harbour_bell).</summary>
+            const float Wait = 7f, Near = 3.4f;
+            static readonly string[] Lines = { "It is lower than you thought. You feel it in your teeth.", "The note goes out over the water, and does not come back.", "Nobody on the quay looks up. Bells are for boats." };
+            AudioSource voice; float floor, hand = -100f; static int rung; // each once while the game runs, then only the bell
+            public override float Reach { get { return 700f; } }
+
+            public override void Begin()
+            {
+                floor = float.MaxValue; // its terrace: the lowest thing built under the bell
+                foreach (var hit in Physics.RaycastAll(at + Vector3.up * 4f, Vector3.down, 9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(hit.collider is TerrainCollider) && !(hit.collider is CharacterController) && hit.normal.y > 0.9f) floor = Mathf.Min(floor, hit.point.y);
+                if (floor == float.MaxValue) throw new NotYet(); voice = Voice(Tone.Bell("harbour-bell", 12f, 52f, 1f), 40f, 700f, false);
+            }
+            public override void Tick(float dt, float near, float hour) { }
+            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - floor) < 1f ? "Ring the bell" : null; }
+            public override bool Ready { get { return Time.time - hand >= Wait; } }
+            public override void Struck(Vector3 feet)
+            {
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f); var folk = Folk.Here; if (rung < Lines.Length && folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[rung++], 5f);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, floor + 0.07f, at.z), Vector3.zero, 0f, 1f, 6f, 3.5f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), floor);
+            }
+        }
+
         // ================================================================ the Sword-Planted Cliff (Kunlun)
 
         /// <summary>One may take hold of a sword at the cliff's foot and pull. It does not come out: a few words, a note of steel, and nothing else. Nothing is kept.</summary>
@@ -380,7 +410,9 @@ namespace AscendantDao.Game
         {
             const float Breath = Breathing.Breath;
             AudioSource voice; int ring = -1;
-            public override float Reach { get { return 420f; } }
+            /// <summary>From this far off the ring is wide, and its breath stands over it like a whale's.</summary>
+            const float Afar = 150f;
+            public override float Reach { get { return 1400f; } }
             public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Breathing.Phase * Breath % voice.clip.length; }
 
             public override void Tick(float dt, float near, float hour)
@@ -388,7 +420,9 @@ namespace AscendantDao.Game
                 voice.volume = Mathf.MoveTowards(voice.volume, 0.9f, dt * 0.4f);
                 int n = Mathf.FloorToInt(Time.time / Breath * 2f); if (n == ring) return; ring = n; // as it breathes out, and again as it draws in
                 float Sea = Top(at) + 0.07f; var sea = new Vector3(at.x, Sea, at.z);
-                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? near > Afar ? 80f : 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                if ((n & 1) != 0) return; bool far = near > Afar; // breathing out: mist from the top of it, thin for whoever stands on it
+                all.bits.Throw(HandBits.Sort.Steam, sea + Vector3.up * 7f, Vector3.up * (far ? 3.4f : 1.6f), 0.35f, far ? 0.8f : 0.25f, far ? 4f : 1.6f, 7f, new Color(0.9f, 0.95f, 1f, 0.12f), new Color(0.8f, 0.88f, 0.95f, 0.08f), Sea);
             }
         }
 

@@ -143,5 +143,8 @@ namespace AscendantDao.Game
             }
             return this;
         }
+
+        /// <summary>The corners of a shape, for a check: a mesh once sent off cannot be read again.</summary>
+        internal static Vector3[] Corners(System.Action<HandMesh> how) { var h = new HandMesh(); how(h); return h.at.ToArray(); }
     }
 }

@@ -1,0 +1,96 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
+index 827f042..6681b78 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.Trades.cs
+@@ -17,17 +17,19 @@ namespace AscendantDao.Game
+         const float MarchPace = 1.15f, Beside_ = 0.45f, Meets = 0.75f, Word = 2.4f;
+         int[] mate;                      // of each, the other guard of the gate, or -1
+         bool[] over, marches, met;       // stands at the other's post; is on the way; has had the word half way
+-        float[] gone, halt; int[] changed; // metres of the way done; until when they stand talking; the change they have done
++        float[] gone, halt, bow; int[] changed; // metres of the way done; until when they stand talking; the change they have done
+         /// <summary>For the checks: change over now, wherever it can be.</summary>
+         internal static bool wishChange;
+         internal int Mate(int i) { Posts(); return mate[i]; }
+         internal bool Over(int i) { Posts(); return over[i]; }
++        /// <summary>For the checks: how far out in front of the gate the two of them must go to change over: 0 straight past each other, -1 no way at all.</summary>
++        internal float WayRound(int i) { Posts(); return mate[i] < 0 ? -1f : Round(people[i].path[0], people[mate[i]].path[0], people[i].yaw); }
+         internal bool Marches(int i) { return marches != null && marches[i]; }
+ 
+         /// <summary>Guards who stand day and night, two to a gate: the nearest to each other, looking the same way.</summary>
+         void Posts()
+         {
+-            if (mate != null) return; int n = people.Length; mate = new int[n]; over = new bool[n]; marches = new bool[n]; met = new bool[n]; gone = new float[n]; halt = new float[n]; changed = new int[n]; for (int i = 0; i < n; i++) mate[i] = -1;
++            if (mate != null) return; int n = people.Length; mate = new int[n]; over = new bool[n]; marches = new bool[n]; met = new bool[n]; gone = new float[n]; halt = new float[n]; bow = new float[n]; changed = new int[n]; for (int i = 0; i < n; i++) mate[i] = -1;
+             if (NoTrades) return; var near = new int[n]; for (int i = 0; i < n; i++) near[i] = Fellow(i); for (int i = 0; i < n; i++) if (near[i] >= 0 && near[near[i]] == i) mate[i] = near[i];
+         }
+ 
+@@ -54,7 +56,7 @@ namespace AscendantDao.Game
+             {
+                 int i = l.id, o = mate[i]; if (o < i) continue; if (now == 0) { changed[i] = 0; continue; }
+                 if (changed[i] == now || marches[i] || marches[o] || liveOf[o] == null || Time.time < alarm || Heeding(l) || Heeding(liveOf[o])) continue;
+-                changed[i] = now; if (!Clear(people[i].path[0], people[o].path[0])) continue;
++                changed[i] = now; float out_ = Round(people[i].path[0], people[o].path[0], people[i].yaw); if (out_ < 0f) continue; bow[i] = bow[o] = out_;
+                 over[i] = !over[i]; over[o] = over[i]; marches[i] = marches[o] = true; met[i] = met[o] = false; gone[i] = gone[o] = halt[i] = halt[o] = 0f;
+             }
+         }
+@@ -62,15 +64,15 @@ namespace AscendantDao.Game
+         const int Firm = FollowCamera.Solid & ~(1 << 2);
+ 
+         /// <summary>Whether two can walk past each other from one post to the other: even ground, and nothing in the way.</summary>
+-        static bool Clear(Vector3 a, Vector3 b)
++        static bool Clear(Vector3 a, Vector3 b, Vector3 front, float bow)
+         {
+-            var way = b - a; float len = Flat(way); way.y = 0f; way.Normalize(); var right = new Vector3(way.z, 0f, -way.x); if (Wilds.Grown(a, b, 1f)) return false;
++            var way = b - a; float len = Flat(way); way.y = 0f; way.Normalize(); var right = new Vector3(way.z, 0f, -way.x); for (int k = 0; k < 4; k++) if (Wilds.Grown(a + way * (len * k / 4f) + front * (bow * Out(k / 4f)), a + way * (len * (k + 1) / 4f) + front * (bow * Out((k + 1) / 4f)), 1f)) return false;
+             foreach (float s in new[] { -1f, 1f })
+             {
+                 float y = a.y;
+-                for (float d = 0.5f; d < len; d += 0.5f)
++                float pace = bow > 0f ? 0.2f : 0.5f; for (float d = pace; d < len; d += pace)
+                 {
+-                    RaycastHit hit; var p = a + way * d + right * (s * Aside(d / len)); p.y = y + 1f; if (!Physics.Raycast(p, Vector3.down, out hit, 1.4f, Firm, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.8f || Mathf.Abs(hit.point.y - y) > 0.25f) return false;
++                    RaycastHit hit; var p = a + way * d + right * (s * Aside(d / len)) + front * (bow * Out(d / len)); p.y = y + 1f; if (!Physics.Raycast(p, Vector3.down, out hit, 1.4f, Firm, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.8f || Mathf.Abs(hit.point.y - y) > 0.25f) return false;
+                     y = hit.point.y; if (Physics.CheckCapsule(hit.point + Vector3.up * 0.65f, hit.point + Vector3.up * 1.5f, 0.3f, Firm, QueryTriggerInteraction.Ignore)) return false;
+                 }
+                 if (Mathf.Abs(y - b.y) > 0.3f) return false;
+@@ -78,6 +80,14 @@ namespace AscendantDao.Game
+             return true;
+         }
+ 
++        /// <summary>Straight past each other where that can be; else in a bow out in front of the gate, round what stands between them. -1: no way.</summary>
++        static float Round(Vector3 a, Vector3 b, float yaw)
++        {
++            var way = b - a; way.y = 0f; way.Normalize(); var front = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward; front -= way * Vector3.Dot(front, way); front.Normalize();
++            foreach (float bow in Bows) if (Clear(a, b, front, bow)) return bow; return -1f;
++        }
++        static readonly float[] Bows = { 0f, 1f, 2f, 3f };
++        static float Out(float part) { return Mathf.Sin(Mathf.PI * Mathf.Clamp01(part)); }
+         /// <summary>How far to their right of the straight line they walk, so that neither walks through the other.</summary>
+         static float Aside(float part) { return Beside_ * Mathf.SmoothStep(0f, 1f, Mathf.Min(part, 1f - part) * 4f); }
+ 
+@@ -92,8 +102,9 @@ namespace AscendantDao.Game
+             else if (!met[i] && other != null && marches[o] && Flat(other.body.go.transform.position - t.position) < Meets * 2f) { met[i] = met[o] = true; halt[i] = halt[o] = Time.time + Word; want = l.yaw; }
+             else
+             {
+-                gone[i] = Mathf.Min(len, gone[i] + MarchPace * dt); Do(l, "Walk"); want = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+-                var p = from + way * gone[i] + new Vector3(way.z, 0f, -way.x) * Aside(gone[i] / len); RaycastHit hit; p.y = t.position.y + 1f; p.y = Physics.Raycast(p, Vector3.down, out hit, 1.6f, Firm, QueryTriggerInteraction.Ignore) ? hit.point.y : Mathf.Lerp(from.y, to.y, gone[i] / len);
++                var front = Quaternion.Euler(0f, people[i].yaw, 0f) * Vector3.forward; front -= way * Vector3.Dot(front, way); front.Normalize(); float bend = bow[i] * Mathf.PI / Mathf.Max(0.1f, len) * Mathf.Cos(Mathf.PI * gone[i] / Mathf.Max(0.1f, len)); // how much they go outward for each metre across
++                gone[i] = Mathf.Min(len, gone[i] + MarchPace * dt / Mathf.Sqrt(1f + bend * bend)); Do(l, "Walk"); var ahead = way + front * bend; want = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
++                var p = from + way * gone[i] + new Vector3(way.z, 0f, -way.x) * Aside(gone[i] / len) + front * (bow[i] * Out(gone[i] / len)); RaycastHit hit; p.y = t.position.y + 1f; p.y = Physics.Raycast(p, Vector3.down, out hit, 1.6f, Firm, QueryTriggerInteraction.Ignore) ? hit.point.y : Mathf.Lerp(from.y, to.y, gone[i] / len);
+                 t.position = p; if (gone[i] >= len) marches[i] = false;
+             }
+             l.yaw = Mathf.LerpAngle(l.yaw, want, 1f - Mathf.Exp(-5f * dt)); t.rotation = Quaternion.Euler(0f, l.yaw, 0f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+index 46f2bf9..d7503f2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LifeTour.cs
+@@ -139,6 +139,9 @@ namespace AscendantDao.Game
+             {
+                 Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); yield return Hands(keeper); Crowd.wishTend = false;
+             }
++            // Every pair of this land until one can change over: the first may stand before a wall.
++            int pairs = 0; float round = -1f; for (int i = 0; guard >= 0 && i < crowd.people.Length && pairs < 8 && round < 0f; i++) if (crowd.Mate(i) > i) { pairs++; yield return To(i, 7f, 12f); yield return new WaitForSeconds(0.5f); round = crowd.WayRound(i); guard = i; }
++            if (guard >= 0) Say(round >= 0f, "(trades) a pair of guards has a way past each other: number " + pairs + " of those looked at, " + round.ToString("0") + " m out in front");
+             if (guard < 0) Say(false, "(trades) two guards keep one gate somewhere in this land");
+             else
+             {

@@ -213,7 +213,7 @@ namespace AscendantDao.Game
         /// <summary>One line at a time, each until it could be read. A word of the game's own may cover one (it can be urgent): the line comes back after it.</summary>
         void Pour(SaveKeeper keeper)
         {
-            var hud = keeper.Hud; if (hud.MenuOpen) return; // nothing is read behind a page
+            var hud = keeper.Hud; if (hud.MenuOpen || Bare.On) return; // nothing is read behind a page, nor on a cleared screen
             string on = hud.Toasted;
             if (telling != null)
             {

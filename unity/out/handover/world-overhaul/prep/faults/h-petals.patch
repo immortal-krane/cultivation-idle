@@ -1,0 +1,94 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wilds.cs
+@@ -165,5 +165,8 @@ namespace AscendantDao.Game
+         /// <summary>Whether a point lies in the crown of one of these trees (for the view tour: an eye there sees only leaves).</summary>
+-        public bool InCrown(Vector3 p)
++        public bool InCrown(Vector3 p) { return Crown(p) != null; }
++
++        /// <summary>What tree it is whose crown is there, by its model's name; null where there is none.</summary>
++        public string Crown(Vector3 p)
+         {
+-            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; const float R = 20f;
++            if (!items.IsCreated || !starts.IsCreated || apart == null) return null; const float R = 20f;
+             for (int b = Mathf.FloorToInt((p.z - R - z0) / cell); b <= Mathf.FloorToInt((p.z + R - z0) / cell); b++)
+@@ -175,6 +178,6 @@ namespace AscendantDao.Game
+                     float r = kd.reach * it.height, dx = p.x - it.at.x, dz = p.z - it.at.z;
+-                    if (dx * dx + dz * dz < r * r && p.y > it.at.y + it.height * 0.25f && p.y < it.at.y + it.height * 1.05f) return true;
++                    if (dx * dx + dz * dz < r * r && p.y > it.at.y + it.height * 0.25f && p.y < it.at.y + it.height * 1.05f) return kd.name ?? "";
+                 }
+             }
+-            return false;
++            return null;
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AirBits.cs
+@@ -1,2 +1,2 @@
+-// Small things in the air. Under trees a leaf or two comes down, more in a wind, in the colours of the land; after rain the crowns drip for as long as
++// Small things in the air. Under trees a leaf or two comes down, more in a wind, in the colours of the land, and petals under a tree in blossom; after rain the crowns drip for as long as
+ // the ground is wet; and over a forge that is being worked sparks go up. Only by those who stand there, never under a roof or below.
+@@ -17,3 +17,3 @@ namespace AscendantDao.Game
+ 
+-        HandBits leaves, drops; float look, leaf, drip, spark; bool crown, wet, lit; Vector3 mouth, foot; string forge = "", forgeIn = ""; float forgeAt; Walker walker;
++        HandBits leaves, drops; float look, leaf, drip, spark; bool crown, bloom, wet, lit; Vector3 mouth, foot; string forge = "", forgeIn = ""; float forgeAt; Walker walker;
+ 
+@@ -22,3 +22,7 @@ namespace AscendantDao.Game
+         public int Fell { get; private set; }
++        public int Petals { get; private set; }
+         public int Dripped { get; private set; }
++        /// <summary>Whether a tree of that name is in blossom: plum and peach.</summary>
++        public static bool Blossoms(string tree) { return tree != null && tree.IndexOf("blossom", StringComparison.OrdinalIgnoreCase) >= 0; }
++        bool plain;
+         public int Sparked { get; private set; }
+@@ -30,3 +34,3 @@ namespace AscendantDao.Game
+             if (Application.isBatchMode || Here != null) return;
+-            var go = new GameObject("Bits in the air"); DontDestroyOnLoad(go); Here = go.AddComponent<AirBits>(); Here.none = Route.Flag("-noairbits");
++            var go = new GameObject("Bits in the air"); DontDestroyOnLoad(go); Here = go.AddComponent<AirBits>(); Here.none = Route.Flag("-noairbits"); Here.plain = Route.Flag("-nopetals");
+         }
+@@ -42,6 +46,6 @@ namespace AscendantDao.Game
+             {
+-                leaf = now + Mathf.Lerp(4.5f, 1.6f, wind); string[] hue; if (Leaves.TryGetValue(TileStreamer.HereId ?? "", out hue))
++                leaf = now + Mathf.Lerp(4.5f, 1.6f, wind) * (bloom ? 0.45f : 1f); string[] hue; if (Leaves.TryGetValue(TileStreamer.HereId ?? "", out hue))
+                 {
+                     float turn = UnityEngine.Random.value * 6.283f; var at = foot + new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * 4f; var blow = new Vector3(0.8f, 0f, 0.6f) * (0.2f + 2.2f * wind);
+-                    leaves.Throw(HandBits.Sort.Petals, at - blow * 2f + Vector3.up * 5.5f, blow + Vector3.down * 1.05f, 6f, 0.05f + 0.16f * wind, 0.075f, 8f, HandMesh.Ink(hue[0]), HandMesh.Ink(hue[1]), foot.y); Fell++;
++                    leaves.Throw(HandBits.Sort.Petals, at - blow * 2f + Vector3.up * 5.5f, blow + Vector3.down * (bloom ? 0.7f : 1.05f), 6f, 0.05f + 0.16f * wind, bloom ? 0.045f : 0.075f, bloom ? 10f : 8f, HandMesh.Ink(bloom ? "#f3c6d0" : hue[0]), HandMesh.Ink(bloom ? "#fff0f2" : hue[1]), foot.y); Fell++; if (bloom) Petals++; // small and light: they are longer on the way
+                 }
+@@ -60,6 +64,6 @@ namespace AscendantDao.Game
+         {
+-            crown = lit = false; if (walker == null) walker = FindAnyObjectByType<Walker>(); var land = Land.Now; if (none || walker == null || land == null || Underground.Now != null || walker.Flying) return; var you = walker.transform.position; var sky = Weather.Here;
++            crown = bloom = lit = false; if (walker == null) walker = FindAnyObjectByType<Walker>(); var land = Land.Now; if (none || walker == null || land == null || Underground.Now != null || walker.Flying) return; var you = walker.transform.position; var sky = Weather.Here;
+             if (land.wilds != null && Leaves.ContainsKey(land.id) && !(sky != null && sky.Sheltered(you)))
+             {
+-                int over = 0; for (int i = 0; i < 6 && over == 0; i++) { var p = you + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 72f, 0f) * Vector3.forward * 3.5f); for (float h = 3f; h < 13f && over == 0; h += 2.5f) if (land.wilds.InCrown(p + Vector3.up * h)) over++; }
++                int over = 0; for (int i = 0; i < 6 && over == 0; i++) { var p = you + (i == 0 ? Vector3.zero : Quaternion.Euler(0f, i * 72f, 0f) * Vector3.forward * 3.5f); for (float h = 3f; h < 13f && over == 0; h += 2.5f) { var tree = land.wilds.Crown(p + Vector3.up * h); if (tree == null) continue; over++; bloom = !plain && Blossoms(tree); } }
+                 crown = over > 0; foot = you; wet = sky != null && sky.Wet > 0.35f && sky.Falling < 0.05f && !LandColours.Snowy(you);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.AirBits.cs
+@@ -10,2 +10,17 @@ namespace AscendantDao.Game
+ 
++        /// <summary>Under a plum or a peach in blossom, wherever one stands near a place of the Foothills or of Willowmere.</summary>
++        IEnumerator Petals(AirBits a)
++        {
++            foreach (var id in new[] { "azureFoothills", "willowmere" })
++                foreach (var q in k.places)
++                {
++                    if (q.region != id || q.underground) continue; if (Land.Of(id) == null) { yield return Put(q.at, q.facing); yield return Until(() => Land.Of(id) != null, 30f); }
++                    var land = Land.Of(id); if (land == null || land.wilds == null) break; Vector3 at = Vector3.zero; bool found = false;
++                    for (int i = 0; i < 700 && !found; i++) { var p = q.at + Quaternion.Euler(0f, i * 137.5f, 0f) * Vector3.forward * (4f * Mathf.Sqrt(i)); p.y = w.world.CoarseHeight(p.x, p.z); for (float h = 3f; h < 9f && !found; h += 2f) if (AirBits.Blossoms(land.wilds.Crown(p + Vector3.up * h))) { found = true; at = p; } }
++                    if (!found) continue;
++                    yield return Put(at + Vector3.up * 0.5f, 0f); int was = a.Petals; yield return new WaitForSeconds(12f); Say(a.Petals > was, "air: petals came down " + (a.Petals - was) + " times in 12 s under a tree in blossom near " + q.title); yield return Shot("air-petals"); yield break;
++                }
++            said.Add("LOOK air: no tree in blossom was found within a hundred metres of a place of the Foothills or Willowmere");
++        }
++
+         IEnumerator AirRun()
+@@ -17,3 +32,5 @@ namespace AscendantDao.Game
+             yield return Put(under, 0f); int was = a.Fell, dry = a.Dripped; yield return new WaitForSeconds(12f); Say(a.Fell > was && a.Dripped == dry, "air: leaves came down " + (a.Fell - was) + " times in 12 s under a tree, and nothing dripped"); yield return Shot("air-leaves");
+-            Weather.Here.Hold("rain"); yield return new WaitForSeconds(3f); dry = a.Dripped; yield return new WaitForSeconds(3f); bool inRain = a.Dripped > dry; dry = a.Dripped; Weather.Here.Hold("clear"); Weather.Here.WetForTest(1f); yield return new WaitForSeconds(3f); Say(!inRain && a.Dripped > dry, "air: the crowns drip after the rain (" + (a.Dripped - dry) + ") and not in it"); yield return Shot("air-drips");
++            Say(a.Petals == 0 || AirBits.Blossoms(land.wilds.Crown(under + Vector3.up * 5f)) || AirBits.Blossoms(land.wilds.Crown(under + Vector3.up * 3f)), "air: and no petals from a tree that is not in blossom, " + a.Petals);
++            yield return Petals(a);
++            Weather.Here.Hold("clear"); yield return Put(under, 0f); Weather.Here.Hold("rain"); yield return new WaitForSeconds(3f); dry = a.Dripped; yield return new WaitForSeconds(3f); bool inRain = a.Dripped > dry; dry = a.Dripped; Weather.Here.Hold("clear"); Weather.Here.WetForTest(1f); yield return new WaitForSeconds(3f); Say(!inRain && a.Dripped > dry, "air: the crowns drip after the rain (" + (a.Dripped - dry) + ") and not in it"); yield return Shot("air-drips");
+             Sites.Site f = null; foreach (var s in land.sites.sites) if (s.look == "forging") f = s; if (f == null) { Say(false, "air: no forge in the Foothills"); yield break; }

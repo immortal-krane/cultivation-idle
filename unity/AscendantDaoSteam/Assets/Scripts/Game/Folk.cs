@@ -204,9 +204,9 @@ namespace AscendantDao.Game
                 return;
             }
             if (far > Hides || !here && OutOfSight(p.at, you)) { Away(p); return; }
-            bool walks = Stroll(p, you, far); if (far > 40f && !walks && (p.figure == null || p.figure.TargetClip != "Walk")) return;
+            Keeps(p, you, far); bool walks = Stroll(p, you, far); if (far > 40f && !walks && (p.figure == null || p.figure.TargetClip != "Walk")) return;
             // They look round at whoever comes up to them, and back to what they were at when left.
-            var d = you - p.go.transform.position; d.y = 0f; bool faces = !p.still && far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
+            var d = you - p.go.transform.position; d.y = 0f; bool faces = !p.still && far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : Facing(p);
             p.turned = Mathf.LerpAngle(p.turned, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime)); p.go.transform.rotation = Quaternion.Euler(0, p.turned, 0);
             if (p.figure != null && !p.figure.Busy) { string clip = walks && p.figure.Has("Walk") ? "Walk" : Time.unscaledTime < p.talks && p.figure.Has("Talk") && !p.still ? "Talk" : Idle(p, far); if (p.figure.TargetClip != clip || clip == "Kneel") p.figure.Loop(clip, 0.35f); }
             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
@@ -347,7 +347,7 @@ namespace AscendantDao.Game
                 ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
             }
             if (told == null || toldOf != key) { Hush(); return; }
-            said = true;
+            said = true; if (SecondAct.Tells(key, told, keeper)) return; // its own words ask for something first
             if (Time.unscaledTime < spokeUntil && spokeOf == key) { keeper.Hud.Say(near.title ?? (near.kind == "towns" ? "They say" : Named(S(told, "line"))), spoke, false); return; }
             keeper.Hud.Say(S(told, "line"), near.title == null ? S(told, "under") : Titled(near.title, S(told, "under")), B(told, "key"));
         }
@@ -385,7 +385,7 @@ namespace AscendantDao.Game
             if (!said || near == null || told == null || toldOf != near.Key) return false;
             if (FriendlyBout.On) return true;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
-            if (!B(told, "key")) return false;
+            if (!B(told, "key")) return false; if (SecondAct.Takes(near.Key)) return true;
             var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
             Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0 && !Wrong(v)) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t, keeper.Hud.MenuOpen); });
             return true;

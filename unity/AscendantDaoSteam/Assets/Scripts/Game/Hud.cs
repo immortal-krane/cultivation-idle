@@ -24,6 +24,10 @@ namespace AscendantDao.Game
         public Controls controls;
         public Action<bool> onMenu;
         public bool MenuOpen { get { return open.Count > 0; } }
+        /// <summary>Drawn or not; what is written goes on being written (Bare.cs).</summary>
+        public bool Shown { get { return canvas != null && canvas.enabled; } set { if (canvas != null) canvas.enabled = value; } }
+        /// <summary>The card says that something is wrong with the save.</summary>
+        public bool Trouble { get; private set; }
         /// <summary>The title of the page on top, or nothing (for the checks).</summary>
         public string Page { get { return open.Count > 0 && open.Peek() != null ? open.Peek().name : ""; } }
         /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
@@ -60,21 +64,30 @@ namespace AscendantDao.Game
             toast.gameObject.SetActive(false);
             help = Label(go.transform, "", 18, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleLeft);
             Place(help.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(900, 30));
-            var edge = help.gameObject.AddComponent<Outline>(); // no panel behind it: readable on pale stone too
+            if (!Paper.Faint) { Backdrop(help.gameObject); keysOn = help.GetComponent<BackdropFollow>().backdrop.GetComponent<Image>(); var ink = Paper.Wash; ink.a = 0.88f; keysOn.color = ink; keysOn.enabled = false; } // over bright sand and snow an edge round the letters was not enough
+            var edge = help.gameObject.AddComponent<Outline>();
             edge.effectColor = new Color(0, 0, 0, 0.9f); edge.effectDistance = new Vector2(1.5f, -1.5f);
             ApplyTextScale();
         }
 
         public void ApplyTextScale() { if (scaler != null) scaler.scaleFactor = 1; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale; }
 
-        Text help;
+        Text help; Image keysOn; float keysAt;
+
+        /// <summary>The line of keys, and the soft dark ground under it: as long as the words, and full dark as far as they reach (its edge fades over 44). Asked for on every picture: measured only when the words or their size are new.</summary>
+        void Keys(string says)
+        {
+            if (help.text == says && keysAt == canvas.scaleFactor) return; help.text = says; keysAt = canvas.scaleFactor; if (keysOn == null) return; keysOn.enabled = says.Length > 0; if (!keysOn.enabled) return;
+            float wide = Mathf.Min(900f, help.preferredWidth), tall = Mathf.Max(24f, help.preferredHeight); var r = keysOn.rectTransform; var size = new Vector2(wide + 88f, tall + 88f);
+            r.sizeDelta = size; r.anchoredPosition = new Vector2(24f - 44f, 24f + 15f - size.y * 0.5f);
+        }
 
         /// <summary>The line of keys at the bottom, named for the device last used.</summary>
         public void Help()
         {
             if (help == null || controls == null) return;
             var c = controls;
-            help.text = c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
+            Keys(c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run");
         }
 
         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
@@ -83,8 +96,9 @@ namespace AscendantDao.Game
             if (help == null || controls == null) return;
             inWorld = true; helpMenu = menu; helpFlying = flying; helpUse = use; if (Asking) use = ""; // the prompt says what the key does
             var c = controls;
-            if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
+            if (KnownKeys.Never || !KnownKeys.Wanted && !flying) { Keys(use == "ride" && !flying ? c.Label(c.Interact) + " ride" : ""); return; } // nothing else says that the beast can be mounted here
+            if (flying) { Keys("Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"); return; }
+            Keys((menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + (string.IsNullOrEmpty(use) ? "" : c.Label(c.Interact) + " " + use + "   ") + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly"));
         }
 
         bool inWorld, helpMenu, helpFlying, asked; string helpUse;
@@ -105,7 +119,7 @@ namespace AscendantDao.Game
         {
             var plain = new System.Text.StringBuilder(title).Append('\n'); foreach (char c in lines) if (!char.IsDigit(c)) plain.Append(c); var says = plain.ToString();
             if (says != cardSaid) { cardSaid = says; cardSince = Time.unscaledTime; }
-            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n');
+            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n'); Trouble = !well;
             cardTitle.text = title; cardLines.text = rests && first >= 0 ? lines.Substring(0, first) : lines; syncLine.text = sync;
             bool shown = !rests || !well; if (syncLine.gameObject.activeSelf != shown) syncLine.gameObject.SetActive(shown);
         }
@@ -159,7 +173,7 @@ namespace AscendantDao.Game
         {
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
             DiscoveryTick();
-            if (controls == null) return;
+            if (controls == null) return; KnownKeys.Look(controls);
             if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer && !Inside()) Close();
             if (WholeOpen) return; // it has keys of its own (Hud.Map.cs)
             if (MenuOpen) { ByLines(open.Peek().transform); Fit((RectTransform)open.Peek().transform); }
@@ -276,7 +290,8 @@ namespace AscendantDao.Game
             go.transform.SetParent(panel, false);
             // As tall as its words need, with the same room over and under them. How wide it is does not hang on them: those in a row share it evenly.
             var size = go.GetComponent<LayoutElement>(); size.minHeight = 54; size.minWidth = size.preferredWidth = 0;
-            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 8, 8); inside.spacing = 1; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
+            // Between a name and its small print: a line's box ends about where its letters stand, and tails hang 0.28 of the size out of it (7 under a name, 6 under small print). Boxes that only met had the words 6 into each other, and 11 between them left less than 1 of clear paper.
+            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 11, 11); inside.spacing = 13; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
             var b = go.GetComponent<Button>();
             var colours = b.colors;

@@ -1,0 +1,37 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 6ea3af4..9476c3e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -21,7 +21,7 @@ namespace AscendantDao.Game
+         /// <summary>Every thing there is to look at (Stories.Below.cs): from somewhere one can stand beside it, it is asked, and the use key gives its words, once.</summary>
+         IEnumerator Reads(SaveKeeper k, Underground u, string shot, System.Action<string> wrong)
+         {
+-            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Caves.TryGetValue(u.Room, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
++            var st = Stories.Here; Stories.Beat[] things; if (st == null || !Stories.Sights(u, out things) || things.Length < 3) { wrong(" fewer than three things to look at in " + u.Room + ";"); yield break; }
+             var w = k.rig.walker; w.enabled = true;
+             foreach (var b in things)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+index 85944dc..3410322 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Below.cs
+@@ -69,6 +69,10 @@ namespace AscendantDao.Game
+         /// <summary>For the checks: the beat asked now.</summary>
+         public string Asking_ { get { return asking != null ? asking.key : ""; } }
+ 
++        /// <summary>What there is to look at in the cavern that came. A mine a land has of its own (mines.py: `cavern_<land>`) is the shared one in other clothes, and its three things lie where they always did.</summary>
++        internal static bool Sights(Underground u, out Beat[] things) { return Caves.TryGetValue(u.Room, out things) || clothed.Contains(u.Room) && Caves.TryGetValue("cavernMine", out things); }
++        static readonly HashSet<string> clothed = new HashSet<string> { "cavern_emberWastes", "cavern_mirageSands", "cavern_frostpeak", "cavern_cloudpiercer", "cavern_leviathanCoast" }; // and no other: Soul Valley's, Kunlun's and the Battlefield's have a shape of their own
++
+         static void NameCaves() { foreach (var c in Caves) foreach (var b in c.Value) { b.story = c.Key; b.key = c.Key + "/" + b.name; } }
+ 
+         /// <summary>Which of the cavern's things is asked where they stand; null above ground and wherever something else has the key.</summary>
+@@ -78,7 +82,7 @@ namespace AscendantDao.Game
+             if (room != below)
+             {
+                 if (things != null) foreach (var b in things) shown.Remove(b.key); // the next way down they are asked again
+-                below = room; if (Dumb || !Caves.TryGetValue(room, out things)) things = null;
++                below = room; if (Dumb || room == "" || !Sights(u, out things)) things = null;
+             }
+             if (things == null || rig.walker.Drawn || rig.walker.riding != null || Acts.Working || Acts.Here != null && Acts.Here.Says || Hunts.Here != null && (Hunts.Here.Says || Hunts.Here.Threatened)) return null;
+             Beat best = null; float least = float.MaxValue; var frame = u.Plan.transform; var eye = Camera.main; var ahead = eye != null ? eye.transform.forward : Vector3.zero; ahead.y = 0f; ahead.Normalize();

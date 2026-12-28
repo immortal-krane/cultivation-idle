@@ -437,3 +437,5 @@ Session 14 closed or changed several of the session 13 lines below: more house s
 - Greymane's den: still a wide plain lawn round it.
 - The landing is empty at night, by its people's hours (not a fault).
 - Not heard, not played by hand: every look is a still picture.
+- Azure, outside the east gate: a straight step of about 1.5 m runs up the hill in the road's line (285 to 300 E, 2 N). Seen on 27 December, older than that day's build (measured the same in the copy from before). The gate's road ends there on the hill. The mend is written, not built: `prep/faults/east-gate.patch`. The road does not end there: it turns north under the gate's tower.
+- Blackwind: the shrine's offering jar (`marshUrn`) still cannot be seen from where one searches, 28 m off. The mend of 27 December does not reach it: the shrine stands in open water and gives no floor. Its own mend is written, not built: `prep/faults/shrine-jar.patch`.

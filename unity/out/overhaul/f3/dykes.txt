@@ -1,0 +1,2 @@
+willow-dyke-1 run -1180 -1660 0 66 12 5 hour=10 burst=6 every=1.5
+azure-dyke run -101.2 -567.8 0 325 12 5 hour=10 burst=6 every=1.5

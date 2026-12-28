@@ -9,7 +9,7 @@ namespace AscendantDao.Game
 {
     public sealed class HuntHud : MonoBehaviour
     {
-        Controls controls; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
+        Controls controls; Canvas canvas; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
         float blowAt = -9f, wordAt = -9f, hurtAt = -9f, shown = 1f, mine = 1f, mineTo = 1f, qiTo = 1f, qiNow = 1f, nextKeys, nextKind; Quarry last; bool want;
         const float Wide = 460f, Own = 300f, Head = -150f;
         /// <summary>Whose words stand at the head of the screen.</summary>
@@ -17,7 +17,7 @@ namespace AscendantDao.Game
 
         public void Build(Controls c)
         {
-            controls = c; var go = new GameObject("Hunt", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = -1;
+            controls = c; var go = new GameObject("Hunt", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = -1;
             scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = 0.5f;
             foe = Plate(go.transform, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(620, 140));
             name_ = Label(foe.transform, 26, Paper.Pale, new Vector2(0, 34), 560, TextAnchor.MiddleCenter); kind = Label(foe.transform, 19, Paper.Dim, new Vector2(0, 6), 560, TextAnchor.MiddleCenter);
@@ -50,7 +50,7 @@ namespace AscendantDao.Game
             var r = fill.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r;
         }
 
-        void Update() { Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
+        void Update() { if (canvas != null && canvas.enabled == Bare.On) canvas.enabled = !Bare.On; Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
 
         public void Word(string line) { word.fontSize = 22; word.text = line; wordAt = Time.unscaledTime; }
         public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }

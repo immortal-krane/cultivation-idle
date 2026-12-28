@@ -395,7 +395,7 @@
   {
    "name": "jarsMixed",
    "kit": "prop",
-   "w": 2.0,
+   "w": 2,
    "d": 1.3,
    "storeys": 1,
    "wealth": 0,
@@ -457,7 +457,7 @@
  ],
  "seconds": {
   "build": 0.1,
-  "atlasBake": 4.0,
+  "atlasBake": 4,
   "export": 0.6
  },
  "sheet": "steamKit_goods",

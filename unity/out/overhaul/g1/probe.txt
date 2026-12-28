@@ -1,0 +1,10 @@
+# where the tiger's first track lies (the 28th point of the shelter's road less 12), from the road and from above; and the quay and the divers' house from the air
+tiger-12-road   stand 9786.7 -5034.5 0 70 10 6 hour=10
+tiger-12-air    eye 9786.7 -5034.5 45 70 80 0 hour=10
+tiger-12-off    eye 9786.7 -5034.5 1.6 340 4 0 hour=10
+tiger-13-air    eye 8041.7 -5363.5 45 0 80 0 hour=10
+tiger-1-air     eye 9146.9 -5659.3 45 0 80 0 hour=10
+quay-air        eye 9205 -2106 22 180 35 0 hour=6
+quay-end        eye 9205 -2130 4 180 10 0 hour=6
+divers-air      eye 8690 -2450 18 180 32 0 hour=9
+lawns-willow    eye -1621.1 -705.1 40 225 28 0 hour=10

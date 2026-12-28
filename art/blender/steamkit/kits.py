@@ -151,17 +151,31 @@ def _feet(m, look, xs, ys, z):
             P.foot(m, x, y, z - 0.01, look.stone_dark, size=0.2, height=0.22)
 
 
+def _far_body(m, look, w, d, z0, top_z, over=0):
+    """The body of a far model: one block of wall, or two where the storeys above the first have a wall of their own (`_styled`'s `upper`);
+    `over`: how far the low wall round a flat roof goes on above them."""
+    upper, above = getattr(look, 'upper', look.wall), round((top_z - z0) / STOREY) - 1
+    if upper is look.wall or above < 1:
+        m.box((-w / 2, -d / 2, z0), (w / 2, d / 2, top_z + over), look.wall, skip=('bottom',))
+        return
+    z1 = top_z - above * STOREY
+    m.box((-w / 2, -d / 2, z0), (w / 2, d / 2, z1), look.wall, skip=('bottom', 'top'))
+    m.box((-w / 2, -d / 2, z1), (w / 2, d / 2, top_z), upper, skip=('bottom', 'top') if over else ('bottom',))
+    if over:
+        m.box((-w / 2, -d / 2, top_z), (w / 2, d / 2, top_z + over), getattr(look, 'gable', look.wall), skip=('bottom',))
+
+
 def _box_lod2(name, w, d, top_z, ph, roof_rise, look):
     """The far model: the body and a roof prism, a few dozen triangles."""
     m = kit.Model(name)
     m.box((-w / 2 - 0.35, -d / 2 - 0.35, 0), (w / 2 + 0.35, d / 2 + 0.35, ph), look.stone, skip=('bottom',))
-    m.box((-w / 2, -d / 2, ph), (w / 2, d / 2, top_z), look.wall, skip=('bottom',))
+    _far_body(m, look, w, d, ph, top_z)
     tile = look.roof(1)['tile']
     rx, ry = w / 2 + 0.6, d / 2 + 0.8
     z0, z1 = top_z, top_z + roof_rise
     v = [(-rx, -ry, z0), (rx, -ry, z0), (rx, 0, z1), (-rx, 0, z1), (-rx, ry, z0), (rx, ry, z0)]
     m.add(v, [(0, 1, 2, 3), (3, 2, 5, 4)], tile, smooth=False, hint=(0, 0, 1))
-    m.add(v, [(0, 3, 4), (1, 5, 2)], look.wall, smooth=False, hint=lambda c: c * 1)
+    m.add(v, [(0, 3, 4), (1, 5, 2)], getattr(look, 'gable', look.wall), smooth=False, hint=lambda c: c * 1)
     m.add([(-rx, -ry, z0), (rx, -ry, z0), (rx, ry, z0), (-rx, ry, z0)], [(0, 1, 2, 3)], look.roof(1)['under'], smooth=False, hint=(0, 0, -1))
     return m
 
@@ -301,12 +315,12 @@ def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
 def _thatched_lod2(name, w, d, top_z, look):
     """The far model of a thatched house: the body under two straw slopes."""
     m = kit.Model(name)
-    m.box((-w / 2, -d / 2, 0), (w / 2, d / 2, top_z), look.wall, skip=('bottom',))
+    _far_body(m, look, w, d, 0, top_z)
     th, rx, ry = look.roof(1, True), w / 2 + 0.5, d / 2 + 1.1
     z0, z1 = top_z - 0.5, top_z + 0.5 * ry + 0.35
     v = [(-rx, -ry, z0), (rx, -ry, z0), (rx - 0.6, 0, z1), (-rx + 0.6, 0, z1), (-rx, ry, z0), (rx, ry, z0)]
     m.add(v, [(0, 1, 2, 3), (3, 2, 5, 4)], th['tile'], smooth=False, hint=(0, 0, 1))
-    m.add(v, [(0, 3, 4), (1, 5, 2)], look.wall, smooth=False, hint=lambda c: c * 1)
+    m.add(v, [(0, 3, 4), (1, 5, 2)], getattr(look, 'gable', look.wall), smooth=False, hint=lambda c: c * 1)
     return m
 
 
@@ -402,12 +416,12 @@ def residence(spec, lod=0):
     if walls:
         look.tile, look.straw = DARK_TILE, OLD_THATCH
         look.wall = {'stone': P.stone(0.6, 0.3, hexcol='#8a857a'), 'log': P.timber(LOG)['X'], 'plaster': P.flat(P.PLASTER)}.get(walls, look.wall)
-    if lod == 2 and thatch and (walls or style):
+    if lod == 2 and thatch:
         return _thatched_lod2(name, w, d, top_z, look)
     if lod == 2 and spec.get('roof') == 'flat':  # the far model of a flat-roofed house: its plinth and one block of wall
         m = kit.Model(name)
         m.box((-w / 2 - 0.35, -d / 2 - 0.35, 0), (w / 2 + 0.35, d / 2 + 0.35, ph), look.stone, skip=('bottom',))
-        m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, top_z + 0.66), look.wall, skip=('bottom',))
+        _far_body(m, look, w + 0.2, d + 0.2, ph, top_z, over=0.66)
         return m
     if lod == 2:
         return _box_lod2(name, w, d, top_z, ph, 0.5 * (d / 2 + 0.8) + 0.25, look)
@@ -751,6 +765,10 @@ def _wall_side(m, S, look, h, spans, deck, lod):
         if lod < 2:  # the arch's jamb and the stone its ring springs from
             a, b = sorted((s * (span + 0.02), s * jamb))
             m.box((a, -h - 0.18, 0.45), (b, -h, spring - 0.2), S.base, skip=('bottom',))
+            for k in range(3 if lod == 0 else 0):  # the ring's pale stones go on down the jamb between its dark ones, to the ground
+                z = 0.45 + (spring - 0.65) * (k + 0.5) / 3
+                x0, x1 = sorted((s * (span + 0.02), s * (span + 0.5)))
+                m.box((x0, -h - 0.2, z), (x1, -h - 0.1, z + (spring - 0.65) / 6), S.dressed)
             m.box((min(a, b) - (0.07 if s > 0 else 0.05), -h - 0.23, spring - 0.2), (max(a, b) + (0.05 if s > 0 else 0.07), -h, spring), S.dressed)
     # the bands under the parapet, and the brackets between them
     for z0, z1, o, mat in ((deck - 1.2, deck - 1.02, 0.1, S.dressed), (deck - 0.85, deck - 0.68, 0.2, S.dressed), (deck - 0.42, deck - 0.25, 0.26, S.dressed)):

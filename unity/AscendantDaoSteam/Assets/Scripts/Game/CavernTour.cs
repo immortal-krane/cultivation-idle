@@ -45,11 +45,11 @@ namespace AscendantDao.Game
 
         public IEnumerator Run(SaveKeeper k, string file)
         {
-            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
+            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0, tried = 0;
             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
             foreach (var p in k.places)
             {
-                if (!p.underground) continue;
+                if (!p.underground) continue; tried++;
                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
@@ -91,7 +91,8 @@ namespace AscendantDao.Game
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
             yield return Root(k, dir, shots, (fine, line) => { if (!fine) bad++; said.Add((fine ? "PASS " : "FAIL ") + line); });
-            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+            if (tried == 0) { bad++; said.Add("FAIL no place under the ground is in this build"); }
+            File.WriteAllText(file, bad + " wrong, " + tried + " places tried\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
 
         /// <summary>The hollow root under the Mother Tree is one of the things about her and no place of its own, so the round above never comes to it: it is shut until its find has been met, open from then on, and open still
@@ -146,7 +147,7 @@ namespace AscendantDao.Game
             if (!told["open"].Bool) yield break; // not yet at the level it asks, as above
             Acts.Press(); yield return Until(() => acts.At != null && acts.Hands.On, 6f); if (acts.At == null || !acts.Hands.On) { wrong(what + " was not begun;"); yield break; }
             yield return new WaitForSeconds(2f); if (Vector3.Distance(k.rig.walker.transform.position, by.at) > 2f) wrong(what + " they stand " + N(Vector3.Distance(k.rig.walker.transform.position, by.at)) + " m from it;");
-            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); }
+            if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot + ".png")); yield return new WaitForSeconds(0.4f); yield return StrokeShot.Take(k.rig, acts.Hands, Path.Combine(dir, shot + "-stroke.png")); }
             k.rig.walker.Teleport(k.rig.walker.transform.position - u.Plan.transform.TransformDirection(place.facing) * 1.6f + Vector3.up * 0.1f, k.rig.walker.transform.eulerAngles.y); yield return Until(() => acts.At == null, 3f); if (acts.At != null) wrong(what + " is not laid down on walking away;");
             k.rig.walker.Teleport(u.Plan.transform.TransformPoint(place.at) + Vector3.up * 0.2f, k.rig.walker.transform.eulerAngles.y); yield return new WaitForSeconds(0.4f); // back for the picture of the place
         }

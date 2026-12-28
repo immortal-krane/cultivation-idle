@@ -44,17 +44,19 @@ namespace AscendantDao.Game
         /// <summary>The settings. With `leave`, also the way out of the game.</summary>
         public static void SettingsMenu(Hud hud, Controls controls, FollowCamera cam, Action leave = null)
         {
-            var m = hud.OpenMenu("Settings");
+            var m = hud.OpenMenu("Settings", "The day, its people and your qi go on while a page is open. No beast strikes you then.");
             hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
             hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
             hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, "Keys at the foot of the screen: " + (KnownKeys.Choice == 0 ? "until you know them" : KnownKeys.Choice == 1 ? "always" : "never"), () => { KnownKeys.Choice = (KnownKeys.Choice + 1) % 3; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Slider(m, "Volume of everything", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
             hud.Slider(m, "Wind, water and birds", 0, 1, Settings.Around, v => Settings.Around = v);
             hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            if (Bare.Can) hud.Button(m, "Clear the screen (" + controls.Label(controls.Back) + " brings it back)", () => { hud.CloseAll(); Bare.Clear(); });
             hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
             if (leave != null) hud.Button(m, "Save and leave the game", () => leave());
             hud.Button(m, "Close", () => hud.Close());

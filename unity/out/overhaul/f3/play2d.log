@@ -1,0 +1,38 @@
+== shops-with 04:12:19
+exit 0 at 04:14:40
+[quiet 04:12:20] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK past 12 shops, shopCommonB at 149 E, -111 N to shopPoorC at 151 E, -33 N: the view came down 4 times, 12.0 degrees at the most; something stood in the way before shopCommonC at 150 E, -99 N; shopRichA at 150 E, -79 N; shopPoorA at 149 E, -52 N; shopCommonB at 150 E, -46 N; shopCommonB at 150 E,
+LOOK and back past 12 shops, shopCommonB at 149 E, -111 N to shopPoorC at 151 E, -33 N: the view came down 2 times, 8.0 degrees at the most
+LOOK both ways: nearest 0.1 m, too near for 16.3 of 122.3 s, gone from the picture 21 times
+[quiet 04:14:40] our game ran 140 s, was in front at 0 looks, least memory free 16.9 GB
+pass 0
+== shops-late 04:14:40
+exit 0 at 04:17:00
+[quiet 04:14:41] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+LOOK past 12 shops, shopCommonB at 149 E, -111 N to shopPoorC at 151 E, -33 N: the view came down 0 times, 0.0 degrees at the most; something stood in the way before shopCommonC at 150 E, -99 N; shopRichA at 150 E, -79 N; shopPoorA at 149 E, -52 N; shopCommonB at 150 E, -46 N; shopCommonB at 150 E, 
+LOOK and back past 12 shops, shopCommonB at 149 E, -111 N to shopPoorC at 151 E, -33 N: the view came down 0 times, 0.0 degrees at the most
+LOOK both ways: nearest 0.1 m, too near for 21.4 of 122.3 s, gone from the picture 21 times
+[quiet 04:17:00] our game ran 140 s, was in front at 0 looks, least memory free 18.4 GB
+pass 0
+== each-late-cabin 04:17:01
+exit 0 at 04:18:09
+[quiet 04:17:02] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+[quiet 04:18:08] our game ran 67 s, was in front at 0 looks, least memory free 18.2 GB
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK cabinC at -821 E, 655 N at 20:00: nobody moved
+LOOK cabinC at -821 E, 655 N: after the way in, on the stairs and the way out, too near for 0.7 s more, gone from the picture 2 times
+LOOK asking a lantern's light for its place took 0.037 ms at the most; put elsewhere in all: 0
+pass 5
+== each-late-corner 04:18:09
+exit 0 at 04:18:58
+[quiet 04:18:10] plays F:/AscendantDao-packs/World-f3/AscendantDao.exe
+exceptions in the log: 0
+0 wrong, 1 doors tried
+LOOK redCornerTower at 2141 E, -1331 N at 20:00: nobody moved
+LOOK asking a lantern's light for its place took 0.071 ms at the most; put elsewhere in all: 0
+[quiet 04:18:58] our game ran 48 s, was in front at 0 looks, least memory free 18.1 GB
+pass 2
+== F3 LAST SMALL ONES DONE 04:18:58

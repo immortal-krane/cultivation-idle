@@ -38,3 +38,6 @@ From prep-code (27 Dec), after map-pad and before checks-mended, in this order: 
   If the land builds have changed Assets/World/Materials/Plants and the .mat parts no longer fit: `git apply --exclude='*.mat'`, then `node trees-bend-mats.cjs` beside the patch.
   trees-bend stays only if its cost is known: frame times at a forest's edge with and without `-stilltrees` (over 0.1 ms goes to the coordinator). Then `views -views prep/views/g-look.txt` (73 views, 400 pictures): `-only film-` first. On film-snow the snow must stay on its bough while the tree moves.
   `acts-check.py -shots -to <new folder>` from now on, so that an older pack's pictures are not taken for new ones. The six craft places "not photographed on F2" were such leftovers.
+
+From lands-6-8 (27 Dec), for the pack after F3: ground, rock and water paint, ten patches, in this order: **paint-switches**, **stone-shape**, **road-ruts**, **wet-banks**, **mud-belt**, **shade-moss**, **thin-foam**, **coral-colours**, **lawn-patches**, **snow-drifts**. prep/faults/, last table of F-ORDER.md. Read by cleanup-1-4 on 27 Dec: all ten clear. Never run in the game.
+  First the build log for "Shader error". Then prep/views/h-paint.txt with `-paint test:<name> -only <name>-`, once plain, once with `-nopaint all`; `-paintcost lawns` at the forest edge before anything else.

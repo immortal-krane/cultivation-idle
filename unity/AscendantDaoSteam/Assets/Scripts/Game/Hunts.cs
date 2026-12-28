@@ -62,7 +62,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); gameObject.AddComponent<BlowRings>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
-            if (!keeper.Living || !Engine.Hunts) { waking = null; Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
+            if (!keeper.Living || !Engine.Hunts) { waking = null; if (herd != null) Debug.Log("[Hunts] " + ground.id + " is let go: " + (!keeper.Living ? "the engine is not running (" + (Engine == null ? "none" : Engine.State.ToString()) + ")" : "the engine does not know the hunts")); Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
             Engine.Answer();
             var you = walker.transform.position;
             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.4f; Choose(you); }
@@ -123,16 +123,25 @@ namespace AscendantDao.Game
                 {
                     bool den = s.kind == "lair"; if (s.kind != "hunt" && !den) continue; var k = den ? null : here.Find(s.id + "King");
                     float d = Far(s, k, you); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
+                    // Its terror once met, it is taken to be there until the engine says it is not: the first look has no answer yet.
                     if (den && groundBy)
                     {
                         bool met = ground != null && s.id == ground.id; float off = Flat(s.stand, you);
-                        if (off < (met ? DenHolds : DenYard) && Mathf.Abs(s.stand.y - you.y) < (met ? Hillside * 1.5f : Hillside) && (met || !Threatened) && Dwells(s)) d = 0f;
+                        if (off < (met ? DenHolds : DenYard) && Mathf.Abs(s.stand.y - you.y) < (met ? Hillside * 1.5f : Hillside) && (met || !Threatened) && Dwells(s, met)) d = 0f;
                         else if (!met || !Threatened) d += Wakes - DenWakes;
                     }
                     if (d < near) { near = d; best = s; lair = k; }
                 }
             }
-            if (ground != null && best != null && best.id == ground.id) { if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+            if (ground != null && best != null && best.id == ground.id) { unwanted = 0; if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
+            // Nothing near any more: let go once three looks together say so, and never while any of it is in their sight. One look alone took a
+            // terror from before their eyes (the Coast's lies 90 m out from where one meets it, so its yard is nearly out of its own reach).
+            if (herd != null && best == null)
+            {
+                if (unwanted++ == 0) Debug.Log("[Hunts] nothing near to stay awake for: " + ground.id + " is " + Far(ground, null, you).ToString("0") + " m off as the way round is counted, " + Flat(ground.at, you).ToString("0") + " m across the flat; they are at " + you.ToString("0") + " in " + (TileStreamer.HereId ?? "no land") + (here == null ? ", whose places are not in" : "") + (Underground.Now != null ? ", under the ground" : ""));
+                if (unwanted < 3 || Underground.Now == null && herd.InSight()) return;
+            }
+            else unwanted = 0;
             // Between a lair and the ground beside it nothing is taken away, and nothing let in, while any of it is in their sight.
             if (herd != null && best != null && (best.kind == "lair" || ground.kind == "lair") && herd.InSight()) return;
             if (herd != null) { if (Threatened && best == null) herd.Calm(); Sleep(); }
@@ -140,11 +149,13 @@ namespace AscendantDao.Game
             waking = best; Ask(best, lair);
         }
 
-        /// <summary>Whether that lair's terror is there to be met: its lair found, and it alive. Asked again every five seconds; until the first answer, no.</summary>
-        bool Dwells(Sites.Site s)
+        int unwanted; // looks together that found nothing near, with a herd out
+
+        /// <summary>Whether that lair's terror is there to be met: its lair found, and it alive. Asked again every five seconds; until the first answer, only when they have met it.</summary>
+        bool Dwells(Sites.Site s, bool met)
         {
-            if (dwelling != s.id) { dwelling = s.id; dwells = false; asks = 0f; }
-            if (Time.unscaledTime > asks + 2f) dwells = false; // they were away: what was true then is asked afresh
+            if (dwelling != s.id) { dwelling = s.id; dwells = met; asks = 0f; }
+            if (Time.unscaledTime > asks + 2f) dwells = met; // they were away: what was true then is asked afresh
             if (Time.unscaledTime >= asks) { asks = Time.unscaledTime + 5f; Engine.Beside("lair", s.id, v => { if (dwelling == s.id) dwells = B(v, "there"); }); }
             return dwells;
         }
@@ -225,7 +236,7 @@ namespace AscendantDao.Game
             {
                 if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) { if (!Spent()) Begin(Reach(you, 3.5f), true, -1); }
                 else if (buffered > Time.time && Time.time >= nextCut && (!fig.Busy || IsCut(fig.TargetClip) || fig.TargetClip == "Heavy")) { buffered = -1f; Begin(Reach(you, 3.5f), false, -1); }
-                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { Begin(Reach(you, 5f), false, i); break; }
+                else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { if (AtNothing(you)) Alone(i); else Begin(Reach(you, 5f), false, i); break; }
             }
             if (swing != null && swing.steps && !swing.spent) Near_(you);
         }
@@ -238,6 +249,21 @@ namespace AscendantDao.Game
             return true;
         }
         float spentSaid;
+
+        /// <summary>Nobody near enough, on any side, to be there by the time an art lands.</summary>
+        bool AtNothing(Vector3 you) { return herd.Nearest(you, 10f) == null && !Route.Flag("-artsatnothing"); }
+        float nextAlone; internal int Alones { get; private set; } // for the check: how often it was asked for with nobody there
+
+        /// <summary>An art with nothing near: the engine is asked first. One that only mends or strengthens is done, and then they move for it; one that needs
+        /// somebody says so at once, instead of after the whole movement.</summary>
+        void Alone(int art)
+        {
+            if (Time.time < nextAlone) return; nextAlone = Time.time + 0.5f; Alones++; Engine.Cast(art, "", "", v =>
+            {
+                if (v == null || herd == null || walker == null || walker.figure == null) return; var no = S(v, "refused"); if (no.Length > 0) { if (no != "Not yet." && no != "There is nothing there.") keeper.Hud.Toast(no, 3f); return; }
+                foreach (var l in v["lines"].Items) hud.Word(l.AsString()); if (swing != null || dodging >= 0f || walker.figure.Busy) return; if (walker.figure.Once("Cast", 0.07f, 0.9f) && Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.22f, 1.05f);
+            });
+        }
 
         static bool IsCut(string clip) { return Array.IndexOf(Cuts, clip) >= 0; }
 

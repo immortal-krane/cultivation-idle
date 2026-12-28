@@ -1,0 +1,39 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -205,3 +205,3 @@ namespace AscendantDao.EditorTools
+                     }
+-                got.Sort((l, r) => r.Key.CompareTo(l.Key)); var tried = new List<Vector2>(); float had = steepest; List<Vector2> way = null; var at = s.at;
++                got.Sort((l, r) => r.Key.CompareTo(l.Key)); var tried = new List<Vector2>(); float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, spareAt = at;
+                 foreach (float climb in new[] { 0.56f, 0.62f })
+@@ -213,4 +213,6 @@ namespace AscendantDao.EditorTools
+                         at = g.Value; way = WayTo(new Reserved { id = s.id, kind = s.kind, name = s.name, look = s.look, room = s.room, at = at, front = (c - at).normalized, stand = s.stand }, 320f);
++                        if (way != null && Crosses(way) != null) { if (spare == null) { spare = way; spareAt = at; } way = null; }
+                     }
+                 }
++                if (way == null && spare != null) { way = spare; at = spareAt; report.Add("  " + s.name + ": its way crosses " + Crosses(way).name + ", for there is none round it"); }
+                 steepest = had; keptPlaces.Insert(place, s); if (way == null) { report.Add("  " + s.name + ": NO BANK with water to swim in and a way to it; " + got.Count + " spots would do"); continue; }
+@@ -241,12 +243,14 @@ namespace AscendantDao.EditorTools
+                     }
+-                got.Sort((l, r) => l.Key.CompareTo(r.Key)); float had = steepest; List<Vector2> way = null; var at = s.at; var front = s.front; int tries = 0;
++                got.Sort((l, r) => l.Key.CompareTo(r.Key)); float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, front = s.front, spareAt = at, spareFront = front; var tried = new List<Vector2>();
+                 foreach (float climb in new[] { 0.56f, 0.62f })
+                 {
+-                    steepest = climb; tries = 0;
++                    steepest = climb; tried.Clear();
+                     foreach (var g in got)
+                     {
+-                        if (way != null || ++tries > 40) break; at = g.Value; front = (-Down(at)).normalized;
++                        if (way != null || tried.Count > 40) break; if (tried.Exists(q => Vector2.Distance(q, g.Value) < 7f)) continue; tried.Add(g.Value); at = g.Value; front = (-Down(at)).normalized;
+                         way = WayTo(new Reserved { id = s.id, kind = s.kind, name = s.name, look = s.look, room = s.room, at = at, front = front, stand = s.stand }, 320f);
++                        if (way != null && Crosses(way) != null) { if (spare == null) { spare = way; spareAt = at; spareFront = front; } way = null; }
+                     }
+                 }
++                if (way == null && spare != null) { way = spare; at = spareAt; front = spareFront; report.Add("  " + s.name + ": its way crosses " + Crosses(way).name + ", for there is none round it"); }
+                 steepest = had; keptPlaces.Insert(place, s); if (way == null) { report.Add("  " + s.name + ": NO GROUND by water to swim in and a way to it; " + got.Count + " spots would do"); continue; }
+@@ -257,2 +261,5 @@ namespace AscendantDao.EditorTools
+ 
++        /// <summary>The kept place a new way would run through, or null: ways are found before the places are, so WayTo knows of none, and what stands in a way is taken out. A hunting ground is walked across.</summary>
++        static Reserved Crosses(List<Vector2> way) { return keptPlaces.Find(o => o.kind != "hunt" && way.Exists(p => Vector2.Distance(p, o.at) < o.room + 1.6f)); }
++
+         /// <summary>Another way to a place that has moved, in the old one's stead: said, walked by PlaceCheck and kept clear of trees like any other.</summary>

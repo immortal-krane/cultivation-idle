@@ -103,6 +103,7 @@ h.wing('hall')
 h.way_in(DOOR[0], DOOR[1], 0.0, 1.5, 2.1, leaf='none')
 h.voids += [((-1.05, -2.99, -0.1), (1.05, -2.88, 2.8)), *PASS,
             *(((s * SIDE - 0.95, 0.0, -0.1), (s * SIDE + 0.95, 0.05, 1.95)) for s in (-1, 1)),  # the side tents' sheets: see tied_back
+            *(((min(s * 3.6, s * 4.39), 0.35, 1.3), (max(s * 3.6, s * 4.39), 3.3, 2.4)) for s in (-1, 1)),  # the side tents' hems with their trim, where they hung inside the great one
             *(((min(s * 4.9, s * 5.35), 1.2, 1.9), (max(s * 4.9, s * 5.35), 2.6, 2.45)) for s in (-1, 1))]  # the great tent's hem, where it hung inside the next one
 hall(h, BIG, Q, 2.6, 4.4)
 for s in (-1, 1):

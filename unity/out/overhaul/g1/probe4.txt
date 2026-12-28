@@ -1,0 +1,16 @@
+# moss: places that look south at bare rock in green lands. foam: places where there is a shore
+moss-needles-1   eye -860 860 25 180 5 0 hour=10
+moss-needles-2   eye -760 900 40 180 8 0 hour=10
+moss-needles-3   eye -960 900 40 180 8 0 hour=10
+moss-sect-1      eye 700 1100 60 180 10 0 hour=10
+moss-sect-2      eye 1100 1200 80 180 10 0 hour=10
+moss-cloud-1     eye 8470 3300 60 180 8 0 hour=10
+moss-cloud-2     eye 8800 3200 90 200 8 0 hour=10
+moss-cloud-3     eye 8300 2500 60 180 5 0 hour=10
+moss-venom       eye 5212 -5300 40 180 8 0 hour=10
+foam-pearl       eye 9150 -2126 8 200 18 0 hour=10
+foam-pearl-low   eye 9170 -2124 3 215 12 0 hour=10
+foam-willow      eye -920 -2096 2.2 90 25 0 hour=10
+foam-azure       eye 200 -108 2.2 90 25 0 hour=10
+foam-fens        eye 828 -6592 2.2 270 25 0 hour=10
+foam-lamp        eye 9880 -2310 12 45 40 0 hour=10

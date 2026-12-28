@@ -49,6 +49,13 @@ namespace AscendantDao.Game
             return Here.Lay(Prints + Here.other++ % (Most - Prints), keel ? Keel : Wet, hit.point, hit.normal, forward, left ? -half : half, 1f, strength, seconds, fade);
         }
 
+        /// <summary>The print of a beast's paw, left there before anybody came (CleverBeast.cs). -1 where there is nothing to lie on.</summary>
+        public static int Track(Vector3 where, Vector3 forward, bool left, float half, float seconds)
+        {
+            RaycastHit hit; if (Here == null || !On || !Physics.Raycast(where + Vector3.up * 1.2f, Vector3.down, out hit, 2.6f, Ground, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) return -1;
+            return Here.Lay(Prints + Here.other++ % (Most - Prints), Paw, hit.point, hit.normal, forward, left ? -half : half, 1f, 1f, seconds, 20f);
+        }
+
         /// <summary>Whether the mark with this number still lies there, not written over nor gone. For the checks too.</summary>
         public static bool Lies(int mark) { if (Here == null || mark < 0) return false; int i = mark % Most; return Here.turn[i] == mark / Most && Time.time - Here.way[i].w < Here.up[i].w; }
 
@@ -127,14 +134,17 @@ namespace AscendantDao.Game
             Lay(print++ % Prints, kind, hit.point, hit.normal, transform.forward, left ? -half : half, Soft(hit, wet), 1f, Mathf.Lerp(60f, 30f, wet), 18f);
         }
 
-        /// <summary>How well bare ground takes a print: sand by the sea, the deserts, and any earth after rain.</summary>
+        /// <summary>How well bare ground takes a print: sand by the sea, the deserts, and any earth after rain. The open dunes are painted with the grass's
+        /// layer in the colour of sand, so there both shares go in one number under nought: bare earth's in hundredths, whole, and the dune's behind the point, which
+        /// counts only where the land's colour is sand's (Shaders/Marks.shader).</summary>
         static float Soft(RaycastHit hit, float wet)
         {
             var land = hit.collider.GetComponent<Terrain>(); if (land == null) return 0f; var data = land.terrainData; if (data.alphamapLayers < 4) return 0f;
             int w = data.alphamapWidth, h = data.alphamapHeight; var o = hit.point - land.transform.position;
             var paint = data.GetAlphamaps(Mathf.Clamp((int)(o.x / data.size.x * w), 0, w - 1), Mathf.Clamp((int)(o.z / data.size.z * h), 0, h - 1), 1, 1);
             float shore = hit.point.y > 0.05f && hit.point.y < 1.9f ? 1f : 0f, dry = TileStreamer.HereId == "mirageSands" ? 0.8f : TileStreamer.HereId == "redDust" ? 0.5f : 0f;
-            return paint[0, 0, 3] * Mathf.Max(shore, Mathf.Max(dry, wet * 0.7f));
+            float bare = paint[0, 0, 3] * Mathf.Max(shore, Mathf.Max(dry, wet * 0.7f)), dune = dry > 0.7f ? dry * (paint[0, 0, 0] + paint[0, 0, 1]) : 0f;
+            return dune > 0.01f ? -(Mathf.Floor(bare * 100f) + dune) : bare;
         }
 
         static Mesh Build()

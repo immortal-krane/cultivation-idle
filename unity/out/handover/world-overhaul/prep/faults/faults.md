@@ -1147,3 +1147,90 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Check.** `-savecheck life` with a save in the Foothills: the lines marked (trades); with `-notrades` they must FAIL. One line holds the smith to 0.76 m from the anvil (0.15 either way) and facing it. **Mended after the review:** a lost line break had put the step to the anvil inside a comment; and a guard who waits on the way is solid again.
 **Pictures.** `life-forge-0` to `-5` (does the hammer come down on the anvil, and lie right in the hand?), `life-goods-down`, `life-goods-lift`, `life-guards-meet`, `life-guards-after`. If the blow looks like a sword cut, leave out `Beat` and keep the rest.
 **Cost.** For those drawn only; **not measured**. **Not run and not seen in the game.**
+
+## People and beasts with something to do: nine drafts for the pack after F3 (2026-12-27, group 3 of `ledger/NOBODY-HAS.md`)
+**For all nine.** Base: main at `5ad4ca4b`. Each applies there alone, and all in the order below; 0 errors after each, game and pack scripts (outside Unity; editor scripts are not touched). No save, reward, damage, price or pace, no model, clip or picture, and **no new words**. Pack only, no land build. On `steam-lore` all but `guards-way-round` apply as they are. **None was run or seen in the game, and no cost was measured.** Order: `beings` first, since every one but `draws-larger` and `guards-way-round` compiles only with it; the rest in any order.
+
+**0. `beings.patch`.** Shared helpers in `Beings.cs`, nothing to see: figures brought in and let go, who is out of sight, the ground under them.
+
+**1. `pens.patch` (L1226, part of L1244).** Three tame beasts in the beast yard of Azure Peak (ram, crane, rabbit) and three in the Myriad Beast sect's kennels (boar, ram, fox). They stand, feed, lie down; one stands at the trough, which the kit's yard already has. They sleep at night, and get up and look at whoever comes close. Not hunted, cannot be struck, give nothing.
+- Check `-savecheck lastlands -only pens`; off with `-emptypens` (then FAIL). Pictures `lastlands-pens-<land>-feed`, `-lie`, `-near`. Look for: one standing in the straw, the shelter or the trough.
+- They come only out of sight or from 48 m off, so whoever wakes beside the yard sees them after turning away once.
+
+**2. `town-walkers.patch` (L3125, L3499).** Between towns less than a day's walk apart, one leaves each in the morning and comes into the other by the hour's own reckoning. Three more once the land's terror is slain: two together and one alone. They keep to the road, go round what stands on it, step past the player or wait, and stop for a fight.
+- **Seven lands have such a pair (11 ways).** The rest have none by their plans: Blackwind Marsh, Cloudpiercer, Fallen Battlefield, Azure Foothills, Ghostlight Fens, Kunlun, Mirage Sands, Southern Wilds and Venom Jungle.
+- `Resources/TownRoads.txt` is made by `node unity/tools/town-roads.mjs`. **It must be made again after every land build that moves a road, before the pack**; `--check` says whether it is still right.
+- Check `-only walkers`; off with `-nowalkers`. Pictures `lastlands-walkers-<land>` and `-past`. Look for: feet in the road, one walking through a post.
+- Not done: nobody goes in at a door. At the end they stand until nobody looks.
+
+**3. `divers-at-work.patch` (L2465).** By the pearl divers' house, morning and afternoon, two in the water: they breathe, tip over, go to the bed and come up some way off, with rings; a third watches from the deck. Not in a storm. Not to be mixed up with `divers-walk.patch` (boards).
+- Check `-only divers`; off with `-nodivers`. Pictures `lastlands-divers-breath`, `-over`, `-below`. **Judge the picture first:** there is no swimming clip, the whole body is turned and "Walk" moves the legs. If it looks like a doll, leave it out.
+- If the bed there is less than 1.9 m down, there are no divers and the log says so.
+
+**4. `guards-way-round.patch` (L1527).** Where two guards cannot walk straight past each other, they now try a bow of 1, 2 or 3 m out in front of the gate, at the same pace. The check looks at up to eight pairs instead of only the first.
+- Check `-savecheck life`, lines (trades); off with `-notrades`. Pictures `life-guards-meet`, `life-guards-after`.
+- **Clashes with `steam-lore`** in `Crowd.Trades.cs` and `LifeTour.cs`: there `Posts` is `Gates`, `met` is `worded`, `Posted` is `AtGate`. To be put in by hand when main goes into it.
+
+**5. `herd-apart.patch` (L3456).** Beasts of one ground no longer stand in each other: where two touch, the lighter gives way at 1.1 m a second at most. One that draws back, strikes, rushes, sleeps or is stunned is never moved; one that comes for you is moved only sideways of its way to you.
+- Check `-only apart`, then `-savecheck hunts` for the fights; off with `-throughherd`. Pictures `lastlands-apart-<ground>-one` and `-two`.
+- What may change a little: two that chase you come side by side instead of as one.
+
+**6. `draws-larger.patch` (L3446).** The snake, the crocodile, the scorpion and the ape draw back further and change their height more. When the blow comes and how far it reaches stay. Three tip as far as before; the crocodile now lifts its head (10 degrees up instead of 3 down).
+- On paper, over every body as built: at most 0.31 m of an end in the ground and 5.6 % of its height down in one frame, both as before (limits 0.35 m and 8 %).
+- Check `-savecheck hunts`: one new line, which fails with the old numbers. Pictures `hunts-kind-Rear-back`, `-Gape-back`, `-Lift-back`, `-Stamp-back`. No switch: it costs nothing.
+
+**7. `dawn-bow.patch` (L2510).** Before sunrise two stand at the end of Pearl Quay, look over to the island and go down low before it, then get up. Gone by seven. Nothing is said.
+- **It is the crouch, not a bow:** ordinary folk have no kneeling and no bowing clip. If it reads as picking something up, it waits for a clip from the owner.
+- Check `-only bow`; off with `-nobow`. Pictures `lastlands-bow-down`, `-up`.
+
+**8. `arts-at-nothing.patch` (L3454).** With nobody within ten metres the engine is asked before the movement: an art that needs somebody says so at once in the words it has today; one that mends or strengthens is done, and then they move for it. With an animal between five and ten metres it stays as it was.
+- What changes a little: such a mending comes about half a second sooner, and only with nothing near.
+- Check `-only atnothing`; off with `-artsatnothing`. Picture `lastlands-atnothing`.
+
+**Back to the ledger.** L3005 (wolves in the den: hunts would have to learn the cavern floor), L2474 (the junks are fixed buildings with solid parts), the rest of L1244 (kit build), L2855.1 (the angry wood: first a picture into the wood, to see what is missing). L3241: the code already turns whoever forges to the anvil (`HandSpots.cs:45`); a picture must say whether the row is still true.
+
+**Mended after the review (2026-12-27).** `beings`, `pens`, `draws-larger`, `dawn-bow` and `arts-at-nothing` were cleared as they are; `guards-way-round` too, with a comment put back in its place. All nine still apply in order; 0 errors with the mends in. Still not run in the game.
+- **`herd-apart`:** a beast that is moved aside goes up or down with the ground at once, also when it only stands. `-only apart` now says how far off the ground each is (0.1 m at the most).
+- **`town-walkers`:** close before somebody they no longer go on; they step aside where there is room, or stand. Nobody ever goes faster than on foot, also while T hurries the day; whoever falls 20 m behind the hour is gone once nobody looks. The check steps in close before one, and lets the hours run.
+- **`divers-at-work`:** at the surface they turn round slowly instead of in one frame. The check measures it.
+- **Look at in the pictures:** the pair on the road going round one post (they may come close to each other), and a standing beast that is moved aside with still legs. On a slow machine the line for Rear in `-savecheck hunts` can fail by a hair for the length of the frame, not the pose.
+
+## A second act at eleven secrets: `second-act.patch` (2026-12-27, L2909)
+**What the player gets.** Where a secret's own words and its model ask for it, one first digs it out, lifts what lies on it, works a stone loose, or stands still for four seconds and listens. Then comes the search with today's words and today's pay. Five are dug, four lifted, one loosened, one listened at. The other 37 stay at one press; the sea chest keeps its third try.
+**What stays.** The engine is asked nothing new; pay, saves and what counts as found are untouched. It takes one to four seconds more, once in a life. Whoever walks off in the middle begins again.
+**How.** New `SecondAct.cs`; two lines in `Folk.cs`. The motions are the player's own: kneeling for digging and loosening, the lift, standing. A little earth, snow or sand flies up; sounds the game has. The find looks the same until it is searched: there is no model of it half dug out. With the sword drawn they do not kneel.
+**New words:** eleven lines, `second-act.words.md`. **They wait for the owner's yes.**
+**Base.** After `beings` and `arts-at-nothing` (its check uses a key press from there). Goes on after the nine above, and prep-code's eleven go on after it; 0 errors with the nine, game and pack scripts. Not compiled together with the eleven. On `steam-lore` the two lines in `Folk.cs` go in by hand: after `said = true;`, and after `if (!B(told, "key")) return false;`.
+**Check.** `-savecheck lastlands -only secondact`, **with a throwaway account: it finds secrets for good.** Off with `-onepress` (then FAIL). `FolkTour` and `StoryTour` press once more where a secret asks for it.
+**Pictures.** `lastlands-secondact-<secret>-asks`, `-does`, `-found`. Look for: kneeling beside the thing and not in it.
+**Cost.** Nothing until one stands at such a secret; **not measured. Not run and not seen in the game.**
+
+**L2898, the hidden masters: not drafted, for the expansion has them.** On `steam-lore` all six stand at their own places with a figure we have, and each opens the website's own page (`src/steam/spots/lands/*.ts`, `serves: ['master']`). Made here as well, there would be two of each.
+
+**All nine cleared (2026-12-27)**, `herd-apart`, `town-walkers` and `divers-at-work` after their mends. The walkers' check now says LOOK when somebody was gone too soon to be judged. `second-act` is still to be read.
+
+**`second-act` cleared (2026-12-27)**, with the story check now doing the first act at every secret it needs. **It is not to be packed before the owner has said yes to its eleven lines.** In the pictures: does the long kneel read as digging? While one listens, the key line may still say "ride" beside one's beast.
+
+## More for people and beasts to do: four drafts (2026-12-27, end of `ledger/NOBODY-HAS.md`)
+**For all four.** They go on after `beings`, in any order among themselves; tried after the nine and before prep-code's eleven, and with `second-act`. 0 errors with the nine and `second-act`, and with each of the four taken off from the end; not compiled together with the eleven. No save, reward, damage, price or pace, no new model, clip or picture, **no new words**. Pack only. Shapes are made by code (`HandMesh`). **None was run or seen in the game, and no cost was measured.** Checks: `-savecheck lastlands -only <part> -shots`; with the switch off each must say FAIL.
+
+**The crowd's cost.** `bystanders` is the only one that brings people: one scene at a time, two to five of them. In a town the crowd draws as many fewer (`Crowd.Lent`), and it brings nobody while nine from `beings` and the rest stand somewhere already. The other three bring no person. All sleep when one is far off.
+
+| Patch | What the player sees | Switch, part, pictures | Judge first | Rows |
+|---|---|---|---|---|
+| `bystanders` | **Show:** before an eating house, 16 to 20 h, most days: a bout with staves on a mat, a bowl for coins, three who watch; no music. **Shrine:** two stand before a land's holy place on some mornings (seven lands), incense before them; standing only. **Road:** once the terror is slain, two with their loads rest and talk where the way to its lair begins. **Pills:** an elder and a disciple before a pill hall by day; every four to seven minutes a puff of coloured smoke over the door, and the disciple hears about it | `-nobystanders`, `bystanders`, `-show`, `-show-bout`, `-pills`, `-pills-puff`, `-shrine`, `-road` | the staff in the hand; whether the mat lies flat; is the puff smoke or steam? | L1797, L3127, L3182, L3501, L3502 |
+| `own-things` | 19 of the named have something of their own beside them, taken from what the game says of them already: a zither, gu jars, nine spears, a ledger on its crate. By day 17 of them turn to it now and then and go down to it; whoever comes up has their eye as before | `-nothings`, `belongings`, `belongings-<who>` | things in the ground or in their feet; hands that miss what lies there | L3144, L3145 |
+| `dark-back` | As the water by a lair draws back, a long dark back goes across, highest just before the boil begins, and goes down as it boils up: the Coast's is 17 m long and 6.8 broad, the Isles' a shell. It asks for deep water along its whole way first, and is left out where there is no room. The water, the rumble and the silent birds were there already | `-noback`, `darkback`, `darkback-<land>` | does it read as a living thing? The Coast first. The log says where there was no way for it | L2253 |
+| `clever-beast` | Southern Wilds, the road by the Elder: tracks cross it, cross back, and the third time come back along it. Whoever has looked at all three and goes back finds a tiger by the first, watching. It goes when one comes near | `-noclever`, `clever`, `clever-track-1` to `-3`, `-watches`, `-goes` | are the prints seen on the road at all? Does the tiger pop up at 70 m, or vanish at 60? | L2848 |
+
+**All four CLEAR on paper (cleanup-1-4, 2026-12-27).** Mended after the reading: the back reckons the water as `Water.shader` draws it, is hidden at both ends and keeps to deep water; the mat comes and goes unseen; tracks are laid again print by print; the checks measure the thing itself and FAIL when they saw nothing. Each of the four also compiles alone on the row before them.
+
+**To know.** People of the show stay when the street takes fright. The elders have no belongings yet: they stand in furnished halls. A tiger that watches looks like one that can be hunted, and it cannot. On Lighter the Wilds have no prints, so nothing leads to it. Nothing says in words that there is anything to find.
+
+**On `steam-lore`:** `dark-back` and `clever-beast` go on as they are. By hand: in `bystanders` the line `int cap = ...` in `Crowd.cs`; in `own-things` one line in `Folk.cs` (`Draw`) and one in `Folk.Day.cs` (`Idle`). It has its own people at some landmarks: look whether two groups stand at one shrine.
+
+**Not drafted; the owner would have to decide:**
+- L3005, L3023 (fights below ground): may beasts live and fight in the caverns? It means teaching herds the cavern floor, and what happens to somebody beaten down there. A pack of its own.
+- L3174 (a caravan attacked): may there be a fight on a road, and what does helping pay? Without one there would only be stopped wagons.
+- L3127, the bow: a bow or kneeling clip for ordinary people; till then they stand.
+- L1797, music and tumbling: a sound and clips of the owner's.

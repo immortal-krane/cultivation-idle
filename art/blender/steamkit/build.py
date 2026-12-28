@@ -104,6 +104,8 @@ SETS['crests'] = ()  # what makes five places known from far off, and a fort (cr
 SETS['cove'] = ()  # the pirates' village inside a rock (cove.py)
 SETS['turfed'] = ()  # pieces of the Sands as they stand in green lands (turfed.py)
 SETS['goods'] = ()  # what is sold and shown, and fire to stand by, for any land (goods.py)
+SETS['lived'] = ()  # moss, lost tiles, ridge beasts, cloth fronts and a trade's things for houses that stand (lived.py)
+SETS['mines'] = ()  # the mine five lands share, each in its own floor, posts, walls and lamps (mines.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -268,6 +270,7 @@ def _tinted(base, hexcol, size, axis=None):
 CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
         'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveWood': 'Rock_6a5038', 'caveWoodFloor': 'Floor_4c3b29',
         'caveIce': 'Rock_8fa3b0', 'caveIceFloor': 'Floor_a4b4bd',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
 _rock = getattr(sys.modules.get(SET), 'ROCK', None); CAVE.update(_rock if isinstance(_rock, dict) else {})  # a set's own rocks, by the same rule (undergrounds.py)

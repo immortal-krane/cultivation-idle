@@ -6,7 +6,20 @@ namespace AscendantDao.Game
 {
     public sealed partial class LastLandsTour
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WaterPart() { More["water"] = t => t.WaterRun(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void WaterPart() { More["water"] = t => t.WaterRun(); More["pond"] = t => t.PondRun(); }
+
+        /// <summary>The pool at Reedmere where a loop of surf stood in the middle, with and without it; and a shore of the same land, which must look the same in both.</summary>
+        IEnumerator PondRun()
+        {
+            var h = WaterHow.Here; if (h == null) { Say(false, "pond: nothing answers in this world"); yield break; } bool was = h.Quiet; h.Quiet = true; Weather.Here.Hold("clear"); k.clock.hour = 11f;
+            Say(h.Surf(-7942f, 6432f) <= 0f && h.Surf(-8060f, 6620f) <= 0f, "pond: no surf in Reedmere's marsh"); Say(h.Surf(-7510f, 6910f) >= 1f && h.Surf(-8890f, 6910f) >= 1f, "pond: the surf of the coast south of it is all there");
+            foreach (var spot in new[] { new Vector3(-7942f, 3f, 6432f), new Vector3(-7380f, 3f, 6885f) })
+            {
+                string name = spot.z < 6600f ? "pond" : "pond-coast"; yield return Put(spot, 0f); var at = w.transform.position; Say(new Vector2(at.x - spot.x, at.z - spot.z).magnitude < 60f, name + ": they stand by it, at " + (-at.x).ToString("0") + " E " + (-at.z).ToString("0") + " N");
+                var to = new Vector3(spot.x, 0f, spot.z + 14f); var eye = new Vector3(spot.x, Mathf.Max(at.y, 0f) + 7f, spot.z - 14f); yield return From(eye, to, name); h.Quiet = false; yield return From(eye, to, name + "-old"); h.Quiet = true;
+            }
+            h.Quiet = was;
+        }
 
         IEnumerator WaterRun()
         {

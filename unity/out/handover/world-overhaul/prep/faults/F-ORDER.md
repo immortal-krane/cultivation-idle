@@ -210,3 +210,179 @@ New parts of `lastlands` are in LastLandsTour.Dusk.cs, .Below.cs and .Dial.cs; S
 | `rooms` | After the clock's jump it waits until everybody has settled, a minute at most, before it measures | L3035 |
 
 **Not reviewed yet.**
+
+## For the pack after F3: what answers, and the screen (27 December, prep-code; groups 2 and 8 of `ledger/NOBODY-HAS.md`)
+
+Base: main at `e6d62138`. They go on in this order, after living-world's nine (`beings` to `arts-at-nothing`). Compiled outside Unity: all twenty together, and these eleven also with each one taken out alone. **None was run or seen in the game, no cost was measured.** No save, reward, damage, price or pace. New words: `answers-and-screen.words.md`; the six patches that have some wait for the owner.
+Every check is `-savecheck lastlands -only <part> -shots`; without its patch the part is not known, which is a FAIL. Pictures are `lastlands-<name>`.
+
+| Patch | What it does | Part, pictures | To look for | Rows |
+|---|---|---|---|---|
+| `tail-room-2` | Two more between a button's name and its small print. F3 had 0.8 everywhere where 2 is asked; now about 2.8 | `buttons` (was there) | five FAIL gone | |
+| `map-plate` | The paper under the map's heading and help was there, but only its fading edge lay under the words. Now it is full as far as they reach | `mapplate`, `mapplate-land` | the help line over a land's names; the filters above it | L3636 |
+| `page-open` | The settings page says that time goes on behind it | `pageopen` | | L3647 |
+| `known-keys` | The line of keys goes once each of its five keys was used three times; a controller's buttons count apart. "E ride" stays by the beast, for nothing else says it. Kept on the PC, not in the save. The other checks still see the whole line | `keyline`, `keyline-new`, `-known` | | L3646 |
+| `bare-screen` | H clears the screen, H or Escape brings it back; so does a page, talk, work, a beast that turns on them, a journey or trouble with the save. On a controller no button is free: the settings page has it, B brings it back | `bare` | nothing at all left on the picture. "Found" lines are not seen while it is clear | L3649 |
+| `harbour-bell` | The bell in the red tower at Pearlhaven can be rung, one stroke in seven seconds | `harbourbell`, `harbourbell-asked` | ring of light on the terrace. The sound: the owner's ear | L3349, L3838 |
+| `isle-breathes` | The Island That Breathes goes 1.6 m from low to high, not 0.8. From up to 1.4 km a wide ring of foam and a breath of mist over it | `isle`, `isle-afar`, `isle-on` | **judge first:** the mist (smoke, or a breath?), and whether one stands in water at its lowest; at the top of a breath one is stopped on dry ground, about 0.45 m above the water: if that feels like a wall in the air, let them wade out and come up the slope as it sinks | L2493, L2495 |
+| `star-floor` | A thin ring of nine lights turns slowly in the floor of the Nine Star Pavilion. Off: `-nostars` | `starfloor` | flicker against the gilt; too bright | L1225 |
+| `seat-ground` | A quiet seat says what ground it stands on; it promises nothing | `seatground` | two lines, not three | L3404, L3412 |
+| `look-into-jars` | One in four street jars, barrels and baskets: a line, once, no goods. Off: `-nojars` | `jars`, `jars-1` to `-3` | too many prompts in a market | L3260 |
+| `second-clue` | Three flat stones, large to small, 12 m before a secret not found yet, pointing at it. Off: `-noclues` | `clue`, `clue-<secret>` | stones in grass too deep to be seen | L2906 |
+
+**All eleven are CLEAR on paper (cleanup-1-4, 27 December).** **Mended after cleanup-1-4's reading (27 December).** `bare-screen`: Escape brings the screen back and opens no page; the use key and word of the save bring it back too; story lines wait; a fight's plates go with the rest. `isle-breathes`: a place on the island is kept as at rest, and one wades out only as far as is safe at its lowest. `look-into-jars`: not through a wall, and a second press does not call the beast. Small notes on `second-clue` and `seat-ground` are in. Compiled again after living-world's ten (with `second-act`), and with each taken out alone.
+**To know:** while the save says "Not saved yet: trying again", H does nothing and says nothing. Once the line of keys has gone, nothing says that E calls the beast from afar or that F flies; the settings page brings the line back.
+
+**Back to the ledger:** L3258 (gates shut at night: leaves the crowd, carts and mounts must pass, a job of its own), L1306 (plain pavilions: `sit-anywhere` gives them a seat; more needs an idea from the owner), L4270 (needs a list from play first), the bells of Westwind and the tide (their stories say nobody rings them), L2898 and L2909 (Folk: living-world).
+
+## For the pack after F3: four more things that answer, and a line for the builder (27 December, prep-code)
+
+They go on after the eleven above, in this order (`bell-lines` needs `harbour-bell`; the others stand alone). Compiled outside Unity: all together after living-world's ten and the eleven, and each taken out alone. **None was run or seen in the game, no cost was measured.** Nothing is saved, given or priced. **All five are CLEAR on paper (cleanup-1-4, 27 December).** They ask the lists of trees and wild stones, which are not solid from afar.
+
+| Patch | What it does | Part, pictures | To look for | Rows |
+|---|---|---|---|---|
+| `loose-stone` | A round stone behind three kinds of quiet seat (the stone needles, Kunlun's quarry, the high passes). Walk into it and it rolls, 4 m from its place at the most; no key, no word. Out of sight it lies at home again. It finds its own open ground, so no land is built again | `loosestone-<land>` (four), `loosestone-pushed` | **judge first:** does it look like a boulder; does the walker's step look right while pushing; does it roll or bump on its nine lumps | L3278 |
+| `lone-flower` | One pale flower on burnt rock by the seat over the fire (Ember Wastes). It opens for whoever stands still within 3 m for a few breaths, shuts when they go, keeps a little light at night | `loneflower-shut`, `-open`, `-far`, `-night` | is it on bare rock, and alone (that land has many wild flowers); petals through one another; seen at all from the seat | L3380 |
+| `fallen-star` | On about one clear night in three, a star falls 40 to 80 m before whoever is on foot in the wild; a glowing stone lies there till morning. Off: `-nostarfall` | `fallenstar-falls`, `-near`, `-far` | the streak against the sky and through trees; the light on the grass, grass through the stone (which is not solid); the thud: the owner's ear | L3184 |
+| `bell-lines` | Three small lines, one for each of the first three strokes of the harbour bell. **Waits for the owner** | `harbourbell` (was there) | | L3351 |
+| `exact-tells` | Builder only, for the next land build: the report says "STANDS IN: ..." when an exact place is put down in a footprint, a wall or a road's middle line. Moves nothing. For steam-lore take `exact-tells.steam-lore.patch` | a land's report | it knows only what stood there before the place; `unity/tools/exact-overlaps.mjs` sees the whole built land | |
+
+## For the pack after F3: ground, rock and water paint (27 December, lands-6-8; group 1 of `ledger/NOBODY-HAS.md`)
+
+Base: main at `43906993`. They go on in this order, after prep-code's eleven or before them: none of the other drafts touches these files. No land is built again, no save, reward, price or word. Drawings before (left) and after (right): `paint-drawings.jpg`, made outside Unity from the shader code itself on made-up ground. **None was run or seen in the game, and no cost was measured.**
+
+Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `Water`, `Crag`, `FarLand` and `Grass` with URP's real files, 0 errors, all ten on. In the pack's build log look first for "Shader error".
+
+`Paint.cs` has one switch for each: `-nopaint ruts,stone` (or `all`) is the old way; `-paint test:ruts` draws each view with and without it and says PASS or FAIL; `-paintcost ruts` times it by turns. Places: `prep/views/h-paint.txt`. If one is not liked, take its name out of `Names` in `Paint.cs`: then it is off, and nothing else has to come out.
+
+| Patch | Name | What the player sees | Judge first | Ground shader, instructions (2455 before) | Rows |
+|---|---|---|---|---|---|
+| `paint-switches` | | nothing: the switches and the check | | 2455 | |
+| `stone-shape` | stone | Stones on steep rock are under twice as tall as broad, not five times; the hammered look is weaker | cobbles, or a cliff? Caves and far cliffs change too | 2469 | L1329 |
+| `road-ruts` | ruts | Two wheel ruts on cart roads (238 roads, 153 km), grass between them, a ragged edge; none where roads meet | on a bend: do they follow the road? Does the fade at 50 to 78 m show? | 3091 | L1302, L2128 (ruts) |
+| `wet-banks` | banks | Rivers and lakes get the dark wet edge the sea has; rocks in the sea are wet as high as waves splash | a wet patch away from any water, at a fall above all (`banks-fall`); a crag inland whose foot stands under about 1 m is wet too | 3140 | L1385 |
+| `mud-belt` | mud | Dark wet mud up to about 0.8 m above marsh water: both fens; weaker in Venom, the Wilds and Willowmere, there not at the sea | grass blades standing in it; in the two fens all low ground under about 0.8 m is muddy, near water or not: is some green left? No line may follow the water some 9 m out; mud on the outer side of a dyke is at the river's height | 3444 | L1336 (mud) |
+| `shade-moss` | moss | Moss on rock that looks north and in its cracks, in green lands only | too green? | 3780 | L1336 (moss) |
+| `thin-foam` | foam | No white ring round every rock and islet; surf comes in stretches and is thinner | does a beach still have surf? | water: 2400 to 2568 | L1392 |
+| `coral-colours` | coral | The sea over the Isles' reefs is clear to some metres, so coral keeps its colours | the edge of the clear water, from the air | water: 2587 | L2466 |
+| `lawn-patches` | lawns | Green grass has drier and deeper patches of 5 to 30 m; blades, ground and far land alike | spots as on a cow? | 3973 | L1298, L1322 |
+| `snow-drifts` | drifts | Low wind ridges and fine ripples in snow, up to 85 m off | shimmer when one runs | 4724 | L1949.1 |
+
+**Cost.** Most of what is added is skipped where it does not apply, but the ground shader grows to nearly twice its length, and lawns are worked out on every green point and every blade. So measure `lawns` first, at the forest edge, then `drifts` in snow. What is over 0.1 ms alone goes off by its name. In the game's own time: ruts work through at most 32 stretches of road a frame, and only after each 16 m; the water's heights 8 rows a frame, after each 32 m or when a tile of water comes or goes; no garbage by reading, not measured. `-paintcost` turns only the shader's part: for the rest compare a run with `-nopaint ruts,banks`.
+
+**Leaning on each other.** All need `paint-switches`. `mud-belt` needs `wet-banks`; with `-nopaint banks` mud is only at water of the sea's height. Do not leave one out of the row: several write beside each other in `GroundTerrain.shader`, so without `road-ruts`, for one, three later ones no longer apply. Take its name out of `Names` instead.
+
+**`RoadLines.bytes`** is made by `node unity/tools/road-lines.mjs` from what each land's build wrote. After a build that moves a road run it again (`--check` says whether the file is old), or the ruts lie beside the road.
+
+**Only a guess:** where the four moss views have bare rock; one PASS of the four is enough.
+
+**Back to the ledger:** L2374 (haze and shafts of light: tried in F1, not seen; no paint), L2752 (the cloud well's depth: a model of its own), and all that needs a land built (`ledger/MAIN-NEXT-LAND-BUILDS.md`, end).
+
+**Reviewed by cleanup-1-4 on 27 December, all ten clear.** `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); `mud-belt` is clear. A third, a dry ring 8 to 10 m from the fens' water, is mended too: the map tells known from unknown.
+
+## After G1's first checks (28 December): six mends for the next pack
+
+Each stands alone, in any order, on main as G1 was packed (scripts at `6cdefec3`). No new words, no new cost worth naming except the lawns in Azure and Willowmere, which now cost there what they cost in other lands. Compiled together outside Unity; the shader's functions compiled by themselves. Nothing was run in the game.
+
+| Patch | What was wrong | What it does | What to see |
+| --- | --- | --- | --- |
+| `g1-divers` | The bed by the house lies 14 to 17 m down and only 9 m counted | Deeper water counts; they turn 4.2 m down in open water. The check stands on the deck at its real height, beside the divers' gap in the rail for the pictures, and says so if it cannot | `-only divers`: 2 in the water, 1 on the deck, none at night |
+| `g1-bow` | The search for the deck began at the sea bed's height, under the deck | It begins from the deck's height | `-only bow`: two free places at the end of the quay |
+| `g1-loosestone` | The stone lay south of every seat; the check went 0 m away | It lies behind the seat by the seat's own direction. The check goes 85 m off on ground it has found, or to the land's gate, and fails if it did not get 78 m away | "degrees off the way one looks": about 84 to 180. The stone has moved, so look again whether it lies in 4 of 4 lands |
+| `g1-lawns` (after `lawn-patches`) | Azure and Willowmere have no grass colour of their own, so ground, blades and far land all left the lawns out | They get them by the Foothills' own green, all three alike. `-nopaint lawns` gives the old picture | `lawns-air`, `-feet`, `-far` and `lawns-willow` change; ground and blades alike |
+
+The Soul Valley keeps 0.0%: its grass is purple (`5d5568`), and the lawns are for green grass only. Take `lawns-soul` off the list of places that must change.
+Steam-lore has no `lawn-patches` yet: there `g1-lawns` goes on after it.
+
+Two more, the same day (`g1-walkers`, `g1-starfloor`), compiled together with the four above, not run in the game:
+
+- **`g1-walkers`, the hop at bends.** All eleven roads were walked by numbers, both ways, 0.7, 1.2 and 1.6 m beside the middle: today 3201 hops, the largest 3.1 m (Frostpeak); with the patch none, and no step over 0.028 m at 60 frames a second. The road's direction is now taken over 4 m to each side of a place, and nobody walks faster on the outside of a bend.
+- **`g1-walkers`, the one who stood for good.** Two faults together: a walker close before the player chose the side by their lane, so they could go across before the player's feet; and the test for room counted the player as something solid, so once nearer than some 0.6 m there was no room on any side. By numbers on an open road: 447 of 6363 meetings never ended, with the patch none. It fits the picture from the Leviathan Coast; it was not seen happening. They now pass on the side they are on. Beside a wall and closer than a step they still stand and look.
+- **Its check** stands on the road itself (it stood 34 m straight on, among the trees), and where nobody is left to watch it goes before the next one, three times at most. Who stands still fails as before. The walker with no way on by Willowmere's mill is not looked into: they stop and go once nobody looks, as meant.
+- **`g1-starfloor`** is only the check: at ten in the morning up to the hall's door, in, then the ring; at the end to the land's gate, and it says whether it got away.
+
+### The paint, after it was judged (28 December): four mends
+
+Each stands alone and goes on after the paint patches of 27 December, in any order. Only shaders change. The changed functions were compiled by themselves, together with `g1-lawns` (a copy with a mistake in it did fail); the whole shaders need Unity. Foam and snow were drawn by numbers beside G1's; nothing was run in the game. Each keeps its switch: `-nopaint coral`, `foam`, `ruts`, `drifts` give the picture without the paint.
+
+| Patch | What was wrong | What it does | What to see |
+| --- | --- | --- | --- |
+| `g1-reef-water` | The clear water lay over the whole sea of the Isles | It is kept to the eight reefs, with a ragged edge; every coral lies inside. The harbour lies some 470 m from the nearest and keeps its turquoise | `coralno-pearl` turquoise as with `-nopaint coral`; `coral-above` and `-dusk` as in G1. `coral-wide`: no pale clouds far from coral |
+| `g1-shore-edge` | On many stretches there was no foam at all, so the bed's corners showed | A thin pale line all along the very edge; the rest as thin and broken as in G1 | `foam-pearl`, `foam-fens`, `foam-azure` |
+| `g1-ruts-grass` | The grass between the tracks was not wet when all else was, and grew on sand | A fifth weaker, half as strong in full rain, none on the pale beaches of the Isles, the Mirage Sands and the Southern Wilds. Inland in the Mirage Sands and on Kunlun a little may still grow | `ruts-willow-rain`, `ruts-pearl`, `ruts-mirage` |
+| `g1-drifts-seen` | The ridges were too low and too few to be seen | Higher, more of them, more shade behind them, seen to 100 m instead of 85 | `drifts-pine`, `drifts-open`. If one still cannot see them, take `drifts` out of `Names` |
+
+Cost, not measured: `-paintcost coral` at `coral-above` and `-paintcost ruts` at `ruts-willow`; the others do the same work as before.
+Not mended: over a reef the lighthouse's foot still shows as tall see-through blocks under water, and on Leviathan Coast's dark sand grass may still grow between tracks.
+`views/h-paint.txt` has the better views. `drifts-stele` stands on a road, so little of it changes.
+
+### The mine's check (`g1-mine-map`, 28 December)
+
+Only a check. It waits 0.3 s before Enter on the map. What spoiled all the later parts in G1 was not only the mine: the map itself stayed open over them (`lastlands-bush-before.png` shows it, hence "0 dots"). Now every map is closed after that part, and between any two parts all pages are closed and whoever is down in a mine is set before its mouth. After the last part nothing is touched, so `-only below` still leaves its save below for `below-again`. If someone does not come up it says FAIL. Stands alone; compiled together with the six mends above, not run in the game.
+What to see: `-only below,bush`: "from the mine to Willowmere by the map, in the light and on the ground", then the bush lines with more than 2000 dots.
+
+## The next pack: G1 and nineteen patches (28 December)
+
+The owner said yes to numbers 1 to 35 of `ledger/TO-READ.md` on 28 December, so the eight drafts with words may go in. Every word on the screen was compared with that list: all 35 are the same, letter for letter, each at its own secret, seat or thing, and no other new words are shown. (Number 3 names the key the player has set for Back: Escape, or a controller's button.)
+
+**The order,** on main as G1 was packed. None needed mending to go on; `g1-divers` had its night check behind a `//` and so switched off, found by cleanup-1-4 and mended by lands-13-16 before the pack. Tried on a copy of main of 28 December and compiled outside Unity (game, editor, pack): all nineteen together, and each taken out alone with the others in, 0 errors; with all out again the files are those of today, byte for byte; a copy with a mistake in it did fail. **None was run or seen in the game.**
+
+1. The checks' and people's mends: `g1-divers`, `g1-bow`, `g1-loosestone`, `g1-lawns`, `g1-walkers`, `g1-starfloor`
+2. The paint: `g1-reef-water`, `g1-shore-edge`, `g1-ruts-grass`, `g1-drifts-seen`
+3. The mine's check: `g1-mine-map`
+4. The words: `second-act`, `page-open`, `known-keys`, `bare-screen`, `harbour-bell`, `seat-ground`, `look-into-jars`, `bell-lines` (only after `harbour-bell`; if that comes out, take this out first)
+
+In the build log look first for "Shader error": the whole shaders of group 2 (and `g1-lawns`) were never compiled, only their changed functions.
+
+**Checks to play,** each `-savecheck lastlands -only <part> -shots`:
+
+| Part | What must be so | Look at |
+| --- | --- | --- |
+| `below,bush` | from the mine to Willowmere by the map; then more than 2000 dots at each bush | first of all: the long run leans on it |
+| `below`, then a second start with `below-again` | they stand at the mouth, and can go down again | |
+| `divers`, `bow`, `loosestone`, `walkers`, `starfloor` | see the tables above | the loose stone in 4 of 4 lands; the ring of stars, never seen yet |
+| `pageopen` | the settings page has its line | does the line fit at the largest letters |
+| `keyline` | the line of keys goes once each key is known, and the button has three choices | |
+| `bare` | H clears, H and Escape bring back | nothing at all left on the picture |
+| `harbourbell` | one stroke for a press; a line at each of the first three | the ring of light; the sound is for the owner's ear |
+| `seatground` | the line fits the ground | two lines at a seat, not three |
+| `jars` | one in four, a line, no goods | too many prompts in a market? |
+| `secondact` | **with a throwaway save: it finds secrets for good.** Eleven ask, do, and are found | kneeling beside the thing, not in it; does the long kneel read as digging |
+
+A part's name that is not known is a FAIL, so a patch that was forgotten shows itself. The old ways, which must FAIL: `secondact` with `-onepress`, `jars` with `-nojars`.
+Besides: `FolkTour` and `StoryTour` once, for they press once more where a secret asks for it; and the paint by `views/h-paint.txt`: once with `-paint test:<name> -only <name>-` for coral, foam, ruts, drifts and lawns, then the whole list plain and with `-nopaint all`. `coralno-pearl` is not run with `-paint test`.
+Times: `-paintcost coral` at `coral-above`, `-paintcost ruts` at `ruts-willow`, `-paintcost lawns` at `lawns-air`; a market street with and without `-nojars`.
+
+## Drafted for the pack after the next: ten patches
+
+They go on after the nineteen, in this order, and each comes out alone. No new words for the player, no change of saves, rewards, damage or pace.
+**Proven:** all twenty-nine go on together and the game's scripts compile outside Unity, 0 errors, and so with each of the ten left out; a mistake put in on purpose was caught. The new shader functions compile by themselves (ground, sway, cave, well).
+**Not proven:** none was ever run and no picture was seen. The shaders have only been read as whole files; Unity has to compile them. Every number of colour, width and size is a first guess for the eye.
+
+| Patch | Rows | What the player sees | The old way | Check and picture |
+| --- | --- | --- | --- | --- |
+| `map-card-line` | F-map | The quiet lines on the map's card at 22 instead of 20, but only below text size 1.1. A card taller than the screen is drawn smaller, as pages are, today's card on a very wide screen too | `-faint` | `map-check.py -pad -shots`: the card is whole at the usual letters, the largest, and the largest on a very wide screen; `card-*`. The first quiet line measures 4.5 or more in `map-go` |
+| `h-ground` | L2456, L1881 | The Isles' wet beach edge without squares. Ember's level ground split into plates, wide cracks and fine ones, not on roads | `-nopaint edge`, `-nopaint cracks` | `-paint test:edge` at `isle-sand-120`, `-paint test:cracks` at the Ember views; `-paintcost` both |
+| `h-angry-wood` | L2855.1 | About Antler-Crown the day itself goes darker, not only the sky; the night, dark already, stays as it is | `-palewood` | `-only wood -shots`: `wood-into`, `wood-into-after`; at 23:00 `wood-into-night` and `wood-angry-night`: can the beast be made out? |
+| `h-lanterns` | L1415 | In a storm lanterns and banners go further over; market pennants flutter; the snow lands' lanterns swing and keep their snow | `-oldsway` | `-savecheck sway -shots`, once more with `-only frostpeak`: `2-*-storm` |
+| `h-clouds` | L2728, L1961, L2124 | About dawn and dusk many low heaps on the sea of cloud. Snow blown off far crests, sand off far dunes, in wind only | `-nolowbanks`, `-noplumes` | `-only clouds,plumes -shots`: `clouds-down-dawn`, `plumes-*`, each `-without`; both time themselves, and say how many puffs and crests there were against the most there is room for |
+| `h-petals` | L4164 | Under a plum or a peach in blossom small pale petals fall instead of leaves | `-nopetals` | `-only air -shots`: `air-petals` |
+| `h-sky-well` | L2752 | The well has a shaft: walls that darken and draw together, and the noon sky far down | `-flatwell` | `-only skywell -shots`: from the side and from above, by day and by night |
+| `h-door-view` | L3064, L3549, L0905 | Where no stoop of the view gives room at a door, it looks past the jamb, 42 degrees at most, and comes back. Neither their way nor the aim of a blow or a dodge is bent | `-straight` | the doors check on wtLoftHouse, wtDustTallHouse and crossTower, both ways |
+| `h-mine-cut` | L2976 | Mines break in beds, columns or slabs by their land; the Foothills and the others keep their blocks | `-onecut` | the caverns' check `-shots`; its line says which |
+| `h-checks` | L1162, L1163, L3239, L4402 | nothing | | `-only dusk-round` (some 20 min), `-only dusk-far`, the acts check's lines on the feet, `-only answer`: over 250 ms fails, but within three frames it is a LOOK, for then the computer was slow |
+
+**Look at first:** `h-door-view` (does the turn feel like a jolt? If so leave it out: five small old doors are not worth it) and `h-angry-wood` (can the fight still be read, by day and at 23:00?).
+**What they may not settle.** L2456: if squares are still seen with `edge` on, they come from the ground's own map, and that is a land's build. L3064 and L3549: if the five doors still fail, only larger houses help, a kit's build. L2976: this is another face of rock; the six mines keep one tunnel, whose shape is a model. L1415: a pennant has five corners a side, so it swings more than it ripples.
+**The size of a card, and why not the colour:** the first line measured 3.9 to 1 on `f3-play/map-pics/map-go.png`; the colour gives about 10, and the thin letters lose it at their edges. Lines at 22 on the same card measure 6.0 in ink, about 5.3 in this colour.
+**Read by cleanup-1-4 on 28 December,** who found five things that had to be mended, one of which would have left every mine without rock (`_Cut` was used in Cave.shader and never declared). All are mended, and read again: clear on paper, 28 December (the last changes in `h-checks` were not read again). Not run, whole shaders not compiled by Unity, no picture seen. After Unity has opened with these, look for "Shader error" in the log first: Sway, Cave, GroundTerrain, SkyCloud, WellShaft.
+
+## Mends for G2's first round: `i-settings`, `i-checks` (28 December)
+
+They are made on main as it stands with the nineteen in, and go on before the ten above, in this order; each comes out alone.
+**The settings page did not leave the screen.** `Hud.Fit` has drawn every page that is too tall smaller since 15 December. What was wrong is that large letters gained next to nothing on that page.
+
+- **`i-settings`** (Menus.cs): buttons of the settings and of the keys stand two by two, a slider beside its name, and there is air under the line. By reckoning 160% text is then drawn some 130 to 140% of the usual size there. `-onelist` is the old page. No new words. Check: `-only settings -shots`, three pages at 100, 125 and 160%: whole on the screen, 1.2 times the usual letters at 160%, down to the last button by keys, and every button reached by one key or another. It changes only the page's measure, never the text size that is kept. Pictures `settings-*`, `settings-leave-*`, `keys-*`: does any button's text break into two lines? By hand: does the bar jump when "Text size" is dragged with the mouse?
+- **`i-checks`**: `divers`: the 21.3 degrees were the check's own. It waited half a second for a picture and counted the turn meanwhile as one frame; at up to some 45 degrees a second that is about 22. The divers are unchanged. `below`: how far one sees is taken outside, and M is pressed once more where nothing opened (told as LOOK). `bow`: measured from the start of a bow, seen from beside the pearl.
+
+**Proven:** they compile outside Unity, 0 errors, together with the ten and with each of the twelve left out. **Not proven:** never run, no picture seen. Read by cleanup-1-4 and clear on paper, 28 December, with the two mends they asked for (bars as long as before, and a check that also tries left and right).

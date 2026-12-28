@@ -43,7 +43,7 @@ namespace AscendantDao.Game
 
         readonly PageWatch pages = new PageWatch();
 
-        static IEnumerator Tap(Key key, float after = 0.5f)
+        internal static IEnumerator Tap(Key key, float after = 0.5f)
         {
             InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.08f);
             InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(after);
@@ -123,6 +123,59 @@ namespace AscendantDao.Game
             w.steerTo = null; w.steerRun = false;
         }
 
+        /// <summary>One picture a tenth of a second after a blow has told on it: the light of a blow is gone in less than half a second.</summary>
+        IEnumerator AtHit(Quarry q, string what)
+        {
+            float had = q.part; yield return Until(() => q.beast == null || !q.Alive || q.part < had - 0.0001f, 8f); if (q.beast == null || q.Alive && q.part >= had - 0.0001f) { said.Add("LOOK " + what + ": no blow told on it in eight seconds"); yield break; }
+            yield return new WaitForSecondsRealtime(0.1f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-" + what + ".png"));
+        }
+
+        /// <summary>Between two beasts: the blow goes to the one they look at, and after turning round to the other.</summary>
+        IEnumerator TwoAtOnce()
+        {
+            for (int tried = 0; tried < 4; tried++)
+            {
+                if (h.Herd == null) break; yield return Until(() => h.Herd == null || h.Herd.all.Count(q => q.Alive) >= 2, 45f); if (h.Herd == null) break; Quarry a = null, b = null; float near = 14f;
+                foreach (var p in h.Herd.all) foreach (var q in h.Herd.all) if (p != q && p.Alive && q.Alive && Flat(p.At - q.At).magnitude < near) { near = Flat(p.At - q.At).magnitude; a = p; b = q; }
+                if (a == null) { yield return new WaitForSeconds(5f); continue; } if (!w.Drawn) yield return Tap(Key.Q, 1.6f);
+                var way = Flat(b.At - a.At).normalized; float gap = Mathf.Max(0.8f, a.Edge(a.At + way * 3f) - 3f + 1.2f); w.Teleport(a.At + way * (3f - a.Edge(a.At + way * 3f) + 1f) + Vector3.up * 0.2f, Yaw(-way)); k.rig.follow.yaw = Yaw(-way); yield return new WaitForSeconds(0.15f);
+                if (!a.Alive || !b.Alive || a.Edge(w.transform.position) > 2.5f || b.Edge(w.transform.position) > 6f || b.Edge(w.transform.position) <= 0.5f) continue; /* nearer than that, the one behind may rightly be struck */ float edgeA = a.Edge(w.transform.position), edgeB = b.Edge(w.transform.position), hadA = a.part, hadB = b.part;
+                yield return Click(MouseButton.Left); yield return Until(() => !a.Alive || !b.Alive || a.part < hadA || b.part < hadB, 1.5f); bool one = !a.Alive || a.part < hadA, wrong = !b.Alive || b.part < hadB; if (!one && !wrong) continue;
+                yield return Until(() => !w.figure.Busy, 2f); if (!b.Alive || h.Herd == null) { Say(one && !wrong, "between two beasts the blow goes to the one ahead"); yield break; }
+                yield return Up(b, 1.2f, 6f); var turn = Yaw(Flat(b.At - w.transform.position)); w.transform.rotation = Quaternion.Euler(0f, turn, 0f); k.rig.follow.yaw = turn; bool other = false, tight = false;
+                for (int blow = 0; blow < 4 && !other && !tight && b.Alive && h.Herd != null; blow++) // a blow can miss
+                {
+                    if (a.Alive && a.Edge(w.transform.position) <= 0.5f) { tight = true; break; } hadB = b.part; yield return Click(MouseButton.Left); yield return Until(() => !b.Alive || b.part < hadB, 1.5f); other = !b.Alive || b.part < hadB; yield return Until(() => !w.figure.Busy, 2f);
+                }
+                if (tight && one && !wrong) continue;
+                Say(one && !wrong && other, "between two beasts (" + a.breed.name + " " + edgeA.ToString("0.0") + " m ahead, " + b.breed.name + " " + edgeB.ToString("0.0") + " m behind) the blow goes to the one ahead" + (wrong ? ": no, the other was struck" : "") + ", and after turning round to the other" + (other ? "" : ": no")); yield break;
+            }
+            said.Add("LOOK no two beasts stood so that one could be between them with neither at one's heels");
+        }
+
+        /// <summary>
+        /// The kings of this land's hunting grounds, each fought once until it falls or drives them off (the save must be let into the land, as for the terror). One after another on one save: whoever was driven off may begin the next weaker, so the KING line ends with how much of their life they began with:
+        ///   python lairs-check.py --lairs kunlun -kings
+        /// </summary>
+        IEnumerator Kings(string file, Land land)
+        {
+            int met = 0;
+            foreach (var ground in land.sites.sites.Where(s => s.kind == "hunt").ToArray())
+            {
+                var place = land.sites.Find(ground.id + "King"); if (place == null) { said.Add("LOOK " + ground.name + " has no king"); continue; }
+                yield return Put(ground.stand, ground.yaw); yield return new WaitForSeconds(2f); yield return Put(place.stand, place.yaw); if (strayed != null) said.Add(strayed);
+                yield return Await(k, () => h.Herd != null && h.Herd.all.Exists(q => q.breed.king) || h.Refused.Length > 0, 60f); var king = h.Herd != null ? h.Herd.all.Find(q => q.breed.king) : null;
+                if (king == null) { if (h.Refused.Length > 0) said.Add("LOOK " + ground.name + ": its king is not to be hunted on this save: " + h.Refused); else Say(false, ground.name + ": no king came to its place in a minute"); continue; }
+                met++; yield return Up(king, 8f, 20f); yield return Until(() => h.Says, 2f); bool words = h.Says; if (!w.Drawn) yield return Tap(Key.Q, 1.6f); float before = Time.realtimeSinceStartup, first = king.Edge(w.transform.position); var presses = new int[1]; var life = k.Engine.View?["hunt"]?["hp"]; float whole = life != null ? Hunts.F(life, "part") : -1f; int felled = h.Felled, off = h.DrivenOff, blows = king.blows;
+                StartCoroutine(King(king)); yield return Fight(king, 180f, presses); bool fell = h.Felled > felled, driven = h.DrivenOff > off; float took = Time.realtimeSinceStartup - before;
+                Say(words && (fell || driven), "the king of " + ground.name + ", " + king.breed.name + " (" + king.breed.rank + ", " + king.breed.strength + "): " + (words ? "named at the foot of the screen" : "not named") + ", " + (fell ? "falls" : driven ? "drives them off" : "neither falls nor drives them off") + " after " + took.ToString("0") + " s and " + presses[0] + " presses; it struck " + (king.blows - blows) + " times" + (wound ? ", each shown before" : ", and was never seen to draw back first"));
+                said.Add("KING " + home + "|" + ground.id + "|" + king.breed.id + "|" + took.ToString("0") + "|" + presses[0] + "|" + (king.blows - blows) + "|" + king.part.ToString("0.00") + "|" + (fell ? "fell" : driven ? "drove them off" : "neither") + "|" + (whole < 0f ? "life not told" : "life " + (whole * 100f).ToString("0") + "%")); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(2f); k.Hud.CloseAll();
+            }
+            if (met == 0) said.Add("LOOK no king was met in " + home); Done(file, null);
+        }
+        bool wound;
+        IEnumerator King(Quarry q) { wound = false; bool taken = false; while (q.beast != null && q.Alive && h.Herd != null) { if (q.mode == Quarry.Mode.Wind) { wound = true; if (!taken && shots) { taken = true; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-king-" + q.breed.id + ".png")); } } yield return null; } }
+
         /// <summary>Strike until it lies still, going after it when it is out of reach. Says how long it took and how many presses.</summary>
         IEnumerator Fight(Quarry q, float seconds, int[] presses)
         {
@@ -138,6 +191,7 @@ namespace AscendantDao.Game
 
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
+            report = file; Application.logMessageReceived += Broke; StartCoroutine(Limit());
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>();
@@ -149,7 +203,7 @@ namespace AscendantDao.Game
             var gate = Array.Find(k.places, q => q.region == home && q.id == SaveKeeper.Arrival); if (gate == null) { Done(file, "FAIL no land called " + home + " in this build"); yield break; }
             yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(home) != null, 90f);
             var land = Land.Of(home); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
-            if (land != null && land.sites != null && elsewhere) { if (Route.Flag("-yard")) yield return Yard(file, land); else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) yield return Perch(file, land, null); else yield return Den(file, land, gate.at, gate.facing); yield break; }
+            if (land != null && land.sites != null && elsewhere) { if (Route.Flag("-kings")) yield return Kings(file, land); else if (Route.Flag("-yard")) yield return Yard(file, land); else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) yield return Perch(file, land, null); else yield return Den(file, land, gate.at, gate.facing); yield break; }
             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
             Say(h.Herd == null, "no animals away from a ground");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
@@ -185,7 +239,7 @@ namespace AscendantDao.Game
             bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength + " (" + first + "; then " + prey.Edge(w.transform.position).ToString("0.0") + " m)");
             if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
             yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
-            yield return Shows("fight", prey, 0.4f, 0.25f, 3f); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
+            yield return Shows("fight", prey, 0.4f, 0.25f, 3f); if (shots) StartCoroutine(AtHit(prey, "hit-cut")); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
             Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shows("fallen", null, 0.4f, 1f, 2f);
 
             // The heavy blow and an art, at whatever comes next.
@@ -210,11 +264,13 @@ namespace AscendantDao.Game
             if (next == null) said.Add("FAIL nothing left in the ground for the heavy blow and the art");
             if (next != null)
             {
-                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shows("burst", null, 0.3f, 1f, 0f); yield return new WaitForSeconds(1.4f);
+                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; if (shots) StartCoroutine(AtHit(next, "hit-burst")); yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shows("burst", null, 0.3f, 1f, 0f); yield return new WaitForSeconds(1.4f);
                 var wait = k.Engine.View?["hunt"]?["burst"]; Say(wait != null && Hunts.F(wait, "wait") > 0f, "the heavy blow is paid for and waits its time; it left " + next.breed.name + " at " + next.part.ToString("0.00") + " of " + had.ToString("0.00"));
-                yield return Up(next, 1.1f, 8f); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shows("art", null, 0.3f, 1f, 0f);
+                yield return Up(next, 1.1f, 8f); if (shots) StartCoroutine(AtHit(next, "hit-art")); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shows("art", null, 0.3f, 1f, 0f);
                 yield return Fight(next, 120f, presses);
             }
+
+            yield return TwoAtOnce();
 
             // A step aside: gone by the time the blow comes down.
             // It is taken backwards, the way they do not look: with their back to open ground, as a hunter would have it, and
@@ -492,54 +548,134 @@ namespace AscendantDao.Game
             middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(wide, high + 1.6f - (low - 1f), wide)); Physics.SyncTransforms(); return block;
         }
 
+        /// <summary>Whether a beast could walk round a wall 5 m wide that way, by the check's own look and not by the beast's word: on one side at least, dry, even ground with nothing on it, past the wall's end and on to them. Which side, or null.</summary>
+        static string Open(Quarry q, Vector3 to, float arm)
+        {
+            var b = q.beast; float body = Mathf.Max(0.6f, b.half); var goal = q.At + to * (arm + 9f);
+            foreach (var side in new[] { 90f, -90f })
+            {
+                var end = q.At + to * (arm + 4f) + Quaternion.Euler(0, side, 0) * to * (2.5f + body + 1.2f); bool good = true; float y = Earth(q.At);
+                foreach (var leg in new[] { new[] { q.At, end }, new[] { end, goal } })
+                {
+                    int n = Mathf.CeilToInt(Flat(leg[1] - leg[0]).magnitude);
+                    for (int i = 0; i <= n && good; i++)
+                    {
+                        var p = Vector3.Lerp(leg[0], leg[1], i / (float)n); p.y = y; float was = y; p.y = y = Earth(p); bool hot; float deep = Waters.Over(p, out hot) - y;
+                        good = (i == 0 || Mathf.Abs(y - was) < 0.8f) && deep < 0.2f && !(hot && deep > -0.1f); // beasts keep off molten rock just under its crust too
+                        if (good && (i > 0 || leg[0] != q.At)) foreach (var c in Physics.OverlapSphere(p + Vector3.up * (body + 0.5f), body, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(c is TerrainCollider) && !(c is CharacterController) && !c.transform.IsChildOf(b.transform)) good = false;
+                    }
+                }
+                if (good) return side > 0f ? "right" : "left";
+            }
+            return null;
+        }
+
         IEnumerator Perched(Quarry q)
         {
             string who = q.breed.name; int off = h.DrivenOff; System.Func<float> now = () => Time.time; System.Func<bool> lost = () => h.DrivenOff > off || !q.Alive || h.Herd == null;
+            // It is only there while its ground is awake. Should that go to sleep in the middle, what was being tried is said, it fails, and no more is asked of a beast that is gone.
+            var place = h.Herd.ground; System.Func<string, bool> asleep = when => { if (h.DrivenOff > off || h.Herd != null && h.Herd.all.Contains(q)) return false; said.Add("FAIL " + who + "'s ground went to sleep " + when + ", with them " + Flat(w.transform.position - place.stand).magnitude.ToString("0") + " m from it, at " + w.transform.position.ToString("0") + (h.Herd != null ? " (it is awake again)" : "") + ": the rest was not tried"); return true; };
+            System.Func<string, bool> over = when => { if (h.DrivenOff <= off) return asleep(when); said.Add("LOOK " + who + " drove them off " + when + ": the rest was not tried"); return true; };
             float arm = q.beast.half + Mathf.Max(0f, q.beast.deep * 0.5f - q.beast.half); // from its middle to its nose
-            yield return Up(q, 5f, 20f); yield return Until(() => q.Fights || lost(), 8f); if (!q.Fights) { said.Add("LOOK " + who + " did not come for them (" + q.mode + "): nothing tried with it"); yield break; }
+            yield return Up(q, 5f, 20f); yield return Until(() => q.Fights || lost(), 8f); if (asleep("as they walked up to it")) yield break; if (!q.Fights) { said.Add("LOOK " + who + " did not come for them (" + q.mode + "): nothing tried with it"); yield break; }
 
             // Round it, out of its blow's reach.
             bool gave = false; float most = 0f, end = now() + 7f;
             while (now() < end && !lost()) { var d = Flat(w.transform.position - q.At).normalized; w.steerTo = q.At + Quaternion.Euler(0, 40f, 0) * d * (arm + 4f); w.steerRun = true; gave |= q.mode == Quarry.Mode.Home; most = Mathf.Max(most, q.Baffled); yield return null; }
             w.steerTo = null; w.steerRun = false;
-            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off as they went round it: the rest was not tried"); yield break; }
+            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off as they went round it: the rest was not tried"); yield break; } if (asleep("as they went round it")) yield break;
             Say(!gave, who + " does not give up on somebody who walks round it for 7 s (at the most " + most.ToString("0.0") + " s without a way)");
 
             // A wall between, which it can go round.
-            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); var to = Flat(w.transform.position - q.At).normalized; var from = q.At; var stand = from + to * (arm + 9f); stand.y = Earth(stand);
+            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); if (over("before the wall was set")) yield break; var to = Flat(w.transform.position - q.At).normalized; string open = null; var first = to;
+            for (int i = 0; i < 12 && open == null; i++) { to = Quaternion.Euler(0, i * 30f, 0) * first; open = Open(q, to, arm); } if (open == null) to = first; // where it can get by, if there is such a side at all
+            var from = q.At; var stand = from + to * (arm + 9f); stand.y = Earth(stand);
             w.Teleport(stand + Vector3.up * 0.3f, Yaw(-to)); var mid = from + to * (arm + 4f); mid.y = Earth(mid); var wall = Block("A wall between", mid, Yaw(to), new Vector3(5f, 5f, 0.5f));
-            float t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Wind || q.mode == Quarry.Mode.Home || lost(), 15f); bool came = q.mode == Quarry.Mode.Wind; yield return Shot("wall-" + q.breed.id); Destroy(wall);
-            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off at the wall: the rest was not tried"); yield break; }
-            if (came) Say(true, who + " goes round a wall 5 m wide to them, in " + (now() - t0).ToString("0.0") + " s"); else said.Add((q.mode == Quarry.Mode.Home ? "FAIL " : "LOOK ") + who + " did not get round a wall 5 m wide in " + (now() - t0).ToString("0.0") + " s: " + q.mode);
+            float t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Wind || q.mode == Quarry.Mode.Home || lost(), 15f); bool came = q.mode == Quarry.Mode.Wind, let = q.mode == Quarry.Mode.Home && q.LetsBe, sound = q.part >= 1f; float behind = now() - t0; yield return Shot("wall-" + q.breed.id); Destroy(wall);
+            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off at the wall: the rest was not tried"); yield break; } if (asleep("while the wall stood")) yield break;
+            if (came) Say(true, who + " goes round a wall 5 m wide to them, in " + behind.ToString("0.0") + " s");
+            else if (let)
+            {
+                // Giving up where the check itself found a way round is a fault. Where there is none (a bank, water) the rule is that it gives up after three seconds, goes home whole and lets them be. With the wall gone it has to come again.
+                if (open != null) Say(false, who + " gave up behind a wall 5 m wide after " + behind.ToString("0.0") + " s, and past its " + open + " end, as the beast looks at them (" + Yaw(to).ToString("0") + " degrees), it is open: dry, even ground with nothing on it. Look in the picture for something between the beast and that end first"); else said.Add("LOOK " + who + " found no way round a wall 5 m wide, and the check found none either, whichever way the wall was set");
+                if (open == null) Say(behind >= 2.9f && sound, "so it gives up after " + behind.ToString("0.0") + " s, as on anybody it cannot get to, and is " + (sound ? "whole again" : "not whole: " + q.part.ToString("0.00")));
+                yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f); if (over("as they went to it with the wall gone")) yield break;
+                Say(q.Fights, "with the wall gone and them before it, it hunts them again (" + q.mode + ")"); if (!q.Fights) yield break;
+            }
+            else said.Add((q.mode == Quarry.Mode.Home ? "FAIL " : "LOOK ") + who + " did not get round a wall 5 m wide in " + behind.ToString("0.0") + " s: " + q.mode);
 
             // Up on a block it cannot climb, with the ground all round it.
             float Wide = Mathf.Max(8f, 2f * (arm + 1.3f)); Vector3 middle; float high; // so wide that a dragon's neck or flank does not hang over them
             if (Wide > 8f)
             {
                 // First the block every other one gets: so long a beast may reach them on it. Then its blow has to land; going round for ever without one would be the free perch.
-                yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; var small = Perch(q.At, to, arm, 8f, out middle, out high);
+                yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); if (over("before the block of 8 m was set")) yield break; to = Flat(w.transform.position - q.At).normalized; var small = Perch(q.At, to, arm, 8f, out middle, out high);
                 if (small == null) said.Add("LOOK the ground by " + who + " is too steep for a block of 8 m: only the wide one is tried");
                 else
                 {
                     int struck = 0; float from8 = now(); var was = h.Herd.Blow; h.Herd.Blow = (o, near) => { if (o == q && near && now() - from8 > 1.5f) struck++; was(o, near); }; // not one begun before they stood up there
                     w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); yield return Until(() => struck > 0 || q.mode == Quarry.Mode.Home && q.LetsBe || lost(), 15f); bool gives = q.mode == Quarry.Mode.Home && q.LetsBe; float in8 = now() - from8;
-                    if (h.Herd != null) h.Herd.Blow = was; bool off8 = h.DrivenOff > off;
+                    if (h.Herd != null) h.Herd.Blow = was; bool off8 = h.DrivenOff > off; if (asleep("with them on the block of 8 m")) yield break;
                     Say(struck > 0 || gives || off8, "(new) " + who + ", with them on a block of 8 m that so long a beast reaches over, " + (struck > 0 || off8 ? "strikes them there after " : gives ? "gives up after " : "neither strikes nor gives up in ") + in8.ToString("0.0") + " s"); Destroy(small);
                     if (off8) { said.Add("LOOK they were driven off there: the wide block was not tried"); yield break; } if (lost()) yield break;
                     yield return null; var down = middle - to * 5f; down.y = Earth(down); w.Teleport(down + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f);
                 }
             }
-            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; var block = Perch(q.At, to, arm, Wide, out middle, out high);
+            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); if (over("before the block was set")) yield break; to = Flat(w.transform.position - q.At).normalized; var block = Perch(q.At, to, arm, Wide, out middle, out high);
             if (block == null) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
             w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shows("perch-" + q.breed.id, null, 0.4f, 1f, 0f); // read before the picture: a terror by its own lair is home, and roams, within it
+            if (asleep("with them on the block")) yield break;
             Say(did == Quarry.Mode.Home && lets && took >= 2.9f && took < 9f, who + ", with them on a block it cannot climb, " + (did == Quarry.Mode.Home ? "gives up after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + did + ")"));
             Say(q.part >= 1f, "and is whole again: " + q.part.ToString("0.00"));
-            bool back = false; end = now() + 6f; while (now() < end && !lost()) { back |= q.Fights; yield return null; } Say(!back, "it lets them be while they stay up there");
+            bool back = false; end = now() + 6f; while (now() < end && !lost()) { back |= q.Fights; yield return null; } if (over("while they stayed up there")) yield break; Say(!back, "it lets them be while they stay up there");
             q.part = 0.4f; h.Herd.Wounded(q, 0f); Say(q.part >= 1f && !q.Fights, "and a wound from up there does not last: " + q.part.ToString("0.00") + " left of it, " + q.mode);
 
             // Down again: everything is as it was.
             Destroy(block); yield return null; var foot = middle - to * (Wide * 0.5f + 1f); foot.y = Earth(foot); w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f);
+            if (asleep("as they came down again")) yield break;
             Say(q.Fights || h.DrivenOff > off, "down on its own ground, it hunts them again (" + q.mode + ")");
+            if (q.Fights && !lost()) yield return Struck(q, who, arm, Wide, lost, over);
+        }
+
+        /// <summary>They strike it from wherever they are, more than twice a second, until it goes home or the time is up. A wound each time, and never the last one.</summary>
+        IEnumerator Strikes(Quarry q, float seconds, System.Func<bool> lost)
+        {
+            float end = Time.time + seconds, next = 0f;
+            while (Time.time < end && !lost() && q.mode != Quarry.Mode.Home) { if (Time.time >= next) { next = Time.time + 0.4f; q.part = Mathf.Max(0.3f, q.part - 0.02f); h.Herd.Wounded(q, 0f); } yield return null; }
+        }
+
+        /// <summary>
+        /// Hits and giving up (Herd.Wounded). One that can come never goes home for being hit, nor one that is kept off for a moment;
+        /// one that is hit from where it cannot come goes home whole, and stays whole on its way. The old way last, or the check would prove nothing.
+        /// </summary>
+        IEnumerator Struck(Quarry q, string who, float arm, float wide, System.Func<bool> lost, System.Func<string, bool> over)
+        {
+            bool gave = false; float end = Time.time + 6f, next = 0f;
+            while (Time.time < end && !lost())
+            {
+                var d = Flat(w.transform.position - q.At).normalized; w.steerTo = q.At + Quaternion.Euler(0, 40f, 0) * d * (arm + 6f); w.steerRun = true; gave |= q.mode == Quarry.Mode.Home;
+                if (Time.time >= next) { next = Time.time + 0.4f; q.part = Mathf.Max(0.3f, q.part - 0.02f); h.Herd.Wounded(q, 0f); } yield return null;
+            }
+            w.steerTo = null; w.steerRun = false; if (over("as they struck it on open ground")) yield break;
+            Say(!gave, "(hits) " + who + ", struck for 6 s by somebody it can come to, does not go home");
+            for (int old = 0; old < 2; old++)
+            {
+                yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 8f); if (over("before the block for the hits was set")) yield break;
+                Vector3 middle; float high; var to = Flat(w.transform.position - q.At).normalized; var block = Perch(q.At, to, arm, wide, out middle, out high); if (block == null) { said.Add("LOOK (hits) the ground by " + who + " is too steep to set a block on: hits from above were not tried"); yield break; }
+                var top = new Vector3(middle.x, high + 1.7f, middle.z); var foot = middle - to * (wide * 0.5f + 1f); foot.y = Earth(foot);
+                if (old == 0)
+                {
+                    w.Teleport(top, Yaw(-to)); yield return Strikes(q, 1.8f, lost); bool stayed = q.mode != Quarry.Mode.Home; w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 1.5f); if (over("as they came down after a moment")) { Destroy(block); yield break; }
+                    Say(stayed && q.mode != Quarry.Mode.Home, "(hits) kept off for 1.8 s and struck meanwhile, it does not go home (" + q.mode + ")"); yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 8f);
+                }
+                Herd.HitsRenew = old == 1; w.Teleport(top, Yaw(-to)); float t0 = Time.time; yield return Strikes(q, old == 0 ? 12f : 6f, lost); float took = Time.time - t0; Herd.HitsRenew = false; if (over("as they struck it from the block")) { Destroy(block); yield break; }
+                if (old == 1) { Say(q.mode != Quarry.Mode.Home, "(hits) the old way it is still there to be cut down after " + took.ToString("0.0") + " s of it (" + q.mode + "): the check can tell the two apart"); Destroy(block); yield break; }
+                Say(q.mode == Quarry.Mode.Home && took >= 2.4f && took < 9f, "(hits) struck all the while from where it cannot come, it " + (q.mode == Quarry.Mode.Home ? "goes home after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + q.mode + ")"));
+                Say(q.part >= 1f, "(hits) and all its wounds close: " + q.part.ToString("0.00") + " of it"); bool whole = true; for (int i = 0; i < 4 && !lost(); i++) { q.part = 0.5f; h.Herd.Wounded(q, 0f); whole &= q.part >= 1f && !q.Fights; yield return new WaitForSeconds(0.4f); }
+                if (over("as they struck it on its way home")) { Destroy(block); yield break; } Say(whole, "(hits) struck from up there on its way home, it is whole again after every blow");
+                Destroy(block); yield return null; w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f); if (over("as they came down for the old way")) yield break;
+                if (!q.Fights) { Say(false, "(hits) down again, it hunts them (" + q.mode + ")"); yield break; }
+            }
         }
 
         // ------------------------------------------------------------ what a blow feels like
@@ -635,7 +771,7 @@ namespace AscendantDao.Game
 
         IEnumerator Kinds(float lands, float windup)
         {
-            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0, unjudged = 0; float deepest = 0f, furthest = 0f, drop = 0f; string worst = "", dropper = "";
+            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0, unjudged = 0, small = 0; string smallest = ""; float deepest = 0f, furthest = 0f, drop = 0f; string worst = "", dropper = "";
             if (shots) { k.rig.follow.yaw += 32f; yield return new WaitForSeconds(0.6f); } // from aside: a small one straight ahead stood hidden behind them
             foreach (var id in BeastManner.Known)
             {
@@ -654,8 +790,11 @@ namespace AscendantDao.Game
                 bool stays = Flat(go.transform.position - at).magnitude < 0.001f, floats = b.Kind == Manner.Stamp && middle > 0.12f; float part = fell / b.tall; n++;
                 if (slow) unjudged++; if (part > drop) { drop = part; dropper = id; } if (low < deepest) { deepest = low; worst = id; } furthest = Mathf.Max(furthest, far);
                 if (!stays || floats || part > 0.08f || low < -0.35f || far < 0.05f || far > lands || b.Kind == Manner.Plain) { wrong++; said.Add("FAIL " + id + " (" + b.Kind + "): its end " + (-low).ToString("0.00") + " m into the ground, its middle raised " + middle.ToString("0.00") + ", down by " + (part * 100f).ToString("0.0") + "% of its height in one frame, " + far.ToString("0.00") + " m out" + (stays ? "" : ", and its feet moved")); }
+                // Whoever looks must see it coming: these four were told apart from standing still only by those who knew.
+                if (b.Kind == Manner.Rear || b.Kind == Manner.Gape || b.Kind == Manner.Lift || b.Kind == Manner.Stamp) { var back = BeastManner.Wind(b.Kind, 1f, b.tall, Mathf.Min(b.deep, 2.5f)); if (Mathf.Abs(back.high - 1f) < 0.17f || -back.fore < 0.2f * Mathf.Min(b.deep, 2.5f)) { small++; smallest = id; } }
                 Destroy(go); yield return null;
             }
+            Say(small == 0, "a drawing back is large enough to be seen: " + small + " kinds hardly move" + (small > 0 ? " (" + smallest + ")" : ""));
             Say(wrong == 0 && missing == 0 && n > 40, n + " kinds draw back and strike, " + pictured.Count + " ways pictured: at the most " + (-deepest).ToString("0.00") + " m of an end in the ground (" + worst + "), " + (drop * 100f).ToString("0.0") + "% of its height down in one frame (" + dropper + "), " + furthest.ToString("0.00") + " m out, where a blow lands at " + lands.ToString("0.00"));
             if (unjudged > 0) said.Add("LOOK " + unjudged + " of them had a frame of over 25 ms, whose drop was not judged");
         }
@@ -666,6 +805,20 @@ namespace AscendantDao.Game
             t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
         }
 
-        void Done(string file, string instead) { if (instead != null) said.Add(instead); if (pages.Clean != null) said.Add(pages.Clean); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
+        string report; bool done;
+
+        /// <summary>An error in the check itself ends its run without a word, and the game stood open for half an hour. It is a FAIL that says where, and the game closes.</summary>
+        void Broke(string what, string where, LogType type)
+        {
+            if (type != LogType.Exception || where == null || !where.Contains("HuntsTour")) return;
+            Done(report, "FAIL the check itself broke, and the rest was not tried: " + what + " (" + where.Split('\n')[0].Trim() + ")" + (h != null && h.Herd == null ? "; no ground is awake" : ""));
+        }
+
+        /// <summary>However a wait goes wrong, the game closes by itself, before the script that started it gives up on it (hunts-check.py after 25 minutes, lairs-check.py after 30).</summary>
+        IEnumerator Limit() { yield return new WaitForSecondsRealtime(20f * 60f); Done(report, "FAIL the check was not through after 20 minutes: the rest was not tried"); }
+
+        void OnDestroy() { Application.logMessageReceived -= Broke; }
+
+        void Done(string file, string instead) { if (done) return; done = true; Application.logMessageReceived -= Broke; if (instead != null) said.Add(instead); if (pages.Clean != null) said.Add(pages.Clean); File.WriteAllLines(file, said); Debug.Log("[Hunts] " + string.Join("\n", said)); Application.Quit(); }
     }
 }

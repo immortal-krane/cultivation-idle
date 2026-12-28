@@ -1,0 +1,36 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+index 1e8ba15..6af7edf 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -42,6 +42,7 @@ Shader "AscendantDao/Water"
+                 half4 _Shallow, _Deep, _Sky;
+                 float _Clear, _Ripple, _Flow;
+             CBUFFER_END
++            float _PaintFoam; // Paint.cs: 1 foam at a shore is thin and broken; 0 as before, a white line round everything that stands in water
+             float _RainOnWater; // Weather.cs
+             float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
+             float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
+@@ -215,7 +216,9 @@ Shader "AscendantDao/Water"
+                 }
+                 // Along the shore: a broken edge, and a thinner line that comes in after it.
+                 float lace = BreezeNoise(p * 2.1 + t * 0.6) * 0.6 + BreezeNoise(p * 5.3 - t) * 0.4, lap = 0.16 + 0.07 * sin(_Time.y * 0.8 + BreezeNoise(p * 0.3) * 9);
+-                float shore = (1 - smoothstep(lap * 0.4, lap, depth)) * smoothstep(0.25, 0.6, lace) + (1 - smoothstep(0.02, 0.05, abs(depth - lap * 1.9))) * smoothstep(0.5, 0.75, lace) * 0.6;
++                float shore = (1 - smoothstep(lap * 0.4, lap, depth)) * smoothstep(0.25, 0.6, lace) + (1 - smoothstep(0.02, 0.05, abs(depth - lap * 1.9))) * smoothstep(0.5, 0.75, lace) * 0.6 * (1 - _PaintFoam);
++                float stretch = smoothstep(0.36, 0.66, BreezeNoise(p * 0.17 + _Time.y * 0.03) * 0.65 + BreezeNoise(p * 0.61 - _Time.y * 0.05) * 0.35); // some stretches of a shore have it, then others
++                shore *= lerp(1, 0.75 * stretch, _PaintFoam);
+                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+                 if (sea > 0.5)
+                 {
+@@ -223,8 +226,10 @@ Shader "AscendantDao/Water"
+                     float surfs = _StillMarsh.z > 0 ? smoothstep(1.02, 1.14, length((p - _StillMarsh.xy) / _StillMarsh.zw)) : 1;
+                     // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
+                     float still = max(0, max(0, scene - far) * max(0.02, abs(view.y)) - drawn), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+-                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+-                    foam = max(surf * 1.35 * surfs, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
++                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(lerp(0.97, 0.90, _PaintFoam), 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
++                    float edge = (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace);
++                    if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); }
++                    foam = max(surf * 1.35 * surfs, edge);
+                     foam = saturate(max(foam, smoothstep(0.80 - 0.22 * _SeaHow.y * _WaterHow.z, 0.95 - 0.12 * _SeaHow.y * _WaterHow.z, swell) * smoothstep(0.62, 0.8, lace) * lerp(0.4, 0.75, _SeaHow.y * _WaterHow.z) * saturate(1 - far / 500) * surfs)); // a few white tops
+                 }
+                 if (boil > 0.01) foam = max(foam, boil * smoothstep(0.42, 0.72, BreezeNoise(p * 1.7 + _Time.y * 1.3) * 0.6 + BreezeNoise(p * 4.1 - _Time.y * 2.1) * 0.4));

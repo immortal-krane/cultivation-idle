@@ -31,6 +31,9 @@ namespace AscendantDao.Game
         public bool Stirring { get { return age >= 0f; } }
         public Vector3 Spot { get; private set; }
         public float Drawn { get; private set; }
+        /// <summary>How long it has stirred, and how wide (DarkBack.cs).</summary>
+        internal float Age { get { return age; } }
+        internal float Wide { get { return radius; } }
 
         float age = -1f, radius, pull, look; string told = "", sought = ""; Vector3 lair, best; float near; int tried;
         AudioSource voice; Task<float[]> made; Walker walker; Camera eye;
@@ -67,7 +70,7 @@ namespace AscendantDao.Game
             float off = Flat(best, you); if (off > how.from || walker.Flying || Underground.Now != null) return;
             if (eye == null) eye = Camera.main; if (eye == null) return; var v = eye.WorldToViewportPoint(best);
             if (off > 25f && !(v.z > 0f && v.x > 0.1f && v.x < 0.9f && v.y > 0.05f && v.y < 0.95f)) return; // told to somebody who looks that way, or stands beside it
-            if (Begin(best, how.radius, how.pull)) { told = herd.ground.id; Debug.Log("[Water] it stirs before " + king.breed.name + ", " + off.ToString("0") + " m from them"); }
+            if (Begin(best, how.radius, how.pull)) { if (!herd.InSight()) DarkBack.Pass(herd.ground.id, best, how.radius, you); told = herd.ground.id; Debug.Log("[Water] it stirs before " + king.breed.name + ", " + off.ToString("0") + " m from them"); }
         }
 
         /// <summary>The spot by a lair, all of it looked for at once. For the checks.</summary>
@@ -97,7 +100,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>From the water's top down to the first solid thing under it. Nought where there is no water, or something stands out of it.</summary>
-        float Depth(Vector3 p, out float top)
+        internal float Depth(Vector3 p, out float top)
         {
             bool hot; top = Waters.Over(p, out hot); if (hot || top < -1000f) return 0f; float deep = 12f;
             int n = Physics.RaycastNonAlloc(new Vector3(p.x, top + 6f, p.z), Vector3.down, hits, 18f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);

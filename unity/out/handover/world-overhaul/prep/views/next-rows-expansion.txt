@@ -1,0 +1,20 @@
+# NEXT-ROWS, THE EXPANSION: the same, where the expansion changes what is to be seen. For its first pack. The children stand where its own lands have them; the other points are main's, their places have not moved.
+# name how east north up yaw pitch far [hour] [weather] [burst] [every] [fov]
+# F136: two files of six small mounds with staves and bells past the wagons, towards the oasis
+hid-caravan stand 5066.9 -2664.0 0 300 12 8 hour=10 burst=6 every=2
+# F213: the lanterns go on over the water past the bridge's end
+hid-lanterns stand -3540.4 -5351.3 0 246 6 6 hour=21 burst=4 every=1.5
+# L1385: a rock at the water's edge: darker and shining below, dry above. If the rock is out of the picture, its place is 9638.4 E, -3022.8 N
+wet-rock-2 eye 9638.4 -3018.8 1.8 180 18 0 hour=10 burst=2 every=1
+# L2821: a hunters' camp: tent, fire, hides on racks
+hunt-camp-3 eye 9141.1 -4888.7 1.8 304 5 0 hour=10
+# L1273: no large black areas
+seaward-again eye 9398.0 2115.0 24 78 16 0 hour=10
+# F025 F025.2 L1524: children run after each other
+life-play-1 eye 99.3 17.6 1.8 315 8 0 hour=10 burst=6 every=1
+# F025 F025.2 L1524: children run after each other
+life-play-2 eye -113.3 83.2 1.8 315 8 0 hour=10 burst=6 every=1
+# F025 F025.2 L1524: children run after each other
+life-play-3 eye 98.0 -40.1 1.8 315 8 0 hour=10 burst=6 every=1
+# F025 F025.2 L1524: children run after each other
+life-play-4 eye -69.5 70.6 1.8 315 8 0 hour=10 burst=6 every=1

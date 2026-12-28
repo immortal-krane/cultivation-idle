@@ -478,3 +478,157 @@ To read, four things: the jars, the skins, the worn path, the lid.
 - Sand in the doorway has no body. Before noon one can walk through it to the wall, as today, and nothing happens there.
 
 **Order:** your reading, then the script and the paper check, then Blender, pictures, and the two lands' rebuilds.
+
+## Old and used houses, caves by land, and small faults, 27 December (the tenth part; built 28 December, not yet in Unity)
+
+Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: `kit-d2/tenth/try.sh`. Built in Blender on 28 December; nothing has been in Unity.
+
+**Built, and where it lies**
+
+- **In the kit (`art/models/steam/kit`):** the sets `lived`, `mines` and `goods`, the open great tent (`fallen`, its sheet as it was), and from the full build the changed rooms, caves, `drumTowerBase`, `artifactForge` and `goodsJars`. 120 of these are the very files steam-lore has already.
+- **Not in the kit yet: Red Dust's new set,** in `kit-d2/tenth/redland-new/` (24 models, sheet, list, and their rows for `kit.json`). It goes in together with Red Dust's build. All 24 keep their size, doors, floors, colliders and triangles; only the banners' colour and where colours lie on the sheet differ.
+- **Left as they were:** `mouthFire` with the sheet of `wayside`, and `innRoom0`: steam-lore has newer ones. Also `bridge_mountainVillageTrail`, `bridge_placecliffStair` and `placeStair_cliff_0` and `_1`: today's were built from measurements in `bridges.json` and `sectspans.json` that nobody has committed. A build from the committed files makes them another size.
+- **`caravanseraiRoom0` differs from steam-lore's:** after the two branches are joined, it must be built once more.
+- **Pictures:** `kit-d2/tenth/houses-gates.jpg`, `mines-mother.jpg`, `goods-forge.jpg` (`shots.py`; Blender's light and plain shades for Unity's textures).
+- **The moss is made anew (28 December, 06:19) and in the kit:** one growth from the eaves and round the broken tiles, nearly all on one slope, never over a corner ridge. Only the 11 `worn…` models changed; the sheet is the same. Pictures: `roofs.jpg` (before the last mend at the corners) and `roof-corners.jpg` (all three distances). The moss in `all-new.jpg` and `houses-gates.jpg` is the old one.
+- **Houses that change colour far off** (28 December; the list: `node prep/kit-d2/tenth/far-colours.mjs`, no Blender, half a minute). Two faults, both in the far models (LOD2) alone:
+- `resPoorA`, `resPoorC`, `resPoorD`: a straw roof near by, a slate one far off.
+- Two-storey houses with another wall upstairs wore the ground floor's wall all the way up: `wtLoftHouse`, `wtTallHouse`, `wtDustTallHouse`, `wtDustShopTall`, `wtShopTall`, and each land's own `hm…TallHouse` and `hm…ShopTall`. (The flat shops of Kunlun and Mirage: the upper wall down to the ground.)
+
+The mend is in `kits.py` (`_far_body`, `_thatched_lod2`) and `landhomes/homes.py`. A few of a land's houses are built alone with `build_land.py -- --land <land> --only TallHouse,ShopTall`, on the sheet the kit has. In the kit since 28 December, 07:30: the 15 models of the kit's own houses, and Soul Valley's, the Southern Wilds' and Venom Jungle's `hm…` ones (12 models). Only the far model differs in each; `far-colours.mjs` no longer lists them. The other eight lands' `hm…` houses (Fens, Mirage, Isles, Kunlun, Coast, Fallen Battlefield, Frostpeak, Cloudpiercer: 32 models) since 28 December, 09:15, with their old inner names. That is all of them.
+
+**Before such a model goes to a land that is only packed again:** Blender numbers the inner names of the collision shapes anew at every build (`COL_0.006`, `COL_0.001`), and the stairs of a built land are linked by those names. Give them their old names back, as was done here, or build the land. **The check before each pack:** `node unity/tools/kit-links.mjs [<checkout>]` (about a minute, no Unity; not while a land is being built). It tries every link of every built land against the models Unity has and those it would copy in, and compares the baked wall boxes and the stairs. 28 December: no link is lost in any of the 16 lands, in either checkout, by any file of this night. One old land differs: main's Fens (built 24 December) have the Pool of Lights without the kerb it got on the 25th; the world expansion's Fens have it.
+
+**Where a built land's far roof comes from: the kit's model file.** `KitTile` (FoothillsKits.cs) sets the kit's model into the tile, and the saved tile keeps a link to each mesh of the file by its name; nothing is baked. Looked up in the saved tiles of all 26 land builds in both checkouts: every one of these far houses is such a link, none a copy. So a built land gets the mend **without being built again**: the new files must lie in `Assets/Models/steam/kit` (`CopyKit` brings them at the next build of any land) and the land must be packed again. Not yet seen in the game. No land is built for this alone.
+
+| Land | straw | `wt…` two-storey | its own `hm…` |
+|---|---|---|---|
+| Azure Foothills | 33 | | |
+| Red Dust | 62 | 3 | |
+| Ember Wastes | 1 | 6 | |
+| Willowmere | | 58 | |
+| Soul Valley | | 6 | 4 |
+| Blackwind Marsh | | 5 | |
+| Mirage Sands | | | 31 |
+| Thousand Isles | | | 23 |
+| Ghostlight Fens | | | 11 |
+| Fallen Battlefield | | | 5 |
+| Kunlun, Leviathan Coast | | | 4 each |
+| Venom Jungle, Southern Wilds | | | 2 each |
+| Frostpeak, Cloudpiercer | | | 1 each |
+
+Left as it is: the sea stacks and the sea arch lose their grass tops far off, and rich halls look paler there because beams and windows are left out.
+
+Every C# patch fits its tree, also on top of the others; none has run in Unity. All compile outside Unity with 0 errors, put on together: four on steam-lore, two on main (28 December, 04:52, after the second reading's mends).
+
+### What to build, in this order
+
+| Build | Sheet | Lands that must follow |
+| --- | --- | --- |
+| `--set lived` (new, 34 models) | its own, new | none by itself; a land takes it when it is built again |
+| `--set mines` (new, 6 caverns, 2 pieces) | its own, new | the caverns load by name, so rooms and a pack are enough. `rootDoor` needs the jungle built |
+| `--set fallen --keep-sheet` (the open great tent mended) | stays | the Battlefield's room again and a pack |
+| `--set redland` (two sorts of banner) | **laid out anew**: one red is gone from it | **Red Dust, with the kit's new files,** on all its `redland` pieces |
+| The full build that waits since `31f2066a` | the shared sheet stays, no new colour | none by itself |
+
+The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths four new house rooms, and the caravanserai's mended room (`caravanseraiRoom0`).
+`--keep-sheet` is the expansion's own switch, taken over word for word.
+
+### The pieces
+
+| Piece | Set | Land | Row |
+| --- | --- | --- | --- |
+| `worn<House>`: moss, slid and missing tiles, a mended place, damp foot, bare plaster, a boarded window. For `resPoorA` to `C` and eight `resCommon…` | lived | every land where these houses stand, one in three at most | L1430, L1442, F017 |
+| `crest<House>`: ridge beasts and a painted beam. For three rich houses, two rich shops, `govGreatHall`, `govOuterHall` | lived | the towns that have them | L1431, L1433 |
+| `cloth<Shop>`: an awning for six plain shops | lived | as above | L1441 |
+| `doorSmith`, `doorDyer`, `doorFisher`, `doorHealer`, `doorJoiner`, `doorPotter`, `doorWeaver` | lived | towns with such crafts; the fisher's at the Coast, the Isles and Willowmere | L1445, L1448 |
+| `boulderMossA` to `C` | lived | Southern Wilds, Venom Jungle | L2813 |
+| `cavern_emberWastes`, `cavern_mirageSands`, `cavern_frostpeak`, `cavern_cloudpiercer`, `cavern_leviathanCoast`: the shared mine's own plan with that land's posts, floor and walls, six more lamps | mines | the five in their names | L2979, L3018, L1412, L5576 |
+| `rootDoor`, `rootDoorShut`, `cavernMother`: a hollow root and a round chamber under the Mother Tree, with a place to meditate | mines | Venom Jungle | L2406 |
+| `resCommonIRoom2`, `Room3`, `resCommonFRoom1`, `Room2` (`homes.py`): an old couple's home, and a large family's with the stove in the hall | shared | every land | L1307 |
+
+Each `worn`, `crest` and `cloth` model stands over one kind of house, at its very spot. No house, door or kept place changes.
+The four new rooms do change **which** arrangement a house of these two kinds has: the choice is by the number of rooms. Nobody's door moves.
+
+### Patches in `prep/faults`
+
+| Patch | Fits | What it does |
+| --- | --- | --- |
+| `lived-houses` | steam-lore | Dresses the houses of a land whose plan's `layout` says `"lived": true`. Moss goes on the houses the expansion already calls most worn, in no dry or cold land and not where a plan says `"weathered": false`; things by the door follow the craft a house was dealt |
+| `land-mines-sights` | both | The three things to look at in the shared mine stay in the five lands' mines. **Without it `CavernTour` fails for them** |
+| `mother-hidden-room` | steam-lore | The hollow root is grown over until the find `jungleHollow` has been met, then open for good. `-savecheck under` tries it at the end: shut before the find, open after it, open on coming back from another land, in and out. **Run it twice on the same account, one that has the Venom Jungle open:** only the second run proves that it is open after loading |
+| `root-check-waits` | steam-lore from 3a8a9ee4 on | The root's check waits up to 30 s for the land when one comes back. Only the check, not the game; `mother-hidden-room` has it in it now |
+| `room-life` (main), `room-life.steam-lore` | one each | Plaster in the land's own shade in seven lands (the brown clay of poor houses and farms gets the same shift of colour, but no darker), bowls on the table at meals, a thrown-back quilt from 6 to 8 in each bed nobody lies in, and softer chips in the plaster, indoors only |
+
+Healer's and fisher's things at a shop are set by hand in a plan: `{"what": "doorHealer", "at": [x, y], "on": "shopCommonB", "off": [a, b]}`.
+In the jungle's plan (`d2/venomJungle-plan.patch`) the root stands at `[0, 5.3]` before the tree. The other plans get only the word `"lived": true` in `layout`, with their next build.
+
+### Which lands gain what, for the expansion (28 December)
+
+**To take the files:** `node unity/out/handover/world-overhaul/prep/kit-d2/tenth/take.mjs <checkout>`, then again with `--write`. It takes 57 files and 52 rows of `kit.json`, and leaves every other row as it is. With `--redland` it takes only Red Dust's new set. Do not copy main's `kit.json` over the expansion's.
+
+**Without building any land again** (rooms, the patches and a pack): the own mines of Ember Wastes, Mirage Sands and the Leviathan Coast, and later Frostpeak and Cloudpiercer, for the game looks for a land's own mine while one plays; the caves; plaster, meals and beds.
+
+Houses are counted in each land's last report: could take moss / ridge beasts / an awning. Fewer will: one in three at most for moss, about half for the others.
+
+| Land | Houses | What a new build would add | Advice |
+| --- | --- | --- | --- |
+| Azure Foothills | 398 / 107 / 271 | houses, crafts by doors, the drum tower's arch, new rooms | **Gains most.** Build again when it is next open |
+| Willowmere | 89 / 36 / 11 | houses, new rooms | Worth it with its next build |
+| Venom Jungle | none | the root door under the Mother Tree; without it the chamber cannot be entered | **Needed for the hidden room** |
+| Soul Valley | 44 / 20 / 4 | houses | With its next build |
+| Leviathan Coast | 48 / 9 / 4 | houses, a fisher's things | With its next build |
+| Blackwind Marsh | 11 / 5 / 0 | little | Not for this |
+| Mirage Sands | none | the hem in its one great tent | Not for this |
+| Ember Wastes | none / 15 / 96 | awnings, crafts by doors | With its next build |
+| Kunlun, Ghostlight Fens, Thousand Isles | none | nothing | **No build** |
+| Still to be built: Fallen Battlefield | none | its six great tents, mended | Take the files first |
+| Still to be built: Southern Wilds | none | mossy boulders, once its plan names them | Take the files first |
+| Still to be built: Frostpeak, Cloudpiercer | 47 / 9 / 4 and 37 / 12 / 4 | ridge beasts, awnings, crafts by doors, their own mines (no moss: cold) | Take the files first |
+| Still to be built: Red Dust | none / 46 / 203 | teal banners; awnings and crafts by doors | `--redland` with its build |
+
+**Moss:** the patch puts none in the dry lands (Red Dust, Ember, Mirage, Fallen Battlefield) or the cold ones (Frostpeak, Kunlun, Cloudpiercer), so `"lived": true` is safe in every land.
+
+**How many houses look old.** The rule: a poor house in 35 of 100 cases, a plain one in 25, a rich one never, and never two within 14 m. Worked out from the lands' last reports, before the 14 m take some away:
+
+| Land | Old houses, about | Of its homes | Of its homes and shops |
+| --- | --- | --- | --- |
+| Azure Foothills | 105 | 21 % | 13 % |
+| Willowmere | 22 | 18 % | 16 % |
+| Soul Valley | 11 | 17 % | 4 % |
+| Leviathan Coast | 12 | 21 % | 5 % |
+| Blackwind Marsh | 3 | 17 % | 6 % |
+
+Dry and cold lands have none. The real number stands in each land's report, at "lived in:". A single street can have more than the average: look at one poor street in Azure.
+
+### The small faults
+
+| Row | Found |
+| --- | --- |
+| L5386 | The gate's and the crossing tower's banners are teal now |
+| L5387 | The caravanserai's lamp hangs 1.6 m to the keeper's side. In the shared mine no lamp is within 2 m of a miner any more |
+| L5595 | The side tents' hems no longer hang into the great tent |
+| L5441 | Not shine: the plaster is dull (0.1). The chips' rims are up to 88 degrees steep and catch only the blue sky. Their depth is now a third |
+| L3062 | The bed is mended on steam-lore already (`rooms.py`, `closer`); the tiger is `tiger-keeps-clear` |
+| L5615 | Already in Frostpeak's plan: the stand `bell` moves to 4171 E, 2931 N as written there |
+| L5616 | **No dry hollow.** The picture's eye is at -0.1 m, under the sea's surface at 0.05, and water is not drawn from below. From above there is water. Move the stand onto the walkway, as in `fens-wide-noon` |
+| L5442 | The pale squares look like the bridge's piers under water, read as shallow. The green hump is ground beside the bridge's end. Both are guesses from one picture; no mend is written |
+
+### What to compare after the build
+
+1. **All old models:** `kit-d2/tenth/same.sh` lists every model of the full build that changed. Run on 28 December, 2,010 models and levels: only `drumTowerBase`, `cavernMine`, `cavernDen`, `cavernSpring`, `cavernHermit` and `caravanseraiRoom0` changed, as meant.
+2. Each dressed house from the street: moss lies on its own roof, nothing before a door or window, no awning through a neighbour.
+3. The report's line "lived in:", and people's walks past the things by the doors: walks are planned without them.
+4. Each of the five mines: `-savecheck under`, all 149 lumps of ore, the three things to look at, light in the far tunnels. Frame time: they are 51 to 58 thousand triangles. **On the picture sheet they are very dark, walls and floor nearly black.** The first walk in each must show that one sees the way, and what makes it that land's own mine.
+5. The root: shut before the find, open after it and after loading. Walk in and out. The camera must not stick in the way down (1.35 m to each side).
+6. The seven lands' rooms: the new shade beside the timber. If one looks painted, take that land out of the table in `RoomLife.cs`.
+7. A meal and a morning in one house: bowls on the table, not in the air. The quilt is a loose heap over the made bed.
+
+### Not done
+
+- **New rooms wait for the owner:** L2421, L3003, L3004, L3006, L3056 (`ledger/QUESTIONS.md`).
+- **L3011, L2977:** a loop needs a new mine plan, which the owner holds.
+- **L2947:** a second mouth needs two entrances in `Underground.cs`. No line written.
+- **L2376:** the Fens' dead trees and ordinary trees keep plain bark.
+- **The Battlefield's war tunnels** are still dark at the far end. Lamps there belong to the set `caves`.
+- **L5571:** every mine mouth shows grey rock with teal ore, whatever the land.

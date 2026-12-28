@@ -1,0 +1,19 @@
+# G1's frame times: the places where something of G1 shows, and four where nothing does (last), to see what the bigger shaders cost everywhere. From n16/frames.txt, d1/edge.txt and h-paint.txt.
+edge-woods      eye -365 -240 1.7 200 2 0 hour=8
+drifts-stele      stand 3315.6 2687.6 0 315 14 6 hour=10
+mud-fens          eye 828 -6592 2.2 270 25 0 hour=10
+banks-willow      eye -708 -1328 2.2 270 25 0 hour=10
+ruts-willow       stand -1336.1 -526.1 0 219 14 6 hour=10
+air-valley      eye -600 -700 190 30 14 0 hour=7
+market-west     stand 38 2 0 270 9 6.5 hour=10
+sect-gate       stand 624 660 0 10 6 6.5 hour=10
+thousandIsles-town-pearl                 stand 9150.3 -2035.1 0 73 8 6 hour=10
+leviathanCoast-rib-air                    eye   10574 1065 24 334 16 0 hour=10
+venomJungle-arrive                     stand 4788.4 -5395 0 98 8 6 hour=10
+ghostlightFens-lamp-air                   eye   -2128 -5225 55.0 2 25 0 hour=10
+cloudpiercer-saddle-st1                 stand 8488.1 2926.4 0 13 8 6 hour=10
+southernWilds-arrive                     stand 8993.0 -4904.0 0 105 9 6.5 hour=10
+market-night    stand -40 -2 0 90 9 6.5 hour=22
+emberWastes-emberWastes-arrive                 stand 6075 -635 0.0 0 9 6.5 hour=10
+mirageSands-lamp-st1                 stand 6450.8 -3834.2 0 104 8 6 hour=10
+fallenBattlefield-arrive                     stand 2440.0 -3880.0 0 60 9 6.5 hour=10
