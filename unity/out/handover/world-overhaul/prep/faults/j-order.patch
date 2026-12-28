@@ -1,0 +1,47 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.cs
+@@ -59,6 +59,19 @@ namespace AscendantDao.Game
+ 
+-        /// <summary>Between two parts: no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
++        /// <summary>Whether the save counts them in this land: who only stands there has not made the journey, and may search and hunt nothing.</summary>
++        bool Counted(string land, string what)
++        {
++            var here = k.Engine.View?["map"]?["here"]?.AsString(); if (here == land) return true;
++            said.Add("LOOK " + what + ": the save counts them in " + (here ?? "no land") + ", not in " + land + ", so nothing was tried there"); return false;
++        }
++
++        /// <summary>Between two parts: the sword put away, no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
+         IEnumerator Afresh()
+         {
+-            k.Hud.CloseAll(); var u = Underground.Now; if (u == null) yield break;
++            k.Hud.CloseAll();
++            if (w.Drawn)
++            {
++                // With it in the hand no bell and no jar asks, and no qi comes.
++                yield return Until(() => !w.figure.Busy, 5f); if (w.Drawn) w.ToggleSword(); yield return Until(() => !w.Drawn && !w.figure.Busy, 5f); if (w.Drawn) Say(false, "the part before left them with the sword drawn, and it could not be put away");
++            }
++            var u = Underground.Now; if (u == null) yield break;
+             yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 5f); if (Underground.Now != null) Say(false, "the part before left them down in a mine, and they did not come up");
+@@ -72,2 +85,4 @@ namespace AscendantDao.Game
+             foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
++            // Below makes a real journey by the map, after which the save counts them in another land; and it leaves a save for below-again. So these two go last.
++            foreach (string late in new[] { "below", "below-again" }) { var p = parts.Find(q => q.name == late); if (p != null) { parts.Remove(p); parts.Add(p); } }
+             var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SecondAct.cs
+@@ -15,6 +15,6 @@ namespace AscendantDao.Game
+         {
+-            Weather.Here.Hold("clear"); k.clock.hour = 10f; int tried = 0; var f = Folk.Here;
++            Weather.Here.Hold("clear"); k.clock.hour = 10f; int tried = 0, elsewhere = 0; var f = Folk.Here;
+             foreach (var land in new[] { "azureFoothills", Land.Now != null ? Land.Now.id : "" }.Distinct())
+             {
+-                var gate = System.Array.Find(k.places, q => q.region == land); if (gate == null) continue; yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == land, 60f); if (Sites.Here == null) continue;
++                var gate = System.Array.Find(k.places, q => q.region == land); if (gate == null) continue; if (!Counted(land, "secondact")) { elsewhere++; continue; } yield return Put(gate.at, gate.facing); yield return Until(() => Sites.Here != null && Land.Now != null && Land.Now.id == land, 60f); if (Sites.Here == null) continue;
+                 foreach (var s in Sites.Here.sites.Where(q => q.kind == "secret" && q.id != "coastChest").ToArray())
+@@ -27,3 +27,3 @@ namespace AscendantDao.Game
+             }
+-            if (tried == 0) Say(false, "secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)");
++            if (tried == 0 && elsewhere == 0) Say(false, "secondact: no secret here asked for anything first (a new cultivator in the Foothills has two that do)");
+         }
