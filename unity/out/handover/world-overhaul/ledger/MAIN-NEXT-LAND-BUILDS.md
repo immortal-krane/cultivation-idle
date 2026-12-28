@@ -194,13 +194,13 @@ Before a plan is changed: `node unity/tools/exact-overlaps.mjs <land> --move <pl
 
 ## One of Willowmere's mill wheels stands in sand (28 December, prep-6-8)
 
-`prep/faults/mill-race.patch`, for steam-lore (`LandPlaces.cs`, `FoothillsGround.cs`). It compiles with the whole land builder; no land is built with it yet. It does not fit main as it is.
+`prep/faults/mill-race.patch`, for steam-lore (`LandPlaces.cs`, `FoothillsGround.cs`). It compiles with the whole land builder, and cleanup-1-4 has read it: good. No land is built with it yet. It does not fit main as it is.
 
 - **Seen:** F3's `willow-wheel-mill-a-1` and `-2`. Mill at -2005 E, -1000 N, the same in main's land and in the expansion's of tonight. The ground under the wheel lies 1.3 m over the wheel's lowest point.
 - **Cause:** the river's sheet of water goes on 3 m under the beach. `Waterside()` asks only whether there is a sheet, so it took a dry spot for the river's edge.
 - **Mend:** a race of about 31 m2 is dug under the wheel, down to 1.25 m under the water. It lies inside the mill's own footprint, where the sheet of water lies already, but for one grid point on its slope that stays above the water. It comes last of all and without dice: no house, door, way or kept place moves.
-- **The other mill** (-2041 E, -1083 N) hangs free in its canal; the patch leaves it alone. The silent one has its own mend already.
+- **The other mill** (-2041 E, -1083 N) has open water under its middle; the patch leaves it alone. At its inner edge the bank, as the builder keeps it, reaches up to 0.9 m into the rim; the pictures show the quay there and nothing wrong. The silent one has its own mend already.
 - **Tried on the built heights:** the wheel dips 1.0 m into the water, with 0.1 m between it and the ground.
-- **After the build:** the report must say `mill wheel at -2005 E, -1000 N: dips 1.0 m into the water, about 31 m2 dug under it`, and for the one at -2041 E `hangs free as it is`. The comparison with today's houses, doors, ways and kept places must be as before. "Shores that drop sheer" may name one more stretch, about 10 steps, most of them under the mill's floor. Then the pictures willow-wheel-mill-a-1 and -2 again.
+- **After the build:** the report must say `mill wheel at -2005 E, -1000 N: dips 1.0 m into the water, 31 m2 dug under it, clears the ground by 0.10 m` (or near it; under 0 is wrong), and for the one at -2041 E `left as it is`. The comparison with today's houses, doors, ways and kept places must be as before, and so must the number of people and where they stand: they are placed by dice after the digging. A change there is very unlikely but not ruled out. "Shores that drop sheer" may name one more stretch, about 10 steps, most of them under the mill's floor. Then the pictures willow-wheel-mill-a-1 and -2 again.
 
 **Azure's rice terraces: no fault, leave them.** The first look at F3 said they slope and hold little water; that was wrong. The built heights show level steps of 1.25 m, each with a raised lip, and 925 m2 of paddy. From below one sees only the banks, which are bare earth on purpose (`"riceBanks": "mud"`); the water lies behind the lip.
