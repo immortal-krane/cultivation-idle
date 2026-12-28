@@ -9,3 +9,12 @@ Plain questions, each with what we would do. Nothing stops while they wait. The 
 5. **One horse.** You said yes to a horse's body in general on 25 December, with the cost told first. The guess is 15 to 30 Meshy credits. It serves the stud, the riders' ring, every caravan and wagon. May it be made? *We would say yes.* Nothing is made before the answer.
 6. **The Master of the Nine Star Pavilion.** Shall she ever be seen, or go on answering through the slot in the door? *We would leave her unseen.*
 7. **Pins for the 18 small orders.** Their short lines are numbers 62 to 79 of `TO-READ.md` in the main checkout. *Yes, once read.*
+
+**Followed without waiting**, since you said on 25 December to go by our recommendation on open questions; you may still say no to any: 2 (the shrine, yes), 3 (as one), 6 (unseen), and
+8. A better furnace makes no better pills, or everybody would use one house for ever.
+9. Cinderforge gets an auction one day in nine, on the auction the game has already.
+10. The Cool Cellar stores nothing for you: the bag does not need it.
+11. A grown beast cannot be bought at the Trade Yard.
+12. Silk robes change how you look once your own character models are in, not before.
+
+**These wait for your own word:** 1 (the houses), 4 (the save), 5 (credits), 7 (words to read).
