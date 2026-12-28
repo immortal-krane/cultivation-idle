@@ -155,4 +155,22 @@ Both change only the builder and one plan each. Both fit main and steam-lore (`f
 - Cause, read from the code: the stele is an `exact` place. `LandPlaces.Exactly` puts it down without asking what stands there, and only the market stalls of Red Dust's wheel city keep clear of such places. The town's houses are laid before and know nothing of it.
 - **The smallest mend, one line of `cloudpiercer.json`:** `stairFoot` from `"near": [8466, 3040]` to `[8470, 3045]`. No house moves. The front then has about 4 to 5 m of free ground to the house's corner. In the tile only a lantern and the monks' jar stand within 12 m of the new spot, and the jar stays about 4 m from the pavilion's edge or finds its place anew. Plants near it may fall differently. Not tried: the height of the ground there, and whether the way from the road still comes to its front.
 - After the build, in the report: "The Foot of the Long Stair is come to from ..." without "90 degrees round". Then the `sites` picture of `stairFoot` from the front, with the stair behind it. Play the story `cupAtStair` once: it reads this stele, and the jar is searched beside it.
-- Other exact places may have the same fault; nobody has looked for them.
+- The new spot, tried with the script below against the built land: nothing touched.
+
+## Every exact place measured (27 December, prep-6-8; on the built lands, nothing built)
+
+`node unity/tools/exact-overlaps.mjs` reads the built tiles, no Unity needed, a second or two for all lands. 79 exact places in ten lands (Azure, Blackwind, Frostpeak, Kunlun, Soul Valley and Willowmere have none), against houses, walls, fences, shelters, trunks, wells, finds, each other and the roads' middle lines. **Only one is a fault: the stele above.** The rest that touch are meant to:
+- the court of the Hundred Pills (Ember): its last slab lies under the hall's own steps, 1.2 m;
+- the Great Jaw (Coast): the jar stands half in the bone, as its model says ("half under a tooth"); it is in plain sight and can be opened;
+- the Lighthouse Stele (Isles): the jar's offering slab lies against the lowest step;
+- two walls of the Wilds' stockade meet by 0.1 m; the road runs through the Seaward Gate (Fens).
+
+The four venom pools have no solid boxes; only the ground round them was measured, and nothing larger stands on it. The script does not see plants, water, ramps, a few boulders, a road's edges, or the ground's height.
+
+**Two small ones among the places that are not exact** (`--all`; the finds left out):
+- Frostpeak: a haystack at 4130 E, 2955 N stands 1.9 m in the stone foot of the bell temple. Look again after the rebuild with `frostpeak-plan.patch`, which touches the temple.
+- Mirage Sands, two of the Nine Wells: a fence cuts the well's stone by 0.4 m at `well2` (6607 E, 3754 S) and by 1.3 m at `well6` (6305 E, 3622 S). Mend, tried with the script: `well2` to 6607.5 E, 3754.8 S and `well6` to 6304 E, 3621 S touch nothing. With the next Mirage build; the fences may then fall differently, so run the script again after it. The story touches the wells by name.
+
+**For prep-code, one line:** `LandPlaces.Exactly` should write into the report when the place it puts down stands in a house, wall or place already there ("stairFoot stands 1.2 m in resRichC"); it should move nothing by itself.
+
+Before a plan is changed: `node unity/tools/exact-overlaps.mjs <land> --move <place>=<E>,<N>` tries another spot.
