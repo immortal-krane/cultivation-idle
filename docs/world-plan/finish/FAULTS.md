@@ -35,3 +35,19 @@ Kunlun and Ember, 48 cm at one corner, 6912/11, in the ground of the Warm Snow H
 ## Not checked yet
 
 Coast, Sands, Isles, Red Dust, Soul Valley, Wilds, Venom, Willowmere. Rooms that are called wrong: 30 buildings in the Marsh, 6 in Ember, 4 in Cloudpiercer, 2 in Frostpeak, 1 each in Azure and Kunlun; not compared with today yet, main keeps no list by land.
+
+## Seen in main's pictures of F1 to F3 (from prep-6-8, 28 December)
+
+Not looked at in the expansion's lands yet. Pictures in main's `unity/out/overhaul/`. In the next build of: Ember, Marsh and Cloudpiercer come first.
+
+| Land | What | Picture | State |
+| --- | --- | --- | --- |
+| Ember, the moat | a red bush, a green bush and a dead tree hang over the lava | f3-play/again/ember-moat-north2.png | open, with the next build |
+| Marsh, Eelgrass (L1702) | fish pens, no eel trap by the water | | open, with the next build |
+| Cloudpiercer, near 1240 in the picture's right side | a cliff ends in a straight upright cut | f3-play/g-rest/cloud-clear-240.png, -320, -420 | open, with the next build |
+| Willowmere, Paddyford (L1624) | paddies lie apart, no dykes to walk between them | f3-play/g-rest/willow-paddy-air.png | open |
+| Willowmere, Millrace (L1618) | fish and net racks, no rice rack | | open |
+| Venom, the frog pools (L2351) | the four pools lie 24 to 80 m from the place's middle | f1/sites/site-frogPools.png | open |
+| Isles (L2456) | squares on the wet spit, squared brown edges on the beach; land or shader not known | f3-play/sand/isle-sand-120.png, -300 | open; perhaps the same as the Isles' dark blue patch (seaSquares) |
+
+The silent mill's wheel (L1603) stays in the water as the owner said on 22 December.
