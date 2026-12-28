@@ -490,7 +490,8 @@ Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: 
 - **Left as they were:** `mouthFire` with the sheet of `wayside`, and `innRoom0`: steam-lore has newer ones. Also `bridge_mountainVillageTrail`, `bridge_placecliffStair` and `placeStair_cliff_0` and `_1`: today's were built from measurements in `bridges.json` and `sectspans.json` that nobody has committed. A build from the committed files makes them another size.
 - **`caravanseraiRoom0` differs from steam-lore's:** after the two branches are joined, it must be built once more.
 - **Pictures:** `kit-d2/tenth/houses-gates.jpg`, `mines-mother.jpg`, `goods-forge.jpg` (`shots.py`; Blender's light and plain shades for Unity's textures).
-- **The moss is being made anew:** as built it looks like spots (a second reader's eye too). In `lived.py` it is now one growth from the eaves and round the broken tiles, nearly all on one slope, in one green. **Not built yet:** no land should take the `worn…` models before that. Run `take.mjs` again after it; it brings only what changed.
+- **The moss is made anew (28 December, 06:19) and in the kit:** one growth from the eaves and round the broken tiles, nearly all on one slope, never over a corner ridge. Only the 11 `worn…` models changed; the sheet is the same. Pictures: `roofs.jpg` (before the last mend at the corners) and `roof-corners.jpg` (all three distances). The moss in `all-new.jpg` and `houses-gates.jpg` is the old one.
+- **Seen by the way, not mended:** `resPoorA` has a straw roof near by and a blue-grey one at its farthest distance (LOD2). It was so before. Look whether that shows in the game.
 Every C# patch fits its tree, also on top of the others; none has run in Unity. All compile outside Unity with 0 errors, put on together: four on steam-lore, two on main (28 December, 04:52, after the second reading's mends).
 
 ### What to build, in this order
@@ -529,6 +530,7 @@ The four new rooms do change **which** arrangement a house of these two kinds ha
 | `lived-houses` | steam-lore | Dresses the houses of a land whose plan's `layout` says `"lived": true`. Moss goes on the houses the expansion already calls most worn, in no dry or cold land and not where a plan says `"weathered": false`; things by the door follow the craft a house was dealt |
 | `land-mines-sights` | both | The three things to look at in the shared mine stay in the five lands' mines. **Without it `CavernTour` fails for them** |
 | `mother-hidden-room` | steam-lore | The hollow root is grown over until the find `jungleHollow` has been met, then open for good. `-savecheck under` tries it at the end: shut before the find, open after it, open on coming back from another land, in and out. **Run it twice on the same account, one that has the Venom Jungle open:** only the second run proves that it is open after loading |
+| `root-check-waits` | steam-lore from 3a8a9ee4 on | The root's check waits up to 30 s for the land when one comes back. Only the check, not the game; `mother-hidden-room` has it in it now |
 | `room-life` (main), `room-life.steam-lore` | one each | Plaster in the land's own shade in seven lands (the brown clay of poor houses and farms gets the same shift of colour, but no darker), bowls on the table at meals, a thrown-back quilt from 6 to 8 in each bed nobody lies in, and softer chips in the plaster, indoors only |
 
 Healer's and fisher's things at a shop are set by hand in a plan: `{"what": "doorHealer", "at": [x, y], "on": "shopCommonB", "off": [a, b]}`.
@@ -558,7 +560,19 @@ Houses are counted in each land's last report: could take moss / ridge beasts / 
 | Still to be built: Frostpeak, Cloudpiercer | 47 / 9 / 4 and 37 / 12 / 4 | ridge beasts, awnings, crafts by doors, their own mines (no moss: cold) | Take the files first |
 | Still to be built: Red Dust | none / 46 / 203 | teal banners; awnings and crafts by doors | `--redland` with its build |
 
-**Moss:** the patch puts none in the dry lands (Red Dust, Ember, Mirage, Fallen Battlefield) or the cold ones (Frostpeak, Kunlun, Cloudpiercer), so `"lived": true` is safe in every land. In the other lands it waits for the new moss.
+**Moss:** the patch puts none in the dry lands (Red Dust, Ember, Mirage, Fallen Battlefield) or the cold ones (Frostpeak, Kunlun, Cloudpiercer), so `"lived": true` is safe in every land.
+
+**How many houses look old.** The rule: a poor house in 35 of 100 cases, a plain one in 25, a rich one never, and never two within 14 m. Worked out from the lands' last reports, before the 14 m take some away:
+
+| Land | Old houses, about | Of its homes | Of its homes and shops |
+| --- | --- | --- | --- |
+| Azure Foothills | 105 | 21 % | 13 % |
+| Willowmere | 22 | 18 % | 16 % |
+| Soul Valley | 11 | 17 % | 4 % |
+| Leviathan Coast | 12 | 21 % | 5 % |
+| Blackwind Marsh | 3 | 17 % | 6 % |
+
+Dry and cold lands have none. The real number stands in each land's report, at "lived in:". A single street can have more than the average: look at one poor street in Azure.
 
 ### The small faults
 
@@ -578,7 +592,7 @@ Houses are counted in each land's last report: could take moss / ridge beasts / 
 1. **All old models:** `kit-d2/tenth/same.sh` lists every model of the full build that changed. Run on 28 December, 2,010 models and levels: only `drumTowerBase`, `cavernMine`, `cavernDen`, `cavernSpring`, `cavernHermit` and `caravanseraiRoom0` changed, as meant.
 2. Each dressed house from the street: moss lies on its own roof, nothing before a door or window, no awning through a neighbour.
 3. The report's line "lived in:", and people's walks past the things by the doors: walks are planned without them.
-4. Each of the five mines: `-savecheck under`, all 149 lumps of ore, the three things to look at, light in the far tunnels. Frame time: they are 51 to 58 thousand triangles.
+4. Each of the five mines: `-savecheck under`, all 149 lumps of ore, the three things to look at, light in the far tunnels. Frame time: they are 51 to 58 thousand triangles. **On the picture sheet they are very dark, walls and floor nearly black.** The first walk in each must show that one sees the way, and what makes it that land's own mine.
 5. The root: shut before the find, open after it and after loading. Walk in and out. The camera must not stick in the way down (1.35 m to each side).
 6. The seven lands' rooms: the new shade beside the timber. If one looks painted, take that land out of the table in `RoomLife.cs`.
 7. A meal and a morning in one house: bowls on the table, not in the air. The quilt is a loose heap over the made bed.

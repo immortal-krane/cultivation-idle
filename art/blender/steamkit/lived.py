@@ -115,24 +115,55 @@ def on_roof(h, x, y, up=0.0):
 
 # -- a house one in three: the weather has been at it --------------------------------------------------------------------------------------
 
-def moss_patch(m, h, rnd, x, y, r, lod):
-    """A cushion on the slope: higher in its middle, ragged round, longer down the slope than across."""
-    n = (9, 6, 4)[lod]
-    a0, rim, mid = rnd.uniform(0, 6.28), [], []
-    for k in range(n):
-        a = a0 + 2 * math.pi * k / n
-        q = r * rnd.uniform(0.62, 1.12)
-        rim.append(on_roof(h, x + q * 0.8 * math.cos(a), y + q * 1.15 * math.sin(a), 0.015))
-        mid.append(on_roof(h, x + q * 0.42 * math.cos(a), y + q * 0.6 * math.sin(a), 0.055))
-    top = on_roof(h, x, y, 0.07)
-    if top is None or any(p is None for p in rim + mid):
-        return False
-    if lod:
-        m.add([top] + rim, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], paint('Moss', MOSS), smooth=False, hint=(0, 0, 1))
-    else:
-        m.add(mid + rim, [(k, n + k, n + (k + 1) % n, (k + 1) % n) for k in range(n)], paint('Moss', MOSS), smooth=False, hint=(0, 0, 1))
-        m.add([top] + mid, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], paint('Moss', MOSS_LIT), smooth=False, hint=(0, 0, 1))
-    return True
+def moss_field(name, rx, ry, s, gone, clear):
+    """How thick the moss lies over a point of the ground plan; none where it is below zero. One growth, no scatter of cushions: it creeps up from the eaves and gathers
+    round and below the broken tiles, drawn out down the slope as the water runs, nearly all on the slope `s`. `clear`: what it leaves free, (x, y, half width, half depth)."""
+    rnd = random.Random(name + 'moss')
+    waves = [(2 * math.pi / rnd.uniform(lo, hi), side * rnd.uniform(0.3, 0.75), rnd.uniform(0, 6.28), share)
+             for lo, hi, share in ((3.4, 4.8, 0.13), (1.9, 2.7, 0.12), (1.0, 1.5, 0.08), (0.55, 0.8, 0.04)) for side in (-1, 1)]  # crossing waves: patches, longer down the slope than across
+
+    def thick(x, y):
+        for cx, cy, a, b in clear:
+            if abs(x - cx) < a and abs(y - cy) < b:
+                return -1.0
+        up = ry - abs(y)  # from the eave
+        below = (gone[1] - y) * (1 if s > 0 else -1)  # > 0: toward the ridge from the broken place, < 0: under it
+        near = math.exp(-((x - gone[0]) / 1.15) ** 2 - (below / (0.6 if below > 0 else 1.5)) ** 2) if y * s > 0 else 0.0
+        grown = 0.6 * math.exp(-(up / (0.42 * ry)) ** 2) + 0.55 * near - 0.3 * up / ry + sum(q * math.sin(f * x + t * f * y + p) for f, t, p, q in waves)
+        return grown - (0.3 if y * s > 0 else 0.66)
+    return thick
+
+
+def faces_street(h, x, y, e=0.06):
+    """Whether the roof falls to the front or the back here, not to a side: over a corner ridge a flat mat would let the tiles through."""
+    q = [on_roof(h, x - e, y), on_roof(h, x + e, y), on_roof(h, x, y - e), on_roof(h, x, y + e)]
+    return not all(q) or abs(q[1].z - q[0].z) <= abs(q[3].z - q[2].z) + 0.002
+
+
+def moss_mat(m, h, thick, rx, ry, lod):
+    """The field as a mat: cut along its edge, thin there and thicker within. The same field at every distance, only coarser."""
+    nx, ny = (max(2, round(2 * r / c[lod])) for r, c in ((rx, (0.3, 0.5, 0.9)), (ry, (0.36, 0.6, 1.0))))
+    at = [[(rx * 0.985 * (2 * i / nx - 1), ry * 0.985 * (2 * j / ny - 1)) for i in range(nx + 1)] for j in range(ny + 1)]
+    street, near = [[faces_street(h, *p) for p in row] for row in at], (-1, 0, 1)
+    # Only where every neighbour lies on the same slope, so the edge, which is cut on the way to a neighbour, never gets over a corner ridge.
+    lay = [[thick(*p) if all(street[min(max(j + b, 0), ny)][min(max(i + a, 0), nx)] for a in near for b in near) else -0.15 for i, p in enumerate(row)] for j, row in enumerate(at)]
+    alone = [(j, i) for j in range(ny + 1) for i in range(nx + 1) if lay[j][i] > 0 and not any(0 <= j + b <= ny and 0 <= i + a <= nx and lay[j + b][i + a] > 0 for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)))]
+    for j, i in alone:  # a single fleck looks like a stray triangle
+        lay[j][i] = -0.15
+    for j in range(ny):
+        for i in range(nx):
+            q = [(*at[b][a], lay[b][a]) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) % 2 else ((q[0], q[1], q[3]), (q[1], q[2], q[3])):
+                cut = []
+                for a, b in zip(tri, tri[1:] + tri[:1]):
+                    if a[2] > 0:
+                        cut.append(a)
+                    if (a[2] > 0) != (b[2] > 0):
+                        t = a[2] / (a[2] - b[2])
+                        cut.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.0))
+                pts = [on_roof(h, x, y, (0.012, 0.025, 0.05)[lod] + 0.06 * min(1.0, d / 0.3)) for x, y, d in cut]
+                if len(pts) > 2 and all(pts):
+                    m.add(pts, [tuple(range(len(pts)))], paint('Moss', MOSS), smooth=False, hint=(0, 0, 1))
 
 
 def slope_patch(m, h, x0, x1, y0, y1, mat, up, rnd=None, n=4):
@@ -238,19 +269,15 @@ def worn_house(spec, lod):
     h, m, rnd = Standing.of(spec['on']), kit.Model(spec['name'] + ('' if lod == 0 else f'_LOD{lod}')), random.Random(spec['name'])
     R = h.main()
     (rx, ry), _ = R['half'], R['top']
-    # moss: thick near the eaves and on the back slope, some higher up; the same cushions at every distance, fewer and larger ones far off
-    spots = [(rnd.uniform(-rx, rx) * 0.93, (1 if rnd.random() < 0.6 else -1) * ry * (0.95 - 0.6 * rnd.random() ** 2.2), rnd.uniform(0.22, 0.6)) for _ in range(round(rx * ry * 1.5))]
-    spots.sort(key=lambda s: -s[2])
-    for x, y, r in spots[:len(spots) if lod == 0 else len(spots) // 2 if lod == 1 else len(spots) // 4]:
-        moss_patch(m, h, rnd, x, y, r * (1, 1.05, 1.3)[lod], lod)
-        for _ in range(rnd.randint(1, 3) if lod == 0 else 0):  # small ones that broke away, most of them further down
-            a = rnd.uniform(-0.5, 0.5)
-            moss_patch(m, h, rnd, x + 1.5 * r * math.sin(a), y + math.copysign(1.5 * r * math.cos(a), y), r * rnd.uniform(0.25, 0.45), 1)
     s = -1 if rnd.random() < 0.65 else 1  # seen from the street more often than not
     gone = random.Random(spec['name'] + 'gone')
-    bare_place(m, h, gone, gone.uniform(-0.45, 0.45) * rx, s * ry * gone.uniform(0.45, 0.62), s, lod)
+    hole = (gone.uniform(-0.45, 0.45) * rx, s * ry * gone.uniform(0.45, 0.62))
+    bare_place(m, h, gone, *hole, s, lod)
+    clear = [(*hole, 0.78, 0.33)]
+    own = random.Random(spec['name'] + 'mended')  # the same at every distance
+    x, y = -math.copysign(rx * own.uniform(0.15, 0.4), own.random() - 0.5), -s * ry * own.uniform(0.4, 0.6)
+    clear.append((x, y, 0.8, 0.55))
     if lod < 2:  # a mended place, in tiles or straw that are newer than the rest
-        x, y = -math.copysign(rx * gone.uniform(0.15, 0.4), gone.random() - 0.5), -s * ry * gone.uniform(0.4, 0.6)
         new = '#b39a5e' if h.wealth == 0 and any(t.get('courses', 1) > 1 for t in h.roofs) else P.shade('#' + R['tile'], 1.28)
         for k in range(3 if lod == 0 else 1):
             q = 0.34 if lod == 0 else 1.0
@@ -259,7 +286,8 @@ def worn_house(spec, lod):
         boards = lod == 0
         if boards:
             boarded(m, h, gone)
-    wall_wear(m, h, rnd, lod)
+    moss_mat(m, h, moss_field(spec['name'], rx, ry, s, hole, clear), rx, ry, lod)
+    wall_wear(m, h, random.Random(spec['name'] + 'walls'), lod)
     return L._out(m, [], R['ridge'] + 0.1)
 
 
