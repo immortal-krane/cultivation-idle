@@ -46,3 +46,31 @@ The owner's pause cut `each-with` off at 21:00; it and all after it is played ag
 The first part of the rule is met by far (0 against 35). On the way in they go from the picture 21 times against 38 over both houses; in shopPoorB alone it is 21 against 20, one door (12 E, 141 S). Read strictly, house by house, that one door counts against the new way in shopPoorB. Not decided before `each` and `past` are in.
 
 Round one's rain pictures are looked at now (`look/r1-rain.jpg`): light, heavy and violent rain and dust each look different, the soft setting is plainly thinner. Good.
+
+## Round two, the rest, 27 December 22:05 to 28 December 04:21 (`play2b.log` to `play2e.log`), no exception in any run
+
+`each-with-whole` was stopped twice near its end by the guard of `quiet.py`; its second try and two short runs for the last kinds make it whole. `each-late` was played in groups of about ten minutes (`each-groups.py`). Doors compared by script, door by door.
+
+| What | New camera | `-lateview` |
+| --- | --- | --- |
+| `each`: 156 doors of all kinds of room, fail | 5 | 8 |
+| `each`: gone from the picture on the way in | 6 | 8 |
+| the row of 12 shops (`-past -only shop`), there and back: the view comes down | 6 times, 12 degrees at the most | never |
+| the same: too near, of 122 s | 16.3 s | 21.4 s |
+| the same: gone from the picture | 21 | 21 |
+
+**camera-ahead stays.** 0 of 46 doors fail against 35, no kind of room fails only with it, and `each` is better, not worse. Two things against it, neither enough to take it out: one door of shopPoorB (12 E, 141 S) where the cultivator goes from the picture once more than before, and the view dips now and then along a row of shops. `-past -only shopPoorB` tried nothing (two shops are no row).
+The five that fail with both cameras: two wtLoftHouse in Willowmere, two wtDustTallHouse, one stair of the crossTower: 0.3 to 0.6 s too near. Small and old. One riding line failed only in a `-lateview` run (resCommonE).
+
+- **map:** 28 of 28 right.
+- **Dusk:** 10 pass and one FAIL, the traveller who passes one village on half a round: the check asks for two. **dusk-again passes on the fresh pair** (1645 of 1700 as they were left); so its fail in the first round came from that evening, likely the rain.
+- **Herbs in Willowmere:** gathered; `travel -cases` 15 pass.
+- **doors:** 59 pass. The second PC's 41 fails are that PC's own.
+
+**Pictures (g-rest, map).** First look by prep-6-8 (`look/r3.md`), what it flagged seen by me.
+- Trees cut open before the camera (`look/r3-dykes-f2-f3.jpg`): the same on F2 and F3 from the same places, so not new. Bark within 45 cm of the lens is cut on purpose.
+- Willowmere's mill wheel stands over dry ground: true, old, in the land. `mill-race.patch` is written for the expansion, not built. The rice terraces are good.
+- Aimed again (`look/r3-again.jpg`): the Banner is whole in the picture, its cut pole is meant. Prints in snow: one faint print is seen, as before; round one's own prints pictures judge them. The moat's banks are crusted rock, good; the companion stood on the lava there, where the check had put the cultivator at its edge.
+- Not proven: Azure's court and poor quarter seen on foot, and the rain under a roof (one faint streak in two pictures).
+
+**So far nothing new is wrong with F3.** Still to come: the frame times in the quiet window, and the rest of the second PC's list.
