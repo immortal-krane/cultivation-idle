@@ -326,7 +326,8 @@ namespace AscendantDao.Game
         {
             /// <summary>Seconds between two strokes, and how near its middle one stands: inside its four posts (art/blender/steamkit/isles.py, harbour_bell).</summary>
             const float Wait = 7f, Near = 3.4f;
-            AudioSource voice; float floor, hand = -100f;
+            static readonly string[] Lines = { "It is lower than you thought. You feel it in your teeth.", "The note goes out over the water, and does not come back.", "Nobody on the quay looks up. Bells are for boats." };
+            AudioSource voice; float floor, hand = -100f; static int rung; // each once while the game runs, then only the bell
             public override float Reach { get { return 700f; } }
 
             public override void Begin()
@@ -340,7 +341,7 @@ namespace AscendantDao.Game
             public override bool Ready { get { return Time.time - hand >= Wait; } }
             public override void Struck(Vector3 feet)
             {
-                hand = Time.time; voice.PlayOneShot(voice.clip, 1f);
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f); var folk = Folk.Here; if (rung < Lines.Length && folk != null && folk.keeper != null) folk.keeper.Hud.Toast(Lines[rung++], 5f);
                 all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, floor + 0.07f, at.z), Vector3.zero, 0f, 1f, 6f, 3.5f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), floor);
             }
         }
