@@ -30,7 +30,7 @@ index 0000000..3bafe3d
 +  assetBundleVariant: 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs
 new file mode 100644
-index 0000000..a018dea
+index 0000000..0f98bde
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs
 @@ -0,0 +1,40 @@
@@ -58,12 +58,12 @@ index 0000000..a018dea
 +                // Somebody steps in close before them: aside or still, never a jump. And the hours run on: still on foot.
 +                if (t != null)
 +                {
-+                    int leaps = 0; float hour = k.clock.hour; for (int go = 0; go < 2 && t != null; go++)
++                    int leaps = 0; var frames = new int[2]; float hour = k.clock.hour; for (int go = 0; go < 2 && t != null; go++)
 +                    {
 +                        if (go == 0) { yield return Put(t.position + t.forward * 5f, t.eulerAngles.y + 180f); if (t != null) { var c = w.GetComponent<CharacterController>(); if (c != null) c.enabled = false; w.transform.position = t.position + t.forward * 1.3f + Vector3.up * 0.1f; if (c != null) c.enabled = true; yield return null; } }
-+                        hour = k.clock.hour; var last = t != null ? t.position : Vector3.zero; float till = Time.realtimeSinceStartup + 6f; while (t != null && Time.realtimeSinceStartup < till) { if (go == 1) k.clock.hour += Time.deltaTime; yield return null; if (t == null) break; if (Beings.Flat(t.position, last) > 0.05f + 3f * Mathf.Min(Time.deltaTime, 0.1f)) leaps++; last = t.position; }
++                        hour = k.clock.hour; var last = t != null ? t.position : Vector3.zero; float till = Time.realtimeSinceStartup + 6f; while (t != null && Time.realtimeSinceStartup < till) { if (go == 1) k.clock.hour += Time.deltaTime; yield return null; if (t == null) break; frames[go]++; if (Beings.Flat(t.position, last) > 0.05f + 3f * Mathf.Min(Time.deltaTime, 0.1f)) leaps++; last = t.position; }
 +                    }
-+                    Say(leaps == 0, "walkers: " + land + ", " + leaps + " jumps with somebody close before them and with the hours running fast"); k.clock.hour = hour + 6f / k.clock.HourSeconds; yield return new WaitForSeconds(0.3f); yield return Until(() => a.Drawn > 0, 5f); t = a.Seen(0);
++                    if (leaps == 0 && Mathf.Min(frames[0], frames[1]) < 30) said.Add("LOOK walkers: " + land + ", they were gone too soon to judge: " + frames[0] + " frames watched close before them, " + frames[1] + " with the hours running fast"); else Say(leaps == 0, "walkers: " + land + ", " + leaps + " jumps in " + frames[0] + " frames with somebody close before them and " + frames[1] + " with the hours running fast"); k.clock.hour = hour + 6f / k.clock.HourSeconds; yield return new WaitForSeconds(0.3f); yield return Until(() => a.Drawn > 0, 5f); t = a.Seen(0);
 +                }
 +                int jumps = 0, off = 0; float went = 0f, end = Time.realtimeSinceStartup + 20f; var was = t != null ? t.position : Vector3.zero;
 +                while (t != null && Time.realtimeSinceStartup < end) { yield return null; if (t == null) break; float d = Beings.Flat(t.position, was); went += d; if (d > 0.15f + 3.5f * Mathf.Min(Time.deltaTime, 0.1f)) jumps++; Vector3 g; if (!Beings.Ground(t.position, 0.8f, 0.8f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.3f) off++; was = t.position; }

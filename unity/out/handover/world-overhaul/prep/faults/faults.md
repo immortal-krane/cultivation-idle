@@ -1206,3 +1206,5 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Cost.** Nothing until one stands at such a secret; **not measured. Not run and not seen in the game.**
 
 **L2898, the hidden masters: not drafted, for the expansion has them.** On `steam-lore` all six stand at their own places with a figure we have, and each opens the website's own page (`src/steam/spots/lands/*.ts`, `serves: ['master']`). Made here as well, there would be two of each.
+
+**All nine cleared (2026-12-27)**, `herd-apart`, `town-walkers` and `divers-at-work` after their mends. The walkers' check now says LOOK when somebody was gone too soon to be judged. `second-act` is still to be read.
