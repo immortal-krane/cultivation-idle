@@ -325,7 +325,7 @@ What to see: `-only below,bush`: "from the mine to Willowmere by the map, in the
 
 The owner said yes to numbers 1 to 35 of `ledger/TO-READ.md` on 28 December, so the eight drafts with words may go in. Every word on the screen was compared with that list: all 35 are the same, letter for letter, each at its own secret, seat or thing, and no other new words are shown. (Number 3 names the key the player has set for Back: Escape, or a controller's button.)
 
-**The order,** on main as G1 was packed. None needed mending. Tried on a copy of main of 28 December and compiled outside Unity (game, editor, pack): all nineteen together, and each taken out alone with the others in, 0 errors; with all out again the files are those of today, byte for byte; a copy with a mistake in it did fail. **None was run or seen in the game.**
+**The order,** on main as G1 was packed. None needed mending to go on; `g1-divers` had its night check behind a `//` and so switched off, found by cleanup-1-4 and mended by lands-13-16 before the pack. Tried on a copy of main of 28 December and compiled outside Unity (game, editor, pack): all nineteen together, and each taken out alone with the others in, 0 errors; with all out again the files are those of today, byte for byte; a copy with a mistake in it did fail. **None was run or seen in the game.**
 
 1. The checks' and people's mends: `g1-divers`, `g1-bow`, `g1-loosestone`, `g1-lawns`, `g1-walkers`, `g1-starfloor`
 2. The paint: `g1-reef-water`, `g1-shore-edge`, `g1-ruts-grass`, `g1-drifts-seen`
