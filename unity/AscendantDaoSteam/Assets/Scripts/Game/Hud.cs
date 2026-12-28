@@ -283,8 +283,8 @@ namespace AscendantDao.Game
             go.transform.SetParent(panel, false);
             // As tall as its words need, with the same room over and under them. How wide it is does not hang on them: those in a row share it evenly.
             var size = go.GetComponent<LayoutElement>(); size.minHeight = 54; size.minWidth = size.preferredWidth = 0;
-            // Between a name and its small print: a line's box ends about where its letters stand, and tails hang 0.28 of the size out of it (7 under a name, 6 under small print). Boxes that only met had the words 6 into each other.
-            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 11, 11); inside.spacing = 11; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
+            // Between a name and its small print: a line's box ends about where its letters stand, and tails hang 0.28 of the size out of it (7 under a name, 6 under small print). Boxes that only met had the words 6 into each other, and 11 between them left less than 1 of clear paper.
+            var inside = go.GetComponent<VerticalLayoutGroup>(); inside.padding = new RectOffset(14, 14, 11, 11); inside.spacing = 13; inside.childAlignment = TextAnchor.MiddleCenter; inside.childControlWidth = inside.childControlHeight = inside.childForceExpandWidth = true; inside.childForceExpandHeight = false;
             Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
             var b = go.GetComponent<Button>();
             var colours = b.colors;
