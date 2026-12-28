@@ -179,12 +179,13 @@ namespace AscendantDao.Game
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(on, false); var i = go.GetComponent<Image>(); i.sprite = s; i.raycastTarget = false; i.rectTransform.sizeDelta = Vector2.one * size; return i;
         }
-        /// <summary>The paper behind the heading and the help, as large as their words; no name is written under them or under the filters.</summary>
+        const float Soft = 44f; // how wide the paper's edge fades: it is full only inside that, so the words begin there
+        /// <summary>The paper behind the heading and the help, full as far as their words reach; no name is written under them or under the filters.</summary>
         void Lie()
         {
             float w = hud.Size.x * 0.5f, h = hud.Size.y * 0.5f, hw = heading.preferredWidth, ht = heading.preferredHeight, fw = foot.preferredWidth, ft = foot.preferredHeight;
-            Corner(headPaper, new Vector2(0, 1), new Vector2(12, -14)); headPaper.sizeDelta = new Vector2(hw + 56f, ht + 36f);
-            Corner(footPaper, Vector2.zero, new Vector2(12, 10)); footPaper.sizeDelta = new Vector2(fw + 56f, ft + 32f);
+            Corner(headPaper, new Vector2(0, 1), new Vector2(40f - Soft, -32f + Soft)); headPaper.sizeDelta = new Vector2(hw + Soft * 2f, ht + Soft * 2f);
+            Corner(footPaper, Vector2.zero, new Vector2(40f - Soft, 26f - Soft)); footPaper.sizeDelta = new Vector2(fw + Soft * 2f, ft + Soft * 2f);
             plan.KeepNone(); plan.Keep(-w, h - 40f - ht, 54f + hw - w, h); plan.Keep(-w, -h, 54f + fw - w, 34f + ft - h);
             if (filterButtons != null) plan.Keep(-w, -h, siftWide - w, siftTall - h);
             dirty = true;
@@ -575,6 +576,13 @@ namespace AscendantDao.Game
         public float Scale { get { return plan.scale; } }
         /// <summary>Names that lie under the heading, the help or the filters (the check asks).</summary>
         public int Hidden { get { return plan.Hidden(sheet.names, drawn); } }
+        /// <summary>How far the paper reaches beyond the heading's and the help's own words, on the side where it is least; its edge fades over 44.</summary>
+        public float Backed { get { return Mathf.Min(Beyond(headPaper, heading), Beyond(footPaper, foot)); } }
+        static float Beyond(RectTransform paper, Text t)
+        {
+            var by = t.rectTransform.anchoredPosition - paper.anchoredPosition; float x = Mathf.Abs(by.x), y = Mathf.Abs(by.y); var s = paper.sizeDelta;
+            return Mathf.Min(Mathf.Min(x, s.x - x - t.preferredWidth), Mathf.Min(y, s.y - y - t.preferredHeight));
+        }
         public float East { get { return plan.east; } }
         public float North { get { return plan.north; } }
         public MapMark Chosen { get { return chosen; } }
