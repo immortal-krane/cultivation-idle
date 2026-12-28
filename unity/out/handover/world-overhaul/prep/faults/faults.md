@@ -1208,3 +1208,5 @@ The very first mine after a start takes longer, as the code itself is made ready
 **L2898, the hidden masters: not drafted, for the expansion has them.** On `steam-lore` all six stand at their own places with a figure we have, and each opens the website's own page (`src/steam/spots/lands/*.ts`, `serves: ['master']`). Made here as well, there would be two of each.
 
 **All nine cleared (2026-12-27)**, `herd-apart`, `town-walkers` and `divers-at-work` after their mends. The walkers' check now says LOOK when somebody was gone too soon to be judged. `second-act` is still to be read.
+
+**`second-act` cleared (2026-12-27)**, with the story check now doing the first act at every secret it needs. **It is not to be packed before the owner has said yes to its eleven lines.** In the pictures: does the long kneel read as digging? While one listens, the key line may still say "ride" beside one's beast.
