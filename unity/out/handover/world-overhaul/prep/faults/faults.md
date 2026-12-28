@@ -1210,3 +1210,25 @@ The very first mine after a start takes longer, as the code itself is made ready
 **All nine cleared (2026-12-27)**, `herd-apart`, `town-walkers` and `divers-at-work` after their mends. The walkers' check now says LOOK when somebody was gone too soon to be judged. `second-act` is still to be read.
 
 **`second-act` cleared (2026-12-27)**, with the story check now doing the first act at every secret it needs. **It is not to be packed before the owner has said yes to its eleven lines.** In the pictures: does the long kneel read as digging? While one listens, the key line may still say "ride" beside one's beast.
+
+## More for people and beasts to do: four drafts (2026-12-27, end of `ledger/NOBODY-HAS.md`)
+**For all four.** They go on after `beings`, in any order among themselves; tried after the nine and before prep-code's eleven, and with `second-act`. 0 errors with the nine and `second-act`, and with each of the four taken off from the end; not compiled together with the eleven. No save, reward, damage, price or pace, no new model, clip or picture, **no new words**. Pack only. Shapes are made by code (`HandMesh`). **None was run or seen in the game, and no cost was measured.** Checks: `-savecheck lastlands -only <part> -shots`; with the switch off each must say FAIL.
+
+**The crowd's cost.** `bystanders` is the only one that brings people: one scene at a time, two to five of them. In a town the crowd draws as many fewer (`Crowd.Lent`), and it brings nobody while nine from `beings` and the rest stand somewhere already. The other three bring no person. All sleep when one is far off.
+
+| Patch | What the player sees | Switch, part, pictures | Judge first | Rows |
+|---|---|---|---|---|
+| `bystanders` | **Show:** before an eating house, 16 to 20 h, most days: a bout with staves on a mat, a bowl for coins, three who watch; no music. **Shrine:** two stand before a land's holy place on some mornings (seven lands), incense before them; standing only. **Road:** once the terror is slain, two with their loads rest and talk where the way to its lair begins. **Pills:** an elder and a disciple before a pill hall by day; every four to seven minutes a puff of coloured smoke over the door, and the disciple hears about it | `-nobystanders`, `bystanders`, `-show`, `-show-bout`, `-pills`, `-pills-puff`, `-shrine`, `-road` | the staff in the hand; whether the mat lies flat; is the puff smoke or steam? | L1797, L3127, L3182, L3501, L3502 |
+| `own-things` | 19 of the named have something of their own beside them, taken from what the game says of them already: a zither, gu jars, nine spears, a ledger on its crate. By day 17 of them turn to it now and then and go down to it; whoever comes up has their eye as before | `-nothings`, `belongings`, `belongings-<who>` | things in the ground or in their feet; hands that miss what lies there | L3144, L3145 |
+| `dark-back` | As the water by a lair draws back, a long dark back goes across and is under again before it boils: the Coast's is 17 m, the Isles' a shell. The water, the rumble and the silent birds were there already | `-noback`, `darkback`, `darkback-<land>` | does it read as a living thing? The Coast first | L2253 |
+| `clever-beast` | Southern Wilds, the road by the Elder: tracks cross it, cross back, and the third time come back along it. Whoever has looked at all three and goes back finds a tiger by the first, watching. It goes when one comes near | `-noclever`, `clever`, `clever-track-1` to `-3`, `-watches`, `-goes` | are the prints seen on the road at all? | L2848 |
+
+**To know.** People of the show stay when the street takes fright. The elders have no belongings yet: they stand in furnished halls. A tiger that watches looks like one that can be hunted, and it cannot. On Lighter the Wilds have no prints, so nothing leads to it. Nothing says in words that there is anything to find.
+
+**On `steam-lore`:** `dark-back` and `clever-beast` go on as they are. By hand: in `bystanders` the line `int cap = ...` in `Crowd.cs`; in `own-things` one line in `Folk.cs` (`Draw`) and one in `Folk.Day.cs` (`Idle`). It has its own people at some landmarks: look whether two groups stand at one shrine.
+
+**Not drafted; the owner would have to decide:**
+- L3005, L3023 (fights below ground): may beasts live and fight in the caverns? It means teaching herds the cavern floor, and what happens to somebody beaten down there. A pack of its own.
+- L3174 (a caravan attacked): may there be a fight on a road, and what does helping pay? Without one there would only be stopped wagons.
+- L3127, the bow: a bow or kneeling clip for ordinary people; till then they stand.
+- L1797, music and tumbling: a sound and clips of the owner's.
