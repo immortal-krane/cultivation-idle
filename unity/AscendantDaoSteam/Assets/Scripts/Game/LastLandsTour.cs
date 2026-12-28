@@ -57,6 +57,13 @@ namespace AscendantDao.Game
             said.Add("TIME " + what + ": middle frame " + a.ToString("0.00") + " ms with, " + b.ToString("0.00") + " ms without, " + middle.ToString("0.00") + " ms with again"); QualitySettings.vSyncCount = sync; Application.targetFrameRate = cap; follow.enabled = true; yield return null;
         }
 
+        /// <summary>Between two parts: no page left open, and up out of a mine. The last part's end stays as it is, for a start after it (below-again).</summary>
+        IEnumerator Afresh()
+        {
+            k.Hud.CloseAll(); var u = Underground.Now; if (u == null) yield break;
+            yield return Put(u.Mouth, u.MouthFacing); yield return Until(() => Underground.Now == null, 5f); if (Underground.Now != null) Say(false, "the part before left them down in a mine, and they did not come up");
+        }
+
         public IEnumerator Run(SaveKeeper keeper, string file)
         {
             k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
@@ -65,7 +72,7 @@ namespace AscendantDao.Game
             foreach (var m in More) { var one = m.Value; Add(m.Key, () => one(this)); }
             var only = Route.Arg("-only"); var wanted = only != null ? Route.Names("-only") : null; int ran = 0;
             if (wanted != null) foreach (var n in wanted) if (!parts.Exists(p => p.name == n)) Say(false, "no part is called " + n + "; there are " + string.Join(", ", parts.ConvertAll(p => p.name)));
-            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
+            foreach (var p in parts) if (wanted == null || Array.IndexOf(wanted, p.name) >= 0) { if (ran > 0) yield return Afresh(); ran++; said.Add("PART " + p.name); yield return StartCoroutine(p.run()); if (Weather.Here != null) Weather.Here.Let(); File.WriteAllText(file + ".sofar", string.Join("\n", said) + "\n"); }
             if (ran == 0) Say(false, "no part ran: " + (only ?? "there is none"));
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
         }

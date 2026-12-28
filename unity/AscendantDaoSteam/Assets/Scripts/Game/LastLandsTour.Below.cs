@@ -49,10 +49,12 @@ namespace AscendantDao.Game
                 if (!map.Offers) { said.Add("LOOK below: the map offers no way to " + to.title + ": " + told); k.Hud.CloseAll(); yield return Until(() => !map.Showing, 5f); }
                 else
                 {
+                    yield return new WaitForSecondsRealtime(0.3f); // a card that has just opened takes no Enter for 0.2 s
                     yield return Press(Key.Enter, 0.5f); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 90f); yield return new WaitForSeconds(2f); var sky = DayClock.Now != null ? DayClock.Now.light : null; string bad = "";
                     if (Vector3.Distance(w.transform.position, to.at) > 15f) bad += " " + Vector3.Distance(w.transform.position, to.at).ToString("0") + " m from where one arrives;"; if (Underground.Now != null) bad += " still counted as below;"; if (sky != null && sky.deep > 0.01f) bad += " the sun is still out;"; if (Mathf.Abs(Camera.main.farClipPlane - far) > 1f) bad += " sees only " + Camera.main.farClipPlane.ToString("0") + " m far;"; if (k.rig.follow.indoors) bad += " the camera thinks it is indoors;"; if (!Floor()) bad += " no ground underfoot;";
                     Say(bad == "", "below: from the mine to " + to.title + " by the map" + (bad == "" ? ", in the light and on the ground" : ":" + bad)); yield return Shot("below-gone");
                 }
+                k.Hud.CloseAll(); // a map that took them nowhere lay open over all that came after
             }
 
             // Saved below, and left so.
