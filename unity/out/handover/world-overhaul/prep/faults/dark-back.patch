@@ -1,12 +1,15 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DarkBack.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DarkBack.cs
 new file mode 100644
-index 0000000..2e9706b
+index 0000000..e6591ca
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DarkBack.cs
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,67 @@
 +// Before a terror of the water is seen, its back is: as the water by its lair draws back (StirredWater.cs), something long and dark comes up at one side of
-+// the place, goes across, and is under again before the water boils. It is a shape of its own made by code, not the beast, which is where it was; so it goes by
-+// only while the beast itself is out of sight. Once for each coming, as the water. It touches nothing and nothing can touch it. -noback leaves it out.
++// the place, goes across, and goes down again as the water begins to boil. It is a shape of its own made by code, not the beast, which is where it was; so it
++// goes by only while the beast itself is out of sight. Once for each coming, as the water. It touches nothing and nothing can touch it.
++//
++// Its way is looked for first, one direction a frame: deep water all along and to both sides, so that it goes through no bank, rock or jetty. Across the look of
++// whoever stands there if that will do, else aslant; where none is long enough it is left out. -noback leaves it out everywhere.
 +using System;
 +using UnityEngine;
 +
@@ -14,33 +17,50 @@ index 0000000..2e9706b
 +{
 +    public sealed class DarkBack : MonoBehaviour
 +    {
-+        /// <summary>Between which seconds of the stirring it goes by.</summary>
-+        internal const float From = 2.2f, Until = 9.4f;
++        /// <summary>Between which seconds of the stirring it goes by. The boil begins at 5 and is full at 8.</summary>
++        internal const float From = 1.6f, Until = 8f;
++        /// <summary>Water hides what is this deep in it (Water.shader: full from about 1.1 m).</summary>
++        const float Hidden = 1.3f, Step = 3f;
++        static readonly float[] Turns = { 0f, 25f, -25f, 50f, -50f, 75f, -75f, 90f };
 +        static bool Off { get { return off ?? (off = Route.Flag("-noback")).Value; } } static bool? off;
-+        static DarkBack here; string lair = ""; Vector3 middle, way; float far, longs, yaw, peak; bool goes; string mesh = ""; Action<HandMesh> how;
++        static DarkBack here; string lair = "", mesh = ""; Vector3 from, to, first; float far, longs, yaw, peak; int tried; bool goes, found; Action<HandMesh> how;
 +
-+        /// <summary>For the checks: whether it shows now, how high its top stands over the water, and where it is.</summary>
++        /// <summary>For the checks: how often it was sent, whether a way was found for it, whether it shows now, the corners of its shape, and where it was drawn.</summary>
++        public static int Sent { get; private set; }
++        public static bool Found { get { return here != null && here.found; } }
 +        public static bool Goes { get { return here != null && here.goes; } }
-+        public static float Out { get; private set; }
-+        public static Vector3 At { get; private set; }
++        public static Vector3[] Corners { get { return HandMesh.Corners(here.how); } }
++        public static Matrix4x4 Where { get; private set; }
 +
 +        /// <summary>From StirredWater as it begins by a lair: `you` see it go across from side to side.</summary>
 +        internal static void Pass(string lair, Vector3 spot, float wide, Vector3 you)
 +        {
-+            if (Off) return; if (here == null) here = new GameObject("Dark back").AddComponent<DarkBack>(); var to = spot - you; to.y = 0f; if (to.sqrMagnitude < 1f) to = Vector3.forward; to.Normalize();
-+            here.lair = lair; here.longs = lair == "terror_leviathanCoast" ? 17f : lair == "terror_thousandIsles" ? 11f : 6f; here.mesh = "dark back " + lair; here.how = lair == "terror_thousandIsles" ? Shell : lair == "terror_blackwindMarsh" ? Ridged : Smooth; here.peak = here.how == Shell ? 1.65f : here.how == Ridged ? 1.05f : 1.3f; /* how high its shape is made */ here.middle = spot; here.way = new Vector3(to.z, 0f, -to.x) * (Vector3.Dot(new Vector3(to.z, 0f, -to.x), Vector3.right) > 0f ? 1f : -1f); here.far = Mathf.Min(wide * 0.75f, here.longs * 1.6f); here.yaw = Beings.Yaw(here.way);
++            if (Off) return; if (here == null) here = new GameObject("Dark back").AddComponent<DarkBack>(); var to = spot - you; to.y = 0f; if (to.sqrMagnitude < 1f) to = Vector3.forward; to.Normalize(); Sent++;
++            here.lair = lair; here.longs = lair == "terror_leviathanCoast" ? 17f : lair == "terror_thousandIsles" ? 11f : 6f; here.mesh = "dark back " + lair; here.how = lair == "terror_thousandIsles" ? Shell : lair == "terror_blackwindMarsh" ? Ridged : Smooth; here.peak = here.how == Shell ? 1.65f : here.how == Ridged ? 1.05f : 1.3f; /* how high its shape is made */
++            here.first = new Vector3(to.z, 0f, -to.x); here.far = Mathf.Min(wide * 0.75f, here.longs * 1.6f); here.tried = 0; here.found = here.goes = false;
 +        }
++
++        /// <summary>One direction: how far there is deep water from the spot both ways. True if it can go there and back under.</summary>
++        bool Free(StirredWater w, Vector3 along)
++        {
++            float half = longs * 0.5f, side = longs * 0.2f, fore = 0f, back = 0f; var across = new Vector3(along.z, 0f, -along.x) * side;
++            for (int s = 1; s >= -1; s -= 2) for (float d = 0f; d <= far + half; d += Step) { var p = w.Spot + along * (s * d); if (!Deep(w, p) || !Deep(w, p + across) || !Deep(w, p - across)) break; if (s > 0) fore = d; else back = d; }
++            if (fore + back < longs * 1.9f) return false; from = w.Spot - along * (back - half); to = w.Spot + along * (fore - half); yaw = Beings.Yaw(along); return true;
++        }
++        static bool Deep(StirredWater w, Vector3 p) { float top; return w.Depth(p, out top) > 0.6f && Mathf.Abs(top - w.Spot.y) < 0.3f; }
 +
 +        void Update()
 +        {
-+            var w = StirredWater.Here; float age = w != null && w.Stirring ? w.Age : -1f; goes = lair.Length > 0 && age >= From && age <= Until; if (!goes) { Out = 0f; if (age < 0f || age > Until) lair = ""; return; }
-+            float t = Mathf.InverseLerp(From, Until, age), up = Mathf.Sin(t * Mathf.PI), tall = longs * 0.13f; var at = middle + way * Mathf.Lerp(-far, far, t); float top = w.Spot.y - w.Drawn * (1f - Mathf.SmoothStep(0.4f, 1f, Beings.Flat(at, middle) / Mathf.Max(1f, w.Wide)));
-+            // Up out of the water nose first and down again: most of it stays under.
-+            at.y = top - tall * (peak + 0.15f) + up * tall * 0.85f; Out = at.y + tall * peak - top; At = at;
-+            Graphics.DrawMesh(HandMesh.Get(mesh, how), Matrix4x4.TRS(at, Quaternion.Euler(-9f * Mathf.Cos(t * Mathf.PI), yaw, 0f), new Vector3(longs * 0.2f, tall, longs)), HandMesh.Paint, 0);
++            goes = false; if (lair.Length == 0) return; var w = StirredWater.Here; float age = w != null && w.Stirring ? w.Age : -1f; if (age < 0f || age > Until) { lair = ""; return; }
++            if (!found) { if (tried >= Turns.Length || age > From + 0.5f) { Debug.Log("[Dark back] no way through deep water by " + lair); lair = ""; return; } found = Free(w, Quaternion.Euler(0f, Turns[tried++], 0f) * first); if (!found) return; }
++            if (age < From) return; goes = true;
++            // The water's top as Water.shader draws it there: sunk by all of it out to 0.4 of its width, by nothing at its edge.
++            float t = Mathf.InverseLerp(From, Until, age), up = Mathf.Sin(t * Mathf.PI), tall = longs * 0.13f, tilt = 5f * Mathf.Cos(t * Mathf.PI); var at = Vector3.Lerp(from, to, t); float top = w.Spot.y - w.Drawn * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.4f, 1f, Beings.Flat(at, w.Spot) / Mathf.Max(1f, w.Wide))));
++            // Up nose first and down again: its highest point from well under the water to 0.7 of its height over it.
++            at.y = top + Mathf.Lerp(-Hidden, tall * 0.7f, up) - tall * peak; Where = Matrix4x4.TRS(at, Quaternion.Euler(-tilt, yaw, 0f), new Vector3(longs * 0.2f, tall, longs)); Graphics.DrawMesh(HandMesh.Get(mesh, how), Where, HandMesh.Paint, 0);
 +        }
 +
-+        // Each one long, one wide and one high over its middle: made for its beast as it is drawn.
++        // Each one long, two wide and one high over its middle: made for its beast as it is drawn (the Coast's 17 m long and 6.8 broad).
 +        static void Hull(HandMesh h, float full, Color back, Color side, Func<float, float> high)
 +        {
 +            const int N = 14, M = 6; for (int i = 0; i < N; i++) for (int j = 0; j < M; j++) { Vector3 a = On(i, j, full, high), b = On(i + 1, j, full, high), c = On(i + 1, j + 1, full, high), d = On(i, j + 1, full, high); h.Quad(a, b, c, d, j == 2 || j == 3 ? back : side); }
@@ -59,14 +79,28 @@ index 0000000..7ae1b33
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 29eeb47225ab08abbda17d5ec080133a
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
+index 507c181..cb34354 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandMesh.cs
+@@ -140,5 +140,8 @@ namespace AscendantDao.Game
+             }
+             return this;
+         }
++
++        /// <summary>The corners of a shape, for a check: a mesh once sent off cannot be read again.</summary>
++        internal static Vector3[] Corners(System.Action<HandMesh> how) { var h = new HandMesh(); how(h); return h.at.ToArray(); }
+     }
+ }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs
 new file mode 100644
-index 0000000..805abe7
+index 0000000..a8e7d92
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.DarkBack.cs
-@@ -0,0 +1,25 @@
-+// The back that goes by before a terror of the water is seen (DarkBack.cs), at each of the four lairs: out of the water in the middle of its way, under it at both ends. Here
-+// it is sent by the check, for a cultivator whose terror is not at home. With -noback it must say FAIL.
+@@ -0,0 +1,40 @@
++// The back that goes by before a terror of the water is seen (DarkBack.cs), at each of the four lairs. Its shape as drawn is measured, corner by corner, against the water as the
++// shader draws it (_Stirred, the same smoothstep as in Water.shader): out of it in the middle of its way, too deep to be seen at both ends, over deep water all along. Here it is
++// sent by the check, for a cultivator whose terror is not at home. With -noback it must say FAIL.
 +using System.Collections;
 +using UnityEngine;
 +
@@ -78,15 +112,29 @@ index 0000000..805abe7
 +
 +        IEnumerator DarkBackRun()
 +        {
-+            var water = StirredWater.Here; if (water == null) { Say(false, "darkback: no water stirs"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 10f;
++            var water = StirredWater.Here; if (water == null) { Say(false, "darkback: no water stirs"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 10f; int went = 0, own = 0;
 +            foreach (var land in new[] { "leviathanCoast", "blackwindMarsh", "willowmere", "thousandIsles" })
 +            {
 +                var gate = System.Array.Find(k.places, q => q.region == land && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, "darkback: no place in " + land); continue; } yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Sites.Here != null, 60f); var lair = Sites.Here != null ? Sites.Here.Find("terror_" + land) : null; if (lair == null) { Say(false, "darkback: no lair in " + land); continue; }
-+                yield return Put(lair.stand, lair.yaw); yield return new WaitForSeconds(3f); yield return Until(() => !water.Stirring, StirredWater.Lasts + 2f); float wide, back; Vector3 at; if (!StirredWater.Knows(lair.id, out wide, out back) || !water.Find(lair, out at)) { said.Add("LOOK darkback: no deep water by the lair in " + land); continue; }
++                int sent = DarkBack.Sent; yield return Put(lair.stand, lair.yaw); yield return new WaitForSeconds(3f); yield return Until(() => !water.Stirring, StirredWater.Lasts + 2f); if (DarkBack.Sent > sent) own++; float wide, back; Vector3 at; if (!StirredWater.Knows(lair.id, out wide, out back) || !water.Find(lair, out at)) { said.Add("LOOK darkback: no deep water by the lair in " + land); continue; }
 +                var you = w.transform.position; k.rig.follow.yaw = Beings.Yaw(at - you); k.rig.follow.pitch = 14f; yield return new WaitForSeconds(1f); if (!water.Begin(at, wide, back)) { said.Add("LOOK darkback: the water in " + land + " would not stir"); continue; } DarkBack.Pass(lair.id, at, wide, you);
-+                float most = -99f, first = 99f, last = 99f; bool any = false, shot = false; float end = Time.realtimeSinceStartup + DarkBack.Until + 1.5f; while (Time.realtimeSinceStartup < end) { yield return null; if (!DarkBack.Goes) continue; if (!any) first = DarkBack.Out; any = true; last = DarkBack.Out; most = Mathf.Max(most, DarkBack.Out); if (!shot && water.Age > 5.6f) { shot = true; StartCoroutine(Shot("darkback-" + land)); } }
-+                Say(any && most > 0.3f && first < 0.1f && last < 0.1f, "darkback: " + land + ", it stands " + most.ToString("0.0") + " m out of the water in the middle, " + first.ToString("0.0") + " m as it comes and " + last.ToString("0.0") + " m as it goes, " + Beings.Flat(at, you).ToString("0") + " m off");
++                float most = -99f, first = 99f, last = 99f; int frames = 0, dry = 0; Vector3[] corners = null; bool shot = false; float end = Time.realtimeSinceStartup + DarkBack.Until + 1.5f; while (Time.realtimeSinceStartup < end) { yield return null; if (!DarkBack.Goes) continue; if (corners == null) corners = DarkBack.Corners; last = OverWater(water, corners, ref dry); if (frames++ == 0) first = last; most = Mathf.Max(most, last); if (!shot && water.Age > 4.8f) { shot = true; StartCoroutine(Shot("darkback-" + land)); } }
++                if (frames == 0) { said.Add("LOOK darkback: " + (DarkBack.Found ? "it had a way and did not go in " : "no way through deep water in ") + land); continue; } went++;
++                Say(most > 0.3f && most < 3f && first < -0.9f && last < -0.9f, "darkback: " + land + ", its highest corner is " + most.ToString("0.0") + " m over the water in the middle, " + first.ToString("0.0") + " m as it comes and " + last.ToString("0.0") + " m as it goes, " + Beings.Flat(at, you).ToString("0") + " m off"); Say(dry == 0, "darkback: " + land + ", " + dry + " corners stood out where there is no deep water");
 +            }
++            Say(went > 0, "darkback: it went by in " + went + " of 4 lands"); if (own == 0) said.Add("LOOK darkback: no terror was at home, so it never went by itself: come to a lair on a save where one is");
++        }
++
++        /// <summary>How far the highest corner of the shape stands over the water drawn there; and how many of those over it have no water under them.</summary>
++        static float OverWater(StirredWater water, Vector3[] corners, ref int dry)
++        {
++            Vector4 s = Shader.GetGlobalVector("_Stirred"), h = Shader.GetGlobalVector("_StirredHow"); float most = -99f; int n = 0;
++            foreach (var v in corners)
++            {
++                var p = DarkBack.Where.MultiplyPoint3x4(v); float x = Mathf.Clamp01((new Vector2(p.x - s.x, p.z - s.y).magnitude - s.z * 0.4f) / (s.z * 0.6f)), over = p.y - (h.z - s.w * (1f - x * x * (3f - 2f * x))); most = Mathf.Max(most, over);
++                if (over > 0f && n++ % 20 == 0) { float top; if (water.Depth(new Vector3(p.x, h.z, p.z), out top) < 0.3f) dry++; }
++            }
++            return most;
 +        }
 +    }
 +}
@@ -99,7 +147,7 @@ index 0000000..b5c1840
 +fileFormatVersion: 2
 +guid: 4af7a4d66658b73c1aa91f53b9de071f
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
-index bd1b1ec..b994865 100644
+index bd1b1ec..b4abf9f 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StirredWater.cs
 @@ -31,6 +31,9 @@ namespace AscendantDao.Game
@@ -121,3 +169,12 @@ index bd1b1ec..b994865 100644
          }
  
          /// <summary>The spot by a lair, all of it looked for at once. For the checks.</summary>
+@@ -97,7 +100,7 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>From the water's top down to the first solid thing under it. Nought where there is no water, or something stands out of it.</summary>
+-        float Depth(Vector3 p, out float top)
++        internal float Depth(Vector3 p, out float top)
+         {
+             bool hot; top = Waters.Over(p, out hot); if (hot || top < -1000f) return 0f; float deep = 12f;
+             int n = Physics.RaycastNonAlloc(new Vector3(p.x, top + 6f, p.z), Vector3.down, hits, 18f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);

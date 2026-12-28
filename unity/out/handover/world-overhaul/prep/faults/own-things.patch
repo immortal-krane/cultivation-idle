@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Belongings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Belongings.cs
 new file mode 100644
-index 0000000..e5973f7
+index 0000000..c2978a7
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Belongings.cs
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,82 @@
 +// Something of their own beside each of the named, and what they do with it when nobody is by. What it is comes from what the game tells of them already
 +// (src/data/companions.ts and rivals.ts: their title and what they love); it says nothing new. By day, at their own place, they turn to it now and then, go
 +// down to it for a while and stand up again; whoever comes up to them has their eye as before.
@@ -21,12 +21,15 @@ index 0000000..e5973f7
 +        sealed class Belonging { public string name, act; public Action<HandMesh> how; public GameObject of; public bool lies; public Vector3 at; public float yaw; public bool busy; }
 +        static Belonging T(string name, string act, Action<HandMesh> how) { return new Belonging { name = "own " + name, act = act, how = how }; }
 +        static Color Hue(string hex) { return HandMesh.Ink(hex); }
-+        static bool Bare { get { return bare ?? (bare = Route.Flag("-nothings")).Value; } } static bool? bare;
++        static bool Without { get { return without ?? (without = Route.Flag("-nothings")).Value; } } static bool? without;
 +        /// <summary>For measuring and the check.</summary>
 +        internal static bool noThings; internal static bool nowBusy;
-+        internal static int Belongings { get { return Bare ? 0 : Owned.Count; } }
++        internal static int Belongings { get { return Without ? 0 : Owned.Count; } }
 +        internal static bool Lies(Person p, out Vector3 at) { Belonging b; at = Vector3.zero; if (!Owned.TryGetValue(p.id, out b) || !b.lies || b.of != p.go) return false; at = b.at; return true; }
-+        internal static bool Owns(string id) { return !Bare && Owned.ContainsKey(id); }
++        internal static bool Owns(string id) { return !Without && Owned.ContainsKey(id); }
++        /// <summary>Whether they do anything with it, and whether they stand by it now and not at another of their places.</summary>
++        internal static bool Habit(string id) { Belonging b; return !Without && Owned.TryGetValue(id, out b) && b.act.Length > 0; }
++        internal static bool ByIt(Person p) { return p.day == null || p.day.spot == 0 && !p.day.walks; }
 +        internal static bool AtIt(Person p) { Belonging b; return Owned.TryGetValue(p.id, out b) && b.busy; }
 +
 +        static readonly Dictionary<string, Belonging> Owned = new Dictionary<string, Belonging>
@@ -74,13 +77,13 @@ index 0000000..e5973f7
 +        /// <summary>From Draw, for each who is there: what is theirs is drawn, and whether they are at it now is settled for this frame.</summary>
 +        void Keeps(Person p, Vector3 you, float far)
 +        {
-+            Belonging b; if (Bare || !Owned.TryGetValue(p.id, out b)) return; if (b.of != p.go) { b.of = p.go; b.busy = false; b.lies = p.go != null && Lay(p, b); }
++            Belonging b; if (Without || !Owned.TryGetValue(p.id, out b)) return; if (b.of != p.go) { b.of = p.go; b.busy = false; b.lies = p.go != null && Lay(p, b); }
 +            if (!b.lies || noThings) { b.busy = false; return; } if (far < 45f) Graphics.DrawMesh(HandMesh.Get(b.name, b.how), Matrix4x4.TRS(b.at, Quaternion.Euler(0f, b.yaw, 0f), Vector3.one), HandMesh.Paint, 0);
 +            bool may = b.act.Length > 0 && far > (b.busy ? 4.2f : 5.5f) && far < 40f && (p.day == null || p.day.spot == 0 && !p.day.walks) && Time.unscaledTime >= p.talks && DayClock.Within(keeper.clock.hour, 7f, 19f) && p.figure != null && p.figure.Has(b.act);
 +            b.busy = may && (nowBusy || Mathf.Repeat(Time.time + b.at.x * 1.7f, 34f) < 13f);
 +        }
-+        static float Facing(Person p) { Belonging b; return !Bare && Owned.TryGetValue(p.id, out b) && b.busy ? b.yaw : p.yaw; }
-+        static string Own(Person p) { Belonging b; return !Bare && Owned.TryGetValue(p.id, out b) && b.busy ? b.act : null; }
++        static float Facing(Person p) { Belonging b; return !Without && Owned.TryGetValue(p.id, out b) && b.busy ? b.yaw : p.yaw; }
++        static string Own(Person p) { Belonging b; return !Without && Owned.TryGetValue(p.id, out b) && b.busy ? b.act : null; }
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Belongings.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.Belongings.cs.meta
@@ -122,10 +125,10 @@ index 841e5a5..ba68c16 100644
              if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Belongings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Belongings.cs
 new file mode 100644
-index 0000000..e969ebf
+index 0000000..67f3ede
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Belongings.cs
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +// What lies beside the named and what they do with it (Folk.Belongings.cs): in each land one of them, its thing on the ground and free, the person turned to it and down, and up
 +// again when one comes. With -nothings it must say FAIL.
 +using System.Collections;
@@ -139,18 +142,19 @@ index 0000000..e969ebf
 +
 +        IEnumerator BelongingsRun()
 +        {
-+            Say(Folk.Belongings > 0, "belongings: " + Folk.Belongings + " have something of their own"); if (Folk.Belongings == 0) yield break; Weather.Here.Hold("clear"); k.clock.hour = 12f; var f = Folk.Here; bool measured = false; int none = 0, seen = 0;
++            Say(Folk.Belongings > 0, "belongings: " + Folk.Belongings + " have something of their own"); if (Folk.Belongings == 0) yield break; Weather.Here.Hold("clear"); k.clock.hour = 12f; var f = Folk.Here; bool measured = false; int none = 0, seen = 0, busy = 0;
 +            foreach (var land in Folk.Lands) foreach (var s in Folk.Places(land))
 +                {
 +                    if (!Folk.Owns(s.Key)) continue; yield return Put(s.Value + Vector3.forward * 9f, 180f); yield return Until(() => { foreach (var q in f.People) if (q.id == s.Key && q.go != null) return true; return false; }, 15f);
 +                    Folk.Person p = null; foreach (var q in f.People) if (q.id == s.Key) p = q; if (p == null || p.go == null) { said.Add("LOOK belongings: " + s.Key + " is not there for this cultivator"); continue; }
 +                    Vector3 at; if (!Folk.Lies(p, out at)) { none++; said.Add("LOOK belongings: no free, level spot beside " + s.Key); continue; } seen++; Vector3 g; bool down = Beings.Ground(at, 0.4f, 0.4f, false, out g) && Mathf.Abs(g.y - at.y) < 0.04f; Say(down, "belongings: " + s.Key + "'s lies on the ground");
-+                    Folk.nowBusy = true; yield return Until(() => Folk.AtIt(p), 6f); if (Folk.AtIt(p)) { yield return new WaitForSeconds(2.5f); var to = at - p.go.transform.position; Say(Mathf.Abs(Mathf.DeltaAngle(p.go.transform.eulerAngles.y, Beings.Yaw(to))) < 15f, "belongings: " + s.Key + " turns to it"); }
++                    Folk.nowBusy = true; yield return Until(() => Folk.AtIt(p), 6f); bool at_ = Folk.AtIt(p); if (Folk.Habit(s.Key) && !at_) { if (!Folk.ByIt(p)) said.Add("LOOK belongings: " + s.Key + " is at another of their places at noon"); else Say(false, "belongings: " + s.Key + " stands by it and does not turn to it"); }
++                    if (at_) { busy++; yield return new WaitForSeconds(2.5f); var to = at - p.go.transform.position; Say(Mathf.Abs(Mathf.DeltaAngle(p.go.transform.eulerAngles.y, Beings.Yaw(to))) < 15f, "belongings: " + s.Key + " turns to it"); }
 +                    k.rig.follow.yaw = Beings.Yaw(at - w.transform.position); k.rig.follow.pitch = 14f; yield return From(at + (at - Folk.OwnPlace(p)).normalized * 2.6f + Vector3.up * 1.5f, (at + Folk.OwnPlace(p)) * 0.5f + Vector3.up * 0.6f, "belongings-" + s.Key);
 +                    if (!measured) { measured = true; yield return Cost("belongings of " + s.Key, no => Folk.noThings = no, at + new Vector3(3f, 2f, 3f), at); }
-+                    if (Folk.AtIt(p)) { yield return Put(p.go != null ? p.go.transform.position + Vector3.forward * 2f : s.Value, 180f); yield return new WaitForSeconds(1.5f); Say(!Folk.AtIt(p), "belongings: " + s.Key + " has their eye on whoever comes"); } Folk.nowBusy = false;
++                    if (at_) { yield return Put(p.go != null ? p.go.transform.position + Vector3.forward * 2f : s.Value, 180f); yield return new WaitForSeconds(1.5f); Say(!Folk.AtIt(p), "belongings: " + s.Key + " has their eye on whoever comes"); } Folk.nowBusy = false;
 +                }
-+            Say(seen > 0 && none <= seen / 3, "belongings: " + seen + " have theirs beside them, " + none + " found no room");
++            Say(busy > 0, "belongings: " + busy + " were seen at theirs"); Say(seen > 0 && none <= seen / 3, "belongings: " + seen + " have theirs beside them, " + none + " found no room");
 +        }
 +    }
 +}

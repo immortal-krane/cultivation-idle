@@ -22,10 +22,10 @@ index 6490318..a659234 100644
                  if (figure == null || clip == name && Mathf.Abs(rate - speed) < 0.05f) return; bool first = clip == ""; clip = name; rate = speed; if (!figure.Has(name)) name = "Stand"; if (first) figure.BeginLoop(name, Random.value); figure.Loop(name, first ? 0f : blend, speed);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
 new file mode 100644
-index 0000000..d112037
+index 0000000..9c74784
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bystanders.cs
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,260 @@
 +// Small things that go on by the way, each at its own hours, one at a time and only near you:
 +//   show    before an eating house, from four to eight in the evening: two at a bout with staves on a mat, a bowl for coins, and three who watch;
 +//   shrine  before a land's holy place, on some mornings: two who stand there a while, a bowl of incense before them;
@@ -72,6 +72,7 @@ index 0000000..d112037
 +        public Transform Body(int i) { return scene != null && i < scene.parts.Length ? scene.parts[i].body.t : null; }
 +        public int Puffs { get; private set; }
 +        public int Blows { get; private set; }
++        internal void Hide(bool so) { enabled = !so; if (scene != null) foreach (var p in scene.parts) if (p.body.Here) p.body.t.gameObject.SetActive(!so); }
 +        internal void PuffNow() { puff = Time.time; }
 +
 +        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -133,8 +134,8 @@ index 0000000..d112037
 +            if (Beings.Flat(scene.want, you) > Hides) { Drop(); return; } if (!scene.found) return; bool on = !Wet && DayClock.Within(hour, scene.from, scene.until);
 +            foreach (var p in scene.parts)
 +            {
-+                if (on && !p.body.Here) { if (Beings.Body.Out < MostOut && Beings.Unseen(p.spot) && p.body.Come(transform, p.spot, p.yaw)) { p.faces = p.yaw; if (p.does == Does.Fights) Arm(p); if (puff <= 0f || scene.kind != "pills") puff = Time.time + 40f + 40f * UnityEngine.Random.value; } }
-+                else if (!on && p.body.Here && Beings.Unseen(p.spot)) Leave(p);
++                if (on && !p.body.Here) { if (Beings.Body.Out < MostOut && Beings.Unseen(p.spot) && (Many > 0 || Beings.Unseen(scene.middle)) && p.body.Come(transform, p.spot, p.yaw)) { p.faces = p.yaw; if (p.does == Does.Fights) Arm(p); if (puff <= 0f || scene.kind != "pills") puff = Time.time + 40f + 40f * UnityEngine.Random.value; } }
++                else if (!on && p.body.Here && Beings.Unseen(p.spot) && (Many > 1 || Beings.Unseen(scene.middle))) Leave(p); // what lies there comes with the first and goes with the last
 +            }
 +            Crowd.Lent = Many; if (!on && Many == 0) Drop();
 +        }
@@ -317,7 +318,7 @@ index 0833200..3ced36f 100644
              {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs
 new file mode 100644
-index 0000000..6fa1c6d
+index 0000000..c9e14a3
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bystanders.cs
 @@ -0,0 +1,37 @@
@@ -346,11 +347,11 @@ index 0000000..6fa1c6d
 +                    if (kind == "pills") { var s = Sites.Here.Find("bench_alchemy"); if (s != null) yield return Put(s.stand, s.yaw); } float best = 400f; var you = w.transform.position;
 +                    foreach (var d in Doorway.All) { if (d == null || !(kind == "pills" ? d.use == "pills" : d.title != null && d.title.StartsWith("restaurant"))) continue; float off = Beings.Flat(d.transform.position, you); if (off < best) { best = off; to = (d.ways.Length > 0 ? d.ways[0].at.position : d.DoorAt) + d.Outward * 3f; known = true; } }
 +                }
-+                if (!known) { said.Add("LOOK bystanders: " + kind + ", no such place near the arrival in " + land); continue; }
++                if (!known) { Say(false, "bystanders: " + kind + ", no such place near the arrival in " + land); continue; }
 +                yield return Put(to, 0f); a.only = kind; yield return Until(() => a.Kind == kind && a.Found, 12f); if (!a.Found) { Say(false, "bystanders: " + kind + ", no free, level place for it (the log says why)"); continue; }
 +                var front = Quaternion.Euler(0f, a.Yaw, 0f) * Vector3.forward; yield return Put(a.Middle + front * 6.5f, a.Yaw); /* with their back to them */ yield return Until(() => a.Many == a.Most, 20f); Say(a.Many == a.Most, "bystanders: " + kind + ", " + a.Many + " of " + a.Most + " have come");
 +                k.rig.follow.yaw = a.Yaw + 180f; k.rig.follow.pitch = 12f; yield return new WaitForSeconds(2f); int off_ = 0; for (int i = 0; i < a.Most; i++) { var t = a.Body(i); Vector3 g; if (t == null || !Beings.Ground(t.position, 0.4f, 0.4f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.06f) off_++; } Say(off_ == 0, "bystanders: " + kind + ", " + off_ + " not on the ground"); yield return Shot("bystanders-" + kind);
-+                if (kind == "show") { int was = a.Blows; yield return Until(() => a.Blows >= was + 3, 40f); Say(a.Blows >= was + 3, "bystanders: " + (a.Blows - was) + " blows of the bout"); yield return Shot("bystanders-show-bout"); yield return Cost("bystanders, the show", no => a.none = no, a.Middle + front * 7f + Vector3.up * 2.5f, a.Middle + Vector3.up); }
++                if (kind == "show") { int was = a.Blows; yield return Until(() => a.Blows >= was + 3, 40f); Say(a.Blows >= was + 3, "bystanders: " + (a.Blows - was) + " blows of the bout"); yield return Shot("bystanders-show-bout"); yield return Cost("bystanders, the show (the crowd draws as few without them)", a.Hide, a.Middle + front * 7f + Vector3.up * 2.5f, a.Middle + Vector3.up); }
 +                if (kind == "pills") { int was = a.Puffs; a.PuffNow(); yield return Until(() => a.Puffs > was, 8f); yield return new WaitForSeconds(1.6f); Say(a.Puffs > was, "bystanders: a puff over the door"); yield return Shot("bystanders-pills-puff"); yield return new WaitForSeconds(4f); yield return Shot("bystanders-pills-scolded"); }
 +                k.clock.hour = float.Parse(one[3], c); yield return new WaitForSeconds(1f); k.rig.follow.yaw = a.Yaw; yield return Until(() => a.Many == 0, 12f); Say(a.Many == 0, "bystanders: " + kind + ", " + a.Many + " left after their hours"); if (LairKeeper.Here != null) LairKeeper.Here.pretend = null;
 +            }
