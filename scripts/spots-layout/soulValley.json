@@ -174,6 +174,10 @@
   "lore": {"people": {"lamp.incense": {"by": "incenseHouse#1", "look": "townswoman", "hours": [6, 20]}}, "things": {"lamp.text.smells": {"by": "incenseHouse#1"}}}
  },
  "lampOrchids": {
+  "why": "the mill stands over the pool dug for its wheel",
+  "items": {"waterMill#1": [72.54, 1.47, 301.6]},
+  "floors": [[-3667.46, 1786.47, 57.9, 3]],
+  "marks": {"mill": {"at": [82.1, 5.2], "reach": 2.2}, "ladder": {"at": [20.6, -71.4], "reach": 2.2}, "roof": {"at": [23.2, -67.1], "reach": 2.2}},
   "lore": {"people": {"lamp.steward": {"by": "hmSoulHall#1", "look": "farmer", "hours": [5, 19]}}}
  },
  "lampWard": {

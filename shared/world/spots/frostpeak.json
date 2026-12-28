@@ -11417,30 +11417,30 @@
   "thunderBells": {
    "name": "The Bell Quarter",
    "status": "flagged",
-   "shape": "yard",
+   "shape": "row",
    "at": [4110, 2940],
    "reach": 94,
-   "needsReach": 94,
+   "needsReach": 195,
    "slope": 0.2,
    "falls": 16.1,
    "wayIn": 256,
    "near": "townFrostmarch 121 m, hmFrostCottage 21 m",
    "flags": [
-    "steep: cut into the hill, up to 50 m, under a house, the hall, the thunder bell foundry, the star terrace: it wants a wall or a bank at its back"
+    "reach must be 195 (it is 94)",
+    "steep: cut into the hill, up to 21 m, under a house, the hall, the thunder bell foundry, the star terrace: it wants a wall or a bank at its back"
    ],
    "unity": [
     "stands already, so not laid out again: 1 bellTemple",
-    "things with nothing at their spot to be seen: mould (A pit with something hanging over it), mat (A mat in the chant hall)",
-    "marks with no thing to be at, set by the script: smallBell"
+    "things with nothing at their spot to be seen: mould (A pit with something hanging over it)"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [4056.32, 2967.53],
+      "at": [4032.0, 2931.0],
       "radius": 8.5,
-      "level": 169.6,
-      "ease": 16.0,
+      "level": 143.6,
+      "ease": 4.5,
       "why": "a level floor at The Bell Quarter"
      },
      {
@@ -11472,16 +11472,16 @@
       "why": "a level floor at The Bell Quarter"
      },
      {
-      "at": [4100.96, 2994.2],
+      "at": [4257.5, 2912.0],
       "radius": 18.6,
-      "level": 211.5,
-      "ease": 16.0,
+      "level": 172.4,
+      "ease": 11.8,
       "why": "a level floor at The Bell Quarter"
      },
      {
-      "at": [4070.71, 2989.43],
+      "at": [4287.0, 2912.0],
       "radius": 18.6,
-      "level": 201.5,
+      "level": 172.9,
       "ease": 16.0,
       "why": "a level floor at The Bell Quarter"
      }
@@ -11517,11 +11517,24 @@
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 156.0,
+      "facing": 156,
       "room": "main"
      },
      {
       "id": "thunderBells2",
+      "name": "the thunder bell foundry",
+      "of": "thunderBells",
+      "model": "thunderBellFoundry",
+      "size": [31.0, 17.4, 13.4],
+      "near": [4079.12, 2958.07],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 178
+     },
+     {
+      "id": "thunderBells3",
       "name": "the hall",
       "of": "thunderBells",
       "model": "sectHallSide",
@@ -11535,30 +11548,17 @@
       "room": "house2"
      },
      {
-      "id": "thunderBells3",
-      "name": "the thunder bell foundry",
-      "of": "thunderBells",
-      "model": "thunderBellFoundry",
-      "size": [31.0, 17.4, 13.4],
-      "near": [4079.12, 2958.07],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 178.0
-     },
-     {
       "id": "thunderBells4",
       "name": "a house",
       "of": "thunderBells",
       "model": "thunderBellHouse",
       "size": [10.0, 10.4, 13.2],
-      "near": [4056.32, 2967.53],
+      "near": [4032.0, 2931.0],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 355.9
+      "facing": 165
      },
      {
       "id": "thunderBells5",
@@ -11579,12 +11579,12 @@
       "of": "thunderBells",
       "model": "starTerrace",
       "size": [24.0, 25.0, 5.4],
-      "near": [4100.96, 2994.2],
+      "near": [4257.5, 2912.0],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 255.9
+      "facing": 270
      },
      {
       "id": "thunderBells7",
@@ -11592,12 +11592,335 @@
       "of": "thunderBells",
       "model": "starTerrace",
       "size": [24.0, 25.0, 5.4],
-      "near": [4070.71, 2989.43],
+      "near": [4287.0, 2912.0],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 255.9
+      "facing": 270
+     }
+    ],
+    "roads": [
+     {
+      "id": "thunderBellsFloors1",
+      "name": "the path between the floors of The Bell Quarter",
+      "kind": "lane",
+      "points": [
+       [4042.0, 2952.0],
+       [4040.0, 2950.0],
+       [4042.0, 2934.0]
+      ],
+      "why": "on foot, by the ground as it lies"
+     },
+     {
+      "id": "thunderBellsFloors2",
+      "name": "the path between the floors of The Bell Quarter",
+      "kind": "lane",
+      "points": [
+       [4097.0, 2951.0],
+       [4103.5, 2948.9]
+      ],
+      "why": "on foot, by the ground as it lies"
+     }
+    ],
+    "climbs": [
+     {
+      "id": "thunderBellsSteps1",
+      "name": "the steps to The Bell Quarter",
+      "of": "thunderBells",
+      "wide": 1.8,
+      "steps": [
+       {
+        "model": "stepsCliffPad",
+        "at": [4099.0, 2931.0],
+        "y": 148.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsCliff10",
+        "at": [4100.65, 2931.0],
+        "y": 147.0,
+        "facing": 90.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4102.3, 2931.0],
+        "y": 147.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4103.48, 2931.49],
+        "y": 147.0,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4104.66, 2931.98],
+        "y": 147.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4105.83, 2932.46],
+        "y": 147.5,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4107.01, 2932.95],
+        "y": 148.0,
+        "facing": 247.5
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [4110.16, 2932.95],
+        "y": 148.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4113.31, 2932.95],
+        "y": 151.0,
+        "facing": 270.0
+       },
+       {
+        "model": "stepsCliff30",
+        "at": [4115.54, 2935.18],
+        "y": 151.0,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4117.77, 2937.41],
+        "y": 154.0,
+        "facing": 225.0
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4117.28, 2938.58],
+        "y": 153.5,
+        "facing": 337.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4116.79, 2939.76],
+        "y": 153.5,
+        "facing": 157.5
+       },
+       {
+        "model": "stepsCliff20",
+        "at": [4115.09, 2941.46],
+        "y": 153.5,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4113.4, 2943.16],
+        "y": 155.5,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4112.22, 2943.64],
+        "y": 155.0,
+        "facing": 292.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4111.04, 2944.13],
+        "y": 155.0,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4109.86, 2944.62],
+        "y": 155.0,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4108.68, 2945.11],
+        "y": 155.5,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4107.51, 2945.6],
+        "y": 155.5,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4106.33, 2946.08],
+        "y": 156.0,
+        "facing": 112.5
+       },
+       {
+        "model": "stepsCliff10",
+        "at": [4105.16, 2947.25],
+        "y": 156.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsCliff05",
+        "at": [4104.37, 2948.05],
+        "y": 157.0,
+        "facing": 135.0
+       },
+       {
+        "model": "stepsCliffPad",
+        "at": [4103.47, 2948.95],
+        "y": 157.5,
+        "facing": 135.0
+       }
+      ],
+      "bed": [
+       {
+        "from": [4098.1, 2931.0, 148.0],
+        "to": [4099.9, 2931.0, 148.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4101.4, 2931.0, 147.0],
+        "to": [4099.9, 2931.0, 148.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4101.4, 2931.0, 147.0],
+        "to": [4103.2, 2931.0, 147.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4103.13, 2931.34, 147.0],
+        "to": [4103.82, 2931.63, 147.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4103.82, 2931.63, 147.5],
+        "to": [4105.49, 2932.32, 147.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4105.49, 2932.32, 147.5],
+        "to": [4106.18, 2932.61, 148.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4106.18, 2932.61, 148.0],
+        "to": [4107.84, 2933.3, 148.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4107.91, 2932.95, 148.0],
+        "to": [4112.41, 2932.95, 151.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4112.41, 2932.95, 151.0],
+        "to": [4114.21, 2932.95, 151.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4113.95, 2933.59, 151.0],
+        "to": [4117.13, 2936.77, 154.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4117.13, 2936.77, 154.0],
+        "to": [4118.4, 2938.04, 154.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4117.14, 2938.93, 153.5],
+        "to": [4117.42, 2938.24, 154.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4117.14, 2938.93, 153.5],
+        "to": [4116.45, 2940.59, 153.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4116.15, 2940.4, 153.5],
+        "to": [4114.03, 2942.52, 155.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4114.03, 2942.52, 155.5],
+        "to": [4112.76, 2943.79, 155.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4111.87, 2943.79, 155.0],
+        "to": [4112.57, 2943.5, 155.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4111.87, 2943.79, 155.0],
+        "to": [4110.21, 2944.48, 155.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4110.21, 2944.48, 155.0],
+        "to": [4109.52, 2944.76, 155.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4109.52, 2944.76, 155.5],
+        "to": [4107.85, 2945.45, 155.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4107.85, 2945.45, 155.5],
+        "to": [4107.16, 2945.74, 156.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4107.16, 2945.74, 156.0],
+        "to": [4105.5, 2946.43, 156.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4105.69, 2946.72, 156.0],
+        "to": [4104.63, 2947.78, 157.0],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4104.63, 2947.78, 157.0],
+        "to": [4104.1, 2948.31, 157.5],
+        "half": 1.0,
+        "bank": 3.0
+       },
+       {
+        "from": [4104.1, 2948.31, 157.5],
+        "to": [4102.83, 2949.58, 157.5],
+        "half": 1.0,
+        "bank": 3.0
+       }
+      ]
      }
     ]
    },
@@ -11616,14 +11939,14 @@
       "day": [
        {
         "hours": [6, 15.4],
-        "at": [4091.65, 2923.6],
-        "facing": 253,
+        "at": [4084.42, 2909.17],
+        "facing": 320,
         "does": "stands"
        },
        {
         "hours": [15.4, 19],
-        "at": [4085.85, 2923.76],
-        "facing": 118,
+        "at": [4079.5, 2907.79],
+        "facing": 32,
         "does": "stands"
        },
        {
@@ -11640,14 +11963,14 @@
       "day": [
        {
         "hours": [5, 15.8],
-        "at": [4050.4, 2962.37],
-        "facing": 46,
+        "at": [4041.5, 2928.16],
+        "facing": 287,
         "does": "kneels"
        },
        {
         "hours": [15.8, 20],
-        "at": [4089.28, 2926.14],
-        "facing": 198,
+        "at": [4077.31, 2915.53],
+        "facing": 127,
         "does": "stands"
        },
        {
@@ -11660,31 +11983,31 @@
     ],
     "things": {
      "mould": {
-      "at": [4087.29, 2926.05],
+      "at": [4078.25, 2914.06],
       "reach": 2.2
      },
      "mat": {
-      "at": [4097.43, 2916.52],
+      "at": [4103.03, 2976.78],
       "reach": 2.2,
       "on": "seatCushion#1",
       "facing": 209
      },
      "tin": {
-      "at": [4088.29, 2926.05],
+      "at": [4078.25, 2913.06],
       "reach": 2.2
      },
      "frames": {
-      "at": [4097.43, 2917.52],
+      "at": [4103.03, 2977.78],
       "reach": 2.2
      }
     },
     "marks": {
      "bigBell": {
-      "at": [4079.46, 2948.37],
+      "at": [4079.46, 2948.38],
       "reach": 1.8
      },
      "midBells": {
-      "at": [4079.46, 2948.37],
+      "at": [4079.46, 2948.38],
       "reach": 1.8,
       "leave": 6,
       "facing": 209

@@ -2336,7 +2336,35 @@ def ways_in(land, L, g):
     for q, r in L:
         by = r['reachBy']; by['is'] = by.pop('is_'); by.move_to_end('is', last=False)
         if by['is'] in ('path', 'knowledge', 'realm') and 'm' not in by and q.lane and q.country.road is not None: by['m'] = round(q.country.best.get(q.country.road, 0))
+    stairs(L, g)
     courses(L)
+
+def stairs(L, g):
+    """Steps from one floor of a place to another, by hand: "stairs": [[[E, N], [E, N], ...], ...], each a rough line from below to above. What is found goes beside the way in, if there is one."""
+    for q, r in L:
+        todo = q.spec.get('stairs') or []; got = []; shut = {}; E, N = q.at; e = r['entries']
+        for n, pts in enumerate(todo):
+            P = [(x - E, y - N) for x, y in pts]; line = [(a[0] + (b[0] - a[0]) * t / k, a[1] + (b[1] - a[1]) * t / k) for a, b in zip(P, P[1:]) for k in [max(1, math.ceil(math.dist(a, b)))] for t in range(k)] + [P[-1]]; end = P[-1]; path = None
+            for wide in (8, 16, 26):
+                apart_ = {}
+                for again in range(8):
+                    c = Climb(q, g.feet, q.key); c.shut.update(shut); c.shut.update(apart_); path = c.find({(round(P[0][0]), round(P[0][1]))}, line, lambda x, y: math.dist((x, y), end) < 1.8, wide=wide, most=300000)
+                    if not path: break
+                    c.build(path); over = c.clash()
+                    if not over and c.prove(path): break
+                    over = over or c.stuck(path); path = None
+                    if not over: break
+                    apart_.update({(round(x) + i, round(y) + j): True for x, y in over for i in (-1, 0, 1) for j in (-1, 0, 1)})
+                if path: break
+            if not path: q.flag('no steps were found from %.0f E, %.0f N to %.0f E, %.0f N' % (*pts[0], *pts[-1])); continue
+            got.append(('climb', c, path)); print('   steps       %-28s %s: %.0f m long, up %.1f m' % (q.key, n + 1, sum(math.dist(a[:2], b[:2]) for a, b in zip(path, path[1:])), sum(v['rise'] for s in c.strips for v in s if v['is_'] == 'flight')), flush=True)
+            for z in c.strips:
+                for p in z:
+                    if math.dist((p['x'], p['y']), end) > 4: shut.update({(round(p['x']) + i, round(p['y']) + j): True for i in range(-2, 3) for j in range(-2, 3)})
+        if not got: continue
+        had = e.pop('roads', []); by = dict(r['reachBy'], is_=r['reachBy']['is']); lane = q.lane; lay(q, r, got, [], by); q.lane = lane
+        for i, w in enumerate(e.get('roads') or []): w['id'] = '%sFloors%d' % (q.key, i + 1); w['name'] = 'the path between the floors of ' + q.name
+        if had or e.get('roads'): e['roads'] = had + (e.get('roads') or [])
 
 def courses(L):
     """Single lanes and boardwalks set by hand, by their id: "courses": {"bloodPoolLane2": [[E, N], ...]}. Round what stands in today's game (a hunting ground, a find, a clearing): the way there is ours to move."""

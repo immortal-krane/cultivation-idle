@@ -14621,21 +14621,39 @@
   },
   "lampOrchids": {
    "name": "The Orchid Terraces",
-   "status": "clean",
+   "status": "flagged",
    "shape": "court",
    "at": [-3740, 1785],
    "reach": 80,
-   "needsReach": 80,
+   "needsReach": 83,
    "slope": 0.02,
    "falls": 3.5,
    "wayIn": 302,
    "near": "lampOld 304 m",
-   "flags": [],
+   "flags": [
+    "reach must be 83 (it is 80)"
+   ],
    "unity": [
-    "marks with no thing to be at, set by the script: askLin, askSuyu, first, ladder, mill, roof, terraceStep, wall, wardDoor"
+    "marks with no thing to be at, set by the script: askLin, askSuyu, first, terraceStep, wall, wardDoor"
    ],
    "wrong": [],
    "entries": {
+    "hollows": [
+     {
+      "id": "orchidMillPool",
+      "at": [-3662.2, 1783.2],
+      "rings": [
+       [0, 55.95],
+       [3.6, 56.1],
+       [5.2, 57.0],
+       [6.6, 57.9],
+       [8, 58.8]
+      ],
+      "water": 57.1,
+      "walls": "earth",
+      "why": "the mill pool, fed by a spring: the river is a mile off, and the wheel stood in grass"
+     }
+    ],
     "mounds": [
      {
       "at": [-3730.71, 1802.41],
@@ -14673,13 +14691,6 @@
       "why": "a level floor at The Orchid Terraces"
      },
      {
-      "at": [-3714.51, 1715.29],
-      "radius": 6.8,
-      "level": 60.2,
-      "ease": 3.0,
-      "why": "a level floor at The Orchid Terraces"
-     },
-     {
       "at": [-3730.17, 1755.59],
       "radius": 7.3,
       "level": 61.9,
@@ -14697,7 +14708,7 @@
       "at": [-3667.46, 1786.47],
       "radius": 7.5,
       "level": 57.9,
-      "ease": 3.0,
+      "ease": 3,
       "why": "a level floor at The Orchid Terraces"
      },
      {
@@ -14962,7 +14973,7 @@
       "of": "lampOrchids",
       "model": "hmSoulBarn",
       "size": [9.0, 6.2, 6.1],
-      "near": [-3714.51, 1715.29],
+      "near": [-3727.79, 1727.69],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -15106,51 +15117,51 @@
     },
     "marks": {
      "mill": {
-      "at": [-3767.5, 1814.1],
+      "at": [-3657.9, 1790.2],
       "reach": 2.2
      },
      "ladder": {
-      "at": [-3701.1, 1794.3],
+      "at": [-3719.4, 1713.6],
       "reach": 2.2
      },
      "roof": {
-      "at": [-3751.4, 1746.7],
+      "at": [-3716.8, 1717.9],
       "reach": 2.2
      },
      "first": {
-      "at": [-3747.2, 1818.2],
+      "at": [-3742.9, 1751.1],
       "reach": 2.2
      },
      "more": {
-      "at": [-3747.2, 1818.2],
+      "at": [-3742.9, 1751.1],
       "reach": 2.2,
       "leave": 6,
-      "facing": 168
+      "facing": 5
      },
      "stop": {
-      "at": [-3747.2, 1818.2],
+      "at": [-3742.9, 1751.1],
       "reach": 2.2,
       "leave": 6,
-      "facing": 168
+      "facing": 5
      },
      "terraceStep": {
-      "at": [-3713.0, 1755.5],
+      "at": [-3759.8, 1750.2],
       "reach": 2.2
      },
      "wall": {
-      "at": [-3779.1, 1776.4],
+      "at": [-3760.2, 1819.5],
       "reach": 2.2
      },
      "wardDoor": {
-      "at": [-3727.9, 1823.1],
+      "at": [-3700.0, 1785.3],
       "reach": 2.2
      },
      "askSuyu": {
-      "at": [-3754.2, 1815.9],
+      "at": [-3723.7, 1758.2],
       "reach": 2.2
      },
      "askLin": {
-      "at": [-3723.2, 1752.6],
+      "at": [-3756.3, 1814.8],
       "reach": 2.2
      }
     },

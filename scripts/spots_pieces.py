@@ -230,6 +230,7 @@ DIG = {
         dict(id='diggersPit2', at=(23, 3), rings=[(0, 22.9), (3, 23.), (6.5, 25.5)], walls='earth', why='the second pit: to the chest, and dug with spoons'),
         dict(id='diggersPit3', at=(16, -25), rings=[(0, 22.3), (2.6, 22.4), (6.5, 25.2)], walls='earth', why='the third pit')],
     'hoofmarshStud': [dict(id='hoofmarshWallow', at=(-30, 30), rings=[(0, 5.95), (5, 6.), (9, 6.35), (14, 7.5)], water=6.78, walls='earth', why='the wet pasture: the pool the buffalo go through')],
+    'lampOrchids': [dict(id='orchidMillPool', at=(77.8, -1.8), rings=[(0, 55.95), (3.6, 56.1), (5.2, 57.), (6.6, 57.9), (8, 58.8)], water=57.1, walls='earth', why='the mill pool, fed by a spring: the river is a mile off, and the wheel stood in grass')],
 }
 
 # What stands up on something, by metres from that one's middle (right, back, up) and how it is turned against it.

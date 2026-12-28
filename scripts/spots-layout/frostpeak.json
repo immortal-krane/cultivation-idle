@@ -37,7 +37,11 @@
    {"of": "bell", "spot": "bell", "pitch": 0.75, "every": [45, 75], "hours": [17, 21], "loud": 0.3, "near": 6, "reach": 70},
    {"of": "bell", "spot": "strike1", "on": ["strike1", "strike2", "strike3", "strike4"], "pitch": 0.75}]
  },
- "thunderBells": {"moved": [[4050.4,2961.87,4050.4,2962.37]], "voices": [{"of": "bell", "spot": "bigBell", "on": ["bigBell"], "pitch": 0.5},
+ "thunderBells": {"why": "up the cliff its floors had no way between them: the star terraces stand level with the temple, beside its lane, the small house at the cliff's foot, and steps go up to the hall and the foundry",
+  "items": {"thunderChantHall#1":[7.47,29.37,255.9],"sectHallSide#1":[-57.52,-16.43,156],"sectHallSide#2":[-58.7,6.89,344.6],"thunderBellFoundry#1":[-30.88,18.07,178],"thunderBellHouse#1":[-78,-9,165],"thunderBellHouse#2":[-9.46,-1.01,167.7],"starTerrace#1":[147.5,-28,270],"starTerrace#2":[177,-28,270]},
+  "marks": {"smallBell": {"at": [-12.1, -63.6], "reach": 2.2}, "strap": {"at": [-12.1, -63.6], "reach": 2.2, "leave": 6, "facing": 209}},
+  "stairs": [[[4042, 2934], [4041, 2942], [4043, 2952]], [[4096, 2930], [4094, 2938], [4096, 2952]]],
+  "voices": [{"of": "bell", "spot": "bigBell", "on": ["bigBell"], "pitch": 0.5},
    {"of": "bell", "spot": "midBells", "on": ["midBells"], "pitch": 1},
    {"of": "bell", "spot": "smallBell", "on": ["smallBell"], "pitch": 2},
    {"of": "bell", "on": ["say:long"], "pitch": 0.84, "spot": "mould", "near": 10},
