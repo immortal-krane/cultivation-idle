@@ -1412,6 +1412,15 @@
       "why": "level enough for its houses"
      }
     ],
+    "mounds": [
+     {
+      "at": [-1531.59, -2530.51],
+      "radius": 8,
+      "level": 4.8,
+      "ease": 3,
+      "why": "a level floor at Stubborn Hollow"
+     }
+    ],
     "roads": [
      {
       "id": "stubbornHollowLane",
@@ -8149,7 +8158,7 @@
     "mounds": [
      {
       "at": [-4210.63, -4343.43],
-      "radius": 7.5,
+      "radius": 9,
       "level": 9.25,
       "ease": 3,
       "why": "a level floor at The Cold Row"
