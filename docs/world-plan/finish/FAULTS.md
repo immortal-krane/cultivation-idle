@@ -68,3 +68,38 @@ The silent mill's wheel (L1603) stays in the water as the owner said on 22 Decem
 - The animals, crowds, lights and boats of `patches/lands-a-*`, `lands-b-d-animals-lights-sounds` and `lands-c-*` are in the layouts and the game's data, and so is the bell at Ropewater. Not seen in Unity.
 - Marsh: `wtMarshHouseA` -1532/-2531 and `hmFensHouseA` -4211/-4343 have level ground at the door in the layout. The tower stairs: `patches/room-check-top-landing.patch`, not in yet.
 - Waiting for the pack after main is merged: `patches/friendly-bout-client.patch` with `friendly-bout-moon-duel.patch`, both or neither.
+
+## Why ways stop and floors come out wrong (28 December, 13:55; the ground measured at 59 stuck spots)
+
+Two causes explain most of it. Both come from the order in which a land is built.
+
+1. **The ways are evened before the borders meet and before the steps are cut.** Both leave banks across a lane. About 25 lanes: Twin Basin Baths, Struck Table, Lowcloud Landing,
+   Sunken Stream, the Throat, Elder's Larder, Blue Throat, Nine Hundredth Step, Unreturned Swords, Brine Spring, the Battlefield's jungle road (today's). The ways are now evened once more at the very end
+   (`EvenWays(true)`, LandWays.cs and LandDug.cs); what lies under steps stays as it is.
+2. **A house within about 16 m of another land has its floor pulled to the neighbour's ground.** This fits nearly every house with a wrong floor. The place moves, the border stays. To move:
+
+   | Place | By (east, north) | |
+   | --- | --- | --- |
+   | Stubborn Hollow | 24, 0 | its own level ground in the layout moves with it |
+   | Cold Row | 0, 28 | the same |
+   | Warm Snow Hermitage | -18, -8 | it stands across the border; this is also the 48 cm step at 6912/11 |
+   | Twin Basin Baths | 20, 0 | |
+   | Fordkeepers' Rest | 0, 20 | |
+   | Undercliff | up to 44 | its houses and its crane belong to a quarry wall: to be looked at first |
+
+   Near a border too, not checked yet: Lantern-Vixen Wood, the Shrine of the Whisker, Thornfold.
+
+Smaller ones, each with its mend:
+
+| What | Mend |
+| --- | --- |
+| Fences across ways: Frostpeak 2, Marsh 2, Red Dust 3, Cloudpiercer 2, Warm Snow | a fence opens wherever a way goes through, and nothing is sown on the way (NewLanes.cs, FoothillsFields.cs) |
+| A stone needle on the way to the seat in the cliff pines, Coast (today's way) | needles that stand on a footpath are taken out (FoothillsWilds.cs) |
+| The Moon Island's boardwalk went through under the west round | a new walk comes up to the one it crosses, and neither has a rail there (LandMarsh.cs) |
+| Two boardwalks from one bank at Standing Water | no rail where two walks lie side by side |
+| The branch to the Rope Shrine's lane began 0.75 m under the boardwalk | it begins at the boardwalk's height |
+| The house by the Moon Piles had its stair across the boardwalk | the house stands 4.2 m farther south |
+| The jar at the Drowned Shrine | meant so: the jar stands at the walk's end. The check now walks to where one stands before it |
+| Novices' Court, the Foot of the Nine Hundred, the Man Who Owes a Boat | each begins past the bridge it shared with another lane |
+
+**Not compiled, not laid out and not built when this was written.** Open: two houses at Twin Ropes (3566/414 and 3540/382) on ground that falls away at the door; `resCommonI` in Azure and in Red Dust.
