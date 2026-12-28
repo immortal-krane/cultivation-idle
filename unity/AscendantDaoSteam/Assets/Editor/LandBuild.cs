@@ -28,6 +28,8 @@ namespace AscendantDao.EditorTools
         {
             public string id, title, townName; public JsonValue plan; public Vector2 town; public float townReach, facing;
             public HashSet<Vector2Int> own;
+            /// <summary>Open sea its plan claims for the shore ("seaSquares"): not its own until today's houses, roads and lone places stand (SeaNow).</summary>
+            public List<Vector2Int> sea = new List<Vector2Int>();
         }
 
         internal const string Built = "Assets/World/Built/", SharedDir = Built + "Common/", WorldDir = Built + "World/", WorldScene = WorldDir + "World.unity", TestTileScene = SharedDir + "TestTile.unity";
@@ -69,7 +71,25 @@ namespace AscendantDao.EditorTools
             A0 = tiles.Min(q => q.x); A1 = tiles.Max(q => q.x); B0 = tiles.Min(q => q.y); B1 = tiles.Max(q => q.y);
             X0 = A0 * Size; Z0 = B0 * Size; FW = (A1 - A0 + 1) * Size + 1; FH = (B1 - B0 + 1) * Size + 1;
             whole = tiles.Count == (A1 - A0 + 1) * (B1 - B0 + 1);
+            SeaLater();
             HomesSets(id); // the land's own houses, where its plan asks for a set (FoothillsHomes.cs): stops here if the kit has not got it
+        }
+
+        /// <summary>
+        /// Two squares of open sea more, and the rain that wears the Isles' hills down fell elsewhere: 64 of its houses stood on other spots than today. So such a
+        /// square is only the land's own once all of today stands; the shore in it is the coarse map's, which nothing before that shapes.
+        /// </summary>
+        static void SeaLater()
+        {
+            var sea = land.plan["seaSquares"]; if (sea == null) return;
+            foreach (var q in sea.Items) { var t = new Vector2Int((int)q.Items[0].Number, (int)q.Items[1].Number); if (land.own.Remove(t)) land.sea.Add(t); }
+            whole = land.own.Count == (A1 - A0 + 1) * (B1 - B0 + 1);
+        }
+
+        static void SeaNow()
+        {
+            if (land.sea.Count == 0) return; foreach (var t in land.sea) land.own.Add(t); land.sea.Clear();
+            whole = land.own.Count == (A1 - A0 + 1) * (B1 - B0 + 1);
         }
 
         /// <summary>An asset kept at a path: one already there takes the new one's contents and stays itself, so whatever points at it still does.</summary>

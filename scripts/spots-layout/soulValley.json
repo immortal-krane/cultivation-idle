@@ -4,7 +4,7 @@
  "starLibrary": {"moved": [[-1903.52,2912.31,-1903.02,2913.06]], "why": "somebody or something stood on a slope or in a wall"},
  "starWorks": {"moved": [[-1837.54,3175.97,-1838.79,3175.22]], "why": "somebody or something stood on a slope or in a wall"},
  "borrowersMarket": {"moved": [[-681.81,2020.07,-682.31,2021.32],[-679.04,2018.11,-679.29,2018.86],[-690.68,2020.41,-690.68,2021.41],[-682.01,2029.83,-680.26,2029.83],[-680.19,2014.87,-679.69,2014.12],[-687.73,2018.73,-688.48,2017.48],[-685.54,2016.33,-684.54,2015.58],[-680.44,2025.8,-681.19,2024.8],[-677.07,2015.43,-676.82,2014.43],[-680.44,2026.8,-679.94,2028.3]], "why": "somebody or something stood on a slope or in a wall"},
- "needleLadder": {"moved": [[-1494.56,1576.33,-1494.06,1575.33],[-1489.75,1564.75,-1489,1566.5],[-1498.79,1578.23,-1497.79,1580.23],[-1484.98,1567.03,-1486.73,1567.53],[-1495.61,1578.42,-1493.86,1578.17]], "why": "somebody or something stood on a slope or in a wall"},
+ "needleLadder": {"courses": {"needleLadderLane2": [[-1694,1486],[-1697,1498],[-1688,1504],[-1570,1610],[-1562,1610],[-1560,1608]]}, "moved": [[-1494.56,1576.33,-1494.06,1575.33],[-1489.75,1564.75,-1489,1566.5],[-1498.79,1578.23,-1497.79,1580.23],[-1484.98,1567.03,-1486.73,1567.53],[-1495.61,1578.42,-1493.86,1578.17]], "why": "somebody or something stood on a slope or in a wall"},
  "soulKilns": {"moved": [[-2754.44,3057,-2756.44,3058.25],[-2753.16,3054.08,-2752.91,3050.58],[-2735.72,3058.06,-2735.72,3056.81],[-2748.63,3052.55,-2749.88,3050.05]], "why": "somebody or something stood on a slope or in a wall"},
  "wickhouse": {"moved": [[-2214.36,1495.59,-2214.61,1498.09]], "why": "somebody or something stood on a slope or in a wall"},
  "starGarden": {"moved": [[-2303.47,2913.64,-2303.72,2911.39]], "why": "a hedge maze: three rings with their gates, and the heart in the middle",
@@ -87,7 +87,7 @@
   "why": "the only dip in reach that ten metres of rope can cross with both ends on the ground",
   "motions": [{"piece": "bridge", "model": "loosetopBridge10", "at": [-3252, 2807], "up": 0.05, "facing": 285, "how": "sway", "axis": "x", "by": 3, "tread": true}]
  },
- "ninefoldArrayField": {
+ "ninefoldArrayField": {"courses": {"ninefoldArrayFieldLane2": [[-3294,2070],[-3314,2050],[-3326,2046],[-3342,2030],[-3342,2026],[-3384,2004],[-3408,1988],[-3420,1970],[-3446,1922],[-3478,1890],[-3478,1886],[-3494,1870],[-3494,1866],[-3506,1854],[-3512,1854]]}, 
   "motions": [
    {"piece": "row1", "take": "wayMark#22", "how": "shift", "by": 2.5, "every": 6},
    {"piece": "row2", "take": "wayMark#38", "how": "shift", "by": 2.5, "every": 6},

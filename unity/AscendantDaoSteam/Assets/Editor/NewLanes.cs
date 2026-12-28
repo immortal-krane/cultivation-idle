@@ -115,7 +115,7 @@ namespace AscendantDao.EditorTools
         }
 
         static System.Action lanesDue;
-        static void LanesNow() { var due = lanesDue; lanesDue = null; if (due != null) due(); }
+        static void LanesNow() { SeaNow(); var due = lanesDue; lanesDue = null; if (due != null) due(); }
 
         // ------------------------------------------------------------------ a hill that comes to a land with villages
 

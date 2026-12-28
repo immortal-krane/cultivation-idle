@@ -424,10 +424,10 @@ namespace AscendantDao.EditorTools
         static void Ferry(System.Random rnd)
         {
             // The Azure River north of the riverside town, where it is wide and no road crosses.
-            float best = float.MinValue; Vector2 mid = Vector2.zero, over = Vector2.up; float reach = 0;
+            var held = land.plan["ferryAt"]; float best = float.MinValue; Vector2 mid = Vector2.zero, over = Vector2.up; float reach = 0;
             for (int t = 0; t < 4000; t++)
             {
-                var p = U(new Vector2(Rand(rnd, -720f, -380f), Rand(rnd, 90f, 420f))); if (!Standing(p.x, p.y)) continue;
+                var en = new Vector2(Rand(rnd, -720f, -380f), Rand(rnd, 90f, 420f)); if (held != null) en = EN(held) + new Vector2((en.x + 550f) / 170f, (en.y - 255f) / 165f) * 1.5f; var p = U(en); if (!Standing(p.x, p.y)) continue; // "ferryAt": where it lies today; the dice fall as ever
                 bool near = false; foreach (var b in bridgeLog) if (Vector2.Distance((b.a + b.b) * 0.5f, p) < 90f) near = true; if (near) continue;
                 for (int a = 0; a < 12; a++)
                 {

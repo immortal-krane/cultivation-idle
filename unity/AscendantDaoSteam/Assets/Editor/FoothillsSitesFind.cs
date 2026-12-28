@@ -2,6 +2,8 @@
 // way on foot from the nearest road, and the first that has one is taken. The way and a seat's view are kept clear of
 // trunks and boulders (`kept`, which FoothillsWilds.cs asks before it plants).
 using System.Collections.Generic;
+using System.IO;
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.EditorTools
@@ -47,6 +49,7 @@ namespace AscendantDao.EditorTools
 
         static Reserved Reserve(System.Random rnd, string kind, string id, string name, string look, float room, Rule rule, int again = 3)
         {
+            if (again == 3) { var old = AsToday(kind, id, name, look, room, rule); if (old != null) return old; }
             var got = new List<KeyValuePair<float, Vector2>>(); const float In = 50f;
             for (int t = 0; t < rule.tries; t++)
             {
@@ -56,7 +59,7 @@ namespace AscendantDao.EditorTools
                 if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p) || !OwnsRound(p, room + 5f)) continue;
                 int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" && !(afoot != null && kind == "secret") || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
                 if (afoot != null && FootNear(p, room + 4f) > rule.reach * 1.6f) continue;
-                float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
+                float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind) && FreeOfToday(p, room)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
             }
             got.Sort((a, b) => b.Key.CompareTo(a.Key));
             var tried = new List<Vector2>(); string whyNot = "";
@@ -81,6 +84,55 @@ namespace AscendantDao.EditorTools
             return null;
         }
 
+        const string TodayFile = "../../shared/world/kept-today.json"; // unity/tools/kept-from-main.mjs
+        static JsonValue todayAll; static System.DateTime todayRead;
+
+        /// <summary>Where the kept places of today's game stand in this land: { id: [east, north, the way it faces] }; null where the land has no new places, and all is looked for as ever.</summary>
+        static JsonValue TodaysSpots()
+        {
+            if (land.plan == null || !HasSpots || !File.Exists(TodayFile)) return null; var at = File.GetLastWriteTimeUtc(TodayFile);
+            if (todayAll == null || at != todayRead) { todayAll = JsonValue.Parse(File.ReadAllText(TodayFile)); todayRead = at; } return todayAll[Region];
+        }
+
+        /// <summary>
+        /// New places take ground, and the search by chance then found other ground for everything after the first it hit: half the ore, herbs, clearings and shelters of the marsh
+        /// stood a mile from where players know them. So in a land with new places each is put back on its spot of today, and only looked for anew where that spot is truly gone.
+        /// </summary>
+        static Reserved AsToday(string kind, string id, string name, string look, float room, Rule rule)
+        {
+            var all = TodaysSpots(); var j = all == null ? null : all[id]; if (j == null) return null;
+            var p = U(EN(j)); int k = Cell(p.x, p.y); var ahead = FwdOf((float)j.Items[2].Number); string why = null;
+            if (!OwnsRound(p, 1f)) why = "it is over the border"; else if (!float.IsNaN(waterAt[k])) why = "it is under water"; else if (fromBuilt[k] < room + 0.5f) why = "something is built " + fromBuilt[k].ToString("0.0") + " m off"; else if (fromRoad[k] < room * 0.6f) why = "a road runs " + fromRoad[k].ToString("0.0") + " m off";
+            var near = keptPlaces.Find(s => Vector2.Distance(s.at, p) < s.room + room && s.kind != "hunt" && kind != "hunt"); if (why == null && near != null) why = near.name + " lies there";
+            if (why == null)
+            {
+                var site = new Reserved { id = id, kind = kind, name = name, look = look, room = room, at = p, stand = StandOff(kind, room) }; site.front = site.Sat ? ahead : -ahead;
+                string wasShut = "is not known";
+                // Today's own way first, where it still starts on a road and a foot still holds all along it.
+                if (j.Items.Count > 3)
+                {
+                    steepest = 0.75f; var was = new List<Vector2>(); var flat = j.Items[3].Items; for (int i = 0; i + 1 < flat.Count; i += 2) was.Add(U(new Vector2((float)flat[i].Number, (float)flat[i + 1].Number)));
+                    if (was.Count > 1 && (fromRoad[Cell(was[0].x, was[0].y)] < 3f || afoot != null)) { walkedToday = true; bool holds = Holds(was, site, 0f); walkedToday = false; if (holds) { site.way = was; Keep(site); return site; } wasShut = holdsWhy; }
+                    else wasShut = "starts " + fromRoad[Cell(was[0].x, was[0].y)].ToString("0.0") + " m from any road, at " + (-was[0].x).ToString("0") + " E, " + (-was[0].y).ToString("0") + " N";
+                }
+                if (j.Items.Count > 3)
+                {
+                    setOffAt = U(EN(j.Items[3])); foreach (float climb in new[] { 0.56f, 0.62f, 0.75f }) { steepest = climb; site.way = WayTo(site, 900f); if (site.way != null) break; } setOffAt = Vector2.zero;
+                    if (site.way != null) { report.Add("  today's way to " + name + " (" + id + ") goes round: it " + wasShut); Keep(site); return site; }
+                }
+                foreach (float climb in new[] { 0.56f, 0.62f, 0.75f }) { steepest = climb; site.way = WayTo(site, Mathf.Max(rule.reach * 1.7f, 700f)); if (site.way != null) { Keep(site); return site; } }
+                why = "no way there: " + wayWhy + "; today's own " + wasShut;
+            }
+            report.Add("  NOT AS TODAY: " + name + " (" + id + ") at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N: " + why); return null;
+        }
+
+        /// <summary>What is looked for anew leaves the spots alone that those after it are still to be put back on.</summary>
+        static bool FreeOfToday(Vector2 p, float room)
+        {
+            var all = TodaysSpots(); if (all == null) return true;
+            foreach (string id in all.Keys) if ((U(EN(all[id])) - p).sqrMagnitude < (room + 14f) * (room + 14f)) return false; return true;
+        }
+
         /// <summary>How far in front of a thing one stands to use it: an outcrop is broad, a seat is sat on.</summary>
         static float StandOff(string kind, float room)
         {
@@ -97,6 +149,7 @@ namespace AscendantDao.EditorTools
 
         /// <summary>A way on foot from the nearest road or path: dry, nowhere steeper than a foot holds, round every wall and yard; or null.</summary>
         static string wayWhy = "", holdsWhy = ""; // why the last way tried did not hold, for the report
+        static Vector2 setOffAt; // where today's way leaves its road, for one that has to go round something new
         static List<Vector2> WayTo(Reserved s, float within)
         {
             Vector2 stand = s.at + s.Near * s.stand, to = stand + s.Near * 3f; // not through the thing itself
@@ -107,6 +160,7 @@ namespace AscendantDao.EditorTools
                     var p = r.pts[i]; float d = Vector2.Distance(p, to); if (d >= best || InCity(p) || fromWater[Cell(p.x, p.y)] < 8f) continue; // not from a bridge's end
                     d += WetLine(p, to) * 6f; if (d < best && !feet.Exists(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, p, 1f))) { best = d; from = p; } // nor from under a roof: a lane that runs up to a workshop ends inside it
                 }
+            if (setOffAt != Vector2.zero) from = setOffAt;
             if (from == Vector2.zero && afoot == null) { wayWhy = "no road within " + within.ToString("0") + " m"; return null; }
             if (from == Vector2.zero) from = to;
             var held = new List<int>(); // either end may be somebody's verge
@@ -147,6 +201,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>Whether a foot holds all along a way: dry, not too steep, through nobody's yard.</summary>
+        static bool walkedToday; // a way players walk today: only a thing built right in it shuts it, not the strip kept free beside a wall
         static bool Holds(List<Vector2> way, Reserved s, float body)
         {
             for (int i = 0; i < way.Count; i++)
@@ -154,7 +209,7 @@ namespace AscendantDao.EditorTools
                 System.Func<string, bool> no = what => { holdsWhy = what + " at " + (-way[i].x).ToString("0") + " E, " + (-way[i].y).ToString("0") + " N (" + (i * 2) + " m of " + (way.Count * 2) + ")"; return false; };
                 if (WaterHere(way[i].x, way[i].y)) return no("is in water"); if (Vector2.Distance(way[i], s.at) < body) return no("runs into the thing itself");
                 for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return no("is too steep" + (Gorge(way[i].x, way[i].y) ? ", on a gorge's or a fall's wall" : ""));
-                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return no("crosses ground that is kept off");
+                if (i > 2 && i < way.Count - 3 && (walkedToday ? feet.Exists(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, way[i], 0.4f)) : shun[Cell(way[i].x, way[i].y)])) return no("crosses ground that is kept off");
             }
             return true;
         }

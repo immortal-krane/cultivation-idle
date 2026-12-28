@@ -2,7 +2,7 @@
  "why": "The three pits of the camp are dug by DIG in spots_pieces.py; the marks that are named after them lie at their rims.",
  "diggersCamp": {"moved": [[7497.73, -2710.99, 7498.73, -2709.74], [7498, -2711.5, 7499.5, -2711.5], [7497.5, -2711, 7498.75, -2709.75], [7509.54, -2704.4, 7511.29, -2705.9]],
   "marks": {"pit1": {"at": [23.4, -16.6], "reach": 2.2}, "pit2": {"at": [16.4, 1.4], "reach": 2.2}, "pit13": {"at": [15.6, -18.6], "reach": 2.2}}, "at": [-6, 5]},
- "sandReadersTower": {"marks": {"dial": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "midnight": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunrise": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "noon": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunset": {"at": [504, -138], "reach": 9, "away": "kingsDial"}}},
+ "sandReadersTower": {"courses": {"sandReadersTowerLane": [[6164, -2392], [6168, -2383], [6186, -2379], [6320, -2396], [6332, -2408], [6384, -2408], [6392, -2416], [6508, -2416]]}, "marks": {"dial": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "midnight": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunrise": {"at": [516, -160], "reach": 9, "away": "kingsDial"}, "noon": {"at": [504, -150], "reach": 9, "away": "kingsDial"}, "sunset": {"at": [504, -138], "reach": 9, "away": "kingsDial"}}},
  "secondOasis": {
   "items": {"oasisPool#1": [2, -3, 279]}
  },

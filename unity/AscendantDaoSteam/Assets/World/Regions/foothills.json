@@ -663,6 +663,7 @@
     ]
   },
   "gateLandings": [[270, 0]],
+  "ferryAt": [-558, 255],
   "evened": [{"at": [297, 1.5], "half": [17, 10], "turn": 5, "passes": 40, "why": "the river's bank ended in a straight step up the hill before the east gate, 1.5 m high"}],
   "gateWays": [
     {"name": "the ground before the east gate", "points": [[276, 0], [280.5, 0]], "wide": 8},

@@ -2336,6 +2336,21 @@ def ways_in(land, L, g):
     for q, r in L:
         by = r['reachBy']; by['is'] = by.pop('is_'); by.move_to_end('is', last=False)
         if by['is'] in ('path', 'knowledge', 'realm') and 'm' not in by and q.lane and q.country.road is not None: by['m'] = round(q.country.best.get(q.country.road, 0))
+    courses(L)
+
+def courses(L):
+    """Single lanes and boardwalks set by hand, by their id: "courses": {"bloodPoolLane2": [[E, N], ...]}. Round what stands in today's game (a hunting ground, a find, a clearing): the way there is ours to move."""
+    for q, r in L:
+        for i, pts in (q.spec.get('courses') or {}).items():
+            it = [w for k in ('roads', 'walks') for w in r['entries'].get(k) or [] if w.get('id') == i]
+            if not it: q.flag('no lane or boardwalk called %s to lead another way' % i)
+            for w in it: w['points'] = [list(c) for c in pts]
+        for i, (de, dn) in (q.spec.get('nudge') or {}).items():   # one house a few metres over, by its id, and its rooms with it; nothing else of the place moves ("items" would lay the rest out anew)
+            it = [w for w in r['entries'].get('places') or [] if w.get('id') == i]
+            if not it: q.flag('no piece called %s to move' % i)
+            for w in it:
+                w['near'] = [r2(w['near'][0] + de), r2(w['near'][1] + dn)]; rooms = (r.get('run') or {}).get('rooms') or {}
+                if w.get('room') in rooms: rooms[w['room']] = list(w['near'])
 
 def settle_(q, r, good):
     """The flag goes only when a way was found and walked; what it says of the way instead goes in its place."""

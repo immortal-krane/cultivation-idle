@@ -261,3 +261,13 @@ Seen in the pictures:
 - [ ] Sands' bed: five heaps where it turns, and grey mud painted by the metre (`soil` of a patch): the colours lie on a grid too coarse for thirteen metres, which is why it never showed. In code and plan, not built.
 - [ ] Isles: the dark blue patch: found. The beach runs into a square of sea that no land owns, where only the coarse sheet lies; the straight edge at 9984 E is the same. Main has both. The Isles take the two squares now (`seaSquares`, `tools/shore-cuts.mjs` finds such places). **Try the layout for today's houses before the build.**
 - The hard zigzag foam at the shore is known in main as well.
+
+## Stopped here, 27 Dec 2026, about 21:00 (the owner paused)
+
+- Unity was closed in the middle of Blackwind Marsh's build: its folder in `World/Built` is half made. Build it again before anything else opens it.
+- Trials 55, all 13 lands beside today's game. Clean: Blackwind Marsh, Leviathan Coast, and Kunlun but for the carters' halt (4 m).
+- Mended on paper, not tried again yet: Mirage Sands (wells 8 and 9, a meeting place), Ghostlight Fens, Willowmere, Venom Jungle (a tree house), Azure Foothills (the ferry, `ferryAt`), Thousand Isles (the shark's ground by the boardwalk), Ember Wastes (a sleeping hall moved, a lane bent), Soul Valley (two lanes bent).
+- Not mended: Red Dust (82 houses of today elsewhere) and Frostpeak (203). The yards of the new places are levelled before today's roads are laid. The change is written and not put in: `unity/out/keep/latesites.mjs` (run from the worktree's root, then compile, then trials 56). After it look again at Ember's house at 6135/-1727, its smelter and small vent, Frostpeak's clearing 0, its plot by Pinewatch and its springs, Red Dust's caravan yard and carriers' shade.
+- Azure's Peachwood (spot 17) is still open; the next trial prints the true reason.
+- Ember's Folk points 6334/-1631 and 6304/-1627 lie in the pill court: look at them.
+- The places' tests, `ship-spots.mjs` and `ship-map.mjs` were not run after today's lane changes.
