@@ -30,10 +30,10 @@ index 0000000..3bafe3d
 +  assetBundleVariant: 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs
 new file mode 100644
-index 0000000..0287018
+index 0000000..a018dea
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Walkers.cs
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,40 @@
 +// Those who walk from one town to the next (TownWalkers.cs): on the road by day in both directions, more once the terror is slain, on the ground, never
 +// jumping, and round whoever stands in the way. With -nowalkers it must say FAIL.
 +using System.Collections;
@@ -55,12 +55,22 @@ index 0000000..0287018
 +                Vector3 at, along; if (!a.First(out at, out along)) continue; var stand = at + along * 34f; RaycastHit hit; stand.y = Physics.Raycast(new Vector3(stand.x, 900f, stand.z), Vector3.down, out hit, 1500f, Beings.Solid, QueryTriggerInteraction.Ignore) ? hit.point.y : gate.at.y;
 +                yield return Put(stand, Beings.Yaw(along)); /* with their back to them */ if (Physics.Raycast(w.transform.position + Vector3.up * 200f, Vector3.down, out hit, 400f, Beings.Solid, QueryTriggerInteraction.Ignore) && hit.collider is TerrainCollider) { yield return Put(hit.point, Beings.Yaw(along)); }
 +                yield return Until(() => a.Drawn > 0, 15f); var t = a.Seen(0); if (t == null) { Say(false, "walkers: " + land + ", nobody came to be seen"); continue; } k.clock.running = true; yield return Until(() => t == null || Beings.Flat(t.position, w.transform.position) < 9f, 30f); k.rig.follow.yaw = Beings.Yaw(-along); yield return new WaitForSeconds(0.5f); yield return Shot("walkers-" + land);
++                // Somebody steps in close before them: aside or still, never a jump. And the hours run on: still on foot.
++                if (t != null)
++                {
++                    int leaps = 0; float hour = k.clock.hour; for (int go = 0; go < 2 && t != null; go++)
++                    {
++                        if (go == 0) { yield return Put(t.position + t.forward * 5f, t.eulerAngles.y + 180f); if (t != null) { var c = w.GetComponent<CharacterController>(); if (c != null) c.enabled = false; w.transform.position = t.position + t.forward * 1.3f + Vector3.up * 0.1f; if (c != null) c.enabled = true; yield return null; } }
++                        hour = k.clock.hour; var last = t != null ? t.position : Vector3.zero; float till = Time.realtimeSinceStartup + 6f; while (t != null && Time.realtimeSinceStartup < till) { if (go == 1) k.clock.hour += Time.deltaTime; yield return null; if (t == null) break; if (Beings.Flat(t.position, last) > 0.05f + 3f * Mathf.Min(Time.deltaTime, 0.1f)) leaps++; last = t.position; }
++                    }
++                    Say(leaps == 0, "walkers: " + land + ", " + leaps + " jumps with somebody close before them and with the hours running fast"); k.clock.hour = hour + 6f / k.clock.HourSeconds; yield return new WaitForSeconds(0.3f); yield return Until(() => a.Drawn > 0, 5f); t = a.Seen(0);
++                }
 +                int jumps = 0, off = 0; float went = 0f, end = Time.realtimeSinceStartup + 20f; var was = t != null ? t.position : Vector3.zero;
 +                while (t != null && Time.realtimeSinceStartup < end) { yield return null; if (t == null) break; float d = Beings.Flat(t.position, was); went += d; if (d > 0.15f + 3.5f * Mathf.Min(Time.deltaTime, 0.1f)) jumps++; Vector3 g; if (!Beings.Ground(t.position, 0.8f, 0.8f, false, out g) || Mathf.Abs(g.y - t.position.y) > 0.3f) off++; was = t.position; }
 +                k.clock.running = false; Say(went > 8f && jumps == 0 && off < 5, "walkers: " + land + ", one went " + went.ToString("0") + " m in twenty seconds past you, " + jumps + " jumps, " + off + " frames off the ground, " + a.Stuck + " had no way on"); yield return Shot("walkers-" + land + "-past");
 +                yield return Cost("walkers in " + land, no => a.none = no, w.transform.position + new Vector3(4f, 4f, 4f), w.transform.position);
 +            }
-+            k.clock.hour = 23f; yield return new WaitForSeconds(1f); Say(a.Abroad == 0, "walkers: " + a.Abroad + " on the road at eleven at night"); a.safe = null;
++            k.clock.hour = 23f; yield return new WaitForSeconds(1f); k.rig.follow.yaw += 180f; yield return Until(() => a.Abroad == 0, 6f); /* whoever is looked at goes only once nobody looks */ Say(a.Abroad == 0, "walkers: " + a.Abroad + " on the road at eleven at night"); a.safe = null;
 +        }
 +    }
 +}
@@ -74,10 +84,10 @@ index 0000000..876fc06
 +guid: 695297708f51ed8282895ea2663a5ed0
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs
 new file mode 100644
-index 0000000..d440df1
+index 0000000..6cd518c
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TownWalkers.cs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,151 @@
 +// A few who leave one town in the morning and come into the next before dark, with a load or without. Where each is follows from the hour
 +// alone, so nothing is kept and nothing is lost by sleeping. One may walk beside them all the way.
 +//
@@ -194,10 +204,12 @@ index 0000000..d440df1
 +        {
 +            var t = o.body.t; float due = Due(o, clock), gap = due - o.held - o.s; bool far = Beings.Flat(t.position, you) > Hides, over = none || !Out(o);
 +            if (far || (over || o.stuck) && Beings.Unseen(t.position)) { if (o.stuck) o.shutTill = o.s + 16f; o.body.Go(); return; }
-+            if (gap > 6f || gap < -6f) { if (Beings.Unseen(t.position)) { o.body.Go(); return; } o.held = due - o.s; gap = 0f; } // the night was slept through: they are where the hour says once nobody looks
++            // Never faster than on foot, however the hours run: what is over is time they owe, and once that is much they are where the hour says as soon as nobody looks.
++            float pace = Mathf.Clamp(gap, 0f, Pace * 1.2f * dt); o.held += gap - pace; if (Mathf.Abs(o.held) > 20f && Beings.Unseen(t.position)) { o.body.Go(); return; }
 +            if (over || o.stuck) { o.body.Do("Wait"); return; }
++            if (pace > 0f) o.moved = Time.time; else { if (Time.time > o.moved + 0.25f) o.body.Do("Wait"); return; } // the day stands still: so do they
 +
-+            Vector3 along, at; float step = Mathf.Max(0f, gap); var p = Point(o, o.s + step, out along); var right = new Vector3(along.z, 0f, -along.x); p.y = o.y;
++            Vector3 along, at; float step = pace; var p = Point(o, o.s + step, out along); var right = new Vector3(along.z, 0f, -along.x); p.y = o.y;
 +            var to = you - t.position; bool level = Mathf.Abs(to.y) < 2f; to.y = 0f; float ahead = Vector3.Dot(to, along), across = Vector3.Dot(you - p, right), want = o.lane; float near = to.magnitude;
 +            if (Time.time >= o.look)
 +            {
@@ -208,9 +220,15 @@ index 0000000..d440df1
 +            }
 +            if (o.waits != 0f) want = o.waits;
 +            bool blocked = level && near < 2.6f && ahead > 0f && Mathf.Abs(across - o.side) < 0.95f; if (blocked) want = across > want ? across - 1f : across + 1f;
-+            o.side = Mathf.MoveTowards(o.side, want, dt * 1.1f); if (blocked && near < 0.95f || Fought(you, near)) { o.held += step; o.body.Do("Stand"); Turn(o, t, blocked ? Beings.Yaw(to) : Beings.Yaw(along), dt); return; }
-+            if (step > 0f) o.moved = Time.time; else if (Time.time > o.moved + 0.25f) { o.body.Do("Wait"); return; } // the day stands still: so do they
-+            if (o.held > 0f) { float back = Mathf.Min(o.held, step * 0.15f); o.held -= back; step += back; }
++            if (Fought(you, near)) { o.held += step; o.body.Do("Stand"); Turn(o, t, Beings.Yaw(along), dt); return; }
++            // Close before them: no further on, only aside, and only where there is room; else they stand and look at who is there.
++            float side = Mathf.MoveTowards(o.side, want, dt * 1.1f); if (blocked)
++            {
++                p = Point(o, o.s, out along); right = new Vector3(along.z, 0f, -along.x); p.y = o.y; bool room = Beings.Ground(p + right * side, 0.9f, 1.2f, false, out at) && Beings.Room(at); if (!room) side = o.side;
++                if (near < 0.95f) { o.held += step; step = 0f; if (!room || side == o.side) { o.body.Do("Stand"); Turn(o, t, Beings.Yaw(to), dt); return; } }
++            }
++            o.side = side;
++            if (o.held > 0f && step > 0f) { float back = Mathf.Min(o.held, step * 0.15f); o.held -= back; step += back; }
 +            o.s += step; p = Point(o, o.s, out along); right = new Vector3(along.z, 0f, -along.x); p.y = o.y;
 +            if (!Beings.Ground(p + right * o.side, 0.9f, 1.2f, false, out at)) { o.stuck = true; Stuck++; return; }
 +            o.y = Mathf.Lerp(o.y, at.y, 1f - Mathf.Exp(-12f * dt)); at.y = o.y; t.position = at; Turn(o, t, Beings.Yaw(along), dt); o.body.Do("Walk", 0.3f, Pace / 1.25f);

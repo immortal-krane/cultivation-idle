@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs
 new file mode 100644
-index 0000000..8111b40
+index 0000000..233f0c7
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs
 @@ -0,0 +1,37 @@
@@ -30,14 +30,14 @@ index 0000000..8111b40
 +                var a = all[i]; var b = all[k]; if (!a.Alive || !b.Alive || a.after == b || b.after == a) continue; var off = a.At - b.At; if (Mathf.Abs(off.y) > 2f + Mathf.Max(a.beast.tall, b.beast.tall)) continue; off.y = 0f;
 +                float room = Berth(a, b), far = off.magnitude; if (far >= room) continue; if (far < 0.02f) { off = Quaternion.Euler(0f, 57f * i, 0f) * Vector3.forward; far = 0f; } else off /= far;
 +                bool first = Moves(a), second = Moves(b); if (!first && !second) continue; float heavy = a.beast.Weight / (a.beast.Weight + b.beast.Weight), by = Mathf.Min(Gives * dt, room - far);
-+                if (first) Nudge(a, off * (by * (second ? 1f - heavy : 1f)), you); if (second) Nudge(b, off * (-by * (first ? heavy : 1f)), you);
++                if (first) Nudge(a, off * (by * (second ? 1f - heavy : 1f)), you, dt); if (second) Nudge(b, off * (-by * (first ? heavy : 1f)), you, dt);
 +            }
 +        }
 +
-+        static void Nudge(Quarry q, Vector3 by, Vector3? you)
++        static void Nudge(Quarry q, Vector3 by, Vector3? you, float dt)
 +        {
 +            if (you.HasValue && q.mode == Quarry.Mode.Chase) { var to = you.Value - q.At; to.y = 0f; if (to.sqrMagnitude > 0.01f) { to.Normalize(); by -= to * Vector3.Dot(by, to); } }
-+            float step = by.magnitude; if (step < 1e-5f) return; var p = q.At + by; Vector3 up; if (!Stand(q.beast, ref p, out up) || Wall(q.beast, q.At, by / step, step)) return; var at = q.At; q.beast.transform.position = new Vector3(p.x, at.y, p.z); // its height is eased by its own next step (Put)
++            float step = by.magnitude; if (step < 1e-5f) return; var p = q.At + by; Vector3 up; if (!Stand(q.beast, ref p, out up) || Wall(q.beast, q.At, by / step, step)) return; var at = q.At; q.beast.transform.position = new Vector3(p.x, Mathf.Abs(p.y - at.y) > 2f ? p.y : Mathf.Lerp(at.y, p.y, 1f - Mathf.Exp(-30f * dt)), p.z); // one that only stands takes no step of its own, so its height goes with it here
 +        }
 +    }
 +}
@@ -63,10 +63,10 @@ index 867afc6..c5c3724 100644
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs
 new file mode 100644
-index 0000000..0069557
+index 0000000..f5f59c2
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,26 @@
 +// Two beasts of one ground set down in the same place step apart (Herd.Apart.cs), and none of them jumps. With -throughherd it must say FAIL.
 +using System.Collections;
 +using System.Linq;
@@ -88,6 +88,7 @@ index 0000000..0069557
 +                two[1].beast.transform.position = two[0].At + new Vector3(0.05f, 0f, 0f); two[0].goal = two[1].goal = two[0].At; two[0].timer = two[1].timer = 6f; yield return Shot("apart-" + s.id + "-one"); float room = Herd.Berth(two[0], two[1]), end = Time.realtimeSinceStartup + 5f; int jumps = 0; Vector3 a = two[0].At, b = two[1].At;
 +                while (Time.realtimeSinceStartup < end) { yield return null; if (!two[0].Alive || !two[1].Alive) break; if (Mathf.Max(Beings.Flat(a, two[0].At), Beings.Flat(b, two[1].At)) > 0.2f + 6f * Mathf.Min(Time.deltaTime, 0.1f)) jumps++; a = two[0].At; b = two[1].At; }
 +                float off = Beings.Flat(a, b); Say(off > room * 0.85f && jumps == 0, "apart: at " + s.name + " two " + two[0].breed.id + " and " + two[1].breed.id + " set down in one place stand " + off.ToString("0.0") + " m apart (" + room.ToString("0.0") + " is their room), " + jumps + " jumps"); yield return Shot("apart-" + s.id + "-two");
++                float hangs = 0f; for (int i = 0; i < 2; i++) { var q = two[i]; Vector3 g; if (q.Alive && q.beast.hover <= 0f && q.beast.way != Beast.Way.Swims && Beings.Ground(q.At, 1.5f, 3f, true, out g)) hangs = Mathf.Max(hangs, Mathf.Abs(q.At.y - g.y)); } Say(hangs < 0.1f, "apart: they stand on the ground, " + hangs.ToString("0.00") + " m off it at the most");
 +            }
 +        }
 +    }

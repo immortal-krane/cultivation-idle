@@ -1175,7 +1175,7 @@ The very first mine after a start takes longer, as the code itself is made ready
 - Check `-only apart`, then `-savecheck hunts` for the fights; off with `-throughherd`. Pictures `lastlands-apart-<ground>-one` and `-two`.
 - What may change a little: two that chase you come side by side instead of as one.
 
-**6. `draws-larger.patch` (L3446).** The snake, the crocodile, the scorpion and the ape draw back further and change their height more. How far they tip, when the blow comes and how far it reaches stay.
+**6. `draws-larger.patch` (L3446).** The snake, the crocodile, the scorpion and the ape draw back further and change their height more. When the blow comes and how far it reaches stay. Three tip as far as before; the crocodile now lifts its head (10 degrees up instead of 3 down).
 - On paper, over every body as built: at most 0.31 m of an end in the ground and 5.6 % of its height down in one frame, both as before (limits 0.35 m and 8 %).
 - Check `-savecheck hunts`: one new line, which fails with the old numbers. Pictures `hunts-kind-Rear-back`, `-Gape-back`, `-Lift-back`, `-Stamp-back`. No switch: it costs nothing.
 
@@ -1188,3 +1188,9 @@ The very first mine after a start takes longer, as the code itself is made ready
 - Check `-only atnothing`; off with `-artsatnothing`. Picture `lastlands-atnothing`.
 
 **Back to the ledger.** L3005 (wolves in the den: hunts would have to learn the cavern floor), L2474 (the junks are fixed buildings with solid parts), the rest of L1244 (kit build), L2855.1 (the angry wood: first a picture into the wood, to see what is missing). L3241: the code already turns whoever forges to the anvil (`HandSpots.cs:45`); a picture must say whether the row is still true.
+
+**Mended after the review (2026-12-27).** `beings`, `pens`, `draws-larger`, `dawn-bow` and `arts-at-nothing` were cleared as they are; `guards-way-round` too, with a comment put back in its place. All nine still apply in order; 0 errors with the mends in. Still not run in the game.
+- **`herd-apart`:** a beast that is moved aside goes up or down with the ground at once, also when it only stands. `-only apart` now says how far off the ground each is (0.1 m at the most).
+- **`town-walkers`:** close before somebody they no longer go on; they step aside where there is room, or stand. Nobody ever goes faster than on foot, also while T hurries the day; whoever falls 20 m behind the hour is gone once nobody looks. The check steps in close before one, and lets the hours run.
+- **`divers-at-work`:** at the surface they turn round slowly instead of in one frame. The check measures it.
+- **Look at in the pictures:** the pair on the road going round one post (they may come close to each other), and a standing beast that is moved aside with still legs. On a slow machine the line for Rear in `-savecheck hunts` can fail by a hair for the length of the frame, not the pose.
