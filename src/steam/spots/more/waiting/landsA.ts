@@ -192,7 +192,7 @@ export const WAITING: Waiting[] = [
     people: { ge: { offers: [`${ORCHARD}.windfall`] } },
     tasks: [{
       id: `${ORCHARD}.windfall`, title: 'What the wind has let go', land: 'redDust', again: true, when: { every: { days: 10, on: 4 }, hours: [6, 19], done: [`${ORCHARD}.bank`] }, pay: { itemId: 'ironwood' },
-      asks: ['“We do not cut here,” says Old Ge. “Nobody ever has. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
+      asks: ['“I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”'],
       parts: [{ is: 'marks', inOrder: true, holding: 'bundle', says: 'Go along the rows, and take up what lies there.', marks: [
         at('thick', 'A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.'),
         at('thin', 'Here one is hanging by a strip of bark. You put your hands behind your back and go on.'),
@@ -309,4 +309,7 @@ export const WAITING: Waiting[] = [
   }] },
   // ---- E117.1. The mirror has learned what you have learned
   { id: 'mirrorKnows', more: [{ id: 'soulValley:lampMirror', people: { heng: { asks: [{ id: 'arts', ask: 'Ask whether it knows what you have learned', says: '“All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”', when: [{ did: 'soulValley:lampMirror.face' }] }] } } }] },
+  // ---- What somebody without a beast to ride is told. The words stand with their conditions (tasks/run.ts, spots/run.ts), so nothing is laid
+  // over a place here. Whatever asks for a mount needs this yes as well (waiting.test.ts): the first is nightInTheStable.
+  { id: 'riders', more: [] },
 ];

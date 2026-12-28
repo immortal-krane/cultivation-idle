@@ -176,6 +176,8 @@ E059.1c, the vinegar court. Vinegar and yeast are made to order from your own ri
 
 Owner: [ ] yes  [ ] changes:
 
+- Makes: 3 Yeast Cake out of 4 Spirit Rice, in 12 hours
+- Makes: 5 Rice Vinegar out of 6 Spirit Rice, in 48 hours
 - The yard of the Zhuo family: “You bring the rice, and I find it a jar,” says Zhuo Xiaomai. “Not that one, that one is sulking. It takes as long as it takes, but I can tell you when to come. Do not tell the cooks that I do this for people. They all think that they are the only one.”
 - When it is ready: “Here,” says Xiaomai, and holds it to your ear first. “It has stopped talking. That means that it is ready, or that it is offended. I tasted it. It is ready.”
 - Button with mai: **Bring her rice for vinegar**
@@ -188,7 +190,7 @@ Owner: [ ] yes  [ ] changes:
 
 **What the wind has let go**
 
-- “We do not cut here,” says Old Ge. “Nobody ever has. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
 - *Go along the rows, and take up what lies there.*
   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
@@ -206,6 +208,7 @@ E005.2, Heronwatch. The lent long rod and a hand net of one’s own making are e
 Owner: [ ] yes  [ ] changes:
 
 - heronwatch, eel. **Show the long rod** “That one,” you are told. “Not for fish. There is a ring on the bell post out there, under the water, and only that rod gets to it from the boat. You hook it, and pull once. If the bell answers, then the post is still standing straight.” You try it on your way out. It answers.
+- heronwatch, cao, once you give Hand Net: Fishwife Cao pulls at one knot, and then at the next. “A finger apart,” she says. “You made that yourself. One can tell by this one here. You were thinking of something else.” The old net goes under the table for the cats, and yours goes on the hook.
 
 ## eelSupper
 
@@ -254,6 +257,8 @@ Owner: [ ] yes  [ ] changes:
 E022.1e, Goosewater. One can sit down at the washing place, as the prompt says.
 
 Owner: [ ] yes  [ ] changes:
+
+- Sitting at the washing: The stone is warm from somebody. The water goes by just under your feet, and now and again a goose goes by on it, and looks at you from the side.
 
 ## sluiceIsTold
 
@@ -318,3 +323,13 @@ E117.1, the mirror hall. The opponents there are built from your own strength an
 Owner: [ ] yes  [ ] changes:
 
 - lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”
+
+## riders
+
+What somebody without a beast to ride is told. The stable at Caravan Rest (nightInTheStable) is the first to need it, so a yes to that one wants a yes to this one too.
+
+Owner: [ ] yes  [ ] changes:
+
+- This is for somebody with a beast that carries them.
+- have a beast that carries you (after “Next: ”, where a place says what it still wants)
+- come while the Crimson Flame Grotto is open (the same, for a secret realm)

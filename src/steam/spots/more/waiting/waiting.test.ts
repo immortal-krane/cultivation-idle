@@ -81,6 +81,11 @@ describe('what waits for the places', () => {
     const makes = waiting.flatMap((w) => w.more.flatMap((m) => m.makers ?? [])).flatMap((d) => d.makes);
     expect(makes.filter((m) => ITEMS[m.what].sellPrice > least(m.what) + 1e-9).map((m) => m.what)).toEqual([]);
   });
+  it('nothing that asks for a mount has its yes before the words for whoever has none', () => {
+    const asks = (more: More[]) => JSON.stringify(more).includes('"mount":true');
+    expect(waiting.filter((w) => asks(w.more)).map((w) => w.id)).toContain('nightInTheStable');
+    if (asks(base)) expect(APPROVED_WAITING).toContain('riders');
+  });
   it('whoever is given something new keeps all that they had', () => {
     for (const id of places) {
       const [a, b] = [mergeDrafts(drafts, files), merged].map((all) => all.flatMap((d) => d.spots).find((s) => s.id === id)!);

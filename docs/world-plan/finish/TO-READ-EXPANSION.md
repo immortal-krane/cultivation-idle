@@ -578,11 +578,11 @@ In Red Dust City you swap a sheet of Xuan paper for a strip of a map that shows 
 
 In the Arrow Orchard you gather fallen ironwood, every tenth day.
 
-★ *New to the story of the world:* Nobody has ever cut wood from the red trees.
+★ *New to the story of the world:* Old Ge prunes the red trees, but nobody has ever cut one for its wood.
 
 **What the wind has let go**
 
-- “We do not cut here,” says Old Ge. “Nobody ever has. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
+- “I prune,” says Old Ge. “That is for the tree. For the wood nobody has ever cut one. But every ten days or so the wind goes through and tries them all, and what it gets, it leaves lying.” He gives you a cord. “Only what lies on the ground. If it is still holding on by so much as a splinter, then it has not finished.”
 - *Go along the rows, and take up what lies there.*
   - A branch as long as your arm. It is red all through, and so heavy that you look to see whether an arrowhead is in it. There is.
   - Here one is hanging by a strip of bark. You put your hands behind your back and go on.
@@ -861,7 +861,7 @@ In Cinderforge, at Tidewatch, at Gullwatch, at the star tower in the Mirage Sand
 
 ### 48. For somebody without a beast to ride <sub>riders</sub>
 
-These show where something is only for riders. No place uses them yet; a yes is kept for the first that does.
+These show where something is only for riders. The first of them is needed as soon as number 28 is in the game, so a yes to 28 wants a yes to this one too. No place uses the other two yet.
 
 - This is for somebody with a beast that carries them.
 - have a beast that carries you (after "Next: " where a place says what it still wants)
