@@ -14,7 +14,8 @@ Plain questions, each with what we would do. Nothing stops while they wait. The 
 
 **Followed without waiting**, since you said on 25 December to go by our recommendation on open questions; you may still say no to any: 2 (the shrine, yes), 3 (as one), 6 (unseen), and
 8. A better furnace makes no better pills, or everybody would use one house for ever.
-9. Cinderforge gets an auction one day in nine, on the auction the game has already.
+9. Cinderforge gets an auction: the one the game has already, at its usual prices, every seven days as elsewhere.
+13. The Weighing House does not judge things out of your own bag: everything there has a price that shops show already.
 10. The Cool Cellar stores nothing for you: the bag does not need it.
 11. A grown beast cannot be bought at the Trade Yard.
 12. Silk robes change how you look once your own character models are in, not before.
