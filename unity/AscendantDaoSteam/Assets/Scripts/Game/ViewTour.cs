@@ -11,6 +11,7 @@
 // burst takes so many pictures, `every` seconds apart, to see what moves. Compass: yaw 0 looks north, 90 east.
 // savecheck-views.txt lists each picture and the frame times of the three seconds before it.
 // -shadowcost: after its picture each view is timed four times over by turns, with its shadows and without, and the difference is written.
+// -paintcost ruts,stone: the same with and without a paint (Paint.cs). -paint test: how much of the picture each paint changes.
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -89,8 +90,9 @@ namespace AscendantDao.Game
                     while (Time.realtimeSinceStartup < next) yield return null;
                 }
                 if (shade && (how == "stand" || how == "eye")) yield return Shadows(t[0], said, costs);
+                if (how == "stand" || how == "eye") yield return Paint.Cost(t[0], said);
                 yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
-                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens));
+                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said() + GroundHow.Said(lens) + Paint.Said(lens));
             }
             if (costs.Count > 0) { costs.Sort(); said.Add(string.Format(CultureInfo.InvariantCulture, "shadows over {0} views: the middle one {1:0.00} ms, the dearest {2:0.00} ms", costs.Count, costs[costs.Count / 2], costs[costs.Count - 1])); }
             if (seen == 0) said.Add("FAIL no view was tried" + (only != null ? ": none in " + list + " has \"" + only + "\" in its name" : ": there is none in " + list));
