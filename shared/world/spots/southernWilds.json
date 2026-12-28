@@ -2544,8 +2544,8 @@
      {
       "at": [8383.71, -6777.09],
       "radius": 8.1,
-      "level": 0.7,
-      "ease": 3.8,
+      "level": 1.9,
+      "ease": 4,
       "why": "a level floor at Broken Oath Cove"
      }
     ],
