@@ -1798,7 +1798,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: hearth (The hearth), roof (A roof of turf)",
-    "marks with no thing to be at, set by the script: beach, lastPine, shed, shore, smoke, well"
+    "marks with no thing to be at, set by the script: shed, smoke, well"
    ],
    "wrong": [],
    "entries": {
@@ -2076,34 +2076,34 @@
       "reach": 2.2
      },
      "lastPine": {
-      "at": [9022.4, 277.94],
-      "reach": 1.8
+      "at": [9568.0, -345.0],
+      "reach": 2.4
      },
      "shore": {
-      "at": [8999.9, 300.44],
-      "reach": 1.8
+      "at": [9604.0, -404.0],
+      "reach": 2.4
      },
      "beach": {
-      "at": [9003.75, 307.71],
-      "reach": 1.8
+      "at": [9602.0, -411.0],
+      "reach": 2.4
      },
      "oars": {
-      "at": [9003.75, 307.71],
+      "at": [9602.0, -411.0],
       "reach": 1.8,
       "leave": 6,
-      "facing": 90
+      "facing": 113
      },
      "out": {
-      "at": [9003.75, 307.71],
+      "at": [9602.0, -411.0],
       "reach": 1.8,
       "leave": 6,
-      "facing": 90
+      "facing": 113
      },
      "still": {
-      "at": [9003.75, 307.71],
+      "at": [9602.0, -411.0],
       "reach": 1.8,
       "leave": 6,
-      "facing": 90
+      "facing": 113
      }
     },
     "crowd": [
@@ -2137,6 +2137,12 @@
       "model": "netRack",
       "at": [9035.51, 305.3],
       "facing": 11
+     },
+     {
+      "id": "boatOfFive",
+      "facing": 113,
+      "model": "lakeBoat",
+      "at": [9597, -402]
      },
      {
       "id": "westWindow",
