@@ -106,7 +106,7 @@
       {"id":"hallWater","name":"the water path","kind":"lane","points":[[-930,-1132],[-820,-1143],[-722,-1164]],"why":"from the gap in the hedge to the stream"}
     ]
   },
-  "layout": {
+  "layout": {"lived": true, 
     "kitDistrict": { "from": [-2010, -1400], "to": [-1670, -1050], "buildings": "everywhere", "why": "the island: strung lanterns, stalls and goods" },
     "towns": [
       { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "style": "waterTown", "yardEarth": 0.6, "lanes": [

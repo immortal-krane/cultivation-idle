@@ -98,7 +98,7 @@
       { "id": "north", "name": "the needle road", "kind": "lane", "points": [[-2600, 2040], [-2590, 2300], [-2420, 2540], [-2160, 2760], [-2230, 3180]] }
     ]
   },
-  "layout": {
+  "layout": {"lived": true, 
     "kitDistrict": { "from": [-2750, 1820], "to": [-2470, 2100], "buildings": "everywhere", "why": "Lantern Rest: lamps strung over its street" },
     "towns": [
       { "site": "lanternRest", "count": 96, "streets": 4, "form": "cluster", "style": "homesSoul", "dust": 0.3, "keep": "market", "things": ["postLanternCream", "stoneLantern", "waterVat", "potClay", "woodPile", "herbTrays"], "trees": ["trees/deadTree", "trees/plumBlossom"]},

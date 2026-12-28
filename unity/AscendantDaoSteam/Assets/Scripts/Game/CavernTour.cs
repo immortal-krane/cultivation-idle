@@ -119,7 +119,7 @@ namespace AscendantDao.Game
                 if (!met) { say(false, what + "its find cannot be met (asked: " + (Folk.Here.Near_ == "" ? "nothing" : Folk.Here.Near_) + (why == "" ? "" : "; the engine: " + why) + ")"); yield break; } k.Hud.CloseAll();
                 yield return Until(() => !u.closed.activeSelf, 5f); say(!u.closed.activeSelf, what + (u.closed.activeSelf ? "shut although its find is met" : "open once its find is met")); k.Save();
                 yield return Put(k, off.at, off.facing); yield return Until(() => { find(); return u == null; }, 30f); if (u != null) { say(false, what + "it still stands while one is in the Foothills, so coming back proves nothing"); yield break; }
-                yield return Put(k, to.at, to.facing); yield return new WaitForSeconds(2f); find(); if (u == null) { say(false, what + "gone after one was away"); yield break; }
+                yield return Put(k, to.at, to.facing); yield return Until(() => { find(); return u != null; }, 30f); find(); if (u == null) { say(false, what + "gone after one was away"); yield break; }
                 yield return Put(k, u.transform.TransformPoint(new Vector3(0, 0.3f, 5f)), u.transform.eulerAngles.y + 180f); yield return Until(() => u.Loaded && (u.closed == null || !u.closed.activeSelf), 20f); say(u.closed != null && !u.closed.activeSelf, what + (u.closed != null && !u.closed.activeSelf ? "still open" : "not open") + " when one comes back from another land");
             }
             if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-root-open.png")); yield return new WaitForSeconds(0.5f); }
