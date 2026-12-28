@@ -19,6 +19,7 @@ import { courseOf, ranCourse } from '../../engine/systems/world/course';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
+import { hasMount } from '../mounts';
 import { refused } from '../page';
 import type { Guess, Hours, Mark, Marks, Part, Task } from './types';
 
@@ -60,6 +61,7 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
   if (w?.sect && s.sect.id !== w.sect) return `This is for the ${SECT_BY_ID[w.sect]?.name ?? 'sect'}’s own.`;
   if (w?.sectRank && (s.sect.id === null || s.sect.rank < w.sectRank)) return `This is for ${SECT_RANKS[w.sectRank]?.name ?? 'those of a higher rank'} and above.`;
   if (w?.craft && craftRank(s, w.craft.is) < w.craft.rank) return `This is for ${CRAFT_RANKS[w.craft.rank]} in ${CRAFTS[w.craft.is].name.toLowerCase()}.`;
+  if (w?.mount && !hasMount(s)) return 'This is for somebody with a beast that carries them.';
   if (w?.realm && s.player.realm < w.realm) return `This wants ${realmTitle(w.realm)}.`;
   // An errand (doorLore.ts) is no task: of that only its step is known.
   const before = w?.done?.find((id) => { const b = find(id); return b ? !isDone(s, b) : !stepOf(s, id); });

@@ -20,7 +20,7 @@ import type { Task } from '../tasks/types';
 import { addDefs, defsOf, emptyDefs } from '../works/defs';
 import { DEF_LISTS } from '../works/types';
 import { check, type World } from './faults';
-import { loadDrafts, loadMore, mergeDrafts, placeOf } from './list';
+import { loadDrafts, loadMore, mergeDrafts, placeOf, withWaiting, type MoreDraft } from './list';
 import { SHIPPED_TASKS } from './shipped';
 
 const json = (f: string) => JSON.parse(readFileSync(`shared/world/${f}`, 'utf8'));
@@ -103,4 +103,18 @@ describe.each(files.map((f) => [f.file, f] as const))('%s', (file, f) => {
     expect(placeOf(t.id)).toContain(t.land);
     if (t.course) playCourse(t); else playEveryWay(t);
   }, 30_000);
+});
+
+describe('new words for a place that is read already', () => {
+  const file = (name: string, id: string): MoreDraft => ({ file: name, more: [{ id, things: { a: { text: ['Old.'] } } }], broken: [] });
+  const files = [file('one', 'redDust:one'), file('two', 'willowmere:two')];
+  const groups = [{ id: 'both', more: [{ id: 'redDust:one', things: { a: { text: ['New.'] } } }, { id: 'willowmere:two', things: { a: { text: ['New too.'] } } }] }, { id: 'lost', more: [{ id: 'redDust:gone' }] }];
+  it('wait without a yes, and with one each lies only on the file that has its place', () => {
+    expect(withWaiting(files, groups, [])).toEqual(files);
+    expect(withWaiting(files, groups, ['both']).map((f) => f.more.map((m) => [m.id, m.things!.a.text]))).toEqual([[['redDust:one', ['Old.', 'New.']]], [['willowmere:two', ['Old.', 'New too.']]]]);
+  });
+  it('are never lost in silence: a yes to a group nobody wrote, or to a place no file has', () => {
+    expect(() => withWaiting(files, groups, ['typo'])).toThrow('typo');
+    expect(() => withWaiting(files, groups, ['lost'])).toThrow('redDust:gone');
+  });
 });

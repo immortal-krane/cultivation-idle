@@ -21,6 +21,8 @@ import { isKey, type MadeOrder } from './state';
 export const FINE_CHANCE = [0.04, 0.08, 0.13, 0.19, 0.26, 0.35];
 /** The maker's own work costs at least this share of what is made. */
 export const WORK_SHARE = 0.1;
+/** The work begins an hour after the order, or half way through what takes no two hours. Until then the price comes back as well. */
+export const BEGINS = 1;
 export const HOURS_MOST = 72, MADE_MOST = 10;
 
 /** What anybody can ever get for a thing, over what a shop pays: a union's hallmark, gear with the Dao of Destruction, the auction house. */
@@ -89,16 +91,27 @@ const undone = (s: GameState, maker: string, made: MadeDef): MadeOrder | undefin
   s.legacy.seasonal || !fairMade(made) ? undefined : s.kept.world.orders.findLast((o) => o.maker === maker && o.what === made.what && o.n === made.n && o.hours === made.hours && readyAt(o) > s.time.worldSec);
 export const canTakeBack = (s: GameState, maker: string, made: MadeDef): boolean => undone(s, maker, made) !== undefined;
 /**
- * Take an order back before it is ready. The materials return, each in its poorest grade, for the save does not say in which they were
- * given. The price does not: so nobody orders again and again until it comes out better, or keeps goods safe with a maker for nothing.
+ * What comes back of the price now: all of it until the work has begun, then nothing. The price is one number for a thing, the same on
+ * every day and for everybody, so it can never be more than was paid.
  */
-export function takeBack(g: GameContext, maker: string, made: MadeDef): boolean {
+export function feeBack(s: GameState, maker: string, made: MadeDef): number {
+  const o = undone(s, maker, made);
+  return o && s.time.worldSec < o.since + Math.min(BEGINS, o.hours / 2) * 3600 ? priceOf(made) : 0;
+}
+/**
+ * Take an order back before it is ready. Every material returns, each in its poorest grade, for the save does not say in which they
+ * were given: never more than was laid down. Nobody is told how an order comes out, so ordering again and again gains nothing.
+ * The price comes back off what was spent, and is nothing earned.
+ */
+export function takeBack(g: GameContext, maker: string, made: MadeDef): { fee: number } | null {
   const s = g.state, order = undone(s, maker, made);
-  if (!order) return false;
+  if (!order) return null;
+  const fee = feeBack(s, maker, made);
   s.kept.world.orders = s.kept.world.orders.filter((o) => o !== order);
   for (const { itemId, qty } of given(made)) returnToRing(s, poorest(itemId), qty);
+  if (fee) spendStones(s, -fee, 'Made to order');
   g.invalidate();
-  return true;
+  return { fee };
 }
 
 export interface Fetched { itemId: string; qty: number; fine: boolean }

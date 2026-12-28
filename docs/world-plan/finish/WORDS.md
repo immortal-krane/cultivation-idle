@@ -258,12 +258,22 @@ Owner: [ ] yes  [ ] changes:
 
 ## takeBack
 
-S1211. An order at a craftsman can be taken back before it is ready. The materials return in their plainest grade, the stones do not. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
+S1211. An order at a craftsman can be taken back before it is ready. All materials return, in their plainest grade; the stones only in the first hour, before the work begins (in the first half for what takes under two hours). A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
 
 Owner: [ ] yes  [ ] changes:
 
-- Until it is ready you can take the order back.
+- You can take the order back until it is ready, and get all your materials, in their plainest grade. The stones come back only in the first hour, before the work begins. (or: in the first half of the time)
 - Take an order back
-- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / What you paid for the work is not returned.
+- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / The work has not begun, so you get back your 60 spirit stones too. (or: The work has begun, and what you paid for it is not returned.)
 - Take it back / Leave it
-- You take the order back, and your materials with it.
+- You take the order back, and your materials with it. (or: You take the order back, with your materials and 60 spirit stones.)
+
+## riders
+
+E068.1d, E079.1a. What is told to somebody without a beast to ride, where something is for riders. No place asks it yet; it comes with the words of the first place that does.
+
+Owner: [ ] yes  [ ] changes:
+
+- This is for somebody with a beast that carries them.
+- have a beast that carries you (after "Next: " where a place says what it still wants)
+- come while the Crimson Flame Grotto is open (the same, for a secret realm)

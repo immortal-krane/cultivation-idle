@@ -3,17 +3,21 @@
 // out from that and from the day.
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
+import { SECRET_REALM_BY_ID } from '../../data/secretRealms';
 import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
 import { CRAFT_RANKS, CRAFTS, PIECE_BY_ID } from '../../data/steamCrafts';
 import { BOND_NAMES, EYE_AT, SUPPLY_AT } from '../../data/steamWorks';
+import { wallClock } from '../../engine/clock';
 import type { GameState } from '../../engine/state';
 import { haveAnyGrade } from '../../engine/systems/inventory';
 import { choiceAt, hasRead, timesMet, walkDay } from '../../engine/systems/known';
+import { realmSchedule } from '../../engine/systems/secretRealm';
 import { spiritualSense } from '../../engine/systems/sense';
 import { craftRank, hasMade } from '../../engine/systems/steamCraft';
 import { calendar } from '../../engine/systems/time';
 import { LAND } from '../../world3d/regions';
 import { weatherAt } from '../../world3d/sky';
+import { hasMount } from '../mounts';
 import { eventOn, withEvents } from '../living/run';
 import { SHIPPED_EVENTS } from '../living/shipped';
 import { isUsed, ofSet } from '../tasks/keeps';
@@ -62,6 +66,8 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('used' in a) return isUsed(s, a.used);
   if ('set' in a) return ofSet(s, a.set) >= a.of;
   if ('event' in a) return eventOn(s, a.event);
+  if ('mount' in a) return hasMount(s);
+  if ('open' in a) return Object.hasOwn(SECRET_REALM_BY_ID, a.open) && realmSchedule(SECRET_REALM_BY_ID[a.open], wallClock()).open;
   if ('owns' in a) return a.owns === 'house' ? s.kept.house : s.kept.boat.own;
   const w = s.kept.world, own = <T>(all: Record<string, T>, id: string): T | undefined => (Object.hasOwn(all, id) ? all[id] : undefined);
   if ('bond' in a) return bondStage(s, spot, a.bond) >= a.of;
@@ -151,6 +157,8 @@ export function askWords(s: GameState, spot: Spot, a: Ask): string {
   if ('studied' in a) return DEF.writings.get(a.studied) ? `study ${DEF.writings.get(a.studied)!.title}` : '';
   if ('won' in a) return DEF.contests.get(a.won) ? `win ${inside(DEF.contests.get(a.won)!.name)}` : '';
   if ('season' in a) return `come in ${a.season}`;
+  if ('mount' in a) return 'have a beast that carries you';
+  if ('open' in a) return Object.hasOwn(SECRET_REALM_BY_ID, a.open) ? `come while ${inside(SECRET_REALM_BY_ID[a.open].name)} is open` : '';
   return '';
 }
 /** What the next step of being known here still asks, or nothing at the last of them. */

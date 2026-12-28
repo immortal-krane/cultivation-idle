@@ -1,6 +1,7 @@
 // For the tests only (drafts.test.ts, spots/lands.test.ts): a cultivator who takes up a task and does all of it through the
 // engine's real way in, as the Steam client would: spoilt once, wrong once, too slow once, and then to its end.
 import { expect, vi } from 'vitest';
+import { BEAST_BY_ID } from '../../data/beasts';
 import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { WALK_DAY_SEC } from '../../data/time';
@@ -143,7 +144,8 @@ function fits(text: string, most: number, what: string): void {
 
 /** Of the sect it is for, and good enough at the craft. */
 function qualify(s: GameState, t: Task): void {
-  const { sect, sectRank, craft } = t.when ?? {};
+  const { sect, sectRank, craft, mount } = t.when ?? {};
+  if (mount) s.beasts.owned.push({ uid: s.beasts.nextUid++, species: Object.values(BEAST_BY_ID).find((b) => b.mount)!.id, xp: 0, bound: 0 });
   if (sect || sectRank) { s.sect.id = (sect ?? SECTS[0].id) as typeof s.sect.id; s.sect.rank = sectRank ?? 0; }
   if (!craft) return;
   s.known.steps[`craft.${craft.is}`] = 1;

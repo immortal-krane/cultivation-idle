@@ -204,7 +204,8 @@ function closed(g: Game, a: At, k: Service): string {
   if (isTown(k)) { const door = townDoor(a.land, k); return door ? doorClosed(g, door) : (NONE[k] ?? 'This land has no town that would do that for you.'); }
   if (k === 'doctor' || k === 'trade') {
     const door = townDoor(a.land, 'market');
-    return door ? doorClosed(g, door) : k === 'doctor' ? 'No doctor comes to this land.' : (NONE.market ?? '');
+    // A doctor kept at a place needs no town. Where there is one, he goes home when its market does.
+    return door ? doorClosed(g, door) : k === 'doctor' ? '' : (NONE.market ?? '');
   }
   if (k === 'vein' && !g.state.ownSect.founded) return 'A vein answers to a sect, and you have none of your own.';
   return '';

@@ -16,6 +16,7 @@ import type { Task } from '../tasks/types';
 import { FLUTE, TUNES } from '../tunes';
 import type { Tune } from '../tunes.types';
 import type { Spot } from './types';
+import { layOver, type Waiting } from './more/waiting/lay';
 import { ROOM_DEFS } from '../rooms/more';
 import { defsOf, emptyDefs } from '../works/defs';
 import { DEF_LISTS } from '../works/types';
@@ -369,6 +370,9 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
 
 /** One file of the second layer. `broken`: why it could not be read at all. */
 export interface MoreDraft { file: string; more: More[]; broken: string[] }
+/** New words for places whose second layer they have read already (more/waiting/, docs/world-plan/finish/WORDS*.md), group by group. */
+export const APPROVED_WAITING: string[] = [];
+const WAITING: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/waiting/*.ts', '!./more/waiting/*.test.ts', '!./more/waiting/lay.ts']);
 const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
 /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
 let read: Promise<MoreDraft[]> | null = null;
@@ -383,7 +387,14 @@ async function readMore(): Promise<MoreDraft[]> {
       out.push(Array.isArray(more) ? { file, more, broken: [] } : { file, more: [], broken: [`more/${file}.ts has no list called MORE`] });
     } catch (e) { out.push({ file, more: [], broken: [`more/${file}.ts cannot be read: ${e instanceof Error ? e.message : String(e)}`] }); }
   }
-  return out;
+  return withWaiting(out, (await Promise.all(Object.values(WAITING).map((load) => load() as Promise<{ WAITING?: Waiting[] }>))).flatMap((x) => x.WAITING ?? []), APPROVED_WAITING);
+}
+/** Each group that has a yes, laid over the file that has its place. A yes to nothing, or a place that no file has, is said aloud. */
+export function withWaiting(files: MoreDraft[], waiting: Waiting[], yes: string[]): MoreDraft[] {
+  const said = waiting.filter((w) => yes.includes(w.id)), has = (f: MoreDraft, id: string): boolean => f.more.some((m) => m.id === id);
+  const lost = [...yes.filter((id) => !waiting.some((w) => w.id === id)), ...said.flatMap((w) => w.more.filter((m) => !files.some((f) => has(f, m.id))).map((m) => `${w.id} (${m.id})`))];
+  if (lost.length) throw new Error(`approved in APPROVED_WAITING, and found nowhere: ${lost.join(', ')}`);
+  return said.length ? files.map((f) => ({ ...f, more: layOver(f.more, said.map((w) => ({ ...w, more: w.more.filter((m) => has(f, m.id)) })), yes) })) : files;
 }
 /** Every land with its second layer laid over it. A place's new activities go to the file that has the place. */
 export function mergeDrafts(drafts: LandDraft[], more: MoreDraft[]): LandDraft[] {

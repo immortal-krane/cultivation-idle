@@ -11,7 +11,7 @@ import { createInitialState, type GameState } from '../../state';
 import { itemCount } from '../inventory';
 import { endLife, rebirthState } from '../legacy';
 import { HALLMARK_SELL_MULT } from '../unions';
-import { canTakeBack, fairMade, FINE_CHANCE, madeGoods, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders } from './commission';
+import { canTakeBack, fairMade, feeBack, FINE_CHANCE, madeGoods, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders } from './commission';
 
 const NOW = Date.UTC(2026, 9, 6, 12), SMITH = 'azureFoothills:forge.smith';
 let g: Game;
@@ -47,7 +47,7 @@ describe('something made to order', () => {
     expect(s().bank).toEqual(bank);
   });
 
-  it('can be taken back until it is ready: the materials in their poorest grade, once, and never the price', () => {
+  it('can be taken back until it is ready: the materials in their poorest grade, once, and the price until the work has begun', () => {
     const pill = PLAIN.find((i) => i.pill && isGraded(i.id))!.id, PILLS: MadeDef = { what: 'iron_sword', n: 1, uses: [[pill, 3]], hours: 6 };
     const fine = gradesOf(pill).map((_, i) => gradedItemId(pill, i)).filter((id) => ITEMS[id]);
     expect(fine.length).toBeGreaterThan(1);
@@ -56,16 +56,37 @@ describe('something made to order', () => {
     expect(canTakeBack(s(), SMITH, PILLS)).toBe(false);
     placeOrder(g, SMITH, PILLS, 0);
     expect(all()).toBe(0);
-    expect([takeBack(g, 'azureFoothills:forge.other', PILLS), takeBack(g, SMITH, RICE), takeBack(g, SMITH, { ...PILLS, hours: 7 })]).toEqual([false, false, false]);
-    expect(takeBack(g, SMITH, PILLS)).toBe(true);
+    expect([takeBack(g, 'azureFoothills:forge.other', PILLS), takeBack(g, SMITH, RICE), takeBack(g, SMITH, { ...PILLS, hours: 7 })]).toEqual([null, null, null]);
+    wait(1);
+    expect(takeBack(g, SMITH, PILLS)).toEqual({ fee: 0 });
     expect([all(), s().spiritStones, s().kept.world.orders, s().codex.items]).toEqual([3, stones - priceOf(PILLS), [], seen]);
     const cheap = Math.min(...fine.map((id) => ITEMS[id].sellPrice));
     expect(fine.filter((id) => itemCount(s(), id)).map((id) => ITEMS[id].sellPrice)).toEqual([cheap]);
-    expect(takeBack(g, SMITH, PILLS)).toBe(false);
+    expect(takeBack(g, SMITH, PILLS)).toBeNull();
     placeOrder(g, SMITH, PILLS, 0);
     wait(6);
-    expect([canTakeBack(s(), SMITH, PILLS), takeBack(g, SMITH, PILLS)]).toEqual([false, false]);
+    expect([canTakeBack(s(), SMITH, PILLS), takeBack(g, SMITH, PILLS)]).toEqual([false, null]);
     expect(takeOrders(g, SMITH)).toHaveLength(1);
+  });
+  it('taken back before the work has begun costs nothing and brings nothing, however often and on whatever day', () => {
+    const was = structuredClone([s().bank, s().spiritStones, s().history, s().stats]);
+    for (let i = 0; i < 40; i++) {
+      placeOrder(g, SMITH, SWORD, 5);
+      expect(feeBack(s(), SMITH, SWORD)).toBe(priceOf(SWORD));
+      wait(0.9);
+      expect(takeBack(g, SMITH, SWORD)).toEqual({ fee: priceOf(SWORD) });
+      wait(23.5);
+    }
+    expect([s().bank, s().spiritStones]).toEqual(was.slice(0, 2));
+    // Two orders of the same thing: the newest goes first, and the older one has begun by then.
+    placeOrder(g, SMITH, SWORD, 0);
+    wait(2);
+    placeOrder(g, SMITH, SWORD, 0);
+    expect([takeBack(g, SMITH, SWORD), takeBack(g, SMITH, SWORD)]).toEqual([{ fee: priceOf(SWORD) }, { fee: 0 }]);
+    // What takes an hour in all is begun after half of it.
+    placeOrder(g, SMITH, RICE, 0);
+    wait(0.5);
+    expect([canTakeBack(s(), SMITH, RICE), feeBack(s(), SMITH, RICE)]).toEqual([true, 0]);
   });
 
   it('takes nothing at all when something is missing: a material, the stones, the bond, a free place', () => {

@@ -1,5 +1,6 @@
 // The pages of a new place, by an invented one (spots/invented.ts), through the engine's way in as the Steam client uses it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { doctorFee } from '../data/aroundFights';
 import { itemCount } from '../engine/systems/inventory';
 import type { GameState } from '../engine/state';
 import { BOATS } from './mapWords';
@@ -201,7 +202,7 @@ describe('what they keep', () => {
     }
   });
 
-  it('says so in a land that has none', () => {
+  it('says so in a land that has none, where only a doctor sees to them all the same', () => {
     SPOT_BY_ID.delete(YARD_ID);
     const far = { ...structuredClone(YARD), id: 'soulValley:inventedYard' };
     far.things[0].serves = ['market', 'board', 'doctor', 'trade'];
@@ -209,9 +210,15 @@ describe('what they keep', () => {
     open('soulValley');
     const page = (JSON.parse(steam.speak('spot', `${far.id}.stone@12`)) as Came).page!;
     expect(page.buttons.map((b) => [b.can, b.under])).toEqual([
-      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [false, 'No doctor comes to this land.'], [false, 'Nobody in this land keeps a market.'],
+      [false, 'Nobody in this land keeps a market.'], [false, 'This land has no town that would do that for you.'], [true, 'You have no wound that wants a doctor'], [false, 'Nobody in this land keeps a market.'],
     ]);
     expect((JSON.parse(steam.answer('spot', `${far.id}.stone@12`, 'serve:market')) as Came).toast).toBe('Nobody in this land keeps a market.');
+    // Hurt, they are healed for the fee every doctor takes.
+    open('soulValley', [], 4, (s) => { s.buffs.push({ id: 'poisoned', name: 'Poisoned', kind: 'injury', modifiers: [], remainingSec: 5000 }); s.spiritStones = 1e6; });
+    const press = (b: string) => (JSON.parse(steam.answer('spot', `${far.id}.stone@12`, b)) as Came).page!;
+    press(press('serve:doctor').buttons[0].id);
+    expect([state().buffs.some((b) => b.id === 'poisoned'), 1e6 - state().spiritStones]).toEqual([false, doctorFee(state().player.realm)]);
+
     SPOT_BY_ID.delete(far.id);
   });
 

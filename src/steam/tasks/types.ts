@@ -72,6 +72,8 @@ export interface When {
   sectRank?: number;
   /** 1 Helper, 2 Apprentice, 3 Hand, 4 Trusted Hand. */
   craft?: { is: CraftId; rank: CraftRank };
+  /** Only for whoever has a beast big enough to carry them. */
+  mount?: true;
 }
 
 export interface Task {

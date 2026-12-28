@@ -65,7 +65,7 @@ const covers = (over: Line, under: Line): boolean =>
 // Eight rows fit on a page; whoever has more has a second page and a third (doorSpot.ts, homePage).
 const ROWS = 8, ROWS_IN_ALL = 21, PARAGRAPHS = 4, PAGE = 900, TASK_PAGE = 699, SAID = 420, TOAST = 329, LABEL = 42, NAME_MOST = 40;
 const SERVICES: Record<Service, 'town' | 'opens' | 'plain'> = {
-  market: 'town', restaurant: 'town', teahouse: 'town', board: 'town', doctor: 'town', union: 'town', merchant: 'town', feast: 'town', auction: 'town',
+  market: 'town', restaurant: 'town', teahouse: 'town', board: 'town', doctor: 'plain', union: 'town', merchant: 'town', feast: 'town', auction: 'town',
   bed: 'plain', ferry: 'plain', trade: 'plain', tribulation: 'plain', gu: 'plain', master: 'opens', realm: 'opens', dungeon: 'opens', vein: 'opens',
 };
 const VENUES: string[] = ['market', 'restaurant', 'teahouse', 'auction'];
@@ -223,6 +223,8 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if ('craft' in a) { if (!Object.hasOwn(CRAFTS, a.craft) || ![1, 2, 3, 4].includes(a.rank)) bad(at, `there is no craft "${a.craft}" with a rank ${a.rank}: 1 to 4`); }
         else if ('made' in a) { if (!Object.hasOwn(PIECE_BY_ID, a.made)) bad(at, `no craft has a piece "${a.made}"`); }
         else if ('owns' in a) { if (!['house', 'boat'].includes(a.owns)) bad(at, `nobody can own a "${a.owns as string}" here`); }
+        else if ('mount' in a) { if (a.mount !== true) bad(at, 'a mount is had or not: mount: true'); }
+        else if ('open' in a) { if (!Object.hasOwn(SECRET_REALM_BY_ID, a.open)) bad(at, `there is no secret realm "${a.open}"`); }
         else if ('used' in a) { const t = task(at, a.used); if (t && !usesOf(t).some(([, u]) => u.is !== 'set')) bad(at, `the keepsake of "${a.used}" cannot be used`); }
         else if ('set' in a) { const n = setsOf.get(a.set) ?? 0; if (!n) bad(at, `no keepsake is of the set "${a.set}"`); else if (!(Number.isInteger(a.of) && a.of > 0 && a.of <= n)) bad(at, `the set "${a.set}" has ${n}, not ${a.of}`); }
         else if ('bond' in a) { const p = spot.people.find((x) => x.id === a.bond), b = defs.beasts.find((x) => x.id === a.bond); if (!p && !b) bad(at, `nobody here and no kept animal is called "${a.bond}"`); if (![1, 2, 3, 4, 5].includes(a.of)) bad(at, 'a bond is 1 to 5'); else if (p && !b && 3 + 3 * (p.offers?.length ?? 0) + ((p.works ?? []).some((w) => w.is === 'gift') ? 12 : 0) + 2 * brought(spot, p) < BOND_AT[a.of - 1]) bad(at, `nobody can be so close to ${p.name}: they have too little to ask for, and take no gifts`); }

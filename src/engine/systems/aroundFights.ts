@@ -136,7 +136,7 @@ export function seeDoctor(g: GameContext): boolean {
   if (!ws.length || s.spiritStones < fee) return false;
   spendStones(s, fee, 'Doctor');
   s.buffs = s.buffs.filter((b) => !isWound(b));
-  g.log(`🩺 A town doctor sees to you for ${amount(fee)} spirit stones: ${ws.map((b) => b.name).join(', ')} ${ws.length > 1 ? 'are' : 'is'} healed.`, 'success');
+  g.log(`🩺 A doctor sees to you for ${amount(fee)} spirit stones: ${ws.map((b) => b.name).join(', ')} ${ws.length > 1 ? 'are' : 'is'} healed.`, 'success');
   g.invalidate();
   return true;
 }

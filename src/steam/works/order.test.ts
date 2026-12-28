@@ -94,6 +94,9 @@ describe('something made to order', () => {
     answer('work:0>undo:2:iron_sword');
     expect(state().kept.world.orders).toHaveLength(2);
     READ.push('takeBack');
+    expect(press(c, 'Cold Iron Sword').page!.notes.join(' ')).toContain('only in the first hour');
+    expect(press(press(c, 'Cold Iron Sword'), 'Take an order back').page!.notes.join(' ')).toContain('has not begun');
+    pass(1);
     c = press(press(c, 'Cold Iron Sword'), 'Take an order back');
     expect(c.page!.notes.join(' ')).toContain('3 Spirit Wood');
     const once = find(c, 'Take it back').id;

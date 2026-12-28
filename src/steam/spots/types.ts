@@ -23,6 +23,8 @@ export type Ask =
   | { craft: CraftId; rank: CraftRank } // 1 Helper, 2 Apprentice, 3 Hand, 4 Trusted Hand
   | { made: string }              // a piece of a craft made or done, by its id ("clay.cups")
   | { owns: 'house' | 'boat' }
+  | { mount: true }               // has a beast big enough to carry them (data/beasts.ts, mount), at home or beside them. It can go again
+  | { open: string }              // this secret realm (data/secretRealms.ts, by its id) lets people in now, by the real clock
   | { used: string }              // the keepsake of this task was shown, used or put up (tasks/types.ts, KeepUse)
   | { set: string; of: number }   // has so many keepsakes of this set
   // What the second layer keeps (works/types.ts, data/steamWorks.ts)
