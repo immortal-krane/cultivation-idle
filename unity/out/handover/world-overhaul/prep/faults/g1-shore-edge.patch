@@ -1,0 +1,14 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Water.shader
+@@ -224,3 +224,4 @@ Shader "AscendantDao/Water"
+                 float stretch = smoothstep(0.36, 0.66, BreezeNoise(p * 0.17 + _Time.y * 0.03) * 0.65 + BreezeNoise(p * 0.61 - _Time.y * 0.05) * 0.35); // some stretches of a shore have it, then others
+-                shore *= lerp(1, 0.75 * stretch, _PaintFoam);
++                float line_ = (1 - smoothstep(lap * 0.35, lap * 0.75, depth)) * (0.3 + 0.4 * lace) * (0.6 + 0.4 * stretch); // and all along, at the very edge, a thin pale line: without it the bare corners of the bed show
++                shore = lerp(shore, max(shore * 0.75 * stretch, line_), _PaintFoam);
+                 float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+@@ -234,3 +235,3 @@ Shader "AscendantDao/Water"
+                     float edge = (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace);
+-                    if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); }
++                    if (_PaintFoam > 0) { surf *= lerp(1, 0.8 * smoothstep(0.3, 0.62, BreezeNoise(p * 0.085 + _Time.y * 0.021)) * (0.45 + 0.55 * smoothstep(0.3, 0.62, lace)), _PaintFoam); edge = lerp(edge, (1 - smoothstep(0.0, 0.12, still)) * smoothstep(0.36, 0.68, lace) * (0.3 + 0.7 * stretch) * 0.9, _PaintFoam); edge = max(edge, _PaintFoam * (1 - smoothstep(0.05, 0.11, still)) * (0.34 + 0.36 * lace) * (0.55 + 0.45 * stretch)); }
+                     foam = max(surf * 1.35 * surfs, edge);

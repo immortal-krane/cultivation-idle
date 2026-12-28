@@ -300,3 +300,18 @@ Two more, the same day (`g1-walkers`, `g1-starfloor`), compiled together with th
 - **`g1-walkers`, the one who stood for good.** Two faults together: a walker close before the player chose the side by their lane, so they could go across before the player's feet; and the test for room counted the player as something solid, so once nearer than some 0.6 m there was no room on any side. By numbers on an open road: 447 of 6363 meetings never ended, with the patch none. It fits the picture from the Leviathan Coast; it was not seen happening. They now pass on the side they are on. Beside a wall and closer than a step they still stand and look.
 - **Its check** stands on the road itself (it stood 34 m straight on, among the trees), and where nobody is left to watch it goes before the next one, three times at most. Who stands still fails as before. The walker with no way on by Willowmere's mill is not looked into: they stop and go once nobody looks, as meant.
 - **`g1-starfloor`** is only the check: at ten in the morning up to the hall's door, in, then the ring; at the end to the land's gate, and it says whether it got away.
+
+### The paint, after it was judged (28 December): four mends
+
+Each stands alone and goes on after the paint patches of 27 December, in any order. Only shaders change. The changed functions were compiled by themselves, together with `g1-lawns` (a copy with a mistake in it did fail); the whole shaders need Unity. Foam and snow were drawn by numbers beside G1's; nothing was run in the game. Each keeps its switch: `-nopaint coral`, `foam`, `ruts`, `drifts` give the picture without the paint.
+
+| Patch | What was wrong | What it does | What to see |
+| --- | --- | --- | --- |
+| `g1-reef-water` | The clear water lay over the whole sea of the Isles | It is kept to the eight reefs, with a ragged edge; every coral lies inside. The harbour lies some 470 m from the nearest and keeps its turquoise | `coralno-pearl` turquoise as with `-nopaint coral`; `coral-above` and `-dusk` as in G1. `coral-wide`: no pale clouds far from coral |
+| `g1-shore-edge` | On many stretches there was no foam at all, so the bed's corners showed | A thin pale line all along the very edge; the rest as thin and broken as in G1 | `foam-pearl`, `foam-fens`, `foam-azure` |
+| `g1-ruts-grass` | The grass between the tracks was not wet when all else was, and grew on sand | A fifth weaker, half as strong in full rain, none on the pale beaches of the Isles, the Mirage Sands and the Southern Wilds. Inland in the Mirage Sands and on Kunlun a little may still grow | `ruts-willow-rain`, `ruts-pearl`, `ruts-mirage` |
+| `g1-drifts-seen` | The ridges were too low and too few to be seen | Higher, more of them, more shade behind them, seen to 100 m instead of 85 | `drifts-pine`, `drifts-open`. If one still cannot see them, take `drifts` out of `Names` |
+
+Cost, not measured: `-paintcost coral` at `coral-above` and `-paintcost ruts` at `ruts-willow`; the others do the same work as before.
+Not mended: over a reef the lighthouse's foot still shows as tall see-through blocks under water, and on Leviathan Coast's dark sand grass may still grow between tracks.
+`views/h-paint.txt` has the better views. `drifts-stele` stands on a road, so little of it changes.
