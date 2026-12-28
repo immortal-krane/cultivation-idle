@@ -2211,6 +2211,20 @@
       "level": 3.8,
       "ease": 7.1,
       "why": "a level floor at Twin Ropes"
+     },
+     {
+      "at": [3544, 381.9],
+      "radius": 3.5,
+      "level": 1.0,
+      "ease": 3,
+      "why": "a level floor at Twin Ropes"
+     },
+     {
+      "at": [3561.3, 413.8],
+      "radius": 3.5,
+      "level": 0.9,
+      "ease": 3,
+      "why": "a level floor at Twin Ropes"
      }
     ],
     "places": [
