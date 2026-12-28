@@ -129,3 +129,63 @@ Open rows of the ledger that need a land build or a patch and that no draft name
 - L1300: One small landmark for each village without one, from models the kit has, in the plans. Land rebuilds
 - L1305: Dress the bare ones with their own ground, stones and traces, FoothillsPlaces.cs. Land rebuilds
 - L3880: a land rebuild, their town plans: Reedmoor, Cloudsaddle, Lampwick and Tidewatch do not read as themselves in the street
+
+# The same for the missing rows (38)
+
+Rows nobody has begun, of the 184 marked missing. Those whose model or place a draft in `prep/d2` or `prep/KIT-D2.md` has, and those that need new words or a yes of the owner, are not here.
+
+## People and beasts with something to do (15)
+
+- L1528: A seated player in the tea lane from 17 to 21 with a tune made by code (LandVoice.cs, as decision 18 allows) and the pose Sit; hands that play need a clip of the owner's; pack only
+- L1529: Crowd.cs: a townsperson with a broom who walks a doorstep to and fro at 6 to 8; a true sweep needs a clip of the owner's; pack only
+- L1554: Marks.cs: a fixed line of paw prints on the mud from the pool to the den path; pack only
+- L1797: Crowd.cs: two people with the acts Spar and Drill on a mat before the restaurant from 16 to 20, a ring of watchers (Chat, Wait), a drum made by code; music and tumbling need clips of the owner's; pack and land rebuild for the mat
+- L2253: Before it wakes: the water draws back, the birds go quiet, a dark back passes between beach and trench, then it comes up. Code beside BeastManner.cs and the water; also for Old Sunken-Eye. Only a pack. The most worthwhile one of this land
+- L2848: Pack only: tracks in three places that double back on one, and the beast watching at the end; beasts the game has
+- L3127: Pack: a stop at the nearest shrine on some mornings (Crowd.cs), standing only; the bow needs the owner's clip
+- L3144: Pack: one or two kit pieces beside each stand (Folk.cs); a land rebuild only if they must be built in
+- L3145: Pack: one habit each from the acts that exist: sit, read, drill, meditate (Folk.cs); more needs the owner's clips
+- L3174: Pack: release 7 of prep/living-world.md, to draft; stopped wagons first, a fight there only by the engine's own rules
+- L3182: Pack: a puff of coloured smoke and a scolding at an alchemy hall now and then (Hearths.cs smoke, Crowd.cs), nothing lost
+- L3501: One more traveller or keeper by the lair's road afterwards: Crowd.Road, pack
+- L3502: Nothing is worked again. With L3501, a stall or boat shown afterwards; made at run time, pack
+- L3023.5: No fighting below today (Hunts.cs); comes with L3005
+- L3023.6: nothing below can kill: with L3005, pack
+
+## Small faults and changes in kit or plan (8)
+
+- L5386: small: with the kit's next build (the banners' cloth, lantern places), then the lands
+- L5387: small: with the kit's next build (the banners' cloth, lantern places), then the lands
+- L5441: still there: blue flakes along the plaster by night (e1/rooms-each/resCommonG up-night): less shine in the plaster, kit build
+- L5442: rebuild: with Willowmere's next land build (prep/d2/willowmere.md)
+- L5610: still there: the banner hangs over the red pillar to head height (e1/rooms-each/room-sectHall-52-in-dusk.png): kit build, in no plan yet
+- L5611: still there: the swords stop short of the right post: kit build, in no plan yet
+- L5615: rebuild: turn the standing place with Frostpeak's next land build
+- L5616: still a dry sand hollow (c2b/water/fens-low.png): rebuild, with the Fens' next land build
+
+## Insides and caves by land (7)
+
+- L2947: A second mouth for the Wolf's Den or Kilnrow's mine: Underground.cs with two mouths, kit build of the cavern, and that land built again
+- L3003: Nothing plans one. Smallest: a side chamber with posts and a seat in the war tunnels, Blender and a pack, using acts that exist
+- L3004: Nothing plans one. Smallest: cells below an existing guard house, a cavern shell in Blender and a door in that town, which needs its land built again
+- L3006: Nothing below ground answers it: the expansion's formations stand in the open. Smallest: an array floor with its lamps as a side chamber of an existing cavern, Blender and a pack
+- L3056: See L3004; a cell room in an existing guard house needs only the kit in Blender and a pack
+- L5576: still the same view in seven mines, only the rock's colour differs (e1/b-under/*-mine-0-arrive.png): other mouths, turned and dressed, kit build
+- L5584: the mouths of den, hermit's cave and spring cave: kit build (KIT-D2 has the den's), then rooms again
+
+## Things that answer (6)
+
+- L2067: Pale steps that show one at a time from the print up to a ledge: Wonders.cs and one ledge in highland.py (Blender), then Kunlun rebuilt; walked in the game, with a safe fall
+- L3184: Pack: a falling light at night and a glowing stone where it fell (SmallLife's way of drawing); what it gives is the owner's to decide, so nothing at first
+- L3278: Pack: a boulder or cart one can push a few steps, put back when out of sight; nothing depends on it
+- L3351: No story and no ringing; a harbour bell is heard as a far call only. A beat and a use key, pack
+- L3369: Two sitting skeletons and a board: small Blender props, and a place in a cave or on a height. Blender, then that land with its next rebuild
+- L3380: A single flower on bare rock or lava: made in code as HandMesh, pack. Near it only: expansion, ghostlightFens:unlitQuarter (Wonders.cs)
+
+## Air, cloth and light in motion (1)
+
+- L1411: Soft shafts in clearings of thick woods, morning and late day, few and cheap. Shader and FoothillsWilds.cs; needs land rebuilds and a frame time
+
+## Ground, rock and water paint (1)
+
+- L5438: stones drawn out on steep banks: with L1329, paint that does not stretch: pack

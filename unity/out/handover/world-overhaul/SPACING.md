@@ -28,4 +28,13 @@ Measured on paper, 27 December 2026: settlements from the land plans, kept place
 - No settlement stands closer than 274 m to its neighbour, and none farther than 1,774 m. Running (6.2 m a second) that is just under five minutes at most.
 - The Wilds, the Battlefield, Venom Jungle and Frostpeak lie widest; the Isles, Cloudpiercer and the Coast closest.
 - Two spots are more than a kilometre from anything to find: the Battlefield near 2348 E, 5595 S, and Frostpeak near 2160 E, 1386 N. Next come Venom Jungle near 5677 E, 6348 S (980 m) and Kunlun near 6792 E, 1634 N (772 m).
-- **A proposal, no decision:** the plans for the next land builds and the expansion could set something of their own near these four. Whether the expansion already does was not looked up.
+- **None of the four stays empty with the expansion** (its 410 places in steam-lore, `shared/world/spots`, 27 December; on paper, not built):
+
+| Spot | Today | With the expansion | What comes nearest |
+| --- | --- | --- | --- |
+| Battlefield, 2348 E, 5595 S | 1147 m | 320 m | The Still Wood |
+| Frostpeak, 2160 E, 1386 N | 1052 m | 182 m | The Court of the Kang Family, then Lastchimney at 214 m |
+| Venom Jungle, 5677 E, 6348 S | 980 m | 188 m | The Ninth Jar House (its place is still flagged), then the Salt-Frog Farm at 394 m |
+| Kunlun, 6792 E, 1634 N | 772 m | 233 m | The Night Winch |
+
+- So no small find is proposed for them. With the expansion the emptiest spot of any land is 668 m from the nearest thing (the Battlefield, 2473 E, 5270 S); in every other land it is under 580 m.

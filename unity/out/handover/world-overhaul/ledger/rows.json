@@ -2764,7 +2764,7 @@
 {"id":"L3501","line":3501,"part":"B brief","state":"missing","next":"One more traveller or keeper by the lair's road afterwards: Crowd.Road, pack","files":"Crowd.Road.cs"},
 {"id":"L3502","line":3502,"part":"B brief","state":"missing","next":"Nothing is worked again. With L3501, a stall or boat shown afterwards; made at run time, pack","files":"Crowd.Road.cs; Wonders.cs"},
 {"id":"L3503","line":3503,"part":"B brief","state":"done","next":"A small cairn or post at the lair, shown once it is slain, from the kit's own pieces: run time, pack","files":"Wonders.cs","evidence":"f1/g-lair.txt.log: stones lie 3.5 m before the place once it is dead, never laid while one looks; f1/g-lair/lastlands-lair-stones.png","build":"F1","seen":"check and picture"},
-{"id":"L3504","line":3504,"part":"B brief","state":"missing","next":"The lair's hum stops only in words. Haze or lights at the lair go when it is slain: pack","files":"Wonders.cs"},
+{"id":"L3504","line":3504,"part":"B brief","state":"missing","next":"lair-after puts a small cairn there and lets the small birds back once it is slain: look at it once on World-f3, then judge whether it is enough","files":"Wonders.cs"},
 {"id":"L3505","line":3505,"part":"B brief","state":"missing","next":"nothing to find opens; a find pays and needs the save: waits for the owner"},
 {"id":"L3507","line":3507,"part":"B brief","state":"unverified","next":"with a second life in the test save once L3495 is in: code, pack"},
 {"id":"L3511","line":3511,"part":"B brief","state":"context"},
