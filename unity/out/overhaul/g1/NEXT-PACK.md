@@ -1,14 +1,16 @@
-# The pack after F3 (call it G1), ready on paper
+# The pack after F3 (G1), ready on paper
 
-By cleanup-1-4, 27 December, about midnight. **On paper only.** On a throwaway copy of main at `148520b7` all 38 drafts below go on in this order with no conflict, and compile together outside Unity: game 0 errors, editor 0, packed game 0. The same copy without them passes, a copy broken on purpose fails. **Not proven:** nothing was run in the game, no picture seen, no cost measured. The shaders were compiled only by their author, outside Unity. No draft touches a file that has open edits today.
+By cleanup-1-4, 28 December. **A game-only pack: 31 drafts, no land and no kit is built.** About 40 minutes of main's Unity, in a gap of the expansion's, once F3 is judged.
 
-Nothing starts before F3 is judged. If F3 takes one of its own patches off again (`camera-ahead`, `trees-bend`), try this order once more.
+**On paper only.** On a throwaway copy of main at `28231a37` the 31 go on in this order with no conflict, and compile together outside Unity: game 0 errors, editor 0, packed game 0. A copy broken on purpose fails. **Not proven:** nothing was run in the game, no picture seen, no cost measured. The shaders were compiled only by their author, outside Unity. No draft touched a file with open edits when this was tried.
 
-**One question for the coordinator first: does the expansion (`steam-lore`) go into main before this pack?** If yes, skip the land builds in part 2: the merge builds those lands anyway, and doing both builds them twice.
+**Decided by the coordinator, 28 December:** `steam-lore` does not go into main before G1, because its saves 171 and 172 must be live on the website first, and the owner ships that at the very end. Main builds no lands for G1 either: the lands players get in the end are the expansion's.
+
+If F3 takes one of its own patches off again (`camera-ahead`, `trees-bend`), try this order once more.
 
 ## 1. Left out
 
-**Waiting for the owner's yes to their words** (`prep/faults/*.words.md`):
+**Waiting for the owner's yes to their words** (they read `ledger/TO-READ.md`; the full words are in `prep/faults/*.words.md`):
 
 | Draft | What waits |
 | --- | --- |
@@ -21,108 +23,98 @@ Nothing starts before F3 is judged. If F3 takes one of its own patches off again
 | `look-into-jars` | three prompts, ten lines |
 | `bell-lines` | three lines; needs `harbour-bell` |
 
-After a yes they go on at the end, in this order. Tried: all eight go on after the 38. Each can also go on by itself, but `bell-lines` only with `harbour-bell`.
+After a yes they go on at the end, in this order. Tried with the builder patches in as well: all eight go on and compile. Each can also go on by itself, but `bell-lines` only with `harbour-bell`.
 
 **Waiting for something else:**
 - `room-life`, `land-mines-sights`: with the kit build of the tenth part (`KIT-D2.md`), not read by me yet. `mother-hidden-room`, `lived-houses`: `steam-lore` only.
 - `fire-bowls` and the camp's brazier: with the Battlefield's plan and a kit build.
-- All plans in `prep/d2`: they stand on the expansion and on `land-stands`, which does not fit main.
-- `shark-by-the-lagoon`, `swimmers-way-round`, `shark-by-the-boardwalk`: in the row below because they fit and compile, but they do nothing until the Isles are built. `shark-further` is for the Isles of `steam-lore`.
-- `land-mends/9-goldsteps-boat`: with the Isles.
+- All plans in `prep/d2`: with the expansion.
 
-## 2. Lands to build first
+## 2. The lands stay as they are in main
 
-**Four lands, once each, if the expansion does not come first.** By F3's clock about 10 minutes a land, 8 for the join and 25 for the checks: some 75 minutes of Unity. These patches throw no dice before the houses stand, so no house or door may move.
+**None of the 31 needs a new land build.** No draft changes the builder or a land's plan, and every place, yard and seat they name is in main's plans or builder today. `loose-stone` finds its own ground, and `pens` its own animals. So none is left out for this.
 
-| Land | Why | After the build |
-| --- | --- | --- |
-| Azure Foothills | `east-gate`: the step in the hill goes, a trodden way leads from the gate to the road | "a step in the ground evened out at 297 E, 2 N"; walk it on foot and mounted |
-| Blackwind Marsh | `shrine-jar`: the offering jar stands 28 m from where one searches | "its model stands at the end of the walk"; the `sites` picture of `marshUrn` |
-| Willowmere | `carp-by-the-river`: Old Whiskers hangs over grass (failed on F3) | "went from ... to the bank at"; `-only swimmers` |
-| Cloudpiercer | a house stands in the stele's foot. One line in its plan, `stairFoot` to `[8470, 3045]`. **No patch is written** | "come to from" without "90 degrees round"; `site-stairFoot` |
+The two files made from the built roads fit today's lands. Tried on 28 December against main's reports: `TownRoads.txt` PASS, `RoadLines.bytes` PASS. Run both again right before the pack:
 
-Willowmere and Cloudpiercer also get what F3's six lands have: finds where one searches, no earth through shelter floors, up to four more shelters.
+    node unity/tools/town-roads.mjs --check
+    node unity/tools/road-lines.mjs --check
 
-**The other twelve wait, so that each is built once:**
+If one says FAIL, a land was built since: run it without `--check`.
 
-| Land | Waits for |
+**Known faults of main's lands, no news in G1.** They stay until the expansion's lands come:
+
+| What a check or picture shows | Land |
 | --- | --- |
-| Red Dust | its new banners (`--set redland`), which need the land built. Until then earth shows in 9 of its 12 shelters: the strongest case for a fifth land if that kit build is far off |
-| Ember Wastes, Frostpeak | their plans. Until then earth shows in two or more shelters each |
-| Kunlun, Leviathan Coast | their plans. Their finds can be seen well enough today |
-| Soul Valley, Ghostlight Fens | their plans; nothing small of main's own waits |
-| Thousand Isles | the expansion's Isles, where the shark still has no spot; the Goldsteps boat |
-| Mirage Sands | built today. Two wells cut by a fence, with the next build |
-| Venom Jungle | built today. The Frog Pools, and the room under the Mother Tree |
-| Southern Wilds, Fallen Battlefield | built today; their plans |
+| Old Whiskers hangs over grass: `-only swimmers` FAILs | Willowmere |
+| a house stands in the stele's foot: `site-stairFoot` | Cloudpiercer |
+| the offering jar stands 28 m from where one searches: `marshUrn` | Blackwind Marsh |
+| the step in the ground before the east gate | Azure Foothills |
 
-**After the lands and before the pack,** or people and ruts lie beside a moved road. Each again with `--check`:
+Also known: earth shows through some shelter floors, above all in Red Dust (9 of 12), and the reef shark has no water in reach (Thousand Isles).
 
-    node unity/tools/town-roads.mjs
-    node unity/tools/road-lines.mjs
-    node unity/tools/shelter-roads.mjs
-    node unity/tools/exact-overlaps.mjs
+### With the expansion's lands
 
-The first two come with `town-walkers` and `road-ruts`, so put those on first. If the merge brings other lands, all four are run then.
+Looked up on 28 December, in the branch and in its working folder:
+
+| Patch or line | On `steam-lore` | Still to do |
+| --- | --- | --- |
+| `shrine-jar` | in; Blackwind is built with it, its report names the jar at the end of the walk | the picture of `marshUrn` |
+| `east-gate` | in (`GateLanding.cs`) | Azure was last built before it: build again |
+| `carp-by-the-river` | in | Willowmere was last built before it: build again |
+| `shark-by-the-lagoon`, `swimmers-way-round`, `shark-by-the-boardwalk`, `shark-further` | in | the Isles are built with them and still say "NO GROUND ... 0 spots would do". The shark needs a new idea, not a build |
+| `exact-tells` | **missing** | put `exact-tells.steam-lore.patch` on before the next build; it goes on `steam-lore` as committed |
+| the stele, `stairFoot` to `[8470, 3045]` | noted in `OPEN.md`, **not yet in the plan** | change the line before Cloudpiercer is built |
+| two wells, `well2` to 6607.5 E, 3754.8 S and `well6` to 6304 E, 3621 S | **missing** | Mirage was built without it; with its next build, no build for this alone |
+| a haystack in the bell temple's foot, 4130 E, 2955 N | not checked | look after Frostpeak's build |
 
 ## 3. The order
 
-Put them on the files with `git apply`, not with `--cached`; one commit each. All are in `prep/faults/`. No draft here needs a kit build.
+Put them on the files with `git apply`, not with `--cached`; one commit each. All are in `prep/faults/`.
 
-**A. Builder, before the lands are built**
-
-| # | Draft | Needs |
-| --- | --- | --- |
-| 1 | `exact-tells` | any land build: its report then says "STANDS IN" |
-| 2 | `shrine-jar` | Blackwind built |
-| 3 | `east-gate` | Azure built |
-| 4 | `carp-by-the-river` | Willowmere built |
-| 5 to 7 | `shark-by-the-lagoon`, `swimmers-way-round`, `shark-by-the-boardwalk` | the Isles built; after 4, in this order |
-
-**B. The game.** The check is `-savecheck lastlands -only <part> -shots` unless another is named. With the old-way switch a check must FAIL.
+**A. The game.** The check is `-savecheck lastlands -only <part> -shots` unless another is named. With the old-way switch a check must FAIL.
 
 | # | Draft | Check | Old way |
 | --- | --- | --- | --- |
-| 8 | `beings` | none, helpers. Needed by 9 to 11, 13 and 15 to 20 | |
-| 9 | `pens` | `pens` | `-emptypens` |
-| 10 | `town-walkers` | `walkers` | `-nowalkers` |
-| 11 | `divers-at-work` | `divers` | `-nodivers` |
-| 12 | `guards-way-round` | `-savecheck life`, lines (trades) | `-notrades` |
-| 13 | `herd-apart` | `apart`, then `-savecheck hunts` | `-throughherd` |
-| 14 | `draws-larger` | `-savecheck hunts` | none |
-| 15 | `dawn-bow` | `bow` | `-nobow` |
-| 16 | `arts-at-nothing` | `atnothing` | `-artsatnothing` |
-| 17 | `bystanders` | `bystanders` | `-nobystanders` |
-| 18 | `own-things` | `belongings` | `-nothings` |
-| 19 | `dark-back` | `darkback` | `-noback` |
-| 20 | `clever-beast` | `clever`, on High | `-noclever` |
-| 21 | `tail-room-2` | `buttons` (five FAIL on F3) | none |
-| 22 | `map-plate` | `mapplate` | none |
-| 23 | `isle-breathes` | `isle` | none |
-| 24 | `star-floor` | `starfloor` | `-nostars` |
-| 25 | `second-clue` | `clue` | `-noclues` |
-| 26 | `loose-stone` | `loosestone` | none |
-| 27 | `lone-flower` | `loneflower` | none |
-| 28 | `fallen-star` | `fallenstar` | `-nostarfall` |
+| 1 | `beings` | none, helpers. Needed by 2 to 4, 6 and 8 to 13 | |
+| 2 | `pens` | `pens` | `-emptypens` |
+| 3 | `town-walkers` | `walkers` | `-nowalkers` |
+| 4 | `divers-at-work` | `divers` | `-nodivers` |
+| 5 | `guards-way-round` | `-savecheck life`, lines (trades) | `-notrades` |
+| 6 | `herd-apart` | `apart`, then `-savecheck hunts` | `-throughherd` |
+| 7 | `draws-larger` | `-savecheck hunts` | none |
+| 8 | `dawn-bow` | `bow` | `-nobow` |
+| 9 | `arts-at-nothing` | `atnothing` | `-artsatnothing` |
+| 10 | `bystanders` | `bystanders` | `-nobystanders` |
+| 11 | `own-things` | `belongings` | `-nothings` |
+| 12 | `dark-back` | `darkback` | `-noback` |
+| 13 | `clever-beast` | `clever`, on High | `-noclever` |
+| 14 | `tail-room-2` | `buttons` (five FAIL on F3) | none |
+| 15 | `map-plate` | `mapplate` | none |
+| 16 | `isle-breathes` | `isle` | none |
+| 17 | `star-floor` | `starfloor` | `-nostars` |
+| 18 | `second-clue` | `clue` | `-noclues` |
+| 19 | `loose-stone` | `loosestone` | none |
+| 20 | `lone-flower` | `loneflower` | none |
+| 21 | `fallen-star` | `fallenstar` | `-nostarfall` |
 
-**C. Paint.** First look for "Shader error" in the build log. The check is `-savecheck views -views <h-paint.txt> -paint test:<name> -only <name>-`; the old way is `-nopaint <name>`, or `all`. If one is not liked, take its name out of `Names` in `Paint.cs`; do not take the patch out of the row.
+**B. Paint.** First look for "Shader error" in the build log. The check is `-savecheck views -views <h-paint.txt> -paint test:<name> -only <name>-`; the old way is `-nopaint <name>`, or `all`. If one is not liked, take its name out of `Names` in `Paint.cs`; do not take the patch out of the row.
 
 | # | Draft | Name |
 | --- | --- | --- |
-| 29 | `paint-switches` | needed by all the rest |
-| 30 | `stone-shape` | stone |
-| 31 | `road-ruts` | ruts |
-| 32 | `wet-banks` | banks |
-| 33 | `mud-belt` | mud; needs 32 |
-| 34 | `shade-moss` | moss |
-| 35 | `thin-foam` | foam |
-| 36 | `coral-colours` | coral |
-| 37 | `lawn-patches` | lawns |
-| 38 | `snow-drifts` | drifts |
+| 22 | `paint-switches` | needed by all the rest |
+| 23 | `stone-shape` | stone |
+| 24 | `road-ruts` | ruts |
+| 25 | `wet-banks` | banks |
+| 26 | `mud-belt` | mud; needs 25 |
+| 27 | `shade-moss` | moss |
+| 28 | `thin-foam` | foam |
+| 29 | `coral-colours` | coral |
+| 30 | `lawn-patches` | lawns |
+| 31 | `snow-drifts` | drifts |
 
 Then `node unity/tools/sync-shared.mjs --fresh` and the pack, into a new folder. It is a full data build, because shaders change.
 
-**When `steam-lore` meets these by hand:** `guards-way-round`, one line of `bystanders`, two of `own-things`. For 1 take `exact-tells.steam-lore.patch`; 2 and 3 are there already.
+**When `steam-lore` meets these by hand:** `guards-way-round`, one line of `bystanders`, two of `own-things`.
 
 ## 4. All pictures in one list
 
@@ -145,7 +137,6 @@ Then `node unity/tools/sync-shared.mjs --fresh` and the pack, into a new folder.
 - Screen: `buttons` with `-large`; `mapplate`, `mapplate-land`.
 - From other checks: `life-guards-meet`, `life-guards-after`; `hunts-kind-Rear-back`, `-Gape-back`, `-Lift-back`, `-Stamp-back`.
 - Paint, all of `prep/views/h-paint.txt`, once plain and once with `-nopaint all`. Look hardest at `mud-fens` and `mud-fens-2` (is some green left?), `banks-fall`, the outer side of a dyke in Willowmere, and `drifts` while running (shimmer).
-- After the lands: `sites` of `marshUrn` and `stairFoot`; the east gate (`f3/look-a.txt`, `look-b.txt`); `swimmers`.
 
 For the owner's ear: the thud of the falling star.
 
@@ -172,7 +163,7 @@ The limit is 0.1 ms for each draft alone, at the forest edge, and no garbage eac
 
 ## 6. Before anybody starts
 
-1. F3 is judged, and the coordinator has answered the question at the top.
-2. Somebody writes the one line for Cloudpiercer.
+1. F3 is judged, and the expansion's Unity is closed or in a gap.
+2. The two road files say PASS (part 2).
 3. The owner has read the eight drafts' words, or they stay out.
 4. The checks run on made-up saves only. `clue` and `darkback` say LOOK where the save has nothing to show; read those lines too.
