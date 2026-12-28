@@ -1,0 +1,104 @@
+# NEXT-ROWS: rows of the ledger that one tour of pictures can show on main's next pack (ledger/NEXT-PACK-ROWS.md). Points come from the built lands of 27 December by script; none was played.
+# name how east north up yaw pitch far [hour] [weather] [burst] [every] [fov]
+# F043: flour drifts from the door, a pale dusting on the step
+hid-mill stand -1612.3 -995.9 0 288 8 6 hour=10 burst=6 every=1.5
+# F077: coins to the brim that catch the light; now and then one more falls
+hid-well stand 1981.8 -1396.2 0 136 35 4 hour=10 burst=12 every=2
+# F094 F101 L1902 L1904: from the mark: fire stands up across the glass, then comes at one and runs out over it (about 6 s in every 24 to 40)
+hid-glass-night stand 5454.8 -1894.7 0 258 6 5 hour=22 burst=60 every=0.7
+# F094 F101 L1902 L1904: the same by day
+hid-glass-day stand 5454.8 -1894.7 0 258 6 5 hour=10 burst=60 every=0.7
+# F109 F115: one ring runs out through the ice; the snow stops for as long as it lasts, then falls again
+hid-icebell eye 4207.0 2634.0 3 53 25 0 hour=10 weather=snow burst=45 every=2
+# F124 F129: the print answers with a ring, a second ring a pace on in the air, then only a little light where the third would be
+hid-step stand 8259.4 1024.9 0 19 22 4 hour=18.6 burst=40 every=0.8
+# F150: the swell breaks on one pier after another, with rings and drops
+hid-gate stand 10810.4 704.9 0 100 8 6 hour=10 burst=12 every=0.8
+# F162: motes of light gather at the stone's face, it glows, and they are gone
+hid-word stand -1112.2 1959.9 0 66 6 5 hour=22 burst=40 every=0.8
+# F178: the tree in flower with its hung beds; petals come down
+hid-garden-day stand 6798.3 -5662.8 0 330 -4 8 hour=10 burst=6 every=1.5
+# F178: the flowers keep a little light of their own
+hid-garden-night stand 6798.3 -5662.8 0 330 -4 8 hour=22 burst=4 every=1.5
+# F195 F202 L2491 L2493: one whole breath: the shore line on its shell 1.6 m higher and lower
+hid-isle-near stand 9712.0 -3294.0 0 90 4 6 hour=10 burst=9 every=1.75
+# L2495 F202: the ring of foam and the breath of mist over it, plain from 320 to 400 m
+hid-isle-afar-1 eye 9802.0 -2975.0 2.2 185 1 0 hour=10 fov=30 burst=9 every=1.75
+# L2495 F202: the ring of foam and the breath of mist over it, plain from 320 to 400 m
+hid-isle-afar-2 eye 9473.0 -3185.0 2.2 110 1 0 hour=10 fov=30 burst=9 every=1.75
+# L2495 F202: the ring of foam and the breath of mist over it, plain from 320 to 400 m
+hid-isle-afar-3 eye 9388.0 -3190.0 2.2 105 1 0 hour=10 fov=30 burst=9 every=1.75
+# F221: to one who stands still they come nearer, one by one, and brighten
+fen-lights-still stand -2745.0 -4882.0 0 200 8 6 hour=22 burst=16 every=1.5
+# F221: from one who runs they are gone
+fen-lights-run run -2745.0 -4882.0 0 110 10 6 hour=22 burst=8 every=0.8
+# F239 F266: a noon sky at the bottom
+hid-skywell-day eye 8939.0 3184.0 3 135 60 0 hour=12
+# F239 F266: the same noon sky at midnight, light on the stones, air coming up
+hid-skywell-night eye 8939.0 3184.0 3 135 60 0 hour=0 burst=6 every=1
+# F253 F258 F258.1 L2833: the stool, the book on its stand and the bow against the post, on the deck's front under the roof
+hid-deck-1 stand 8226.0 -4650.0 8.8 160 24 2.5 hour=10
+# F253 F258 F258.1 L2833: the stool, the book on its stand and the bow against the post, on the deck's front under the roof
+hid-deck-2 stand 8232.0 -4652.0 8.8 250 24 2.5 hour=10
+# F025 F025.1 L1520: a porter bends to the goods and lifts
+life-porter-1 eye -28.5 12.8 1.7 219 6 0 hour=10 burst=4 every=1.2
+# F025 F025.1 L1520: a porter bends to the goods and lifts
+life-porter-2 eye 18.6 -13.1 1.7 26 6 0 hour=10 burst=4 every=1.2
+# F025 F025.1 L1520: a porter bends to the goods and lifts
+life-porter-3 eye -95.0 113.2 1.7 14 6 0 hour=10 burst=4 every=1.2
+# F025 F025.1 L1520: a porter bends to the goods and lifts
+life-porter-4 eye 133.4 110.1 1.7 111 6 0 hour=10 burst=4 every=1.2
+# F025 F025.1 L1520: a porter bends to the goods and lifts
+life-porter-5 eye 94.7 -102.9 1.7 273 6 0 hour=10 burst=4 every=1.2
+# F025: disciples at their drill, in time
+life-drill-1 eye 625.7 706.4 1.7 326 6 0 hour=10 burst=4 every=1.2
+# F025: disciples at their drill, in time
+life-drill-2 eye 782.4 955.6 1.7 56 6 0 hour=10 burst=4 every=1.2
+# F025: two cultivators spar
+life-spar-1 eye 1038.2 973.3 1.7 146 6 0 hour=10 burst=4 every=1.2
+# L1620: a farmer or porter lifts a load; if nothing is in the hands it is no carrying, then code
+life-farm-load-1 eye -1861.9 -1409.8 1.7 92 6 0 hour=10 burst=4 every=1.2
+# L1379: the stream runs one way, downhill
+water-flow eye 200.0 -108.0 2.2 90 25 0 hour=10 burst=12 every=0.25
+# L1380: small ripples that move
+water-ripples eye -920.0 -2096.0 2.2 90 25 0 hour=10 burst=12 every=0.25
+# L1380: rings where the rain falls
+water-ripples-rain eye -920.0 -2096.0 2.2 90 25 0 hour=10 weather=rain burst=8 every=0.25
+# L1383: spray at the foot of the fall, moving
+water-spray stand 584.0 671.0 0 352 -4 6 hour=10 burst=12 every=0.2
+# L1385: a rock at the water's edge: darker and shining below, dry above. If the rock is out of the picture, its place is 9764.4 E, -3121.3 N
+wet-rock-1 eye 9764.4 -3117.3 1.8 180 18 0 hour=10 burst=2 every=1
+# L1385: a rock at the water's edge: darker and shining below, dry above. If the rock is out of the picture, its place is 8897.1 E, -2196.8 N
+wet-rock-3 eye 8897.1 -2192.8 1.8 180 18 0 hour=10 burst=2 every=1
+# L4653: steam rises over the warm spring
+steam-spring stand 5013.6 2829.8 0 153 6 6 hour=7 steam=5 burst=8 every=0.4
+# L4653: smoke rises from the chimneys and leans
+smoke-street stand 4075.0 2839.9 0 0 -4 6 hour=11.6 burst=8 every=0.4
+# L1949.1: snow heaped against the pine; needs g1-drifts-seen
+drifts-pine eye 3930.2 2764.8 2.5 0 14 0 hour=10
+# L1949.1: low ridges of blown snow; needs g1-drifts-seen
+drifts-open eye 3930.2 2764.8 2.5 60 12 0 hour=17
+# L1710: mist lies low over the water
+mist-reeds eye -1562.0 -3760.0 2.5 180 2 0 hour=6 weather=mist burst=4 every=2
+# L1710: the same without, to compare
+mist-none eye -1562.0 -3760.0 2.5 180 2 0 hour=6 weather=clear
+# F180 F180.4 L2382: the venom pool close by: its colour, bubbles, stained edge
+pool-a eye 3740.0 -5634.0 2.5 0 14 0 hour=10 burst=4 every=0.6
+# F180 F180.4 L2382: the smaller pool in the dark
+pool-c eye 3768.0 -5673.0 2.2 0 16 0 hour=21
+# F255: red cord between great roots
+cord-1 eye 9146.2 -5241.4 1.7 180 0 0 hour=10
+# F255: red cord between great roots
+cord-2 eye 9409.9 -4843.7 1.7 180 0 0 hour=10
+# F255: red cord between great roots
+cord-3 eye 9158.1 -6403.7 1.7 180 0 0 hour=10
+# L2821: a hunters' camp: tent, fire, hides on racks
+hunt-camp-1 eye 7777.5 -3993.4 1.8 304 5 0 hour=10
+# L2821: a hunters' camp: tent, fire, hides on racks
+hunt-camp-2 eye 8761.8 -4143.6 1.8 304 5 0 hour=10
+# L5446: the mountain past the edge is not drawn out into long folds
+north-fold-again eye 3600.0 3420.0 12 0 2 0 hour=10
+# L5616: from the walkway: water or mud below, no bare dry hollow
+walkway-low eye -2198.7 -5150.2 3 72 10 0 hour=12
+# L1516: the Earth God's temple can be told for one
+temple-front eye -74.5 -72.0 2 0 0 0 hour=10

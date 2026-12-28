@@ -352,3 +352,11 @@ In the build log look first for "Shader error": the whole shaders of group 2 (an
 A part's name that is not known is a FAIL, so a patch that was forgotten shows itself. The old ways, which must FAIL: `secondact` with `-onepress`, `jars` with `-nojars`.
 Besides: `FolkTour` and `StoryTour` once, for they press once more where a secret asks for it; and the paint by `views/h-paint.txt`: once with `-paint test:<name> -only <name>-` for coral, foam, ruts, drifts and lawns, then the whole list plain and with `-nopaint all`. `coralno-pearl` is not run with `-paint test`.
 Times: `-paintcost coral` at `coral-above`, `-paintcost ruts` at `ruts-willow`, `-paintcost lawns` at `lawns-air`; a market street with and without `-nojars`.
+
+## Drafted for the pack after the next: `map-card-line`
+
+The quiet lines on the map's card (13 of them, only there) are set at 22, as large as the lines beside them, instead of 20. The colour stays `Paper.Faded`, from the game's own palette.
+**Why the size and not the colour:** measured on `f3-play/map-pics/map-go.png` the first line gives 3.9 to 1. The colour itself gives about 10; the thin letters lose it at their edges. Drawn in the darkest ink at 20 it would reckon to only 4.4. Lines at 22 on the same card measure 6.0 in ink, which reckons to about 5.3 in this colour.
+**Proven:** goes on main as it is and after the nineteen of the next pack; with the nineteen and this one the game's scripts compile outside Unity, 0 errors, and a mistake put in on purpose was caught. **Not proven:** never run, no picture seen. `-faint` gives the old size and the old colour, to compare.
+**To play:** `map-check.py -shots` (46 s), then measure the first line again: 4.5 or more. Look at whether the card is still whole at the largest text, for it grows by some lines' height.
+**Not yet read by cleanup-1-4.** No new words for the player.
