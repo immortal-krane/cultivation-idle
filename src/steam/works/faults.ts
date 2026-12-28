@@ -99,6 +99,7 @@ export function moreFaults(m: More, spot: Spot, x: With): void {
     if (d.likes && !d.eats.includes(d.likes)) x.bad(w, 'likes something it does not eat');
     if (d.says[0].of !== 0 || d.says.some((s, i) => i > 0 && s.of <= d.says[i - 1].of) || d.says.some((s) => s.of > 5)) x.bad(w, 'its words go from stage 0 upwards, to 5 at the most');
     d.says.forEach((s) => long(w, s.says, SAID)); for (const t of Object.values(d.does)) long(w, t, SAID);
+    if (d.unseen !== undefined && !(Number.isInteger(d.unseen) && d.unseen >= 1 && d.unseen <= 5)) x.bad(w, 'is first seen at a stage from 1 to 5');
     for (const y of d.gives ?? []) { if (!(y.of >= 1 && y.of <= 5)) x.bad(w, 'gives at a stage from 1 to 5'); gain(w, y.gain); }
   });
   define('ground', m.grounds, (d, w) => {

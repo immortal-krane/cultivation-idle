@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CROPS } from '../data/farming';
 import { MONSTERS } from '../data/combat';
-import type { BeastDef, CourseHand, InnDef, MakerDef, RoamDef } from '../data/steamWorks';
+import { BOND_AT, type BeastDef, type CourseHand, type InnDef, type MakerDef, type RoamDef } from '../data/steamWorks';
 import { WALK_DAY_SEC } from '../data/time';
 import type { GameState } from '../engine/state';
 import { growsFor } from '../engine/systems/world/plot';
@@ -75,11 +75,27 @@ describe('what is drawn of the second layer', () => {
     expect(here().orders).toEqual([{ id: 'smith', by: 'keeper', n: 1 }]);
   });
 
+  it('shows only the bed and the bowl of an animal that has not let itself be seen yet', () => {
+    const shy: BeastDef = { ...GOAT, id: `${YARD_ID}.shy`, name: 'Nobody', kind: 'a cat, if there were one', unseen: 1 };
+    const back = addDefs({ beasts: [shy] });
+    try {
+      (SPOT_BY_ID.get(YARD_ID)!.things[0].works as unknown[]).push({ is: 'care', beast: shy.id });
+      const seen = () => here().beasts.find((b) => b.id === 'shy');
+      expect(seen()).toMatchObject({ body: '', stage: 0 });
+      change((s) => { s.kept.world.bonds[shy.id] = { p: BOND_AT[0], day: 0, today: 0 }; });
+      expect(seen()).toMatchObject({ body: 'snowLeopard', stage: 1 });
+    } finally { back(); }
+  });
+
   it('shows a kept animal with a body of the game’s own, or says that there is none', () => {
     expect(here().beasts).toEqual([{ id: 'goat', by: 'stone', name: 'Second Uncle', body: 'stonehornRam', tall: 0.85, stage: 0 }]);
     for (const kind of ['a cat', 'an old dog', 'a water buffalo', 'two geese and a goose', 'a tortoise', 'a white crane']) expect(MONSTERS, kind).toHaveProperty(bodyOf(kind).body);
     expect(bodyOf('a mule')).toEqual({ body: '', tall: 0 });
     expect(bodyOf('a catfish').body).toBe('');
+    for (const [kind, body] of [['cliff ape', 'cliffApe'], ['yeti', 'yetiElder'], ['scorpion', 'emberScorpion'], ['a marsh crocodile, as long as your arm', 'blackwaterCrocKing'], ['goats', 'stonehornRam'], ['camel calf', ''], ['shellback', '']]) {
+      expect(bodyOf(kind).body, kind).toBe(body);
+      if (body) expect(MONSTERS).toHaveProperty(body);
+    }
   });
 
   it('leaves out a place with nothing of it, and another land', () => {

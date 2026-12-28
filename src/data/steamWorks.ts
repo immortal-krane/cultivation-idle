@@ -99,6 +99,8 @@ export interface BeastDef {
   likes?: string;
   /** What is seen of it, from the stage `of` on. The first is 0. */
   says: { of: number; says: string }[];
+  /** Before this stage the client shows only its bed and bowl: it has not let itself be seen. */
+  unseen?: number;
   does: { feed: string; groom?: string; sit?: string };
   gives?: { of: number; gain: Gain }[];
 }

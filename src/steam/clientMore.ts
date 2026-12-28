@@ -37,8 +37,8 @@ const BODIES: [RegExp, body: string, tall: number][] = [
   [/\b(dog|hound|puppy|wolf)\b/, 'greyWolf', 0.62],
   [/\bfox\b/, 'mirageFox', 0.45],
   [/\b(buffalo|ox|cow|bull|yak)\b/, 'waterBuffalo', 1.45],
-  [/\bcalf\b/, 'waterBuffalo', 0.85],
-  [/\b(goat|ram|sheep|ewe|kid|lamb)\b/, 'stonehornRam', 0.85],
+  [/^(?!.*\bcamel\b).*\bcalf\b/, 'waterBuffalo', 0.85], // a camel has no body yet, nor has its calf
+  [/\b(goats?|ram|sheep|ewe|kid|lamb)\b/, 'stonehornRam', 0.85],
   [/\b(pig|boar|sow|hog)\b/, 'ironbackBoar', 0.75],
   [/\b(rabbit|hare)\b/, 'spiritRabbit', 0.35],
   [/\b(goose|gander|duck|drake)\b/, 'willowGoose', 0.7],
@@ -49,6 +49,11 @@ const BODIES: [RegExp, body: string, tall: number][] = [
   [/\b(turtle|tortoise|terrapin)\b/, 'isleTurtle', 0.4],
   [/\b(crab)\b/, 'paddyCrab', 0.2],
   [/\b(snake|serpent|viper|python)\b/, 'greenSerpent', 0.25],
+  [/\bcrocodile\b/, 'blackwaterCrocKing', 0.15],
+  [/\bape\b/, 'cliffApe', 1],
+  [/\byeti\b/, 'yetiElder', 0.7],
+  [/\bscorpion\b/, 'emberScorpion', 0.15],
+  // No line for the shellback: the layout of Shellback Strand draws the old one itself (scripts/spots-layout/southernWilds.json).
   [/\b(deer|stag|hind|doe|fawn)\b/, 'whiteStag', 1.3],
 ];
 export function bodyOf(kind: string): { body: string; tall: number } {
@@ -70,7 +75,9 @@ export function placeView(g: Game, placeId: string, hour: number): PlaceView {
         out.plots.push({ id: work.as, by: w.id, look: v ? (LOOK.get(v.crop) ?? '') : '', part: !v || !crop ? 0 : v.ready ? 1 : Math.round(Math.min(0.99, Math.max(0, 1 - v.nextSec / growsFor(crop))) * 100) / 100 });
       } else if (work.is === 'care') {
         const def = DEF.beasts.get(work.beast);
-        if (def && !out.beasts.some((b) => b.id === short(def.id))) out.beasts.push({ id: short(def.id), by: w.id, name: def.name, ...bodyOf(def.kind), stage: beastStage(s, keyOf(c, def)) });
+        if (!def || out.beasts.some((b) => b.id === short(def.id))) continue;
+        const stage = beastStage(s, keyOf(c, def));
+        out.beasts.push({ id: short(def.id), by: w.id, name: def.name, ...(stage < (def.unseen ?? 0) ? { body: '', tall: 0 } : bodyOf(def.kind)), stage });
       } else if (work.is === 'order') {
         const def = DEF.makers.get(work.maker), n = def ? ordersAt(s, keyOf(c, def)).filter((o) => o.ready).length : 0;
         if (def && n && !out.orders.some((o) => o.id === short(def.id))) out.orders.push({ id: short(def.id), by: w.id, n });
