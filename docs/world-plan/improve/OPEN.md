@@ -276,7 +276,7 @@ Seen in the pictures:
 
 ## 28 Dec 2026, just after midnight
 
-- Built again and beside today's game with nothing lost: Blackwind Marsh, Leviathan Coast, Mirage Sands, Thousand Isles, Ghostlight Fens. None of them is walked in play yet.
+- Built again and beside today's game with nothing lost: Blackwind Marsh, Leviathan Coast, Mirage Sands, Thousand Isles, Ghostlight Fens, Willowmere, Venom Jungle. None of them is walked in play yet.
 - Red Dust's 82 houses: the cause is the gentler foot of a river island at 3990/-1040, beside which the Ember road is bridged. The mend waits for the builds to end; it is not proven.
 - The Coral Shallows find no ground for the shark (0 of 657 spots): they stay where they are today.
 - Meant to differ from today: Kunlun's hall of the third lesson (another front) and the Goldsteps boat (at a pier). Try the boat both ways.
@@ -286,3 +286,8 @@ Seen in the pictures:
 - The shark's sixth patch (`shark-by-what-stands`) is in, not tried. Good line: "The Coral Shallows moved 22 to 45 m". Then build the Isles again.
 - Cloudpiercer's `stairFoot` stands at 8470/3045 in the plan now, not built.
 - Frostpeak's bell has its lane round the temple and its wider knoll again (main's plan patch). If the trial moves a house of today, take the knoll back.
+- 28 Dec, 01:25. Red Dust's houses: proven in trial 60, all 1,113 stay; it was the river island. The caravan yard and Ember's Slagfoot smelter are pinned now; both lands need a trial.
+- Frostpeak: the wider knoll dealt 203 houses anew, so knoll and lane are today's. A late lane, `bellRound`, leads round the temple to its doors; needs a trial. If it fails, today's steep footpath stays.
+- Azure: a trunk lay across today's way to the Peachwood; moved 4 m. Needs a trial. `sectStair` and `sectSpan` are missing from every trial list and come with the build.
+- The shark has water at 9323/-2173 in the trial, 0.59 m deep, 0.11 m more than it needs. Look at it there.
+- Close and open Unity after every four lands: it and its helper grew to 18 GB.

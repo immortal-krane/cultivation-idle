@@ -121,7 +121,7 @@
     ] },
     { "set": "the way to Greymane", "why": "L1556", "things": [
       {"what":"secretBones","at":[728.5,578.5],"face":333},
-      {"what":"trunkShort","at":[735.5,586.2],"face":300},
+      {"what":"trunkShort","at":[740,584.6],"face":300},
       {"what":"secretBones","at":[790.8,651.5],"face":63},
       {"what":"trunkShort","at":[797.3,641.6],"face":331}
     ] },
