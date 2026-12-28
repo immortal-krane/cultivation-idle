@@ -21,7 +21,18 @@ The path faults in `FAULTS.md` are left out. No build has to wait for this.
   one with the fall (`grey`). Its floor lies at -1.4 and the shelf behind the fall at -0.5: water deep enough to swim in would cover the shelf and stand
   open in the tunnel's mouth. To swim there the room needs a basin about 1.5 m deeper, with a way out on both sides (`cave_cloudpiercer.py`, `sunken`),
   and the cavern built again. The water one sees there now stays as it is, a hand deep.
-- The two cottages with no floor (7722/1540, 7735/1544; E185.1) are the builder's.
+- **Undercliff (E185.1): the whole place moves by 0/+44, from 7728/1568 to 7728/1612.** Read from the files at 13:51, not laid out.
+  - Not only the border houses: the southern arm is nine pieces (17, 18, 19, 23, 24, 25, 27, 28, 29), among them the crane and both rope stations. The marks and
+    people between them would have to move one by one.
+  - Nothing ties it to a wall: the ground is a flat foot. It lies at 4 to 5 m where the place is now, and at 5 to 7 m from 1600 to 1665, with no water. After the move the
+    southernmost house ends at about 1558, 22 m from the border at 1536, and the northernmost at about 1668.
+  - The lane comes in along 1568 to 1576 and would end at about 7788/1612.
+  - **The goods rope wants a line by hand.** The layout tool takes ground outside the land's own as 0 m (`Ground.h`). The rope was laid along the border over a drop of
+    6 m that is only that 0. Farther north the tool may find nothing to cross. Row for `rides`, moved along with the stations, heights read from a grid of 8 m:
+    `{"id": "cable", "kind": "cable", "name": "Stand on the goods rope’s board", "car": "goodsRopeCar", "line": [[7683, 1571], [7673.34, 1573.59], [7663.68, 1576.18], [7654.02, 1578.76], [7644.36, 1581.35]], "up": [0, 3, 3, 3, 0], "seconds": 15.4, "back": true}`.
+    It climbs from about 5 m to about 9 m. The two `goodsStation` belong to the tool's own ride: if that finds none, they want to be added by hand at 7687.54/1569.78 (facing 285)
+    and 7639.82/1582.57 (facing 105).
+  - To look at after the layout: the far station, where the ground falls about 2 m within its length.
 
 ## Ember
 
