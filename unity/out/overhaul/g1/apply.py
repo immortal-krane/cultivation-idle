@@ -22,7 +22,7 @@ if sys.argv[1] == 'check':
         fs, dirty = clean(n); print('%-18s %2d files%s' % (n, len(fs), '  OPEN EDITS: ' + dirty if dirty else ''))
     print('first fits' if not run('git', 'apply', '--check', F + rows[0][0] + '.patch', ok=True).returncode else 'FIRST DOES NOT FIT'); sys.exit()
 assert sys.argv[1] == 'go'
-if 'unity.exe' in subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace').stdout.lower(): sys.exit('Unity is open')
+if any(l.lower().startswith('unity.exe') for l in subprocess.run(['tasklist'], capture_output=True, text=True, errors='replace').stdout.splitlines()): sys.exit('Unity is open')  # by its whole name: mcp-for-unity.exe is not the editor
 start = [n for n, _ in rows].index(sys.argv[2]) if len(sys.argv) > 2 else 0
 for n, t in rows[start:]:
     fs, dirty = clean(n)

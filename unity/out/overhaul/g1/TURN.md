@@ -15,3 +15,7 @@ Written 28 December, 03:50, by lands-13-16, without Unity. **Nothing is applied 
 7. In the log: `[Build] world Succeeded`, 0 errors, no "Shader error". Then `node unity/out/handover/world-overhaul/prep/faults/joined.cjs F:/AscendantDao-packs/World-g1/AscendantDao_Data/data.unity3d`: 2359 scenes, 3145 joined, torn none.
 8. Close Unity (`delayCall` Exit 0), see that its process is gone, tell the coordinator, push.
 9. Checks, pictures and costs by `NEXT-PACK.md`, parts 3 to 5. A run over 20 minutes with `-only` is played in pieces.
+
+## G1 is packed, 28 December, 05:40
+
+`F:/AscendantDao-packs/World-g1`: 4416 MB, 2123 s, 0 errors, no shader error; 2359 scenes, 3145 joined meshes, none torn. Save version 170. All 31 drafts are in, one commit each (`5cc93c0a` to `9450a91a`); the three road files passed their checks. Unity was closed afterwards. Not yet seen in the game: the first round is `g1/play.sh`, its results go to F: through `out/overhaul/g1-play`.
