@@ -2,8 +2,8 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LooseSton
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.LooseStone.cs
-@@ -0,0 +1,30 @@
-+// A stone one can push (-only loosestone): walked into it rolls, no more than its few steps, stays when left alone, and lies at home again when out of sight.
+@@ -0,0 +1,37 @@
++// A stone one can push (-only loosestone): at each of its four seats one lies on open ground; walked into it rolls, no more than its few steps, stays when left alone, and lies at home again when out of sight.
 +using System;
 +using System.Collections;
 +using System.Linq;
@@ -18,18 +18,25 @@ new file mode 100644
 +
 +        IEnumerator LooseStoneRun()
 +        {
-+            k.Hud.CloseAll(); k.clock.hour = 10f; var gate = k.Spot("azureFoothills", SaveKeeper.Arrival); if (gate != null) { yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null && Land.Of("azureFoothills").sites != null, 30f); }
-+            var seat = Land.Of("azureFoothills") != null && Land.Of("azureFoothills").sites != null ? Land.Of("azureFoothills").sites.Find("seatSpires") : null; if (seat == null) { Say(false, "loosestone: the seat among the stone needles is not in this build"); yield break; }
-+            yield return Put(seat.stand, seat.yaw); yield return Until(() => LooseStone.Here != null, 40f); var s = LooseStone.Here; if (s == null || s.stone == null) { Say(false, "loosestone: " + (s == null ? "nothing woke by the seat" : "no open ground for it by the seat")); yield break; }
-+            yield return From(s.home + new Vector3(2.2f, 1.5f, 2.2f), s.home, "loosestone"); var from = s.home; float best = 0f;
-+            for (int i = 0; i < 8 && best < 1.5f; i++) // from whichever side the ground lets it roll
++            k.Hud.CloseAll(); k.clock.hour = 10f; int lie = 0;
++            foreach (var spot in new[] { "kunlun/seatQuarry", "frostpeak/seatPass", "emberWastes/seatPass", "azureFoothills/seatSpires" }) // the last is the one that is pushed
 +            {
-+                var side = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward; var start = s.stone.position - side * 2f; yield return Put(start, Quaternion.LookRotation(side).eulerAngles.y); if (Low(w.transform.position - start).magnitude > 0.6f) continue;
-+                float had = s.Gone, by = Time.time + 7f; while (Time.time < by) { w.steerTo = s.stone.position + side * 3f; yield return null; if (s.Gone > LooseStone.Most - 0.05f) break; } w.steerTo = null; best = Mathf.Max(best, s.Gone - had);
++                string land = spot.Split('/')[0]; var gate = k.Spot(land, SaveKeeper.Arrival); if (gate != null) { yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(land) != null && Land.Of(land).sites != null, 30f); }
++                var seat = Land.Of(land) != null && Land.Of(land).sites != null ? Land.Of(land).sites.Find(spot.Split('/')[1]) : null; if (seat == null) { Say(false, "loosestone: " + spot + " is not in this build"); continue; }
++                yield return Put(seat.stand, seat.yaw); yield return Until(() => LooseStone.Here != null && Low(LooseStone.Here.at - seat.at).magnitude < 1f, 40f); var s = LooseStone.Here; bool there = s != null && Low(s.at - seat.at).magnitude < 1f && s.stone != null;
++                Say(there && !Wilds.Grown(s.home, s.home, LooseStone.Half), "loosestone: " + spot + (there ? " has its stone, " + Low(s.home - seat.at).magnitude.ToString("0.0") + " m from the seat" : s == null ? ": nothing woke" : ": no open ground for it")); if (!there) continue;
++                lie++; yield return From(s.home + new Vector3(2.2f, 1.5f, 2.2f), s.home, "loosestone-" + land); if (land != "azureFoothills") continue;
++                float best = 0f;
++                for (int i = 0; i < 8 && best < 1.5f; i++) // from whichever side the ground lets it roll
++                {
++                    var side = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward; var start = s.stone.position - side * 2f; yield return Put(start, Quaternion.LookRotation(side).eulerAngles.y); if (Low(w.transform.position - start).magnitude > 0.6f) continue;
++                    float had = s.Gone, by = Time.time + 7f; while (Time.time < by) { w.steerTo = s.stone.position + side * 3f; yield return null; if (s.Gone > LooseStone.Most - 0.05f) break; } w.steerTo = null; best = Mathf.Max(best, s.Gone - had);
++                }
++                yield return new WaitForSeconds(1.5f); var left = s.stone.position; yield return Shot("loosestone-pushed"); yield return new WaitForSeconds(2f);
++                Say(best > 1.2f && s.Gone <= LooseStone.Most + 0.1f, "loosestone: pushed " + best.ToString("0.0") + " m, " + s.Gone.ToString("0.0") + " m from home (never more than " + LooseStone.Most.ToString("0") + ")"); Say((s.stone.position - left).magnitude < 0.02f, "loosestone: left alone it lies still");
++                Say(Wonders.Here.Offered == "", "loosestone: no words by it"); yield return Put(s.home + (seat.stand - seat.at).normalized * 85f, seat.yaw); yield return new WaitForSeconds(2f); Say(s.stone == null || s.Gone < 0.01f, "loosestone: " + (s.stone == null ? "let go when nobody is by; it is made anew at home" : "at home again when nobody is by"));
 +            }
-+            yield return new WaitForSeconds(1.5f); var left = s.stone.position; yield return Shot("loosestone-pushed"); yield return new WaitForSeconds(2f);
-+            Say(best > 1.2f && s.Gone <= LooseStone.Most + 0.1f, "loosestone: pushed " + best.ToString("0.0") + " m, " + s.Gone.ToString("0.0") + " m from home (never more than " + LooseStone.Most.ToString("0") + ")"); Say((s.stone.position - left).magnitude < 0.02f, "loosestone: left alone it lies still");
-+            Say(Wonders.Here.Offered == "", "loosestone: no words by it"); yield return Put(from + (seat.stand - seat.at).normalized * 85f, seat.yaw); yield return new WaitForSeconds(2f); Say(s.stone == null || s.Gone < 0.01f, "loosestone: at home again when nobody is by");
++            if (lie == 0) Say(false, "loosestone: not one lies anywhere");
 +        }
 +    }
 +}
@@ -45,7 +52,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Loose.cs b/unity/Ascend
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Loose.cs
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,84 @@
 +// A round stone that is not held by the ground: whoever walks into it rolls it a few steps. No key, no word, nothing for it.
 +// It lies behind three quiet seats (the stone needles of the Foothills, Kunlun's quarry, the high passes), off the way to them.
 +// Out of sight it lies where it lay. Not in the save.
@@ -73,6 +80,7 @@ new file mode 100644
 +        {
 +            if (TileStreamer.World == null || !TileStreamer.World.ReadyRound(at, 20f)) throw new Wonders.NotYet();
 +            Here = this; if (!Lie(out home)) return; // no open ground by this seat: no stone
++            if (Level(Feet() - home).sqrMagnitude < 4f) throw new Wonders.NotYet(); // never into whoever begins right there
 +            stone = Thing("loose stone", HandMesh.Get("loose-stone", Shape), home, new Color(0f, 0f, 0f)); stone.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
 +            stone.gameObject.layer = 2; // neither the eye behind the player nor a search for ground minds it; feet do
 +            stone.gameObject.AddComponent<SphereCollider>().radius = Half; stone.rotation = turned = Quaternion.Euler(0f, 40f, 0f);
@@ -91,7 +99,7 @@ new file mode 100644
 +            var fore = Fore(); where = at;
 +            for (float r = 4.5f; r <= 8.5f; r += 1f) for (int i = 0; i < 9; i++)
 +                {
-+                    float a = 180f + ((i & 1) == 0 ? 1f : -1f) * 12f * ((i + 1) / 2 * 2); var p = at + Quaternion.Euler(0f, a, 0f) * fore * r; Vector3 on; if (!Sits(p, 0.94f, 0.35f, out on)) continue; where = on; return true;
++                    float a = 180f + ((i & 1) == 0 ? 1f : -1f) * 12f * ((i + 1) / 2 * 2); var p = at + Quaternion.Euler(0f, a, 0f) * fore * r; Vector3 on; if (!Sits(p, 0.94f, 0.35f, out on) || Wilds.Grown(on, on, Half + 0.35f)) continue; /* from so far off a tree or a wild stone is not solid yet */ where = on; return true;
 +                }
 +            return false;
 +        }

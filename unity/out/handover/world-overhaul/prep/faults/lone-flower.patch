@@ -82,7 +82,7 @@ new file mode 100644
 +            for (float r = 2.6f; r <= 6f; r += 0.6f) foreach (float a in new[] { 75f, -75f, 95f, -95f, 120f, -120f })
 +                {
 +                    RaycastHit hit; var q = at + Quaternion.Euler(0f, a, 0f) * fore * r; if (!Physics.Raycast(q + Vector3.up * 2.5f, Vector3.down, out hit, 6f, Ground, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.86f) continue;
-+                    bool hot; if (Waters.Over(hit.point, out hot) > hit.point.y - 0.1f) continue; p = hit.point; n = hit.normal; return true;
++                    bool hot; if (Waters.Over(hit.point, out hot) > hit.point.y - 0.1f || Wilds.Grown(hit.point, hit.point, 0.15f)) continue; p = hit.point; n = hit.normal; return true;
 +                }
 +            return false;
 +        }
@@ -91,7 +91,7 @@ new file mode 100644
 +
 +        public override void Tick(float dt, float near, float hour)
 +        {
-+            if (plant == null || near > 25f) return; var feet = Feet(); var off = feet - plant.position; bool by = off.sqrMagnitude < Near * Near; stood = by && (feet - was).sqrMagnitude < 0.0004f ? stood + dt : by && Open > 0.5f ? Still : 0f; was = feet; // once open it bears a step or two
++            if (plant == null || dt <= 0f || near > 25f) return; var feet = Feet(); var off = feet - plant.position; bool by = off.sqrMagnitude < Near * Near; bool still = (feet - was).sqrMagnitude < 0.09f * dt * dt; /* 0.3 m a second, whatever the frame */ stood = by && still ? stood + dt : by && Open > 0.5f ? Still : 0f; was = feet; // once open it bears a step or two
 +            float to = stood >= Still ? 1f : 0f; if (Open != to) { Open = Mathf.MoveTowards(Open, to, dt / (to > Open ? 4f : 6f)); Bend(); }
 +            float wind = Weather.Here != null ? Weather.Here.FeltWind : 0.2f, t = Time.time; plant.rotation = upright * Quaternion.Euler((2f + 7f * wind) * Mathf.Sin(t * 1.7f), 0f, (1.5f + 6f * wind) * Mathf.Sin(t * 2.3f + 1f));
 +            float glow = DayClock.Evening(hour) * (0.12f + 0.3f * Open); if (Mathf.Abs(glow - shine) > 0.004f) { shine = glow; var c = new Color(1f, 0.72f, 0.66f) * glow; Shine(heart, c); for (int i = 0; i < Petals; i++) Shine(petal[i], c); }

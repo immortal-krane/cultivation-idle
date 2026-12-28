@@ -2,7 +2,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FallenStar.cs b/unity/A
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FallenStar.cs
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,102 @@
 +// On one clear night in three a star comes down, forty to eighty metres before whoever is out in the open, and a stone lies there glowing until
 +// morning. It is there to be looked at: nothing is asked, given or saved. Never in or by a town, in cloud, rain or snow, under the ground, over water,
 +// by a lair or another place, or while they fly, ride hard, fight or read. -nostarfall plays without. It starts itself.
@@ -18,6 +18,8 @@ new file mode 100644
 +        /// <summary>For the checks: what lies there, how often one fell, and a way to ask for one now.</summary>
 +        public Vector3? Lies { get { return stone != null && stone.gameObject.activeSelf && since >= Down ? spot : (Vector3?)null; } }
 +        public int Fell { get; private set; }
++        /// <summary>For the checks: whether one could fall now, wherever there is ground for it.</summary>
++        public bool Fit { get { return DayClock.Now != null && Fair(DayClock.Now.hour); } }
 +        public void Ask(bool now = true) { due = -1f; asked = now; }
 +
 +        Transform fall, stone; Light lamp; AudioSource voice; HandBits bits; MaterialPropertyBlock glow; Vector3 spot, from; float since = -1f, due = -1f, look, last = -1f; bool asked, none, landed;
@@ -44,7 +46,8 @@ new file mode 100644
 +        {
 +            var sky = Weather.Here; var folk = Folk.Here; var k = folk != null ? folk.keeper : null; if (k == null || !k.Living || k.rig == null || k.rig.walker == null || k.rig.Holding || k.Hud.MenuOpen) return false; var w = k.rig.walker; var hunts = Hunts.Here;
 +            if (DayClock.Evening(hour) < 0.95f || Underground.Now != null || sky != null && (sky.SeenCloud > 0.4f || sky.Falling > 0.05f) || !w.enabled || w.Flying || w.Speed > 7f || Ferry.Sailing || Acts.Working || Stories.Speaking || hunts != null && hunts.Threatened) return false;
-+            var crowd = Land.Now != null ? Land.Now.crowd : null; return (crowd == null || crowd.LiveCount < 6) && !LairKeeper.Quiet(w.transform.position);
++            var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd != null && crowd.LiveCount >= 6 || LairKeeper.Quiet(w.transform.position)) return false;
++            var at = w.transform.position; foreach (var p in k.places) { float dx = p.centre.x - at.x, dz = p.centre.z - at.z, r = p.reach + 20f; if (dx * dx + dz * dz < r * r) return false; } return true; // a town at midnight has nobody in the street, and is a town still
 +        }
 +
 +        /// <summary>Open ground before their eyes; one try a look, so it costs one ray.</summary>
@@ -53,7 +56,7 @@ new file mode 100644
 +            p = Vector3.zero; var cam = Camera.main; var world = TileStreamer.World; if (cam == null || world == null) return false; var way = cam.transform.forward; way.y = 0f; if (way.sqrMagnitude < 0.01f) return false;
 +            var q = cam.transform.position + Quaternion.Euler(0f, UnityEngine.Random.Range(-24f, 24f), 0f) * way.normalized * UnityEngine.Random.Range(40f, 80f); if (!world.ReadyRound(q, 10f)) return false;
 +            RaycastHit hit; if (!Physics.Raycast(q + Vector3.up * 150f, Vector3.down, out hit, 300f, Ground, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.9f) return false; p = hit.point;
-+            bool hot; if (Waters.Over(p, out hot) > p.y - 0.1f || Mathf.Abs(p.y - cam.transform.position.y) > 25f) return false; var up = p + Vector3.up; if (Physics.Linecast(cam.transform.position, up, Ground, QueryTriggerInteraction.Ignore)) return false; // it must be seen to land
++            bool hot; if (Waters.Over(p, out hot) > p.y - 0.1f || Mathf.Abs(p.y - cam.transform.position.y) > 25f) return false; var up = p + Vector3.up; if (Wilds.Grown(p, p, 0.5f) || Wilds.Grown(cam.transform.position, p, 0f) || Physics.Linecast(cam.transform.position, up, Ground, QueryTriggerInteraction.Ignore)) return false; // it must be seen to land
 +            foreach (var land in Land.All) if (land != null && land.sites != null) foreach (var s in land.sites.sites) { float dx = s.at.x - p.x, dz = s.at.z - p.z, room = s.room + 8f; if (dx * dx + dz * dz < room * room) return false; }
 +            return true;
 +        }
@@ -114,8 +117,8 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FallenSta
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.FallenStar.cs
-@@ -0,0 +1,26 @@
-+// A star that falls (-only fallenstar): on a clear night one comes down before the walker and glows; by day, in rain and in a town none does, and nothing is asked or given.
+@@ -0,0 +1,30 @@
++// A star that falls (-only fallenstar): on a clear night one comes down before the walker and glows; by day, in rain and in a town none may, and nothing is asked or given.
 +using System;
 +using System.Collections;
 +using System.Linq;
@@ -131,13 +134,17 @@ new file mode 100644
 +        IEnumerator FallenStarRun()
 +        {
 +            k.Hud.CloseAll(); var gate = k.Spot("azureFoothills", SaveKeeper.Arrival); if (gate != null) { yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null && Land.Of("azureFoothills").sites != null, 30f); }
-+            var seat = Land.Of("azureFoothills") != null && Land.Of("azureFoothills").sites != null ? Land.Of("azureFoothills").sites.Find("seatSouth") : null; if (seat == null || FallenStar.Here == null) { Say(false, "fallenstar: " + (seat == null ? "the hill over the southern fields is not in this build" : "it did not start itself")); yield break; }
-+            var f = FallenStar.Here; k.clock.hour = 12f; if (Weather.Here != null) Weather.Here.Hold("clear"); yield return Put(seat.stand, seat.yaw); int was = f.Fell; f.Ask(); yield return new WaitForSeconds(6f); Say(f.Fell == was, "fallenstar: none by day"); f.Ask(false);
-+            k.clock.hour = 23f; if (Weather.Here != null) Weather.Here.Hold("rain"); yield return new WaitForSeconds(1f); f.Ask(false); yield return Until(() => Weather.Here == null || Weather.Here.Falling > 0.1f, 60f); was = f.Fell; f.Ask(); yield return new WaitForSeconds(6f); Say(f.Fell == was, "fallenstar: none in the rain");
-+            if (Weather.Here != null) Weather.Here.Hold("clear"); float by = Time.realtimeSinceStartup + 120f; while (f.Fell == was && Time.realtimeSinceStartup < by) { k.rig.follow.yaw += 25f; yield return new WaitForSeconds(1.2f); } bool fell = f.Fell == was + 1; yield return new WaitForSeconds(0.7f); if (fell) yield return Shot("fallenstar-falls");
++            var seat = Land.Of("azureFoothills") != null && Land.Of("azureFoothills").sites != null ? Land.Of("azureFoothills").sites.Find("seatSouth") : null; var f = FallenStar.Here; if (seat == null || f == null) { Say(false, "fallenstar: " + (seat == null ? "the hill over the southern fields is not in this build" : "it did not start itself")); yield break; }
++            k.clock.hour = 23f; if (Weather.Here != null) Weather.Here.Hold("clear"); yield return Put(seat.stand, seat.yaw); yield return new WaitForSeconds(1f); f.Ask(false); yield return Until(() => f.Fit || f.Fell > 0, 60f); Say(f.Fit, "fallenstar: a clear night on the hill is a night for one");
++            int was = f.Fell; f.Ask(); float by = Time.realtimeSinceStartup + 120f, turn = Time.time + 1.5f; while (f.Fell == was && Time.realtimeSinceStartup < by) { if (Time.time > turn) { turn = Time.time + 1.5f; k.rig.follow.yaw += 25f; } yield return null; }
++            bool fell = f.Fell == was + 1; if (fell) { yield return new WaitForSeconds(0.9f); bool air = !f.Lies.HasValue; yield return Shot("fallenstar-falls"); if (!air) said.Add("LOOK fallenstar: the picture of the fall came after it"); }
 +            yield return Until(() => f.Lies.HasValue, 5f); Say(fell && f.Lies.HasValue, "fallenstar: " + (fell ? "one fell" + (f.Lies.HasValue ? ", " + Vector3.Distance(f.Lies.Value, w.transform.position).ToString("0") + " m off" : ", and nothing lies there") : "none fell on a clear night in two minutes")); if (!f.Lies.HasValue) yield break;
-+            var p = f.Lies.Value; yield return new WaitForSeconds(4f); yield return From(p + new Vector3(2.4f, 1.5f, 2.4f), p + Vector3.up * 0.1f, "fallenstar-near"); yield return From(p + new Vector3(14f, 5f, 14f), p, "fallenstar-far"); yield return Put(p + Low(seat.stand - p).normalized * 2f, 0f); yield return new WaitForSeconds(1.5f);
-+            Say(f.Lies.HasValue && Wonders.Here.Offered == "", "fallenstar: it lies there when one comes to it, and asks nothing"); k.clock.hour = 9f; yield return Put(seat.stand + Vector3.forward * 90f, 0f); yield return Until(() => !f.Lies.HasValue, 10f); Say(!f.Lies.HasValue, "fallenstar: gone by day when nobody looks");
++            var p = f.Lies.Value; Say(!Wilds.Grown(p, p, 0.3f), "fallenstar: it lies clear of trees and wild stones"); yield return new WaitForSeconds(4f); yield return From(p + new Vector3(2.4f, 1.5f, 2.4f), p + Vector3.up * 0.1f, "fallenstar-near"); yield return From(p + new Vector3(14f, 5f, 14f), p, "fallenstar-far");
++            yield return Put(p + Low(seat.stand - p).normalized * 2f, 0f); yield return new WaitForSeconds(1.5f); Say(f.Lies.HasValue && Wonders.Here.Offered == "", "fallenstar: it lies there when one comes to it, and asks nothing");
++            // The same hill, one thing changed each time: it may not fall then, whatever ground there is.
++            k.clock.hour = 12f; yield return Put(seat.stand, seat.yaw); yield return Until(() => !f.Lies.HasValue, 20f); if (f.Lies.HasValue) { k.rig.follow.yaw += 180f; yield return Until(() => !f.Lies.HasValue, 10f); } Say(!f.Lies.HasValue, "fallenstar: gone by day when nobody looks"); Say(!f.Fit, "fallenstar: none by day");
++            k.clock.hour = 23f; yield return new WaitForSeconds(1f); f.Ask(false); bool again = f.Fit; if (Weather.Here != null) Weather.Here.Hold("rain"); yield return Until(() => Weather.Here == null || Weather.Here.Falling > 0.1f, 60f); Say(again && !f.Fit, "fallenstar: none in the rain" + (again ? "" : " (nor on this hill before it, so this shows nothing)"));
++            if (Weather.Here != null) Weather.Here.Hold("clear"); yield return Until(() => f.Fit, 90f); again = f.Fit; if (gate != null) { yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); Say(again && !f.Fit && (Weather.Here == null || Weather.Here.Falling < 0.05f), "fallenstar: none in a town, at the same hour under the same sky"); }
 +        }
 +    }
 +}
