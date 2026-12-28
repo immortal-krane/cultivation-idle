@@ -1,0 +1,20 @@
+{
+  "head": [
+    "# New words for the owner to read: from Frostpeak to the Thousand Isles",
+    "Written since 28 December 2026 for the finish list. None of it is in the game. They stand in `src/steam/spots/more/waiting/landsBD.ts`, and a yes is given by the group’s name. This list is written by `words-of.mjs`; change the words there, not here."
+  ],
+  "groups": {
+    "redSnowInWinter": "E143, the Red Snow. The three older tasks no longer wait for a clear morning, which winter never has. This is the one line that says why the snow is red on top in winter too.",
+    "lettingOut": "E167, Warmwater. On the evening before the pool is scrubbed you let the water out with Bath Father Bo, and see it go. Once, no reward.",
+    "doorInLine": "E216, the Tomb With Its Door Outside. A riddle that is walked: from one spot beside the empty Gate the painted door is right, and shows the way in. Once.",
+    "throughTheDoor": "E226, the Beast Head. For tamers of the sect from the fourth rank on: one talk with Ba Tieshan, through his door, and one thing that he knows about beasts. Once.",
+    "atHerFeet": "E231, Saltvine. What grows in the vine’s salt: one Morning Dew Lotus a day, and a second pot of Grandmother Nong’s that wants it.",
+    "offTheCart": "E383, Cinderforge. Founder Mu gets a small shelf with ore and wood, at the prices of the game.",
+    "greyToWhite": "E387, Saltash. What becomes of the grey salt in the shed. Five spirit stones, once a day at most.",
+    "lampOfBone": "E405, Ribstead. A lamp and a candle for your house, made to order. Both are in the game already.",
+    "supperOfRazors": "E407, Saltgrass. The razor shells become supper, and one bowl to take away, once a day at most.",
+    "shardThatSweats": "E427, Potter’s Shade and the Blue Bowl Kiln. You take a shard from one potter to the other, and an answer comes back. Once, no reward.",
+    "twineOnTheNail": "E450, Netmend. Net Father Ou’s wife spins fur into thread. Rope stays unsold, as before.",
+    "fiveThingsTold": "E391, E413, E434 and E455. Five people can be asked one thing more: of a rare lily, the woman without a line, the boat at Gullwatch, the best night for stars, and what bites."
+  }
+}

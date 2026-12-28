@@ -6,6 +6,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error a plain script, run by hand as `node scripts/check-world.mjs`
 import { loadKnown, morePlaces } from '../../../../../scripts/check-world.mjs';
+import { ITEMS } from '../../../../data/items';
+import { PIECES } from '../../../../data/steamCrafts';
+import { marketStock, SETTLEMENTS } from '../../../../data/settlements';
+import { priceOf } from '../../../../engine/systems/world/commission';
 import { EVENTS } from '../../../living/drafts/events';
 import * as lamp from '../../../lore/lamp';
 import * as orders from '../../../lore/orders';
@@ -63,6 +67,20 @@ describe('what waits for the places', () => {
     const told = [...check(merged, world).values()].flatMap((t) => t.faults).filter((f) => places.some((id) => f.startsWith(id) && !/^\w/.test(f.slice(id.length))));
     if (told.length) expect.fail(`${told.length} faults:\n${told.join('\n')}`);
   }, 120_000);
+  it('no order among them makes stones from nothing', () => {
+    // The least anybody can pay for a thing as often as they like, as checks/economy.test.ts works it out for what has its yes.
+    const cost = new Map<string, number>(), least = (id: string) => cost.get(id) ?? Infinity;
+    const put = (id: string, each: number) => { if (each < least(id) - 1e-9) { cost.set(id, each); return true; } return false; };
+    const of = (uses: [string, number][]) => uses.reduce((n, [id, qty]) => n + least(id) * qty, 0);
+    for (const town of SETTLEMENTS) for (const x of marketStock(town)) put(x.itemId, x.price);
+    for (let grew = true, round = 0; grew && round < 30; round++) {
+      grew = false;
+      for (const p of PIECES) if (p.makes && p.uses && put(p.makes[0], of(p.uses) / p.makes[1])) grew = true;
+      for (const m of defs.makers.flatMap((d) => d.makes)) if (put(m.what, (priceOf(m) + of(m.uses)) / (m.n + 1))) grew = true;
+    }
+    const makes = waiting.flatMap((w) => w.more.flatMap((m) => m.makers ?? [])).flatMap((d) => d.makes);
+    expect(makes.filter((m) => ITEMS[m.what].sellPrice > least(m.what) + 1e-9).map((m) => m.what)).toEqual([]);
+  });
   it('whoever is given something new keeps all that they had', () => {
     for (const id of places) {
       const [a, b] = [mergeDrafts(drafts, files), merged].map((all) => all.flatMap((d) => d.spots).find((s) => s.id === id)!);

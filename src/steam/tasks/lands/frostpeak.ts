@@ -2,6 +2,7 @@
 // Who and what stands there is spots/lands/frostpeak.ts.
 //
 // The sky of this land knows only snow and clear weather, and in winter only snow: whatever wants a clear day waits for spring.
+// The red snow is the exception: in winter Herbalist Sang sweeps it free, so its three tasks go in snow as well (E143.3).
 import type { Mark, Task } from '../types';
 
 const L = 'frostpeak';
@@ -487,7 +488,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Red Snow
   {
-    id: `${L}:redSnow.deep`, title: 'To where it is reddest', land: L, when: { realm: 1, hours: [5, 9], sky: ['clear'] },
+    id: `${L}:redSnow.deep`, title: 'To where it is reddest', land: L, when: { realm: 1, hours: [5, 9], sky: ['clear', 'snow'] },
     asks: ['“Good morning,” says Herbalist Sang. “It is not blood.” It lies all over the hollow, the colour of plum wine, and up to her ankles. “I say so at once now. I used to let people ask.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('pink', 'Here it is the pink of a washed shirt. Your footprints are darker than the rest.'),
@@ -498,14 +499,14 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: '“There,” says Herbalist Sang. “You see? And I have had it looked at. It is definitely not blood.” After a moment she says: “I only had it looked at the once.”',
   },
   {
-    id: `${L}:redSnow.jar`, title: 'A jar that must not melt', land: L, pay: { stones: 14 }, again: true, when: { realm: 1, hours: [5, 9], sky: ['clear'], done: [`${L}:redSnow.deep`] },
+    id: `${L}:redSnow.jar`, title: 'A jar that must not melt', land: L, pay: { stones: 14 }, again: true, when: { realm: 1, hours: [5, 9], sky: ['clear', 'snow'], done: [`${L}:redSnow.deep`] },
     asks: ['The alchemist who buys it is waiting at Pinewatch, and he only wants it red. “Pack snow round it, keep it under the trees, and run,” says Herbalist Sang. “And if anybody asks what is in the jar, do not begin with what it is not.”'],
     parts: [{ is: 'marks', inOrder: true, within: 340, holding: 'jar', marks: [{ id: 'fill' }, { id: 'shade1', says: 'A woodcutter looks at the jar, and at your hands, and takes a step back.' }, { id: 'shade2' }, { id: 'pinewatch' }], spoilt: { sun: 'You cut the corner, over the open field. By the far side you are carrying a jar of water that is the colour of nothing at all.' } }],
     end: 'The alchemist holds it to the light. “Lovely,” he says, and seals it, and writes on the label in a clear round hand: “NOT BLOOD.”',
     later: { asks: ['“The same again,” says Herbalist Sang. “Snow round it, keep to the trees, and run.”'], ends: ['The alchemist has a whole shelf of them by now, all with the same label. “People ask,” he says.', 'He puts his nose to it before he seals it. “Melon,” he says, and looks at you, and smells it again.', 'His boy writes the label today. It says “PROBABLY NOT BLOOD”. The alchemist writes another.'] },
   },
   {
-    id: `${L}:redSnow.lens`, title: 'What it is, then', land: L, when: { realm: 1, hours: [5, 9], sky: ['clear'], done: [`${L}:redSnow.jar`] },
+    id: `${L}:redSnow.lens`, title: 'What it is, then', land: L, when: { realm: 1, hours: [5, 9], sky: ['clear', 'snow'], done: [`${L}:redSnow.jar`] },
     asks: ['“I have told four hundred people what it is not,” says Herbalist Sang. “Last night I lay awake.” She has a piece of clear ice, as round as an eye. “If you rub it with your thumb until it is smooth, it makes things larger. My hands shake.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'iceLens', marks: [{ id: 'rub' }, { id: 'smooth', after: 25, says: 'You can see the lines on your own thumb through it, like a ploughed field.' }, { id: 'look', says: 'You lie down on your front and hold it over the snow.' }], spoilt: { dropped: 'It has slid out of your fingers and gone, as ice does among snow. She has another one. She has brought six.' } }],
     end: 'It is alive. It is thousands upon thousands of small round things, red as lanterns, every one of them turned to the sun. You give her the lens. She does not say a word for so long that you look round. “It is a meadow,” she says. “I have been walking on it in boots.”',
