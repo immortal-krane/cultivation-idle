@@ -4902,105 +4902,105 @@
       "id": "campTentRed#1",
       "stop": "ford",
       "model": "campTentRed",
-      "at": [4834.91, 58.45],
-      "facing": 237
+      "at": [4818.78, 68.66],
+      "facing": 132
      },
      {
       "id": "campTentRed#2",
       "stop": "ford",
       "model": "campTentRed",
-      "at": [4838.43, 47.31],
-      "facing": 267
+      "at": [4828.64, 74.95],
+      "facing": 162
      },
      {
       "id": "campTentRed#3",
       "stop": "ford",
       "model": "campTentRed",
-      "at": [4833.85, 36.64],
-      "facing": 309
+      "at": [4840.13, 73.28],
+      "facing": 204
      },
      {
       "id": "campTentRed#4",
       "stop": "ford",
       "model": "campTentRed",
-      "at": [4824.5, 30.25],
-      "facing": 334
+      "at": [4848.73, 65.91],
+      "facing": 229
      },
      {
       "id": "campTentRed#5",
       "stop": "ford",
       "model": "campTentRed",
-      "at": [4812.93, 29.48],
-      "facing": 10
+      "at": [4852.46, 54.93],
+      "facing": 265
      },
      {
       "id": "campTentPlain#1",
       "stop": "ford",
       "model": "campTentPlain",
-      "at": [4804.28, 36.8],
-      "facing": 49
+      "at": [4847.63, 44.68],
+      "facing": 304
      },
      {
       "id": "campTentPlain#2",
       "stop": "ford",
       "model": "campTentPlain",
-      "at": [4800.04, 46.85],
-      "facing": 79
+      "at": [4839.02, 37.98],
+      "facing": 334
      },
      {
       "id": "campTentPlain#3",
       "stop": "ford",
       "model": "campTentPlain",
-      "at": [4803.09, 57.3],
-      "facing": 118
+      "at": [4828.13, 38.23],
+      "facing": 13
      },
      {
       "id": "campTentPlain#4",
       "stop": "ford",
       "model": "campTentPlain",
-      "at": [4810.88, 64.72],
-      "facing": 147
+      "at": [4818.95, 43.83],
+      "facing": 42
      },
      {
       "id": "campFire#1",
       "stop": "ford",
       "model": "campFire",
-      "at": [4819.0, 48.0],
-      "facing": 15
+      "at": [4833.0, 56.0],
+      "facing": 270
      },
      {
       "id": "maskString#1",
       "stop": "ford",
       "model": "maskString",
-      "at": [4828.02, 56.03],
-      "facing": 237
+      "at": [4822.91, 62.63],
+      "facing": 132
      },
      {
       "id": "stop:ford+maskBowl",
       "model": "potClay",
-      "at": [4821.36, 48.11],
-      "facing": 308
+      "at": [4832.28, 58.25],
+      "facing": 203
      },
      {
       "id": "stop:ford+maskGone",
       "kind": "gone",
-      "at": [4819.27, 49.01],
+      "at": [4831.95, 56.0],
       "up": 1.6,
-      "facing": 15,
+      "facing": 270,
       "of": "campFire"
      },
      {
       "id": "stop:ford+paperMask",
       "model": "paperMask",
-      "at": [4819.2, 48.75],
+      "at": [4832.22, 56.0],
       "up": 1.6,
-      "facing": 15,
+      "facing": 270,
       "of": "campFire"
      },
      {
       "id": "stop:ford+not:maskGone",
       "kind": "mask",
-      "at": [4832.21, 52.15],
+      "at": [4825.57, 67.69],
       "up": 1.7
      }
     ],
@@ -5014,8 +5014,8 @@
       "turn": 60
      },
      "ford": {
-      "at": [4819, 48],
-      "turn": 240
+      "at": [4833, 56],
+      "turn": 135
      }
     }
    },
@@ -10107,12 +10107,11 @@
       "name": "the lane to The Elders’ Court",
       "kind": "lane",
       "points": [
-       [6330, -1628],
-       [6342, -1640],
-       [6390, -1640],
+       [6358, -1650],
+       [6390, -1650],
        [6418, -1668]
       ],
-      "why": "on foot from the nearest road, 151 m"
+      "why": "on foot from the nearest road"
      }
     ],
     "places": [

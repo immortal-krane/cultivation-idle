@@ -8,11 +8,12 @@
  "emberVents": {"moved": [[5081.01,-209.75,5082.26,-209.75],[5081.01,-207.75,5082.26,-207.75],[5063.51,-194.25,5065.51,-193],[5091.02,-203.32,5091.02,-204.32],[5086.39,-190.81,5086.39,-191.81],[5088.96,-201.28,5088.96,-199.28],[5120,-184.5,5117.75,-187.5],[5077.4,-233.6,5075.9,-238.85],[5049.1,-209,5046.85,-206],[5109.6,-216.7,5112.35,-216.7],[5087.54,-200.92,5088.29,-199.17],[5062.5,-170.9,5062.25,-166.4],[5085.14,-191.64,5086.14,-192.14]], "changed": [{"id": "not:boothFourEmpty", "kind": "light", "at": "boothFour", "up": 1.6}],
   "moves": {"wen": {"when": "boothFourEmpty", "at": "boothFour 3.4 -4.6", "facing": 157}}
  },
+ "pillElders": {"byWay": [[6358, -1650], [6390, -1650], [6418, -1668]], "why": "the lane began inside the court of the Hundred Pills and ran under its hall; it leaves the Herb Terraces' lane south of the court instead"},
  "ashenWanderersFire": {
   "why": "The camp stands at the three places its RoamDef names, and nothing of it is left where it was laid out.",
   "goes": ["campTentRed", "campTentPlain", "campFire", "maskString"],
   "changed": [{"id": "not:maskGone", "kind": "mask", "at": "masks", "up": 1.7}],
-  "stops": {"river": {"at": [4632, 138], "turn": 120}, "ridge": {"at": [4866, -226], "turn": 60}, "ford": {"at": [4819, 48], "turn": 240}}
+  "stops": {"river": {"at": [4632, 138], "turn": 120}, "ridge": {"at": [4866, -226], "turn": 60}, "ford": {"at": [4833, 56], "turn": 135}}
  },
  "falseLightShore": {
   "changed": [{"id": "not:emptyStore", "model": "goodsCrates", "at": "openStore"}, {"id": "not:emptyStore", "kind": "shirt", "at": "heads", "up": 1.3}],

@@ -1,0 +1,37 @@
+# What the check round of 28 December found, and what became of it
+
+Rows W13 to W17. Made by `node docs/world-plan/improve/tools/wrongs.mjs 74 <land>…`, which leaves out what today's own checks say at the same spot. Main's checks of today cut no walk short in any of these lands.
+
+## Ways of today that are blocked (first)
+
+| Where | What stands there | Mend |
+| --- | --- | --- |
+| Frostpeak, the path to the bell keepers' hall, 4100/2901 | a field's fence | the fence rule |
+| Frostpeak, the way to the plot by Pinewatch, 1754/2397 | a field's fence | the fence rule |
+| Marsh, the ways to Ironwood and Blood Maple, 274/-2477 | a field's fence | the fence rule |
+| Ember, the way to the seat by the cool river, 4810/65 | a tent of the Ashen Wanderers' camp at the ford | mended in data: the camp stands at 4833/56, turned |
+| Battlefield, the jungle road, way back, 2939/-4345 | the ground | open |
+| Marsh, the walk to the Drowned Shrine, -2294/-3629 | the offering jar on its last metre | to look at: one is meant to reach it from the boards before it |
+
+## New ways
+
+| Where | What | Mend |
+| --- | --- | --- |
+| Cloudpiercer, the track to the Sunken Stream (6461/2615, 6465/2634); Ember, the lane to Warm Snow Hermitage (7488/-516, 7481/-504) | a field's fence | the fence rule |
+| Ember, the lane to the Elders' Court, 6340/-1647 | it began in the court of the Hundred Pills | mended in the layout: it leaves the Herb Terraces' lane at 6358/-1650 |
+| Ember, Twin Basin Baths: eleven lanes between its flights of steps | where lane and steps meet | open, to measure |
+| Ember, the lane to the Throat, 6626/-201 | the ground | open |
+| Marsh, moonIsland's walk over the two old boardwalks, -2540/-3299; Moon Piles' walk, -2712/-3268; the lane to the Ropers' Shrine, -1850/-3331 | rails, a house | open |
+| Frostpeak: Nine Hundredth Step -251/1954, Unreturned Swords 1174/1546, Elder's Larder 4208/2006, Blue Throat 5755/2992, Foot of the Nine Hundred 3580/1979, Novices' Court 3965/2636 | lane ends, steps, a bridge, a road's own model | open |
+| Cloudpiercer: Lowcloud Landing 10721/2582, Sunken Stream 6457/2170 | the ground | open |
+| Kunlun: the Struck Table 5199/1039, 5219/1021, 5222/1019; the Brine Spring 9224/785 | steps and ground | open |
+
+The Fens: nothing at all.
+
+## Border
+
+Kunlun and Ember, 48 cm at one corner, 6912/11, in the ground of the Warm Snow Hermitage, which stands on the border. Main has 1 cm at the most. Open.
+
+## Not checked yet
+
+Coast, Sands, Isles, Red Dust, Soul Valley, Wilds, Venom, Willowmere. Rooms that are called wrong: 30 buildings in the Marsh, 6 in Ember, 4 in Cloudpiercer, 2 in Frostpeak, 1 each in Azure and Kunlun; not compared with today yet, main keeps no list by land.
