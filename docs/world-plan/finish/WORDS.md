@@ -277,3 +277,36 @@ Owner: [ ] yes  [ ] changes:
 - This is for somebody with a beast that carries them.
 - have a beast that carries you (after "Next: " where a place says what it still wants)
 - come while the Crimson Flame Grotto is open (the same, for a secret realm)
+
+## pledges
+
+S1254. At the counter of the house of antiques and pledges one can leave a thing of one's own: they lend half of what a shop pays, and want a quarter more to give it back. What cannot be sold cannot be pledged. A yes to this one is its name in two lists: `APPROVED_ADDED` (`src/steam/rooms/waiting.ts`) and `READ` (`src/steam/works/read.ts`).
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in antiques, counter: **Leave something as a pledge** / 1 of yours here
+
+**Pledges**
+
+- You leave a thing here and are given half of what a shop would pay for it. The house keeps it for you as long as you live, and wants a quarter more to give it back.
+- Leave something here / Fetch Cold Iron Sword / You have nothing with you that they would lend for. / They lend 12 spirit stones
+- They give you 12 spirit stones for it now. To have it back costs 15 spirit stones.
+- Nothing that is pledged comes with you into another life.
+- Leave it here / Keep it
+- You leave it there, for 12 spirit stones. / You have it back: Cold Iron Sword.
+- They do not lend anything for that. / You do not have one with you. / It is bound to your soul, and does not stay with strangers. / You have 4 things waiting for you with others already. Fetch one of them first. / They have nothing of that kind of yours.
+- On the map's card: Pledges. In the ledger of stones: Pledges
+
+## friendlyBout
+
+E465.7. A bout at the Moon Duel fought by hand (`patches/friendly-bout.md`). These short lines are in the client and come with the patch, not through `APPROVED_ADDED`.
+
+Owner: [ ] yes  [ ] changes:
+
+- Little Kui waits for you to draw.
+- Little Kui is ready.
+- Put down what you are carrying first.
+- They wait until you stand on your own feet.
+- You have no blade with you.
+- They are not here just now.
+- There is not enough room here.

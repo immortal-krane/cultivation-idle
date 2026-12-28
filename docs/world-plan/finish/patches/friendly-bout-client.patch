@@ -1,0 +1,160 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Sparring.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sparring.cs
+index 3b8aa80d..e75c4369 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Sparring.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Sparring.cs
+@@ -21,6 +21,11 @@ namespace AscendantDao.Game
+         bool playerSwing, rivalSwing;
+         const string Cut = "SwordCut1";
+         const int Full = 100;
++        /// <summary>How many blows end it for the rival, and how many for the player. 0: as in the practice yard, three and four.</summary>
++        internal int toWin, toLose;
++        /// <summary>No words of its own on the screen: whoever began it says what is to be said (FriendlyBout.cs).</summary>
++        internal bool quiet;
++        static int Blow(int blows, int plain) { return blows > 0 ? Mathf.CeilToInt(Full / (float)blows) : plain; }
+         internal Material qi;
+         LineRenderer flash;
+         float fadeAt;
+@@ -107,7 +112,7 @@ namespace AscendantDao.Game
+                 if (player.Drawn && InReach(player, Rival))
+                 {
+                     Impact(player, Rival);
+-                    RivalHealth = Mathf.Max(0, RivalHealth - 34);
++                    RivalHealth = Mathf.Max(0, RivalHealth - Blow(toWin, 34));
+                     if (RivalHealth == 0) { Finish(Phase.Victory); return; }
+                     Rival.figure.Once("Flinch", .06f);
+                 }
+@@ -117,7 +122,7 @@ namespace AscendantDao.Game
+             {
+                 if (!InReach(Rival, player)) { Evaded++; return; }
+                 Impact(Rival, player);
+-                Health = Mathf.Max(0, Health - 25);
++                Health = Mathf.Max(0, Health - Blow(toLose, 25));
+                 if (Health == 0) { Finish(Phase.Defeat); return; }
+                 player.figure.Once("Flinch", .06f);
+             }
+@@ -168,7 +173,7 @@ namespace AscendantDao.Game
+ 
+         void OnGUI()
+         {
+-            if (!player || !Rival || Route.Flag("-combat-check")) return;
++            if (quiet || !player || !Rival || Route.Flag("-combat-check")) return;
+             var style = new GUIStyle(GUI.skin.box) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
+             GUI.Box(new Rect((Screen.width - 460) / 2f, 16, 460, 44),
+                 $"Practice     You {Health} / 100      Rival {RivalHealth} / 100", style);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 8724b7a8..e3bff13d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -383,6 +383,7 @@ namespace AscendantDao.Game
+         bool Use()
+         {
+             if (!said || near == null || told == null || toldOf != near.Key) return false;
++            if (FriendlyBout.On) return true;
+             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
+             if (!B(told, "key")) return false;
+             var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+@@ -493,6 +494,8 @@ namespace AscendantDao.Game
+             Engine.Reply(t.kind, t.id, button, v =>
+             {
+                 bool left = page == null || page != on; busy = false; if (v != null) Show(v, t, left); Errand.Soon(); if (v == null || page != null || v.Has("goes") || Wrong(v) || left && keeper.Hud.MenuOpen) return;
++                // A bout is fought here and now; what came of it goes back by the same button, and its page is opened then.
++                var bout = v["bout"]; if (bout != null && bout.IsObject) { if (!left) FriendlyBout.Begin(keeper, bout, won => { busy = true; busySince = Time.unscaledTime; Engine.Reply(t.kind, t.id, button + (won ? ":won" : ":lost"), x => { busy = false; if (x != null) Show(x, t, keeper.Hud.MenuOpen); Errand.Soon(); }); }); return; }
+                 // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
+                 if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes")); else if (B(v, "sits")) Acts.Sit(Seated(t));
+                 // On a stool or a mat of an ordinary room the engine has them cultivating already, and says so.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index 82706ecd..4ac7e5f3 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -367,7 +367,7 @@ namespace AscendantDao.Game
+                 else if (want > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
+                 else if (want > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
+                 else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
+-                else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
++                else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : figure.Has("Idle") ? "Idle" : Drawn && figure.Has("SwordReady") ? "SwordReady" : "Stand", 0.25f); // a disciple in a friendly bout has no "Idle"
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
+new file mode 100644
+index 00000000..fb50c847
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
+@@ -0,0 +1,77 @@
++// A friendly bout that is fought and not read: whoever they chose from the list steps up, and they cross blunt blades where they stand
++// (Sparring.cs). How many blows each can take comes from the engine, by how good the other is and by the way they chose to meet them
++// (src/steam/works/spar.ts, "bout"). Only won or lost goes back, and the engine writes it down and pays as it does for a bout on a page.
++// Nobody is hurt, and nothing is kept here. Walking off is losing. Closing the game in the middle of it is as if it had not begun.
++using System;
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class FriendlyBout : MonoBehaviour
++    {
++        static FriendlyBout now;
++        /// <summary>Two people are at it: the use key and the pages wait.</summary>
++        public static bool On { get { return now != null; } }
++
++        const float Apart = 4.2f, Waits = 45f, After = 2.2f;
++        SaveKeeper keeper; Action<bool> back; Sparring spar; Walker rival; GameObject blade;
++
++        /// <summary>False when it cannot be fought here and now; why has been said, and it has not counted.</summary>
++        public static bool Begin(SaveKeeper keeper, JsonValue bout, Action<bool> back)
++        {
++            if (On || keeper == null || keeper.rig == null || keeper.rig.walker == null) return false;
++            var w = keeper.rig.walker; string no = w.handsFull ? "Put down what you are carrying first." : w.riding != null || w.Flying || w.Swimming ? "They wait until you stand on your own feet." : w.sword == null ? "You have no blade with you." : null;
++            // Only the sects' disciples have the movements for it (people/disciple*.gltf): the engine names one of those.
++            var cast = Resources.Load<GameObject>("Cast/" + Hunts.S(bout, "look")); var fig = cast != null ? cast.GetComponentInChildren<Figure>() : null; Vector3 at = Vector3.zero;
++            if (no == null && (fig == null || !System.Array.Exists(fig.clips, c => c != null && c.name == "SwordCut1"))) { Debug.LogError("[FriendlyBout] nobody can fight who looks like " + Hunts.S(bout, "look")); no = "They are not here just now."; }
++            if (no == null && !Room(w.transform, out at)) no = "There is not enough room here.";
++            if (no != null) { keeper.Hud.Toast(no); return false; }
++            var go = new GameObject("Friendly bout"); now = go.AddComponent<FriendlyBout>(); now.keeper = keeper; now.back = back;
++            now.Set(w, cast, at, Hunts.S(bout, "name"), (int)Hunts.F(bout, "you"), (int)Hunts.F(bout, "them")); return true;
++        }
++
++        /// <summary>A level place a few steps off, ahead first, then to the sides: nothing between, and no drop.</summary>
++        static bool Room(Transform you, out Vector3 at)
++        {
++            foreach (int turn in new[] { 0, 35, -35, 70, -70, 120, -120, 180 })
++            {
++                var to = Quaternion.Euler(0, turn, 0) * you.forward; to.y = 0f; var want = you.position + to.normalized * Apart;
++                if (!School.Level(want, 0f, out at) || Mathf.Abs(at.y - you.position.y) > 0.6f) continue;
++                if (Physics.CheckCapsule(at + Vector3.up * 0.75f, at + Vector3.up * 1.5f, 0.45f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
++                if (Physics.Linecast(you.position + Vector3.up * 1.1f, at + Vector3.up * 1.1f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
++                return true;
++            }
++            at = Vector3.zero; return false;
++        }
++
++        void Set(Walker w, GameObject cast, Vector3 at, string name, int you, int they)
++        {
++            var enemy = new GameObject("Friendly rival"); enemy.transform.SetParent(transform, true); enemy.transform.position = at;
++            var body = enemy.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f;
++            var visual = new GameObject("visual").transform; visual.SetParent(enemy.transform, false);
++            var copy = Instantiate(cast, visual, false); copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
++            foreach (var c in copy.GetComponentsInChildren<Collider>()) Destroy(c);
++            rival = enemy.AddComponent<Walker>(); blade = Instantiate(w.sword.gameObject); rival.sword = blade.transform; rival.SetFigure(copy.GetComponentInChildren<Figure>());
++            var d = w.transform.position - at; rival.Teleport(at, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
++            spar = gameObject.AddComponent<Sparring>(); spar.quiet = true; spar.toWin = Mathf.Clamp(you, 1, 12); spar.toLose = Mathf.Clamp(they, 1, 12); spar.Begin(w, rival); rival.figure.BeginLoop("Stand", 0f);
++            keeper.Hud.Toast(w.Drawn ? name + " is ready." : name + " waits for you to draw.", 4f); StartCoroutine(Fought());
++        }
++
++        IEnumerator Fought()
++        {
++            float until = Time.time + Waits; var w = keeper.rig.walker;
++            while (spar != null && !spar.Finished) { if (spar.State == Sparring.Phase.Waiting && (Time.time > until || spar.Gap > 12f)) { Away(); yield break; } yield return null; } // they never drew: it has not been a bout
++            if (spar == null) yield break; bool won = spar.State == Sparring.Phase.Victory; if (won && !rival.figure.Has("Kneel")) rival.figure.Once("Crouch", 0.3f); float rest = Time.time + (spar.State == Sparring.Phase.Left ? 0.2f : After); while (Time.time < rest) yield return null;
++            var said = back; Away(); if (said != null) said(won);
++        }
++
++        void Away() { Destroy(gameObject); }
++
++        void OnDestroy() // also when the world is left in the middle of it
++        {
++            if (now == this) now = null; if (blade != null) Destroy(blade);
++            var w = keeper != null && keeper.rig != null ? keeper.rig.walker : null; if (w == null) return; w.frozen = false; if (w.controls != null && !keeper.Hud.MenuOpen) w.controls.World.Enable();
++        }
++    }
++}

@@ -121,6 +121,7 @@ const bookStall: LibraryDef<Ask> = {
 
 export const ADDED: Added[] = [
   { id: 'bookStall', defs: { libraries: [bookStall] }, at: [['paperShop', 'ropes', { is: 'use', label: 'Look at the books he sells', work: { is: 'library', library: bookStall.id } }]] },
+  { id: 'pledges', at: [['antiques', 'counter', { is: 'use', label: 'Leave something as a pledge', work: { is: 'pledge' } }]] },
   { id: 'furnaceForHire', at: [['herbs', 'furnace', { is: 'hire', craft: 'alchemy', beds: 3, until: TEA, label: 'Hire the furnace for a day' }]] },
   { id: 'viewingTheSale', at: [['auction', 'boxes', { is: 'viewing', eye: 'house.lots', label: 'Go round the lots of this sale' }]] },
   { id: 'permit', defs: { writings: papers, libraries: [shelf], lenders: [permits] }, at: [
@@ -140,7 +141,7 @@ export const ADDED: Added[] = [
   { id: 'supper', at: [['home', 'door', supper('Stay to supper')], ['farm', 'table', supper('Stay to supper')]] },
   { id: 'plays', at: [['teahouse', 'stage', { is: 'play', label: 'Watch the piece that is being given', plays: PLAYS }]] },
   { id: 'teaQuestion', defs: { grounds: [talk[0]] }, at: [['teahouse', 'tea', { is: 'use', label: 'Take the chair by the wall', work: { is: 'dwell', ground: 'house.teaQuestion' } }]] },
-  { id: 'elderHour', defs: { grounds: [talk[1]] }, at: [['sect', 'mat', { is: 'use', label: 'Wait for the elder', work: { is: 'dwell', ground: 'house.elderHour' }, wants: { member: true, not: 'The elder walks past you. The slippers do not even slow down. They stop only for people of the house.' } }]] },
+  { id: 'elderHour', defs: { grounds: [talk[1]] }, at: [['sect', 'mat', { is: 'use', label: 'Wait for the elder', work: { is: 'dwell', ground: 'house.elderHour' }, wants: { member: 0, not: 'The elder walks past you. The slippers do not even slow down. They stop only for people of the house.' } }]] },
 ];
 
 /** The houses with what has been added to them, as far as there is a yes to it. */

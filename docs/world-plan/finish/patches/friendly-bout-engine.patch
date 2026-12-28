@@ -1,0 +1,148 @@
+diff --git a/src/data/steamWorks.ts b/src/data/steamWorks.ts
+index eda3827a..4b4b1655 100644
+--- a/src/data/steamWorks.ts
++++ b/src/data/steamWorks.ts
+@@ -44,6 +44,8 @@ export type CourseHand = 'aim' | 'breath' | 'steady' | 'tap';
+ export type SparWay = 'force' | 'speed' | 'patience' | 'guard';
+ export interface Rung {
+   name: string;
++  /** Fought by hand where one stands (the client's FriendlyBout.cs), against somebody who looks like this, and not read on a page. Only these two bodies have the movements for it. */
++  look?: 'discipleMale' | 'discipleFemale';
+   who: string;
+   /** How good they are against somebody held to their own measure: 0.5 to 1.5, rising with the rungs. */
+   edge: number;
+diff --git a/src/engine/systems/world/ladder.ts b/src/engine/systems/world/ladder.ts
+index 6f93890b..5fba3b1c 100644
+--- a/src/engine/systems/world/ladder.ts
++++ b/src/engine/systems/world/ladder.ts
+@@ -13,6 +13,11 @@ import { isKey, WORLD_MOST, type WorldKept } from './state';
+ 
+ export const SPAR_WAYS: SparWay[] = ['force', 'speed', 'patience', 'guard'];
+ export const FOOTING = { right: 1.2, wrong: 0.85 };
++/** A bout by hand: how many blows they must land, and how many end it for them. By the same two numbers as the bout on a page. */
++export function blowsOf(edge: number, right: boolean): { you: number; them: number } {
++  const f = right ? FOOTING.right : FOOTING.wrong, held = (n: number): number => Math.min(8, Math.max(2, Math.round(n)));
++  return { you: held((4 * edge) / f), them: held((4 * f) / edge) };
++}
+ 
+ type Rungs = WorldKept['rungs'][string];
+ export const ladderAt = (s: GameState, key: string): Rungs => (Object.hasOwn(s.kept.world.rungs, key) ? s.kept.world.rungs[key] : { rung: 0, won: 0, lost: 0, day: 0, today: 0 });
+@@ -32,12 +37,12 @@ export function sparWhy(s: GameState, key: string, def: LadderDef, i: number): s
+ }
+ 
+ export interface Spar { r: DuelResult; right: boolean; /** The first time this one was beaten. */ first: boolean; said: string[] }
+-/** Stand against somebody. `fought`: how many bouts there were when the page was made, so that one press is one bout. Null when there was none. */
+-export function sparBout(g: GameContext, key: string, def: LadderDef, i: number, way: SparWay, fought: number): Spar | null {
++/** Stand against somebody. `byHand`: it has been fought in the client, against a rung with a `look`, and this is whether they won. `fought`: how many bouts there were when the page was made, so that one press is one bout. Null when there was none. */
++export function sparBout(g: GameContext, key: string, def: LadderDef, i: number, way: SparWay, fought: number, byHand?: boolean): Spar | null {
+   const s = g.state;
+   if (sparWhy(s, key, def, i) || !SPAR_WAYS.includes(way) || fought !== foughtOf(s, key)) return null;
+   const rung = def.rungs[i], right = way === rung.right, had = ladderAt(s, key), left = boutsLeft(s, key);
+-  const r = friendlyBout(g, { edge: rung.edge }, right ? FOOTING.right : FOOTING.wrong);
++  const r = rung.look && byHand !== undefined ? { won: byHand, playerHpPct: 0, rivalHpPct: 0, seconds: 0 } : friendlyBout(g, { edge: rung.edge }, right ? FOOTING.right : FOOTING.wrong);
+   const first = r.won && i === beatenOf(s, key, def);
+   s.kept.world.rungs[key] = { rung: first ? i + 1 : had.rung, won: had.won + (r.won ? 1 : 0), lost: had.lost + (r.won ? 0 : 1), day: walkDay(s), today: SPARS_A_DAY - left + 1 };
+   // Under the ladder's own name and not the town's: one that stands in every house of a kind gives once, wherever it is climbed.
+diff --git a/src/steam/page.ts b/src/steam/page.ts
+index 70e6e233..d47b4973 100644
+--- a/src/steam/page.ts
++++ b/src/steam/page.ts
+@@ -34,6 +34,8 @@ export interface Came {
+   bench?: SkillId;
+   /** The client takes them there: the place's id, and what carries them. The world's day goes on by itself. */
+   goes?: { to: string; by: string };
++  /** The client lets them fight it out where they stand (FriendlyBout.cs), and presses the same button again with ":won" or ":lost" behind it. `you`, `them`: how many blows end it. */
++  bout?: { look: string; name: string; you: number; them: number };
+   /** The client seats them where they stand, as on a quiet seat. */
+   sits?: true;
+ }
+diff --git a/src/steam/doorSpot.ts b/src/steam/doorSpot.ts
+index fba93661..58d4c3b1 100644
+--- a/src/steam/doorSpot.ts
++++ b/src/steam/doorSpot.ts
+@@ -129,7 +129,7 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
+     const it = worksShown(g, a.spot, (a.p ?? a.x)!, ctx(a)).find((x) => String(x.i) === n);
+     const c = it && workPress(g, a.spot, it.work, inner.length ? inner.join('>') : null, ctx(a));
+     const page = under(`work:${n}`, c?.page ?? null);
+-    if (c?.wakes !== undefined || c?.goes || c?.sits || c?.bench) return { ...c, page };
++    if (c?.wakes !== undefined || c?.goes || c?.sits || c?.bench || c?.bout) return { ...c, page };
+     return came({ toast: c?.toast ?? '', page: page ? { ...page, buttons: [...page.buttons, back(a)] } : homePage(g, a) });
+   }
+   if (verb === 'keep') {
+diff --git a/src/steam/works/spar.ts b/src/steam/works/spar.ts
+index 7291e478..8a0a8873 100644
+--- a/src/steam/works/spar.ts
++++ b/src/steam/works/spar.ts
+@@ -7,7 +7,7 @@ import { SPARS_A_DAY, type LadderDef, type SparWay } from '../../data/steamWorks
+ import type { Game } from '../../engine/game';
+ import type { GameState } from '../../engine/state';
+ import { RANKED } from '../../engine/systems/blessing';
+-import { beatenOf, boutsLeft, foughtOf, ladderAt, sparBout, sparWhy, SPAR_WAYS, type Spar } from '../../engine/systems/world/ladder';
++import { beatenOf, blowsOf, boutsLeft, foughtOf, ladderAt, sparBout, sparWhy, SPAR_WAYS, type Spar } from '../../engine/systems/world/ladder';
+ import { part } from '../doorCraft';
+ import { button, came, type Button, type Page } from '../page';
+ import { howItWent } from '../schools/run';
+@@ -48,7 +48,7 @@ function over(s: GameState, key: string, def: LadderDef, i: number, way: SparWay
+     ...(b.r.won && next && more ? [button(`face:${i + 1}`, next.name, b.first ? 'Next in line' : '')] : []),
+     ...(more ? [button(`face:${i}`, 'Once more')] : []), others,
+   ];
+-  return { title: r.name, sub: b.r.won ? 'You won' : 'You lost', text: [b.r.won ? r.wins : r.loses, lesson].filter(Boolean), notes: [howItWent(b), ...b.said, left(s, key)].filter(Boolean), buttons };
++  return { title: r.name, sub: b.r.won ? 'You won' : 'You lost', text: [b.r.won ? r.wins : r.loses, lesson].filter(Boolean), notes: [r.look ? '' : howItWent(b), ...b.said, left(s, key)].filter(Boolean), buttons };
+ }
+ function old(s: GameState, key: string, def: LadderDef, n: number): Page {
+   const { shown, more } = part(def.rungs.slice(0, beatenOf(s, key, def)).map((r, i) => ({ r, i })), n, (p) => `old:${p}`);
+@@ -65,13 +65,16 @@ export const spar: Handler<'spar'> = {
+   press(g: Game, c, w, inner) {
+     const def = DEF.ladders.get(w.ladder);
+     if (!def) return came({});
+-    const s = g.state, key = keyOf(c, def), [verb = '', a = '', way = '', fought = ''] = (inner ?? '').split(':');
++    const s = g.state, key = keyOf(c, def), [verb = '', a = '', way = '', fought = '', end = ''] = (inner ?? '').split(':');
+     const i = /^\d+$/.test(a) ? Number(a) : -1, met = i >= 0 && i < def.rungs.length && i <= beatenOf(s, key, def);
+     if (verb === 'old') return came({ page: old(s, key, def, i) });
+     if (verb === 'face' && met) return came({ page: face(s, key, def, i) });
+     if (verb !== 'way' || !met) return came({ page: home(s, key, def) });
+     const why = sparWhy(s, key, def, i);
+-    const b = why ? null : g.world((x) => sparBout(x, key, def, i, way as SparWay, /^\d+$/.test(fought) ? Number(fought) : -1));
++    const n = /^\d+$/.test(fought) ? Number(fought) : -1, r = def.rungs[i], hand = r?.look ? (end === 'won' ? true : end === 'lost' ? false : null) : undefined;
++    // By hand: the client is told whom and how, and comes back with what came of it. Nothing is written down until then.
++    if (hand === null && !why && n === foughtOf(s, key) && SPAR_WAYS.includes(way as SparWay)) return came({ bout: { look: r.look!, name: r.name, ...blowsOf(r.edge, way === r.right) } });
++    const b = why || hand === null ? null : g.world((x) => sparBout(x, key, def, i, way as SparWay, n, hand));
+     return came(b ? { page: over(s, key, def, i, way as SparWay, b) } : { toast: why ?? '', page: face(s, key, def, i) });
+   },
+ };
+diff --git a/src/steam/works/spar.test.ts b/src/steam/works/spar.test.ts
+index be5db903..c6f798f4 100644
+--- a/src/steam/works/spar.test.ts
++++ b/src/steam/works/spar.test.ts
+@@ -105,4 +105,31 @@ describe('a ladder of opponents', () => {
+     answer('work:0>way:0:patience:0');
+     expect(fought()).toBe(0);
+   });
++
++  it('is fought by hand against somebody with a body for it: the page says whom and how, and only what came of it is written down', () => {
++    const undoSeen = addDefs({ ladders: [{ ...RING, id: `${YARD_ID}.seen`, rungs: RING.rungs.map((r) => ({ ...r, look: 'discipleMale' as const })) }] });
++    try {
++      lay({ is: 'spar', ladder: `${YARD_ID}.seen` });
++      const of = () => { const l = state().kept.world.rungs[`${YARD_ID}.seen`]; return l ? [l.won, l.lost, l.rung, l.today] : [0, 0, 0, 0]; };
++      const ask = () => find(press(press(speak(), 'Ask for a bout'), 'Wrestler 1'), 'Wait for their mistake').id;
++      const id = ask(), c = answer(id);
++      expect(c.bout).toMatchObject({ look: 'discipleMale', name: 'Wrestler 1' });
++      expect(c.bout!.you).toBeLessThan(c.bout!.them); // the right way against a weaker one
++      expect(c.page).toBeNull();
++      expect(of()).toEqual([0, 0, 0, 0]);
++      expect(answer(`${id}:lost`).page!.sub).toBe('You lost');
++      expect(of()).toEqual([0, 1, 0, 1]);
++      answer(`${id}:won`); // the same bout is not told twice
++      expect(of()).toEqual([0, 1, 0, 1]);
++      expect(answer(`${ask()}:won`).page!.sub).toBe('You won');
++      expect(of()).toEqual([1, 1, 1, 2]);
++    } finally { undoSeen(); }
++  });
++  it('takes no word of a win for a bout on a page', () => {
++    const id = find(press(press(speak(), 'Ask for a bout'), 'Wrestler 1'), 'Wait for their mistake').id;
++    const c = answer(`${id}:won`);
++    expect(c.bout).toBeUndefined();
++    expect(c.page!.notes.join(' ')).not.toBe('');
++    expect(fought()).toBe(1);
++  });
+ });
