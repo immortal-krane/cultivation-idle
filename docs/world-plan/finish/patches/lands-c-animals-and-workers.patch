@@ -1,0 +1,59 @@
+--- a/scripts/spots-layout/blackwindMarsh.json
++++ b/scripts/spots-layout/blackwindMarsh.json
+@@ -14,7 +14,7 @@
+  "moonCourt": {
+   "items": {"bloodHall#1": [-2, -13, 180]}
+  },
+- "baskingBanks": {"bend": [[[-3154, -3422], [-3154, -3415]], [[-3162, -3414], [-3163, -3411]]], 
++ "baskingBanks": {"beasts": [{"id": "kingByDay", "beast": "blackwaterCrocKing", "long": 8.5, "hours": [7, 19], "at": "kingsBank -3.5 0", "facing": 60, "does": "sleeps"}, {"id": "others", "beast": "blackwaterCrocKing", "long": 4.2, "n": [2, 2], "how": "about", "apart": 5, "hours": [8, 18], "at": "secondBank -5 -4", "facing": 120, "does": "sleeps"}], "bend": [[[-3154, -3422], [-3154, -3415]], [[-3162, -3414], [-3163, -3411]]], 
+   "why": "Old Sunken-Eye keeps watch here at night (order 11): out of the reeds, into the stump, and up on the second-best bank. Blind on the left, so he lies with the mark on that side. In land metres, like all of a run.",
+   "eyes": [{"id": "oldEye", "beast": "blackwaterCrocKing", "long": 8.5, "day": [{"hours": [23, 23.5], "walk": [[-3447.9, -3477.0], [-3444.1, -3473.2], [-3440.7, -3469.6]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.5, 23.8], "at": [-3440.7, -3469.6], "facing": 43, "does": "stands", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.8, 0.2], "walk": [[-3440.7, -3469.6], [-3440.9, -3472.6], [-3437.8, -3475.8]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [0.2, 4.6], "at": [-3437.8, -3475.8], "facing": 149, "does": "lies", "sees": 18, "wide": 130, "looks": 70}, {"hours": [4.6, 5], "walk": [[-3437.8, -3475.8], [-3443.0, -3475.6], [-3447.9, -3477.0]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}]}]
+  },
+--- a/scripts/spots-layout/kunlun.json
++++ b/scripts/spots-layout/kunlun.json
+@@ -1,6 +1,9 @@
+ {
++ "townRamstone": {"why": "masons at work by day, at the three spots where stone is split, dressed and loaded", "gather": [{"at": "wedges", "n": 5, "around": 3.2, "looks": ["porter", "townsman"], "hours": [7, 17], "does": "works"}, {"at": "paste", "n": 4, "around": 3, "looks": ["townsman", "youthMale"], "hours": [7, 17], "does": "works"}, {"at": "loading", "n": 5, "around": 3.4, "looks": ["porter", "townsman"], "hours": [7, 17], "does": "works"}]},
++ "townHornfold": {"why": "the rams are on the top field by day and by the gate of the fold at night", "beasts": [{"id": "onTheField", "beast": "stonehornRam", "n": [8, 8], "how": "about", "apart": 3, "hours": [7, 17], "at": "topField", "does": "grazes"}, {"id": "inTheFold", "beast": "stonehornRam", "n": [8, 8], "how": "about", "apart": 2.4, "hours": [17, 7], "at": "gate", "does": "sleeps"}]},
+  "ropeBasketLibrary": {"moved": [[7399.85,1614.56,7401.6,1614.56],[7414.16,1619.55,7413.16,1619.8]], "why": "somebody or something stood on a slope or in a wall"},
+  "ramWithTheMedicineBag": {
++  "beasts": [{"id": "theRam", "beast": "stonehornRam", "hours": [6, 19], "at": "ram 0 -1.6", "facing": 200, "does": "stands"}],
+   "stops": {"hut": {"at": [7326, 170], "turn": 0}, "halt": {"at": [9044, 600], "turn": 0}, "pit": {"at": [5750, 618], "turn": 0}, "mound": {"at": [6092, 1010], "turn": 0}}
+  },
+  "woodThatLiesDown": {
+@@ -14,7 +17,7 @@
+    {"piece": "sentinel2", "take": "bowSentinel#2", "how": "watch", "by": 60, "unseen": true}
+   ]
+  },
+- "douIronWoolClan": {"moved": [[5810.92,1289.65,5809.42,1290.4],[5812.61,1294.11,5812.11,1294.86],[5808.5,1286.94,5807.5,1287.44],[5817.94,1294.02,5817.19,1292.77],[5808.94,1313.47,5808.94,1312.22],[5812.74,1292.57,5810.99,1293.57]], "days": {"firstShearing": {"hold": "nextRam", "side": {"at": "nextRam", "leave": 6}, "ears": {"at": "nextRam", "leave": 6}}}
++ "douIronWoolClan": {"beasts": [{"id": "pen", "beast": "stonehornRam", "n": [5, 5], "how": "about", "apart": 2.4, "hours": [6, 20], "at": "pen 4 -3", "does": "grazes"}, {"id": "atTheTable", "beast": "stonehornRam", "after": "ramAtTheTable", "hours": [18, 8], "at": [5806.89, 1259.04], "facing": 20, "does": "sleeps"}], "moved": [[5810.92,1289.65,5809.42,1290.4],[5812.61,1294.11,5812.11,1294.86],[5808.5,1286.94,5807.5,1287.44],[5817.94,1294.02,5817.19,1292.77],[5808.94,1313.47,5808.94,1312.22],[5812.74,1292.57,5810.99,1293.57]], "days": {"firstShearing": {"hold": "nextRam", "side": {"at": "nextRam", "leave": 6}, "ears": {"at": "nextRam", "leave": 6}}}
+  },
+  "orderStoneOx": {
+   "why": "the hall stands on the height, fifty metres over Hornfold: the load is taken at a barn down there and carried up. There is no farm up there, and none is built",
+--- a/scripts/spots-layout/fallenBattlefield.json
++++ b/scripts/spots-layout/fallenBattlefield.json
+@@ -26,7 +26,7 @@
+  "rollCall": {
+   "voices": [{"of": "voices", "spot": "slope", "hours": [17, 20], "near": 8, "reach": 70, "loud": 0.25}]
+  },
+- "orderOfTheLevelGrave": {
++ "orderOfTheLevelGrave": {"rounds": {"shen": ["hall", "water", "first", "water", "grave", "gorgePath", "second"]}, 
+   "gather": [{"at": [2878.85, -3155.56], "n": 6, "hours": [7, 17], "after": "sweepJars"},
+    {"at": [2852, -3168], "n": 8, "around": 4, "hours": [7, 17], "after": "sweepTable"}]
+  }
+--- a/scripts/spots-layout/southernWilds.json
++++ b/scripts/spots-layout/southernWilds.json
+@@ -1,4 +1,5 @@
+ {
++ "shellbackStrand": {"why": "one turtle goes up from the water to the fourth nest and back at night; the old one lies by the scratched plate", "beasts": [{"id": "layer", "beast": "isleTurtle", "hours": [20, 4], "walk": ["water", "nest4"], "pace": 0.15, "does": "walks"}, {"id": "theOldOne", "beast": "isleTurtle", "hours": [19, 5], "at": "oldOne -3 1", "facing": 329, "does": "sleeps"}]},
+  "why": "One raft of the oyster beds lay ashore for want of room: it is put out where the water is three metres deep.",
+  "oysterRacks": {
+   "items": {"fishPens#5": [18, 42, 70]},
+--- a/scripts/spots-layout/ghostlightFens.json
++++ b/scripts/spots-layout/ghostlightFens.json
+@@ -1,4 +1,5 @@
+ {
++ "eelward": {"why": "a net hangs in the water where one has set it in the evening, until it is drawn", "changed": [{"id": "did:set1+not:did:draw1", "model": "pearlFloats", "at": "set1 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set2+not:did:draw2", "model": "pearlFloats", "at": "set2 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set3+not:did:draw3", "model": "pearlFloats", "at": "set3 0 2.4", "facing": 40, "on": "water"}]},
+  "townLastLight": {
+   "drifts": [{"kind": "boat", "n": 2, "pace": 0.9, "back": true, "hours": [17, 22], "line": [[-757, -5890], [-721, -6031]]}]
+  },
