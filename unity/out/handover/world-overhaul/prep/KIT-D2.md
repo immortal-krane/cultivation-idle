@@ -490,11 +490,10 @@ Every C# patch compiles outside Unity with 0 errors and fits its tree; none has 
 | --- | --- | --- |
 | `--set lived` (new, 34 models) | its own, new | none by itself; a land takes it when it is built again |
 | `--set mines` (new, 6 caverns, 2 pieces) | its own, new | the caverns load by name, so rooms and a pack are enough. `rootDoor` needs the jungle built |
-| `--set fallen --keep-sheet` (the great tent mended) | stays | none; its room again and a pack |
-| `--set redland` (two sorts of banner, the caravanserai's lamp) | **laid out anew**: one red is gone from it | **Red Dust, with the kit's new files,** on all its `redland` pieces |
+| `--set redland` (two sorts of banner) | **laid out anew**: one red is gone from it | **Red Dust, with the kit's new files,** on all its `redland` pieces |
 | The full build that waits since `31f2066a` | the shared sheet stays, no new colour | none by itself |
 
-The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths and four new rooms.
+The full build now also carries: gate arches with stones down to the ground, more light in the shared mine, stones at the foot of three cave mouths four new house rooms, and the mended rooms of the great tent (`campPavilionRoom0`) and the caravanserai (`caravanseraiRoom0`). **Rooms come only from the full build,** so `fallen` needs no build of its own.
 `--keep-sheet` is the expansion's own switch, taken over word for word.
 
 ### The pieces
