@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_redland.png",
- "atlasSlots": 71,
+ "atlasSlots": 69,
  "materialMakerOverrides": [],
  "materials": {
   "redWorn": [
@@ -118,7 +118,7 @@
    768,
    256
   ],
-  "kitClotha8342a": [
+  "kitCloth2f6f73": [
    0,
    1024,
    256
@@ -168,27 +168,27 @@
    1280,
    256
   ],
-  "kitGateLeaf": [
+  "kitClotha8342a": [
    512,
    1280,
    256
   ],
-  "kitClothd0912f": [
+  "kitGateLeaf": [
    768,
    1280,
    256
   ],
-  "redDial": [
+  "kitClothd0912f": [
    1024,
    1280,
    256
   ],
-  "roofFascia6f4827": [
+  "redDial": [
    1280,
    1280,
    256
   ],
-  "kitCloth2f6f73": [
+  "roofFascia6f4827": [
    1536,
    1280,
    256
@@ -228,27 +228,27 @@
    1536,
    256
   ],
-  "kitCloth8f3a2e": [
-   1536,
-   1536,
-   256
-  ],
   "timber6f4827Z": [
-   1792,
+   1536,
    1536,
    256
   ],
   "kitSign": [
+   1792,
+   1536,
+   256
+  ],
+  "kitThatchEdge8f8265": [
    0,
    1792,
    256
   ],
-  "kitThatchEdge8f8265": [
+  "kitDoorRich": [
    256,
    1792,
    256
   ],
-  "kitDoorRich": [
+  "kitClothEdge1c4345": [
    512,
    1792,
    256
@@ -258,15 +258,10 @@
    1792,
    256
   ],
-  "kitClothEdge651f19": [
+  "lanternPaperc2442f": [
    1024,
    1792,
-   128
-  ],
-  "lanternPaperc2442f": [
-   1152,
-   1792,
-   128
+   256
   ],
   "timbera8342aX": [
    1280,
@@ -293,69 +288,64 @@
    1792,
    128
   ],
-  "kitClothEdge56231c": [
+  "kitClothEdge651f19": [
    1920,
    1792,
    128
   ],
   "kitClothb79a66": [
-   1024,
-   1920,
-   128
-  ],
-  "kitClothEdge7d571c": [
-   1152,
-   1920,
-   128
-  ],
-  "kitClothEdge1c4345": [
    1280,
    1920,
    128
   ],
-  "dot8f2f24": [
+  "kitClothEdge7d571c": [
    1408,
    1920,
-   64
+   128
   ],
-  "dot191513": [
-   1472,
-   1920,
-   64
-  ],
-  "dot4d382a": [
+  "dot8f2f24": [
    1536,
    1920,
    64
   ],
-  "dotc8963a": [
+  "dot191513": [
    1600,
    1920,
    64
   ],
-  "dot1d1a1c": [
+  "dot4d382a": [
    1664,
    1920,
    64
   ],
-  "dot4a4036": [
+  "dotc8963a": [
    1728,
    1920,
    64
   ],
-  "dot8d6a45": [
+  "dot1d1a1c": [
    1792,
    1920,
    64
   ],
-  "dotb98d58": [
+  "dot4a4036": [
    1856,
    1920,
    64
   ],
+  "dot8d6a45": [
+   1920,
+   1920,
+   64
+  ],
+  "dotb98d58": [
+   1984,
+   1920,
+   64
+  ],
   "dotc9a878": [
-   1920,
-   1920,
+   1536,
+   1984,
    64
   ]
  },
@@ -500,8 +490,8 @@
    },
    "materials": {
     "glow_b8402e": 160,
-    "mm_canopyFabric_56231c": 48,
-    "mm_canopyFabric_8f3a2e": 24,
+    "mm_canopyFabric_1c4345": 48,
+    "mm_canopyFabric_2f6f73": 24,
     "mm_darkTimber": 24,
     "mm_plaster": 20,
     "mm_redLacquer": 3901,
@@ -538,8 +528,8 @@
    },
    "materials": {
     "glow_b8402e": 320,
-    "mm_canopyFabric_651f19": 96,
-    "mm_canopyFabric_a8342a": 48,
+    "mm_canopyFabric_1c4345": 96,
+    "mm_canopyFabric_2f6f73": 48,
     "mm_darkTimber": 1392,
     "mm_darkTimber_8f2f24": 6032,
     "mm_darkTimber_96673a": 48,
@@ -1990,8 +1980,8 @@
    },
    "materials": {
     "glow_b8402e": 320,
-    "mm_canopyFabric_651f19": 96,
-    "mm_canopyFabric_a8342a": 48,
+    "mm_canopyFabric_1c4345": 96,
+    "mm_canopyFabric_2f6f73": 48,
     "mm_darkTimber": 1392,
     "mm_darkTimber_8f2f24": 6105,
     "mm_darkTimber_96673a": 48,
@@ -2588,8 +2578,8 @@
    },
    "materials": {
     "glow_b8402e": 160,
-    "mm_canopyFabric_56231c": 48,
-    "mm_canopyFabric_8f3a2e": 24,
+    "mm_canopyFabric_1c4345": 48,
+    "mm_canopyFabric_2f6f73": 24,
     "mm_darkTimber": 24,
     "mm_plaster": 26,
     "mm_redLacquer": 3946,
@@ -2607,11 +2597,9 @@
   "glow_c2442f",
   "mm_canopyFabric_1c4345",
   "mm_canopyFabric_2f6f73",
-  "mm_canopyFabric_56231c",
   "mm_canopyFabric_651f19",
   "mm_canopyFabric_6d3552",
   "mm_canopyFabric_7d571c",
-  "mm_canopyFabric_8f3a2e",
   "mm_canopyFabric_a8342a",
   "mm_canopyFabric_b79a66",
   "mm_canopyFabric_d0912f",
@@ -2639,9 +2627,9 @@
   "mm_stoneFoundation_b99c74"
  ],
  "seconds": {
-  "build": 13.6,
-  "atlasBake": 2.4,
-  "export": 2.7
+  "build": 12.6,
+  "atlasBake": 3.4,
+  "export": 3.8
  },
  "sheet": "steamKit_redland",
  "size": 2048
