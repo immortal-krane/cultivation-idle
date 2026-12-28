@@ -8,7 +8,7 @@ The 240 rows that wanted only a picture, a check or play by hand (rows.json of 2
 | 2. One tour of pictures | 43 | about 15 min (reckoned), and the looking |
 | 3. In quiet, nobody at the PC | 11 | D3 about 4 min; D1 and D2 not measured |
 | 4. A person at the keys | 66 | about 3 h in five sittings (a guess) |
-| 5. No game: pictures and papers already here | 31 | only looking |
+| 5. No game: pictures and papers already here | 31 | looked at, 28 December: 12 done, 1 waits for the owner, 18 open |
 | 6. Playing cannot close them: code or land first | 17 | none |
 | **Second list:** the expansion's first pack | 45 | tour 2 min; the walks by hand |
 
@@ -119,39 +119,36 @@ On a test save, never the owner's. The steps stand in `prep/F-LOOK.md` E and F; 
 | Out in the lands: the ferry, the bells, the way to the lairs, landmarks, a town left and found again | 60 min | L1098, L1160, L1173, L1188, L1212, L1214.3, L2236, L2485.1, L2918.5, L3350, L3389, L4274, L4658 |
 | The same test save in Unity and on the web, and waiting times by the clock | 25 min | L0035, L3834, L3911, L4034, L4485 |
 
-## 5. No game: only looking (31 rows)
+## 5. No game: only looking (31 rows), looked at on 28 December
 
-| Where it already lies (under `unity/out/overhaul/`) | Rows | What it says at a first glance |
+**Done (12):** F227, L2665, L1616, L3570, L4143, L3112, L3122, L4169, L3241, L2978, L5373, L3043.
+
+**Waits for the owner (1):** L1603. The wheel of the silent mill stands in the water, as the owner asked, and so it looks like any mill. What shows that it is strange?
+
+**Still open (18):**
+
+| Who | Rows | What |
 | --- | --- | --- |
-| `f3-play/again`, banner-off2, -side2, -near2 | F227, L2665 | the right banner, whole |
-| `f3-play/g-rest`: the wheels and paddies; `f3-play/dykes-f2` | L1603, L1616, L1624 | good; `willow-mill-a` turns over dry ground (`mill-race.patch`) |
-| `f3-play/g-rest`: ember-ground-west; `f3-play/again`: ember-moat-west2, -north2 | L1881 | plain earth at the first, crusted banks at the moat |
-| `f3-play/g-rest`: cloud-clear-20 to -420; isles-peak, isles-flight | L3570, L4143 | a rise out of the cloud; good |
-| `d1/d1-views-off`: snow-low, sand-clear, sand-dunes | L1961, L2124 | not judged yet |
-| `f3-play/sand` | L2456 | isle-sand at 120 and 300 m |
-| `e1/b-under`, all nine mines | L2976, L2978, L5373 | not judged side by side yet |
-| `f2/rooms-each` | L3043, L3048, L3057 | full-size rooms by kind |
-| `f2/lands-noon` and `f2/lands-midnight` | L3112, L3122, L4169 | the same places by day and by night; all 16 at one hour |
-| `f1/sites` | L2351 | site-frogPools |
-| `f1/look/PLACES-REST.md` | L3466 | the 42 kinds not known in any place picture |
-| `f3-play`, acts | L3241 | whoever forges faces the anvil? |
-| Kept packs and papers: before and after, counts of checks, what was reviewed | L0039, L3826, L3828, L4005, L4036, L4446, L4518, L4522 | paper, best after groups 1 and 2 |
+| Code | L1881 | cracks in Ember's ground wider and stronger |
+| Code | L1961, L2124 | a flag of snow off the far ridges, plumes off the far dunes |
+| Code | L2456 | the wet edge of the Isles' beach shows squares (`f3-play/sand/isle-sand-120`) |
+| Code | L2976 | another cut of rock for some of the mines |
+| A land's build | L1624, L2351 | raised dykes at Paddyford; the frog pools lie far from the middle of their place |
+| The next tour of rooms and places | L3048, L3057, L3466, L4446 | an elder's room with its owner; the bell temple's altar and the earth god's shrine from the ground; the 42 kinds, one picture each; the borders on foot |
+| Paper, closes with the next pack | L0039, L3826, L3828, L4005, L4036, L4518, L4522 | 24 pairs before and after lie in `before-after/pairs-1.jpg` to `-3.jpg`; lands, terrors, sea and map are not among them |
 
-I can do this group next, without the game.
+## 6. Playing cannot close these (17 rows), sorted by who can
 
-## 6. Playing cannot close these (17 rows)
+| Who | Rows | What |
+| --- | --- | --- |
+| Code, the checks | L1162, L1163, L3239, L4402 | follow a traveller a whole round; go farther than the land is kept; the foot at each bench; a clock from E to the answer |
+| Code, the world | L1415, L2855.1, L4164, L2728, L2752 | lanterns in a storm, an angrier wood, petals by plum and peach, a sea of cloud, depth in the Well Into the Sky |
+| Code first, then perhaps larger houses | L3064, L3549 | doors and ceilings, with L0905 |
+| Drafted for the next pack | L3638, F258.2 | `map-card-line.patch`, `watchers-book.patch` |
+| A land's build | L1618, L1702 | a rice rack at Millrace, an eel trap at Eelgrass |
+| The owner's words, then code | L1914, L2248 | the smith's bound hand; the bell cut free |
 
-| Rows | What must come first |
-| --- | --- |
-| L1162, L1163 | the follow-the-traveller check: a whole round, and farther than the land is kept |
-| L1415, L2855.1, L4164 | stronger lanterns in a storm, an angrier wood, petals by plum and peach |
-| L1618, L1702 | a rice rack at Millrace and an eel trap at Eelgrass: a land build |
-| L1914, L2248 | new tales: the owner's words |
-| L2728, L2752 | a sea of cloud, and depth in the Well Into the Sky |
-| L3064, L3549 | the doors and ceilings of L0905 |
-| L3239, L4402 | a line in the acts check for benches; a clock from E to the answer |
-| L3638 | `prep/faults/map-card-line.patch`, drafted with this list |
-| F258.2 | `watchers-book.patch` |
+**The keeper's empty hand (L1521)** waits for the owner's motion clips. The basket the game already draws could hang in the hand, but the hand stays open in both motions and no motion sets the basket down again: it would hang on a flat palm and vanish in the air. No patch.
 
 ## Second list: the expansion's first pack (45 rows)
 
