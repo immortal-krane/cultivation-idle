@@ -1,11 +1,12 @@
 {
  "shellbackStrand": {"why": "one turtle goes up from the water to the fourth nest and back at night; the old one lies by the scratched plate", "beasts": [{"id": "layer", "beast": "isleTurtle", "hours": [20, 4], "walk": ["water", "nest4"], "pace": 0.15, "does": "walks"}, {"id": "theOldOne", "beast": "isleTurtle", "hours": [19, 5], "at": "oldOne -3 1", "facing": 329, "does": "sleeps"}]},
  "why": "One raft of the oyster beds lay ashore for want of room: it is put out where the water is three metres deep.",
- "oysterRacks": {
+ "oysterRacks": {"courses":{"oysterRacksWalk1":[[8525,-3421],[8531,-3415.5],[8540,-3413],[8572,-3413],[8580,-3417],[8582.3,-3417.7]]},
   "items": {"fishPens#5": [18, 42, 70]},
   "waters": [{"at": [8545, -3420], "r": 45, "low": -0.3, "up": 0.6, "high": [0, 12]}]
  },
- "brokenOathCove": {"floors": [[8383.71, -6777.09, 1.9, 4]], "nudge": {"brokenOathCove3": [-1.8, 3.6], "brokenOathCove4": [1.5, -3], "brokenOathCove11": [-4, 7.95], "brokenOathCove12": [-0.7, 1.3]}, "why": "today's way to a tamer's egg box runs through the cove, between its houses now"},
+ "brokenOathCove": {"floors": [[8383.71, -6777.09, 1.9, 4], [8335.46, -6752.47, 0.7, 3, 6.3, 1], [8353.94, -6694.53, 0.7, 3, 6.3, 1]], "nudge": {"brokenOathCove3": [-1.8, 3.6], "brokenOathCove4": [1.5, -3], "brokenOathCove11": [-4, 7.95], "brokenOathCove12": [-0.7, 1.3]}, "why": "today's way to a tamer's egg box runs through the cove, between its houses now"},
+ "upperleaf": {"why": "the lane begins on the road and not in the house beside it, and goes round the great roots to the foot of the lift", "lanes": {"upperleafLane": [[8051, -5107], [8054, -5114], [8066, -5117], [8120, -5143], [8156, -5139], [8208, -5191], [8332, -5207], [8460, -5311], [8474, -5335], [8474, -5366], [8500, -5400], [8512, -5430], [8517, -5438], [8528, -5436.5]]}},
  "tentsOfLongGrass": {
   "goes": ["campTentPlain", "hitchRail", "beastPen", "seatCushion"],
   "put": [7420, -6815], "why": "it lay 12 m from the edge of the world, its tent beyond it",
@@ -13,7 +14,7 @@
  },
  "walkingGrove": {
   "goes": ["walkTreeA", "walkTreeB", "walkTreeC", "turnedEarth"],
-  "stops": {"flat": {"at": [7580, -6560], "turn": 0}, "stream": {"at": [8002, -6824], "turn": 60}, "slope": {"at": [7486, -6454], "turn": 150}, "crest": {"at": [7772, -6256], "turn": 240}}
+  "stops": {"flat": {"at": [7580, -6560], "turn": 0}, "stream": {"at": [8002, -6824], "turn": 60}, "slope": {"at": [7486, -6454], "turn": 150}, "crest": {"at": [7732, -6124], "turn": 240}}
  },
  "galleryOfHands": {
   "changed": [{"id": "handOnWall", "kind": "hand"}, {"id": "grassOnWall", "kind": "grass"}]

@@ -1,5 +1,7 @@
 # Merging main into the expansion: what comes with it
 
+**Done on 28 December 2026** (a55aa754, main up to b1d9007a). Compiles and opens in Unity; not yet played. Still to do after the lands are built: the three road files, and saving on the Island That Breathes.
+
 Counted on 28 December 2026 at 13:24 between `eafc41d2` (steam-lore) and `2464a674` (main): 129 commits, 49 of them in the Unity project.
 None touches `src/` or `shared/`. Most of the rest are patches, ledgers and notes. Tried with `git merge-tree` (nothing was merged).
 

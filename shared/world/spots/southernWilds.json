@@ -2547,6 +2547,20 @@
       "level": 1.9,
       "ease": 4,
       "why": "a level floor at Broken Oath Cove"
+     },
+     {
+      "at": [8335.46, -6752.47],
+      "radius": 6.3,
+      "level": 0.7,
+      "ease": 3,
+      "why": "firm ground for Broken Oath Cove"
+     },
+     {
+      "at": [8353.94, -6694.53],
+      "radius": 6.3,
+      "level": 0.7,
+      "ease": 3,
+      "why": "firm ground for Broken Oath Cove"
      }
     ],
     "roads": [
@@ -5308,15 +5322,22 @@
       "name": "the lane to Upperleaf",
       "kind": "lane",
       "points": [
-       [8056, -5107],
+       [8051, -5107],
+       [8054, -5114],
+       [8066, -5117],
        [8120, -5143],
        [8156, -5139],
        [8208, -5191],
        [8332, -5207],
        [8460, -5311],
-       [8528, -5433]
+       [8474, -5335],
+       [8474, -5366],
+       [8500, -5400],
+       [8512, -5430],
+       [8517, -5438],
+       [8528, -5436.5]
       ],
-      "why": "on foot from the nearest road, 724 m"
+      "why": "by hand"
      }
     ],
     "places": [
@@ -7825,125 +7846,125 @@
       "id": "@grove#1 walkTreeA#1",
       "stop": "crest",
       "model": "walkTreeA",
-      "at": [7779.66, -6259.24],
+      "at": [7739.66, -6127.24],
       "facing": 144
      },
      {
       "id": "@grove#1 walkTreeB#2",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7770.1, -6273.42],
+      "at": [7730.1, -6141.42],
       "facing": 104
      },
      {
       "id": "@grove#1 walkTreeC#3",
       "stop": "crest",
       "model": "walkTreeC",
-      "at": [7771.89, -6290.43],
+      "at": [7731.89, -6158.43],
       "facing": 64
      },
      {
       "id": "@grove#1 walkTreeA#4",
       "stop": "crest",
       "model": "walkTreeA",
-      "at": [7784.19, -6302.31],
+      "at": [7744.19, -6170.31],
       "facing": 24
      },
      {
       "id": "@grove#1 walkTreeB#5",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7801.25, -6303.5],
+      "at": [7761.25, -6171.5],
       "facing": 344
      },
      {
       "id": "@grove#1 walkTreeC#6",
       "stop": "crest",
       "model": "walkTreeC",
-      "at": [7815.08, -6293.45],
+      "at": [7775.08, -6161.45],
       "facing": 304
      },
      {
       "id": "@grove#1 walkTreeA#7",
       "stop": "crest",
       "model": "walkTreeA",
-      "at": [7819.22, -6276.85],
+      "at": [7779.22, -6144.85],
       "facing": 264
      },
      {
       "id": "@grove#1 walkTreeB#8",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7811.73, -6261.48],
+      "at": [7771.73, -6129.48],
       "facing": 224
      },
      {
       "id": "@grove#1 walkTreeC#9",
       "stop": "crest",
       "model": "walkTreeC",
-      "at": [7796.1, -6254.53],
+      "at": [7756.1, -6122.53],
       "facing": 184
      },
      {
       "id": "@grove#1 walkTreeB#10",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7784.82, -6273.04],
+      "at": [7744.82, -6141.04],
       "facing": 124
      },
      {
       "id": "@grove#1 walkTreeA#11",
       "stop": "crest",
       "model": "walkTreeA",
-      "at": [7785.3, -6286.55],
+      "at": [7745.3, -6154.55],
       "facing": 52
      },
      {
       "id": "@grove#1 walkTreeB#12",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7798.29, -6290.27],
+      "at": [7758.29, -6158.27],
       "facing": 340
      },
      {
       "id": "@grove#1 walkTreeA#13",
       "stop": "crest",
       "model": "walkTreeA",
-      "at": [7805.85, -6279.07],
+      "at": [7765.85, -6147.07],
       "facing": 268
      },
      {
       "id": "@grove#1 walkTreeB#14",
       "stop": "crest",
       "model": "walkTreeB",
-      "at": [7797.53, -6268.41],
+      "at": [7757.53, -6136.41],
       "facing": 196
      },
      {
       "id": "turnedEarth#1",
       "stop": "crest",
       "model": "turnedEarth",
-      "at": [7774.28, -6248.97],
+      "at": [7734.28, -6116.97],
       "facing": 214
      },
      {
       "id": "turnedEarth#2",
       "stop": "crest",
       "model": "turnedEarth",
-      "at": [7763.41, -6255.63],
+      "at": [7723.41, -6123.63],
       "facing": 351
      },
      {
       "id": "stop:crest+ribbonTied",
       "model": "walkRibbon",
-      "at": [7769.14, -6256.2],
+      "at": [7729.14, -6124.2],
       "facing": 128
      },
      {
       "id": "stop:crest+littleTree",
       "kind": "light",
       "up": 1.4,
-      "at": [7775.64, -6254.76]
+      "at": [7735.64, -6122.76]
      }
     ],
     "stops": {
@@ -7960,7 +7981,7 @@
       "turn": 150
      },
      "crest": {
-      "at": [7772, -6256],
+      "at": [7732, -6124],
       "turn": 240
      }
     }
@@ -8571,13 +8592,11 @@
       "id": "oysterRacksWalk1",
       "name": "the boardwalk",
       "points": [
-       [8527.0, -3393.0],
-       [8527.0, -3382.0],
-       [8541.0, -3368.0],
-       [8565.0, -3368.0],
-       [8577.0, -3380.0],
-       [8577.0, -3415.0],
-       [8580.0, -3418.0],
+       [8525, -3421],
+       [8531, -3415.5],
+       [8540, -3413],
+       [8572, -3413],
+       [8580, -3417],
        [8582.3, -3417.7]
       ],
       "deck": 1.0,
