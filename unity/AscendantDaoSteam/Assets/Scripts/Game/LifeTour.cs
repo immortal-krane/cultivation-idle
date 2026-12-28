@@ -139,6 +139,9 @@ namespace AscendantDao.Game
             {
                 Crowd.wishTend = true; yield return To(keeper, 5f, crowd.people[keeper].from + 1f); int before = crowd.Tended; yield return Until(() => crowd.Tended > before, 30f); Say(crowd.Tended > before, "(trades) a keeper sees to the goods"); yield return Shot("goods-lift"); yield return new WaitForSeconds(9f); yield return Shot("goods-down"); yield return Hands(keeper); Crowd.wishTend = false;
             }
+            // Every pair of this land until one can change over: the first may stand before a wall.
+            int pairs = 0; float round = -1f; for (int i = 0; guard >= 0 && i < crowd.people.Length && pairs < 8 && round < 0f; i++) if (crowd.Mate(i) > i) { pairs++; yield return To(i, 7f, 12f); yield return new WaitForSeconds(0.5f); round = crowd.WayRound(i); guard = i; }
+            if (guard >= 0) Say(round >= 0f, "(trades) a pair of guards has a way past each other: number " + pairs + " of those looked at, " + round.ToString("0") + " m out in front");
             if (guard < 0) Say(false, "(trades) two guards keep one gate somewhere in this land");
             else
             {
