@@ -17,10 +17,10 @@
       {"what":"slagHeap","at":[5192.5,-774.2],"face":45}
     ] },
     { "set": "open smithies", "why": "L1872", "things": [
-      {"what":"smithyFront","at":[6118.6,-581.1],"face":330},
+      {"what":"smithyFront","at":[6115.7, -611.1],"face":150},
       {"what":"smithyFront","at":[6042.4,-587.5],"face":30},
       {"what":"smithyFront","at":[6113.3,-397.4],"face":30},
-      {"what":"smithyFront","at":[6178.1,-551.1],"face":120},
+      {"what":"smithyFront","at":[6155.2, -541.6],"face":301},
       {"what":"smithyFront","at":[5043.6,-881.8],"face":339}
     ] },
     { "set": "the lift at the rim", "why": "L1869", "things": [
