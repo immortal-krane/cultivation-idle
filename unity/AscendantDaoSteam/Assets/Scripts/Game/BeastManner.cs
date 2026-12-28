@@ -46,12 +46,12 @@ namespace AscendantDao.Game
             {
                 case Manner.Crouch: return P(6f * a, -0.14f * reach * a, 0f, 1f - 0.14f * a);
                 case Manner.Lower: return P(11f * a, -0.18f * reach * a, 0f, 1f);
-                case Manner.Rear: return P(-20f * a, -0.20f * reach * a, 0f, 1f + 0.12f * a);
+                case Manner.Rear: return P(-20f * a, -0.32f * reach * a, 0f, 1f + 0.34f * a); // a long body tips little (Tip): it stands up taller instead
                 case Manner.Rise: return P(-12f * a, -0.10f * reach * a, 0.25f * tall * a, 1f);
                 case Manner.Swell: return P(0f, -0.12f * reach * a, 0f, 1f + 0.22f * a);
-                case Manner.Lift: return P(-8f * a, -0.12f * reach * a, 0.05f * tall * a, 1f + 0.06f * a);
-                case Manner.Gape: return P(3f * a, -0.22f * reach * a, 0f, 1f - 0.08f * a);
-                case Manner.Stamp: return P(-12f * a, -0.08f * reach * a, 0f, 1f + 0.08f * a);
+                case Manner.Lift: return P(-8f * a, -0.24f * reach * a, 0.05f * tall * a, 1f + 0.24f * a);
+                case Manner.Gape: return P(-10f * a, -0.34f * reach * a, 0f, 1f - 0.22f * a); // flat and far back, its head up
+                case Manner.Stamp: return P(-12f * a, -0.24f * reach * a, 0f, 1f + 0.18f * a);
                 default: return P(-15f * a, -0.16f * reach * a, 0f, 1f);
             }
         }

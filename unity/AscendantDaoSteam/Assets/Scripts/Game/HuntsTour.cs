@@ -769,7 +769,7 @@ namespace AscendantDao.Game
 
         IEnumerator Kinds(float lands, float windup)
         {
-            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0, unjudged = 0; float deepest = 0f, furthest = 0f, drop = 0f; string worst = "", dropper = "";
+            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0, unjudged = 0, small = 0; string smallest = ""; float deepest = 0f, furthest = 0f, drop = 0f; string worst = "", dropper = "";
             if (shots) { k.rig.follow.yaw += 32f; yield return new WaitForSeconds(0.6f); } // from aside: a small one straight ahead stood hidden behind them
             foreach (var id in BeastManner.Known)
             {
@@ -788,8 +788,11 @@ namespace AscendantDao.Game
                 bool stays = Flat(go.transform.position - at).magnitude < 0.001f, floats = b.Kind == Manner.Stamp && middle > 0.12f; float part = fell / b.tall; n++;
                 if (slow) unjudged++; if (part > drop) { drop = part; dropper = id; } if (low < deepest) { deepest = low; worst = id; } furthest = Mathf.Max(furthest, far);
                 if (!stays || floats || part > 0.08f || low < -0.35f || far < 0.05f || far > lands || b.Kind == Manner.Plain) { wrong++; said.Add("FAIL " + id + " (" + b.Kind + "): its end " + (-low).ToString("0.00") + " m into the ground, its middle raised " + middle.ToString("0.00") + ", down by " + (part * 100f).ToString("0.0") + "% of its height in one frame, " + far.ToString("0.00") + " m out" + (stays ? "" : ", and its feet moved")); }
+                // Whoever looks must see it coming: these four were told apart from standing still only by those who knew.
+                if (b.Kind == Manner.Rear || b.Kind == Manner.Gape || b.Kind == Manner.Lift || b.Kind == Manner.Stamp) { var back = BeastManner.Wind(b.Kind, 1f, b.tall, Mathf.Min(b.deep, 2.5f)); if (Mathf.Abs(back.high - 1f) < 0.17f || -back.fore < 0.2f * Mathf.Min(b.deep, 2.5f)) { small++; smallest = id; } }
                 Destroy(go); yield return null;
             }
+            Say(small == 0, "a drawing back is large enough to be seen: " + small + " kinds hardly move" + (small > 0 ? " (" + smallest + ")" : ""));
             Say(wrong == 0 && missing == 0 && n > 40, n + " kinds draw back and strike, " + pictured.Count + " ways pictured: at the most " + (-deepest).ToString("0.00") + " m of an end in the ground (" + worst + "), " + (drop * 100f).ToString("0.0") + "% of its height down in one frame (" + dropper + "), " + furthest.ToString("0.00") + " m out, where a blow lands at " + lands.ToString("0.00"));
             if (unjudged > 0) said.Add("LOOK " + unjudged + " of them had a frame of over 25 ms, whose drop was not judged");
         }
