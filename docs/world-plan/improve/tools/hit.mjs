@@ -1,0 +1,7 @@
+// do any of a place's buildings touch a spot of another place, or another house of the last trial?
+import fs from 'node:fs';const[,,land,place,tried]=process.argv;const P=JSON.parse(fs.readFileSync('shared/world/spots/'+land+'.json')).places,B=P[place].entries.places;
+const rect=(x,y,w,d,f)=>{const a=f*Math.PI/180,s=[Math.cos(a),-Math.sin(a)],n=[Math.sin(a),Math.cos(a)];return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>[x+s[0]*w/2*i+n[0]*d/2*j,y+s[1]*w/2*i+n[1]*d/2*j])};
+const near=(c,q)=>{let m=9e9,inn=true,g=0;for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],k=(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);if(g&&Math.sign(k)!==g)inn=false;g=g||Math.sign(k);const L=(b[0]-a[0])**2+(b[1]-a[1])**2,t=Math.max(0,Math.min(1,((q[0]-a[0])*(b[0]-a[0])+(q[1]-a[1])*(b[1]-a[1]))/L));m=Math.min(m,Math.hypot(q[0]-a[0]-t*(b[0]-a[0]),q[1]-a[1]-t*(b[1]-a[1])))}return inn?-m:m};
+const C=B.map(b=>[b.id,b.model,rect(b.near[0],b.near[1],b.size[0],b.size[1],b.facing)]);
+for(const l of fs.readFileSync(tried,'utf8').split(/\r?\n/)){const p=l.split('|');if(p.length!==4||!p[3])continue;const q=[+p[2],+p[3]];for(const[i,m,c]of C){const d=near(c,q);if(d<8&&!B.some(b=>Math.hypot(b.near[0]-q[0],b.near[1]-q[1])<1))console.log('house',p[1]||p[0]||'home',q+'','middle',d.toFixed(1),'m from',m,i)}}
+(function w(o,p){if(!o||typeof o!='object')return;if(Array.isArray(o)&&typeof o[0]=='number'&&o.length>1)for(const[i,m,c]of C)if(near(c,o)<.5)console.log('spot',p,o+'','in',m);for(const k in o)w(o[k],p+'/'+k)})(Object.fromEntries(Object.entries(P).filter(([k])=>k!==place)),'');

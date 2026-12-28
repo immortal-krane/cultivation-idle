@@ -959,7 +959,7 @@ class Laid(Place):
         return h
     def walk(self):
         """Every half metre that somebody can stand on, coming from the way in."""
-        fx, fy = way(self.turn); self.ext = min(max(self.foot + 9, self.spec.get('wide', 0)), self.plot.n - 2); n = self.gn = int(self.ext / STEP); w = 2 * n + 1; bar = bytearray(w * w); cx, cy = self.c
+        fx, fy = way(self.turn); self.ext = min(max(self.foot + 9, self.spec.get('wide', 0), self.spec.get('over', 0)), self.plot.n - 2); n = self.gn = int(self.ext / STEP); w = 2 * n + 1; bar = bytearray(w * w); cx, cy = self.c
         for o in [b for o in self.placed for b in body(o)]:
             if o['cls'] in ('mark', 'deck', 'bridge') or o['model'] in SHORE or self.surface or o.get('over') and not self.nodes or o is self.boardsof: continue
             r = size(o) + BODY; i0, i1 = max(0, int((o['x'] - r - cx) / STEP) + n), min(w - 1, int((o['x'] + r - cx) / STEP) + n + 1); j0, j1 = max(0, int((o['y'] - r - cy) / STEP) + n), min(w - 1, int((o['y'] + r - cy) / STEP) + n + 1)
@@ -1576,7 +1576,7 @@ class Laid(Place):
 
     # ---- all of it, in order
     def run(self):
-        self.dots, self.marktaken, self.taken = [], [], []; self.onwater = set(); self.lines = []; self.town = bool(self.p.get('town')); self.rides = []; self.gather(); self.plot = Plot(self.g, self.at, min(220, max(self.p['reach'], self.size)) + 40); self.plot.isles() if self.key in BANKS else None; self.outs = {}; self.wide = None; self.middle(); self.firm(); self.arrange(); self.levels(); self.unfold(); self.stands_already(); self.boards(); self.rides = self.hoist() if self.nodes else self.carry(); P, crowd = self.people_after(); self.days = self.events(); self.second(P)
+        self.dots, self.marktaken, self.taken = [], [], []; self.onwater = set(); self.lines = []; self.town = bool(self.p.get('town')); self.rides = []; self.gather(); self.plot = Plot(self.g, self.at, min(220, max(self.p['reach'], self.size, self.spec.get('over', 0))) + 40); self.plot.isles() if self.key in BANKS else None; self.outs = {}; self.wide = None; self.middle(); self.firm(); self.arrange(); self.levels(); self.unfold(); self.stands_already(); self.boards(); self.rides = self.hoist() if self.nodes else self.carry(); P, crowd = self.people_after(); self.days = self.events(); self.second(P)
         reach = max([math.hypot(*q) for o in self.placed if o['cls'] != 'mark' for q in o['r']] + [math.dist((0, 0), q[:2]) for q in self.dots if q[:2] not in self.onwater] + [0]) + .5
         says = max(self.p['reach'], self.p.get('says', 0))   # laid out within the first number, so that the place does not grow with each run
         if reach > says + .6: self.flag('reach must be %d (it is %d)' % (math.ceil(reach), says))
@@ -2363,7 +2363,7 @@ def stairs(L, g):
                     if math.dist((p['x'], p['y']), end) > 4: shut.update({(round(p['x']) + i, round(p['y']) + j): True for i in range(-2, 3) for j in range(-2, 3)})
         if not got: continue
         had = e.pop('roads', []); by = dict(r['reachBy'], is_=r['reachBy']['is']); lane = q.lane; lay(q, r, got, [], by); q.lane = lane
-        for i, w in enumerate(e.get('roads') or []): w['id'] = '%sFloors%d' % (q.key, i + 1); w['name'] = 'the path between the floors of ' + q.name
+        for i, w in enumerate(e.get('roads') or []): w['id'] = '%sFloors%d' % (q.key, i + 1); w['name'] = 'the path between the floors of ' + q.name; w['straight'] = True   # between houses: the builder's own way round went through one
         if had or e.get('roads'): e['roads'] = had + (e.get('roads') or [])
 
 def courses(L):
@@ -2671,7 +2671,7 @@ def main():
             q, r, _ = best; q.wrong += getattr(q, 'nofloor', []); falls = [(x, re.search(r'falls ([\d.]+) m under (.+), so it', x)) for x in q.flags]; deep = [m for _, m in falls if m]   # one plain line for Unity, not one a house
             if deep: q.flags[:] = [x for x, m in falls if not m] + ['steep: cut into the hill, up to %s m, under %s: it wants a wall or a bank at its back' % (max((m[1] for m in deep), key=float), ', '.join(dict.fromkeys(m[2] for m in deep)))]
             L.append((q, r)); total[q.status] += 1
-            for o in [o for o in q.placed if o['cls'] != 'mark'] + [dict(x=d[0], y=d[1], w=1., d=1., f=0) for d in q.dots]:   # the next ones keep clear of it
+            for o in [] if q.spec.get('unseen') else [o for o in q.placed if o['cls'] != 'mark'] + [dict(x=d[0], y=d[1], w=1., d=1., f=0) for d in q.dots]:   # the next ones keep clear of it
                 c = [(q.at[0] + x, q.at[1] + y) for x, y in rect(o)]; g.feet.append(dict(x=q.at[0] + o['x'], y=q.at[1] + o['y'], corners=c, r=max(o['w'], o['d']) / 2, w=o['w'], d=o['d'], yaw=0, model=q.key, new=True))
             print('%-12s %-30s %-7s %3d things %2d people %2d marks  %s' % (q.status, q.key, q.shape, len(q.placed), len(r['run']['people']) + len(r['run']['crowd']), len(q.marks_), '; '.join(q.flags)), flush=True)
             for w in q.wrong: print('WRONG        %s: %s' % (q.key, w)); bad += 1
