@@ -1,6 +1,6 @@
 # A friendly bout that is fought, not read
 
-Three patches of 28 December 2026. They go in together, or the button does nothing.
+Three patches of 28 December 2026. The engine one is in (`4a7781c5`). The other two go in together, or the button does nothing.
 
 | Patch | Whose | What |
 | --- | --- | --- |
@@ -25,3 +25,5 @@ Engine: `spar.test.ts` and `ladder.test.ts` on a copy, 12 of 12, two of them new
 **Not compiled and not seen:** the C#. To look at in Unity: the rival stands and does not slide; the blade is in their hand; two blows end Little Kui; one can walk again after losing; the sword of the player is not lost; the Moon Duel's stage has four metres of level floor.
 
 New words, for `WORDS.md`: see `friendlyBout` there.
+
+**The ground at the Moon Duel.** From the stand where one asks (-2241/-3224) it rises 0.2 m in four metres to the west and to the north, and nothing stands there; to the south it falls into the water. The client tries 4.2 m first, then 3.2 and 2.4, all round. Reckoned from the last dry run (24 December), not seen.

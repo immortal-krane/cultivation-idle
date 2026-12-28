@@ -77,7 +77,7 @@ index 82706ecd..4ac7e5f3 100644
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
 new file mode 100644
-index 00000000..fb50c847
+index 00000000..0f5ba7e0
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FriendlyBout.cs
 @@ -0,0 +1,77 @@
@@ -117,9 +117,9 @@ index 00000000..fb50c847
 +        /// <summary>A level place a few steps off, ahead first, then to the sides: nothing between, and no drop.</summary>
 +        static bool Room(Transform you, out Vector3 at)
 +        {
-+            foreach (int turn in new[] { 0, 35, -35, 70, -70, 120, -120, 180 })
++            foreach (float far in new[] { Apart, 3.2f, 2.4f }) foreach (int turn in new[] // closer together where the ground is small { 0, 35, -35, 70, -70, 120, -120, 180 })
 +            {
-+                var to = Quaternion.Euler(0, turn, 0) * you.forward; to.y = 0f; var want = you.position + to.normalized * Apart;
++                var to = Quaternion.Euler(0, turn, 0) * you.forward; to.y = 0f; var want = you.position + to.normalized * far;
 +                if (!School.Level(want, 0f, out at) || Mathf.Abs(at.y - you.position.y) > 0.6f) continue;
 +                if (Physics.CheckCapsule(at + Vector3.up * 0.75f, at + Vector3.up * 1.5f, 0.45f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
 +                if (Physics.Linecast(you.position + Vector3.up * 1.1f, at + Vector3.up * 1.1f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
