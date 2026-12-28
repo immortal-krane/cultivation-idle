@@ -37,8 +37,8 @@ if (red) {
   files.push([path.join(dir, 'steamKit_redland.png'), 'steamKit_redland.png'], [path.join(dir, 'redland.json'), 'sets/redland.json'])
 } else {
   const ours = cut(read(path.join(from, 'kit.json'))), sets = ['lived', 'mines']
-  // houses whose far model wears its own colours again (KIT-D2, "Houses that change colour far off"); a land's own are added here once they are built
-  const far = ['resPoorA', 'resPoorC', 'wtLoftHouse', 'wtTallHouse', 'wtDustTallHouse', 'wtDustShopTall', 'wtShopTall'], lands = ['Soul', 'Wilds', 'Jungle']
+  // houses whose far model wears its own colours again (KIT-D2, "Houses that change colour far off")
+  const far = ['resPoorA', 'resPoorC', 'wtLoftHouse', 'wtTallHouse', 'wtDustTallHouse', 'wtDustShopTall', 'wtShopTall'], lands = ['Soul', 'Wilds', 'Jungle', 'Fens', 'Mirage', 'Isles', 'Kunlun', 'Coast', 'Field', 'Frost', 'Cloud']
   far.push(...lands.flatMap(l => [`hm${l}TallHouse`, `hm${l}ShopTall`]))
   const names = ['resPoorD', ...far.flatMap(n => [n, n + 'Open']), ...sets.flatMap(s => json(path.join(from, `sets/${s}.json`)).variants.map(v => v.name)),
     'resCommonFRoom1', 'resCommonFRoom2', 'resCommonIRoom2', 'resCommonIRoom3', 'campPavilionOpen', 'drumTowerBase', 'cavernMine', 'cavernDen', 'cavernSpring', 'cavernHermit']

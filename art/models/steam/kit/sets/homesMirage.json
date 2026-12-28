@@ -785,7 +785,7 @@
    "triangles": {
     "LOD0": 2902,
     "LOD1": 1082,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -816,7 +816,7 @@
     "mm_plaster_ece3cb": 49,
     "mm_stoneFoundation_b9a47c": 15
    },
-   "bytes": 255024
+   "bytes": 256148
   },
   {
    "name": "hmMirageHall",
@@ -912,7 +912,7 @@
    "triangles": {
     "LOD0": 11612,
     "LOD1": 1386,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -945,7 +945,7 @@
     "mm_roofTiles_2f6f88": 11,
     "mm_stoneFoundation_b9a47c": 10
    },
-   "bytes": 713608
+   "bytes": 714980
   },
   {
    "name": "hmMirageBarn",
@@ -4393,7 +4393,7 @@
    "triangles": {
     "LOD0": 2960,
     "LOD1": 1130,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -4506,7 +4506,7 @@
     "mm_plaster_ece3cb": 49,
     "mm_stoneFoundation_b9a47c": 15
    },
-   "bytes": 278348
+   "bytes": 279472
   },
   {
    "name": "hmMirageTallHouseRoom0",
@@ -7176,7 +7176,7 @@
    "triangles": {
     "LOD0": 11678,
     "LOD1": 1422,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7315,7 +7315,7 @@
     "mm_roofTiles_2f6f88": 11,
     "mm_stoneFoundation_b9a47c": 25
    },
-   "bytes": 739112
+   "bytes": 740232
   },
   {
    "name": "hmMirageShopTallRoom0",

@@ -802,7 +802,7 @@
    "triangles": {
     "LOD0": 3912,
     "LOD1": 1682,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -833,7 +833,7 @@
     "mm_stoneFoundation_55534f": 15,
     "mm_stoneFoundation_615f5c": 20
    },
-   "bytes": 364148
+   "bytes": 364708
   },
   {
    "name": "hmFieldHall",
@@ -927,7 +927,7 @@
    "triangles": {
     "LOD0": 9498,
     "LOD1": 1992,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -958,7 +958,7 @@
     "mm_stoneFoundation_55534f": 10,
     "mm_stoneFoundation_615f5c": 15
    },
-   "bytes": 600500
+   "bytes": 601060
   },
   {
    "name": "hmFieldBarn",
@@ -4402,7 +4402,7 @@
    "triangles": {
     "LOD0": 3970,
     "LOD1": 1730,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -4539,7 +4539,7 @@
     "mm_stoneFoundation_55534f": 15,
     "mm_stoneFoundation_615f5c": 31
    },
-   "bytes": 387540
+   "bytes": 388100
   },
   {
    "name": "hmFieldTallHouseRoom0",
@@ -7215,7 +7215,7 @@
    "triangles": {
     "LOD0": 9564,
     "LOD1": 2028,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7320,7 +7320,7 @@
     "mm_stoneFoundation_55534f": 25,
     "mm_stoneFoundation_615f5c": 15
    },
-   "bytes": 625752
+   "bytes": 626312
   },
   {
    "name": "hmFieldShopTallRoom0",

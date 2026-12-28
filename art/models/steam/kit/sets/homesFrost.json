@@ -794,7 +794,7 @@
    "triangles": {
     "LOD0": 4218,
     "LOD1": 1696,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -827,7 +827,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 20
    },
-   "bytes": 381200
+   "bytes": 381760
   },
   {
    "name": "hmFrostHall",
@@ -925,7 +925,7 @@
    "triangles": {
     "LOD0": 12704,
     "LOD1": 2036,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -958,7 +958,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 15
    },
-   "bytes": 802716
+   "bytes": 803276
   },
   {
    "name": "hmFrostBarn",
@@ -4395,7 +4395,7 @@
    "triangles": {
     "LOD0": 4276,
     "LOD1": 1744,
-    "LOD2": 16
+    "LOD2": 24
    },
    "sockets": {
     "doors": [
@@ -4510,7 +4510,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 31
    },
-   "bytes": 404524
+   "bytes": 405084
   },
   {
    "name": "hmFrostTallHouseRoom0",
@@ -7199,7 +7199,7 @@
    "triangles": {
     "LOD0": 12770,
     "LOD1": 2072,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7330,7 +7330,7 @@
     "mm_stoneFoundation_7b7f85": 25,
     "mm_stoneFoundation_868a8f": 15
    },
-   "bytes": 827956
+   "bytes": 828520
   },
   {
    "name": "hmFrostShopTallRoom0",

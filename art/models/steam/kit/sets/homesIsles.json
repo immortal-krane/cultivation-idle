@@ -829,7 +829,7 @@
    "triangles": {
     "LOD0": 5276,
     "LOD1": 3582,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -860,7 +860,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 20
    },
-   "bytes": 550192
+   "bytes": 550752
   },
   {
    "name": "hmIslesHall",
@@ -954,7 +954,7 @@
    "triangles": {
     "LOD0": 11554,
     "LOD1": 2002,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -985,7 +985,7 @@
     "mm_stoneFoundation_c9bda6": 10,
     "mm_stoneFoundation_d6cab5": 15
    },
-   "bytes": 782048
+   "bytes": 782608
   },
   {
    "name": "hmIslesBarn",
@@ -4448,7 +4448,7 @@
    "triangles": {
     "LOD0": 5334,
     "LOD1": 3630,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -4585,7 +4585,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 31
    },
-   "bytes": 573888
+   "bytes": 574448
   },
   {
    "name": "hmIslesTallHouseRoom0",
@@ -7262,7 +7262,7 @@
    "triangles": {
     "LOD0": 11620,
     "LOD1": 2038,
-    "LOD2": 28
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7367,7 +7367,7 @@
     "mm_stoneFoundation_c9bda6": 25,
     "mm_stoneFoundation_d6cab5": 15
    },
-   "bytes": 807292
+   "bytes": 807852
   },
   {
    "name": "hmIslesShopTallRoom0",

@@ -783,7 +783,7 @@
    "triangles": {
     "LOD0": 3102,
     "LOD1": 1134,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -813,7 +813,7 @@
     "mm_stoneFoundation_8f897c": 15,
     "mm_stoneFoundation_a59f92": 20
    },
-   "bytes": 283960
+   "bytes": 285080
   },
   {
    "name": "hmKunlunHall",
@@ -908,7 +908,7 @@
    "triangles": {
     "LOD0": 9144,
     "LOD1": 1444,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -941,7 +941,7 @@
     "mm_stoneFoundation_8f897c": 10,
     "mm_stoneFoundation_a59f92": 15
    },
-   "bytes": 578964
+   "bytes": 580336
   },
   {
    "name": "hmKunlunBarn",
@@ -4358,7 +4358,7 @@
    "triangles": {
     "LOD0": 3160,
     "LOD1": 1182,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -4502,7 +4502,7 @@
     "mm_stoneFoundation_8f897c": 15,
     "mm_stoneFoundation_a59f92": 31
    },
-   "bytes": 307352
+   "bytes": 308472
   },
   {
    "name": "hmKunlunTallHouseRoom0",
@@ -7163,7 +7163,7 @@
    "triangles": {
     "LOD0": 9210,
     "LOD1": 1480,
-    "LOD2": 20
+    "LOD2": 36
    },
    "sockets": {
     "doors": [
@@ -7270,7 +7270,7 @@
     "mm_stoneFoundation_8f897c": 25,
     "mm_stoneFoundation_a59f92": 15
    },
-   "bytes": 604464
+   "bytes": 605588
   },
   {
    "name": "hmKunlunShopTallRoom0",
