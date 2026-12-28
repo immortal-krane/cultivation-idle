@@ -279,3 +279,17 @@ Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `
 **Back to the ledger:** L2374 (haze and shafts of light: tried in F1, not seen; no paint), L2752 (the cloud well's depth: a model of its own), and all that needs a land built (`ledger/MAIN-NEXT-LAND-BUILDS.md`, end).
 
 **Reviewed by cleanup-1-4 on 27 December, all ten clear.** `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); `mud-belt` is clear. A third, a dry ring 8 to 10 m from the fens' water, is mended too: the map tells known from unknown.
+
+## After G1's first checks (28 December): four mends for the next pack
+
+Each stands alone, in any order, on main as G1 was packed (scripts at `6cdefec3`). No new words, no new cost worth naming except the lawns in Azure and Willowmere, which now cost there what they cost in other lands. Compiled together outside Unity; the shader's functions compiled by themselves. Nothing was run in the game.
+
+| Patch | What was wrong | What it does | What to see |
+| --- | --- | --- | --- |
+| `g1-divers` | The bed by the house lies 14 to 17 m down and only 9 m counted | Deeper water counts; they turn 4.2 m down in open water. The check stands on the deck at its real height, beside the divers' gap in the rail for the pictures, and says so if it cannot | `-only divers`: 2 in the water, 1 on the deck, none at night |
+| `g1-bow` | The search for the deck began at the sea bed's height, under the deck | It begins from the deck's height | `-only bow`: two free places at the end of the quay |
+| `g1-loosestone` | The stone lay south of every seat; the check went 0 m away | It lies behind the seat by the seat's own direction. The check goes 85 m off on ground it has found, or to the land's gate, and fails if it did not get 78 m away | "degrees off the way one looks": about 84 to 180. The stone has moved, so look again whether it lies in 4 of 4 lands |
+| `g1-lawns` (after `lawn-patches`) | Azure and Willowmere have no grass colour of their own, so ground, blades and far land all left the lawns out | They get them by the Foothills' own green, all three alike. `-paint` without lawns gives the old picture | `lawns-air`, `-feet`, `-far` and `lawns-willow` change; ground and blades alike |
+
+The Soul Valley keeps 0.0%: its grass is purple (`5d5568`), and the lawns are for green grass only. Take `lawns-soul` off the list of places that must change.
+Steam-lore has no `lawn-patches` yet: there `g1-lawns` goes on after it.
