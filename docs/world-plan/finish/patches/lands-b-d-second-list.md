@@ -1,0 +1,40 @@
+# The seven lands from Frostpeak to the Thousand Isles: what is still the expansion's
+
+Written on 28 December 2026, after `lands-b-d-animals-lights-sounds.patch`. No diff this time, since the layouts are being worked on.
+Nothing here was run through the layout tool.
+
+## One row to paste
+
+The bell that is poured at Verdigris Cut hangs at Ropewater and makes no sound (E210.2e, E210.r1). In `venomJungle.json`, at `ropewater`:
+
+```json
+"voices": [{"of": "bell", "spot": "bellPost", "up": 2, "pitch": 1.3, "every": [40, 90], "while": "bell"}]
+```
+
+`bell` is the change that comes once it is poured (`venomJungle:verdigrisCut.bell`). The bench at the Cut is too far off for it to be heard there.
+
+## To be made by the generator
+
+`src/steam/tasks/lands/frostpeak.ts`: `redSnow.deep`, `.jar` and `.lens` go in snow now as well (E143.3). `spots/shipped.ts` still has the old
+weather until `ship-spots.mjs` runs.
+
+## Wants code, smallest first
+
+| Row | What | An idea |
+| --- | --- | --- |
+| E135.2 | Lowthaw's pond is open water in summer (`pondOpen`, wants `pondWater`, which the kit has not got) | `waters` at 3934.6/674.8 that takes `while`, and so needs no model |
+| E215.r1 | Rings in the puddle at `hundredDrips`, the late drop out of step | `StirredWater` stirred at `drop1` and so on |
+| E143.1a | Red on the snow at `redSnow`: marks `pink`, `rose`, `wine`, `deepest`, each redder than the one before | a flat stain laid by code, 5 to 9 o'clock |
+| E363.1a | One vent of `emberVents` spits, the one that `spitFlag` shows | the smoke of `Flues.cs`, a short burst |
+| E423.r1 | The water under the sand runs along its channel | the surface of `CaveWater.cs` moves one way |
+| E420.r1, E442.r1 | Sand that carries one down; wind that pushes in the jump | a slow push while the course runs, off with the calm setting |
+| E432.r1 | Shadows that go to and fro on the sheet while the play runs | flat dark shapes by code, no picture |
+| E443.r1 | Some hundred birds on the ledges that rise together | one mesh, as `motes` are |
+
+## Wants ground or pieces
+
+- E130.2c: a flat rest with a seat half way up the Nine Hundred Steps, on the ledge of the second cliff stair.
+- E159.1: Rod Terrace at 4314/3034 has no steps that hold. It is reached only by whoever flies.
+- E219.1: Glowing Rain has light on wet nights and nothing by day: two fallen trunks along `longLog` and `splitTrunk`, and caps. The kit has neither.
+- E441.1: the Lashed Market lacks 21 of its 41 boardwalk pieces.
+- E372.2b, E146.1, E169.2, E367.1: lanes cut short, all in `FAULTS.md`.
