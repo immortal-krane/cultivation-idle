@@ -12,6 +12,7 @@ import { grow } from './grow';
 import { judge } from './judge';
 import { library } from './library';
 import { order } from './order';
+import { own } from './own';
 import { pledge } from './pledge';
 import { pool } from './pool';
 import { records } from './records';
@@ -33,7 +34,7 @@ export interface Handler<K extends MoreWork['is']> {
   /** `inner` is null when it is opened, and then the id of a button of its own page. No page in the answer: the keeper's page shows again. */
   press(g: Game, c: Ctx, w: Extract<MoreWork, { is: K }>, inner: string | null): Came;
 }
-const ALL: { [K in MoreWork['is']]: Handler<K> } = { bench, spar, order, library, grow, care, dwell, judge, borrow, contest, board, ride, rooms, pool, pledge, supply, records, gift };
+const ALL: { [K in MoreWork['is']]: Handler<K> } = { bench, spar, order, library, grow, care, dwell, judge, borrow, contest, board, ride, rooms, pool, pledge, own, supply, records, gift };
 export const isMore = (w: { is: string }): w is MoreWork => Object.hasOwn(ALL, w.is);
 export const moreButton = (g: Game, c: Ctx, w: MoreWork): Shown => (ALL[w.is] as unknown as Handler<MoreWork['is']>).button(g, c, w as never);
 export const morePress = (g: Game, c: Ctx, w: MoreWork, inner: string | null): Came => (ALL[w.is] as unknown as Handler<MoreWork['is']>).press(g, c, w as never, inner);

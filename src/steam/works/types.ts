@@ -8,6 +8,8 @@ import type { SkillId } from '../../data/types';
 import type { Ask, Changed, Line, Service, SpotPerson, SpotThing, Work } from '../spots/types';
 import type { Task } from '../tasks/types';
 
+/** One of their own pages: the ring, their home, their beasts. */
+export type OwnPage = 'bag' | 'home' | 'beast';
 /** A work of the second layer: one button of whoever or whatever has it. `label` and `when` are as for every Work. */
 export type MoreWork =
   /** The page of a profession the game has, opened by the client as at a bench: smithing, alchemy, cooking and the rest. */
@@ -35,6 +37,8 @@ export type MoreWork =
   | { is: 'pool'; pool: string }
   /** A house that lends on what is left with it. */
   | { is: 'pledge' }
+  /** One of the player's own pages, as they have it everywhere. */
+  | { is: 'own'; page: OwnPage }
   /** Goods for a house: one of the land's three requests of a week. */
   | { is: 'supply'; house: string }
   /** The board with their own best on it, for these courses (whole task ids). */

@@ -13,6 +13,7 @@ import { HANDS, mindOf, tried } from './board/run';
 import { parse, RED } from './board/rules';
 import type { Ask, Spot } from '../spots/types';
 import type { Task } from '../tasks/types';
+import { OWNS } from './own';
 import type { Defs, More, MoreWork } from './types';
 
 export interface With {
@@ -44,6 +45,7 @@ export function workFault(w: MoreWork, spot: Spot, x: With): string {
     case 'contest': return has(defs.contests, w.contest, 'contest');
     case 'board': return has(defs.boards, w.board, 'board') || (w.who && !defs.boards.find((d) => d.id === w.board)!.players.some((p) => p.id === w.who) ? `nobody at that board is called "${w.who}"` : '');
     case 'pledge': return '';
+    case 'own': return Object.hasOwn(OWNS, w.page) ? '' : `there is no page of their own called "${w.page}"`;
     case 'ride': return has(defs.rides, w.line, 'ride');
     case 'rooms': return has(defs.inns, w.inn, 'inn');
     case 'pool': return has(defs.pools, w.pool, 'pool');

@@ -8,19 +8,20 @@ import { SECT_BY_ID } from '../data/sects';
 import { SETTLEMENT_BY_REGION, type VenueKind } from '../data/settlements';
 import { ITEMS } from '../data/items';
 import { BED_PRICE } from '../data/steamCrafts';
-import type { PageKey } from '../data/unlocks';
 import type { Game } from '../engine/game';
 import { spendStones, type GameState } from '../engine/state';
 import { wounds } from '../engine/systems/aroundFights';
 import { RANKED } from '../engine/systems/blessing';
-import { payAnyGrade } from '../engine/systems/inventory';
+import { activeMeal, payAnyGrade } from '../engine/systems/inventory';
 import { metToday, noteMet, walkDay } from '../engine/systems/known';
 import { cannotPart, payWords } from '../engine/systems/knownGive';
 import { bedWhy, cupWhy } from '../engine/systems/steamHome';
+import { shrineBless, shrineGives, shrineWhy } from '../engine/systems/settlement';
 import { calendar } from '../engine/systems/time';
 import { skillLevel } from '../engine/systems/skills';
 import { eyeOf, eyeRank } from '../engine/systems/world/eye';
 import { isUnlocked } from '../engine/systems/tutorial';
+import { describeModifier, duration } from '../ui/format';
 import { purse, stones, viewing } from './doorAuction';
 import { slept } from './doorCraft';
 import { readPress } from './doorRead';
@@ -31,6 +32,7 @@ import { button, came, plain, refused, type Button, type Came, type Near, type P
 import { homesId, isIn, mayUse, pick, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
 import { inHours } from './tasks/run';
 import type { RoomAct, Wants } from './rooms/types';
+import { OWNS } from './works/own';
 import { moreButton, morePress, type Ctx } from './works/registry';
 
 /** `bench`: the client opens this craft's own page, as it does at a bench. */
@@ -120,8 +122,6 @@ function offered(g: Game, r: Room, act: RoomAct): boolean {
   if (act.is === 'use') return !moreButton(g, ctx(r), act.work).hide;
   return !isDoor(act.is) || !!doorOf(r, act.is);
 }
-/** When their own pages open: as the list of them has it (doors.ts, OWN). */
-const OWNS: Record<'bag' | 'home' | 'beast', PageKey> = { bag: 'bank', home: 'abode', beast: 'abode' };
 const isDoor = (is: string): is is Keeps | 'sect' => is === 'sect' || Object.hasOwn(LINES, is);
 /** The town's own door of this name, or the first elder's of the sect that holds the land. */
 function doorOf(r: Room, is: Keeps | 'sect'): Door | null {
@@ -170,6 +170,7 @@ function shutNow(g: Game, r: Room, act: RoomAct): string {
   if (act.is === 'hire' && g.state.legacy.seasonal) return RANKED;
   if ((act.is === 'bench' || act.is === 'hire') && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
   if (act.is === 'meal') return metToday(g.state, mealId(r)) ? act.had : !Number.isNaN(r.hour) && inHours(r.hour, act.hours) ? '' : act.early;
+  if (act.is === 'bless') return shrineWhy(g.state);
   if (act.is === 'use') return moreButton(g, ctx(r), act.work).why ?? '';
   if (act.is === 'work' && metToday(g.state, `${workId(r)}.paid`)) return 'You have lent a hand in this land today.';
   return '';
@@ -225,6 +226,14 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
       return came({ page: { title, sub: '', text: [acts[n]], notes: [], buttons: n + 1 < acts.length ? [button(`act:${n + 1}`, 'Drink your tea, and wait for the next act')] : [] } });
     }
     case 'slip': return came({ page: { title: act.label ?? WORDS.slip!, sub: '', text: [act.slips[pick(`${r.land}/${r.town}/slip/${walkDay(s)}`, act.slips.length)]], notes: ['There is one for each day. Tomorrow it is another.'], buttons: [] } });
+    case 'bless': {
+      if (inner === 'bless') return g.world((x) => shrineBless(x, act.name)) ? came({ toast: act.end }) : null;
+      const meal = activeMeal(s), gives = shrineGives();
+      return came({ page: { title: act.label ?? act.name, sub: '', text: [act.says], buttons: [button('bless', 'Ask for it')], notes: [
+        `${gives.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}, for ${duration(gives.durationSec)}. One a day, at whichever shrine.`,
+        meal ? `It takes the place of ${meal.name}, which would hold for another ${duration(meal.remainingSec)}.` : 'It takes the place of a meal or a tea: whichever comes last is the one that holds.',
+      ] } });
+    }
     case 'offer': {
       if (inner !== 'give') return came({ page: { title: act.label ?? WORDS.offer!, sub: '', text: [act.says], notes: [], buttons: [button('give', `Leave ${goods(act.goods)}`)] } });
       const left = g.world((x) => {
