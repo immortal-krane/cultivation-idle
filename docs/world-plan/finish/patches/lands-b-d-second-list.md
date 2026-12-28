@@ -52,3 +52,13 @@ Frostpeak, Cloudpiercer and Ember have their own note, `lands-b-d-before-the-bui
   in the Cool Cellar's caravanserai has no way from the door (E421.1).
 - **Thousand Isles:** the 21 missing pieces of boardwalk at the Lashed Market (E441.1). One spot on the lowest floor of the cavern of E444, then a tide
   in step with `lung.in` (E444.r1). The nine flooded rooms of the Pearl Stair are not built (E445.r1): build them, or let them stay told.
+
+## The beach of the House Under the Pines (E397.1e, E397.r1)
+
+`lands-d-coast-beach-of-five.patch` against `scripts/spots-layout/leviathanCoast.json`. The marks `shore`, `beach`, `oars`, `out` and `still` lay beside the houses at 76 m,
+and `lastPine` 12 m from the door. They go to the open sea:
+- `lastPine` 9568/-345, `shore` 9604/-404, the other four at 9602/-411, facing 113, on nearly flat sand. Water deep enough for `shared-launch-swell.patch` begins 20 m out.
+- A boat (`lakeBoat`) lies at 9597/-402 once "Back to the water" is done: `boatOfFive` in `more/leviathanCoast.ts`. Apply the patch before the Coast is laid out, or the tool
+  sets the boat down beside the houses.
+- The inlet at 9340/730 is 500 m nearer, but it is a pond of about 60 m. The open sea is 965 m on foot, falling gently (measured on the dry run of 24 December).
+- Tried with the tool on a copy, 28 December, this place only: clean, 0 WRONG lines, and nothing else of the place moves. Whether a pine stands at `lastPine` is not known.

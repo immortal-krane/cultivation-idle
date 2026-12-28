@@ -336,6 +336,7 @@ export const MORE: More[] = [
         'The last of them is in the hand of the eldest. It is a drawing, and very small. There is a boat, and a large shape, and a small one. He has drawn a line round the two of them, a good way off from the boat, and has gone over it again and again until it nearly went through the paper.',
       ] },
     ],
+    changed: [{ id: 'boatOfFive', when: [{ did: `${PINES}.harpoon` }], model: 'lakeBoat', by: 'hearth' }],
     tasks: [{
       id: `${PINES}.launch`, title: 'Five in a boat', land: L, sub: 'Bao Qing', when: { realm: 3, hours: [5, 11], done: [`${PINES}.harpoon`] },
       asks: ['“We thought that we might go and look at it,” says Bao Qing. “Only from the beach.” There is a boat on the beach. Nobody seems to know how it comes to be there. There is no iron in it. Bao Su has an oar over her shoulder, and it has the marks of a door on it. All five of them are looking at you. “There are six places,” says Bao Qing.'],

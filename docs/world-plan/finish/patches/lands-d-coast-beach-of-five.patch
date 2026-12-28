@@ -1,0 +1,13 @@
+diff --git a/scripts/spots-layout/leviathanCoast.json b/scripts/spots-layout/leviathanCoast.json
+index c72ffff..e7808f0 100644
+--- a/scripts/spots-layout/leviathanCoast.json
++++ b/scripts/spots-layout/leviathanCoast.json
+@@ -1,4 +1,8 @@
+ {
++ "houseUnderThePines": {
++  "marks": {"lastPine": {"at": [560, -633], "reach": 2.4, "away": "the sea"}, "shore": {"at": [596, -692], "reach": 2.4, "away": "the sea"}, "beach": {"at": [594, -699], "reach": 2.4, "away": "the sea"}, "oars": {"at": [594, -699], "reach": 1.8, "leave": 6, "facing": 113, "away": "the sea"}, "out": {"at": [594, -699], "reach": 1.8, "leave": 6, "facing": 113, "away": "the sea"}, "still": {"at": [594, -699], "reach": 1.8, "leave": 6, "facing": 113, "away": "the sea"}},
++  "changed": [{"id": "boatOfFive", "model": "lakeBoat", "at": [9597, -402], "facing": 113}]
++ },
+  "shedSkins": {
+   "beasts": [{"id": "oneOfTheThree", "beast": "tideSerpent", "long": 15, "at": "young 9 6", "facing": 40, "does": "sleeps"}, {"id": "small", "beast": "greenSerpent", "long": 2.6, "at": "smallestSkin", "does": "lies", "before": "outerEmpty"}]
+  },
