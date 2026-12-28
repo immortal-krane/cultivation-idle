@@ -21,8 +21,10 @@ namespace AscendantDao.EditorTools
         /// <summary>
         /// The ground under every way and a stride to either side, corner by corner: no two neighbours further apart in height than a
         /// foot holds, along the way, across it or aslant. A hillside is benched, a step let down, a pit filled.
+        /// `last`: once more when the edges have met and the steps are cut, which both leave banks across a way (28 December: twenty-five lanes). What lies
+        /// under steps, and what was dug, stays as it is then, and no shore is built up.
         /// </summary>
-        static void EvenWays()
+        static void EvenWays(bool last = false)
         {
             var off = new Dictionary<int, float>(); // corner -> how far from the middle of the nearest way
             var lines = new List<Vector2[]>(); foreach (var w in walkedWays) if (Trodden(w.Key)) lines.Add(w.Value);
@@ -45,10 +47,10 @@ namespace AscendantDao.EditorTools
             int shore = 0; // where a way clips the water's edge, and no bridge carries it, it is built up as a bank
             foreach (var kv in off)
             {
-                var p = new Vector2(X0 + kv.Key % FW, Z0 + kv.Key / FW); if (kv.Value > WayHalf || float.IsNaN(waterAt[kv.Key]) || !OpenBank(p)) continue;
+                var p = new Vector2(X0 + kv.Key % FW, Z0 + kv.Key / FW); if (last || kv.Value > WayHalf || float.IsNaN(waterAt[kv.Key]) || !OpenBank(p)) continue;
                 waterAt[kv.Key] = float.NaN; bankAt[kv.Key] = 1f; shore++;
             }
-            var free = new HashSet<int>(); foreach (var k in off.Keys) if (float.IsNaN(waterAt[k]) && OpenGround(new Vector2(X0 + k % FW, Z0 + k / FW))) free.Add(k);
+            var free = new HashSet<int>(); foreach (var k in off.Keys) if (float.IsNaN(waterAt[k]) && OpenGround(new Vector2(X0 + k % FW, Z0 + k / FW)) && !(last && (dugIn.Contains(k) || UnderSteps(-(X0 + k % FW), -(Z0 + k / FW))))) free.Add(k);
             var from = new List<int>(); var to = new List<int>(); var most = new List<float>();
             foreach (var kv in off)
                 foreach (int step in new[] { 1, FW, FW + 1, FW - 1 })
@@ -76,7 +78,14 @@ namespace AscendantDao.EditorTools
             int moved = 0, peak = 0; float far = 0; foreach (var kv in was) { float d = Mathf.Abs(field[kv.Key] - kv.Value); if (d > 0.04f) moved++; if (d > far) { far = d; peak = kv.Key; } }
             System.Func<int, string> where = k => (-(X0 + k % FW)).ToString("0") + " E, " + (-(Z0 + k / FW)).ToString("0") + " N";
             var left = new List<Vector2>(); for (int e = 0; e < from.Count && worst > 0; e++) { var p = new Vector2(X0 + from[e] % FW, Z0 + from[e] / FW); if (Mathf.Abs(field[to[e]] - field[from[e]]) - most[e] > 0.15f && !left.Exists(q => Vector2.Distance(p, q) < 20f)) left.Add(p); }
-            report.Add("  ways settled so a foot holds all along them: " + moved + " m2 moved, by up to " + far.ToString("0.0") + " m (at " + where(peak) + "), in " + turns + " turns" + (shore > 0 ? "; " + shore + " m2 of it built up along the water" : "") + (worst > 0 ? "; a step " + worst.ToString("0.00") + " m too high is left at " + where(at) + (left.Count == 0 ? "" : ", and others at ") + string.Join("; ", left.ConvertAll(p => (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N").ToArray()) : ""));
+            report.Add((last ? "  after the edges and the steps, " : "  ") + "ways settled so a foot holds all along them: " + moved + " m2 moved, by up to " + far.ToString("0.0") + " m (at " + where(peak) + "), in " + turns + " turns" + (shore > 0 ? "; " + shore + " m2 of it built up along the water" : "") + (worst > 0 ? "; a step " + worst.ToString("0.00") + " m too high is left at " + where(at) + (left.Count == 0 ? "" : ", and others at ") + string.Join("; ", left.ConvertAll(p => (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N").ToArray()) : ""));
+        }
+
+        /// <summary>Whether this corner of the ground carries steps or a landing (map metres).</summary>
+        static bool UnderSteps(float e, float n)
+        {
+            foreach (var b in beds) { float along, aside; b.Off(e, n, out along, out aside); if (aside <= b.half && along >= -0.6f && along <= b.Long + 0.6f) return true; }
+            return false;
         }
 
         /// <summary>

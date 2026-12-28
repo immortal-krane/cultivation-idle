@@ -611,7 +611,7 @@ namespace AscendantDao.EditorTools
             int n = line.Length; bool first = Vector2.Distance(line[0], s.at) < Vector2.Distance(line[n - 1], s.at); Vector2 end = first ? line[0] : line[n - 1], back = ((first ? line[1] : line[n - 2]) - end).normalized;
             var spot = end + back * 0.75f; var stand = spot + back * 1.45f; float under = BoardTop(spot), feetAt = BoardTop(stand), level = waterAt[Cell(stand.x, stand.y)];
             var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null || float.IsNaN(under) || float.IsNaN(feetAt)) { report.Add("  " + s.name + ": NO " + (pick == null ? "MODEL" : "BOARDS") + " at the end of " + name); return false; }
-            pick.at = new Vector3(spot.x, under, spot.y); pick.yaw = YawOfDir(back); s.at = spot; s.front = back; s.stand = 1.45f; s.own = true; s.floor = feetAt - (float.IsNaN(level) ? SeaLevel : level);
+            pick.at = new Vector3(spot.x, under, spot.y); pick.yaw = YawOfDir(back); s.at = spot; s.front = back; s.stand = 1.45f; s.own = true; line = (Vector2[])line.Clone(); placeWays.Remove(WayLine(name, walkedWays.Find(w => w.Key == name).Value)); line[first ? 0 : n - 1] = stand; walkedWays.RemoveAll(w => w.Key == name); Walked(name, line); /* the walk is walked to where one stands before it, not into it */ s.floor = feetAt - (float.IsNaN(level) ? SeaLevel : level);
             report.Add("  " + s.name + ": its model stands at the end of " + name + ", " + (-spot.x).ToString("0.0") + " E, " + (-spot.y).ToString("0.0") + " N, " + (under - SeaLevel).ToString("0.00") + " m over the water, and is searched from the boards before it"); return true;
         }
 

@@ -445,7 +445,7 @@
     {"model":"mangroveB","at":[-1235,-3034],"facing":83,"pool":8,"over":-0.14,"reeds":9}
   ],
   "walks": [
-    {"id": "ropeWayDown", "name": "the way down to the Rope Shrine's lane", "points": [[-1850, -3329], [-1850, -3342]], "deck": 1.6, "why": "a lane that begins on a boardwalk stopped at its rail: a branch opens it and goes down to the ground"},
+    {"id": "ropeWayDown", "name": "the way down to the Rope Shrine's lane", "points": [[-1850, -3329], [-1850, -3342]], "deck": 1.6, "starts": 1.6, "why": "a lane that begins on a boardwalk stopped at its rail: a branch opens it and goes down to the ground"},
     {"id": "oarsWayDown", "name": "the way down to the track of the Boat With No Oars", "points": [[-2486, -3890], [-2498, -3891.5]], "deck": 0.9},
     {"id": "quayWalk", "name": "the pavilion walk", "points": [[-1503, -3385], [-1526, -3385], [-1547.6, -3385]], "deck": 1.6, "wide": 4.2, "red": true},
     {"id": "marketWalk", "name": "the fish market walk", "points": [[-1560, -3371.8], [-1562, -3354]], "deck": 1.6},

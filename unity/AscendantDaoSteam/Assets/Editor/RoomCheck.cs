@@ -195,7 +195,9 @@ namespace AscendantDao.EditorTools
                 var body = go.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f; body.slopeLimit = 50f; body.stepOffset = 0.3f; // as indoors (Doorway.cs)
                 Physics.SyncTransforms(); for (int i = 0; i < 30; i++) body.Move(Vector3.down * 0.03f);
                 float fall = -2f; bool down = false;
-                foreach (var to in new[] { head + on, foot - on })
+                // A top landing may be shallower than 0.4 m and a body (the blood tower's is 0.57 m deep): one walks as far past the last step as the wall behind it lets one stand, and no nearer than 5 cm.
+                RaycastHit wall; float past = Physics.Raycast(head + Vector3.up * 0.9f, on.normalized, out wall, 0.85f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? Mathf.Clamp(wall.distance - 0.42f, 0.05f, 0.4f) : 0.4f;
+                foreach (var to in new[] { head + on.normalized * past, foot - on })
                 {
                     int n = 0; for (; n < 900; n++) { var w = to - go.transform.position; w.y = 0; if (w.magnitude < 0.15f) break; fall = body.isGrounded ? -2f : fall - 20f / 60f; body.Move(w.normalized * 2.4f / 60f + Vector3.up * fall / 60f); }
                     if (n == 900) { faults.Add("the flight at " + d.transform.InverseTransformPoint(foot).ToString("0.0") + ": stuck going " + (down ? "down" : "up") + " at " + d.transform.InverseTransformPoint(go.transform.position).ToString("0.0") + ", against " + Near(go.transform.position, (to - go.transform.position).normalized)); break; }

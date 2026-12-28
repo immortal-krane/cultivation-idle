@@ -191,8 +191,15 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < n; i++) { float low = Hat(p[i].x, p[i].y) + 0.12f; y[i] = WaterHere(p[i].x, p[i].y) ? deck : Mathf.Max(deck, low); }
                 for (int e = 0; e < 2; e++)
                 {
-                    int at = e == 0 ? 0 : n - 1; float want = WaterHere(p[at].x, p[at].y) ? (ends != null ? (float)ends.Items[e].Number + SeaLevel : deck) : Hat(p[at].x, p[at].y) + 0.04f; if (!float.IsNaN(hut[e])) want = hut[e];
+                    int at = e == 0 ? 0 : n - 1; float want = WaterHere(p[at].x, p[at].y) ? (ends != null ? (float)ends.Items[e].Number + SeaLevel : deck) : Hat(p[at].x, p[at].y) + 0.04f; if (!float.IsNaN(hut[e])) want = hut[e]; if (e == 0 && j["starts"] != null) want = Num(j, "starts", 1.6f) + SeaLevel; // a branch off another walk begins at that walk's height, though dry ground lies under both
                     for (int i = 0; i < n; i++) { float room = Mathf.Abs(i - at) * BoardLong * BoardGrade; y[i] = Mathf.Clamp(y[i], want - room, want + room); }
+                }
+                // Where a new walk crosses one that lies already it comes up (or down) to it, or it would go through under its boards (the Moon Island's under the west round, 28 December).
+                if (j["id"] != null && newer.Contains(j["id"].AsString())) foreach (var o in lines) for (int i = 1; i < n; i++) for (int q = 1; q < o.Count; q++)
+                {
+                    Vector2 d = p[i] - p[i - 1], c = new Vector2(o[q - 1].x, o[q - 1].z), v = new Vector2(o[q].x, o[q].z) - c; float by = d.x * v.y - d.y * v.x; if (Mathf.Abs(by) < 1e-3f) continue;
+                    var w = c - p[i - 1]; float s = (w.x * v.y - w.y * v.x) / by, t = (w.x * d.y - w.y * d.x) / by; if (s < 0f || s > 1f || t < 0f || t > 1f) continue; float level = Mathf.Lerp(o[q - 1].y, o[q].y, t);
+                    for (int m = 1; m < n - 1; m++) { float room = Mathf.Max(0f, Mathf.Abs(m - (i - 1 + s)) - 0.5f) * BoardLong * BoardGrade; y[m] = Mathf.Clamp(y[m], level - room, level + room); }
                 }
                 var line = new List<Vector3>(); for (int i = 0; i < n; i++) line.Add(new Vector3(p[i].x, y[i], p[i].y));
                 lines.Add(line); plans.Add(j); open.Add(p[0]); open.Add(p[n - 1]); total += len;
@@ -206,6 +213,9 @@ namespace AscendantDao.EditorTools
                     Vector3 a = line[i - 1], b = line[i]; var m = new Vector2((a.x + b.x) / 2, (a.z + b.z) / 2); bool last = i == 1 || i == line.Count - 1;
                     bool meets = last || open.Exists(q => Vector2.Distance(q, m) < 3.6f) || onPosts.Exists(f => InFoot(f, m, 2.4f)); // no rail where another walk comes in, or at a door
                     if (!WaterHere(a.x, a.z) && !WaterHere(b.x, b.z) && !WaterHere(m.x, m.y)) meets = true; // nor where it lies on dry ground: a trail may cross it there (the Eelgrass lookout trail was stopped by the rail)
+                    // Nor where a new walk crosses this one, or runs close beside it: its rail would bar the other (two walks from one bank, on the Coast).
+                    bool own = plans[l]["id"] != null && newer.Contains(plans[l]["id"].AsString());
+                    for (int o = 0; o < lines.Count && !meets; o++) if (o != l && (own || plans[o]["id"] != null && newer.Contains(plans[o]["id"].AsString()))) for (int q = 1; q < lines[o].Count && !meets; q++) meets = SegDist(m, new Vector2(lines[o][q - 1].x, lines[o][q - 1].z), new Vector2(lines[o][q].x, lines[o][q].z)) < 2.4f;
                     boards.Add(new Board { at = (a + b) / 2, way = b - a, stretch = (b - a).magnitude / BoardLong, wide = Num(plans[l], "wide", 2.6f) / 2.6f, model = meets ? of + "Open" : of + (red ? "Red" : "") + (i % 6 == 3 ? "Lamp" : "") }); SwapBoard(plans[l], line, i, flat); // LandStands.cs
                     for (float u = -1.6f; u <= 1.6f; u += 0.8f) for (float t = 0; t <= 1f; t += 0.2f) { var q = Vector3.Lerp(a, b, t); var s = new Vector2(-(b - a).z, (b - a).x).normalized * u; int k = Cell(q.x + s.x, q.z + s.y); used[k] = 1; roadAt[k] = 1f; }
                 }

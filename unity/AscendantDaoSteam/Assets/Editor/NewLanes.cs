@@ -59,7 +59,7 @@ namespace AscendantDao.EditorTools
                     float len = Vector2.Distance(f.a[i], f.b[i]); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.5f)), from = -1; bool any = false;
                     for (int k = 0; k <= n; k++)
                     {
-                        string name = k < n ? InPlace(Vector2.Lerp(f.a[i], f.b[i], (k + 0.5f) / n)) : ""; if (k < n && name != null) { any = true; int had; where.TryGetValue(name, out had); where[name] = had + 1; }
+                        var spot = Vector2.Lerp(f.a[i], f.b[i], (k + 0.5f) / n); string name = k < n ? InPlace(spot) ?? (WayThrough(spot, 0.35f) ? "a way" : null) : ""; if (k < n && name != null) { any = true; int had; where.TryGetValue(name, out had); where[name] = had + 1; }
                         if (k < n && name == null) { if (from < 0) from = k; continue; }
                         if (from >= 0 && (k - from) * len / n > 0.9f) { a.Add(Vector2.Lerp(f.a[i], f.b[i], from / (float)n)); b.Add(Vector2.Lerp(f.a[i], f.b[i], k / (float)n)); } from = -1;
                     }
@@ -69,7 +69,22 @@ namespace AscendantDao.EditorTools
             }
             rails.RemoveAll(f => f.a.Count == 0);
             foreach (var kv in where) report.Add("    a fence round a field left out for " + (kv.Value * 0.5f).ToString("0.0") + " m where it ran through " + kv.Key);
-            report.Add("  field fences: " + cut + " lengths cut where a lone place stands");
+            report.Add("  field fences: " + cut + " lengths cut where a lone place stands or a way goes through");
+        }
+        /// <summary>
+        /// Whether p lies on a road, a lane or a footpath, or within `r` of its edge. Fields are laid before the ways to the lone places and to the new ones: a fence stood across two
+        /// footpaths of Frostpeak, two of the Marsh and three new lanes (28 December). The fence is opened there, and nothing is sown on the way itself (GrowField).
+        /// </summary>
+        static bool WayThrough(Vector2 p, float r)
+        {
+            foreach (var w in roads) if (AlongLine(p, w.pts, w.width * 0.5f + r)) return true;
+            foreach (var w in walkedWays) if (Trodden(w.Key) && AlongLine(p, w.Value, 0.8f + r)) return true;
+            return false;
+        }
+        static bool AlongLine(Vector2 p, IList<Vector2> l, float r)
+        {
+            for (int i = 1; i < l.Count; i++) { var a = l[i - 1]; var b = l[i]; if (Mathf.Min(a.x, b.x) - r > p.x || Mathf.Max(a.x, b.x) + r < p.x || Mathf.Min(a.y, b.y) - r > p.y || Mathf.Max(a.y, b.y) + r < p.y) continue; if (SegDist(p, a, b) < r) return true; }
+            return false;
         }
         static string InPlace(Vector2 p)
         {

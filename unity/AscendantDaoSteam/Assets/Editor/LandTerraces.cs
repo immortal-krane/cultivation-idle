@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AscendantDao.Game;
 using UnityEngine;
+using AscendantDao.Crossplay;
 
 namespace AscendantDao.EditorTools
 {
@@ -14,7 +15,7 @@ namespace AscendantDao.EditorTools
 
         static void TerraceWalls()
         {
-            edges.Clear(); if (!HasSpots) return; float metres = 0f; int walls_ = 0, stairs = 0; var apart = new List<string>();
+            edges.Clear(); if (!HasSpots) return; float metres = 0f; int walls_ = 0, stairs = 0; var apart = new List<string>(); var ridden = new List<string>();
             foreach (var p in land.plan[Joined].Items)
             {
                 var e = p["entries"]; if (e == null || e["mounds"] == null) continue; var floors = new List<TerraceFloor>();
@@ -31,11 +32,25 @@ namespace AscendantDao.EditorTools
                                 { float x = Mathf.Round(o.x) + i, z = Mathf.Round(o.z) + j; int k = Cell(x, z); if (to.ContainsKey(k) || keep(x, z) || house(x, z) < 0.1f) continue; float now = edge.Cut(x, z, field[k]); if (Mathf.Abs(now - field[k]) > 0.02f) to[k] = now; }
                     foreach (var kv in to) { field[kv.Key] = kv.Value; if (used[kv.Key] == 0) used[kv.Key] = 1; }
                 }
-                edge.Stairs(Hat); if (edge.apart > 0) apart.Add(p["name"].AsString() + " (" + edge.apart + ")"); if (edge.walls.Count == 0) continue;
+                edge.Stairs(Hat); int by = edge.apart > 0 ? Mathf.Min(edge.apart, FloorsRiddenTo(p, floors)) : 0; if (by > 0) ridden.Add(p["name"].AsString() + " (" + by + ")"); if (edge.apart > by) apart.Add(p["name"].AsString() + " (" + (edge.apart - by) + ")"); if (edge.walls.Count == 0) continue;
                 edges.Add(edge); walls_ += edge.walls.Count; stairs += edge.stairs.Count; metres += edge.walls.Sum(w => w.Count * 0.5f);
             }
             report.Add("Walls between the floors of the new places: " + walls_ + " at " + edges.Count + " places, " + metres.ToString("0") + " m in all, with " + stairs + " flights of steps");
             if (apart.Count > 0) report.Add("  floors NOBODY COMES TO on foot from the others: " + string.Join(", ", apart.ToArray()));
+            if (ridden.Count > 0) report.Add("  floors reached BY A RIDE ONLY, to be tried in play: " + string.Join(", ", ridden.ToArray()));
+        }
+
+        /// <summary>How many of a place's floors have a ride (a car on a rope, a lift) that ends on them and begins somewhere else.</summary>
+        static int FloorsRiddenTo(JsonValue p, List<TerraceFloor> floors)
+        {
+            var got = new HashSet<int>(); if (p["run"] == null || p["run"]["rides"] == null) return 0;
+            System.Func<JsonValue, int> floorAt = o => { var c = U(EN(o)); return floors.FindIndex(f => Vector2.Distance(new Vector2(f.x, f.z), c) < f.r); };
+            foreach (var j in p["run"]["rides"].Items)
+            {
+                var line = j["line"]; if (line == null || line.Items.Count < 2) continue; int a = floorAt(line.Items[0]), b = floorAt(line.Items[line.Items.Count - 1]);
+                if (a != b) got.Add(b >= 0 ? b : a);
+            }
+            return got.Count;
         }
 
         static bool OnTerraceWall(Vector2 p, float by) { foreach (var e in edges) if (e.Covers(p.x, p.y, by)) return true; return false; }

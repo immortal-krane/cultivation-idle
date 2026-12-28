@@ -319,7 +319,7 @@ namespace AscendantDao.EditorTools
             {
                 System.Func<float, float, float, Vector3> at = (x, o, up) => Gr(f.c + f.al * x + f.inw * (b + o), up);
                 float x0 = -f.w * 0.5f + 0.3f, x1 = f.w * 0.5f - 0.3f, r = gap * 0.42f; var left = new Vector3(f.inw.x, 0.4f, f.inw.y);
-                for (float x = x0; x < x1; x += 1.5f) { float e = Mathf.Min(x1, x + 1.5f); near.Face(earth, left, 3f, at(x, r, -0.05f), at(e, r, -0.05f), at(e, 0, 0.13f), at(x, 0, 0.13f)); near.Face(earth, -left + Vector3.up * 0.8f, 3f, at(x, -r, -0.05f), at(e, -r, -0.05f), at(e, 0, 0.13f), at(x, 0, 0.13f)); }
+                for (float x = x0; x < x1; x += 1.5f) { float e = Mathf.Min(x1, x + 1.5f); if (WayThrough(f.c + f.al * ((x + e) * 0.5f) + f.inw * b, 0.2f)) continue; near.Face(earth, left, 3f, at(x, r, -0.05f), at(e, r, -0.05f), at(e, 0, 0.13f), at(x, 0, 0.13f)); near.Face(earth, -left + Vector3.up * 0.8f, 3f, at(x, -r, -0.05f), at(e, -r, -0.05f), at(e, 0, 0.13f), at(x, 0, 0.13f)); }
                 for (float x = x0; x < x1; x += 4f)
                 {
                     float e = Mathf.Min(x1, x + 4f), up = crop ? tall * 0.8f + 0.1f : 0.12f; var m = crop ? Crop(afar) : earth;
@@ -327,7 +327,7 @@ namespace AscendantDao.EditorTools
                 }
                 if (!crop) continue;
                 float every = f.crop == "cabbage" ? 0.62f : f.crop == "greens" ? 0.42f : 0.34f;
-                for (float x = x0 + 0.2f; x < x1 - 0.1f; x += every) if (rnd.NextDouble() > 0.05) PlantOne(near, f.crop, at(x + Rand(rnd, -0.06f, 0.06f), Rand(rnd, -0.05f, 0.05f), 0.1f), leaf, tall * Rand(rnd, 0.8f, 1.12f), rnd);
+                for (float x = x0 + 0.2f; x < x1 - 0.1f; x += every) if (rnd.NextDouble() > 0.05 && !WayThrough(f.c + f.al * x + f.inw * b, 0.2f)) PlantOne(near, f.crop, at(x + Rand(rnd, -0.06f, 0.06f), Rand(rnd, -0.05f, 0.05f), 0.1f), leaf, tall * Rand(rnd, 0.8f, 1.12f), rnd);
             }
             Lods(go, 0.22f, near.Make(go.transform, "Field " + id, false, true), 0.025f, far.Make(go.transform, "Field far " + id, false, false));
         }

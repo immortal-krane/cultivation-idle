@@ -367,6 +367,9 @@ namespace AscendantDao.EditorTools
                 var en = cragArea == null ? new Vector2(Rand(rnd, -X0 - FW + 50, -X0 - 50), Rand(rnd, -Z0 - FH + 50, -Z0 - 50)) : new Vector2(Rand(rnd, (float)cragArea.Items[0].Number, (float)cragArea.Items[2].Number), Rand(rnd, (float)cragArea.Items[1].Number, (float)cragArea.Items[3].Number)); var p = U(en);
                 if (SlopeAt(p) > 0.38f && Perlin(p, 90f, 19f) > 0.48f && put(en, Rand(rnd, 3f, 6.5f), Rand(rnd, 3.5f, 9f), 1.1f)) crags++;
             }
+            // A needle keeps clear of the roads, but knew nothing of the footpaths: one stood across the way to a seat on the Coast (28 December). Taken away last, so that no other moves.
+            var ways = new List<Vector2[]>(); foreach (var w in walkedWays) if (Trodden(w.Key)) ways.Add(w.Value);
+            int stood = spires.RemoveAll(q => ways.Exists(w => OnLine(w, new Vector2(q.at.x, q.at.z), q.r + 0.6f))); if (stood > 0) report.Add("  needles and crags taken out of the footpaths: " + stood);
             report.Add("The spire forest: " + needles + " needles in " + hearts.Count + " groups; " + crags + " crags on the steep slopes elsewhere");
         }
 
