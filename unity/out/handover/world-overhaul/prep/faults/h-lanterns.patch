@@ -74,17 +74,24 @@ diff --git a/unity/AscendantDaoSteam/Assets/Resources/Sway.shader b/unity/Ascend
 +        float over = lean * loose * (0.35 + 2 * _Breeze.z) * (1 + 0.9 * _SwayStorm * smoothstep(0.4, 0.8, _Breeze.z)) * near; // further over in a storm; and what goes far over comes up a little, as on a string
 +        p.xz += how.xy * over * drop; p.y += _SwayStorm * drop * over * over * 0.5; return TransformWorldToObject(p);
      }
-@@ -76,2 +84,3 @@ Shader "AscendantDao/Sway"
+@@ -76,5 +84,8 @@ Shader "AscendantDao/Sway"
              #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+-            Varyings Vert(Attributes a) { a.positionOS.xyz = Swung(a.positionOS.xyz); return LitPassVertex(a); }
+-            half4 Frag(Varyings i) : SV_Target
 +            #include "Assets/Shaders/LandTint.hlsl"
-             Varyings Vert(Attributes a) { a.positionOS.xyz = Swung(a.positionOS.xyz); return LitPassVertex(a); }
-@@ -83,3 +92,9 @@ Shader "AscendantDao/Sway"
++            struct Hung { Varyings lit; float3 still : COLOR1; }; // still: where it would hang in no wind, for the snow, which must not run over it (as Snowy.shader has it)
++            Hung Vert(Attributes a) { Hung o; o.still = TransformObjectToWorld(a.positionOS.xyz); a.positionOS.xyz = Swung(a.positionOS.xyz); o.lit = LitPassVertex(a); return o; }
++            half4 Frag(Hung hung) : SV_Target
+             {
++                Varyings i = hung.lit;
+                 SurfaceData surface; InitializeStandardLitSurfaceData(i.uv, surface);
+@@ -83,3 +94,9 @@ Shader "AscendantDao/Sway"
                  #endif
 -                InputData data; InitializeInputData(i, surface.normalTS, data); InitializeBakedGIData(i, data);
 +                InputData data; InitializeInputData(i, surface.normalTS, data);
 +                [branch] if (_ClearCoatSmoothness > 0.5) // its own material is the snowy lands': the snow lies on it as it did (Snowy.shader), or it would be gone as one comes near
 +                {
-+                    half white = LandSnowPads(i.positionWS, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax)) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96;
++                    half white = LandSnowPads(hung.still, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax)) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96;
 +                    surface.albedo = lerp(surface.albedo, SnowWhite, white); surface.smoothness = lerp(surface.smoothness, 0.12, white); surface.metallic *= 1 - white; surface.occlusion = lerp(surface.occlusion, 1, white * 0.7);
 +                }
 +                InitializeBakedGIData(i, data);

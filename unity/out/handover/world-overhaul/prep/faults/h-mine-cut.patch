@@ -5,6 +5,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader b/unity/Ascendan
          _Moss ("Moss", Range(0, 1)) = 0.6
 +        _Cut ("How it breaks: blocks a metre each way, and how much it lies in beds", Vector) = (0.62, 0.45, 0.62, 0)
      }
+@@ -19,3 +20,3 @@ Shader "AscendantDao/Cave"
+         CBUFFER_START(UnityPerMaterial)
+-            float4 _BaseColor; float _Floor, _Damp, _Moss;
++            float4 _BaseColor, _Cut; float _Floor, _Damp, _Moss;
+         CBUFFER_END
 @@ -43,4 +44,6 @@ Shader "AscendantDao/Cave"
              {
 -                float3 b = RockBlocks((p + bend) * float3(0.62, 0.45, 0.62)), s = RockBlocks(p.zyx * float3(2.1, 1.5, 2.1) + 7.7);

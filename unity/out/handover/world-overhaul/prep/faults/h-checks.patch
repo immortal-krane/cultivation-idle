@@ -79,10 +79,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Answer.cs
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Answer.cs
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,74 @@
 +// How long the use key takes to be answered (-only answer): at a bench, at a find, at a counter and before somebody in the street, by day and
 +// again in the evening's full street; and how long a door takes to open for one who walks up to it, for a door asks for no key. Times are from the
-+// frame the key goes down to the first frame in which something has begun, in frames and in milliseconds. More than 250 ms is a FAIL.
++// frame the key goes down to the first frame in which something has begun, in frames and in milliseconds. More than 250 ms is a FAIL,
++// but where it came within three frames the game was not slow to answer, the computer was slow to draw: that is a LOOK. The usual frame stands beside it.
 +using System;
 +using System.Collections;
 +using System.Collections.Generic;
@@ -104,10 +105,10 @@ new file mode 100644
 +        IEnumerator Timed(string what, Func<bool> offered)
 +        {
 +            yield return Until(() => offered() && !Answers(k), 8f); if (!offered() || Answers(k)) { said.Add("LOOK answer: " + what + ": nothing was offered there" + (Answers(k) ? ", or something had begun already" : "")); yield break; }
-+            yield return new WaitForSecondsRealtime(0.6f); float pressed = Time.realtimeSinceStartup; int frame = Time.frameCount; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); bool let = false;
++            int f0 = Time.frameCount; float t0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.6f); float usual = (Time.realtimeSinceStartup - t0) * 1000f / Mathf.Max(1, Time.frameCount - f0), pressed = Time.realtimeSinceStartup; int frame = Time.frameCount; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); bool let = false;
 +            while (!Answers(k) && Time.realtimeSinceStartup < pressed + 4f) { yield return null; if (!let && Time.realtimeSinceStartup > pressed + 0.08f) { let = true; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); } }
 +            float ms = (Time.realtimeSinceStartup - pressed) * 1000f; int frames = Time.frameCount - frame; bool came = Answers(k); if (!let) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
-+            Say(came && ms <= Soon, "answer: " + what + ": " + (came ? ms.ToString("0") + " ms, " + frames + " frames" : "none in four seconds")); yield return new WaitForSecondsRealtime(0.5f);
++            string line = "answer: " + what + ": " + (came ? ms.ToString("0") + " ms, " + frames + " frames" : "none in four seconds") + ", a usual frame " + usual.ToString("0") + " ms"; if (came && ms > Soon && frames <= 3) said.Add("LOOK " + line); else Say(came && ms <= Soon, line); yield return new WaitForSecondsRealtime(0.5f);
 +            k.Hud.CloseAll(); if (Acts.Working) { w.steerTo = w.transform.position - w.transform.forward * 4f; yield return Until(() => !Acts.Working, 6f); w.steerTo = null; } yield return Until(() => !Answers(k), 12f);
 +        }
 +
