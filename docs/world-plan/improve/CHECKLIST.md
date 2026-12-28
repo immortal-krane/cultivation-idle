@@ -425,7 +425,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: rival boats on the day: three boats go to and fro there every day (`drifts`), and none of them races |
 
 ### 24. Rice for the river at Heronwatch
@@ -443,7 +443,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: the boats are pushed out in the words; the dressed skiff and the others lie at the slip |
 
 ### 25. Lamps on the water at Shrine of the Joining Waters
@@ -461,7 +461,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 26. Willowmere rumours
@@ -479,7 +479,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Azure cloud foothills
@@ -895,7 +895,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the day’s crowd in Cloudrest: enough people for a feast, and the frame time |
 
 ### 50. The kiln is opened at the Blue Bowl Kiln
@@ -913,7 +913,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 51. The day of honest weights at Merchant town
@@ -931,7 +931,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 52. Azure Cloud rumours
@@ -949,7 +949,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Red dust crossroads
@@ -1455,7 +1455,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: other riders on the ring: there is no body for a horse |
 
 ### 81. The day of the pull at Twin Ropes
@@ -1473,7 +1473,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 82. The moon in the well
@@ -1491,7 +1491,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: the moon’s reflection in the well |
 
 ### 83. Red Dust rumours
@@ -1509,7 +1509,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Valley of wailing souls
@@ -2099,7 +2099,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | tasks, bench, grow, gift, choose |
 | Content | 3 activities, 2 new things |
 | Models | none missing |
-| Layout | clean, reached by path |
+| Layout | flagged, reached by path (reach must be 83 (it is 80)) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2285,7 +2285,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the lamps on the pond that night: they show themselves and drift |
 
 ### 127. The washing of the names
@@ -2303,7 +2303,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the four boards washed on the day: do hands and cloth touch them?. Code: the boards do not become visibly clean |
 
 ### 128. All the sheets at once
@@ -2321,7 +2321,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: sixty metres of wet sheets and the people who hang them: two racks stand there on the day (sheetRackA, sheetRackB). Unity: the big vat: are the four corners free to stand at? |
 
 ### 129. Valley of Wailing Souls rumours
@@ -2339,7 +2339,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Frostpeak range
@@ -2821,7 +2821,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | craft, leave kiln, raw, judge, marks, solve |
 | Content | 3 activities, 1 eyes to train, 2 new things |
 | Models | none missing |
-| Layout | flagged, reached by path (steep: cut into the hill, up to 50 m, under a house, the hall, the thunder bell foundry, the star terrace: it wants a wall or a bank at its back) |
+| Layout | flagged, reached by path (reach must be 241 (it is 94); steep: cut into the hill, up to 18 m, under a house, the hall, the star terrace: it wants a wall or a bank at its back) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -2989,7 +2989,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 166. The bet on the thaw
@@ -3007,7 +3007,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 167. The pool is scrubbed
@@ -3025,7 +3025,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Layout: the water that rises again: `waters` with after, once the pool is scrubbed (School.Waters.cs) |
 
 ### 168. Frostpeak rumours
@@ -3043,7 +3043,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Cloudpiercer peaks
@@ -3477,7 +3477,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 193. Guests for the storm
@@ -3495,7 +3495,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the storm under Stillrain: cloud or plates, does it hide the valley, what does it cost? (CLIENT.md, step 15) |
 
 ### 194. The great rope is looked over
@@ -3513,7 +3513,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 195. Cloudpiercer rumours
@@ -3531,7 +3531,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Myriad venom jungle
@@ -4199,7 +4199,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 233. The night of the bridges
@@ -4217,7 +4217,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 234. The rope is turned
@@ -4235,7 +4235,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 235. Myriad Venom Jungle rumours
@@ -4253,7 +4253,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Blackwind marsh
@@ -4645,7 +4645,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | task, changed |
 | Content | 1 activities, 3 new things, 1 lasting changes |
 | Models | needs waterStairDoor: nine dry steps and twelve wet ones down to a door that opens inwards; underHallRoom: a low dry room with shelves of bundled oaths and one thick window |
-| Layout | flagged, reached by path (all water here: an islet of 62 m is heaped up for it) |
+| Layout | flagged, reached by path (reach must be 70 (it is 60); all water here: an islet of 62 m is heaped up for it) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -4849,7 +4849,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the day at the Stake Field: do the people stand clear of the stakes? |
 
 ### 269. The ferry that goes over empty
@@ -4867,7 +4867,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 270. Market morning at Reedmoor Landing
@@ -4885,7 +4885,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 271. Blackwind Marsh rumours
@@ -4903,7 +4903,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Ghostlight fens
@@ -5265,7 +5265,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 292. Dumplings in the last pool
@@ -5283,7 +5283,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 293. Ghostlight Fens rumours
@@ -5301,7 +5301,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Kunlun highlands
@@ -5645,7 +5645,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 313. The run of the whole wood
@@ -5663,7 +5663,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 314. Red paper on the great block
@@ -5681,7 +5681,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 315. Kunlun rumours
@@ -5699,7 +5699,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Battlefield of fallen gods
@@ -6043,7 +6043,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the crowd at the Level Grave on its day: fourteen stand there, and none has the movement of sweeping |
 
 ### 335. The day for quarrels
@@ -6061,7 +6061,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 336. One cake, cut in two
@@ -6079,7 +6079,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 337. Battlefield rumours
@@ -6097,7 +6097,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## The southern wilds
@@ -6477,7 +6477,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 359. Wrestling day
@@ -6495,7 +6495,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 360. Harbour day
@@ -6513,7 +6513,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: the passengers of the day are only told of |
 
 ### 361. Southern Wilds rumours
@@ -6531,7 +6531,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Scorched ember wastes
@@ -6725,7 +6725,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Code | pool, dwell, rooms |
 | Content | 1 activities, 1 grounds to sit at, 1 inns, 1 baths |
 | Models | none missing |
-| Layout | flagged, reached by path (steep: one in 2.6 across the whole of it; steep: cut into the hill, up to 9 m, under a hot pool: it wants a wall or a bank at its back) |
+| Layout | flagged, reached by path (steep: one in 2.6 across the whole of it; steep: cut into the hill, up to 9 m, under a house, the long house, a hot pool: it wants a wall or a bank at its back) |
 | Interactions | on its pages, outside Unity |
 | Tests | more.test / houses.test |
 | Unity | not opened |
@@ -7019,7 +7019,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: a small explosion with its smoke, at a furnace |
 
 ### 389. The leaving at Ash Crane Rookery
@@ -7037,7 +7037,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the cranes that go up at about six: twenty-four of the forty. Layout: cranes that fly on the morning they leave: the piece cranesFlying is not in the kit; `beasts` with cloudCrane, does flies, after cranesRising, would do it |
 
 ### 390. The first leaf at Leeward
@@ -7055,7 +7055,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 391. Ember Wastes rumours
@@ -7073,7 +7073,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Leviathan coast
@@ -7417,7 +7417,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the frame of the house, which grows at 8, at 11 and at 15 o'clock on its day, and stays afterwards |
 
 ### 411. The crew comes aboard
@@ -7435,7 +7435,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 412. Market on the pier
@@ -7453,7 +7453,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 413. Leviathan Coast rumours
@@ -7471,7 +7471,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Mirage sands
@@ -7797,7 +7797,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 432. The long shadow play
@@ -7815,7 +7815,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: shadows that move on the sheet |
 
 ### 433. Chess at noon
@@ -7833,7 +7833,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: a whole game with keys, controller and mouse: CLIENT.md, “The board”, has what to look at. Unity: play each of the six: they were measured against each other and never against a person |
 
 ### 434. Mirage Sands rumours
@@ -7851,7 +7851,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## The thousand isles
@@ -8177,7 +8177,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: the new ship that slides down the slip once |
 
 ### 453. Pupils against masters
@@ -8195,7 +8195,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: the race is decided by skill and choices, and is not steered (asked for) |
 
 ### 454. The morning of the split shells
@@ -8213,7 +8213,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 455. Thousand Isles rumours
@@ -8231,7 +8231,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ## Shared building types
@@ -8251,7 +8251,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 457. Shop — cloth, pots and mixed goods
@@ -8269,7 +8269,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 458. Market stall
@@ -8287,7 +8287,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: a market street for five minutes: does somebody stop, ask, get an answer and go? (CLIENT.md, step 21) |
 
 ### 459. Smithy and workshop
@@ -8305,7 +8305,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 460. Inn
@@ -8323,7 +8323,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity: a paid room: which bed has the lantern, does the door open at night? (CLIENT.md, step 10) |
 
 ### 461. Teahouse
@@ -8341,7 +8341,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 462. Auction house
@@ -8359,7 +8359,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 463. Government hall and barracks
@@ -8377,7 +8377,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 464. Cultivators’ halls
@@ -8395,7 +8395,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 465. Halls called arenas
@@ -8413,7 +8413,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: a bout that is seen: at every ring and ladder it is a page |
 
 ### 466. Shrine and temple
@@ -8431,7 +8431,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 467. Library and scripture tower
@@ -8449,7 +8449,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 468. Sect halls
@@ -8467,7 +8467,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 469. Private home
@@ -8485,7 +8485,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Code: the shelf’s things as things in the room at home (Abode.cs) |
 
 ### 470. Farmhouse, yard and field
@@ -8503,7 +8503,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 471. Barn, shed, mill and granary
@@ -8521,7 +8521,7 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |
 
 ### 472. Caverns
@@ -8539,5 +8539,5 @@ Written by `node scripts/improve-record.mjs` from `record/*.json` and the files 
 | Unity | not opened |
 | Visual check | not seen |
 | Packed build | not packed |
-| Approval | waiting |
+| Approval | yes |
 | Remaining work | Unity, seeing it, the packed game |

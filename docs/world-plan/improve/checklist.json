@@ -703,7 +703,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: rival boats on the day: three boats go to and fro there every day (`drifts`), and none of them races"
   ]
@@ -733,7 +733,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: the boats are pushed out in the words; the dressed skiff and the others lie at the slip"
   ]
@@ -764,7 +764,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -789,7 +789,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -1433,7 +1433,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the day’s crowd in Cloudrest: enough people for a feast, and the frame time"
   ]
@@ -1461,7 +1461,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -1490,7 +1490,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -1516,7 +1516,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -2311,7 +2311,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: other riders on the ring: there is no body for a horse"
   ]
@@ -2341,7 +2341,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -2367,7 +2367,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: the moon’s reflection in the well"
   ]
@@ -2395,7 +2395,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -3324,7 +3324,7 @@
   "content": "3 activities, 2 new things",
   "code": "tasks, bench, grow, gift, choose",
   "models": "none missing",
-  "layout": "clean, reached by path",
+  "layout": "flagged, reached by path (reach must be 83 (it is 80))",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
@@ -3613,7 +3613,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the lamps on the pond that night: they show themselves and drift"
   ]
@@ -3641,7 +3641,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the four boards washed on the day: do hands and cloth touch them?",
    "Code: the boards do not become visibly clean"
@@ -3670,7 +3670,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: sixty metres of wet sheets and the people who hang them: two racks stand there on the day (sheetRackA, sheetRackB)",
    "Unity: the big vat: are the four corners free to stand at?"
@@ -3699,7 +3699,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -4417,7 +4417,7 @@
   "content": "3 activities, 1 eyes to train, 2 new things",
   "code": "craft, leave kiln, raw, judge, marks, solve",
   "models": "none missing",
-  "layout": "flagged, reached by path (steep: cut into the hill, up to 50 m, under a house, the hall, the thunder bell foundry, the star terrace: it wants a wall or a bank at its back)",
+  "layout": "flagged, reached by path (reach must be 241 (it is 94); steep: cut into the hill, up to 18 m, under a house, the hall, the star terrace: it wants a wall or a bank at its back)",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
@@ -4664,7 +4664,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -4689,7 +4689,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -4720,7 +4720,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Layout: the water that rises again: `waters` with after, once the pool is scrubbed (School.Waters.cs)"
   ]
@@ -4748,7 +4748,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -5394,7 +5394,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -5421,7 +5421,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the storm under Stillrain: cloud or plates, does it hide the valley, what does it cost? (CLIENT.md, step 15)"
   ]
@@ -5449,7 +5449,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -5475,7 +5475,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -6461,7 +6461,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -6487,7 +6487,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -6515,7 +6515,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -6541,7 +6541,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -7149,7 +7149,7 @@
   "content": "1 activities, 3 new things, 1 lasting changes",
   "code": "task, changed",
   "models": "needs waterStairDoor: nine dry steps and twelve wet ones down to a door that opens inwards; underHallRoom: a low dry room with shelves of bundled oaths and one thick window",
-  "layout": "flagged, reached by path (all water here: an islet of 62 m is heaped up for it)",
+  "layout": "flagged, reached by path (reach must be 70 (it is 60); all water here: an islet of 62 m is heaped up for it)",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
@@ -7453,7 +7453,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the day at the Stake Field: do the people stand clear of the stakes?"
   ]
@@ -7480,7 +7480,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -7510,7 +7510,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -7536,7 +7536,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8103,7 +8103,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8131,7 +8131,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8157,7 +8157,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8675,7 +8675,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8704,7 +8704,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8732,7 +8732,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -8758,7 +8758,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -9288,7 +9288,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the crowd at the Level Grave on its day: fourteen stand there, and none has the movement of sweeping"
   ]
@@ -9317,7 +9317,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -9342,7 +9342,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -9368,7 +9368,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -9970,7 +9970,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -9998,7 +9998,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -10025,7 +10025,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: the passengers of the day are only told of"
   ]
@@ -10053,7 +10053,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -10352,7 +10352,7 @@
   "content": "1 activities, 1 grounds to sit at, 1 inns, 1 baths",
   "code": "pool, dwell, rooms",
   "models": "none missing",
-  "layout": "flagged, reached by path (steep: one in 2.6 across the whole of it; steep: cut into the hill, up to 9 m, under a hot pool: it wants a wall or a bank at its back)",
+  "layout": "flagged, reached by path (steep: one in 2.6 across the whole of it; steep: cut into the hill, up to 9 m, under a house, the long house, a hot pool: it wants a wall or a bank at its back)",
   "interactions": "on its pages, outside Unity",
   "tests": "more.test / houses.test",
   "unity": "not opened",
@@ -10789,7 +10789,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: a small explosion with its smoke, at a furnace"
   ]
@@ -10818,7 +10818,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the cranes that go up at about six: twenty-four of the forty",
    "Layout: cranes that fly on the morning they leave: the piece cranesFlying is not in the kit; `beasts` with cloudCrane, does flies, after cranesRising, would do it"
@@ -10847,7 +10847,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -10873,7 +10873,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -11397,7 +11397,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the frame of the house, which grows at 8, at 11 and at 15 o'clock on its day, and stays afterwards"
   ]
@@ -11428,7 +11428,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -11458,7 +11458,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -11484,7 +11484,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -11986,7 +11986,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12014,7 +12014,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: shadows that move on the sheet"
   ]
@@ -12052,7 +12052,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: a whole game with keys, controller and mouse: CLIENT.md, “The board”, has what to look at",
    "Unity: play each of the six: they were measured against each other and never against a person"
@@ -12081,7 +12081,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12597,7 +12597,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: the new ship that slides down the slip once"
   ]
@@ -12627,7 +12627,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: the race is decided by skill and choices, and is not steered (asked for)"
   ]
@@ -12657,7 +12657,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12683,7 +12683,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12715,7 +12715,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12745,7 +12745,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12773,7 +12773,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: a market street for five minutes: does somebody stop, ask, get an answer and go? (CLIENT.md, step 21)"
   ]
@@ -12806,7 +12806,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12836,7 +12836,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Unity: a paid room: which bed has the lantern, does the door open at night? (CLIENT.md, step 10)"
   ]
@@ -12864,7 +12864,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12893,7 +12893,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12922,7 +12922,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12951,7 +12951,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -12981,7 +12981,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: a bout that is seen: at every ring and ladder it is a page"
   ]
@@ -13014,7 +13014,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -13046,7 +13046,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -13078,7 +13078,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -13108,7 +13108,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": [
    "Code: the shelf’s things as things in the room at home (Abode.cs)"
   ]
@@ -13140,7 +13140,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -13169,7 +13169,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  },
  {
@@ -13198,7 +13198,7 @@
   "unity": "not opened",
   "visual": "not seen",
   "packed": "not packed",
-  "approval": "waiting",
+  "approval": "yes",
   "left": []
  }
 ]

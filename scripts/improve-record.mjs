@@ -42,7 +42,7 @@ for (const e of asked) {
   if (r && !spot && !house && !day && !said && !places.has(id)) faults.push(`${e.n} ${e.name}: "${id}" is no place, day or house`);
   const had = spot ? `${spot.people.length} people, ${spot.things.length} things, ${tasks.filter((t) => t.id.startsWith(`${id}.`)).length} activities` : house ? `${house.things.length} things` : day ? 'a day with its people' : said ? 'a page of hearsay' : '';
   const adds = add ? LISTS.filter((k) => add[k]?.length).map((k) => `${add[k].length} ${NAMED[k]}`).join(', ') : '';
-  const yes = spot ? [list.APPROVED.includes(id) ? 'first words: yes' : 'first words: waiting', add ? (list.APPROVED_MORE.includes(id) ? 'new: yes' : 'new: waiting') : ''].filter(Boolean).join('; ') : 'waiting';
+  const yes = spot ? [list.APPROVED.includes(id) ? 'first words: yes' : 'first words: waiting', add ? (list.APPROVED_MORE.includes(id) ? 'new: yes' : 'new: waiting') : ''].filter(Boolean).join('; ') : (house ? list.APPROVED_ROOMS.includes(house.id) : day ? list.APPROVED_EVENTS.includes(day.id) : said && list.APPROVED_RUMOURS.includes(id.slice(5))) ? 'yes' : 'waiting';
   const see = seen[id] ?? {};
   out.push({
     n: e.n, land: e.land, entry: e.name, id, existing: had, improvements: e.asked, decision: r?.decision ?? '', did: r?.did ?? [], content: adds, code: r ? (r.how ?? []).join(', ') : '',
