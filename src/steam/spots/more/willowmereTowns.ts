@@ -436,7 +436,7 @@ export const MORE: More[] = [
           { id: 'cart', when: [did(`${DROVER}.nights`)], ask: 'Tell her that he has a cart now', says: '“He rides?” she says. “My father?” She sits down on the wall. “I begged him,” she says. “For years. I told him, you have got the cart, it is standing in the barn.” She gets up, and goes to look in the barn, and comes back, and does not say anything about it.' },
         ],
       },
-      quan: { asks: [{ id: 'supper', ask: 'Ask what there is to eat', says: '“Goose eggs,” says Innkeeper Quan. “Goose egg with leek. Goose egg on rice. We do not do goose. We did it once, and nobody would come out of the kitchen.” He lowers his voice. “She was looking in at the window.”' }] },
+      quan: { serves: ['restaurant'], asks: [{ id: 'supper', ask: 'Ask what there is to eat', says: '“Goose eggs,” says Innkeeper Quan. “Goose egg with leek. Goose egg on rice. We do not do goose. We did it once, and nobody would come out of the kitchen.” He lowers his voice. “She was looking in at the window.”' }] },
       douzi: {
         offers: [`${GOOSE}.feathers`],
         lines: [{ when: [did(`${GOOSE}.feathers`), days('douzi', 3)], says: 'I have got a hundred and four of them now. They are in a pillow. The General sleeps on it. I had thought that it would be for me.' }],
