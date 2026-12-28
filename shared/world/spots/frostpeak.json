@@ -674,6 +674,12 @@
       "model": "markBand",
       "at": [-217.73, 1899.53],
       "facing": 27
+     },
+     {
+      "id": "not:restSeatGone",
+      "model": "seatStone",
+      "at": [-238, 2128],
+      "facing": 0
      }
     ]
    },
@@ -12738,6 +12744,20 @@
       ],
       "seconds": 60,
       "back": true
+     }
+    ],
+    "changed": [
+     {
+      "id": "not:ropePostGone",
+      "model": "goodsPylon",
+      "at": [4318.3, 3041.6],
+      "facing": 31
+     },
+     {
+      "id": "not:ropeFootPostGone",
+      "model": "goodsPylon",
+      "at": [4254.9, 2935.85],
+      "facing": 31
      }
     ]
    },
