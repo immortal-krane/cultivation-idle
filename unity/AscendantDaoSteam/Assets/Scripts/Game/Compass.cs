@@ -73,7 +73,7 @@ namespace AscendantDao.Game
         {
             var hud = keeper.Hud; if (hud == null || hud.controls == null) return;
             if (!read) Read();
-            bool show = Settings.Compass && !hud.MenuOpen;
+            bool show = Settings.Compass && !hud.MenuOpen && !Bare.On;
             if (all == null) { if (!show) return; Build(); }
             if (all.activeSelf != show) all.SetActive(show);
             if (!show) return;

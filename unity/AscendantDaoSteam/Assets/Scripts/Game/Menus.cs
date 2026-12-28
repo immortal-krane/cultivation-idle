@@ -56,6 +56,7 @@ namespace AscendantDao.Game
             hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
             hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            if (Bare.Can) hud.Button(m, "Clear the screen (" + controls.Label(controls.Back) + " brings it back)", () => { hud.CloseAll(); Bare.Clear(); });
             hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
             if (leave != null) hud.Button(m, "Save and leave the game", () => leave());
             hud.Button(m, "Close", () => hud.Close());

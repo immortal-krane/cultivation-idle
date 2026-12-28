@@ -24,6 +24,10 @@ namespace AscendantDao.Game
         public Controls controls;
         public Action<bool> onMenu;
         public bool MenuOpen { get { return open.Count > 0; } }
+        /// <summary>Drawn or not; what is written goes on being written (Bare.cs).</summary>
+        public bool Shown { get { return canvas != null && canvas.enabled; } set { if (canvas != null) canvas.enabled = value; } }
+        /// <summary>The card says that something is wrong with the save.</summary>
+        public bool Trouble { get; private set; }
         /// <summary>The title of the page on top, or nothing (for the checks).</summary>
         public string Page { get { return open.Count > 0 && open.Peek() != null ? open.Peek().name : ""; } }
         /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
@@ -115,7 +119,7 @@ namespace AscendantDao.Game
         {
             var plain = new System.Text.StringBuilder(title).Append('\n'); foreach (char c in lines) if (!char.IsDigit(c)) plain.Append(c); var says = plain.ToString();
             if (says != cardSaid) { cardSaid = says; cardSince = Time.unscaledTime; }
-            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n');
+            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n'); Trouble = !well;
             cardTitle.text = title; cardLines.text = rests && first >= 0 ? lines.Substring(0, first) : lines; syncLine.text = sync;
             bool shown = !rests || !well; if (syncLine.gameObject.activeSelf != shown) syncLine.gameObject.SetActive(shown);
         }

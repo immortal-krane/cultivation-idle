@@ -15,7 +15,7 @@ namespace AscendantDao.Game
         public readonly InputActionMap World = new InputActionMap("World");
         public readonly InputActionMap Menus = new InputActionMap("Menus");
         public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise, Turn;
-        public readonly InputAction IdleMenu, Map, Settings, Back;
+        public readonly InputAction IdleMenu, Map, Settings, Back, Bare;
         /// <summary>For a fight (Hunts.cs): the heavy blow, a step aside, and the four arts on the belt.</summary>
         public readonly InputAction Burst, Dodge;
         public readonly InputAction[] Arts = new InputAction[4];
@@ -94,6 +94,10 @@ namespace AscendantDao.Game
             Back.AddBinding("<Keyboard>/escape");
             Back.AddBinding("<Gamepad>/buttonEast");
 
+            // No button of a controller is free: there the settings page clears the screen, and Back brings it back.
+            Bare = Menus.AddAction("Bare", InputActionType.Button);
+            Bare.AddBinding("<Keyboard>/h");
+
             // Changed keys, kept by what each action is called ("Interact=<Keyboard>/f;..."): the actions
             // are made afresh on every start, so Unity's own saved form (keyed by action id) would not match.
             foreach (var pair in PlayerPrefs.GetString(KeysPref, "").Split(';'))
@@ -129,6 +133,7 @@ namespace AscendantDao.Game
             yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
             yield return new KeyValuePair<string, InputAction>("Map", Map);
             yield return new KeyValuePair<string, InputAction>("Settings", Settings);
+            yield return new KeyValuePair<string, InputAction>("Clear the screen", Bare);
         }
 
         static int KeyboardBinding(InputAction a)
