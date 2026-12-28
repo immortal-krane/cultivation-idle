@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
-index a7c95f3..11bd52b 100644
+index a7c95f3..23ba4e6 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
-@@ -16,8 +16,23 @@ namespace AscendantDao.Game
+@@ -16,8 +16,30 @@ namespace AscendantDao.Game
          public bool molten;
  
          static readonly List<Waters> here = new List<Waters>();
@@ -14,13 +14,20 @@ index a7c95f3..11bd52b 100644
 +        /// <summary>Another number whenever a tile's water comes or goes (WatersNear.cs).</summary>
 +        public static int Turn { get; private set; }
 +
-+        /// <summary>The water's height at one of its own points (x and z whole fours), or the least number where it is dry. No molten rock.</summary>
-+        public static float At(float x, float z)
++        /// <summary>The tiles whose water lies in a square, without molten rock.</summary>
++        public static void Round(Vector2 corner, float wide, List<Waters> into)
++        {
++            into.Clear(); const float tile = (N - 1) * Step;
++            foreach (var w in here) if (!w.molten && w.corner.x <= corner.x + wide && w.corner.x + tile >= corner.x && w.corner.y <= corner.y + wide && w.corner.y + tile >= corner.y) into.Add(w);
++        }
++
++        /// <summary>The water's height at one of its own points (x and z whole fours), or the least number where none of these tiles has any.</summary>
++        public static float At(List<Waters> tiles, float x, float z)
 +        {
 +            float best = float.MinValue;
-+            foreach (var w in here)
++            foreach (var w in tiles)
 +            {
-+                if (w.molten) continue; int i = Mathf.RoundToInt((x - w.corner.x) / Step), j = Mathf.RoundToInt((z - w.corner.y) / Step); if (i < 0 || j < 0 || i >= N || j >= N) continue;
++                int i = Mathf.RoundToInt((x - w.corner.x) / Step), j = Mathf.RoundToInt((z - w.corner.y) / Step); if (i < 0 || j < 0 || i >= N || j >= N) continue;
 +                ushort h = w.level[j * N + i]; if (h != Dry) best = Mathf.Max(best, h / 50f - 100f);
 +            }
 +            return best;
@@ -30,24 +37,24 @@ index a7c95f3..11bd52b 100644
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
 new file mode 100644
-index 0000000..60c1aab
+index 0000000..2bcaed1
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,62 @@
 +// How high the water stands round the eye, for the wet edge of rivers and lakes in the ground's paint (Shaders/Banks.hlsl). The ground
 +// itself only knew the sea, which stands at nought everywhere. The heights are those one wades by (Waters.cs), one every 4 m, spread
 +// 8 m out over the dry bank; a picture of 256 m by 256 m, drawn anew each 32 m and when a tile comes or goes. Looks only.
-+using System;
++using System.Collections.Generic;
 +using UnityEngine;
 +
 +namespace AscendantDao.Game
 +{
 +    public sealed class WatersNear : MonoBehaviour
 +    {
-+        const int N = 64, Rows = 8; const float Snap = 32f, None = -200f; // None: so far under the ground that nothing there is wet
++        const int N = 64, Rows = 8; const float Snap = 32f, None = -1000f; // None: so far under any land that nothing there is wet
 +        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt");
 +        float[] level = new float[N * N], next = new float[N * N];
-+        Texture2D map; int row; bool drawing, shown; float x, z, foot; int tiles; Vector2 corner;
++        Texture2D map; int row; bool drawing, shown; float x, z; int tiles; readonly List<Waters> round = new List<Waters>(32); Vector2 corner;
 +
 +        public static WatersNear Here { get; private set; }
 +        /// <summary>For the checks: whether there is any water round the eye.</summary>
@@ -69,15 +76,17 @@ index 0000000..60c1aab
 +            {
 +                var cam = Camera.main; if (cam == null) return; var eye = cam.transform.position;
 +                if (tiles == Waters.Turn && Mathf.Abs(eye.x - x) < Snap && Mathf.Abs(eye.z - z) < Snap) return;
-+                tiles = Waters.Turn; x = Mathf.Round(eye.x / Snap) * Snap; z = Mathf.Round(eye.z / Snap) * Snap; foot = Mathf.Round(eye.y); // heights are told from here
++                tiles = Waters.Turn; x = Mathf.Round(eye.x / Snap) * Snap; z = Mathf.Round(eye.z / Snap) * Snap;
 +                corner = new Vector2(x - N * Waters.Step * 0.5f, z - N * Waters.Step * 0.5f); row = 0; drawing = true;
++                Waters.Round(corner, N * Waters.Step, round); // the few tiles under this picture, once
 +            }
-+            for (int end = Mathf.Min(N, row + Rows); row < end; row++) for (int i = 0; i < N; i++) { float h = Waters.At(corner.x + i * Waters.Step, corner.y + row * Waters.Step); level[row * N + i] = h == float.MinValue ? None : h - foot; }
-+            if (row < N) return; drawing = false; bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
++            for (int end = Mathf.Min(N, row + Rows); row < end; row++) for (int i = 0; i < N; i++) { float h = Waters.At(round, corner.x + i * Waters.Step, corner.y + row * Waters.Step); level[row * N + i] = h == float.MinValue ? None : h; }
++            if (row < N) return;
++            if (row++ < N + 2) { Spread(); return; } // a frame for each, and the picture in the next
++            drawing = false; round.Clear(); bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
 +            if (!any && !shown) return; shown = any; if (!any) { Shader.SetGlobalVector(AtId, Vector4.zero); return; }
-+            for (int k = 0; k < 2; k++) Spread();
 +            map.SetPixelData(level, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
-+            Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), foot)); // a height stands in the middle of its point of the picture
++            Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), 0f)); // a height stands in the middle of its point of the picture
 +        }
 +
 +        /// <summary>A dry point beside water takes the middle of its neighbours' heights.</summary>
@@ -103,23 +112,24 @@ index 0000000..bd4d02e
 +fileFormatVersion: 2
 +guid: 3ebc56f64c9f50e0369786ca36c1dc12
 diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
-index 3b2e0d5..e41911b 100644
+index 3b2e0d5..9a5ec9f 100644
 --- a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
 +++ b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
-@@ -13,11 +13,23 @@ half3 BankEarth(float3 p, float3 n, float3 dx, float3 dy)
+@@ -13,11 +13,24 @@ half3 BankEarth(float3 p, float3 n, float3 dx, float3 dy)
      return lerp(SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.xy * 0.25, dx.xy * 0.25, dy.xy * 0.25).rgb, SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.zy * 0.25 + 0.37, dx.zy * 0.25, dy.zy * 0.25).rgb, x);
  }
  
 -// How wet the water beside it keeps the ground. The sea, the great lakes and the marshes all stand at nought; a river's height is not known here.
 +float _PaintBanks; // Paint.cs
-+TEXTURE2D(_NearWater); float4 _NearWaterAt; // WatersNear.cs: how high the water stands round the eye, told from w; its corner, and one over its size (0: none)
++TEXTURE2D(_NearWater); float4 _NearWaterAt; // WatersNear.cs: how high the water stands round the eye; its corner, and one over its size (0: none)
 +
-+// How high a place lies over the water beside it, and how high that stands. Where none is known it is the sea's, at nought: so do the great lakes and the marshes.
-+float NearWater(float3 p, out float level)
++// How high a place lies over the water beside it, how high that stands, and how much it still counts here. Where none is known it is the sea's, at nought: so do
++// the great lakes and the marshes. What only the picture knows is let go before the picture ends, 94 m from the eye at the nearest.
++float NearWater(float3 p, out float level, out float near)
 +{
-+    level = 0; [branch] if (_PaintBanks * _NearWaterAt.z <= 0) return p.y;
++    level = 0; near = 1; [branch] if (_PaintBanks * _NearWaterAt.z <= 0) return p.y;
 +    float2 at = (p.xz - _NearWaterAt.xy) * _NearWaterAt.z; float h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, at, 0).r;
-+    if (h > -100 && all(abs(at - 0.5) < 0.49)) level = h + _NearWaterAt.w; return p.y - level;
++    if (h > -500 && all(abs(at - 0.5) < 0.49)) level = h; if (abs(level) > 0.3) near = 1 - smoothstep(55, 90, distance(p, _WorldSpaceCameraPos)); return p.y - level;
 +}
 +
 +// How wet the water beside it keeps the ground.
@@ -129,9 +139,9 @@ index 3b2e0d5..e41911b 100644
 -    [branch] if (_GroundHow.y <= 0 || p.y > 1.3 || p.y < -0.6) return 0;
 -    return smoothstep(-0.6, -0.1, p.y) * (1 - smoothstep(far - 0.3, far, p.y + (SnowNoise(p.xz * 0.7) - 0.5) * 0.45)) * _GroundHow.y;
 +    [branch] if (_GroundHow.y <= 0) return 0;
-+    float level, high = NearWater(p, level); half far = lerp(0.35, lerp(0.95, 0.6, step(0.3, abs(level))), rock); // sand dries sooner than rock, which the waves splash; a river splashes less than the sea
++    float level, near, high = NearWater(p, level, near); half far = lerp(0.35, lerp(0.95, 0.6, step(0.3, abs(level))), rock); // sand dries sooner than rock, which the waves splash; a river splashes less than the sea
 +    [branch] if (high > 1.3 || high < -0.6) return 0;
-+    return smoothstep(-0.6, -0.1, high) * (1 - smoothstep(far - 0.3, far, high + (SnowNoise(p.xz * 0.7) - 0.5) * 0.45)) * _GroundHow.y;
++    return smoothstep(-0.6, -0.1, high) * (1 - smoothstep(far - 0.3, far, high + (SnowNoise(p.xz * 0.7) - 0.5) * 0.45)) * _GroundHow.y * near;
  }
  #endif
 diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader b/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader

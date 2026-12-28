@@ -2,6 +2,7 @@
 # Run once with  -paint test:<name> -only <name>-   for each name (ruts, stone, banks, mud, moss, foam, coral, lawns, drifts): every line must say PASS.
 # Then the whole list plain, and the whole list with  -nopaint all  for the pictures before.
 # Cost: -paintcost ruts,stone,banks,mud,moss,foam,coral,lawns,drifts  at the forest edge C2b was measured at (0.1 ms each), and at the first view of each name here.
+# banks-drop is too high for its own wet edge: its test may say FAIL.
 # name how east north up compass pitch far more
 # L1302 L2128 wheel ruts on cart roads
 ruts-willow       stand -1336.1 -526.1 0 219 14 6 hour=10
@@ -22,6 +23,10 @@ banks-azure       eye 200 -108 2.2 90 25 0 hour=10
 banks-azure-high  eye 1108 708 2.2 270 25 0 hour=10
 banks-soul        eye -1964 3244 2.2 270 25 0 hour=10
 banks-coastBones  stand 8464 -318.5 0 168 14 3 hour=10
+# Come down beside a river from 150 m: the two run one after the other, and -down must look like banks-willow. A fall: wet only near its water
+banks-drop        eye -708 -1328 150 270 60 0 hour=10
+banks-drop-down   eye -708 -1328 2.2 270 25 0 hour=10
+banks-fall        eye 3214 1400 6 0 5 0 hour=10
 # L1336 mud by marsh water. mudno-: no mud may show, so these two are NOT run with -paint test
 mud-marsh         eye -2688 -3888 2.2 90 25 0 hour=10
 mud-marsh-2       eye -3496 -2908 2.2 0 25 0 hour=10

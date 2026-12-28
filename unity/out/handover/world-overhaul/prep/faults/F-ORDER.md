@@ -245,15 +245,15 @@ Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `
 | `paint-switches` | | nothing: the switches and the check | | 2455 | |
 | `stone-shape` | stone | Stones on steep rock are under twice as tall as broad, not five times; the hammered look is weaker | cobbles, or a cliff? Caves and far cliffs change too | 2469 | L1329 |
 | `road-ruts` | ruts | Two wheel ruts on cart roads (238 roads, 153 km), grass between them, a ragged edge; none where roads meet | on a bend: do they follow the road? Does the fade at 50 to 78 m show? | 3091 | L1302, L2128 (ruts) |
-| `wet-banks` | banks | Rivers and lakes get the dark wet edge the sea has; rocks in the sea are wet as high as waves splash | a wet patch away from any water, at a fall above all | 3119 | L1385 |
-| `mud-belt` | mud | Dark wet mud up to about 0.8 m above marsh water: both fens; weaker in Venom, the Wilds and Willowmere, there not at the sea | grass blades standing in it | 3414 | L1336 (mud) |
-| `shade-moss` | moss | Moss on rock that looks north and in its cracks, in green lands only | too green? | 3750 | L1336 (moss) |
+| `wet-banks` | banks | Rivers and lakes get the dark wet edge the sea has; rocks in the sea are wet as high as waves splash | a wet patch away from any water, at a fall above all (`banks-fall`); a crag inland whose foot stands under about 1 m is wet too | 3126 | L1385 |
+| `mud-belt` | mud | Dark wet mud up to about 0.8 m above marsh water: both fens; weaker in Venom, the Wilds and Willowmere, there not at the sea | grass blades standing in it; in the two fens all low ground under about 0.8 m is muddy, near water or not: is some green left? | 3430 | L1336 (mud) |
+| `shade-moss` | moss | Moss on rock that looks north and in its cracks, in green lands only | too green? | 3766 | L1336 (moss) |
 | `thin-foam` | foam | No white ring round every rock and islet; surf comes in stretches and is thinner | does a beach still have surf? | water: 2400 to 2568 | L1392 |
 | `coral-colours` | coral | The sea over the Isles' reefs is clear to some metres, so coral keeps its colours | the edge of the clear water, from the air | water: 2587 | L2466 |
-| `lawn-patches` | lawns | Green grass has drier and deeper patches of 5 to 30 m; blades, ground and far land alike | spots as on a cow? | 3943 | L1298, L1322 |
-| `snow-drifts` | drifts | Low wind ridges and fine ripples in snow, up to 85 m off | shimmer when one runs | 4692 | L1949.1 |
+| `lawn-patches` | lawns | Green grass has drier and deeper patches of 5 to 30 m; blades, ground and far land alike | spots as on a cow? | 3959 | L1298, L1322 |
+| `snow-drifts` | drifts | Low wind ridges and fine ripples in snow, up to 85 m off | shimmer when one runs | 4710 | L1949.1 |
 
-**Cost.** Most of what is added is skipped where it does not apply, but the ground shader grows to nearly twice its length, and lawns are worked out on every green point and every blade. So measure `lawns` first, at the forest edge, then `drifts` in snow. What is over 0.1 ms alone goes off by its name. In the game's own time: ruts work through at most 32 stretches of road a frame, and only after each 16 m; the water's heights 8 rows a frame, after each 32 m; no garbage by reading, not measured.
+**Cost.** Most of what is added is skipped where it does not apply, but the ground shader grows to nearly twice its length, and lawns are worked out on every green point and every blade. So measure `lawns` first, at the forest edge, then `drifts` in snow. What is over 0.1 ms alone goes off by its name. In the game's own time: ruts work through at most 32 stretches of road a frame, and only after each 16 m; the water's heights 8 rows a frame, after each 32 m or when a tile of water comes or goes; no garbage by reading, not measured. `-paintcost` turns only the shader's part: for the rest compare a run with `-nopaint ruts,banks`.
 
 **Leaning on each other.** All need `paint-switches`. `mud-belt` needs `wet-banks`; with `-nopaint banks` mud is only at water of the sea's height. Do not leave one out of the row: several write beside each other in `GroundTerrain.shader`, so without `road-ruts`, for one, three later ones no longer apply. Take its name out of `Names` instead.
 
@@ -263,4 +263,4 @@ Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `
 
 **Back to the ledger:** L2374 (haze and shafts of light: tried in F1, not seen; no paint), L2752 (the cloud well's depth: a model of its own), and all that needs a land built (`ledger/MAIN-NEXT-LAND-BUILDS.md`, end).
 
-**Not reviewed yet.**
+**Reviewed by cleanup-1-4 on 27 December:** nine are clear. `wet-banks` had two faults, mended (true heights instead of heights told from the eye; what the map knows of rivers fades out at 55 to 90 m from the eye, mud with it); it and `mud-belt` wait for a second look.
