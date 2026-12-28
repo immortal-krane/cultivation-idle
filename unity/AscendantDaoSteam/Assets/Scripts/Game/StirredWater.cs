@@ -55,6 +55,21 @@ namespace AscendantDao.Game
             Spot = new Vector3(at.x, top, at.z); radius = wide; pull = back; age = 0f; if (made == null) made = Task.Run(() => Rumble()); return true;
         }
 
+        /// <summary>What the water answers, at a mark of a task that has just been done: "task mark". The Coast's leviathan comes up beside the boat of the House Under the Pines.</summary>
+        static readonly Dictionary<string, How> Answered = new Dictionary<string, How> { { "leviathanCoast:houseUnderThePines.launch still", new How(38f, 1.1f, 70f) } };
+
+        /// <summary>A mark of a task was done where `you` stand: if the water has an answer to it, it stirs at the nearest deep spot, a little way out.</summary>
+        internal static void Answers(string task, string mark, Vector3 you)
+        {
+            var h = Here; How how; if (h == null || !Answered.TryGetValue(task + " " + mark, out how)) return;
+            for (float r = 20f; r <= how.from; r += 5f) for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f; Vector3 at; if (!h.Room(new Vector3(you.x + Mathf.Sin(a) * r, you.y, you.z + Mathf.Cos(a) * r), out at)) continue;
+                Debug.Log("[Water] it answers " + task + ": " + h.Begin(at, how.radius, how.pull)); return;
+            }
+            Debug.Log("[Water] none deep enough to answer " + task);
+        }
+
         void Update()
         {
             if (Stirring) { Stir(Time.deltaTime); return; }
