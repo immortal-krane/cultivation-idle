@@ -661,6 +661,7 @@ namespace AscendantDao.EditorTools
                 if (!NearRoad(p, 30f, out q, out dir)) continue;
                 var away = (p - q).normalized; p = q + away * (r + off);
                 if (Vector2.Distance(p, c) > to * 1.1f || Vector2.Distance(p, c) < from * 0.8f || !Clear(p, r) || Blocked(p, r) || ByPlant(p, r) || Rise(p, r) > 0.7f) continue;
+                if (Kept(p, r)) { rnd = new System.Random(Mathf.RoundToInt(p.x * 7f + p.y * 13f)); continue; } // nor in the way to a seat or a find; it looks on by a dice of its own, so that whatever is set down after it stays where it was
                 at = p; road = -away; return true;
             }
             return false;

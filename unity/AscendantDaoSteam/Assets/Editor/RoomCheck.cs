@@ -30,7 +30,11 @@ namespace AscendantDao.EditorTools
         {
             var alone = new HashSet<Transform>(); var wrong = new HashSet<Transform>(); /* each building once, however many wings and faults */ var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
             var tiles = FoothillsBuilder.OpenWorld();
-            foreach (var q in tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive); foreach (var q in tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
+            foreach (var q in tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            // A door may look over the edge of its tile, on to one that has no room of its own: that one is wanted too, or there is no ground before the door.
+            foreach (var p in Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).Select(d => d.DoorAt).ToArray())
+                foreach (var q in tiles) if (q.a * 256f < p.x + 14f && q.a * 256f + 256f > p.x - 14f && q.b * 256f < p.z + 14f && q.b * 256f + 256f > p.z - 14f && !EditorSceneManager.GetSceneByPath(q.scene).isLoaded) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            foreach (var q in tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
             var all = Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).OrderBy(d => d.title).ToArray();
             foreach (var d in all)
             {
