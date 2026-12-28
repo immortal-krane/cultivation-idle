@@ -491,7 +491,7 @@ Answers most of three groups of `ledger/NOBODY-HAS.md`. Checked with stand-ins: 
 - **`caravanseraiRoom0` differs from steam-lore's:** after the two branches are joined, it must be built once more.
 - **Pictures:** `kit-d2/tenth/houses-gates.jpg`, `mines-mother.jpg`, `goods-forge.jpg` (`shots.py`; Blender's light and plain shades for Unity's textures).
 - **The moss is being made anew:** as built it looks like spots (a second reader's eye too). In `lived.py` it is now one growth from the eaves and round the broken tiles, nearly all on one slope, in one green. **Not built yet:** no land should take the `worn…` models before that. Run `take.mjs` again after it; it brings only what changed.
-Every C# patch fits its tree, also on top of the others; none has run. `land-mines-sights` compiles outside Unity with 0 errors. **The other four were mended on 28 December after a second reading and are not compiled since.**
+Every C# patch fits its tree, also on top of the others; none has run in Unity. All compile outside Unity with 0 errors, put on together: four on steam-lore, two on main (28 December, 04:52, after the second reading's mends).
 
 ### What to build, in this order
 
@@ -528,7 +528,7 @@ The four new rooms do change **which** arrangement a house of these two kinds ha
 | --- | --- | --- |
 | `lived-houses` | steam-lore | Dresses the houses of a land whose plan's `layout` says `"lived": true`. Moss goes on the houses the expansion already calls most worn, in no dry or cold land and not where a plan says `"weathered": false`; things by the door follow the craft a house was dealt |
 | `land-mines-sights` | both | The three things to look at in the shared mine stay in the five lands' mines. **Without it `CavernTour` fails for them** |
-| `mother-hidden-room` | steam-lore | The hollow root is grown over until the find `jungleHollow` has been met, then open for good. `-savecheck under` tries it at the end: shut before the find, open after it, open on coming back from another land, in and out. **Run it twice on the same account:** the second run shows that it is open after loading |
+| `mother-hidden-room` | steam-lore | The hollow root is grown over until the find `jungleHollow` has been met, then open for good. `-savecheck under` tries it at the end: shut before the find, open after it, open on coming back from another land, in and out. **Run it twice on the same account, one that has the Venom Jungle open:** only the second run proves that it is open after loading |
 | `room-life` (main), `room-life.steam-lore` | one each | Plaster in the land's own shade in seven lands (the brown clay of poor houses and farms gets the same shift of colour, but no darker), bowls on the table at meals, a thrown-back quilt from 6 to 8 in each bed nobody lies in, and softer chips in the plaster, indoors only |
 
 Healer's and fisher's things at a shop are set by hand in a plan: `{"what": "doorHealer", "at": [x, y], "on": "shopCommonB", "off": [a, b]}`.
@@ -558,7 +558,7 @@ Houses are counted in each land's last report: could take moss / ridge beasts / 
 | Still to be built: Frostpeak, Cloudpiercer | 47 / 9 / 4 and 37 / 12 / 4 | ridge beasts, awnings, crafts by doors, their own mines (no moss: cold) | Take the files first |
 | Still to be built: Red Dust | none / 46 / 203 | teal banners; awnings and crafts by doors | `--redland` with its build |
 
-**Moss:** the patch puts none in the dry lands (Red Dust, Ember, Mirage, Fallen Battlefield) or the cold ones (Frostpeak, Kunlun, Cloudpiercer), so `"lived": true` is safe in every land once the mended patch is compiled and the new moss is built.
+**Moss:** the patch puts none in the dry lands (Red Dust, Ember, Mirage, Fallen Battlefield) or the cold ones (Frostpeak, Kunlun, Cloudpiercer), so `"lived": true` is safe in every land. In the other lands it waits for the new moss.
 
 ### The small faults
 
