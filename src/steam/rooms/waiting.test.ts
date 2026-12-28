@@ -41,7 +41,9 @@ describe('what waits for the owner', () => {
   it('finds its house and its thing, and is whole', () => {
     for (const a of ADDED) for (const [kind, thing] of a.at) expect(READ_KINDS.find((k) => k.id === kind)?.things.some((x) => x.id === thing), `${a.id}: ${kind}.${thing}`).toBe(true);
     const bad: string[] = [], defs = { ...emptyDefs(), ...addedDefs(ALL) };
-    const w: With = { bad: (at, why) => { bad.push(`${at}: ${why}`); }, note: () => {}, asks: () => {}, task: () => undefined, places: new Set(), events: new Set(), defs };
+    // A shop sells the houses' own books, which are known beside the new ones.
+    const known = { ...defs, writings: [...ROOM_DEFS.writings, ...defs.writings] };
+    const w: With = { bad: (at, why) => { bad.push(`${at}: ${why}`); }, note: () => {}, asks: () => {}, task: () => undefined, places: new Set(), events: new Set(), defs: known };
     moreFaults({ id: '', ...defs } as unknown as More, { id: '', people: [], things: [] } as unknown as Spot, w);
     expect(bad).toEqual([]);
     expect(JSON.stringify(ADDED)).not.toMatch(/—| – |[A-Za-z]'[A-Za-z]|TODO/);
@@ -53,6 +55,20 @@ describe('with a yes', () => {
   beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); setClock(); undo = addDefs({ ...ROOM_DEFS, ...Object.fromEntries(Object.entries(addedDefs(ALL)).map(([k, v]) => [k, [...ROOM_DEFS[k as keyof typeof ROOM_DEFS], ...v]])) }); for (const k of KINDS) ROOM_BY_ID.set(k.id, k); rich(); });
   afterEach(() => { undo(); for (const k of KINDS) ROOM_BY_ID.delete(k.id); vi.useRealTimers(); });
 
+  it('the paper maker sells books, each of them a real one and whole', () => {
+    const ROPES = 'azureFoothills/cloudrest/paperShop/ropes@12#4', had = state().spiritStones;
+    const shop = press(ROPES, 'Look at the books he sells');
+    const plank = further(ROPES, shop, 'Look along the shelves');
+    expect(plank.page!.sub + plank.page!.title).toContain('Books, copied fair');
+    const first = plank.page!.buttons.find((b) => b.id.includes('book:'))!;
+    const one = answer(ROPES, first.id), buy = one.page!.buttons.find((b) => b.label.startsWith('Buy it'))!;
+    expect(answer(ROPES, buy.id).toast).toBe('It is yours, and can be read anywhere.');
+    expect(state().kept.world.shelf.copied).toHaveLength(1);
+    expect(state().spiritStones).toBeLessThan(had);
+    const all = addedDefs(['bookStall']).libraries![0].floors[0].books;
+    for (const id of all) expect(answer(ROPES, first.id.replace(/book:.*/, `book:${id}`)).page!.buttons.some((b) => b.label.startsWith('Buy it') || b.label === 'Read it again' || b.label.startsWith('Read')), id).toBe(true);
+    for (const id of all.slice(1)) expect(answer(ROPES, first.id.replace(/book:.*/, `book:${id}`)).page!.buttons.some((b) => b.label.startsWith('Buy it')), id).toBe(true);
+  });
   it('a stranger hires the furnace for a day, pays once, and pays again tomorrow', () => {
     const HIRE = 'Hire the furnace for a day', had = state().spiritStones;
     expect(find(speak(HERBS), 'Work at the furnace')!.can).toBe(false);

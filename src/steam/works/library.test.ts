@@ -30,6 +30,7 @@ const HALL: LibraryDef<Ask> = {
   ],
 };
 const HOUSE: LibraryDef<Ask> = { id: 'house.books', place: '', name: 'The town library', says: 'Dust, and a cat.', lends: true, floors: [{ name: 'The room', books: [TIDES.id] }] };
+const SHOP: LibraryDef<Ask> = { id: `${YARD_ID}.shop`, place: YARD_ID, name: 'Books, copied fair', says: 'On a plank.', sells: 12, floors: [{ name: 'The plank', books: [TIDES.id, TORN.id, CHAINED.id] }] };
 const TOPICS = [{ id: `${YARD_ID}.tide`, place: YARD_ID, name: 'When the water turns', says: 'Twice a day, and never when asked.' }, { id: `${YARD_ID}.quiet`, place: YARD_ID, name: 'How to be quiet', says: 'Stop.' }];
 
 const ID = `${YARD_ID}.keeper@12`;
@@ -53,7 +54,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   setClock();
   seen.length = 0;
-  undo = addDefs({ libraries: [HALL, HOUSE], writings: [TIDES, TORN, CHAINED, SECRET, ...MANY], topics: TOPICS });
+  undo = addDefs({ libraries: [HALL, HOUSE, SHOP], writings: [TIDES, TORN, CHAINED, SECRET, ...MANY], topics: TOPICS });
   const x = structuredClone(YARD);
   Object.assign(x.people[0], { works: [{ is: 'library', library: HALL.id }], offers: [], serves: [], goods: undefined, asks: [] });
   SPOT_BY_ID.set(x.id, x);
@@ -236,6 +237,29 @@ describe('their own books', () => {
     expect(shelf().marks).toEqual({ [TIDES.id]: 1 });
   });
 
+  it('are sold in a shop: a copy for stones, once, never on credit, and never one that is torn or on a chain', () => {
+    const x = structuredClone(SPOT_BY_ID.get(YARD_ID)!);
+    Object.assign(x.people[0], { works: [{ is: 'library', library: SHOP.id }] });
+    SPOT_BY_ID.set(x.id, x);
+    hold({ talisman_paper: 9, spirit_ink: 9 });
+    change((s) => { s.spiritStones = 35; });
+    const book = (id: string) => at(`book:${id}`);
+    expect(find(book(TIDES.id), 'Buy it, 36 spirit stones')).toMatchObject({ can: false });
+    expect(at(`buy:${TIDES.id}`).toast).toContain('you have not got them');
+    expect(labels(book(TIDES.id))).not.toContain('Copy it out');
+    change((s) => { s.spiritStones = 100; });
+    const bought = press(book(TIDES.id), 'Buy it');
+    expect(bought.toast).toBe('It is yours, and can be read anywhere.');
+    for (const id of [TIDES.id, TORN.id, CHAINED.id, 'nothing']) at(`buy:${id}`);
+    expect([shelf().copied, state().spiritStones, state().bank.talisman_paper]).toEqual([[TIDES.id], 64, 9]);
+    for (const id of [TORN.id, CHAINED.id]) expect(labels(book(id)).some((l) => l.startsWith('Buy'))).toBe(false);
+  });
+  it('are not sold where there is no shop', () => {
+    change((s) => { s.spiritStones = 100; });
+    enter();
+    at(`buy:${TIDES.id}`);
+    expect([shelf().copied, state().spiritStones]).toEqual([[], 100]);
+  });
   it('may be borrowed, read on the road, and are given back to the library they came from', () => {
     expect(press(at(`book:${TIDES.id}`), 'Borrow it').page!.notes[0]).toContain('Borrowed from The shed of books');
     expect(at(`lend:${TIDES.id}`).toast).toContain('already');

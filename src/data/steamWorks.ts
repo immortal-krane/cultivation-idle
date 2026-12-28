@@ -77,7 +77,7 @@ export interface WritingDef {
   chained?: true;
 }
 export interface FloorDef<A> { name: string; books: string[]; /** Shelves of the game's own books that stand here too. */ shelves?: string[]; /** What is asked of whoever goes up, and what the rope or the keeper says until then. */ when?: A[]; shut?: string }
-export interface LibraryDef<A> { id: string; place: string; name: string; keeper?: string; says: string; floors: FloorDef<A>[]; /** May books be taken away? */ lends?: true }
+export interface LibraryDef<A> { id: string; place: string; name: string; keeper?: string; says: string; floors: FloorDef<A>[]; /** May books be taken away? */ lends?: true; /** A shop: a copy costs so many spirit stones a page, and nobody copies there. */ sells?: number }
 export const BOOKS_LENT_MOST = 3;
 export const COPY_USES: Goods = [];
 

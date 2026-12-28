@@ -113,7 +113,14 @@ const CAVES: [uses: string[], label: string, says: string][] = [
   [['ruin'], 'Sit down in what was a room', 'There was a door there, and a window there, and you have sat down where the table was. You move a little, out of the way of people carrying dishes.'],
 ];
 
+const bookStall: LibraryDef<Ask> = {
+  id: 'house.bookStall', place: '', name: 'Books, copied fair', sells: 12,
+  says: 'They stand between the good paper and the wrapping paper, and he does not say which they are nearer to. You may read as long as you like. He has seen people stand here through a whole winter.',
+  floors: [{ name: 'The plank', books: ['house.wetEvening', 'house.poorHerbs', 'house.untilHerbalist', 'house.oldHands', 'house.stairAndFerry', 'house.lookingAtYou', 'house.sixHouses', 'house.battleTwice'] }],
+};
+
 export const ADDED: Added[] = [
+  { id: 'bookStall', defs: { libraries: [bookStall] }, at: [['paperShop', 'ropes', { is: 'use', label: 'Look at the books he sells', work: { is: 'library', library: bookStall.id } }]] },
   { id: 'furnaceForHire', at: [['herbs', 'furnace', { is: 'hire', craft: 'alchemy', beds: 3, until: TEA, label: 'Hire the furnace for a day' }]] },
   { id: 'viewingTheSale', at: [['auction', 'boxes', { is: 'viewing', eye: 'house.lots', label: 'Go round the lots of this sale' }]] },
   { id: 'permit', defs: { writings: papers, libraries: [shelf], lenders: [permits] }, at: [

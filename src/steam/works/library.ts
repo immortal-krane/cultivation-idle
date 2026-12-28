@@ -14,7 +14,7 @@ import { unreadScrolls } from '../../engine/systems/inventory';
 import { regionName } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import {
-  bringBack, copy, copyUses, copyWhy, daysLeft, forgetGone, isCopied, isLent, isLost, isStudied, isWhole, lend, LENT_DAYS, lentBooks, lendWhy, longLate, markOf, marked, mend, mendWhy, onDesk, openAt, putAway,
+  bringBack, buyCopy, buyWhy, copy, copyPrice, copyUses, copyWhy, daysLeft, forgetGone, isCopied, isLent, isLost, isStudied, isWhole, lend, LENT_DAYS, lentBooks, lendWhy, longLate, markOf, marked, mend, mendWhy, onDesk, openAt, putAway,
   readThrough, study, studyLeft, studyWhy, understand, type Lent,
 } from '../../engine/systems/world/shelf';
 import { knowsTopic } from '../../engine/systems/world/topic';
@@ -231,11 +231,11 @@ function bookPage(g: Game, h: Where, w: WritingDef): Page {
   const s = g.state, m = markOf(s, w.id), read = readThrough(s, w.id), sound = isWhole(s, w), id = w.id;
   const loan = lentBooks(s).find((x) => x.book === id), stands = onShelves(g, h).find((b) => b.id === id);
   const does = (verb: string, label: string, why: string | null, under: string) => button(`${verb}:${id}`, label, why ?? under, !why);
-  const left = studyLeft(s, w);
+  const left = studyLeft(s, w), shop = stands ? h?.def.sells : undefined;
   const progress = isStudied(s, id) ? 'You have studied it.' : read ? 'You have read it to the end.' : m !== null ? `Your mark is at page ${m + 1} of ${w.pages.length}.` : 'You have not opened it yet.';
   const takes = [
     ...(!sound && stands ? [`To mend it: ${goods(w.damaged!.mend)}.`] : []),
-    ...(sound && !w.chained && !isCopied(s, id) ? [`To copy it: ${goods(copyUses(w))}.`] : []),
+    ...(sound && !w.chained && !isCopied(s, id) && !shop ? [`To copy it: ${goods(copyUses(w))}.`] : []),
     ...(w.chained ? ['It is on a chain, and is read here or not at all.'] : []),
     ...(loan ? [`Borrowed from ${fromWhere(loan)}: ${due(loan)}.`] : []),
   ].join(' ');
@@ -248,7 +248,8 @@ function bookPage(g: Game, h: Where, w: WritingDef): Page {
       ...(!w.study || isStudied(s, id) ? [] : left === 0 ? [button(`done:${id}`, 'Close it, and think it over')] : left ? [button('desk', 'It lies on your desk', `${about(left)} left`, !!h)]
         : h ? [does('study', 'Study it at the desk', studyWhy(s, w), `${many(w.study.hours, 'hour')}, whatever else you do`)] : []),
       ...(!sound && stands ? [does('mend', 'Mend it', mendWhy(s, w), 'Its lost pages can be read then')] : []),
-      ...(sound && !w.chained && !isCopied(s, id) ? [does('copy', 'Copy it out', copyWhy(s, w), 'A copy is read anywhere')] : []),
+      ...(shop && sound && !w.chained && !isCopied(s, id) ? [does('buy', `Buy it, ${copyPrice(w, shop)} spirit stones`, buyWhy(s, w, shop), 'It is read anywhere')] : []),
+      ...(sound && !w.chained && !isCopied(s, id) && !shop ? [does('copy', 'Copy it out', copyWhy(s, w), 'A copy is read anywhere')] : []),
       ...(loan ? (h && (loan.from === h.key || !libraryOf(loan.from)) ? [button(`back:${id}`, 'Give it back')] : [])
         : h?.def.lends && stands && sound && !w.chained && !isCopied(s, id) ? [does('lend', 'Borrow it', lendWhy(s, w, true), `For ${LENT_DAYS} days`)] : []),
       stands && h ? button(`floor:${stands.floor}:0`, 'Back to the shelf') : button('mine:0', 'Back to your own books'),
@@ -320,7 +321,7 @@ function press(g: Game, h: Where, pressed: string): Came {
   const front = (toast = ''): Came => came({ toast, page: h ? homePage(g, h) : minePage(g, null, 0) });
   if (verb === 'mine') return came({ page: minePage(g, h, whole(rest[0])) });
   if (verb === 'done') return endOf(g, h, rest.join(':'));
-  if (['book', 'read', 'study', 'copy', 'mend', 'lend', 'back'].includes(verb)) {
+  if (['book', 'read', 'study', 'copy', 'buy', 'mend', 'lend', 'back'].includes(verb)) {
     const w = inReach(g, h, (verb === 'read' ? rest.slice(1) : rest).join(':'));
     if (!w) return front(GONE);
     if (verb === 'read') return came({ page: readPage(g, w, whole(rest[0])) });
@@ -353,6 +354,7 @@ function bookDeed(g: Game, h: Where, w: WritingDef, verb: string): string {
   if (verb === 'copy') return g.world((x) => copy(x, w)) ?? 'You copy it out, page by page. It can be read anywhere now.';
   if (!h) return '';
   const stands = onShelves(g, h).some((b) => b.id === w.id);
+  if (verb === 'buy') return stands && h.def.sells ? (g.world((x) => buyCopy(x, w, h.def.sells!)) ?? 'It is yours, and can be read anywhere.') : GONE;
   if (verb === 'study') return g.world((x) => study(x, w)) ?? 'You open it on the desk. Its hours pass whatever else you do.';
   if (verb === 'mend') return stands ? (g.world((x) => mend(x, w)) ?? 'You mend it, slowly. Every page of it can be read now.') : GONE;
   if (verb === 'lend') return stands ? (g.world((x) => lend(x, w, h.key, !!h.def.lends)) ?? `It goes into your bag. They want it back in ${LENT_DAYS} days.`) : GONE;

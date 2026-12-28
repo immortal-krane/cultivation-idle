@@ -238,3 +238,32 @@ Owner: [ ] yes  [ ] changes:
 - *How you sit*: The slippers have gone past you. Sit down properly, and wait. / Two fingers push you between the shoulders, not hard. You had been leaning for years toward something that is not there. “So,” says the voice over you. “Now you are sitting. Before that you were waiting to get up.” The slippers go on. One of them squeaks.
 - *How you breathe*: “You breathe like somebody who is running from it,” says the voice. “Refine your qi. Then I will come back.” / You are told to breathe in and leave the breath alone. You leave it alone. It is much longer than you had thought, and it goes to places where you had not been for some time. “I was forty before anybody told me that,” says the elder. “I was very angry.”
 - *How you stop*: “That is for people with a Foundation,” says the elder. “Whoever stops without one falls over.” / The elder sits down on the mat beside yours. You hear knees. For the whole hour nothing at all is said, and at the end you both get up at the same moment, and nobody had given a sign. “There,” says the elder. The slippers go off down the hall. Now both of them squeak.
+
+## bookStall
+
+S1256. The paper maker sells copies of eight books that stand in the town library already, 12 spirit stones a page. A copy can be read anywhere, as one that is copied by hand; it cannot be sold.
+
+Owner: [ ] yes  [ ] changes:
+
+- Button in paperShop, ropes: **Look at the books he sells**
+
+**Books, copied fair**
+
+- They stand between the good paper and the wrapping paper, and he does not say which they are nearer to. You may read as long as you like. He has seen people stand here through a whole winter.
+- *The plank*: Four Tales for a Wet Evening, Herbs for People Without Money, What to Do Until the Herbalist Comes, What the Old Hands Told the New Ones, The Stair and the Ferry, What Is Looking at You, Six Gates and What Is Written on Them, The Battle That Was Won Twice
+- Buy it, 48 spirit stones / It is read anywhere
+- It costs 48 spirit stones, and you have not got them.
+- It is yours, and can be read anywhere.
+- In the ledger of stones: Books
+
+## takeBack
+
+S1211. An order at a craftsman can be taken back before it is ready. The materials return in their plainest grade, the stones do not. A yes to this one is its name in `READ` (`src/steam/works/read.ts`).
+
+Owner: [ ] yes  [ ] changes:
+
+- Until it is ready you can take the order back.
+- Take an order back
+- 1 Cold Iron Sword, not ready yet. / You get back 3 Spirit Wood, of the plainest grade. / What you paid for the work is not returned.
+- Take it back / Leave it
+- You take the order back, and your materials with it.

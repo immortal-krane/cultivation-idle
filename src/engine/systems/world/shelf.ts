@@ -5,7 +5,7 @@
 // Every rule answers with why not, or with null when it was done.
 import { BOOKS_LENT_MOST, COPY_USES, type Goods, type WritingDef } from '../../../data/steamWorks';
 import { wallClock } from '../../clock';
-import type { GameContext, GameState } from '../../state';
+import { spendStones, type GameContext, type GameState } from '../../state';
 import { RANKED } from '../blessing';
 import { localDay } from '../festivals';
 import { payAnyGrade } from '../inventory';
@@ -110,18 +110,35 @@ export function understand(g: GameContext, w: Book): string[] | null {
 export const isCopied = (s: GameState, id: string): boolean => shelf(s).copied.includes(id);
 /** A sheet of talisman paper for each page and spirit ink for every four: the first two things a hand at talismans makes (skills.ts, ins_paper, ins_ink). */
 export const copyUses = (w: Book): Goods => (COPY_USES.length ? COPY_USES : [['talisman_paper', w.pages.length], ['spirit_ink', Math.ceil(w.pages.length / 4)]]);
-export function copyWhy(s: GameState, w: Book): string | null {
+/** Why no copy of it can be theirs, however they come by it. */
+function noCopy(s: GameState, w: Book): string | null {
   if (s.legacy.seasonal) return RANKED;
   if (isCopied(s, w.id)) return 'You have a copy of it.';
   if (w.chained) return 'It is on a chain, and is not to be copied.';
   if (!isWhole(s, w)) return 'It wants mending before anybody can copy it.';
   if (!isKey(w.id) || shelf(s).copied.length >= WORLD_MOST) return 'You have no room for another.';
-  return cannotPart(s, given(copyUses(w)));
+  return null;
 }
+export const copyWhy = (s: GameState, w: Book): string | null => noCopy(s, w) ?? cannotPart(s, given(copyUses(w)));
 export function copy(g: GameContext, w: Book): string | null {
   const why = copyWhy(g.state, w);
   if (why) return why;
   for (const [id, n] of copyUses(w)) payAnyGrade(g.state, id, n);
+  shelf(g.state).copied.push(w.id);
+  g.invalidate();
+  return null;
+}
+
+/** A copy bought in a shop: the same as one they made, for stones. It is no item, so it cannot be sold again. */
+export const copyPrice = (w: Book, aPage: number): number => w.pages.length * Math.max(1, Math.floor(aPage) || 1);
+export function buyWhy(s: GameState, w: Book, aPage: number): string | null {
+  const price = copyPrice(w, aPage);
+  return noCopy(s, w) ?? (s.spiritStones < price ? `It costs ${price} spirit stones, and you have not got them.` : null);
+}
+export function buyCopy(g: GameContext, w: Book, aPage: number): string | null {
+  const why = buyWhy(g.state, w, aPage);
+  if (why) return why;
+  spendStones(g.state, copyPrice(w, aPage), 'Books');
   shelf(g.state).copied.push(w.id);
   g.invalidate();
   return null;
