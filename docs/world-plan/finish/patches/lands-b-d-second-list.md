@@ -40,3 +40,15 @@ prints is `ribsAlight` at the Withered Bone Gate, which is another land's; no wo
 - E441.1: the Lashed Market lacks 21 of its 41 boardwalk pieces.
 - E372.2b, E146.1, E169.2, E367.1: lanes cut short, all in `FAULTS.md`.
 - E430.1d: a green bed by the last furrow of Green Edge once the judgment with Ninewells is done: the kit has `vegBed`. It wants a place in the layout by `edge` first, and then one change in the second layer (`when`: `mirageSands:townGreenEdge.tenth`), which ex-lands-2 adds once the place is there.
+
+## By land, for the one more build that each of the four gets
+
+Frostpeak, Cloudpiercer and Ember have their own note, `lands-b-d-before-the-build.md`. The first patch is taken as applied.
+
+- **Venom Jungle:** the `voices` row at Ropewater (above). Glowing Rain's trunks and caps (E219.1), if the kit gets them.
+- **Leviathan Coast:** the Mended Junk's inside has two spots and 10 square metres of floor, and wants its compartments (E394.1a, the builder of
+  the insides). The drowned street wants a named spot on its lowest floor, then a row of `waters` with `inside` and `swim` (E400.r1).
+- **Mirage Sands:** a place for the `vegBed` at Green Edge (E430.1d). A spot for the `longBoat` in the Water Under the Sand (E423.r1). One bed
+  in the Cool Cellar's caravanserai has no way from the door (E421.1).
+- **Thousand Isles:** the 21 missing pieces of boardwalk at the Lashed Market (E441.1). One spot on the lowest floor of the cavern of E444, then a tide
+  in step with `lung.in` (E444.r1). The nine flooded rooms of the Pearl Stair are not built (E445.r1): build them, or let them stay told.
