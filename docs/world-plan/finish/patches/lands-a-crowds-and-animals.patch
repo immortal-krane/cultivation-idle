@@ -1,0 +1,80 @@
+--- a/scripts/spots-layout/willowmere.json
++++ b/scripts/spots-layout/willowmere.json
+@@ -3,7 +3,7 @@
+  "shrineOfTheWhisker": {
+   "marks": {"step": {"at": [20, -20], "reach": 1.8, "wade": true}, "ring": {"at": [36, -20], "reach": 1.8, "wade": true}, "groove": {"at": [-4, -32], "reach": 1.8, "wade": true}}
+  },
+- "hoofmarshStud": {
++ "hoofmarshStud": {"beasts": [{"id": "herd", "beast": "waterBuffalo", "n": [5, 5], "how": "about", "hours": [6, 19], "at": [-340, -1761], "apart": 3.6, "facing": 140, "does": "grazes"}, {"id": "inTheWallow", "beast": "waterBuffalo", "n": [2, 2], "how": "about", "hours": [10, 17], "at": [-359, -1768], "apart": 2.8, "facing": 60, "does": "stands"}, {"id": "byTheHay", "beast": "willowGoose", "n": [3, 3], "how": "about", "hours": [6, 20], "at": "hay -5 3", "apart": 1.3, "tall": 0.8, "facing": 200, "does": "grazes"}, {"id": "nightCalf", "beast": "waterBuffalo", "long": 1.3, "after": "calfBed", "at": "children 1.6 1.2", "facing": 200, "does": "stands"}], 
+   "marks": {"ride.ford": {"at": [-30, 20.5], "reach": 3}, "ride.deep": {"at": [-30, 30], "reach": 3, "wade": true}}
+  },
+  "shrineOfTheJoiningWaters": {
+@@ -11,10 +11,10 @@
+  },
+  "ninePaddleLanding": {"courses": {"ninePaddleLandingLane": [[-2774,-1445],[-2782,-1454],[-2782,-1466],[-2786,-1470],[-2786,-1494],[-2810,-1542],[-2822,-1578],[-2834,-1626],[-2870,-1668],[-2906,-1690],[-2942,-1692],[-3014,-1750],[-3090,-1822],[-3098,-1830],[-3106,-1830],[-3294,-2018],[-3298,-2018],[-3306,-2026],[-3330,-2026],[-3374,-2070],[-3406,-2070],[-3434,-2098],[-3438,-2098],[-3442,-2102],[-3458,-2102],[-3470,-2114],[-3474,-2114],[-3478,-2118],[-3510,-2118],[-3518,-2126],[-3530,-2130]]}, 
+   "floors": [[-3627.63,-2175.71,3.4,3],[-3627.72,-2165.63,3.0,3.9],[-3637.88,-2170.17,2.5,5.3]],
+-  "drifts": [{"kind": "boat", "n": 3, "pace": 1.1, "back": true, "hours": [6, 19], "line": [[-3780, -2193], [-3634, -2154]]}],
++  "drifts": [{"kind": "boat", "n": 3, "pace": 3, "after": "raceFlagRed", "hours": [9, 18], "line": [[-3636.9, -2151.4], [-3647.7, -2155.1], [-3668.6, -2151], [-3689.8, -2126], [-3662.3, -2108], [-3629.6, -2109], [-3636.9, -2151.4]]}, {"kind": "boat", "n": 3, "pace": 1.1, "back": true, "hours": [6, 19], "line": [[-3780, -2193], [-3634, -2154]]}],
+   "later": {"raceCrowdStand": [-41, 52, 150]}, "people": {"qian": {"at": [-19.3, 54.7]}}, "things": {"raceBoard": {"at": [-22, 52.7], "reach": 2.2}}, "built": {"wtReedCottage#7": {"more": [{"what": "wtNoticeBoard", "at": [2.75, 4.2], "turn": 0}]}}
+  },
+- "heronwatch": {
++ "heronwatch": {"drifts": [{"kind": "boat", "n": 2, "pace": 1.2, "back": true, "after": "riceTable", "hours": [9, 13], "line": [[-3489, -150], [-3506, -166], [-3500, -190]]}], 
+   "moved": [[-3429.76, -139.39, -3429.76, -138.89], [-3520.68, -141.13, -3521.18, -142.38], [-3523.63, -140.59, -3523.88, -141.09]],
+   "later": {"feastBoats": [-15, -3, 0], "feastSkiff": [-12, -2, 0]}
+  },
+@@ -39,7 +39,7 @@
+    {"piece": "still5", "model": "node_cut_purple_bamboo", "at": "upright4 -2.4 0", "facing": 285, "how": "show"}
+   ]
+  },
+- "sluiceUnderTheDyke": {
++ "sluiceUnderTheDyke": {"beasts": [{"id": "crabs", "beast": "paddyCrab", "n": [4, 4], "how": "about", "apart": 0.9, "long": 0.4, "inside": "sluiceUnderTheDyke", "does": "stands"}], 
+   "why": "measured at the lowest floor: the round and the way out stay dry, the low rooms are waded",
+   "waters": [{"inside": "sluiceUnderTheDyke", "spot": "crabs", "r": 62, "low": -0.2, "up": 0.7, "high": [5, 17]}]
+  },
+--- a/scripts/spots-layout/azureFoothills.json
++++ b/scripts/spots-layout/azureFoothills.json
+@@ -1,8 +1,9 @@
+ {
++ "azureSword": {"marks": {"terraceEdge": {"at": [-27.52, 37.24], "up": 9, "ring": true, "reach": 3.5}, "pond2": {"at": [14.76, 50.83], "up": 16, "ring": true, "reach": 3.5}, "gap": {"at": [47.67, 21.01], "up": 22, "ring": true, "reach": 3.5}, "eastHall": {"at": [38.3, -22.41], "up": 18, "ring": true, "reach": 3.5}, "stoneTop": {"at": [-3.98, -36], "up": 12, "ring": true, "reach": 3.5}}},
+  "azureSeclusion": {
+   "later": {"terraceSteps": [20, 10, 30]}
+  },
+- "townCloudrest": {
++ "townCloudrest": {"gather": [{"after": "riddleLamp1", "at": [9.61, 17.96], "n": 5, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp2", "at": [-5.63, -12.68], "n": 5, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp1", "at": [-4.97, 31.18], "n": 4, "around": 2.2, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], 
+   "later": {"allowedStall": [-4, -19, 118]}
+  },
+  "eighthPeaksFooting": {
+--- a/scripts/spots-layout/redDust.json
++++ b/scripts/spots-layout/redDust.json
+@@ -1,8 +1,9 @@
+ {
++ "lastCoolWell": {"motions": [{"piece": "wellMoonLight", "kind": "light", "at": [5084.11, -1438.9], "up": 0.5, "how": "show", "hours": [19, 24], "while": "moonTable"}]},
+  "fordkeepersRest": {"byWay": [[3499,-2031],[3507,-2028],[3523,-2044],[3547,-2096],[3579,-2104],[3627,-2156],[3675,-2232],[3712,-2262],[3732,-2259],[3757,-2256]], "why": "the lane went round through the Battlefield; it comes to the west bank now, where the ferry puts one over"},
+- "dustwheelCircle": {"moved": [[2078.95,-326.27,2077.45,-325.77],[2085.05,-317.65,2082.8,-317.65],[2085.05,-319.15,2086.3,-319.9]], "why": "somebody or something stood on a slope or in a wall"},
++ "dustwheelCircle": {"gather": [{"after": "wheelRed", "at": [2089.15, -322.02], "n": 7, "around": 3.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2091.7, -389.4], "n": 7, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "wheelRed", "at": [2117.4, -326.5], "n": 6, "around": 2.4, "hours": [8, 18], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], "moved": [[2078.95,-326.27,2077.45,-325.77],[2085.05,-317.65,2082.8,-317.65],[2085.05,-319.15,2086.3,-319.9]], "why": "somebody or something stood on a slope or in a wall"},
+  "honestThieves": {"moved": [[4201.91,-1410.44,4201.91,-1411.44]], "why": "somebody or something stood on a slope or in a wall"},
+- "twinRopes": {"moved": [[3584.8,372.6,3583.55,373.85]], "why": "somebody or something stood on a slope or in a wall"},
++ "twinRopes": {"gather": [{"after": "pullRed", "at": [3575.9, 302.9], "n": 8, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}, {"after": "pullRed", "at": [3546.9, 331.9], "n": 8, "around": 2.2, "hours": [9, 18], "looks": ["porter", "farmer", "townswoman", "youthMale"], "does": "works"}], "motions": [{"piece": "pullRopeA", "model": "tugRope", "at": [3567.65, 311.13], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}, {"piece": "pullRopeB", "model": "tugRope", "at": [3555.2, 323.58], "on": "water", "up": 0.9, "facing": 45, "how": "show", "while": "pullRed"}], "moved": [[3584.8,372.6,3583.55,373.85]], "why": "somebody or something stood on a slope or in a wall"},
+  "dustDevilsParliament": {"items": {"hatOnClay#1": [13, -1, 324]}, 
+   "drifts": [{"kind": "devil", "n": 5, "pace": 1.6, "line": [[2981.7, -2345.7], [2956.3, -2279.7], [3022.3, -2254.3], [3047.7, -2320.3], [2981.7, -2345.7]]}]
+  },
+--- a/scripts/spots-layout/soulValley.json
++++ b/scripts/spots-layout/soulValley.json
+@@ -7,7 +7,7 @@
+  "needleLadder": {"courses": {"needleLadderLane2": [[-1694,1486],[-1697,1498],[-1688,1504],[-1570,1610],[-1562,1610],[-1560,1608]]}, "moved": [[-1494.56,1576.33,-1494.06,1575.33],[-1489.75,1564.75,-1489,1566.5],[-1498.79,1578.23,-1497.79,1580.23],[-1484.98,1567.03,-1486.73,1567.53],[-1495.61,1578.42,-1493.86,1578.17]], "why": "somebody or something stood on a slope or in a wall"},
+  "soulKilns": {"moved": [[-2754.44,3057,-2756.44,3058.25],[-2753.16,3054.08,-2752.91,3050.58],[-2735.72,3058.06,-2735.72,3056.81],[-2748.63,3052.55,-2749.88,3050.05]], "why": "somebody or something stood on a slope or in a wall"},
+  "wickhouse": {"moved": [[-2214.36,1495.59,-2214.61,1498.09]], "why": "somebody or something stood on a slope or in a wall"},
+- "starGarden": {"moved": [[-2303.47,2913.64,-2303.72,2911.39]], "why": "a hedge maze: three rings with their gates, and the heart in the middle",
++ "starGarden": {"motions": [{"piece": "hedge1", "take": "starHedge#2", "how": "shift", "by": 2.5, "every": 6}, {"piece": "hedge2", "take": "starHedge#6", "how": "shift", "by": 2.5, "every": 6}, {"piece": "hedge3", "take": "starHedge#8", "how": "shift", "by": 2.5, "every": 6}], "moved": [[-2303.47,2913.64,-2303.72,2911.39]], "why": "a hedge maze: three rings with their gates, and the heart in the middle",
+   "one": ["starHedge", "starHedgeCorner", "starHedgeGate", "starHedgeEnd", "heartPavilion"],
+   "items": {
+    "starHedgeCorner#1": [-27, 49, 0],
+@@ -154,7 +154,7 @@
+  },
+  "listenerOnTheNorthLip": {"moved": [[-2889.68,3390.31,-2891.68,3390.31]], "voices": [{"of": "voices", "spot": "cups", "near": 5, "reach": 32}]
+  },
+- "palewater": {
++ "palewater": {"motions": [{"piece": "sheetRackC", "model": "dyeRack", "at": [-4210.6, 291.1], "facing": 43, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackD", "model": "dyeRack", "at": [-4207.4, 287.9], "facing": 43, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackE", "model": "dyeRack", "at": [-4180.0, 321.4], "facing": 76, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackF", "model": "dyeRack", "at": [-4186.0, 328.0], "facing": 76, "how": "show", "while": "sheetRackA"}], "gather": [{"after": "sheetRackA", "at": [-4207, 297.5], "n": 5, "around": 2.4, "hours": [6, 18], "looks": ["farmer", "townswoman", "oldWoman"], "does": "works"}, {"after": "sheetRackA", "at": [-4187, 318.5], "n": 5, "around": 2.4, "hours": [6, 18], "looks": ["farmer", "townswoman", "youthFemale"], "does": "works"}], 
+   "voices": [{"of": "brush", "at": [-4185.15, 321.36], "hours": [6.5, 17.3]},
+    {"of": "brush", "at": [-4187.94, 329.61], "hours": [17.3, 21.5]}]
+  },

@@ -808,6 +808,7 @@ export const MORE: More[] = [
     ],
     changed: [
       { id: 'returnedCalves', when: [did(`${THORN}.pens`)], model: 'buffaloCalfGroup', by: 'backHome' },
+      { id: 'calfBed', when: [did(`${STUD}.birth`)], model: 'strawMat', by: 'children' },
       { id: 'sacksDown', when: [bond(`${STUD}.greyOne`, 3)], model: 'strawMat', by: 'greyStall' },
     ],
     tasks: [{

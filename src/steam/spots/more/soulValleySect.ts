@@ -1422,7 +1422,11 @@ export const MORE: More[] = [
         ],
       },
     ],
-    changed: [{ id: 'larderSteps', when: [{ did: `${P}Old.under` }], model: 'turnedEarth', by: 'floor' }],
+    changed: [
+      { id: 'larderSteps', when: [{ did: `${P}Old.under` }], model: 'turnedEarth', by: 'floor' },
+      { id: 'chalkLines', when: [{ did: `${P}Old.chalk` }], model: 'chalkLines', by: 'gutter' },
+      { id: 'signHooks', when: [{ did: `${P}Old.chalk` }], model: 'signHooks', by: 'chalkWork' },
+    ],
     tasks: [
       {
         id: `${P}Old.chalk`, title: 'Where the doors were', land: L, gives: { insight: 'time' }, when: { hours: [16, 20], done: [`${P}Old.round`] },
