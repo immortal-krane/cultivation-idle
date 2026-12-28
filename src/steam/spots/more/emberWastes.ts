@@ -1216,7 +1216,7 @@ export const MORE: More[] = [
         { says: 'Sit on the sacks. Not that one. That one is still warm.' },
         { says: 'Up you get. She has asked after you. The mule.', when: [{ met: 'bo', days: 2 }] },
       ] },
-      { id: 'jin', by: 'anvil', name: 'Caller Jin Sheng', who: 'He calls for the auction house, and practises in the street.', look: 'merchant', hours: [10, 22], lines: [
+      { id: 'jin', by: 'anvil', name: 'Caller Jin Sheng', who: 'He calls for the auction house, and practises in the street.', look: 'merchant', hours: [10, 22], serves: ['auction'], lines: [
         { says: 'Going! No, nothing, I am only warming up. Going! It has to come from the stomach.' },
         { says: 'We had a furnace door in last week, that somebody had been carried on. Six people wanted it. I do not ask. I say “going”.', when: [{ did: `${PILLS}.contest` }] },
       ] },

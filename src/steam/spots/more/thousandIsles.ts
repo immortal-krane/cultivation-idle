@@ -389,7 +389,7 @@ export const MORE: More[] = [
       },
     ],
     beasts: [{
-      id: `${ISLE}.cat`, place: ISLE, name: 'The cat, who is out', kind: 'a cat, by all accounts', eats: ['stream_minnow', 'silver_mackerel', 'smoked_perch', 'mud_eel'], likes: 'silver_mackerel',
+      id: `${ISLE}.cat`, place: ISLE, name: 'The cat, who is out', kind: 'a cat, by all accounts', eats: ['stream_minnow', 'silver_mackerel', 'smoked_perch', 'mud_eel'], likes: 'silver_mackerel', unseen: 4,
       says: [
         { of: 0, says: 'There is a saucer. There is nobody there. The grass at the corner of the house is moving a little, but it is windy.' },
         { of: 1, says: 'There is nobody there. On the step there is a round place that is warmer than the rest of the step.' },

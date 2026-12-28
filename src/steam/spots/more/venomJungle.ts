@@ -1033,7 +1033,7 @@ export const MORE: More[] = [
     ],
     topics: [{ id: `${TEMPLE}.serpents`, place: TEMPLE, name: 'What a serpent does before it strikes', says: 'It becomes polite. That is the last moment for begging its pardon.' }],
     beasts: [{
-      id: `${TEMPLE}.cat`, place: TEMPLE, name: 'Nobody', kind: 'a cat, if there were one', eats: ['stream_minnow', 'willow_perch', 'smoked_perch'], likes: 'smoked_perch',
+      id: `${TEMPLE}.cat`, place: TEMPLE, name: 'Nobody', kind: 'a cat, if there were one', eats: ['stream_minnow', 'willow_perch', 'smoked_perch'], likes: 'smoked_perch', unseen: 1,
       says: [
         { of: 0, says: 'Something grey went behind the pillar. You must have been mistaken.' }, { of: 1, says: 'She sits with her back to you, and one ear turned round. One would call that listening, if there were an ear.' },
         { of: 2, says: 'She walks along the wall beside you, at your pace, going somewhere else.' }, { of: 3, says: 'She has sat down on your foot. She looks out over the sea, as a person does who is waiting for quite another boat.' },

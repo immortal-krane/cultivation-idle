@@ -347,7 +347,7 @@ export const MORE: More[] = [
         { says: ['Black by the bank, where it is new. White over the deep part. And beyond that a grey patch, quite smooth, with not one footprint on it, and not a duck’s either.'], when: [{ knows: T.ice }, { season: 'spring' }] },
       ] },
     ],
-    changed: [{ id: 'pondOpen', when: [{ season: 'summer' }], model: 'pondWater', by: 'edge' }, { id: 'pondCut', when: [{ season: 'winter' }], model: 'iceHole', by: 'edge' }],
+    changed: [{ id: 'pondOpen', when: [{ season: 'summer' }], model: 'pondLarge', by: 'edge' }, { id: 'pondCut', when: [{ season: 'winter' }], model: 'iceHole', by: 'edge' }],
     eyes: [{
       id: `${L}:lowthaw.reading`, place: `${L}:lowthaw`, name: 'Will it hold?', says: '“I do not teach it,” says Old Ba. “I only stand here. If you should happen to look at a bit of it, and to say something, I might happen to cough.”',
       answers: [{ id: 'holds', label: 'It will hold' }, { id: 'warns', label: 'It will crack, and say so first' }, { id: 'rumour', label: 'Stay off it' }],
