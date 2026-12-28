@@ -197,7 +197,7 @@ namespace AscendantDao.Game
             nextLook = Time.unscaledTime + 0.5f;
             if (!rig.Holding && !Ferry.Sailing && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
-                firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
+                firm = rig.walker.transform.position; firm.y -= Breathing.Lift(Breathing.Under(firm)); firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
                 var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;

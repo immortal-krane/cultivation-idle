@@ -380,7 +380,9 @@ namespace AscendantDao.Game
         {
             const float Breath = Breathing.Breath;
             AudioSource voice; int ring = -1;
-            public override float Reach { get { return 420f; } }
+            /// <summary>From this far off the ring is wide, and its breath stands over it like a whale's.</summary>
+            const float Afar = 150f;
+            public override float Reach { get { return 1400f; } }
             public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Breathing.Phase * Breath % voice.clip.length; }
 
             public override void Tick(float dt, float near, float hour)
@@ -388,7 +390,9 @@ namespace AscendantDao.Game
                 voice.volume = Mathf.MoveTowards(voice.volume, 0.9f, dt * 0.4f);
                 int n = Mathf.FloorToInt(Time.time / Breath * 2f); if (n == ring) return; ring = n; // as it breathes out, and again as it draws in
                 float Sea = Top(at) + 0.07f; var sea = new Vector3(at.x, Sea, at.z);
-                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? near > Afar ? 80f : 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
+                if ((n & 1) != 0) return; bool far = near > Afar; // breathing out: mist from the top of it, thin for whoever stands on it
+                all.bits.Throw(HandBits.Sort.Steam, sea + Vector3.up * 7f, Vector3.up * (far ? 3.4f : 1.6f), 0.35f, far ? 0.8f : 0.25f, far ? 4f : 1.6f, 7f, new Color(0.9f, 0.95f, 1f, 0.12f), new Color(0.8f, 0.88f, 0.95f, 0.08f), Sea);
             }
         }
 
