@@ -1,0 +1,102 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs
+new file mode 100644
+index 0000000..8111b40
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs
+@@ -0,0 +1,37 @@
++// Beasts of one ground do not walk through each other: where two touch, the lighter gives way by a step, and both go on with what they were about.
++//
++// Nothing of a fight is touched. One that is drawing back, striking, on its lane or struck still stays where it is; one that comes for you is
++// only ever moved sideways of its way to you, so it is as near and as soon there as before (Herd.cs, One). The rules of blows and reach are not read here. -throughherd leaves it out.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class Herd
++    {
++        static bool NoApart { get { return noApart ?? (noApart = Route.Flag("-throughherd")).Value; } } static bool? noApart;
++        const float Gives = 1.1f; // metres a second at most
++
++        /// <summary>How near the middles of two may come: their sides, and a little of the length of each.</summary>
++        internal static float Berth(Quarry a, Quarry b) { return a.beast.half + b.beast.half + 0.12f * (Mathf.Min(a.beast.deep, 4f) + Mathf.Min(b.beast.deep, 4f)); }
++
++        static bool Moves(Quarry q) { return q.Alive && !q.runs && !q.lane && !q.stunned && q.mode != Quarry.Mode.Wind && q.mode != Quarry.Mode.Recover && q.doing != Doing.Sleeps && q.doing != Doing.Drinks && q.doing != Doing.Rushes; }
++
++        void Apart(float dt, Vector3? you)
++        {
++            if (NoApart) return;
++            for (int i = 0; i < all.Count; i++) for (int k = i + 1; k < all.Count; k++)
++            {
++                var a = all[i]; var b = all[k]; if (!a.Alive || !b.Alive || a.after == b || b.after == a) continue; var off = a.At - b.At; if (Mathf.Abs(off.y) > 2f + Mathf.Max(a.beast.tall, b.beast.tall)) continue; off.y = 0f;
++                float room = Berth(a, b), far = off.magnitude; if (far >= room) continue; if (far < 0.02f) { off = Quaternion.Euler(0f, 57f * i, 0f) * Vector3.forward; far = 0f; } else off /= far;
++                bool first = Moves(a), second = Moves(b); if (!first && !second) continue; float heavy = a.beast.Weight / (a.beast.Weight + b.beast.Weight), by = Mathf.Min(Gives * dt, room - far);
++                if (first) Nudge(a, off * (by * (second ? 1f - heavy : 1f)), you); if (second) Nudge(b, off * (-by * (first ? heavy : 1f)), you);
++            }
++        }
++
++        static void Nudge(Quarry q, Vector3 by, Vector3? you)
++        {
++            if (you.HasValue && q.mode == Quarry.Mode.Chase) { var to = you.Value - q.At; to.y = 0f; if (to.sqrMagnitude > 0.01f) { to.Normalize(); by -= to * Vector3.Dot(by, to); } }
++            float step = by.magnitude; if (step < 1e-5f) return; var p = q.At + by; Vector3 up; if (!Stand(q.beast, ref p, out up) || Wall(q.beast, q.At, by / step, step)) return; var at = q.At; q.beast.transform.position = new Vector3(p.x, at.y, p.z); // its height is eased by its own next step (Put)
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs.meta
+new file mode 100644
+index 0000000..f1451e5
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Apart.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: eb565dabb139f0a66e8c57e1b9ee6f76
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+index 867afc6..c5c3724 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -480,6 +480,7 @@ namespace AscendantDao.Game
+                 }
+                 One(q, dt, you);
+             }
++            if (!held) Apart(dt, you);
+             if (!held) Follow(dt, you); else if (young != null && young.beast != null) young.beast.Travel(0f, false);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs
+new file mode 100644
+index 0000000..0069557
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs
+@@ -0,0 +1,25 @@
++// Two beasts of one ground set down in the same place step apart (Herd.Apart.cs), and none of them jumps. With -throughherd it must say FAIL.
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void ApartPart() { More["apart"] = t => t.ApartRun(); }
++
++        IEnumerator ApartRun()
++        {
++            var h = Hunts.Here; var gate = System.Array.Find(k.places, q => q.region == "azureFoothills"); if (h == null || gate == null) { Say(false, "apart: no hunts here"); yield break; } Weather.Here.Hold("clear"); k.clock.hour = 11f; yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 60f); yield return new WaitForSeconds(1f);
++            foreach (var s in Land.Of("azureFoothills").sites.sites.Where(x => x.kind == "hunt").Take(2))
++            {
++                var by = s.stand - s.at; by.y = 0f; by = by.sqrMagnitude > 1f ? by.normalized : Vector3.forward; yield return Put(s.at + by * (s.room + 16f), Beings.Yaw(-by)); yield return Until(() => h.Herd != null && h.Herd.all.Count(q => q.Alive && !q.breed.king) >= 4, 40f); if (h.Herd == null) { Say(false, "apart: nothing woke at " + s.name); continue; }
++                var two = h.Herd.all.Where(q => q.Alive && !q.breed.king && q.mode == Quarry.Mode.Roam && q.doing == Herd.Doing.Nothing).Take(2).ToArray(); if (two.Length < 2) { said.Add("LOOK apart: no two free ones at " + s.name); continue; }
++                two[1].beast.transform.position = two[0].At + new Vector3(0.05f, 0f, 0f); two[0].goal = two[1].goal = two[0].At; two[0].timer = two[1].timer = 6f; yield return Shot("apart-" + s.id + "-one"); float room = Herd.Berth(two[0], two[1]), end = Time.realtimeSinceStartup + 5f; int jumps = 0; Vector3 a = two[0].At, b = two[1].At;
++                while (Time.realtimeSinceStartup < end) { yield return null; if (!two[0].Alive || !two[1].Alive) break; if (Mathf.Max(Beings.Flat(a, two[0].At), Beings.Flat(b, two[1].At)) > 0.2f + 6f * Mathf.Min(Time.deltaTime, 0.1f)) jumps++; a = two[0].At; b = two[1].At; }
++                float off = Beings.Flat(a, b); Say(off > room * 0.85f && jumps == 0, "apart: at " + s.name + " two " + two[0].breed.id + " and " + two[1].breed.id + " set down in one place stand " + off.ToString("0.0") + " m apart (" + room.ToString("0.0") + " is their room), " + jumps + " jumps"); yield return Shot("apart-" + s.id + "-two");
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs.meta
+new file mode 100644
+index 0000000..06dd6a4
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Apart.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ac0dc2e87d3a6a6a4acefd9b479990af
