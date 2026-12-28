@@ -1,0 +1,64 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -52,3 +52,3 @@ namespace AscendantDao.EditorTools
+             SeatsInPlaces(); // last, so that nothing else moves for them
+-            KingsByWater(); // nor for these: every other place is chosen
++            GroundsByWater(); KingsByWater(); // nor for these: every other place is chosen
+             EvenWays(); // LandWays.cs
+@@ -217,7 +217,3 @@ namespace AscendantDao.EditorTools
+                 string was = (-s.at.x).ToString("0") + " E, " + (-s.at.y).ToString("0") + " N"; SeaBy(at, b, 30f, out off, out deep);
+-                int old = s.way == null ? -1 : walkedWays.FindIndex(w => w.Value.Length == s.way.Count && Vector2.Distance(w.Value[0], s.way[0]) < 0.1f && Vector2.Distance(w.Value[w.Value.Length - 1], s.way[s.way.Count - 1]) < 0.1f);
+-                if (old >= 0) { int said = placeWays.IndexOf(WayLine(walkedWays[old].Key, walkedWays[old].Value)); walkedWays[old] = new KeyValuePair<string, Vector2[]>(walkedWays[old].Key, way.ToArray()); if (said >= 0) placeWays[said] = WayLine(walkedWays[old].Key, walkedWays[old].Value); }
+-                else if (way.Count > 2) Walked("the way to " + s.name, way.ToArray());
+-                s.at = at; s.front = (c - at).normalized; s.way = way; Open(s.at, s.room, 0.22f);
+-                foreach (var p in way) for (float x = -1.6f; x <= 1.6f; x += 0.8f) for (float z = -1.6f; z <= 1.6f; z += 0.8f) kept[Cell(p.x + x, p.y + z)] = true;
++                TakeWay(s, way); s.at = at; s.front = (c - at).normalized; Open(s.at, s.room, 0.22f);
+                 report.Add("  " + s.name + " went from " + was + " to the bank at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: water " + off.ToString("0") + " m off, " + deep.ToString("0.0") + " m deep (it swims in " + (b.tall * 0.4f).ToString("0.0") + " m)");
+@@ -226,2 +222,46 @@ namespace AscendantDao.EditorTools
+ 
++        /// <summary>
++        /// The reef shark is no king: the game looks for its water only as far as its hunting ground goes, 20 m from the middle (GROUND_RADIUS in src/data/hunt.ts), and the Coral Shallows lay in a meadow
++        /// 40 m from the lagoon. Such a ground moves the least that brings water to swim in within its reach; its middle stays dry, for the others that live there. One that has water already stays.
++        /// </summary>
++        static void GroundsByWater()
++        {
++            const float Reach = 20f, Furthest = 150f;
++            foreach (var s in keptPlaces.FindAll(q => q.kind == "hunt" && System.Array.IndexOf(q.look.Split(','), "reefShark") >= 0))
++            {
++                var made = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/World/Built/Common/Resources/Monsters/reefShark.prefab"); var b = made == null ? null : made.GetComponent<Beast>();
++                if (b == null) { report.Add("  " + s.name + ": NO BODY of reefShark to measure its water by"); continue; }
++                float off, deep, swims = b.tall * 0.4f; if (SeaBy(s.at, b, Reach, out off, out deep) && deep >= swims) { report.Add("  " + s.name + " has water " + off.ToString("0") + " m off, " + deep.ToString("0.0") + " m deep, and stays"); continue; }
++                int place = keptPlaces.IndexOf(s); keptPlaces.RemoveAt(place); var got = new List<KeyValuePair<float, Vector2>>(); // not in its own way
++                for (float x = -Furthest; x <= Furthest; x += 3f) for (float z = -Furthest; z <= Furthest; z += 3f)
++                    {
++                        var p = s.at + new Vector2(x, z); float d = Vector2.Distance(p, s.at); if (d > Furthest || InCity(p) || p.x < X0 + 50f || p.y < Z0 + 50f || p.x > X0 + FW - 50f || p.y > Z0 + FH - 50f || !OwnsRound(p, s.room)) continue;
++                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromWater[k] < 6f || fromRoad[k] < 45f || fromBuilt[k] < 48f || shun[k] || Kept(p, 2.3f) || Rise(p, 20f) > 11f || !Apart(p, s.room, "hunt")) continue;
++                        if (SeaBy(p, b, Reach, out off, out deep) && deep >= swims + 0.08f) got.Add(new KeyValuePair<float, Vector2>(d, p)); // a hand's breadth to spare
++                    }
++                got.Sort((l, r) => l.Key.CompareTo(r.Key)); float had = steepest; List<Vector2> way = null; var at = s.at; var front = s.front; int tries = 0;
++                foreach (float climb in new[] { 0.56f, 0.62f })
++                {
++                    steepest = climb; tries = 0;
++                    foreach (var g in got)
++                    {
++                        if (way != null || ++tries > 40) break; at = g.Value; front = (-Down(at)).normalized;
++                        way = WayTo(new Reserved { id = s.id, kind = s.kind, name = s.name, look = s.look, room = s.room, at = at, front = front, stand = s.stand }, 320f);
++                    }
++                }
++                steepest = had; keptPlaces.Insert(place, s); if (way == null) { report.Add("  " + s.name + ": NO GROUND by water to swim in and a way to it; " + got.Count + " spots would do"); continue; }
++                float gone = Vector2.Distance(at, s.at); SeaBy(at, b, Reach, out off, out deep); TakeWay(s, way); s.at = at; s.front = front;
++                report.Add("  " + s.name + " moved " + gone.ToString("0") + " m, to " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: water " + off.ToString("0") + " m off, " + deep.ToString("0.00") + " m deep (the shark swims in " + swims.ToString("0.00") + " m)");
++            }
++        }
++
++        /// <summary>Another way to a place that has moved, in the old one's stead: said, walked by PlaceCheck and kept clear of trees like any other.</summary>
++        static void TakeWay(Reserved s, List<Vector2> way)
++        {
++            int old = s.way == null ? -1 : walkedWays.FindIndex(w => w.Value.Length == s.way.Count && Vector2.Distance(w.Value[0], s.way[0]) < 0.1f && Vector2.Distance(w.Value[w.Value.Length - 1], s.way[s.way.Count - 1]) < 0.1f);
++            if (old >= 0) { int said = placeWays.IndexOf(WayLine(walkedWays[old].Key, walkedWays[old].Value)); walkedWays[old] = new KeyValuePair<string, Vector2[]>(walkedWays[old].Key, way.ToArray()); if (said >= 0) placeWays[said] = WayLine(walkedWays[old].Key, walkedWays[old].Value); }
++            else if (way.Count > 2) Walked("the way to " + s.name, way.ToArray());
++            s.way = way; foreach (var p in way) for (float x = -1.6f; x <= 1.6f; x += 0.8f) for (float z = -1.6f; z <= 1.6f; z += 0.8f) kept[Cell(p.x + x, p.y + z)] = true;
++        }
++
+         /// <summary>The game's own search for a swimmer's water (Herd.Water), on the builder's ground: the nearest it can swim in, else the deepest that covers its belly, with somewhere to wade up from and no mere pond.</summary>
