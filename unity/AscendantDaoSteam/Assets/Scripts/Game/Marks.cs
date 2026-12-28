@@ -49,6 +49,13 @@ namespace AscendantDao.Game
             return Here.Lay(Prints + Here.other++ % (Most - Prints), keel ? Keel : Wet, hit.point, hit.normal, forward, left ? -half : half, 1f, strength, seconds, fade);
         }
 
+        /// <summary>The print of a beast's paw, left there before anybody came (CleverBeast.cs). -1 where there is nothing to lie on.</summary>
+        public static int Track(Vector3 where, Vector3 forward, bool left, float half, float seconds)
+        {
+            RaycastHit hit; if (Here == null || !On || !Physics.Raycast(where + Vector3.up * 1.2f, Vector3.down, out hit, 2.6f, Ground, QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider)) return -1;
+            return Here.Lay(Prints + Here.other++ % (Most - Prints), Paw, hit.point, hit.normal, forward, left ? -half : half, 1f, 1f, seconds, 20f);
+        }
+
         /// <summary>Whether the mark with this number still lies there, not written over nor gone. For the checks too.</summary>
         public static bool Lies(int mark) { if (Here == null || mark < 0) return false; int i = mark % Most; return Here.turn[i] == mark / Most && Time.time - Here.way[i].w < Here.up[i].w; }
 
