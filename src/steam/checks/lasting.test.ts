@@ -139,8 +139,8 @@ describe('what only a sect’s people may do', () => {
   });
 });
 
-/** What passes by itself and comes again: a day that is held, a season, a stall that travels. */
-const PASSES = ['event', 'season', 'stop'];
+/** What passes by itself and comes again: a day that is held, a season, a stall that travels, a secret realm's hours. */
+const PASSES = ['event', 'season', 'stop', 'open'];
 const kindOf = (a: Ask) => Object.keys(a).find((k) => !['days', 'as', 'of', 'tier', 'at', 'rank', 'who'].includes(k))!;
 const lasts = (c: Changed) => c.when.every((a) => !PASSES.includes(kindOf(a)));
 const each = spots.flatMap((spot) => (spot.changed ?? []).map((c) => ({ spot, c, at: `${spot.id}.${c.id}` })));
