@@ -159,6 +159,23 @@ namespace AscendantDao.EditorTools
             if (gone > 0) report.Add("  " + gone + " trees and bushes of the yards felled on the ground of new buildings");
         }
 
+        /// <summary>A haystack of the fields that came to stand in a great building's stone foot (the bell temple's, in Frostpeak) goes to the nearest clear ground beside it. No dice.</summary>
+        static void HayOffStone()
+        {
+            foreach (var d in dress)
+            {
+                if (d.v == null || d.v.name != "hayStack") continue; var p = new Vector2(d.at.x, d.at.z); if (!feet.Exists(f => !f.aloft && f.w >= 24f && f.d >= 24f && InFoot(f, p, 0.4f))) continue;
+                bool put = false;
+                for (float r = 2f; r <= 24f && !put; r += 1f) for (int a = 0; a < 360 && !put; a += 15)
+                    {
+                        var q = p + FwdOf(a) * r; if (!Clear(q, 1.8f) || Blocked(q, 1.6f) || ByPlant(q, 1.6f) || Rise(q, 2f) > 0.6f || !float.IsNaN(waterAt[Cell(q.x, q.y)])) continue;
+                        d.at = new Vector3(q.x, Hat(q.x, q.y) - 0.03f, q.y); put = true;
+                        report.Add("  a haystack in a great building's foot at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N moved " + r.ToString("0") + " m, to " + (-q.x).ToString("0") + " E, " + (-q.y).ToString("0") + " N");
+                    }
+                if (!put) report.Add("  a haystack stands in a great building's foot at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N: NO ROOM for it near by");
+            }
+        }
+
         static void MendsLooked(string id)
         {
             var lines = new List<string>(); var mine = new HashSet<Foot>(newFeet); int inNew = 0, inOld = 0; var told = new List<string>();

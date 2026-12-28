@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public sealed class CavernTour : MonoBehaviour
+    public sealed partial class CavernTour : MonoBehaviour
     {
         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
 

@@ -40,6 +40,9 @@ namespace AscendantDao.Game
         /// <summary>What hangs over the way in until it has been found (SecretFind.cs takes it away); or nothing.</summary>
         public GameObject closed;
 
+        /// <summary>Besides that, when it lets one in; or nothing: at any hour. Out one comes always (Lairs.cs).</summary>
+        public System.Func<bool> open;
+
         const float Reach = 45f, Fade = 0.35f, Sight = 90f;
         ResourceRequest coming;
         RoomPlan plan;
@@ -108,7 +111,7 @@ namespace AscendantDao.Game
             float far = Vector3.Distance(you, transform.position);
             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned() && (closed == null || !closed.activeSelf) && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
+            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && (open == null || open()) && !Hunts.Pinned() && (closed == null || !closed.activeSelf) && (when.Length == 0 || School.Shows(place, when) > 0)) StartCoroutine(Go(true));
         }
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }

@@ -391,6 +391,8 @@ namespace AscendantDao.Game
             if (u == null) said.Add("LOOK no cave mouth within 60 m of the lair");
             else
             {
+                // The noon tomb is shut at ten: at noon it is the terror that keeps them out, and nothing else.
+                if (u.room.EndsWith("cavernNoonTomb")) k.clock.hour = 12f;
                 yield return Until(() => u.Loaded, 10f); float inside = 0f, endD = now() + 25f; bool went = false, pinned = false; var mouth = u.transform.TransformPoint(new Vector3(0, 0, -9f)); int fell0 = h.Felled; string state = "";
                 // It must be on them first: walked up to until it comes for them.
                 float endA = now() + 30f; while (now() < endA && !h.Threatened && h.DrivenOff == off0 && terror.Alive) { w.steerTo = terror.Edge(w.transform.position) > 1.3f ? terror.At : (Vector3?)null; yield return null; }

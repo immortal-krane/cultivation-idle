@@ -263,6 +263,7 @@ namespace AscendantDao.Game
             if (mode == "stir") { yield return gameObject.AddComponent<StirTour>().Run(k, file); yield break; }
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
+            if (mode == "lairs") { yield return gameObject.AddComponent<CavernTour>().RunLairs(k, file); yield break; }
             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
             if (mode == "lastlands") { yield return gameObject.AddComponent<LastLandsTour>().Run(k, file); yield break; }
             if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }

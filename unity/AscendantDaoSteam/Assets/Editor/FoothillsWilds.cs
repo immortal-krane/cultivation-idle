@@ -128,7 +128,7 @@ namespace AscendantDao.EditorTools
 
         static void PlanWilds()
         {
-            OpenSpots(); OffNewGround(); // LandMends.cs
+            OpenSpots(); OffNewGround(); HayOffStone(); // LandMends.cs
             var t0 = System.DateTime.Now; var rnd = new System.Random(7707);
             var road = Away(k => roadAt[k] > 0.15f);
             var water = Away(IsWater); // the rest of it burns

@@ -61,6 +61,16 @@ namespace AscendantDao.Game
                 See("guard", -2.12f, 20.6f, 0f, 1.9f, "Look at the guard", "Stone, down to the folds of the robe. There are eight of them, four to a side."),
                 See("tomb", 0f, 42.2f, 0f, 2.6f, "Look into the tomb", "Empty. The lid lies where it was thrown down."),
                 See("rope", 3.7f, 38.6f, 0f, 1.9f, "Look at the rope", "A rope, a basin and a lamp. Whoever broke in here left them.") } },
+            { "cavernIceDen", new[] {
+                See("wall", 3.6f, 9f, 0.1f, 2f, "Look at the wall", "Rubbed smooth on both sides, as high as your shoulder. Something goes in and out here, and it only just fits."),
+                See("ring", 0f, 22.6f, -0.6f, 2.6f, "Look at the ring in the ice", "Its own weight wore this into the ice, turn upon turn. It lies down in the same place every winter."),
+                See("skin", -3.8f, 26.4f, 0f, 1.8f, "Look at the skin", "Last year's skin, shed whole and torn in two places. You could crawl through it."),
+                See("cairn", -12.4f, 17.6f, 0.2f, 1.9f, "Look at the cairn", "A pack, a rope, two staffs, and a cairn as high as your hip. This is the last one. They built it in here.") } },
+            { "cavernNoonTomb", new[] {
+                See("jars", 4.4f, 13f, -1.8f, 1.9f, "Look into the jars", "Water jars, more than thirty of them. Every one is dry."),
+                See("skins", -3f, 17.3f, -1.8f, 1.9f, "Look at the water skins", "Caravan skins, hung up in a row. Not one of them has a hole in it."),
+                See("walk", 2.6f, 23.7f, -1.8f, 1.6f, "Look at the floor", "A path worn into the stone, round and round the dry basin. One pair of feet made it."),
+                See("lid", 0.9f, 32.8f, -1.8f, 1.9f, "Look at the lid", "The scratches are on the underside. It was pushed off from inside.") } },
         };
 
         static bool Dumb { get { return dumb ?? (dumb = Route.Flag("-noreads")).Value; } } static bool? dumb; // to see the game, and the check, without them

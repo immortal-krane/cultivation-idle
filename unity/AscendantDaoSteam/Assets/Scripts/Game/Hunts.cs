@@ -186,6 +186,9 @@ namespace AscendantDao.Game
             b.id = S(a, "id"); b.name = S(a, "name"); b.rank = S(a, "rank"); b.strength = S(a, "strength"); b.leaves = S(a, "leaves"); b.king = B(a, "king"); b.shy = B(a, "shy"); b.danger = (int)F(a, "danger"); b.realm = (int)F(a, "realm"); b.every = F(a, "every"); return b;
         }
 
+        /// <summary>For the check that walks into every cavern: the beasts go home and none comes until it is let. Two mouths have a terror before them (HuntsTour.cs tries those with it awake).</summary>
+        public void Quiet_(bool on) { if (on) { Sleep(); Hush(); } enabled = !on; }
+
         void Sleep()
         {
             if (herd == null) return;

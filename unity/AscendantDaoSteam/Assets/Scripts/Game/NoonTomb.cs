@@ -1,7 +1,8 @@
 // The tomb in the Mirage Sands that shows at noon. Its doorway lies under sand; as noon comes near the sand runs down and the black door
 // stands open to be seen, and an hour after it is covered again.
 //
-// Looks only, and it can keep nobody from anything. The door behind the sand is a shut one and there is no room in it: nobody can be inside.
+// It keeps nobody from anything but the rooms behind the door (lairs.py), which are there to see and to read: those let one in from half
+// past eleven until one (Noon, asked by Lairs.cs), and out again at any hour.
 // The sand has no body, so it stops nobody and pushes nobody; and where somebody stands in the doorway it sinks away from them and stays
 // down until they have stepped out. The place is found, its terror comes, and it is fought at any hour, as before. The story that asks for
 // the tomb "open" asks from half past eleven until one (Stories.Book.cs, noonTomb): the sand is all the way down for the whole of that time.
@@ -29,6 +30,9 @@ namespace AscendantDao.Game
 
         void OnDestroy() { if (dust != null) dust.Forget(); if (Here == this) Here = null; }
 
+        /// <summary>Whether its door lets one in. By the clock and not by the sand, which sinks for whoever stands in the doorway at any hour.</summary>
+        public static bool Noon { get { return Hour >= From && Hour <= Until; } }
+
         /// <summary>1 while it shows; before and after, how far the sand has run.</summary>
         public static float Shows(float hour) { return Mathf.SmoothStep(0f, 1f, (hour - (From - Slow)) / Slow) * (1f - Mathf.SmoothStep(0f, 1f, (hour - Until) / Slow)); }
 
@@ -41,7 +45,7 @@ namespace AscendantDao.Game
                     if (s.id != Id) continue; var w = TileStreamer.World;
                     if ((s.at - cam.transform.position).sqrMagnitude > Near * Near || w == null || !w.ReadyRound(s.at, 20f)) break;
                     if (set) { here = true; break; }
-                    var tomb = Tomb(s.at); if (tomb == null) { if (!told) { told = true; Debug.LogWarning("[NoonTomb] no " + Model + " stands at " + s.at.ToString("0.0") + ": no sand over its door"); } break; }
+                    var tomb = Mouth(s.at, Model); if (tomb == null) { if (!told) { told = true; Debug.LogWarning("[NoonTomb] no " + Model + " stands at " + s.at.ToString("0.0") + ": no sand over its door"); } break; }
                     at = tomb.position; frame = Quaternion.Euler(0f, tomb.eulerAngles.y, 0f); here = true; break;
                 }
             if (here && !set) { down = Shows(Hour); if (sand == null) Heap(); sand.rotation = frame; }
@@ -49,10 +53,10 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The tomb itself, by its walls: it says which way its door faces. Not where one stands before it, which the builder moves aside when something is in the way.</summary>
-        static Transform Tomb(Vector3 p)
+        internal static Transform Mouth(Vector3 p, string model)
         {
             foreach (var c in Physics.OverlapSphere(p + Vector3.up * 2f, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore))
-                for (var t = c.transform; t != null; t = t.parent) if (t.name == Model) return t;
+                for (var t = c.transform; t != null; t = t.parent) if (t.name == model) return t;
             return null;
         }
 
