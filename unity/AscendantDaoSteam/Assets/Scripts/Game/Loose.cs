@@ -38,10 +38,17 @@ namespace AscendantDao.Game
             for (int i = 0; i < 9; i++) { var d = Quaternion.Euler(i * 47f, i * 101f, 0f) * Vector3.forward; h.Lump(d * 0.17f, Vector3.one * (0.66f + 0.03f * (i % 3)), i == 4 ? moss : (i & 1) == 0 ? pale : rock, 20 + i); }
         }
 
+        /// <summary>The way one looks from the seat: `stand` is the seat itself there, so Fore() knows none and says south.</summary>
+        Vector3 Ahead()
+        {
+            foreach (var land in Land.All) { var s = land != null && land.sites != null ? land.sites.Find(id) : null; if (s != null && Level(s.at - at).sqrMagnitude < 1f) return Quaternion.Euler(0f, s.yaw, 0f) * Vector3.forward; }
+            return Fore();
+        }
+
         /// <summary>Open, level, dry ground beside or behind the seat: never before it, where one looks out and where the way comes in.</summary>
         bool Lie(out Vector3 where)
         {
-            var fore = Fore(); where = at;
+            var fore = Ahead(); where = at;
             for (float r = 4.5f; r <= 8.5f; r += 1f) for (int i = 0; i < 9; i++)
                 {
                     float a = 180f + ((i & 1) == 0 ? 1f : -1f) * 12f * ((i + 1) / 2 * 2); var p = at + Quaternion.Euler(0f, a, 0f) * fore * r; Vector3 on; if (!Sits(p, 0.94f, 0.35f, out on) || Wilds.Grown(on, on, Half + 0.35f)) continue; /* from so far off a tree or a wild stone is not solid yet */ where = on; return true;
