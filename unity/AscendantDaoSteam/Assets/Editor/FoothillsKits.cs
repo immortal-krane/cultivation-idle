@@ -179,7 +179,7 @@ namespace AscendantDao.EditorTools
                     foreach (var b in beams) if (!shut && b.deck && Flat2(b.c - new Vector3(q.x, 0, q.y)) < b.size.z + 4f) { var l = Quaternion.Inverse(b.rot) * (new Vector3(q.x, b.c.y, q.y) - b.c); if (Mathf.Abs(l.x) < b.size.x * 0.5f + 1f && Mathf.Abs(l.z) < b.size.z * 0.5f + 1f) shut = true; } // a bridge's side
                     foreach (var w in fences) if (!yard && InFoot(w, q, 0.3f)) yard = true;
                     foreach (var w in walls) if (!shut && InFoot(w, q, 0.3f) && !Through(w, q, 0.3f)) shut = true;
-                    foreach (var o in feet) if (!shut && o != f && InFoot(o, q, 0.1f)) shut = true;
+                    foreach (var o in feet) if (!shut && o != f && InFoot(o, q, 0.1f) && !(newFeet.Contains(o) && !newFeet.Contains(f))) shut = true; // a new thing turns no house of today: four homes of Cinderforge turned from the smithies set before them and became shops
                     taken += shut ? 1f : yard ? 0.4f : 0f; // a wall can have a gateway made in it
                 }
             return taken / all;
@@ -266,7 +266,7 @@ namespace AscendantDao.EditorTools
                 for (int gz = Mathf.FloorToInt(mid.y - Z0) - 8; gz <= Mathf.CeilToInt(mid.y - Z0) + 8; gz++)
                     for (int gx = Mathf.FloorToInt(mid.x - X0) - 8; gx <= Mathf.CeilToInt(mid.x - X0) + 8; gx++)
                     {
-                        int c = gz * FW + gx; if (roadAt[c] > street || !float.IsNaN(waterAt[c])) continue;
+                        if (gz < 0 || gx < 0 || gz >= FH || gx >= FW) continue; int c = gz * FW + gx; if (roadAt[c] > street || !float.IsNaN(waterAt[c])) continue;
                         var q = new Vector2(X0 + gx, Z0 + gz) - mid;
                         float off = Mathf.Max(Mathf.Abs(Vector2.Dot(q, side)) - 1.6f, Mathf.Abs(Vector2.Dot(q, n)) - deep), ease = InCity(k.f.c) ? 1.5f : Mathf.Clamp(Mathf.Abs(field[c] - y) * 3f, 1.5f, 4.5f); if (off > ease) continue; // a hillside is dug away further out
                         float to = off <= 0f ? y : Mathf.Lerp(y, field[c], off / ease); if (Mathf.Abs(to - field[c]) > 0.03f) did = true; field[c] = to;
@@ -310,7 +310,7 @@ namespace AscendantDao.EditorTools
                     for (int gx = cx - reach; gx <= cx + reach; gx++)
                     {
                         var l = PickLocal(k, new Vector2(X0 + gx, Z0 + gz)); if (Mathf.Abs(l.x) > hw + 0.8f || Mathf.Abs(l.y) > hd + 0.8f) continue;
-                        int c = gz * FW + gx; float most = k.at.y + (Mathf.Abs(l.x) < hw && Mathf.Abs(l.y) < hd ? 0f : 0.12f); if (field[c] > most) { if (field[c] > most + 0.1f) did = true; field[c] = most; }
+                        if (gz < 0 || gx < 0 || gz >= FH || gx >= FW) continue; int c = gz * FW + gx; float most = k.at.y + (Mathf.Abs(l.x) < hw && Mathf.Abs(l.y) < hd ? 0f : 0.12f); if (field[c] > most) { if (field[c] > most + 0.1f) did = true; field[c] = most; }
                     }
                 if (did) lowered++;
             }

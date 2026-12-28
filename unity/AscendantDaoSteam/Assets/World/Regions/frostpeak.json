@@ -224,7 +224,7 @@
     {"id": "frozenBell", "name": "the Bell Under the Ice", "keeps": "hpFrozenBell", "model": "frozenBell", "size": 8, "near": [4215, 2640], "walk": false}
   ],
   "places": [
-    {"id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4150.34, 2959.93], "to": 0, "rise": 4, "on": "level", "facing": 205, "clear": 12, "path": 200, "grade": 0.22},
+    {"id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4150, 2962], "to": 5, "rise": 4, "on": "level", "facing": 205, "clear": 12, "path": 200},
     {"id": "westTerrace", "name": "the west star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [3900, 2985], "to": 5, "rise": 3, "on": "level", "facing": 170, "clear": 9, "path": 200, "grade": 0.22, "about": [{"what": "stoneLantern", "at": [-5, 14.6]}, {"what": "stoneLantern", "at": [5, 14.6]}, {"what": "stoneBench", "at": [-10, 14.8], "turn": 180}]},
     {"id": "eastTerrace", "name": "the east star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [4560, 2965], "to": 5, "rise": 3, "on": "level", "facing": 190, "clear": 5, "path": 200, "grade": 0.22, "about": [{"what": "stoneLantern", "at": [-5, 14.6]}, {"what": "stoneLantern", "at": [5, 14.6]}, {"what": "stoneBench", "at": [10, 14.8], "turn": 180}]},
     {"id": "bellHall", "name": "the bell keepers' hall", "model": "sectHall", "use": "bellHall", "size": [28, 17, 9], "near": [3990, 2960], "to": 95, "rise": 6, "on": "level", "facing": 180, "path": 300, "about": [{"what": "stoneLantern", "at": [-6.5, 11.4]}, {"what": "stoneLantern", "at": [6.5, 11.4]}, {"what": "bannerBlue", "at": [-15.6, 9]}, {"what": "bannerBlue", "at": [15.6, 9]}, {"what": "waterVat", "at": [-15.4, 4]}]},

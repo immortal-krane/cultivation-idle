@@ -34,7 +34,13 @@ namespace AscendantDao.EditorTools
         static void Pinned()
         {
             pinned.Clear(); if (!HasSpots || land.plan["places"] == null) return;
-            foreach (var j in land.plan["places"].Items) if (j["exact"] == null && j["to"] != null && Num(j, "to", 9f) < 1f && j["size"] != null) { var c = U(EN(j["near"])); pinned.Add(new Vector3(c.x, c.y, Mathf.Max((float)j["size"].Items[0].Number, (float)j["size"].Items[1].Number) * 0.5f + 1.5f)); }
+            foreach (var j in land.plan["places"].Items) if (j["exact"] == null && j["to"] != null && Num(j, "to", 9f) < 1f && j["size"] != null) { var c = U(EN(j["near"])); pinned.Add(new Vector3(c.x, c.y, Mathf.Max((float)j["size"].Items[0].Number, (float)j["size"].Items[1].Number) * 0.5f + 1.5f)); } PlotsFree();
+        }
+        /// <summary>"plotsFree" in a plan: today's plots of land keep the ground they ask for clear of yards and fields too. At Reedmere a yard lay 14 m from one that wants 17.</summary>
+        static void PlotsFree()
+        {
+            var all = land.plan["plotsFree"] == null ? null : TodaysSpots(); if (all == null) return;
+            for (int i = 0; i < 12; i++) { var j = all["land_" + Region + "_" + i]; if (j == null) continue; var c = U(EN(j)); pinned.Add(new Vector3(c.x, c.y, 19f)); }
         }
         static bool OnPinned(Vector2 c, Vector2 al, Vector2 inw, float w, float d) { foreach (var p in pinned) { var o = new Vector2(p.x, p.y) - c; if (Mathf.Abs(Vector2.Dot(o, al)) < w * 0.5f + p.z && Mathf.Abs(Vector2.Dot(o, inw)) < d * 0.5f + p.z) return true; } return false; }
 

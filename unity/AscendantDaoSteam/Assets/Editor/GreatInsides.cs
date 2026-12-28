@@ -165,7 +165,7 @@ namespace AscendantDao.EditorTools
                         for (int gx = cx - reach; gx <= cx + reach; gx++)
                         {
                             var l = PickLocal(k, new Vector2(X0 + gx, Z0 + gz)); if (k.mirror) l.x = -l.x; if (l.x < x0 || l.x > x1 || l.y < y0 || l.y > y1) continue;
-                            int c = gz * FW + gx; if (field[c] > most) { if (field[c] > most + 0.1f) did = true; field[c] = most; }
+                            if (gz < 0 || gx < 0 || gz >= FH || gx >= FW) continue; int c = gz * FW + gx; if (field[c] > most) { if (field[c] > most + 0.1f) did = true; field[c] = most; }
                         }
                 }
             return did;

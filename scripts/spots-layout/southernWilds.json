@@ -4,9 +4,11 @@
   "items": {"fishPens#5": [18, 42, 70]},
   "waters": [{"at": [8545, -3420], "r": 45, "low": -0.3, "up": 0.6, "high": [0, 12]}]
  },
+ "brokenOathCove": {"nudge": {"brokenOathCove3": [-1.8, 3.6], "brokenOathCove4": [1.5, -3], "brokenOathCove11": [-4, 7.95], "brokenOathCove12": [-0.7, 1.3]}, "why": "today's way to a tamer's egg box runs through the cove, between its houses now"},
  "tentsOfLongGrass": {
   "goes": ["campTentPlain", "hitchRail", "beastPen", "seatCushion"],
-  "stops": {"shore": {"at": [7410, -6900], "turn": 0}, "river": {"at": [8196, -6334], "turn": 90}, "rings": {"at": [8048, -6910], "turn": 180}, "black": {"at": [7454, -6598], "turn": 270}}
+  "put": [7420, -6815], "why": "it lay 12 m from the edge of the world, its tent beyond it",
+  "stops": {"shore": {"at": [7420, -6815], "turn": 0}, "river": {"at": [8196, -6334], "turn": 90}, "rings": {"at": [8060, -6850], "turn": 180}, "black": {"at": [7454, -6598], "turn": 270}}
  },
  "walkingGrove": {
   "goes": ["walkTreeA", "walkTreeB", "walkTreeC", "turnedEarth"],

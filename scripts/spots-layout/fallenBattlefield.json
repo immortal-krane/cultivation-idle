@@ -6,7 +6,7 @@
  "dogsOfTheLeftWing": {
   "beasts": [{"id": "ease", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsAtEase", "how": "about", "at": "matInSun", "does": "lies"}, {"id": "watch", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsOnWatch", "how": "row", "at": "watchPole", "does": "stands", "facing": 301}, {"id": "you", "beast": "greyWolf", "long": 1.15, "n": [6, 7], "after": "dogsByYou", "how": "ring", "at": "matForYou", "does": "lies"}]
  },
- "strawArmy": {
+ "strawArmy": {"courses": {"strawArmyLane": [[4292,-4018],[4292,-3988],[4284,-3976],[4282,-3950],[4278,-3946],[4278,-3838],[4262,-3818],[4262,-3742],[4254,-3730],[4254,-3706],[4250,-3702],[4250,-3690],[4254,-3686],[4254,-3682],[4238,-3666],[4238,-3630],[4250,-3618],[4250,-3614],[4258,-3606],[4258,-3534],[4254,-3530],[4254,-3486],[4266,-3474],[4254,-3462],[4254,-3314]]}, 
   "motions": [{"piece": "strawMan1", "model": "strawSoldier", "at": [4235.85, -3287.7], "facing": 300, "how": "hide", "while": "did:man1"},
    {"piece": "strawMan2", "model": "strawSoldier", "at": [4232.63, -3285.22], "facing": 300, "how": "hide", "while": "did:man2"},
    {"piece": "strawMan3", "model": "strawSoldier", "at": [4230.06, -3279.84], "facing": 300, "how": "hide", "while": "did:man3"},
