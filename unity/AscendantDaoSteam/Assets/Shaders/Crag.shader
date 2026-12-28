@@ -34,6 +34,7 @@ Shader "AscendantDao/Crag"
             #pragma multi_compile_fog
             #include "LandTint.hlsl"
             #include "Shade.hlsl"
+            float _PaintBanks; // Paint.cs
             float H(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             float N(float3 p)
             {
@@ -50,6 +51,7 @@ Shader "AscendantDao/Crag"
                 c *= lerp(0.72, 1, smoothstep(0.16, 0.34, crack)) * (0.92 + 0.16 * grain);
                 c = lerp(c, _Moss.rgb * (0.85 + 0.3 * grain), smoothstep(0.35, 0.75, n.y + (broad - 0.5) * 0.7 + (grain - 0.5) * 0.3));
                 c = LandStone(c, p, 0.26); c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
+                c *= lerp(1, float3(0.42, 0.45, 0.47), _PaintBanks * smoothstep(-1.2, -0.3, p.y) * (1 - smoothstep(0.55, 1.05, p.y + (broad - 0.5) * 0.8 + (grain - 0.5) * 0.3))); // rock that stands in the sea is wet as high as the waves splash
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float far = distance(p, _WorldSpaceCameraPos), steps = _Shade.x * (1 - smoothstep(160, 250, far)); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
                 half3 lit = c * (day * StepLight(dot(n, sun.direction), steps) + sky) + c * 0.5 * SoftRim(n, GetWorldSpaceNormalizeViewDir(p), sun.direction, day, sky, far);

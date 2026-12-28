@@ -16,8 +16,30 @@ namespace AscendantDao.Game
         public bool molten;
 
         static readonly List<Waters> here = new List<Waters>();
-        void OnEnable() { here.Add(this); }
-        void OnDisable() { here.Remove(this); }
+        void OnEnable() { here.Add(this); Turn++; }
+        void OnDisable() { here.Remove(this); Turn++; }
+
+        /// <summary>Another number whenever a tile's water comes or goes (WatersNear.cs).</summary>
+        public static int Turn { get; private set; }
+
+        /// <summary>The tiles whose water lies in a square, without molten rock.</summary>
+        public static void Round(Vector2 corner, float wide, List<Waters> into)
+        {
+            into.Clear(); const float tile = (N - 1) * Step;
+            foreach (var w in here) if (!w.molten && w.corner.x <= corner.x + wide && w.corner.x + tile >= corner.x && w.corner.y <= corner.y + wide && w.corner.y + tile >= corner.y) into.Add(w);
+        }
+
+        /// <summary>The water's height at one of its own points (x and z whole fours), or the least number where none of these tiles has any.</summary>
+        public static float At(List<Waters> tiles, float x, float z)
+        {
+            float best = float.MinValue;
+            foreach (var w in tiles)
+            {
+                int i = Mathf.RoundToInt((x - w.corner.x) / Step), j = Mathf.RoundToInt((z - w.corner.y) / Step); if (i < 0 || j < 0 || i >= N || j >= N) continue;
+                ushort h = w.level[j * N + i]; if (h != Dry) best = Mathf.Max(best, h / 50f - 100f);
+            }
+            return best;
+        }
 
         public static ushort Code(float y) { return (ushort)Mathf.Clamp(Mathf.RoundToInt((y + 100f) * 50f), 1, 65535); }
 
