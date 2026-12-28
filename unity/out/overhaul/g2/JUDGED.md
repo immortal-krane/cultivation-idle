@@ -24,3 +24,28 @@
 | foam-isles | 0.4%, from 44 m up: too far off to count |
 
 Old ways (`-onepress`, `-nojars`): FAIL, as they must.
+
+# This PC's half of the usual round (15:47 to 18:28)
+
+The expansion's Unity worked beside it for at least part of the time. 0 exceptions in every log.
+
+| Run | Result |
+| --- | --- |
+| last lands in one piece, 96 minutes | 251 PASS, 17 FAIL, none of them the game's by what is known (below) |
+| hunts | 29 PASS; Spirit Rabbit keeps its distance: FAIL since pack D1 |
+| den | 11 PASS |
+| lairs, 16 lands | 15 lands without a FAIL; Foothills: 1 ring of 26 had the wrong length, being played again (`ring.log`) |
+
+Not tried by the lairs' check: Cloudpiercer's terror was not at its lair in the second half (so no perch), Frostpeak's ground is too steep for the block.
+
+The 17 fails of the long run:
+
+- **bell (2), jars, most likely motes:** the sword was still drawn. The part `atnothing` draws it and never puts it away, and with a drawn sword nobody is offered a bell or a jar: that is meant. Found by prep-code; shown by `lost.sh`: of the groups played before the bell only the one with `atnothing` failed. Mend: `j-order.patch`.
+- **secondact (4):** the check `below` had travelled to Willowmere by map; the picture says "You have not made the journey". Alone it passes.
+- **below:** the check's (8000 m is the usual distance), mended in `i-checks.patch`.
+- **older than G2:** pool, wood (2), bush, bystanders' show, clever, dusk's traveller.
+- **fallenstar:** none fell in two minutes. It is drawn by chance and passed on G1; not looked into further.
+
+Pictures: about 390 seen small by a sub-agent; seen by me: its surest findings. One small fault, older than G2: over a beast its name and the line below lie on each other when that line has two rows (`huntscheck-den/hunts-noon.png`). Mend: `j-foe-plate.patch`, being read.
+
+Still open: the single costs of coral, ruts, lawns, drifts and jars (`cost.sh` waits by itself for a quiet PC), and the second PC's half.
