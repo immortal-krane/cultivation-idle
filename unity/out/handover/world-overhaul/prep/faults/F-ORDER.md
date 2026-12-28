@@ -210,3 +210,24 @@ New parts of `lastlands` are in LastLandsTour.Dusk.cs, .Below.cs and .Dial.cs; S
 | `rooms` | After the clock's jump it waits until everybody has settled, a minute at most, before it measures | L3035 |
 
 **Not reviewed yet.**
+
+## For the pack after F3: what answers, and the screen (27 December, prep-code; groups 2 and 8 of `ledger/NOBODY-HAS.md`)
+
+Base: main at `e6d62138`. They go on in this order, after living-world's nine (`beings` to `arts-at-nothing`). Compiled outside Unity: all twenty together, and these eleven also with each one taken out alone. **None was run or seen in the game, no cost was measured.** No save, reward, damage, price or pace. New words: `answers-and-screen.words.md`; the six patches that have some wait for the owner.
+Every check is `-savecheck lastlands -only <part> -shots`; without its patch the part is not known, which is a FAIL. Pictures are `lastlands-<name>`.
+
+| Patch | What it does | Part, pictures | To look for | Rows |
+|---|---|---|---|---|
+| `tail-room-2` | Two more between a button's name and its small print. F3 had 0.8 everywhere where 2 is asked; now about 2.8 | `buttons` (was there) | five FAIL gone | |
+| `map-plate` | The paper under the map's heading and help was there, but only its fading edge lay under the words. Now it is full as far as they reach | `mapplate`, `mapplate-land` | the help line over a land's names; the filters above it | L3636 |
+| `page-open` | The settings page says that time goes on behind it | `pageopen` | | L3647 |
+| `known-keys` | The line of keys goes once each of its five keys was used three times; a controller's buttons count apart. "E ride" stays by the beast, for nothing else says it. Kept on the PC, not in the save. The other checks still see the whole line | `keyline`, `keyline-new`, `-known` | | L3646 |
+| `bare-screen` | H clears the screen, H or Escape brings it back; so does a page, talk, work, a beast that turns on them, a journey or trouble with the save. On a controller no button is free: the settings page has it, B brings it back | `bare` | nothing at all left on the picture. "Found" lines are not seen while it is clear | L3649 |
+| `harbour-bell` | The bell in the red tower at Pearlhaven can be rung, one stroke in seven seconds | `harbourbell`, `harbourbell-asked` | ring of light on the terrace. The sound: the owner's ear | L3349, L3838 |
+| `isle-breathes` | The Island That Breathes goes 1.6 m from low to high, not 0.8. From up to 1.4 km a wide ring of foam and a breath of mist over it | `isle`, `isle-afar`, `isle-on` | **judge first:** the mist (smoke, or a breath?), and whether one stands in water at its lowest | L2493, L2495 |
+| `star-floor` | A thin ring of nine lights turns slowly in the floor of the Nine Star Pavilion. Off: `-nostars` | `starfloor` | flicker against the gilt; too bright | L1225 |
+| `seat-ground` | A quiet seat says what ground it stands on; it promises nothing | `seatground` | two lines, not three | L3404, L3412 |
+| `look-into-jars` | One in four street jars, barrels and baskets: a line, once, no goods. Off: `-nojars` | `jars`, `jars-1` to `-3` | too many prompts in a market | L3260 |
+| `second-clue` | Three flat stones, large to small, 12 m before a secret not found yet, pointing at it. Off: `-noclues` | `clue`, `clue-<secret>` | stones in grass too deep to be seen | L2906 |
+
+**Back to the ledger:** L3258 (gates shut at night: leaves the crowd, carts and mounts must pass, a job of its own), L1306 (plain pavilions: `sit-anywhere` gives them a seat; more needs an idea from the owner), L4270 (needs a list from play first), the bells of Westwind and the tide (their stories say nobody rings them), L2898 and L2909 (Folk: living-world).

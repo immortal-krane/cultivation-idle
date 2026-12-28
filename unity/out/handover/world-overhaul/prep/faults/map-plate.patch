@@ -1,0 +1,58 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs
+@@ -0,0 +1,19 @@
++// The heading and the line of help on the map lie on full paper, not on the fading edge of it (-only mapplate).
++using System.Collections;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void MapPlatePart() { More["mapplate"] = t => t.MapPlateRun(); }
++
++        IEnumerator MapPlateRun()
++        {
++            Keys(); k.Hud.CloseAll(); yield return Press(Key.M, 0.3f); var map = k.GetComponent<MapScreen>(); yield return Until(() => map.Showing, 15f); if (!map.Showing) { Say(false, "mapplate: the map does not open"); yield break; }
++            yield return new WaitForSecondsRealtime(1f); Say(map.Backed >= 43.5f, "mapplate: the paper reaches " + map.Backed.ToString("0") + " beyond the words, and fades over 44"); yield return Shot("mapplate-land");
++            k.Hud.CloseAll(); yield return Until(() => !map.Showing, 5f);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.MapPlate.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ce51366a540672bfc55c14c9060e8f01
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -181,3 +181,4 @@ namespace AscendantDao.Game
+         }
+-        /// <summary>The paper behind the heading and the help, as large as their words; no name is written under them or under the filters.</summary>
++        const float Soft = 44f; // how wide the paper's edge fades: it is full only inside that, so the words begin there
++        /// <summary>The paper behind the heading and the help, full as far as their words reach; no name is written under them or under the filters.</summary>
+         void Lie()
+@@ -185,4 +186,4 @@ namespace AscendantDao.Game
+             float w = hud.Size.x * 0.5f, h = hud.Size.y * 0.5f, hw = heading.preferredWidth, ht = heading.preferredHeight, fw = foot.preferredWidth, ft = foot.preferredHeight;
+-            Corner(headPaper, new Vector2(0, 1), new Vector2(12, -14)); headPaper.sizeDelta = new Vector2(hw + 56f, ht + 36f);
+-            Corner(footPaper, Vector2.zero, new Vector2(12, 10)); footPaper.sizeDelta = new Vector2(fw + 56f, ft + 32f);
++            Corner(headPaper, new Vector2(0, 1), new Vector2(40f - Soft, -32f + Soft)); headPaper.sizeDelta = new Vector2(hw + Soft * 2f, ht + Soft * 2f);
++            Corner(footPaper, Vector2.zero, new Vector2(40f - Soft, 26f - Soft)); footPaper.sizeDelta = new Vector2(fw + Soft * 2f, ft + Soft * 2f);
+             plan.KeepNone(); plan.Keep(-w, h - 40f - ht, 54f + hw - w, h); plan.Keep(-w, -h, 54f + fw - w, 34f + ft - h);
+@@ -577,2 +578,9 @@ namespace AscendantDao.Game
+         public int Hidden { get { return plan.Hidden(sheet.names, drawn); } }
++        /// <summary>How far the paper reaches beyond the heading's and the help's own words, on the side where it is least; its edge fades over 44.</summary>
++        public float Backed { get { return Mathf.Min(Beyond(headPaper, heading), Beyond(footPaper, foot)); } }
++        static float Beyond(RectTransform paper, Text t)
++        {
++            var by = t.rectTransform.anchoredPosition - paper.anchoredPosition; float x = Mathf.Abs(by.x), y = Mathf.Abs(by.y); var s = paper.sizeDelta;
++            return Mathf.Min(Mathf.Min(x, s.x - x - t.preferredWidth), Mathf.Min(y, s.y - y - t.preferredHeight));
++        }
+         public float East { get { return plan.east; } }

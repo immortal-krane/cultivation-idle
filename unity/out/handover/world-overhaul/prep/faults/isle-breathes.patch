@@ -1,0 +1,72 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Breathing.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Breathing.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Breathing.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Breathing.cs
+@@ -1,2 +1,2 @@
+-// The Island That Breathes (Thousand Isles): it rises and sinks a hand's breadth or two with each breath, in time with the rings and the
++// The Island That Breathes (Thousand Isles): it rises and sinks by the height of a table with each breath, in time with the rings and the
+ // sound of it (Wonders.cs). Whoever stands on it is carried, and so is a mount left there. Put on by the region builder (KitTile).
+@@ -14,6 +14,7 @@ namespace AscendantDao.Game
+ 
+-        public float swell = 0.4f; // metres up, and as many down
++        public float swell = 0.4f; // metres up, and as many down, as the land was built with it
++        const float Deep = 0.8f; // what was built is too little to be seen; its shell goes four metres down, so nothing opens under its edge
+         float rest; bool begun; Rig rig; float look;
+ 
+-        void OnEnable() { if (!begun) { begun = true; rest = transform.position.y; } }
++        void OnEnable() { if (!begun) { begun = true; rest = transform.position.y; swell = Mathf.Max(swell, Deep); } }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs
+@@ -0,0 +1,25 @@
++// The Island That Breathes shows that it does (-only isle): it rises and sinks far enough to be seen, carries whoever stands on it, and has a sign for those far off.
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void IslePart() { More["isle"] = t => t.IsleRun(); }
++
++        IEnumerator IsleRun()
++        {
++            Keys(); k.Hud.CloseAll(); k.clock.hour = 10f; if (Weather.Here != null) Weather.Here.Hold("clear"); var there = EN(9774f, 0f, -3294f);
++            var from = k.places.Where(p => p.region == "thousandIsles" && !p.underground && Low(p.at - there).magnitude > 400f && Low(p.at - there).magnitude < 1300f).OrderBy(p => Low(p.at - there).sqrMagnitude).FirstOrDefault(); if (from == null) { Say(false, "isle: no place to look at it from"); yield break; }
++            yield return Put(from.at, from.facing); yield return Until(() => Wonders.Here != null && Wonders.Here.Awake_.Any(a => a.EndsWith("hpTurtleIsle")), 20f); Say(Wonders.Here.Awake_.Any(a => a.EndsWith("hpTurtleIsle")), "isle: seen from " + from.title + ", " + Low(from.at - there).magnitude.ToString("0") + " m off, it is awake");
++            yield return Until(() => Breathing.Phase > 0.12f && Breathing.Phase < 0.2f, 16f); there.y = 4f; yield return From(w.transform.position + Vector3.up * 6f, there, "isle-afar");
++            var kept = k.Spot("thousandIsles", "hpTurtleIsle"); if (kept == null) { Say(false, "isle: it is not a kept place"); yield break; } yield return Put(kept.at, kept.facing); yield return Until(() => FindAnyObjectByType<Breathing>() != null, 20f); var isle = FindAnyObjectByType<Breathing>(); if (isle == null) { Say(false, "isle: nothing breathes there"); yield break; }
++            RaycastHit top; var over = isle.transform.position + new Vector3(3.4f, 30f, 3.4f); if (Physics.Raycast(over, Vector3.down, out top, 40f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) yield return Put(top.point + Vector3.up * 0.05f, 0f);
++            float low = 1e6f, high = -1e6f, off = 0f, first = w.transform.position.y - isle.transform.position.y; for (float t = 0f; t < Breathing.Breath + 1f; t += Time.deltaTime) { yield return null; float y = isle.transform.position.y; low = Mathf.Min(low, y); high = Mathf.Max(high, y); off = Mathf.Max(off, Mathf.Abs(w.transform.position.y - y - first)); }
++            Say(high - low > 1.5f && high - low < 1.7f, "isle: in one breath it goes " + (high - low).ToString("0.00") + " m from low to high"); Say(off < 0.25f, "isle: whoever stands on it is carried, never more than " + off.ToString("0.00") + " m off"); yield return Shot("isle-on");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Isle.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: e2bad97a4ee520ba5a81bf1fdbd1a124
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -409,3 +409,5 @@ namespace AscendantDao.Game
+             AudioSource voice; int ring = -1;
+-            public override float Reach { get { return 420f; } }
++            /// <summary>From this far off the ring is wide, and its breath stands over it like a whale's.</summary>
++            const float Afar = 150f;
++            public override float Reach { get { return 1400f; } }
+             public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Breathing.Phase * Breath % voice.clip.length; }
+@@ -417,3 +419,5 @@ namespace AscendantDao.Game
+                 float Sea = Top(at) + 0.07f; var sea = new Vector3(at.x, Sea, at.z);
+-                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
++                all.bits.Throw(HandBits.Sort.Rings, sea, Vector3.zero, 0f, 1f, (n & 1) == 0 ? near > Afar ? 80f : 46f : 30f, 7f, new Color(0.92f, 0.98f, 1f, 0.55f), new Color(0.8f, 0.95f, 1f, 0.4f), Sea);
++                if ((n & 1) != 0) return; bool far = near > Afar; // breathing out: mist from the top of it, thin for whoever stands on it
++                all.bits.Throw(HandBits.Sort.Steam, sea + Vector3.up * 7f, Vector3.up * (far ? 3.4f : 1.6f), 0.35f, far ? 0.8f : 0.25f, far ? 4f : 1.6f, 7f, new Color(0.9f, 0.95f, 1f, 0.12f), new Color(0.8f, 0.88f, 0.95f, 0.08f), Sea);
+             }

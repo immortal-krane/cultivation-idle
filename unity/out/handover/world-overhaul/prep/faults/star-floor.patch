@@ -1,0 +1,102 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs
+@@ -0,0 +1,22 @@
++// The formation in the Nine Star Pavilion's floor turns and glows (-only starfloor), and is gone when one has left.
++using System.Collections;
++using System.Linq;
++using UnityEngine;
++using UnityEngine.InputSystem;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void StarFloorPart() { More["starfloor"] = t => t.StarFloorRun(); }
++
++        IEnumerator StarFloorRun()
++        {
++            k.Hud.CloseAll(); var hall = k.Spot("soulValley", "nsHall"); if (hall == null) { Say(false, "starfloor: the Nine Star Pavilion is not in this build"); yield break; }
++            yield return Put(hall.at, hall.facing); yield return Until(() => StarFloor.Here != null && StarFloor.Here.Ring != null, 60f); var ring = StarFloor.Here != null ? StarFloor.Here.Ring : null; Say(ring != null, "starfloor: the formation is lit when one comes to the hall"); if (ring == null) yield break;
++            var door = Doorway.All.Where(d => d.use == "starHall").OrderBy(d => (d.transform.position - ring.position).sqrMagnitude).First(); float floor = float.MaxValue; foreach (var hit in Physics.RaycastAll(ring.position + Vector3.up * 0.6f, Vector3.down, 1.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) floor = Mathf.Min(floor, ring.position.y - hit.point.y);
++            Say(floor > 0.02f && floor < 0.12f, "starfloor: it lies " + floor.ToString("0.000") + " m over the floor"); float was = ring.eulerAngles.y; yield return new WaitForSeconds(3f); float went = Mathf.DeltaAngle(was, ring.eulerAngles.y); Say(went > 6f && went < 20f, "starfloor: in three seconds it turned " + went.ToString("0") + " degrees");
++            yield return From(ring.position + (door.DoorAt - ring.position).normalized * 2.4f + Vector3.up * 1.9f, ring.position, "starfloor"); yield return Put(hall.at + Quaternion.Euler(0f, hall.facing, 0f) * Vector3.back * 90f, hall.facing); yield return new WaitForSeconds(2f); Say(StarFloor.Here.Ring == null, "starfloor: gone when one has left");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3406c79d22d2bd2266ba75262d59ad71
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs
+@@ -0,0 +1,54 @@
++// The formation in the floor of the Nine Star Pavilion (art/blender/steamkit/guestrooms.py, starHall) is at work: between its two gilt
++// rings a third of light goes slowly round whoever sits in the middle, brighter and dimmer as they breathe. Looks only. It is there
++// while the room is, one draw, and none anywhere else. Off with -nostars.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class StarFloor : MonoBehaviour
++    {
++        const float Middle = 0.98f, Seat = 0.11f, Over = 0.052f, Pace = 4f, Near = 40f; // metres: its radius, the cushion's height, over the star bosses; degrees a second
++        public static StarFloor Here { get; private set; }
++        /// <summary>For the checks: the ring, while it is there.</summary>
++        public Transform Ring { get { return ring != null && ring.gameObject.activeSelf ? ring : null; } }
++        Transform ring; MeshRenderer drawn; Doorway hall; MaterialPropertyBlock block; float look;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot() { if (Application.isBatchMode || Here != null || Route.Flag("-nostars")) return; var go = new GameObject("Star floor"); DontDestroyOnLoad(go); Here = go.AddComponent<StarFloor>(); }
++        void OnDestroy() { if (Here == this) Here = null; }
++
++        void Update()
++        {
++            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 1f; Look(); }
++            if (hall == null || hall.Plan == null || !hall.Plan.Shown) { if (ring != null && ring.gameObject.activeSelf) ring.gameObject.SetActive(false); return; }
++            if (!ring.gameObject.activeSelf) ring.gameObject.SetActive(true);
++            ring.localRotation = Quaternion.Euler(0f, Time.time * Pace % 360f, 0f); float breath = 0.75f + 0.35f * Mathf.Sin(Time.time * 0.9f); block.SetColor(HandMesh.Glow, new Color(0.45f, 0.75f, 1.2f) * breath); drawn.SetPropertyBlock(block);
++        }
++
++        void Look()
++        {
++            var eye = Camera.main; if (eye == null) return; Doorway best = null;
++            for (int i = 0; i < Doorway.All.Count; i++) { var d = Doorway.All[i]; if (d.use == "starHall" && d.Plan != null && (d.transform.position - eye.transform.position).sqrMagnitude < Near * Near) best = d; }
++            if (best == hall) return; hall = null; if (best == null) return;
++            foreach (var q in best.Plan.places)
++            {
++                if (q.act != "meditate" || q.look != "elder") continue; if (ring == null) Make();
++                ring.position = best.transform.TransformPoint(q.at + Vector3.up * (Over - Seat)); hall = best; return;
++            }
++        }
++
++        void Make()
++        {
++            var go = new GameObject("Ring", typeof(MeshFilter), typeof(MeshRenderer)); ring = go.transform; ring.SetParent(transform, false); block = new MaterialPropertyBlock(); drawn = go.GetComponent<MeshRenderer>(); drawn.sharedMaterial = HandMesh.Paint; drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
++            go.GetComponent<MeshFilter>().sharedMesh = HandMesh.Get("star floor", h =>
++            {
++                var light = HandMesh.Ink("#9cc4ee", 1f); const int parts = 45;
++                for (int i = 0; i < parts; i++)
++                {
++                    var turn = Quaternion.Euler(0f, i * 360f / parts, 0f); bool star = i % 5 == 0; // nine stars, and between them a broken line
++                    if (star) h.Box(turn * Vector3.forward * Middle, new Vector3(0.085f, 0.008f, 0.085f), light, turn * Quaternion.Euler(0f, 45f, 0f)); else h.Box(turn * Vector3.forward * Middle, new Vector3(0.09f, 0.006f, 0.016f), light, turn);
++                }
++            });
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StarFloor.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: dd26293512c4e5e0764e6fe00f5a9ff8
+\ No newline at end of file
