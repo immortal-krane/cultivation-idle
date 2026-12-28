@@ -320,3 +320,35 @@ Not mended: over a reef the lighthouse's foot still shows as tall see-through bl
 
 Only a check. It waits 0.3 s before Enter on the map. What spoiled all the later parts in G1 was not only the mine: the map itself stayed open over them (`lastlands-bush-before.png` shows it, hence "0 dots"). Now every map is closed after that part, and between any two parts all pages are closed and whoever is down in a mine is set before its mouth. After the last part nothing is touched, so `-only below` still leaves its save below for `below-again`. If someone does not come up it says FAIL. Stands alone; compiled together with the six mends above, not run in the game.
 What to see: `-only below,bush`: "from the mine to Willowmere by the map, in the light and on the ground", then the bush lines with more than 2000 dots.
+
+## The next pack: G1 and nineteen patches (28 December)
+
+The owner said yes to numbers 1 to 35 of `ledger/TO-READ.md` on 28 December, so the eight drafts with words may go in. Every word on the screen was compared with that list: all 35 are the same, letter for letter, each at its own secret, seat or thing, and no other new words are shown. (Number 3 names the key the player has set for Back: Escape, or a controller's button.)
+
+**The order,** on main as G1 was packed. None needed mending. Tried on a copy of main of 28 December and compiled outside Unity (game, editor, pack): all nineteen together, and each taken out alone with the others in, 0 errors; with all out again the files are those of today, byte for byte; a copy with a mistake in it did fail. **None was run or seen in the game.**
+
+1. The checks' and people's mends: `g1-divers`, `g1-bow`, `g1-loosestone`, `g1-lawns`, `g1-walkers`, `g1-starfloor`
+2. The paint: `g1-reef-water`, `g1-shore-edge`, `g1-ruts-grass`, `g1-drifts-seen`
+3. The mine's check: `g1-mine-map`
+4. The words: `second-act`, `page-open`, `known-keys`, `bare-screen`, `harbour-bell`, `seat-ground`, `look-into-jars`, `bell-lines` (only after `harbour-bell`; if that comes out, take this out first)
+
+In the build log look first for "Shader error": the whole shaders of group 2 (and `g1-lawns`) were never compiled, only their changed functions.
+
+**Checks to play,** each `-savecheck lastlands -only <part> -shots`:
+
+| Part | What must be so | Look at |
+| --- | --- | --- |
+| `below,bush` | from the mine to Willowmere by the map; then more than 2000 dots at each bush | first of all: the long run leans on it |
+| `below`, then a second start with `below-again` | they stand at the mouth, and can go down again | |
+| `divers`, `bow`, `loosestone`, `walkers`, `starfloor` | see the tables above | the loose stone in 4 of 4 lands; the ring of stars, never seen yet |
+| `pageopen` | the settings page has its line | does the line fit at the largest letters |
+| `keyline` | the line of keys goes once each key is known, and the button has three choices | |
+| `bare` | H clears, H and Escape bring back | nothing at all left on the picture |
+| `harbourbell` | one stroke for a press; a line at each of the first three | the ring of light; the sound is for the owner's ear |
+| `seatground` | the line fits the ground | two lines at a seat, not three |
+| `jars` | one in four, a line, no goods | too many prompts in a market? |
+| `secondact` | **with a throwaway save: it finds secrets for good.** Eleven ask, do, and are found | kneeling beside the thing, not in it; does the long kneel read as digging |
+
+A part's name that is not known is a FAIL, so a patch that was forgotten shows itself. The old ways, which must FAIL: `secondact` with `-onepress`, `jars` with `-nojars`.
+Besides: `FolkTour` and `StoryTour` once, for they press once more where a secret asks for it; and the paint by `views/h-paint.txt`: once with `-paint test:<name> -only <name>-` for coral, foam, ruts, drifts and lawns, then the whole list plain and with `-nopaint all`. `coralno-pearl` is not run with `-paint test`.
+Times: `-paintcost coral` at `coral-above`, `-paintcost ruts` at `ruts-willow`, `-paintcost lawns` at `lawns-air`; a market street with and without `-nojars`.
