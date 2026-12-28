@@ -276,9 +276,13 @@ Seen in the pictures:
 
 ## 28 Dec 2026, just after midnight
 
-- Built again and beside today's game with nothing lost: Blackwind Marsh, Leviathan Coast, Mirage Sands, Thousand Isles. None of them is walked in play yet.
+- Built again and beside today's game with nothing lost: Blackwind Marsh, Leviathan Coast, Mirage Sands, Thousand Isles, Ghostlight Fens. None of them is walked in play yet.
 - Red Dust's 82 houses: the cause is the gentler foot of a river island at 3990/-1040, beside which the Ember road is bridged. The mend waits for the builds to end; it is not proven.
 - The Coral Shallows find no ground for the shark (0 of 657 spots): they stay where they are today.
 - Meant to differ from today: Kunlun's hall of the third lesson (another front) and the Goldsteps boat (at a pier). Try the boat both ways.
 - Red Dust's kit sheet changes: no new `redland` files into Unity before Red Dust is built.
 - Main builds no lands any more, so its builder mends belong in these builds. Check them against cleanup-1-4's list.
+- Mirage's field fences cut into five of the nine wells. `RailsOutOfPlaces` leaves those stretches out; compiled, not tried. Build Mirage again, then `exact-overlaps.mjs --all`.
+- The shark's sixth patch (`shark-by-what-stands`) is in, not tried. Good line: "The Coral Shallows moved 22 to 45 m". Then build the Isles again.
+- Cloudpiercer's `stairFoot` stands at 8470/3045 in the plan now, not built.
+- Frostpeak's bell has its lane round the temple and its wider knoll again (main's plan patch). If the trial moves a house of today, take the knoll back.

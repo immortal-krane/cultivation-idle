@@ -40,7 +40,7 @@ namespace AscendantDao.EditorTools
             foreach (var j in list.Items)
             {
                 if (j["id"] != null && newer.Contains(j["id"].AsString())) LanesNow();
-                if (j["exact"] != null) { Exactly(j); continue; }
+                if (j["exact"] != null) { Exactly(j); StandsIn(feet[feet.Count - 1], j["name"].AsString()); continue; }
                 string id = j["id"].AsString(), name = j["name"].AsString(), on = j["on"] != null ? j["on"].AsString() : "level";
                 var size = j["size"].Items; float w = (float)size[0].Number, d = (float)size[1].Number, h = (float)size[2].Number, big = Mathf.Max(w, d);
                 System.Func<Vector2, Vector2, float> score = (p, o) =>
@@ -133,6 +133,27 @@ namespace AscendantDao.EditorTools
             if (j["y"] != null) { f.aloft = Num(j, "y", f.y) > f.y + 2.5f; if (f.aloft || Mathf.Abs(Num(j, "y", f.y) - f.y) < 1f) f.y = Num(j, "y", f.y); } // up in the trees (LandTrees.cs); a tree itself stands on the ground there is
             if (j["model"].AsString() == "reedHut" && j["y"] == null && !WaterHere(c.x, c.y)) f.y -= ReedDeck - 0.15f; // built to stand in water: on a dry flat its deck was 1.7 m up, with a ladder nobody can climb
             if (j["use"] != null) f.use = j["use"].AsString(); feet.Add(f); newFeet.Add(f); Put(j["id"].AsString(), j["name"].AsString(), f, front);
+        }
+
+        /// <summary>Says what an exact place has been put down in: another footprint, a wall, or a road's middle line under it. It moves nothing; the plan's spot is the plan's to change
+        /// (the same measured on the built land, from outside: unity/tools/exact-overlaps.mjs).</summary>
+        static void StandsIn(Foot f, string name)
+        {
+            var into = new List<string>();
+            foreach (var list in new[] { feet, walls }) foreach (var o in list)
+                {
+                    if (o == f || o == f.lot || o.lift > 0.01f || f.fixedY && o.fixedY && Mathf.Abs(o.y - f.y) > 3f || !Overlap(f, o, -0.2f)) continue; // a hand's breadth is no matter
+                    float deep = 0.2f, thin = Mathf.Min(Mathf.Min(f.w, f.d), Mathf.Min(o.w, o.d)); while (deep + 0.2f < thin && Overlap(f, o, -deep - 0.2f)) deep += 0.2f; var p = places.Find(q => q.foot == o); // how much both could shrink and still touch
+                    into.Add((p != null ? p.name : o.model ?? o.cat) + " at " + (-o.c.x).ToString("0") + " E, " + (-o.c.y).ToString("0") + " N, " + (deep + 0.2f >= thin ? "right through" : deep.ToString("0.0") + " m deep"));
+                }
+            Vector2 ax = Ax(f.yaw), az = Az(f.yaw);
+            foreach (var r in roads) for (int i = 1; i < r.pts.Count; i++)
+                {
+                    bool under = false; float far = Vector2.Distance(r.pts[i - 1], r.pts[i]); if (Vector2.Distance(r.pts[i], f.c) > far + f.w + f.d) continue;
+                    for (float t = 0f; t <= far && !under; t += 0.5f) { var q = Vector2.Lerp(r.pts[i - 1], r.pts[i], far < 0.01f ? 0f : t / far) - f.c; under = Mathf.Abs(Vector2.Dot(q, ax)) < f.d * 0.5f - 0.1f && Mathf.Abs(Vector2.Dot(q, az)) < f.w * 0.5f - 0.1f; }
+                    if (under) { into.Add("the road " + (r.name ?? r.id)); break; }
+                }
+            if (into.Count > 0) report.Add("    STANDS IN: " + name + " is put down in " + string.Join("; ", into) + " (nothing was moved)");
         }
 
         static void Isles()

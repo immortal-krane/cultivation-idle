@@ -663,7 +663,7 @@ namespace AscendantDao.EditorTools
                     {
                         float u = (h.arc - isl.x) / isl.y, v = (h.lat - isl.w) / isl.z;
                         float r2 = u * u + v * v;
-                        if (r2 >= 1f) y = Mathf.Max(y, IslandFoot(wl, u, v, isl.y, isl.z)); // it goes down into the bed as a shore does
+                        if (r2 >= 1f) { float foot = IslandFoot(wl, u, v, isl.y, isl.z), had; if (Foothills) y = Mathf.Max(y, foot); else if (foot > y && (!shoreLater.TryGetValue(k, out had) || foot > had)) shoreLater[k] = foot; } // it goes down into the bed as a shore does, once all of today stands (ShoresNow)
                         if (r2 >= 1.4f) continue;
                         float top = wl + 0.35f + 1.4f * Mathf.Pow(Mathf.Clamp01(1f - r2), 0.6f);
                         if (r2 < 1f) { y = Mathf.Max(y, top); islandCells++; }

@@ -38,6 +38,39 @@ namespace AscendantDao.EditorTools
         }
         static bool OnPinned(Vector2 c, Vector2 al, Vector2 inw, float w, float d) { foreach (var p in pinned) { var o = new Vector2(p.x, p.y) - c; if (Mathf.Abs(Vector2.Dot(o, al)) < w * 0.5f + p.z && Mathf.Abs(Vector2.Dot(o, inw)) < d * 0.5f + p.z) return true; } return false; }
 
+        /// <summary>
+        /// A field's fence ran through the stone of five of Mirage's nine wells: fields are laid before the lone places are set down. The stretch of fence inside a place's
+        /// own ground is left out, last of all, so nothing else stands elsewhere for it.
+        /// </summary>
+        static void RailsOutOfPlaces()
+        {
+            if (Foothills) return; int cut = 0; var where = new SortedDictionary<string, int>();
+            foreach (var f in rails)
+            {
+                var a = new List<Vector2>(); var b = new List<Vector2>();
+                for (int i = 0; i < f.a.Count; i++)
+                {
+                    float len = Vector2.Distance(f.a[i], f.b[i]); int n = Mathf.Max(1, Mathf.CeilToInt(len / 0.5f)), from = -1; bool any = false;
+                    for (int k = 0; k <= n; k++)
+                    {
+                        string name = k < n ? InPlace(Vector2.Lerp(f.a[i], f.b[i], (k + 0.5f) / n)) : ""; if (k < n && name != null) { any = true; int had; where.TryGetValue(name, out had); where[name] = had + 1; }
+                        if (k < n && name == null) { if (from < 0) from = k; continue; }
+                        if (from >= 0 && (k - from) * len / n > 0.9f) { a.Add(Vector2.Lerp(f.a[i], f.b[i], from / (float)n)); b.Add(Vector2.Lerp(f.a[i], f.b[i], k / (float)n)); } from = -1;
+                    }
+                    if (any) cut++;
+                }
+                f.a = a; f.b = b;
+            }
+            rails.RemoveAll(f => f.a.Count == 0);
+            foreach (var kv in where) report.Add("    a fence round a field left out for " + (kv.Value * 0.5f).ToString("0.0") + " m where it ran through " + kv.Key);
+            report.Add("  field fences: " + cut + " lengths cut where a lone place stands");
+        }
+        static string InPlace(Vector2 p)
+        {
+            foreach (var q in places) { var f = q.foot; if (f == null) continue; var o = p - f.c; if (Mathf.Abs(Vector2.Dot(o, Ax(f.yaw))) < f.d * 0.5f + 0.2f && Mathf.Abs(Vector2.Dot(o, Az(f.yaw))) < f.w * 0.5f + 0.2f) return q.name; }
+            return null;
+        }
+
         static HashSet<string> NewSites() { return OfNew("sites"); }
         /// <summary>
         /// "newSites": "after" in a plan: the ground of the new villages and yards is levelled with their floors (NewFloors), when all of today stands. Seven such yards in

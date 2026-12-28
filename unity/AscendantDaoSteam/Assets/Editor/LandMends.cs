@@ -26,13 +26,13 @@ namespace AscendantDao.EditorTools
             return Mathf.Lerp(bed, slope, Mathf.InverseLerp(0.6f, 1.1f, level - bed));
         }
 
-        // What Foreshore gives a lake's bed, kept until all of today stands (NewLanes.cs): a pond of Red Dust with a gentler bed, and the Ember road crossed beside it by
-        // other bridges, four metres longer; 82 houses of today, a caravan yard and a carriers' shade stood elsewhere.
+        // What Foreshore gives a lake's bed, kept until all of today stands (NewLanes.cs): an island in Red Dust's river with a gentler foot, and the Ember road crossed
+        // beside it by other bridges, four metres longer; 82 houses of today, a caravan yard and a carriers' shade stood elsewhere.
         static readonly Dictionary<int, float> shoreLater = new Dictionary<int, float>();
         static void ShoresNow()
         {
-            int n = 0; foreach (var kv in shoreLater) { int k = kv.Key; if (float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f || field[k] >= kv.Value || kv.Value > waterAt[k] + 0.3f) continue; field[k] = kv.Value; n++; }
-            if (n > 0) report.Add("  lake shores with a gentler bed, made after today's houses and roads: " + n + " m2"); shoreLater.Clear();
+            int n = 0; foreach (var kv in shoreLater) { int k = kv.Key; if (float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f || field[k] >= kv.Value || kv.Value > waterAt[k] + 0.4f) continue; field[k] = kv.Value; n++; }
+            if (n > 0) report.Add("  lake shores and river islands with a gentler bed, made after today's houses and roads: " + n + " m2"); shoreLater.Clear();
         }
 
         const float SheerDrop = 1.2f; // metres down in one metre, from dry ground to under the water
