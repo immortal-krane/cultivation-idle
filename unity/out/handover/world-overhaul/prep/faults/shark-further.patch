@@ -4,14 +4,14 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/Asc
 @@ -229,2 +229,4 @@ namespace AscendantDao.EditorTools
          /// Where no spot has water to swim in, the nearest whose water covers the belly is taken, as the game does.
 +        /// In the Isles of the expansion the lagoon is ringed by lanes, houses and planks. So, one after another and only where the one before gave nothing: as above; its middle nearer the shore (3 m, still dry);
-+        /// planks 22 m off, just beyond the ground itself; and further away, to 320 m. Roads, houses and other places keep their distance in all of them.
++        /// further away, to 320 m; and last of all planks 22 m off, for there the ground's beasts (20 m from its middle, and they come from 10 m) can reach whoever walks the boards. Roads, houses and other places keep their distance in all of them.
          /// </summary>
 @@ -232,3 +234,3 @@ namespace AscendantDao.EditorTools
          {
 -            const float Reach = 20f, Furthest = 150f, Planks = 30f; float[] fromHouse = null, fromLane = null;
-+            const float Reach = 20f, Furthest = 150f, Planks = 30f, Shore = 6f, NearShore = 3f, NearPlanks = 22f, Far = 320f; string[] hows = { "", ", its middle nearer the shore", ", nearer the planks", ", further away" }; float[] fromHouse = null, fromLane = null;
++            const float Reach = 20f, Furthest = 150f, Planks = 30f, Shore = 6f, NearShore = 3f, NearPlanks = 22f, Far = 320f; string[] hows = { "", ", its middle nearer the shore", ", further away", ", NEARER THE PLANKS: whoever walks them can be attacked there" }; float[] fromHouse = null, fromLane = null;
              foreach (var s in keptPlaces.FindAll(q => q.kind == "hunt" && System.Array.IndexOf(q.look.Split(','), "reefShark") >= 0))
-@@ -238,19 +240,19 @@ namespace AscendantDao.EditorTools
+@@ -238,19 +240,20 @@ namespace AscendantDao.EditorTools
                  float off, deep, swims = b.tall * 0.4f; if (SeaBy(s.at, b, Reach, out off, out deep) && deep >= swims) { report.Add("  " + s.name + " has water " + off.ToString("0") + " m off, " + deep.ToString("0.0") + " m deep, and stays"); continue; }
 -                int place = keptPlaces.IndexOf(s); keptPlaces.RemoveAt(place); var got = new List<KeyValuePair<float, Vector2>>(); // not in its own way
 +                int place = keptPlaces.IndexOf(s); keptPlaces.RemoveAt(place); var ways = new List<KeyValuePair<float, Vector2>>[4]; for (int i = 0; i < 4; i++) ways[i] = new List<KeyValuePair<float, Vector2>>(); // not in its own way
@@ -23,18 +23,18 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/Asc
 -                        var p = s.at + new Vector2(x, z); float d = Vector2.Distance(p, s.at); if (d > Furthest || InCity(p) || p.x < X0 + 50f || p.y < Z0 + 50f || p.x > X0 + FW - 50f || p.y > Z0 + FH - 50f || !OwnsRound(p, s.room)) continue;
 -                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k])) continue; dry++; if (!SeaBy(p, b, Reach, out off, out deep)) continue; wet++;
 -                        string why = fromWater[k] < 6f ? "the shore within 6 m" : fromLane[k] < 45f ? "a road within 45 m" : fromHouse[k] < 48f ? "something built within 48 m" : fromRoad[k] < Planks || fromBuilt[k] < Planks ? "a boardwalk within 30 m" : shun[k] ? "shut ground" : Kept(p, 2.3f) ? "another place's clearing or way" : Rise(p, 20f) > 11f ? "too steep" : !Apart(p, s.room, "hunt") ? "too near another place" : null;
--                        if (why != null) { int n; fell.TryGetValue(why, out n); fell[why] = n + 1; continue; }
--                        got.Add(new KeyValuePair<float, Vector2>(d + (deep >= swims + 0.08f ? 0f : deep >= swims ? 1000f : 2000f), p)); // a hand's breadth to spare first, then just enough, then what covers its belly
 +                        var p = s.at + new Vector2(x, z); float d = Vector2.Distance(p, s.at); if (d > Far || InCity(p) || p.x < X0 + 50f || p.y < Z0 + 50f || p.x > X0 + FW - 50f || p.y > Z0 + FH - 50f || !OwnsRound(p, s.room)) continue;
-+                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k])) continue; bool far = d > Furthest; if (!far) dry++; if (!SeaBy(p, b, Reach, out off, out deep)) continue; if (!far) wet++; float planks = Mathf.Min(fromRoad[k], fromBuilt[k]);
++                        int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k])) continue; bool far = d > Furthest; if (!far) dry++; float planks = Mathf.Min(fromRoad[k], fromBuilt[k]);
 +                        string why = fromWater[k] < NearShore ? "the shore within 3 m" : fromLane[k] < 45f ? "a road within 45 m" : fromHouse[k] < 48f ? "something built within 48 m" : planks < (far ? Planks : NearPlanks) ? "a boardwalk within " + (far ? Planks : NearPlanks).ToString("0") + " m" : shun[k] ? "shut ground" : Kept(p, 2.3f) ? "another place's clearing or way" : Rise(p, 20f) > 11f ? "too steep" : !Apart(p, s.room, "hunt") ? "too near another place" : null;
-+                        if (why != null) { if (far) continue; int n; fell.TryGetValue(why, out n); fell[why] = n + 1; continue; }
-+                        ways[far ? 3 : planks < Planks ? 2 : fromWater[k] < Shore ? 1 : 0].Add(new KeyValuePair<float, Vector2>(d + (deep >= swims + 0.08f ? 0f : deep >= swims ? 1000f : 2000f), p)); // a hand's breadth to spare first, then just enough, then what covers its belly
++                        if (far && why != null || !SeaBy(p, b, Reach, out off, out deep)) continue; if (!far) wet++;
+                         if (why != null) { int n; fell.TryGetValue(why, out n); fell[why] = n + 1; continue; }
+-                        got.Add(new KeyValuePair<float, Vector2>(d + (deep >= swims + 0.08f ? 0f : deep >= swims ? 1000f : 2000f), p)); // a hand's breadth to spare first, then just enough, then what covers its belly
++                        ways[far ? 2 : planks < Planks ? 3 : fromWater[k] < Shore ? 1 : 0].Add(new KeyValuePair<float, Vector2>(d + (deep >= swims + 0.08f ? 0f : deep >= swims ? 1000f : 2000f), p)); // a hand's breadth to spare first, then just enough, then what covers its belly
                      }
 -                var told = new List<string>(); foreach (var f in fell) told.Add(f.Value + " for " + f.Key); report.Add("  " + s.name + ": of " + dry + " dry spots within " + Furthest.ToString("0") + " m, " + wet + " have water a shark can lie in within " + Reach.ToString("0") + " m; of those " + got.Count + " would do" + (told.Count > 0 ? ", and fell " + string.Join(", ", told) : ""));
 -                got.Sort((l, r) => l.Key.CompareTo(r.Key)); float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, front = s.front, spareAt = at, spareFront = front; var tried = new List<Vector2>();
 -                foreach (bool lies in new[] { false, true }) foreach (float climb in new[] { 0.56f, 0.62f }) // every spot it can swim by, on the steeper way too, before one where it would lie on the bed
-+                var told = new List<string>(); foreach (var f in fell) told.Add(f.Value + " for " + f.Key); report.Add("  " + s.name + ": of " + dry + " dry spots within " + Furthest.ToString("0") + " m, " + wet + " have water a shark can lie in within " + Reach.ToString("0") + " m; of those " + ways[0].Count + " would do, " + ways[1].Count + " more with the middle 3 to 6 m from the shore, " + ways[2].Count + " more with planks 22 to 30 m off, and " + ways[3].Count + " from 150 to 320 m away" + (told.Count > 0 ? ", and fell " + string.Join(", ", told) : ""));
++                var told = new List<string>(); foreach (var f in fell) told.Add(f.Value + " for " + f.Key); report.Add("  " + s.name + ": of " + dry + " dry spots within " + Furthest.ToString("0") + " m, " + wet + " have water a shark can lie in within " + Reach.ToString("0") + " m; of those " + ways[0].Count + " would do, " + ways[1].Count + " more with the middle 3 to 6 m from the shore, " + ways[2].Count + " from 150 to 320 m away, and " + ways[3].Count + " more with planks 22 to 30 m off" + (told.Count > 0 ? ", and fell " + string.Join(", ", told) : ""));
 +                foreach (var w in ways) w.Sort((l, r) => l.Key.CompareTo(r.Key)); string how = "", spareHow = ""; float had = steepest; List<Vector2> way = null, spare = null; Vector2 at = s.at, front = s.front, spareAt = at, spareFront = front; var tried = new List<Vector2>();
 +                foreach (bool lies in new[] { false, true }) for (int nth = 0; nth < 4; nth++) foreach (float climb in new[] { 0.56f, 0.62f }) // every spot it can swim by, on the steeper way too, before one where it would lie on the bed
                  {
@@ -42,7 +42,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/Asc
 -                    foreach (var g in got)
 +                    foreach (var g in ways[nth])
                      {
-@@ -258,9 +260,9 @@ namespace AscendantDao.EditorTools
+@@ -258,9 +261,9 @@ namespace AscendantDao.EditorTools
                          way = WayTo(new Reserved { id = s.id, kind = s.kind, name = s.name, look = s.look, room = s.room, at = at, front = front, stand = s.stand }, 320f);
 -                        if (way != null && Crosses(way) != null) { if (spare == null) { spare = way; spareAt = at; spareFront = front; } way = null; }
 +                        if (way != null && Crosses(way) != null) { if (spare == null) { spare = way; spareAt = at; spareFront = front; spareHow = hows[nth]; } way = null; } else if (way != null) how = hows[nth];
