@@ -178,6 +178,7 @@ One place of each land played to its end first: found from its clue, walked to, 
 | E323.r1 | The Straw Army | strike the thirty | they go one by one |
 | E348.1a | The Gallery of Hands | both caves | eleven large and nine small hands |
 | E360.r1 | Harbour day | stand on the quay | somebody comes off the boats |
+| E465.7, E465.3, E465.13, E261.1a | The Moon Duel in Blackwind Marsh | fight Little Kui: win, lose, walk off, and once never draw | the page after it says the same; a rung pays once; one can walk and draw again; never drawing is no bout |
 
 ## D. The houses
 

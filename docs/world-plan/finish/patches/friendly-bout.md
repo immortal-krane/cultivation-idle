@@ -1,6 +1,6 @@
 # A friendly bout that is fought, not read
 
-Three patches of 28 December 2026. The engine one is in (`4a7781c5`). The other two go in together, or the button does nothing.
+Three patches of 28 December 2026. All are in: the engine with `4a7781c5`, the client and the Moon Duel with `158aaf18`, where one missing `using` was added. Do not apply them again.
 
 | Patch | Whose | What |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Three patches of 28 December 2026. The engine one is in (`4a7781c5`). The other 
 
 Engine: `spar.test.ts` and `ladder.test.ts` on a copy, 12 of 12, two of them new; the types of the changed files are clean. All three pass `git apply --check`.
 
-**Not compiled and not seen:** the C#. To look at in Unity: the rival stands and does not slide; the blade is in their hand; two blows end Little Kui; one can walk again after losing; the sword of the player is not lost; the Moon Duel's stage has four metres of level floor.
+**Compiled, not seen in the game.** To look at in Unity: the rival stands and does not slide; the blade is in their hand; two blows end Little Kui; one can walk again after losing; the sword of the player is not lost; the Moon Duel's stage has four metres of level floor.
 
 New words, for `WORDS.md`: see `friendlyBout` there.
 
