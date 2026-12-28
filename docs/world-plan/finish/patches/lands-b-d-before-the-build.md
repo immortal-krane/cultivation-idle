@@ -13,10 +13,14 @@ The path faults in `FAULTS.md` are left out. No build has to wait for this.
   taken from both ends. The upper end (4322/3041.5) lies within the terrace's level floor, 15 m from its middle, in front of its model.
   - **A short lane to the lower end**, since none is there: `[4228, 2912], [4238, 2914], [4248, 2921], [4256, 2931]`, from the way that is there at 4228/2912. The layout file has
     no form for a lane by hand that I found, so this is the expansion's to add.
-  - Two posts for the rope (`goodsPylon`) are to be tried with the layout tool. Without them it hangs from nothing at both ends.
-- **The open pond at Lowthaw (E135.2).** `pondOpen` wants `pondWater`, which the kit has not got. A row of `waters` at 3951.85/652.22 with
-  `after: "pondOpen"` may do it with no model. Not certain: whether the ice there is ground or water in the build.
-- **The half-way rest (E130.2c).** `nineHundredthStep` has landings of the stairs and one seat at the top. One more `seatStone` by a landing. Spot to be measured.
+  - Its two posts are in the next patch. Without them it hangs from nothing at both ends.
+- `lands-b-frostpeak-pond-posts-seat.patch`, measured 28 December at 13:54, **not laid out**. It goes on top of the rope's patch. Each of the three can be left out alone.
+  - **The pond at Lowthaw (E135.2).** `pondWater` was never a model, only a material. The kit has `pondLarge` (7 x 5 m, with water; the text says “rather small”). Its old spot lay
+    between two houses. Now it lies at 3939.3/675.6, on level ground beside the mark `pond`, and the hole in the ice comes at the same spot in winter. The thing `edge` and Mao, who stands
+    by it, move to its south side. `more/frostpeak.ts` names the new model. In spring and autumn nothing is to be seen there, as before.
+  - **Two posts for the rope:** one `goodsPylon` 3.7 m to the left of each end, clear of the lane, the marks and the people. The lower one belongs to `thunderBells`, whose ground reaches that far.
+  - **The half-way seat (E130.2c):** one `seatStone` at -235.6/1952.4, by the landing at the foot of the cliff stair (129.5 m), 2.8 m from the steps' middle. The ground falls 1.2 m
+    under it, so the tool has to level it: that is the flat rest.
 - The red on the snow (E143.1a) wants code, not layout.
 
 ## Cloudpiercer

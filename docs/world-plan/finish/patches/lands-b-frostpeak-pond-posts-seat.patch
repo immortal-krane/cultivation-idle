@@ -1,0 +1,37 @@
+diff --git a/scripts/spots-layout/frostpeak.json b/scripts/spots-layout/frostpeak.json
+index a433cbd..308a679 100644
+--- a/scripts/spots-layout/frostpeak.json
++++ b/scripts/spots-layout/frostpeak.json
+@@ -1,6 +1,12 @@
+ {
+  "monkeysBath": {"beasts": [{"id": "bathers", "beast": "cliffApe", "tall": 0.6, "n": [5, 6], "how": "ring", "apart": 1.3, "hours": [5, 21], "at": "pool", "does": "lies"}, {"id": "grey", "beast": "cliffApe", "tall": 0.8, "hours": [5, 21], "at": "rock -1.2 -0.6", "facing": 60, "does": "looks"}, {"id": "asleep", "beast": "cliffApe", "tall": 0.6, "n": [6, 7], "how": "about", "apart": 0.9, "hours": [21, 5], "at": "rail 0.6 2.4", "does": "sleeps"}]},
+- "thunderRods": {"lanes": {"thunderRodsRopeLane": [[4228,2912],[4238,2914],[4248,2921],[4256,2931]]},
++ "lowthaw": {
++  "why": "the pond had no water and no room between the houses: it lies on the open ground by its mark, frozen with a hole in winter, water in summer",
++  "moved": [[3951.85,652.22,3939.3,671.9],[3951.85,651.22,3938.1,671.7]],
++  "changed": [{"id": "pondOpen", "model": "pondLarge", "at": [3939.3, 675.6], "facing": 0}, {"id": "pondCut", "at": [3939.3, 675.6], "facing": 0}]
++ },
++ "thunderRods": {
++  "add": {"goodsPylon": 1}, "items": {"goodsPylon#1": [-11.7, -18.4, 31]},"lanes": {"thunderRodsRopeLane": [[4228,2912],[4238,2914],[4248,2921],[4256,2931]]},
+   "rides": [{"id":"cable","kind":"cable","name":"Stand on the goods rope’s board","car":"goodsRopeCar","line":[[4258,2934],[4264.4,2944.75],[4270.8,2955.5],[4277.2,2966.25],[4283.6,2977],[4290,2987.75],[4296.4,2998.5],[4302.8,3009.25],[4309.2,3020],[4315.6,3030.75],[4318.8,3036.13],[4322,3041.5]],"up":[0,8,9.6,10.6,8.2,20.9,22.4,24.1,13.6,10.5,4.9,0],"seconds":60,"back":true}],
+   "moved": [[4319.13,3032.36,4321.63,3036.86],[4318.82,3034.98,4319.82,3037.73],[4317.2,3076.91,4316.2,3074.66],[4330.36,3077.13,4330.36,3074.88],[4341.76,3073.26,4341.01,3071.76],[4315.65,3064.08,4317.65,3063.58],[4319.13,3033.36,4321.13,3037.11],[4321.12,3033.7,4321.87,3036.7]], "why": "somebody or something stood on a slope or in a wall"},
+  "thunderAbbot": {"moved": [[4248.99,2772.86,4250.74,2776.61],[4244.5,2772.78,4239.5,2775.78]], "why": "somebody or something stood on a slope or in a wall"},
+@@ -22,7 +28,7 @@
+   "goes": ["bellSled", "sledTrack", "sledTrackSpur"],
+   "stops": {"pond": {"at": [3952, 598], "turn": 120}, "inn": {"at": [434, 1810], "turn": 165}, "wood": {"at": [1706, 2322], "turn": 345}, "steps": {"at": [-212, 2062], "turn": 45}}
+  },
+- "nineHundredthStep": {"items": {"placeStair_cliff_1#1": [-49.5, 23.4, 128], "placeStair_cliff_1#2": [-37.3, 19.5, 128], "placeStair_cliff_0#1": [-44.7, 21.6, 128], "placeStair_cliff_0#2": [-55, 25, 128]}, "moved": [[-208.62,1899.67,-208.87,1902.67],[-210.62,1899.5,-213.62,1901],[-209.69,1901.05,-209.69,1902.8],[-222,1929,-225.75,1929.25],[-213.76,1898.45,-215.26,1899.7],[-213.76,1899.45,-214.26,1900.45]], "why": "The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.",
++ "nineHundredthStep": {"add": {"seatStone": 1}, "items": {"seatStone#1": [-35.6, 52.4, 0], "placeStair_cliff_1#1": [-49.5, 23.4, 128], "placeStair_cliff_1#2": [-37.3, 19.5, 128], "placeStair_cliff_0#1": [-44.7, 21.6, 128], "placeStair_cliff_0#2": [-55, 25, 128]}, "moved": [[-208.62,1899.67,-208.87,1902.67],[-210.62,1899.5,-213.62,1901],[-209.69,1901.05,-209.69,1902.8],[-222,1929,-225.75,1929.25],[-213.76,1898.45,-215.26,1899.7],[-213.76,1899.45,-214.26,1900.45]], "why": "The nine marks go up the way to it, a hundred steps and about ten metres from one to the next, and the load of each is felt.",
+   "marks": {"step100": {"at": [-14, 300], "reach": 3, "away": "theWay"}, "step200": {"at": [-26, 246], "reach": 3, "away": "theWay"}, "step300": {"at": [-54, 186], "reach": 3, "away": "theWay"}, "step400": {"at": [-54, 142], "reach": 3, "away": "theWay"}, "step500": {"at": [-50, 110], "reach": 3, "away": "theWay"}, "step600": {"at": [-54, 86], "reach": 3, "away": "theWay"}, "step700": {"at": [-52, 56], "reach": 3, "away": "theWay"}, "step800": {"at": [-22, 29], "reach": 2.5, "away": "theWay"}, "step900": {"at": [-14.9, 5.3], "reach": 2.5, "away": "theWay"}},
+   "heavy": {"step100": 0.1, "step200": 0.2, "step300": 0.3, "step400": 0.4, "step500": 0.5, "step600": 0.6, "step700": 0.7, "step800": 0.8, "step900": 0.9}
+  },
+@@ -41,7 +47,8 @@
+    {"of": "bell", "spot": "strike1", "on": ["strike1", "strike2", "strike3", "strike4"], "pitch": 0.75}]
+  },
+  "thunderBells": {"why": "up the cliff nobody came on foot to its foundry, its bell or its star terraces: those stand on the level field at the town's southwest edge, the second hall beside the first",
+-  "items": {"thunderChantHall#1":[7.47,29.37,255.9],"sectHallSide#1":[-57.52,-16.43,156],"sectHallSide#2":[-78.5,-10,180],"thunderBellFoundry#1":[-97,-153.5,0],"thunderBellHouse#1":[-114,-137,90],"thunderBellHouse#2":[-9.46,-1.01,167.7],"starTerrace#1":[-128.3,-157.2,0],"starTerrace#2":[-154.5,-160,0]},
++  "add": {"goodsPylon": 1},
++  "items": {"goodsPylon#1":[144.9,-4.15,31],"thunderChantHall#1":[7.47,29.37,255.9],"sectHallSide#1":[-57.52,-16.43,156],"sectHallSide#2":[-78.5,-10,180],"thunderBellFoundry#1":[-97,-153.5,0],"thunderBellHouse#1":[-114,-137,90],"thunderBellHouse#2":[-9.46,-1.01,167.7],"starTerrace#1":[-128.3,-157.2,0],"starTerrace#2":[-154.5,-160,0]},
+   "over": 200, "unseen": "the town's own spots were found on the open field before these stood there, and stay",
+   "moved": [[4084.42,2909.17,4019,2799.2],[4079.5,2907.79,4007.5,2799.2]],
+   "marks": {"bigBell": {"at": [-97, -143.6], "reach": 1.8}, "midBells": {"at": [-97, -143.6], "reach": 1.8, "leave": 6, "facing": 0}, "smallBell": {"at": [-12.1, -63.6], "reach": 2.2}, "strap": {"at": [-12.1, -63.6], "reach": 2.2, "leave": 6, "facing": 209}},
