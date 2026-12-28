@@ -52,7 +52,7 @@ namespace AscendantDao.Game
         /// <summary>The two free spots of the quay that lie furthest towards the island, side by side.</summary>
         void Look()
         {
-            found = 0; var quay = At("pearlQuay", Quay); var to = At("hpTurtleIsle", Isle) - quay; to.y = 0f; yaw = Beings.Yaw(to); to.Normalize(); Vector3 a = default, b = default; float best = 0f;
+            found = 0; var quay = At("pearlQuay", Quay); quay.y = Mathf.Max(quay.y, Quay.y); /* a kept place has the land's height, here the sea bed's: looked for from there, the deck was overhead */ var to = At("hpTurtleIsle", Isle) - quay; to.y = 0f; yaw = Beings.Yaw(to); to.Normalize(); Vector3 a = default, b = default; float best = 0f;
             for (int x = -5; x <= 5; x++) for (int z = -16; z <= 16; z++)
             {
                 var p = quay + new Vector3(x, 0f, z); float far = Vector3.Dot(p - quay, to); if (far <= best) continue; Vector3 g, h; var right = new Vector3(to.z, 0f, -to.x) * 1.3f;
