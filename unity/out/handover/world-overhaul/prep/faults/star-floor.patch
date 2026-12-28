@@ -2,8 +2,9 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.StarFloor.cs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +// The formation in the Nine Star Pavilion's floor turns and glows (-only starfloor), and is gone when one has left.
++using System;
 +using System.Collections;
 +using System.Linq;
 +using UnityEngine;

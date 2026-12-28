@@ -2,10 +2,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bare.cs b/unity/Ascenda
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bare.cs
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,48 @@
 +// A key that clears the screen of everything written on it, to look at the world or take a picture. All of it comes back with the
-+// same key or the one that goes back, and by itself as soon as there is something to read: a page, somebody speaking, work in hand, a
-+// beast that has turned on them, a journey, or trouble with the save. Never kept: a new start shows everything.
++// same key, the one that goes back or the use key (whose answer is words), and by itself as soon as there is something to read: a page,
++// somebody speaking, work in hand, a beast that has turned on them, a journey, or word of the save. A story's lines wait meanwhile
++// (Stories.cs). Never kept: a new start shows everything.
 +using UnityEngine;
 +
 +namespace AscendantDao.Game
@@ -22,6 +23,11 @@ new file mode 100644
 +
 +        /// <summary>There is a world to look at, and so something to clear.</summary>
 +        public static bool Can { get { return here != null && here.keeper != null && here.keeper.Living; } }
++        static int back = -1;
++        /// <summary>The press that brought the screen back was this very frame: it opens no page as well.</summary>
++        public static bool JustBack { get { return back == Time.frameCount; } }
++        /// <summary>There is something to read: everything is shown.</summary>
++        public static void Show() { if (On && here != null) here.Put(false); }
 +        /// <summary>From the settings page, which has just been closed.</summary>
 +        public static void Clear() { if (Can && !here.Needed) here.Put(true); }
 +
@@ -38,7 +44,7 @@ new file mode 100644
 +        {
 +            if (keeper == null) { On = false; keeper = Folk.Here != null ? Folk.Here.keeper : null; if (keeper == null) return; }
 +            if (keeper.Hud == null || keeper.Hud.controls == null) return; var c = keeper.Hud.controls;
-+            if (On) { if (Needed || c.Bare.WasPressedThisFrame() || c.Back.WasPressedThisFrame()) Put(false); }
++            if (On) { if (c.Back.WasPressedThisFrame()) { back = Time.frameCount; Put(false); } else if (Needed || c.Bare.WasPressedThisFrame() || c.Interact.WasPressedThisFrame()) Put(false); }
 +            else if (c.Bare.WasPressedThisFrame() && !Needed) Put(true);
 +        }
 +
@@ -95,11 +101,29 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/Ascendan
 -            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n');
 +            bool rests = !stay && Time.unscaledTime - cardSince > CardRests, well = sync == "" || sync.StartsWith("Sav", StringComparison.Ordinal); int first = lines.IndexOf('\n'); Trouble = !well;
              cardTitle.text = title; cardLines.text = rests && first >= 0 ? lines.Substring(0, first) : lines; syncLine.text = sync;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+@@ -11,3 +11,3 @@ namespace AscendantDao.Game
+     {
+-        Controls controls; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
++        Controls controls; Canvas canvas; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
+         float blowAt = -9f, wordAt = -9f, hurtAt = -9f, shown = 1f, mine = 1f, mineTo = 1f, qiTo = 1f, qiNow = 1f, nextKeys, nextKind; Quarry last; bool want;
+@@ -19,3 +19,3 @@ namespace AscendantDao.Game
+         {
+-            controls = c; var go = new GameObject("Hunt", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = -1;
++            controls = c; var go = new GameObject("Hunt", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = -1;
+             scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = 0.5f;
+@@ -52,3 +52,3 @@ namespace AscendantDao.Game
+ 
+-        void Update() { Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
++        void Update() { if (canvas != null && canvas.enabled == Bare.On) canvas.enabled = !Bare.On; Fade(); Rise(); } // by itself: nobody calls Show while a page or another life is on
+ 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bare.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bare.cs
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Bare.cs
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,24 @@
 +// The key that clears the screen (-only bare): nothing written is drawn, the key brings it back, and so does whatever must be read.
 +using System.Collections;
 +using UnityEngine;
@@ -117,6 +141,8 @@ new file mode 100644
 +            if (k.Hud.Trouble) { said.Add("LOOK bare: something is wrong with this save's keeping, and the words stay for that"); yield break; }
 +            Say(k.Hud.Shown, "bare: everything is there at first"); yield return Press(Key.H, 0.5f); var dial = k.Hud.Root.Find("Compass"); Say(Bare.On && !k.Hud.Shown && (dial == null || !dial.gameObject.activeInHierarchy), "bare: the key clears the screen, the dial with it"); yield return Shot("bare");
 +            yield return Press(Key.H, 0.5f); Say(!Bare.On && k.Hud.Shown && (!Settings.Compass || dial != null && dial.gameObject.activeInHierarchy), "bare: the same key brings it back");
++            yield return Press(Key.H, 0.5f); bool clear = Bare.On; yield return Press(Key.Escape, 0.5f); Say(clear && !Bare.On && k.Hud.Shown && !k.Hud.MenuOpen, "bare: Escape brings it back and opens no page" + (k.Hud.MenuOpen ? ": a page is open" : "")); k.Hud.CloseAll();
++            yield return Press(Key.H, 0.5f); clear = Bare.On; bool fight = System.Array.Exists(FindObjectsByType<Canvas>(FindObjectsSortMode.None), c => c.name == "Hunt" && c.enabled); yield return Press(Key.E, 0.5f); Say(clear && !fight && !Bare.On, "bare: what a fight shows is gone too, and the use key brings all of it back"); yield return new WaitForSecondsRealtime(1f);
 +            yield return Press(Key.H, 0.5f); bool went = Bare.On; yield return Press(Key.M, 1f); Say(went && !Bare.On && k.Hud.Shown && k.Hud.MenuOpen, "bare: a page brings it back"); k.Hud.CloseAll(); yield return new WaitForSecondsRealtime(0.5f); Say(!Bare.On, "bare: and it stays when the page is shut");
 +            Menus.SettingsMenu(k.Hud, k.rig.controls, k.rig.follow); yield return new WaitForSecondsRealtime(0.3f); yield return Press(Key.H, 0.5f); Say(!Bare.On && k.Hud.MenuOpen, "bare: with a page open the key does nothing"); k.Hud.CloseAll();
 +        }
@@ -137,3 +163,24 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Menus.cs b/unity/Ascend
              hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
 +            if (Bare.Can) hud.Button(m, "Clear the screen (" + controls.Label(controls.Back) + " brings it back)", () => { hud.CloseAll(); Bare.Clear(); });
              hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -186,3 +186,3 @@ namespace AscendantDao.Game
+             // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
+-            var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
++            var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas && !Bare.JustBack;
+             if (asked && !Hud.MenuOpen && !rig.Holding && !AbodeHome.InHand) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
+@@ -209,3 +209,3 @@ namespace AscendantDao.Game
+             var note = Session.TakeNote();
+-            if (note != null) Hud.Toast(note, 10f);
++            if (note != null) { Bare.Show(); Hud.Toast(note, 10f); }
+             Card();
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -215,3 +215,3 @@ namespace AscendantDao.Game
+         {
+-            var hud = keeper.Hud; if (hud.MenuOpen) return; // nothing is read behind a page
++            var hud = keeper.Hud; if (hud.MenuOpen || Bare.On) return; // nothing is read behind a page, nor on a cleared screen
+             string on = hud.Toasted;

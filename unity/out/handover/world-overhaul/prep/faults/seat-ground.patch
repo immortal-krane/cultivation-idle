@@ -3,11 +3,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/Ascenda
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
 @@ -312,2 +312,20 @@ namespace AscendantDao.Game
  
-+        Sites.Site grounded; string groundSays = "";
++        Sites.Site grounded; string groundSays = ""; float groundNext;
 +        /// <summary>What ground a seat stands on, in words: the same that the motes show once one sits (QiSigns.cs). It says nothing of what that is worth, for a sitting is worth the same anywhere.</summary>
 +        string GroundOf(Sites.Site s)
 +        {
-+            if (s == grounded) return groundSays; grounded = s;
++            if (s == grounded && Time.time < groundNext) return groundSays; grounded = s; groundNext = Time.time + 3f; // the land round it may still be on its way
 +            switch (QiSigns.Ground(s.stand))
 +            {
 +                case "fire": groundSays = "Fire runs under this ground"; break;
@@ -31,8 +31,9 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SeatGroun
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SeatGround.cs
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +// A seat says what ground it stands on (-only seatground), and the words fit what the motes there show.
++using System;
 +using System.Collections;
 +using System.Linq;
 +using UnityEngine;

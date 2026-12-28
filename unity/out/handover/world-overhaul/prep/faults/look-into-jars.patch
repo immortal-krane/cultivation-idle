@@ -2,8 +2,9 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Jars.cs b
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.Jars.cs
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +// Some jars, barrels and baskets of a street can be looked into (-only jars): asked by one that is, a line for a press, not asked again, and the beast is not called.
++using System;
 +using System.Collections;
 +using System.Linq;
 +using UnityEngine;
@@ -24,7 +25,7 @@ new file mode 100644
 +                if (tried >= 3) break; if (p != gate) yield return Put(p.at, p.facing); int which; var jar = h.Nearest(w.transform.position, 60f, out which); if (jar == null || !skip.Add(jar)) continue;
 +                Vector3 floor = default(Vector3); bool room = false; for (int i = 0; i < 12 && !room; i++) { var side = Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward; var at = jar.ClosestPoint(jar.bounds.center + side * 4f) + side * 0.55f; at.y = jar.bounds.min.y; room = HandWork.Floor(at, out floor) && HandWork.Room(floor); } if (!room) continue;
 +                yield return Put(floor, 0f); w.transform.rotation = Quaternion.LookRotation(Low(jar.bounds.center - w.transform.position)); yield return Until(() => Peek.Says, 5f); if (!Peek.Says) { if (Rest.Says || folk.Says || Acts.Here.Says) { said.Add("LOOK jars: something else is asked beside " + jar.name + " near " + p.title); continue; } tried++; bad += " not asked near " + p.title + ";"; continue; }
-+                tried++; asked++; int was = h.Looked; yield return Shot("jars-" + tried); yield return Press(Key.E, 0.5f); if (h.Looked != was + 1 || k.Hud.Toasted.Length < 5) bad += " no line near " + p.title + ";"; if (k.rig.mount != null && k.rig.mount.Coming) bad += " the beast was called;"; said.Add("LOOK jars: " + k.Hud.Toasted); yield return new WaitForSeconds(0.6f); int again; if (h.Nearest(w.transform.position, 0.9f, out again) == jar) bad += " asked again;";
++                tried++; asked++; int was = h.Looked; yield return Shot("jars-" + tried); yield return Press(Key.E, 0.5f); if (h.Looked != was + 1 || k.Hud.Toasted.Length < 5) bad += " no line near " + p.title + ";"; if (k.rig.mount != null && k.rig.mount.Coming) bad += " the beast was called;"; said.Add("LOOK jars: " + k.Hud.Toasted); yield return Press(Key.E, 0.3f); if (k.rig.mount != null && (k.rig.mount.Coming || k.rig.mount.Ridden)) bad += " a second press called the beast;"; yield return new WaitForSeconds(0.3f); int again; if (h.Nearest(w.transform.position, 0.9f, out again) == jar) bad += " asked again;";
 +            }
 +            Say(tried > 0 && asked == tried && bad == "", "jars: " + asked + " of " + tried + " asked and answered" + (bad == "" ? "" : ":" + bad));
 +        }
@@ -42,7 +43,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Peek.cs b/unity/Ascenda
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Peek.cs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,88 @@
 +// Looking into a jar, a barrel or a basket that stands in a street: a line of words and no goods. It asks the engine nothing, tells it
 +// nothing and keeps nothing. Only one in four may be looked into, always the same ones, only by somebody who has stopped by it, and
 +// each once until the game is started again: a street must not be full of words. Off with -nojars.
@@ -70,7 +71,7 @@ new file mode 100644
 +        /// <summary>For the checks: how many were looked into.</summary>
 +        public int Looked { get { return done.Count; } }
 +
-+        SaveKeeper keeper; Walker walker; BoxCollider near; int kind; bool told; float still, look; readonly HashSet<Vector3Int> done = new HashSet<Vector3Int>();
++        SaveKeeper keeper; Walker walker; BoxCollider near; int kind; bool told; float still, look, took = -9f; readonly HashSet<Vector3Int> done = new HashSet<Vector3Int>();
 +        static Collider[] found = new Collider[64]; readonly Dictionary<Collider, int> known = new Dictionary<Collider, int>();
 +
 +        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -96,7 +97,8 @@ new file mode 100644
 +            for (int i = 0; i < n; i++)
 +            {
 +                var c = found[i]; int k = KindOf(c); if (k < 0 || done.Contains(Key(c))) continue; var to = c.ClosestPoint(feet + Vector3.up * 0.3f) - feet; if (Mathf.Abs(to.y) > 0.8f) continue; to.y = 0f;
-+                if (to.magnitude < most) { most = to.magnitude; best = (BoxCollider)c; which = k; }
++                if (to.magnitude >= most) continue; var chest = feet + Vector3.up; var over = c.bounds.center; over.y = chest.y; RaycastHit wall; if (reach <= 5f && Physics.Linecast(chest, over, out wall, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && wall.collider != c) continue; // not through the wall of a house
++                most = to.magnitude; best = (BoxCollider)c; which = k;
 +            }
 +            return best;
 +        }
@@ -111,8 +113,8 @@ new file mode 100644
 +        /// <summary>The use key, when nobody and nothing else wanted it (Rig.cs).</summary>
 +        public static bool Press()
 +        {
-+            var h = Here; if (h == null || !h.told || h.near == null || !h.Free()) return false;
-+            var lines = Lines[h.kind]; h.done.Add(Key(h.near)); h.keeper.Hud.Toast(lines[Own(h.near) / OneIn % (uint)lines.Length], 5f); h.near = null; return true;
++            var h = Here; if (h == null) return false; if (!h.told || h.near == null || !h.Free()) return Time.time - h.took < 1.5f; // a second press while the line is new does not call the beast
++            h.took = Time.time; var lines = Lines[h.kind]; h.done.Add(Key(h.near)); h.keeper.Hud.Toast(lines[Own(h.near) / OneIn % (uint)lines.Length], 5f); h.near = null; return true;
 +        }
 +
 +        void Update()

@@ -230,6 +230,9 @@ Every check is `-savecheck lastlands -only <part> -shots`; without its patch the
 | `look-into-jars` | One in four street jars, barrels and baskets: a line, once, no goods. Off: `-nojars` | `jars`, `jars-1` to `-3` | too many prompts in a market | L3260 |
 | `second-clue` | Three flat stones, large to small, 12 m before a secret not found yet, pointing at it. Off: `-noclues` | `clue`, `clue-<secret>` | stones in grass too deep to be seen | L2906 |
 
+**Mended after cleanup-1-4's reading (27 December).** `bare-screen`: Escape brings the screen back and opens no page; the use key and word of the save bring it back too; story lines wait; a fight's plates go with the rest. `isle-breathes`: a place on the island is kept as at rest, and one wades out only as far as is safe at its lowest. `look-into-jars`: not through a wall, and a second press does not call the beast. Small notes on `second-clue` and `seat-ground` are in. Compiled again after living-world's ten (with `second-act`), and with each taken out alone.
+**To know:** while the save says "Not saved yet: trying again", H does nothing and says nothing. Once the line of keys has gone, nothing says that E calls the beast from afar or that F flies; the settings page brings the line back.
+
 **Back to the ledger:** L3258 (gates shut at night: leaves the crowd, carts and mounts must pass, a job of its own), L1306 (plain pavilions: `sit-anywhere` gives them a seat; more needs an idea from the owner), L4270 (needs a list from play first), the bells of Westwind and the tide (their stories say nobody rings them), L2898 and L2909 (Folk: living-world).
 
 ## For the pack after F3: ground, rock and water paint (27 December, lands-6-8; group 1 of `ledger/NOBODY-HAS.md`)
