@@ -110,6 +110,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
+            #include "Moss.hlsl"
             #include "Banks.hlsl"
             #include "Shade.hlsl"
             #include "Mud.hlsl"
@@ -196,6 +197,7 @@ Shader "AscendantDao/GroundTerrain"
                     float3 p = IN.positionWS, bumped; float open, away = distance(p, _WorldSpaceCameraPos);
                     float rock = smoothstep(0.22, 0.72, splat.b + (RockNoise(p * 0.5) - 0.5) * 0.7 * saturate(splat.b * (1 - splat.b) * 5)); // a ragged edge
                     float3 stone = LandStone(RockLook(p, input.normalWS, away, 0, bumped, open), p);
+                    stone = StoneMoss(stone, p, input.normalWS, away, open);
                     albedo = lerp(albedo, stone, rock); smoothness *= 1 - rock; occlusion *= lerp(1, 0.6 + 0.4 * open, rock);
                     input.normalWS = normalize(lerp(input.normalWS, bumped, rock)); steps = _Shade.x * rock * (1 - smoothstep(160, 250, away));
                 }
