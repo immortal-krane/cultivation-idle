@@ -181,7 +181,7 @@ Shader "AscendantDao/GroundTerrain"
                 [branch] if (rut.w > 0)
                 {
                     half3 grass = LandGround(SAMPLE_TEXTURE2D_LOD(_Splat0, sampler_Splat0, IN.uvSplat01.xy, 4).rgb * _DiffuseRemapScale0.rgb, half4(1, 0, 0, 0), IN.positionWS);
-                    albedo = lerp(albedo * (1 - 0.42 * rut.x), grass * 0.92, rut.y);
+                    albedo = lerp(albedo * (1 - 0.42 * rut.x), grass * 0.92, rut.y * (1 - 0.5 * _Wet)); // in rain it lies flat and muddy
                 }
                 half3 turf = Turf(IN.positionWS, splat.r + splat.g); albedo *= turf.x; normalTS = normalize(normalTS + half3(turf.yz, 0));
                 normalTS.xy *= 1 - steep; // bumps laid on from above are drawn out into streaks down a bank, and the rock took its own shape from them

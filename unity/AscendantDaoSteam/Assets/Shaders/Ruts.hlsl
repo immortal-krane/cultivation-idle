@@ -21,7 +21,8 @@ half4 Ruts(float3 p, half earth, float away, out half2 across)
     float at = first ? a * sign(d) : b * sign(d + other); // the side of a rut falls to its middle; the least lip outside it
     half lean = clamp(at * (first ? 9 : 10), -1, 1) * rut;
     half tuft = SnowNoise(p.xz * 2.3) * 0.6 + SnowNoise(p.xz * 6.1 + 9) * 0.4;
-    half middle = (1 - smoothstep(0.12, 0.5, abs(d))) * smoothstep(0.42, 0.62, tuft + (SnowNoise(p.xz * 0.12 + 17) - 0.5) * 0.7) * 0.75;
+    half middle = (1 - smoothstep(0.12, 0.5, abs(d))) * smoothstep(0.42, 0.62, tuft + (SnowNoise(p.xz * 0.12 + 17) - 0.5) * 0.7) * 0.6;
+    [branch] if (middle > 0.01) { float4 e = LandColour(TEXTURE2D_ARGS(_LandEarth, sampler_LinearClamp), p); middle *= 1 - e.a * smoothstep(0.52, 0.62, LandLight(e.rgb)); } // none on a beach: its sand is paler than any earth
     half edge = smoothstep(0, 0.14, tuft * 0.9 + 0.12 - earth) * smoothstep(0.04, 0.2, earth); // the soft seam of road and grass, broken into tufts
     return half4(rut, saturate(max(middle, edge)) * sure * (1 - rut), lean, sure);
 }
