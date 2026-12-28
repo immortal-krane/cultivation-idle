@@ -110,6 +110,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
+            #include "Drifts.hlsl"
             #include "Moss.hlsl"
             #include "Banks.hlsl"
             #include "Shade.hlsl"
@@ -203,7 +204,8 @@ Shader "AscendantDao/GroundTerrain"
                 }
                 // Snow: trodden thin on the roads, and only on the ledges of a cliff.
                 float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a)) * (1 - 0.6 * rut.x);
-                albedo = lerp(albedo, SnowWhite, white); occlusion = lerp(occlusion, 1, white * 0.7);
+                float3 leant = input.normalWS, driven = Drifts(IN.positionWS, leant, white, distance(IN.positionWS, _WorldSpaceCameraPos)); input.normalWS = leant;
+                albedo = lerp(albedo, SnowWhite * driven, white); occlusion = lerp(occlusion, 1, white * 0.7);
                 half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white) * (1 - mud);
                 albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, 0.6, shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
