@@ -37,10 +37,10 @@ index a7c95f3..23ba4e6 100644
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
 new file mode 100644
-index 0000000..2bcaed1
+index 0000000..6e0ab7d
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,63 @@
 +// How high the water stands round the eye, for the wet edge of rivers and lakes in the ground's paint (Shaders/Banks.hlsl). The ground
 +// itself only knew the sea, which stands at nought everywhere. The heights are those one wades by (Waters.cs), one every 4 m, spread
 +// 8 m out over the dry bank; a picture of 256 m by 256 m, drawn anew each 32 m and when a tile comes or goes. Looks only.
@@ -53,7 +53,7 @@ index 0000000..2bcaed1
 +    {
 +        const int N = 64, Rows = 8; const float Snap = 32f, None = -1000f; // None: so far under any land that nothing there is wet
 +        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt");
-+        float[] level = new float[N * N], next = new float[N * N];
++        float[] level = new float[N * N], next = new float[N * N]; readonly Vector2[] sent = new Vector2[N * N]; // a height where one is known, and 1 there
 +        Texture2D map; int row; bool drawing, shown; float x, z; int tiles; readonly List<Waters> round = new List<Waters>(32); Vector2 corner;
 +
 +        public static WatersNear Here { get; private set; }
@@ -67,7 +67,7 @@ index 0000000..2bcaed1
 +            var go = new GameObject("Waters near"); DontDestroyOnLoad(go); Here = go.AddComponent<WatersNear>();
 +        }
 +
-+        void Awake() { map = new Texture2D(N, N, TextureFormat.RFloat, false, true) { name = "Waters near", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; x = z = float.MaxValue; Shader.SetGlobalVector(AtId, Vector4.zero); }
++        void Awake() { map = new Texture2D(N, N, TextureFormat.RGFloat, false, true) { name = "Waters near", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; x = z = float.MaxValue; Shader.SetGlobalVector(AtId, Vector4.zero); }
 +        void OnDestroy() { if (Here == this) Here = null; Shader.SetGlobalVector(AtId, Vector4.zero); if (map != null) Destroy(map); }
 +
 +        void Update()
@@ -85,7 +85,8 @@ index 0000000..2bcaed1
 +            if (row++ < N + 2) { Spread(); return; } // a frame for each, and the picture in the next
 +            drawing = false; round.Clear(); bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
 +            if (!any && !shown) return; shown = any; if (!any) { Shader.SetGlobalVector(AtId, Vector4.zero); return; }
-+            map.SetPixelData(level, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
++            for (int k = 0; k < sent.Length; k++) sent[k] = level[k] > None ? new Vector2(level[k], 1f) : Vector2.zero; // so that a blend of known and unknown can be told apart, and the known height had back whole
++            map.SetPixelData(sent, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
 +            Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), 0f)); // a height stands in the middle of its point of the picture
 +        }
 +
@@ -112,24 +113,25 @@ index 0000000..bd4d02e
 +fileFormatVersion: 2
 +guid: 3ebc56f64c9f50e0369786ca36c1dc12
 diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
-index 3b2e0d5..9a5ec9f 100644
+index 3b2e0d5..2a78ff9 100644
 --- a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
 +++ b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
-@@ -13,11 +13,24 @@ half3 BankEarth(float3 p, float3 n, float3 dx, float3 dy)
+@@ -13,11 +13,25 @@ half3 BankEarth(float3 p, float3 n, float3 dx, float3 dy)
      return lerp(SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.xy * 0.25, dx.xy * 0.25, dy.xy * 0.25).rgb, SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.zy * 0.25 + 0.37, dx.zy * 0.25, dy.zy * 0.25).rgb, x);
  }
  
 -// How wet the water beside it keeps the ground. The sea, the great lakes and the marshes all stand at nought; a river's height is not known here.
 +float _PaintBanks; // Paint.cs
-+TEXTURE2D(_NearWater); float4 _NearWaterAt; // WatersNear.cs: how high the water stands round the eye; its corner, and one over its size (0: none)
++TEXTURE2D(_NearWater); float4 _NearWaterAt; // WatersNear.cs: how high the water stands round the eye; x the height times y, y how much of it is known; its corner, and one over its size (0: none)
 +
 +// How high a place lies over the water beside it, how high that stands, and how much it still counts here. Where none is known it is the sea's, at nought: so do
 +// the great lakes and the marshes. What only the picture knows is let go before the picture ends, 94 m from the eye at the nearest.
 +float NearWater(float3 p, out float level, out float near)
 +{
 +    level = 0; near = 1; [branch] if (_PaintBanks * _NearWaterAt.z <= 0) return p.y;
-+    float2 at = (p.xz - _NearWaterAt.xy) * _NearWaterAt.z; float h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, at, 0).r;
-+    if (h > -500 && all(abs(at - 0.5) < 0.49)) level = h; if (abs(level) > 0.3) near = 1 - smoothstep(55, 90, distance(p, _WorldSpaceCameraPos)); return p.y - level;
++    float2 at = (p.xz - _NearWaterAt.xy) * _NearWaterAt.z; float2 h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, at, 0).rg;
++    if (h.y > 0.5 && all(abs(at - 0.5) < 0.49)) level = h.x / h.y; // the known height alone, not a blend with nothing
++    if (abs(level) > 0.3) near = (1 - smoothstep(55, 90, distance(p, _WorldSpaceCameraPos))) * smoothstep(0.5, 0.9, h.y); return p.y - level;
 +}
 +
 +// How wet the water beside it keeps the ground.
