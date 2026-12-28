@@ -1,4 +1,5 @@
 {
+ "shellbackStrand": {"why": "one turtle goes up from the water to the fourth nest and back at night; the old one lies by the scratched plate", "beasts": [{"id": "layer", "beast": "isleTurtle", "hours": [20, 4], "walk": ["water", "nest4"], "pace": 0.15, "does": "walks"}, {"id": "theOldOne", "beast": "isleTurtle", "hours": [19, 5], "at": "oldOne -3 1", "facing": 329, "does": "sleeps"}]},
  "why": "One raft of the oyster beds lay ashore for want of room: it is put out where the water is three metres deep.",
  "oysterRacks": {
   "items": {"fishPens#5": [18, 42, 70]},

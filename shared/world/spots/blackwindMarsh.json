@@ -834,6 +834,29 @@
        }
       ]
      }
+    ],
+    "beasts": [
+     {
+      "id": "kingByDay",
+      "beast": "blackwaterCrocKing",
+      "long": 8.5,
+      "hours": [7, 19],
+      "at": [-3439.17, -3467.96],
+      "facing": 60,
+      "does": "sleeps"
+     },
+     {
+      "id": "others",
+      "beast": "blackwaterCrocKing",
+      "long": 4.2,
+      "n": [2, 2],
+      "how": "about",
+      "apart": 5,
+      "hours": [8, 18],
+      "at": [-3445.41, -3481.91],
+      "facing": 120,
+      "does": "sleeps"
+     }
     ]
    },
    "reachBy": {

@@ -1,4 +1,5 @@
 {
+ "eelward": {"why": "a net hangs in the water where one has set it in the evening, until it is drawn", "changed": [{"id": "did:set1+not:did:draw1", "model": "pearlFloats", "at": "set1 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set2+not:did:draw2", "model": "pearlFloats", "at": "set2 0 2.4", "facing": 40, "on": "water"}, {"id": "did:set3+not:did:draw3", "model": "pearlFloats", "at": "set3 0 2.4", "facing": 40, "on": "water"}]},
  "townLastLight": {
   "drifts": [{"kind": "boat", "n": 2, "pace": 0.9, "back": true, "hours": [17, 22], "line": [[-757, -5890], [-721, -6031]]}]
  },

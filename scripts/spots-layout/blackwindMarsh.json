@@ -14,7 +14,7 @@
  "moonCourt": {
   "items": {"bloodHall#1": [-2, -13, 180]}
  },
- "baskingBanks": {"bend": [[[-3154, -3422], [-3154, -3415]], [[-3162, -3414], [-3163, -3411]]], 
+ "baskingBanks": {"beasts": [{"id": "kingByDay", "beast": "blackwaterCrocKing", "long": 8.5, "hours": [7, 19], "at": "kingsBank -3.5 0", "facing": 60, "does": "sleeps"}, {"id": "others", "beast": "blackwaterCrocKing", "long": 4.2, "n": [2, 2], "how": "about", "apart": 5, "hours": [8, 18], "at": "secondBank -5 -4", "facing": 120, "does": "sleeps"}], "bend": [[[-3154, -3422], [-3154, -3415]], [[-3162, -3414], [-3163, -3411]]], 
   "why": "Old Sunken-Eye keeps watch here at night (order 11): out of the reeds, into the stump, and up on the second-best bank. Blind on the left, so he lies with the mark on that side. In land metres, like all of a run.",
   "eyes": [{"id": "oldEye", "beast": "blackwaterCrocKing", "long": 8.5, "day": [{"hours": [23, 23.5], "walk": [[-3447.9, -3477.0], [-3444.1, -3473.2], [-3440.7, -3469.6]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.5, 23.8], "at": [-3440.7, -3469.6], "facing": 43, "does": "stands", "sees": 18, "wide": 130, "looks": 70}, {"hours": [23.8, 0.2], "walk": [[-3440.7, -3469.6], [-3440.9, -3472.6], [-3437.8, -3475.8]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}, {"hours": [0.2, 4.6], "at": [-3437.8, -3475.8], "facing": 149, "does": "lies", "sees": 18, "wide": 130, "looks": 70}, {"hours": [4.6, 5], "walk": [[-3437.8, -3475.8], [-3443.0, -3475.6], [-3447.9, -3477.0]], "does": "walks", "sees": 18, "wide": 130, "looks": 70}]}]
  },

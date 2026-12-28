@@ -26,7 +26,7 @@
  "rollCall": {
   "voices": [{"of": "voices", "spot": "slope", "hours": [17, 20], "near": 8, "reach": 70, "loud": 0.25}]
  },
- "orderOfTheLevelGrave": {
+ "orderOfTheLevelGrave": {"rounds": {"shen": ["hall", "water", "first", "water", "grave", "gorgePath", "second"]}, 
   "gather": [{"at": [2878.85, -3155.56], "n": 6, "hours": [7, 17], "after": "sweepJars"},
    {"at": [2852, -3168], "n": 8, "around": 4, "hours": [7, 17], "after": "sweepTable"}]
  }

@@ -707,7 +707,28 @@
        }
       }
      }
-    }
+    },
+    "beasts": [
+     {
+      "id": "pen",
+      "beast": "stonehornRam",
+      "n": [5, 5],
+      "how": "about",
+      "apart": 2.4,
+      "hours": [6, 20],
+      "at": [5816.96, 1281.42],
+      "does": "grazes"
+     },
+     {
+      "id": "atTheTable",
+      "beast": "stonehornRam",
+      "after": "ramAtTheTable",
+      "hours": [18, 8],
+      "at": [5806.89, 1259.04],
+      "facing": 20,
+      "does": "sleeps"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -4931,6 +4952,16 @@
      }
     },
     "crowd": [],
+    "beasts": [
+     {
+      "id": "theRam",
+      "beast": "stonehornRam",
+      "hours": [6, 19],
+      "at": [6280.57, 584.02],
+      "facing": 200,
+      "does": "stands"
+     }
+    ],
     "stops": {
      "hut": {
       "at": [7326, 170],
@@ -5355,7 +5386,42 @@
        }
       ]
      }
-    }
+    },
+    "gather": [
+     {
+      "at": [7038.78, 947.5],
+      "n": 5,
+      "around": 3.2,
+      "looks": [
+       "porter",
+       "townsman"
+      ],
+      "hours": [7, 17],
+      "does": "works"
+     },
+     {
+      "at": [7058.53, 863.13],
+      "n": 4,
+      "around": 3,
+      "looks": [
+       "townsman",
+       "youthMale"
+      ],
+      "hours": [7, 17],
+      "does": "works"
+     },
+     {
+      "at": [7052.43, 844.26],
+      "n": 5,
+      "around": 3.4,
+      "looks": [
+       "porter",
+       "townsman"
+      ],
+      "hours": [7, 17],
+      "does": "works"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -5466,6 +5532,28 @@
       "model": "cutStoneShelf",
       "at": [5881.44, 784.74],
       "facing": 181
+     }
+    ],
+    "beasts": [
+     {
+      "id": "onTheField",
+      "beast": "stonehornRam",
+      "n": [8, 8],
+      "how": "about",
+      "apart": 3,
+      "hours": [7, 17],
+      "at": [5834.73, 813.06],
+      "does": "grazes"
+     },
+     {
+      "id": "inTheFold",
+      "beast": "stonehornRam",
+      "n": [8, 8],
+      "how": "about",
+      "apart": 2.4,
+      "hours": [17, 7],
+      "at": [5839.35, 739.48],
+      "does": "sleeps"
      }
     ]
    },

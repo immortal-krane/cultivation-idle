@@ -2599,6 +2599,27 @@
       "model": "bootPair",
       "at": [-1421.06, -5577.19],
       "facing": 234
+     },
+     {
+      "id": "did:set1+not:did:draw1",
+      "model": "pearlFloats",
+      "at": [-1435.17, -5613.66],
+      "facing": 40,
+      "on": "water"
+     },
+     {
+      "id": "did:set2+not:did:draw2",
+      "model": "pearlFloats",
+      "at": [-1458.58, -5583.37],
+      "facing": 40,
+      "on": "water"
+     },
+     {
+      "id": "did:set3+not:did:draw3",
+      "model": "pearlFloats",
+      "at": [-1444.05, -5547.95],
+      "facing": 40,
+      "on": "water"
      }
     ],
     "events": {

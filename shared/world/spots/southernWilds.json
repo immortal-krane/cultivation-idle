@@ -3723,6 +3723,27 @@
       "at": [10284.97, -5720.78],
       "facing": 104
      }
+    ],
+    "beasts": [
+     {
+      "id": "layer",
+      "beast": "isleTurtle",
+      "hours": [20, 4],
+      "walk": [
+       [10276.0, -5703.77],
+       [10273.48, -5741.17]
+      ],
+      "pace": 0.15,
+      "does": "walks"
+     },
+     {
+      "id": "theOldOne",
+      "beast": "isleTurtle",
+      "hours": [19, 5],
+      "at": [10286.36, -5725.0],
+      "facing": 329,
+      "does": "sleeps"
+     }
     ]
    },
    "reachBy": {
