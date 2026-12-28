@@ -1194,3 +1194,15 @@ The very first mine after a start takes longer, as the code itself is made ready
 - **`town-walkers`:** close before somebody they no longer go on; they step aside where there is room, or stand. Nobody ever goes faster than on foot, also while T hurries the day; whoever falls 20 m behind the hour is gone once nobody looks. The check steps in close before one, and lets the hours run.
 - **`divers-at-work`:** at the surface they turn round slowly instead of in one frame. The check measures it.
 - **Look at in the pictures:** the pair on the road going round one post (they may come close to each other), and a standing beast that is moved aside with still legs. On a slow machine the line for Rear in `-savecheck hunts` can fail by a hair for the length of the frame, not the pose.
+
+## A second act at eleven secrets: `second-act.patch` (2026-12-27, L2909)
+**What the player gets.** Where a secret's own words and its model ask for it, one first digs it out, lifts what lies on it, works a stone loose, or stands still for four seconds and listens. Then comes the search with today's words and today's pay. Five are dug, four lifted, one loosened, one listened at. The other 37 stay at one press; the sea chest keeps its third try.
+**What stays.** The engine is asked nothing new; pay, saves and what counts as found are untouched. It takes one to four seconds more, once in a life. Whoever walks off in the middle begins again.
+**How.** New `SecondAct.cs`; two lines in `Folk.cs`. The motions are the player's own: kneeling for digging and loosening, the lift, standing. A little earth, snow or sand flies up; sounds the game has. The find looks the same until it is searched: there is no model of it half dug out. With the sword drawn they do not kneel.
+**New words:** eleven lines, `second-act.words.md`. **They wait for the owner's yes.**
+**Base.** After `beings` and `arts-at-nothing` (its check uses a key press from there). Goes on after the nine above, and prep-code's eleven go on after it; 0 errors with the nine, game and pack scripts. Not compiled together with the eleven. On `steam-lore` the two lines in `Folk.cs` go in by hand: after `said = true;`, and after `if (!B(told, "key")) return false;`.
+**Check.** `-savecheck lastlands -only secondact`, **with a throwaway account: it finds secrets for good.** Off with `-onepress` (then FAIL). `FolkTour` and `StoryTour` press once more where a secret asks for it.
+**Pictures.** `lastlands-secondact-<secret>-asks`, `-does`, `-found`. Look for: kneeling beside the thing and not in it.
+**Cost.** Nothing until one stands at such a secret; **not measured. Not run and not seen in the game.**
+
+**L2898, the hidden masters: not drafted, for the expansion has them.** On `steam-lore` all six stand at their own places with a figure we have, and each opens the website's own page (`src/steam/spots/lands/*.ts`, `serves: ['master']`). Made here as well, there would be two of each.
