@@ -1578,7 +1578,114 @@
        }
       ]
      }
-    }
+    },
+    "beasts": [
+     {
+      "id": "outByDay",
+      "beast": "stonehornRam",
+      "tall": 0.8,
+      "n": [6, 6],
+      "how": "about",
+      "apart": 2.6,
+      "hours": [7, 17],
+      "at": [7139.89, -4164.02],
+      "before": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "kidsByDay",
+      "beast": "stonehornRam",
+      "tall": 0.45,
+      "n": [3, 3],
+      "how": "about",
+      "apart": 1.2,
+      "hours": [7, 17],
+      "at": [7144.89, -4161.02],
+      "before": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "inTheFold",
+      "beast": "stonehornRam",
+      "tall": 0.8,
+      "n": [7, 7],
+      "how": "about",
+      "apart": 1.6,
+      "hours": [17, 7],
+      "at": [7154.53, -4129.91],
+      "does": "sleeps"
+     },
+     {
+      "id": "count_browns",
+      "beast": "stonehornRam",
+      "tall": 0.8,
+      "n": [5, 5],
+      "how": "about",
+      "apart": 1.8,
+      "hours": [7, 17],
+      "at": [7133.38, -4102.71],
+      "after": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "count_whites",
+      "beast": "stonehornRam",
+      "tall": 0.8,
+      "n": [5, 5],
+      "how": "about",
+      "apart": 1.8,
+      "hours": [7, 17],
+      "at": [7158.1, -4138.43],
+      "after": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "count_horns",
+      "beast": "stonehornRam",
+      "tall": 0.95,
+      "n": [4, 4],
+      "how": "about",
+      "apart": 1.8,
+      "hours": [7, 17],
+      "at": [7132.24, -4169.83],
+      "after": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "count_mothers",
+      "beast": "stonehornRam",
+      "tall": 0.8,
+      "n": [4, 4],
+      "how": "about",
+      "apart": 1.8,
+      "hours": [7, 17],
+      "at": [7089.64, -4159.48],
+      "after": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "count_small",
+      "beast": "stonehornRam",
+      "tall": 0.45,
+      "n": [6, 6],
+      "how": "about",
+      "apart": 1.1,
+      "hours": [7, 17],
+      "at": [7092.24, -4116.34],
+      "after": "goatStall",
+      "does": "grazes"
+     },
+     {
+      "id": "theStag",
+      "beast": "whiteStag",
+      "tall": 1.2,
+      "hours": [7, 17],
+      "at": [7161.6, -4142.93],
+      "facing": 200,
+      "after": "goatStall",
+      "does": "looks"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -3061,6 +3168,24 @@
       ],
       "does": "walks"
      }
+    ],
+    "beasts": [
+     {
+      "id": "byTheToadJar",
+      "beast": "marshToad",
+      "tall": 0.25,
+      "at": [5660.58, -6141.51],
+      "facing": 180,
+      "does": "lies"
+     },
+     {
+      "id": "quietOne",
+      "beast": "guCentipede",
+      "long": 0.9,
+      "at": [5653.44, -6141.25],
+      "facing": 140,
+      "does": "sleeps"
+     }
     ]
    },
    "reachBy": {
@@ -4247,7 +4372,17 @@
        }
       }
      }
-    }
+    },
+    "voices": [
+     {
+      "of": "bell",
+      "spot": "bellPost",
+      "up": 2,
+      "pitch": 1.3,
+      "every": [40, 90],
+      "while": "bell"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -5999,7 +6134,26 @@
       "reach": 2.2
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "evening",
+      "beast": "soulMoth",
+      "tall": 0.25,
+      "n": [5, 5],
+      "how": "about",
+      "apart": 1.3,
+      "hours": [18, 22],
+      "up": 2.6,
+      "pace": 0.8,
+      "does": "flies",
+      "walk": [
+       [6649.88, -4527.46],
+       [6657.11, -4518.9],
+       [6660.11, -4523.9]
+      ]
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -8320,6 +8474,19 @@
       "facing": 331,
       "does": "stands"
      }
+    ],
+    "beasts": [
+     {
+      "id": "onTheWarmStair",
+      "beast": "greenSerpent",
+      "long": 1.5,
+      "n": [3, 3],
+      "how": "about",
+      "apart": 1.7,
+      "hours": [9, 17],
+      "at": [2409.56, -6620.25],
+      "does": "lies"
+     }
     ]
    },
    "reachBy": {
@@ -10095,7 +10262,40 @@
     ],
     "out": {
      "lost": [5895.89, -6685.4]
-    }
+    },
+    "beasts": [
+     {
+      "id": "byTheWater",
+      "beast": "marshToad",
+      "tall": 0.2,
+      "n": [5, 5],
+      "how": "about",
+      "apart": 0.8,
+      "at": [5875.35, -6698.15],
+      "does": "lies"
+     },
+     {
+      "id": "byTheFarPond",
+      "beast": "marshToad",
+      "tall": 0.2,
+      "n": [4, 4],
+      "how": "about",
+      "apart": 0.8,
+      "at": [5896.89, -6684.4],
+      "does": "lies"
+     },
+     {
+      "id": "inTheYard",
+      "beast": "marshToad",
+      "tall": 0.2,
+      "n": [2, 2],
+      "how": "about",
+      "apart": 1.4,
+      "hours": [19, 6],
+      "at": [5873.29, -6702.3],
+      "does": "lies"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -13398,7 +13598,38 @@
       "facing": 226
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "hounds",
+      "beast": "greyWolf",
+      "tall": 0.65,
+      "n": [4, 4],
+      "how": "about",
+      "apart": 1.8,
+      "at": [4646.86, -5205.67],
+      "does": "lies"
+     },
+     {
+      "id": "newOne",
+      "beast": "waterBuffalo",
+      "tall": 1.4,
+      "at": [4642.61, -5185.97],
+      "facing": 250,
+      "does": "stands"
+     },
+     {
+      "id": "geese",
+      "beast": "willowGoose",
+      "tall": 0.7,
+      "n": [4, 4],
+      "how": "about",
+      "apart": 1,
+      "hours": [6, 19],
+      "at": [4636.94, -5140.97],
+      "does": "grazes"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -15207,7 +15438,18 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "byTheFerns",
+      "beast": "greenSerpent",
+      "long": 1.3,
+      "hours": [6, 10],
+      "at": [4982.89, -5009.33],
+      "facing": 90,
+      "does": "lies"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

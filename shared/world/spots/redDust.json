@@ -1936,7 +1936,18 @@
        }
       }
      }
-    }
+    },
+    "motions": [
+     {
+      "piece": "wellMoonLight",
+      "kind": "light",
+      "at": [5084.11, -1438.9],
+      "up": 0.5,
+      "how": "show",
+      "hours": [19, 24],
+      "while": "moonTable"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -3862,7 +3873,59 @@
     },
     "out": {
      "wet": [3578.5, 313.0]
-    }
+    },
+    "gather": [
+     {
+      "after": "pullRed",
+      "at": [3575.9, 302.9],
+      "n": 5,
+      "around": 2.2,
+      "hours": [9, 18],
+      "looks": [
+       "porter",
+       "farmer",
+       "townswoman",
+       "youthMale"
+      ],
+      "does": "works"
+     },
+     {
+      "after": "pullRed",
+      "at": [3546.9, 331.9],
+      "n": 5,
+      "around": 2.2,
+      "hours": [9, 18],
+      "looks": [
+       "porter",
+       "farmer",
+       "townswoman",
+       "youthMale"
+      ],
+      "does": "works"
+     }
+    ],
+    "motions": [
+     {
+      "piece": "pullRopeA",
+      "model": "tugRope",
+      "at": [3567.65, 311.13],
+      "on": "water",
+      "up": 0.9,
+      "facing": 45,
+      "how": "show",
+      "while": "pullRed"
+     },
+     {
+      "piece": "pullRopeB",
+      "model": "tugRope",
+      "at": [3555.2, 323.58],
+      "on": "water",
+      "up": 0.9,
+      "facing": 45,
+      "how": "show",
+      "while": "pullRed"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -8675,7 +8738,60 @@
     },
     "out": {
      "fell": [2048.2, -331.3]
-    }
+    },
+    "gather": [
+     {
+      "after": "wheelRed",
+      "at": [2089.15, -322.02],
+      "n": 5,
+      "around": 3.4,
+      "hours": [8, 18],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     },
+     {
+      "after": "wheelRed",
+      "at": [2091.7, -389.4],
+      "n": 4,
+      "around": 2.4,
+      "hours": [8, 18],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     },
+     {
+      "after": "wheelRed",
+      "at": [2117.4, -326.5],
+      "n": 4,
+      "around": 2.4,
+      "hours": [8, 18],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

@@ -60,3 +60,11 @@ The silent mill's wheel (L1603) stays in the water as the owner said on 22 Decem
 | Frostpeak, Nine Hundredth Step and Blue Throat; Ember, the Throat | the short ways, as in the table of new ways above | open |
 | Coast, Tidewatch | a boatyard is among the proposed houses now (75 in all); it waits for the owner like the others, and my question to the owner about 73 houses did not name it | waits |
 | Merge | main had 126 commits that steam-lore has not | after main's nineteen patches, before the first pack |
+
+## Added on 28 December, 13:35
+
+- Two more cut lanes (from ex-lands-2): the Leech Doctors, 7287/-5249, way back; the Man Who Owes a Boat, 10577/1667. Open.
+- **Soul Valley wants one more build**: the three moving hedges of the star garden are no longer part of the land's own model. Until then they would stand there twice.
+- The animals, crowds, lights and boats of `patches/lands-a-*`, `lands-b-d-animals-lights-sounds` and `lands-c-*` are in the layouts and the game's data, and so is the bell at Ropewater. Not seen in Unity.
+- Marsh: `wtMarshHouseA` -1532/-2531 and `hmFensHouseA` -4211/-4343 have level ground at the door in the layout. The tower stairs: `patches/room-check-top-landing.patch`, not in yet.
+- Waiting for the pack after main is merged: `patches/friendly-bout-client.patch` with `friendly-bout-moon-duel.patch`, both or neither.

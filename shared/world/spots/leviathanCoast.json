@@ -2394,6 +2394,14 @@
     ],
     "beasts": [
      {
+      "id": "oneOfTheThree",
+      "beast": "tideSerpent",
+      "long": 15,
+      "at": [9783.8, 1252.6],
+      "facing": 40,
+      "does": "sleeps"
+     },
+     {
       "id": "small",
       "beast": "greenSerpent",
       "long": 2.6,
@@ -3398,6 +3406,27 @@
       "strength": 0.6,
       "hours": [20, 23],
       "after": "stormFlag"
+     }
+    ],
+    "motes": [
+     {
+      "how": "tips",
+      "line": [
+       [9442.15, -222.29],
+       [9454.4, -265.9],
+       [9472.2, -256.3],
+       [9487.1, -234.7],
+       [9423.3, -265.1]
+      ],
+      "up": [
+       9,
+       8,
+       8.5,
+       7.5,
+       9
+      ],
+      "hours": [20, 23],
+      "rain": true
      }
     ]
    },

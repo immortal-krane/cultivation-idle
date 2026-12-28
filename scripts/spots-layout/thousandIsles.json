@@ -43,7 +43,7 @@
  "schoolOfNineSails": {
   "days": {"classRace": {"post": [-32, 8], "turn": [-38, -5], "line": "jetty"}}
  },
- "townPearlhaven": {
+ "townPearlhaven": {"voices": [{"of": "bell", "spot": "quay", "pitch": 0.8, "every": [50, 80], "hours": [18, 20]}], 
   "days": {"pearlMorning": {"rolledCat": [26, -7]}}
  }
 ,

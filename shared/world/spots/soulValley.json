@@ -7211,6 +7211,68 @@
       ]
      }
     },
+    "gather": [
+     {
+      "after": "sheetRackA",
+      "at": [-4207, 297.5],
+      "n": 5,
+      "around": 2.4,
+      "hours": [6, 18],
+      "looks": [
+       "farmer",
+       "townswoman",
+       "oldWoman"
+      ],
+      "does": "works"
+     },
+     {
+      "after": "sheetRackA",
+      "at": [-4187, 318.5],
+      "n": 5,
+      "around": 2.4,
+      "hours": [6, 18],
+      "looks": [
+       "farmer",
+       "townswoman",
+       "youthFemale"
+      ],
+      "does": "works"
+     }
+    ],
+    "motions": [
+     {
+      "piece": "sheetRackC",
+      "model": "dyeRack",
+      "at": [-4210.6, 291.1],
+      "facing": 43,
+      "how": "show",
+      "while": "sheetRackA"
+     },
+     {
+      "piece": "sheetRackD",
+      "model": "dyeRack",
+      "at": [-4207.4, 287.9],
+      "facing": 43,
+      "how": "show",
+      "while": "sheetRackA"
+     },
+     {
+      "piece": "sheetRackE",
+      "model": "dyeRack",
+      "at": [-4180.0, 321.4],
+      "facing": 76,
+      "how": "show",
+      "while": "sheetRackA"
+     },
+     {
+      "piece": "sheetRackF",
+      "model": "dyeRack",
+      "at": [-4186.0, 328.0],
+      "facing": 76,
+      "how": "show",
+      "while": "sheetRackA"
+     }
+    ],
     "voices": [
      {
       "of": "brush",
@@ -9742,19 +9804,6 @@
       "of": "starGarden",
       "model": "starHedge",
       "size": [6.0, 1.5, 3.7],
-      "near": [-2291.0, 2915.0],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 90
-     },
-     {
-      "id": "starGarden32",
-      "name": "the star hedge",
-      "of": "starGarden",
-      "model": "starHedge",
-      "size": [6.0, 1.5, 3.7],
       "near": [-2321.0, 2927.0],
       "to": 0,
       "rise": 0,
@@ -9763,7 +9812,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden33",
+      "id": "starGarden32",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9776,7 +9825,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden34",
+      "id": "starGarden33",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9789,7 +9838,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden35",
+      "id": "starGarden34",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9802,7 +9851,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden36",
+      "id": "starGarden35",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9815,7 +9864,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden37",
+      "id": "starGarden36",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9828,7 +9877,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden38",
+      "id": "starGarden37",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9841,7 +9890,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden39",
+      "id": "starGarden38",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9854,20 +9903,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden40",
-      "name": "the star hedge",
-      "of": "starGarden",
-      "model": "starHedge",
-      "size": [6.0, 1.5, 3.7],
-      "near": [-2315.0, 2939.0],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 0
-     },
-     {
-      "id": "starGarden41",
+      "id": "starGarden39",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9880,20 +9916,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden42",
-      "name": "the star hedge",
-      "of": "starGarden",
-      "model": "starHedge",
-      "size": [6.0, 1.5, 3.7],
-      "near": [-2297.0, 2939.0],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 0
-     },
-     {
-      "id": "starGarden43",
+      "id": "starGarden40",
       "name": "the star hedge",
       "of": "starGarden",
       "model": "starHedge",
@@ -9906,7 +9929,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden44",
+      "id": "starGarden41",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9919,7 +9942,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden45",
+      "id": "starGarden42",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9932,7 +9955,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden46",
+      "id": "starGarden43",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9945,7 +9968,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden47",
+      "id": "starGarden44",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9958,7 +9981,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden48",
+      "id": "starGarden45",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9971,7 +9994,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden49",
+      "id": "starGarden46",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9984,7 +10007,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden50",
+      "id": "starGarden47",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -9997,7 +10020,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden51",
+      "id": "starGarden48",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -10010,7 +10033,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden52",
+      "id": "starGarden49",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -10023,7 +10046,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden53",
+      "id": "starGarden50",
       "name": "the star hedge gate",
       "of": "starGarden",
       "model": "starHedgeGate",
@@ -10036,7 +10059,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden54",
+      "id": "starGarden51",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10049,7 +10072,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden55",
+      "id": "starGarden52",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10062,7 +10085,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden56",
+      "id": "starGarden53",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10075,7 +10098,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden57",
+      "id": "starGarden54",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10088,7 +10111,7 @@
       "facing": 0
      },
      {
-      "id": "starGarden58",
+      "id": "starGarden55",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10101,7 +10124,7 @@
       "facing": 90
      },
      {
-      "id": "starGarden59",
+      "id": "starGarden56",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10114,7 +10137,7 @@
       "facing": 180
      },
      {
-      "id": "starGarden60",
+      "id": "starGarden57",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10127,7 +10150,7 @@
       "facing": 270
      },
      {
-      "id": "starGarden61",
+      "id": "starGarden58",
       "name": "the star hedge end",
       "of": "starGarden",
       "model": "starHedgeEnd",
@@ -10263,7 +10286,36 @@
     "crowd": [],
     "out": {
      "lost": [-2294.2, 2933.0]
-    }
+    },
+    "motions": [
+     {
+      "piece": "hedge1",
+      "model": "starHedge",
+      "at": [-2291.0, 2915.0],
+      "facing": 90,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     },
+     {
+      "piece": "hedge2",
+      "model": "starHedge",
+      "at": [-2315.0, 2939.0],
+      "facing": 0,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     },
+     {
+      "piece": "hedge3",
+      "model": "starHedge",
+      "at": [-2297.0, 2939.0],
+      "facing": 0,
+      "how": "shift",
+      "by": 2.5,
+      "every": 6
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -16304,7 +16356,16 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "changed": [
+     {
+      "id": "lampBrighter",
+      "facing": 69,
+      "kind": "light",
+      "at": [-3405.68, 2744.91],
+      "up": 14
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -17115,6 +17176,18 @@
       "model": "turnedEarth",
       "at": [-3594.18, 2038.2],
       "facing": 90
+     },
+     {
+      "id": "chalkLines",
+      "model": "chalkLines",
+      "at": [-3582.99, 2045.42],
+      "facing": 45
+     },
+     {
+      "id": "signHooks",
+      "model": "signHooks",
+      "at": [-3577.17, 2053.46],
+      "facing": 180
      }
     ]
    },

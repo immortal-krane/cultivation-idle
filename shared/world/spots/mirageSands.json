@@ -393,12 +393,14 @@
      {
       "id": "firstLamps",
       "model": "stoneLantern",
-      "inside": "yongsha"
+      "inside": "yongsha",
+      "by": "lamp1"
      },
      {
       "id": "secondLamps",
       "model": "stoneLantern",
-      "inside": "yongsha"
+      "inside": "yongsha",
+      "by": "lamps"
      },
      {
       "id": "thirdLamps",
@@ -3555,6 +3557,45 @@
       "model": "emptyHookPost",
       "at": [5484.64, -2900.11],
       "facing": 60
+     }
+    ],
+    "beasts": [
+     {
+      "id": "lying",
+      "beast": "mirageFox",
+      "tall": 0.4,
+      "n": [6, 6],
+      "how": "about",
+      "apart": 1.2,
+      "hours": [18, 8],
+      "at": [5485.87, -2898.09],
+      "does": "lies"
+     },
+     {
+      "id": "byTheSaddle",
+      "beast": "mirageFox",
+      "tall": 0.42,
+      "n": [3, 3],
+      "how": "about",
+      "apart": 1.1,
+      "hours": [18, 8],
+      "at": [5490.42, -2888.13],
+      "does": "looks"
+     },
+     {
+      "id": "onTheRound",
+      "beast": "mirageFox",
+      "tall": 0.4,
+      "n": [2, 2],
+      "how": "about",
+      "apart": 1.2,
+      "hours": [18, 8],
+      "walk": [
+       [5489.64, -2886.7],
+       [5487.26, -2902.06]
+      ],
+      "pace": 0.8,
+      "does": "walks"
      }
     ]
    },

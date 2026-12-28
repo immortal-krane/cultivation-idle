@@ -1,5 +1,5 @@
 {
- "lampHead": {"moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
+ "lampHead": {"changed": [{"id": "lampBrighter", "kind": "light", "at": [-3405.68, 2744.91], "up": 14}], "moved": [[-3420.5,2748.53,-3419.5,2748.03],[-3397.7,2759.53,-3398.95,2758.03],[-3431.16,2783.88,-3427.41,2782.38],[-3391.36,2730.51,-3392.61,2728.26]], "why": "somebody or something stood on a slope or in a wall"},
  "starMaster": {"moved": [[-2682.76,2403.25,-2682.76,2402],[-2678.5,2413.44,-2679.25,2411.44]], "why": "somebody or something stood on a slope or in a wall"},
  "starLibrary": {"moved": [[-1903.52,2912.31,-1903.02,2913.06]], "why": "somebody or something stood on a slope or in a wall"},
  "starWorks": {"moved": [[-1837.54,3175.97,-1838.79,3175.22]], "why": "somebody or something stood on a slope or in a wall"},
@@ -7,7 +7,7 @@
  "needleLadder": {"courses": {"needleLadderLane2": [[-1694,1486],[-1697,1498],[-1688,1504],[-1570,1610],[-1562,1610],[-1560,1608]]}, "moved": [[-1494.56,1576.33,-1494.06,1575.33],[-1489.75,1564.75,-1489,1566.5],[-1498.79,1578.23,-1497.79,1580.23],[-1484.98,1567.03,-1486.73,1567.53],[-1495.61,1578.42,-1493.86,1578.17]], "why": "somebody or something stood on a slope or in a wall"},
  "soulKilns": {"moved": [[-2754.44,3057,-2756.44,3058.25],[-2753.16,3054.08,-2752.91,3050.58],[-2735.72,3058.06,-2735.72,3056.81],[-2748.63,3052.55,-2749.88,3050.05]], "why": "somebody or something stood on a slope or in a wall"},
  "wickhouse": {"moved": [[-2214.36,1495.59,-2214.61,1498.09]], "why": "somebody or something stood on a slope or in a wall"},
- "starGarden": {"moved": [[-2303.47,2913.64,-2303.72,2911.39]], "why": "a hedge maze: three rings with their gates, and the heart in the middle",
+ "starGarden": {"motions": [{"piece": "hedge1", "take": "starHedge#2", "how": "shift", "by": 2.5, "every": 6}, {"piece": "hedge2", "take": "starHedge#6", "how": "shift", "by": 2.5, "every": 6}, {"piece": "hedge3", "take": "starHedge#8", "how": "shift", "by": 2.5, "every": 6}], "moved": [[-2303.47,2913.64,-2303.72,2911.39]], "why": "a hedge maze: three rings with their gates, and the heart in the middle",
   "one": ["starHedge", "starHedgeCorner", "starHedgeGate", "starHedgeEnd", "heartPavilion"],
   "items": {
    "starHedgeCorner#1": [-27, 49, 0],
@@ -154,7 +154,7 @@
  },
  "listenerOnTheNorthLip": {"moved": [[-2889.68,3390.31,-2891.68,3390.31]], "voices": [{"of": "voices", "spot": "cups", "near": 5, "reach": 32}]
  },
- "palewater": {
+ "palewater": {"motions": [{"piece": "sheetRackC", "model": "dyeRack", "at": [-4210.6, 291.1], "facing": 43, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackD", "model": "dyeRack", "at": [-4207.4, 287.9], "facing": 43, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackE", "model": "dyeRack", "at": [-4180.0, 321.4], "facing": 76, "how": "show", "while": "sheetRackA"}, {"piece": "sheetRackF", "model": "dyeRack", "at": [-4186.0, 328.0], "facing": 76, "how": "show", "while": "sheetRackA"}], "gather": [{"after": "sheetRackA", "at": [-4207, 297.5], "n": 5, "around": 2.4, "hours": [6, 18], "looks": ["farmer", "townswoman", "oldWoman"], "does": "works"}, {"after": "sheetRackA", "at": [-4187, 318.5], "n": 5, "around": 2.4, "hours": [6, 18], "looks": ["farmer", "townswoman", "youthFemale"], "does": "works"}], 
   "voices": [{"of": "brush", "at": [-4185.15, 321.36], "hours": [6.5, 17.3]},
    {"of": "brush", "at": [-4187.94, 329.61], "hours": [17.3, 21.5]}]
  },

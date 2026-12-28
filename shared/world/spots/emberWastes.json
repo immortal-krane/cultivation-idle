@@ -1896,6 +1896,16 @@
       "at": [5684.74, -1267.25],
       "up": 0.0
      }
+    ],
+    "beasts": [
+     {
+      "id": "byTheStep",
+      "beast": "salamanderKing",
+      "long": 0.9,
+      "at": [5681.49, -1268.29],
+      "facing": 300,
+      "does": "lies"
+     }
     ]
    },
    "reachBy": {
@@ -3671,6 +3681,26 @@
       "facing": 64,
       "of": "wtDustHall"
      }
+    ],
+    "motes": [
+     {
+      "how": "blow",
+      "at": [6922.63, 2.91],
+      "n": 90,
+      "wide": 7,
+      "up": 3.4,
+      "low": "#FFFFFF",
+      "tip": "#FFFFFF"
+     },
+     {
+      "how": "blow",
+      "at": [6920.94, -15.05],
+      "n": 90,
+      "wide": 7,
+      "up": 3.4,
+      "low": "#6B6560",
+      "tip": "#6B6560"
+     }
     ]
    },
    "reachBy": {
@@ -3990,6 +4020,41 @@
      }
     },
     "beasts": [
+     {
+      "id": "byDay",
+      "beast": "cloudCrane",
+      "tall": 1.4,
+      "n": [5, 5],
+      "how": "about",
+      "apart": 2.2,
+      "hours": [6.5, 19],
+      "at": [6925.17, -709.07],
+      "before": "nestsEmpty",
+      "does": "stands"
+     },
+     {
+      "id": "atNight",
+      "beast": "cloudCrane",
+      "tall": 1.4,
+      "n": [7, 7],
+      "how": "about",
+      "apart": 1.7,
+      "hours": [19, 5.9],
+      "at": [6925.17, -709.07],
+      "before": "nestsEmpty",
+      "does": "sleeps"
+     },
+     {
+      "id": "young",
+      "beast": "cloudCrane",
+      "tall": 0.35,
+      "n": [3, 3],
+      "how": "about",
+      "apart": 0.5,
+      "at": [6925.62, -699.84],
+      "after": "chicks",
+      "does": "stands"
+     },
      {
       "id": "rising1",
       "beast": "cloudCrane",
@@ -7603,7 +7668,21 @@
     "out": {
      "seen": [7578.15, -1442.56],
      "lost": [7606.62, -1451.97]
-    }
+    },
+    "drifts": [
+     {
+      "kind": "boat",
+      "n": 3,
+      "line": [
+       [7676, -1360],
+       [7662, -1445],
+       [7680, -1540]
+      ],
+      "pace": 0.9,
+      "hours": [19, 5],
+      "after": "trueLight"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -11071,7 +11150,31 @@
       "reach": 1.8
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "nearTheLamp",
+      "beast": "emberScorpion",
+      "long": 0.35,
+      "n": [2, 2],
+      "how": "about",
+      "apart": 0.9,
+      "hours": [19, 5],
+      "at": [6104.64, -1693.72],
+      "does": "lies"
+     },
+     {
+      "id": "byTheBaskets",
+      "beast": "emberScorpion",
+      "long": 0.3,
+      "n": [3, 3],
+      "how": "about",
+      "apart": 0.9,
+      "hours": [19, 5],
+      "at": [6083.36, -1712.47],
+      "does": "lies"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

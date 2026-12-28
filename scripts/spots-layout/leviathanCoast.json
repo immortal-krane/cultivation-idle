@@ -1,6 +1,6 @@
 {
  "shedSkins": {
-  "beasts": [{"id": "small", "beast": "greenSerpent", "long": 2.6, "at": "smallestSkin", "does": "lies", "before": "outerEmpty"}]
+  "beasts": [{"id": "oneOfTheThree", "beast": "tideSerpent", "long": 15, "at": "young 9 6", "facing": 40, "does": "sleeps"}, {"id": "small", "beast": "greenSerpent", "long": 2.6, "at": "smallestSkin", "does": "lies", "before": "outerEmpty"}]
  },
  "townSaltgrass": {
   "waters": [{"at": [10403, 1525], "r": 60, "low": -0.3, "up": 0.5, "high": [6, 18]}]
@@ -18,7 +18,7 @@
  "townGullwatch": {
   "drifts": [{"kind": "boat", "n": 1, "pace": 1.4, "hours": [15, 20], "line": [[9995, -285], [9885, -225], [9855, -201]]}]
  },
- "blueFireOnThePines": {
+ "blueFireOnThePines": {"motes": [{"how": "tips", "line": ["tree", "lastTree", "pines", "ants", "anvil"], "up": [9, 8, 8.5, 7.5, 9], "hours": [20, 23], "rain": true}], 
   "sky": [{"kind": "storm", "strength": 0.6, "hours": [20, 23], "after": "stormFlag"}]
  },
  "driftrow": {

@@ -432,9 +432,9 @@
       "name": "Cold Pine Hollow",
       "kind": "spot",
       "at": [-1136.0, -400.0],
-      "radius": 16.8,
+      "radius": 17.4,
       "height": 24.3,
-      "ease": 9.0,
+      "ease": 9.3,
       "why": "level enough for its houses"
      }
     ],
@@ -457,7 +457,7 @@
       "name": "Cold Pine Hollow",
       "model": "countryShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [-1146.87, -398.39],
+      "near": [-1145.68, -398.56],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -470,7 +470,7 @@
       "of": "coldPineHollow",
       "model": "farmHouseA",
       "size": [8.4, 5.6, 5.6],
-      "near": [-1129.94, -390.36],
+      "near": [-1129.62, -389.86],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -484,7 +484,7 @@
       "of": "coldPineHollow",
       "model": "watchTower",
       "size": [4.4, 4.4, 7.7],
-      "near": [-1129.78, -408.77],
+      "near": [-1129.94, -408.56],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -497,7 +497,7 @@
     "spot": "azureFoothills:coldPineHollow",
     "land": "azureFoothills",
     "rooms": {
-     "main": [-1129.94, -390.36]
+     "main": [-1129.62, -389.86]
     },
     "people": [
      {
@@ -579,7 +579,7 @@
       "day": [
        {
         "hours": [7, 14.9],
-        "at": [-1144.44, -398.75],
+        "at": [-1143.26, -398.92],
         "facing": 98,
         "does": "stands"
        },
@@ -603,14 +603,14 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [-1142.81, -399.89],
-        "facing": 91,
+        "at": [-1142.45, -400.24],
+        "facing": 88,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
         "walk": [
-         [-1132.5, -394.0],
+         [-1132.0, -393.5],
          [-1132.0, -405.5]
         ],
         "does": "walks"
@@ -650,83 +650,83 @@
       "reach": 2.2
      },
      "cutter": {
-      "at": [-1144.44, -397.75],
+      "at": [-1143.26, -397.92],
       "reach": 2.2
      }
     },
     "marks": {
      "wheel": {
-      "at": [-1103.5, -389.9],
+      "at": [-1169.6, -405.0],
       "reach": 2.2
      },
      "round": {
-      "at": [-1103.5, -389.9],
+      "at": [-1169.6, -405.0],
       "reach": 2.2,
       "leave": 6,
       "facing": 244
      },
      "table": {
-      "at": [-1167.8, -387.9],
+      "at": [-1116.1, -372.4],
       "reach": 2.2
      },
      "flat": {
-      "at": [-1167.8, -387.9],
+      "at": [-1116.1, -372.4],
       "reach": 2.2,
       "leave": 6,
       "facing": 244
      },
      "ankles": {
-      "at": [-1155.4, -372.1],
+      "at": [-1116.8, -428.1],
       "reach": 2.2
      },
      "waist": {
-      "at": [-1155.4, -372.1],
+      "at": [-1116.8, -428.1],
       "reach": 2.2,
       "leave": 6,
       "facing": 244
      },
      "neck": {
-      "at": [-1155.4, -372.1],
+      "at": [-1116.8, -428.1],
       "reach": 2.2,
       "leave": 6,
       "facing": 244
      },
      "out": {
-      "at": [-1155.4, -372.1],
+      "at": [-1116.8, -428.1],
       "reach": 2.2,
       "leave": 6,
       "facing": 244
      },
      "wall": {
-      "at": [-1102.8, -407.4],
+      "at": [-1103.6, -389.8],
       "reach": 2.2
      },
      "oldestPine": {
-      "at": [-1166.6, -394.1],
+      "at": [-1168.4, -410.2],
       "reach": 2.2
      },
      "road": {
-      "at": [-1142.85, -411.42],
+      "at": [-1143.12, -411.86],
       "reach": 4
      },
      "well": {
-      "at": [-1137.9, -433.9],
+      "at": [-1164.6, -415.1],
       "reach": 2.2
      },
      "north": {
-      "at": [-1136.0, -387.42],
+      "at": [-1136.0, -386.94],
       "reach": 1.8
      },
      "east": {
-      "at": [-1123.42, -400.0],
+      "at": [-1122.94, -400.0],
       "reach": 1.8
      },
      "south": {
-      "at": [-1136.0, -412.58],
+      "at": [-1136.0, -413.06],
       "reach": 1.8
      },
      "west": {
-      "at": [-1148.58, -401.0],
+      "at": [-1149.06, -400.0],
       "reach": 1.8
      },
      "middle": {
@@ -787,6 +787,15 @@
       "model": "greenVein",
       "at": [-1142.41, -393.24],
       "facing": 166
+     }
+    ],
+    "motions": [
+     {
+      "piece": "greenLine",
+      "model": "greenVein",
+      "at": [-1136.59, -391.79],
+      "facing": 166,
+      "how": "show"
      }
     ]
    },
@@ -2364,6 +2373,15 @@
       ],
       "does": "walks"
      }
+    ],
+    "changed": [
+     {
+      "id": "ribsAlight",
+      "at": [-790.37, -819.64],
+      "facing": 22,
+      "kind": "light",
+      "up": 3.2
+     }
     ]
    },
    "reachBy": {
@@ -3163,7 +3181,7 @@
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: stone (The Sword Stone), edge (The rail over the drop)",
-    "marks with no thing to be at, set by the script: eastHall, gap, gutter, home, pine, pond, pond2, stoneTop, terraceEdge"
+    "marks with no thing to be at, set by the script: gutter, home, pine, pond"
    ],
    "wrong": [],
    "entries": {},
@@ -3268,23 +3286,33 @@
      },
      "terraceEdge": {
       "at": [1082.48, 1367.24],
-      "reach": 1.8
+      "up": 9,
+      "ring": true,
+      "reach": 3.5
      },
      "pond2": {
       "at": [1124.76, 1380.83],
-      "reach": 1.8
+      "up": 16,
+      "ring": true,
+      "reach": 3.5
      },
      "gap": {
       "at": [1157.67, 1351.01],
-      "reach": 1.8
+      "up": 22,
+      "ring": true,
+      "reach": 3.5
      },
      "eastHall": {
       "at": [1148.3, 1307.59],
-      "reach": 1.8
+      "up": 18,
+      "ring": true,
+      "reach": 3.5
      },
      "stoneTop": {
       "at": [1106.02, 1294.0],
-      "reach": 1.8
+      "up": 12,
+      "ring": true,
+      "reach": 3.5
      },
      "home": {
       "at": [1073.11, 1323.82],
@@ -4575,7 +4603,60 @@
        }
       ]
      }
-    }
+    },
+    "gather": [
+     {
+      "after": "riddleLamp1",
+      "at": [9.61, 17.96],
+      "n": 3,
+      "around": 2.6,
+      "hours": [17, 23],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     },
+     {
+      "after": "riddleLamp2",
+      "at": [-5.63, -12.68],
+      "n": 3,
+      "around": 2.6,
+      "hours": [17, 23],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     },
+     {
+      "after": "riddleLamp1",
+      "at": [-4.97, 31.18],
+      "n": 3,
+      "around": 2.2,
+      "hours": [17, 23],
+      "looks": [
+       "townsman",
+       "townswoman",
+       "oldMan",
+       "childBoy",
+       "youthFemale",
+       "oldWoman",
+       "childGirl"
+      ],
+      "does": "stands"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

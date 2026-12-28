@@ -4412,7 +4412,40 @@
       "facing": 97
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "bathers",
+      "beast": "cliffApe",
+      "tall": 0.6,
+      "n": [5, 6],
+      "how": "ring",
+      "apart": 1.3,
+      "hours": [5, 21],
+      "at": [3146.21, 1856.85],
+      "does": "lies"
+     },
+     {
+      "id": "grey",
+      "beast": "cliffApe",
+      "tall": 0.8,
+      "hours": [5, 21],
+      "at": [3144.2, 1851.64],
+      "facing": 60,
+      "does": "looks"
+     },
+     {
+      "id": "asleep",
+      "beast": "cliffApe",
+      "tall": 0.6,
+      "n": [6, 7],
+      "how": "about",
+      "apart": 0.9,
+      "hours": [21, 5],
+      "at": [3146.39, 1860.43],
+      "does": "sleeps"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -6126,7 +6159,17 @@
       "facing": 356
      }
     },
-    "crowd": []
+    "crowd": [],
+    "beasts": [
+     {
+      "id": "elder",
+      "beast": "yetiElder",
+      "hours": [18, 19.5],
+      "at": [4288.4, 2070.0],
+      "facing": 300,
+      "does": "stands"
+     }
+    ]
    },
    "reachBy": {
     "is": "path",
@@ -8960,6 +9003,30 @@
     "out": {
      "fell": [5502.16, 2312.34]
     },
+    "beasts": [
+     {
+      "id": "atTheNest",
+      "beast": "thunderEagle",
+      "hours": [17, 7],
+      "at": [5504.21, 2297.54],
+      "facing": 200,
+      "does": "sleeps"
+     },
+     {
+      "id": "circling",
+      "beast": "thunderEagle",
+      "hours": [7, 17],
+      "up": 34,
+      "pace": 7,
+      "does": "flies",
+      "walk": [
+       [5540, 2280],
+       [5500, 2330],
+       [5455, 2300],
+       [5490, 2255]
+      ]
+     }
+    ],
     "motes": [
      {
       "how": "blow",
@@ -9826,6 +9893,18 @@
       "up": 0.0,
       "facing": 122,
       "of": "brokenLanding"
+     }
+    ],
+    "beasts": [
+     {
+      "id": "frozenGuards",
+      "beast": "hollowArmor",
+      "n": [2, 2],
+      "how": "row",
+      "apart": 2.6,
+      "at": [2166.18, 3371.79],
+      "facing": 215,
+      "does": "stands"
      }
     ]
    },

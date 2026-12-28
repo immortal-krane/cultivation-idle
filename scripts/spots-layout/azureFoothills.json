@@ -1,8 +1,11 @@
 {
+ "coldPineHollow": {"motions": [{"piece": "greenLine", "model": "greenVein", "at": [-1136.59, -391.79], "facing": 166, "how": "show"}]},
+ "witheredBoneGate": {"changed": [{"id": "ribsAlight", "kind": "light", "up": 3.2}]},
+ "azureSword": {"marks": {"terraceEdge": {"at": [-27.52, 37.24], "up": 9, "ring": true, "reach": 3.5}, "pond2": {"at": [14.76, 50.83], "up": 16, "ring": true, "reach": 3.5}, "gap": {"at": [47.67, 21.01], "up": 22, "ring": true, "reach": 3.5}, "eastHall": {"at": [38.3, -22.41], "up": 18, "ring": true, "reach": 3.5}, "stoneTop": {"at": [-3.98, -36], "up": 12, "ring": true, "reach": 3.5}}},
  "azureSeclusion": {
   "later": {"terraceSteps": [20, 10, 30]}
  },
- "townCloudrest": {
+ "townCloudrest": {"gather": [{"after": "riddleLamp1", "at": [9.61, 17.96], "n": 3, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp2", "at": [-5.63, -12.68], "n": 3, "around": 2.6, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}, {"after": "riddleLamp1", "at": [-4.97, 31.18], "n": 3, "around": 2.2, "hours": [17, 23], "looks": ["townsman", "townswoman", "oldMan", "childBoy", "youthFemale", "oldWoman", "childGirl"], "does": "stands"}], 
   "later": {"allowedStall": [-4, -19, 118]}
  },
  "eighthPeaksFooting": {

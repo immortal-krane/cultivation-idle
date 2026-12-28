@@ -1,5 +1,10 @@
 {
- "beastKennels": {
+ "townFernwater": {"beasts": [{"id": "byTheFerns", "beast": "greenSerpent", "long": 1.3, "hours": [6, 10], "at": "ferns 1 0.8", "facing": 90, "does": "lies"}]},
+ "templeOfTheKindSerpent": {"beasts": [{"id": "onTheWarmStair", "beast": "greenSerpent", "long": 1.5, "n": [3, 3], "how": "about", "apart": 1.7, "hours": [9, 17], "at": "stair 2 -1", "does": "lies"}]},
+ "saltFrogFarm": {"beasts": [{"id": "byTheWater", "beast": "marshToad", "tall": 0.2, "n": [5, 5], "how": "about", "apart": 0.8, "at": "ponds 0 1.6", "does": "lies"}, {"id": "byTheFarPond", "beast": "marshToad", "tall": 0.2, "n": [4, 4], "how": "about", "apart": 0.8, "at": "pond 1 1", "does": "lies"}, {"id": "inTheYard", "beast": "marshToad", "tall": 0.2, "n": [2, 2], "how": "about", "apart": 1.4, "hours": [19, 6], "at": "yard 1.5 0", "does": "lies"}]},
+ "loomTrees": {"beasts": [{"id": "evening", "beast": "soulMoth", "tall": 0.25, "n": [5, 5], "how": "about", "apart": 1.3, "hours": [18, 22], "up": 2.6, "pace": 0.8, "does": "flies", "walk": ["webs", "lowWeb -2 5", "lowWeb 1 0"]}]},
+ "thornfold": {"beasts": [{"id": "outByDay", "beast": "stonehornRam", "tall": 0.8, "n": [6, 6], "how": "about", "apart": 2.6, "hours": [7, 17], "at": "low", "before": "goatStall", "does": "grazes"}, {"id": "kidsByDay", "beast": "stonehornRam", "tall": 0.45, "n": [3, 3], "how": "about", "apart": 1.2, "hours": [7, 17], "at": "low 5 3", "before": "goatStall", "does": "grazes"}, {"id": "inTheFold", "beast": "stonehornRam", "tall": 0.8, "n": [7, 7], "how": "about", "apart": 1.6, "hours": [17, 7], "at": "gate -4 -4", "does": "sleeps"}, {"id": "count_browns", "beast": "stonehornRam", "tall": 0.8, "n": [5, 5], "how": "about", "apart": 1.8, "hours": [7, 17], "at": "browns 1.5 1.5", "after": "goatStall", "does": "grazes"}, {"id": "count_whites", "beast": "stonehornRam", "tall": 0.8, "n": [5, 5], "how": "about", "apart": 1.8, "hours": [7, 17], "at": "whites 1.5 1.5", "after": "goatStall", "does": "grazes"}, {"id": "count_horns", "beast": "stonehornRam", "tall": 0.95, "n": [4, 4], "how": "about", "apart": 1.8, "hours": [7, 17], "at": "horns 1.5 1.5", "after": "goatStall", "does": "grazes"}, {"id": "count_mothers", "beast": "stonehornRam", "tall": 0.8, "n": [4, 4], "how": "about", "apart": 1.8, "hours": [7, 17], "at": "mothers 1.5 1.5", "after": "goatStall", "does": "grazes"}, {"id": "count_small", "beast": "stonehornRam", "tall": 0.45, "n": [6, 6], "how": "about", "apart": 1.1, "hours": [7, 17], "at": "small 1.5 1.5", "after": "goatStall", "does": "grazes"}, {"id": "theStag", "beast": "whiteStag", "tall": 1.2, "hours": [7, 17], "at": "whites 5 -3", "facing": 200, "after": "goatStall", "does": "looks"}]},
+ "beastKennels": {"beasts": [{"id": "hounds", "beast": "greyWolf", "tall": 0.65, "n": [4, 4], "how": "about", "apart": 1.8, "at": "pen 3 -3", "does": "lies"}, {"id": "newOne", "beast": "waterBuffalo", "tall": 1.4, "at": "new 3.5 0", "facing": 250, "does": "stands"}, {"id": "geese", "beast": "willowGoose", "tall": 0.7, "n": [4, 4], "how": "about", "apart": 1, "hours": [6, 19], "at": "trough 2 2", "does": "grazes"}], 
   "why": "the kennels and the bird loft stand level with the yard they look into, so that whoever feeds the beasts can walk from door to door",
   "floors": [[4576.71,-5111.18,61.2,16],[4559.99,-5143.21,61,16],[4563.97,-5131.27,61,16],[4569.87,-5121.94,61.1,16]]
  },
@@ -13,7 +18,7 @@
   "moved": [[4437.86, -5098.79, 4436.61, -5098.79]]
  },
  "why": "The Green Eye is a hole with a lake in it (DIG in spots_pieces.py): what is on its rim, on its ledge and at its shore is put there by hand.",
- "ninthJarHouse": {
+ "ninthJarHouse": {"beasts": [{"id": "byTheToadJar", "beast": "marshToad", "tall": 0.25, "at": "toadJar 0.7 -0.6", "facing": 180, "does": "lies"}, {"id": "quietOne", "beast": "guCentipede", "long": 0.9, "at": "quietHall 1.6 -1", "facing": 140, "does": "sleeps"}], 
   "why": "Its four front houses stood on three heights with a gully between them: one level, so that one wall with a flight of steps parts them from the row above (LandTerraces.cs).",
   "floors": [[5661.17, -6110.11, 71.3, 15], [5652.36, -6126.49, 71.3, 15], [5643.29, -6143.63, 71.3, 15], [5635.68, -6157.49, 71.3, 15]],
   "moved": [[5662.64, -6128.39, 5665.3, -6129.6], [5651.84, -6140.25, 5650.2, -6139.4], [5658.53, -6135.75, 5659.28, -6136.75], [5654.83, -6142.34, 5655.83, -6142.34]]
@@ -45,7 +50,7 @@
  "glowingRain": {
   "motes": [{"how": "run", "line": ["firstCap", "rootPlate", "longLog", "splitTrunk", "mossBridge", "ridgeEnd"], "n": 108, "wide": 1.2, "pace": 1.4, "apart": 60, "rain": true, "hours": [20, 5]}]
  },
- "ropewater": {
+ "ropewater": {"voices": [{"of": "bell", "spot": "bellPost", "up": 2, "pitch": 1.3, "every": [40, 90], "while": "bell"}], 
   "days": {"newRope": {"boardNear": [-9, -7], "boardMiddle": [-9, -3], "boardFar": [-9, 1]}}
  }
 }
