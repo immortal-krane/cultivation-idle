@@ -103,6 +103,7 @@ namespace AscendantDao.Game
         static readonly Fixed[] Others =
         {
             new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+            new Fixed { land = "thousandIsles", at = new Vector3(-9288f, 4.2f, 2265f), make = () => new HarbourBell() }, // over Pearlhaven's harbour (Regions/thousandIsles.json, harbourBell)
         };
 
         public static Wonders Here { get; private set; }
@@ -315,6 +316,32 @@ namespace AscendantDao.Game
                 if (last >= 0f) foreach (var h in Hours) if (last < h && hour >= h && hour - last < 1f) { left = 3; strike = Time.time; }
                 last = hour;
                 if (left > 0 && Time.time >= strike) { left--; strike = Time.time + 6.5f; voice.PlayOneShot(voice.clip, 1f); }
+            }
+        }
+
+        // ================================================================ the harbour bell (Thousand Isles)
+
+        /// <summary>The bell in the red tower by the water, as big as a boat's cabin. It is there to be struck, so it may be: one slow stroke a press, heard over the harbour. It pays nothing. The bells whose stories say that nobody rings them stay as they are.</summary>
+        sealed class HarbourBell : Wonder
+        {
+            /// <summary>Seconds between two strokes, and how near its middle one stands: inside its four posts (art/blender/steamkit/isles.py, harbour_bell).</summary>
+            const float Wait = 7f, Near = 3.4f;
+            AudioSource voice; float floor, hand = -100f;
+            public override float Reach { get { return 700f; } }
+
+            public override void Begin()
+            {
+                floor = float.MaxValue; // its terrace: the lowest thing built under the bell
+                foreach (var hit in Physics.RaycastAll(at + Vector3.up * 4f, Vector3.down, 9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!(hit.collider is TerrainCollider) && !(hit.collider is CharacterController) && hit.normal.y > 0.9f) floor = Mathf.Min(floor, hit.point.y);
+                if (floor == float.MaxValue) throw new NotYet(); voice = Voice(Tone.Bell("harbour-bell", 12f, 52f, 1f), 40f, 700f, false);
+            }
+            public override void Tick(float dt, float near, float hour) { }
+            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - floor) < 1f ? "Ring the bell" : null; }
+            public override bool Ready { get { return Time.time - hand >= Wait; } }
+            public override void Struck(Vector3 feet)
+            {
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, floor + 0.07f, at.z), Vector3.zero, 0f, 1f, 6f, 3.5f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), floor);
             }
         }
 
