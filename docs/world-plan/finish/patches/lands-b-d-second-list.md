@@ -16,7 +16,8 @@ The bell that is poured at Verdigris Cut hangs at Ropewater and makes no sound (
 ## To be made by the generator
 
 `src/steam/tasks/lands/frostpeak.ts`: `redSnow.deep`, `.jar` and `.lens` go in snow now as well (E143.3). `spots/shipped.ts` still has the old
-weather until `ship-spots.mjs` runs.
+weather until `ship-spots.mjs` runs. `gate.test.ts` (“what ships is what they said yes to”) is red until then. The difference it
+prints is `ribsAlight` at the Withered Bone Gate, which is another land's; no word of the red snow has changed, only its weather.
 
 ## Wants code, smallest first
 
@@ -38,3 +39,4 @@ weather until `ship-spots.mjs` runs.
 - E219.1: Glowing Rain has light on wet nights and nothing by day: two fallen trunks along `longLog` and `splitTrunk`, and caps. The kit has neither.
 - E441.1: the Lashed Market lacks 21 of its 41 boardwalk pieces.
 - E372.2b, E146.1, E169.2, E367.1: lanes cut short, all in `FAULTS.md`.
+- E430.1d: a green bed by the last furrow of Green Edge once the judgment with Ninewells is done: the kit has `vegBed`. It wants a place in the layout by `edge` first, and then one change in the second layer (`when`: `mirageSands:townGreenEdge.tenth`), which ex-lands-2 adds once the place is there.
