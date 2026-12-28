@@ -33,11 +33,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/Asc
                  foreach (bool lies in new[] { false, true }) for (int nth = 0; nth < 4; nth++) foreach (float climb in new[] { 0.56f, 0.62f }) // every spot it can swim by, on the steeper way too, before one where it would lie on the bed
 @@ -271,2 +275,15 @@ namespace AscendantDao.EditorTools
  
-+        /// <summary>What really stands: houses, walls and fences by their footprints, the city, and the fields. `used` also marks ground that is only cleared, dug or kept free, and by the lagoon of the Isles
++        /// <summary>What really stands: houses, walls and fences by their footprints, the city, and the fields (2 and 3 in `used`) with their rails. `used` is 1 also where ground is only cleared, dug or kept free: this ground marks its own middle (Keep), and by the lagoon of the Isles
 +        /// that refused every spot: 25 of them keep all the distances from what stands there (counted on the land as built, 28 December).</summary>
 +        static bool[] StandingCells()
 +        {
-+            var on = new bool[FW * FH]; for (int k = 0; k < on.Length; k++) on[k] = greenAt[k] || InCity(new Vector2(X0 + k % FW, Z0 + k / FW));
++            var on = new bool[FW * FH]; for (int k = 0; k < on.Length; k++) on[k] = used[k] == 2 || used[k] == 3 || railAt[k] || InCity(new Vector2(X0 + k % FW, Z0 + k / FW));
 +            foreach (var list in new[] { feet, walls, fences }) foreach (var f in list)
 +                {
 +                    Vector2 ex = Ax(f.yaw), ez = Az(f.yaw); int na = Mathf.Max(1, Mathf.CeilToInt(f.d / 0.7f)), nb = Mathf.Max(1, Mathf.CeilToInt(f.w / 0.7f)); // as Corners lays them
