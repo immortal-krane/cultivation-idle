@@ -1086,6 +1086,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const setSelected = (ids: string[]) => game.setBreakthroughPicks(ids);
   const next = REALMS[s.player.realm + 1];
   const walkOn = useOutdoor();
+  const go = useGo();
 
   if (!nextRealmAvailable(s)) {
     return (
@@ -1099,7 +1100,6 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const pills = breakthroughPills(s);
   const offered = new Set(pills);
   const active = selected.filter((id) => offered.has(id));
-  const go = useGo();
   const preview = breakthroughChance(game, active);
   const ready = preview.requirements.every((r) => r.met);
   // The tribulation can be met out in the walk (Roadmap stage 2) by anyone who walks at all.
