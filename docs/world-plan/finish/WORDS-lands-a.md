@@ -310,3 +310,11 @@ Owner: [ ] yes  [ ] changes:
 - And at the end then: Last year’s camel has put her head over the partition. They stand like that, and do not talk.
 - And at the end then: There is an apple in the straw. Gan says that he knows nothing about it.
 - And at the end then: When you leave nobody looks up. That is how one sees that it is at home here.
+
+## mirrorKnows
+
+E117.1, the mirror hall. The opponents there are built from your own strength and your own arts already; now somebody says so.
+
+Owner: [ ] yes  [ ] changes:
+
+- lampMirror, heng. **Ask whether it knows what you have learned** “All of it,” says Warden Jing Heng. “Whatever you have in your arms when you go in, it has in its own. If you learn a new stroke on Tuesday, then it can do it on Tuesday. One of the elders practised for a year in secret, so as to surprise it.” She folds a blanket. “It had practised as well. In secret.”

@@ -2,7 +2,7 @@
 // activity in it can be done from start to end, and until then none of it is in what the places say.
 //
 //   npm test -- src/steam/spots/more/waiting/waiting.test.ts --maxWorkers=2
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error a plain script, run by hand as `node scripts/check-world.mjs`
 import { loadKnown, morePlaces } from '../../../../../scripts/check-world.mjs';
@@ -17,7 +17,7 @@ import type { Mark, Task } from '../../../tasks/types';
 import { addDefs, defsOf, emptyDefs } from '../../../works/defs';
 import { DEF_LISTS, type More } from '../../../works/types';
 import { check, type World } from '../../faults';
-import { loadDrafts, loadMore, mergeDrafts, placeOf } from '../../list';
+import { APPROVED_WAITING, loadDrafts, loadMore, mergeDrafts, placeOf } from '../../list';
 import { SHIPPED_TASKS } from '../../shipped';
 import { layOver, type Waiting } from './lay';
 
@@ -25,7 +25,9 @@ const FILES = import.meta.glob<{ WAITING?: Waiting[] }>(['./*.ts', '!./*.test.ts
 const waiting = Object.values(FILES).flatMap((f) => f.WAITING ?? []), names = waiting.map((w) => w.id), places = [...new Set(waiting.flatMap((w) => w.more.map((m) => m.id)))];
 const json = (f: string) => JSON.parse(readFileSync(`shared/world/${f}`, 'utf8'));
 const drafts = await loadDrafts(), files = await loadMore();
-const base = files.flatMap((f) => f.more), laid = layOver(base, waiting, names);
+// A group with its yes is in what loadMore() reads already: it is laid over once, and still played below.
+const still = waiting.filter((w) => !APPROVED_WAITING.includes(w.id));
+const base = files.flatMap((f) => f.more), laid = layOver(base, still, names);
 const worldOf = (more: More[]) => {
   const merged = mergeDrafts(drafts, [{ file: 'all', more, broken: [] }]), defs = emptyDefs(), copies = new Set<Task>(SHIPPED_TASKS);
   for (const from of [defsOf(more), ROOM_DEFS]) for (const k of DEF_LISTS) (defs[k] as unknown[]).push(...from[k]);
@@ -51,9 +53,9 @@ afterEach(() => { for (const [id, t] of was.splice(0).reverse()) if (t) TASK_BY_
 
 describe('what waits for the places', () => {
   it('is in no place without its yes, and each group has its words in the list to read', () => {
-    const now = JSON.stringify(base), read = readFileSync('docs/world-plan/finish/WORDS-lands-a.md', 'utf8');
-    expect(layOver(base, waiting, [])).toEqual(base);
-    for (const t of tasks) expect(now).not.toContain(`"${t.id}"`);
+    const now = JSON.stringify(base), dir = 'docs/world-plan/finish', read = readdirSync(dir).filter((f) => /^WORDS.*\.md$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+    expect(layOver(base, still, [])).toEqual(base);
+    for (const t of still.flatMap((w) => w.more.flatMap((m) => m.tasks ?? []))) expect(now).not.toContain(`"${t.id}"`);
     for (const id of names) expect(read, id).toContain(`## ${id}\n`);
     expect(names.filter((id, i) => names.indexOf(id) !== i)).toEqual([]);
   });
