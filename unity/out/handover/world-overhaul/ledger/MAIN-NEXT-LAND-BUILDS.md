@@ -174,3 +174,17 @@ The four venom pools have no solid boxes; only the ground round them was measure
 **For prep-code, one line:** `LandPlaces.Exactly` should write into the report when the place it puts down stands in a house, wall or place already there ("stairFoot stands 1.2 m in resRichC"); it should move nothing by itself.
 
 Before a plan is changed: `node unity/tools/exact-overlaps.mjs <land> --move <place>=<E>,<N>` tries another spot.
+
+## Ground and banks that paint cannot mend (27 December, lands-6-8; from group 1 of NOBODY-HAS; written, nothing built or tried)
+
+- **Every land, after its build:** `node unity/tools/road-lines.mjs` (comes with `road-ruts.patch`), or the wheel ruts lie beside a road that moved.
+- **L1332, L4448 banks in saw teeth** (rice banks first, Willowmere's lake step): smooth the bank's edge in `FoothillsGround.cs`. The falls' banks have such a mend already ("bank cells mended" in the reports); the same for still water.
+- **L1377 Leviathan Coast:** the foam ends in a straight line. Look for the cut in the shore's depths, `Depths` in `FoothillsGround.cs`. `thin-foam` makes it paler, it does not mend it.
+- **L1384 falls over 8 m:** a slow cloud at the foot, `Spray` in `FoothillsGround.cs`.
+- **L1858 Ember, the Glass Field:** a crust of black glass at the spikes' feet; now they stand in plain sand.
+- **L1965 Frostpeak:** the ice's edge against the snow is a saw from the air.
+- **L2128 Mirage Sands:** a line of way stones along the caravan's road, in the plan. The ruts are in `road-ruts`.
+- **L2065 Kunlun:** standing in the First Step and looking up should start L2067.
+- **L2706 Cloudpiercer:** a green sliver of ground beside a pillar's foot in the north; a tree hides the terrace's foot.
+- **L1340:** seven mine mouths alike, `country.py`: a kit build, then the lands. No new mines.
+- **L3908:** a better Cloud Pine and desert trees for Mirage: kit build, then the lands. The bare shores' ground is described above.

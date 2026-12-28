@@ -1,0 +1,27 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
+index 59570de..c1d3180 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/LandTint.hlsl
+@@ -21,13 +21,21 @@ float4 LandColour(TEXTURE2D_PARAM(map, s), float3 p)
+ float2 LandClouds(float3 p) { return LandColour(TEXTURE2D_ARGS(_LandClouds, sampler_LinearClamp), p).ra * float2(512, 1); } // its height, and its cover
+ float LandLight(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+ 
++float _PaintLawns; // Paint.cs
+ float SnowNoise(float2 p);
++// Green grass is not one even green: drier and straw coloured here, deep and wet there, in patches of some five to thirty metres.
++float3 LandLawn(float3 grass, float3 p)
++{
++    float green = _PaintLawns * smoothstep(0.98, 1.12, grass.g / max(grass.r, 0.01)); [branch] if (green < 0.004) return 1;
++    float n = SnowNoise(p.xz * 0.036 + 61.3) * 0.6 + SnowNoise(p.xz * 0.15 + 8.9) * 0.4;
++    return lerp(1, lerp(1, float3(1.26, 1.07, 0.82), smoothstep(0.52, 0.74, n)) * lerp(1, float3(0.72, 0.86, 0.80), smoothstep(0.46, 0.26, n)), green);
++}
+ // Red country runs on in one red for a kilometre (the Battlefield): here dry straw and grey ash lie in it in patches of some thirty to
+ // eighty metres. What the land's grass colour is multiplied by; 1 wherever the grass is not so red. Asked by the ground, its blades and the
+ // far land alike, so that a patch is the same in all three.
+ float3 LandPatch(float3 grass, float3 p)
+ {
+-    float red = _GroundHow.z * smoothstep(2.1, 2.8, grass.r / max(grass.g, 0.01)); [branch] if (red < 0.004) return 1;
++    float red = _GroundHow.z * smoothstep(2.1, 2.8, grass.r / max(grass.g, 0.01)); [branch] if (red < 0.004) return LandLawn(grass, p);
+     float broad = SnowNoise(p.xz * 0.017 + 3.1) * 0.6 + SnowNoise(p.xz * 0.07 + 11.7) * 0.25 + SnowNoise(p.xz * 0.45) * 0.15, other = SnowNoise(p.xz * 0.009 + 23.3);
+     float3 to = lerp(float3(0.330, 0.215, 0.092), float3(0.135, 0.105, 0.082), smoothstep(0.38, 0.62, other)); // straw, ash
+     return lerp(1, to / max(grass, 0.01), red * 0.62 * smoothstep(0.42, 0.7, broad));

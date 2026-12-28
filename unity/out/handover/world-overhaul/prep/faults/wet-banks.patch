@@ -1,0 +1,156 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
+index a7c95f3..11bd52b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Waters.cs
+@@ -16,8 +16,23 @@ namespace AscendantDao.Game
+         public bool molten;
+ 
+         static readonly List<Waters> here = new List<Waters>();
+-        void OnEnable() { here.Add(this); }
+-        void OnDisable() { here.Remove(this); }
++        void OnEnable() { here.Add(this); Turn++; }
++        void OnDisable() { here.Remove(this); Turn++; }
++
++        /// <summary>Another number whenever a tile's water comes or goes (WatersNear.cs).</summary>
++        public static int Turn { get; private set; }
++
++        /// <summary>The water's height at one of its own points (x and z whole fours), or the least number where it is dry. No molten rock.</summary>
++        public static float At(float x, float z)
++        {
++            float best = float.MinValue;
++            foreach (var w in here)
++            {
++                if (w.molten) continue; int i = Mathf.RoundToInt((x - w.corner.x) / Step), j = Mathf.RoundToInt((z - w.corner.y) / Step); if (i < 0 || j < 0 || i >= N || j >= N) continue;
++                ushort h = w.level[j * N + i]; if (h != Dry) best = Mathf.Max(best, h / 50f - 100f);
++            }
++            return best;
++        }
+ 
+         public static ushort Code(float y) { return (ushort)Mathf.Clamp(Mathf.RoundToInt((y + 100f) * 50f), 1, 65535); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
+new file mode 100644
+index 0000000..60c1aab
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs
+@@ -0,0 +1,60 @@
++// How high the water stands round the eye, for the wet edge of rivers and lakes in the ground's paint (Shaders/Banks.hlsl). The ground
++// itself only knew the sea, which stands at nought everywhere. The heights are those one wades by (Waters.cs), one every 4 m, spread
++// 8 m out over the dry bank; a picture of 256 m by 256 m, drawn anew each 32 m and when a tile comes or goes. Looks only.
++using System;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class WatersNear : MonoBehaviour
++    {
++        const int N = 64, Rows = 8; const float Snap = 32f, None = -200f; // None: so far under the ground that nothing there is wet
++        static readonly int MapId = Shader.PropertyToID("_NearWater"), AtId = Shader.PropertyToID("_NearWaterAt");
++        float[] level = new float[N * N], next = new float[N * N];
++        Texture2D map; int row; bool drawing, shown; float x, z, foot; int tiles; Vector2 corner;
++
++        public static WatersNear Here { get; private set; }
++        /// <summary>For the checks: whether there is any water round the eye.</summary>
++        public bool Any { get { return shown; } }
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot()
++        {
++            if (Application.isBatchMode || Here != null || !Paint.On("banks")) return;
++            var go = new GameObject("Waters near"); DontDestroyOnLoad(go); Here = go.AddComponent<WatersNear>();
++        }
++
++        void Awake() { map = new Texture2D(N, N, TextureFormat.RFloat, false, true) { name = "Waters near", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; x = z = float.MaxValue; Shader.SetGlobalVector(AtId, Vector4.zero); }
++        void OnDestroy() { if (Here == this) Here = null; Shader.SetGlobalVector(AtId, Vector4.zero); if (map != null) Destroy(map); }
++
++        void Update()
++        {
++            if (!drawing)
++            {
++                var cam = Camera.main; if (cam == null) return; var eye = cam.transform.position;
++                if (tiles == Waters.Turn && Mathf.Abs(eye.x - x) < Snap && Mathf.Abs(eye.z - z) < Snap) return;
++                tiles = Waters.Turn; x = Mathf.Round(eye.x / Snap) * Snap; z = Mathf.Round(eye.z / Snap) * Snap; foot = Mathf.Round(eye.y); // heights are told from here
++                corner = new Vector2(x - N * Waters.Step * 0.5f, z - N * Waters.Step * 0.5f); row = 0; drawing = true;
++            }
++            for (int end = Mathf.Min(N, row + Rows); row < end; row++) for (int i = 0; i < N; i++) { float h = Waters.At(corner.x + i * Waters.Step, corner.y + row * Waters.Step); level[row * N + i] = h == float.MinValue ? None : h - foot; }
++            if (row < N) return; drawing = false; bool any = false; foreach (float h in level) if (h > None) { any = true; break; }
++            if (!any && !shown) return; shown = any; if (!any) { Shader.SetGlobalVector(AtId, Vector4.zero); return; }
++            for (int k = 0; k < 2; k++) Spread();
++            map.SetPixelData(level, 0); map.Apply(false); Shader.SetGlobalTexture(MapId, map);
++            Shader.SetGlobalVector(AtId, new Vector4(corner.x - Waters.Step * 0.5f, corner.y - Waters.Step * 0.5f, 1f / (N * Waters.Step), foot)); // a height stands in the middle of its point of the picture
++        }
++
++        /// <summary>A dry point beside water takes the middle of its neighbours' heights.</summary>
++        void Spread()
++        {
++            for (int j = 0; j < N; j++)
++                for (int i = 0; i < N; i++)
++                {
++                    int k = j * N + i; next[k] = level[k]; if (level[k] > None) continue; float sum = 0f; int n = 0;
++                    for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(N - 1, j + 1); b++) for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(N - 1, i + 1); a++) { float h = level[b * N + a]; if (h > None) { sum += h; n++; } }
++                    if (n > 0) next[k] = sum / n;
++                }
++            var was = level; level = next; next = was;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs.meta
+new file mode 100644
+index 0000000..bd4d02e
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WatersNear.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 3ebc56f64c9f50e0369786ca36c1dc12
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
+index 3b2e0d5..e41911b 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Banks.hlsl
+@@ -13,11 +13,23 @@ half3 BankEarth(float3 p, float3 n, float3 dx, float3 dy)
+     return lerp(SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.xy * 0.25, dx.xy * 0.25, dy.xy * 0.25).rgb, SAMPLE_TEXTURE2D_GRAD(_Splat3, sampler_Splat0, p.zy * 0.25 + 0.37, dx.zy * 0.25, dy.zy * 0.25).rgb, x);
+ }
+ 
+-// How wet the water beside it keeps the ground. The sea, the great lakes and the marshes all stand at nought; a river's height is not known here.
++float _PaintBanks; // Paint.cs
++TEXTURE2D(_NearWater); float4 _NearWaterAt; // WatersNear.cs: how high the water stands round the eye, told from w; its corner, and one over its size (0: none)
++
++// How high a place lies over the water beside it, and how high that stands. Where none is known it is the sea's, at nought: so do the great lakes and the marshes.
++float NearWater(float3 p, out float level)
++{
++    level = 0; [branch] if (_PaintBanks * _NearWaterAt.z <= 0) return p.y;
++    float2 at = (p.xz - _NearWaterAt.xy) * _NearWaterAt.z; float h = SAMPLE_TEXTURE2D_LOD(_NearWater, sampler_LinearClamp, at, 0).r;
++    if (h > -100 && all(abs(at - 0.5) < 0.49)) level = h + _NearWaterAt.w; return p.y - level;
++}
++
++// How wet the water beside it keeps the ground.
+ half ShoreWet(float3 p, half rock)
+ {
+-    half far = lerp(0.35, 0.95, rock); // sand dries sooner than rock, which the waves splash
+-    [branch] if (_GroundHow.y <= 0 || p.y > 1.3 || p.y < -0.6) return 0;
+-    return smoothstep(-0.6, -0.1, p.y) * (1 - smoothstep(far - 0.3, far, p.y + (SnowNoise(p.xz * 0.7) - 0.5) * 0.45)) * _GroundHow.y;
++    [branch] if (_GroundHow.y <= 0) return 0;
++    float level, high = NearWater(p, level); half far = lerp(0.35, lerp(0.95, 0.6, step(0.3, abs(level))), rock); // sand dries sooner than rock, which the waves splash; a river splashes less than the sea
++    [branch] if (high > 1.3 || high < -0.6) return 0;
++    return smoothstep(-0.6, -0.1, high) * (1 - smoothstep(far - 0.3, far, high + (SnowNoise(p.xz * 0.7) - 0.5) * 0.45)) * _GroundHow.y;
+ }
+ #endif
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader b/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader
+index 45688f4..59b7ec5 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Crag.shader
+@@ -34,6 +34,7 @@ Shader "AscendantDao/Crag"
+             #pragma multi_compile_fog
+             #include "LandTint.hlsl"
+             #include "Shade.hlsl"
++            float _PaintBanks; // Paint.cs
+             float H(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
+             float N(float3 p)
+             {
+@@ -50,6 +51,7 @@ Shader "AscendantDao/Crag"
+                 c *= lerp(0.72, 1, smoothstep(0.16, 0.34, crack)) * (0.92 + 0.16 * grain);
+                 c = lerp(c, _Moss.rgb * (0.85 + 0.3 * grain), smoothstep(0.35, 0.75, n.y + (broad - 0.5) * 0.7 + (grain - 0.5) * 0.3));
+                 c = LandStone(c, p, 0.26); c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
++                c *= lerp(1, float3(0.42, 0.45, 0.47), _PaintBanks * smoothstep(-1.2, -0.3, p.y) * (1 - smoothstep(0.55, 1.05, p.y + (broad - 0.5) * 0.8 + (grain - 0.5) * 0.3))); // rock that stands in the sea is wet as high as the waves splash
+                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
+                 float far = distance(p, _WorldSpaceCameraPos), steps = _Shade.x * (1 - smoothstep(160, 250, far)); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
+                 half3 lit = c * (day * StepLight(dot(n, sun.direction), steps) + sky) + c * 0.5 * SoftRim(n, GetWorldSpaceNormalizeViewDir(p), sun.direction, day, sky, far);

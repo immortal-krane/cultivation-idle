@@ -1,0 +1,57 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+index 9fadc64..d595d54 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+@@ -110,6 +110,7 @@ Shader "AscendantDao/GroundTerrain"
+             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
+             #include "Rock.hlsl"
+             #include "LandTint.hlsl"
++            #include "Moss.hlsl"
+             #include "Banks.hlsl"
+             #include "Shade.hlsl"
+             #include "Mud.hlsl"
+@@ -196,6 +197,7 @@ Shader "AscendantDao/GroundTerrain"
+                     float3 p = IN.positionWS, bumped; float open, away = distance(p, _WorldSpaceCameraPos);
+                     float rock = smoothstep(0.22, 0.72, splat.b + (RockNoise(p * 0.5) - 0.5) * 0.7 * saturate(splat.b * (1 - splat.b) * 5)); // a ragged edge
+                     float3 stone = LandStone(RockLook(p, input.normalWS, away, 0, bumped, open), p);
++                    stone = StoneMoss(stone, p, input.normalWS, away, open);
+                     albedo = lerp(albedo, stone, rock); smoothness *= 1 - rock; occlusion *= lerp(1, 0.6 + 0.4 * open, rock);
+                     input.normalWS = normalize(lerp(input.normalWS, bumped, rock)); steps = _Shade.x * rock * (1 - smoothstep(160, 250, away));
+                 }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl
+new file mode 100644
+index 0000000..52844cc
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl
+@@ -0,0 +1,18 @@
++// Moss on rock that looks north and in its cracks, in green lands only: laid on after the land's own rock colour (LandStone), which
++// turned the moss of Rock.hlsl grey in every land that has one.
++#ifndef ASCENDANT_MOSS
++#define ASCENDANT_MOSS
++
++float _PaintMoss; // Paint.cs
++
++float3 StoneMoss(float3 stone, float3 p, float3 n, float away, float open)
++{
++    float near = _PaintMoss * (1 - smoothstep(180, 320, away)); [branch] if (near <= 0) return stone;
++    float4 g = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), p); float3 grass = lerp(float3(0.133, 0.231, 0.050), g.rgb, g.a);
++    float damp = near * smoothstep(1.12, 1.45, grass.g / max(grass.r, 0.01)); [branch] if (damp < 0.01) return stone; // straw, sand and red country are too dry
++    // North is towards less z. Ledges hold it, a face in the sun hardly.
++    float shade = smoothstep(-0.15, 0.75, -n.z) * 0.62 + smoothstep(0.35, 0.8, n.y) * 0.4 + (1 - open) * 0.22;
++    float patch = RockNoise(p * 0.23 + 3.3) * 0.55 + RockNoise(p * 1.1) * 0.3 + RockNoise(p * 4.3) * 0.15, much = damp * smoothstep(0.90, 1.10, shade + patch * 0.62);
++    return lerp(stone, grass * float3(0.62, 0.68, 0.5) * (0.7 + 0.6 * patch) * (0.55 + 0.45 * open), much * 0.85);
++}
++#endif
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl.meta b/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl.meta
+new file mode 100644
+index 0000000..0446f91
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Moss.hlsl.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: 8805954b4e549664290da5f102447527
++ShaderIncludeImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 

@@ -1,0 +1,54 @@
+# H-PAINT: the ten paint patches of 27 December (prep/faults/, last table of F-ORDER.md). Real places, read from the built tiles and the roads' own lists.
+# Run once with  -paint test:<name> -only <name>-   for each name (ruts, stone, banks, mud, moss, foam, coral, lawns, drifts): every line must say PASS.
+# Then the whole list plain, and the whole list with  -nopaint all  for the pictures before.
+# Cost: -paintcost ruts,stone,banks,mud,moss,foam,coral,lawns,drifts  at the forest edge C2b was measured at (0.1 ms each), and at the first view of each name here.
+# name how east north up compass pitch far more
+# L1302 L2128 wheel ruts on cart roads
+ruts-willow       stand -1336.1 -526.1 0 219 14 6 hour=10
+ruts-willow-low   stand -1474.3 -622.2 0 255 10 6 hour=17
+ruts-willow-air   eye -1621.1 -705.1 14 225 28 0 hour=10
+ruts-willow-rain  stand -1336.1 -526.1 0 219 14 6 hour=10 weather=rain
+ruts-mirage       stand 6442.7 -3454.3 0 225 14 6 hour=10
+ruts-mirage-2     stand 6215.4 -3080.5 0 359 14 6 hour=17
+ruts-azure        stand -392.2 457.2 0 274 14 6 hour=10
+# L1329 stones on steep rock that are not drawn out
+stone-pavilion    stand 3772.0 2833.9 0 43 6 6 hour=10
+stone-stele       stand 3315.6 2687.6 0 315 6 6 hour=10
+stone-terrace     stand 4574.7 2943.9 0 319 6 6 hour=10
+# L1385 the wet edge of rivers and lakes; coastBones and towerBeach for the rocks that stand in the sea
+banks-willow      eye -708 -1328 2.2 270 25 0 hour=10
+banks-willow-2    eye -920 -2096 2.2 90 25 0 hour=10
+banks-azure       eye 200 -108 2.2 90 25 0 hour=10
+banks-azure-high  eye 1108 708 2.2 270 25 0 hour=10
+banks-soul        eye -1964 3244 2.2 270 25 0 hour=10
+banks-coastBones  stand 8464 -318.5 0 168 14 3 hour=10
+# L1336 mud by marsh water. mudno-: no mud may show, so these two are NOT run with -paint test
+mud-marsh         eye -2688 -3888 2.2 90 25 0 hour=10
+mud-marsh-2       eye -3496 -2908 2.2 0 25 0 hour=10
+mud-fens          eye 828 -6592 2.2 270 25 0 hour=10
+mud-fens-2        eye -3248 -4912 2.2 90 25 0 hour=10
+mud-venom         eye 5212 -5424 2.2 90 25 0 hour=10
+mudno-azure       eye 200 -108 2.2 90 25 0 hour=10
+mudno-venom-sea   eye 4568 -6704 2.2 270 25 0 hour=10
+# L1336 moss on rock that looks north. These look south at slopes; whether bare rock stands there was not seen: one PASS of the four is enough
+moss-stair        stand 640 690 0 180 4 6 hour=10
+moss-stair-air    eye 640 720 40 180 15 0 hour=10
+moss-saddle       stand 8470.7 2850.7 0 198 4 6 hour=10
+moss-fields       stand 8544.0 2642.7 0 214 4 6 hour=10
+# L1392 thinner foam
+foam-towerBeach   stand 10601.2 728.4 0 270 6 6 hour=10
+foam-coastBones   stand 8464 -318.5 0 168 14 3 hour=10
+foam-isles        eye 9940 -2480 40 0 35 0 hour=10
+# L2466 coral keeps its colours
+coral-stand       stand 9890 -2290 0 60 10 6 hour=10
+coral-above       eye 9880 -2310 12 45 40 0 hour=10
+coral-wide        eye 9940 -2480 40 0 35 0 hour=10
+coral-dusk        eye 9880 -2310 12 45 40 0 hour=18
+# L1298 L1322 lawns; the blades and the ground must change colour at the same place
+lawns-air         eye -130 -330 60 30 30 0 hour=10
+lawns-feet        eye -130 -250 1.7 60 20 0 hour=10
+lawns-far         eye 1249 -249 2 59 8 0 hour=10
+# L1949.1 wind ridges in snow
+drifts-stele      stand 3315.6 2687.6 0 315 14 6 hour=10
+drifts-stele-low  stand 3315.6 2687.6 0 315 14 6 hour=17
+drifts-pine       eye 3930.2 2764.8 2.5 0 14 0 hour=10

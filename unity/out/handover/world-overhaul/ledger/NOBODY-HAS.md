@@ -2,30 +2,12 @@
 
 Open rows of the ledger that need a land build or a patch and that no draft names, 27 December, by prep-6-8. Biggest group first. A row leaves this list when a draft names it; the ledger is the truth, this is only a list.
 
-## Ground, rock and water paint (22)
+## Ground, rock and water paint (2)
 
-- L1298: See L1322 and L1323. Ground shader, needs a pack
-- L1302: Break the edge with wheel ruts and grass in the middle, GroundTerrain.shader. Needs a pack
-- L1322: Red Dust's ground has its colours (d1/d1-views/red-country.png); the same paint for the Battlefield and the lawns by the halls: pack
-- L1329: the white seams are fainter, the stones are still drawn out on steep rock (d1/d1-views/rock-stele.png): paint that does not stretch, pack
-- L1332: Smooth the bank's edge where it zigzags, FoothillsGround.cs. Land rebuilds; rice first
-- L1336: A mud belt by marsh water, and moss on shaded rock. Ground shader, needs a pack
-- L1340: Rows L1322, L1329, L1310 and the mine mouths in country.py line 486. Shader, kit build and land rebuilds
-- L1377: Find the straight cut in Coast's shore data, FoothillsGround.cs Depths. Coast land rebuild
-- L1384: A slow cloud at the foot of falls over 8 m, FoothillsGround.cs Spray. Land rebuilds
-- L1385: the shore darkens (3.1% of the picture at coastBones) but no wet band reads on rock, and rivers and lakes stay dry-edged: ground shader, pack
-- L1392: white lines ring every shore and islet: thinner foam, with the water paint (nobody has it yet)
-- L1858: in the crater the glass grows out of dark burnt ground; in the Glass Field the spikes stand in plain flat sand: a crust of black glass at their feet, with Ember's rebuild
-- L1949.1: snow surface variation and visible depth → Low drift ridges and wind ripples in the snow paint (Snowy.shader, a pack); real heaps are L1962
-- L1965: the lake reads as ice; from the air its edge against the snow is a saw: with Frostpeak's rebuild
-- L2065: Standing in the print and looking up should start L2067; code, with the same rebuild
-- L2128: Ruts and a line of way stones on the caravan's road, plan and ground paint, then Mirage rebuilt
-- L2374: drips after rain are in; haze between the trees and shafts of light are not: a pack. The mist tried in F1 could not be seen and was taken out
-- L2466: coral under water loses its own colours and reads as flat teal shapes from above: Water.shader, a pack
-- L2706: a green sliver of ground stands up beside a pillar's foot in the north; one summit terrace is sound; a tree hides the terrace foot: mend with the land's rebuild
-- L2752: looking down one sees sky and clouds and rising vapour, by noon and midnight, but it reads flat, without depth: mend the shaft
-- L3908: kit build: a better Cloud Pine, the bare shores' ground, desert trees for Mirage Sands (f1/look/PLACES-REST.md part 8)
-- L4448: Shader mends need a pack, banks a land rebuild
+The other 20 are drafted (ten patches, last table of `prep/faults/F-ORDER.md`) or wait for a land build (last part of `MAIN-NEXT-LAND-BUILDS.md`), 27 December, lands-6-8.
+
+- L2374: drips after rain are in; haze between the trees and shafts of light are not. The mist tried in F1 could not be seen and was taken out; no paint can do it
+- L2752: the cloud well reads flat, without depth: a model of its own, or an idea first
 
 ## Things that answer (14)
 

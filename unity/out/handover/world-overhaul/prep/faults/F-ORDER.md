@@ -231,3 +231,36 @@ Every check is `-savecheck lastlands -only <part> -shots`; without its patch the
 | `second-clue` | Three flat stones, large to small, 12 m before a secret not found yet, pointing at it. Off: `-noclues` | `clue`, `clue-<secret>` | stones in grass too deep to be seen | L2906 |
 
 **Back to the ledger:** L3258 (gates shut at night: leaves the crowd, carts and mounts must pass, a job of its own), L1306 (plain pavilions: `sit-anywhere` gives them a seat; more needs an idea from the owner), L4270 (needs a list from play first), the bells of Westwind and the tide (their stories say nobody rings them), L2898 and L2909 (Folk: living-world).
+
+## For the pack after F3: ground, rock and water paint (27 December, lands-6-8; group 1 of `ledger/NOBODY-HAS.md`)
+
+Base: main at `43906993`. They go on in this order, after prep-code's eleven or before them: none of the other drafts touches these files. No land is built again, no save, reward, price or word. Drawings before (left) and after (right): `paint-drawings.jpg`, made outside Unity from the shader code itself on made-up ground. **None was run or seen in the game, and no cost was measured.**
+
+Compiled outside Unity: the game's code (editor and pack) and `GroundTerrain`, `Water`, `Crag`, `FarLand` and `Grass` with URP's real files, 0 errors, all ten on. In the pack's build log look first for "Shader error".
+
+`Paint.cs` has one switch for each: `-nopaint ruts,stone` (or `all`) is the old way; `-paint test:ruts` draws each view with and without it and says PASS or FAIL; `-paintcost ruts` times it by turns. Places: `prep/views/h-paint.txt`. If one is not liked, take its name out of `Names` in `Paint.cs`: then it is off, and nothing else has to come out.
+
+| Patch | Name | What the player sees | Judge first | Ground shader, instructions (2455 before) | Rows |
+|---|---|---|---|---|---|
+| `paint-switches` | | nothing: the switches and the check | | 2455 | |
+| `stone-shape` | stone | Stones on steep rock are under twice as tall as broad, not five times; the hammered look is weaker | cobbles, or a cliff? Caves and far cliffs change too | 2469 | L1329 |
+| `road-ruts` | ruts | Two wheel ruts on cart roads (238 roads, 153 km), grass between them, a ragged edge; none where roads meet | on a bend: do they follow the road? Does the fade at 50 to 78 m show? | 3091 | L1302, L2128 (ruts) |
+| `wet-banks` | banks | Rivers and lakes get the dark wet edge the sea has; rocks in the sea are wet as high as waves splash | a wet patch away from any water, at a fall above all | 3119 | L1385 |
+| `mud-belt` | mud | Dark wet mud up to about 0.8 m above marsh water: both fens; weaker in Venom, the Wilds and Willowmere, there not at the sea | grass blades standing in it | 3414 | L1336 (mud) |
+| `shade-moss` | moss | Moss on rock that looks north and in its cracks, in green lands only | too green? | 3750 | L1336 (moss) |
+| `thin-foam` | foam | No white ring round every rock and islet; surf comes in stretches and is thinner | does a beach still have surf? | water: 2400 to 2568 | L1392 |
+| `coral-colours` | coral | The sea over the Isles' reefs is clear to some metres, so coral keeps its colours | the edge of the clear water, from the air | water: 2587 | L2466 |
+| `lawn-patches` | lawns | Green grass has drier and deeper patches of 5 to 30 m; blades, ground and far land alike | spots as on a cow? | 3943 | L1298, L1322 |
+| `snow-drifts` | drifts | Low wind ridges and fine ripples in snow, up to 85 m off | shimmer when one runs | 4692 | L1949.1 |
+
+**Cost.** Most of what is added is skipped where it does not apply, but the ground shader grows to nearly twice its length, and lawns are worked out on every green point and every blade. So measure `lawns` first, at the forest edge, then `drifts` in snow. What is over 0.1 ms alone goes off by its name. In the game's own time: ruts work through at most 32 stretches of road a frame, and only after each 16 m; the water's heights 8 rows a frame, after each 32 m; no garbage by reading, not measured.
+
+**Leaning on each other.** All need `paint-switches`. `mud-belt` needs `wet-banks`; with `-nopaint banks` mud is only at water of the sea's height. Do not leave one out of the row: several write beside each other in `GroundTerrain.shader`, so without `road-ruts`, for one, three later ones no longer apply. Take its name out of `Names` instead.
+
+**`RoadLines.bytes`** is made by `node unity/tools/road-lines.mjs` from what each land's build wrote. After a build that moves a road run it again (`--check` says whether the file is old), or the ruts lie beside the road.
+
+**Only a guess:** where the four moss views have bare rock; one PASS of the four is enough.
+
+**Back to the ledger:** L2374 (haze and shafts of light: tried in F1, not seen; no paint), L2752 (the cloud well's depth: a model of its own), and all that needs a land built (`ledger/MAIN-NEXT-LAND-BUILDS.md`, end).
+
+**Not reviewed yet.**

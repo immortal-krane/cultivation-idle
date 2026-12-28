@@ -1,0 +1,39 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Rock.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Rock.hlsl
+index 1e3da5f..2372cd4 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Rock.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Rock.hlsl
+@@ -9,6 +9,8 @@
+ float4 _GroundHow; // GroundHow.cs: x rock and banks close to, y the wet shore, z patches in red country; all 0: as before
+ #endif
+ 
++float _PaintStone; // Paint.cs: 1 the blocks are under twice as tall as they are broad; 0 as before, four to five times, which on a steep face looked drawn out
++
+ static const float3 RockLight = float3(0.262, 0.275, 0.235); // a weathered face
+ static const float3 RockMid = float3(0.150, 0.164, 0.150);
+ static const float3 RockDeep = float3(0.058, 0.060, 0.076); // Soul Valley's slate, and the dark of the far range
+@@ -41,21 +43,21 @@ float3 RockBlocks(float3 p)
+ // bend: pushes the joints out of true. deep: how open the joints are on this part of the face; most are only a change of plane.
+ float RockFace(float3 p, float3 bend, float2 deep, float fine, out float2 block)
+ {
+-    float3 q = p + bend, big = RockBlocks(q * float3(0.1, 0.019, 0.1)); block = float2(big.y, 0.5);
++    float3 q = p + bend, big = RockBlocks(q * float3(0.1, lerp(0.019, 0.06, _PaintStone), 0.1)); block = float2(big.y, 0.5);
+     float h = lerp(0.42, smoothstep(0, 0.16, big.x) * 0.42, deep.x) + big.y * 0.22 + big.z * 0.5, small = 0.18;
+-    if (fine > 0.01) { float3 s = RockBlocks(q.zyx * float3(0.36, 0.085, 0.36) + 7.7); small = lerp(small, lerp(0.14, smoothstep(0, 0.14, s.x) * 0.14, deep.y) + s.y * 0.1 + s.z * 0.2, fine); block.y = lerp(0.5, s.y, fine); }
++    if (fine > 0.01) { float3 s = RockBlocks(q.zyx * float3(0.36, lerp(0.085, 0.21, _PaintStone), 0.36) + 7.7); small = lerp(small, lerp(0.14, smoothstep(0, 0.14, s.x) * 0.14, deep.y) + s.y * 0.1 + s.z * 0.2, fine); block.y = lerp(0.5, s.y, fine); }
+     return h + small;
+ }
+ 
+ // Small cracks and chips, for a face within arm's reach. The grain between them was so soft that it looked hammered: it is finer now.
+-float RockChips(float3 p) { float3 s = RockBlocks(p * float3(1.5, 0.6, 1.5) + 3.3); return s.y * 0.3 + s.z * 0.6 + 0.25 + RockNoise(p * lerp(5.3, 13, _GroundHow.x)) * lerp(0.4, 0.22, _GroundHow.x); }
++float RockChips(float3 p) { float3 s = RockBlocks(p * float3(1.5, lerp(0.6, 1.2, _PaintStone), 1.5) + 3.3); return s.y * 0.3 + s.z * 0.6 + 0.25 + RockNoise(p * lerp(5.3, 13, _GroundHow.x)) * lerp(lerp(0.4, 0.22, _GroundHow.x), 0.13, _PaintStone); }
+ 
+ // dark: 0 the Foothills' own stone, 1 slate. bumped: the normal with the fissures in it. open: 0 deep in a crack, 1 clear.
+ float3 RockLook(float3 p, float3 n, float away, float dark, out float3 bumped, out float open)
+ {
+     float w = RockNoise(p * 0.045), fine = saturate(1.25 - away / 220);
+     float m = RockNoise(p * 0.17 + 21.3), l = RockNoise(p.zyx * 0.075 + 40.9);
+-    float3 bend = float3(w * 5 + m * 3, w * 14 + l * 16, l * 7 - m * 3); float2 deep = float2(smoothstep(0.4, 0.68, l), smoothstep(0.5, 0.75, m));
++    float3 bend = float3((w * 5 + m * 3) * lerp(1, 0.55, _PaintStone), lerp(w * 14 + l * 16, w * 8 + m * 6, _PaintStone), (l * 7 - m * 3) * lerp(1, 0.55, _PaintStone)); float2 deep = float2(smoothstep(0.4, 0.68, l), smoothstep(0.5, 0.75, m));
+     float hold = smoothstep(0.5, 0.78, n.y + (RockNoise(p * 0.13 + 5.1) - 0.5) * 0.55) + smoothstep(0.58, 0.78, RockNoise(p * 0.052 + 9.7)) * smoothstep(0.1, 0.4, n.y) * 0.65;
+     float2 block, skip; float h = RockFace(p, bend, deep, fine, block); bumped = n;
+     if (away < 700)
