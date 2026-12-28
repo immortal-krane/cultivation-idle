@@ -112,6 +112,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "LandTint.hlsl"
             #include "Banks.hlsl"
             #include "Shade.hlsl"
+            #include "Mud.hlsl"
             #include "Ruts.hlsl"
             float _Wet; // Weather.cs
             float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
@@ -187,6 +188,8 @@ Shader "AscendantDao/GroundTerrain"
                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
                 InputData input; InitializeInputData(IN, normalTS, input);
                 input.normalWS = normalize(input.normalWS - half3(across.x, 0, across.y) * rut.z * 0.75);
+                half mud = Mud(IN.positionWS, facing) * (1 - splat.b);
+                [branch] if (mud > 0.004) { albedo = lerp(albedo, MudColour(IN.positionWS), mud); smoothness = lerp(smoothness, 0.52, mud); input.normalWS = normalize(lerp(input.normalWS, facing, mud * 0.7)); }
                 float steps = 0; // how far its light falls in steps: rock only, and near
                 if (splat.b > 0.02)
                 {
@@ -199,7 +202,7 @@ Shader "AscendantDao/GroundTerrain"
                 // Snow: trodden thin on the roads, and only on the ledges of a cliff.
                 float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a)) * (1 - 0.6 * rut.x);
                 albedo = lerp(albedo, SnowWhite, white); occlusion = lerp(occlusion, 1, white * 0.7);
-                half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white);
+                half shore = ShoreWet(IN.positionWS, splat.b) * saturate(splat.a + splat.b) * (1 - white) * (1 - mud);
                 albedo *= min(lerp(1, 0.72, _Wet * (1 - white)), lerp(1, 0.6, shore)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), max(_Wet * saturate(input.normalWS.y), shore)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
                 if (steps > 0.001) input.normalWS = StepNormal(input.normalWS, _MainLightPosition.xyz, steps * (1 - white));
