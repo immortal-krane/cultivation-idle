@@ -1,8 +1,8 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
-index fb3c30f..9c0263d 100644
+index fb3c30f..34b28b4 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandStands.cs
-@@ -180,10 +180,64 @@ namespace AscendantDao.EditorTools
+@@ -180,10 +180,65 @@ namespace AscendantDao.EditorTools
              if (ons.Count - fires + none.Count > 0) ToldStands("set down by the plan, on buildings that stand", ons.Count - fires, none); return ons;
          }
  
@@ -11,13 +11,14 @@ index fb3c30f..9c0263d 100644
 +        static List<OnThing> livedIn;
 +
 +        /// <summary>
-+        /// Only in a land whose plan's "layout" says "lived": true. No house changes: each gets a second model over it, made for that very house. The most worn of HouseLook.Wear get moss and slid tiles,
++        /// Only in a land whose plan's "layout" says "lived": true. No house changes: each gets a second model over it, made for that very house. The most worn of HouseLook.Wear get moss and slid tiles, but in no dry or cold land,
 +        /// never two within 14 m; halls of the government and every other rich house their ridge beasts; every other plain shop an awning; and a house dealt a craft the things of that craft beside its door, where the street leaves room.
 +        /// </summary>
 +        static void Lived()
 +        {
 +            var all = OnThings(); if (livedIn == all) return; livedIn = all;
 +            var lay = land.plan["layout"]; if (lay == null || lay["lived"] == null || !lay["lived"].Bool) return;
++            var wet = HouseLook.Of(land.id); bool moist = wet != HouseLook.Climate.Dry && wet != HouseLook.Climate.Cold && !Unworn(); // no moss in the desert or under snow, nor where the plan keeps its houses as built
 +            int worn = 0, crests = 0, cloths = 0, doors = 0, tight = 0; var old = new List<Vector2>(); var none = new HashSet<string>();
 +            foreach (var k in kitPicks)
 +            {
@@ -25,7 +26,7 @@ index fb3c30f..9c0263d 100644
 +                float share = HouseLook.Share(-k.f.c.x, -k.f.c.y, 41u);
 +                var crest = AnyVariant("crest" + cap); if (crest != null && (k.v.kit != "res" && k.v.kit != "shop" || share < 0.5f)) { all.Add(new OnThing { v = crest, of = k }); crests++; }
 +                var cloth = AnyVariant("cloth" + cap); if (cloth != null && share < 0.5f) { all.Add(new OnThing { v = cloth, of = k }); cloths++; }
-+                var moss = AnyVariant("worn" + cap); if (moss != null && HouseLook.Wear(k.v.wealth, -k.f.c.x, -k.f.c.y) == 2 && !old.Exists(o => (o - k.f.c).sqrMagnitude < 196f)) { all.Add(new OnThing { v = moss, of = k }); old.Add(k.f.c); worn++; }
++                var moss = AnyVariant("worn" + cap); if (moist && moss != null && HouseLook.Wear(k.v.wealth, -k.f.c.x, -k.f.c.y) == 2 && !old.Exists(o => (o - k.f.c).sqrMagnitude < 196f)) { all.Add(new OnThing { v = moss, of = k }); old.Add(k.f.c); worn++; }
 +                if (k.v.kit != "res") continue; string deal = DealOf(k), thing = TradeDoor(deal.Split(' ')[0]); if (thing == null) continue;
 +                var t = AnyVariant(thing); if (t == null) { none.Add(thing); continue; }
 +                bool stood = false; float first = k.v.doorX > 0f ? -1f : 1f; // the wider side of the door first
@@ -42,7 +43,7 @@ index fb3c30f..9c0263d 100644
 +                }
 +                if (!stood) tight++;
 +            }
-+            report.Add("  lived in: " + worn + " houses with moss and slid tiles, " + crests + " ridges with beasts, " + cloths + " shops with an awning, " + doors + " crafts with their things by the door (" + tight + " more had no room)" + (none.Count > 0 ? "; NOT IN THE KIT: " + string.Join(", ", new List<string>(none).ToArray()) : ""));
++            report.Add("  lived in: " + (moist ? worn + " houses with moss and slid tiles, " : "no moss in this land, ") + crests + " ridges with beasts, " + cloths + " shops with an awning, " + doors + " crafts with their things by the door (" + tight + " more had no room)" + (none.Count > 0 ? "; NOT IN THE KIT: " + string.Join(", ", new List<string>(none).ToArray()) : ""));
 +        }
 +
 +        /// <summary>What stands by the door of a craft (HouseTrades.cs has the words). A healer's and a fisher's for a shop are set by the plan, a "stands" with "on" and "off": a shop's front is its counter.</summary>

@@ -1,35 +1,45 @@
-diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
-index ba5c497..72b9130 100644
---- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
-+++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
-@@ -577,7 +577,7 @@ namespace AscendantDao.EditorTools
-             mat.SetColor("_BaseColor", maps.ContainsKey("albedo") ? Color.white : plain);
-             mat.SetTexture("_BaseMap", maps.TryGetValue("albedo", out t) ? t : null);
-             mat.SetTexture("_BumpMap", maps.TryGetValue("normal", out t) ? t : null);
--            mat.SetFloat("_BumpScale", name == "canopyFabric" ? 0.25f : 1f); // linen is woven, not tiled
-+            mat.SetFloat("_BumpScale", name == "canopyFabric" ? 0.25f : name == "plaster" ? 0.3f : 1f); // linen is woven, not tiled; the rims of the plaster's chips stand so steep that by night they caught only the blue of the sky
-             if (t != null) mat.EnableKeyword("_NORMALMAP"); else mat.DisableKeyword("_NORMALMAP");
-             mat.SetTexture("_MetallicGlossMap", maps.TryGetValue("metal_smoothness", out t) ? t : null);
-             if (t != null) mat.EnableKeyword("_METALLICSPECGLOSSMAP"); else mat.DisableKeyword("_METALLICSPECGLOSSMAP");
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
-index c489189..34d5e1d 100644
+index c489189..612f6d6 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
-@@ -245,7 +245,7 @@ namespace AscendantDao.Game
+@@ -78,6 +78,8 @@ namespace AscendantDao.Game
+         float wasIn = -10f;
+         /// <summary>How many of its people are in.</summary>
+         public int People { get { return family != null ? family.Count : 0; } }
++        /// <summary>Whether somebody lies in the bed that is this place of its room (RoomLife.cs).</summary>
++        public bool Abed(int place) { return family != null && family.Abed(place); }
+ 
+         /// <summary>Whoever keeps the counter before you, in any house near by (Folk.cs): what they look like, or null. `number` is always the same for one house.</summary>
+         public static string Keeper(Vector3 you, float within, out Transform who, out int number)
+@@ -245,7 +247,7 @@ namespace AscendantDao.Game
              if (prefab == null) { Debug.LogError("[Doorway] no room " + room); enabled = false; return; }
              var go = Instantiate(prefab, transform, false);
              go.name = "Room";
 -            plan = go.GetComponent<RoomPlan>(); plan.Solidify();
-+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); var here = Land.At(transform.position); RoomLife.Dress(plan, here != null ? here.id : "", kind == Kind.Home && !Great);
++            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); var here = Land.At(transform.position); RoomLife.Dress(plan, here != null ? here.id : "", kind == Kind.Home && !Great, this);
              plan.Show(false, false);
              if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside, still = joined, great = Great, root = Great ? transform.parent.parent : null }, plan, crowd);
          }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+index 6a796df..8469270 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+@@ -58,6 +58,9 @@ namespace AscendantDao.Game
+ 
+         public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
+ 
++        /// <summary>Whether somebody lies in this bed: those on their way to it or out of it do not.</summary>
++        public bool Abed(int place) { foreach (var p in people) if (p.at == place && p.going < 0 && !p.leaving && p.go != null && p.go.activeSelf) return true; return false; }
++
+         public Household(House door, RoomPlan plan, Crowd crowd)
+         {
+             this.door = door; this.plan = plan; this.crowd = crowd;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomLife.cs
 new file mode 100644
-index 0000000..1f8568f
+index 0000000..3e9e61f
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomLife.cs
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,100 @@
 +// What makes one land's rooms look unlike the next's, and lived in: the plaster in the land's own colour, bowls on the table at meal times, and a
 +// quilt thrown back in the morning. All of it is put in when the room comes (Doorway.cs) and goes with it; nothing here stops anybody.
 +using System.Collections.Generic;
@@ -45,33 +55,39 @@ index 0000000..1f8568f
 +            { "redDust", "#e6bfa4" }, { "emberWastes", "#c9b3a6" }, { "mirageSands", "#f0d5a6" }, { "frostpeak", "#d3dde4" }, { "leviathanCoast", "#cfd9d2" }, { "venomJungle", "#c6cfae" }, { "soulValley", "#c5cbc3" }
 +        };
 +
++        /// <summary>The clay walls of poor houses and farms: the same shift of colour, but no darker, for they are dark enough.</summary>
++        const string Clay = "plaster_b39268";
++
 +        /// <summary>When a household eats, and until when nobody has made the beds.</summary>
 +        static bool Meal(float h) { return DayClock.Within(h, 6.6f, 7.8f) || DayClock.Within(h, 11.6f, 12.9f) || DayClock.Within(h, 17.6f, 19f); }
 +        static bool Unmade(float h) { return DayClock.Within(h, 6f, 8f); }
 +
-+        RoomPlan plan; readonly List<GameObject> meals = new List<GameObject>(), quilts = new List<GameObject>(); float next;
++        RoomPlan plan; Doorway door; readonly List<GameObject> meals = new List<GameObject>(), quilts = new List<GameObject>(); readonly List<List<int>> beds = new List<List<int>>(); float next; // beds: whose places each quilt covers
 +
-+        public static void Dress(RoomPlan plan, string land, bool home)
++        public static void Dress(RoomPlan plan, string land, bool home, Doorway door)
 +        {
-+            string hex; Color tint;
-+            if (walls.TryGetValue(land, out hex) && ColorUtility.TryParseHtmlString(hex, out tint))
++            string hex; Color tint = Color.white; if (walls.TryGetValue(land, out hex)) ColorUtility.TryParseHtmlString(hex, out tint);
++            var clay = tint / Mathf.Max(0.01f, tint.maxColorComponent); clay.a = 1f; var block = new MaterialPropertyBlock();
++            foreach (var r in plan.GetComponentsInChildren<Renderer>(true))
 +            {
-+                var block = new MaterialPropertyBlock();
-+                foreach (var r in plan.GetComponentsInChildren<Renderer>(true))
++                var own = r.sharedMaterials;
++                for (int i = 0; i < own.Length; i++)
 +                {
-+                    var own = r.sharedMaterials;
-+                    for (int i = 0; i < own.Length; i++) if (own[i] != null && own[i].name == "plaster") { r.GetPropertyBlock(block, i); block.SetColor("_BaseColor", own[i].GetColor("_BaseColor") * tint); r.SetPropertyBlock(block, i); }
++                    if (own[i] == null || !own[i].name.StartsWith("plaster")) continue; r.GetPropertyBlock(block, i);
++                    block.SetFloat("_BumpScale", 0.3f); // in here only: the rims of its chips stand so steep that by night they caught nothing but the blue of the sky
++                    if (own[i].name == "plaster" || own[i].name == Clay) block.SetColor("_BaseColor", own[i].GetColor("_BaseColor") * (own[i].name == Clay ? clay : tint)); // any other shade is one land's own already
++                    r.SetPropertyBlock(block, i);
 +                }
 +            }
 +            if (!home) return;
-+            var life = plan.gameObject.AddComponent<RoomLife>(); life.plan = plan; life.Lay();
++            var life = plan.gameObject.AddComponent<RoomLife>(); life.plan = plan; life.door = door; life.Lay();
 +        }
 +
 +        void Lay()
 +        {
-+            int k = 0;
-+            foreach (var p in plan.places)
++            for (int k = 0; k < plan.places.Length; k++)
 +            {
++                var p = plan.places[k];
 +                if (p.act == "sit")
 +                {
 +                    // The table is what is before them, as high as a table: a stool by a wall has none.
@@ -87,10 +103,9 @@ index 0000000..1f8568f
 +                }
 +                else if (p.act == "sleep")
 +                {
-+                    var at = p.at + Lie(p) * 1.05f; if (quilts.Exists(q => (q.transform.localPosition - at).sqrMagnitude < 0.8f)) { k++; continue; } // a bed for two has one
-+                    int kind = quilts.Count % 3; quilts.Add(Thing("Quilt", at, Lie(p), HandMesh.Get("room quilt " + kind, m => Thrown(m, kind))));
++                    var at = p.at + Lie(p) * 1.05f; int same = quilts.FindIndex(q => (q.transform.localPosition - at).sqrMagnitude < 0.8f); if (same >= 0) { beds[same].Add(k); continue; } // a bed for two has one
++                    int kind = quilts.Count % 3; quilts.Add(Thing("Quilt", at, Lie(p), HandMesh.Get("room quilt " + kind, m => Thrown(m, kind)))); beds.Add(new List<int> { k });
 +                }
-+                k++;
 +            }
 +            Look();
 +        }
@@ -120,7 +135,7 @@ index 0000000..1f8568f
 +            for (int k = 0; k < 4; k++) h.Lump(new Vector3(side * (0.05f * k - 0.08f), 0.12f, 0.02f + 0.16f * k), new Vector3(0.78f - 0.07f * k, 0.17f, 0.24f), k == 1 ? lining : cloth, 31 + 7 * kind + k);
 +        }
 +
-+        void Look() { float h = DayClock.Now != null ? DayClock.Now.hour : 12f; bool eat = Meal(h) && plan.Shown, late = Unmade(h) && plan.Shown; foreach (var g in meals) g.SetActive(eat); foreach (var g in quilts) g.SetActive(late); }
++        void Look() { float h = DayClock.Now != null ? DayClock.Now.hour : 12f; bool eat = Meal(h) && plan.Shown, late = Unmade(h) && plan.Shown; foreach (var g in meals) g.SetActive(eat); for (int i = 0; i < quilts.Count; i++) quilts[i].SetActive(late && !beds[i].Exists(door.Abed)); } // never over somebody who still sleeps
 +
 +        void Update() { if (Time.time < next) return; next = Time.time + 0.5f; Look(); }
 +    }
