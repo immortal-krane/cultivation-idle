@@ -12,7 +12,7 @@
   "marks": {"post1": {"at": [14.9, -10.2], "reach": 1.8, "wade": true}, "post2": {"at": [18.9, -9.3], "reach": 1.8, "wade": true}, "post3": {"at": [20.1, -13.2], "reach": 1.8, "wade": true}, "post4": {"at": [24.1, -12.3], "reach": 1.8, "wade": true}, "post5": {"at": [25.3, -16.2], "reach": 1.8, "wade": true}, "post6": {"at": [29.3, -15.3], "reach": 1.8, "wade": true}, "post7": {"at": [30.5, -19.2], "reach": 1.8, "wade": true}, "post8": {"at": [34.5, -18.3], "reach": 1.8, "wade": true}, "post9": {"at": [35.7, -22.2], "reach": 1.8, "wade": true}, "post10": {"at": [39.7, -21.3], "reach": 1.8, "wade": true}, "post11": {"at": [40.9, -25.2], "reach": 1.8, "wade": true}, "post12": {"at": [44.9, -24.3], "reach": 1.8, "wade": true}},
   "waters": [{"at": "here 43.3 -25.0", "r": 28, "swim": true}]
  },
- "manWhoOwesABoat": {
+ "manWhoOwesABoat": {"courses": {"manWhoOwesABoatLane":[[10558,1666],[10487,1626],[10367,1626],[10323,1606]]}, 
   "changed": [{"id": "boat1", "until": "boat2"}, {"id": "boat2", "until": "boat3"}, {"id": "boat3", "until": "boat4"}, {"id": "boat4", "until": "boat5"}]
  },
  "townGullwatch": {

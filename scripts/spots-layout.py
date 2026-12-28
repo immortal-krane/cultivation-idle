@@ -2373,6 +2373,8 @@ def courses(L):
             it = [w for k in ('roads', 'walks') for w in r['entries'].get(k) or [] if w.get('id') == i]
             if not it: q.flag('no lane or boardwalk called %s to lead another way' % i)
             for w in it: w['points'] = [list(c) for c in pts]
+        for i, pts in (q.spec.get('lanes') or {}).items():   # one more lane by hand, by a new id: to the foot of a rope or a lift, where the tool finds no way of its own
+            roads = r['entries'].setdefault('roads', []); roads[:] = [w for w in roads if w.get('id') != i] + [dict(id=i, name='the lane to ' + q.name, kind='lane', points=[list(c) for c in pts], why='by hand')]
         for i, (de, dn) in (q.spec.get('nudge') or {}).items():   # one house a few metres over, by its id, and its rooms with it; nothing else of the place moves ("items" would lay the rest out anew)
             it = [w for w in r['entries'].get('places') or [] if w.get('id') == i]
             if not it: q.flag('no piece called %s to move' % i)

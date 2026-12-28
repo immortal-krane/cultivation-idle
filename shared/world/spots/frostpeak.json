@@ -2392,7 +2392,6 @@
    "near": "townSnowmelt 826 m",
    "flags": [],
    "unity": [
-    "second layer: pondOpen wants the piece pondWater, which the kit has not got",
     "things with nothing at their spot to be seen: oldest (The third ice house), wall (The thaw wall)",
     "marks with no thing to be at, set by the script: block, ford, hill, line1, line2, line3, line4, pond, ramp, straw, twinRopes"
    ],
@@ -2797,7 +2796,7 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [3951.85, 651.22],
+        "at": [3938.1, 671.7],
         "facing": 339,
         "does": "stands"
        },
@@ -2830,7 +2829,7 @@
       "reach": 2.2
      },
      "edge": {
-      "at": [3951.85, 652.22],
+      "at": [3939.3, 671.9],
       "reach": 2.2
      }
     },
@@ -3048,17 +3047,16 @@
     ],
     "changed": [
      {
-      "id": "pondCut",
-      "model": "iceHole",
-      "at": [3955.94, 652.53],
-      "facing": 266
+      "id": "pondOpen",
+      "facing": 0,
+      "model": "pondLarge",
+      "at": [3939.3, 675.6]
      },
      {
-      "id": "pondOpen",
-      "kind": "door",
-      "up": 0.0,
-      "wants": "pondWater",
-      "at": [3951.85, 652.22]
+      "id": "pondCut",
+      "model": "iceHole",
+      "facing": 0,
+      "at": [3939.3, 675.6]
      }
     ],
     "events": {
@@ -10244,7 +10242,9 @@
       "name": "the lane to The Foot of the Nine Hundred",
       "kind": "lane",
       "points": [
-       [3580, 1978],
+       [3577, 1974],
+       [3573, 1981],
+       [3580, 1996],
        [3608, 2046],
        [3668, 2110],
        [3668, 2150],
@@ -10676,12 +10676,8 @@
       "name": "the lane to The Novices’ Court",
       "kind": "lane",
       "points": [
-       [4060, 2748],
-       [4016, 2740],
-       [3948, 2680],
-       [3948, 2668],
-       [3964, 2652],
-       [3964, 2628],
+       [3967, 2619],
+       [3958, 2606],
        [3936, 2564]
       ],
       "why": "on foot from the nearest road, 434 m"
@@ -12582,6 +12578,20 @@
       "exact": true,
       "facing": 192.5
      }
+    ],
+    "roads": [
+     {
+      "id": "thunderRodsRopeLane",
+      "name": "the lane to The Rod Terrace",
+      "kind": "lane",
+      "points": [
+       [4228, 2912],
+       [4238, 2914],
+       [4248, 2921],
+       [4256, 2931]
+      ],
+      "why": "by hand"
+     }
     ]
    },
    "run": {
@@ -12691,7 +12701,45 @@
       "facing": 193
      }
     },
-    "crowd": []
+    "crowd": [],
+    "rides": [
+     {
+      "id": "cable",
+      "kind": "cable",
+      "name": "Stand on the goods rope’s board",
+      "car": "goodsRopeCar",
+      "line": [
+       [4258, 2934],
+       [4264.4, 2944.75],
+       [4270.8, 2955.5],
+       [4277.2, 2966.25],
+       [4283.6, 2977],
+       [4290, 2987.75],
+       [4296.4, 2998.5],
+       [4302.8, 3009.25],
+       [4309.2, 3020],
+       [4315.6, 3030.75],
+       [4318.8, 3036.13],
+       [4322, 3041.5]
+      ],
+      "up": [
+       0,
+       8,
+       9.6,
+       10.6,
+       8.2,
+       20.9,
+       22.4,
+       24.1,
+       13.6,
+       10.5,
+       4.9,
+       0
+      ],
+      "seconds": 60,
+      "back": true
+     }
+    ]
    },
    "reachBy": {
     "is": "path",

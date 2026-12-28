@@ -2,14 +2,14 @@
  "ferrymensRopeShrine": {"drifts": [{"kind": "boat", "n": 1, "after": "emptyLampA", "hours": [20, 5], "pace": 0.6, "back": true, "line": [[-1886.4, -3613.6], [-1836.2, -3627.1]]}]},
  "bloodPool": {"courses": {"bloodPoolLane2": [[-2722, -3414], [-2736, -3409], [-2764, -3410], [-2778, -3416]], "bloodPoolWay2": [[-2778, -3416], [-2790, -3430], [-2800, -3446], [-2812, -3484], [-2818, -3494]]}, "why": "its lane ran through the middle of the Black Water, a hunting ground of today, and the hunt moved 110 m"},
  "nineShadeLotusWater": {"bend": [[[-2844, -3132], [-2839.5, -3128.5]], [[-2845, -3131], [-2839.5, -3128.5]]], "why": "its lane ran against a house of the Novices"},
- "coldRow": {"floors": [[-4210.63, -4343.43, 9.25, 3, 9], [-4224.6, -4351.25, 8.5, 3, 8.5]], "why": "nobody got up to the doors of the two houses on the slope"},
+ "coldRow": {"put":[-4208,-4286],"floors":[[-4210.63,-4315.43,9.25,3,9],[-4224.6,-4323.25,8.5,3,8.5]],"why":"nobody got up to the doors of the two houses on the slope; its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)"},
  "why": "The Court of the Head has one dry stretch wide enough for its hall, so the hall is put there by hand; the Outer Quarter comes out whole only along a bent lane.",
  "stakeField": {
   "at": [0, -20],
   "items": {"fenceBamboo#1": [14, -26, 240]},
   "gives": [{"at": "stake1 > stake20 .35", "up": 1.2, "kind": "post"}, {"at": "stake1 > stake20 .65", "up": 1.2, "kind": "post"}, {"at": "stake20 > stake40 .5", "up": 1.2, "kind": "post"}, {"at": "stake40 > stake65 .3", "up": 1.2, "kind": "post"}, {"at": "stake65 > stake90 .6", "up": 1.2, "kind": "post"}, {"at": "stake90 > stake120 .5", "up": 1.2, "kind": "post"}, {"at": "stake120 > stake150 .4", "up": 1.2, "kind": "post"}]
  },
- "moonPiles": {"courses": {"moonPilesLane": [[-2722, -3414], [-2736, -3409], [-2764, -3410], [-2770, -3398], [-2780, -3387], [-2786, -3376], [-2786, -3362]]},
+"moonPiles": {"nudge": {"moonPiles11": [0, -4.2]}, "courses": {"moonPilesLane": [[-2722, -3414], [-2736, -3409], [-2764, -3410], [-2770, -3398], [-2780, -3387], [-2786, -3376], [-2786, -3362]]},
   "shape": "bent"
  },
  "moonCourt": {
@@ -27,10 +27,7 @@
  "boatWithNoOars": {
   "rides": [{"id": "boat", "kind": "boat", "name": "Sit in the boat", "line": [[-3536, -4236], [-3538.2, -4244], [-3542.5, -4259.5], [-3545.6, -4270.5], [-3549, -4283]], "seconds": 40, "back": true}]
  },
- "stubbornHollow": {
-  "floors": [[-1531.59, -2530.51, 4.8, 3, 8]],
-  "changed": [{"id": "roofNew", "kind": "roof"}]
- },
+ "stubbornHollow": {"put":[-1496,-2512],"floors":[[-1507.59,-2530.51,4.8,3,8]],"changed":[{"id":"roofNew","kind":"roof"}],"why":"its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)"},
  "bloodMoonOutpost": {
   "rounds": {"lantern": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"], "fifth": ["sixthStake", "tower1", "waterGate", "tower2", "crocPen", "stakeHome"]},
   "marks": {"waterGate": {"at": [6, 24], "reach": 2.2}}

@@ -9291,55 +9291,63 @@
   "fordkeepersRest": {
    "name": "Fordkeeper's Rest",
    "status": "clean",
-   "shape": "row",
-   "at": [3811, -2267],
+   "shape": "quay",
+   "at": [3811, -2247],
    "reach": 76,
    "needsReach": 76,
-   "slope": 0.18,
-   "falls": 4.7,
-   "wayIn": 208,
-   "near": "townCaravanRest 703 m",
+   "slope": 0.03,
+   "falls": 0.3,
+   "wayIn": 177,
+   "near": "townCaravanRest 690 m",
    "flags": [],
    "unity": [
-    "things with nothing at their spot to be seen: doorpost (The temple doorpost)",
+    "things with nothing at their spot to be seen: wall (The wall of the ferry hut), doorpost (The temple doorpost)",
     "marks with no thing to be at, set by the script: book, bride, farPole, hang, hens, heron, landing, midPole, old, post, quilts, redPole, smith, stretch, tieWillow, tree, upWillow",
+    "it lies 20 m from where places.json has it: the lane went round through the Battlefield; it comes to the west bank now, where the ferry puts one over; its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)",
     "props over the water are given as posts, which only buildings have been"
    ],
    "wrong": [],
    "entries": {
     "mounds": [
      {
-      "at": [3816.87, -2283.15],
+      "at": [3805.5, -2284.76],
       "radius": 4.0,
-      "level": 3.4,
+      "level": 1.3,
       "ease": 3.0,
       "why": "a level floor at Fordkeeper's Rest"
      },
      {
-      "at": [3824.85, -2262.57],
-      "radius": 4.8,
-      "level": 3.5,
-      "ease": 4.6,
-      "why": "a level floor at Fordkeeper's Rest"
-     },
-     {
-      "at": [3755.0, -2223.46],
+      "at": [3834.66, -2223.09],
       "radius": 6.3,
-      "level": 3.6,
-      "ease": 4.9,
+      "level": 0.9,
+      "ease": 3.2,
       "why": "a level floor at Fordkeeper's Rest"
      },
      {
-      "at": [3801.57, -2289.3],
-      "radius": 6.8,
-      "level": 1.4,
-      "ease": 3.0,
+      "at": [3843.9, -2232.35],
+      "radius": 6.3,
+      "level": 5.4,
+      "ease": 7.4,
       "why": "a level floor at Fordkeeper's Rest"
      },
      {
-      "at": [3795.81, -2299.92],
+      "at": [3842.16, -2242.32],
+      "radius": 6.3,
+      "level": 6.5,
+      "ease": 6.4,
+      "why": "a level floor at Fordkeeper's Rest"
+     },
+     {
+      "at": [3838.45, -2252.37],
       "radius": 6.8,
-      "level": 1.2,
+      "level": 6.3,
+      "ease": 4.5,
+      "why": "a level floor at Fordkeeper's Rest"
+     },
+     {
+      "at": [3832.97, -2269.94],
+      "radius": 6.8,
+      "level": 5.7,
       "ease": 3.0,
       "why": "a level floor at Fordkeeper's Rest"
      }
@@ -9370,40 +9378,40 @@
       "name": "Fordkeeper's Rest",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [3811.16, -2254.27],
+      "near": [3834.66, -2223.09],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 303.5,
+      "facing": 288.8,
       "room": "main"
      },
      {
       "id": "fordkeepersRest1",
-      "name": "a cottage",
+      "name": "a house",
       "of": "fordkeepersRest",
-      "model": "wtDustCottage",
-      "size": [9.4, 5.8, 4.2],
-      "near": [3807.85, -2267.18],
+      "model": "wtDustHouseA",
+      "size": [8.4, 5.6, 4.2],
+      "near": [3843.9, -2232.35],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 291.3,
+      "facing": 288.8,
       "room": "house2"
      },
      {
       "id": "fordkeepersRest2",
-      "name": "a cottage",
+      "name": "a house",
       "of": "fordkeepersRest",
-      "model": "wtDustCottage",
-      "size": [9.4, 5.8, 4.2],
-      "near": [3740.69, -2270.75],
+      "model": "wtDustHouseA",
+      "size": [8.4, 5.6, 4.2],
+      "near": [3824.75, -2231.67],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 280.0,
+      "facing": 288.8,
       "room": "house3"
      },
      {
@@ -9412,40 +9420,40 @@
       "of": "fordkeepersRest",
       "model": "wtDustHouseA",
       "size": [8.4, 5.6, 4.2],
-      "near": [3755.0, -2223.46],
+      "near": [3842.16, -2242.32],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 312.2,
+      "facing": 288.8,
       "room": "house4"
      },
      {
       "id": "fordkeepersRest4",
-      "name": "a house",
+      "name": "a cottage",
       "of": "fordkeepersRest",
-      "model": "wtDustHouseA",
-      "size": [8.4, 5.6, 4.2],
-      "near": [3817.42, -2242.99],
+      "model": "wtDustCottage",
+      "size": [9.4, 5.8, 4.2],
+      "near": [3815.03, -2245.65],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 302.3,
+      "facing": 288.8,
       "room": "house5"
      },
      {
       "id": "fordkeepersRest5",
-      "name": "a house",
+      "name": "a cottage",
       "of": "fordkeepersRest",
-      "model": "wtDustHouseA",
-      "size": [8.4, 5.6, 4.2],
-      "near": [3803.51, -2277.67],
+      "model": "wtDustCottage",
+      "size": [9.4, 5.8, 4.2],
+      "near": [3838.45, -2252.37],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 292.7,
+      "facing": 288.8,
       "room": "house6"
      },
      {
@@ -9454,40 +9462,40 @@
       "of": "fordkeepersRest",
       "model": "wtDustCottage",
       "size": [9.4, 5.8, 4.2],
-      "near": [3801.57, -2289.3],
+      "near": [3806.15, -2266.24],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 284.3,
+      "facing": 288.8,
       "room": "house7"
      },
      {
       "id": "fordkeepersRest7",
-      "name": "the shrine",
-      "of": "fordkeepersRest",
-      "model": "waysideShrine",
-      "size": [5.0, 5.0, 5.1],
-      "near": [3824.85, -2262.57],
-      "to": 0,
-      "rise": 0,
-      "on": "level",
-      "exact": true,
-      "facing": 305.6
-     },
-     {
-      "id": "fordkeepersRest8",
       "name": "a cottage",
       "of": "fordkeepersRest",
       "model": "wtDustCottage",
       "size": [9.4, 5.8, 4.2],
-      "near": [3795.81, -2299.92],
+      "near": [3832.97, -2269.94],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 297.0,
+      "facing": 288.8,
       "room": "house8"
+     },
+     {
+      "id": "fordkeepersRest8",
+      "name": "the shrine",
+      "of": "fordkeepersRest",
+      "model": "waysideShrine",
+      "size": [5.0, 5.0, 5.1],
+      "near": [3799.51, -2281.89],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 288.8
      },
      {
       "id": "fordkeepersRest9",
@@ -9495,47 +9503,62 @@
       "of": "fordkeepersRest",
       "model": "countryShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [3816.87, -2283.15],
+      "near": [3805.5, -2284.76],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 290.2
+      "facing": 288.8
      }
     ],
     "posts": [
      {
       "model": "landingStage",
-      "at": [3782.38, -2261.91],
-      "facing": 19.8,
+      "at": [3793.0, -2242.4],
+      "facing": 18.8,
       "prop": true
      },
      {
       "model": "landingStage",
-      "at": [3805.7, -2238.77],
-      "facing": 19.8,
+      "at": [3797.83, -2228.2],
+      "facing": 18.8,
       "prop": true
      },
      {
       "model": "fordMarkPole",
-      "at": [3803.66, -2258.38],
-      "facing": 109.8,
+      "at": [3796.33, -2234.24],
+      "facing": 108.8,
       "prop": true
      }
     ],
     "afloat": [
      {
       "model": "ferryBoat",
-      "at": [3791.26, -2276.95],
-      "facing": 19.8
+      "at": [3788.73, -2254.68],
+      "facing": 18.8
      }
     ],
-    "landings": [
+    "walks": [
      {
-      "id": "fordkeepersRestLanding",
-      "name": "Fordkeeper's Rest",
-      "at": [3811.0, -2244.08],
-      "facing": 315
+      "id": "fordkeepersRestWalk1",
+      "name": "the boardwalk",
+      "points": [
+       [3810.0, -2246.0],
+       [3797.6, -2234.7]
+      ],
+      "deck": 1.0,
+      "of": "fordkeepersRest"
+     },
+     {
+      "id": "fordkeepersRestWalk2",
+      "name": "the boardwalk",
+      "points": [
+       [3804.0, -2259.0],
+       [3802.0, -2261.0],
+       [3802.4, -2264.9]
+      ],
+      "deck": 1.0,
+      "of": "fordkeepersRest"
      }
     ]
    },
@@ -9543,14 +9566,14 @@
     "spot": "redDust:fordkeepersRest",
     "land": "redDust",
     "rooms": {
-     "main": [3811.16, -2254.27],
-     "house2": [3807.85, -2267.18],
-     "house3": [3740.69, -2270.75],
-     "house4": [3755.0, -2223.46],
-     "house5": [3817.42, -2242.99],
-     "house6": [3803.51, -2277.67],
-     "house7": [3801.57, -2289.3],
-     "house8": [3795.81, -2299.92]
+     "main": [3834.66, -2223.09],
+     "house2": [3843.9, -2232.35],
+     "house3": [3824.75, -2231.67],
+     "house4": [3842.16, -2242.32],
+     "house5": [3815.03, -2245.65],
+     "house6": [3838.45, -2252.37],
+     "house7": [3806.15, -2266.24],
+     "house8": [3832.97, -2269.94]
     },
     "people": [
      {
@@ -9560,14 +9583,14 @@
       "day": [
        {
         "hours": [5.5, 17.0],
-        "at": [3802.65, -2267.36],
-        "facing": 290,
+        "at": [3797.32, -2235.87],
+        "facing": 34,
         "does": "stands"
        },
        {
         "hours": [17.0, 21.5],
-        "at": [3796.02, -2283.62],
-        "facing": 113,
+        "at": [3830.93, -2254.45],
+        "facing": 109,
         "does": "sits"
        },
        {
@@ -9585,18 +9608,20 @@
        {
         "hours": [6.0, 21.5],
         "walk": [
-         [3813.53, -2240.47],
-         [3813.03, -2243.47],
-         [3812.03, -2244.97],
-         [3808.03, -2252.47],
-         [3806.53, -2254.97],
-         [3806.03, -2255.47],
-         [3799.53, -2275.97],
-         [3806.03, -2255.47],
-         [3806.53, -2254.97],
-         [3808.03, -2252.47],
-         [3812.03, -2244.97],
-         [3813.03, -2243.47]
+         [3810.85, -2244.38],
+         [3810.35, -2247.88],
+         [3810.35, -2249.38],
+         [3811.85, -2250.38],
+         [3814.35, -2250.88],
+         [3814.85, -2251.38],
+         [3816.85, -2251.88],
+         [3834.35, -2250.88],
+         [3816.85, -2251.88],
+         [3814.85, -2251.38],
+         [3814.35, -2250.88],
+         [3811.85, -2250.38],
+         [3810.35, -2249.38],
+         [3810.35, -2247.88]
         ],
         "does": "walks"
        },
@@ -9614,14 +9639,14 @@
       "day": [
        {
         "hours": [6.5, 17.3],
-        "at": [3796.02, -2282.62],
-        "facing": 320,
+        "at": [3830.93, -2253.45],
+        "facing": 318,
         "does": "stands"
        },
        {
         "hours": [17.3, 21.5],
-        "at": [3795.81, -2284.61],
-        "facing": 73,
+        "at": [3830.76, -2255.46],
+        "facing": 70,
         "does": "works"
        },
        {
@@ -9639,12 +9664,16 @@
        {
         "hours": [5.5, 21.5],
         "walk": [
-         [3808.03, -2251.97],
-         [3806.53, -2254.97],
-         [3806.03, -2255.47],
-         [3803.53, -2265.47],
-         [3806.03, -2255.47],
-         [3806.53, -2254.97]
+         [3830.35, -2221.88],
+         [3830.35, -2225.38],
+         [3829.85, -2225.88],
+         [3829.85, -2226.38],
+         [3830.35, -2226.88],
+         [3839.85, -2230.88],
+         [3830.35, -2226.88],
+         [3829.85, -2226.38],
+         [3829.85, -2225.88],
+         [3830.35, -2225.38]
         ],
         "does": "walks"
        },
@@ -9662,8 +9691,8 @@
       "day": [
        {
         "hours": [8, 18],
-        "at": [3797.08, -2281.56],
-        "facing": 225,
+        "at": [3830.93, -2251.95],
+        "facing": 180,
         "does": "stands"
        },
        {
@@ -9680,8 +9709,8 @@
       "day": [
        {
         "hours": [7, 17],
-        "at": [3797.66, -2277.46],
-        "facing": 45,
+        "at": [3808.88, -2243.27],
+        "facing": 135,
         "does": "stands"
        },
        {
@@ -9695,112 +9724,112 @@
     "things": {
      "pole": {
       "reach": 4,
-      "at": [3775.68, -2260.68],
+      "at": [3813.77, -2239.48],
       "by": "boat"
      },
      "wall": {
-      "at": [3796.6, -2278.52],
+      "at": [3807.82, -2242.21],
       "reach": 2.2,
       "on": "ferryBoat#1"
      },
      "doorpost": {
-      "at": [3800.67, -2270.19],
+      "at": [3805.61, -2254.07],
       "reach": 2.2
      },
      "gauge": {
-      "at": [3797.6, -2278.52],
+      "at": [3807.82, -2243.21],
       "reach": 2.2
      }
     },
     "marks": {
      "quilts": {
-      "at": [3819.67, -2295.16],
+      "at": [3801.2, -2260.72],
       "reach": 1.8
      },
      "hens": {
-      "at": [3800.55, -2268.79],
+      "at": [3798.15, -2233.84],
       "reach": 1.8
      },
      "door": {
-      "at": [3807.82, -2252.07],
+      "at": [3830.88, -2221.8],
       "reach": 3
      },
      "push": {
-      "at": [3804.03, -2271.47],
+      "at": [3809.85, -2245.88],
       "reach": 2.5
      },
      "midstream": {
-      "at": [3775.68, -2260.68],
+      "at": [3813.77, -2239.48],
       "reach": 4,
       "by": "boat"
      },
      "far": {
-      "at": [3760.03, -2256.47],
+      "at": [3772.35, -2226.38],
       "reach": 2.5
      },
      "tree": {
-      "at": [3803.13, -2262.02],
+      "at": [3823.73, -2236.5],
       "reach": 1.8
      },
      "wall": {
-      "at": [3796.6, -2278.52],
+      "at": [3807.82, -2242.21],
       "reach": 2.2,
       "on": "ferryBoat#1"
      },
      "post": {
-      "at": [3813.31, -2297.06],
+      "at": [3798.91, -2237.0],
       "reach": 1.8
      },
      "redPole": {
-      "at": [3810.65, -2243.93],
+      "at": [3802.94, -2282.32],
       "reach": 1.8
      },
      "midPole": {
-      "at": [3837.12, -2244.45],
+      "at": [3797.32, -2234.87],
       "reach": 1.8
      },
      "farPole": {
-      "at": [3841.16, -2288.94],
+      "at": [3801.5, -2237.2],
       "reach": 1.8
      },
      "landing": {
-      "at": [3800.1, -2306.53],
+      "at": [3827.55, -2219.85],
       "reach": 1.8
      },
      "smith": {
-      "at": [3793.68, -2290.25],
+      "at": [3822.57, -2225.9],
       "reach": 1.8
      },
      "bride": {
-      "at": [3809.67, -2247.8],
+      "at": [3814.39, -2266.1],
       "reach": 1.8
      },
      "old": {
-      "at": [3835.58, -2276.67],
+      "at": [3797.25, -2235.91],
       "reach": 1.8
      },
      "book": {
-      "at": [3823.28, -2293.27],
+      "at": [3821.28, -2229.35],
       "reach": 1.8
      },
      "upWillow": {
-      "at": [3798.79, -2275.63],
+      "at": [3800.57, -2273.38],
       "reach": 1.8
      },
      "heron": {
-      "at": [3821.75, -2244.8],
+      "at": [3800.89, -2239.42],
       "reach": 1.8
      },
      "tieWillow": {
-      "at": [3830.04, -2287.39],
+      "at": [3820.09, -2232.15],
       "reach": 1.8
      },
      "stretch": {
-      "at": [3795.9, -2282.27],
+      "at": [3801.2, -2270.12],
       "reach": 1.8
      },
      "hang": {
-      "at": [3813.28, -2241.88],
+      "at": [3799.85, -2235.24],
       "reach": 1.8
      }
     },
@@ -9808,94 +9837,86 @@
      {
       "look": "fisherman",
       "hours": [5.5, 17.5],
-      "at": [3802.65, -2265.36],
-      "facing": 290,
+      "at": [3800.86, -2239.63],
+      "facing": 289,
       "does": "stands"
      },
      {
       "look": "fisherman",
       "hours": [6.0, 18.3],
-      "at": [3802.65, -2269.36],
-      "facing": 290,
+      "at": [3799.05, -2237.23],
+      "facing": 289,
       "does": "stands"
      },
      {
       "look": "townswoman",
       "hours": [6.5, 19.1],
-      "at": [3804.54, -2263.61],
-      "facing": 205,
+      "at": [3803.64, -2241.96],
+      "facing": 175,
       "does": "stands"
      },
      {
       "look": "townswoman",
       "hours": [7.0, 19.9],
-      "at": [3753.28, -2219.88],
-      "facing": 334,
+      "at": [3838.61, -2240.11],
+      "facing": 302,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [7.5, 17.5],
-      "at": [3814.25, -2239.99],
-      "facing": 313,
+      "at": [3810.67, -2245.12],
+      "facing": 277,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [5.5, 18.3],
       "walk": [
-       [3797.03, -2287.97],
-       [3799.03, -2283.97],
-       [3799.53, -2283.47],
-       [3803.03, -2283.47],
-       [3804.53, -2283.47],
-       [3805.03, -2282.97],
-       [3821.53, -2259.97],
-       [3805.03, -2282.97],
-       [3804.53, -2283.47],
-       [3803.03, -2283.47],
-       [3799.53, -2283.47],
-       [3799.03, -2283.97]
+       [3802.35, -2264.38],
+       [3803.85, -2261.38],
+       [3804.85, -2260.38],
+       [3816.85, -2260.38],
+       [3828.85, -2268.38],
+       [3816.85, -2260.38],
+       [3804.85, -2260.38],
+       [3803.85, -2261.38]
       ],
       "does": "walks"
      },
      {
       "look": "porter",
       "hours": [6.0, 19.1],
-      "walk": [
-       [3814.03, -2281.97],
-       [3801.53, -2301.97],
-       [3781.03, -2322.47],
-       [3801.53, -2301.97]
-      ],
-      "does": "walks"
+      "at": [3809.14, -2249.72],
+      "facing": 305,
+      "does": "stands"
      }
     ],
     "changed": [
      {
       "id": "yinLoom",
       "model": "weaveFrame",
-      "at": [3818.74, -2252.0],
-      "facing": 303
+      "at": [3830.9, -2218.53],
+      "facing": 289
      },
      {
       "id": "yinStove",
       "model": "goodsStove",
-      "at": [3797.31, -2284.16],
-      "facing": 293
+      "at": [3832.25, -2254.91],
+      "facing": 289
      },
      {
       "id": "floodBell",
       "model": "ferryBellPost",
-      "at": [3798.84, -2278.13],
-      "facing": 253
+      "at": [3809.86, -2247.56],
+      "facing": 335
      },
      {
       "id": "yinDoor",
       "kind": "door",
-      "at": [3808.82, -2252.73],
+      "at": [3832.01, -2222.18],
       "up": 0.0,
-      "facing": 303,
+      "facing": 289,
       "of": "wtDustHouseA"
      }
     ]
@@ -9903,7 +9924,7 @@
    "reachBy": {
     "is": "path",
     "why": "open",
-    "m": 1063
+    "m": 1084
    }
   },
   "underArchMarket": {

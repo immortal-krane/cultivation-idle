@@ -1386,17 +1386,18 @@
    "name": "Stubborn Hollow",
    "status": "clean",
    "shape": "row",
-   "at": [-1520, -2512],
+   "at": [-1496, -2512],
    "reach": 55,
    "needsReach": 55,
-   "slope": 0.03,
-   "falls": 1.8,
+   "slope": 0.04,
+   "falls": 2.0,
    "wayIn": 90,
-   "near": "townWickhamlet 558 m",
+   "near": "townWickhamlet 536 m",
    "flags": [],
    "unity": [
     "things with nothing at their spot to be seen: dog (The Headman), empty (An empty house)",
-    "marks with no thing to be at, set by the script: carry, eaves, first, floor, hinge, hole, ladder, leak1, leak2, leak3, reeds, ridge, second, stake1, stake2, stake3, thatch, third"
+    "marks with no thing to be at, set by the script: carry, eaves, first, floor, hinge, hole, ladder, leak1, leak2, leak3, reeds, ridge, second, stake1, stake2, stake3, thatch, third",
+    "it lies 24 m from where places.json has it: its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)"
    ],
    "wrong": [],
    "entries": {
@@ -1405,16 +1406,16 @@
       "id": "stubbornHollow",
       "name": "Stubborn Hollow",
       "kind": "spot",
-      "at": [-1520.0, -2512.0],
+      "at": [-1496.0, -2512.0],
       "radius": 52.1,
-      "height": 5.2,
-      "ease": 9.0,
+      "height": 4.8,
+      "ease": 10.6,
       "why": "level enough for its houses"
      }
     ],
     "mounds": [
      {
-      "at": [-1531.59, -2530.51],
+      "at": [-1507.59, -2530.51],
       "radius": 8,
       "level": 4.8,
       "ease": 3,
@@ -1430,9 +1431,9 @@
        [-1176, -2448],
        [-1196, -2456],
        [-1252, -2512],
-       [-1468, -2512]
+       [-1444, -2512]
       ],
-      "why": "on foot from the nearest road, 371 m"
+      "why": "on foot from the nearest road, 347 m"
      }
     ],
     "places": [
@@ -1441,7 +1442,7 @@
       "name": "Stubborn Hollow",
       "model": "wtMarshHouseA",
       "size": [8.4, 5.6, 5.6],
-      "near": [-1502.11, -2526.76],
+      "near": [-1478.11, -2526.76],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1462,7 +1463,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1503.41, -2513.91],
+      "near": [-1479.41, -2513.91],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1475,7 +1476,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1503.42, -2497.48],
+      "near": [-1479.42, -2497.48],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1488,7 +1489,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1504.08, -2549.91],
+      "near": [-1480.08, -2549.91],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1501,7 +1502,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1515.36, -2536.08],
+      "near": [-1491.36, -2536.08],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1514,7 +1515,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1518.79, -2519.94],
+      "near": [-1494.79, -2519.94],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1527,7 +1528,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1519.8, -2502.82],
+      "near": [-1495.8, -2502.82],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1540,7 +1541,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1515.52, -2488.02],
+      "near": [-1491.52, -2488.02],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1553,7 +1554,7 @@
       "of": "stubbornHollow",
       "model": "wtMarshHouseA",
       "size": [8.4, 5.6, 5.6],
-      "near": [-1506.23, -2474.83],
+      "near": [-1482.23, -2474.83],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1567,7 +1568,7 @@
       "of": "stubbornHollow",
       "model": "wtMarshHouseA",
       "size": [8.4, 5.6, 5.6],
-      "near": [-1531.59, -2530.51],
+      "near": [-1507.59, -2530.51],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1581,7 +1582,7 @@
       "of": "stubbornHollow",
       "model": "wtMarshHouseA",
       "size": [8.4, 5.6, 5.6],
-      "near": [-1535.69, -2518.96],
+      "near": [-1511.69, -2518.96],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1595,7 +1596,7 @@
       "of": "stubbornHollow",
       "model": "ruinHut",
       "size": [11.0, 8.0, 4.4],
-      "near": [-1534.86, -2503.05],
+      "near": [-1510.86, -2503.05],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1608,7 +1609,7 @@
       "of": "stubbornHollow",
       "model": "wardWell",
       "size": [5.2, 5.2, 4.0],
-      "near": [-1493.65, -2506.23],
+      "near": [-1469.65, -2506.23],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -1621,10 +1622,10 @@
     "spot": "blackwindMarsh:stubbornHollow",
     "land": "blackwindMarsh",
     "rooms": {
-     "main": [-1502.11, -2526.76],
-     "house2": [-1506.23, -2474.83],
-     "house3": [-1531.59, -2530.51],
-     "house4": [-1535.69, -2518.96]
+     "main": [-1478.11, -2526.76],
+     "house2": [-1482.23, -2474.83],
+     "house3": [-1507.59, -2530.51],
+     "house4": [-1511.69, -2518.96]
     },
     "people": [
      {
@@ -1634,13 +1635,13 @@
       "day": [
        {
         "hours": [6, 16.8],
-        "at": [-1500.2, -2535.01],
+        "at": [-1476.2, -2535.01],
         "facing": 293,
         "does": "sits"
        },
        {
         "hours": [16.8, 21],
-        "at": [-1499.99, -2534.02],
+        "at": [-1475.99, -2534.02],
         "facing": 254,
         "does": "sits"
        },
@@ -1658,13 +1659,13 @@
       "day": [
        {
         "hours": [6.0, 17.2],
-        "at": [-1516.5, -2512.16],
+        "at": [-1492.5, -2512.16],
         "facing": 87,
         "does": "stands"
        },
        {
         "hours": [17.2, 21.5],
-        "at": [-1509.69, -2508.89],
+        "at": [-1485.69, -2508.89],
         "facing": 225,
         "does": "stands"
        },
@@ -1682,13 +1683,13 @@
       "day": [
        {
         "hours": [6, 16.1],
-        "at": [-1513.02, -2517.94],
+        "at": [-1489.02, -2517.94],
         "facing": 2,
         "does": "stands"
        },
        {
         "hours": [16.1, 20],
-        "at": [-1517.33, -2508.92],
+        "at": [-1493.33, -2508.92],
         "facing": 124,
         "does": "stands"
        },
@@ -1706,13 +1707,13 @@
       "day": [
        {
         "hours": [6, 16.8],
-        "at": [-1507.76, -2513.46],
+        "at": [-1483.76, -2513.46],
         "facing": 286,
         "does": "stands"
        },
        {
         "hours": [16.8, 21],
-        "at": [-1517.85, -2514.04],
+        "at": [-1493.85, -2514.04],
         "facing": 68,
         "does": "stands"
        },
@@ -1730,25 +1731,25 @@
       "day": [
        {
         "hours": [7, 17.1],
-        "at": [-1511.39, -2505.66],
+        "at": [-1487.39, -2505.66],
         "facing": 192,
         "does": "stands"
        },
        {
         "hours": [17.1, 21],
         "walk": [
-         [-1499.5, -2553.5],
-         [-1497.5, -2549.0],
-         [-1497.0, -2548.5],
-         [-1497.0, -2547.5],
-         [-1499.5, -2545.5],
-         [-1502.0, -2543.5],
-         [-1510.5, -2538.5],
-         [-1502.0, -2543.5],
-         [-1499.5, -2545.5],
-         [-1497.0, -2547.5],
-         [-1497.0, -2548.5],
-         [-1497.5, -2549.0]
+         [-1475.5, -2553.5],
+         [-1473.5, -2549.0],
+         [-1473.0, -2548.5],
+         [-1473.0, -2547.5],
+         [-1475.5, -2545.5],
+         [-1478.0, -2543.5],
+         [-1486.5, -2538.5],
+         [-1478.0, -2543.5],
+         [-1475.5, -2545.5],
+         [-1473.0, -2547.5],
+         [-1473.0, -2548.5],
+         [-1473.5, -2549.0]
         ],
         "does": "walks"
        },
@@ -1766,7 +1767,7 @@
       "day": [
        {
         "hours": [8, 21],
-        "at": [-1513.9, -2506.47],
+        "at": [-1489.9, -2506.47],
         "facing": 36,
         "does": "stands"
        },
@@ -1780,120 +1781,120 @@
     ],
     "things": {
      "dog": {
-      "at": [-1512.8, -2516.38],
+      "at": [-1488.8, -2516.38],
       "reach": 2.2
      },
      "empty": {
-      "at": [-1515.79, -2508.8],
+      "at": [-1491.79, -2508.8],
       "reach": 2.2
      },
      "row": {
-      "at": [-1515.08, -2508.09],
+      "at": [-1491.08, -2508.09],
       "reach": 2.2
      },
      "mended": {
-      "at": [-1514.08, -2508.09],
+      "at": [-1490.08, -2508.09],
       "reach": 2.2,
       "facing": 270
      },
      "dripPot": {
-      "at": [-1512.31, -2517.23],
+      "at": [-1488.31, -2517.23],
       "reach": 2.2
      }
     },
     "marks": {
      "leak1": {
-      "at": [-1492.3, -2523.07],
+      "at": [-1468.3, -2523.07],
       "reach": 1.8
      },
      "leak2": {
-      "at": [-1543.44, -2530.45],
+      "at": [-1519.44, -2530.45],
       "reach": 1.8
      },
      "leak3": {
-      "at": [-1524.26, -2482.47],
+      "at": [-1500.26, -2482.47],
       "reach": 1.8
      },
      "stake1": {
-      "at": [-1491.12, -2519.49],
+      "at": [-1467.12, -2519.49],
       "reach": 1.8
      },
      "stake2": {
-      "at": [-1540.92, -2533.26],
+      "at": [-1516.92, -2533.26],
       "reach": 1.8
      },
      "stake3": {
-      "at": [-1527.96, -2483.25],
+      "at": [-1503.96, -2483.25],
       "reach": 1.8
      },
      "ladder": {
-      "at": [-1559.1, -2522.51],
+      "at": [-1535.1, -2522.51],
       "reach": 1.8
      },
      "ridge": {
-      "at": [-1530.51, -2472.9],
+      "at": [-1506.51, -2472.9],
       "reach": 1.8
      },
      "hole": {
-      "at": [-1480.9, -2501.49],
+      "at": [-1456.9, -2501.49],
       "reach": 1.8
      },
      "eaves": {
-      "at": [-1509.49, -2549.6],
+      "at": [-1485.49, -2549.6],
       "reach": 1.8
      },
      "first": {
-      "at": [-1545.26, -2527.88],
+      "at": [-1521.26, -2527.88],
       "reach": 1.8
      },
      "second": {
-      "at": [-1521.12, -2482.19],
+      "at": [-1497.12, -2482.19],
       "reach": 1.8
      },
      "third": {
-      "at": [-1493.62, -2525.93],
+      "at": [-1469.62, -2525.93],
       "reach": 1.8
      },
      "fourth": {
-      "at": [-1493.62, -2525.93],
+      "at": [-1469.62, -2525.93],
       "reach": 1.8,
       "leave": 6,
       "facing": 306
      },
      "reeds": {
-      "at": [-1497.0, -2531.0],
+      "at": [-1473.0, -2531.0],
       "reach": 1.8
      },
      "carry": {
-      "at": [-1547.95, -2522.42],
+      "at": [-1523.95, -2522.42],
       "reach": 1.8
      },
      "thatch": {
-      "at": [-1513.99, -2481.52],
+      "at": [-1489.99, -2481.52],
       "reach": 1.8
      },
      "floor": {
-      "at": [-1509.58, -2539.95],
+      "at": [-1485.58, -2539.95],
       "reach": 1.8
      },
      "stove": {
-      "at": [-1500.15, -2535.03],
+      "at": [-1476.15, -2535.03],
       "reach": 1.8
      },
      "hinge": {
-      "at": [-1501.0, -2489.0],
+      "at": [-1477.0, -2489.0],
       "reach": 1.8
      },
      "linPipe": {
-      "at": [-1512.88, -2503.65],
+      "at": [-1488.88, -2503.65],
       "reach": 1.6
      },
      "linStep": {
-      "at": [-1511.5, -2506.47],
+      "at": [-1487.5, -2506.47],
       "reach": 1.6
      },
      "linSill": {
-      "at": [-1512.88, -2509.29],
+      "at": [-1488.88, -2509.29],
       "reach": 1.6
      }
     },
@@ -1902,43 +1903,43 @@
      {
       "id": "dykeMended",
       "model": "palisade",
-      "at": [-1470.37, -2506.81],
+      "at": [-1446.37, -2506.81],
       "facing": 84
      },
      {
       "id": "bedBehind",
       "model": "vegBed",
-      "at": [-1514.08, -2511.49],
+      "at": [-1490.08, -2511.49],
       "facing": 0
      },
      {
       "id": "leekPot",
       "model": "potClay",
-      "at": [-1513.02, -2518.97],
+      "at": [-1489.02, -2518.97],
       "facing": 0
      },
      {
       "id": "roofNew",
       "up": 1.4,
-      "at": [-1515.08, -2508.09],
+      "at": [-1491.08, -2508.09],
       "kind": "roof"
      },
      {
       "id": "smokeNew",
       "kind": "smoke",
       "up": 1.4,
-      "at": [-1514.08, -2508.09]
+      "at": [-1490.08, -2508.09]
      },
      {
       "id": "smokeLin",
       "kind": "smoke",
       "up": 1.4,
-      "at": [-1515.08, -2508.09]
+      "at": [-1491.08, -2508.09]
      },
      {
       "id": "smokeFifth",
       "kind": "smoke",
-      "at": [-1502.11, -2526.76],
+      "at": [-1478.11, -2526.76],
       "up": 5.6,
       "facing": 113,
       "of": "wtMarshHouseA"
@@ -1946,14 +1947,14 @@
      {
       "id": "roofMended",
       "kind": "roof",
-      "at": [-1514.08, -2508.09],
+      "at": [-1490.08, -2508.09],
       "up": 1.4,
       "facing": 270
      },
      {
       "id": "smokeSixth",
       "kind": "smoke",
-      "at": [-1503.41, -2513.91],
+      "at": [-1479.41, -2513.91],
       "up": 4.4,
       "facing": 89,
       "of": "ruinHut"
@@ -1961,20 +1962,20 @@
      {
       "id": "smokeSeventh",
       "kind": "smoke",
-      "at": [-1503.42, -2497.48],
+      "at": [-1479.42, -2497.48],
       "up": 4.4,
       "facing": 70,
       "of": "ruinHut"
      }
     ],
     "out": {
-     "fell": [-1559.1, -2522.51]
+     "fell": [-1535.1, -2522.51]
     }
    },
    "reachBy": {
     "is": "path",
     "why": "open",
-    "m": 371
+    "m": 347
    }
   },
   "novicesStilts": {
@@ -8129,42 +8130,101 @@
    "name": "The Cold Row",
    "status": "clean",
    "shape": "row",
-   "at": [-4208, -4336],
+   "at": [-4208, -4286],
    "reach": 56,
    "needsReach": 56,
-   "slope": 0.01,
-   "falls": 2.3,
-   "wayIn": 261,
-   "near": "boatWithNoOars 678 m",
+   "slope": 0.09,
+   "falls": 5.5,
+   "wayIn": 219,
+   "near": "boatWithNoOars 673 m",
    "flags": [],
    "unity": [
     "second layer: marks inside with no spot of their own in the cavern, so each lies beside `by`: cave3, cave6, doorInside, graveBlank, ledger4, oldRow",
-    "things with nothing at their spot to be seen: graves (The graves behind the hill)"
+    "things with nothing at their spot to be seen: graves (The graves behind the hill)",
+    "it lies 50 m from where places.json has it: nobody got up to the doors of the two houses on the slope; its houses stood within 24 m of another land, whose ground pulled at their floors (FAULTS.md, 28 December)"
    ],
    "wrong": [],
    "entries": {
-    "sites": [
-     {
-      "id": "coldRow",
-      "name": "The Cold Row",
-      "kind": "spot",
-      "at": [-4204.7, -4332.7],
-      "radius": 38.0,
-      "height": 9.7,
-      "ease": 9.0,
-      "why": "level enough for its houses"
-     }
-    ],
     "mounds": [
      {
-      "at": [-4210.63, -4343.43],
+      "at": [-4183.53, -4286.72],
+      "radius": 6.3,
+      "level": 6.3,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4193.9, -4283.04],
+      "radius": 6.3,
+      "level": 6.4,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4204.27, -4279.37],
+      "radius": 6.3,
+      "level": 6.5,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4214.64, -4275.69],
+      "radius": 6.3,
+      "level": 6.8,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4225.0, -4272.02],
+      "radius": 6.3,
+      "level": 6.6,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4186.66, -4301.52],
+      "radius": 6.8,
+      "level": 8.1,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4231.9, -4285.48],
+      "radius": 6.8,
+      "level": 7.8,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4197.48, -4307.83],
+      "radius": 7.5,
+      "level": 9.1,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4228.0, -4297.77],
+      "radius": 7.5,
+      "level": 9.0,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4199.26, -4265.23],
+      "radius": 10.2,
+      "level": 5.0,
+      "ease": 3.0,
+      "why": "a level floor at The Cold Row"
+     },
+     {
+      "at": [-4210.63, -4315.43],
       "radius": 9,
       "level": 9.25,
       "ease": 3,
       "why": "a level floor at The Cold Row"
      },
      {
-      "at": [-4224.6, -4351.25],
+      "at": [-4224.6, -4323.25],
       "radius": 8.5,
       "level": 8.5,
       "ease": 3,
@@ -8177,12 +8237,12 @@
       "name": "The Cold Row",
       "model": "hmFensLongHouse",
       "size": [12.0, 6.5, 7.2],
-      "near": [-4229.67, -4318.44],
+      "near": [-4183.61, -4270.77],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "main"
      },
      {
@@ -8191,12 +8251,12 @@
       "of": "coldRow",
       "model": "hmFensHall",
       "size": [16.0, 8.0, 7.9],
-      "near": [-4227.14, -4334.85],
+      "near": [-4199.26, -4265.23],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house2"
      },
      {
@@ -8205,12 +8265,12 @@
       "of": "coldRow",
       "model": "hmFensLongHouse",
       "size": [12.0, 6.5, 7.2],
-      "near": [-4224.6, -4351.25],
+      "near": [-4214.9, -4259.68],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house3"
      },
      {
@@ -8219,12 +8279,12 @@
       "of": "coldRow",
       "model": "hmFensHouseA",
       "size": [8.4, 5.6, 6.6],
-      "near": [-4215.67, -4310.82],
+      "near": [-4183.53, -4286.72],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house4"
      },
      {
@@ -8233,12 +8293,12 @@
       "of": "coldRow",
       "model": "hmFensHouseA",
       "size": [8.4, 5.6, 6.6],
-      "near": [-4213.99, -4321.69],
+      "near": [-4193.9, -4283.04],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house5"
      },
      {
@@ -8247,12 +8307,12 @@
       "of": "coldRow",
       "model": "hmFensHouseA",
       "size": [8.4, 5.6, 6.6],
-      "near": [-4212.31, -4332.56],
+      "near": [-4204.27, -4279.37],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house6"
      },
      {
@@ -8261,12 +8321,12 @@
       "of": "coldRow",
       "model": "hmFensHouseA",
       "size": [8.4, 5.6, 6.6],
-      "near": [-4210.63, -4343.43],
+      "near": [-4214.64, -4275.69],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house7"
      },
      {
@@ -8275,12 +8335,12 @@
       "of": "coldRow",
       "model": "hmFensHouseA",
       "size": [8.4, 5.6, 6.6],
-      "near": [-4208.96, -4354.3],
+      "near": [-4225.0, -4272.02],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house8"
      },
      {
@@ -8289,12 +8349,12 @@
       "of": "coldRow",
       "model": "hmFensCottage",
       "size": [9.4, 5.8, 6.7],
-      "near": [-4201.15, -4306.55],
+      "near": [-4186.66, -4301.52],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house9"
      },
      {
@@ -8303,12 +8363,12 @@
       "of": "coldRow",
       "model": "hmFensCottage",
       "size": [9.4, 5.8, 6.7],
-      "near": [-4199.32, -4318.41],
+      "near": [-4197.97, -4297.51],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house10"
      },
      {
@@ -8317,12 +8377,12 @@
       "of": "coldRow",
       "model": "hmFensCottage",
       "size": [9.4, 5.8, 6.7],
-      "near": [-4197.49, -4330.27],
+      "near": [-4209.28, -4293.5],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house11"
      },
      {
@@ -8331,12 +8391,12 @@
       "of": "coldRow",
       "model": "hmFensCottage",
       "size": [9.4, 5.8, 6.7],
-      "near": [-4195.66, -4342.13],
+      "near": [-4220.59, -4289.49],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house12"
      },
      {
@@ -8345,12 +8405,12 @@
       "of": "coldRow",
       "model": "hmFensCottage",
       "size": [9.4, 5.8, 6.7],
-      "near": [-4193.83, -4353.99],
+      "near": [-4231.9, -4285.48],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2,
+      "facing": 19.5,
       "room": "house13"
      },
      {
@@ -8359,12 +8419,12 @@
       "of": "coldRow",
       "model": "hmFensShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [-4183.76, -4320.87],
+      "near": [-4207.51, -4310.05],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2
+      "facing": 19.5
      },
      {
       "id": "coldRow14",
@@ -8372,12 +8432,12 @@
       "of": "coldRow",
       "model": "hmFensShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [-4182.66, -4327.98],
+      "near": [-4214.29, -4307.64],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2
+      "facing": 19.5
      },
      {
       "id": "coldRow15",
@@ -8385,12 +8445,12 @@
       "of": "coldRow",
       "model": "hmFensShed",
       "size": [4.6, 3.0, 3.0],
-      "near": [-4181.56, -4335.1],
+      "near": [-4221.08, -4305.24],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2
+      "facing": 19.5
      },
      {
       "id": "coldRow16",
@@ -8398,12 +8458,12 @@
       "of": "coldRow",
       "model": "caveDen",
       "size": [13.0, 8.0, 7.2],
-      "near": [-4173.65, -4327.98],
+      "near": [-4218.65, -4315.55],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 261.2
+      "facing": 19.5
      },
      {
       "id": "coldRow17",
@@ -8411,12 +8471,12 @@
       "of": "coldRow",
       "model": "caveDen",
       "size": [13.0, 8.0, 7.2],
-      "near": [-4187.23, -4309.36],
+      "near": [-4195.73, -4312.52],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 221.2
+      "facing": 339.5
      },
      {
       "id": "coldRow18",
@@ -8424,12 +8484,12 @@
       "of": "coldRow",
       "model": "caveDen",
       "size": [13.0, 8.0, 7.2],
-      "near": [-4180.58, -4347.33],
+      "near": [-4232.31, -4300.31],
       "to": 0,
       "rise": 0,
       "on": "level",
       "exact": true,
-      "facing": 301.2
+      "facing": 59.5
      }
     ],
     "roads": [
@@ -8439,7 +8499,7 @@
       "kind": "lane",
       "points": [
        [-3470.0, -4306.0],
-       [-4158.0, -4306.0]
+       [-4162.0, -4306.0]
       ],
       "why": "on foot, by the ground as it lies"
      }
@@ -8449,19 +8509,19 @@
     "spot": "blackwindMarsh:coldRow",
     "land": "blackwindMarsh",
     "rooms": {
-     "main": [-4229.67, -4318.44],
-     "house2": [-4227.14, -4334.85],
-     "house3": [-4224.6, -4351.25],
-     "house4": [-4215.67, -4310.82],
-     "house5": [-4213.99, -4321.69],
-     "house6": [-4212.31, -4332.56],
-     "house7": [-4210.63, -4343.43],
-     "house8": [-4208.96, -4354.3],
-     "house9": [-4201.15, -4306.55],
-     "house10": [-4199.32, -4318.41],
-     "house11": [-4197.49, -4330.27],
-     "house12": [-4195.66, -4342.13],
-     "house13": [-4193.83, -4353.99]
+     "main": [-4183.61, -4270.77],
+     "house2": [-4199.26, -4265.23],
+     "house3": [-4214.9, -4259.68],
+     "house4": [-4183.53, -4286.72],
+     "house5": [-4193.9, -4283.04],
+     "house6": [-4204.27, -4279.37],
+     "house7": [-4214.64, -4275.69],
+     "house8": [-4225.0, -4272.02],
+     "house9": [-4186.66, -4301.52],
+     "house10": [-4197.97, -4297.51],
+     "house11": [-4209.28, -4293.5],
+     "house12": [-4220.59, -4289.49],
+     "house13": [-4231.9, -4285.48]
     },
     "people": [
      {
@@ -8518,7 +8578,7 @@
       "inside": "coldRow"
      },
      "graves": {
-      "at": [-4215.79, -4337.65],
+      "at": [-4198.72, -4271.86],
       "reach": 2.2
      },
      "bench": {
@@ -8533,7 +8593,7 @@
       "by": "bench"
      },
      "named": {
-      "at": [-4215.79, -4336.65],
+      "at": [-4198.72, -4270.86],
       "reach": 2.2
      }
     },
@@ -8606,56 +8666,74 @@
      {
       "look": "townsman",
       "hours": [5.5, 17.5],
-      "at": [-4215.6, -4334.22],
-      "facing": 259,
-      "does": "stands"
+      "walk": [
+       [-4197.5, -4260.0],
+       [-4204.5, -4258.5],
+       [-4205.0, -4258.0],
+       [-4205.5, -4258.0],
+       [-4206.0, -4258.5],
+       [-4206.5, -4259.0],
+       [-4208.5, -4265.0],
+       [-4209.0, -4267.5],
+       [-4209.0, -4277.5],
+       [-4215.0, -4293.0],
+       [-4221.5, -4301.0],
+       [-4223.5, -4303.0],
+       [-4227.0, -4309.0],
+       [-4223.5, -4303.0],
+       [-4221.5, -4301.0],
+       [-4215.0, -4293.0],
+       [-4209.0, -4277.5],
+       [-4209.0, -4267.5],
+       [-4208.5, -4265.0],
+       [-4206.5, -4259.0],
+       [-4206.0, -4258.5],
+       [-4205.5, -4258.0],
+       [-4205.0, -4258.0],
+       [-4204.5, -4258.5]
+      ],
+      "does": "walks"
      },
      {
       "look": "townsman",
       "hours": [6.0, 18.3],
       "walk": [
-       [-4218.2, -4322.2],
-       [-4216.7, -4333.2]
+       [-4192.5, -4279.0],
+       [-4203.0, -4275.0]
       ],
       "does": "walks"
      },
      {
       "look": "townsman",
       "hours": [6.5, 19.1],
-      "at": [-4221.83, -4338.5],
-      "facing": 36,
+      "at": [-4200.87, -4269.68],
+      "facing": 222,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [7.0, 19.9],
-      "at": [-4219.37, -4312.39],
-      "facing": 247,
+      "at": [-4182.28, -4282.18],
+      "facing": 15,
       "does": "stands"
      },
      {
       "look": "townsman",
       "hours": [7.5, 17.5],
-      "at": [-4217.69, -4323.26],
-      "facing": 247,
+      "at": [-4192.65, -4278.51],
+      "facing": 15,
       "does": "stands"
      },
      {
       "look": "townswoman",
       "hours": [5.5, 18.3],
       "walk": [
-       [-4179.2, -4328.7],
-       [-4179.2, -4326.7],
-       [-4181.2, -4324.7],
-       [-4184.7, -4324.2],
-       [-4185.2, -4323.7],
-       [-4185.7, -4323.2],
-       [-4190.7, -4313.7],
-       [-4185.7, -4323.2],
-       [-4185.2, -4323.7],
-       [-4184.7, -4324.2],
-       [-4181.2, -4324.7],
-       [-4179.2, -4326.7]
+       [-4217.0, -4310.5],
+       [-4212.5, -4310.5],
+       [-4209.0, -4307.0],
+       [-4197.5, -4307.5],
+       [-4209.0, -4307.0],
+       [-4212.5, -4310.5]
       ],
       "does": "walks"
      },
@@ -8663,16 +8741,34 @@
       "look": "townswoman",
       "hours": [6.0, 19.1],
       "walk": [
-       [-4234.7, -4319.2],
-       [-4234.2, -4337.2]
+       [-4182.0, -4266.0],
+       [-4179.0, -4266.5],
+       [-4176.0, -4269.5],
+       [-4170.5, -4280.5],
+       [-4166.5, -4284.5],
+       [-4163.0, -4288.0],
+       [-4253.0, -4288.0],
+       [-4240.0, -4301.0],
+       [-4233.5, -4307.5],
+       [-4232.5, -4308.5],
+       [-4227.0, -4309.0],
+       [-4232.5, -4308.5],
+       [-4233.5, -4307.5],
+       [-4240.0, -4301.0],
+       [-4253.0, -4288.0],
+       [-4163.0, -4288.0],
+       [-4166.5, -4284.5],
+       [-4170.5, -4280.5],
+       [-4176.0, -4269.5],
+       [-4179.0, -4266.5]
       ],
       "does": "walks"
      },
      {
       "look": "townswoman",
       "hours": [6.5, 19.9],
-      "at": [-4219.77, -4330.03],
-      "facing": 174,
+      "at": [-4201.94, -4275.82],
+      "facing": 343,
       "does": "stands"
      }
     ],
@@ -8681,7 +8777,7 @@
       "id": "freshFlowers",
       "kind": "small",
       "up": 1.4,
-      "at": [-4215.79, -4337.65]
+      "at": [-4198.72, -4271.86]
      }
     ]
    },
@@ -8689,8 +8785,8 @@
     "is": "path",
     "why": "open to visitors by day; caves gated by standing",
     "meets": "boatWithNoOars",
-    "dry": 688,
-    "m": 688
+    "dry": 692,
+    "m": 692
    }
   },
   "otherLampwick": {
@@ -9675,7 +9771,7 @@
       "of": "moonPiles",
       "model": "stiltHouseB",
       "size": [8.6, 7.8, 5.5],
-      "near": [-2711.78, -3274.83],
+      "near": [-2711.78, -3279.03],
       "to": 0,
       "rise": 0,
       "on": "level",
@@ -9887,7 +9983,7 @@
      "house7": [-2789.85, -3308.96],
      "house8": [-2783.71, -3300.62],
      "house9": [-2770.49, -3299.96],
-     "house10": [-2711.78, -3274.83],
+     "house10": [-2711.78, -3279.03],
      "house11": [-2701.36, -3276.85],
      "house12": [-2692.11, -3279.28],
      "house13": [-2799.14, -3292.08],
