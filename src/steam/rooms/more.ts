@@ -4,6 +4,7 @@ import { emptyDefs } from '../works/defs';
 import { DEF_LISTS, type Defs } from '../works/types';
 import { DEFS as LEARNING } from './drafts/learning';
 import { DEFS as TRADES } from './drafts/trades';
+import { addedDefs } from './waiting';
 
 export const ROOM_DEFS: Defs = emptyDefs();
-for (const from of [TRADES, LEARNING]) for (const k of DEF_LISTS) (ROOM_DEFS[k] as unknown[]).push(...(from[k] ?? []));
+for (const from of [TRADES, LEARNING, addedDefs()]) for (const k of DEF_LISTS) (ROOM_DEFS[k] as unknown[]).push(...(from[k] ?? []));

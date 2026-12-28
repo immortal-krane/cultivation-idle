@@ -60,6 +60,10 @@ export type RoomAct = { label?: string; wants?: Wants } & Only & (
   | { is: 'sect' }
   /** The page of a craft, which the client opens itself (Came.bench of doorRoom.ts). */
   | { is: 'bench'; craft: SkillId }
+  /** The same page for whoever the town does not know yet: hired until tomorrow for so many times the price of a bed. Not shown from `until` known days on. */
+  | { is: 'hire'; craft: SkillId; beds: number; until: number }
+  /** The lots of the running sale, looked at before one bids. How much is told goes by their rank in `eye` in this house. */
+  | { is: 'viewing'; eye: string }
   /** A shelf of the game's own books, or one book on it. */
   | { is: 'books'; shelf: Shelf; book?: string }
   /** Sit down and cultivate. `says` is told as they do. */

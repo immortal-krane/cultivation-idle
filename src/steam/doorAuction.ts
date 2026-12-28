@@ -146,6 +146,30 @@ function lotPage(s: GameState, l: AuctionLotState): Page {
   };
 }
 
+/**
+ * The lots of the sale as they lie in the viewing room (rooms/types.ts, `viewing`). Nothing is bid here. `rank`: how good their eye is,
+ * 0 to 3: first what it is, then what a shop would give, then who wants it most, then whether the bid still lies under a shop's price.
+ */
+export function viewing(s: GameState, rank: number, inner: string | null): Page {
+  const lots = board(s).filter((l) => !l.settled), l = lotOf(s, inner?.startsWith('look:') ? inner.slice(5) : undefined);
+  if (!l) return {
+    title: 'The lots of this sale', sub: '', text: [lots.length ? 'Each lies on its own cloth, with its number. You may look at them for as long as you like.' : 'The cloths are laid out, and there is nothing on them.'], notes: lots.length ? [] : hours(s),
+    buttons: lots.map((x) => button(`look:${x.uid}`, lotName(x), `Lot ${lots.indexOf(x) + 1}`)),
+  };
+  const t = l.kind === 'treasure' ? TREASURE_BY_ID[l.defId] : undefined, shop = l.kind === 'item' ? ITEMS[l.defId].sellPrice * l.qty : 0;
+  const keen = l.rivals.filter((r) => !r.out).sort((a, b) => b.interest - a.interest)[0];
+  return {
+    title: lotName(l), sub: t ? `Rank ${t.rank}, ${ELEMENT_INFO[t.element].name}` : '',
+    text: t ? [plain(t.description), t.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')].filter(Boolean) : tells(l.defId),
+    notes: [
+      ...(rank >= 1 ? [shop ? `A shop would give ${stones(shop)} for it.` : 'No shop would put a price on it.'] : ['With a better eye you would see more. It is practised at the other tables here.']),
+      ...(rank >= 2 ? [keen ? `${bidderName(keen.id)} has come back to it three times.` : 'Nobody else has stopped in front of it.'] : []),
+      ...(rank >= 3 && shop ? [l.bid <= shop ? 'The bid is still below what a shop would give.' : 'The bid has gone past what a shop would give.'] : []),
+    ],
+    buttons: [button('lots', 'The other lots')],
+  };
+}
+
 function passPage(s: GameState, l: AuctionLotState): Page {
   if (l.leader === 'you') return {
     title: `${lotName(l)}, and the hammer`, sub: '', notes: purse(s, l.uid),

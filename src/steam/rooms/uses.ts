@@ -4,6 +4,7 @@
 import { LEARNING_KINDS } from './drafts/learningKinds';
 import { TRADE_KINDS } from './drafts/tradeKinds';
 import type { RoomKind, RoomThing } from './types';
+import { withAdded } from './waiting';
 
 const STRANGER = 3, TEA = 6;
 /** What a herbalist keeps against, and how an inn puts people up, goes by the land. What is in none of them has the plain one. */
@@ -19,7 +20,8 @@ const shutChest = (days: number): RoomThing => ({
   leave: { days, not: 'It is shut, and it is somebody else’s. So it stays shut.' },
 });
 
-export const ROOM_KINDS: RoomKind[] = [
+/** As they were read on 25 December. What has been written for them since is in waiting.ts. */
+export const READ_KINDS: RoomKind[] = [
   {
     id: 'herbs', name: 'Herb shop and pharmacy',
     things: [
@@ -814,3 +816,4 @@ export const ROOM_KINDS: RoomKind[] = [
   ...TRADE_KINDS,
   ...LEARNING_KINDS,
 ];
+export const ROOM_KINDS: RoomKind[] = withAdded(READ_KINDS);

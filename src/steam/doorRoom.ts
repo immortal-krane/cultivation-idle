@@ -10,15 +10,16 @@ import { ITEMS } from '../data/items';
 import { BED_PRICE } from '../data/steamCrafts';
 import type { PageKey } from '../data/unlocks';
 import type { Game } from '../engine/game';
-import type { GameState } from '../engine/state';
+import { spendStones, type GameState } from '../engine/state';
 import { wounds } from '../engine/systems/aroundFights';
 import { RANKED } from '../engine/systems/blessing';
 import { payAnyGrade } from '../engine/systems/inventory';
 import { metToday, noteMet, walkDay } from '../engine/systems/known';
 import { cannotPart, payWords } from '../engine/systems/knownGive';
 import { bedWhy, cupWhy } from '../engine/systems/steamHome';
+import { eyeOf, eyeRank } from '../engine/systems/world/eye';
 import { isUnlocked } from '../engine/systems/tutorial';
-import { purse, stones } from './doorAuction';
+import { purse, stones, viewing } from './doorAuction';
 import { slept } from './doorCraft';
 import { readPress } from './doorRead';
 import { sitPress } from './doorSit';
@@ -100,13 +101,15 @@ const WORDS: Partial<Record<RoomAct['is'], string>> = {
   ...LINES, bed: 'Ask for a bed', sect: 'Speak with whoever keeps the hall', sit: 'Sit down and cultivate', wall: 'Face the wall', water: 'Fill the stone cup', work: 'Lend a hand', books: 'Take one down', heal: 'Have a wound seen to', slip: 'Draw a slip', offer: 'Leave something',
 };
 const goods = (all: [string, number][]): string => all.map(([id, n]) => `${n} ${ITEMS[id].name}`).join(' and ');
-const told = (act: RoomAct): string => (act.is === 'bed' ? stones(BED_PRICE) : act.is === 'offer' ? goods(act.goods) : '');
+const told = (act: RoomAct): string => (act.is === 'hire' ? `${stones(hirePrice(act))}, until tomorrow` : act.is === 'bed' ? stones(BED_PRICE) : act.is === 'offer' ? goods(act.goods) : '');
 
 /** What this land has none of is not offered at all: a bed stands in a land with no market as well. */
 function offered(g: Game, r: Room, act: RoomAct): boolean {
   if (!isIn(r, act) || (act.wants?.member !== undefined && !holder(r))) return false;
   if (act.is === 'heal') return !!doorOf(r, 'market');
   if (act.is === 'own') return isUnlocked(g.state, OWNS[act.page]);
+  if (act.is === 'hire') return daysKnown(g.state, r) < act.until || hired(g.state, r, act);
+  if (act.is === 'viewing') return !!doorOf(r, 'auction');
   if (act.is === 'wall') return !!Math.round(g.state.player.karma) && isUnlocked(g.state, 'meridians') && isUnlocked(g.state, 'seclusion');
   if (act.is === 'water') return !cupWhy(g.state, 'fill');
   if (act.is === 'work') return !!workPay(r);
@@ -143,13 +146,21 @@ function lacks(s: GameState, r: Room, w: Wants): boolean {
 /** Under this name the day is kept on which something was laid down in this town. */
 const offerId = (r: Room): string => `${r.land}:room.${r.town}.offer`;
 
+type Hire = Extract<RoomAct, { is: 'hire' }>;
+const hirePrice = (act: Hire): number => act.beds * BED_PRICE;
+/** Under this name the day is kept on which it was hired in this town. */
+const hireId = (r: Room, act: Hire): string => `${r.land}:room.${r.town}.hire.${act.craft}`;
+const hired = (s: GameState, r: Room, act: Hire): boolean => metToday(s, hireId(r, act));
+
 /** Why it cannot be done now, or empty. */
 function shutNow(g: Game, r: Room, act: RoomAct): string {
   if (act.wants && lacks(g.state, r, act.wants)) return act.wants.not;
   if (act.is === 'offer') return g.state.legacy.seasonal ? RANKED : metToday(g.state, offerId(r)) ? 'You have left something here today.' : (cannotPart(g.state, act.goods.map(([itemId, qty]) => ({ itemId, qty }))) ?? '');
   if (isDoor(act.is)) return doorClosed(g, doorOf(r, act.is));
   if (act.is === 'heal') return doorClosed(g, doorOf(r, 'market'));
-  if (act.is === 'bench' && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
+  if (act.is === 'viewing') return doorClosed(g, doorOf(r, 'auction'));
+  if (act.is === 'hire' && g.state.legacy.seasonal) return RANKED;
+  if ((act.is === 'bench' || act.is === 'hire') && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
   if (act.is === 'use') return moreButton(g, ctx(r), act.work).why ?? '';
   if (act.is === 'work' && metToday(g.state, `${workId(r)}.paid`)) return 'You have lent a hand in this land today.';
   return '';
@@ -175,6 +186,19 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
     }
     case 'own': return inner === null ? ownPage(g, act.page) : ownPress(g, act.page, inner);
     case 'bench': return { ...came({}), bench: act.craft };
+    case 'hire': {
+      if (hired(s, r, act)) return { ...came({}), bench: act.craft };
+      const price = hirePrice(act), can = s.spiritStones >= price;
+      const paid = inner === 'hire' && can && g.world((x) => {
+        if (!noteMet(x.state, hireId(r, act))) return false;
+        spendStones(x.state, price, 'Hired for the day');
+        x.invalidate();
+        return true;
+      });
+      if (paid) return { ...came({ toast: 'It is yours until tomorrow.' }), bench: act.craft };
+      return came({ page: { title: act.label ?? '', sub: '', text: ['You pay, and it is yours until tomorrow, as often as you come back to it. Whoever is known in this town pays nothing.'], notes: purse(s), buttons: [button('hire', `Hire it, ${stones(price)}`, can ? '' : 'You have not got so much.', can)] } });
+    }
+    case 'viewing': return came({ page: viewing(s, eyeRank(eyeOf(s, `${ctx(r).place}.${act.eye}`).right), inner) });
     // "home" is the first page of all their books, which is not on this shelf.
     case 'books': {
       const c = inner === 'home' ? null : readPress(g, inner ?? (act.book ? `book:${act.book}:0` : `kind:${act.shelf}`));
