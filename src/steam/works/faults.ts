@@ -43,6 +43,7 @@ export function workFault(w: MoreWork, spot: Spot, x: With): string {
     case 'borrow': return has(defs.lenders, w.lender, 'lender');
     case 'contest': return has(defs.contests, w.contest, 'contest');
     case 'board': return has(defs.boards, w.board, 'board') || (w.who && !defs.boards.find((d) => d.id === w.board)!.players.some((p) => p.id === w.who) ? `nobody at that board is called "${w.who}"` : '');
+    case 'pledge': return '';
     case 'ride': return has(defs.rides, w.line, 'ride');
     case 'rooms': return has(defs.inns, w.inn, 'inn');
     case 'pool': return has(defs.pools, w.pool, 'pool');

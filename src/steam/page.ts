@@ -34,6 +34,8 @@ export interface Came {
   bench?: SkillId;
   /** The client takes them there: the place's id, and what carries them. The world's day goes on by itself. */
   goes?: { to: string; by: string };
+  /** The client lets them fight it out where they stand (FriendlyBout.cs), and presses the same button again with ":won" or ":lost" behind it. `you`, `them`: how many blows end it. */
+  bout?: { look: string; name: string; you: number; them: number };
   /** The client seats them where they stand, as on a quiet seat. */
   sits?: true;
 }

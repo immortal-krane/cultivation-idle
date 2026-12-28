@@ -7,7 +7,7 @@ import { SPARS_A_DAY, type LadderDef, type SparWay } from '../../data/steamWorks
 import type { Game } from '../../engine/game';
 import type { GameState } from '../../engine/state';
 import { RANKED } from '../../engine/systems/blessing';
-import { beatenOf, boutsLeft, foughtOf, ladderAt, sparBout, sparWhy, SPAR_WAYS, type Spar } from '../../engine/systems/world/ladder';
+import { beatenOf, blowsOf, boutsLeft, foughtOf, ladderAt, sparBout, sparWhy, SPAR_WAYS, type Spar } from '../../engine/systems/world/ladder';
 import { part } from '../doorCraft';
 import { button, came, type Button, type Page } from '../page';
 import { howItWent } from '../schools/run';
@@ -48,7 +48,7 @@ function over(s: GameState, key: string, def: LadderDef, i: number, way: SparWay
     ...(b.r.won && next && more ? [button(`face:${i + 1}`, next.name, b.first ? 'Next in line' : '')] : []),
     ...(more ? [button(`face:${i}`, 'Once more')] : []), others,
   ];
-  return { title: r.name, sub: b.r.won ? 'You won' : 'You lost', text: [b.r.won ? r.wins : r.loses, lesson].filter(Boolean), notes: [howItWent(b), ...b.said, left(s, key)].filter(Boolean), buttons };
+  return { title: r.name, sub: b.r.won ? 'You won' : 'You lost', text: [b.r.won ? r.wins : r.loses, lesson].filter(Boolean), notes: [r.look ? '' : howItWent(b), ...b.said, left(s, key)].filter(Boolean), buttons };
 }
 function old(s: GameState, key: string, def: LadderDef, n: number): Page {
   const { shown, more } = part(def.rungs.slice(0, beatenOf(s, key, def)).map((r, i) => ({ r, i })), n, (p) => `old:${p}`);
@@ -65,13 +65,16 @@ export const spar: Handler<'spar'> = {
   press(g: Game, c, w, inner) {
     const def = DEF.ladders.get(w.ladder);
     if (!def) return came({});
-    const s = g.state, key = keyOf(c, def), [verb = '', a = '', way = '', fought = ''] = (inner ?? '').split(':');
+    const s = g.state, key = keyOf(c, def), [verb = '', a = '', way = '', fought = '', end = ''] = (inner ?? '').split(':');
     const i = /^\d+$/.test(a) ? Number(a) : -1, met = i >= 0 && i < def.rungs.length && i <= beatenOf(s, key, def);
     if (verb === 'old') return came({ page: old(s, key, def, i) });
     if (verb === 'face' && met) return came({ page: face(s, key, def, i) });
     if (verb !== 'way' || !met) return came({ page: home(s, key, def) });
     const why = sparWhy(s, key, def, i);
-    const b = why ? null : g.world((x) => sparBout(x, key, def, i, way as SparWay, /^\d+$/.test(fought) ? Number(fought) : -1));
+    const n = /^\d+$/.test(fought) ? Number(fought) : -1, r = def.rungs[i], hand = r?.look ? (end === 'won' ? true : end === 'lost' ? false : null) : undefined;
+    // By hand: the client is told whom and how, and comes back with what came of it. Nothing is written down until then.
+    if (hand === null && !why && n === foughtOf(s, key) && SPAR_WAYS.includes(way as SparWay)) return came({ bout: { look: r.look!, name: r.name, ...blowsOf(r.edge, way === r.right) } });
+    const b = why || hand === null ? null : g.world((x) => sparBout(x, key, def, i, way as SparWay, n, hand));
     return came(b ? { page: over(s, key, def, i, way as SparWay, b) } : { toast: why ?? '', page: face(s, key, def, i) });
   },
 };

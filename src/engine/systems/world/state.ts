@@ -98,10 +98,15 @@ export function repairWorld(raw: unknown, now: number): WorldKept {
   };
 }
 
+/** Not a maker: what stands in the orders under this name is a pledge of theirs (pledge.ts). */
+export const PLEDGED = 'house.pledges';
+
 /** What the next life keeps: records, what was understood, copies and beds of earth. People, lent things and rooms belonged to the old one. */
 export function worldAfterRebirth(old: WorldKept): WorldKept {
   const w = structuredClone(old);
   // Whoever sat across was somebody of the old life: the score is kept, the game that stood there is not.
   for (const [k, b] of Object.entries(w.boards)) Object.assign(b, { now: '', today: 0 }, k.endsWith('.day') ? {} : { fine: 0, pleased: 0 });
-  return { ...w, bonds: {}, loans: [], stay: null, shelf: { ...w.shelf, lent: [], at: null } };
+  // A pledge was the old life's, as its bag was. An order is finished by then, so that no stones or materials of it cross over.
+  const orders = w.orders.filter((o) => o.maker !== PLEDGED).map((o) => ({ ...o, since: 0, hours: 1 }));
+  return { ...w, orders, bonds: {}, loans: [], stay: null, shelf: { ...w.shelf, lent: [], at: null } };
 }

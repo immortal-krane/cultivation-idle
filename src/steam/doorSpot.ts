@@ -129,7 +129,7 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
     const it = worksShown(g, a.spot, (a.p ?? a.x)!, ctx(a)).find((x) => String(x.i) === n);
     const c = it && workPress(g, a.spot, it.work, inner.length ? inner.join('>') : null, ctx(a));
     const page = under(`work:${n}`, c?.page ?? null);
-    if (c?.wakes !== undefined || c?.goes || c?.sits || c?.bench) return { ...c, page };
+    if (c?.wakes !== undefined || c?.goes || c?.sits || c?.bench || c?.bout) return { ...c, page };
     return came({ toast: c?.toast ?? '', page: page ? { ...page, buttons: [...page.buttons, back(a)] } : homePage(g, a) });
   }
   if (verb === 'keep') {

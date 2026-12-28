@@ -33,6 +33,8 @@ export type MoreWork =
   /** Rooms to let, and the guest book. */
   | { is: 'rooms'; inn: string }
   | { is: 'pool'; pool: string }
+  /** A house that lends on what is left with it. */
+  | { is: 'pledge' }
   /** Goods for a house: one of the land's three requests of a week. */
   | { is: 'supply'; house: string }
   /** The board with their own best on it, for these courses (whole task ids). */

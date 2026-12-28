@@ -44,6 +44,8 @@ export type CourseHand = 'aim' | 'breath' | 'steady' | 'tap';
 export type SparWay = 'force' | 'speed' | 'patience' | 'guard';
 export interface Rung {
   name: string;
+  /** Fought by hand where one stands (the client's FriendlyBout.cs), against somebody who looks like this, and not read on a page. Only these two bodies have the movements for it. */
+  look?: 'discipleMale' | 'discipleFemale';
   who: string;
   /** How good they are against somebody held to their own measure: 0.5 to 1.5, rising with the rungs. */
   edge: number;

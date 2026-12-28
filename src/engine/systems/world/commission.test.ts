@@ -168,7 +168,10 @@ describe('something made to order', () => {
     expect(takeOrders(g, SMITH)).toEqual([{ itemId: 'iron_sword_fine', qty: 1, fine: true }]);
     s().kept.world.orders = kept;
     endLife(g, 'oldAge');
-    expect(rebirthState(s())!.kept.world.orders).toEqual(kept);
+    // Finished in the meantime, so that its stones and materials cannot be taken back in another life. Better than asked, it stays better.
+    const next = rebirthState(s())!;
+    expect(next.kept.world.orders).toEqual(kept.map((o) => ({ ...o, since: 0, hours: 1 })));
+    expect(canTakeBack(next, SMITH, SWORD)).toBe(false);
   });
 
   it('keeps what the game does not know, and gives the rest', () => {

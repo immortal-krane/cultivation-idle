@@ -5,6 +5,7 @@ import { BOND_NAMES, type MadeDef, type MakerDef } from '../../data/steamWorks';
 import type { Game } from '../../engine/game';
 import { haveAnyGrade } from '../../engine/systems/inventory';
 import { BEGINS, canTakeBack, feeBack, orderedWhy, ordersAt, placeOrder, priceOf, takeBack, takeOrders, type OrderView } from '../../engine/systems/world/commission';
+import { PLEDGED } from '../../engine/systems/world/state';
 import { about, fmtInt } from '../../ui/format';
 import { tells } from '../doorAuction';
 import { part } from '../doorCraft';
@@ -24,7 +25,7 @@ function stage(g: Game, c: Ctx, def: MakerDef): number {
 /** This maker, and every one that is gone from the game with something of theirs. */
 function makers(g: Game, c: Ctx, def: MakerDef): string[] {
   const ids = [...DEF.makers.keys()];
-  const gone = g.state.kept.world.orders.map((o) => o.maker).filter((m) => !ids.some((id) => m === id || m.endsWith(`.${id}`)));
+  const gone = g.state.kept.world.orders.map((o) => o.maker).filter((m) => m !== PLEDGED && !ids.some((id) => m === id || m.endsWith(`.${id}`)));
   return [...new Set([keyOf(c, def), ...gone])];
 }
 const views = (g: Game, c: Ctx, def: MakerDef): OrderView[] => makers(g, c, def).flatMap((m) => ordersAt(g.state, m));

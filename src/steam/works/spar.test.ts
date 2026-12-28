@@ -105,4 +105,31 @@ describe('a ladder of opponents', () => {
     answer('work:0>way:0:patience:0');
     expect(fought()).toBe(0);
   });
+
+  it('is fought by hand against somebody with a body for it: the page says whom and how, and only what came of it is written down', () => {
+    const undoSeen = addDefs({ ladders: [{ ...RING, id: `${YARD_ID}.seen`, rungs: RING.rungs.map((r) => ({ ...r, look: 'discipleMale' as const })) }] });
+    try {
+      lay({ is: 'spar', ladder: `${YARD_ID}.seen` });
+      const of = () => { const l = state().kept.world.rungs[`${YARD_ID}.seen`]; return l ? [l.won, l.lost, l.rung, l.today] : [0, 0, 0, 0]; };
+      const ask = () => find(press(press(speak(), 'Ask for a bout'), 'Wrestler 1'), 'Wait for their mistake').id;
+      const id = ask(), c = answer(id);
+      expect(c.bout).toMatchObject({ look: 'discipleMale', name: 'Wrestler 1' });
+      expect(c.bout!.you).toBeLessThan(c.bout!.them); // the right way against a weaker one
+      expect(c.page).toBeNull();
+      expect(of()).toEqual([0, 0, 0, 0]);
+      expect(answer(`${id}:lost`).page!.sub).toBe('You lost');
+      expect(of()).toEqual([0, 1, 0, 1]);
+      answer(`${id}:won`); // the same bout is not told twice
+      expect(of()).toEqual([0, 1, 0, 1]);
+      expect(answer(`${ask()}:won`).page!.sub).toBe('You won');
+      expect(of()).toEqual([1, 1, 1, 2]);
+    } finally { undoSeen(); }
+  });
+  it('takes no word of a win for a bout on a page', () => {
+    const id = find(press(press(speak(), 'Ask for a bout'), 'Wrestler 1'), 'Wait for their mistake').id;
+    const c = answer(`${id}:won`);
+    expect(c.bout).toBeUndefined();
+    expect(c.page!.notes.join(' ')).not.toBe('');
+    expect(fought()).toBe(1);
+  });
 });

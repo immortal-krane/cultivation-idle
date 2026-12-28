@@ -91,6 +91,7 @@ function worksAs(w: Work): Told | null {
     case 'raw': return ['resources', 'Digging'];
     case 'supply': return ['trade', 'Supplies'];
     case 'borrow': return ['trade', 'Lending'];
+    case 'pledge': return ['trade', 'Pledges'];
     case 'rooms': return ['trade', 'Rooms'];
     case 'ride': return ['travel', 'A ride'];
     case 'boat': return ['travel', 'Your boat'];
