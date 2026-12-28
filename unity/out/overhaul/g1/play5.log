@@ -1,0 +1,25 @@
+== dusk 12:14:57
+exit 0 at 13:00:39
+[quiet 12:14:58] waiting: another copy of the game is open, or little memory (4.5 GB free)
+[quiet 12:16:19] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+exceptions in the log: 0
+LOOK dusk: nobody was seen to go in at a door between five and eight, so little was tried
+LOOK dusk: person 20 of thousandIsles was chosen for a bridge, and none was seen under them: on a steep bank the measure is rough
+FAIL dusk: a traveller of azureFoothills (person 1009) is followed 505 m of a round of 1010: by Mountain village (346 m); 0 times gone, 0 jumps
+[quiet 13:00:39] our game ran 2660 s, was in front at 576 looks, least memory free 6.6 GB
+pass 10
+== lairs-venom 13:00:40
+exit 0 at 13:02:06
+[quiet 13:00:50] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+LOOK venomJungle: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 15
+[quiet 13:02:06] our game ran 76 s, was in front at 0 looks, least memory free 9.6 GB
+pass 15
+== lairs-wilds 13:02:06
+exit 0 at 13:03:28
+[quiet 13:02:15] plays F:/AscendantDao-packs/World-g1/AscendantDao.exe
+LOOK southernWilds: only the terror here: the hunter on a block is the Foothills' own check
+0 wrong of 15
+[quiet 13:03:28] our game ran 73 s, was in front at 0 looks, least memory free 8.7 GB
+pass 15
+== G1 FIFTH ROUND DONE 13:03:28

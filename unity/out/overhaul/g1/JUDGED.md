@@ -25,3 +25,10 @@
 - **Last lands:** the whole run is no use after its part `below`: that check presses Enter on the map too early, stays down the mine, and all later parts are tried from there (four bush fails, 46 minutes, stopped by me). The later parts by themselves, `play4.sh`: 53 PASS, 1 FAIL, the golden carp of Willowmere over grass, old and known from F3. Not played by themselves: `dusk`.
 - **Two pictures of the Isles** (notch in the reef islet's rim, straight shade): the same on F1. `look/isles.jpg`.
 - **Frame times: not taken.** The window at 09:15 passed while this session hung.
+- **Correction to "Last lands" (prep-code):** the bushes failed because the map was still open over them, not because they were tried down the mine. Pictures of that stopped run taken after `below` are not to be judged. Mend: `g1-mine-map.patch` (`7022db28`), an eleventh for the next pack; try it with `-only below,bush`.
+- **The second PC's two lairs, played here on G1:** Venom Jungle 15 PASS, 0 FAIL, Southern Wilds 15 PASS, 0 FAIL. So its four fails of F3 do not come again here.
+- **Dusk by itself:** 10 PASS, 1 FAIL, F3's own (a traveller passes one village on half a round, the check wants two). Nobody was seen going in at a door between five and eight, so that is still not tried.
+
+## Frame times (28 December, 13:47 to 14:30, quiet; 13 runs, a cold one thrown away)
+
+18 places, three runs each, `cost.sh` and `ft.py`, table in `ft.txt`. **G1 is as fast as F3:** 4.48 ms against 4.42 in the middle, 5.38 against 5.31 for 99 of 100 frames. All of G1 costs about 0.06 ms, about as much as two runs of one pack differ. At most +0.2 ms at one place: snow drifts, Pearlhaven, the Fens' lamp. The paint alone about 0.06 ms, the life about 0.04. Walkers 0 to 0.1 ms; pens and belongings within the runs' own difference. Not taken: the single costs of lawns, drifts, coral and ruts (the window was over); they are due on the next pack anyway.

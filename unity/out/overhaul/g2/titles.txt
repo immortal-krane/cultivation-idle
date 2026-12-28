@@ -1,0 +1,19 @@
+g1-divers|the pearl divers dive in deep water too
+g1-bow|the two who bow to each other on the quay find their place
+g1-loosestone|the loose stone at a seat lies to any side of it, not only to the south
+g1-lawns|the lawns by the woods show in the Foothills and in Willowmere too
+g1-walkers|travellers on the roads no longer hop at bends, nor stand still for good before you
+g1-starfloor|the check of the star floor waits inside, where the ring of stars can be seen
+g1-reef-water|Pearlhaven's harbour has its turquoise back; one sees deep only over the reefs
+g1-shore-edge|a thin pale line lies along the water's edge
+g1-ruts-grass|less grass between cart tracks in the rain, and none on pale beaches
+g1-drifts-seen|the wind's ridges in the snow can be seen
+g1-mine-map|the check that leaves a mine by the map really does so
+second-act|eleven secrets ask for one more thing before you search them
+page-open|the settings page says that the day goes on while a page is open
+known-keys|the keys at the foot of the screen go once you know them, unless you want them to stay
+bare-screen|one key clears the screen, and Escape brings it back
+harbour-bell|the harbour bell at Pearlhaven can be rung
+seat-ground|a quiet seat says what ground it stands on
+look-into-jars|you can look into some of the jars, barrels and baskets in the streets
+bell-lines|the first three strokes of the harbour bell each say a small thing
