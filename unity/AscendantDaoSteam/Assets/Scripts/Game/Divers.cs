@@ -2,7 +2,7 @@
 // to the bed, and come up again some way off for breath; a third on the deck looks after what they bring. No house on the water is needed for it
 // and no new clip: a diver's body turns over as a whole, and the water hides what does not bend.
 //
-// Where they dive is looked for on the real bed: deep enough, no deeper than one sees, and nothing in the way. Not in a storm. -nodivers leaves them out.
+// Where they dive is looked for on the real bed: deep enough, and nothing in the way. The bed by the house lies some 14 to 17 m down: there they turn at Deepest, in open water. Not in a storm. -nodivers leaves them out.
 using System;
 using UnityEngine;
 
@@ -10,7 +10,7 @@ namespace AscendantDao.Game
 {
     public sealed class Divers : MonoBehaviour
     {
-        const string Land = "thousandIsles", House = "diversHouse"; const float Shows = 100f, Hides = 120f, Cycle = 34f, Chest = 1.15f, Least = 1.9f, Most = 9f, Deepest = 4.2f;
+        const string Land = "thousandIsles", House = "diversHouse"; const float Shows = 100f, Hides = 120f, Cycle = 34f, Chest = 1.15f, Least = 1.9f, Most = 40f, Deepest = 4.2f;
         static readonly Vector3 Told = new Vector3(-8690f, 1.7f, 2480f); // the house of the land's plan, where the shared list does not have it
         sealed class One { public Beings.Body body; public Vector3 a, b; public float bed, phase; public int part; public bool found; }
         readonly One[] all = { new One { body = new Beings.Body("farmer"), phase = 0f }, new One { body = new Beings.Body("porter"), phase = 0.55f } }; readonly Beings.Body deck = new Beings.Body("townswoman");
@@ -37,6 +37,8 @@ namespace AscendantDao.Game
 
         static bool AtWork { get { var c = DayClock.Now; if (c == null) return false; return DayClock.Within(c.hour, 6.5f, 11.5f) || DayClock.Within(c.hour, 13.5f, 17.5f); } }
         static bool Calm { get { var s = Weather.Here; return s == null || s.FeltWind < 0.75f; } }
+        /// <summary>How high its deck lies; a kept place's own height is the sea bed's.</summary>
+        internal static float Deck { get { return Told.y; } }
         internal Vector3 HouseAt() { if (keeper == null) keeper = FindAnyObjectByType<SaveKeeper>(); var p = keeper != null ? keeper.Spot(Land, House) : null; return p != null ? p.centre : Told; }
 
         void Update()
@@ -70,10 +72,10 @@ namespace AscendantDao.Game
             var to = all[0].a - middle; to.y = 0f; to.Normalize(); for (float d = 10f; d > 5f && !staged; d -= 0.5f) { Vector3 g; var p = middle + to * d; p.y = level; if (Beings.Ground(p, 3f, 0f, false, out g) && g.y > level + 0.8f && Beings.Room(g)) { stage = g; yaw = Beings.Yaw(to); staged = true; } }
         }
 
-        /// <summary>Water there, deep enough, with room for somebody all the way down.</summary>
+        /// <summary>Water there, deep enough, with room for somebody as far down as they go.</summary>
         static bool Deep(Vector3 p, out float bed, out float top)
         {
-            bed = 0f; bool hot; top = Waters.Over(p, out hot); if (hot || top < -500f) return false; RaycastHit hit; p.y = top; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 3f + Most, Beings.Solid, QueryTriggerInteraction.Ignore)) return false; bed = hit.point.y;
+            bed = 0f; bool hot; top = Waters.Over(p, out hot); if (hot || top < -500f) return false; RaycastHit hit; p.y = top; if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 3f + Most, Beings.Solid, QueryTriggerInteraction.Ignore)) return false; bed = Mathf.Max(hit.point.y, top - Deepest - 0.8f); // deeper than they go, all that counts is that the way down is free
             return top - bed > Least && !Physics.CheckCapsule(p + Vector3.down * 0.4f, new Vector3(p.x, bed + 0.8f, p.z), 0.7f, Beings.Solid, QueryTriggerInteraction.Ignore);
         }
 
