@@ -1,0 +1,80 @@
+// What waits for the owner's yes for the places (landsA.ts and its neighbours): it is whole once it is laid over its places, every
+// activity in it can be done from start to end, and until then none of it is in what the places say.
+//
+//   npm test -- src/steam/spots/more/waiting/waiting.test.ts --maxWorkers=2
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// @ts-expect-error a plain script, run by hand as `node scripts/check-world.mjs`
+import { loadKnown, morePlaces } from '../../../../../scripts/check-world.mjs';
+import { EVENTS } from '../../../living/drafts/events';
+import * as lamp from '../../../lore/lamp';
+import * as orders from '../../../lore/orders';
+import { ROOM_DEFS } from '../../../rooms/more';
+import { DRAFTS } from '../../../tasks/drafts';
+import { TASK_BY_ID, TASKS } from '../../../tasks/list';
+import { playEveryWay, setClock } from '../../../tasks/playing';
+import type { Mark, Task } from '../../../tasks/types';
+import { addDefs, defsOf, emptyDefs } from '../../../works/defs';
+import { DEF_LISTS, type More } from '../../../works/types';
+import { check, type World } from '../../faults';
+import { loadDrafts, loadMore, mergeDrafts, placeOf } from '../../list';
+import { SHIPPED_TASKS } from '../../shipped';
+import { layOver, type Waiting } from './lay';
+
+const FILES = import.meta.glob<{ WAITING?: Waiting[] }>(['./*.ts', '!./*.test.ts', '!./lay.ts'], { eager: true });
+const waiting = Object.values(FILES).flatMap((f) => f.WAITING ?? []), names = waiting.map((w) => w.id), places = [...new Set(waiting.flatMap((w) => w.more.map((m) => m.id)))];
+const json = (f: string) => JSON.parse(readFileSync(`shared/world/${f}`, 'utf8'));
+const drafts = await loadDrafts(), files = await loadMore();
+const base = files.flatMap((f) => f.more), laid = layOver(base, waiting, names);
+const worldOf = (more: More[]) => {
+  const merged = mergeDrafts(drafts, [{ file: 'all', more, broken: [] }]), defs = emptyDefs(), copies = new Set<Task>(SHIPPED_TASKS);
+  for (const from of [defsOf(more), ROOM_DEFS]) for (const k of DEF_LISTS) (defs[k] as unknown[]).push(...from[k]);
+  const world: World = {
+    places: [...json('places.json').places, ...(morePlaces() as World['places'])], words: json('places-words.json').words, looks: (loadKnown() as { looks: Set<string> }).looks,
+    tasks: new Map<string, Task>([...TASKS.filter((t) => !copies.has(t)), ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land)), ...EVENTS.flatMap((e) => e.tasks ?? [])].map((t) => [t.id, t])),
+    errands: new Set([...JSON.stringify([lamp, orders]).matchAll(/"id":"((?:lamp|order)\.[\w.]+)"/g)].map((m) => m[1])), events: new Set(EVENTS.map((e) => e.id)), defs, more: new Map(more.map((m) => [m.id, m])),
+  };
+  return { merged, defs, world };
+};
+const { merged, defs, world } = worldOf(laid);
+const tasks = waiting.flatMap((w) => w.more.flatMap((m) => m.tasks ?? []));
+
+const was: [string, Task | undefined][] = [];
+let undo = () => {};
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  setClock();
+  undo = addDefs(defs);
+  for (const t of merged.flatMap((d) => d.tasks)) { was.push([t.id, TASK_BY_ID.get(t.id)]); TASK_BY_ID.set(t.id, t); }
+});
+afterEach(() => { for (const [id, t] of was.splice(0).reverse()) if (t) TASK_BY_ID.set(id, t); else TASK_BY_ID.delete(id); undo(); vi.useRealTimers(); });
+
+describe('what waits for the places', () => {
+  it('is in no place without its yes, and each group has its words in the list to read', () => {
+    const now = JSON.stringify(base), read = readFileSync('docs/world-plan/finish/WORDS-lands-a.md', 'utf8');
+    expect(layOver(base, waiting, [])).toEqual(base);
+    for (const t of tasks) expect(now).not.toContain(`"${t.id}"`);
+    for (const id of names) expect(read, id).toContain(`## ${id}\n`);
+    expect(names.filter((id, i) => names.indexOf(id) !== i)).toEqual([]);
+  });
+  it('nothing is wrong once it lies over its places', () => {
+    const told = [...check(merged, world).values()].flatMap((t) => t.faults).filter((f) => places.some((id) => f.startsWith(id) && !/^\w/.test(f.slice(id.length))));
+    if (told.length) expect.fail(`${told.length} faults:\n${told.join('\n')}`);
+  }, 120_000);
+  it('whoever is given something new keeps all that they had', () => {
+    for (const id of places) {
+      const [a, b] = [mergeDrafts(drafts, files), merged].map((all) => all.flatMap((d) => d.spots).find((s) => s.id === id)!);
+      for (const k of ['people', 'things'] as const) {
+        expect(b[k].map((x) => x.id), id).toEqual(expect.arrayContaining(a[k].map((x) => x.id)));
+        for (const x of a[k]) for (const o of x.offers ?? []) expect(b[k].find((y) => y.id === x.id)!.offers, `${id}.${x.id}`).toContain(o);
+      }
+    }
+  });
+  it('every spot that is walked to has its place in the layout', () => {
+    for (const t of tasks) {
+      const id = placeOf(t.id), [land, place] = id.split(':'), marks = json(`spots/${land}.json`).places[place].run.marks as Record<string, unknown>;
+      for (const p of t.parts) if (p.is === 'marks') expect(Object.keys(marks), t.id).toEqual(expect.arrayContaining(p.marks.map((m: Mark) => m.id)));
+    }
+  });
+  it.each(tasks.map((t) => [t.id, t] as const))('%s can be done from start to end', (_, t) => { playEveryWay(t); }, 30_000);
+});
