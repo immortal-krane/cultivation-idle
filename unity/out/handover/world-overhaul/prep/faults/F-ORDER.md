@@ -353,10 +353,26 @@ A part's name that is not known is a FAIL, so a patch that was forgotten shows i
 Besides: `FolkTour` and `StoryTour` once, for they press once more where a secret asks for it; and the paint by `views/h-paint.txt`: once with `-paint test:<name> -only <name>-` for coral, foam, ruts, drifts and lawns, then the whole list plain and with `-nopaint all`. `coralno-pearl` is not run with `-paint test`.
 Times: `-paintcost coral` at `coral-above`, `-paintcost ruts` at `ruts-willow`, `-paintcost lawns` at `lawns-air`; a market street with and without `-nojars`.
 
-## Drafted for the pack after the next: `map-card-line`
+## Drafted for the pack after the next: ten patches
 
-The quiet lines on the map's card (13 of them, only there) are set at 22, as large as the lines beside them, instead of 20. The colour stays `Paper.Faded`, from the game's own palette.
-**Why the size and not the colour:** measured on `f3-play/map-pics/map-go.png` the first line gives 3.9 to 1. The colour itself gives about 10; the thin letters lose it at their edges. Drawn in the darkest ink at 20 it would reckon to only 4.4. Lines at 22 on the same card measure 6.0 in ink, which reckons to about 5.3 in this colour.
-**Proven:** goes on main as it is and after the nineteen of the next pack; with the nineteen and this one the game's scripts compile outside Unity, 0 errors, and a mistake put in on purpose was caught. **Not proven:** never run, no picture seen. `-faint` gives the old size and the old colour, to compare.
-**To play:** `map-check.py -shots` (46 s), then measure the first line again: 4.5 or more. Look at whether the card is still whole at the largest text, for it grows by some lines' height.
-**Not yet read by cleanup-1-4.** No new words for the player.
+They go on after the nineteen, in this order, and each comes out alone. No new words for the player, no change of saves, rewards, damage or pace.
+**Proven:** all twenty-nine go on together and the game's scripts compile outside Unity, 0 errors, and so with each of the ten left out; a mistake put in on purpose was caught. The new shader functions compile by themselves (ground, sway, cave, well).
+**Not proven:** none was ever run and no picture was seen. The shaders have only been read as whole files; Unity has to compile them. Every number of colour, width and size is a first guess for the eye.
+
+| Patch | Rows | What the player sees | The old way | Check and picture |
+| --- | --- | --- | --- | --- |
+| `map-card-line` | F-map | The quiet lines on the map's card at 22 instead of 20, but only below text size 1.1. A card taller than the screen is drawn smaller, as pages are, today's card on a very wide screen too | `-faint` | `map-check.py -pad -shots`: the card is whole at the usual letters, the largest, and the largest on a very wide screen; `card-*`. The first quiet line measures 4.5 or more in `map-go` |
+| `h-ground` | L2456, L1881 | The Isles' wet beach edge without squares. Ember's level ground split into plates, wide cracks and fine ones, not on roads | `-nopaint edge`, `-nopaint cracks` | `-paint test:edge` at `isle-sand-120`, `-paint test:cracks` at the Ember views; `-paintcost` both |
+| `h-angry-wood` | L2855.1 | About Antler-Crown the day itself goes darker, not only the sky | `-palewood` | `-only wood -shots`: `wood-into`, `wood-into-after` |
+| `h-lanterns` | L1415 | In a storm lanterns and banners go further over; market pennants flutter; the snow lands' lanterns swing and keep their snow | `-oldsway` | `-savecheck sway -shots`, once more with `-only frostpeak`: `2-*-storm` |
+| `h-clouds` | L2728, L1961, L2124 | About dawn and dusk many low heaps on the sea of cloud. Snow blown off far crests, sand off far dunes, in wind only | `-nolowbanks`, `-noplumes` | `-only clouds,plumes -shots`: `clouds-down-dawn`, `plumes-*`, each `-without`; both time themselves |
+| `h-petals` | L4164 | Under a plum or a peach in blossom small pale petals fall instead of leaves | `-nopetals` | `-only air -shots`: `air-petals` |
+| `h-sky-well` | L2752 | The well has a shaft: walls that darken and draw together, and the noon sky far down | `-flatwell` | `-only skywell -shots`: from the side and from above, by day and by night |
+| `h-door-view` | L3064, L3549, L0905 | Where no stoop of the view gives room at a door, it looks past the jamb, 42 degrees at most, and comes back. Their way is not bent | `-straight` | the doors check on wtLoftHouse, wtDustTallHouse and crossTower, both ways |
+| `h-mine-cut` | L2976 | Mines break in beds, columns or slabs by their land; the Foothills and the others keep their blocks | `-onecut` | the caverns' check `-shots`; its line says which |
+| `h-checks` | L1162, L1163, L3239, L4402 | nothing | | `-only dusk-round` (some 20 min), `-only dusk-far`, the acts check's lines on the feet, `-only answer` |
+
+**Look at first:** `h-door-view` (does the turn feel like a jolt? If so leave it out: five small old doors are not worth it) and `h-angry-wood` (can the fight still be read in the dark?).
+**What they may not settle.** L2456: if squares are still seen with `edge` on, they come from the ground's own map, and that is a land's build. L3064 and L3549: if the five doors still fail, only larger houses help, a kit's build. L2976: this is another face of rock; the six mines keep one tunnel, whose shape is a model. L1415: a pennant has five corners a side, so it swings more than it ripples.
+**The size of a card, and why not the colour:** the first line measured 3.9 to 1 on `f3-play/map-pics/map-go.png`; the colour gives about 10, and the thin letters lose it at their edges. Lines at 22 on the same card measure 6.0 in ink, about 5.3 in this colour.
+**Not yet read by cleanup-1-4.**

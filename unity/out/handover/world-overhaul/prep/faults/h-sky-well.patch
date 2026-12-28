@@ -1,0 +1,150 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -442,6 +442,17 @@ namespace AscendantDao.Game
+         {
+-            AudioSource wind; Light noon; float mote;
++            AudioSource wind; Light noon; float mote; Material shaft;
++            /// <summary>The kit's sky lies level under the rim (art/blender/steamkit/cloudland.py, sky_well: 1.6 m round, at 0.92, its clouds to 0.941). This goes just over it and shows a shaft going down to that sky. -flatwell leaves it out.</summary>
++            const float Lies = 0.965f, Wide = 1.6f;
+             public override float Reach { get { return 200f; } }
+ 
+-            public override void Begin() { wind = Voice(Tone.Draught("well-draught", 7f), 2f, 34f, true); noon = Lamp(at + Vector3.up * 1.6f, new Color(0.5f, 0.78f, 1f), 13f); }
++            public override void Begin() { wind = Voice(Tone.Draught("well-draught", 7f), 2f, 34f, true); noon = Lamp(at + Vector3.up * 1.6f, new Color(0.5f, 0.78f, 1f), 13f); Deepen(); }
++
++            void Deepen()
++            {
++                if (Route.Flag("-flatwell")) return; var shader = Resources.Load<Shader>("WellShaft"); if (shader == null || !shader.isSupported) { Debug.LogWarning("[Wonders] the well's shaft cannot be drawn here"); return; }
++                var disc = HandMesh.Get("wonder-well-shaft", h => { for (int i = 0; i < 24; i++) { float a = i * Mathf.PI / 12f, b = (i + 1) * Mathf.PI / 12f; h.Tri(Vector3.zero, new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Wide, new Vector3(Mathf.Sin(b), 0f, Mathf.Cos(b)) * Wide, Color.white); } });
++                var middle = at + Vector3.up * Lies; var t = Thing("shaft", disc, middle, Color.black); shaft = new Material(shader) { name = "Well shaft" }; shaft.SetVector("_Middle", new Vector4(middle.x, middle.y, middle.z, Wide)); t.GetComponent<MeshRenderer>().sharedMaterial = shaft;
++            }
++
++            public override void End() { if (shaft != null) Destroy(shaft); }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader b/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader
+@@ -0,0 +1,70 @@
++// The shaft of the Well Into the Sky (Wonders.cs, SkyWell): one level disc under the rim, and in each dot of it the way of the eye is followed
++// down. The walls draw together and darken course by course; at the bottom is a noon sky with its clouds going by, and its light comes a
++// little way up the stones. Nothing is really there: no hole in the ground, and no more than the disc is drawn.
++Shader "AscendantDao/WellShaft"
++{
++    Properties { _Middle ("Its middle, and how wide", Vector) = (0, 0, 0, 1.6) }
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
++        Pass
++        {
++            Tags { "LightMode" = "UniversalForward" }
++            Cull Off
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile_fog
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
++            #include "Assets/Shaders/LandTint.hlsl"
++            CBUFFER_START(UnityPerMaterial)
++                float4 _Middle;
++            CBUFFER_END
++            static const float Deep = 17, Narrow = 0.045; // how far down the sky is, and how much the shaft draws in for each metre down
++
++            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
++            V Vert(float4 v : POSITION) { V o; o.ws = TransformObjectToWorld(v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
++
++            half4 Frag(V i) : SV_Target
++            {
++                float3 o = i.ws - _Middle.xyz, d = normalize(i.ws - _WorldSpaceCameraPos); d.y = min(d.y, -0.02); float r = _Middle.w, m = -d.y * Narrow;
++                // Where the way of the eye meets a wall that leans in: |o + d t| = r - m t.
++                float A = dot(d.xz, d.xz) - m * m, B = dot(o.xz, d.xz) + r * m, C = min(dot(o.xz, o.xz) - r * r, -0.0001), under = B * B - A * C, root = B + sqrt(max(under, 0));
++                float wall = under < 0 || root <= 0.00001 ? 1e5 : -C / root, floor_ = Deep / -d.y, t = min(wall, floor_); float3 p = o + d * t; float down = -d.y * t;
++
++                float narrow = r - Deep * Narrow; float2 q = p.xz / narrow, drift = float2(0.021, 0.013) * _Time.y;
++                float puff = SnowNoise(q * 1.7 + drift * 6 + 3.7) * 0.55 + SnowNoise(q * 3.9 + drift * 9 + 11.1) * 0.3 + SnowNoise(q * 8.3 + drift * 12) * 0.15;
++                float3 noon = lerp(float3(0.30, 0.62, 1.0), float3(0.12, 0.40, 0.88), saturate(1 - dot(q, q) * 0.6)); noon = lerp(noon, float3(1.15, 1.18, 1.22), smoothstep(0.5, 0.72, puff));
++
++                float a = atan2(p.z, p.x) / 6.2832, course = down / 0.42, row = floor(course), along = (a + 0.5) * 22 + row * 0.5; float2 stone = float2(frac(along), frac(course)), own = float2(floor(along), row);
++                float seam = min(min(stone.x, 1 - stone.x) * 0.42, min(stone.y, 1 - stone.y) * 0.42), joint = lerp(0.45, 1, smoothstep(0.012, 0.045 + 0.004 * down, seam));
++                Light sun = GetMainLight(); float3 day = (sun.color * 0.35 + SampleSH(float3(0, 1, 0))) * exp(-down * 0.42), below = float3(0.16, 0.42, 0.85) * exp((down - Deep) * 0.36);
++                float3 rock = float3(0.40, 0.43, 0.47) * (0.8 + 0.4 * SnowHash(own)) * joint * (day + below);
++
++                float3 c = wall < floor_ ? rock : noon * smoothstep(1, 0.86, length(q));
++                c *= lerp(0.55, 1, smoothstep(0, 0.22, r - length(o.xz))); // the rim's own shade
++                return half4(MixFog(c, i.fog), 1);
++            }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthOnly"
++            Tags { "LightMode" = "DepthOnly" }
++            Cull Off ColorMask R
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++            CBUFFER_START(UnityPerMaterial)
++                float4 _Middle;
++            CBUFFER_END
++            float4 Vert(float4 v : POSITION) : SV_POSITION { return TransformObjectToHClip(v.xyz); }
++            half4 Frag() : SV_Target { return 0; }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader.meta b/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/WellShaft.shader.meta
+@@ -0,0 +1,9 @@
++fileFormatVersion: 2
++guid: e5fd65375acd3cb408e3dd01e6a83566
++ShaderImporter:
++  externalObjects: {}
++  defaultTextures: []
++  nonModifiableTextures: []
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs
+@@ -0,0 +1,26 @@
++// The Well Into the Sky (Wonders.cs, SkyWell): it has a shaft, and looks deep from the side and from above, by day and by night. How it looks is for the pictures.
++using System.Collections;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class LastLandsTour
++    {
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void SkyWellPart() { More["skywell"] = t => t.SkyWellRun(); }
++
++        IEnumerator SkyWellRun()
++        {
++            var place = System.Array.Find(k.places, q => q.id == "hpSkyWell"); if (place == null) { Say(false, "skywell: it is not in this build"); yield break; }
++            Weather.Here.Hold("clear"); k.clock.hour = 11f; yield return Put(place.at, place.facing); GameObject shaft = null; yield return Until(() => (shaft = GameObject.Find("shaft")) != null, 20f);
++            var r = shaft != null ? shaft.GetComponent<MeshRenderer>() : null; Say(Route.Flag("-flatwell") ? r == null : r != null && r.sharedMaterial != null && r.sharedMaterial.shader.name == "AscendantDao/WellShaft", "skywell: " + (r != null ? "it goes down" : "it is flat")); if (r == null) yield break;
++            // Nothing of the kit's own level sky may stand over it: the least thing solid at its middle lies below.
++            var at = shaft.transform.position; RaycastHit hit; if (Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out hit, 4f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) Say(at.y - hit.point.y > 0.03f && at.y - hit.point.y < 0.12f, "skywell: it lies " + (at.y - hit.point.y).ToString("0.000") + " m over the well's own box, which ends at 0.90"); else said.Add("LOOK skywell: nothing solid under it to measure by");
++            foreach (var hour in new[] { 11f, 23f })
++            {
++                k.clock.hour = hour; yield return new WaitForSeconds(3f); string when = hour < 12f ? "day" : "night"; var out_ = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward;
++                yield return From(at + out_ * 2.6f + Vector3.up * 1.5f, at, "skywell-side-" + when); yield return From(at + out_ * 0.7f + Vector3.up * 2.6f, at, "skywell-down-" + when);
++            }
++            k.clock.hour = 11f;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs.meta
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LastLandsTour.SkyWell.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: f686d4079dc72b01521d05255ed937e8
