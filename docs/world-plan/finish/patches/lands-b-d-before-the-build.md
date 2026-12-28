@@ -9,7 +9,11 @@ The path faults in `FAULTS.md` are left out. No build has to wait for this.
   it has now, nor with the terrace turned to face the monastery (`turn: 262`). The ground climbs from 172 m to 290 m within about 120 m.
   A ride by hand does it with pieces the kit has: `kind: "cable"`, `car: "goodsRopeCar"`, the name that the Undercliff uses already
   (“Stand on the goods rope’s board”), from the gentle ground at about 4258/2934 to the terrace's own floor at about 4322/3039.
-  The exact row follows as a patch once the heights are measured. The road check has to count such a ride as a way.
+  The row is `lands-b-frostpeak-rope.patch` (measured 28 December, 13:53, on the ground of 24 December; **not laid out yet**). It climbs 117 m in 60 seconds and can be
+  taken from both ends. The upper end (4322/3041.5) lies within the terrace's level floor, 15 m from its middle, in front of its model.
+  - **A short lane to the lower end**, since none is there: `[4228, 2912], [4238, 2914], [4248, 2921], [4256, 2931]`, from the way that is there at 4228/2912. The layout file has
+    no form for a lane by hand that I found, so this is the expansion's to add.
+  - Two posts for the rope (`goodsPylon`) are to be tried with the layout tool. Without them it hangs from nothing at both ends.
 - **The open pond at Lowthaw (E135.2).** `pondOpen` wants `pondWater`, which the kit has not got. A row of `waters` at 3951.85/652.22 with
   `after: "pondOpen"` may do it with no model. Not certain: whether the ice there is ground or water in the build.
 - **The half-way rest (E130.2c).** `nineHundredthStep` has landings of the stairs and one seat at the top. One more `seatStone` by a landing. Spot to be measured.
