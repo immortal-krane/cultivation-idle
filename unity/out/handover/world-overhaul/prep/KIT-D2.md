@@ -534,6 +534,32 @@ The four new rooms do change **which** arrangement a house of these two kinds ha
 Healer's and fisher's things at a shop are set by hand in a plan: `{"what": "doorHealer", "at": [x, y], "on": "shopCommonB", "off": [a, b]}`.
 In the jungle's plan (`d2/venomJungle-plan.patch`) the root stands at `[0, 5.3]` before the tree. The other plans get only the word `"lived": true` in `layout`, with their next build.
 
+### Which lands gain what, for the expansion (28 December)
+
+**To take the files:** `node unity/out/handover/world-overhaul/prep/kit-d2/tenth/take.mjs <checkout>`, then again with `--write`. It takes 57 files and 52 rows of `kit.json`, and leaves every other row as it is. With `--redland` it takes only Red Dust's new set. Do not copy main's `kit.json` over the expansion's.
+
+**Without building any land again** (rooms, the patches and a pack): the own mines of Ember Wastes, Mirage Sands and the Leviathan Coast, and later Frostpeak and Cloudpiercer, for the game looks for a land's own mine while one plays; the caves; plaster, meals and beds.
+
+Houses are counted in each land's last report: could take moss / ridge beasts / an awning. Fewer will: one in three at most for moss, about half for the others.
+
+| Land | Houses | What a new build would add | Advice |
+| --- | --- | --- | --- |
+| Azure Foothills | 398 / 107 / 271 | houses, crafts by doors, the drum tower's arch, new rooms | **Gains most.** Build again when it is next open |
+| Willowmere | 89 / 36 / 11 | houses, new rooms | Worth it with its next build |
+| Venom Jungle | none | the root door under the Mother Tree; without it the chamber cannot be entered | **Needed for the hidden room** |
+| Soul Valley | 44 / 20 / 4 | houses | With its next build |
+| Leviathan Coast | 48 / 9 / 4 | houses, a fisher's things | With its next build |
+| Blackwind Marsh | 11 / 5 / 0 | little | Not for this |
+| Mirage Sands | none | the hem in its one great tent | Not for this |
+| Ember Wastes | 204 / 15 / 96 | awnings, crafts by doors | Not yet: see moss below |
+| Kunlun, Ghostlight Fens, Thousand Isles | none | nothing | **No build** |
+| Still to be built: Fallen Battlefield | none | its six great tents, mended | Take the files first |
+| Still to be built: Southern Wilds | none | mossy boulders, once its plan names them | Take the files first |
+| Still to be built: Frostpeak, Cloudpiercer | 47 / 9 / 4 and 37 / 12 / 4 | houses, their own mines | Take the files first |
+| Still to be built: Red Dust | 496 / 46 / 203 | teal banners; awnings and crafts by doors | `--redland` with its build |
+
+**Moss: do not switch `"lived": true` on in a dry or a snowy land yet** (Red Dust, Ember, Mirage, Frostpeak). The patch `lived-houses` asks only how worn a house is, not how wet its land is, and would put green moss on desert roofs. It gets one more condition as soon as compiling is allowed again.
+
 ### The small faults
 
 | Row | Found |
